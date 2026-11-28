@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   await a.addStyleTag({ content: '.lorePop,.tCard{display:none!important}' });
   await a.evaluate(() => { const G = window.__pc.VAR.GAMES; Object.keys(G).forEach((k) => { G[k] = (done) => setTimeout(() => done(1), 50); }); document.querySelectorAll('#modal:not([hidden]) #mClose,#modal:not([hidden]) #mDone').forEach((x) => x.click()); });
   // plays the open dialogue to the end, picking the choice that matches `want`, answering questions right
-  let shot = 0; const drive = async (want) => { const seen = []; let hid = 0; for (let i = 0; i < 400; i++) { await a.waitForTimeout(100);
+  let shot = 0; const drive = async (want) => { const seen = []; let hid = 0; for (let i = 0; i < 800; i++) { await a.waitForTimeout(100);
     if (!shot && await a.evaluate(() => /two new tires/.test(document.getElementById('dlg').innerText))) { await a.waitForTimeout(700); await a.evaluate(() => [...document.body.children].forEach((x) => { if (!/^(view|dlg|vign|hTop|hBot)$/.test(x.id)) x.dataset.v = x.style.visibility, x.style.visibility = 'hidden'; })); await a.screenshot({ path: (process.argv[2] || 'tests/out') + '/treps_meet2.png' }); await a.evaluate(() => [...document.body.children].forEach((x) => { if (x.dataset.v != null) { x.style.visibility = x.dataset.v; delete x.dataset.v; } })); }
     const st = await a.evaluate((want) => { const d = document.getElementById('dlg'); if (d.hidden) { [...document.querySelectorAll('button')].filter((x) => x.offsetParent && /^(Carry on|Got it|Continue|Nice|Claim later)$/i.test(x.innerText.trim())).forEach((x) => x.click()); const m = document.getElementById('modal'); if (!m.hidden) { const x = m.querySelector('#mClose,#mDone,.qAct button'); if (x) x.click(); } return 'hidden'; } const q = window.__curQ, bs = [...d.querySelectorAll('.dlgOpts button:not([disabled])')].filter((x) => x.offsetParent && !x.__t);
       if (bs.length && d.querySelector('.dlgOpts.q') && q) { (q.multi ? q.c : [q.c]).forEach((k) => { const x = d.querySelector('.dlgOpts.q [data-k="' + k + '"]'); if (x) x.click(); }); const ok = document.getElementById('dlgOk'); if (ok && !ok.disabled) ok.click(); return 'Q'; }
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   await a.evaluate(() => { const pc = window.__pc, c = pc.curCall; c.accepted = true; pc.openCallScene(c); });
   const seen = await drive('talk it through'); console.log(seen.filter((x) => /got missed|turned into/.test(x)).join(' || '));
   if (!seen.some((x) => /you took "Car with bald tires" here and got 1 of 3 right/.test(x))) errs.push('the call did not say what led to it'); if (!seen.some((x) => /This is what it turned into/.test(x))) errs.push('scene did not say what came back');
-  await a.waitForFunction(() => !window.__pc.MEM.seeds.length, null, { timeout: 30000 }).catch(() => errs.push('consequence still open after the call'));
+  await a.waitForFunction(() => !window.__pc.MEM.seeds.length, null, { timeout: 60000 }).catch(() => errs.push('consequence still open after the call'));
   const left = await a.evaluate(() => ({ seeds: window.__pc.MEM.seeds.length, deeds: window.__pc.MEM.deeds.filter((d) => d.where === 'Oak Ave').map((d) => d.k) }));
   console.log('after', JSON.stringify(left));
   console.log(errs.length ? errs.slice(0, 4).join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

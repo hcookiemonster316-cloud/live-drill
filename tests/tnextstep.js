@@ -1,4 +1,4 @@
-// "where to go next" comes from someone who'd know: after a civilian's scene (Mr. Kessler, a homeowner), the pointer to
+// "where to go next" comes from someone who'd know: after a civilian's scene (Mr. Brannigan, a homeowner), the pointer to
 // the fire station debrief comes from your partner or Castillo on the radio, never from the homeowner himself.
 const { chromium } = require('playwright');
 (async () => {
@@ -15,6 +15,6 @@ const { chromium } = require('playwright');
     await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(170); }
   const pointer = said.filter((l) => /Fire Station 3/.test(l)).pop() || '';
   console.log('pointer line:', pointer);
-  if (!pointer) fail.push('no line pointed to the next step'); else if (/Kessler/.test(pointer.split(':')[0])) fail.push('the homeowner gave the next step: ' + pointer);
+  if (!pointer) fail.push('no line pointed to the next step'); else if (/Brannigan/.test(pointer.split(':')[0])) fail.push('the homeowner gave the next step: ' + pointer);
   console.log(fail.length ? 'ERRORS ' + fail.join(' / ') : 'no errors'); await b.close(); process.exit(fail.length ? 1 : 0);
 })();

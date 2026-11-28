@@ -1636,7 +1636,7 @@ function scoreAnswer(q, ans, retry) {
   comboHud(); return ok;
 }
 // ---------- dialogue presentation: live portraits, voiced typewriter, rich text, tone-tagged choices, log, auto and skip ----------
-const DLG_LOG = []; let DLG_HIDE_T = 0;
+const DLG_LOG = []; let DLG_HIDE_T = 0, DLG_LIVE = null;
 const hashStr = (s) => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
 // how a speaker looks in their portrait (null: use their icon)
 // the look of anyone without a hand-made design, worked out from who they are (persona.js): the same look on the map and
@@ -1731,7 +1731,10 @@ function exprLook(lk, ex) { if (!ex || ex === 'calm' || lk.cat) return lk; let m
 function addressed(t) { const L = S.lname; if (!L || t.indexOf('adet') < 0) return t; return t.replace(/,\s*cadet(?=[.?!,])/g, ', Cadet ' + L).replace(/(^|[.?!]\s+)Cadet(?=[,.?!])/g, '$1Cadet ' + L); }
 function dialogue(lines, done, opts) { QUIET_T = Date.now();
   { const lp = document.querySelector('.lorePop:not(.out)'); if (lp && lp.__yield) lp.__yield(); } // nothing sits on top of a conversation
-  opts = opts || {}; const box = $('dlg'); let seq = lines.slice(), i = -1, typing = null, full = '', auto = !!(S.cfg && S.cfg.autoDlg), skipping = false, autoT = 0, alive = true, lastSp = null, lastName = '';
+  opts = opts || {}; const box = $('dlg'); let seq = lines.slice(), i = -1, typing = null, full = '', auto = !!(S.cfg && S.cfg.autoDlg), skipping = false, autoT = 0, alive = true, lastSp = null, lastName = '', waiting = false;
+  // a new conversation retires one that was still mid-way (its leftover timers cleared the new one's tap handler and the
+  // scene froze); one paused on a mini-game is left alone, since that game may open a conversation and then resume it
+  if (DLG_LIVE && !DLG_LIVE.waiting()) DLG_LIVE.kill(); const me = { waiting: () => waiting, kill: () => { alive = false; clearTimeout(typing); clearTimeout(autoT); } }; DLG_LIVE = me;
   const res = { right: 0, n: 0, choices: [] }; let said = '', lastC = null;
   const flow = !S.cfg || S.cfg.dlgFlow !== false; // smart flow: merge short lines, radio in a strip, captions, beats
   const who = (id) => id === '@you' ? { name: 'You', icon: '', role: S.cs || '' } : TEMP[id] || CAST[id] || NPCS.find((n) => n.id === id) || { name: id, icon: '💬', role: '' };
@@ -1783,7 +1786,7 @@ function dialogue(lines, done, opts) { QUIET_T = Date.now();
     // ['gate', need, haltLines]: missed the fact check? the conversation stops here and picks back up next time
     if (ln[0] === 'gate') { if (res.right < ln[1]) { seq = seq.slice(0, i + 1).concat(ln[2] || []); res.halted = true; } return next(); }
     // ['wait', fn(res, resume)]: hand the scene to something else (a mini-game) and pick it back up when it's done
-    if (ln[0] === 'wait') { skipping = false; setChoiceMode(true); let once = false; const resume = () => { if (once || !alive) return; once = true; setChoiceMode(false); next(); }; try { ln[1](res, resume); } catch (e) { resume(); } return; }
+    if (ln[0] === 'wait') { skipping = false; setChoiceMode(true); waiting = true; let once = false; const resume = () => { if (once || !alive) return; once = true; waiting = false; DLG_LIVE = me; setChoiceMode(false); next(); }; try { ln[1](res, resume); } catch (e) { resume(); } return; }
     if (ln[0] === 'choice') {
       skipping = false; const opts2 = ln[1], ctxKey = hashStr((seq[0] && seq[0][1]) || '') % 99991;
       S.seenCh = S.seenCh || {};
@@ -1882,7 +1885,7 @@ function dialogue(lines, done, opts) { QUIET_T = Date.now();
     if (!narr && POL.voiceOn(opts)) POL.speak(id, c.name, full, radio);
   };
   document.body.classList.add('cine'); if (opts.focus) cineFocus(opts.focus[0], opts.focus[1], opts.zoom);
-  const end = () => { alive = false; POL.hush(); DLGMOOD = null; cancelAnimationFrame(pRaf); clearTimeout(typing); clearTimeout(autoT); document.body.classList.remove('cine'); box.classList.remove('on'); if (opts.focus) cineRelease(); clearTimeout(DLG_HIDE_T); DLG_HIDE_T = setTimeout(() => { if (!box.classList.contains('on')) { box.hidden = true; box.innerHTML = ''; } }, 250); box.onclick = null; removeEventListener('keydown', keys); saveS(); done && done(res); };
+  const end = () => { if (DLG_LIVE === me) DLG_LIVE = null; alive = false; POL.hush(); DLGMOOD = null; cancelAnimationFrame(pRaf); clearTimeout(typing); clearTimeout(autoT); document.body.classList.remove('cine'); box.classList.remove('on'); if (opts.focus) cineRelease(); clearTimeout(DLG_HIDE_T); DLG_HIDE_T = setTimeout(() => { if (!box.classList.contains('on')) { box.hidden = true; box.innerHTML = ''; } }, 250); box.onclick = null; removeEventListener('keydown', keys); saveS(); done && done(res); };
   // after a line finishes: a cut-off line ("I just...") gets interrupted by whoever speaks next, and short lines
   // carry on by themselves (Settings: Dialogue flow) so a scene isn't a wall of taps
   function flowAfter() {

@@ -13,13 +13,13 @@ const { chromium } = require('playwright');
   const said = []; let swapped = false;
   for (let s = 0; s < 90; s++) { const st = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return null; const cb = d.querySelector('[data-c="card"]'); return { who: (d.querySelector('.dlgPlate b') || {}).innerText || '', t: (d.querySelector('#dlgP') || {}).innerText || '', card: !!(cb && !cb.hidden), ch: d.querySelectorAll('.dlgOpts [data-k]:not([disabled])').length }; });
     if (!st) break; if (st.t && said[said.length - 1] !== st.who + ': ' + st.t) said.push(st.who + ': ' + st.t);
-    if (st.card && !swapped && /Kessler/.test(st.who)) { swapped = true; await a.evaluate(() => document.querySelector('#dlg [data-c="card"]').click()); }
+    if (st.card && !swapped && /Brannigan/.test(st.who)) { swapped = true; await a.evaluate(() => document.querySelector('#dlg [data-c="card"]').click()); }
     if (st.ch) { await a.evaluate(() => { const q = window.__curQ; const qb = q && document.querySelector('#dlg .dlgOpts.q [data-k="' + (Array.isArray(q.c) ? q.c[0] : q.c) + '"]'); (qb || document.querySelector('#dlg .dlgOpts [data-k]:not([disabled])')).click(); const ok = document.getElementById('dlgOk'); if (ok) { ok.disabled = false; ok.click(); } }); await a.waitForTimeout(900); continue; }
     await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(170); }
   const contacts = await a.evaluate(() => Object.values(window.__pc.S.contacts || {}).map((c) => c.name));
   const pointer = said.filter((l) => /Bell/.test(l)).pop() || '';
   console.log('contacts', JSON.stringify(contacts), '| pointer:', pointer);
-  if (!contacts.some((n) => /Kessler/.test(n))) fail.push('could not swap numbers with Mr. Kessler');
+  if (!contacts.some((n) => /Brannigan/.test(n))) fail.push('could not swap numbers with Mr. Brannigan');
   if (!pointer) fail.push('no hint toward Engineer Bell'); else { if (/over the radio/i.test(pointer)) fail.push('the hint came over the radio'); if (/^[^:]*: (Okay\. Next|Next stop|Good\. Now we|Alright\. From here)/.test(pointer)) fail.push('still an order, not a hint: ' + pointer); }
   // a step with Castillo can be a call from wherever you are
   const call = await a.evaluate(() => { const pc = window.__pc; pc.S.contacts = Object.assign({}, pc.S.contacts); const A = pc.activeQ(); return { who: A && A.step && A.step.who, btn: !!document.getElementById('objCall') }; });
