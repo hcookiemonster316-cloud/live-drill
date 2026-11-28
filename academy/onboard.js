@@ -58,7 +58,10 @@ export function installOnboard(H) {
   }
   const UNDER_PATH = { 'Service Record': 1, 'Academy Season': 1, 'Class Standing': 1, Trophies: 1, Collections: 1 }; // these open from Your Path now
   let gT = 3;
-  function gateTick(dt) { gT -= dt; if (gT > 0) return; gT = 3; for (const [lbl, g] of Object.entries(GATES)) { if (S.menuSeen[lbl] || !g[0]()) continue; S.menuSeen[lbl] = Date.now(); H.saveS(); H.banner(g[1], (UNDER_PATH[lbl] ? 'New in Your Path: ' : 'New in the menu: ') + lbl.replace(' · Mini Games', ''), g[2]); } }
+  function gateTick(dt) { gT -= dt; if (gT > 0) return; gT = 3; const fresh = []; for (const [lbl, g] of Object.entries(GATES)) { if (S.menuSeen[lbl] || !g[0]()) continue; S.menuSeen[lbl] = Date.now(); fresh.push([lbl, g]); } if (!fresh.length) return; H.saveS();
+    // several at once (a returning save, a big promotion) arrive as one banner instead of a parade, one every few seconds
+    if (fresh.length === 1) { const [lbl, g] = fresh[0]; H.banner(g[1], (UNDER_PATH[lbl] ? 'New in Your Path: ' : 'New in the menu: ') + lbl.replace(' · Mini Games', ''), g[2]); }
+    else H.banner('✨', fresh.length + ' new things in the menu', fresh.map(([lbl]) => lbl.replace(' · Mini Games', '')).join(' · ')); }
 
   // ================= 7. Continue card on the title screen =================
   function continueCard() {

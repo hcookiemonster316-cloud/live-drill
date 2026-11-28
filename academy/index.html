@@ -311,9 +311,11 @@ body.attract #start{background:linear-gradient(180deg,rgba(7,13,28,.55),rgba(7,1
 /* dialogue scenes */
 .dlg{position:fixed;inset:0;z-index:18;cursor:pointer}
 .dlgBar{position:absolute;left:0;right:0;height:0;background:var(--deep);transition:height .35s ease}.dlgBar.top{top:0}.dlgBar.bot{bottom:0}
-.dlg.on .dlgBar{height:9vh}
+.dlg.on .dlgBar{height:9vh}.dlgBar{background:linear-gradient(180deg,#04060c,#070b16)}.dlgBar.top{background:linear-gradient(0deg,#04060c,#070b16)}
 .dlgPanel{position:absolute;left:50%;bottom:calc(9vh + 12px + var(--safe-b));transform:translate(-50%,20px);opacity:0;width:min(680px,calc(100% - 20px));display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,rgba(15,26,51,.96),rgba(8,14,30,.96));border:1px solid rgba(245,184,0,.45);box-shadow:0 20px 50px -10px var(--deep);transition:transform .35s cubic-bezier(.2,1.2,.4,1),opacity .3s}
 .dlg.on .dlgPanel{transform:translate(-50%,0);opacity:1}
+/* a portrait phone: thin film bars, the card sits just above them (9vh of solid bar under the card read as dead space) */
+@media (max-aspect-ratio:3/4){.dlg.on .dlgBar{height:calc(3.6vh + var(--safe-t,0px))}.dlg .dlgBar.bot{height:0}.dlg.on .dlgBar.bot{height:3.2vh}.dlgPanel{bottom:calc(3.2vh + 10px + var(--safe-b))}.dlgKick{bottom:7px;font-size:.62rem;letter-spacing:.22em}body:has(.dlg.on) .dlgRadio{top:calc(3.6vh + 8px + var(--safe-t,0px))}}
 .dlgPort{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:2.1rem;background:radial-gradient(circle at 50% 35%,rgba(245,184,0,.35),rgba(245,184,0,.05));border:2px solid #f5b800}
 .dlgPort.radio{border-color:#60a5fa;background:radial-gradient(circle at 50% 35%,rgba(96,165,250,.35),rgba(96,165,250,.05))}
 .dlgTxt{flex:1;min-width:0}.dlgTxt b{font:800 1.15rem 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.02em;color:#f5b800}.dlgTxt b em{font:700 .7rem system-ui;color:#93c5fd;font-style:normal;margin-left:6px}

@@ -1318,7 +1318,7 @@ function pumpBanner() {
   if (bannerOn || !bannerQ.length) return; if (stageBusy() || !quiet('banner') || loreFirst()) { if (!bannerPoll) bannerPoll = setTimeout(() => { bannerPoll = 0; pumpBanner(); }, 600); return; }
   const [icon, title, sub, secret] = bannerQ.shift(), el = $('banner'); bannerOn = true;
   el.className = 'banner' + (secret ? ' secret' : ''); el.innerHTML = '<span>' + icon + '</span><div><b>' + esc(title) + '</b><small>' + esc(sub || '') + '</small></div>'; el.hidden = false;
-  clearTimeout(bannerT); bannerT = setTimeout(() => { el.hidden = true; bannerOn = false; setTimeout(pumpBanner, 350); }, bannerQ.length ? 3200 : 4200);
+  clearTimeout(bannerT); bannerT = setTimeout(() => { el.hidden = true; bannerOn = false; setTimeout(pumpBanner, 2600); /* a breath between banners: back to back they read as noise */ }, 4200);
 }
 // loot: queued so a reveal never lands on top of a question
 const lootQ = [];
