@@ -15,7 +15,7 @@ const { chromium, devices } = require('playwright');
   await a.evaluate(() => document.querySelector('.grpList').scrollIntoView()); await a.screenshot({ path: 't98a.png' }); await clear();
   // the meeting fires by itself once per academy day
   const m = await a.evaluate(() => { const pc = window.__pc; pc.GRP.of(0).met = 0; pc.GRP.tick(200); return { open: !document.getElementById('dlg').hidden, met: pc.GRP.of(0).met }; }); console.log('meeting auto:', JSON.stringify(m));
-  for (let k = 0; k < 6; k++) { const ch = await a.evaluate(() => !!document.querySelector('#dlg .dlgOpts button')); if (ch) break; await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(350); }
+  for (let k = 0; k < 20; k++) { const ch = await a.evaluate(() => !!document.querySelector('#dlg .dlgOpts button')); if (ch) break; await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(400); } // a slow runner can take a few more taps to reach the choices
   await a.waitForTimeout(1500); await a.screenshot({ path: 't98b.png' }); console.log('narr still visible:', await a.evaluate(() => [...document.querySelectorAll('#dlg *')].filter((e) => e.offsetParent && /Two people wave/.test(e.textContent) && !e.children.length).map((e) => e.className + ':' + getComputedStyle(e).opacity).join(',')));
   const opts = await a.evaluate(() => [...document.querySelectorAll('#dlg .dlgOpts button')].map((x) => x.innerText.trim()).filter(Boolean)); console.log('choices:', JSON.stringify(opts));
   const before = await a.evaluate(() => window.__pc.GRP.of(0).v.slice());

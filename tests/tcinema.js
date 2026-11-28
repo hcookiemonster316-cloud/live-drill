@@ -1,5 +1,5 @@
 // cutscenes (cinema.js, owner's call 2026-11-27): a call opens with an establishing shot (letterbox, the camera glides
-// to the address, a location card types out) and closes with a resolution beat (a push in, how it ended as a caption,
+// to the address, a location card types out) and closes with an illustrated wrap-up (the place, the cadet's own line,
 // a stamp) before the debrief. Both are skippable, the second time a routine call skips them most of the time, and the
 // setting turns them off.
 const { chromium } = require('playwright');
@@ -19,10 +19,11 @@ const { chromium } = require('playwright');
     if (card.indexOf(title.slice(0, 16)) < 0) fail.push('the card does not name the call: ' + card);
     await a.waitForFunction(() => !document.querySelector('.cn') && !document.getElementById('dlg').hidden, null, { timeout: 8000 }).catch(() => fail.push('the scene never followed the arrival shot'));
     // play the scene through
-    for (let s = 0; s < 120; s++) { const st = await a.evaluate(() => { if (document.querySelector('.cn')) return 'cut'; const d = document.getElementById('dlg'); if (d.hidden) return 'gone'; const ch = d.querySelector('.dlgOpts:not(.q) [data-k]:not([disabled])'); if (ch) { ch.click(); return 'ch'; } const q = d.querySelector('.dlgOpts.q [data-k]:not([disabled])'); if (q) { const Q = window.__curQ; const k = Q ? (Array.isArray(Q.c) ? Q.c[0] : Q.c) : 0; (d.querySelector('.dlgOpts.q [data-k="' + k + '"]') || q).click(); const ok = document.getElementById('dlgOk'); if (ok) { ok.disabled = false; ok.click(); } return 'q'; } d.click(); return 'tap'; }); if (st === 'cut' || st === 'gone') break; await a.waitForTimeout(st === 'q' ? 900 : 200); }
-    const res = await a.waitForSelector('.cn .cnCap.on', { timeout: 6000 }).then(() => 1).catch(() => 0);
-    if (!res) fail.push('no resolution beat'); else { await a.waitForSelector('.cnStamp.on', { timeout: 8000 }).catch(() => fail.push('no stamp')); await a.waitForTimeout(500); await a.screenshot({ path: 'w_cine_resolve.png' }); console.log('resolution:', await a.evaluate(() => document.querySelector('.cnCap').innerText.slice(0, 80) + ' | ' + (document.querySelector('.cnStamp') || {}).textContent)); }
-    await a.waitForFunction(() => !document.querySelector('.cn'), null, { timeout: 9000 }).catch(() => fail.push('the resolution beat never ended'));
+    for (let s = 0; s < 120; s++) { const st = await a.evaluate(() => { if (document.querySelector('.cn') || document.querySelector('.brief.sc')) return 'cut'; const d = document.getElementById('dlg'); if (d.hidden) return 'gone'; const ch = d.querySelector('.dlgOpts:not(.q) [data-k]:not([disabled])'); if (ch) { ch.click(); return 'ch'; } const q = d.querySelector('.dlgOpts.q [data-k]:not([disabled])'); if (q) { const Q = window.__curQ; const k = Q ? (Array.isArray(Q.c) ? Q.c[0] : Q.c) : 0; (d.querySelector('.dlgOpts.q [data-k="' + k + '"]') || q).click(); const ok = document.getElementById('dlgOk'); if (ok) { ok.disabled = false; ok.click(); } return 'q'; } d.click(); return 'tap'; }); if (st === 'cut' || st === 'gone') break; await a.waitForTimeout(st === 'q' ? 900 : 200); }
+    // the wrap-up is an illustrated scene now (storycine.js callEnd): the place, the cadet's own line, the stamp
+    const res = await a.waitForSelector('.brief.sc', { timeout: 6000 }).then(() => 1).catch(() => 0);
+    if (!res) fail.push('no resolution beat'); else { await a.waitForSelector('.brief.sc .scStamp.in', { timeout: 20000 }).catch(() => fail.push('no stamp')); console.log('resolution stamp:', await a.evaluate(() => (document.querySelector('.brief.sc .scStamp') || {}).textContent)); }
+    await a.waitForFunction(() => !document.querySelector('.brief.sc'), null, { timeout: 12000 }).catch(() => fail.push('the resolution beat never ended'));
   }
   // skip works, and Off turns them off
   await clear(); await a.evaluate(() => { const pc = window.__pc; if (!document.getElementById('modal').hidden) pc.closeModal(); /* the debrief */ pc.CIN.play([{ k: 'title', kicker: 'TEST', title: 'Skip me', d: 9 }], { mood: 'mystery', big: true }, (r) => { window.__played = r; }); });

@@ -7,6 +7,9 @@
   "builds.js": [
    "tbuilds"
   ],
+  "cadet.js": [
+   "tcadet"
+  ],
   "calendar.js": [
    "t97"
   ],
@@ -22,8 +25,7 @@
    "t93"
   ],
   "cinema.js": [
-   "tcinema",
-   "tsidecine"
+   "tcinema"
   ],
   "city.js": [
    "t70",
@@ -253,6 +255,8 @@
    "tstage"
   ],
   "storycine.js": [
+   "tcadet",
+   "tsidecine",
    "tstory"
   ],
   "subjects.js": [

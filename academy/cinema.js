@@ -82,6 +82,7 @@ export function installCinema(H) {
     const e = c.ended; if (!e || !e.line || !callWorth(c, 'res')) { go(); return; }
     const inv = c.inv && c.inv.out, good = e.good, mood = inv === 'wrong' ? 'heartbreak' : good ? (c.prio === 1 ? 'triumph' : 'resolve') : e.read === false ? 'heartbreak' : 'aftermath';
     const stamp = inv === 'open' ? ['CASE OPEN', 'open'] : inv === 'wrong' ? ['WRONG PERSON', 'bad'] : good ? ['CLEARED', 'good'] : ['ON RECORD', 'rough'];
+    if (H.callEnd) { H.callEnd(c, { mood, stamp, good, key: 'res:' + c.title }, go); return; } // drawn as a scene now; the ending line was just said, so it isn't shown again
     play([{ k: 'push', at: [c.x, c.y], z0: 1.6, z1: 1.95, d: .1 }, { k: 'caption', text: e.line, d: Math.min(5.5, 1.6 + e.line.length / 38) }, { k: 'stamp', text: stamp[0], tone: stamp[1], d: 1.3 }],
       { mood, key: 'res:' + c.title, big: c.prio === 1 || !S.cutSeen['res:' + c.title] }, () => go());
   }

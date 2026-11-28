@@ -80,6 +80,14 @@ export function installStoryCine(X) {
       else { for (let i = 0; i < 16; i++) { const h = 40 + Math.floor(r() * 110), w = 20 + Math.floor(r() * 26), x = i * 32 - 10; R(g, '#0d1426', x, fl - h - 30, w, h + 30); for (let k = 0; k < 10; k++) if (r() < .4) R(g, '#fde68a', x + 3 + Math.floor(r() * (w - 6)), fl - h - 24 + Math.floor(r() * h), 2, 2); }
         R(g, '#1f2937', 200, 168, 80, 16); R(g, '#273449', 216, 150, 48, 18); R(g, '#93c5fd', 236, 130, 8, 20); R(g, '#374151', 120, 80, 4, 134); R(g, '#fde68a', 114, 74, 16, 8); L.x = 122; L.y = 78; L.r = 240; L.col = '253,230,138'; L.a = .38; }
       R(g, '#111827', 0, fl, W, H - fl);
+    } else if (kind === 'home') { wall('#16131f'); // the cadet's apartment at night: the city in the window, the bed, the nightstand lamp and the flashlight
+      R(g, '#070b18', 40, 34, 170, 110); for (let i = 0; i < 26; i++) { const x = 44 + Math.floor(r() * 160), h = 20 + Math.floor(r() * 60); R(g, '#0d1426', x, 144 - h, 10 + Math.floor(r() * 10), h); if (r() < .7) R(g, '#facc15', x + 2, 144 - h + 6, 2, 2); }
+      for (let y = 34; y < 144; y += 7) R(g, 'rgba(34,40,62,.55)', 40, y, 170, 3); R(g, '#2a2440', 36, 30, 178, 4); R(g, '#2a2440', 36, 144, 178, 4); // blinds and sill
+      R(g, '#2b2236', 250, 150, 230, 64); R(g, '#e8e2d4', 250, 140, 230, 14); R(g, '#3a3150', 250, 136, 60, 10); // the bed, a pillow
+      R(g, '#3a2a1e', 196, 158, 46, 56); R(g, '#2a1e15', 196, 158, 46, 4); // nightstand
+      R(g, '#9ca3af', 210, 150, 22, 6); R(g, '#d1d5db', 228, 151, 6, 4); R(g, '#6b7280', 212, 151, 2, 4); // the flashlight
+      R(g, '#facc15', 202, 120, 18, 12); R(g, '#475569', 210, 132, 2, 26); L.x = 211; L.y = 126; L.r = 210; L.col = '255,210,140'; L.a = .44; // the one light: a bedside lamp
+      R(g, '#2a1e15', 330, 60, 60, 48); R(g, '#e5e7eb', 334, 64, 52, 40); sign('ACADEMY', 336, 80, '#1e3a8a', 7); sign('CLASS 26-10', 336, 92, '#1e3a8a', 6); // the class photo on the wall
     } else if (kind === 'jail') { wall('#1a1f2b');
       for (let i = 0; i < 3; i++) { R(g, '#0b0f17', 20 + i * 150, 50, 120, 150); for (let x = 24; x < 140; x += 10) R(g, '#6b7280', x + i * 150, 50, 3, 150); R(g, '#6b7280', 20 + i * 150, 50, 120, 4); R(g, '#6b7280', 20 + i * 150, 120, 120, 3); }
       R(g, '#e5e7eb', 200, 8, 80, 6); L.x = 240; L.y = 14; L.r = 300; L.col = '226,252,240'; L.a = .3;
@@ -106,7 +114,8 @@ export function installStoryCine(X) {
 
   // ---------- the people ----------
   const SPR = new Map();
-  const body = (id, d) => { const k = id + '|' + d; if (SPR.has(k)) return SPR.get(k); let s = null; try { const lk = X.look(id); if (lk && !lk.cat) s = sprite(lk.folk || fromLook(lk), d, 0, false); } catch (e) {} SPR.set(k, s); if (SPR.size > 80) SPR.delete(SPR.keys().next().value); return s; };
+  // the sprite cache is keyed by the look too: 'caller' and the other stand-in speakers are a different person every call
+  const body = (id, d) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k); let s = null; try { if (lk && !lk.cat) s = sprite(lk.folk || fromLook(lk), d, 0, false); } catch (e) {} SPR.set(k, s); if (SPR.size > 80) SPR.delete(SPR.keys().next().value); return s; };
   // a person standing on the set, lit from the set's light, with a contact shadow
   function stand(g, s, x, y, sc, L) { if (!s) return; g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y + 1, 15 * sc / 1.6, 4 * sc / 1.6, 0, 0, 7); g.fill(); g.drawImage(s, x - 24 * sc, y - 61 * sc, 48 * sc, 64 * sc); }
   function closeUp(g, st, s, t, push, side) { g.drawImage(st.bg, 0, 0); if (!s) return; const sc = 6.6 + push * t, x = side < 0 ? 170 : 310; g.drawImage(s, x - 24 * sc, 46 - 9 * sc, 48 * sc, 64 * sc);
@@ -207,5 +216,54 @@ export function installStoryCine(X) {
     if (who && ok(l0)) cut.push({ d: fit(l0[1]), cap: [(X.who(who) || {}).name || '', l0[1]], draw: (g, t) => { closeUp(g, sv, sp0, t, .05, 1); weather(g, k, 10 + t, sky); } });
     run(key, E.mood, cut, (shown) => done(shown && !!who && ok(l0)));
   }
-  return { part, finale, event, firstLine, get on() { return !!live; }, end: () => live && live.end() };
+  // a walk-in: the cadet comes into frame from the left while the other person waits, a two-shot that settles
+  const walk = (g, sv, t, d, me, them, z0, z1) => { const k = ease(Math.min(1, t / d)); g.save(); const z = z0 + (z1 - z0) * k; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(sv.c, 0, 0);
+    if (them) stand(g, them, 318, sv.fl + 20, 1.6); if (me) stand(g, me, -40 + 190 * k + Math.sin(t * 9) * (1 - k) * 2, sv.fl + 20 - Math.abs(Math.sin(t * 9)) * (1 - k) * 2, 1.6); g.globalAlpha = .2 + .1 * Math.sin(t * 2); g.drawImage(sv.light, 0, 0); g.globalAlpha = 1; g.restore(); };
+  // rising hearts over a face: what you did for them, without them saying it again
+  const hearts = (g, t, x) => { for (let n = 0; n < 5; n++) { const p = (t * .55 + n * .21) % 1, a = Math.sin(p * Math.PI); g.globalAlpha = a * .9; const hx = x + Math.sin(n * 2.1 + t) * 26, hy = 170 - p * 120; g.fillStyle = '#f472b6';
+    g.beginPath(); g.arc(hx - 3, hy, 3.4, 0, 7); g.arc(hx + 3, hy, 3.4, 0, 7); g.moveTo(hx - 6.4, hy + 1); g.lineTo(hx, hy + 8); g.lineTo(hx + 6.4, hy + 1); g.fill(); } g.globalAlpha = 1; };
+  const grade = (g, col, a) => { g.fillStyle = 'rgba(' + col + ',' + a + ')'; g.fillRect(0, 0, W, H); };
+  // a scene from the cadet's own story (cadet.js): the place, then each line on the face of whoever says it
+  function beat(b, done) {
+    const key = 'cadet' + b.n; if ((S.cutSeen || {})[key]) { done(false); return; }
+    const sv = set(b.set, 'cadet' + b.set + b.n, null), me = body(b.set === 'home' || b.n === 4 ? '@you:off' : '@you', 1), others = {}; const sky = b.storm ? skyline(X.district(2), false) : null;
+    const who = (id) => others[id] || (others[id] = body(id, 7));
+    const other = (b.cut.find((l) => l[0] && l[0] !== '@you') || [])[0], them = other ? who(other) : null, solo = !them || other === 'nana' || other === 'castillo' && b.n === 3;
+    const cut = [{ d: 4.2, cap: b.cut[0][0] ? null : ['', b.cut[0][1]], draw: (g, t) => { if (b.n === 1 || b.n === 2) wide(g, sv, t / 4.2, 1.16, 1.04, [[me, 150, 1.6]], .2 + .08 * Math.sin(t * 2)); else walk(g, sv, t, 3.2, me, solo ? null : them, 1.02, 1.1); if (b.storm) weather(g, 'hurricane', t, sky); } }];
+    b.cut.slice(b.cut[0][0] ? 0 : 1).forEach((l, k) => { const [id, line] = l, nm = !id ? '' : id === '@you' ? (S.cs || 'You') : (X.who(id) || {}).name || '';
+      cut.push({ d: fit(line), cap: [nm, line], draw: !id ? (g, t) => { wide(g, sv, 1 + t / 9, 1.1, 1.18, solo ? [[me, 200, 1.6]] : [[me, 150, 1.6], [them, 318, 1.6]], .3); if (b.storm) weather(g, 'hurricane', 6 + t, sky); }
+        : id === 'nana' ? (g, t) => { closeUp(g, sv, me, t, .04, -1); grade(g, '120,90,200', .08); } : (g, t) => { closeUp(g, sv, id === '@you' ? me : who(id), t, .05, id === '@you' ? -1 : 1); if (b.storm) weather(g, 'hurricane', 9 + t + k, sky); } }); });
+    cut.push({ d: 4.6, title: ['Your story · ' + NUM[b.n - 1], b.title, ''], draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', Math.min(.12, t * .05)); } });
+    run(key, b.mood || 'hope', cut, (shown) => done(shown));
+  }
+  // side cases, drawn like the story (owner's call, 2026-11-28: "more cinematic", not a zoom and a tint that repeats
+  // the line): opening = the place, the cadet walking in, the case's name, then the person's first line on their face
+  // (left out of the talk that follows); closing = the two of them, the cadet's own thought, the person's face as the
+  // hearts rise (no words: they just said them), then CLOSED.
+  function side(phase, o, done) {
+    const key = (phase === 'open' ? 'so:' : 'sc:') + o.id; if ((S.cutSeen || {})[key]) { done(false); return; }
+    const sv = set(kindOf(o.at), o.at || 'side' + o.id, null), me = body('@you', 1), them = o.who ? body(o.who, 7) : null, nm = o.who ? (X.who(o.who) || {}).name || '' : '';
+    const cut = [];
+    if (phase === 'open') {
+      cut.push({ d: 3.4, cap: ['', (o.at || o.district || '').toUpperCase() + ' · ' + X.hour()], capAt: .5, draw: (g, t) => wide(g, sv, t / 3.4, 1.18, 1.06, them ? [[them, 318, 1.6]] : [], .2 + .1 * Math.sin(t * 2.2)) },
+        { d: 4.2, card: ['Side case · ' + (o.district || ''), o.title, o.blurb || ''], draw: (g, t) => walk(g, sv, t, 2.6, me, them, 1.06, 1.12) });
+      if (o.line && them) cut.push({ d: fit(o.line), cap: [nm, o.line], draw: (g, t) => closeUp(g, sv, them, t, .06, 1) });
+    } else {
+      cut.push({ d: 3.6, draw: (g, t) => { wide(g, sv, t / 3.6, 1.04, 1.14, [[me, 150, 1.6], [them, 318, 1.6]], .3); grade(g, '253,186,116', Math.min(.14, t * .05)); } });
+      if (o.mine) cut.push({ d: fit(o.mine), cap: [S.cs || 'You', o.mine], draw: (g, t) => closeUp(g, sv, me, t, .05, -1) });
+      if (them) cut.push({ d: 3.2, draw: (g, t) => { closeUp(g, sv, them, t, .08, 1); hearts(g, t, 310); } });
+      cut.push({ d: 4.4, title: [o.saga ? 'Story arc complete' : 'Side case closed', o.title, ''], stamp: 'CLOSED', stampAt: 1.5, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', .1); } });
+    }
+    run(key, o.mood || (phase === 'open' ? 'mystery' : 'resolve'), cut, (shown) => done(shown && phase === 'open' && !!(o.line && them)));
+  }
+  // a call's wrap-up (owner's call, 2026-11-28: no zoom-and-tint that repeats the ending): the place, you and the
+  // person you came for, warm if it went well and cold if it didn't; then the cadet's own line, then the stamp
+  function callEnd(o, done) {
+    const sv = set(kindOf(o.at), o.at || 'call', null), me = body(o.home ? '@you:off' : '@you', 1), them = o.who ? body(o.who, 7) : null, col = o.good ? '253,186,116' : '96,140,220';
+    const cut = [{ d: 3, cap: ['', (o.at || '').toUpperCase() + ' · ' + X.hour()], capAt: .4, draw: (g, t) => { wide(g, sv, t / 3, 1.04, 1.12, them ? [[me, 150, 1.6], [them, 318, 1.6]] : [[me, 200, 1.6]], .26); grade(g, col, Math.min(.14, t * .06)); } }];
+    if (o.mine) cut.push({ d: fit(o.mine), cap: [S.cs || 'You', o.mine], draw: (g, t) => { closeUp(g, sv, me, t, .05, -1); grade(g, col, .08); } });
+    cut.push({ d: 3.2, title: [o.good ? 'Cleared' : 'On record', o.title || '', ''], stamp: o.stamp && o.stamp[0], stampAt: .9, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, col, .1); } });
+    run(o.key, o.mood || 'resolve', cut, () => done());
+  }
+  return { callEnd, beat, side, part, finale, event, firstLine, get on() { return !!live; }, end: () => live && live.end() };
 }
