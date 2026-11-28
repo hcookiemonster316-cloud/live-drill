@@ -1053,7 +1053,9 @@ body.fontA,body.fontA *:not(.dlgIco):not(.cfArt){font-family:system-ui,-apple-sy
 .icRadio{position:absolute;left:50%;bottom:calc(12vh + 18px);transform:translateX(-50%);width:min(560px,90vw);font:600 .95rem/1.4 ui-monospace,Menlo,monospace;color:#d1fae5;text-shadow:0 2px 6px var(--deep);opacity:0}
 .icRadio.in{animation:icR 4s ease forwards}@keyframes icR{0%{opacity:0;transform:translate(-50%,6px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}.icRadio b{color:#fbbf24}
 .icTitle{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity 1.4s}.introCine.title .icTitle{opacity:1}
-.icTitle small{font:800 .72rem system-ui;letter-spacing:.4em;color:#f5b800}.icTitle h1{margin:10px 0 4px;font:900 clamp(3rem,12vw,6rem)/1 'Meridian',system-ui;letter-spacing:.06em;color:#fff;text-shadow:0 0 50px rgba(245,184,0,.4),0 6px 30px var(--deep)}.icTitle p{color:var(--g1);font-style:italic;text-shadow:0 2px 8px var(--deep)}
+.icTitle small{font:800 .72rem system-ui;letter-spacing:.4em;color:#f5b800}
+.icTitle{padding:0 16px}.icTitle p{text-wrap:balance}
+@media (max-width:600px){.icTitle small{letter-spacing:.22em;font-size:.64rem;text-wrap:balance}} /* the top line fits a phone without touching the edges */.icTitle h1{margin:10px 0 4px;font:900 clamp(3rem,12vw,6rem)/1 'Meridian',system-ui;letter-spacing:.06em;color:#fff;text-shadow:0 0 50px rgba(245,184,0,.4),0 6px 30px var(--deep)}.icTitle p{color:var(--g1);font-style:italic;text-shadow:0 2px 8px var(--deep)}
 .introCine.lift .icTitle{opacity:0}.introCine.lift .tcBar{height:0;transition-duration:2.4s}.icHint{position:absolute;left:0;right:0;top:calc(4vh + var(--safe-t,0px));text-align:center;font:700 .8rem 'Meridian',system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--g1);opacity:0;transition:opacity 1s}.introCine.lift .icHint{opacity:.85}
 .icSkip{position:absolute;right:16px;top:calc(12vh + 12px + var(--safe-t,0px));pointer-events:auto;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font:700 .78rem system-ui;letter-spacing:.06em}
 /* ===== clue card and mystery board ===== */
@@ -1372,6 +1374,8 @@ body.phHud .stopBtn{bottom:calc(172px + var(--safe-b))}
 .dlgRadio{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + var(--safe-t));z-index:60;display:grid;gap:6px;width:min(560px,calc(100% - 20px));pointer-events:none}
 /* a card (debrief, report, hearing) owns the light: the radio strip steps back while it's open; the lines are still in the radio log */
 body:has(#modal:not([hidden])) .dlgRadio{opacity:0;transition:opacity .25s}
+/* a card owns the screen: the objective bar under it dims and can't be tapped (on phones it showed below the roll-call card, and its call button started the first scene behind the card) */
+body:has(#modal:not([hidden])) #objBar{opacity:.3;pointer-events:none;transition:opacity .25s}
 .drRow{display:flex;gap:9px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:rgba(7,12,26,.94);border:1px solid rgba(255,255,255,.12);border-left:3px solid var(--acc);box-shadow:0 8px 22px rgba(0,0,0,.45);animation:drIn .3s cubic-bezier(.2,.9,.3,1.1)}
 .drRow i{font-style:normal}.drRow b{display:block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}.drRow span{font-size:.86rem;line-height:1.35;color:var(--g1)}
 .drRow.out{opacity:0;transform:translateY(-6px);transition:.4s}@keyframes drIn{from{opacity:0;transform:translateY(-10px)}}
