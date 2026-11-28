@@ -155,6 +155,9 @@
   "nightrun.js": [
    "tnight"
   ],
+  "offduty.js": [
+   "tpersona"
+  ],
   "offenders.js": [
    "treps"
   ],

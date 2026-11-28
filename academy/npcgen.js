@@ -1,9 +1,11 @@
 // Named people for every location. Each place has at least two: the hand-written regulars from data.js
 // count first, then this fills the rest from roles that fit the kind of place. Names are seeded by the place,
 // so the same people are there every time you visit.
-const FIRST = ['Maria', 'James', 'Aaliyah', 'Luis', 'Keisha', 'Tom', 'Priya', 'Andre', 'Beth', 'Carlos', 'Denise', 'Eddie', 'Fatima', 'Greg', 'Hana', 'Isaiah', 'Jasmine', 'Kofi', 'Lena', 'Marcus', 'Nadia', 'Oscar', 'Paula', 'Quentin', 'Rita', 'Sergio', 'Tanya', 'Umar', 'Valerie', 'Wes', 'Ximena', 'Yusuf', 'Zoe', 'Hector', 'Monique', 'Billy', 'Connie', 'Dwayne', 'Elena', 'Frankie', 'Gloria', 'Hank', 'Imani', 'Jorge', 'Kelly', 'Lamar', 'Mei', 'Nate', 'Odessa', 'Pedro', 'Rosalind', 'Shawn', 'Tess', 'Vince', 'Wanda', 'Yolanda', 'Zeke', 'Bernice', 'Cody', 'Darnell', 'Esther', 'Felix', 'Gus', 'Ivy', 'Javier', 'Kiara', 'Leroy', 'Marisol', 'Nina', 'Otis', 'Patty', 'Ramon', 'Sunny', 'Trey', 'Ursula', 'Viv', 'Walt', 'Abby', 'Bo', 'Cece', 'Duke', 'Ezra', 'Flo'];
-const LAST = ['Alvarez', 'Brooks', 'Chen', 'Dawson', 'Estrada', 'Fields', 'Garcia', 'Hughes', 'Ivanova', 'Jackson', 'Kowalski', 'Lopez', 'Mitchell', 'Nguyen', 'Okafor', 'Patel', 'Quinn', 'Reyes', 'Santos', 'Thompson', 'Underwood', 'Vasquez', 'Washington', 'Young', 'Zimmerman', 'Baptiste', 'Castillo', 'Delgado', 'Ellis', 'Fontaine', 'Gutierrez', 'Holloway', 'Jenkins', 'Kim', 'LaRue', 'Moreau', 'Nash', 'Oduya', 'Pruett', 'Rhodes', 'Simmons', 'Tran', 'Vega', 'Whitaker', 'Boudreaux', 'Cruz', 'Duarte', 'Flores', 'Grant', 'Haley'];
-const NICK = ['"Doc"', '"Sunshine"', '"Big Mike"', '"Tiny"', '"Coach"', '"Professor"', '"Sarge"', '"Pops"', '"Red"', '"Chief"', '"Boss"', '"Slim"'];
+import { TEMPER_KEYS } from './temper.js';
+const FIRST = ['Maria', 'James', 'Aaliyah', 'Luis', 'Keisha', 'Tom', 'Priya', 'Andre', 'Beth', 'Carlos', 'Denise', 'Eddie', 'Fatima', 'Greg', 'Hana', 'Isaiah', 'Jasmine', 'Kofi', 'Lena', 'Arturo', 'Nadia', 'Oscar', 'Paula', 'Quentin', 'Rita', 'Sergio', 'Tanya', 'Umar', 'Valerie', 'Wes', 'Ximena', 'Yusuf', 'Zoe', 'Brenda', 'Monique', 'Billy', 'Connie', 'Dwayne', 'Elena', 'Frankie', 'Gloria', 'Hank', 'Imani', 'Jorge', 'Kelly', 'Lamar', 'Mei', 'Nate', 'Odessa', 'Pedro', 'Rosalind', 'Shawn', 'Calvin', 'Vince', 'Dolores', 'Yolanda', 'Zeke', 'Bernice', 'Cody', 'Darnell', 'Esther', 'Fern', 'Gil', 'Iris', 'Javier', 'Kiara', 'Leroy', 'Marisol', 'Nina', 'Otis', 'Patty', 'Ramon', 'Wendell', 'Trey', 'Ursula', 'Viv', 'Rhonda', 'Abby', 'Bo', 'Cece', 'Duke', 'Ezra', 'Flo'];
+// no stranger shares a name with someone in the story (a random 'Pruett' next to Sgt. Pruitt reads like family)
+const LAST = ['Ashford', 'Brooks', 'Chen', 'Dawson', 'Estrada', 'Fields', 'Garcia', 'Hughes', 'Ivanova', 'Jackson', 'Kowalski', 'Lopez', 'Mitchell', 'Nguyen', 'Mensah', 'Patel', 'Quinn', 'Navarro', 'Santos', 'Thompson', 'Underwood', 'Vasquez', 'Washington', 'Young', 'Zimmerman', 'Bishop', 'Carver', 'Dunn', 'Ellis', 'Fontaine', 'Gutierrez', 'Holloway', 'Jenkins', 'Ito', 'LaRue', 'Ferreira', 'Lindqvist', 'Oduya', 'Pham', 'Rhodes', 'Simmons', 'Tran', 'Vega', 'Gallagher', 'Boudreaux', 'Cruz', 'Duarte', 'Flores', 'Grant', 'Haley'];
+const NICK = ['"Doc"', '"Sunshine"', '"Ace"', '"Tiny"', '"Coach"', '"Professor"', '"Sparky"', '"Lucky"', '"Red"', '"Chief"', '"Boss"', '"Slim"']; // nicknames that fit anyone (no "Big Mike" on a Paula)
 // outfits by role type: [shirt, pants, hat, extras]
 const KITS = {
   pol: () => ({ shirt: '#22355e', pants: '#1b2a4a', hat: 'cap', hatCol: '#16213d', patch: '#f5b800' }),
@@ -80,11 +82,12 @@ export function peopleFor(did, lot, need, used, lessons, info) {
   const roles = ROLES[lot.kind] || FALLBACK, out = [], R = seedRng('pc' + did + ':' + (lot.name || lot.kind) + ':' + lot.ox + ',' + lot.oy), pick = (a) => a[Math.floor(R() * a.length)];
   for (let i = 0; i < need; i++) {
     const role = roles[i % roles.length];
-    let name = ''; for (let k = 0; k < 30 && (!name || used.has(name)); k++) name = pick(FIRST) + ' ' + (R() < .12 ? pick(NICK) + ' ' : '') + pick(LAST);
+    // two strangers at the same place never share a family name (they'd read as relatives); checked against this place only
+    let name = ''; for (let k = 0; k < 30 && (!name || used.has(name) || out.some((o) => o.name.split(' ').pop() === name.split(' ').pop())); k++) name = pick(FIRST) + ' ' + (R() < .12 ? pick(NICK) + ' ' : '') + pick(LAST);
     used.add(name);
     const kit = KITS[role[2]] ? KITS[role[2]](pick) : KITS.casual(pick);
     out.push({ id: 'g:' + did + ':' + (lot.name || lot.kind) + ':' + lot.ox + ',' + lot.oy + ':' + i, d: did, name, role: role[0] + ' · ' + (lot.name || ''), icon: role[1], inside: !!role[3], kit, skin: pick(SKINS), hair: pick(HAIRS), glasses: R() < .2,
-      help: info != null && lessons.indexOf(info) >= 0 ? info : lessons[Math.floor(R() * lessons.length)], lines: role[4].concat(R() < .5 ? ['"Stop by anytime, cadet. We\'re always here."'] : []), gen: true });
+      help: info != null && lessons.indexOf(info) >= 0 ? info : lessons[Math.floor(R() * lessons.length)], lines: role[4].slice(), temper: TEMPER_KEYS[Math.floor(R() * TEMPER_KEYS.length)], gen: true }); // a temperament of their own (temper.js) instead of the same stock goodbye
   }
   return out;
 }

@@ -78,3 +78,51 @@ export const ANYONE = {
 
 import { NPCS2 } from './people2.js';
 NPCS2.forEach((n) => { if (!VOICES[n.id]) VOICES[n.id] = n.v; });
+
+// Everyone praises you their own way (owner's call, 2026-11-28: everyone is different in one way or another). Lines two
+// or more characters used to share ("That's right.") are taken out, and each person gets lines only they would say.
+const OWN = {
+  velvet: { p: ['Copy that, sugar. Clean as a whistle.'], r: ['There it is. I knew you\'d find the frequency.'] },
+  johnson: { p: ['Mm-hmm. Now that\'s how you cross a street.'], r: ['Okay, baby. You waited for my sign that time.'] },
+  tasha: { p: ['Correct. You\'d last a night in my ER.'], r: ['Second try. In the ER that\'s a long time. Don\'t make it a habit.'] },
+  delgado: { p: ['Ha. Mustard on the left, right answer on the right.'], r: ['See? Took you two bites, but you got it.'] },
+  dot: { p: ['Look at you, hon. Pie\'s on me. Kidding. Pie\'s on you.'], r: ['Took you a refill, hon, but you got there.'] },
+  marcus: { p: ['Yep, boom, right, okay, I gotta go.'], r: ['Okay, there, yes, that one. Gotta go.'] },
+  earl: { p: ['Yep. That\'s the noise I wanted to hear.'], r: ['There it is. Sometimes you gotta hit it twice.'] },
+  bobby: { p: ['Hooked it. First cast.'], r: ['Took a second cast, but you landed it.'] },
+  sam: { p: ['Right on. Tell your sergeant a firefighter said so.'], r: ['There you go. Second hose line hits the fire.'] },
+  carl: { p: ['Yep. Even at three in the morning, that\'s right.'], r: ['Got it. Took a lap, but you got it.'] },
+  okafor: { p: ['Exactly. Page and paragraph.'], r: ['There. You found it in the index.'] },
+  mo: { p: ['Exactly right. Like Baba used to say, no shortcuts.'], r: ['Okay, there. Pump two\'s slow too, but it gets there.'] },
+  alvarez: { p: ['Sustained. That\'s correct.'], r: ['On appeal, the cadet is correct.'] },
+  felix: { p: ['Correct. I\'d put my seal on that.'], r: ['Second signature\'s the one that counts. Correct.'] },
+  hal: { p: ['Aye, that\'s right. Steady as she goes.'], r: ['There. You found the channel.'] },
+  gerald: { p: ['Right. Load\'s balanced.'], r: ['There. Back it up and try again, that\'s how it works.'] },
+  walt: { p: ['That\'s right. Next stop, the right answer.'], r: ['There you go. Missed the stop, caught the next one.'] },
+  leon: { p: ['That\'s right. Clean as a hallway at six in the morning.'], r: ['Okay, there. Second coat always looks better.'] },
+  lewis: { p: ['That\'s right. Signed, sealed, delivered.'], r: ['Got there. Sometimes the mail\'s a day late. Still gets there.'] },
+  andy: { p: ['Good move. That\'s correct.'], r: ['Good recovery. That\'s how you win the endgame.'] },
+  sunny: { p: ['That\'s right. Fresh off the tree.'], r: ['There. Some fruit takes two seasons.'] },
+  nash: { p: ['That\'s right. That\'s not nothing.'], r: ['Two strikes, then a hit. That counts.'] },
+  eli: { p: ['That\'s right. Life jacket on, brain on.'], r: ['There. Paddle a little harder next time.'] },
+  toby: { p: ['Yep, delivered. Right address.'], r: ['There it is. Wrong porch first, but you found the house.'] },
+  tess: { p: ['That\'s right. Switch thrown, track clear.'], r: ['There. Backed it up and found the right track.'] },
+  hector: { p: ['That\'s right. Clean bead.'], r: ['There. Grind it down and weld it again. Better.'] },
+  ivy: { p: ['That\'s right, sweetheart. The bees would agree.'], r: ['There. The bees take two trips sometimes too.'] },
+  wanda: { p: ['Correct. Rare sighting: a right answer on the first try.'], r: ['There it is. Patience. That\'s birding.'] },
+  lou: { p: ['That\'s right. I\'d sign my name to it.'], r: ['Second inspection caught it. Good.'] },
+  nico: { p: ['Correct. Objection overruled.'], r: ['Overruled the first time, sustained the second.'] },
+  ada: { p: ['That\'s right. Filed under correct.'], r: ['There. It was on the bottom shelf.'] },
+  booker: { p: ['That\'s right, soldier. Cadet. Habit.'], r: ['Second try. Out there you might not get one. Remember it.'] },
+  miguel: { p: ['Yes, exactly. Amen to that.'], r: ['There. Grace is getting a second try.'] },
+  priya: { p: ['Yes, exactly. That\'s a five out of five.'], r: ['There. A three becomes a four with practice.'] },
+  moore: { p: ['Correct. The court will note it.'], r: ['Correct. Please rise. Just kidding. Correct.'] },
+  hattie: { p: ['That\'s correct. Next number, please.'], r: ['Correct. You\'re now number one in line.'] },
+  greer: { p: ['Correct. I\'ll put that in the record.'], r: ['Correct. Let the record show the second answer.'] },
+  cora: { p: ['Right! That gets you blue. Don\'t ask what blue is.'], r: ['There you go! Gold star sticker for you.'] },
+  bea: { p: ['Mm. Right. Like a good glaze.'], r: ['There you go. Second batch always comes out better.'] },
+  jamal: { p: ['That\'s right. Turn it up.'], r: ['There it is. Took two spins, but it hit.'] }
+};
+{ const norm = (s) => s.toLowerCase().replace(/[^a-z ]/g, '').trim(), count = new Map();
+  for (const id in VOICES) for (const k of ['p', 'r']) (VOICES[id][k] || []).forEach((l) => { const n = norm(l); count.set(n, (count.get(n) || 0) + 1); });
+  for (const id in OWN) { const v = VOICES[id]; if (!v) continue; for (const k of ['p', 'r']) v[k] = (OWN[id][k] || []).concat((v[k] || []).filter((l) => count.get(norm(l)) === 1)); } }

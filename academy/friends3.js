@@ -29,7 +29,7 @@ export const ARCS3 = {
   ] },
   leon: { title: 'Nineteen Years of Hallways', parts: [
     [['leon', 'My wife says the drawings have to go. Two thousand. I can\'t throw out a single one.'], ['leon', 'But what if I gave them back? To the kids. Most of them are grown now.'],
-      ['choice', [{ t: 'Suggest a show at the Central Library', set: 'leonLibrary', reply: [['leon', 'A show. Like a museum. For crayon drawings. ...You know, Mrs. Okafor would love that.']] }, { t: 'Offer to help him find the grown-up kids', reply: [['leon', 'I know every name. I just don\'t know where any of them went.']] }]]],
+      ['choice', [{ t: 'Suggest a show at the Central Library', set: 'leonLibrary', reply: [['leon', 'A show. Like a museum. For crayon drawings. ...You know, Ms. Okafor would love that.']] }, { t: 'Offer to help him find the grown-up kids', reply: [['leon', 'I know every name. I just don\'t know where any of them went.']] }]]],
     [['leon', 'I wrote the name on the back of every one. Every one. Even the ones that were just a scribble.'], ['narr', 'He hands you a drawing: a stick-figure police officer with arms down to the ground. On the back: "Danny R., grade 2, 2011."'],
       ['choice', [{ t: 'Offer to look up old classes in the school records with him', reply: [['leon', 'The office lets me in at night. I have the keys to everything. Don\'t tell anybody.']] }, { t: 'Suggest he post a note at Founders Plaza', reply: [['leon', 'A note at the plaza. Everybody walks through there eventually.']] }]]],
     [['leon', 'We\'re hanging them Saturday. I\'m nervous. It\'s just crayons. What if nobody comes?'], ['leon', 'What if they come and they don\'t remember me?'],
@@ -308,12 +308,12 @@ export const ARCS3 = {
   ] },
   felix: { title: 'Two Forms of ID', parts: [
     [['felix', 'An older man came in to sign a power of attorney. His nephew did all the talking. The man barely looked at the paper.'], ['felix', 'I didn\'t notarize it. I said come back when he can tell me what it is himself. The nephew was not happy.'],
-      ['choice', [{ t: 'Tell Felix he did the right thing, and ask for the man\'s name', set: 'felixName', reply: [['felix', 'Mr. Okafor. Lives on Bell Street. I wrote it down. I always write it down.']] }, { t: 'Explain he can report a suspected exploitation of an elder to the state hotline', set: 'felixHot', reply: [['felix', 'The abuse hotline handles that? Not just for kids? ...Okay. I\'m calling it right now.']] }]]],
-    [['narr', 'Adult protective services visits Mr. Okafor. The nephew had already drained one bank account. The power of attorney would have given him the house.'], ['felix', 'The house. He would\'ve lost the house. Over one stamp.']],
-    [['felix', 'Mr. Okafor came in today. By himself. He wants to sign a new power of attorney. His neighbor, Mrs. Chen. He picked her himself.'],
-      ['choice', [{ t: 'Suggest Felix read it to him line by line, just to be sure', set: 'felixRead', reply: [['narr', 'Felix reads every line out loud. Mr. Okafor nods, asks two questions and signs. Felix stamps it. It\'s the cleanest stamp he\'s ever made.']] }, { t: 'Suggest Mrs. Chen come in too, so everyone hears it together', reply: [['narr', 'Mrs. Chen comes in with a casserole. Mr. Okafor explains it himself, slowly. Felix stamps it.']] }]]],
+      ['choice', [{ t: 'Tell Felix he did the right thing, and ask for the man\'s name', set: 'felixName', reply: [['felix', 'Mr. Adeyemi. Lives on Bell Street. I wrote it down. I always write it down.']] }, { t: 'Explain he can report a suspected exploitation of an elder to the state hotline', set: 'felixHot', reply: [['felix', 'The abuse hotline handles that? Not just for kids? ...Okay. I\'m calling it right now.']] }]]],
+    [['narr', 'Adult protective services visits Mr. Adeyemi. The nephew had already drained one bank account. The power of attorney would have given him the house.'], ['felix', 'The house. He would\'ve lost the house. Over one stamp.']],
+    [['felix', 'Mr. Adeyemi came in today. By himself. He wants to sign a new power of attorney. His neighbor, Mrs. Chen. He picked her himself.'],
+      ['choice', [{ t: 'Suggest Felix read it to him line by line, just to be sure', set: 'felixRead', reply: [['narr', 'Felix reads every line out loud. Mr. Adeyemi nods, asks two questions and signs. Felix stamps it. It\'s the cleanest stamp he\'s ever made.']] }, { t: 'Suggest Mrs. Chen come in too, so everyone hears it together', reply: [['narr', 'Mrs. Chen comes in with a casserole. Mr. Adeyemi explains it himself, slowly. Felix stamps it.']] }]]],
     [['felix', 'The goldfish adoption family came back. The goldfish died. They wanted me to notarize the death certificate. I did it. Kids made it. It had a drawing.']],
-    [['narr', 'A small envelope at HQ, embossed with a notary seal. Inside: a card that says only THANK YOU, stamped, signed and witnessed.'], ['narr', '"Second best thing I ever put my seal on. Mr. Okafor kept his house. — F."'],
+    [['narr', 'A small envelope at HQ, embossed with a notary seal. Inside: a card that says only THANK YOU, stamped, signed and witnessed.'], ['narr', '"Second best thing I ever put my seal on. Mr. Adeyemi kept his house. — F."'],
       ['felix', 'You remember the people who sit in that chair. So do you. That\'s the whole job, isn\'t it.']]
   ] },
   ada: { title: 'The Unclaimed Box', parts: [
@@ -370,7 +370,7 @@ export const MEMORY3 = {
   alvarez: [['arc:alvarez', 'Mr. Webb sent me a picture. His whole group from the center, at their graduation. He wrote on the back: "For what came after."']],
   nico: [['arc:nico', 'I won my first motion today. Suppression hearing. Bad search. I thought of you. In a good way. Keep your searches clean, okay?']],
   greer: [['arc:greer', 'My husband and I finally read a transcript together. One of the funny ones. A man tried to sue his own parrot. We laughed for an hour.']],
-  felix: [['arc:felix', 'Mr. Okafor brought me a plant. He said a man who asks questions should have something alive in his shop. It\'s already dying. I\'m trying.']],
+  felix: [['arc:felix', 'Mr. Adeyemi brought me a plant. He said a man who asks questions should have something alive in his shop. It\'s already dying. I\'m trying.']],
   ada: [['arc:ada', 'Two more unclaimed names found their families this month. I type "claimed" slowly now. It\'s my favorite word in the archive.']],
   booker: [['arc:booker', 'Ellen\'s kids polished their great-grandfather\'s name on Memorial Day. The little one did it three times. I didn\'t stop her.']]
 };

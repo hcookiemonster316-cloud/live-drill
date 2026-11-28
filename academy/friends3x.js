@@ -326,7 +326,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The Spice Route truck, lunch lull. Priya has eleven small containers lined up on the counter, each one labeled with a date and a number."
+"Masala Wheels, lunch lull. Anjali has eleven small containers lined up on the counter, each one labeled with a date and a number."
 ]
 ],
 "add": [
@@ -340,7 +340,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Priya is on hold with a spice importer in Miami, the phone on speaker, hold music playing. She has a dish towel over her shoulder and flour on her forehead."
+"Anjali is on hold with a spice importer in Miami, the phone on speaker, hold music playing. She has a dish towel over her shoulder and flour on her forehead."
 ]
 ],
 "add": [
@@ -358,7 +358,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The lunch crowd is three deep at the truck window. Priya is cooking with one hand and dialing her father with the other."
+"The lunch crowd is three deep at the truck window. Anjali is cooking with one hand and dialing her father with the other."
 ]
 ],
 "add": [
@@ -394,7 +394,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The Spice Route truck has a new item on the board, written in chalk: AJJI'S DAL · ONLY ON THURSDAYS."
+"Masala Wheels has a new item on the board, written in chalk: AJJI'S DAL · ONLY ON THURSDAYS."
 ]
 ],
 "add": [
@@ -490,7 +490,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Sami's Gas, five a.m. The coffee is fresh and the egg salad is in wax paper. Across the street, a crew is putting up a giant sign that says FUEL KING."
+"the Fuel Depot, five a.m. The coffee is fresh and the egg salad is in wax paper. Across the street, a crew is putting up a giant sign that says FUEL KING."
 ]
 ],
 "add": [
@@ -504,7 +504,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Mo is sitting on an upside-down milk crate behind the station, doing math on the back of a receipt. The numbers are not good."
+"Sami is sitting on an upside-down milk crate behind the station, doing math on the back of a receipt. The numbers are not good."
 ]
 ],
 "add": [
@@ -518,13 +518,13 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The early crowd at Sami's: a bus driver, two nurses, a garbage truck crew. Mo knows every order before they say it."
+"The early crowd at Sami's: a bus driver, two nurses, a garbage truck crew. Sami knows every order before they say it."
 ]
 ],
 "add": [
 [
 "narr",
-"The teenager comes back the next morning at five. Mo hands him a coffee without asking. This time, he says thank you."
+"The teenager comes back the next morning at five. Sami hands him a coffee without asking. This time, he says thank you."
 ]
 ]
 },
@@ -542,7 +542,7 @@ export const ARCX3 = {
 ],
 [
 "narr",
-"At six, the Fuel King manager walks across the street in his company polo. He buys a coffee from Mo, pays full price, and doesn't say why. Mo gives him a second egg salad sandwich for free, on principle."
+"At six, the Fuel King manager walks across the street in his company polo. He buys a coffee from Sami, pays full price, and doesn't say why. Sami gives him a second egg salad sandwich for free, on principle."
 ]
 ]
 },
@@ -550,7 +550,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The sign goes up on a Sunday morning. Mo's mother comes, in her best scarf, and stands under it for a long time."
+"The sign goes up on a Sunday morning. Sami's mother comes, in her best scarf, and stands under it for a long time."
 ]
 ],
 "add": [
@@ -2200,7 +2200,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Felix's counter. His logbook is open to the page with Mr. Okafor's name and the note he wrote beside it: \"Did not sign. Nephew talking.\""
+"Felix's counter. His logbook is open to the page with Mr. Adeyemi's name and the note he wrote beside it: \"Did not sign. Nephew talking.\""
 ]
 ],
 "add": [
@@ -2222,7 +2222,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Mr. Okafor comes in alone, walking slow with a cane, in a pressed shirt. He nods at Felix like they're old friends."
+"Mr. Adeyemi comes in alone, walking slow with a cane, in a pressed shirt. He nods at Felix like they're old friends."
 ]
 ],
 "add": [
@@ -2254,13 +2254,13 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Quick Copy & Notary. The goldfish certificate and Mr. Okafor's thank-you card hang side by side behind the counter now."
+"Quick Copy & Notary. The goldfish certificate and Mr. Adeyemi's thank-you card hang side by side behind the counter now."
 ]
 ],
 "add": [
 [
 "felix",
-"Mr. Okafor comes in every Friday now, just to say hello. He brings Mrs. Chen. She brings food. I'm gaining weight."
+"Mr. Adeyemi comes in every Friday now, just to say hello. He brings Mrs. Chen. She brings food. I'm gaining weight."
 ]
 ]
 }

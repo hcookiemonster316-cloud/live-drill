@@ -48,7 +48,7 @@ export const THREADS = {
   plates: { title: 'Plates That Don\'t Match', d: 0, icon: '🚗',
     beats: [
       ['Dispatch', 'Central units: gas drive-off at the Harbor station. Plate comes back to a minivan. The car was a gray sedan.'],
-      ['phone:Mo', 'It\'s Mo, from Sami\'s. A gray sedan pumped and ran last night. Plate says minivan. That\'s the second time. My father would have run after him. I didn\'t.'],
+      ['phone:Sami', 'It\'s Sami, from the Fuel Depot. A gray sedan pumped and ran last night. Plate says minivan. That\'s the second time. My father would have run after him. I didn\'t.'],
       ['Dispatch', 'Records says the plates on the gas drive-offs, the burglary at the pharmacy and the hit-and-run on Elm were all stolen off cars at the same long-term lot. One car, swapping plates.'],
     ],
     twist: 'The drive-offs, the pharmacy burglary and the hit-and-run were one car with stolen plates.',

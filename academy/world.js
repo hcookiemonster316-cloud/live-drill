@@ -142,7 +142,10 @@ function genEntry(zone, theme, R, used, bx, by) {
   if (kind === 'marina' && bx !== NB - 2) kind = 'park'; // only the blocks across the road from the water get a marina
   const uniq = (fn) => { let n = ''; for (let k = 0; k < 20 && (!n || used.has(n)); k++) n = fn(); used.add(n); return n; };
   const biz = (k) => { const n = uniq(() => pick(OWN) + '’s ' + pick(NOUN[k] || ['Shop'])); return [k, n, SIGNS[k] || n.split(' ').pop().toUpperCase().slice(0, 9)]; };
-  if (kind === 'strip') { const pool = zone === 'waterfront' ? ['cafe', 'shop', 'pizza', 'bait'] : zone === 'core' ? STRIPMIX.downtown : STRIPMIX[theme] || STRIPMIX.downtown; return { strip: [0, 1, 2, 3].map(() => biz(pick(pool))) }; }
+  if (kind === 'strip') { const pool = (zone === 'waterfront' ? ['cafe', 'shop', 'pizza', 'bait'] : zone === 'core' ? STRIPMIX.downtown : STRIPMIX[theme] || STRIPMIX.downtown).slice(), four = [];
+    // four different shops in a strip (three nail salons side by side made no sense); a kind the district already has twice is skipped while there are others
+    for (let k = 0; k < 4; k++) { const fresh = pool.filter((x) => four.indexOf(x) < 0), less = fresh.filter((x) => (used.kinds && used.kinds[x] || 0) < 2), from = less.length ? less : fresh.length ? fresh : pool; const kk = pick(from); four.push(kk); used.kinds = used.kinds || {}; used.kinds[kk] = (used.kinds[kk] || 0) + 1; }
+    return { strip: four.map((kk) => biz(kk)) }; }
   if (NOUN[kind]) return biz(kind);
   const named = {
     houses: () => uniq(() => pick(TREE) + ' ' + pick(STREET)), farm: () => uniq(() => pick(OWN).replace(/^Big |^Mama /, '') + ' Family ' + pick(['Farm', 'Groves', 'Ranch', 'Nursery'])), woods: () => uniq(() => pick(TREE) + ' ' + pick(['Woods', 'Hammock', 'Preserve', 'Pines'])), apartments: () => uniq(() => pick(TREE) + ' ' + pick(['Apartments', 'Gardens', 'Towers', 'Commons', 'Village'])),
