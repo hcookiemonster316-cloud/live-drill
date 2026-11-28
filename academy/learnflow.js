@@ -55,7 +55,7 @@ export function installLearnFlow(H) {
     const d = H.W().did, coord = Math.random() < .5, weak = L.weakest(S, d), m = L.mastery(S, weak), lname = L.lessonName(weak).replace(/^[\d.]+:?\s*/, '');
     let qs = L.pickFacts(S, coord ? [weak] : H.DISTRICTS[d].lessons, coord ? 2 : 1, { wide: true }); if (!qs.length) return;
     // out on patrol a check is usually a call you have to make on the spot, not a quiz
-    if (H.actify) qs = H.actify(qs); if (H.formatQ && !qs.some((q) => q.act) && Math.random() < .35) { const f = H.formatQ(qs[0].les); if (f) qs = [f].concat(qs.slice(1)); }
+    if (H.actify) qs = H.actify(qs); if (H.formatQ && !qs.some((q) => q.act) && !(qs[0].fid && !(S.facts || {})[qs[0].fid]) && Math.random() < .35) { const f = H.formatQ(qs[0].les); if (f) qs = [f].concat(qs.slice(1)); }
     let sp, open; const acts = qs.some((q) => q.act);
     // a decision is a scenario Reid walks you through, not something a passer-by asks
     if (acts) { sp = COORD; open = [[sp, rnd(['Reid here. Quick scenario for you. Picture it.', 'It\'s Reid. This happened to a cadet last week. Tell me what you do.', 'Reid from training. Real situation. Your call.', 'Hey, it\'s Reid. Walk me through this one.'])]]; }

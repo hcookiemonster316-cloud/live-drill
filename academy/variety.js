@@ -317,7 +317,7 @@ export function installVariety(H) {
   const driveOver = (d) => Object.assign(d, { stem: 'On the drive over: ' + d.stem.charAt(0).toLowerCase() + d.stem.slice(1) });
   function actify(qs, share, scene) {
     if (!qs || !qs.length) return qs; const seen = new Set(), fids = new Set(qs.map((q) => q && q.fid)), sh = share == null ? .67 : share;
-    return qs.map((q) => { if (!q || q.act) return q; const own = decisionsFor(factText(q.fid)).length > 0; if (Math.random() > (own ? Math.max(sh, .85) : sh)) return q; const d = decisionQ(q.les, seen, factText(q.fid)); if (!d || (d.fid && fids.has(d.fid) && d.fid !== q.fid)) return q;
+    return qs.map((q) => { if (!q || q.act) return q; const own = decisionsFor(factText(q.fid)).length > 0; if (Math.random() > (own ? Math.max(sh, .85) : sh)) return q; const d = decisionQ(q.les, seen, factText(q.fid)); if (!d || (d.fid && fids.has(d.fid) && d.fid !== q.fid)) return q; if (q.fid && !(S.facts || {})[q.fid] && d.fid !== q.fid) return q; /* a fact you still need is never swapped for a scenario about a different one */
       if (scene && !sceneFit(d)) return q; if (scene && d.les != null && d.les >= 1) driveOver(d); seen.add(d.stem); fids.add(d.fid); return d; });
   }
   const PHON = { A: 'Alpha', B: 'Bravo', C: 'Charlie', D: 'Delta', E: 'Echo', F: 'Foxtrot', G: 'Golf', H: 'Hotel', I: 'India', J: 'Juliet', K: 'Kilo', L: 'Lima', M: 'Mike', N: 'November', O: 'Oscar', P: 'Papa', Q: 'Quebec', R: 'Romeo', S: 'Sierra', T: 'Tango', U: 'Uniform', V: 'Victor', W: 'Whiskey', X: 'X-ray', Y: 'Yankee', Z: 'Zulu' };
@@ -354,7 +354,7 @@ export function installVariety(H) {
     if (ORDERS.some((x) => x[0] === les)) f.push(() => orderQ(les));
     if (!f.length) return null; const q = rnd(f)(); return q && q.opts.length >= 3 ? q : null;
   }
-  function mixQs(les, qs, scene) { qs = actify(qs, null, scene); if (!qs.length || qs.some((q) => q.act) || Math.random() > .45) return qs; const q = formatQ(les, scene); if (!q) return qs; const out = qs.slice(); out[Math.random() * out.length | 0] = q; return out; }
+  function mixQs(les, qs, scene) { qs = actify(qs, null, scene); if (!qs.length || qs.some((q) => q.act) || Math.random() > .45) return qs; const slots = qs.map((x, i) => i).filter((i) => !qs[i].fid || (S.facts || {})[qs[i].fid]); if (!slots.length) return qs; const q = formatQ(les, scene); if (!q) return qs; const out = qs.slice(); out[slots[Math.random() * slots.length | 0]] = q; return out; } // only a fact you already have gives up its slot
 
   // ---------- mini-games ----------
   let ov = null;

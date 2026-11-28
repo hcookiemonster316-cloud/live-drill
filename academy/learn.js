@@ -134,8 +134,13 @@ export function pickFacts(S, lessons, n, opts) {
   const list = factList(lessons);
   take(fresh(list.filter((f) => !seen[f.id])));
   take(byRel(shuffle(list.filter((f) => !done[f.id] && !seen[f.id])))); // then the ones saved for study runs, before anything repeats
-  take(dueReviews(S, lessons));
+  // owner's call (2026-11-28): facts not yet checked off come before reviews of ones you already have, so the last fact
+  // a district needs isn't held up behind them
   take(fresh(list));
+  // a fact you still need beats a review or going wide, even if it was handed out a moment ago (the recent-facts guard
+  // kept the district's last missing fact away for a dozen checks)
+  if (out.length < n) for (const f of fresh(list)) { if (out.length >= n) break; if (out.includes(f)) continue; used.add(f.id); out.push(f); }
+  take(dueReviews(S, lessons));
   if (out.length < n && !opts.exam && opts.wide !== false) take(fresh(FACTS));
   if (out.length < n) take(shuffle(factList(lessons)).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)));
   out.forEach((f) => { OUT_NOW.push(f.id); if (OUT_NOW.length > 12) OUT_NOW.shift(); });
@@ -175,5 +180,5 @@ export function mastery(S, les) { const L = S.log[les] || []; const pct = L.leng
 export function districtMastery(S, did) { const ls = DISTRICTS[did].lessons, m = ls.map((l) => Object.assign(mastery(S, l), { facts: factProgress(S, [l]) })), fp = factProgress(S, ls); return { lessons: m, done: m.filter((x) => x.done).length, total: ls.length, facts: fp, ready: fp.total > 0 && fp.done >= fp.total, pct: fp.total ? fp.done / fp.total : 0 }; }
 // lesson the next call should teach: the weakest one in the district
 // a lesson with a missed fact due for review comes first, so review arrives as the next call over the radio
-export function weakest(S, did) { const ls = DISTRICTS[did].lessons.slice(), due = (l) => (dueReviews(S, [l]).length ? 0 : 1); return shuffle(ls).sort((a, b) => { const A = mastery(S, a), B = mastery(S, b); return (due(a) - due(b)) || (A.done - B.done) || (A.n - B.n) || (A.pct - B.pct); })[0]; }
+export function weakest(S, did) { const ls = DISTRICTS[did].lessons.slice(), due = (l) => (dueReviews(S, [l]).length ? 0 : 1), open = (l) => { const p = factProgress(S, [l]); return p.done < p.total ? 0 : 1; }; return shuffle(ls).sort((a, b) => { const A = mastery(S, a), B = mastery(S, b); return (open(a) - open(b)) || (due(a) - due(b)) || (A.done - B.done) || (A.n - B.n) || (A.pct - B.pct); })[0]; }
 export function isRight(q, ans) { return q.multi ? (Array.isArray(ans) && ans.length === q.c.length && ans.every((k) => q.c.indexOf(k) >= 0)) : ans === q.c; }
