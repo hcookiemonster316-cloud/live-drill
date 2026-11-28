@@ -248,7 +248,7 @@ const roadRoute = (c, x, y) => astar(c.x, c.y, x, y, roadPass, false, laneMove) 
 // the hour on the shift clock drives daylight, shadows and lit windows (midshift goes from day into night)
 let ATTRACT = false, attractHour = 21.4;
 const hourNow = () => (ATTRACT ? attractHour : (shiftOf().start + clock / 60) % 24);
-const isNight = (h) => h >= 18.75 || h < 6;
+const isNight = (h) => h >= 18 || h < 6; // windows come on with the streetlights at dusk (they waited until 1845, under a sky already going dark)
 function sunFor(h) { return isNight(h) ? { len: 0, a: 0 } : { len: Math.round(18 + Math.abs(h - 12.5) * 6), a: .2 }; }
 let SUN = null, SPR_LIT = 1, lampT = 0;
 // building sprites are drawn the first time they come on screen and dropped again when long unseen
@@ -278,7 +278,7 @@ function sprAsk(s) { if (!SPRW || s.pending || SPRJ.size > 6) return; const id =
 function trimSprites() { const t = performance.now(); let n = 0, recent = 0; for (let i = 0; i < SPR.length; i++) { const s = SPR[i]; if (!s.canvas) continue; n++; if (t - s.used < 1000) recent++; } const cap = Math.max(recent + 12, Math.round(120 / Math.max(1, RES * RES * .6))); if (n < cap + 20) return; SPR.filter((s) => s.canvas && t - s.used >= 1000).sort((a, b) => a.used - b.used).slice(0, n - cap).forEach((s) => { if (s.canvas && s.canvas.close) s.canvas.close(); s.canvas = null; s.lights = []; }); }
 // street lights come on one by one at dusk and go off one by one at dawn; each has its own photocell
 let specDark = false; // a blackout special shift: every streetlight is out (special.js)
-function lampsUpdate(h) { if (!W || !W.props) return; if (h == null) h = hourNow(); W.props.forEach((p) => { if (p.t !== 'lamp') return; const k = ((p.x * 7.13 + p.y * 3.71) % 1 + 1) % 1; p.on = inside ? true : specDark ? false : (h >= 18.1 + k * .9 || h < 5.7 + k * .7); }); }
+function lampsUpdate(h) { if (!W || !W.props) return; if (h == null) h = hourNow(); W.props.forEach((p) => { if (p.t !== 'lamp') return; const k = ((p.x * 7.13 + p.y * 3.71) % 1 + 1) % 1; p.on = inside ? true : specDark ? false : (h >= 17.55 + k * .6 || h < 5.7 + k * .7); }); }
 function focus() { return ATTRACT || !P ? unIso(cam.x, cam.y) : [P.x, P.y]; }
 // ground chunks around the camera
 // The street is composed once into a screen-sized buffer (plus a margin) and copied to the screen in one pixel-exact
@@ -415,7 +415,7 @@ function load(did) {
   if (same && SPR0.length === SPR.length) SPR.forEach((s, i) => { const o = SPR0[i], a = o.b, b = s.b; if (o.canvas && !o.pending && o.res === RES && a.x === b.x && a.y === b.y && a.w === b.w && a.d === b.d && a.h === b.h) { s.canvas = o.canvas; s.x = o.x; s.y = o.y; s.lights = o.lights; s.res = o.res; s.stale = 1; } }); sprHour = Math.floor(hourNow()); setTimeout(prebuildSoon, 4000);
   P.x = W.spawn[0] + .5; P.y = W.spawn[1] + .5; P.path = []; P.inCar = false;
   pcar = W.carSpot ? { x: W.carSpot[0], y: W.carSpot[1], dir: 0, bar: false } : null; setTimeout(() => { LIFE.setup(); OFF.setup(); ACAD.setup(); EVT.setup(); }, 0);
-  const h0 = hourNow(), busy = isNight(h0) ? (h0 >= 18.75 && h0 < 22 ? .6 : .38) : 1;
+  const h0 = hourNow(), busy = isNight(h0) ? (h0 >= 18 && h0 < 22 ? .6 : .38) : 1;
   const ck = CLOCK.traffic(did, h0), cp = CLOCK.people(did, h0); RHY = { busy, did };
   peds = []; for (let i = 0; i < Math.round(30 * busy * cp); i++) peds.push(newPed());
   traffic = []; for (let i = 0; i < Math.round(11 * busy * ck) + 2; i++) traffic.push(newCar());
@@ -600,8 +600,11 @@ const dnight = () => DNIGHT[W ? W.did : 0] || DNIGHT[0];
 function darkness() {
   if (inside) return { a: 0, tint: null };
   const h = hourNow(), D = dnight();
-  if (h >= 7 && h < 17.5) return { a: 0, tint: null };
-  if (h >= 17.5 && h < 20) { const k = (h - 17.5) / 2.5; return { a: k * .72, tint: k < .5 ? 'rgba(' + D.dusk + ',' + (.18 * (1 - k * 2)) + ')' : null, col: D.col }; }
+  // golden hour, then dusk that reads as dusk the minute the night shift starts: the dark eases in fast and the warm
+  // light lingers on into blue hour instead of the city sitting at noon until 1830
+  if (h >= 7 && h < 16.75) return { a: 0, tint: null };
+  if (h >= 16.75 && h < 17.5) { const k = (h - 16.75) / .75; return { a: 0, tint: 'rgba(' + D.dusk + ',' + (.16 * k).toFixed(3) + ')', col: D.col }; }
+  if (h >= 17.5 && h < 20) { const k = (h - 17.5) / 2.5, e = 1 - (1 - k) * (1 - k); return { a: e * .74, tint: k < .7 ? 'rgba(' + D.dusk + ',' + (.16 * (1 - k / .7)).toFixed(3) + ')' : null, col: D.col }; }
   if (h >= 5 && h < 7) { const k = (h - 5) / 2; return { a: .74 * (1 - k), tint: k > .3 ? 'rgba(' + D.dawn + ',' + (.12 * k) + ')' : null, col: D.col }; }
   return { a: .74, tint: null, col: D.col };
 }
@@ -680,7 +683,7 @@ function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LB
   const NEAR_N = cw < 700 ? 10 : 18; // cw is innerWidth cached on resize: reading innerWidth here forced a layout flush every frame
   Object.keys(others).forEach((k) => { const o = others[k]; if ((o.n == null ? -1 : o.n) !== (inside ? inside.idx : -1)) return; const [sx, sy] = iso(o.rx, o.ry); if (!vis(sx, sy)) return; list.push({ d: o.rx + o.ry, f: () => { const ou = unitOf(o.u); if (o.v) vehicle(ctx, sx, sy, o.d || 0, o.v === 2 ? { kind: 'boat' } : ou.ride, now, NIGHT, o.st === 'call'); else { const ck = (o.f || '') + '|' + o.u; if (o._ck !== ck) { const tk = String(o.f || 'ostd').split(','), of = (tk.find((t) => /^o(std|pt|unit)$/.test(t)) || 'ostd').slice(1), lk = looks(tk); o._ck = ck; o._kit = kitWith(kitOf(of, o.u), o.f ? lk : {}); o._fl = Object.assign({}, outfitLook(of), lk); o._po = Object.assign({ kit: o._kit, s: 1 }, lookOfToken(tk) || {}); } /* they look like the cadet they made */
       const po = o._po; po.moving = o.moving; po.face = o.face || 1; po.back = o.back; po.stride = o.stride; po.skin = o.skin; if (o._sk !== o.skin || o._pkc !== ck) { o._sk = o.skin; o._pkc = ck; o._pk = 'o' + ck + (o.skin || ''); } personFast(ctx, sx, sy, po, now, o._pk, OCOUNT > 20); if (o.u === 'k9') dogFast(ctx, sx - 14, sy + 6, 1, o.moving, now); if (cam.z > .6 || DRAWN_OTHERS < 25) flair(o._fl, sx, sy, now, 1); } const mate = S.squad && o.g === S.squad.code; if (mate) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 15, 7.5, 0, 0, Math.PI * 2); ctx.stroke(); } if (mate || o.nearRank < NEAR_N) { if (!o._lt || now > o._ltAt) { o._ltAt = now + 500; o._lt = (sprout(o) ? '🌱 ' : '') + (o.k ? '[' + o.k + '] ' : '') + ou.icon + ' ' + o.c + (o.sh && o.sh !== S.shift ? ' · ' + ({ day: 'Day', mid: 'Mid', night: 'Night' }[o.sh] || '') : ''); } label(sx, sy - (o.v ? 40 : 50), o._lt, '#9cc3ff'); } if (!(mate || o.nearRank < 8)) { /* bubbles only for the closest few */ } else if (o.say && performance.now() - o.sayAt < 7000) speech(sx, sy - (o.v ? 52 : 68), o.say.length > 34 ? o.say.slice(0, 32) + '…' : o.say); else if (o.q && now - o.qAt < 6000) speech(sx, sy - (o.v ? 52 : 68), QUICK[o.q.k] || ''); } }); });
-  if (!ATTRACT && !RIDING) { const [sx, sy] = iso(P.x, P.y); if (ME_SAY && now < ME_SAY.until && !CUT) { const ms = ME_SAY; list.push({ d: P.x + P.y + .02, f: () => speech(sx, sy - (P.inCar ? 46 : 60), ms.t) }); } list.push({ d: P.x + P.y, f: () => { if (P.boat) vehicle(ctx, sx, sy, P.dir, { kind: 'boat' }, now, NIGHT, call && call.accepted); else if (P.inCar && RIDE() !== 'car') rideArt(ctx, sx, sy, P.dir || 0, RIDE(), now, !!(P.path && P.path.length), riderFn(now), (call && call.accepted) || STOPLIGHTS); else if (P.inCar) { FEEL.wetLights(ctx, sx, sy, now); const rl = FEEL.rollIn(ctx, sx, sy), dip = P.pitch || 0; if (dip) { ctx.save(); const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][P.dir & 3]; ctx.translate(sx, sy); ctx.rotate(dip * .035 * (f[0] > 0 ? 1 : -1)); ctx.translate(-sx, -sy + Math.abs(dip) * .8); } vehicle(ctx, sx, sy, P.dir, rankLvl() >= 4 ? myCruiser() : LIFE.ride(U().ride), now, NIGHT, (call && call.accepted) || STOPLIGHTS); if (dip) ctx.restore(); if (rl) ctx.restore(); } else { /* your officer goes through the same cached, finished sprite pipeline as everyone else (ink, rim light, breathing) */ const { b: mb, rk, kk } = meLook(now); { const mic = now < MICT && !scene; personFast(ctx, sx, sy, { ent: P, kit: mb.kit, me: true, sex: mb.sex, hst: mb.hst, hair: mb.hair, beard: mb.beard, ph: mb.ph, shirt: mb.shirt, pants: mb.pants, top: mb.top, shorts: mb.shorts, acc: mb.acc, moving: P.moving, face: P.face, back: P.back, stride: P.stride, glance: false, skin: mb.skin, s: 1.08, rank: rk, mic, pet: S.unit === 'k9', gest: now < ACTP.until && !P.moving ? ACTP.g : undefined }, now, mic ? kk + '|mic' : kk, false); } } } }); }
+  if (!ATTRACT && !RIDING) { const [sx, sy] = iso(P.x, P.y); if (ME_SAY && now < ME_SAY.until && !CUT) { const ms = ME_SAY; list.push({ d: 1e9, f: () => speech(sx, sy - (P.inCar ? 84 : 96), ms.t) }); } /* the cadet's line sits above any pin or label on the same spot, drawn last */ list.push({ d: P.x + P.y, f: () => { if (P.boat) vehicle(ctx, sx, sy, P.dir, { kind: 'boat' }, now, NIGHT, call && call.accepted); else if (P.inCar && RIDE() !== 'car') rideArt(ctx, sx, sy, P.dir || 0, RIDE(), now, !!(P.path && P.path.length), riderFn(now), (call && call.accepted) || STOPLIGHTS); else if (P.inCar) { FEEL.wetLights(ctx, sx, sy, now); const rl = FEEL.rollIn(ctx, sx, sy), dip = P.pitch || 0; if (dip) { ctx.save(); const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][P.dir & 3]; ctx.translate(sx, sy); ctx.rotate(dip * .035 * (f[0] > 0 ? 1 : -1)); ctx.translate(-sx, -sy + Math.abs(dip) * .8); } vehicle(ctx, sx, sy, P.dir, rankLvl() >= 4 ? myCruiser() : LIFE.ride(U().ride), now, NIGHT, (call && call.accepted) || STOPLIGHTS); if (dip) ctx.restore(); if (rl) ctx.restore(); } else { /* your officer goes through the same cached, finished sprite pipeline as everyone else (ink, rim light, breathing) */ const { b: mb, rk, kk } = meLook(now); { const mic = now < MICT && !scene; personFast(ctx, sx, sy, { ent: P, kit: mb.kit, me: true, sex: mb.sex, hst: mb.hst, hair: mb.hair, beard: mb.beard, ph: mb.ph, shirt: mb.shirt, pants: mb.pants, top: mb.top, shorts: mb.shorts, acc: mb.acc, moving: P.moving, face: P.face, back: P.back, stride: P.stride, glance: false, skin: mb.skin, s: 1.08, rank: rk, mic, pet: S.unit === 'k9', gest: now < ACTP.until && !P.moving ? ACTP.g : undefined }, now, mic ? kk + '|mic' : kk, false); } } } }); }
   liveDraw(list, vis, now); if (!ATTRACT) storyCast(list, vis, now);
   ambienceGround(); vfxGround(now, vis); if (!ATTRACT) trailDraw(now);
   const pr2 = PROBE ? performance.now() : 0;
@@ -716,7 +719,7 @@ function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LB
     gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, glc.width, glc.height); gx.globalCompositeOperation = 'lighter'; let glowN = 0;
     const glow = (ix, iy, r, col) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, rr = r * z * s; if (x < -rr || y < -rr || x > glc.width + rr || y > glc.height + rr) return; glowN++; gx.drawImage(radSprite(col), x - rr, y - rr, rr * 2, rr * 2); };
     VL.forEach((p) => { if (p.t !== 'lights') return; const q = isoC(p); ['rgba(245,184,0,.5)', 'rgba(239,68,68,.45)', 'rgba(34,197,94,.45)', 'rgba(59,130,246,.45)', 'rgba(244,114,182,.45)'].forEach((c, k) => { const u = (k * 1.5 + 1) / 8; glow(q[0] - 14 + 28 * u, q[1] - 37 + 22 * u * (1 - u), 9, c); }); glow(q[0], q[1] - 30, 40, 'rgba(255,214,140,.14)'); });
-    { const LM = dnight().lamp, c1 = 'rgba(' + LM + ',.55)', c2 = 'rgba(' + LM + ',.12)', c3 = 'rgba(' + LM + ',.10)'; VL.forEach((p) => { if (p.t === 'lamp' && p.on) { const q = isoC(p), ix = q[0], iy = q[1]; glow(ix + 10, iy - 37, 18, c1); glow(ix + 10, iy - 37, 46, c2); glow(ix + 10, iy - 2, 40, c3); } }); }
+    { const LS = lampGlowSpr(dnight().lamp), gw = 104 * z * s, gh = 112 * z * s; VL.forEach((p) => { if (p.t === 'lamp' && p.on) { const q = isoC(p), x = ((q[0] + 10) * z + tx) * s - gw / 2, y = ((q[1] - 37) * z + ty) * s - 46 * z * s; if (x > glc.width || y > glc.height || x + gw < 0 || y + gh < 0) return; glowN++; gx.drawImage(LS, x, y, gw, gh); } }); } // one stamp per lamp: the head, its halo and the pool it throws on the pavement (three radial stamps before)
     if (FX.rain && !inside) { const glowE = (ix, iy, rx, ry, col) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, w = rx * z * s, h = ry * z * s; if (x < -w || y < -h || x > glc.width + w || y > glc.height + h) return; glowN++; gx.drawImage(radSprite(col), x - w, y - h * .2, w * 2, h * 2); };
       { const c4 = 'rgba(' + dnight().lamp + ',.22)'; VL.forEach((p) => { if (p.t === 'lamp' && p.on) { const q = isoC(p); glowE(q[0] + 10, q[1] + 4, 9, 26, c4); } }); } }
     // lit windows and signs spill a little warm light; cars show headlights and taillights
@@ -2109,6 +2112,9 @@ function trackerList() {
   SIDE.filter((q) => q.d !== W.did && sideLive(q)).forEach((q) => add(true, q, false));
   return out;
 }
+// the facts line, read at a glance: a count, a thin bar, and only the very next thing it opens (it was a sentence)
+function qtFacts(nl) { const nx = [[nl.nextCase, 'case'], [nl.nextNpc, 'new face']].filter((x) => x[0] != null).sort((a, b) => a[0] - b[0])[0];
+  return '<div class="qtFacts"><span>🧠 <b>' + nl.have + '</b>/' + nl.total + ' facts</span><u style="--p:' + Math.round(100 * nl.have / Math.max(1, nl.total)) + '%"></u>' + (nx ? '<em>' + nx[1] + ' at ' + nx[0] + '</em>' : '') + '</div>'; }
 function trackerHud(dt) {
   const el = $('qTrack'); if (!el) return; trkT -= dt; if (trkT > 0) return; trkT = .4;
   if (ATTRACT || scene) { el.hidden = true; return; }
@@ -2120,7 +2126,7 @@ function trackerHud(dt) {
   if (el.dataset.k !== key) {
     el.dataset.k = key; el.classList.toggle('min', !!mini);
     const rows = list.slice(0, 4).map((r) => { const st = r.q.steps[r.i]; return '<div class="qtRow' + (r.cur ? ' cur' : '') + (r.side ? ' side' : '') + '" data-qt="' + r.track + '"><i>' + (r.side ? '📁' : '★') + '</i><div><small>' + (r.side ? 'Side case' : 'Main · Ch. ' + (r.q.d + 1)) + (r.here ? '' : ' · ' + esc(DISTRICTS[r.q.d].name)) + '</small><b>' + esc(r.q.title) + '</b><p>' + esc(st ? st.goal : '') + '</p><span class="qtPips">' + r.q.steps.map((x, k) => '<u class="' + (k < r.i ? 'ok' : k === r.i ? 'now' : '') + '"></u>').join('') + '</span></div>' + (r.cur ? '<button type="button" class="qtGo" title="Guide me there">🧭<em id="qtD"></em></button>' : '') + '</div>'; }).join('');
-    el.innerHTML = '<button type="button" class="qtHead" id="qtTog"><span>📋 Cases</span><b>' + list.length + (avail ? ' <em>+' + avail + ' new</em>' : '') + '</b><i>' + (mini ? '▸' : '▾') + '</i></button>' + (mini ? '' : rows + (list.length > 4 ? '<div class="qtMore">+' + (list.length - 4) + ' more in your Field Journal</div>' : '') + (avail ? '<div class="qtNew">' + avail + ' new case' + (avail > 1 ? 's' : '') + ' in ' + esc(W.D.name) + '. Look for the blue <b>!</b></div>' : '') + (nlTxt ? '<div class="qtFacts">🧠 ' + nl.have + ' of ' + nl.total + ' facts here. ' + esc(nlTxt.charAt(0).toUpperCase() + nlTxt.slice(1)) + '.</div>' : ''));
+    el.innerHTML = '<button type="button" class="qtHead" id="qtTog"><span>📋 Cases</span><b>' + list.length + (avail ? ' <em>+' + avail + ' new</em>' : '') + '</b><i>' + (mini ? '▸' : '▾') + '</i></button>' + (mini ? '' : rows + (list.length > 4 ? '<div class="qtMore">+' + (list.length - 4) + ' more in your Field Journal</div>' : '') + (avail ? '<div class="qtNew">' + avail + ' new case' + (avail > 1 ? 's' : '') + ' in ' + esc(W.D.name) + '. Look for the blue <b>!</b></div>' : '') + (nlTxt ? qtFacts(nl) : ''));
     $('qtTog').onclick = (e) => { e.stopPropagation(); S.cfg.trackMin = !mini; saveS(); trkT = 0; el.dataset.k = ''; };
     el.querySelectorAll('[data-qt]').forEach((rw) => rw.onclick = (e) => { if (e.target.closest('.qtGo')) return; S.track = rw.dataset.qt; saveS(); beep(660, .06, 'triangle', .04); objectiveFlash(); TRAIL.t = 0; trkT = 0; });
     const go = el.querySelector('.qtGo'); if (go) go.onclick = (e) => { e.stopPropagation(); const tg = stepTarget(); if (!tg) return; if (tg.exit && inside) { exitBuilding(); return; } goTo(tg.x, tg.y); beep(880, .06, 'triangle', .04); };
@@ -2321,6 +2327,16 @@ function grade(dk) { // screen-space color grade by time of day
       sg.addColorStop(0, 'rgba(255,236,190,' + (FX.rain ? .04 : .14) + ')'); sg.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); });
     ctx.globalCompositeOperation = 'screen'; ctx.drawImage(bl, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
   }
+  // golden hour: the sun drops to the left edge and lays a low amber glow across the city (it was a flat afternoon right
+  // up to dark). Painted once per screen size and faded in with the hour, so it costs one copy.
+  const gk = h >= 15.5 && h < 18.5 ? (h < 17.25 ? (h - 15.5) / 1.75 : 1 - (h - 17.25) / 1.25) : 0;
+  if (gk > .02) { const gd = DNIGHT[W.did] || DNIGHT[0], gl2 = gradeLayer('gh' + gd.dusk + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => { const R = Math.max(W0, H0), sg = g.createRadialGradient(-W0 * .08, H0 * .3, 0, -W0 * .08, H0 * .3, R * 1.05);
+      sg.addColorStop(0, 'rgba(' + gd.dusk + ',' + (FX.rain ? .08 : .28) + ')'); sg.addColorStop(.45, 'rgba(' + gd.dusk + ',' + (FX.rain ? .04 : .12) + ')'); sg.addColorStop(1, 'rgba(' + gd.dusk + ',0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); });
+    ctx.globalAlpha = Math.min(1, gk); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(gl2, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  // a lens vignette, as on the title cards: the eye settles in the middle of the frame where the player is. Deeper at
+  // night and in storms; one cached layer stamped at the hour's strength.
+  const vk = (night ? .42 : h >= 17.5 && h < 19.5 ? .3 : .17) + (FX.storm ? .1 : 0);
+  ctx.globalAlpha = vk; ctx.drawImage(gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => { const R = Math.hypot(W0, H0) / 2, vg = g.createRadialGradient(W0 / 2, H0 * .54, R * .42, W0 / 2, H0 * .54, R); vg.addColorStop(0, 'rgba(6,9,22,0)'); vg.addColorStop(.6, 'rgba(6,9,22,.45)'); vg.addColorStop(1, 'rgba(6,9,22,1)'); g.fillStyle = vg; g.fillRect(0, 0, W0, H0); }), 0, 0, W0, H0); ctx.globalAlpha = 1;
 }
 
 // ---------- title screen: the city at night behind the logo, then the start screen ----------
@@ -3867,6 +3883,12 @@ function puddleSprite(day, r) {
   const pg = g.createRadialGradient(cx - 4, cy - 2, 1, cx, cy, 16 * q); pg.addColorStop(0, day ? 'rgba(200,220,240,.35)' : 'rgba(255,220,160,.22)'); pg.addColorStop(.7, 'rgba(60,80,110,.25)'); pg.addColorStop(1, 'rgba(60,80,110,0)');
   g.fillStyle = pg; g.beginPath(); g.ellipse(cx, cy, 18 * q, 8 * q, 0, 0, Math.PI * 2); g.fill(); PUDS.set(k, cv); return cv;
 }
+// a streetlight's whole glow, drawn once per lamp color: the bright head, its soft halo and the warm oval pool it lays on
+// the pavement below (in perspective, wider than deep, so it reads as light on the ground and not a ball in the air)
+const LGS = new Map();
+function lampGlowSpr(LM) { let c = LGS.get(LM); if (c) return c; c = document.createElement('canvas'); c.width = 208; c.height = 224; const g = c.getContext('2d'); g.scale(2, 2); g.globalCompositeOperation = 'lighter';
+  const blob = (x, y, r, sy, a) => { g.save(); g.translate(x, y); g.scale(1, sy); const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, 'rgba(' + LM + ',' + a + ')'); gr.addColorStop(.5, 'rgba(' + LM + ',' + (a * .45).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + LM + ',0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore(); };
+  blob(52, 81, 52, .5, .26); blob(52, 81, 22, .5, .2); blob(52, 46, 46, 1, .12); blob(52, 46, 18, 1, .55); LGS.set(LM, c); return c; }
 function radSprite(col) { let c = RADS.get(col); if (c) return c; if (RADS.size > 64) RADS.clear(); c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); RADS.set(col, c); return c; }
 // dynamic resolution: watch the real frame rate against the screen's refresh rate (60, 90, 120 Hz...) and trade a little
 // sharpness for smoothness when frames run long, then sharpen back up when there's headroom

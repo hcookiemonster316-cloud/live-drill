@@ -20,7 +20,7 @@ export function installPhoneHud(H) {
   // the radio ticker: show the newest line, then fade so the street shows through
   const r = $('radio'); let t = 0;
   if (r) {
-    new MutationObserver(() => { r.classList.add('fresh'); clearTimeout(t); t = setTimeout(() => r.classList.remove('fresh'), 7000); }).observe(r, { childList: true });
+    new MutationObserver(() => { r.classList.add('fresh'); clearTimeout(t); t = setTimeout(() => r.classList.remove('fresh'), body.classList.contains('phHud') ? 7000 : 14000); /* desktop shows three lines, so they stay up longer, then the street shows through */ }).observe(r, { childList: true });
     r.addEventListener('click', () => { if (body.classList.contains('phHud')) { const b = $('bRadio'); if (b) b.click(); } });
   }
   // the radio and ability buttons ride above the call card, however tall it is (ResizeObserver: no forced layout)

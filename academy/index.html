@@ -136,7 +136,7 @@ canvas#view{position:fixed;inset:0;touch-action:none;display:block}
 /* radio feed */
 #radio{position:fixed;left:8px;top:calc(72px + var(--safe-t));max-width:min(420px,calc(100% - 140px));padding:6px 10px;font-size:.78rem;line-height:1.35;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(9,16,34,.78),rgba(9,16,34,0));border-radius:10px}
 #radio div{text-shadow:0 1px 2px var(--deep);margin:1px 0;opacity:.92}
-#radio div:last-child{opacity:1}
+#radio div:last-child{opacity:1}body:not(.phHud) #radio{transition:opacity .9s}body:not(.phHud) #radio:not(.fresh){opacity:0}body:not(.phHud) #radio div:not(:last-child){opacity:.66}
 #radio b{color:var(--gold)}
 /* minimap */
 .mini{position:fixed;right:8px;top:calc(72px + var(--safe-t));width:116px;height:116px;border-radius:50%;overflow:hidden;border:2px solid var(--line);background:#0b1220;z-index:4}
@@ -626,7 +626,7 @@ body.cine .sqChip,body.photo .sqChip,body.attract .sqChip,body.photo .invCard{di
 @keyframes qtP{50%{opacity:.4}}
 .qtGo{display:grid;justify-items:center;gap:1px;padding:4px 6px;border-radius:8px;background:rgba(245,184,0,.16);border:1px solid rgba(245,184,0,.5);color:#fff;font-size:.95rem;cursor:pointer;min-width:44px}.qtRow.side .qtGo{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5)}
 .qtGo em{font-style:normal;font-size:.58rem;font-weight:800;color:var(--g2);white-space:nowrap}
-.qtMore,.qtNew{padding:5px 9px;border-radius:9px;background:rgba(7,12,26,.75);color:var(--g3);font-size:.68rem}.qtNew{border:1px dashed rgba(56,189,248,.5);color:#bfe8fb}.qtNew b{color:#38bdf8}.qtFacts{margin-top:4px;padding:5px 9px;border-radius:9px;background:rgba(7,12,26,.75);color:#d6c98f;font-size:.66rem;border:1px solid rgba(245,184,0,.35)}
+.qtMore,.qtNew{padding:5px 9px;border-radius:9px;background:rgba(7,12,26,.75);color:var(--g3);font-size:.68rem}.qtNew{border:1px dashed rgba(56,189,248,.5);color:#bfe8fb}.qtNew b{color:#38bdf8}.qtFacts{margin-top:4px;padding:5px 9px;border-radius:9px;background:rgba(7,12,26,.75);color:#d6c98f;font-size:.66rem;border:1px solid rgba(245,184,0,.35);display:flex;align-items:center;gap:7px}.qtFacts b{color:#fde68a}.qtFacts span{white-space:nowrap}.qtFacts u{flex:1;min-width:30px;height:4px;border-radius:3px;background:linear-gradient(90deg,#f5b800 var(--p),rgba(255,255,255,.12) var(--p))}.qtFacts em{font-style:normal;white-space:nowrap;opacity:.8}
 body.cine .qTrack,body.attract .qTrack,body.photo .qTrack{display:none!important}
 @media (max-width:620px){.qTrack{top:calc(214px + var(--safe-t));width:200px}.qTrack.min{width:auto}}
 /* field journal: side cases grouped by district */

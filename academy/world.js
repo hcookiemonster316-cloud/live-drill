@@ -792,9 +792,9 @@ export function drawProp(g, p, sx, sy, t, night) {
     case 'bench': g.fillStyle = '#6b4a2f'; g.fillRect(sx - 12, sy - 8, 24, 4); g.fillStyle = '#3a3a3a'; g.fillRect(sx - 10, sy - 4, 2, 6); g.fillRect(sx + 8, sy - 4, 2, 6); break;
     case 'pump': g.fillStyle = '#d22d3d'; g.fillRect(sx - 5, sy - 22, 10, 22); g.fillStyle = '#f2f2f2'; g.fillRect(sx - 4, sy - 20, 8, 6); break;
     case 'canopy': { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(sx + 10, sy + 10, 60, 24, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c9ced4'; [[-34, 0], [34, 0], [0, -17], [0, 17]].forEach(([dx, dy]) => g.fillRect(sx + dx - 2, sy + dy - 44, 4, 44)); g.fillStyle = '#f2f2f2'; g.beginPath(); g.moveTo(sx, sy - 70); g.lineTo(sx + 64, sy - 38); g.lineTo(sx, sy - 6); g.lineTo(sx - 64, sy - 38); g.closePath(); g.fill(); g.fillStyle = '#d22d3d'; g.beginPath(); g.moveTo(sx - 64, sy - 38); g.lineTo(sx, sy - 6); g.lineTo(sx, sy); g.lineTo(sx - 64, sy - 32); g.closePath(); g.fill(); g.beginPath(); g.moveTo(sx, sy - 6); g.lineTo(sx + 64, sy - 38); g.lineTo(sx + 64, sy - 32); g.lineTo(sx, sy); g.closePath(); g.fillStyle = '#a3212e'; g.fill(); break; }
-    case 'crate': box(g, sx, sy, 22, 14, '#8a6d47'); break;
-    case 'bus': box(g, sx, sy, 70, 26, p.color || '#2c7be5', 1.5); g.fillStyle = 'rgba(190,227,255,.7)'; g.fillRect(sx - 22, sy - 30, 40, 5); break;
-    case 'semi': box(g, sx, sy, 64, 30, '#d6d9dd', 1.7); box(g, sx + 26, sy + 13, 18, 28, p.color || '#2563eb', .9); break;
+    case 'crate': ibox(g, sx, sy, .17, .17, 14, '#8a6d47', { planks: 3 }); break;
+    case 'bus': busProp(g, sx, sy, p.color || '#2c7be5'); break;
+    case 'semi': semiProp(g, sx, sy, p.color || '#2563eb'); break;
     case 'boatT': { // a boat on its trailer in the ramp lot: frame and tongue under the hull, two wheels, chocks
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx, sy + 1, 18, 6, 0, 0, Math.PI * 2); g.fill();
       g.strokeStyle = '#4b5563'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx - 15, sy - 6); g.lineTo(sx + 12, sy + 5); g.lineTo(sx + 22, sy + 9); g.stroke();
@@ -803,21 +803,58 @@ export function drawProp(g, p, sx, sy, t, night) {
       break; }
     case 'scrap': { const s2 = p.s || 1; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx + 3, sy + 3, 20 * s2, 9 * s2, 0, 0, Math.PI * 2); g.fill(); ['#6b7280', '#92400e', '#4b5563', '#7c2d12', '#9ca3af'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.moveTo(sx - 18 * s2 + k * 6, sy); g.lineTo(sx - 8 * s2 + k * 5, sy - (14 + k * 3) * s2); g.lineTo(sx + 2 * s2 + k * 4, sy); g.closePath(); g.fill(); }); break; }
     case 'hoop': g.fillStyle = '#6b7280'; g.fillRect(sx - 1, sy - 34, 3, 34); g.fillStyle = '#fff'; g.fillRect(sx - 9, sy - 42, 18, 12); g.strokeStyle = '#f97316'; g.lineWidth = 2; g.beginPath(); g.ellipse(sx, sy - 29, 5, 2, 0, 0, Math.PI * 2); g.stroke(); break;
-    case 'lumberstack': box(g, sx, sy, 28, 12, '#c49a5c'); box(g, sx, sy - 12, 24, 10, '#b88c50'); break;
-    case 'boxcar': box(g, sx, sy, 60, 30, p.color || '#8b3a2a', 1.6); break;
-    case 'steeple': box(g, sx, sy - 46, 16, 26, '#efe8da'); g.fillStyle = '#5b6470'; g.beginPath(); g.moveTo(sx, sy - 110); g.lineTo(sx + 12, sy - 72); g.lineTo(sx - 12, sy - 72); g.closePath(); g.fill(); break;
+    case 'lumberstack': ibox(g, sx, sy, .42, .2, 12, '#c49a5c', { planks: 3, ends: 1 }); ibox(g, sx - 1, sy - 12, .36, .17, 10, '#b88c50', { planks: 2, ends: 1, noShadow: 1 }); break;
+    case 'boxcar': ibox(g, sx, sy, 1.4, .4, 28, p.color || '#8b3a2a', { ribs: 9, door: 1, wheels: [-1, .95] }); break;
+    case 'steeple': ibox(g, sx, sy - 46, .13, .13, 26, '#efe8da', { noShadow: 1 }); g.fillStyle = '#5b6470'; g.beginPath(); g.moveTo(sx, sy - 110); g.lineTo(sx + 12, sy - 72); g.lineTo(sx - 12, sy - 72); g.closePath(); g.fill(); break;
     case 'firetruck': drawVehicle(g, sx, sy, p.dir || 1, { kind: 'van', body: '#b91c1c', side: '#b91c1c', stripe: '#f5f5f5', bar: 'full', scale: 1.5, text: 'ENGINE 3' }, t, night, false); break;
     case 'car': car(g, sx, sy, p.dir || 0, p.color || '#888', !!p.police, t, night, 1, p.lightbar); break;
   }
 }
-function box(g, sx, sy, w, h, color, len) {
-  const L = (len || 1) * w * .5, W2 = w * .35;
-  const pts = (k) => [[sx - L, sy - L * .5 - k], [sx + W2, sy - L * .5 - W2 * .5 + L * .5 - k], [sx + L * 0 + W2 - L, sy], [sx, sy]];
-  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx + 4, sy + 2, L + 4, (L + 4) * .45, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = shade(color, .75); g.beginPath(); g.moveTo(sx - L, sy - L * .5 + L * .5); g.lineTo(sx, sy + 0); g.lineTo(sx, sy - h); g.lineTo(sx - L, sy - h); g.closePath(); g.fill();
-  g.fillStyle = shade(color, .6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + W2 * 1.4, sy - W2 * .7); g.lineTo(sx + W2 * 1.4, sy - W2 * .7 - h); g.lineTo(sx, sy - h); g.closePath(); g.fill();
-  g.fillStyle = color; g.beginPath(); g.moveTo(sx - L, sy - h); g.lineTo(sx, sy - h); g.lineTo(sx + W2 * 1.4, sy - W2 * .7 - h); g.lineTo(sx - L + W2 * 1.4, sy - W2 * .7 - h); g.closePath(); g.fill();
-  void pts;
+// a real isometric box (the old one had a flat front, which read as a cut-out): a footprint of half-extents a by b
+// tiles along the street grid, its two near faces shaded from the one light, a contact shadow, a lit top edge and a dark
+// foot, and optional dressing (planks, ribs, a sliding door, wheels)
+const QX = (sx, u, v) => sx + (u - v) * 32, QY = (sy, u, v, z) => sy + (u + v) * 16 - z;
+function quad(g, pts, f) { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); g.fillStyle = f; g.fill(); }
+function ibox(g, sx, sy, a, b, h, col, o) { o = o || {}; const Q = (u, v, z) => [QX(sx, u, v), QY(sy, u, v, z)];
+  if (!o.noShadow) { quad(g, [Q(-a, b, 0), Q(a, b, 0), Q(a, -b, 0), Q(a + .22, -b + .1, 0), Q(a + .22, b + .14, 0), Q(-a + .2, b + .14, 0)], 'rgba(8,12,24,.28)'); }
+  const L = shade(col, .74), R = shade(col, .58), T0 = shade(col, 1.06);
+  quad(g, [Q(-a, b, 0), Q(a, b, 0), Q(a, b, h), Q(-a, b, h)], L); // the long near face
+  quad(g, [Q(a, b, 0), Q(a, -b, 0), Q(a, -b, h), Q(a, b, h)], R); // the end face
+  quad(g, [Q(-a, -b, h), Q(a, -b, h), Q(a, b, h), Q(-a, b, h)], T0);
+  // the foot darkens where it meets the ground, the top edge catches the light
+  quad(g, [Q(-a, b, 0), Q(a, b, 0), Q(a, b, Math.min(5, h * .25)), Q(-a, b, Math.min(5, h * .25))], 'rgba(0,0,0,.16)');
+  quad(g, [Q(a, b, 0), Q(a, -b, 0), Q(a, -b, Math.min(5, h * .25)), Q(a, b, Math.min(5, h * .25))], 'rgba(0,0,0,.16)');
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); const e0 = Q(-a, b, h), e1 = Q(a, b, h), e2 = Q(a, -b, h); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.stroke();
+  if (o.planks) { g.strokeStyle = 'rgba(40,24,10,.35)'; g.lineWidth = .8; g.beginPath(); for (let k = 1; k < o.planks; k++) { const z = h * k / o.planks, p0 = Q(-a, b, z), p1 = Q(a, b, z), p2 = Q(a, -b, z); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); } g.stroke(); }
+  if (o.ends) { g.fillStyle = 'rgba(255,230,190,.35)'; for (let k = 0; k < 3; k++) for (let j = 0; j < 2; j++) { const q = Q(a, -b + (2 * b) * (j + .5) / 2, h * (k + .5) / 3); g.beginPath(); g.arc(q[0], q[1], 1.3, 0, Math.PI * 2); g.fill(); } }
+  if (o.ribs) { g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.beginPath(); for (let k = 1; k < o.ribs; k++) { const u = -a + 2 * a * k / o.ribs, p0 = Q(u, b, 1), p1 = Q(u, b, h - 1); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); } g.stroke(); }
+  if (o.door) { quad(g, [Q(-.3, b, 2), Q(.3, b, 2), Q(.3, b, h - 3), Q(-.3, b, h - 3)], shade(col, .62)); g.strokeStyle = 'rgba(0,0,0,.4)'; g.beginPath(); const d0 = Q(0, b, 3), d1 = Q(0, b, h - 4); g.moveTo(d0[0], d0[1]); g.lineTo(d1[0], d1[1]); g.stroke(); }
+  if (o.wheels) o.wheels.forEach((u) => { const q = Q(u * a, b, 0); g.fillStyle = '#15181d'; g.beginPath(); g.ellipse(q[0], q[1] - 3, 3.6, 4, -.45, 0, Math.PI * 2); g.fill(); g.fillStyle = '#7b8490'; g.beginPath(); g.ellipse(q[0], q[1] - 3, 1.4, 1.6, -.45, 0, Math.PI * 2); g.fill(); });
+}
+// a city bus at the transit stop: tinted window band, a livery stripe, folding doors up front, a lit destination sign,
+// a windshield, a roof unit and wheels in their arches
+function busProp(g, sx, sy, col) { const a = 1.4, b = .42, h = 26, Q = (u, v, z) => [QX(sx, u, v), QY(sy, u, v, z)];
+  ibox(g, sx, sy, a, b, h, '#e9edf1', { wheels: [-.7, .62] });
+  quad(g, [Q(-a, b, 3), Q(a, b, 3), Q(a, b, 9), Q(-a, b, 9)], shade(col, .82)); quad(g, [Q(a, b, 3), Q(a, -b, 3), Q(a, -b, 9), Q(a, b, 9)], shade(col, .66)); // livery skirt
+  quad(g, [Q(-a + .08, b, 12), Q(a - .42, b, 12), Q(a - .42, b, 22), Q(-a + .08, b, 22)], '#1c2c3c'); // side windows
+  g.strokeStyle = 'rgba(233,237,241,.9)'; g.lineWidth = 1.2; g.beginPath(); for (let k = 1; k < 6; k++) { const u = -a + .08 + (2 * a - .5) * k / 6, p0 = Q(u, b, 12), p1 = Q(u, b, 22); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); } g.stroke();
+  quad(g, [Q(-a + .2, b, 19.5), Q(a - .9, b, 19.5), Q(a - 1.1, b, 21.5), Q(-a + .2, b, 21.5)], 'rgba(190,227,255,.28)'); // a sky reflection on the glass
+  quad(g, [Q(a - .38, b, 2), Q(a - .1, b, 2), Q(a - .1, b, 22), Q(a - .38, b, 22)], '#24384c'); g.strokeStyle = '#9fb3c4'; g.beginPath(); { const d0 = Q(a - .24, b, 3), d1 = Q(a - .24, b, 21); g.moveTo(d0[0], d0[1]); g.lineTo(d1[0], d1[1]); } g.stroke(); // doors
+  quad(g, [Q(a, b - .05, 11), Q(a, -b + .05, 11), Q(a, -b + .05, 21), Q(a, b - .05, 21)], '#22364a'); quad(g, [Q(a, b - .1, 19), Q(a, -b + .3, 19), Q(a, -b + .3, 20.5), Q(a, b - .1, 20.5)], 'rgba(190,227,255,.3)'); // windshield
+  quad(g, [Q(a, b - .08, 22.5), Q(a, -b + .08, 22.5), Q(a, -b + .08, 25), Q(a, b - .08, 25)], '#111'); quad(g, [Q(a, b - .14, 23), Q(a, -b + .14, 23), Q(a, -b + .14, 24.5), Q(a, b - .14, 24.5)], '#f5b800'); // destination sign
+  for (const v of [b - .1, -b + .1]) { const q = Q(a, v, 6); g.fillStyle = '#fff6d8'; g.fillRect(q[0] - 1.2, q[1] - 1, 2.4, 2); }
+  ibox(g, sx - 8, sy - h - 4, .35, .25, 4, '#cfd5db', { noShadow: 1 }); // roof unit
+}
+// a parked semi: a ribbed trailer and a cab with its windshield, grille, stack and lit marker lights
+function semiProp(g, sx, sy, col) { const Q = (u, v, z) => [QX(sx, u, v), QY(sy, u, v, z)];
+  ibox(g, sx, sy, 1.2, .42, 30, '#d6d9dd', { ribs: 10, wheels: [-.8, -.55] });
+  quad(g, [Q(-1.2, .42, 14), Q(1.2, .42, 14), Q(1.2, .42, 17), Q(-1.2, .42, 17)], shade(col, .8));
+  const cx = QX(sx, 1.68, 0), cy = QY(sy, 1.68, 0, 0); ibox(g, cx, cy, .36, .42, 26, col, { wheels: [-.4, .6] });
+  const C = (u, v, z) => [QX(cx, u, v), QY(cy, u, v, z)];
+  quad(g, [C(.36, .36, 15), C(.36, -.36, 15), C(.36, -.36, 23), C(.36, .36, 23)], '#1f3346'); quad(g, [C(.36, .3, 4), C(.36, -.3, 4), C(.36, -.3, 11), C(.36, .3, 11)], '#2b2f35'); // windshield, grille
+  quad(g, [C(-.1, .42, 12), C(.2, .42, 12), C(.2, .42, 21), C(-.1, .42, 21)], '#1f3346'); // side window
+  const st = C(-.34, -.3, 26); g.fillStyle = '#9aa3ad'; g.fillRect(st[0] - 1, st[1] - 12, 2.2, 12); // stack
+  g.fillStyle = '#f59e0b'; for (let k = 0; k < 3; k++) { const q = C(.36, -.2 + k * .2, 25); g.fillRect(q[0] - .8, q[1] - .8, 1.6, 1.6); }
 }
 
 // cars: dir 0 = along +x, 1 = along +y, 2 = along -x, 3 = along -y
