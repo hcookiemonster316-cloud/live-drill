@@ -453,6 +453,8 @@ export function drawGround(W, cx, cy) {
       const e = sd === 0 ? [at(x, y, 0, 0), at(x, y, 1, 0)] : sd === 1 ? [at(x, y, 1, 0), at(x, y, 1, 1)] : sd === 2 ? [at(x, y, 0, 1), at(x, y, 1, 1)] : [at(x, y, 0, 0), at(x, y, 0, 1)];
       seg([e[0][0], e[0][1] + 1.2], [e[1][0], e[1][1] + 1.2], 'rgba(0,0,0,.38)', 1.6); });
   }
+  // HD ground: a fine grain and faint blotches over the whole chunk, one pattern fill (painted once, off the main thread)
+  g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .7; g.fillStyle = noisePat(g, 'grain'); g.fillRect(0, 0, w, h); g.restore();
   return { canvas: c, ox, oy };
 }
 
@@ -522,6 +524,15 @@ function readCanvas(w, h, k) { if (!RDC) { const c = document.createElement('can
   const [c, g] = RDC, W2 = Math.ceil(w * k), H2 = Math.ceil(h * k); if (c.width !== W2) c.width = W2; c.height = H2; /* setting the size clears it and resets every drawing state */
   g.noShadow = false; g.imageSmoothingEnabled = true; c.lw = W2 / k; c.lh = H2 / k; g.scale(k, k); return [c, g]; }
 export function hiCanvas(w, h, k) { k = k || 1; const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); c.lw = c.width / k; c.lh = c.height / k; const g = c.getContext('2d'); g.scale(k, k); return [c, g]; }
+// HD materials (owner's call, 2026-11-28: pixel-art people on HD backgrounds). Grain, grit and weathering come from
+// small noise tiles made once and laid down as one pattern fill per surface: the roof's 260 single speckles were 260
+// fills per building, now they are one.
+const NZ = new Map();
+function noiseTile(kind) { let c = NZ.get(kind); if (c) return c; const S0 = 96; c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(S0, S0); c.width = c.height = S0; const g = c.getContext('2d'), r = rng(kind.length * 7919 + kind.charCodeAt(0));
+  if (kind === 'grain') { for (let k = 0; k < 1400; k++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.10)' : 'rgba(255,255,255,.09)'; g.fillRect(Math.floor(r() * S0), Math.floor(r() * S0), 1, 1); } for (let k = 0; k < 40; k++) { g.fillStyle = r() < .6 ? 'rgba(0,0,0,.05)' : 'rgba(255,250,240,.05)'; g.beginPath(); g.arc(r() * S0, r() * S0, 2 + r() * 5, 0, Math.PI * 2); g.fill(); } }
+  else { for (let k = 0; k < 2600; k++) { const v = r(); g.fillStyle = v < .45 ? 'rgba(0,0,0,.10)' : v < .9 ? 'rgba(255,255,255,.08)' : 'rgba(120,100,80,.13)'; const z = r() < .8 ? 1 : 2; g.fillRect(Math.floor(r() * S0), Math.floor(r() * S0), z, z); } }
+  NZ.set(kind, c); return c; }
+function noisePat(g, kind) { const p = g.createPattern(noiseTile(kind), 'repeat'); try { const k = g.getTransform().a || 1; if (k !== 1 && p.setTransform) p.setTransform(new DOMMatrix([1 / k, 0, 0, 1 / k, 0, 0])); } catch (e) {} return p; }
 export function drawBuilding(b, night, sun) {
   const R = rng(b.x * 131 + b.y * 977 + b.h);
   const A = iso(b.x, b.y), Bp = iso(b.x + b.w, b.y), C = iso(b.x + b.w, b.y + b.d), Dp = iso(b.x, b.y + b.d);
@@ -542,6 +553,10 @@ export function drawBuilding(b, night, sun) {
     const yT = tx(up(C, h))[1], yB = tx(C)[1], ao = g.createLinearGradient(0, yT, 0, yB + 8); ao.addColorStop(0, 'rgba(255,240,220,.08)'); ao.addColorStop(.6, 'rgba(0,0,0,0)'); ao.addColorStop(1, 'rgba(0,0,0,.28)');
     poly([Dp, C, up(C, h), up(Dp, h)], ao); poly([C, Bp, up(Bp, h), up(C, h)], ao);
   }
+  // the wall's own surface: a fine grain over both faces, rain streaks from the cornice and a sun-faded top band
+  { const gp = noisePat(g, 'grain'); g.fillStyle = gp; [[Dp, C], [C, Bp]].forEach(([P0, P1]) => { poly([P0, P1, up(P1, h), up(P0, h)]); g.fill(); });
+    if (b.style !== 'glass' && b.style !== 'house' && h > 20) { const n = Math.min(14, Math.round((b.w + b.d) * 1.3)); for (let k = 0; k < n; k++) { const onL = k % 2 === 0 || b.d < 2, P0 = onL ? Dp : C, P1 = onL ? C : Bp, t = .04 + R() * .92, w0 = .012 + R() * .02, len = h * (.25 + R() * .5), q0 = [P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t], q1 = [P0[0] + (P1[0] - P0[0]) * (t + w0), P0[1] + (P1[1] - P0[1]) * (t + w0)];
+        const a0 = tx(up(q0, h - 3)), a1 = tx(up(q0, h - 3 - len)), sg = g.createLinearGradient(0, a0[1], 0, a1[1]); sg.addColorStop(0, 'rgba(20,22,26,' + (onL ? .16 : .2) + ')'); sg.addColorStop(1, 'rgba(20,22,26,0)'); poly([up(q0, h - 3), up(q1, h - 3), up(q1, h - 3 - len), up(q0, h - 3 - len)], sg); } } }
   // wall texture
   const face = (P0, P1, shadeF, cols, rows, opts) => {
     const len = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]);
@@ -553,6 +568,7 @@ export function drawBuilding(b, night, sun) {
       poly([up(pa, v0), up(pb, v0), up(pb, v1), up(pa, v1)], lit ? (R() < .3 ? '#ffe9a8' : '#ffd36b') : opts.glass || (night ? shade('#121a28', shadeF) : shade(R() < .5 ? '#5f7fa3' : '#4f6e93', shadeF)));
       if (!lit && !night) { g.globalAlpha = .28; poly([up(pa, v1 - 2.5), up(pb, v1 - 2.5), up(pb, v1), up(pa, v1)], '#ffffff'); g.globalAlpha = .12; poly([pa.map((x, i) => x + (pb[i] - pa[i]) * .1).map((x, i) => i ? x - v1 + 1 : x), pa.map((x, i) => x + (pb[i] - pa[i]) * .35).map((x, i) => i ? x - v1 + 1 : x), pa.map((x, i) => x + (pb[i] - pa[i]) * .2).map((x, i) => i ? x - v0 - 1 : x), pa.map((x, i) => x + (pb[i] - pa[i]) * -.05).map((x, i) => i ? x - v0 - 1 : x)], '#ffffff'); g.globalAlpha = 1; }
       poly([up(pa, v0 - 1.6), up(pb, v0 - 1.6), up(pb, v0), up(pa, v0)], 'rgba(235,238,242,.55)');
+      if (!lit) poly([up(pa, v1 - 1.5), up(pb, v1 - 1.5), up(pb, v1), up(pa, v1)], 'rgba(0,0,0,.32)'); // the lintel's shadow: the glass sits back in the wall
       if (opts.wh > 9 && Math.abs(pb[0] - pa[0]) > 7) { const m0 = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2], q0 = tx(up(m0, v0)), q1 = tx(up(m0, v1)); g.strokeStyle = 'rgba(20,26,36,.55)'; g.lineWidth = .8; g.beginPath(); g.moveTo(q0[0], q0[1]); g.lineTo(q1[0], q1[1]); g.stroke(); }
       if (lit && opts.onLit) opts.onLit(pa, pb, v0);
       if (opts.deco) opts.deco(pa, pb, v0, v1, lit, r);
@@ -631,7 +647,11 @@ export function drawBuilding(b, night, sun) {
     { const d0 = [Dp[0] + (C[0] - Dp[0]) * .62, Dp[1] + (C[1] - Dp[1]) * .62], d1 = [Dp[0] + (C[0] - Dp[0]) * .74, Dp[1] + (C[1] - Dp[1]) * .74]; poly([d0, d1, up(d1, 14), up(d0, 14)], '#5b3a22'); poly([up(d0, 14), up(d1, 14), up(d1, 15.5), up(d0, 15.5)], '#f2efe8'); if (night) { const q = up([(d0[0] + d1[0]) / 2, (d0[1] + d1[1]) / 2], 18); winLit.push([q[0], q[1]]); } }
   } else {
     { const r0 = tx(up(A, h)), r1 = tx(up(C, h)), rg = g.createLinearGradient(r0[0], r0[1], r1[0], r1[1]); const rn = night ? .66 : 1; rg.addColorStop(0, shade(st === 'stadium' ? '#3f8a3a' : top, 1.08 * rn)); rg.addColorStop(1, shade(st === 'stadium' ? '#3f8a3a' : top, .9 * rn)); /* at night roofs step back so lit windows and streetlight pools lead the eye */ poly([up(A, h), up(Bp, h), up(C, h), up(Dp, h)], rg); }
-    if (st !== 'stadium') { g.save(); poly([up(A, h), up(Bp, h), up(C, h), up(Dp, h)]); g.clip(); const n = Math.min(260, b.w * b.d * 10); for (let k = 0; k < n; k++) { const q = tx(up(iso(b.x + R() * b.w, b.y + R() * b.d), h)); g.fillStyle = R() < .5 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.07)'; g.fillRect(q[0], q[1], 1.2, 1.2); } g.restore();
+    if (st !== 'stadium') { g.save(); poly([up(A, h), up(Bp, h), up(C, h), up(Dp, h)]); g.clip(); g.fillStyle = noisePat(g, 'gravel'); g.fill();
+        { const T = (u, v) => up(iso(b.x + u, b.y + v), h); g.strokeStyle = 'rgba(30,30,34,.16)'; g.lineWidth = .7; g.beginPath(); for (let k = 1; k < b.w; k++) { const p0 = tx(T(k, 0)), p1 = tx(T(k, b.d)); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); } g.stroke(); // tar seams between the roofing sheets
+          const e = Math.min(.5, b.d * .2), f2 = Math.min(.5, b.w * .2); poly([T(0, 0), T(b.w, 0), T(b.w, e), T(0, e)], 'rgba(0,0,0,.16)'); poly([T(0, 0), T(f2, 0), T(f2, b.d), T(0, b.d)], 'rgba(0,0,0,.12)'); // the back parapets shade the roof
+          if (b.w * b.d >= 6) { const dq = tx(T(b.w * .5, b.d * .5)); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(dq[0], dq[1], 1.8, .9, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(0,0,0,.08)'; g.beginPath(); g.ellipse(dq[0], dq[1], 7, 3.5, 0, 0, Math.PI * 2); g.fill(); } } // a roof drain where the water pools
+        g.restore();
       poly([up(A, h), up(Bp, h), up(Bp, h + 3), up(A, h + 3)], shade(base, .9)); poly([up(A, h), up(Dp, h), up(Dp, h + 3), up(A, h + 3)], shade(base, .8)); poly([up(Dp, h), up(C, h), up(C, h + 3), up(Dp, h + 3)], shade(base, 1.0)); poly([up(C, h), up(Bp, h), up(Bp, h + 3), up(C, h + 3)], shade(base, .82)); }
     if (st === 'stadium') { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; const m = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - h]; const q = tx(m); g.beginPath(); g.ellipse(q[0], q[1], 18, 9, 0, 0, Math.PI * 2); g.stroke(); poly([up([A[0], A[1] + 6], h + 1), up([Bp[0] - 12, Bp[1]], h + 1), up([C[0], C[1] - 6], h + 1), up([Dp[0] + 12, Dp[1]], h + 1)], null); }
     // parapet
