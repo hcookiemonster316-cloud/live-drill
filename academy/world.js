@@ -81,7 +81,8 @@ export function buildDistrict(did) {
 }
 
 // ---------- filling the rest of the district: named businesses, streets and parks that fit the theme ----------
-const OWN = ['Rosa', 'Tony', 'Big Mike', 'Lucky', 'Sunny', 'Mama Lu', 'Hector', 'Dee', 'Frank', 'Carmen', 'Earl', 'Nina', 'Ray', 'Gus', 'Tasha', 'Benny', 'Ollie', 'Pearl', 'Ike', 'Lupe', 'Moe', 'Vic', 'Ada', 'Jules'];
+// shop owners: no name the story already uses (a 'Carmen’s Transmission' next to Doña Carmen reads like hers)
+const OWN = ['Rosa', 'Tony', 'Lucky', 'Mama Lu', 'Dee', 'Frank', 'Nina', 'Ray', 'Gus', 'Benny', 'Ollie', 'Ike', 'Lupe', 'Moe', 'Vic', 'Jules', 'Marisol', 'Bao', 'Kofi', 'Gloria', 'Sal', 'Imani', 'Teddy', 'Rocco', 'Yolie', 'Hank', 'Priscilla', 'Omar', 'Bev', 'Duc'];
 const TREE = ['Cypress', 'Magnolia', 'Palmetto', 'Live Oak', 'Sabal', 'Mangrove', 'Pecan', 'Orange Blossom', 'Hibiscus', 'Bayberry', 'Jasmine', 'Sawgrass', 'Heron', 'Pelican', 'Ibis', 'Osprey', 'Manatee', 'Seminole', 'Ponce', 'Coquina'];
 const STREET = ['Lane', 'Court', 'Way', 'Circle', 'Drive', 'Terrace', 'Row', 'Place'];
 const NOUN = { shop: ['Market', 'Grocery', 'Mini Mart', 'Variety', 'Corner Store', 'Bodega'], cafe: ['Coffee', 'Bakery', 'Bagels', 'Donuts', 'Café', 'Juice Bar'], pizza: ['Pizza', 'Pizzeria', 'Slice Shop', 'Subs & Pizza'], barber: ['Barbershop', 'Cuts', 'Fades'], laundromat: ['Laundry', 'Wash & Fold', 'Laundromat'], nails: ['Nails', 'Salon', 'Beauty Bar'], books: ['Books', 'Comics', 'Used Books'], pharmacy: ['Pharmacy', 'Drugs', 'Rx'], clinic: ['Family Clinic', 'Dental', 'Urgent Care', 'Animal Hospital'], diner: ['Diner', 'Grill', 'Kitchen', 'Lunch Counter'], autoshop: ['Auto Repair', 'Tire & Lube', 'Transmission', 'Body Shop'], gym: ['Gym', 'Fitness', 'Boxing Club', 'CrossTrain'], office: ['Insurance', 'Tax Service', 'Law Office', 'Realty', 'Accounting'] };
@@ -141,25 +142,27 @@ function genEntry(zone, theme, R, used, bx, by) {
   let t = R() * tot, kind = mix[0][0]; for (const m of mix) { t -= m[1]; if (t <= 0) { kind = m[0]; break; } }
   if (kind === 'marina' && bx !== NB - 2) kind = 'park'; // only the blocks across the road from the water get a marina
   const uniq = (fn) => { let n = ''; for (let k = 0; k < 20 && (!n || used.has(n)); k++) n = fn(); used.add(n); return n; };
-  const biz = (k) => { const n = uniq(() => pick(OWN) + '’s ' + pick(NOUN[k] || ['Shop'])); return [k, n, SIGNS[k] || n.split(' ').pop().toUpperCase().slice(0, 9)]; };
+  // one owner, one business per district (Benny's Kitchen and Benny's Shop read like the same man twice)
+  const owners = used.owners || (used.owners = new Set()), owner = () => { const free = OWN.filter((o) => !owners.has(o)), o = pick(free.length ? free : OWN); owners.add(o); return o; };
+  const biz = (k) => { const n = uniq(() => owner() + '’s ' + pick(NOUN[k] || ['Shop'])); return [k, n, SIGNS[k] || n.split(' ').pop().toUpperCase().slice(0, 9)]; };
   if (kind === 'strip') { const pool = (zone === 'waterfront' ? ['cafe', 'shop', 'pizza', 'bait'] : zone === 'core' ? STRIPMIX.downtown : STRIPMIX[theme] || STRIPMIX.downtown).slice(), four = [];
     // four different shops in a strip (three nail salons side by side made no sense); a kind the district already has twice is skipped while there are others
     for (let k = 0; k < 4; k++) { const fresh = pool.filter((x) => four.indexOf(x) < 0), less = fresh.filter((x) => (used.kinds && used.kinds[x] || 0) < 2), from = less.length ? less : fresh.length ? fresh : pool; const kk = pick(from); four.push(kk); used.kinds = used.kinds || {}; used.kinds[kk] = (used.kinds[kk] || 0) + 1; }
     return { strip: four.map((kk) => biz(kk)) }; }
   if (NOUN[kind]) return biz(kind);
   const named = {
-    houses: () => uniq(() => pick(TREE) + ' ' + pick(STREET)), farm: () => uniq(() => pick(OWN).replace(/^Big |^Mama /, '') + ' Family ' + pick(['Farm', 'Groves', 'Ranch', 'Nursery'])), woods: () => uniq(() => pick(TREE) + ' ' + pick(['Woods', 'Hammock', 'Preserve', 'Pines'])), apartments: () => uniq(() => pick(TREE) + ' ' + pick(['Apartments', 'Gardens', 'Towers', 'Commons', 'Village'])),
+    houses: () => uniq(() => pick(TREE) + ' ' + pick(STREET)), farm: () => uniq(() => owner().replace(/^Big |^Mama /, '') + ' Family ' + pick(['Farm', 'Groves', 'Ranch', 'Nursery'])), woods: () => uniq(() => pick(TREE) + ' ' + pick(['Woods', 'Hammock', 'Preserve', 'Pines'])), apartments: () => uniq(() => pick(TREE) + ' ' + pick(['Apartments', 'Gardens', 'Towers', 'Commons', 'Village'])),
     park: () => uniq(() => pick(TREE) + ' ' + pick(['Park', 'Green', 'Commons', 'Playground'])), plaza: () => uniq(() => pick(TREE) + ' Plaza'),
     tower: () => uniq(() => pick(['Harbor', 'Meridian', 'Bayfront', 'Gulf', 'Sunbelt', 'Citrus', 'Coastal', 'Riverview']) + ' ' + pick(['Tower', 'Center', 'Building', 'Plaza Tower'])),
     parking: () => uniq(() => pick(['Lot', 'Parking', 'Park & Pay']) + ' ' + (10 + Math.floor(R() * 89))), garage: () => uniq(() => pick(TREE) + ' Parking Garage'),
     warehouse: () => uniq(() => pick(['Gulf', 'Coastal', 'Sunshine', 'Bayside', 'Delta', 'Keystone', 'Atlas', 'Pioneer', 'Summit', 'Anchor']) + ' ' + pick(['Freight', 'Supply', 'Logistics', 'Packaging', 'Distribution', 'Steel', 'Foods'])),
     storage: () => uniq(() => pick(['Store-All', 'Secure', 'Keep-It', 'Space Place', 'StashBox']) + ' Storage'), lot: () => uniq(() => 'Vacant Lot ' + (100 + Math.floor(R() * 800))),
-    scrapyard: () => uniq(() => pick(OWN) + '’s Salvage'), lumber: () => uniq(() => pick(TREE) + ' Lumber'), railyard: () => uniq(() => pick(['South', 'East', 'Old', 'Spur']) + ' Rail Yard'),
+    scrapyard: () => uniq(() => owner() + '’s Salvage'), lumber: () => uniq(() => pick(TREE) + ' Lumber'), railyard: () => uniq(() => pick(['South', 'East', 'Old', 'Spur']) + ' Rail Yard'),
     truckstop: () => uniq(() => pick(['Interstate', 'Big Wheel', 'Gator', 'Sunrise']) + ' Truck Stop'), gas: () => uniq(() => pick(['QuickFuel', 'Gas & Go', 'Sun Fuel', 'Fill-Up', 'Gator Gas']) + ' #' + (2 + Math.floor(R() * 40))),
     motel: () => uniq(() => pick(TREE) + ' Motor Inn'), mall: () => uniq(() => pick(TREE) + ' Shopping Center'), carwash: () => uniq(() => pick(['Sparkle', 'Bubbles', 'Shine', 'Splash']) + ' Car Wash'),
     bank: () => uniq(() => pick(['Coastal', 'Citrus', 'Harbor', 'Meridian']) + ' ' + pick(['Bank', 'Credit Union', 'Savings'])), library: () => uniq(() => pick(TREE) + ' Branch Library'),
     church: () => uniq(() => pick(['Grace', 'Faith', 'New Hope', 'St. Mark’s', 'Cornerstone', 'Unity']) + ' ' + pick(['Church', 'Chapel', 'Fellowship'])), school: () => uniq(() => pick(TREE) + ' ' + pick(['Elementary', 'Middle School', 'Academy'])),
-    pawn: () => uniq(() => pick(OWN) + '’s Pawn'), firestation: () => uniq(() => 'Fire Station ' + (4 + Math.floor(R() * 20))), marina: () => uniq(() => pick(TREE) + ' Boat Ramp'), bonds: () => uniq(() => pick(['Liberty', 'Quick', 'Sunrise', 'Ace']) + ' Bail Bonds')
+    pawn: () => uniq(() => owner() + '’s Pawn'), firestation: () => uniq(() => 'Fire Station ' + (4 + Math.floor(R() * 20))), marina: () => uniq(() => pick(TREE) + ' Boat Ramp'), bonds: () => uniq(() => pick(['Liberty', 'Quick', 'Sunrise', 'Ace']) + ' Bail Bonds')
   };
   const signs = { tower: '', houses: '', apartments: '', park: '', plaza: '', parking: '', lot: '', railyard: '', garage: 'PARK', warehouse: null, storage: 'STORAGE', scrapyard: 'SALVAGE', lumber: 'LUMBER', truckstop: 'TRUCKS', gas: 'GAS', motel: 'MOTEL', mall: 'SHOPS', carwash: 'WASH', bank: 'BANK', library: 'LIBRARY', church: '', school: 'SCHOOL', pawn: 'PAWN', firestation: 'FIRE', marina: 'BOATS', bonds: 'BONDS' };
   const n = named[kind] ? named[kind]() : kind, sg = signs[kind] === null ? n.split(' ')[0].toUpperCase().slice(0, 9) : signs[kind];
