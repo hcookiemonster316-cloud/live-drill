@@ -36,6 +36,7 @@
    "tcinema",
    "tconduct",
    "tinvest",
+   "toffm",
    "treplay"
   ],
   "coop.js": [
@@ -154,6 +155,9 @@
   ],
   "offenders.js": [
    "treps"
+  ],
+  "offmoments.js": [
+   "toffm"
   ],
   "offtime.js": [
    "tofftime",

@@ -16,6 +16,9 @@ mods=(); classic=()
 while IFS= read -r f; do
   if grep -qE '^\s*(import|export)\b' "$f"; then mods+=("$f"); else classic+=("$f"); fi
 done < <(find "$OUT" -name '*.js' -not -path '*/node_modules/*')
+# stamp the build into the page and the code, so the game can tell an old saved page from new code
+BID=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
+sed -i "s/__BUILD__/$BID/g" "$OUT/academy/index.html" "$OUT/academy/game.js"
 before=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done

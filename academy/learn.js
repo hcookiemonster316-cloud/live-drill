@@ -80,7 +80,7 @@ function factQuestion(f) {
   const qi = from[Math.floor(Math.random() * from.length)], r = POOL[qi], multi = Array.isArray(r[2]), order = shuffle(r[1].map((_, i) => i));
   return { id: 'P' + qi, fid: f.id, kind: 'fact', les: f.les, stem: r[0], opts: order.map((i) => r[1][i]), c: multi ? r[2].map((k) => order.indexOf(k)) : order.indexOf(r[2]), multi, ex: r[4] || f.text, pg: r[5] || f.pg, fact: f.text };
 }
-export function fact(S, lesson) { const p = factList([lesson]); if (!p.length) return null; const open = p.filter((f) => !(S.facts || {})[f.id]), from = open.length ? open : p, f = from[Math.floor(Math.random() * from.length)]; return { id: f.id, text: f.text, pg: f.pg, les: lesson, done: !!(S.facts || {})[f.id] }; }
+export function fact(S, lesson) { const p = factList([lesson]); if (!p.length) return null; const open = p.filter((f) => !(S.facts || {})[f.id]), from = open.length ? open : p, fs = S.fseen || {}, least = Math.min(...from.map((x) => fs[x.id] || 0)), pool = from.filter((x) => (fs[x.id] || 0) === least), f = pool[Math.floor(Math.random() * pool.length)]; /* never-asked facts first, then the one asked longest ago */ return { id: f.id, text: f.text, pg: f.pg, les: lesson, done: !!(S.facts || {})[f.id] }; }
 // the same question on every player's screen: a fixed fact and pool question, options shuffled by a shared random source
 export function factQFixed(fid, qi, r) {
   const f = FACT_BY_ID.get(fid); if (!f) return null; const q = POOL[qi] || POOL[f.qs[0]], n = q[1].length, order = q[1].map((_, i) => i);
@@ -88,7 +88,7 @@ export function factQFixed(fid, qi, r) {
   return { id: 'P' + qi, fid: f.id, kind: 'fact', les: f.les, stem: q[0], opts: order.map((i) => q[1][i]), c: order.indexOf(q[2]), multi: false, ex: q[4] || f.text, pg: q[5] || f.pg, fact: f.text };
 }
 // for a host picking a round: facts (open ones first) with a single-answer question each, as [fid, poolIndex]
-export function pickFactIds(S, lessons, n) { const done = S.facts || {}, all = shuffle(factList(lessons)); all.sort((a, b) => (done[a.id] ? 1 : 0) - (done[b.id] ? 1 : 0)); return all.slice(0, n).map((f) => { const ok = f.qs.filter((k) => POOL[k] && !Array.isArray(POOL[k][2])); const from = ok.length ? ok : f.qs; return [f.id, from[Math.floor(Math.random() * from.length)]]; }); }
+export function pickFactIds(S, lessons, n) { const done = S.facts || {}, all = shuffle(factList(lessons)), fs = S.fseen || {}; all.sort((a, b) => (done[a.id] ? 1 : 0) - (done[b.id] ? 1 : 0) || (fs[a.id] || 0) - (fs[b.id] || 0)); return all.slice(0, n).map((f) => { const ok = f.qs.filter((k) => POOL[k] && !Array.isArray(POOL[k][2])); const from = ok.length ? ok : f.qs; return [f.id, from[Math.floor(Math.random() * from.length)]]; }); }
 // a study group's sim exam: the same n facts and questions for every member, picked from a shared seed (squad code + week)
 export function seedRand(str) { let h = 2166136261; for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } let s = h >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 export function groupExamIds(seed, n) { const r = seedRand(seed), all = FACTS.filter((f) => f.qs.some((k) => POOL[k] && !Array.isArray(POOL[k][2]))); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
@@ -125,10 +125,17 @@ export function pickFacts(S, lessons, n, opts) {
   // shared words count by how rare they are in the chapter (a call's "caller" and "report" match half the book; its
   // "hydroplaning" matches one fact), so the call's telling word decides
   const nearW = opts.near ? new Set(words(opts.near)) : null, rel = (f) => { if (!nearW) return 0; const W = wordIdf(); let k = 0; for (const w of new Set(words(f.text))) if (nearW.has(w)) k += W.get(w) || 0; return k; };
-  const byRel = (list) => (nearW ? list.map((f, i) => [f, rel(f), i]).sort((x, y) => (y[1] > 0) - (x[1] > 0) || y[1] - x[1] || x[2] - y[2]).map((x) => x[0]) : list);
+  // a fact you've never been asked always comes before one you have (every fact gets its turn before any repeats);
+  // the call's words only decide the order inside each group
+  const byRel = (list) => (nearW ? list.map((f, i) => [f, rel(f), i, seen[f.id] ? 1 : 0]).sort((x, y) => x[3] - y[3] || (y[1] > 0) - (x[1] > 0) || y[1] - x[1] || x[2] - y[2]).map((x) => x[0]) : list);
   const fresh = (list) => byRel(shuffle(list.filter((f) => !done[f.id] && !(STAGED && !opts.exam && STAGED.has(f.id) && !seen[f.id]))).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)));
-  take(dueReviews(S, lessons)); // a fact you missed comes back a few minutes later, ahead of new ones
-  take(fresh(factList(lessons)));
+  // owner's call (2026-11-28): a new fact every time, until every fact has been asked once. Facts you've never been
+  // asked come first; a missed fact's review comes after them, then anything else not yet mastered
+  const list = factList(lessons);
+  take(fresh(list.filter((f) => !seen[f.id])));
+  take(byRel(shuffle(list.filter((f) => !done[f.id] && !seen[f.id])))); // then the ones saved for study runs, before anything repeats
+  take(dueReviews(S, lessons));
+  take(fresh(list));
   if (out.length < n && !opts.exam && opts.wide !== false) take(fresh(FACTS));
   if (out.length < n) take(shuffle(factList(lessons)).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)));
   out.forEach((f) => { OUT_NOW.push(f.id); if (OUT_NOW.length > 12) OUT_NOW.shift(); });

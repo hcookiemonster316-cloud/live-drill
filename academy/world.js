@@ -36,7 +36,7 @@ export function buildDistrict(did) {
   hand.forEach((e) => {
     const nm = nameOf(e), want = (plan.put && plan.put[nm]) || ZONE_OF[kindOf(e)] || 'commercial', near = plan.near && plan.near[nm] && placedAt[plan.near[nm]];
     const anchor = near || plan.center || [6, 6], free = blocks.filter((b) => !taken.has(b.by * NB + b.bx));
-    const strict = !!(plan.put && plan.put[nm]), score = (b) => Math.hypot(b.bx - anchor[0], b.by - anchor[1]) + (b.z === want ? 0 : (ZONE_OK[want] || []).indexOf(b.z) >= 0 ? (strict ? 30 : 4) : 40);
+    const strict = !!(plan.put && plan.put[nm]), score = (b) => Math.hypot(b.bx - anchor[0], b.by - anchor[1]) + (b.z === want ? 0 : (ZONE_OK[want] || []).indexOf(b.z) >= 0 ? (strict ? 30 : 4) : 40) + (kindOf(e) === 'marina' && D.river && b.bx !== NB - 2 ? 100 : 0); // a marina needs the water
     const b = free.sort((a, c) => score(a) - score(c))[0]; taken.set(b.by * NB + b.bx, e); placedAt[nm] = [b.bx, b.by];
   });
   blocks.forEach(({ bx, by, z }) => {
@@ -131,7 +131,7 @@ const SIGNS = { shop: 'MARKET', cafe: 'CAFE', pizza: 'PIZZA', barber: 'BARBER', 
 const MIX = {
   downtown: [['strip', 26], ['tower', 18], ['apartments', 10], ['parking', 7], ['park', 7], ['plaza', 4], ['diner', 4], ['clinic', 4], ['bank', 3], ['garage', 3], ['library', 2], ['shop', 6], ['gym', 3], ['houses', 3]],
   commercial: [['strip', 24], ['houses', 16], ['apartments', 9], ['gas', 7], ['autoshop', 7], ['motel', 5], ['mall', 5], ['carwash', 4], ['shop', 7], ['park', 6], ['parking', 4], ['diner', 3], ['gym', 3]],
-  residential: [['houses', 44], ['apartments', 13], ['park', 10], ['strip', 9], ['church', 4], ['school', 3], ['shop', 6], ['clinic', 3], ['pawn', 2], ['diner', 3], ['firestation', 1], ['marina', 2]],
+  residential: [['houses', 44], ['apartments', 13], ['park', 10], ['strip', 9], ['church', 4], ['school', 3], ['shop', 6], ['clinic', 3], ['pawn', 2], ['diner', 3], ['firestation', 1]], // no marinas inland: a marina sits on the river (owner, 2026-11-28)
   industrial: [['warehouse', 32], ['storage', 9], ['lot', 9], ['scrapyard', 7], ['lumber', 6], ['railyard', 5], ['parking', 6], ['autoshop', 7], ['truckstop', 4], ['diner', 4], ['houses', 6], ['gas', 5]],
   civic: [['tower', 18], ['strip', 18], ['parking', 11], ['apartments', 10], ['plaza', 7], ['park', 8], ['shop', 7], ['diner', 5], ['bonds', 4], ['houses', 8], ['clinic', 4]]
 };
@@ -139,6 +139,7 @@ const STRIPMIX = { downtown: ['cafe', 'barber', 'books', 'pizza', 'nails', 'offi
 function genEntry(zone, theme, R, used, bx, by) {
   const pick = (a) => a[Math.floor(R() * a.length)], mix = ZMIX[zone] || MIX[theme] || MIX.downtown, tot = mix.reduce((a, m) => a + m[1], 0);
   let t = R() * tot, kind = mix[0][0]; for (const m of mix) { t -= m[1]; if (t <= 0) { kind = m[0]; break; } }
+  if (kind === 'marina' && bx !== NB - 2) kind = 'park'; // only the blocks across the road from the water get a marina
   const uniq = (fn) => { let n = ''; for (let k = 0; k < 20 && (!n || used.has(n)); k++) n = fn(); used.add(n); return n; };
   const biz = (k) => { const n = uniq(() => pick(OWN) + '’s ' + pick(NOUN[k] || ['Shop'])); return [k, n, SIGNS[k] || n.split(' ').pop().toUpperCase().slice(0, 9)]; };
   if (kind === 'strip') { const pool = zone === 'waterfront' ? ['cafe', 'shop', 'pizza', 'bait'] : zone === 'core' ? STRIPMIX.downtown : STRIPMIX[theme] || STRIPMIX.downtown; return { strip: [0, 1, 2, 3].map(() => biz(pick(pool))) }; }
@@ -315,7 +316,9 @@ function fill(W, L, R) {
     case 'carwash': area(W, x0, y0, x1, y1, T.LOT); B(W, x0, y0, 4, 3, 30, { style: 'bays', color: '#7dd3fc', sign: sg('WASH') }); P(W, 'canopy', x0 + 5, y0 + 4.5, { block: false }); park(2); break;
     case 'gym': area(W, x0, y0, x1, y1, T.LOT); B(W, x0, y0, 6, 4, 40, { style: 'brick', color: '#7a2e2e', sign: sg('BOXING'), trim: '#f5b800' }); park(3); break;
     case 'center': area(W, x0, y0, x1, y1, T.PLAZA); B(W, x0, y0, 5, 3, 36, { style: 'brick', color: '#b0703f', sign: sg('COMMUNITY') }); P(W, 'hoop', x0 + 2.5, y0 + 5.5, { block: true }); P(W, 'hoop', x0 + 5.5, y0 + 5.5, { block: true }); tree(x1, y0); break;
-    case 'marina': area(W, x0, y0, x1, y1, T.PLAZA); B(W, x0, y0, 3, 2, 26, { style: 'shop', color: '#f2f2f2', sign: sg('MARINA'), awning: '#0369a1' }); P(W, 'boatT', x0 + 1.5, y0 + 4.5, { block: true }); P(W, 'boatT', x0 + 4.5, y0 + 4.5, { block: true }); P(W, 'boatT', x0 + 4.5, y0 + 1.5, { block: true }); P(W, 'flag', x1 - .2, y1 - .3, { block: true }); break;
+    case 'marina': area(W, x0, y0, x1, y1, T.PLAZA); B(W, x0, y0, 3, 2, 26, { style: 'shop', color: '#f2f2f2', sign: sg('MARINA'), awning: '#0369a1' }); P(W, 'boatT', x0 + 1.5, y0 + 4.5, { block: true }); P(W, 'boatT', x0 + 4.5, y0 + 4.5, { block: true }); P(W, 'boatT', x0 + 4.5, y0 + 1.5, { block: true }); P(W, 'flag', x1 - .2, y1 - .3, { block: true });
+      if (W.river) { const RX = 2 + (NB - 1) * 11, dy = y0 + 5; /* clear of the fishing pier */ for (let x = RX; x <= RX + 5; x++) P(W, 'deck', x + .5, dy + .5, { end: x === RX + 5 }); P(W, 'boatM', RX + 3.5, dy - .45, { ph: 1 }); P(W, 'boatM', RX + 4.6, dy + 1.55, { ph: 2 }); P(W, 'boatM', RX + 2.2, dy + 1.5, { ph: 3 }); }
+      break;
     case 'scrapyard': area(W, x0, y0, x1, y1, T.GRAVEL); B(W, x0, y0, 2, 2, 22, { style: 'corrugated', color: '#8a8170', sign: sg('SCRAP') }); for (let i = 0; i < 6; i++) P(W, 'scrap', x0 + 3 + (i % 3) * 1.5, y0 + 1 + Math.floor(i / 3) * 3, { block: true, s: .8 + R() * .5 }); P(W, 'car', x0 + 1.5, y1 - 1.5, { parked: true, color: '#7a5a3a', dir: 1, block: true }); for (let x = x0; x <= x1; x++) if (x !== x0 + 3) W.set(x, y1, T.FENCE); break;
     case 'truckstop': area(W, x0, y0, x1, y1, T.LOT); B(W, x0, y0, 4, 3, 34, { style: 'diner', color: '#f2efe8', sign: sg('TRUCKS'), trim: '#2563eb' }); P(W, 'canopy', x0 + 4.5, y0 + 4.5, { block: false }); P(W, 'semi', x0 + 2, y1 - .8, { block: true, color: '#2563eb' }); P(W, 'semi', x0 + 5, y1 - .8, { block: true, color: '#b91c1c' }); break;
     default: area(W, x0, y0, x1, y1, T.GRASS); tree(x0 + 2, y0 + 2); tree(x0 + 4, y0 + 5);
@@ -672,7 +675,7 @@ function mini(g, tx, x, y, w, d, h, base, color) {
 }
 
 // props are drawn once into a small cached sprite per look (trees sway by sliding the sprite); animated ones still draw live
-const PROPC = new Map(), PROP_STATIC = new Set(['chalk', 'tag', 'board', 'litter', 'lights', 'hydrant', 'bin', 'bush', 'flowers', 'stall', 'cone', 'bench', 'pump', 'canopy', 'crate', 'scrap', 'hoop', 'lumberstack', 'lamp', 'firetruck']); // the parked engine at Fire 3 never moves: paint it once
+const PROPC = new Map(), PROP_STATIC = new Set(['chalk', 'tag', 'board', 'litter', 'lights', 'hydrant', 'bin', 'bush', 'flowers', 'stall', 'cone', 'bench', 'pump', 'canopy', 'crate', 'scrap', 'hoop', 'lumberstack', 'lamp', 'firetruck', 'boatT', 'deck']); // boats on trailers and dock planks are still too // the parked engine at Fire 3 never moves: paint it once
 const PPX = new Map(), PKEY_SKIP = new Set(['x', 'y', 't', 'on', 'rec', 'wall', 'front', 'dz', 'block']); // fields that place a prop but don't change how it looks: props that differ only in these share one sprite
 // a prop drawn at 3x, its solid parts turned into pixel art and its see-through dark parts (ground shadows) kept soft
 // one scratch canvas for every prop, kept on the CPU side: the full read-back below is the expensive part, and a
@@ -773,13 +776,25 @@ export function drawProp(g, p, sx, sy, t, night) {
     case 'flag': g.fillStyle = '#c9ced4'; g.fillRect(sx - 1, sy - 56, 2, 56); { const w = Math.sin(t / 300) * 2; g.fillStyle = '#b22234'; g.fillRect(sx + 1, sy - 56, 18, 10 + w * .2); g.fillStyle = '#3c3b6e'; g.fillRect(sx + 1, sy - 56, 8, 5); } break;
     case 'mast': { g.strokeStyle = '#c0392b'; g.lineWidth = 2; for (let k = 0; k < 9; k++) { const y0 = sy - k * 22, y1 = sy - (k + 1) * 22, w0 = 14 - k * 1.3, w1 = 14 - (k + 1) * 1.3; g.strokeStyle = k % 2 ? '#e8e8e8' : '#c0392b'; g.beginPath(); g.moveTo(sx - w0, y0); g.lineTo(sx - w1, y1); g.moveTo(sx + w0, y0); g.lineTo(sx + w1, y1); g.moveTo(sx - w0, y0); g.lineTo(sx + w1, y1); g.stroke(); } const blink = Math.floor(t / 700) % 2; g.fillStyle = blink ? '#ff3b30' : '#6b1a16'; g.beginPath(); g.arc(sx, sy - 200, 3, 0, Math.PI * 2); g.fill(); break; }
     case 'fountain': g.fillStyle = '#9aa3ab'; g.beginPath(); g.ellipse(sx, sy, 26, 13, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#4f8fbf'; g.beginPath(); g.ellipse(sx, sy - 2, 22, 10, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(220,240,255,.8)'; for (let k = 0; k < 6; k++) { const a = t / 400 + k; g.beginPath(); g.arc(sx + Math.cos(a) * 6, sy - 14 - Math.abs(Math.sin(a)) * 8, 2, 0, Math.PI * 2); g.fill(); } g.fillStyle = '#b8c0c7'; g.fillRect(sx - 2, sy - 16, 4, 14); break;
+    case 'deck': { // a wooden dock tile over the water: posts, then planks across the diamond
+      g.fillStyle = '#4a3423'; for (const [a, b] of [[-26, 2], [26, 2], [0, 15]]) g.fillRect(sx + a - 1.5, sy + b - 2, 3, 7);
+      g.beginPath(); g.moveTo(sx, sy - 16.5); g.lineTo(sx + 33, sy); g.lineTo(sx, sy + 16.5); g.lineTo(sx - 33, sy); g.closePath(); g.fillStyle = '#9a6b43'; g.fill();
+      g.save(); g.clip(); g.strokeStyle = 'rgba(58,38,22,.55)'; g.lineWidth = 1; for (let k = -30; k <= 30; k += 6) { g.beginPath(); g.moveTo(sx + k - 15, sy - 8); g.lineTo(sx + k + 15, sy + 8); g.stroke(); } g.restore();
+      g.fillStyle = 'rgba(255,230,190,.18)'; g.beginPath(); g.moveTo(sx, sy - 15); g.lineTo(sx + 30, sy); g.lineTo(sx + 26, sy); g.lineTo(sx, sy - 12.5); g.closePath(); g.fill();
+      if (p.end) { g.fillStyle = '#3a2a1c'; g.fillRect(sx + 18, sy - 10, 3, 9); g.fillRect(sx - 2, sy - 20, 3, 9); } break; }
+    case 'boatM': boat(g, sx, sy - 6, 1, t + (p.ph || 0) * 700, false); break; // tied up at the dock: it rides the river
     case 'bench': g.fillStyle = '#6b4a2f'; g.fillRect(sx - 12, sy - 8, 24, 4); g.fillStyle = '#3a3a3a'; g.fillRect(sx - 10, sy - 4, 2, 6); g.fillRect(sx + 8, sy - 4, 2, 6); break;
     case 'pump': g.fillStyle = '#d22d3d'; g.fillRect(sx - 5, sy - 22, 10, 22); g.fillStyle = '#f2f2f2'; g.fillRect(sx - 4, sy - 20, 8, 6); break;
     case 'canopy': { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(sx + 10, sy + 10, 60, 24, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c9ced4'; [[-34, 0], [34, 0], [0, -17], [0, 17]].forEach(([dx, dy]) => g.fillRect(sx + dx - 2, sy + dy - 44, 4, 44)); g.fillStyle = '#f2f2f2'; g.beginPath(); g.moveTo(sx, sy - 70); g.lineTo(sx + 64, sy - 38); g.lineTo(sx, sy - 6); g.lineTo(sx - 64, sy - 38); g.closePath(); g.fill(); g.fillStyle = '#d22d3d'; g.beginPath(); g.moveTo(sx - 64, sy - 38); g.lineTo(sx, sy - 6); g.lineTo(sx, sy); g.lineTo(sx - 64, sy - 32); g.closePath(); g.fill(); g.beginPath(); g.moveTo(sx, sy - 6); g.lineTo(sx + 64, sy - 38); g.lineTo(sx + 64, sy - 32); g.lineTo(sx, sy); g.closePath(); g.fillStyle = '#a3212e'; g.fill(); break; }
     case 'crate': box(g, sx, sy, 22, 14, '#8a6d47'); break;
     case 'bus': box(g, sx, sy, 70, 26, p.color || '#2c7be5', 1.5); g.fillStyle = 'rgba(190,227,255,.7)'; g.fillRect(sx - 22, sy - 30, 40, 5); break;
     case 'semi': box(g, sx, sy, 64, 30, '#d6d9dd', 1.7); box(g, sx + 26, sy + 13, 18, 28, p.color || '#2563eb', .9); break;
-    case 'boatT': boat(g, sx, sy - 8, 0, t, false); g.fillStyle = '#374151'; g.fillRect(sx - 14, sy - 4, 28, 3); break;
+    case 'boatT': { // a boat on its trailer in the ramp lot: frame and tongue under the hull, two wheels, chocks
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx, sy + 1, 18, 6, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#4b5563'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx - 15, sy - 6); g.lineTo(sx + 12, sy + 5); g.lineTo(sx + 22, sy + 9); g.stroke();
+      boat(g, sx, sy - 12, 0, 0, false, true);
+      g.fillStyle = '#111827'; for (const [a, b] of [[-6, 0], [4, 4]]) { g.beginPath(); g.ellipse(sx + a, sy + b, 3, 4, 0, 0, Math.PI * 2); g.fill(); } g.fillStyle = '#9ca3af'; for (const [a, b] of [[-6, 0], [4, 4]]) g.fillRect(sx + a - 1, sy + b - 1, 2, 2);
+      break; }
     case 'scrap': { const s2 = p.s || 1; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx + 3, sy + 3, 20 * s2, 9 * s2, 0, 0, Math.PI * 2); g.fill(); ['#6b7280', '#92400e', '#4b5563', '#7c2d12', '#9ca3af'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.moveTo(sx - 18 * s2 + k * 6, sy); g.lineTo(sx - 8 * s2 + k * 5, sy - (14 + k * 3) * s2); g.lineTo(sx + 2 * s2 + k * 4, sy); g.closePath(); g.fill(); }); break; }
     case 'hoop': g.fillStyle = '#6b7280'; g.fillRect(sx - 1, sy - 34, 3, 34); g.fillStyle = '#fff'; g.fillRect(sx - 9, sy - 42, 18, 12); g.strokeStyle = '#f97316'; g.lineWidth = 2; g.beginPath(); g.ellipse(sx, sy - 29, 5, 2, 0, 0, Math.PI * 2); g.stroke(); break;
     case 'lumberstack': box(g, sx, sy, 28, 12, '#c49a5c'); box(g, sx, sy - 12, 24, 10, '#b88c50'); break;
@@ -1286,12 +1301,12 @@ export function vehicle(g, sx, sy, dir, v, t, night, on) {
   return vehicleFast(g, sx, sy, dir, spec, t, night, on);
 }
 
-function boat(g, sx, sy, dir, t, on) {
-  const along = dir % 2 === 0, sg = dir >= 2 ? -1 : 1, bob = Math.sin(t / 400) * 1.2, L = 30, Wd = 12;
+function boat(g, sx, sy, dir, t, on, dry) { // dry: on a trailer, so it doesn't bob and leaves no wake
+  const along = dir % 2 === 0, sg = dir >= 2 ? -1 : 1, bob = dry ? 0 : Math.sin(t / 400) * 1.2, L = 30, Wd = 12;
   const ax = along ? [sg * L * .5, sg * L * .25] : [-sg * L * .5, sg * L * .25], aw = along ? [-Wd * .5, Wd * .25] : [Wd * .5, Wd * .25];
   const P = (u, w, h) => [sx + ax[0] * u + aw[0] * w, sy + ax[1] * u + aw[1] * w - h + bob];
   const poly = (pts, f) => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = f; g.fill(); };
-  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; g.beginPath(); const w0 = P(-1.2, 0, -2); g.ellipse(w0[0], w0[1], 10, 4, 0, 0, Math.PI * 2); g.stroke();
+  if (!dry) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; g.beginPath(); const w0 = P(-1.2, 0, -2); g.ellipse(w0[0], w0[1], 10, 4, 0, 0, Math.PI * 2); g.stroke(); }
   poly([P(-1, 1, 0), P(.7, 1, 0), P(1.15, 0, 2), P(.7, -1, 0), P(-1, -1, 0)], '#0b4a6f');
   poly([P(-1, 1, 0), P(.7, 1, 0), P(.7, 1, 5), P(-1, 1, 5)], '#f2f2f2');
   poly([P(-1, 1, 5), P(.7, 1, 5), P(1.15, 0, 6), P(.7, -1, 5), P(-1, -1, 5)], '#dfe7ee');

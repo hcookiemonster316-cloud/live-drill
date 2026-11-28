@@ -16,6 +16,7 @@
 // each temptation: the call it fits (re), what kind of wrong it is, how serious (1 minor .. 4 criminal), the moment,
 // the honest ways through, the wrong way and its lure, how likely someone saw (seen) or finds out later (later),
 // what goes in your file, and how a career that ends over it is summed up.
+import { OFF_TEMPT, OFF_EVIDENCE, OFF_EPILOGUE } from './offmoments.js';
 export const TEMPT = [
   // offered only at the end of the Copper Ring thread (replay.js), never on a call
   { id: 'scrapdeal', re: /(?!)/, kind: 'corruption', sev: 3, set: [], q: 'The scrap yard owner wants his name left out.', right: [], wrong: { t: 'Trade his name for the tip', say: '', reply: '', lure: 'A good tip and a quick close.', clock: 0 },
@@ -163,6 +164,9 @@ const KEEP = ['log', 'seen', 'miss', 'facts', 'fmiss', 'fseen', 'fdue', 'frev', 
 export const LEARNING = KEEP;
 const CKPT = 'patrolcity:ckpt';
 
+// off-duty offenses and their findings live with the off-duty moments (offmoments.js)
+TEMPT.push(...OFF_TEMPT); Object.assign(EVIDENCE, OFF_EVIDENCE); Object.assign(EPILOGUE, OFF_EPILOGUE);
+
 export function installConduct(H) {
   const S = H.S, esc = H.esc;
   const C = () => { const c = S.cond = S.cond || {}; if (c.standing == null) c.standing = 70; c.file = c.file || []; c.debuffs = c.debuffs || []; c.pending = c.pending || []; return c; };
@@ -209,7 +213,7 @@ export function installConduct(H) {
   // rights before any question. Then you answer, and the ladder decides.
   function hearing(p, done) {
     const T = TEMPT.find((t) => t.id === p.id), k = C(), E = EVIDENCE[T.id] || ['a complainant', T.what];
-    const prior = k.file.filter((f) => f.sev >= 2).length, crime = T.sev >= 4, call = p.title ? 'your ' + p.title.toLowerCase() + ' call' + (p.at ? ' at ' + p.at : '') : 'your last shift';
+    const prior = k.file.filter((f) => f.sev >= 2).length, crime = T.sev >= 4, call = p.off ? 'something you did off duty' : p.title ? 'your ' + p.title.toLowerCase() + ' call' + (p.at ? ' at ' + p.at : '') : 'your last shift';
     let owned = null, silent = false;
     const lines = [
       ['narr', 'Before roll call, Castillo stops you at the door. Someone from Internal Affairs is waiting in the sergeant\'s office.'],
@@ -285,6 +289,6 @@ export function installConduct(H) {
       ((S.past || []).length ? '<p class="cdPast">Careers before this one: ' + S.past.map((x) => esc(x.cs) + ' (' + (x.kind === 'arrested' ? 'arrested' : 'fired') + ')').join(', ') + '</p>' : '') + '</div>';
   }
   // a wrong choice made outside a call (a thread's ending): Internal Affairs finds it like any other
-  function wrong(id) { const T = TEMPT.find((t) => t.id === id); if (!T) return; const k = C(); H.stat('wrongs'); k.pending.push({ id, sh: shiftNo(), seen: true, at: '', title: '' }); H.saveS(); }
+  function wrong(id) { const T = TEMPT.find((t) => t.id === id); if (!T) return; const k = C(); H.stat('wrongs'); k.pending.push({ id, sh: shiftNo(), seen: Math.random() < (T.seen == null ? 1 : T.seen), at: '', title: '', off: /^off/.test(id) }); H.saveS(); }
   return { wrong, tempt, rollCall, endWatch, checkpoint, hasCheckpoint, mods, standing, bump, fileHtml, end, decide, hearing, keepLearning, get state() { return C(); } };
 }

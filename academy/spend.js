@@ -33,14 +33,16 @@ export function installSpend(H) {
   const price = (base) => Math.round(base * (1 + .3 * Math.max(0, H.rankLvl())) / 10) * 10; // rises with rank
   const money = (n) => '$' + n.toLocaleString('en-US');
   let tab = 'courses';
+  // the one thing to tap on each row: a big Buy button with the price on it, or why you can't yet
+  const act = (have, doneWord, key, p, cash, open, dn) => have ? '<em class="spHave">✓ ' + doneWord + '</em>' : !open ? '<em class="spLock">Opens with ' + esc(dn) + '</em>'
+    : cash < p ? '<span class="spBuy no"><i>' + money(p) + '</i><small>Need ' + money(p - cash) + ' more</small></span>' : '<button type="button" class="spBuy" data-buy="' + key + '"><b>Buy</b><i>' + money(p) + '</i></button>';
   function panel() {
     const cash = S.cash || 0, rows = tab === 'courses'
-      ? COURSES.map((c) => { const p = price(c.base), have = !!S.courses[c.id]; return '<div class="spRow' + (have ? ' done' : '') + '"><div><b>' + esc(c.name) + '</b><small>' + esc(c.hrs) + ' · ' + esc(c.does) + '</small><p>' + esc(c.blurb) + '</p></div>' +
-          (have ? '<em>Certified</em>' : '<button type="button" data-buy="c:' + c.id + '"' + (cash < p ? ' disabled' : '') + '>' + money(p) + '</button>') + '</div>'; }).join('')
+      ? COURSES.map((c) => { const p = price(c.base), have = !!S.courses[c.id]; return '<div class="spRow' + (have ? ' done' : '') + '"><div><b>' + esc(c.name) + '</b><small>' + esc(c.does) + '</small></div>' + act(have, 'Certified', 'c:' + c.id, p, cash, true) + '</div>'; }).join('')
       : H.districts().map((D) => { const list = CAUSES.filter((c) => c.d === D.id); if (!list.length) return ''; const open = S.unlocked.indexOf(D.id) >= 0;
         return '<h4>' + esc(D.name) + ' · trust ' + (S.trust[D.id] == null ? 50 : S.trust[D.id]) + '</h4>' + list.map((c) => { const p = price(c.base), have = !!S.causes[c.id];
-          return '<div class="spRow' + (have ? ' done' : '') + '"><div><b>' + esc(c.name) + '</b><small>+' + c.trust + ' community trust in ' + esc(D.name) + '</small></div>' + (have ? '<em>Funded</em>' : !open ? '<em>Opens with ' + esc(D.name) + '</em>' : '<button type="button" data-buy="d:' + c.id + '"' + (cash < p ? ' disabled' : '') + '>' + money(p) + '</button>') + '</div>'; }).join(''); }).join('');
-    H.openModal('<div class="sceneHead"><b>OFF DUTY · ' + money(cash) + '</b><h2>Training and causes</h2><p>Your pay, put to work. Courses make you better at the job for good. Causes put something back into a district, and the people there remember it.</p></div>' +
+          return '<div class="spRow' + (have ? ' done' : '') + '"><div><b>' + esc(c.name) + '</b><small>+' + c.trust + ' trust in ' + esc(D.name) + '</small></div>' + act(have, 'Funded', 'd:' + c.id, p, cash, open, D.name) + '</div>'; }).join(''); }).join('');
+    H.openModal('<div class="sceneHead"><b>OFF DUTY · ' + money(cash) + '</b><h2>Training and causes</h2><p>Courses make you better for good. Causes raise a district\'s trust.</p></div>' +
       '<div class="lkTabs"><button type="button" data-t="courses" class="' + (tab === 'courses' ? 'on' : '') + '">Training courses</button><button type="button" data-t="causes" class="' + (tab === 'causes' ? 'on' : '') + '">District causes</button></div><div class="spList">' + rows + '</div><div class="qAct"><button type="button" class="ghost" id="mClose">Close</button></div>');
     H.$('mClose').onclick = H.closeModal;
     document.querySelectorAll('.lkTabs [data-t]').forEach((b) => b.onclick = () => { tab = b.dataset.t; panel(); });
@@ -49,7 +51,7 @@ export function installSpend(H) {
   function buy(key) {
     const [k, id] = key.split(':');
     if (k === 'c') { const c = COURSES.find((x) => x.id === id); if (!c || S.courses[id] || !H.pay(price(c.base), c.name)) return; S.courses[id] = Date.now(); H.saveS(); H.perks(); H.stat('course'); H.sting('done');
-      H.banner('🎓', 'Certified: ' + c.name, c.does + ', for good.'); }
+      H.banner('🎓', 'Certified: ' + c.name, c.blurb); }
     else { const c = CAUSES.find((x) => x.id === id); if (!c || S.causes[id] || !H.pay(price(c.base), c.name)) return; S.causes[id] = Date.now(); S.trust[c.d] = Math.min(100, (S.trust[c.d] == null ? 50 : S.trust[c.d]) + c.trust); H.saveS(); H.stat('cause'); H.sting('done');
       H.banner('🤝', 'Funded: ' + c.name, '+' + c.trust + ' community trust in ' + H.districts()[c.d].name); setTimeout(() => H.radio('Dispatch', c.thanks), 4000); }
     panel();

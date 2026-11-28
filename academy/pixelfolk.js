@@ -362,7 +362,9 @@ function render(D, v, mir, ph, mv) {
   const CAST = { hair: ['head'], hat: ['head', 'hair'], head: ['neck', 'torso'], neck: ['torso'], torso: ['hips'], armR: ['torso', 'hips'], armL: ['torso', 'hips'], hips: ['legL', 'legR'] };
   px.forEach((c, k) => { if (!c) return; const x = k % SW, y = (k / SW) | 0;
     for (const [ax, ay] of [[0, -1], [mir ? 1 : -1, -1], [0, -2]]) { const q = at(x + ax, y + ay); if (q && CAST[q.g] && CAST[q.g].includes(c.g)) { c.f = Math.min(c.f, .22); break; } } });
-  face.forEach(([x, y, m]) => { const fx = mir ? SW - 1 - x : x, c = at(fx, y); if (c || m === 'frame') px[y * SW + fx] = { g: 'face', m, f: .3, d: 999, under: c && c.m }; });
+  // face pixels are placed for a full-size head; a child or teen is drawn smaller from the feet, so they move with it
+  // (unscaled, a child's eyes landed above the head and were dropped)
+  face.forEach(([x0, y0, m]) => { const x = sc === 1 ? x0 : Math.round(OX + (x0 - OX) * sc), y = sc === 1 ? y0 : Math.round(OY + (y0 - OY) * sc), fx = mir ? SW - 1 - x : x, c = at(fx, y); if (c || m === 'frame') px[y * SW + fx] = { g: 'face', m, f: .3, d: 999, under: c && c.m }; });
   return px;
 }
 const NBX = [-1, 1, 0, 0], NBY = [0, 0, -1, 1], SKIPCUT = new Set(['head', 'hair', 'hat', 'neck', 'hairB']);

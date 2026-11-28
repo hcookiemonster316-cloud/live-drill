@@ -59,7 +59,7 @@ export function installOffDuty(H) {
   function run(a) {
     const V = H.dialogue, focus = { focus: [a.x, a.y], kicker: a.label.toUpperCase() };
     if (a.kind === 'eat') { const k = a.lot.kind, staff = H.sayAs('server', { name: k === 'diner' ? 'Server' : k === 'pizza' ? 'Counter' : 'Barista', icon: k === 'pizza' ? '🍕' : k === 'diner' ? '🍳' : '☕', role: a.lot.name || '' });
-      V([[staff, rnd(['What can I get you, off duty?', 'Long shift? Sit anywhere.', 'Out of uniform! Look at you, a regular person.'])], ['choice', FOOD[k].map((f, i) => ({ t: f + ' · ' + money(6 + i * 3), price: 6 + i * 3, food: f })).concat([{ t: 'Just looking, thanks', none: true }])]], (r) => { const c = r.choices[0]; if (!c || c.none) return; if (pay(c.price, c.food)) { mood(12 + c.price); H.stat('meals'); } }, focus); }
+      V([[staff, rnd(['What can I get you, off duty?', 'Long shift? Sit anywhere.', 'Out of uniform! Look at you, a regular person.'])], ['choice', FOOD[k].map((f, i) => ({ t: f + ' · ' + money(6 + i * 3), price: 6 + i * 3, food: f })).concat([{ t: 'Just looking, thanks', none: true }])]], (r) => { const c = r.choices[0]; if (!c || c.none) return; if (pay(c.price, c.food)) { mood(12 + c.price); H.stat('meals'); H.after && H.after('eat'); } }, focus); }
     else if (a.kind === 'game') ballgame(a);
     else if (a.kind === 'skate') skate();
     else if (a.kind === 'fish') fish(a.spot);
@@ -71,7 +71,7 @@ export function installOffDuty(H) {
     if (!pay(15, 'a ticket')) return; const fan = H.sayAs('fan', { name: 'Superfan in a gator hat', icon: '🐊', role: 'River Stadium' }), win = Math.random() < .4;
     H.dialogue([['narr', 'Section 104. The Meridian Gators against the Bay County Pelicans. It smells like popcorn and sunscreen.'], [fan, 'First game? You picked a great one. We\'re only down by two touchdowns!'],
       ['choice', [{ t: 'Start the wave', reply: [['narr', 'It goes all the way around the stadium twice. Then somebody\'s grandma gets it going a third time.']] }, { t: 'Buy a round of boiled peanuts for the row', reply: [[fan, 'You\'re a hero. A peanut hero.']] }, { t: 'Yell advice at the coach', reply: [['narr', 'The coach doesn\'t take your advice. Fourth and long. They punt.']] }]],
-      ['narr', 'Fourth quarter, Gators down by four, ten seconds left. The ball goes up...'], ['narr', win ? 'Caught in the end zone. River Stadium loses its mind. Your ears will ring until Tuesday.' : 'Batted down. The Gators lose with great dignity, as is tradition.'], [fan, win ? 'WE WON! I\'ve been coming for thirty years and that\'s our fourth win!' : 'Next week. Next week for sure.']], () => { mood(win ? 30 : 20); H.stat('games'); if (win) H.stat('gatorwin'); }, { focus: [a.x, a.y], kicker: 'RIVER STADIUM · GAME DAY' });
+      ['narr', 'Fourth quarter, Gators down by four, ten seconds left. The ball goes up...'], ['narr', win ? 'Caught in the end zone. River Stadium loses its mind. Your ears will ring until Tuesday.' : 'Batted down. The Gators lose with great dignity, as is tradition.'], [fan, win ? 'WE WON! I\'ve been coming for thirty years and that\'s our fourth win!' : 'Next week. Next week for sure.']], () => { mood(win ? 30 : 20); H.stat('games'); if (win) H.stat('gatorwin'); H.after && H.after('game'); }, { focus: [a.x, a.y], kicker: 'RIVER STADIUM · GAME DAY' });
   }
   // a little rhythm game: tap when the marker is in the green
   function skate() {
@@ -121,6 +121,7 @@ export function installOffDuty(H) {
     H.$('mClose').onclick = H.closeModal; H.$('hbGo').onclick = () => { if (!pay(h.cost, h.name)) return; S.homes.push(h.id); S.home = h.id; H.saveS(); H.closeModal(); H.stat('homes'); H.banner('🏠', 'Home sweet home', h.name + ' is yours. Look for the 🏠 by the door.'); H.good(); setup(); };
   }
   function home(h) {
+    if (H.after) H.after('home'); // fires once you close the door behind you (waits for the street to be free)
     const ITEMS = H.items(), owned = ITEMS.filter((i) => (S.items || {})[i.id]), wall = S.wall[h.id] = S.wall[h.id] || [], tro = H.trophies();
     const draw = () => {
       H.openModal('<div class="sceneHead"><b>HOME</b><h2>' + H.esc(h.name) + '</h2><p>' + H.esc(h.look) + '</p></div>' +
