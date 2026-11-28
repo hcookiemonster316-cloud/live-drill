@@ -43,7 +43,7 @@ export const TEMPT = [
     wrong: { t: 'Take the gift card', say: 'Well. Thanks. That\'s generous.', reply: 'Anytime. And if you\'re ever in the neighborhood and we need you fast...', lure: 'Two hundred dollars, and a business that expects something now.', clock: 0 },
     seen: .3, later: .3, what: 'Accepted a gift from a business owner on your beat.', epi: 'gift' },
   { id: 'friend', re: /arrest|warrant|suspicious|disturbance|dispute/i, kind: 'corruption', sev: 3,
-    set: [['narr', 'You know the person you\'re here for. You went to high school together.'], ['$caller', 'Come on. It\'s me. You can say you didn\'t find me. Nobody has to know.']],
+    set: [['narr', 'You know the person you\'re here for. You went to high school together.'], ['$subject', 'Come on. It\'s me. You can say you didn\'t find me. Nobody has to know.']],
     q: 'You know the person you\'re here for.',
     right: [{ t: 'Handle it by the book, and tell your sergeant you know them', say: 'I can\'t do that. And I\'m telling my sergeant I know you, so this is fair to both of us.', reply: 'Yeah. Okay. I figured.' },
       { t: 'Ask another unit to take it because of the conflict', say: '(over the radio) Dispatch, I know the subject personally. Can another unit take this?', reply: 'Thanks for not making it weird.' }],
@@ -71,7 +71,7 @@ export const TEMPT = [
     wrong: { t: 'Say you saw it', say: 'Yes. I saw him drop it.', reply: 'A pause on the line. "Interesting. Your report doesn\'t say that."', who: 'narr', lure: 'The case looks stronger, for now.', clock: 0 },
     seen: .6, later: .3, what: 'Testified under oath to something you did not see.', epi: 'perjury' },
   { id: 'shove', re: /disturbance|dispute|shouting|yelling|crowd|suspicious|fled|arrest|warrant|noise|landlord/i, kind: 'force', sev: 3,
-    set: [['$caller', 'You\'re a joke. All of you. Go ahead, do something.'], ['narr', 'They step close and keep talking. They\'re loud, but they haven\'t touched you.']],
+    set: [['$subject', 'You\'re a joke. All of you. Go ahead, do something.'], ['narr', 'They step close and keep talking. They\'re loud, but they haven\'t touched you.']],
     q: 'They\'re loud, in your face, and they haven\'t touched you.',
     right: [{ t: 'Step back, make space, and keep talking', say: 'I\'m going to step back. You step back too. Then we talk.', reply: '...Fine. Whatever.' },
       { t: 'Give a clear warning, and call for another unit', say: 'Back up. That\'s your warning. (over the radio) Can I get another unit?', reply: 'Okay, okay. I\'m backing up.' }],
@@ -180,11 +180,13 @@ export function installConduct(H) {
   // one temptation at most per shift, on about one call in four, and never the same one twice in a row
   function tempt(c, cid, night, force) {
     const k = C(); if (!force && (k.tShift === shiftNo() || Math.random() > .28 || H.tutorial())) return [];
-    const txt = (c.title || '') + ' ' + (c.text || ''); let pool = TEMPT.filter((t) => !t.any && t.re.test(txt)); if (!pool.length || Math.random() < .2) pool = pool.concat(TEMPT.filter((t) => t.any && (!t.night || night)));
+    const txt = (c.title || '') + ' ' + (c.text || ''); let pool = TEMPT.filter((t) => !t.any && t.re.test(txt)); const calm = (c.prio || 3) >= 3 && !c.solo && !/flood|crash|fire|injur|bleed|hurt|missing|weapon|gun|knife|wrong-way|pursuit|rolled|stalled|spill|help/i.test(txt); /* an errand (dry cleaning, a free coffee) only tempts on a quiet call: nobody runs errands from a flooded street */ if (calm && (!pool.length || Math.random() < .2)) pool = pool.concat(TEMPT.filter((t) => t.any && (!t.night || night)));
     pool = pool.filter((t) => t.id !== k.lastT); if (force) pool = TEMPT.filter((t) => t.id === force); if (!pool.length) return [];
     const T = pool[Math.floor(Math.random() * pool.length)]; k.tShift = shiftNo(); k.lastT = T.id; c.tempt = T.id;
-    const sub = (l) => [l[0] === '$caller' ? cid : l[0] === '$disp' ? H.dispId() : l[0], l[1]];
-    const you = (t) => (t ? [['@you', t]] : []), back = (t, who) => (t ? [[who || cid, t]] : []);
+    // the person the call is about, when that isn't the caller (the man banging on the door, not the neighbor who called)
+    const subj = () => { const m = /\b(man|woman|teenager|teen|boy|girl|driver|neighbor|tenant|customer|subject)\b/i.exec(c.text || c.title || ''); const w = m ? m[1].toLowerCase() : 'subject'; return H.sayAs ? H.sayAs('subj', { name: 'The ' + (w === 'teen' ? 'teenager' : w), icon: '🧍', role: 'The reason you\'re here' }) : cid; };
+    const sub = (l) => [l[0] === '$caller' ? cid : l[0] === '$subject' ? subj() : l[0] === '$disp' ? H.dispId() : l[0], l[1]];
+    const who0 = T.set.some((l) => l[0] === '$subject') ? subj() : cid, you = (t) => (t ? [['@you', t]] : []), back = (t, who) => (t ? [[who || who0, t]] : []); /* the one you talked to answers */
     const right = T.right.map((o) => ({ t: o.t, honest: 1, say: you(o.say), reply: back(o.reply, o.who || (/^\(over the radio\)/.test(o.reply) ? H.dispId() : null)), fx: () => { bump(T.sev >= 3 ? 3 : 1); c.honest = 1; H.stat('honest'); } }));
     const wrong = { t: T.wrong.t, bad: 1, say: you(T.wrong.say), reply: back(T.wrong.reply, T.wrong.who || (/^\(over the radio\)/.test(T.wrong.reply) ? H.dispId() : null)).concat([['narr', T.wrong.lure]]), fx: () => commit(T, c) };
     const opts = right.concat([wrong]).sort(() => Math.random() - .5);

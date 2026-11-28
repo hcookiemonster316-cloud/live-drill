@@ -92,7 +92,7 @@ export function installMemory(H) {
   const deesc = (c, how) => note(how === 'win' ? 'deeswin' : how === 'lose' ? 'deeslose' : null, { who: who(c), where: c.where, x: c.x, y: c.y });
   const pursuit = (c, how, ordered) => note(how === 'term' && !ordered ? 'purterm' : how === 'crash' || ordered ? 'purbad' : null, { who: '', where: c && c.where, x: c && c.x, y: c && c.y });
   // the wrap-up choice that makes a promise
-  const promiseOption = (c, cid) => ({ t: "I'll swing back by before my shift ends to check on you.", trust: 1, reply: [[cid, rnd(["You'd do that? Okay. I'll be here.", "I'll believe it when I see it. But okay. Thank you.", "That would mean a lot, honestly."])]], fx: () => { c.wrap = 'promise'; } });
+  const promiseOption = (c, cid) => ({ t: 'Promise to come back before your shift ends', say: [['@you', rnd(["I'll swing back by before my shift ends to check on you.", "I'm coming back by before end of shift. You'll see my car.", "I'll check on you again tonight, before I go off shift."])]], trust: 1, reply: [[cid, rnd(["You'd do that? Okay. I'll be here.", "I'll believe it when I see it. But okay. Thank you.", "That would mean a lot, honestly."])]], fx: () => { c.wrap = 'promise'; } });
   // the person at the same address remembers how the last visit went
   function callerLine(c, cid) {
     const d = M.d.slice().reverse().find((x) => x.did === did() && x.where === c.where && ECHO[x.k].back.length && x.sh < M.shift + 1 && Date.now() - x.at > 60000);

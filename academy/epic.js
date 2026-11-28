@@ -212,7 +212,7 @@ export function installEpic(H) {
 
   // ================= 11 + 12. after a call: investigate the scene or write the report =================
   function afterCall(c, done) {
-    const crash = SCENES.find((s) => s.call && s.call.test(c.title || '')), sc = crash || SCENES.find((s) => !s.call && s.kind.test(c.kind || 'street'));
+    const crash = SCENES.find((s) => s.call && s.call.test(c.title || '')), said = (c.title || '') + ' ' + (c.text || ''), sc = crash || SCENES.find((s) => !s.call && s.kind.test(c.kind || 'street') && (!SCENE_FIT[s.id] || SCENE_FIT[s.id].test(said)));
     if (sc && (crash ? Math.random() < .5 : c.prio <= 2 && Math.random() < .35)) return investigate(variant(sc), c, done);
     if (Math.random() < .3) return report(c, done);
     done([]);
@@ -227,6 +227,9 @@ export function installEpic(H) {
   function variant(sc, v) { const alts = sc.alt || []; if (v == null) { S.scv = S.scv || {}; v = S.scv[sc.id] = ((S.scv[sc.id] == null ? -1 : S.scv[sc.id]) + 1) % (alts.length + 1); }
     const b = Object.assign({}, sc, v ? alts[v - 1] : {}); b.items = b.items.map((x) => x.slice()); b.v = v; return b; }
   const titleOf = (o) => { const sc = SCENES.find((x) => x.id === o.id); return sc ? (o.v && sc.alt && sc.alt[o.v - 1] ? sc.alt[o.v - 1].title : sc.title) : ''; };
+  // a place-based scene also has to fit what the call was about: a store-security call isn't a hit and run because it
+  // happened on a street
+  const SCENE_FIT = { hitrun: /hit|struck|scrape|dent|damage|mirror|left the scene|took off|drove off|parked car/i, shop: /shoplift|theft|stole|steal|security|took|walked out|pocket/i, burg: /burglar|break-?in|broke in|broken into|pried|stolen|missing|door|window/i, vandal: /vandal|graffiti|spray|tag|smash|broke|broken|damage|kicked/i, yard: /copper|wire|theft|stolen|scrap|missing|trespass|fence/i };
   function investigate(sc, c, done) {
     let found = 0, wrong = 0; const real = sc.items.filter((x) => x[2]).length, hl = H.hasSkill('inv1');
     const draw = () => H.openModal('<div class="sceneHead"><b>PROCESS THE SCENE · ' + esc(sc.title.toUpperCase()) + '</b><h2>Find the evidence</h2><p>Tap what matters. Not everything at a scene is evidence. ' + found + ' of ' + real + ' found.</p></div>' +

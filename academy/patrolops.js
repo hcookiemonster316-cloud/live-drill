@@ -72,24 +72,24 @@ export const OPS = {
   welfare: {
     title: 'Welfare check', icon: '🏠', prio: 2, les: [1, 9], kicker: 'WELFARE CHECK',
     variants: {
-      fine: { who: 'Mr. Harold Pike', caller: 'His niece in Ohio' },
-      fallen: { who: 'Mrs. Edna Shaw', caller: 'Her neighbor across the hall' },
-      gone: { who: 'Mr. Walter Grimes', caller: 'His mail carrier' }
+      fine: { who: 'Mr. Harold Pike', caller: 'His niece in Ohio', he: 'he', his: 'his' },
+      fallen: { who: 'Mrs. Edna Shaw', caller: 'Her next-door neighbor', he: 'she', his: 'her' }, // a house with a driveway: next door, not across the hall
+      gone: { who: 'Mr. Walter Grimes', caller: 'His mail carrier', he: 'he', his: 'his' }
     },
     steps: (v) => [
       ['narr', v.caller + ' called. Nobody\'s heard from ' + v.who + ' in three days. Car\'s in the driveway, newspapers on the step.'],
       ['When you get to the door?', [
         S2('Knock hard, announce yourself, and listen', [['narr', 'You knock and call out, "Police department, welfare check!" Then you wait and listen. Nothing.']]),
-        S1('Knock once and wait a minute', [['narr', 'You knock and wait. Nothing. Maybe he didn\'t hear it.']]),
+        S1('Knock once and wait a minute', [['narr', 'You knock and wait. Nothing. Maybe ' + v.he + ' didn\'t hear it.']]),
         S0('Try the knob and walk right in', [[C, '(over the radio) Not yet. You haven\'t got a reason to go in yet. Knock, announce, look around first.']])]],
       ['No answer. What next?', [
         S2('Check the windows and talk to the neighbors', [['narr', 'Through the back window you can see the TV on. A neighbor says she hasn\'t seen the lights change in two days.']]),
-        S1('Call the caller back for more information', [['narr', 'You call the caller back on your work cell. She tells you he takes heart medication and always answers by the second ring.']]),
+        S1('Call the caller back for more information', [['narr', 'You call the caller back on your work cell. She tells you ' + v.he + ' takes heart medication and always answers by the second ring.']]),
         S0('Leave a card on the door and clear the call', [[C, '(over the radio) Three days, car in the driveway, no answer? You don\'t leave. Keep working it.']])]],
-      ['You have reason to think he needs help. How do you get in?', [
+      ['You have reason to think ' + v.he + ' needs help. How do you get in?', [
         S2('Get a key from the landlord or a family member', [['narr', 'The landlord lives two doors down. He jogs over with a key ring.']]),
         S2('Have fire force the door if no key is coming', [['narr', 'Engine 3 pops the door in about a minute with almost no damage.']]),
-        S0('Kick the door yourself right now', [[C, '(over the radio) If there\'s no emergency you can see, slow down. A key\'s two minutes away. Kicking it hurt your knee and his door.']])]]
+        S0('Kick the door yourself right now', [[C, '(over the radio) If there\'s no emergency you can see, slow down. A key\'s two minutes away. Kicking it hurt your knee and ' + v.his + ' door.']])]]
     ],
     result: (v, id) => id === 'fine' ? [
       ['narr', 'He\'s in the back bedroom with big headphones on, asleep in his recliner. He jumps about a foot when you tap his shoulder.'],
@@ -181,9 +181,9 @@ export const OPS = {
     title: 'Night business check', icon: '🔦', prio: 3, les: [1, 9], kicker: 'BUSINESS CHECK',
     variants: { quiet: {}, door: {}, worker: {} },
     steps: () => [
-      ['narr', 'Two in the morning. You park behind the strip mall to walk it with your flashlight and shake the door handles.'],
+      ['narr', 'The strip mall is dark and closed for the night. You park behind it to walk it with your flashlight and shake the door handles.'],
       ['Before you get out of the car?', [
-        S2('Tell dispatch you\'re out on foot and where', [['velvet', '(over the radio) Copy, you\'re out on foot behind the Eastside strip. Holler if you need anything.']]),
+        S2('Tell dispatch you\'re out on foot and where', [['velvet', '(over the radio) Copy, you\'re out on foot behind the strip mall. Holler if you need anything.']]),
         S1('Just get out, you\'ll only be a few minutes', [[C, '(over the radio) A few minutes is plenty of time for something to go wrong. Tell dispatch where you are.']]),
         S0('Leave the car running with the door open', [[C, '(over the radio) Lock your car. An empty running patrol car is a gift to somebody.']])]],
       ['How do you walk it?', [
@@ -249,7 +249,7 @@ export function installOps(H) {
     const vid = c.opsV || rnd(Object.keys(op.variants)), v = op.variants[vid], sc = { pts: 0, max: 0, log: [] }, B = build(op, v, sc);
     const who = v.who || 'the suspect';
     // the fact check happens inside the scene, in the moment there's a natural wait, and the scene picks back up after it
-    const q = H.pickFact(op.les), lead = { traffic: 'While Velvet runs the tag, quick question for you.', welfare: 'While we wait on a way in, think about this one.', warrant: 'While Baker gets in position, answer me this.', transport: 'Long red light. While we sit here, tell me this.', business: 'While you walk it, something to chew on.' }[c.ops];
+    const q = H.pickFact(op.les), lead = { traffic: 'While dispatch runs the tag, quick question for you.', welfare: 'While we wait on a way in, think about this one.', warrant: 'While Baker gets in position, answer me this.', transport: 'Long red light. While we sit here, tell me this.', business: 'While you walk it, something to chew on.' }[c.ops];
     const qBeat = q ? [[C, '(over the radio) ' + lead], ['q', q, C]] : [];
     const st = B(op.steps(v)), at = Math.min(st.length, { welfare: 3, transport: 2 }[c.ops] || st.length);
     let lines = st.slice(0, at).concat(qBeat, st.slice(at), B(op.result(v, vid) || []));

@@ -11,7 +11,7 @@ export function installUiStage(H) {
     { k: 'radio', sel: ['#bRadio', '#radio'], when: () => !!S.tutDone || (S.calls || 0) >= 1 || !!(H.call() && H.call().accepted), say: 'Radio is on. Everything dispatch says ends up in the log.' },
     { k: 'status', sel: ['#bX', '#offHud'], when: () => (S.calls || 0) >= 1, say: 'Your status button is on. Show yourself available to get the next call.' },
     { k: 'orders', sel: ['#orders'], when: () => (S.calls || 0) >= 1, say: 'Shift orders are on. Finish them before the shift ends for a bonus.' },
-    { k: 'cases', sel: ['#qTrack'], when: () => (S.calls || 0) >= 2 || Object.keys(S.side || {}).length > 0, say: 'Cases are on. People around the city have work for you. Look for the blue !.' },
+    { k: 'cases', sel: ['#qTrack'], when: () => (S.calls || 0) >= 2 || Object.keys(S.side || {}).length > 0, say: 'Cases are on. People around the city have work for you. Look for the blue !' },
     { k: 'quick', sel: ['#quick', '#sqChip'], when: () => (S.calls || 0) >= 2, say: '' },
     { k: 'locker', sel: ['#bLock'], when: () => (S.calls || 0) >= 3 || (S.xp || 0) >= 300, say: 'Your locker is open. Gear and looks you earn go there.' },
     { k: 'mastery', sel: ['#hMast'], when: () => (S.calls || 0) >= 1, say: '' }

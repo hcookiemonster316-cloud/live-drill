@@ -98,7 +98,13 @@ export function installVariety(H) {
     if (a && a.cal && a.cn && Math.random() < .75) { const C = CALLERS.find((x) => x.k === a.cal) || rnd(CALLERS); c.vc = C; c.vcn = a.cn; c.vci = a.ci; c.vret = true; return [a.cn, a.ci]; }
     let C = pick('callerType', CALLERS); if (C.k === 'kid' && !/houses|apartments/.test(c.kind)) C = CALLERS[0];
     if (C.k === 'pro' && /houses|apartments/.test(c.kind)) C = CALLERS[1];
-    c.vc = C; const nm = pick('cname_' + C.k, C.names); c.vcn = nm[0]; c.vci = nm[1]; c.vret = false; return [nm[0], nm[1]];
+    if (C.k === 'wary' && /lights out|flood|ladder|pothole|spill|debris|stalled|tree|power|outage|fog|wires|oil|rolled|spun out/i.test((c.title || '') + ' ' + (c.text || ''))) C = CALLERS[2]; // "I'm not trying to get anybody in trouble" is for disputes, not a dark traffic light
+    // a caller belongs to one district: Ernie the regular was calling in Central and in the Industrial Park. A name
+    // already used in another district is passed over; when a type runs out, its first name gets a local surname
+    const did = H.did(), own = (S.cnD = S.cnD || {}), free = C.names.filter((n) => own[n[0]] == null || own[n[0]] === did);
+    let nm = free.length ? pick('cname_' + C.k + did, free) : null;
+    if (!nm) { const b = pick('cname_' + C.k, C.names), first = b[0].replace(/,.*$/, '').replace(/ \(\d+\)$/, '').split(' ')[0], LOC = [['Okafor', 'Lindgren', 'Ramos'], ['Petrakis', 'Whitley', 'Soto'], ['Marchetti', 'Haugen', 'Delgado-Ruiz'], ['Kowalczyk', 'Batiste', 'Imura'], ['Ashworth', 'Nwosu', 'Castellanos']][did] || ['Reyes'], sur = LOC[(first.length + C.k.length) % LOC.length]; nm = [/^(Mr\.|Mrs\.)$/.test(first) ? first + ' ' + sur : first + ' ' + sur + (/,/.test(b[0]) ? ',' + b[0].split(',')[1] : '') + ((/ \(\d+\)$/.exec(b[0]) || [''])[0]), b[1]]; } // a kid keeps their age: "Maya Ramos (14)"
+    own[nm[0]] = did; c.vc = C; c.vcn = nm[0]; c.vci = nm[1]; c.vret = false; return [nm[0], nm[1]];
   }
 
   // ---------- complications ----------
@@ -185,7 +191,7 @@ export function installVariety(H) {
     if (a && c.vret) out.push([cid, a.e === 0 ? pick('retBad', ["Oh. It's you. Last time, with the " + a.t.toLowerCase() + ", didn't exactly go great.", "You again. Let's hope this one goes better than last time.", "I remember you. I'm hoping you remember how last time went, too."])
       : a.e === 1 ? pick('retGood', ["Oh, good, it's you. You handled the " + a.t.toLowerCase() + " last time. I told everybody.", "Hey! You're the one who fixed it last time. Okay. I feel better already.", "It's you. Good. Last time you actually listened."])
       : pick('ret', ["Oh, it's you again. You were here for the " + a.t.toLowerCase() + ".", "Hey! You're the one who came last time. Okay, good. That makes this easier.", "Back again. I'm starting to feel bad about how often I call."])]);
-    else if (!c.rep) out.push([cid, pick('open_' + (C.k || 'x'), C.open || ["Officer! Over here. Thank goodness.", "You got here fast. Okay, here's what happened."])]);
+    else if (!c.rep) { const home = /houses|apartments/.test(c.kind || ''), op = (C.open || ["Officer! Over here. Thank goodness.", "You got here fast. Okay, here's what happened."]).filter((t) => home || !/kitchen window|I made coffee|this street/i.test(t)); /* a driver in a crash on Main didn't see it from her kitchen window */ out.push([cid, pick('open_' + (C.k || 'x') + (home ? 'h' : ''), op.length ? op : ["Officer! Over here. Thank goodness."])]); }
     if (cond && cond.remark && Math.random() < .45) out.push([cid, pick('rem_' + S.vcond, cond.remark)]);
     if (c.vrev) { const R = REVEAL.find((x) => x.re.test(c.title)); out.push(...R.l); }
     return out;
