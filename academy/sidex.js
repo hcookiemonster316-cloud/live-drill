@@ -8,7 +8,7 @@
 const sh = (a) => a; // same helper as act2.js: choice options as written
 
 export const EXP_CAST = {
-  abernathy: { name: 'Mr. Abernathy', icon: '🚌', role: 'Rides the 11:40 night bus' },
+  abernathy: { name: 'Mr. Ostrander', icon: '🚌', role: 'Rides the 11:40 night bus' },
   rosen: { name: 'Mrs. Rosen', icon: '🐕', role: 'Bayfront Dog Run regular' },
   kiara: { name: 'Kiara', icon: '🚗', role: 'Dez\'s cousin, sixteen' },
   forger: { name: 'Travis', icon: '🩹', role: 'Roofer, hurt in June' },
@@ -94,13 +94,13 @@ export const EXPAND = {
       ['kevin', '(over the radio) She wants to see the graph? She actually said that? I\'m framing that.']] }] },
 
   nightowl: { steps: [{ o: 0 }, { o: 1 },
-    { at: 'Downtown Urgent Care', who: 'abernathy', goal: 'Sit with Mr. Abernathy at Urgent Care', say: [
+    { at: 'Downtown Urgent Care', who: 'abernathy', goal: 'Sit with Mr. Ostrander at Urgent Care', say: [
       ['narr', 'Room 6. He\'s smaller than you pictured, in a gown with little blue boats on it, doing a crossword in pen.'],
       ['abernathy', 'You\'re the officer Hank sent? Hank sent the police after me. That man.'],
       ['abernathy', 'My wife, Loretta, worked the night shift at the Night Owl for twenty-six years. I rode the 11:40 out to pick her up every night. She passed in March.'],
       ['abernathy', 'I kept riding it. I know that\'s silly. Dot pours the coffee and doesn\'t ask. Hank saves the seat. It\'s the only part of the day that still has her in it.'],
       ['choice', [{ t: 'Tell him it isn\'t silly at all', set: 'aberHeard', reply: [['abernathy', 'No. I suppose it isn\'t. Loretta would say I\'m being dramatic. Then she\'d get me pie.']] },
-        { t: 'Ask about Loretta', set: 'aberRuthie', reply: [['abernathy', 'She could carry six plates on one arm. She called every trucker "sweetheart" and every cop "trouble." You\'d have been trouble.'], ['narr', 'He laughs, and it turns into a cough, and then into something else for a while. You wait.']] }], 'Mr. Abernathy'],
+        { t: 'Ask about Loretta', set: 'aberRuthie', reply: [['abernathy', 'She could carry six plates on one arm. She called every trucker "sweetheart" and every cop "trouble." You\'d have been trouble.'], ['narr', 'He laughs, and it turns into a cough, and then into something else for a while. You wait.']] }], 'Mr. Ostrander'],
       ['nurse', 'He goes home Thursday. Doctor says no more cherry pie. He says that\'s a death sentence.', { if: 'pieDelivered' }]] },
     { at: 'City Garage', who: 'hank', goal: 'Ride along with Hank at the City Garage', say: [
       ['narr', 'Thursday, 11:40 p.m. The night bus pulls away from Harbor View with one rider in the third row, left side.'],
@@ -109,7 +109,7 @@ export const EXPAND = {
       ['hank', 'I sure did. And I\'d do it again.'],
       ['narr', 'At the Night Owl, Dot has a cup of black coffee and a slice of something that is definitely not cherry pie on the counter before he sits down.'],
       ['dot', 'Doctor said no cherry. Didn\'t say anything about key lime.', { if: 'pieDelivered' }],
-      ['dot', 'Sit down, Leonard Abernathy. Loretta\'d kill me if I let you go hungry.']] }] },
+      ['dot', 'Sit down, Leonard Ostrander. Loretta\'d kill me if I let you go hungry.']] }] },
 
   spokes: { offer: [['marcus', 'Also, um, Wren says the kid who keeps riding past her window with a new bike every week is maybe fifteen. Just so you know what you\'re walking into.']],
     steps: [{ o: 0 }, { o: 1 }, { o: 2 },

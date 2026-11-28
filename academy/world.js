@@ -810,7 +810,10 @@ export function drawProp(g, p, sx, sy, t, night) {
       if (p.end) { g.fillStyle = '#3a2a1c'; g.fillRect(sx + 18, sy - 10, 3, 9); g.fillRect(sx - 2, sy - 20, 3, 9); } break; }
     case 'boatM': boat(g, sx, sy - 6, 1, t + (p.ph || 0) * 700, false); break; // tied up at the dock: it rides the river
     case 'bench': g.fillStyle = '#6b4a2f'; g.fillRect(sx - 12, sy - 8, 24, 4); g.fillStyle = '#3a3a3a'; g.fillRect(sx - 10, sy - 4, 2, 6); g.fillRect(sx + 8, sy - 4, 2, 6); break;
-    case 'pump': g.fillStyle = '#d22d3d'; g.fillRect(sx - 5, sy - 22, 10, 22); g.fillStyle = '#f2f2f2'; g.fillRect(sx - 4, sy - 20, 8, 6); break;
+    case 'pump': { // a fuel pump on its island: a real box with a lit price screen, a nozzle and its hose
+      ibox(g, sx, sy + 2, .2, .16, 3, '#9aa3ad', { noShadow: 1 }); ibox(g, sx, sy, .12, .1, 24, '#d22d3d');
+      const Q = (u, v, z) => [QX(sx, u, v), QY(sy, u, v, z)]; quad(g, [Q(-.1, .1, 13), Q(.09, .1, 13), Q(.09, .1, 21), Q(-.1, .1, 21)], '#1f2937'); quad(g, [Q(-.07, .1, 15), Q(.06, .1, 15), Q(.06, .1, 19), Q(-.07, .1, 19)], '#7dd3fc');
+      quad(g, [Q(-.12, .1, 22), Q(.12, .1, 22), Q(.12, .1, 24), Q(-.12, .1, 24)], '#f2f2f2'); const n0 = Q(.12, -.02, 12), n1 = Q(.2, .12, 3); g.strokeStyle = '#111827'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(n0[0], n0[1]); g.quadraticCurveTo(n0[0] + 6, n0[1] + 10, n1[0], n1[1]); g.stroke(); g.fillStyle = '#374151'; g.fillRect(n0[0] - .5, n0[1] - 3, 2.5, 4); break; }
     case 'canopy': { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(sx + 10, sy + 10, 60, 24, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c9ced4'; [[-34, 0], [34, 0], [0, -17], [0, 17]].forEach(([dx, dy]) => g.fillRect(sx + dx - 2, sy + dy - 44, 4, 44)); g.fillStyle = '#f2f2f2'; g.beginPath(); g.moveTo(sx, sy - 70); g.lineTo(sx + 64, sy - 38); g.lineTo(sx, sy - 6); g.lineTo(sx - 64, sy - 38); g.closePath(); g.fill(); g.fillStyle = '#d22d3d'; g.beginPath(); g.moveTo(sx - 64, sy - 38); g.lineTo(sx, sy - 6); g.lineTo(sx, sy); g.lineTo(sx - 64, sy - 32); g.closePath(); g.fill(); g.beginPath(); g.moveTo(sx, sy - 6); g.lineTo(sx + 64, sy - 38); g.lineTo(sx + 64, sy - 32); g.lineTo(sx, sy); g.closePath(); g.fillStyle = '#a3212e'; g.fill(); break; }
     case 'crate': ibox(g, sx, sy, .17, .17, 14, '#8a6d47', { planks: 3 }); break;
     case 'bus': busProp(g, sx, sy, p.color || '#2c7be5'); break;

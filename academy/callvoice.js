@@ -123,6 +123,8 @@ export const ENDS = {
   'Wheel shaking at speed': ["A wheel weight came off. The shop balances it, and the car's back by lunch.", "You find a chunk of tread separating. That tire was a mile from coming apart.", "You drive it to the shop at speed. The shaking gets worse, and you finish the trip at twenty miles an hour."],
   'Fuel spill across the lanes': ["You close the lanes, keep cars and cigarettes away, and fire lays absorbent. Nobody slides.", "The spill gets boomed off before it reaches the drain. The station manager thanks you twice.", "Traffic keeps moving through it. A motorcycle goes down at the edge of the spill. He's bruised but okay."],
   'Flooded street by the car wash': ["You get the stalled driver out and turn traffic around before anyone else tries it.", "You put up barricades and post at the high end. Three cars turn around instead of drowning.", "A pickup tries to push through behind you and stalls too. Now there are two."],
+  'Packages missing from a porch': ["You walk the block and find two doorbell cameras that caught it. The footage and a description of the van go in the report.", "A neighbor's camera shows a man in a gray hoodie at 2:14. You put the time and the clip in the report.", "You take the report from the porch steps and leave. The neighbor with the camera never gets asked."],
+  'Tools stolen from a work truck': ["You photograph the pried lock and copy the serial numbers off his receipts. Every pawn shop in the district gets the list tonight.", "A bakery camera catches someone carrying a toolbox down the alley at 5:40. The report has a time and a direction.", "You write down 'tools' and nothing else. Without serial numbers, they're gone for good."],
   'Pothole bending rims': ["You mark it, report it to public works, and it's patched by morning.", "You put a cone over it and call it in. The auto shop stops getting bent rims.", "You note it and move on. Two more cars come in with bent rims before anyone patches it."],
   'Wrong-way driver reported': ["You get ahead of it with lights on the right shoulder. The driver stops, confused and very sorry. Nobody's hurt.", "Units close the on-ramp, and the car pulls over on its own. It's an elderly driver who got turned around at the exit.", "You chase from behind with the siren going. The driver panics and nearly clips a minivan before stopping."],
   'Crash at the mall entrance': ["You work the intersection. Traffic flows, the tow comes, and both drivers exchange info without a shouting match.", "Cars get moved out of the lane, the light gets manual control, and the report has everything it needs.", "You leave the cars where they are. A second fender-bender happens behind the first."],
@@ -232,7 +234,7 @@ export const PARTNER_REACT = {
 const ENDS_KEYS = Object.keys(ENDS);
 export function installCallVoice(H) {
   const pick = (k, a) => H.pick(k, a);
-  // the name you'd use: Mrs. Albright stays Mrs. Albright, Rick Dawson is Rick, "Angela Brooks, manager" is Angela
+  // the name you'd use: Mrs. Galloway stays Mrs. Galloway, Rick Dawson is Rick, "Angela Brooks, manager" is Angela
   const callName = (c) => { const raw = String((c && c.vcn) || '').replace(/\s*\(.*\)\s*/g, '').replace(/,.*$/, '').trim(); if (!raw) return 'sir'; return /^(Mr|Mrs|Ms|Dr|Miss)\.?\s/.test(raw) ? raw : raw.split(/\s+/)[0]; };
   const fill = (t, c) => String(t).replace(/\{n\}/g, callName(c));
   const intentOf = (c) => (c && c.rules && c.rules.intent) || 'none';
