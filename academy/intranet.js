@@ -14,7 +14,7 @@ export function installIntranet(X) {
   // the top bar: seal, system name, where you are, who you are
   const top = (crumb) => '<header class="ixTop"><span class="ixSeal">' + SEAL + '</span><div class="ixBrand"><b>PMPD CONNECT</b><small>Port Meridian Police Department · Employee Intranet</small></div>' +
     '<nav class="ixCrumb" aria-label="You are here"><span>Home</span>' + (crumb || []).map((c) => '<i>›</i><span>' + esc(c) + '</span>').join('') + '</nav>' +
-    '<div class="ixUser"><span class="ixDot"></span><div><b>' + esc(who()) + '</b><small>' + esc(sub()) + ' · <em class="ixClock">' + clock() + '</em></small></div></div></header>';
+    '<div class="ixUser"><span class="ixDot"></span><div><b>' + esc(who()) + '</b><small>' + (S.cs ? esc(S.cs) + '<span class="ixRk"> · ' + esc(X.rank()) + '</span>' : esc(sub())) + ' · <em class="ixClock">' + clock() + '</em></small></div></div></header>';
   const foot = () => '<footer class="ixFoot"><span>AUTHORIZED USE ONLY · ACTIVITY ON THIS SYSTEM IS LOGGED</span><span>' + esc(X.ver()) + ' · Training simulation, sim rounds only</span></footer>';
   // a whole page: the shell around what a menu already draws
   const page = (crumb, inner, cls) => '<div class="ix' + (cls ? ' ' + cls : '') + '">' + top(crumb) + '<div class="ixBody">' + inner + '</div>' + foot() + '</div>';
@@ -24,7 +24,7 @@ export function installIntranet(X) {
   function home(o) { startClock();
     const bulletins = [['ROLL CALL', 'Day shift musters at 0600. Read your BOLOs before you roll.'], ['TRAINING', 'Every scenario in the Field Immersion Program uses simulation rounds.'], ['RECORDS', 'Reports are read by sergeants, prosecutors and judges. Write them that way.']];
     return page(null, '<aside class="ixNav"><small>Navigation</small><div class="tiMenu"></div></aside>' +
-      '<main class="ixMain"><section class="ixHero">' + o.badge + '<div><h1 class="tiLogo"><span>PATROL</span><span>CITY</span><i class="tiShine"></i></h1><p class="tiSub">' + esc(o.sub) + '</p></div></section>' +
+      '<main class="ixMain"><section class="ixHero">' + o.badge + '<div><h1 class="tiLogo"><span>PATROL</span><span>CITY</span><i class="tiShine"></i></h1><p class="tiSub">' + String(o.sub).split(' · ').filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('<i> · </i>') + '</p></div></section>' +
       '<p class="ixPitch">' + esc(o.pitch) + '</p><div class="ixAssign"></div>' +
       '<section class="ixBull"><small>Department bulletins</small>' + bulletins.map(([k, t]) => '<div><b>' + k + '</b><span>' + esc(t) + '</span></div>').join('') + '</section>' +
       '<div class="ixTools">' + o.tools + '</div></main>', 'ixHome'); }

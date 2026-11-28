@@ -273,7 +273,7 @@ body.attract #start{background:linear-gradient(180deg,rgba(7,13,28,.55),rgba(7,1
 .tiShine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);mix-blend-mode:overlay;transform:translateX(-100%);animation:tiShine 4.5s ease-in-out 1.4s infinite}
 @keyframes tiShine{30%,100%{transform:translateX(100%)}}
 .tiPitch{margin-top:8px;font-size:clamp(.86rem,2.6vw,1.05rem);color:#e6ebf5;max-width:30em;margin-left:auto;margin-right:auto;animation:tiFade 1s 1s both}
-.tiSub{font:800 clamp(.8rem,2.4vw,1.05rem) 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.32em;color:#f5b800;animation:tiFade 1s .8s both}.tiClass{font-size:.82rem;color:var(--soft);letter-spacing:.08em;animation:tiFade 1s 1s both}
+.tiSub span{white-space:nowrap}.tiSub{font:800 clamp(.8rem,2.4vw,1.05rem) 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.32em;color:#f5b800;animation:tiFade 1s .8s both}.tiClass{font-size:.82rem;color:var(--soft);letter-spacing:.08em;animation:tiFade 1s 1s both}
 @keyframes tiFade{from{opacity:0;transform:translateY(8px)}}
 .tiGo{margin-top:26px;min-height:54px;padding:0 34px;border-radius:99px;border:1.5px solid rgba(245,184,0,.7);background:rgba(11,22,48,.55);font:800 1.15rem 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#fff;animation:tiFade 1s 1.4s both,tiPulse 2.2s ease-in-out 2.4s infinite;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @keyframes tiPulse{50%{box-shadow:0 0 0 10px rgba(245,184,0,0),0 0 30px rgba(245,184,0,.45);border-color:#f5b800}}
@@ -877,7 +877,7 @@ body.cine #nod{bottom:auto;top:calc(92px + env(safe-area-inset-top))} /* in a sc
 .ixMain{padding:18px 22px 20px;display:grid;gap:14px;align-content:start}
 .ixHero{display:flex;gap:18px;align-items:center}.ixHero .tiBadge svg{width:64px;height:72px}.ixHero .tiLogo{margin:0;font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:.84}.ixHero .tiSub{margin:8px 0 0;font-size:clamp(.62rem,1.3vw,.78rem);letter-spacing:.2em}
 .ixPitch{margin:0;color:#cbd5e1;font-size:.95rem}
-.ixAssign .tiCont{margin:0;width:auto}
+.ixAssign .tiCont{margin:0;width:auto;cursor:pointer;transition:border-color .15s,transform .15s}.ixAssign .tiCont:hover{border-color:#f5b800;transform:translateY(-1px)}
 .ixBull{display:grid;gap:6px}.ixBull>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.035);border-left:3px solid rgba(147,197,253,.5);font-size:.84rem}.ixBull b{font:800 .66rem 'Meridian Text',system-ui;letter-spacing:.14em;color:#93c5fd;padding-top:2px}.ixBull span{color:#cbd5e1}
 .ixTools{display:flex;gap:10px;align-items:center}.ixTools button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:rgba(11,22,48,.6);font-weight:700;font-size:.82rem}
 /* every other menu page in the same shell */
@@ -889,6 +889,16 @@ body.cine #nod{bottom:auto;top:calc(92px + env(safe-area-inset-top))} /* in a sc
   .ixUser small{max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ixHome .ixBody{grid-template-columns:minmax(0,1fr);display:flex;flex-direction:column}.ixHome .ixMain{order:1;padding:14px 14px 6px}.ixNav{order:2;border-right:0;border-top:1px solid rgba(148,163,184,.16);padding:12px 14px}.ixBull,.ixPitch{display:none}
   .ixNav .tiMenu button{min-height:52px}.ixNav .tiMenu button small{display:block}
+  /* the phone home (owner's screenshot, 2026-11-28): the city shows through behind the title as on the splash cards, the
+     continue card is the big button, the menu is a tight list with chevrons, nothing wraps mid-word, no empty rows */
+  .ixHome{background:linear-gradient(180deg,rgba(6,10,22,.25) 0,rgba(6,10,22,.55) 26%,rgba(8,14,29,.92) 52%,rgba(8,14,29,.97) 100%)}.ixHome .ixTop{background:linear-gradient(180deg,rgba(12,23,48,.92),rgba(12,23,48,.6))}.ixHome .ixCrumb{display:none}.ixRk{display:none}
+  .ixHome .ixMain{padding:26px 16px 8px}.ixHome .ixHero{align-items:center;gap:14px}.ixHome .ixHero .tiBadge svg{width:58px;height:66px}.ixHome .ixHero .tiLogo{font-size:clamp(3rem,17vw,4.6rem);filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}
+  .ixHero .tiSub{letter-spacing:.1em;line-height:1.5;font-size:.7rem}.ixHero .tiSub i{font-style:normal;opacity:.6}
+  .ixHome .tiCont{position:relative;cursor:pointer;padding:16px 46px 16px 18px;background:linear-gradient(115deg,rgba(245,184,0,.22),rgba(11,22,48,.88) 55%);border:1px solid rgba(245,184,0,.7);box-shadow:0 14px 40px -18px rgba(245,184,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+  .ixHome .tiCont::after{content:'›';position:absolute;right:16px;top:50%;transform:translateY(-52%);font:800 2rem 'Meridian',sans-serif;color:#ffd34d}.ixHome .tiCont:active{transform:scale(.98)}
+  .ixHome:has(.ixAssign .tiCont) .ixNav .tiMenu button.pri{display:none}
+  .ixNav{padding:6px 16px 10px}.ixNav>small{display:none}.ixNav .tiMenu{gap:0}.ixNav .tiMenu button{min-height:56px;border-radius:0;border:0;border-bottom:1px solid rgba(148,163,184,.14);background:none;padding:8px 30px 8px 4px}.ixNav .tiMenu button:last-child{border-bottom:0}
+  .ixNav .tiMenu button::after{content:'›';position:absolute;right:6px;top:50%;transform:translateY(-52%);font:700 1.5rem 'Meridian',sans-serif;color:rgba(245,184,0,.75)}.ixNav .tiMenu button:hover,.ixNav .tiMenu button:focus-visible{transform:none;background:rgba(245,184,0,.08)}
   .ixFoot{padding:6px 12px calc(6px + var(--safe-b));font-size:.54rem}.ixFoot span+span{display:none}
   .ixPanel .ixBody{padding:12px}
   #start:has(>.ix){padding:0}
