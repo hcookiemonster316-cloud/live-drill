@@ -192,7 +192,7 @@ export function installStoryCine(X) {
       try { s.go && s.go(); } catch (e) {} };
     const loop = (now) => { if (!live) return; const s = cut[i], t = (now - t0) / 1000; s.draw(g, t);
       const want = Math.min(line.length, Math.floor(Math.max(0, t - (s.capAt || .3)) * 38)); if (want !== typed) { typed = want; capP.textContent = line.slice(0, typed); }
-      if (t >= s.d) next(); raf = requestAnimationFrame(loop); };
+      if (t >= s.d || (typed && typed === line.length && /(—|--)$/.test(line) && t >= (s.capAt || .3) + line.length / 38 + .12)) next(); raf = requestAnimationFrame(loop); }; // a cut-off line hands straight to the next speaker (rec 157)
     const key2 = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); end(); } };
     el.querySelector('.bfSkip').onclick = (e) => { e.stopPropagation(); if (globalThis.__ptLog) globalThis.__ptLog('skip', key || 'story scene'); end(); }; addEventListener('keydown', key2);
     live = { end }; next(); raf = requestAnimationFrame(loop);

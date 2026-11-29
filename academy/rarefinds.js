@@ -90,7 +90,10 @@ export function installRareFinds(H) {
   let T = 3, busy = false, hintT = 40;
   function near(r) { const W = H.W, P = H.P; if (!W || H.inside) return null; let best = null, bd = 7.5;
     for (const l of W.lots) { if (r.kinds.indexOf(l.kind) < 0 || !l.door) continue; const d = Math.hypot(l.door[0] + .5 - P.x, l.door[1] + .5 - P.y); if (d < bd) { bd = d; best = l; } } return best; }
-  function tick(dt) {
+  const ECHO = [(r) => 'Station chatter: word is a cadet turned up ' + r.title.toLowerCase() + '. Castillo pinned the write-up on the board.', (r) => 'Desk sergeant says the ' + r.title.toLowerCase() + ' story went around roll call twice. Nice find.', (r) => 'Records asked who found ' + r.title.toLowerCase() + '. They want a copy for the archive.'];
+  function echo(force) { const e = S.rareEcho; if (!e || e.told || (H.shiftNo() || 0) <= e.sh || (!force && !H.free())) return; const r = RARE.find((x) => x.id === e.id); e.told = 1; H.save(); if (!r) return; H.radio('Dispatch', ECHO[(r.id.length + e.sh) % ECHO.length](r)); H.award(25, 'the station heard'); H.sting('payoff'); }
+  let echoT = 8;
+  function tick(dt) { if ((echoT -= dt) <= 0) { echoT = 8; echo(); }
     if (busy || (H.mockOff && H.mockOff())) return; // tests set them off by hand (test()), so nothing fires on its own mid-test
     hintT -= dt; if (hintT <= 0) { hintT = 240; hint(); }
     T -= dt; if (T > 0) return; T = 2.5;
@@ -105,12 +108,12 @@ export function installRareFinds(H) {
     const go = () => {
       const opts = r.opts.map(([t, ok, reply]) => ({ t, fx: () => { r._ok = !!ok; }, reply })).sort(() => Math.random() - .5);
       H.dialogue(r.say.concat([['choice', opts, r.ask]]), () => {
-        S.rare[r.id] = Date.now(); H.save(); H.stat('rare'); H.award(r._ok ? 150 : 60, 'rare find'); H.sting(r._ok ? 'done' : 'set');
+        S.rare[r.id] = Date.now(); S.rareEcho = { id: r.id, sh: H.shiftNo() || 0 }; H.save(); H.stat('rare'); H.award(r._ok ? 150 : 60, 'rare find'); H.sting(r._ok ? 'done' : 'set');
         H.banner(r.icon, 'Rare find: ' + r.title, Object.keys(S.rare).length + ' of ' + RARE.length + ' found · in your Field Journal'); busy = false;
       }, { kicker: 'RARE FIND · ' + r.title.toUpperCase(), focus: at });
     };
     H.cin.play([{ k: 'est', at, from: [-6, 5], z0: .95, z1: 1.5, d: 3.6, card: { top: 'RARE FIND', title: r.title, sub: r.card } }, { k: 'push', at, z0: 1.5, z1: 1.8, d: 2.4 }], { key: 'rare:' + r.id, mood: r.mood, big: true }, go);
   }
   const lore = RARE.map((r) => ({ id: 'rare_' + r.id, when: 'rare:' + r.id, title: r.title, text: r.lore }));
-  return { tick, lore, get busy() { return busy; }, found: () => Object.keys(S.rare).length, total: RARE.length, test: (id) => { const r = RARE.find((x) => x.id === id); const l = r && near(r); if (r && l) { S.rareT = 0; play(r, l); return true; } return false; } };
+  return { tick, echo, lore, get busy() { return busy; }, found: () => Object.keys(S.rare).length, total: RARE.length, test: (id) => { const r = RARE.find((x) => x.id === id); const l = r && near(r); if (r && l) { S.rareT = 0; play(r, l); return true; } return false; } };
 }

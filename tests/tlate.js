@@ -50,6 +50,10 @@ const { chromium } = require('playwright');
     const did = pc.W.did; pc.S.hidden = {}; pc.S.leads = [0, 1, 2].map((i) => ({ id: 'x' + i, k: 'place', did, done: Date.now(), x: 0, y: 0 })); pc.late.unpause(); for (let i = 0; i < 6 && !pc.S.leads.some((l) => l.k === 'hidden'); i++) pc.RUM.hear(true); const h = pc.S.leads.find((l) => l.k === 'hidden'); o.hiddenLead = !!h;
     if (h) { pc.RUM.follow(h); await new Promise((r) => setTimeout(r, 500)); o.hiddenMet = !!(pc.S.hidden || {})[did]; } return o; });
   console.log('more', JSON.stringify(more)); Object.entries(more).forEach(([k, v]) => { if (!v) errs.push(k + ' failed'); });
+  // the station talks about a rare find the next shift (rec 44); the graduation reel rolls your own moments (rec 195)
+  const late2 = await a.evaluate(() => { const pc = window.__pc, o = {}; document.getElementById('dlg').click(); pc.S.rare = { sedanlot: 1 }; pc.S.rareEcho = { id: pc.RF.total ? 'sedanlot' : 'x', sh: -1 }; pc.late.unpause(); const n0 = pc.late.feed.length; pc.RF.echo(true); o.echo = !!pc.S.rareEcho.told && pc.late.feed.length > n0;
+    pc.S.calls = 12; pc.S.stat = Object.assign(pc.S.stat || {}, { deesc: 3, helped: 4 }); const h = pc.late.gradReel(); o.reel = /Your reel/.test(h) && /12 calls answered/.test(h) && /remembers/.test(h); return o; });
+  console.log('late2', JSON.stringify(late2)); Object.entries(late2).forEach(([k, v]) => { if (!v) errs.push(k + ' failed'); });
   // notes at the scene: offering one leaves a card with choices
   const note = await a.evaluate(() => { document.getElementById('dlg').click(); window.__pc.SH.offer({ where: 'Test Laundromat' }); const c = document.querySelector('.ntCard:not(.rrCard)'); const n = c ? c.querySelectorAll('button').length : 0; if (c) c.querySelector('[data-n="-1"]').click(); return n; });
   console.log(JSON.stringify(r), JSON.stringify(hints), 'note buttons', note);
