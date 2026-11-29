@@ -235,6 +235,7 @@ function figure(D, v, mir, ph, mv) {
       if (smile && v === 0) face.push([mx - 2, my - 1, 'mouth'], [mx + 1, my - 1, 'mouth']);
       if (v === 0) { if (ex === 'angry') face.push([mx + 1, my, 'mouth']); else if (ex === 'worried' || ex === 'hurt') face.push([mx - 2, my + 1, 'mouth'], [mx + 1, my + 1, 'mouth']); else if (ex === 'laugh') face.push([mx - 1, my + 1, 'mouthIn'], [mx, my + 1, 'mouthIn']); }
       else if (v === 1 && ex) { /* three-quarter view (portraits): the near corner of the mouth does the talking */ if (ex === 'angry') face.push([mx - 1, my, 'mouth'], [mx + 1, my, 'mouth']); else if (ex === 'worried' || ex === 'hurt') face.push([mx - 1, my + 1, 'mouth'], [mx + 1, my + 1, 'mouth']); else if (ex === 'laugh') face.push([mx - 1, my, 'mouth'], [mx, my + 1, 'mouthIn'], [mx - 1, my + 1, 'mouthIn'], [mx + 1, my - 1, 'mouth']); else if (ex === 'proud') face.push([mx - 1, my, 'mouth'], [mx + 1, my - 1, 'mouth']); }
+      if (D.talk && ex !== 'laugh') { face.push([mx, my + 1, 'mouthIn']); if (v === 0) face.push([mx - 1, my + 1, 'mouthIn']); } /* mid-word, the mouth open (cutscenes), front or three-quarter */
       if (ex === 'hurt' && eyes.length) { const tx0 = Math.round(OX + eyes[eyes.length - 1]); face.push([tx0, ey + 2, 'tear'], [tx0, ey + 3, 'tear']); } }
     if (D.fem && D.glasses !== 'shades') eyes.forEach((x) => face.push([Math.round(OX + x) + out(x), ey - 1, 'eye'])); /* lashes */
     if (D.fem) for (const f of face) if (f[2] === 'mouth') f[2] = 'lips';

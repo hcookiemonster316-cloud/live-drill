@@ -130,15 +130,18 @@ export function installStoryCine(X) {
   const SPR = new Map();
   // the sprite cache is keyed by the look too: 'caller' and the other stand-in speakers are a different person every call
   // pz: a gesture ([right arm, left arm] poses from pixelfolk: raise, hold, hip, cross, up); ph: a walking step
-  const body = (id, d, pz, ph) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (pz ? pz.join(',') : '') + '|' + (ph == null ? '' : ph) + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k);
-    let s = null; try { if (lk && !lk.cat) { let D = lk.folk || fromLook(lk); if (pz) D = Object.assign({}, D, { pose: pz[0] || undefined, poseL: pz[1] || undefined }); s = sprite(D, d, ph || 0, ph != null); } } catch (e) {} SPR.set(k, s); if (SPR.size > 160) SPR.delete(SPR.keys().next().value); return s; };
+  const body = (id, d, pz, ph, fz) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (pz ? pz.join(',') : '') + '|' + (ph == null ? '' : ph) + '|' + (fz || '') + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k);
+    let s = null; try { if (lk && !lk.cat) { let D = lk.folk || fromLook(lk); if (pz) D = Object.assign({}, D, { pose: pz[0] || undefined, poseL: pz[1] || undefined }); if (fz) D = Object.assign({}, D, fz === 'b' ? { eyes: 'closed' } : { talk: 1 }); s = sprite(D, d, ph || 0, ph != null); } } catch (e) {} SPR.set(k, s); if (SPR.size > 260) SPR.delete(SPR.keys().next().value); return s; };
   // ---------- acting (owner's call, 2026-11-28: "they have bodies, they can use their hands, they can walk") ----------
   // a person in a scene: their resting pose, the gestures they talk with, their walk and their back (for an
   // over-the-shoulder shot), each made once when the scene is built and never per frame
   const GP = { ask: ['raise', null], point: ['raise', null], open: ['hold', 'hold'], hips: ['hip', 'hip'], arms: ['cross', 'cross'], wave: ['up', null] };
   const gestOf = (l) => (/\?["\u201d]?\s*$/.test(l) ? 'ask' : /\b(there|that one|over there|look at|right here|this one|see that|that door|that car)\b/i.test(l) ? 'point' : /!|\b(never|enough|told you|unbelievable|ridiculous|seriously|again)\b/i.test(l) ? 'hips'
     : /\b(sorry|gone|lost|alone|miss (him|her)|passed|funeral|scared|afraid)\b/i.test(l) ? 'arms' : /^(hi|hey|hello|morning|evening|oh,? it's you)\b/i.test(l) ? 'wave' : 'open');
-  const cast = (id, d) => (id ? { id, d, me: /^@you/.test(id), rest: body(id, d), g: {}, w: null, back: {} } : null);
+  const cast = (id, d) => (id ? { id, d, me: /^@you/.test(id), rest: body(id, d), g: {}, w: null, back: {}, f: {}, bph: ([...id].reduce((h, c) => h + c.charCodeAt(0), 0) % 37) / 10 } : null);
+  // a face that lives (cinematic pass 7): a blink every few seconds (each person on their own rhythm) and the mouth
+  // opening on the syllables while the words come; each variant drawn once per person and pose, then reused
+  const faceOf = (a, pk, fz) => { if (!fz) return pk === 'rest' ? a.rest : poseOf(a, pk); const k = pk + fz; if (a.f[k] !== undefined) return a.f[k]; return (a.f[k] = body(a.id, a.d, pk === 'rest' ? null : GP[pk], null, fz) || (pk === 'rest' ? a.rest : poseOf(a, pk))); };
   // where the other person stands (rec 181): a stranger keeps their distance, a friend stands close (hearts from the
   // regulars' trust), and an argument closes the gap
   const gapX = (id, hot) => Math.round(318 - Math.max(0, Math.min(6, (S.npc || {})[id] || 0)) * 9 - (hot ? 34 : 0));
@@ -151,7 +154,9 @@ export function installStoryCine(X) {
   // a small lift while the words come, breathing when they don't
   function acting(a, line, t, capAt) { if (!a) return [null, 0]; const typed = (t - (capAt == null ? .3 : capAt)) * 38, talking = typed > 0 && typed < (line || '').length + 6, k = gestOf(line || '');
     const k1 = a.me && k !== 'ask' && k !== 'wave' ? 'open' : k; /* the cadet talks with open hands, never hands on hips or arms crossed at someone (rec 183) */
-    const on = talking && (k1 === 'arms' || k1 === 'hips' ? true : k1 === 'wave' ? typed < 24 : Math.floor(typed / 24) % 2 === 0); return [on ? poseOf(a, k1) || a.rest : a.rest, talking ? Math.abs(Math.sin(t * 9.5)) * .5 : Math.sin(t * 1.8) * .2]; }
+    const on = talking && (k1 === 'arms' || k1 === 'hips' ? true : k1 === 'wave' ? typed < 24 : Math.floor(typed / 24) % 2 === 0), pk = on && poseOf(a, k1) ? k1 : 'rest';
+    const blink = !still() && ((t + (a.bph || 0)) % 3.6) < .13, open = talking && !blink && typed < (line || '').length && Math.floor(t * 7.5) % 2 === 0 && !/[ ,.?!]/.test((line || '')[Math.floor(typed)] || ' ');
+    return [faceOf(a, pk, blink ? 'b' : open ? 't' : null), talking ? Math.abs(Math.sin(t * 9.5)) * .5 : Math.sin(t * 1.8) * .2]; }
   // a person standing on the set, lit from the set's light, with a contact shadow
   function stand(g, s, x, y, sc, L, bob, sway) { if (!s) return; g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y + 1, 15 * sc / 1.6, 4 * sc / 1.6, 0, 0, 7); g.fill(); g.drawImage(s, x + (sway || 0) - 24 * sc, y - 61 * sc - (bob || 0), 48 * sc, 64 * sc); }
   // o: { bob (in sprite pixels), ots (the listener's dark back, near the lens) }
@@ -211,7 +216,7 @@ export function installStoryCine(X) {
   function run(key, mood, cut, done) {
     if (live || mode() === 'off') { done && done(false); return; }
     const el = document.createElement('div'); el.className = 'brief sc';
-    el.innerHTML = '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div><div class="scTitle"><small></small><b></b><span></span></div><div class="scCard"><small></small><b></b><span></span></div><div class="scStamp"></div><div class="bfCap"><b></b><p></p></div><button type="button" class="bfSkip">Skip ›</button>';
+    el.innerHTML = '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div><div class="scTitle"><small></small><b></b><span></span></div><div class="scName"><b></b><span></span></div><div class="scCard"><small></small><b></b><span></span></div><div class="scStamp"></div><div class="bfCap"><b></b><p></p></div><button type="button" class="bfSkip">Skip ›</button>';
     { const tot = cut.reduce((a, s) => a + (s.d || 0), 0); el.classList.add(tot < 8 ? 'w1' : tot < 25 ? 'w2' : 'w3'); }
     const wasCine = document.body.classList.contains('cine'); if (cut[0] && cut[0].live) { el.classList.add('live', 'pre'); document.body.classList.add('cine'); setTimeout(() => el.classList.remove('pre'), 90); } // the HUD steps back for the live shot // opens on the live street, then the bars slide in (rec 173) // letterbox by weight: thin bars for a beat, full for a cinematic (rec 170)
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
@@ -223,6 +228,7 @@ export function installStoryCine(X) {
     const next = () => { i++; if (i >= cut.length) return end(true); const s = cut[i]; el.classList.toggle('live', !!s.live); t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.classList.toggle('think', !!s.think); cap.hidden = !s.cap;
       if (s.title) { tl.querySelector('small').textContent = s.title[0]; tl.querySelector('b').textContent = s.title[1]; tl.querySelector('span').textContent = s.title[2] || ''; tl.classList.remove('in'); void tl.offsetWidth; tl.classList.add('in'); if (!s._heard) setTimeout(() => live && X.thud('open'), 380); } else if (s.keepTitle !== true) tl.classList.remove('in');
       if (X.hush) X.hush(!!(s.cap && HUSH.test(s.cap[1] || ''))); // silence before the hit (rec 164)
+      { const nmEl = el.querySelector('.scName'); clearTimeout(nmEl._t); if (s.who) { nmEl.querySelector('b').textContent = s.who[0]; nmEl.querySelector('span').textContent = s.who[1]; nmEl.classList.remove('in'); void nmEl.offsetWidth; nmEl.classList.add('in'); nmEl._t = setTimeout(() => nmEl.classList.remove('in'), 2800); } } /* a name card, lower third (pass 8) */
       if (s.card) { cd.querySelector('small').textContent = s.card[0]; cd.querySelector('b').textContent = s.card[1]; cd.querySelector('span').textContent = s.card[2] || ''; cd.classList.add('in'); } else cd.classList.remove('in');
       if (s.stamp) { setTimeout(() => { if (live) X.thud('good'); }, Math.max(0, (s.stampAt || 1.2) - .3) * 1000); setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.add('in'); }, (s.stampAt || 1.2) * 1000); } // the thud lands just before the stamp (rec 193)
       try { s.go && s.go(); } catch (e) {} };
@@ -324,13 +330,13 @@ export function installStoryCine(X) {
   const hits = (l) => /[?!]|\b(sorry|never|gone|promise|why|trust|lied?|lying)\b/i.test(l || '');
   const NOTICE = { dent: 'That dent\'s fresh. Paint still in it.', pry: 'Pry marks. Flat blade, and somebody was in a hurry.', lock: 'Scratches around the keyhole. Not from a key.', phone: 'Screen\'s cracked from the inside out. Dropped, not thrown.', keys: 'Spare key. Somebody planned on coming back.', note: 'Same handwriting as before. Same pen, too.', photo: 'Somebody looked at this a lot. The corners are soft.', receipt: 'Time stamp on the receipt. That goes in the report.', taillight: 'Broken from the outside. Not a bulb.', prints: 'Prints. Don\'t touch anything near those.', ledger: 'Two sets of numbers. Two different pens.', tire: 'Cut, not worn.' }
   // a run of lines from a scene, staged: who says what, to whom, what they point at, what you think
-  function stage(lines, sv, me, them, solo, after) { const seen = {}, out = []; const who = {}; const actorOf = (id) => (id === '@you' || id === '@think' ? me : id === them_id ? them : who[id] || (who[id] = cast(id, 7))); let them_id = them ? them.id : null;
+  function stage(lines, sv, me, them, solo, after) { const seen = {}, out = [], met = {}; const who = {}; const actorOf = (id) => (id === '@you' || id === '@think' ? me : id === them_id ? them : who[id] || (who[id] = cast(id, 7))); let them_id = them ? them.id : null;
     const little = (lines.map((l) => l[1]).join(' ').match(/\b(little (girl|boy|one)|toddler|the kid|a kid|the child|her daughter|his daughter|her son|his son|the baby|dog|puppy|pup)\b/i) || [])[0], firstHit = little ? lines.findIndex((l, k) => k > 0 && l[0] !== '@think' && (EMO_OF(l[1]) || hits(l[1]))) : -1; // kids and animals react first (rec 184)
     let hot = false; lines.forEach((l, k) => { if (k === firstHit) { const pic = insert(/dog|pup/i.test(little) ? 'dog' : 'kid'); if (pic) out.push({ d: 1.2, draw: (g, t) => insertShot(g, pic, t + 1) }); } const [id, line] = l; if (id && id !== 'narr' && id !== '@think' && EMO_OF(line) === 'anger') hot = true; if (!id || id === 'narr') { out.push(narrShot(sv, solo || !them ? [[me && me.rest, 200, 1.6]] : [[me && me.rest, 150, 1.6], [them.rest, gapX(them.id, hot), 1.6, X.temper ? X.temper(them.id) : null]], line, seen, after)); return; }
       if (id === '@think') { out.push(thinkShot(sv, me, line)); return; }
       const mine = id === '@you', a = actorOf(id), side = mine ? -1 : 1, nm = mine ? (S.cs || 'You') : (X.who(id) || {}).name || '', listener = solo ? null : mine ? them : me;
       if (a) poseOf(a, gestOf(line)); if (listener) backOf(listener, side < 0 ? 5 : 3); // built now, while the scene is set up, so no cut ever waits on a sprite
-      const k0 = thingIn(line), fresh = k0 && !seen[k0]; const sh = lineShot({ a, line, sv, side, listener, seen, after }); sh.cap = [nm, line]; out.push(sh); if (fresh && NOTICE[k0] && !mine && Math.random() < .5) out.push(thinkShot(sv, me, NOTICE[k0])); /* the cadet notices what the camera just showed (rec 155) */
+      const k0 = thingIn(line), fresh = k0 && !seen[k0]; const sh = lineShot({ a, line, sv, side, listener, seen, after }); sh.cap = [nm, line]; if (!mine && isPerson(id) && !met[id] && X.who(id)) { met[id] = 1; const w = X.who(id); if (w.role) sh.who = [w.name, w.role]; } out.push(sh); /* their name card the first time they speak (pass 8) */ if (fresh && NOTICE[k0] && !mine && Math.random() < .5) out.push(thinkShot(sv, me, NOTICE[k0])); /* the cadet notices what the camera just showed (rec 155) */
       const nx = lines[k + 1]; if (listener && hits(line) && nx && nx[0] !== id) out.push(reactShot(sv, listener, -side, after)); }); // shot, reverse shot
     return out; }
   // rising hearts over a face: what you did for them, without them saying it again
