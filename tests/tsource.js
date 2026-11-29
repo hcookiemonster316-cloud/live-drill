@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(1500);
   await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); window.__pc.late.unpause(); });
-  let heard = false; for (let i = 0; i < 8 && !heard; i++) heard = await a.evaluate(() => window.__pc.RUM.hear(true));
+  let heard = false; for (let i = 0; i < 12 && !heard; i++) heard = await a.evaluate(() => { const pc = window.__pc; pc.S.leads = (pc.S.leads || []).filter((l) => l.k !== 'tall'); return pc.RUM.hear(true) && pc.S.leads.some((l) => !l.done && l.k !== 'tall'); }); /* a tall tale never gets a second source: keep listening */
   const l0 = await a.evaluate(() => { const L = (window.__pc.S.leads || []).filter((l) => !l.done && l.k !== 'tall'); return L.length ? { conf: !!L[0].conf, label: (window.__pc.late.mapMarks().find((m) => m.k === 'lead' && /confirmed/i.test(m.label)) || {}).label } : null; });
   console.log('lead', JSON.stringify(l0)); if (!heard || !l0) errs.push('no lead heard');
   else { if (l0.conf) errs.push('a fresh lead was already confirmed');
