@@ -88,7 +88,36 @@ What recorded conversation shows, and what it means for a line in this game:
   encouragers ("I see"), mirroring the last words back, naming the feeling ("You sound pretty hurt"), and pauses.
   *Use it:* the "Talk it through" lines do exactly this.
 
-Sources: Hoey and Kendrick, *Conversation Analysis* (2018); Loughborough University CA tutorials on preference
+### Writing it for the screen (film and game research, 2026-11-28)
+
+Real speech is the raw material; a scene is that material with a purpose. Rules every line in this game follows:
+
+1. **Every line is an action.** A person speaking wants something from the person in front of them: to get rid
+   of you, to be believed, to be forgiven, to look tough. Write the want first, then the line that pursues it.
+   "I drive." (*Drive*) deflects a question; it doesn't answer it.
+2. **Subtext over statement.** Not "I'm scared you're leaving" but "You packed heavy for a weekend trip." Feelings
+   come out sideways: a question, a joke, a change of subject, a detail they can't stop mentioning.
+3. **Behavior contradicts words.** "I'm fine," said while scrubbing a clean counter. Every important line can carry
+   a gesture tag in parentheses that says what the body is doing: `(won't look up from the phone)`.
+4. **Pressure shortens answers.** The closer a question gets to the thing they're hiding, the shorter the reply.
+5. **No telling people what they already know.** Castillo never explains the academy to a cadet who's in it.
+   Information comes out through conflict, or to someone who actually needs it.
+6. **Conflicting agendas.** In any two-person exchange, each wants something different. If they want the same
+   thing, cut one of them.
+7. **On the nose only at the peak.** A blunt, true sentence lands once a story has earned it ("I don't like you
+   anymore"). Spent early, it's flat.
+8. **The cadet thinks.** Like Disco Elysium's inner voices, the cadet's thoughts reach the player without being
+   spoken: a read of the scene, a temptation argued with, a doubt after. Thoughts are shorter and blunter than
+   speech, in the voice the player's choices have shaped (warm, wry, by the book, bold). They never repeat what was
+   just said; they add what wasn't.
+9. **Show it.** When a line names a thing (a dent, a cracked windshield, a phone, a door), the camera shows it: an
+   insert shot, then back to faces. Speakers face each other, the camera cuts between them, the listener reacts.
+
+Sources (screen and game): Final Draft, "How to Write Subtext in Dialogue"; No Film School, "6 Things Great
+Screenwriters Know About Dialogue" (Jacob Krueger, Gers); PC Gamer on Disco Elysium's skill voices; StudioBinder on
+shot reverse shot, reaction shots and inserts.
+
+Sources (speech research): Hoey and Kendrick, *Conversation Analysis* (2018); Loughborough University CA tutorials on preference
 organisation; Voigt et al., PNAS 2017 (Stanford); FBI Behavioral Change Stairway, as summarized by The Week;
 The Write Practice, "16 Observations About Real Dialogue".
 

@@ -101,6 +101,61 @@ export const CAST = {
   whitaker: { name: 'Dale Whitaker (Ret.)', icon: '🎣', look: { shirt: '#64748b', pants: '#334155', hair: '#e5e7eb', skin: '#c68642' }, age: 'elder' }
 };
 
+// The inner voice (owner's call, 2026-11-28: "the Cadet's thoughts could be heard by the player without the cadet
+// speaking"). Thoughts are shorter and blunter than speech and never repeat what was just said; they add what
+// wasn't (STYLE.md, Writing it for the screen, rule 8). Each situation has lines for the voice your choices have
+// forged: plain until there are enough choices to tell, then warm, wry, by the book or bold.
+export const THINK = {
+  // sizing up the person you came for
+  calm: { plain: ['They look fine. Don\'t get lazy because they look fine.', 'Easy one. Probably. Watch the hands anyway.'],
+    warm: ['They\'re okay. Good. Let\'s keep it that way.', 'Nice person, bad day. Be the easy part of it.'],
+    wry: ['Calmest person on the block. Suspicious, honestly.', 'No yelling. I don\'t know what to do with myself.'],
+    book: ['Calm subject. Identify, document, explain next steps.', 'Low risk does not mean no risk.'],
+    bold: ['Quick one. Get it done right and get back out there.', 'They want it handled. So handle it.'] },
+  nervous: { plain: ['Hands won\'t stop. They\'re scared, not dangerous.', 'Slow down. They\'re matching my speed.'],
+    warm: ['They\'re shaking. Get down to their level.', 'First job is to make this person feel safe.'],
+    wry: ['Somebody\'s having a worse day than me. Noted.', 'Okay. Calm cop voice. I have one. Somewhere.'],
+    book: ['Signs of acute stress. Lower your voice, lower your posture.', 'Short sentences. One question at a time.'],
+    bold: ['They need someone in charge. That\'s me now.', 'Steady. If I\'m steady, they will be.'] },
+  angry: { plain: ['They\'re loud because nobody listened. Listen.', 'Don\'t take the bait. It isn\'t about me.'],
+    warm: ['Under the yelling, they\'re tired. Start there.', 'They want to be heard more than they want to win.'],
+    wry: ['Ah. A fan of the department.', 'Deep breath. Mine, not theirs. Theirs is going fine.'],
+    book: ['Raised voice, no threat. Create distance, keep talking.', 'Match the content, not the volume.'],
+    bold: ['Let them burn it off. Then we talk.', 'Stand your ground. Don\'t raise your voice to do it.'] },
+  lying: { plain: ['That story\'s too clean.', 'They answered before I finished asking. Hm.'],
+    warm: ['Something they\'re scared to say. Give them room to say it.', 'People lie when they\'re trapped. Find the trap.'],
+    wry: ['Rehearsed. Not a bad rehearsal, either.', 'Every detail in place. Real life is never that tidy.'],
+    book: ['Statement inconsistent with the scene. Note it, don\'t accuse.', 'Watch first. Let the details catch up with the story.'],
+    bold: ['They\'re lying. Don\'t say it yet.', 'Let them talk. They\'ll trip on their own.'] },
+  hazard: { plain: ['Nobody did anything wrong here. The road just bit.', 'Make it safe first. Paperwork later.'],
+    warm: ['Somebody\'s going to drive into this. Not on my watch.', 'Get the people out of the way of the problem.'],
+    wry: ['The road versus everybody. The road\'s winning.', 'Wet, dark and stupid. Pick two. We got three.'],
+    book: ['Hazard first: lights, cones, a call to public works.', 'Scene safety before anything else.'],
+    bold: ['Fix the road, then fix the traffic.', 'This one\'s on me to sort out fast.'] },
+  // the moment of temptation: the argument in your own head
+  tempt: { plain: ['Nobody would know. That\'s exactly the problem.', 'It would be so easy. That\'s how it starts.'],
+    warm: ['Nana would know. She\'d know just by looking at me.', 'Think about who gets hurt if I do this. Somebody always does.'],
+    wry: ['Ah. The shortcut. Famous for working out.', 'This is the part of the movie where the cop makes a bad choice.'],
+    book: ['Policy is clear. The question is whether I am.', 'If I wouldn\'t write it in the report, I don\'t do it.'],
+    bold: ['Don\'t. You know you don\'t.', 'Not me. Not today. Not ever.'] },
+  // after the call
+  good: { plain: ['That went right. Remember how it felt.', 'Okay. That one I\'d sign my name to.'],
+    warm: ['They\'ll sleep tonight. That\'s the job.', 'Did right by them. That\'s enough.'],
+    wry: ['Look at me. Competent. Tell nobody.', 'Nobody yelled at me. Banner day.'],
+    book: ['Clean scene, clean report. That\'s the standard.', 'Every step in order. Again tomorrow.'],
+    bold: ['Next one. Bring it.', 'That\'s how it\'s done. Do it again.'] },
+  rough: { plain: ['That one\'s going to bug me tonight.', 'Missed something. Figure out what before the next one.'],
+    warm: ['I hope they\'re okay. I could\'ve done better by them.', 'Next time, slower. They deserved slower.'],
+    wry: ['Well. That\'s going in the highlight reel. The other one.', 'Note to self: don\'t do that again.'],
+    book: ['Review it. Where did the procedure break?', 'Write it down while it still stings.'],
+    bold: ['Shake it off. Fix it next call.', 'Not good enough. Next one will be.'] },
+  // a wrong answer
+  miss: { plain: ['I knew that. I knew that.', 'Wrong. Write it on your hand if you have to.'],
+    warm: ['Glad that was a question and not a real person.', 'Okay. Learn it now, so nobody pays for it later.'],
+    wry: ['Great time to forget everything I\'ve ever read.', 'Somewhere, my academy instructor just felt a chill.'],
+    book: ['Page forty. Read it again tonight.', 'That one goes on the flashcards.'],
+    bold: ['Missed it. Won\'t miss it twice.', 'Fine. Next one.'] }
+};
 export function installCadet(H) {
   const S = H.S; S.cadet = S.cadet || { arc: 0, lastLine: 0 }; S.cadet.tr = S.cadet.tr || { warm: 0, wry: 0, book: 0, bold: 0 };
   // your choices forge the voice: the strongest trait (once there are enough choices to tell)
@@ -133,5 +188,9 @@ export function installCadet(H) {
   }
   const epilogue = () => { const a = S.cadet.arc; return a >= 5 ? 'You gave the flashlight away on a storm call. You bought a new one. You never use it.' : a >= 4 ? 'You still carry Whitaker\'s flashlight. He still fishes off the pier, and now he waves.' : a >= 1 ? 'Whitaker\'s flashlight is in your duty bag. You haven\'t found him yet.' : ''; };
   const traits = () => { const v = voice(); return v === 'plain' ? [] : [v].concat(second() ? [second()] : []).map((k) => TRAITS[k]); };
-  return { chose, voice, traits, accept, afterLine, after, close, tick, play: (n, d) => play(ARC[n - 1], d), stage, epilogue };
+  // a thought the player hears: ['@think', text], picked for the situation and the voice your choices have forged,
+  // never the same one twice in a row
+  let lastThink = '';
+  function think(kind, chance) { if (chance != null && Math.random() > chance) return null; const P = THINK[kind]; if (!P) return null; const v = voice(), L = (P[v] || P.plain).filter((t) => t !== lastThink); if (!L.length) return null; const t = L[Math.floor(Math.random() * L.length)]; lastThink = t; return ['@think', t]; }
+  return { chose, voice, traits, accept, afterLine, after, close, tick, play: (n, d) => play(ARC[n - 1], d), stage, epilogue, think };
 }

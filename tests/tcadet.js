@@ -30,6 +30,6 @@ const { chromium } = require('playwright');
   // a call's wrap-up: the cadet's line, never the ending line again
   await a.evaluate(() => { const pc = window.__pc; pc.sayAs('caller', { name: 'Caller', icon: '📞' }); window.__ce = null; window.__ceCaps = ''; pc.SC.callEnd({ key: 'res:test', at: 'Founders Park', title: 'Car idling on dry grass', who: 'caller', good: true, stamp: ['CLEARED', 'good'], mood: 'resolve', mine: pc.CADET.afterLine(true) }, () => { window.__ce = 1; }); });
   for (let i = 0; i < 50; i++) { await a.waitForTimeout(400); const c = await a.evaluate(() => { const e = document.querySelector('.brief.sc .bfCap'); if (e && window.__ceCaps.indexOf(e.textContent) < 0) window.__ceCaps += ' | ' + e.textContent; return window.__ce; }); if (i === 4) await snap('call-end-a'); if (i === 10) await snap('call-end-b'); if (c) break; }
-  const ce = await a.evaluate(() => window.__ceCaps); if (!/1-Alpha-12/.test(ce)) fail.push('call wrap-up missing the cadet line: ' + ce);
+  const ce = await a.evaluate(() => window.__ceCaps); if (!/You · thinking\S/.test(ce)) fail.push('call wrap-up missing the cadet thought: ' + ce); // the wrap-up line is a thought now (2026-11-28)
   console.log(fail.length ? 'ERRORS ' + fail.join(' | ') : 'no errors'); await b.close(); process.exit(fail.length ? 1 : 0);
 })();

@@ -11,6 +11,7 @@
 // (their standing with you is shown at the close); feeds the mood library (music) and the cutscene log, which the
 // Field Journal uses to play a scene again.
 import { sprite, fromLook } from './pixelfolk.js';
+import { thingIn, insert } from './inserts.js';
 
 const W = 480, H = 270, NUM = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 const OPEN_MOOD = ['dawn', 'mystery', 'eerie', 'tension', 'resolve'], PART_MOOD = ['dawn', 'mystery', 'mystery', 'tension', 'resolve'], END_MOOD = ['hope', 'hope', 'aftermath', 'hope', 'triumph'];
@@ -115,13 +116,43 @@ export function installStoryCine(X) {
   // ---------- the people ----------
   const SPR = new Map();
   // the sprite cache is keyed by the look too: 'caller' and the other stand-in speakers are a different person every call
-  const body = (id, d) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k); let s = null; try { if (lk && !lk.cat) s = sprite(lk.folk || fromLook(lk), d, 0, false); } catch (e) {} SPR.set(k, s); if (SPR.size > 80) SPR.delete(SPR.keys().next().value); return s; };
+  // pz: a gesture ([right arm, left arm] poses from pixelfolk: raise, hold, hip, cross, up); ph: a walking step
+  const body = (id, d, pz, ph) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (pz ? pz.join(',') : '') + '|' + (ph == null ? '' : ph) + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k);
+    let s = null; try { if (lk && !lk.cat) { let D = lk.folk || fromLook(lk); if (pz) D = Object.assign({}, D, { pose: pz[0] || undefined, poseL: pz[1] || undefined }); s = sprite(D, d, ph || 0, ph != null); } } catch (e) {} SPR.set(k, s); if (SPR.size > 160) SPR.delete(SPR.keys().next().value); return s; };
+  // ---------- acting (owner's call, 2026-11-28: "they have bodies, they can use their hands, they can walk") ----------
+  // a person in a scene: their resting pose, the gestures they talk with, their walk and their back (for an
+  // over-the-shoulder shot), each made once when the scene is built and never per frame
+  const GP = { ask: ['raise', null], point: ['raise', null], open: ['hold', 'hold'], hips: ['hip', 'hip'], arms: ['cross', 'cross'], wave: ['up', null] };
+  const gestOf = (l) => (/\?["\u201d]?\s*$/.test(l) ? 'ask' : /\b(there|that one|over there|look at|right here|this one|see that|that door|that car)\b/i.test(l) ? 'point' : /!|\b(never|enough|told you|unbelievable|ridiculous|seriously|again)\b/i.test(l) ? 'hips'
+    : /\b(sorry|gone|lost|alone|miss (him|her)|passed|funeral|scared|afraid)\b/i.test(l) ? 'arms' : /^(hi|hey|hello|morning|evening|oh,? it's you)\b/i.test(l) ? 'wave' : 'open');
+  const cast = (id, d) => (id ? { id, d, rest: body(id, d), g: {}, w: null, back: {} } : null);
+  const poseOf = (a, k) => (a.g[k] !== undefined ? a.g[k] : (a.g[k] = body(a.id, a.d, GP[k])));
+  const walkOf = (a, n) => { if (!a.w) a.w = [0, 1, 2, 3].map((k) => body(a.id, 2, null, k * Math.PI / 2 + .01)); return a.w[n % 4] || a.rest; };
+  // the listener seen from behind, dark and soft: the near shoulder in an over-the-shoulder shot
+  const backOf = (a, d) => { if (!a) return null; if (a.back[d] !== undefined) return a.back[d]; const s = body(a.id, d); if (!s) return (a.back[d] = null); const c = document.createElement('canvas'); c.width = s.width + 8; c.height = s.height + 8; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    try { g.filter = 'blur(1px)'; } catch (e) {} g.drawImage(s, 4, 4); g.filter = 'none'; g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(5,8,15,.6)'; g.fillRect(0, 0, c.width, c.height); return (a.back[d] = c); };
+  // this instant of a line: a gesture on the beats of what they say, back to rest in the pauses and once it's said;
+  // a small lift while the words come, breathing when they don't
+  function acting(a, line, t, capAt) { if (!a) return [null, 0]; const typed = (t - (capAt == null ? .3 : capAt)) * 38, talking = typed > 0 && typed < (line || '').length + 6, k = gestOf(line || '');
+    const on = talking && (k === 'arms' || k === 'hips' ? true : k === 'wave' ? typed < 24 : Math.floor(typed / 24) % 2 === 0); return [on ? poseOf(a, k) || a.rest : a.rest, talking ? Math.abs(Math.sin(t * 9.5)) * .5 : Math.sin(t * 1.8) * .2]; }
   // a person standing on the set, lit from the set's light, with a contact shadow
   function stand(g, s, x, y, sc, L) { if (!s) return; g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y + 1, 15 * sc / 1.6, 4 * sc / 1.6, 0, 0, 7); g.fill(); g.drawImage(s, x - 24 * sc, y - 61 * sc, 48 * sc, 64 * sc); }
-  function closeUp(g, st, s, t, push, side) { g.drawImage(st.bg, 0, 0); if (!s) return; const sc = 6.6 + push * t, x = side < 0 ? 170 : 310; g.drawImage(s, x - 24 * sc, 46 - 9 * sc, 48 * sc, 64 * sc);
+  // o: { bob (in sprite pixels), ots (the listener's dark back, near the lens) }
+  function closeUp(g, st, s, t, push, side, o) { g.drawImage(st.bg, 0, 0); if (!s) return; const sc = 6.6 + push * t, x = side < 0 ? 170 : 310; g.drawImage(s, x - 24 * sc, 46 - 9 * sc - ((o && o.bob) || 0) * sc, 48 * sc, 64 * sc);
+    if (o && o.ots) { const k = 9.4, ox = side < 0 ? 446 : 34; g.drawImage(o.ots, ox - (o.ots.width / 2) * k, 70 - 6 * k, o.ots.width * k, o.ots.height * k); }
     const gr = g.createLinearGradient(0, H - 80, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, H - 80, W, 80); }
   function wide(g, st, t, z0, z1, cast, flick) { const z = z0 + (z1 - z0) * ease(Math.min(1, t)); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(st.c, 0, 0);
     cast.forEach(([s, x, sc]) => stand(g, s, x, st.fl + 20, sc, st.L)); if (flick) { g.globalAlpha = flick; g.drawImage(st.light, 0, 0); g.globalAlpha = 1; } g.restore(); }
+  // the thing a line names, held on while the line goes on: a hard cut, then a slow push in, the exposure settling
+  function insertShot(g, pic, t) { const u = Math.min(1, t / 5), z = 1.02 + .07 * ease(u); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2 + Math.sin(t * .6) * 3, -H / 2); g.drawImage(pic, 0, 0); g.restore();
+    if (t < .4) { g.fillStyle = 'rgba(2,4,9,' + (.5 * (1 - t / .4)) + ')'; g.fillRect(0, 0, W, H); } }
+  // one spoken line, staged: the speaker in close-up (over the listener's shoulder when there is one), acting it;
+  // when the line names a thing, the camera cuts to the thing partway through and stays there while the line ends
+  function lineShot(o) { const { a, line, sv, side, listener, seen } = o, d = fit(line), k = thingIn(line), pic = k && !seen[k] ? insert(k, line) : null; if (pic) seen[k] = 1;
+    const cutAt = pic ? Math.min(2.4, Math.max(1.3, d * .38)) : 99, ots = listener ? backOf(listener, side < 0 ? 5 : 3) : null;
+    return { d: pic ? d + 1 : d, draw: (g, t) => { if (t >= cutAt) { insertShot(g, pic, t - cutAt); return; } const [s, bob] = acting(a, line, t, .3); closeUp(g, sv, s, t, .05, side, { bob, ots }); if (o.after) o.after(g, t); } }; }
+  // a thought: the cadet's face, still, the frame a shade cooler; nobody in the scene hears it
+  const thinkShot = (sv, me, line) => ({ d: fit(line), think: 1, cap: ['You \u00b7 thinking', line], draw: (g, t) => { closeUp(g, sv, me ? me.rest : null, t, .03, -1, { bob: Math.sin(t * 1.4) * .15 }); grade(g, '120,90,200', .1); } });
   const ease = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
   // ---------- the player: the same machinery as the briefing ----------
@@ -138,7 +169,7 @@ export function installStoryCine(X) {
     const stop = X.cue(mood); X.lock(true);
     let i = -1, t0 = 0, raf = 0, typed = 0, line = '';
     const end = (natural) => { if (!live) return; live = null; cancelAnimationFrame(raf); removeEventListener('keydown', key2); try { stop(natural === true); } catch (e) {} S.cutSeen = S.cutSeen || {}; S.cutSeen[key] = 1; X.save(); el.classList.add('out'); X.lock(false); setTimeout(() => { el.remove(); done && done(true); }, 650); };
-    const next = () => { i++; if (i >= cut.length) return end(true); const s = cut[i]; t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.hidden = !s.cap;
+    const next = () => { i++; if (i >= cut.length) return end(true); const s = cut[i]; t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.classList.toggle('think', !!s.think); cap.hidden = !s.cap;
       if (s.title) { tl.querySelector('small').textContent = s.title[0]; tl.querySelector('b').textContent = s.title[1]; tl.querySelector('span').textContent = s.title[2] || ''; tl.classList.remove('in'); void tl.offsetWidth; tl.classList.add('in'); setTimeout(() => live && X.thud('open'), 380); } else if (s.keepTitle !== true) tl.classList.remove('in');
       if (s.card) { cd.querySelector('small').textContent = s.card[0]; cd.querySelector('b').textContent = s.card[1]; cd.querySelector('span').textContent = s.card[2] || ''; cd.classList.add('in'); } else cd.classList.remove('in');
       if (s.stamp) setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.add('in'); X.thud('good'); }, (s.stampAt || 1.2) * 1000);
@@ -153,12 +184,15 @@ export function installStoryCine(X) {
   const ok = (l) => l && typeof l[1] === 'string' && l[0] !== 'choice' && l[0] !== 'q' && l[0] !== 'gate' && !/^\(over the radio\)/.test(l[1]);
   const isPerson = (id) => id && id !== 'narr' && !String(id).startsWith('v_');
   // the first line of a scene, shown in the scene and then left out of the conversation that follows
+  // the lines a scene opens with, up to the first choice, question or line that depends on something (at most five):
+  // played in the cutscene, then left out of the conversation that follows
+  const openLines = (st) => { const out = []; for (const l of st.say || []) { if (out.length >= 5 || !ok(l) || (l[2] && typeof l[2] === 'object') || !(l[0] === 'narr' || l[0] === '@think' || isPerson(l[0]))) break; out.push(l); } return out; };
   const firstLine = (st) => { const l = (st.say || [])[0]; return ok(l) && (l[0] === 'narr' || isPerson(l[0])) ? l : null; };
 
   // a part of a chapter (about fifteen seconds): the place, the person, their first line
   function part(c, idx, st, done) {
     const key = 'st' + c.d + '_' + idx; if ((S.cutSeen || {})[key]) { done(false); return; }
-    const D = X.district(c.d), at = st.at || D.name, sv = set(kindOf(at), at, D.color), l0 = firstLine(st), who = st.who || (l0 && isPerson(l0[0]) ? l0[0] : null), me = body('@you', 1), them = who ? body(who, 7) : null;
+    const D = X.district(c.d), at = st.at || D.name, sv = set(kindOf(at), at, D.color), l0 = firstLine(st), who = st.who || (l0 && isPerson(l0[0]) ? l0[0] : null), meA = cast('@you', 1), themA = who && who !== '@you' ? cast(who, 7) : null, me = meA.rest, them = themA ? themA.rest : null;
     const opening = idx === 0;
     const cut = [];
     if (opening) { const sky = skyline(D, X.day());
@@ -170,9 +204,8 @@ export function installStoryCine(X) {
         { d: 4.6, keepTitle: true, draw: (g, t) => { g.drawImage(sky.c, -120, 0); g.fillStyle = 'rgba(2,4,9,' + Math.min(.7, t * .4) + ')'; g.fillRect(0, 0, W, H); } });
     }
     cut.push({ d: opening ? 5.6 : 4.8, card: [(opening ? 'Chapter ' + NUM[c.d] : 'Chapter ' + NUM[c.d] + ' · Part ' + NUM[idx]), at, st.goal || ''], draw: (g, t) => wide(g, sv, t / 5, 1, 1.08, [[me, 150, 1.6], [them, 318, 1.6]], .25 + .12 * Math.sin(t * 2.3)) });
-    if (l0) { const narr = l0[0] === 'narr', sp = narr ? null : body(l0[0], l0[0] === '@you' ? 1 : 7), wh = narr ? null : l0[0] === '@you' ? { name: S.cs || 'You' } : X.who(l0[0]);
-      cut.push({ d: fit(l0[1]), cap: [narr ? '' : (wh && wh.name) || '', l0[1]], draw: narr ? (g, t) => wide(g, sv, 1 + t / 8, 1.08, 1.16, [[me, 150, 1.6], [them, 318, 1.6]], .3) : (g, t) => closeUp(g, sv, sp, t, .05, l0[0] === '@you' ? -1 : 1) }); }
-    run(key, opening ? OPEN_MOOD[c.d] || 'dawn' : PART_MOOD[c.d] || 'resolve', cut, (shown) => done(shown && !!l0));
+    const ls = openLines(st); if (ls.length) stage(ls, sv, meA, themA, !themA).forEach((x) => cut.push(x)); // the scene plays out, not just its first line
+    run(key, opening ? OPEN_MOOD[c.d] || 'dawn' : PART_MOOD[c.d] || 'resolve', cut, (shown) => done(shown && ls.length > 0));
   }
   // the end of a chapter (about twenty-five seconds): the last place at dawn, the faces you met and where you stand
   function finale(c, done) {
@@ -213,12 +246,28 @@ export function installStoryCine(X) {
     const cut = [
       { d: 5.4, cap: ['Dispatch', sp.radio || ''], draw: (g, t) => { const kk = ease(Math.min(1, t / 5.4)); g.drawImage(sky.c, -60 * kk, 0); weather(g, k, t, sky); } },
       { d: 4.4, title: ['Special shift', sp.name, D.name], draw: (g, t) => { g.drawImage(sky.c, -60, 0); weather(g, k, 5.4 + t, sky); const v = g.createRadialGradient(240, 128, 20, 240, 128, 260); v.addColorStop(0, 'rgba(2,4,10,' + Math.min(.6, t * .4) + ')'); v.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = v; g.fillRect(0, 0, W, H); } }];
-    if (who && ok(l0)) cut.push({ d: fit(l0[1]), cap: [(X.who(who) || {}).name || '', l0[1]], draw: (g, t) => { closeUp(g, sv, sp0, t, .05, 1); weather(g, k, 10 + t, sky); } });
+    if (who && ok(l0)) { const sh = lineShot({ a: cast(who, 7), line: l0[1], sv, side: 1, listener: null, seen: {}, after: (g, t) => weather(g, k, 10 + t, sky) }); sh.cap = [(X.who(who) || {}).name || '', l0[1]]; cut.push(sh); }
     run(key, E.mood, cut, (shown) => done(shown && !!who && ok(l0)));
   }
   // a walk-in: the cadet comes into frame from the left while the other person waits, a two-shot that settles
-  const walk = (g, sv, t, d, me, them, z0, z1) => { const k = ease(Math.min(1, t / d)); g.save(); const z = z0 + (z1 - z0) * k; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(sv.c, 0, 0);
-    if (them) stand(g, them, 318, sv.fl + 20, 1.6); if (me) stand(g, me, -40 + 190 * k + Math.sin(t * 9) * (1 - k) * 2, sv.fl + 20 - Math.abs(Math.sin(t * 9)) * (1 - k) * 2, 1.6); g.globalAlpha = .2 + .1 * Math.sin(t * 2); g.drawImage(sv.light, 0, 0); g.globalAlpha = 1; g.restore(); };
+  const walk = (g, sv, t, d, me, them, z0, z1) => { if (me && me.rest !== undefined && !me.w) walkOf(me, 0); const k = ease(Math.min(1, t / d)), moving = k < .97; g.save(); const z = z0 + (z1 - z0) * k; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(sv.c, 0, 0);
+    const ts = them && them.rest !== undefined ? them.rest : them, ms = me && me.rest !== undefined ? (moving ? walkOf(me, Math.floor(t * 7)) : me.rest) : me; // real steps while you walk in, then you stop and face them
+    if (ts) stand(g, ts, 318, sv.fl + 20, 1.6); if (ms) stand(g, ms, -40 + 190 * k, sv.fl + 20, 1.6); g.globalAlpha = .2 + .1 * Math.sin(t * 2); g.drawImage(sv.light, 0, 0); g.globalAlpha = 1; g.restore(); };
+  // narration over the set; if it names a thing, the camera finds the thing
+  function narrShot(sv, people, line, seen, after) { const d = fit(line), k = thingIn(line), pic = k && !seen[k] ? insert(k, line) : null; if (pic) seen[k] = 1; const cutAt = pic ? Math.min(2, d * .35) : 99;
+    return { d: pic ? d + 1 : d, cap: ['', line], draw: (g, t) => { if (t >= cutAt) { insertShot(g, pic, t - cutAt); return; } wide(g, sv, 1 + t / 9, 1.1, 1.18, people, .3); if (after) after(g, t); } }; }
+  // the listener's face, no words: how it landed (held after the lines that hit hardest)
+  const reactShot = (sv, a, side, after) => ({ d: 1.4, draw: (g, t) => { closeUp(g, sv, a.rest, t, .04, side, { bob: Math.sin(t * 1.6) * .15 }); if (after) after(g, t); } });
+  const hits = (l) => /[?!]|\b(sorry|never|gone|promise|why|trust|lied?|lying)\b/i.test(l || '');
+  // a run of lines from a scene, staged: who says what, to whom, what they point at, what you think
+  function stage(lines, sv, me, them, solo, after) { const seen = {}, out = []; const who = {}; const actorOf = (id) => (id === '@you' || id === '@think' ? me : id === them_id ? them : who[id] || (who[id] = cast(id, 7))); let them_id = them ? them.id : null;
+    lines.forEach((l, k) => { const [id, line] = l; if (!id || id === 'narr') { out.push(narrShot(sv, solo || !them ? [[me && me.rest, 200, 1.6]] : [[me && me.rest, 150, 1.6], [them.rest, 318, 1.6]], line, seen, after)); return; }
+      if (id === '@think') { out.push(thinkShot(sv, me, line)); return; }
+      const mine = id === '@you', a = actorOf(id), side = mine ? -1 : 1, nm = mine ? (S.cs || 'You') : (X.who(id) || {}).name || '', listener = solo ? null : mine ? them : me;
+      if (a) poseOf(a, gestOf(line)); if (listener) backOf(listener, side < 0 ? 5 : 3); // built now, while the scene is set up, so no cut ever waits on a sprite
+      const sh = lineShot({ a, line, sv, side, listener, seen, after }); sh.cap = [nm, line]; out.push(sh);
+      const nx = lines[k + 1]; if (listener && hits(line) && nx && nx[0] !== id) out.push(reactShot(sv, listener, -side, after)); }); // shot, reverse shot
+    return out; }
   // rising hearts over a face: what you did for them, without them saying it again
   const hearts = (g, t, x) => { for (let n = 0; n < 5; n++) { const p = (t * .55 + n * .21) % 1, a = Math.sin(p * Math.PI); g.globalAlpha = a * .9; const hx = x + Math.sin(n * 2.1 + t) * 26, hy = 170 - p * 120; g.fillStyle = '#f472b6';
     g.beginPath(); g.arc(hx - 3, hy, 3.4, 0, 7); g.arc(hx + 3, hy, 3.4, 0, 7); g.moveTo(hx - 6.4, hy + 1); g.lineTo(hx, hy + 8); g.lineTo(hx + 6.4, hy + 1); g.fill(); } g.globalAlpha = 1; };
@@ -226,14 +275,13 @@ export function installStoryCine(X) {
   // a scene from the cadet's own story (cadet.js): the place, then each line on the face of whoever says it
   function beat(b, done) {
     const key = 'cadet' + b.n; if ((S.cutSeen || {})[key]) { done(false); return; }
-    const sv = set(b.set, 'cadet' + b.set + b.n, null), me = body(b.set === 'home' || b.n === 4 ? '@you:off' : '@you', 1), others = {}; const sky = b.storm ? skyline(X.district(2), false) : null;
-    const who = (id) => others[id] || (others[id] = body(id, 7));
-    const other = (b.cut.find((l) => l[0] && l[0] !== '@you') || [])[0], them = other ? who(other) : null, solo = !them || other === 'nana' || other === 'castillo' && b.n === 3;
-    const cut = [{ d: 4.2, cap: b.cut[0][0] ? null : ['', b.cut[0][1]], draw: (g, t) => { if (b.n === 1 || b.n === 2) wide(g, sv, t / 4.2, 1.16, 1.04, [[me, 150, 1.6]], .2 + .08 * Math.sin(t * 2)); else walk(g, sv, t, 3.2, me, solo ? null : them, 1.02, 1.1); if (b.storm) weather(g, 'hurricane', t, sky); } }];
-    b.cut.slice(b.cut[0][0] ? 0 : 1).forEach((l, k) => { const [id, line] = l, nm = !id ? '' : id === '@you' ? (S.cs || 'You') : (X.who(id) || {}).name || '';
-      cut.push({ d: fit(line), cap: [nm, line], draw: !id ? (g, t) => { wide(g, sv, 1 + t / 9, 1.1, 1.18, solo ? [[me, 200, 1.6]] : [[me, 150, 1.6], [them, 318, 1.6]], .3); if (b.storm) weather(g, 'hurricane', 6 + t, sky); }
-        : id === 'nana' ? (g, t) => { closeUp(g, sv, me, t, .04, -1); grade(g, '120,90,200', .08); } : (g, t) => { closeUp(g, sv, id === '@you' ? me : who(id), t, .05, id === '@you' ? -1 : 1); if (b.storm) weather(g, 'hurricane', 9 + t + k, sky); } }); });
-    cut.push({ d: 4.6, title: ['Your story · ' + NUM[b.n - 1], b.title, ''], draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', Math.min(.12, t * .05)); } });
+    const sv = set(b.set, 'cadet' + b.set + b.n, null), me = cast(b.set === 'home' || b.n === 4 ? '@you:off' : '@you', 1); const sky = b.storm ? skyline(X.district(2), false) : null;
+    const other = (b.cut.find((l) => l[0] && l[0] !== '@you' && l[0] !== '@think' && l[0] !== 'narr') || [])[0], them = other ? cast(other, 7) : null, solo = !them || other === 'nana' || other === 'castillo' && b.n === 3;
+    const rain = b.storm ? (g, t) => weather(g, 'hurricane', 6 + t, sky) : null;
+    const cut = [{ d: 4.2, cap: b.cut[0][0] ? null : ['', b.cut[0][1]], draw: (g, t) => { if (b.n === 1 || b.n === 2) wide(g, sv, t / 4.2, 1.16, 1.04, [[me.rest, 150, 1.6]], .2 + .08 * Math.sin(t * 2)); else walk(g, sv, t, 3.2, me, solo ? null : them, 1.02, 1.1); if (rain) rain(g, t); } }];
+    const rest = b.cut.slice(b.cut[0][0] ? 0 : 1);
+    stage(rest.map((l) => (l[0] === 'nana' ? ['@think', l[1]] : l)), sv, me, them, solo, rain).forEach((x, k) => { if (rest[k] && rest[k][0] === 'nana') x.cap = [(X.who('nana') || {}).name || 'Nana', rest[k][1]]; cut.push(x); }); // Nana is a voice in your head here
+    cut.push({ d: 4.6, title: ['Your story \u00b7 ' + NUM[b.n - 1], b.title, ''], draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', Math.min(.12, t * .05)); } });
     run(key, b.mood || 'hope', cut, (shown) => done(shown));
   }
   // side cases, drawn like the story (owner's call, 2026-11-28: "more cinematic", not a zoom and a tint that repeats
@@ -242,16 +290,16 @@ export function installStoryCine(X) {
   // hearts rise (no words: they just said them), then CLOSED.
   function side(phase, o, done) {
     const key = (phase === 'open' ? 'so:' : 'sc:') + o.id; if ((S.cutSeen || {})[key]) { done(false); return; }
-    const sv = set(kindOf(o.at), o.at || 'side' + o.id, null), me = body('@you', 1), them = o.who ? body(o.who, 7) : null, nm = o.who ? (X.who(o.who) || {}).name || '' : '';
+    const sv = set(kindOf(o.at), o.at || 'side' + o.id, null), me = cast('@you', 1), them = o.who ? cast(o.who, 7) : null;
     const cut = [];
     if (phase === 'open') {
-      cut.push({ d: 3.4, cap: ['', (o.at || o.district || '').toUpperCase() + ' · ' + X.hour()], capAt: .5, draw: (g, t) => wide(g, sv, t / 3.4, 1.18, 1.06, them ? [[them, 318, 1.6]] : [], .2 + .1 * Math.sin(t * 2.2)) },
-        { d: 4.2, card: ['Side case · ' + (o.district || ''), o.title, o.blurb || ''], draw: (g, t) => walk(g, sv, t, 2.6, me, them, 1.06, 1.12) });
-      if (o.line && them) cut.push({ d: fit(o.line), cap: [nm, o.line], draw: (g, t) => closeUp(g, sv, them, t, .06, 1) });
+      cut.push({ d: 3.4, cap: ['', (o.at || o.district || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .5, draw: (g, t) => wide(g, sv, t / 3.4, 1.18, 1.06, them ? [[them.rest, 318, 1.6]] : [], .2 + .1 * Math.sin(t * 2.2)) },
+        { d: 4.2, card: ['Side case \u00b7 ' + (o.district || ''), o.title, o.blurb || ''], draw: (g, t) => walk(g, sv, t, 2.6, me, them, 1.06, 1.12) });
+      if (o.line && them) stage([[o.who, o.line]], sv, me, them, false).forEach((x) => cut.push(x));
     } else {
-      cut.push({ d: 3.6, draw: (g, t) => { wide(g, sv, t / 3.6, 1.04, 1.14, [[me, 150, 1.6], [them, 318, 1.6]], .3); grade(g, '253,186,116', Math.min(.14, t * .05)); } });
-      if (o.mine) cut.push({ d: fit(o.mine), cap: [S.cs || 'You', o.mine], draw: (g, t) => closeUp(g, sv, me, t, .05, -1) });
-      if (them) cut.push({ d: 3.2, draw: (g, t) => { closeUp(g, sv, them, t, .08, 1); hearts(g, t, 310); } });
+      cut.push({ d: 3.6, draw: (g, t) => { wide(g, sv, t / 3.6, 1.04, 1.14, [[me.rest, 150, 1.6], [them && them.rest, 318, 1.6]], .3); grade(g, '253,186,116', Math.min(.14, t * .05)); } });
+      if (o.mine) cut.push(thinkShot(sv, me, o.mine));
+      if (them) cut.push({ d: 3.2, draw: (g, t) => { closeUp(g, sv, them.rest, t, .08, 1, { bob: Math.sin(t * 1.6) * .15 }); hearts(g, t, 310); } });
       cut.push({ d: 4.4, title: [o.saga ? 'Story arc complete' : 'Side case closed', o.title, ''], stamp: 'CLOSED', stampAt: 1.5, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', .1); } });
     }
     run(key, o.mood || (phase === 'open' ? 'mystery' : 'resolve'), cut, (shown) => done(shown && phase === 'open' && !!(o.line && them)));
@@ -259,11 +307,12 @@ export function installStoryCine(X) {
   // a call's wrap-up (owner's call, 2026-11-28: no zoom-and-tint that repeats the ending): the place, you and the
   // person you came for, warm if it went well and cold if it didn't; then the cadet's own line, then the stamp
   function callEnd(o, done) {
-    const sv = set(kindOf(o.at), o.at || 'call', null), me = body(o.home ? '@you:off' : '@you', 1), them = o.who ? body(o.who, 7) : null, col = o.good ? '253,186,116' : '96,140,220';
-    const cut = [{ d: 3, cap: ['', (o.at || '').toUpperCase() + ' · ' + X.hour()], capAt: .4, draw: (g, t) => { wide(g, sv, t / 3, 1.04, 1.12, them ? [[me, 150, 1.6], [them, 318, 1.6]] : [[me, 200, 1.6]], .26); grade(g, col, Math.min(.14, t * .06)); } }];
-    if (o.mine) cut.push({ d: fit(o.mine), cap: [S.cs || 'You', o.mine], draw: (g, t) => { closeUp(g, sv, me, t, .05, -1); grade(g, col, .08); } });
+    const sv = set(kindOf(o.at), o.at || 'call', null), me = cast(o.home ? '@you:off' : '@you', 1), them = o.who ? cast(o.who, 7) : null, col = o.good ? '253,186,116' : '96,140,220';
+    const cut = [{ d: 3, cap: ['', (o.at || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .4, draw: (g, t) => { wide(g, sv, t / 3, 1.04, 1.12, them ? [[me.rest, 150, 1.6], [them.rest, 318, 1.6]] : [[me.rest, 200, 1.6]], .26); grade(g, col, Math.min(.14, t * .06)); } }];
+    if (o.mine) { const th = thinkShot(sv, me, o.mine), d0 = th.draw; th.draw = (g, t) => { d0(g, t); grade(g, col, .06); }; cut.push(th); } // what you think of how it went
     cut.push({ d: 3.2, title: [o.good ? 'Cleared' : 'On record', o.title || '', ''], stamp: o.stamp && o.stamp[0], stampAt: .9, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, col, .1); } });
     run(o.key, o.mood || 'resolve', cut, () => done());
   }
-  return { callEnd, beat, side, part, finale, event, firstLine, get on() { return !!live; }, end: () => live && live.end() };
+  const _poses = (id) => ['rest'].concat(Object.keys(GP)).map((k) => (k === 'rest' ? body(id, 7) : body(id, 7, GP[k]))); // for the pose gallery test
+  return { _poses, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }
