@@ -34,7 +34,7 @@ export function installUiStage(H) {
   function tick(dt) { t += dt; if (t < .8) return; t = 0; apply(true); }
   // one line, what to do next, for the bottom of any card
   function nextLine() {
-    const ob = document.getElementById('objBar'); if (ob && !ob.hidden && ob.dataset.t) return ob.dataset.t;
+    const ob = document.getElementById('objBar'); if (ob && !ob.hidden && ob.dataset.t) return ob.dataset.t.split('|p')[0]; // the key carries the phone contact after '|p'; the Next line wants only the goal
     const c = H.call(); if (c && c.accepted) return 'Get to the call. Follow the marker on your map.';
     if (c && !c.accepted) return 'A call is waiting. Tap Respond to take it.';
     const n = H.nextStep && H.nextStep(); return n ? n.t + '.' : '';

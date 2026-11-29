@@ -115,5 +115,5 @@ export function installRareFinds(H) {
     H.cin.play([{ k: 'est', at, from: [-6, 5], z0: .95, z1: 1.5, d: 3.6, card: { top: 'RARE FIND', title: r.title, sub: r.card } }, { k: 'push', at, z0: 1.5, z1: 1.8, d: 2.4 }], { key: 'rare:' + r.id, mood: r.mood, big: true }, go);
   }
   const lore = RARE.map((r) => ({ id: 'rare_' + r.id, when: 'rare:' + r.id, title: r.title, text: r.lore }));
-  return { tick, echo, lore, get busy() { return busy; }, found: () => Object.keys(S.rare).length, total: RARE.length, test: (id) => { const r = RARE.find((x) => x.id === id); const l = r && near(r); if (r && l) { S.rareT = 0; play(r, l); return true; } return false; } };
+  return { tick, echo, list: RARE, lore, get busy() { return busy; }, found: () => Object.keys(S.rare).length, total: RARE.length, test: (id) => { const r = RARE.find((x) => x.id === id); const l = r && near(r); if (r && l) { S.rareT = 0; play(r, l); return true; } return false; } };
 }
