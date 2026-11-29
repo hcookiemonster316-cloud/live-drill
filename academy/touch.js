@@ -35,6 +35,18 @@ const T = [
   { k: 'flyer', icon: '\u{1f4cc}', name: 'Community board', say: [['narr', 'A cork board outside a laundromat: guitar lessons, a lost cat, a church fish fry, and a flyer with a phone number and nothing else on it.'], ['@think', 'The blank one is the interesting one.']],
     ch: [{ t: 'Read everything, note anything odd', rp: 15, lead: 1, note: 'Community board: a blank flyer with only a phone number. Noted.', after: 'You note the number. People don\'t pay to print nothing.' }, { t: 'Take the fish fry flyer', rp: 5, after: 'Friday at six. Castillo will want to go. She\'ll never admit it.' }] }];
 
+// hidden corners (Breath of the Wild's Korok spots, Elden Ring's vistas): three per district, no marker until you're
+// close on foot, a line of story, a little RP; find all three in a district and someone tells you they're impressed
+const SIGHTS = [
+  ['\u{1f3a8}', 'An alley mural', 'A mural of the 1960s river fleet, half hidden behind a dumpster. Somebody touches it up every spring. Nobody knows who.'],
+  ['\u{1f4da}', 'A little free library', 'A birdhouse full of paperbacks on a post. A note inside: TAKE ONE, LEAVE ONE, BE NICE. Someone left a field guide to Florida snakes.'],
+  ['\u{1fa91}', 'A bench with a plaque', '"For Gloria, who fed every cat on this block." There is a cat sitting on the bench. Of course there is.'],
+  ['\u{1f331}', 'A pocket garden', 'Six tomato plants in buckets between two buildings, with a hose and a hand-lettered sign: WATER ME IF IT\'S HOT.'],
+  ['\u{1f3f7}\ufe0f', 'A ghost sign', 'Painted on old brick, faded to almost nothing: MERIDIAN ICE CO. \u00b7 BLOCK OR CUBE \u00b7 1911.'],
+  ['\u{1f333}', 'Initials in a tree', 'An oak with "R + L 1974" carved in it, the letters stretched wide by fifty years of growing.'],
+  ['\u{1f408}', 'The car cat', 'A gray cat asleep on the warm hood of the same parked car, every day. The owner leaves the hood for it.'],
+  ['\u{1f3a3}', 'A quiet fishing spot', 'A culvert where the water runs clear. An old bucket, a folding chair, and nobody around. Someone\'s secret spot.'],
+  ['\u{1f4dc}', 'A historic marker', 'A small metal marker on a corner: SITE OF THE FIRST TELEPHONE EXCHANGE IN PORT MERIDIAN, 1898. It is a parking lot now.']];
 export function installTouch(H) {
   const S = H.S; S.touch = S.touch || {}; let PL = null, near = null, t = 0;
   // eight spots per district, the same every visit, on sidewalk tiles spread across the map
@@ -57,5 +69,15 @@ export function installTouch(H) {
   // walking up to one: a soft ping, then the moment (on foot, nothing else going on)
   function tick(dt) { t -= dt; if (t > 0) return; t = .4; if (!H.free() || H.P.inCar) return; const P = H.P; for (const o of spots()) { if (!open(o)) continue; if (Math.hypot(o.x - P.x, o.y - P.y) < 1.4) { use(o); return; } } }
   function miniDots(dot) { for (const o of spots()) if (open(o)) dot(o.x, o.y, '#fde68a', 1.6); }
-  return { tick, draw, miniDots, spots, use, KINDS: T };
+  // the corners: placed away from the things to touch, found by walking up to them
+  let SC = null; function corners() { const W = H.W(); if (!W || H.inside()) return []; if (SC && SC.w === W) return SC.list; const walk = W.walk || [], used = spots(), list = []; let h = 40503 + W.did * 104729;
+    const r = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 100000) / 100000; const pick = SIGHTS.slice().sort(() => r() - .5).slice(0, 3);
+    for (let i = 0; i < pick.length && walk.length; i++) { for (let n = 0; n < 60; n++) { const w = walk[(r() * walk.length) | 0]; if (used.concat(list).every((o) => Math.hypot(o.x - w[0], o.y - w[1]) > 12)) { list.push({ id: W.did + ':c' + i, x: w[0] + .5, y: w[1] + .5, s: pick[i] }); break; } } }
+    SC = { w: W, list }; return list; }
+  function find(o) { S.corners = S.corners || {}; S.corners[o.id] = Date.now(); H.award(25, 'found a hidden corner'); H.stat('corners'); H.saveS();
+    H.dialogue([['narr', o.s[2]], ['@think', 'Nobody told me about this. I just found it.']], () => { const W = H.W(), mine = corners().filter((c) => S.corners[c.id]).length; if (mine >= corners().length) { H.award(60, 'every corner of ' + H.dname()); H.banner('\u{1f5fa}\ufe0f', 'Every hidden corner of ' + H.dname(), 'Three of three. You know this district on foot now.'); } }, { kicker: o.s[1].toUpperCase(), focus: [o.x, o.y] }); }
+  function tick2() { if (!H.free() || H.P.inCar) return; const P = H.P; S.corners = S.corners || {}; for (const o of corners()) { if (S.corners[o.id]) continue; if (Math.hypot(o.x - P.x, o.y - P.y) < 1.5) { find(o); return; } } }
+  function draw2(list, vis, now) { const P = H.P; S.corners = S.corners || {}; for (const o of corners()) { if (S.corners[o.id]) continue; const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 6) continue; const [sx, sy] = H.iso(o.x, o.y); if (!vis(sx, sy)) continue; list.push({ d: o.x + o.y + .6, f: () => H.sparkle(sx, sy - 18, now + o.x * 41, '#bae6fd') }); } }
+  const tick0 = tick, draw0 = draw;
+  return { tick: (dt) => { tick0(dt); if (t === .4) tick2(); }, draw: (l, v, n) => { draw0(l, v, n); draw2(l, v, n); }, miniDots, spots, use, corners, find, KINDS: T };
 }

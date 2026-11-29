@@ -30,6 +30,8 @@ const TALL = [[['narr', 'Behind {where}: a six-foot inflatable alligator from a 
   [['narr', 'At {where}: a man pulling coins out of a teenager\'s ear for a dollar a pull. The teenager has paid him eleven dollars.'], ['@think', 'Not a crime. Just a bad investment.']],
   [['narr', 'At {where}: a renaissance-fair knight waiting for his ride, sweating through his chainmail.'], ['@think', 'Ten minutes I won\'t get back. Still. Armor.']]];
 
+// side cases you can only find by listening (Morrowind's journal-only quests): no marker until a passer-by tells you
+export const LEAD_ONLY = new Set(['overdue', 'donutstake', 'marketday', 'fizz', 'orderup']);
 export function installRumors(H) {
   const S = H.S; S.leads = S.leads || []; const L = () => S.leads;
   let t = 20, CAND = null, CT = 0, saidAt = 0, lastTall = false;
@@ -38,7 +40,7 @@ export function installRumors(H) {
   const voiceOf = (p) => { const o = p || {}; if (o.old || o.age === 'senior' || o.age === 'elder') return 'old'; if (o.kid || o.age === 'teen') return 'kid'; if (o.kit || o.vest) return 'work'; let st = null; try { st = styleOf(o); } catch (e) {} return VOICE[st] || 'plain'; };
   // everything worth a lead in this district right now (worked out at most every twenty seconds)
   function candidates() { const W = H.W(); if (!W) return []; const now = performance.now(); if (CAND && CAND.w === W && now - CT < 20000) return CAND.list; const list = [], open = new Set(L().filter((l) => !l.done).map((l) => l.id));
-    H.SIDE().forEach((q) => { if (!H.sideAvail(q)) return; const g = H.giverPos(q); if (!g) return; const id = 'q:' + q.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'quest', x: g.x, y: g.y, where: H.nearName(g.x, g.y), who: H.nm(q.giver), them: H.them(q.giver), blurb: q.blurb || '', w: 5 }); });
+    H.SIDE().forEach((q) => { if (!H.sideAvail(q)) return; const g = H.giverPos(q); if (!g) return; const id = 'q:' + q.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'quest', x: g.x, y: g.y, where: H.nearName(g.x, g.y), who: H.nm(q.giver), them: H.them(q.giver), blurb: q.blurb || '', w: 5, hidden: LEAD_ONLY.has(q.id) }); });
     W.lots.forEach((l) => { if (!l.name || !l.door || S.disc[W.did + ':' + l.name] || !/Diner|Pawn|Marina|Church|Bodega|Scrap|Salvage|Bail|Espresso|Motel|Café|Cafe|Stadium|Library|Yard|Truck Stop|Lunch|Bakery|Gym|Barbershop|Market|Plaza|Park/.test(l.name)) return; const id = 'p:' + W.did + ':' + l.name; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'place', x: l.door[0] + .5, y: l.door[1] + .8, where: l.name, w: 1 }); });
     (H.overlooks() || []).forEach((o) => { if ((S.overlooks || {})[o.id]) return; const id = 'v:' + o.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'view', x: o.x, y: o.y, where: o.name, w: 2 }); });
     (H.notes() || []).forEach((o) => { if ((S.notes || {})[o.n.id]) return; const id = 'n:' + o.n.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'note', x: o.x, y: o.y, where: H.nearName(o.x, o.y), w: 2 }); });
@@ -47,7 +49,7 @@ export function installRumors(H) {
   // pick the kind of lead first (a person who needs you most often), then one of that kind: a district full of shops
   // shouldn't drown out the one person asking for a cop
   const KW = { quest: 5, main: 3, note: 2, view: 1.5, place: 1.5 };
-  const pick = (list) => { const kinds = [...new Set(list.map((c) => c.k))], tot = kinds.reduce((n, k) => n + (KW[k] || 1), 0); let r = Math.random() * tot, k0 = kinds[0]; for (const k of kinds) { r -= KW[k] || 1; if (r <= 0) { k0 = k; break; } } const of = list.filter((c) => c.k === k0); return of[(Math.random() * of.length) | 0]; };
+  const pick = (list) => { const kinds = [...new Set(list.map((c) => c.k))], tot = kinds.reduce((n, k) => n + (KW[k] || 1), 0); let r = Math.random() * tot, k0 = kinds[0]; for (const k of kinds) { r -= KW[k] || 1; if (r <= 0) { k0 = k; break; } } const of = list.filter((c) => c.k === k0), hid = of.filter((c) => c.hidden), from = hid.length && Math.random() < .7 ? hid : of; return from[(Math.random() * from.length) | 0]; }; // a case only the street knows about comes up first
   const fill = (s, c) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'them' ? c.them || 'them' : c[k] != null ? c[k] : ''));
   // a passer-by tells you something: their voice, the lead, the mark on the map
   function hear(force) { const W = H.W(); if (!W || H.inside()) return false; const P = H.P, did = W.did;
