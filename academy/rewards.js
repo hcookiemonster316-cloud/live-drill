@@ -139,5 +139,5 @@ export function installRewards(H) {
   function tick(dt) { t -= dt; if (t > 0) return; t = .25; overlookTick(); noteTick(); cacheTick(); }
 
   const trackName = (k) => (TRACKS.find((t) => t[0] === k) || [0, 0, k])[2];
-  return { onAward, add, panel, rumor, draw, miniDots, tick, readNote, notes, caches, marks, trackOf, trackName, trackIds: () => TRACKS.map((t) => t[0]) };
+  return { onAward, add, panel, rumor, draw, miniDots, tick, readNote, notes, caches, marks, overlooks, trackOf, trackName, trackIds: () => TRACKS.map((t) => t[0]) };
 }

@@ -115,7 +115,7 @@ function figure(D, v, mir, ph, mv) {
   if (!twoSided) drawArm(farArm, true);
   // hips, skirts, robes
   const k = D.top ? D.top.kind : 'shirt';
-  if (k === 'dress') trap('hips', tx, Y(-20.6), Y(-9.4 - (D.top.mini ? -2 : 0)), waist, (7 + (D.top.flare || 0)) * bw * W + (side ? 1.4 : 0), 'top', { cr: 0 });
+  if (k === 'dress') trap('hips', tx, Y(-20.6), Y(D.top.long ? -2.4 : -9.4 - (D.top.mini ? -2 : 0)), waist, (7 + (D.top.flare || 0) + (D.top.long ? 1.6 : 0)) * bw * W + (side ? 1.4 : 0), 'top', { cr: 0 }); // a long dress falls to the ankles and covers the legs
   else if (k === 'robe' || k === 'labcoat' || k === 'coat') trap('hips', tx, Y(-20.6), Y(k === 'robe' ? -3 : -10.6), waist + .2, (6.2 + (k === 'robe' ? 1.4 : 0)) * bw * W + (side ? 1 : 0), k === 'labcoat' ? 'coat' : 'top', { cr: 0, clip: k === 'robe' ? null : (x, y) => !(front && !side && Math.abs(x - tx - place(0, 1).x * 0) < .6) });
   else trap('hips', tx, Y(-20.4), Y(-15 + (B === 'heavy' ? 1 : 0)), waist + .3, waist + .5, 'pants', { cr: 0 });
   drawLeg(nearLeg, false);
@@ -375,7 +375,7 @@ function paint(px, cols) {
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const k = y * SW + x, c = px[k]; if (!c || c.g === 'face') continue; let n = 0, t0 = -1, same = true;
     for (let i = 0; i < 4; i++) { const q = at(x + NBX[i], y + NBY[i]); if (!q || q.m !== c.m) continue; const tq = tone[(y + NBY[i]) * SW + x + NBX[i]]; if (t0 < 0) t0 = tq; else if (tq !== t0) same = false; n++; }
     if (n >= 3 && same && t0 !== tone[k]) tone[k] = t0; }
-  const RC = new Map(), col = (m) => C[m] || (m === 'top2' ? C.top2 || C.top : m === 'hat2' ? C.hat2 || C.hat : m === 'beard' ? C.beard || C.hair : m === 'glove' ? C.glove || '#b23a2a' : m === 'coat' ? C.coat || '#f4f6f8' : '#ff00ff');
+  const RC = new Map(), col = (m) => C[m] || (m === 'top2' ? C.top2 || C.top : m === 'hat2' ? C.hat2 || C.hat : m === 'beard' ? C.beard || C.hair : m === 'glove' ? C.glove || '#b23a2a' : m === 'coat' ? C.coat || '#f4f6f8' : MATDEF[m] || '#ff00ff'); // a held thing nobody colored gets its natural color, never magenta
   const rampOf = (m) => { let r = RC.get(m); if (!r) RC.set(m, r = ramp(col(m))); return r; };
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const k = y * SW + x, c = px[k]; if (!c) continue;
     if (c.g === 'face') { out[k] = c.m === 'eye' ? ramp(C.eye)[2] : c.m === 'brow' ? ramp(C.brow || C.beard || C.hair)[2] : c.m === 'shade' ? ramp('#14161c')[3] : c.m === 'frame' ? ramp(C.frame || '#22252c')[3] : c.m === 'cheek' ? ramp(C.skin)[5].map((v, i) => Math.round(v * .7 + [235, 120, 110][i] * .3)) : c.m === 'line' ? ramp(C.skin)[3] : c.m === 'lensF' ? ramp(C.skin)[6] : c.m === 'tear' ? [150, 205, 245] : c.m === 'mouthIn' ? [86, 36, 40] : ramp(C.skin)[2]; continue; }
@@ -400,6 +400,30 @@ const HS = ['short', 'buzz', 'swoop', 'bun', 'long', 'curly', 'bob', 'bald', 'af
 // the sex a passer-by with this look reads as (citizens use it for their name and icon)
 export function sexOfLook(o) { if (o.sex) return o.sex; const ph = o.ph || 0, v = Math.sin((ph + 1.37) * (12.9898 + 30 * 7.233)) * 43758.5453; return v - Math.floor(v) < .5 ? 'f' : 'm'; }
 export function oldOfLook(o) { if (o.kit || o.kid || o.officer) return false; if (o.old != null) return !!o.old; const ph = o.ph || 0, v = Math.sin((ph + 1.37) * (12.9898 + 13 * 7.233)) * 43758.5453; return v - Math.floor(v) < .13; }
+// natural colors for held things and their parts (a passer-by's coffee cup, a stack of books), used when a design
+// doesn't name them
+const MATDEF = { cup: '#f5f5f4', lid: '#3f2a1c', prop: '#4b5563', prop2: '#9ca3af', books: '#7c2d12', book2: '#1e3a8a', book3: '#166534', paper: '#f5f5f4', white: '#f8fafc', dark: '#1f2937', red: '#b91c1c',
+  manila: '#e5c98f', folder: '#e5c98f', tablet: '#1f2937', lens: '#93c5fd', phone: '#111827', plant: '#15803d', leaf: '#22c55e', pot: '#9a3412', basket: '#a16207', wood: '#8b5a2b', metal: '#9ca3af', leather: '#5b3a24',
+  straw: '#e9d5a1', line: '#d1d5db', card: '#f8fafc', pinkbox: '#f9a8d4', scoop: '#fde68a', deck: '#374151', bin: '#475569', cone: '#f97316', flagc: '#1d4ed8', lamp: '#fde68a', lantern: '#f59e0b' };
+const PICK = (a, r) => a[Math.floor(r * a.length)];
+const STYLES = [
+  { k: 'prep', f: (D, rr, SX) => { D.top = SX === 'f' && rr(33) < .5 ? { kind: 'cardigan' } : { kind: 'shirt' }; D.placket = 1; D.cols.top = PICK(['#bfdbfe', '#fbcfe8', '#e9d5ff', '#bbf7d0', '#fef3c7'], rr(34)); D.cols.top2 = '#f8fafc'; D.cols.pants = PICK(['#c2b280', '#1e3a5f', '#d6d3d1'], rr(35)); D.cols.shoe = '#7c4a1e'; delete D.shorts; delete D.hood;
+    if (SX === 'f') D.hair = PICK(['bob', 'ponytail', 'updo', 'waves'], rr(36)); else D.hair = PICK(['side', 'swoop', 'short'], rr(36)); if (rr(37) < .4) D.prop = 'coffee'; } },
+  { k: 'sporty', f: (D, rr, SX) => { D.top = PICK([{ kind: 'tank' }, { kind: 'hoodie' }, { kind: 'tee', sleeve: .42 }], rr(33)); D.cols.top = PICK(['#ef4444', '#22c55e', '#3b82f6', '#f59e0b', '#111827'], rr(34)); D.cols.shoe = '#f8fafc'; if (rr(35) < .55) D.shorts = 1;
+    if (SX === 'f') D.hair = PICK(['ponytail', 'bun', 'braids'], rr(36)); else { D.hair = PICK(['buzz', 'short', 'spiky'], rr(36)); if (rr(37) < .5) { D.hat = { kind: 'cap' }; D.cols.hat = D.cols.top; } } if (rr(38) < .35) { D.pack = 1; D.cols.pack = '#1f2937'; } } },
+  { k: 'bookish', f: (D, rr, SX) => { D.top = { kind: 'cardigan' }; D.cols.top = PICK(['#7c5a3a', '#4d5b3a', '#6b4f6b', '#8a6d3b'], rr(34)); D.cols.top2 = '#efe6d2'; D.cols.pants = PICK(['#3f3a36', '#4b3a2a', '#2f3b4c'], rr(35)); D.glasses = 'square'; delete D.shorts; delete D.hood;
+    D.hair = SX === 'f' ? PICK(['bun', 'bob', 'curly', 'long'], rr(36)) : PICK(['messy', 'side', 'curly'], rr(36)); D.prop = rr(37) < .6 ? 'books' : D.prop; } },
+  { k: 'artsy', f: (D, rr, SX) => { if (SX === 'f') { D.top = { kind: 'dress', sleeve: .42, long: rr(33) < .6 ? 1 : 0, flare: 1 }; D.hair = PICK(['waves', 'curly', 'locs', 'puff', 'long'], rr(36)); } else { D.top = { kind: 'jacket' }; D.cols.top2 = '#f5f5f4'; D.hair = PICK(['locs', 'messy', 'curly', 'afro'], rr(36)); }
+    D.cols.top = PICK(['#be185d', '#0d9488', '#ca8a04', '#7c3aed', '#ea580c'], rr(34)); delete D.shorts; if (rr(37) < .5) { D.bag = 1; D.cols.strap = '#7c2d12'; } } },
+  { k: 'worker', f: (D, rr, SX) => { D.top = { kind: 'tee', sleeve: .42 }; D.cols.top = PICK(['#475569', '#78350f', '#1e3a5f', '#3f6212'], rr(34)); D.cols.pants = '#1e3a5f'; D.boots = 1; delete D.shorts;
+    D.hair = SX === 'f' ? PICK(['ponytail', 'bun', 'braids'], rr(36)) : PICK(['buzz', 'short', 'shaved', 'bald'], rr(36)); if (rr(37) < .5) { D.hat = { kind: 'cap' }; D.cols.hat = PICK(['#9a3412', '#1f2937', '#166534'], rr(38)); } if (rr(39) < .3) D.prop = 'coffee'; } },
+  { k: 'classic', f: (D, rr, SX, senior) => { if (SX === 'f') { D.top = rr(33) < .5 ? { kind: 'dress', sleeve: .42, long: 1 } : { kind: 'cardigan' }; D.hair = senior ? PICK(['perm', 'beehive', 'bun', 'updo'], rr(36)) : PICK(['updo', 'bob', 'bun'], rr(36)); } else { D.top = { kind: 'shirt' }; D.placket = 1; D.hair = senior ? PICK(['bald', 'flattop', 'side'], rr(36)) : PICK(['side', 'short'], rr(36)); }
+    D.cols.top = PICK(['#64748b', '#78716c', '#57534e', '#7c6f64', '#475569'], rr(34)); D.cols.top2 = '#e7e5e4'; D.cols.pants = '#44403c'; D.cols.shoe = '#3f2a1c'; delete D.shorts; delete D.hood; if (rr(37) < .35) D.prop = rr(38) < .5 ? 'basket' : 'plant'; } },
+  { k: 'street', f: (D, rr, SX) => { D.top = { kind: 'hoodie' }; D.cols.top = PICK(['#111827', '#374151', '#1e1b4b', '#3f3f46'], rr(34)); if (rr(33) < .45) D.hood = 1; D.cols.pants = '#1f2937'; D.cols.shoe = PICK(['#f8fafc', '#b91c1c', '#111216'], rr(35)); delete D.shorts;
+    D.hair = SX === 'f' ? PICK(['braids', 'puff', 'locs', 'long'], rr(36)) : PICK(['locs', 'afro', 'shaved', 'spiky', 'waves'], rr(36)); if (rr(37) < .4) D.prop = 'phone'; if (rr(38) < .25) D.glasses = 'shades'; } },
+  { k: 'pro', f: (D, rr, SX) => { D.top = { kind: 'blazer' }; D.cols.top = PICK(['#1f2937', '#334155', '#1e293b', '#44403c'], rr(34)); D.cols.top2 = '#f8fafc'; D.cols.pants = D.cols.top; D.cols.shoe = '#111216'; delete D.shorts; delete D.hood; delete D.pack;
+    D.hair = SX === 'f' ? PICK(['updo', 'bob', 'bun', 'long'], rr(36)) : PICK(['side', 'short', 'swoop'], rr(36)); D.prop = PICK(['folder', 'tablet', 'phone', 'coffee'], rr(37)); } }];
+export const styleOf = (o) => { if (!o || o.me || o.kid || o.top || o.job || o.kit || o.officer || o.ph == null) return null; const ph = o.ph, v = Math.sin((ph + 1.37) * (12.9898 + 31 * 7.233)) * 43758.5453; return STYLES[Math.floor((v - Math.floor(v)) * STYLES.length)].k; };
 export function fromLook(o) {
   const ph = o.ph || 0, rr = (k) => { const v = Math.sin((ph + 1.37) * (12.9898 + k * 7.233)) * 43758.5453; return v - Math.floor(v); };
   const K = o.kit || (o.officer ? { shirt: '#22355e', pants: '#1b2a4a', hat: 'cap', hatCol: '#16213d', patch: '#f5b800' } : null), civ = !K;
@@ -442,6 +466,12 @@ export function fromLook(o) {
     if (SX === 'f') { delete D.beard; D.fem = 1; if (D.glasses === 'shades' && !o.me) delete D.glasses; if (D.hat && D.hat.kind === 'cap' && !o.me) delete D.hat; /* nothing hides the face or the hair */ if (K && ['long', 'waves', 'curly', 'updo'].indexOf(D.hair) >= 0) D.hair = rr(29) < .5 ? 'bun' : 'ponytail'; /* hair up in uniform */ } }
   if (o.hst) D.hair = o.hst; // your own hair, as you chose it
   { const MK = (K && K.marks) || o.marks; if (MK && MK.length) { D.marks = MK.slice(); D.cols.crease = shadeHex(D.cols.top || shirt, 1.22); } const pr = (K && K.prop) || (o.me && o.prop); if (pr && !D.prop) D.prop = pr; }
+  // a passer-by's style says who they are (owner's call, 2026-11-28: "their style should match their personality"):
+  // eight kinds of people, each with their own clothes, hair, colors and the thing in their hands. The same kind sets
+  // how they talk on the street (rumors.js), so a bookish woman sounds bookish. Only for people nobody designed.
+  if (civ && !o.me && !o.job && o.ph != null && !o.top && !o.kid && AG !== 'teen') { const st = STYLES[Math.floor(rr(31) * STYLES.length)]; D.style = st.k; st.f(D, rr, SX, senior, shirt); }
+  // more kinds of bodies: taller and shorter grown-ups, not one height for everybody
+  if (civ && !o.me && !o.kid && AG !== 'teen' && o.ph != null && !D.scale) { const h = rr(32); if (h < .2) D.scale = .95; else if (h > .86) D.scale = 1.04; }
   const J = o.job; if (J && !K) {
     const dark = ['#1f2937', '#334155', '#3f3f46', '#1e293b', '#44403c'][Math.floor(rr(21) * 5)], light = ['#f8fafc', '#e0f2fe', '#fef3c7', '#f1f5f9'][Math.floor(rr(22) * 4)];
     const tidy = () => { delete D.pack; delete D.bag; delete D.hood; delete D.shorts; if (D.prop === 'bag') delete D.prop; if (D.glasses === 'shades') delete D.glasses; if (D.hat && ['cap', 'beanie', 'straw'].indexOf(D.hat.kind) >= 0) delete D.hat; };

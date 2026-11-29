@@ -1,0 +1,80 @@
+// The grapevine (owner's call, 2026-11-28: "breadcrumb the player, hope they take the bait, and reward them for it or
+// make them pay for it"; the radiant-rumor method of Skyrim's innkeepers and Fallout's settlers). People on the street
+// pass on what they've heard: somebody who needs a cop (an open side case), a place worth a look (somewhere you haven't
+// been, the best view in the district, a note somebody left), where the main case is heading, and now and then a
+// story that's nonsense. Each one becomes a lead: a mark on the map and a line in your notes. Walk up to it and it pays
+// off: the person really is there, the view really is good, or it was an inflatable alligator and you lost ten minutes.
+//
+// Who says it matters: a rumor comes out in the voice of whoever's passing (an old-timer hedges, a kid exaggerates, a
+// worker is blunt), so the street sounds like people, not a quest log.
+//
+// Loop: drive the city (the streets talk to you) and take the case; reads the side cases, the places you've found, the
+// rewards' overlooks and notes, and the main story's next stop; feeds the case file (every lead is a note), the map
+// marks and the end-of-shift recap. Cheap: one check every few seconds, the candidates worked out once per district.
+import { styleOf } from './pixelfolk.js';
+const rnd = (a) => a[(Math.random() * a.length) | 0];
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const OPEN = { old: ['Don\'t quote me, but ', 'Back in my day nobody talked about it, but ', 'I\'ll tell you what I told my sister. ', 'Mm. '], kid: ['Okay so, ', 'No cap, ', 'Yo. ', 'Bro, '],
+  work: ['Look, ', 'Not my business, but ', 'Heard it on break. ', ''], book: ['Technically, ', 'I read somewhere, well, heard, that ', 'Interesting thing. '], pro: ['Quick one. ', 'For what it\'s worth, ', 'Between us, '], plain: ['Hey. ', 'You didn\'t hear it from me, but ', 'So, ', 'I mean, '] };
+const CLOSE = { old: [' That\'s what they say.', ' What do I know.', ''], kid: [' For real.', ' Swear.', ''], work: [' Anyway.', '', ''], book: ['', ' Fascinating, really.'], pro: ['', ' I have a meeting.'], plain: ['', ' Just saying.', ''] };
+// the kinds of things people pass on, worded for what they're about
+const SAY = {
+  quest: ['{who} has been asking for a cop. Try {where}.', '{who}, by {where}? Something\'s eating at {them}.', 'Word is {who} needs somebody official. {where}.', '{who} keeps looking for a uniform. Over by {where}.'],
+  place: ['Ever been inside {where}? Everybody has a story about it.', 'Swing by {where} sometime. You\'d be surprised.', 'Half this district runs through {where}. Ever stopped?'],
+  view: ['Spot near {where}? You can see the whole district.', 'Walk up past {where}. Best view on this side of town.'],
+  note: ['Somebody pinned a letter up by {where}. Weeks now.', 'There\'s a note by {where}. People read it and go quiet.'],
+  main: ['Something\'s going on at {where}. People talking low.', 'Heard your sergeant was asking about {where}.', 'If I were you, I\'d go look at {where}.'],
+  tall: ['There\'s an alligator in the lot behind {where}. A big one.', 'Guy\'s doing real magic for money by {where}. Real magic.', 'Saw a man in a full suit of armor at {where}. Armor.'] };
+// what you find when a tall tale turns out to be nothing (it costs you a little time, and sometimes a little face)
+const TALL = [[['narr', 'Behind {where}: a six-foot inflatable alligator from a pool store, slowly deflating against a dumpster.'], ['@think', 'I drove across the district for this.']],
+  [['narr', 'At {where}: a man pulling coins out of a teenager\'s ear for a dollar a pull. The teenager has paid him eleven dollars.'], ['@think', 'Not a crime. Just a bad investment.']],
+  [['narr', 'At {where}: a renaissance-fair knight waiting for his ride, sweating through his chainmail.'], ['@think', 'Ten minutes I won\'t get back. Still. Armor.']]];
+
+export function installRumors(H) {
+  const S = H.S; S.leads = S.leads || []; const L = () => S.leads;
+  let t = 20, CAND = null, CT = 0, saidAt = 0, lastTall = false;
+  // who's passing: a quick read of the person for how they talk
+  const VOICE = { prep: 'plain', sporty: 'kid', bookish: 'book', artsy: 'plain', worker: 'work', classic: 'old', street: 'kid', pro: 'pro' }; // how they dress is how they talk (pixelfolk.js styles)
+  const voiceOf = (p) => { const o = p || {}; if (o.old || o.age === 'senior' || o.age === 'elder') return 'old'; if (o.kid || o.age === 'teen') return 'kid'; if (o.kit || o.vest) return 'work'; let st = null; try { st = styleOf(o); } catch (e) {} return VOICE[st] || 'plain'; };
+  // everything worth a lead in this district right now (worked out at most every twenty seconds)
+  function candidates() { const W = H.W(); if (!W) return []; const now = performance.now(); if (CAND && CAND.w === W && now - CT < 20000) return CAND.list; const list = [], open = new Set(L().filter((l) => !l.done).map((l) => l.id));
+    H.SIDE().forEach((q) => { if (!H.sideAvail(q)) return; const g = H.giverPos(q); if (!g) return; const id = 'q:' + q.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'quest', x: g.x, y: g.y, where: H.nearName(g.x, g.y), who: H.nm(q.giver), them: H.them(q.giver), blurb: q.blurb || '', w: 5 }); });
+    W.lots.forEach((l) => { if (!l.name || !l.door || S.disc[W.did + ':' + l.name] || !/Diner|Pawn|Marina|Church|Bodega|Scrap|Salvage|Bail|Espresso|Motel|Café|Cafe|Stadium|Library|Yard|Truck Stop|Lunch|Bakery|Gym|Barbershop|Market|Plaza|Park/.test(l.name)) return; const id = 'p:' + W.did + ':' + l.name; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'place', x: l.door[0] + .5, y: l.door[1] + .8, where: l.name, w: 1 }); });
+    (H.overlooks() || []).forEach((o) => { if ((S.overlooks || {})[o.id]) return; const id = 'v:' + o.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'view', x: o.x, y: o.y, where: o.name, w: 2 }); });
+    (H.notes() || []).forEach((o) => { if ((S.notes || {})[o.n.id]) return; const id = 'n:' + o.n.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'note', x: o.x, y: o.y, where: H.nearName(o.x, o.y), w: 2 }); });
+    const m = H.mainStop(); if (m && !/HQ|Substation|Dispatch|Records/.test(m.where)) { /* nobody gossips that there are cop cars at the police station */ const id = 'm:' + m.key; if (!open.has(id) && !(S.leadDone || {})[id]) list.push({ id, k: 'main', x: m.x, y: m.y, where: m.where, w: 3 }); }
+    CAND = { w: W, list }; CT = now; return list; }
+  // pick the kind of lead first (a person who needs you most often), then one of that kind: a district full of shops
+  // shouldn't drown out the one person asking for a cop
+  const KW = { quest: 5, main: 3, note: 2, view: 1.5, place: 1.5 };
+  const pick = (list) => { const kinds = [...new Set(list.map((c) => c.k))], tot = kinds.reduce((n, k) => n + (KW[k] || 1), 0); let r = Math.random() * tot, k0 = kinds[0]; for (const k of kinds) { r -= KW[k] || 1; if (r <= 0) { k0 = k; break; } } const of = list.filter((c) => c.k === k0); return of[(Math.random() * of.length) | 0]; };
+  const fill = (s, c) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'them' ? c.them || 'them' : c[k] != null ? c[k] : ''));
+  // a passer-by tells you something: their voice, the lead, the mark on the map
+  function hear(force) { const W = H.W(); if (!W || H.inside()) return false; const P = H.P, did = W.did;
+    if (L().filter((l) => !l.done && l.did === did).length >= 3) return false; // three open leads per district at most: a few threads, not a checklist
+    const bk = H.barks() || [], ped = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk.some((b) => b.e === p)); if (!ped && !force) return false;
+    let c = null; const list = candidates();
+    if (Math.random() < .12 && !lastTall) { const l = W.lots.filter((x) => x.name && x.door); if (l.length) { const lt = rnd(l); c = { id: 't:' + did + ':' + Date.now(), k: 'tall', x: lt.door[0] + .5, y: lt.door[1] + .8, where: lt.name, tall: (Math.random() * TALL.length) | 0 }; } } // now and then, nonsense
+    if (!c) { if (!list.length) return false; c = pick(list); } lastTall = c.k === 'tall'; // never two tall tales in a row
+    const v = voiceOf(ped), op = rnd(OPEN[v]), body = fill(rnd(SAY[c.k]), c), text = op + (!op || /[.?!]\s$/.test(op) ? cap(body) : (/^(Ever|You|Somebody|Something|There|Word|Half|Walk|Heard|If|Best|Go|I|Big|Next)\b/.test(body) && !/^I\b/.test(body) ? body.charAt(0).toLowerCase() + body.slice(1) : body)) + rnd(CLOSE[v]); // after "Look, " the sentence runs on in lower case
+    const lead = { id: c.id, k: c.k, did, x: c.x, y: c.y, where: c.where, said: text.slice(0, 220), t: Date.now(), tall: c.tall };
+    L().push(lead); if (L().length > 30) L().splice(0, L().length - 30); CAND = null; H.saveS();
+    const barks = H.barks(); if (barks && ped) barks.push({ e: ped, text, t: 6.5, t0: 6.5 });
+    H.note('Lead (street): "' + text + '"' + (c.blurb ? ' ' + c.blurb : '')); setTimeout(() => H.toast('\u{1f442} New lead: ' + (c.k === 'quest' ? c.who + ', ' : '') + c.where + '. Marked on your map.'), 1400); H.buzz && H.buzz('tap'); saidAt = performance.now(); return true; }
+  // you went: did it pan out?
+  function follow(l) { l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads');
+    if (l.k === 'tall') { H.dialogue(TALL[l.tall || 0].map((x) => [x[0], fill(x[1], l)]), () => {}, { kicker: 'A LEAD THAT WENT NOWHERE' }); H.wasteTime(10); return; } // the cost: ten minutes off the shift clock and a little pride
+    const pay = { quest: 30, place: 15, view: 20, note: 20, main: 25 }[l.k] || 15;
+    H.award(pay, 'followed a lead'); H.sting && H.sting('card');
+    H.banner('\u{1f442}', 'The tip was good', l.k === 'quest' ? 'They\'re right here, and they have something for you.' : l.k === 'main' ? 'This is where the case goes next.' : l.k === 'view' ? 'Somebody knew what they were talking about.' : l.k === 'note' ? 'There it is. Go read it.' : 'Now you know where ' + l.where + ' is.');
+  }
+  function tick(dt) { t -= dt; if (t > 0) return; t = 2.5; if (!H.free()) return; const P = H.P, W = H.W(); if (!W) return;
+    for (const l of L()) { if (l.done || l.did !== W.did) continue; if (Math.hypot(l.x - P.x, l.y - P.y) < 2.8) { follow(l); return; } }
+    if (performance.now() - saidAt > (P.inCar ? 150000 : 70000) && !P.inCar && Math.random() < .35) hear(); } // on foot, among people, every minute or two
+  // the marks: a soft ear over each open lead in this district, brighter as you get near
+  function draw(list, vis, now) { if (H.inside()) return; const W = H.W(), P = H.P; for (const l of L()) { if (l.done || l.did !== W.did) continue; const d = Math.abs(l.x - P.x) + Math.abs(l.y - P.y); if (d > 46) continue; const [sx, sy] = H.iso(l.x, l.y); if (!vis(sx, sy)) continue;
+      list.push({ d: l.x + l.y + .8, f: () => { H.ring(sx, sy, '#c4b5fd', now); H.bubble(sx, sy - 52, '\u{1f442}', '#c4b5fd', now); } }); } }
+  function miniDots(dot) { const W = H.W(); if (!W) return; for (const l of L()) if (!l.done && l.did === W.did) dot(l.x, l.y, '#c4b5fd', 3); }
+  const open = () => L().filter((l) => !l.done);
+  return { tick, draw, miniDots, hear, follow, open, candidates };
+}

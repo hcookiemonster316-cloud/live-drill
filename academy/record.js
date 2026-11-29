@@ -76,8 +76,9 @@ export function installRecord(H) {
   const RX = { pry: ['🔨', '#b8935f'], carry: ['🪵', '#b8935f'], wave: ['👋', '#22c55e'], away: ['😒', '#6b7280'], note: ['🎵', '#f5b800'], party: ['🎉', '#f472b6'] };
   function draw(now) { if (H.inside()) return; H.peds().forEach((p) => { if (!p.rx || p.rx.until < now) return; const [sx, sy] = H.iso(p.x, p.y); const r = RX[p.rx.k] || RX.wave; H.bubble(sx, sy - 44, r[0], r[1], now); }); }
   // a block that trusts you calls you by name: once a shift, now and then, the next call comes from a neighbor there
-  function tip(did, sh, force) { S.btip = S.btip || {}; if (S.btip[did] === sh || (!force && Math.random() > .3)) return null; const W = H.W(), T = BT(did);
-    const good = W.lots.filter((l) => l.name && l.door && (T[l.bx + ',' + l.by] || 0) >= 7); if (!good.length) return null; const l = good[(Math.random() * good.length) | 0]; S.btip[did] = sh; H.saveS();
+  function tip(did, sh, force, kind) { S.btip = S.btip || {}; if (S.btip[did] === sh || (!force && Math.random() > .3)) return null; const W = H.W(), T = BT(did);
+    if (kind && /^(street|parking|lot)$/.test(kind)) return null; // a call on the road stays on the road
+    const good = W.lots.filter((l) => l.name && l.door && (T[l.bx + ',' + l.by] || 0) >= 7 && (!kind || l.kind === kind)); /* the same kind of place the call is about */ if (!good.length) return null; const l = good[(Math.random() * good.length) | 0]; S.btip[did] = sh; H.saveS();
     return { x: l.door[0] + .5, y: l.door[1] + .5, where: l.name, kind: l.kind }; }
   return { dress, moved, note, tick, draw, party, tier, tip, get atParty() { return heard && !!party(H.W().did); }, get crew() { return crew; }, _peds: () => H.peds() };
 }

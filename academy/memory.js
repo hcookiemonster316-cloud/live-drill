@@ -105,12 +105,12 @@ export function installMemory(H) {
     M.pr = []; M.shift++; M.seed = M.seed.filter((x) => x.due >= M.shift - 2); H.saveS(); briefDue = 6; /* left alone three shifts, it fades */
   }
   function briefing() {
-    const due = M.d.filter((d) => !d.told && d.sh < M.shift), top = H.arcSummary ? H.arcSummary() : '', wait = M.seed.filter((x) => x.due <= M.shift && !x.told).slice(-2); if (!due.length && !top && !wait.length) return false; wait.forEach((x) => { x.told = 1; });
+    const due = M.d.filter((d) => !d.told && d.sh < M.shift), top = H.arcSummary ? H.arcSummary() : '', wait = M.seed.filter((x) => x.due <= M.shift && !x.told).slice(-2), fall = H.fallRows ? H.fallRows() : []; if (!due.length && !top && !wait.length && !fall.length) return false; /* fall: how earlier choices turned out (fallout.js) */ wait.forEach((x) => { x.told = 1; });
     // the newest few, with at least one good one up front if there is one
     // the newest two good things and the newest thing that didn't go well, so it's never all praise or all complaints
     const good = due.filter((d) => ECHO[d.k].good), bad = due.filter((d) => !ECHO[d.k].good), pick = good.slice(-2).concat(bad.slice(-1));
     due.slice().reverse().forEach((d) => { if (pick.length < 3 && pick.indexOf(d) < 0) pick.push(d); }); due.forEach((d) => { d.told = 1; }); H.saveS();
-    const rows = wait.map((x) => '<li class="memRow wait"><i>⏳</i><span>' + H.esc(fill(SEED[x.k].brief || SEED.missed.brief, { who: x.who || 'The caller', where: x.where })) + '</span></li>').join('') + pick.map((d) => '<li class="memRow ' + (ECHO[d.k].good ? 'good' : 'bad') + '"><i>' + ECHO[d.k].icon + '</i><span>' + H.esc(fill(rnd(ECHO[d.k].brief), d)) + '</span></li>').join('');
+    const rows = fall.map((x) => '<li class="memRow good"><i>' + x.icon + '</i><span>' + H.esc(x.text) + '</span></li>').join('') + wait.map((x) => '<li class="memRow wait"><i>⏳</i><span>' + H.esc(fill(SEED[x.k].brief || SEED.missed.brief, { who: x.who || 'The caller', where: x.where })) + '</span></li>').join('') + pick.map((d) => '<li class="memRow ' + (ECHO[d.k].good ? 'good' : 'bad') + '"><i>' + ECHO[d.k].icon + '</i><span>' + H.esc(fill(rnd(ECHO[d.k].brief), d)) + '</span></li>').join('');
     H.openModal('<div class="sceneHead"><b>SINCE YOUR LAST SHIFT</b><h2>' + (rows ? 'What people remember' : 'Roll call briefing') + '</h2><p>' + (rows ? 'How you handled your calls doesn\'t stay on the call. It follows you around the city.' : 'Here\'s how your last shift added up.') + '</p></div>' + top + (rows ? '<ul class="memList">' + rows + '</ul>' : '') + '<div class="qAct"><button type="button" id="mClose">Back to work</button></div>');
     const b = document.getElementById('mClose'); if (b) b.onclick = () => H.closeModal();
     return true;

@@ -145,6 +145,7 @@
    "tarc",
    "tcons",
    "tcourt",
+   "tfallout",
    "trecon",
    "treps"
   ],
@@ -227,6 +228,9 @@
    "t75",
    "t76",
    "tdecor"
+  ],
+  "rumors.js": [
+   "trumors"
   ],
   "sagas.js": [
    "tfinal"
