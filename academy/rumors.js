@@ -64,6 +64,10 @@ export function installRumors(H) {
   // a passer-by tells you something: their voice, the lead, the mark on the map
   function hear(force) { const W = H.W(); if (!W || H.inside()) return false; const P = H.P, did = W.did;
     { const nick = nicknameOf(S), bk0 = H.barks() || [], pd = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !bk0.some((b) => b.e === p)); if (nick && pd && S.nickShift !== (H.shiftNo ? H.shiftNo() : 0) && Math.random() < .25) { S.nickShift = H.shiftNo ? H.shiftNo() : 0; bk0.push({ e: pd, text: rnd(['Hey, that\'s ', 'Look, it\'s ', 'Oh, it\'s ']) + nick + '.', t: 4.5, t0: 4.5 }); saidAt = performance.now(); return true; } } // now and then the street just calls you by your nickname (paper.js)
+    // a second source (interaction rec 39, Heaven's Vault): a lead you heard once is unconfirmed; now and then another
+    // person on the street backs it up, and it firms up in your notes and on the map. Tall tales never get a second source.
+    { const open = L().filter((l) => !l.done && l.did === did && !l.conf && l.k !== 'tall' && l.sh !== (H.shiftNo ? H.shiftNo() : 0) || (force === 2 && !l.done && l.did === did && !l.conf && l.k !== 'tall')), bk1 = H.barks() || [], p2 = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk1.some((b) => b.e === p));
+      if (open.length && (p2 || force === 2) && (force === 2 || Math.random() < .3)) { const l = open[0], v2 = p2 ? voiceOf(p2) : 'plain', tx = rnd(OPEN[v2]) + rnd(['You heard about ' + l.where + ' too? It\'s true, I saw it myself.', 'Whatever they told you about ' + l.where + ', it\'s real.', l.where + '? Yeah. Ask anyone on this block.']); l.conf = 1; H.saveS(); if (p2) bk1.push({ e: p2, text: tx, t: 6, t0: 6 }); H.note('Lead confirmed by a second source: ' + l.where + '.'); setTimeout(() => H.toast('\u{1f442} Second source: ' + l.where + ' is confirmed.'), 1200); H.buzz && H.buzz('tap'); return true; } }
     if (L().filter((l) => !l.done && l.did === did).length >= 3) return false; // three open leads per district at most: a few threads, not a checklist
     const bk = H.barks() || [], ped = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk.some((b) => b.e === p)); if (!ped && !force) return false;
     let c = null; const list = candidates();
@@ -79,7 +83,7 @@ export function installRumors(H) {
     L().push(lead); if (L().length > 30) L().splice(0, L().length - 30); CAND = null; H.saveS();
     const barks = H.barks(); if (barks && ped) barks.push({ e: ped, text, t: 6.5, t0: 6.5 });
     if (H.sig) H.sig('lead'); if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
-    H.note('Lead (street): "' + text + '"' + (c.blurb ? ' ' + c.blurb : '')); setTimeout(() => H.toast('\u{1f442} New lead: ' + (c.k === 'quest' ? c.who + ', ' : '') + c.where + '. Marked on your map.'), 1400); H.buzz && H.buzz('tap'); saidAt = performance.now(); return true; }
+    H.note('Lead (street, unconfirmed): "' + text + '"' + (c.blurb ? ' ' + c.blurb : '')); setTimeout(() => H.toast('\u{1f442} New lead: ' + (c.k === 'quest' ? c.who + ', ' : '') + c.where + '. Marked on your map.'), 1400); H.buzz && H.buzz('tap'); saidAt = performance.now(); return true; }
   // you went: did it pan out?
   function follow(l) { if (l.real) { const r = l.real, said = l.where; l.real = null; l.half = 1; l.x = r.x; l.y = r.y; l.where = r.where; H.saveS(); H.award(5, 'noticed the tip was off'); H.dialogue([['@think', 'Nothing here. They said ' + said + '. ...No. They meant ' + r.where + '. Next door over.']], () => {}); return; } /* half right: the pin moves to where it really was */
   l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads');
@@ -100,6 +104,6 @@ export function installRumors(H) {
   const open = () => L().filter((l) => !l.done);
   // the rumor web (interaction rec 17): each lead you're still chasing, as a thread from where you heard it to where it
   // points, like a ship's log of who told you what. Read by the full map only when it's open.
-  function threads() { const W = H.W(); if (!W) return []; const out = []; for (const l of L()) if (!l.done && l.did === W.did && l.hx != null && l.x != null) out.push([l.hx, l.hy, l.x, l.y, l.tall ? 'rgba(248,180,90,.6)' : 'rgba(196,181,253,.6)']); return out; }
+  function threads() { const W = H.W(); if (!W) return []; const out = []; for (const l of L()) if (!l.done && l.did === W.did && l.hx != null && l.x != null) out.push([l.hx, l.hy, l.x, l.y, l.tall ? 'rgba(248,180,90,.6)' : l.conf ? 'rgba(134,239,172,.8)' : 'rgba(196,181,253,.6)']); /* a confirmed lead's thread turns green */ return out; }
   return { tick, draw, miniDots, hear, follow, open, candidates, threads };
 }

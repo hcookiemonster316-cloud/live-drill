@@ -242,6 +242,7 @@
   "rumors.js": [
    "tlate",
    "trumors",
+   "tsource",
    "tweb"
   ],
   "sagas.js": [
