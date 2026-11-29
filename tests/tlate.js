@@ -35,6 +35,12 @@ const { chromium } = require('playwright');
     pc.late.radioReport({ where: 'Test Diner' }); pc.late.radioReport({ where: 'Test Diner' }); pc.late.radioReport({ where: 'Test Diner' }); o.radio = document.querySelectorAll('.rrCard button').length === 3; document.querySelectorAll('.rrCard').forEach((x) => x.remove());
     // a classmate's dilemma on shift 10
     for (let k = 0; k < 20 && !document.getElementById('dlg').hidden; k++) { const ch = document.querySelector('#dlg .dlgOpts button:last-child'); if (ch) ch.click(); else document.getElementById('dlg').click(); await new Promise((r) => setTimeout(r, 250)); } pc.S.mem.shift = 10; pc.S.dilemma = {}; pc.late.unpause(); pc.late.classDilemma(); await new Promise((r) => setTimeout(r, 600)); o.dilemma = /Off the record/.test(document.getElementById('dlg').innerText) || !!(pc.S.dilemma || {})[10];
+    // Castillo's board pins the best and worst calls from the journal
+    pc.S.journal = [{ lines: ['Noise complaint on Pine. Talked it through. Got every question right.'] }, { lines: ['Theft on Bay. Got 0 of 3 right.'] }]; o.cboard = /Castillo's board/.test(pc.late.castilloBoard()) && /This one/.test(pc.late.castilloBoard());
+    // the reporter's piece prints once
+    pc.S.reporter = { k: 'x', sh: 1, out: { c: 2, r: 5, n: 6 } }; o.reporter = /Ride-along/.test(pc.late.reporterItem()) && pc.late.reporterItem() === '';
+    // the rank line previews the next rank
+    pc.hud(); o.preview = /Next: Rank \d+/.test((document.getElementById('hRank') || {}).title || '');
     return o; });
   // ending hints in every written story
   const hints = await a.evaluate(async () => { const out = {}; for (const id of ['fire', 'staged', 'hour']) { const m = await import('./tale_' + id + '.js'); out[id] = !!(m.ENDING({}).hint); } return out; });

@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
   if (!after.land) fail.push('no landing pulse on the counter');
   // the answer feedback
   const fx = await a.evaluate(() => { const box = document.createElement('div'); box.className = 'dlgOpts q'; box.innerHTML = '<button class="ok">Right</button><button class="no">Wrong</button>'; document.body.appendChild(box); const [ok, no] = box.children; const r = { bg: getComputedStyle(ok).backgroundColor, nbg: getComputedStyle(no).backgroundColor, ok: getComputedStyle(ok).animationName, chk: getComputedStyle(ok, '::after').content, no: getComputedStyle(no).animationName }; box.remove(); return r; });
-  if (!/34, 197, 94/.test(fx.bg) || !/239, 68, 68/.test(fx.nbg)) fail.push('a quiz answer does not turn green or red: ' + fx.bg + ' / ' + fx.nbg);
+  if (!/212, 165, 55/.test(fx.bg) || !/194, 85, 96/.test(fx.nbg)) fail.push('a quiz answer does not turn brass (right) or brick (wrong): ' + fx.bg + ' / ' + fx.nbg); // the Brass + Lightbar palette: brass for the right answer (owner's call, 2026-11-28)
   if (!/optOk/.test(fx.ok) || !/✓/.test(fx.chk) || !/optNo/.test(fx.no)) fail.push('answer feedback missing: ' + JSON.stringify(fx));
   // reduced motion: nothing flies, the number still updates at once
   await a.emulateMedia({ reducedMotion: 'reduce' }); await a.reload(); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 20000 }); await a.waitForTimeout(1500);

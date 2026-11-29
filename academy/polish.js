@@ -67,6 +67,7 @@ export function installPolish(H) {
   function barkLine(n) {
     const f = (S.npc || {})[n.id] || 0, tr = (S.trust || {})[H.W.did] == null ? 50 : S.trust[H.W.did], h = H.hour(), first = (n.name || '').replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Sgt\.|Judge|Father|Coach|Captain|Tía|Doña|Miss)\s+/, '').split(' ')[0];
     if (n.cat) return rnd(['Mrrp.', '(slow blink)', '(tail flick)']);
+    { const tn = S.tierNew; if (tn && tn.n && f >= 1 && Date.now() - tn.t < 3 * 864e5 && !(tn.seen || {})[n.id]) { tn.seen = tn.seen || {}; tn.seen[n.id] = 1; return rnd(['Heard you made ' + tn.n + '! Look at you.', tn.n + ', huh? About time.', 'Somebody got promoted. ' + tn.n + '!']); } }
     if (f < 5 && Math.random() < .3 && H.wxBark) { const w = H.wxBark(); if (w) return w; }
     const tod = h < 11 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
     if (f >= 3 && S.title && Math.random() < .25) return rnd([tod + ', ' + S.title + '!', 'Well, if it isn\'t ' + S.title + '.', S.title + '! Heard about that.']);

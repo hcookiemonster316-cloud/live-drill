@@ -25,10 +25,12 @@ export function installCity(H) {
   function liveTick(dt) {
     const W = H.W(); if (!W || H.inside()) return;
     if (live && (live.w !== W || Date.now() > live.until)) { if (live.w === W) H.banner(live.ev.icon, live.ev.name + ': operations ended', 'You helped with ' + live.done + ' task' + (live.done === 1 ? '' : 's') + '. Thanks for staying on it.'); live = null; if (liveStop) liveStop(); liveStop = null; }
+    { const d = new Date(), dk = d.toDateString(); if (!live && (d.getDay() === 2 || d.getDay() === 5) && d.getHours() === 20 && d.getMinutes() < 15 && S.bigCall !== dk) { S.bigCall = dk; H.saveS && H.saveS(); startLive(true); return; } } // the big call (rec 58): Tuesdays and Fridays at 8 p.m., everyone online gets the same major incident for fifteen minutes
     if (!live && (liveT -= dt) <= 0) { liveT = 600 + Math.random() * 600; startLive(); }
   }
-  function startLive() {
-    const W = H.W(), ev = rnd(INCIDENTS), key = H.weekKey() + ':live:' + ev.id; live = { ev, w: W, role: null, tasks: [], done: 0, until: Date.now() + 6 * 60e3, key };
+  function startLive(big) {
+    const W = H.W(), ev = big ? (INCIDENTS.find((x) => x.id === 'storm') || INCIDENTS[0]) : rnd(INCIDENTS), key = H.weekKey() + ':live:' + ev.id; live = { ev, w: W, role: null, tasks: [], done: 0, until: Date.now() + (big ? 15 : 6) * 60e3, key, big: !!big };
+    if (big) H.banner(ev.icon, 'THE BIG CALL: ' + ev.name, 'Every cadet on shift, every district. Fifteen minutes. Pick up an assignment.');
     const n = H.net(); if (n) { if (liveStop) liveStop(); liveStop = n.gon('mmo/ev/' + H.weekKey() + '/live' + ev.id + W.did, (v) => { liveSum = Object.values(v || {}).reduce((a, b) => a + (+b || 0), 0); }); }
     H.radio('Dispatch', 'All units in ' + W.D.name + ': ' + ev.text + ' Pick up an assignment.'); H.buzz('p1');
     pickRole();
