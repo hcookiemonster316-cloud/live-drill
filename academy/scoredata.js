@@ -273,6 +273,16 @@ for (const id in TRACKS) { const t = TRACKS[id], w = WEIGHT(id); if (/^title_/.t
 // every track but the main title sings its own original melody (scoreorig.js); the Port Meridian hook is snuck into
 // some intros and bridges, and the main title keeps it whole
 for (const id in ORIG) if (TRACKS[id]) Object.assign(TRACKS[id], ORIG[id]);
+// every score plays the main motif at least once (owner's call, 2026-11-29). The original melodies above gave every track
+// its own tune and took the hook out of some; those now open their B section with it: the motif replaces the B
+// section's first bar (two bars at half speed on fast tracks, where the triplet turn would smear), so the tune keeps its
+// length and its bar lines, and the hook comes back the way the score's B sections always meant it to.
+{ const SIG = [3, -1, 1, -1, -2], MOT = '4:3/2 7:1/2 6:1/3 7:1/3 6:1/3 4:1', MOT2 = '4:3 7:1 6:2/3 7:2/3 6:2/3 4:2';
+  const len = (s) => { const [a, b] = s.split('/'); return b ? +a / +b : +a; };
+  const motifIn = (str) => { const d = String(str).trim().split(/\s+/).map((tk) => tk.split(':')[0]).map((x) => (x === 'r' ? null : parseFloat(x.replace('#', '.5').replace('b', '-.5')))); for (let i = 0; i + 5 < d.length; i++) { let ok = true; for (let k = 0; k < 5 && ok; k++) ok = d[i + k] != null && d[i + k + 1] != null && d[i + k + 1] - d[i + k] === SIG[k]; if (ok) return true; } return false; };
+  const strings = (o, out = []) => { if (typeof o === 'string' && /\d:/.test(o)) out.push(o); else if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) if (!/^prog/.test(k)) strings(o[k], out); return out; };
+  const splice = (theme, mot, beats) => { let acc = 0; const out = []; for (const tk of String(theme).trim().split(/\s+/)) { const [dg, l] = tk.split(':'), d = len(l); if (acc >= beats) out.push(tk); else if (acc + d <= beats + 1e-9) acc += d; else { const rest = +(acc + d - beats).toFixed(4); out.push(dg + ':' + rest); acc = beats; } } return mot + ' ' + out.join(' '); };
+  for (const id in TRACKS) { const m = TRACKS[id]; if (strings(m).some(motifIn)) continue; const fast = m.bpm >= 118, base = m.themeB || m.theme; if (!base) continue; m.themeB = splice(base, fast ? MOT2 : MOT, fast ? 8 : 4); } }
 // bright instruments (bells, vibes, marimba, plucks) put their overtones in the mids, so these tracks trim notes above E4
 // further to keep the pyramid: each step up the spectrum quieter than the one below (measured on the rendered files)
 Object.assign(TRACKS.inside_3, { hiK: .5 }); Object.assign(TRACKS.title_3, { hiK: .62 });

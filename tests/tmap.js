@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(2500);
   await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); });
+  await a.evaluate(() => { const pc = window.__pc, N = Math.round(Math.sqrt((pc.S.explored['d' + pc.W.did] || '').length)) || 128; pc.S.explored['d' + pc.W.did] = '1'.repeat(N * N); }); /* the whole district walked, so its marks are discovered */
   await a.click('#bMap'); await a.waitForSelector('.fmap.in', { timeout: 4000 }).catch(() => errs.push('the bar did not open the map'));
   await a.waitForTimeout(600);
   // find a mark on screen and tap it
@@ -17,4 +18,7 @@ const { chromium } = require('playwright');
   await a.evaluate(() => { const m = document.getElementById('mini'); m.click(); }); await a.waitForSelector('.fmap', { timeout: 3000 }).catch(() => errs.push('the minimap did not open the map'));
   const pop = await a.evaluate(() => { const q = window.__pc; return typeof q.quietNow === 'function' ? q.quietNow() : null; });
   await a.keyboard.press('m'); await a.waitForTimeout(400); if (await a.$('.fmap')) errs.push('M did not close the map');
+  // only what you've discovered: nothing on unexplored ground unless you heard about it (owner's call, 2026-11-29)
+  const disc = await a.evaluate(() => { const L = window.__pc.late, ms = L.mapMarks(), heard = new Set(['call', 'step', 'lead', 'secret', 'reg', 'squad', 'cadet']); const leak = ms.filter((m) => !heard.has(m.k) && !L.mapSeen(m.x, m.y)); window.__pc.S.explored = {}; const none = L.mapMarks().filter((m) => !heard.has(m.k)); return { n: ms.length, leak: leak.length, afterWipe: none.length }; });
+  console.log('discovery', JSON.stringify(disc)); if (disc.leak) errs.push(disc.leak + ' marks on ground you have not explored'); if (disc.afterWipe) errs.push('with nothing explored, ' + disc.afterWipe + ' undiscovered marks still showed');
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

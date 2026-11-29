@@ -93,7 +93,7 @@ export function installPolish(H) {
     for (const b of BARKS) {
       const [sx, sy] = H.iso(b.e.x, b.e.y), a = Math.min(1, b.t / .3, (b.t0 - b.t) / .2 + .2), y = sy - 62 - Math.min(1, (b.t0 - b.t) * 4) * 4;
       g.globalAlpha = Math.max(0, a);
-      if (!b.lines) { const f0 = g.font; g.font = '600 10px Meridian Text, system-ui, sans-serif'; const words = b.text.split(' '), out = []; let cur = ''; for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > 168 && cur) { out.push(cur); cur = wd; } else cur = t; } out.push(cur); b.lines = out; b.w = Math.min(182, Math.max(...out.map((l) => g.measureText(l).width))) + 14; g.font = f0; } // wrapped once per bark
+      if (!b.lines) { const f0 = g.font; g.font = '600 10px Meridian Text, system-ui, sans-serif'; const words = (Array.isArray(b.text) ? b.text.join(' ') : String(b.text == null ? '' : b.text)).split(' '), out = []; /* a bark's text can arrive as a list of lines (treps, CI) */ let cur = ''; for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > 168 && cur) { out.push(cur); cur = wd; } else cur = t; } out.push(cur); b.lines = out; b.w = Math.min(182, Math.max(...out.map((l) => g.measureText(l).width))) + 14; g.font = f0; } // wrapped once per bark
       const w = b.w, hh = 6 + b.lines.length * 12;
       // the bubble and its text are drawn once into a sprite at the current zoom, then stamped each frame as it fades and
       // rises; zooming in past it redraws it sharp
