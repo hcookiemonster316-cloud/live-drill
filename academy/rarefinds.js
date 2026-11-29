@@ -10,9 +10,9 @@
 
 export const RARE_CAST = {
   rare_lotman: { name: 'Lonnie Ferro', role: 'Night lot attendant', look: { shirt: '#3f3f46', pants: '#27272a', hair: '#9ca3af', skin: '#c68e63' } },
-  rare_bellman: { name: 'Capt. Luis Ruiz (ret.)', role: 'Station 3, thirty years', look: { shirt: '#7f1d1d', pants: '#1f2937', hair: '#e5e7eb', skin: '#a26a42' } },
-  rare_sweeper: { name: 'Benny Sato', role: 'Street sweeper, Route 9', look: { shirt: '#ea580c', pants: '#374151', hair: '#1a1a1a', skin: '#e0b48f' } },
-  rare_florist: { name: 'Mateo Lin', role: 'Florist\'s driver', look: { shirt: '#14532d', pants: '#1f2937', hair: '#1a1a1a', skin: '#e0b48f' } },
+  rare_bellman: { name: 'Capt. Luis Arceneaux (ret.)', role: 'Station 3, thirty years', look: { shirt: '#7f1d1d', pants: '#1f2937', hair: '#e5e7eb', skin: '#a26a42' } },
+  rare_sweeper: { name: 'Benny Quist', role: 'Street sweeper, Route 9', look: { shirt: '#ea580c', pants: '#374151', hair: '#1a1a1a', skin: '#e0b48f' } },
+  rare_florist: { name: 'Mateo Ruelas', role: 'Florist\'s driver', look: { shirt: '#14532d', pants: '#1f2937', hair: '#1a1a1a', skin: '#e0b48f' } },
   rare_organ: { name: 'Mr. Abernathy', role: 'Retired church organist', look: { shirt: '#3f4a5c', pants: '#374151', hair: '#e5e7eb', skin: '#e0ac69' } },
   rare_gator: { name: 'Wanda Pruett', role: 'Neighbor in a bathrobe', look: { shirt: '#f9a8d4', pants: '#94a3b8', hair: '#5a3825', skin: '#c68642' } },
   rare_turtle: { name: 'Dr. Imani Cole', role: 'Sea turtle volunteer', look: { shirt: '#0f766e', pants: '#1f2937', hair: '#1a1a1a', skin: '#8d5524' } },
@@ -30,8 +30,8 @@ export const RARE = [
   { id: 'firebell', tale: 'fire', icon: '🔔', title: 'The Bell at Station 3', kinds: ['firestation'], hours: [2, 5], mood: 'heartbreak', who: 'rare_bellman',
     card: 'Someone is polishing the old fire bell outside Station 3 at three in the morning.', hint: 'The old bell at Station 3 gets polished in the middle of the night. Nobody admits to it.',
     say: [['narr', 'An old firefighter in a station T-shirt is polishing the brass bell by hand, slow circles.'], ['rare_bellman', 'Maple Court\'s first fire, I was on the hose. We had it out in twenty minutes. Called it electrical. I signed it.']],
-    ask: 'He keeps polishing.', opts: [['Ask him, gently, what made him doubt it', 1, [['rare_bellman', 'The outlet was clean. Burn started low, by the door. Electrical doesn\'t start by doors.'], ['narr', 'You write down his name. Captain Ruiz, retired. That\'s a witness nobody interviewed.']]], ['Tell him the case is closed and he should go home', 0, [['narr', 'He nods and keeps polishing. Later you find out nobody ever asked him anything. You go back.']]], ['Ask if he started it', 0, [['rare_bellman', 'Son, I\'ve put out four hundred fires. I never started one.'], ['narr', 'He tells you anyway, eventually. You were lucky he\'s patient.']]]],
-    lore: 'Captain Ruiz signed the first Maple Court report as electrical. He has polished the station bell every night since he retired.' },
+    ask: 'He keeps polishing.', opts: [['Ask him, gently, what made him doubt it', 1, [['rare_bellman', 'The outlet was clean. Burn started low, by the door. Electrical doesn\'t start by doors.'], ['narr', 'You write down his name. Captain Arceneaux, retired. That\'s a witness nobody interviewed.']]], ['Tell him the case is closed and he should go home', 0, [['narr', 'He nods and keeps polishing. Later you find out nobody ever asked him anything. You go back.']]], ['Ask if he started it', 0, [['rare_bellman', 'Son, I\'ve put out four hundred fires. I never started one.'], ['narr', 'He tells you anyway, eventually. You were lucky he\'s patient.']]]],
+    lore: 'Captain Arceneaux signed the first Maple Court report as electrical. He has polished the station bell every night since he retired.' },
   { id: 'tiretrack', tale: 'staged', icon: '🛞', title: 'Skid Marks at Dawn', kinds: ['truckstop', 'gas', 'parking'], hours: [5, 7.5], mood: 'eerie', who: 'rare_sweeper',
     card: 'A street sweeper has stopped next to a fresh set of skid marks.', hint: 'The morning sweeper keeps stopping at the same skid marks on Route 9.',
     say: [['narr', 'The street sweeper idles beside two black stripes on the road. They start nowhere and stop nowhere.'], ['rare_sweeper', 'Third time this month. Same corner. Real panic stops look like a comma. These look like somebody practiced.']],

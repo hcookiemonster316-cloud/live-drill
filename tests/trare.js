@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   const clear = () => a.evaluate(() => { document.querySelectorAll('.lorePop [data-a]:not([data-a="read"]), .promo button').forEach((x) => x.click()); document.querySelectorAll('.rv [data-a="keep"]').forEach((x) => x.click()); [...document.querySelectorAll('button')].filter((x) => /save for later/i.test(x.innerText) && x.offsetParent).forEach((x) => x.click()); /* promotion and gear cards pause the game until they're dismissed */ const m = document.getElementById('modal'); if (!m.hidden) { const bt = m.querySelector('#mDone, #mClose'); if (bt) bt.click(); } });
   for (let i = 0; i < 6; i++) { await clear(); await a.waitForTimeout(300); }
   const ids = await a.evaluate(() => { const pc = window.__pc; return pc.W.lots.map((l) => l.kind); });
-  const RARE = await a.evaluate(async () => (await import('./rarefinds.js')).RARE.map((r) => ({ id: r.id, kinds: r.kinds, right: r.opts.find((o) => o[1])[0] })));
+  const RARE = await a.evaluate(async () => (await import('./rarefinds.js')).RARE.filter((r) => !r.tale || r.tale === (window.__pc.S.tale || 'sedan')).map((r) => ({ id: r.id, kinds: r.kinds, right: r.opts.find((o) => o[1])[0] }))); // a story's own find only shows in that story
   let played = 0;
   for (const r of RARE) {
     const lot = await a.evaluate((kinds) => { const pc = window.__pc, l = pc.W.lots.find((x) => kinds.indexOf(x.kind) >= 0 && x.door); if (!l) return null; pc.P.x = l.door[0] + .5; pc.P.y = l.door[1] + 1.5; pc.P.path = []; return l.kind; }, r.kinds);

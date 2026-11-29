@@ -13,8 +13,11 @@ const parts = (p) => String(p || '').split('/').filter(Boolean);
 const at = (p) => parts(p).reduce((n, k) => (n == null ? null : n[k] == null ? null : n[k]), tree);
 const fill = (v) => (Array.isArray(v) ? v.map(fill) : v && typeof v === 'object' ? (v['.sv'] ? Date.now() : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]))) : v);
 function put(p, v) { const ks = parts(p); if (!ks.length) { tree = v == null ? {} : fill(v); return; } let n = tree; for (let i = 0; i < ks.length - 1; i++) { if (n[ks[i]] == null || typeof n[ks[i]] !== 'object') n[ks[i]] = {}; n = n[ks[i]]; } if (v == null) delete n[ks[ks.length - 1]]; else n[ks[ks.length - 1]] = fill(v); }
-// tell every listener whose path overlaps the written one (a listener on a parent or a child of it)
-function notify(p) { const w = parts(p).join('/'); subs.forEach((s) => { const sp = s.p; if (!(w === sp || w.startsWith(sp + '/') || sp.startsWith(w + '/') || !sp || !w)) return; const j = JSON.stringify(at(sp)); if (j === s.last) return; s.last = j; const msg = 'data: ' + j + '\n\n'; s.res.write(msg); stats.bytesOut += msg.length; stats.events++; }); }
+// tell every listener whose path overlaps the written one (a listener on a parent or a child of it). Listeners are
+// marked and flushed together every 150 ms (Firebase also batches), and each path is serialised once per flush.
+const dirty = new Set();
+function notify(p) { const w = parts(p).join('/'); subs.forEach((s) => { const sp = s.p; if (w === sp || w.startsWith(sp + '/') || sp.startsWith(w + '/') || !sp || !w) dirty.add(s); }); }
+setInterval(() => { if (!dirty.size) return; const cache = new Map(); dirty.forEach((s) => { if (!subs.has(s)) return; let j = cache.get(s.p); if (j === undefined) { j = JSON.stringify(at(s.p)); cache.set(s.p, j); } if (j === s.last) return; s.last = j; const msg = 'data: ' + j + '\n\n'; s.res.write(msg); stats.bytesOut += msg.length; stats.events++; }); dirty.clear(); }, 150);
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/__db/on') { res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' }); const s = { p: parts(u.searchParams.get('p')).join('/'), res, last: undefined }; subs.add(s); const j = JSON.stringify(at(s.p)); s.last = j; res.write('data: ' + j + '\n\n'); req.on('close', () => subs.delete(s)); return; }

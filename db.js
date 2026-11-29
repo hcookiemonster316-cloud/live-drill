@@ -3,7 +3,30 @@
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
 export async function connect(cfg, useMock) {
+  if (/[?&]mock=net\b/.test(location.search)) return netMock(); // load tests: one shared database for many browsers (tools/mockserver.js)
   return useMock ? mock() : firebase(cfg);
+}
+
+// A shared stand-in for Firebase when the page is opened with ?mock=net, served by tools/mockserver.js. Same API as the
+// mock below, but the tree lives on the server and every browser (and every load-test bot) sees the same one, with
+// live updates over Server-Sent Events. Only for load tests on a local machine.
+function netMock() {
+  let uid = sessionStorage.getItem('liveNetUid'); if (!uid) { uid = 'n' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('liveNetUid', uid); }
+  const TS = { '.sv': 'timestamp' }, enc = encodeURIComponent;
+  const w = (op, p, v) => fetch('/__db/w', { method: 'POST', body: JSON.stringify({ op, p, v }) }).then(() => {});
+  const listen = (p, cb) => { const es = new EventSource('/__db/on?p=' + enc(p)); es.onmessage = (e) => { let v = null; try { v = JSON.parse(e.data); } catch (x) {} cb(v); }; return () => es.close(); };
+  const leave = new Map(); addEventListener('pagehide', () => leave.forEach((v, p) => { try { navigator.sendBeacon('/__db/w', JSON.stringify({ op: 'set', p, v })); } catch (e) {} }));
+  return {
+    uid, TS, now: () => Date.now(),
+    get: async (p) => (await fetch('/__db/get?p=' + enc(p))).json(),
+    set: (p, v) => w('set', p, v), update: (p, v) => w('update', p, v), remove: (p) => w('remove', p),
+    on: (p, cb) => listen(p, cb),
+    onLeave: (p, v) => { leave.set(p, v); },
+    onLast: (p, n, cb) => listen(p, (v) => { if (!v) return cb(null); const o = {}; Object.keys(v).sort().slice(-n).forEach((k) => { o[k] = v[k]; }); cb(o); }),
+    onKids: (p, h) => { let prev = {}; return listen(p, (v) => { v = v || {}; Object.keys(v).forEach((k) => { if (JSON.stringify(v[k]) !== JSON.stringify(prev[k])) h.put(k, v[k]); }); Object.keys(prev).forEach((k) => { if (!(k in v)) h.del(k); }); prev = v; }); },
+    last: async (p, n) => { const v = (await (await fetch('/__db/get?p=' + enc(p))).json()) || {}; return Object.keys(v).sort().slice(-n).reverse().map((k) => Object.assign({ k }, v[k])); },
+    top: async (p, n, low) => { const v = (await (await fetch('/__db/get?p=' + enc(p))).json()) || {}; return Object.entries(v).map(([k, x]) => Object.assign({ k }, x)).sort((a, b) => (low ? a.s - b.s : b.s - a.s)).slice(0, n); }
+  };
 }
 
 async function firebase(cfg) {

@@ -258,7 +258,7 @@ export function installCallVoice(H) {
   function ending(c, cid, res) {
     const n = res.n || 0, ratio = n ? res.right / n : 1, good = ratio >= .6 && c.readRight !== false || ratio === 1;
     const E = ENDS[c.title] || ENDS[ENDS_KEYS.find((k) => String(c.title).indexOf(k) === 0)]; let line; // a seasonal "Car idling on dry grass at the park" ends like the everyday one
-    const K = E ? null : ENDS_KIND.find((x) => x[0].test(c.title + ' ' + (c.text || '')));
+    const K = E ? null : ENDS_KIND.find((x) => x[0].test(c.title)) || ENDS_KIND.find((x) => x[0].test(c.text || '')); /* the title decides first: a traffic call at a warehouse yard isn't a building search (audit pass 3) */
     if (E) line = good ? pick('end_' + c.title, E.slice(0, 2)) : E[2]; else if (K) line = good ? pick('endk_' + ENDS_KIND.indexOf(K), K[1]) : K[2]; else line = good ? pick('endg', ENDS_ANY[0]) : pick('endr', ENDS_ANY[1]);
     const read = c.readRight == null ? good : c.readRight && good;
     c.ended = { good, line, read }; // the address remembers how it ended (variety.js afterScene)

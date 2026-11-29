@@ -1,6 +1,6 @@
 // Shared, even alone (MMO recs 64, 72, 80, 82, 120, 123, 125, 126, 130): the parts of a shared city that work
 // whether or not anyone else is online.
-//  - Classmate chatter: when nobody else is in your district, Pike, Navarro, Okafor and Ruiz work their own calls on
+//  - Classmate chatter: when nobody else is in your district, Pike, Navarro, Mbeki and Tremblay work their own calls on
 //    the radio, so the city never sounds empty (80, 130).
 //  - Notes at the scene: after a call you can leave one short note from a fixed list ("Dog in the yard"). The next
 //    cadet sent to that address sees it. Offline, classmates have left a few of their own (64, 82).
@@ -12,12 +12,12 @@
 // board and the call; feeds the radio, the call card and the ID card. Cheap: one read per address per call, one
 // board read a week, chatter on a slow timer.
 const NOTES = ['Dog in the yard', 'Caller is hard of hearing', 'Watch the back door', 'Kids in the home', 'Caller is friendly', 'Gate code on the mailbox', 'Weapons in the home', 'Language barrier: Spanish', 'Night-shift worker, sleeps days', 'Second call at this address this week', 'Elderly resident, moves slowly', 'Nothing unusual'];
-const CLASS = ['Pike', 'Navarro', 'Okafor', 'Ruiz'];
+const CLASS = ['Pike', 'Navarro', 'Mbeki', 'Tremblay'];
 const CHATTER = [
   ['Navarro', 'Navarro, on scene at the laundromat. Dryer fire. Mostly a smell. Fire\'s here.'], ['Pike', 'Pike, out with a vehicle on Elm. Sleeping driver. ...He\'s fine. He\'s just very asleep.'],
-  ['Okafor', 'Okafor, back in service. Lost kid at the market, found him at the candy stand. Shocking.'], ['Ruiz', 'Ruiz, en route to the church. Somebody\'s organ alarm again.'],
+  ['Mbeki', 'Mbeki, back in service. Lost kid at the market, found him at the candy stand. Shocking.'], ['Tremblay', 'Tremblay, en route to the church. Somebody\'s organ alarm again.'],
   ['Pike', 'Pike, can somebody bring me a coffee to the overpass. That\'s not a real request. It\'s a cry for help.'], ['Navarro', 'Navarro, clear the traffic stop. Warning issued. He thanked me twice.'],
-  ['Okafor', 'Okafor, ten-four, holding the scene until the tow arrives.'], ['Ruiz', 'Ruiz, I\'ll take the noise complaint on Bayou. Somebody has to.'],
+  ['Mbeki', 'Mbeki, ten-four, holding the scene until the tow arrives.'], ['Tremblay', 'Tremblay, I\'ll take the noise complaint on Bayou. Somebody has to.'],
   ['Navarro', 'Navarro, out at the school crossing. Ms. Johnson says hi to everybody.'], ['Pike', 'Pike, back in service. That goose was not "unattended property."']];
 const ECHO = [['1-Bravo-7', 2], ['2-Charlie-3', 0], ['3-Delta-11', 4], ['1-Alpha-26', 5], ['4-Echo-9', 6]];
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
