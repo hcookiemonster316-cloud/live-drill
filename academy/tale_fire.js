@@ -344,6 +344,6 @@ export const HIDE = [];
 export function ENDING(f) {
   const dez = f.dezArrested ? ' Dez spent a night in a cell for something he didn\'t do.' : f.dezHeard ? ' Dez works at the skate shop again.' : '';
   if (f.warrantFire && f.shawRoom) return { title: 'The Whole Truth', text: 'Varga was convicted on every fire. Shaw testified. Maple Court is still standing, and Ruth painted the rail green.' + dez };
-  if (f.warrantFire) return { title: 'Half a Case', text: 'Varga pled to one fire and served three years. Without Shaw, the rest stayed electrical on paper. Maple Court sold anyway.' + dez };
-  return { title: 'Thrown Out', text: 'Unit 31 was opened without a warrant, and everything in it was suppressed. Boone took the fall alone. Varga\'s townhomes broke ground in March.' + dez };
+  if (f.warrantFire) return { title: 'Half a Case', text: 'Varga pled to one fire and served three years. Without Shaw, the rest stayed electrical on paper. Maple Court sold anyway.' + dez, hint: 'Shaw was ready to talk. She needed someone to give her a room to do it in.' };
+  return { title: 'Thrown Out', text: 'Unit 31 was opened without a warrant, and everything in it was suppressed. Boone took the fall alone. Varga\'s townhomes broke ground in March.' + dez, hint: 'A warrant signed before the unit door opened would have kept every piece of it.' };
 }

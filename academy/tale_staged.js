@@ -265,6 +265,6 @@ export const HIDE = [];
 export function ENDING(f) {
   const tito = f.titoTalk ? ' Tito testified and works at Rusty\'s now.' : f.titoPress ? ' Tito took a plea and never said a word.' : '';
   if (f.yardWarrant && f.titoTalk) return { title: 'Totaled', text: 'Voss got six years, Haller lost his license, and the ring is done. Walt still drives Route 9.' + tito };
-  if (f.yardWarrant) return { title: 'Fender Bender', text: 'Without a witness from inside, Voss got eighteen months. The clinic closed. The corners got quieter for a while.' + tito };
-  return { title: 'Write-Off', text: 'The yard was searched without a warrant, and the ledger went with it. Voss walked. The ring found a new clinic within a month.' + tito };
+  if (f.yardWarrant) return { title: 'Fender Bender', text: 'Without a witness from inside, Voss got eighteen months. The clinic closed. The corners got quieter for a while.' + tito, hint: 'Somebody inside the ring wanted out. Talked to, not pressed, he might have said so.' };
+  return { title: 'Write-Off', text: 'The yard was searched without a warrant, and the ledger went with it. Voss walked. The ring found a new clinic within a month.' + tito, hint: 'The yard was never going anywhere. A warrant first, and the ledger holds up.' };
 }

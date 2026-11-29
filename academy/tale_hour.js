@@ -241,6 +241,6 @@ export const HIDE = [];
 export function ENDING(f) {
   const jojo = f.jojoTruth ? ' Jojo walked two hundred steps to the courthouse.' : f.jojoLie ? ' Jojo found out the truth from somebody else, and forgave you slowly.' : '';
   if (f.noraPath && f.bagChain) return { title: 'Chain of Custody', text: 'The hit-and-run was refiled and held. Lyle pled guilty, Kade got four years, and Nora told the truth and kept her freedom.' + jojo };
-  if (f.noraPath || f.bagChain) return { title: 'A Gap in the Chain', text: 'Lyle was convicted, but the chain had a gap the defense lived in for two days. Kade walked out of the courthouse holding the door for an old woman.' + jojo };
-  return { title: 'Dismissed Again', text: 'Without Nora and with the bag opened, the case could not survive a second time. Lyle pled to leaving the scene. Somewhere, Kade is sending lilies.' + jojo };
+  if (f.noraPath || f.bagChain) return { title: 'A Gap in the Chain', text: 'Lyle was convicted, but the chain had a gap the defense lived in for two days. Kade walked out of the courthouse holding the door for an old woman.' + jojo, hint: 'Both halves mattered: the witness walked in on her own, and the bag stayed sealed.' };
+  return { title: 'Dismissed Again', text: 'Without Nora and with the bag opened, the case could not survive a second time. Lyle pled to leaving the scene. Somewhere, Kade is sending lilies.' + jojo, hint: 'Nora needed a way to come forward that wasn\'t handcuffs, and the bag needed a signature, not a look.' };
 }

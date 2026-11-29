@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 20000 });
   const r = await a.evaluate(() => { const pc = window.__pc, out = {}; out.cand = pc.RUM.candidates().length; const said = []; for (let i = 0; i < 12 && pc.S.leads.length < 3; i++) pc.RUM.hear(true);
     out.leads = pc.S.leads.map((l) => l.said); out.long = out.leads.filter((t) => t.length > 130); out.notes = (pc.S.olog || []).filter((x) => /Lead \(street\)/.test(x[2])).length;
-    const xp0 = pc.S.xp, l = pc.S.leads.find((x) => x.k !== 'tall'); if (l) pc.RUM.follow(l); out.paid = pc.S.xp > xp0; out.done = !!(l && l.done);
+    const xp0 = pc.S.xp, l = pc.S.leads.find((x) => x.k !== 'tall'); if (l) { pc.RUM.follow(l); if (!l.done) pc.RUM.follow(l); } /* a half-right tip moves its pin first */ out.paid = pc.S.xp > xp0; out.done = !!(l && l.done);
     // a tall tale: a letdown scene
     pc.RUM.follow({ id: 't:test', k: 'tall', did: pc.W.did, x: pc.P.x, y: pc.P.y, where: 'Founders Plaza', tall: 0 }); out.tall = !document.getElementById('dlg').hidden;
     // places

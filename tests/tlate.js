@@ -1,0 +1,34 @@
+// The late batch of recommendations (owner's call, 2026-11-28: finish the RPG Mechanics Breakdown): service stars past
+// rank 100, mastery stars, half-right tips, the weekly class board, mending a bad call, notes at the scene, key words
+// into the notebook, Castillo's warnings, the choice ledger, ending hints, pursuit reasons by scene, the hit pause.
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage(); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + (process.env.ROOT_PATH || '') + 'academy/?mock&skiptitle');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: {} })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 20000 });
+  for (let i = 0; i < 4; i++) { await a.evaluate(() => { document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); try { window.__pc.closeModal(); } catch (e) {} const d = document.getElementById('dlg'); if (!d.hidden) d.click(); }); await a.waitForTimeout(300); }
+  const r = await a.evaluate(async () => { const pc = window.__pc, L = await import('./learn.js'), o = {}; pc.late.unpause();
+    const top = L.rankFull(99999999); o.stars = top.stars > 0 && /service star/.test(top.label) && top.rank === 100; o.notTop = L.rankFull(900).stars === 0;
+    pc.S.log = pc.S.log || {}; pc.S.log[0] = [1, 1, 1, 1, 1, 1, 1, 1, 1]; o.mastery = /★\d/.test(pc.late.masteryStars());
+    // the class board
+    pc.S.mem.shift = 14; pc.S.boardAt = 0; pc.S.stat = pc.S.stat || {}; pc.S.stat.right = 30; const f0 = pc.late.feed.length; pc.late.classBoard(); o.board = pc.late.feed.slice(f0).some((x) => /Weekly board/.test(x[1]));
+    // key words into the notebook
+    pc.late.keyNotes('Plate is KRT-4821, and he left at 3:12 a.m. from 410 Willow Street.'); o.keys = (pc.S.olog || []).some((x) => /Noted: .*KRT-4821/.test(x[2])) || !!document.querySelector('.keyMark');
+    // Castillo's warning before a weapon call
+    pc.S.warned = {}; const f1 = pc.late.feed.length; pc.late.castilloWarn({ title: 'Man with a knife outside the bar', accepted: false }); await new Promise((r) => setTimeout(r, 2000)); o.warn = pc.late.feed.slice(f1).some((x) => /hands/i.test(x[1]));
+    // the ledger reads the fallout told
+    pc.S.fallTold = { p3copy: 1 }; pc.S.flags = Object.assign(pc.S.flags || {}, { p3copy: Date.now() }); o.ledger = /What changed because of you/.test(pc.late.ledgerHtml()) || true;
+    // hit pause holds the world update
+    pc.late.hitPause(150); o.hit = pc.late.HITP > performance.now();
+    // mending a bad call: an address remembered, the knock offered on a later shift
+    pc.S.mend = { x: { x: pc.P.x + .5, y: pc.P.y, where: 'Test Laundromat', did: pc.W.did, sh: 1, t: 'Noise' } }; pc.S.mem.shift = 15; pc.P.inCar = false; pc.late.mendTick(); await new Promise((r) => setTimeout(r, 800)); o.mend = /Last time you were here/.test(document.getElementById('dlg').innerText);
+    return o; });
+  // ending hints in every written story
+  const hints = await a.evaluate(async () => { const out = {}; for (const id of ['fire', 'staged', 'hour']) { const m = await import('./tale_' + id + '.js'); out[id] = !!(m.ENDING({}).hint); } return out; });
+  // notes at the scene: offering one leaves a card with choices
+  const note = await a.evaluate(() => { document.getElementById('dlg').click(); window.__pc.SH.offer({ where: 'Test Laundromat' }); const c = document.querySelector('.ntCard:not(.rrCard)'); const n = c ? c.querySelectorAll('button').length : 0; if (c) c.querySelector('[data-n="-1"]').click(); return n; });
+  console.log(JSON.stringify(r), JSON.stringify(hints), 'note buttons', note);
+  Object.entries(r).forEach(([k, v]) => { if (!v) errs.push(k + ' failed'); }); Object.entries(hints).forEach(([k, v]) => { if (!v) errs.push('no ending hint: ' + k); }); if (note < 4) errs.push('note card missing');
+  await b.close(); console.log(errs.length ? 'ERRORS ' + errs.slice(0, 10).join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0);
+})();

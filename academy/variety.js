@@ -179,7 +179,7 @@ export function installVariety(H) {
     const opts = Object.keys(COND).filter((k) => k !== 'normal' && !(COND[k].night && !night) && !(COND[k].day && night) && !(k === 'heat' && H.cold()) && SEASON[k] !== false);
     COND.holiday.radio = inWin(1120, 1130) ? "Holiday weekend. Family in town, ovens on all day, and a lot of tired drivers on the road." : inWin(1222, 102) ? "Holiday week. Parties, fireworks at midnight, and a lot of people who shouldn't be driving." : "Holiday weekend. Lots of cookouts, lots of family, lots of fireworks.";
     S.vcond = Math.random() < .55 && opts.length ? pick('cond', opts) : 'normal';
-    const r = Math.random(); S.vpart = r < .35 ? null : r < .62 ? 'walsh' : r < .9 ? 'park' : 'castillo';
+    const r = Math.random(), rw = S.cfg && S.cfg.rideWith; S.vpart = rw && rw !== 'any' ? (rw === 'solo' ? null : rw) : r < .35 ? null : r < .62 ? 'walsh' : r < .9 ? 'park' : 'castillo'; // pick your partner in Settings (rec 131), or let the shift decide
     if (S.vpart && H.partnerBenched && H.partnerBenched(S.vpart)) S.vpart = H.partnerBenched('walsh') || S.vpart === 'walsh' ? null : 'walsh'; // Park sits out a few shifts after a cover-up (partners.js)
     LOG.length = 0; recentT = []; ambT = 50 + Math.random() * 30; void h;
     setTimeout(() => {
@@ -509,10 +509,22 @@ export function installVariety(H) {
       { t: 'Call out to the dog by whistling', reply: [['narr', "The beagle looks back at you, considers it, and keeps going."], [id, "He doesn't listen to anybody! Thanks for trying!"]] }], 'The beagle is closing fast.']], null, { kicker: 'STREET LIFE' }); },
     () => { H.toast('An older man on a porch gives you a slow salute. You return it. He nods like you passed something.'); }
   ];
+  // banter on the drive (rec 22): the partner talks about this shift (how busy, how you've done on the book, the last
+  // call), and now and then trades a line with Velvet on the radio. Reads the shift's stats; feeds the radio feed.
+  const BANTER = {
+    walsh: { quiet: ['Quiet one. Don\'t say it out loud.', 'Nothing yet. In my day nothing meant something was coming.'], busy: ['Three calls. My knee is filing a complaint.', 'Busy night. Good. Time goes.'], book: ['You keep getting the book stuff right. Showing off for the sergeant?', 'Where\'d you learn that one? Took me ten years.'], last: ['That last one. You handled it fine. Don\'t chew on it.', 'Last call\'s done. Leave it there.'],
+      duo: [['Velvet', 'Bernie, your wife called. Pick up milk.'], ['Walsh', 'Copy. ...She didn\'t call, did she.'], ['Velvet', 'No. But you\'re out of milk.']] },
+    park: { quiet: ['Is it weird that I want a call? It\'s weird.', 'Okay. Quiet. Quiet is good. I\'m going to review my notes.'], busy: ['That\'s three! I\'m writing them all down. Is that weird?', 'Is it always like this? Don\'t answer that.'], book: ['How do you remember all that? I made flashcards and lost the flashcards.', 'You got that right without even thinking. I\'m stealing your brain.'], last: ['Can I ask why you did it that way? For my notes.', 'I would\'ve panicked on that last one. You didn\'t.'],
+      duo: [['Velvet', 'Theo, you keyed up again. I heard you humming.'], ['Park', 'That was... a different unit.'], ['Velvet', 'Mm-hm.']] } };
+  let BT = 0;
+  function banter(p) { const k = p.p.name && /Walsh/.test(p.p.name) ? 'walsh' : p.p.name && /Park/.test(p.p.name) ? 'park' : null; if (!k || Date.now() - BT < 90000) return false; BT = Date.now(); const B = BANTER[k], s = (H.ss && H.ss()) || {}, who = k === 'walsh' ? 'Walsh' : 'Park';
+    if (Math.random() < .2) { B.duo.forEach(([w, l], i) => setTimeout(() => H.radio(w, l), i * 2600)); return true; }
+    const set = s.calls >= 3 ? B.busy : s.right >= 5 ? B.book : s.calls >= 1 && Math.random() < .5 ? B.last : s.calls === 0 ? B.quiet : null; if (!set) return false;
+    H.radio(who, set[Math.floor(Math.random() * set.length)]); return true; }
   function ambient() {
     // people from closed cases come back first
     if (epiDue()) return epilogue();
-    const p = partner(); if (p && Math.random() < .25) { H.radio(p.p.name ? p.p.name.replace(/^Ofc\. /, '') : 'Castillo', pLine(p, 'idle')); return; }
+    const p = partner(); if (p && Math.random() < .25) { if (Math.random() < .55 && banter(p)) return; H.radio(p.p.name ? p.p.name.replace(/^Ofc\. /, '') : 'Castillo', pLine(p, 'idle')); return; }
     const m = pick('moment', MOMENTS.map((_, i) => i)); MOMENTS[m](); logEvent(.3);
   }
   function tick(dt) {

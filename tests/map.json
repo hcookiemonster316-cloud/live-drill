@@ -248,6 +248,9 @@
   "sergeant.js": [
    "tsergeant"
   ],
+  "shared.js": [
+   "tlate"
+  ],
   "shiftarc.js": [
    "tarc"
   ],

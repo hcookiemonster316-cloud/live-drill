@@ -24,7 +24,8 @@ export function saveState(S) { try { localStorage.setItem(KEY, JSON.stringify(S)
 // still work by tier (rankOf), so nothing earned moves.
 export function rankFull(xp) { xp = xp || 0; let t = 0; for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i][0]) t = i;
   const lo = RANKS[t][0], hi = RANKS[t + 1] ? RANKS[t + 1][0] : lo + 3000, step = (hi - lo) / 10, sub = Math.max(0, Math.min(9, Math.floor((xp - lo) / step)));
-  const n = t * 10 + sub + 1; return { tier: t, tierName: RANKS[t][1], rank: n, sub: sub + 1, lo: Math.round(lo + sub * step), hi: Math.round(lo + (sub + 1) * step), label: RANKS[t][1] + ' \u00b7 Rank ' + n }; }
+  const n = t * 10 + sub + 1, stars = !RANKS[t + 1] && xp >= hi ? 1 + Math.floor((xp - hi) / 1000) : 0; /* rank 100 is a title, not an end (L12) */
+  return { tier: t, tierName: RANKS[t][1], rank: n, sub: sub + 1, stars, lo: Math.round(lo + sub * step), hi: stars ? Math.round(hi + stars * 1000) : Math.round(lo + (sub + 1) * step), label: RANKS[t][1] + ' \u00b7 Rank ' + n + (stars ? ' \u00b7 ' + stars + ' service star' + (stars > 1 ? 's' : '') : '') }; }
 export function rankOf(xp) { let r = RANKS[0][1], next = null; for (let i = 0; i < RANKS.length; i++) { if (xp >= RANKS[i][0]) { r = RANKS[i][1]; next = RANKS[i + 1] || null; } } return { name: r, next }; }
 
 let BANK = null;

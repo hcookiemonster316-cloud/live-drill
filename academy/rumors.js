@@ -60,15 +60,19 @@ export function installRumors(H) {
     let c = null; const list = candidates();
     if (Math.random() < .12 && !lastTall) { const l = W.lots.filter((x) => x.name && x.door); if (l.length) { const lt = rnd(l); c = { id: 't:' + did + ':' + Date.now(), k: 'tall', x: lt.door[0] + .5, y: lt.door[1] + .8, where: lt.name, tall: (Math.random() * TALL.length) | 0 }; } } // now and then, nonsense
     if (!c) { if (!list.length) return false; c = pick(list); } lastTall = c.k === 'tall'; // never two tall tales in a row
+    // half right (rec 4): one place tip in five names the wrong door. The real spot is a lot or two over; walking up and
+    // noticing the mismatch pays a little more than a clean tip
+    let real = null; if (/^(place|view|note)$/.test(c.k) && Math.random() < .2) { const nb = W.lots.filter((x) => x.name && x.door && x.name !== c.where && Math.hypot(x.door[0] - c.x, x.door[1] - c.y) < 12); if (nb.length) { const o = rnd(nb); real = { x: c.x, y: c.y, where: c.where }; c = Object.assign({}, c, { x: o.door[0] + .5, y: o.door[1] + .8, where: o.name }); } }
     const v = voiceOf(ped), op = rnd(OPEN[v]), body = fill(rnd(SAY[c.k]), c), text = op + (!op || /[.?!]\s$/.test(op) ? cap(body) : (/^(Ever|You|Somebody|Something|There|Word|Half|Walk|Heard|If|Best|Go|I|Big|Next)\b/.test(body) && !/^I\b/.test(body) ? body.charAt(0).toLowerCase() + body.slice(1) : body)) + rnd(CLOSE[v]); // after "Look, " the sentence runs on in lower case
-    const lead = { id: c.id, k: c.k, did, x: c.x, y: c.y, where: c.where, said: text.slice(0, 220), t: Date.now(), tall: c.tall, sh: H.shiftNo ? H.shiftNo() : 0 };
+    const lead = { id: c.id, k: c.k, did, x: c.x, y: c.y, where: c.where, said: text.slice(0, 220), t: Date.now(), tall: c.tall, sh: H.shiftNo ? H.shiftNo() : 0, real };
     if (!S.leadIntro) { S.leadIntro = 1; setTimeout(() => H.radio && H.radio('Sgt. Castillo', 'People talk to a uniform. Most of it\'s nothing. Some of it is the whole case. Follow the good ones.'), 4200); } // the first lead introduces itself, once
     L().push(lead); if (L().length > 30) L().splice(0, L().length - 30); CAND = null; H.saveS();
     const barks = H.barks(); if (barks && ped) barks.push({ e: ped, text, t: 6.5, t0: 6.5 });
     if (H.sig) H.sig('lead'); if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
     H.note('Lead (street): "' + text + '"' + (c.blurb ? ' ' + c.blurb : '')); setTimeout(() => H.toast('\u{1f442} New lead: ' + (c.k === 'quest' ? c.who + ', ' : '') + c.where + '. Marked on your map.'), 1400); H.buzz && H.buzz('tap'); saidAt = performance.now(); return true; }
   // you went: did it pan out?
-  function follow(l) { l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads');
+  function follow(l) { if (l.real) { const r = l.real, said = l.where; l.real = null; l.half = 1; l.x = r.x; l.y = r.y; l.where = r.where; H.saveS(); H.award(5, 'noticed the tip was off'); H.dialogue([['@think', 'Nothing here. They said ' + said + '. ...No. They meant ' + r.where + '. Next door over.']], () => {}); return; } /* half right: the pin moves to where it really was */
+  l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads');
     if (l.k === 'tall') { H.dialogue(TALL[l.tall || 0].map((x) => [x[0], fill(x[1], l)]), () => {}, { kicker: 'A LEAD THAT WENT NOWHERE' }); H.wasteTime(10); return; } // the cost: ten minutes off the shift clock and a little pride
     const pay = { quest: 30, place: 15, view: 20, note: 20, main: 25 }[l.k] || 15;
     H.award(pay, 'followed a lead'); H.sting && H.sting('card');
