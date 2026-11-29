@@ -221,7 +221,7 @@ export function installOps(H) {
     return (arr) => arr.map((s) => {
       if (typeof s[1] === 'string' || !Array.isArray(s[1])) return s; // a spoken or narrated line
       const [label, opts] = s; sc.max += 2;
-      return ['choice', sh(opts).map(([t, pts, reply]) => ({ t, fx: () => { sc.pts += pts; sc.log.push([label, pts]); }, reply })), label];
+      return ['choice', sh(opts).map(([t, pts, reply]) => ({ t, fx: () => { sc.pts += pts; sc.log.push([label, pts]); if (H.note) H.note(pts); }, reply })), label]; /* procedure as music (rec 67): each step plays its note */
     });
   }
   // arrest steps, reused for every arrest an activity ends in
@@ -257,11 +257,14 @@ export function installOps(H) {
     const st = B(op.steps(v)), at = Math.min(st.length, { welfare: 3, transport: 2 }[c.ops] || st.length);
     // the stop console: documents and the MDT runs, right after you tell them why you stopped them (recs 1, 45)
     let AT1 = 0; if (c.ops === 'traffic' && H.stopConsole) { const k = st.findIndex((l) => l[0] === 'choice' && l[2] === 'What do you say first?'); if (k >= 0) st.splice(k + 1, 0, ['wait', (res, resume) => H.stopConsole(v, vid, (r) => { sc.max += 2; sc.pts += r.pts; if (r.pts) sc.log.push(['Documents', r.pts]); c.docs = r; resume(); })]); if (k + 1 <= at) AT1 = 1; }
+    // the flashlight (recs 16, 61): an unsecured door on a business check is found by sweeping the front
+    if (c.ops === 'business' && vid === 'door' && H.flash) { const k = st.findIndex((l) => l[0] === 'choice'); if (k >= 0) { st.splice(k + 1, 0, ['wait', (res, resume) => H.flash('business', (r) => { sc.max += 2; if (r && r.ok) { sc.pts += 2; sc.log.push(['Flashlight', 2]); } resume(); })]); if (k + 1 <= at) AT1++; } }
     // plain view (rec 46): something through the window; is it in plain view, and what does that let you do?
     const pv = c.ops === 'traffic' ? PV[vid] : null;
     let lines = st.slice(0, at + AT1).concat(qBeat, st.slice(at + AT1), pv ? B([pv(v)]) : [], B(op.result(v, vid) || []));
     const arrest = op.arrest(vid);
     if (arrest) lines = lines.concat(B(arrestSteps(who)));
+    if (arrest && c.ops === 'traffic' && vid === 'dui' && H.flash) lines.push(['narr', 'He\'s in the back of your car. Now the passenger compartment.'], ['wait', (res, resume) => H.flash('car', (r) => { sc.max += 2; if (r && r.ok) { sc.pts += 2; sc.log.push(['Vehicle search', 2]); } else if (r) sc.log.push(['Vehicle search', 0]); resume(); })]); /* a lawful search, by flashlight (rec 16) */
     // one-off speakers (the driver, the suspect, the cover unit) get registered with the dialogue engine
     const spk = { [who]: H.sayAs('op_' + c.ops + '_' + vid, { name: who, icon: op.icon, role: op.title }), '2-Baker-14': H.sayAs('unitb14', { name: '2-Baker-14', icon: '🚓', role: 'Cover unit' }) };
     const fix = (ls) => ls.forEach((l) => { if (!Array.isArray(l)) return; if (l[0] === 'choice') l[1].forEach((o) => fix(o.reply || [])); else if (spk[l[0]]) l[0] = spk[l[0]]; });
@@ -272,6 +275,7 @@ export function installOps(H) {
         ['📋', 'Procedure', proc, 20, sc.pts + ' of ' + sc.max + ' points by the book']];
       const xp = 40 + rows.reduce((a, r) => a + r[2], 0) * 2 + (res.right || 0) * 20;
       H.stat('ops'); H.stat('ops_' + c.ops); if (arrest) H.stat('opsArrest'); if (!safety) H.stat('opsClean');
+      if (H.note) H.note(-1, sc.pts === sc.max); /* the phrase resolves on a clean run */
       H.debrief({ extra: rows, title: op.title, where: c.where, prio: op.prio, right: res.right || 0, n: res.n || 0, fast: true, resp: 0, wrap: 'case', calm: safety === 0, qs: res.qs || [], xp, role: 'Primary unit' }, () => {
         H.closeModal(); H.award(xp, op.title.toLowerCase()); busy = false;
         // every arrest ends with a ride to the jail

@@ -104,6 +104,9 @@
   "flares.js": [
    "tflares"
   ],
+  "flashlight.js": [
+   "tflashlight"
+  ],
   "fresh.js": [
    "tfresh"
   ],
