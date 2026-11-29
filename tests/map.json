@@ -197,7 +197,8 @@
    "txfer"
   ],
   "patrolops.js": [
-   "t85"
+   "t85",
+   "tstopdocs"
   ],
   "persona.js": [
    "tlooks"

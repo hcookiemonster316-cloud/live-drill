@@ -51,6 +51,7 @@ import { installEvents } from './events.js';
 import { installPolish } from './polish.js';
 import { installPhoneHud } from './phonehud.js';
 import { installOps } from './patrolops.js';
+import { installStopConsole } from './stopconsole.js';
 import { appearOpts } from './appearance.js';
 import { installLearnFlow } from './learnflow.js';
 import { installVariety } from './variety.js';
@@ -1073,7 +1074,8 @@ const PATH = installPath({ S, esc, DISTRICTS, readiness: () => L.readiness(S), p
   open: { rec: () => REW.panel(), season: () => POL.seasonPanel(), stand: () => ACAD.standing(), troph: () => trophyRoom(() => PATH.panel()), coll: () => EVT.collections(), cal: () => CAL.panel() } });
 // the chapter's subjects as inner voices in scenes (subjects.js)
 const SUBJ = installSubjects({ S, sayAs: (...a) => sayAs(...a), lessonName: (l) => L.lessonName(l) });
-const OPSM = installOps({ dialogue: (...a) => dialogue(...a), debrief: (...a) => POL.debrief(...a), closeModal: () => closeModal(), award: (...a) => award(...a), stat: (...a) => stat(...a), radio: (...a) => radio(...a), cs: () => S.cs, sayAs: (...a) => sayAs(...a), leave: () => leaveDefault(),
+const STOPC = installStopConsole({ esc, beep: (...a) => beep(...a), buzz: (k) => PREM.buzz(k), hitPause: (ms) => hitPause(ms) });
+const OPSM = installOps({ stopConsole: (v, vid, done) => STOPC.open(v, vid, done), dialogue: (...a) => dialogue(...a), debrief: (...a) => POL.debrief(...a), closeModal: () => closeModal(), award: (...a) => award(...a), stat: (...a) => stat(...a), radio: (...a) => radio(...a), cs: () => S.cs, sayAs: (...a) => sayAs(...a), leave: () => leaveDefault(),
   pickFact: (les) => { const ok = les.filter((l) => W.D.lessons.indexOf(l) >= 0); return L.pickFacts(S, [ok.length ? rnd(ok) : L.weakest(S, W.did)], 1)[0]; } });
 if (S.cfg && S.cfg.dlgAuto == null) S.cfg.dlgAuto = 'short'; if (S.cfg && S.cfg.dlgFlow == null) S.cfg.dlgFlow = true;
 const PH = installPhoneHud({ toast: (m) => toast(m) });

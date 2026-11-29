@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     let seen = { choices: 0, debriefs: 0, kickers: new Set() };
     for (let k = 0; k < 160; k++) {
       await a.waitForTimeout(110);
-      const st = await a.evaluate(() => { const d = document.querySelector('#dlg'), m = document.getElementById('modal');
+      const st = await a.evaluate(() => { const sc0 = document.querySelector('.stopC.in .scVer'); if (sc0 && !document.querySelector('.stopC .scMark:not([hidden])')) { sc0.click(); return 'desk'; } /* the traffic stop's document desk */ const d = document.querySelector('#dlg'), m = document.getElementById('modal');
         if (!m.hidden) { const t = m.innerText.slice(0, 40); const bt = m.querySelector('#mClose,#mDone,button'); if (bt) bt.click(); return { m: t }; }
         if (d.hidden) return null; const kick = (d.querySelector('.dlgKick') || {}).innerText;
         if (d.querySelector('.dlgOpts.q [data-k]:not([disabled])')) { const q = window.__curQ; if (Array.isArray(q.c)) { q.c.forEach((i) => document.querySelector('#dlg .dlgOpts.q [data-k="' + i + '"]').click()); document.querySelector('#dlgOk').click(); } else document.querySelector('#dlg .dlgOpts.q [data-k="' + q.c + '"]').click(); return { q: 1, kick }; }

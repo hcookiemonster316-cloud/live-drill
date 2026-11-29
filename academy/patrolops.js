@@ -243,6 +243,9 @@ export function installOps(H) {
       S1('Let him talk, but don\'t ask him anything', [[C, '(over the radio) If he volunteers it, that\'s fine. The second you ask a question, read him his rights first.']]),
       S0('Ask him what happened while you drive', [[C, '(over the radio) He\'s in custody. Questioning without Miranda gets the whole statement thrown out.']])]]
   ];
+  const PV = {
+    dui: (v) => ['Through the window: an open beer can in the cup holder.', [S2('It\'s in plain view from where I stand. I note it.', [[C, '(over the radio) Right. You saw it from outside the car without searching anything. That counts.']]), S1('Ask him to hand you the can', [[C, '(over the radio) Fine, but you didn\'t need to. It was already in plain view. Note where it was.']]), S0('Reach in and grab it before he hides it', [[C, '(over the radio) Don\'t reach into a car. It\'s in plain view: note it from where you stand.']])]],
+    nervous: (v) => ['A zipped backpack sits on the back seat. She glanced at it twice.', [S2('Leave it. A closed bag isn\'t in plain view.', [[C, '(over the radio) Right. You act on what you can see, and a glance isn\'t probable cause.']]), S1('Ask if you can look in the bag', [[v.who, 'It\'s just the kids\' school stuff. ...Sure?'], [C, '(over the radio) Asking is legal. But nothing gave you a reason, and it cost you her trust.']]), S0('Open it. She looked at it, that\'s enough', [[C, '(over the radio) A closed bag isn\'t in plain view, and looking at it isn\'t probable cause. That search gets thrown out.']])]] };
   let busy = false;
   function start(c, done) {
     const op = OPS[c.ops]; if (!op || busy) return done && done('skip'); busy = true;
@@ -252,7 +255,11 @@ export function installOps(H) {
     const q = H.pickFact(op.les), lead = { traffic: 'While dispatch runs the tag, quick question for you.', welfare: 'While we wait on a way in, think about this one.', warrant: 'While Baker gets in position, answer me this.', transport: 'Long red light. While we sit here, tell me this.', business: 'While you walk it, something to chew on.' }[c.ops];
     const qBeat = q ? [[C, '(over the radio) ' + lead], ['q', q, C]] : [];
     const st = B(op.steps(v)), at = Math.min(st.length, { welfare: 3, transport: 2 }[c.ops] || st.length);
-    let lines = st.slice(0, at).concat(qBeat, st.slice(at), B(op.result(v, vid) || []));
+    // the stop console: documents and the MDT runs, right after you tell them why you stopped them (recs 1, 45)
+    let AT1 = 0; if (c.ops === 'traffic' && H.stopConsole) { const k = st.findIndex((l) => l[0] === 'choice' && l[2] === 'What do you say first?'); if (k >= 0) st.splice(k + 1, 0, ['wait', (res, resume) => H.stopConsole(v, vid, (r) => { sc.max += 2; sc.pts += r.pts; if (r.pts) sc.log.push(['Documents', r.pts]); c.docs = r; resume(); })]); if (k + 1 <= at) AT1 = 1; }
+    // plain view (rec 46): something through the window; is it in plain view, and what does that let you do?
+    const pv = c.ops === 'traffic' ? PV[vid] : null;
+    let lines = st.slice(0, at + AT1).concat(qBeat, st.slice(at + AT1), pv ? B([pv(v)]) : [], B(op.result(v, vid) || []));
     const arrest = op.arrest(vid);
     if (arrest) lines = lines.concat(B(arrestSteps(who)));
     // one-off speakers (the driver, the suspect, the cover unit) get registered with the dialogue engine
