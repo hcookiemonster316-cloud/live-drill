@@ -102,6 +102,7 @@ export function installDeesc(H) {
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">● REC</span><b>' + esc(p.title) + '</b><small>' + esc(st.c.where || '') + '</small></div>' +
       (st.turn === 0 ? '<p class="deSet">' + esc(p.setup) + '</p>' : '') +
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +
+      (document.body.classList.toggle('dangerEdge', st.T > 75), '') +
       '<div class="deMeter"><span>Tension</span><em><u style="width:' + st.T + '%;background:' + col(st.T) + '"></u></em><strong style="color:' + col(st.T) + '">' + (delta == null ? '' : delta > 0 ? '▲' : delta < 0 ? '▼' : '·') + '</strong></div>' +
       '<blockquote class="deLine">' + esc(line) + '</blockquote><div class="deTimer"><u id="deT"></u></div>' +
       '<div class="dlgOpts deOpts">' + opts.map((a, k) => '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</span></button>').join('') + '</div>' +
@@ -121,7 +122,7 @@ export function installDeesc(H) {
     if (d >= 8 && H.buzz) H.buzz('bad'); render(line, d);
   }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  function end(how) {
+  function end(how) { document.body.classList.remove('dangerEdge');
     const st = E; if (!st) return; clearInterval(timer); window.onkeydown = null; E = null; const p = st.p;
     const text = how === 'win' ? p.win : how === 'lose' ? p.lose + ' Your cover unit arrives and Sgt. Castillo takes over the conversation. Sim round over; nobody was hurt.' : how === 'walk' ? 'You step back and give it space. Sometimes time is the tool. ' + (st.T < 60 ? 'They watch you go, quieter than when you arrived. You\'ll check back in an hour.' : 'It isn\'t solved, but it didn\'t get worse.') : 'Not solved, not worse. You leave a card and a plan to follow up.';
     const xp = how === 'win' ? 110 + Math.max(0, 9 - st.turn) * 8 : how === 'walk' ? 35 : how === 'partial' ? 45 : 15, best = st.log.filter((l) => l.d <= -10).length;

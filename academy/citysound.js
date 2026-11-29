@@ -8,7 +8,7 @@
 // traffic, crowds and the clock; it plays under the score and with the radio.
 
 export function installCitySound(H) {
-  const S = H.S; let a = null, bus = null, L = null, birdT = 0, hornT = 0, crackT = 0, passT = 0, crickT = 0;
+  const S = H.S; let a = null, bus = null, L = null, birdT = 0, hornT = 0, crackT = 0, passT = 0, crickT = 0, thT = 8;
   // looping noise, made once: white (rain), pink (wind, crowd) and brown (traffic, water)
   function noise(kind, sec) { const n = Math.floor(a.sampleRate * sec), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, last = 0;
     for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (kind === 'white') d[i] = w * .5; else if (kind === 'pink') { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .11; } else { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; } }
@@ -27,6 +27,8 @@ export function installCitySound(H) {
   function cricket(t0) { const hz = 4300 + Math.random() * 600; for (let k = 0; k < 2 + ((Math.random() * 3) | 0); k++) for (let i = 0; i < 3; i++) { const t = t0 + k * .32 + i * .045, o = a.createOscillator(), g = a.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.012, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .03); o.connect(g); g.connect(bus); o.start(t); o.stop(t + .035); } }
   function swish(t, loud) { const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = L.traffic.s.buffer; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(260, t + 1.3); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12 * loud, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + 1.4); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random()); s.stop(t + 1.5); }
   function horn(t) { const f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.018, t + .03); g.gain.setValueAtTime(.018, t + .28); g.gain.exponentialRampToValueAtTime(.0001, t + .36); [349, 440].forEach((hz) => { const o = a.createOscillator(); o.type = 'square'; o.frequency.value = hz; o.connect(f); o.start(t); o.stop(t + .4); }); f.connect(g); g.connect(bus); }
+  // thunder far off in a storm (rec 106): brown noise through a falling low-pass, a slow swell and a long tail
+  function thunder(t) { const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = L.traffic.s.buffer; f.type = 'lowpass'; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(70, t + 3.4); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .5 + Math.random() * .4); g.gain.exponentialRampToValueAtTime(.0001, t + 4.2); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 2); s.stop(t + 4.4); }
   function staticBurst(t, len, v) { const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = L.rain.s.buffer; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .8; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0001, v), t + .008); g.gain.setValueAtTime(v, t + len); g.gain.exponentialRampToValueAtTime(.0001, t + len + .04); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 2); s.stop(t + len + .06);
     const o = a.createOscillator(), og = a.createGain(); o.type = 'square'; o.frequency.value = 1250; og.gain.setValueAtTime(.0001, t + len); og.gain.exponentialRampToValueAtTime(Math.max(.0001, v * .25), t + len + .005); og.gain.exponentialRampToValueAtTime(.0001, t + len + .05); o.connect(og); og.connect(bus); o.start(t + len); o.stop(t + len + .06); } // the squelch tail
   let lv = {};
@@ -34,14 +36,15 @@ export function installCitySound(H) {
   function update(dt) { const vol = S.sound ? (S.cfg.amb != null ? S.cfg.amb : .7) : 0; if (!L) { if (!vol || !build()) return; } if (a.state !== 'running') return;
     const st = H.state(), t = a.currentTime, day = st.hour >= 6.5 && st.hour < 19.5, dawn = st.hour >= 5.3 && st.hour < 8.6, inn = st.inside;
     set(bus.gain, vol);
-    lv = { traffic: inn ? .02 : (.035 + .11 * Math.min(1, st.cars / 7)) * (day ? 1 : .55), rain: st.rain ? (st.storm ? .2 : .1) * (inn ? .25 : 1) : 0, wind: inn ? 0 : st.storm ? .12 : .018 * (day ? 1 : .7),
+    lv = { traffic: inn ? .02 : (.035 + .11 * Math.min(1, st.cars / 7)) * (day ? 1 : .55), rain: st.rain ? (st.storm ? .2 : .1) * (inn ? .25 : st.inCar ? 1.6 : 1) : 0, /* rain on the car roof is louder and closer */ wind: inn ? 0 : st.storm ? .12 : .018 * (day ? 1 : .7),
       crowd: inn ? Math.min(.05, .012 * st.peds) : .085 * Math.min(1, st.peds / 9), water: inn ? 0 : st.water ? .07 : 0 };
-    for (const k in L) set(L[k].g.gain, lv[k]); set(L.traffic.f.frequency, inn ? 220 : 420);
+    for (const k in L) set(L[k].g.gain, lv[k]); set(L.traffic.f.frequency, inn ? 220 : 420); if (L.rain.f) set(L.rain.f.frequency, st.inCar ? 1800 : 3800); /* in the car the rain is a duller drum on the roof */
     if (inn) return; birdT -= dt; crickT -= dt; hornT -= dt; crackT -= dt; passT -= dt;
     if (birdT <= 0 && !st.rain && (dawn || day && Math.random() < .3)) { birdT = (dawn ? 2.5 : 9) + Math.random() * (dawn ? 4 : 14); if (st.cars < 6) chirp(t + Math.random() * .5); }
     if (crickT <= 0 && !st.rain && (st.hour >= 20.5 || st.hour < 5) && st.cars < 4) { crickT = .6 + Math.random() * 2.2; cricket(t + Math.random() * .5); } // crickets after dark, when it's quiet
     if (passT <= 0 && st.near > 0) { passT = 1.2 + Math.random() * 2; swish(t + Math.random() * .4, Math.min(1, .45 + st.near * .2) * (st.rain ? 1.3 : 1)); }
     if (hornT <= 0 && day && st.cars >= 5) { hornT = 25 + Math.random() * 50; if (Math.random() < .6) horn(t + Math.random()); }
+    if (st.storm && (thT -= dt) <= 0) { thT = 18 + Math.random() * 35; thunder(t + Math.random() * 2); }
     if (crackT <= 0 && st.inCar) { crackT = 20 + Math.random() * 25; staticBurst(t + Math.random(), .05 + Math.random() * .08, .012); } }
   // the radio keys up: a burst of static before dispatch talks and the squelch after
   function radio() { if (!L || !S.sound || a.state !== 'running') return; const t = a.currentTime; staticBurst(t, .14, .03); }

@@ -65,6 +65,7 @@ export function installRumors(H) {
     if (!S.leadIntro) { S.leadIntro = 1; setTimeout(() => H.radio && H.radio('Sgt. Castillo', 'People talk to a uniform. Most of it\'s nothing. Some of it is the whole case. Follow the good ones.'), 4200); } // the first lead introduces itself, once
     L().push(lead); if (L().length > 30) L().splice(0, L().length - 30); CAND = null; H.saveS();
     const barks = H.barks(); if (barks && ped) barks.push({ e: ped, text, t: 6.5, t0: 6.5 });
+    if (H.sig) H.sig('lead'); if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
     H.note('Lead (street): "' + text + '"' + (c.blurb ? ' ' + c.blurb : '')); setTimeout(() => H.toast('\u{1f442} New lead: ' + (c.k === 'quest' ? c.who + ', ' : '') + c.where + '. Marked on your map.'), 1400); H.buzz && H.buzz('tap'); saidAt = performance.now(); return true; }
   // you went: did it pan out?
   function follow(l) { l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads');
