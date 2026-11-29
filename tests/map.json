@@ -19,6 +19,7 @@
   "casefile.js": [
    "tcourt",
    "tlassiter",
+   "ttale",
    "twatch"
   ],
   "ch5data.js": [
@@ -117,7 +118,8 @@
    "tinvest"
   ],
   "lassiter.js": [
-   "tlassiter"
+   "tlassiter",
+   "ttale"
   ],
   "learn.js": [
    "tready",

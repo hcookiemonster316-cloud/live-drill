@@ -62,10 +62,13 @@ const LETTER_END = { logged: [['castillo', 'Contact from a defendant goes in the
   wrote: [['castillo', 'You don\'t write back to a defendant in your own case. Ever. Anything you say becomes something the defense reads.'], ['castillo', 'Log it. I\'ll tell the prosecutor before somebody else does.']] };
 
 export function installLassiter(H) {
+  // the rival of whichever story you're on (tale.js): Lassiter in The Gray Sedan; another story brings its own person,
+  // their meetings, their letter and their teaser, played by this same engine
+  const R = H.rival || { id: 'lassiter', LOOK, MEET, LETTER, LETTER_END, kicker: 'VICTOR LASSITER', icon: '\u{1f576}\ufe0f', teaser: (k) => (k === 'coffee' ? 'A gray sedan has been seen on your beat. The plate is the one from the pawn file.' : k === 'photo' ? 'Somebody in a white shirt and dark tie has been asking which car is yours.' : 'The gray sedan again. It keeps turning up wherever you\'re working.'), letterTeaser: 'Something came for you from the County Jail. It\'s in your box.', award: 'handled Lassiter' };
   const S = H.S, st = (d) => (S.story && S.story[d]) || 0, len = (d) => H.steps(d);
   const L = () => (S.las = S.las || { seen: {} });
   let here = null, shownAt = 0;
-  const due = () => MEET.find((m) => !L().seen[m.k] && m.due(st, len)) || null;
+  const due = () => R.MEET.find((m) => !L().seen[m.k] && m.due(st, len)) || null;
   const letterDue = () => st(4) >= len(4) && !L().letter;
   const fill = (s, at) => String(s).replace(/\{at\}/g, at);
   // every few seconds on the street: if a meeting is due and you've been out a while, he shows up nearby
@@ -74,31 +77,31 @@ export function installLassiter(H) {
     if (here || !H.free() || (!force && (H.onStreetFor() < 25000 || Date.now() - shownAt < 60000))) return;
     if (letterDue()) return letter();
     const m = due(); if (!m || (!force && L().shift === H.shiftNo())) return; // one meeting a shift
-    const r = H.place(Object.assign({ id: 'lassiter', las: m.k }, LOOK)); if (!r) return;
+    const r = H.place(Object.assign({ id: R.id, las: m.k, nocar: !!m.nocar }, R.LOOK)); if (!r) return;
     here = r; shownAt = Date.now(); L().shift = H.shiftNo(); H.saveS();
     H.radio('Dispatch', fill(m.radio, H.where(r))); H.ping(r);
   }
   // you walk up to him: his scene, your call, and everything it changes
   function talk(r) {
-    const m = MEET.find((x) => x.k === r.n.las); if (!m) return false; const at = H.where(r);
+    const m = R.MEET.find((x) => x.k === r.n.las); if (!m) return false; const at = H.where(r);
     const ch = m.ch.map((o) => ({ t: o.t, set: o.set, reply: o.reply, _o: o }));
     H.dialogue(m.say.concat([['choice', ch.sort(() => Math.random() - .5)]], m.bye), () => {
       const o = (H.lastChoice() || {})._o || m.ch[0]; L().seen[m.k] = o.set; H.saveS();
       H.note(fill(o.note, at)); H.drop(r); here = null;
       const pm = H.pmem('castillo'); pm.t = Math.max(0, Math.min(100, pm.t + o.cas[1])); pm.log = (pm.log || []).concat([[Date.now(), 'lassiter:' + o.set]]).slice(-30); H.saveS();
       H.later(() => H.radio('Sgt. Castillo', o.cas[0]), 2200);
-      if (o.good) H.award(40, 'handled Lassiter'); H.stat('lassiter');
-    }, { focus: [r.x, r.y], kicker: 'VICTOR LASSITER' });
+      if (o.good) H.award(40, R.award); H.stat('lassiter');
+    }, { focus: [r.x, r.y], kicker: R.kicker });
     return true;
   }
   function letter() {
     L().letter = 'open'; H.saveS(); shownAt = Date.now();
-    const lines = LETTER(S.flags || {}), ch = lines[lines.length - 1][1];
+    const lines = R.LETTER(S.flags || {}), ch = lines[lines.length - 1][1];
     H.dialogue(lines, () => { const o = H.lastChoice() || ch[0], k = o.las || 'logged'; L().letter = k; H.saveS(); H.note('Letter from Victor Lassiter, County Jail. ' + ({ logged: 'Logged and given to Sgt. Castillo.', kept: 'Kept it, then logged it when asked.', wrote: 'Wrote back. Castillo told the prosecutor.' })[k]);
       const pm = H.pmem('castillo'); pm.t = Math.max(0, Math.min(100, pm.t + ({ logged: 3, kept: -2, wrote: -4 })[k])); H.saveS();
-      H.later(() => H.dialogue(LETTER_END[k], () => {}), 400); if (k === 'logged') H.award(40, 'logged a letter from a defendant'); }, { kicker: 'A LETTER' });
+      H.later(() => H.dialogue(R.LETTER_END[k], () => {}), 400); if (k === 'logged') H.award(40, 'logged a letter from a defendant'); }, { kicker: 'A LETTER' });
   }
   // the end-of-watch teaser: he'll find you next shift
-  const hook = () => { const m = due(); return m ? { k: 'las', w: 8, icon: '🕶️', t: m.k === 'coffee' ? 'A gray sedan has been seen on your beat. The plate is the one from the pawn file.' : m.k === 'photo' ? 'Somebody in a white shirt and dark tie has been asking which car is yours.' : 'The gray sedan again. It keeps turning up wherever you\'re working.' } : letterDue() ? { k: 'las', w: 8, icon: '✉️', t: 'Something came for you from the County Jail. It\'s in your box.' } : null; };
-  return { tick, talk, hook, due, letterDue, MEET };
+  const hook = () => { const m = due(); return m ? { k: 'las', w: 8, icon: R.icon, t: R.teaser(m.k) } : letterDue() ? { k: 'las', w: 8, icon: '\u2709\ufe0f', t: R.letterTeaser } : null; };
+  return { tick, talk, hook, due, letterDue, MEET: R.MEET, id: R.id };
 }

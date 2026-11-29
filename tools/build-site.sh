@@ -20,7 +20,7 @@ done < <(find "$OUT" -name '*.js' -not -path '*/node_modules/*')
 BID=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
 sed -i "s/__BUILD__/$BID/g" "$OUT/academy/index.html" "$OUT/academy/game.js"
 before=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
-for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
+for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2022 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 after=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 # a syntax check of every built module, the same one used before every push

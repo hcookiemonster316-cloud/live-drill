@@ -41,7 +41,7 @@ export const CAST = {
 
 // the campaign: one chapter per district. Steps send you somewhere (a place name, or a regular's id),
 // play a scene there and can ask questions from that district's lessons.
-export const CHAPTERS = [
+const SEDAN = [
   { d: 0, title: 'First Watch', sub: 'Central District · Unit 1–2 · Inspection and Observation', steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [['castillo', 'So you\'re my new cadet. I\'m Sergeant Castillo. I\'ve trained eleven classes, and right now the only thing I know about you is your boots are shined.'], ['castillo', 'That\'s a good start. Out there, people make up their minds about you before you ever say a word. How you stand, where your hands are, whether you look like you know where you\'re going.'], ['castillo', 'Lieutenant Okonkwo runs the watch. Go introduce yourself. And stand up straight, he notices that. So do I.']] },
     { at: 'Patrol HQ', inside: true, goal: 'Check in with Lt. Okonkwo, the watch commander', who: 'okonkwo', say: [['okonkwo', 'Cadet. Have a seat. Actually, no, stand. You\'re going to be standing for thirty years, you might as well get used to it.'], ['okonkwo', 'Before I put you anywhere near the public, I want to know you understand why we patrol in the first place. Not the answer from the brochure. The real one.']], quiz: { les: 0, n: 2 }, after: [['okonkwo', 'Good. Be visible. Get in the way of trouble. And be there when somebody needs a stranger who\'ll actually stop.'], ['okonkwo', 'Go walk downtown and talk to people who don\'t have to talk to you. Head over to Founders Plaza and ask for Delgado. Honestly, he\'ll probably find you first.']] },
@@ -126,7 +126,12 @@ export const CHAPTERS = [
 // Each district has its own side cases, offered by a regular once the main story reaches that point.
 // They are optional, they can be tracked from the Field Journal, and their choices ripple into the main story.
 // req: [district, main-story step reached]. Steps use the same format as the main story.
-export const MAIN_TITLE = 'The Gray Sedan';
+// which of the four main stories this cadet is on (tale.js): only that story's file is fetched
+import { TALE } from './tale.js';
+export const VTALE = TALE === 'sedan' ? null : await import('./tale_' + TALE + '.js').catch(() => null); // a story that fails to load falls back to The Gray Sedan
+export const CHAPTERS = VTALE ? VTALE.CHAPTERS : SEDAN;
+export const MAIN_TITLE = VTALE ? VTALE.TITLE : 'The Gray Sedan';
+if (VTALE) { Object.assign(CAST, VTALE.CAST || {}); for (let i = LORE.length - 1; i >= 0; i--) if ((VTALE.LORE_OUT || ['graysedan', 'lassiter']).indexOf(LORE[i].id) >= 0) LORE.splice(i, 1); (VTALE.LORE || []).forEach((l) => LORE.push(l)); }
 export const SIDE = [
   { id: 'wallet', d: 0, title: 'Finders, Keepers, Reporters', giver: 'dot', req: [0, 1], blurb: 'Dot found a wallet in booth 4 of the Night Owl Diner.',
     offer: [['dot', 'Hon, you got a minute? Somebody left a wallet in booth four. A thick one. I don\'t want to be the one who gets blamed if it comes up short.']],

@@ -20,13 +20,14 @@ export function installStoryCine(X) {
   const S = X.S;
   const C = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
   const seeded = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 10000) / 10000; };
+  const poly = (g, c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
   const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const glow = (g, x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
 
   // ---------- the places: painted once each ----------
   // kind of place from the step's location; every kind has one light (x, y, radius, colour) and two marks on the floor
   const KIND = [[/Dispatch/, 'dispatch'], [/Records|Clerk/, 'records'], [/HQ|Substation/, 'office'], [/Auto|Garage/, 'garage'], [/Motel/, 'motel'], [/Bodega|Pawn|Shop|Jewel/, 'shop'], [/School/, 'school'],
-    [/Marina|Dock|River/, 'marina'], [/Storage|Rail|Yard/, 'yard'], [/Courthouse|Court/, 'court'], [/Jail/, 'jail'], [/Plaza|Justice/, 'plaza']];
+    [/Marina|Dock|River/, 'marina'], [/Storage|Rail|Yard/, 'yard'], [/Fire Station/, 'firehouse'], [/Courthouse|Court of|Clerk/, 'court'], [/Court$|Lane|Row\b|Terrace|Street|Drive|Way\b|Apartments|Circle|Place\b/, 'street'], [/Jail/, 'jail'], [/Plaza|Justice/, 'plaza']];
   const kindOf = (at) => (KIND.find(([re]) => re.test(at || '')) || [0, 'plaza'])[1];
   const SETS = new Map();
   function set(kind, at, tint) {
@@ -54,6 +55,16 @@ export function installStoryCine(X) {
       R(g, '#4b5563', 280, 60, 6, 154); R(g, '#4b5563', 420, 60, 6, 154); R(g, '#6b7280', 276, 130, 154, 6); // the lift
       R(g, '#7f1d1d', 296, 104, 118, 26); R(g, '#991b1b', 314, 92, 72, 14); R(g, '#111827', 304, 128, 18, 10); R(g, '#111827', 390, 128, 18, 10); // a car up on it
       R(g, '#374151', 249, 0, 2, 30); R(g, '#fef3c7', 240, 30, 20, 6); L.x = 250; L.y = 36; L.r = 230; L.col = '255,240,200'; L.a = .4; sign("EARL'S", 52, 30, '#f59e0b', 12);
+    } else if (kind === 'street') { sky('#070b18', '#16203a'); // a residential row at night: porches, one porch light on, a palm, a chain-link gate
+      for (let i = 0; i < 4; i++) { const x = -20 + i * 130, h = 92 + (i % 2) * 14; poly(g, '#1a1f2e', [[x, fl - h], [x + 60, fl - h - 34], [x + 120, fl - h]]); R(g, ['#232a3d', '#29243a', '#1f2a36', '#2a2631'][i], x, fl - h, 120, h);
+        R(g, '#3b3226', x + 14, fl - 30, 92, 4); for (let k = 0; k < 6; k++) R(g, '#4b3f2f', x + 16 + k * 17, fl - 26, 3, 26); // the porch rail
+        R(g, '#121722', x + 48, fl - 58, 24, 58); R(g, i === 1 ? '#f5d08a' : '#0f1420', x + 18, fl - h + 18, 22, 18); R(g, '#0f1420', x + 80, fl - h + 18, 22, 18); }
+      R(g, '#111', 112, fl - 74, 4, 6); L.x = 170; L.y = fl - 64; L.r = 170; L.col = '255,214,150'; L.a = .34; // the porch light on the second house
+      R(g, '#2b2218', 430, 70, 6, fl - 70); for (let k = 0; k < 6; k++) { g.save(); g.translate(433, 72); g.rotate(-1.4 + k * .55); R(g, '#16301f', 0, -3, 40, 6); g.restore(); } // a palm
+      R(g, '#0d121c', 0, fl, W, H - fl); for (let x = 0; x < W; x += 6) R(g, '#3a4150', x, fl - 12, 1, 12); R(g, '#3a4150', 0, fl - 12, W, 1);
+    } else if (kind === 'firehouse') { wall('#2a1414'); // the apparatus bay: a red door rolled up, the truck's grille, a work light
+      R(g, '#7f1d1d', 60, 30, 360, 150); for (let y = 34; y < 70; y += 8) R(g, '#991b1b', 60, y, 360, 4); R(g, '#1a0f0f', 80, 70, 320, 110); R(g, '#b91c1c', 120, 100, 240, 80); R(g, '#e5e7eb', 150, 112, 180, 30);
+      for (let k = 0; k < 9; k++) R(g, '#9ca3af', 156 + k * 20, 116, 8, 22); R(g, '#fbbf24', 132, 150, 22, 12); R(g, '#fbbf24', 326, 150, 22, 12); sign('STATION 3', 196, 24, '#fde68a', 12); L.x = 240; L.y = 40; L.r = 230; L.col = '255,230,190'; L.a = .3;
     } else if (kind === 'motel') { sky('#070b18', '#121a2e');
       R(g, '#1f2533', 0, 70, W, 144); R(g, '#2a3142', 0, 132, W, 4); for (let i = 0; i < 8; i++) { R(g, '#3b2f2a', 20 + i * 58, 84, 24, 46); R(g, '#3b2f2a', 20 + i * 58, 150, 24, 60); sign(String(101 + i), 24 + i * 58, 146, '#9ca3af', 7); sign(String(201 + i), 24 + i * 58, 80, '#9ca3af', 7); }
       for (let x = 0; x < W; x += 8) R(g, '#4b5563', x, 120, 2, 12); R(g, '#4b5563', 0, 118, W, 2); // the railing

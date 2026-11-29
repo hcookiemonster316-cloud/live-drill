@@ -2,11 +2,11 @@
 // your call reports, the ledger pages you found and the quest items you carry all go into one archive. You work the
 // Lassiter file by searching it the way a detective searches old reports: type a word, read the first five hits,
 // notice a new word, search that. Pin the entry that proves an answer. Some questions stay open on purpose.
-import { CHAPTERS } from './story.js';
+import { CHAPTERS, VTALE } from './story.js';
 import { CLUES } from './epicdata.js';
 
 // [id, question, what proves it, the chapter that must be reached first, what the answer sounds like once pinned]
-const QS = [
+const QS0 = [
   ['pawn', 'Whose name was on the ID that pawned the stolen TV?', /V\. Lassiter/, 2, 'Victor Lassiter. The pawn log put his real name on a stolen TV.'],
   ['hide', 'Where did he keep the things he didn\'t want found?', /slip nine|unit 14/i, 2, 'A boat that never leaves the dock, and a storage unit under his company\'s name.'],
   ['runner', 'Who moved the cars for him, and what did he pay?', /fifty bucks a car/i, 3, 'Danny Ortega, fifty dollars a car. Boxes too.'],
@@ -19,6 +19,8 @@ const QS = [
   ['money', 'Where did the 1987 relief money go?', null, 0, '']
 ];
 
+// another main story brings its own file: its title and its questions (tale.js)
+const QS = VTALE && VTALE.CASE ? VTALE.CASE.qs : QS0, CASE_T = VTALE && VTALE.CASE ? VTALE.CASE.title : 'VICTOR LASSITER';
 export function installCasefile(H) {
   const S = H.S, esc = H.esc;
   const F = () => (S.cfile = S.cfile || { pin: {}, q: [], done: 0 });
@@ -62,7 +64,7 @@ export function installCasefile(H) {
     if (q0 != null) lastQ = q0; const f = F(), res = search(lastQ), all = entries().length;
     const qcard = (q) => { const done = f.q.indexOf(q[0]) >= 0, locked = q[2] && !reached(q[3]), openP = !q[2];
       return '<li class="cfQ' + (done ? ' ok' : '') + (locked ? ' lock' : '') + (openP ? ' open' : '') + '"><b>' + esc(q[1]) + '</b>' + (done ? '<span>' + esc(q[4]) + '</span>' : locked ? '<span>Not yet. Keep working the story.</span>' : openP ? '<span>Still open.</span>' : '<span>Search for it, then pin the entry that proves it.</span>') + '</li>'; };
-    H.openModal('<div class="sceneHead"><b>THE CASE FILE · VICTOR LASSITER</b><h2>' + f.q.length + ' of ' + QS.filter((x) => x[2]).length + ' answered</h2><p>Everything you\'ve seen and heard on duty is in here: ' + all + ' entries. Type a word. Only the first five hits show, earliest first, so narrow it down.</p></div>' +
+    H.openModal('<div class="sceneHead"><b>THE CASE FILE · ' + esc(CASE_T) + '</b><h2>' + f.q.length + ' of ' + QS.filter((x) => x[2]).length + ' answered</h2><p>Everything you\'ve seen and heard on duty is in here: ' + all + ' entries. Type a word. Only the first five hits show, earliest first, so narrow it down.</p></div>' +
       '<ol class="cfQs">' + QS.map(qcard).join('') + '</ol>' +
       '<form class="cfSearch" id="cfForm"><input id="cfIn" type="search" autocomplete="off" placeholder="Search your notes, radio log and reports" value="' + esc(lastQ) + '"><button type="submit">Search</button></form>' +
       (lastQ ? '<p class="cfCount">' + res.n + ' ' + (res.n === 1 ? 'entry' : 'entries') + (res.n > 5 ? ', showing the first five' : '') + '</p>' : '') +

@@ -279,7 +279,7 @@ export function installConduct(H) {
   function hasCheckpoint() { try { return !!localStorage.getItem(CKPT); } catch (e) { return false; } }
   function keepLearning(into) { KEEP.forEach((k) => { if (S[k] != null) into[k] = S[k]; }); return into; }
   function reload() { let ck = null; try { ck = JSON.parse(localStorage.getItem(CKPT) || 'null'); } catch (e) {} if (!ck) return newCadet(); H.writeSave(keepLearning(ck)); location.reload(); }
-  function newCadet() { const fresh = keepLearning({}); fresh.past = S.past || []; try { localStorage.removeItem(CKPT); } catch (e) {} H.writeSave(fresh); location.reload(); }
+  function newCadet() { const fresh = keepLearning({}); fresh.past = S.past || []; fresh.tale = ''; /* starting over rolls a story (tale.js) */ try { localStorage.removeItem(CKPT); } catch (e) {} H.writeSave(fresh); location.reload(); }
   // end of a shift: debuffs count down, and a clean shift with no new wrongs earns standing back slowly
   function endWatch() { const k = C(); k.debuffs.forEach((d) => { d.left = (d.left || 1) - 1; }); const wrong = k.pending.some((p) => p.sh === shiftNo()); if (!wrong) bump(2); H.saveS(); return wrong; }
   // the file, as the journal shows it

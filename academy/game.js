@@ -34,7 +34,8 @@ import { DISTRICTS, NPCS, LANDMARKS, CALLS, OBSERVE, SHIFTS, SHIFT_MIN, PHONETIC
 import * as L from './learn.js';
 import { startNet } from './net.js';
 import { peopleFor } from './npcgen.js';
-import { WORLD, LORE, CAST, CHAPTERS, SIDE, MAIN_TITLE } from './story.js';
+import { WORLD, LORE, CAST, CHAPTERS, SIDE, MAIN_TITLE, VTALE } from './story.js';
+import { TALE, TALES as STORIES, taleInfo, markDone, doneTales } from './tale.js';
 import { SIDE2, SIDE_CAST, LORE2 } from './sidequests.js';
 import { SAGAS, SAGA_CAST, SAGA_LORE, QITEMS, MAIN_ADDS } from './sagas.js';
 import { TALES, TALE_CAST, TALE_ITEMS, TALE_LORE, TALE_MEMORY, NOTES, DISTRICT_VOICE, RECAST } from './tales.js';
@@ -86,6 +87,9 @@ for (const id in EXPAND) { const q = SIDE.find((x) => x.id === id); if (!q || q.
   q.steps = e.steps.map((st) => { if (st.o == null) return st; const b = orig[st.o]; if (!b) return null; const { o, pre, add, ...rest } = st; return Object.assign(b, rest, { say: (pre || []).concat(rest.say || b.say || [], add || []) }); }).filter(Boolean); q.expanded = 1; }
 for (const k in EXP_MEMORY) TALE_MEMORY[k] = (TALE_MEMORY[k] || []).concat(EXP_MEMORY[k]);
 for (const k in MEMORY3) TALE_MEMORY[k] = (TALE_MEMORY[k] || []).concat(MEMORY3[k]); // the last thirty regulars remember their stories
+// another main story (tale.js): what the regulars say about the Gray Sedan case ('main:' lines) is that story's; the
+// chosen story brings its own, and its words for the things side cases mention (the gray sedan becomes its clue)
+if (VTALE) { for (const k in TALE_MEMORY) TALE_MEMORY[k] = TALE_MEMORY[k].filter((m) => !/^main:/.test(m[0])); for (const k in VTALE.MEMORY || {}) TALE_MEMORY[k] = (VTALE.MEMORY[k] || []).concat(TALE_MEMORY[k] || []); }
 // the side cases outside Central belong to that district's sergeant, in person too (Castillo is your training officer;
 // she stays in the main story, the sagas and her own stories)
 (() => { const sw = (L, to, nm) => (L || []).forEach((l) => { if (!Array.isArray(l)) return; if (l[0] === 'choice') return l[1].forEach((o) => sw(o.reply, to, nm)); if (l[0] === 'castillo') { l[0] = to; if (typeof l[1] === 'string') l[1] = l[1].replace(/Sgt\. Castillo|Castillo/g, nm); } });
@@ -98,6 +102,13 @@ for (const k in MEMORY3) TALE_MEMORY[k] = (TALE_MEMORY[k] || []).concat(MEMORY3[
 MAIN_ADDS.forEach((m) => { for (const ch of CHAPTERS) { const st = ch.steps.find((x) => x.goal === m.goal); if (!st) continue; if (m.add) st.say = m.pre ? m.add.concat(st.say || []) : (st.say || []).concat(m.add); if (m.give) st.give = m.give; if (m.take) st.take = m.take; if (m.twist) st.twist = m.twist; break; } }); LORE2.forEach((e) => { if (!LORE.some((o) => o.id === e.id)) LORE.push(e); }); LORE_PLACES.concat(LORE_PEOPLE).forEach((e) => { if (!LORE.some((o) => o.id === e.id || o.when === e.when)) LORE.push(e); });
 // the rebuilt main story: new scenes play before the step they lead into (see mainx.js)
 for (const k in MAIN_PRE) { const j = k.indexOf('|'), ch = CHAPTERS.find((c) => c.d === +k.slice(0, j)), st = ch && ch.steps.find((x) => x.goal === k.slice(j + 1)); if (st && MAIN_PRE[k].length) st.pre = MAIN_PRE[k]; }
+// the chosen story reaches into the side cases (tale.js): its own side cases join, the ones that only make sense in
+// another story step aside, the clues side cases hand over become this story's clues, and a case can be rewritten
+if (VTALE) { const KEEPK = { id: 1, set: 1, if: 1, unless: 1, onlyIf: 1, skipIf: 1, who: 1, giver: 1, at: 1, npc: 1, give: 1, take: 1, need: 1, k: 1 }, sw = VTALE.SWAP || [];
+  const fix = (x) => { if (typeof x === 'string') return sw.reduce((a, [re, to]) => a.replace(re, to), x); if (Array.isArray(x)) { for (let n = 0; n < x.length; n++) x[n] = fix(x[n]); return x; } if (x && typeof x === 'object' && !(x instanceof RegExp)) { for (const k in x) if (!KEEPK[k] && typeof x[k] !== 'function') x[k] = fix(x[k]); } return x; };
+  for (let n = SIDE.length - 1; n >= 0; n--) if ((VTALE.HIDE || []).indexOf(SIDE[n].id) >= 0) SIDE.splice(n, 1);
+  (VTALE.SIDE || []).forEach((q) => { if (!SIDE.some((o) => o.id === q.id)) SIDE.push(q); }); if (sw.length) SIDE.forEach(fix);
+  for (const id in VTALE.PATCH || {}) { const q = SIDE.find((o) => o.id === id); if (q) try { VTALE.PATCH[id](q); } catch (e) {} } }
 import { DCAST, DPEOPLE, DINTRO, dcast, sergeantOf, officerOf } from './districts.js';
 import { EXPAND, EXP_CAST, EXP_MEMORY } from './sidex.js';
 import { MAIN_PRE, MAIN_CAST } from './mainx.js';
@@ -1029,9 +1040,9 @@ const CAR = installCareers({ S, esc: (x) => esc(x), saveS: () => saveS(), banner
 const placeName = (r) => (r.lot && (r.lot.name || (LANDMARKS[r.lot.kind] || {}).name)) || 'the corner';
 // Lassiter in person (Step F): his own scenes on your beat, the same face in every district
 let STREET_T0 = Date.now();
-const LAS = installLassiter({ S, steps: (d) => CHAPTERS[d].steps.length, alive: (r) => regs.includes(r), free: () => streetFree(), onStreetFor: () => Date.now() - STREET_T0, shiftNo: () => MEM.shiftNo, saveS: () => saveS(),
+const LAS = installLassiter({ S, rival: VTALE && VTALE.RIVAL, steps: (d) => CHAPTERS[d].steps.length, alive: (r) => regs.includes(r), free: () => streetFree(), onStreetFor: () => Date.now() - STREET_T0, shiftNo: () => MEM.shiftNo, saveS: () => saveS(),
   place: (n) => { if (!W) return null; const ls = W.lots.filter((l) => l.door && Math.hypot(l.door[0] - P.x, l.door[1] - P.y) > 5).sort((a, b) => Math.hypot(a.door[0] - P.x, a.door[1] - P.y) - Math.hypot(b.door[0] - P.x, b.door[1] - P.y)).slice(0, 4); if (!ls.length) return null; const k = regs.length; putOutside(n, ls[(Math.random() * ls.length) | 0]); const r = regs[k]; if (!r) return null; const o = regO(r); o.wave = false; folkWarm(o, r._key);
-    if (n.las !== 'photo') { const rx = Math.floor(r.x), ry = Math.floor(r.y); let best = null; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = rx + dx, y = ry + dy, tt = W.at(x, y), d = Math.abs(dx) + Math.abs(dy); if (d < 1 || (tt !== T.ROAD && tt !== T.LOT) || W.blocked.has(y * N + x) || regs.some((q) => Math.floor(q.x) === x && Math.floor(q.y) === y)) continue; const sc = d + (tt === T.ROAD ? 0 : .5); if (!best || sc < best.sc) best = { x, y, sc, dir: W.at(x + 1, y) === tt && W.at(x - 1, y) === tt ? 0 : 1 }; }
+    if (n.las !== 'photo' && !n.nocar) { const rx = Math.floor(r.x), ry = Math.floor(r.y); let best = null; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = rx + dx, y = ry + dy, tt = W.at(x, y), d = Math.abs(dx) + Math.abs(dy); if (d < 1 || (tt !== T.ROAD && tt !== T.LOT) || W.blocked.has(y * N + x) || regs.some((q) => Math.floor(q.x) === x && Math.floor(q.y) === y)) continue; const sc = d + (tt === T.ROAD ? 0 : .5); if (!best || sc < best.sc) best = { x, y, sc, dir: W.at(x + 1, y) === tt && W.at(x - 1, y) === tt ? 0 : 1 }; }
       if (best) { r.car = { x: best.x + .5, y: best.y + .5, dir: best.dir }; W.blocked.add(best.y * N + best.x); } } // his gray sedan, parked legally, engine running
     return r; },
   drop: (r) => { W.blocked.delete(Math.floor(r.y) * N + Math.floor(r.x)); if (r.car) W.blocked.delete(Math.floor(r.car.y) * N + Math.floor(r.car.x)); regs = regs.filter((x) => x !== r); },
@@ -1464,7 +1475,7 @@ function exitBuilding() {
 
 // ---------- story campaign ----------
 // one chapter per district; each step is a place to go and a scene that plays there, inside the world
-S.story = S.story || {}; S.lore = S.lore || {}; S.found = S.found || {}; S.disc = S.disc || {}; S.explored = S.explored || {}; S.mile = S.mile || {}; S.items = S.items || {}; S.npc = S.npc || {};
+if (S.tale !== (VTALE || TALE === 'sedan' ? TALE : 'sedan')) S.tale = VTALE || TALE === 'sedan' ? TALE : 'sedan'; /* which main story (tale.js) */ S.story = S.story || {}; S.lore = S.lore || {}; S.found = S.found || {}; S.disc = S.disc || {}; S.explored = S.explored || {}; S.mile = S.mile || {}; S.items = S.items || {}; S.npc = S.npc || {};
 const chap = () => CHAPTERS.find((c) => c.d === W.did);
 // side cases: S.side[id] is the step reached (absent = not taken yet); S.track is the case shown on the HUD
 S.side = S.side || {}; S.track = S.track || 'main';
@@ -2029,10 +2040,14 @@ function playStepQ(st, A, c, idx, byPhone, drop) {
   dialogue(seq, (r) => { if (r && r.n) award(r.right * 20, 'story'); if (r && r.halted) { storyBusy = false; paused = false; storyCool = 4; return; } finish(); }, { focus: tg ? [tg.x, tg.y] : [P.x, P.y], kicker: (A.side ? (c.saga ? 'STORY ARC · ' : c.sig ? 'SIGNATURE CASE · ' : 'SIDE CASE · ') : '') + c.title.toUpperCase() + partOf(A), voiced: !A.side });
 }
 function chapterDone(c) { SC.finale(c, () => EP.ending(c, () => chapterDone2(c))); } // the close of the chapter, then Castillo's question
+// the last chapter: which ending you earned, and how many of the city's stories you've finished ("Story 1 of ?": the
+// others are only found by playing again)
+function storyCount() { const done = markDone(TALE), en = VTALE && VTALE.ENDING ? VTALE.ENDING(S.flags || {}) : null;
+  return (en ? '<p class="chEndT"><b>Ending · ' + esc(en.title) + '</b> ' + esc(en.text) + '</p>' : '') + '<p class="chTale"><b>Story ' + done.length + ' of ' + (done.length >= STORIES.length ? STORIES.length : '?') + '</b> · ' + esc(MAIN_TITLE) + '. ' + (done.length >= STORIES.length ? 'You\'ve worked every case Port Meridian has.' : 'This city has other cases. A new cadet, or New Game+, may find one.') + '</p>'; }
 function chapterDone2(c) { { const e = EMO['main' + c.d]; if (e) S.lastEmo = e; }
   const rw = c.steps[c.steps.length - 1].reward || {}; S.lore['ch' + c.d] = 1; saveS();
   openModal('<div class="chEnd"><span class="chKick">Chapter ' + (c.d + 1) + ' complete</span><h2>' + esc(c.title) + '</h2><p>' + esc(c.sub) + '</p><div class="chStamp">CASE NOTES FILED</div>' +
-    '<p class="chNext">' + (c.d < 4 ? 'Next: Chapter ' + (c.d + 2) + ', ' + esc(CHAPTERS[c.d + 1].title) + '. It opens when ' + esc(DISTRICTS[c.d + 1].name) + ' does.' : 'The story is complete. Port Meridian is yours to keep patrolling.') + '</p><p class="chLore">New entries in your Field Journal · +1 skill point</p></div><div class="qAct"><button type="button" id="mDone">Back to patrol</button></div>');
+    '<p class="chNext">' + (c.d < 4 ? 'Next: Chapter ' + (c.d + 2) + ', ' + esc(CHAPTERS[c.d + 1].title) + '. It opens when ' + esc(DISTRICTS[c.d + 1].name) + ' does.' : 'The story is complete. Port Meridian is yours to keep patrolling.') + '</p>' + (c.d === 4 ? storyCount() : '') + '<p class="chLore">New entries in your Field Journal · +1 skill point</p></div><div class="qAct"><button type="button" id="mDone">Back to patrol</button></div>');
   good(); music.sting('done'); setTimeout(() => beep(1047, .3, 'triangle', .05), 200);
   $('mDone').onclick = () => { closeModal(); if (rw.rp) award(rw.rp, 'chapter complete'); if (rw.loot) queueLoot('Chapter ' + (c.d + 1) + ': ' + c.title, 1, rw.loot); if (c.d === 4 && !S.graduated) setTimeout(() => EP.graduation(), 1500); };
 }
@@ -2079,7 +2094,7 @@ function journal() {
     const rc = (id) => { const q = sideQ(id); return q && RECAP.canPlay(q, true) ? '<button type="button" class="jRecap" data-rc="' + id + '">▶ Story so far</button>' : ''; };
     body = '<div class="jSec"><b>Main storyline · ' + esc(MAIN_TITLE) + '</b>' + tr('main') + '</div>' + body + '<div class="jSec"><b>Side cases · ' + SIDE.filter(sideClosed).length + '/' + SIDE.length + ' closed</b></div>' + DISTRICTS.map((D) => { const qs = SIDE.filter((q) => q.d === D.id), live = qs.filter(sideLive).length, av = qs.filter((q) => sideOpen(q) && S.side[q.id] == null).length; return '<details class="jDist"' + (D.id === W.did || live ? ' open' : '') + '><summary><i style="background:' + D.color + '"></i><b>' + esc(D.name) + '</b><span>' + qs.filter(sideClosed).length + '/' + qs.length + ' closed' + (live ? ' · ' + live + ' active' : '') + (av ? ' · <em>' + av + ' new</em>' : '') + '</span></summary>' + qs.map((q) => {
       const open = sideOpen(q), st = S.side[q.id], done = sideClosed(q), live = sideLive(q), giver = NPCS.find((n) => n.id === q.giver) || TEMP[q.giver] || CAST[q.giver] || {};
-      return '<div class="jCh side' + (done ? ' done' : '') + (open ? '' : ' locked') + '"><div class="jChH"><span>' + esc(DISTRICTS[q.d].name) + (emoOf(q) && (open || st != null) ? ' <em class="jEmo e_' + emoOf(q) + '">' + EMO_LABEL[emoOf(q)] + '</em>' : '') + '</span><b>' + (open || st != null ? esc(q.title) : '🔒 Not yet') + '</b><small>' + (open || st != null ? esc(q.blurb) : 'Keep going with the main story in ' + esc(DISTRICTS[q.d].name) + '.') + '</small></div>' +
+      return '<div class="jCh side' + (done ? ' done' : '') + (open ? '' : ' locked') + '"><div class="jChH"><span>' + esc(DISTRICTS[q.d].name) + /* no mood badge: you find out what kind of case it is by playing it (owner's call, 2026-11-28) */ '' + '</span><b>' + (open || st != null ? esc(q.title) : '🔒 Not yet') + '</b><small>' + (open || st != null ? esc(q.blurb) : 'Keep going with the main story in ' + esc(DISTRICTS[q.d].name) + '.') + '</small></div>' +
         (live ? '<div class="jSteps">' + q.steps.map((x, k) => '<i class="' + (k < st ? 'ok' : k === st ? 'cur' : '') + '"></i>').join('') + '</div><p>Now: ' + esc(q.steps[st].goal) + '</p>' + tr(q.id) + rc(q.id) : done ? '<p>Case closed.</p>' + rc(q.id) : open ? '<p>Find ' + esc(giver.icon || '') + ' ' + esc(giver.name || 'someone') + (q.giverAt ? ' at ' + esc(q.giverAt) : '') + ' in ' + esc(DISTRICTS[q.d].name) + '. Look for the blue <b>!</b></p>' : q.friend ? '<p>Become friends with ' + esc(giver.name || 'them') + ' to hear this story.</p>' : q.act ? '<p>Continues after the previous part of the Paper Trail.</p>' : '') + '</div>';
     }).join('') + '</details>'; }).join('');
   }
