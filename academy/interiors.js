@@ -578,7 +578,7 @@ export const STAFF_LINES = (k) => (STAFF[k] || STAFF.office)[1];
 const FURN = 'LkdhjTcsFXBprxCSbPeuVJRaMKEAZGHINOQYgltqwyz=%^&~fmWo[{n';
 const ORIENT = new Set('LkdhjcsFXBprbeuVJRaMKGHINQYgqwz=^mW[{'); // pieces with a long side or a front
 // static pieces become cached pixel art (drawn once); the animated ones (screens, a TV, lights, a steaming pot) stay live
-const LIVE = new Set('kVQg~fEAqC');
+const LIVE = new Set('kVQg~fEAq');
 const SOFT = 'hjS';
 const WALLS = '#123456789vU';
 // ---------- building an interior as a small map ----------
@@ -590,6 +590,8 @@ const ISTYLE = { civic: { wall: ['#3d4f7a', '#6b5b4e', '#4b5d73'], floor: ['marb
   industrial: { wall: ['#57534e', '#78716c', '#44403c'], floor: ['concrete', 'lino', 'wood'], rug: ['#a16207', '#3f3f46', '#7c2d12'], extra: 'xHx' },
   residential: { wall: ['#b0703f', '#8a8a5c', '#7b8794'], floor: ['wood', 'carpet', 'lino'], rug: ['#166534', '#9a3412', '#1d4ed8'], extra: 'PnP' } };
 const SWAPFLOOR = new Set(['tile', 'lino', 'carpet', 'marble', 'wood']); // a gym keeps its concrete and a diner its checkerboard
+// walls in the art guide's register: the colour stays, the shout goes (pulled about halfway to a warm grey of the same brightness)
+const muteWall = (h) => { const p = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), L = .299 * p[0] + .587 * p[1] + .114 * p[2], gr = [L * 1.04, L, L * .93]; return '#' + p.map((v, i) => Math.max(0, Math.min(255, Math.round(v + (gr[i] - v) * .48))).toString(16).padStart(2, '0')).join(''); };
 const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 export function variantOf(lot, outW) { return Math.abs(((lot.ox || lot.x || 0) * 7 + (lot.oy || lot.y || 0) * 13 + ((outW && outW.did) || 0) * 3)) % 5; }
 export function buildInterior(lot, outW, idx) {
@@ -597,7 +599,7 @@ export function buildInterior(lot, outW, idx) {
   const rows = vi === 1 || vi === 3 ? pl.plan.map((r) => [...r].reverse().join('')) : pl.plan, h = rows.length, w = rows[0].length; // mirrored on variations 1 and 3
   const ox = Math.floor((N - w) / 2), oy = Math.floor((N - h) / 2);
   const g = new Uint8Array(N * N), at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : g[y * N + x]), set = (x, y, v) => { if (x >= 0 && y >= 0 && x < N && y < N) g[y * N + x] = v; };
-  const I = { inside: true, key, kind: lot.kind, name: lot.name || pl.name, blurb: pl.blurb, did: outW.did, D: outW.D, g, at, set, buildings: [], props: [], lots: [], lights: [], parking: [], walk: [], quiet: [], gates: [], secrets: [], staff: [], visitors: [], citz: [], infos: [], obs: [], caches: [], river: false, blocked: new Set(), floor: sv >= 0 && SWAPFLOOR.has(pl.floor) ? st.floor[sv] : pl.floor, floor2: pl.floor2 || pl.floor, rug: sv >= 0 ? st.rug[sv] : pl.rug || '#334155', wallCol: sv >= 0 ? mixHex(pl.wall, st.wall[sv], .55) : pl.wall, variant: vi, w, h, ox, oy, mat: {} };
+  const I = { inside: true, key, kind: lot.kind, name: lot.name || pl.name, blurb: pl.blurb, did: outW.did, D: outW.D, g, at, set, buildings: [], props: [], lots: [], lights: [], parking: [], walk: [], quiet: [], gates: [], secrets: [], staff: [], visitors: [], citz: [], infos: [], obs: [], caches: [], river: false, blocked: new Set(), floor: sv >= 0 && SWAPFLOOR.has(pl.floor) ? st.floor[sv] : pl.floor, floor2: pl.floor2 || pl.floor, rug: sv >= 0 ? st.rug[sv] : pl.rug || '#334155', wallCol: muteWall(sv >= 0 ? mixHex(pl.wall, st.wall[sv], .55) : pl.wall), variant: vi, w, h, ox, oy, mat: {} };
   const ch = (c, r) => (r < 0 || c < 0 || r >= h || c >= w ? ' ' : rows[r][c]);
   const isWall = (c, r) => WALLS.indexOf(ch(c, r)) >= 0;
   const kits = (STAFF[key] || STAFF.office)[0];
@@ -637,6 +639,12 @@ export function buildInterior(lot, outW, idx) {
       const tbl = (dx, dy) => /[TdktJ]/.test(kindAt(x + dx, y + dy));
       q.ax = ax && ay ? (q.k === 'R' ? 'xy' : 'x') : ay ? 'y' : ax ? 'x' : (q.k === 'h' || q.k === 'j') ? (tbl(-1, 0) || tbl(1, 0) ? 'y' : 'x') : wallX && !wallY ? 'y' : 'x';
       if ('bphje'.indexOf(q.k) >= 0 && ((q.ax === 'x' && tbl(0, -1)) || (q.ax === 'y' && tbl(-1, 0)))) q.fl = 1; /* a seat faces its table: its back goes to the other side */ }); }
+  // pieces that depend on the room: a shelf in a shop sells things, a shelf anywhere else holds supplies; the tower's doors are elevators
+  { const SHOP = new Set(['store', 'gas', 'truckstop', 'pawn', 'marina', 'pizza', 'cafe', 'salon', 'barber']); I.props.forEach((q) => { if (q.t !== 'furn') return; if (q.k === 's' && !SHOP.has(key)) q.v = key === 'books' || key === 'library' ? 'books' : 'supply'; if (q.k === 'U' && (key === 'tower' || key === 'office')) q.v = 'elev'; }); }
+  // the runs (interior overhaul): bits 1 +x, 2 +y, 4 -x, 8 -y for neighbours of the same run; walls join walls, cell bars join bars and walls, and know where their doorway is
+  { const kindAt = (x, y) => ch(x - ox, y - oy), isW = (c) => WALLS.indexOf(c) >= 0, DIRS = [[1, 0, 1], [0, 1, 2], [-1, 0, 4], [0, -1, 8]];
+    I.props.forEach((q) => { if (q.t !== 'furn' || q.k === 'door' || q.k === 'beam' || q.k === 'detail') return; const x = Math.floor(q.x), y = Math.floor(q.y), k0 = kindAt(x, y); let nb = 0, dr = 0;
+      DIRS.forEach(([dx, dy, bit]) => { const c = kindAt(x + dx, y + dy); if (q.wall ? isW(c) : q.k === 'C' ? (c === 'C' || isW(c)) : c === k0) nb |= bit; if (q.k === 'C' && c === '_') dr |= bit; }); q.nb = nb; q.dr = dr; }); }
   // small life: a coffee maker steaming on the first counter, and light through the doorway with dust drifting in it
   { const cn = I.props.find((q) => q.k === 'c' || q.k === 'q'); if (cn) cn.life = 'coffee';
     if (I.door) I.props.push({ t: 'furn', k: 'beam', x: I.door[0], y: I.door[1] - 1.2, block: false }); }
@@ -674,7 +682,7 @@ const FLOORS = { tile: ['#d9dde3', '#cfd4db'], carpet: ['#4b5d7a', '#46577a'], l
 function drawFloor(I) {
   const pad = 80, x0 = I.ox - 1, y0 = I.oy - 1, x1 = I.ox + I.w, y1 = I.oy + I.h;
   const [c, g] = hiCanvas((x1 - x0 + y1 - y0 + 2) * TW / 2 + pad * 2, (x1 - x0 + y1 - y0 + 2) * TH / 2 + pad * 2, GRES), ox = -(x0 - y1 - 1) * TW / 2 + pad, oy = -(x0 + y0) * TH / 2 + pad;
-  const RB = []; // rug border segments
+  const RB = [], RT = []; // rug border segments (the outer edges) and the rug's tiles
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const v = I.at(x, y); if (!v) continue;
     const [sx, sy] = iso(x, y); const X = sx + ox, Y = sy + oy, m = I.mat[y * N + x] || 1;
@@ -689,16 +697,20 @@ function drawFloor(I) {
       g.save(); g.translate(X, Y + TH / 2); g.scale(1.04, 1.04); g.beginPath(); g.moveTo(0, -TH / 2); g.lineTo(TW / 2, 0); g.lineTo(0, TH / 2); g.lineTo(-TW / 2, 0); g.closePath(); g.fillStyle = I.rug; g.fill(); g.restore(); /* full squares that overlap a hair: a rug is one piece, no floor showing between its tiles */
       const edge = (dx, dy) => (I.mat[(y + dy) * N + x + dx] !== 3);
       // the border: full-length lines set a few units in from the rug's outer edge, so neighbouring tiles join into one line
-      const o = 3; /* collected and stroked after every tile, so the next tile's rug can't cover the join */
-      if (edge(0, -1)) RB.push([X, Y + o, X + TW / 2, Y + TH / 2 + o]); if (edge(1, 0)) RB.push([X + TW / 2, Y + TH / 2 - o, X, Y + TH - o]);
-      if (edge(0, 1)) RB.push([X, Y + TH - o, X - TW / 2, Y + TH / 2 - o]); if (edge(-1, 0)) RB.push([X - TW / 2, Y + TH / 2 + o, X, Y + o]);
+      RT.push([X, Y]); /* the rug's own outline: the border is set in from it by clipping, so its corners meet exactly */
+      if (edge(0, -1)) RB.push([X, Y, X + TW / 2, Y + TH / 2]); if (edge(1, 0)) RB.push([X + TW / 2, Y + TH / 2, X, Y + TH]);
+      if (edge(0, 1)) RB.push([X, Y + TH, X - TW / 2, Y + TH / 2]); if (edge(-1, 0)) RB.push([X - TW / 2, Y + TH / 2, X, Y]);
     }
     // soft contact shadow along walls
     if (I.at(x, y - 1) === T.BLDG) { g.fillStyle = 'rgba(0,0,0,.10)'; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + TW / 2, Y + TH / 2); g.lineTo(X + TW / 2 - 8, Y + TH / 2 + 4); g.lineTo(X - 8, Y + 4); g.closePath(); g.fill(); }
     if (I.at(x - 1, y) === T.BLDG) { g.fillStyle = 'rgba(0,0,0,.10)'; g.beginPath(); g.moveTo(X, Y); g.lineTo(X - TW / 2, Y + TH / 2); g.lineTo(X - TW / 2 + 8, Y + TH / 2 + 4); g.lineTo(X + 8, Y + 4); g.closePath(); g.fill(); }
   }
-  if (RB.length) { g.strokeStyle = 'rgba(245,184,0,.6)'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); RB.forEach(([a, b, c2, d]) => { g.moveTo(a, b); g.lineTo(c2, d); }); g.stroke(); }
-  for (let y = I.oy + 2; y < I.oy + I.h - 1; y += 4) for (let x = I.ox + 2; x < I.ox + I.w - 1; x += 4) { const [sx, sy] = iso(x, y); const gr = g.createRadialGradient(sx + ox, sy + oy + TH / 2, 0, sx + ox, sy + oy + TH / 2, 90); gr.addColorStop(0, 'rgba(255,240,200,.16)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(sx + ox - 90, sy + oy - 74, 180, 180); }
+  if (RB.length) { g.save(); g.beginPath(); RT.forEach(([X, Y]) => { g.moveTo(X, Y); g.lineTo(X + TW / 2, Y + TH / 2); g.lineTo(X, Y + TH); g.lineTo(X - TW / 2, Y + TH / 2); g.closePath(); }); g.clip(); g.lineCap = 'square';
+    const edges = () => { g.beginPath(); RB.forEach(([a, b, c2, d]) => { g.moveTo(a, b); g.lineTo(c2, d); }); }; edges(); g.strokeStyle = 'rgba(212,165,55,.75)'; g.lineWidth = 11; g.stroke(); edges(); g.strokeStyle = I.rug; g.lineWidth = 8; g.stroke(); g.restore(); } // a gold line set evenly inside the rug's edge
+  { const win = I.props.filter((q) => q.wall && q.deco === 1 && q.face); let kx = I.ox + I.w / 2, ky = I.oy + I.h / 2; if (win.length) { kx = win.reduce((a, q) => a + q.x, 0) / win.length + (win[0].face === 'x' ? 2.5 : 0); ky = win.reduce((a, q) => a + q.y, 0) / win.length + (win[0].face === 'y' ? 2.5 : 0); }
+    const [kx0, ky0] = iso(kx, ky), R = Math.max(I.w, I.h) * TW * .42, cx = kx0 + ox, cy = ky0 + oy + TH / 2; // the one light (art guide): the windows, else the middle of the room
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R); gr.addColorStop(0, 'rgba(255,238,205,.2)'); gr.addColorStop(.55, 'rgba(255,238,205,.05)'); gr.addColorStop(1, 'rgba(255,238,205,0)'); g.fillStyle = gr; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+    const vg = g.createRadialGradient(cx, cy, R * .35, cx, cy, R * 1.25); vg.addColorStop(0, 'rgba(8,10,18,0)'); vg.addColorStop(1, 'rgba(8,10,18,.26)'); g.fillStyle = vg; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
   return { canvas: c, ox, oy };
 }
 const sh = (hex, f) => { if (hex[0] !== '#') return hex; const n = parseInt(hex.slice(1), 16); const r = Math.min(255, Math.round((n >> 16) * f)), gg = Math.min(255, Math.round(((n >> 8) & 255) * f)), b = Math.min(255, Math.round((n & 255) * f)); return 'rgb(' + r + ',' + gg + ',' + b + ')'; };
@@ -772,30 +784,95 @@ export function drawFurn(g, p, sx, sy, t, wallCol) {
   const smoothOff = (c, x, y) => { const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(c, x, y, c.lw, c.lh); g.imageSmoothingEnabled = sm; };
   if ((p.k === 'wall' || p.k === 'v' || p.k === 'U') && p.deco !== 5 && typeof document !== 'undefined') { // walls on the same pixel grid as the furniture (one world unit a pixel), drawn once per kind;
     // no ink outline, so a run of wall tiles still reads as one wall with no seams
-    const wk = p.k + '|' + (p.h || 58) + '|' + p.deco + '|' + (p.face || '') + '|' + (wallCol || ''); let c = WPX.get(wk);
+    const wk = p.k + '|' + (p.h || 58) + '|' + p.deco + '|' + (p.face || '') + '|' + (wallCol || '') + '|' + (p.h === 34 && !p.deco ? p.nb || 0 : '') + (p.v || ''); let c = WPX.get(wk);
     if (!c) { if (WPX.size > 400) WPX.clear(); const [cv, cg] = hiCanvas(80, 120, 1); furnShape(cg, p, 40, 108, 0, wallCol); c = trimSprite(cv); c.lw = c.width; c.lh = c.height; WPX.set(wk, c); }
     smoothOff(c, sx - 40 + c.ox, sy - 108 + c.oy); return; }
   if ((LIVE.has(p.k) || p.life || p.k === 'wall') && typeof document !== 'undefined') { /* (a wall here has animated decor: no outline, so it stays seamless) */ // animated pieces: pixel art too, redrawn at most ten times a second (their animations step slower than that)
     const key = p.k + '|' + (p.seed || 0) + '|' + (p.ax || 'x') + (p.fl ? 'f' : '') + '|' + (p.life || '') + '|' + (wallCol || ''), fr = Math.floor(t / 100); let e = LPX.get(key);
-    if (!e || e.fr !== fr) { e = { fr, c: pixLive((bg) => furnTurned(bg, p, 60, 130, t, wallCol), e && e.c, p.k === 'wall') }; if (LPX.size > 200) LPX.clear(); LPX.set(key, e); }
+    if (!e || e.fr !== fr) { e = { fr, c: pixLive((bg) => furnTurned(bg, p, 60, 130, t, wallCol, true), e && e.c, p.k === 'wall') }; { const jo = joinOf(p); if (jo) { const lg = e.c.getContext('2d'); lg.save(); lg.globalCompositeOperation = 'destination-in'; lg.fillStyle = '#000'; clipRun(lg, 60, 130, jo, true); lg.restore(); } } /* a run that animates is trimmed in place too */ if (LPX.size > 200) LPX.clear(); LPX.set(key, e); }
     smoothOff(e.c, sx - 60, sy - 130); return; }
   if (p.k === 'wall' || p.k === 'v' || p.k === 'U' || p.k === 'door' || LIVE.has(p.k) || p.life || typeof document === 'undefined') return furnTurned(g, p, sx, sy, t, wallCol);
   // pixel art, drawn once per piece, seed and direction (it was every frame as shapes)
-  const key = p.k + '|' + (p.seed || 0) + '|' + (p.ax || 'x') + (p.fl ? 'f' : ''); let c = FPX.get(key);
-  if (!c) { if (FPX.size > 600) FPX.clear(); c = pixArt((bg) => furnTurned(bg, p, 60, 130, 0, wallCol)); FPX.set(key, c); }
+  const key = p.k + '|' + (p.seed || 0) + '|' + (p.ax || 'x') + (p.fl ? 'f' : '') + '|' + (p.nb || 0) + '.' + (p.dr || 0) + (p.v || ''); let c = FPX.get(key);
+  if (!c) { if (FPX.size > 600) FPX.clear(); c = trimRun(pixArt((bg) => furnTurned(bg, p, 60, 130, 0, wallCol, true)), p); FPX.set(key, c); }
   if (c.width > 1) { const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(c, sx - 60 + c.x0, sy - 130 + c.y0, c.lw, c.lh); g.imageSmoothingEnabled = sm; }
 }
 // a piece in its direction: along x as drawn, along y mirrored (light kept upper left), a rail corner both ways
-function furnTurned(g, p, sx, sy, t, wallCol) {
+const JOIN = { c: [.42, 22], q: [.42, 22], p: [.2, 24], '=': [.18, 10], L: [.32, 46], R: [.09, 18], s: [.3, 36], b: [.24, 28], r: [.34, 56], e: [.32, 24], '[': [.28, 48], X: [.37, 24], u: [.32, 32], M: [.22, 32], F: [.37, 44], N: [.32, 48], J: [.47, 34], '^': [.32, 26], a: [.32, 16] };
+function joinClip(g, sx, sy, b, h, plus, minus, fill) { const X = (u, v, z) => [sx + TW / 2 * (u - v), sy + TH / 2 * (u + v) - z], F = 2000; g.beginPath(); g.rect(sx - F, sy - F, 2 * F, 2 * F);
+  if (plus) { const p1 = X(.5, -b - .02, h + 2), p2 = X(.5, b + .02, h + 2), p3 = X(.5, b + .02, -2), p0 = [p1[0] + 640, p1[1] - 320]; g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p3[0], sy + F); g.lineTo(sx + F, sy + F); g.lineTo(sx + F, p0[1]); g.closePath(); }
+  if (minus) { const p1 = X(-.5, -b - .02, h + 2), p2 = X(-.5, b + .02, h + 2), p3 = X(-.5, b + .02, -2), p0 = [p1[0] + 640, p1[1] - 320]; g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p3[0], sy + F); g.lineTo(sx - F, sy + F); g.lineTo(sx - F, sy - F); g.lineTo(p0[0], sy - F); g.closePath(); }
+  if (fill) g.fill('evenodd'); else g.clip('evenodd'); }
+// which ends of a run this tile joins (in the drawing frame, where a run along y is drawn mirrored as one along x)
+const joinOf = (p) => { const J = JOIN[p.k]; if (!J || !p.nb) return null; const yAx = p.ax === 'y', plus = !!(yAx ? p.nb & 2 : p.nb & 1), minus = !!(yAx ? p.nb & 8 : p.nb & 4); return plus || minus ? { J, yAx, plus, minus } : null; };
+function clipRun(g, sx, sy, jo, fill) { if (jo.yAx) { g.translate(sx, 0); g.scale(-1, 1); g.translate(-sx, 0); } joinClip(g, sx, sy, jo.J[0], jo.J[1], jo.plus, jo.minus, fill); if (jo.yAx) { g.translate(sx, 0); g.scale(-1, 1); g.translate(-sx, 0); } }
+// raw: paint the tile with its neighbours' halves and no trim (the pixel pass trims afterwards, so no edge is toned at a joint)
+function furnTurned(g, p, sx, sy, t, wallCol, raw) { const jo = joinOf(p); if (!jo) { furnTurned0(g, p, sx, sy, t, wallCol); return; }
+  const d = jo.yAx ? [-TW / 2, TH / 2] : [TW / 2, TH / 2]; g.save(); if (!raw) clipRun(g, sx, sy, jo);
+  if (jo.minus) furnTurned0(g, p, sx - d[0], sy - d[1], t, wallCol); furnTurned0(g, p, sx, sy, t, wallCol); if (jo.plus) furnTurned0(g, p, sx + d[0], sy + d[1], t, wallCol); g.restore(); }
+// the trim, on the finished pixel sprite: cut exactly at the shared edges along the piece's own shape
+function trimRun(c, p) { const jo = joinOf(p); if (!jo || c.width < 2) return c; const k = c.width / c.lw, o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const g = o.getContext('2d');
+  g.save(); g.scale(k, k); g.translate(-c.x0, -c.y0); clipRun(g, 60, 130, jo); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore(); o.x0 = c.x0; o.y0 = c.y0; o.lw = c.lw; o.lh = c.lh; return o; }
+function furnTurned0(g, p, sx, sy, t, wallCol) {
   if (p.ax === 'y' || p.ax === 'xy') { g.save(); g.translate(sx, 0); g.scale(-1, 1); g.translate(-sx, 0); MIR = true; try { furnShape(g, p, sx, sy, t, wallCol); } finally { MIR = false; g.restore(); } if (p.ax === 'y') return; }
   furnShape(g, p, sx, sy, t, wallCol);
 }
+// ---------- pieces that join their neighbours (interior overhaul) ----------
+// p.nb: which neighbours of the same run it has, as bits: 1 = +x, 2 = +y, 4 = -x, 8 = -y. A run is drawn through tile
+// centres, half a segment toward each neighbour, so two tiles meet in the middle of their shared edge and a run of
+// bars or a rope line never floats or stops short.
+const HALF = [[1, TW / 4, TH / 4], [2, -TW / 4, TH / 4], [4, -TW / 4, -TH / 4], [8, TW / 4, -TH / 4]];
+// holding-cell bars: a steel post at the centre, bars every few pixels toward each neighbour, rails top, middle and
+// bottom; a cell door left standing open into the cell where the run meets a doorway
+function cellBars(g, p, sx, sy) { const H0 = 54, nb = p.nb || 0, door = p.dr || 0;
+  const seg = (dx, dy, open) => { const n = 4; for (let i = 1; i <= n; i++) { const k = i / n, x = sx + dx * k, y = sy + dy * k; g.fillStyle = '#5b6573'; g.fillRect(x - .6, y - H0, 1.2, H0); g.fillStyle = '#9aa4b2'; g.fillRect(x - .6, y - H0, .5, H0); }
+    [[0, 2.2, '#3f4752'], [H0 * .56, 1.6, '#4b5563'], [H0, 2.4, '#6b7280']].forEach(([z, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(sx, sy - z); g.lineTo(sx + dx, sy + dy - z); g.stroke(); });
+    if (open) { const ox = sx + dx, oy = sy + dy; g.strokeStyle = '#6b7280'; g.lineWidth = 1.4; for (let i = 0; i <= 3; i++) { const qx = ox - dy * .55 * (i / 3) * 1.6, qy = oy + dx * .55 * (i / 3) * .4; g.beginPath(); g.moveTo(qx, qy); g.lineTo(qx, qy - H0 + 4); g.stroke(); }
+      g.lineWidth = 2; g.beginPath(); g.moveTo(ox, oy - H0 + 4); g.lineTo(ox - dy * .88, oy + dx * .22 - H0 + 4); g.moveTo(ox, oy - 2); g.lineTo(ox - dy * .88, oy + dx * .22 - 2); g.stroke(); g.fillStyle = '#d4a537'; g.fillRect(ox - dy * .8 - 1.5, oy - H0 * .5, 3, 4); } }; // the door, swung open, its lock plate catching the light
+  HALF.forEach(([bit, dx, dy]) => { if (nb & bit) seg(dx, dy, false); else if (door & bit) seg(dx, dy, true); });
+  g.fillStyle = '#4b5563'; g.fillRect(sx - 1.6, sy - H0 - 2, 3.2, H0 + 2); g.fillStyle = '#a3acb9'; g.fillRect(sx - 1.6, sy - H0 - 2, 1, H0 + 2); g.fillStyle = '#374151'; g.fillRect(sx - 2.4, sy - H0 - 4, 4.8, 2.4); }
+// a velvet rope line: brass posts on weighted bases, the rope hooked to the next post and sagging between them; a post
+// with no neighbour stands alone (no rope trailing into the air)
+function stanchion(g, p, sx, sy) { const nb = p.nb || 0, top = 26;
+  [[1, TW / 2, TH / 2], [2, -TW / 2, TH / 2]].forEach(([bit, dx, dy]) => { if (!(nb & bit)) return; // each rope is drawn once, by the post on its upper end
+    const x0 = sx, y0 = sy - top + 3, x1 = sx + dx, y1 = sy + dy - top + 3, mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + 9;
+    g.strokeStyle = '#5c0f1a'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+    g.strokeStyle = '#b3243a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y0 - .8); g.quadraticCurveTo(mx, my - .8, x1, y1 - .8); g.stroke(); });
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(sx + 1, sy + 1, 7, 3.2, 0, 0, Math.PI * 2); g.fill();
+  cyl(g, sx, sy, .1, 3, '#a8862c'); g.fillStyle = '#8a6a1c'; g.fillRect(sx - 1.4, sy - top, 2.8, top - 3); g.fillStyle = '#e9c76a'; g.fillRect(sx - 1.4, sy - top, 1, top - 3);
+  g.fillStyle = '#d4a537'; g.beginPath(); g.arc(sx, sy - top - 1.5, 2.6, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff3c4'; g.fillRect(sx - 1.4, sy - top - 3, 1.2, 1.2); }
+// a flag on an indoor stand: a pole with a gold eagle-less ball finial and a cross-bar, the cloth hanging in soft folds
+// with the light catching every other fold, a gold fringe along the edge, a tassel on its cord
+function flagStand(g, p, sx, sy) { const H = 58, w = 20, h = 30, top = sy - H + 6, x0 = sx + 1.6, stars = (p.seed || 0) % 2 === 0;
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(sx + 1, sy + 1, 7, 3.2, 0, 0, Math.PI * 2); g.fill();
+  cyl(g, sx, sy, .11, 3, '#6b4a2a'); g.fillStyle = '#6b4a2a'; g.fillRect(sx - 1.2, sy - H, 2.4, H - 2); g.fillStyle = '#9a7048'; g.fillRect(sx - 1.2, sy - H, .9, H - 2); // the pole
+  g.fillStyle = '#d4a537'; g.beginPath(); g.arc(sx, sy - H - 2.5, 2.8, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff3c4'; g.fillRect(sx - 1.6, sy - H - 4.2, 1.2, 1.2);
+  // the cloth: columns across, each pushed down a little by its fold, shaded by the fold's slope (the light from upper left)
+  for (let c = 0; c < w; c++) { const u = c / w, fold = Math.sin(u * Math.PI * 3.2), droop = u * u * 7 + fold * 1.4, lit = Math.cos(u * Math.PI * 3.2), shade = .82 + lit * .16 - u * .1, x = x0 + c, y = top + droop;
+    for (let r = 0; r < h - u * 3; r++) { let col; const v = r / h;
+      if (stars && u < .45 && v < .52) col = (c % 3 === 1 && r % 3 === 1) ? [240, 240, 235] : [32, 52, 118];
+      else col = Math.floor(v * 13) % 2 === 0 ? [178, 34, 52] : [244, 242, 236];
+      if (!stars) col = v < .5 ? [30, 64, 140] : [212, 165, 55]; // the department's own flag: blue over brass
+      g.fillStyle = 'rgb(' + col.map((q) => Math.round(q * shade)).join(',') + ')'; g.fillRect(x, y + r, 1, 1); }
+    g.fillStyle = '#d4a537'; g.fillRect(x, y + h - u * 3, 1, 1.6); } // the fringe
+  g.strokeStyle = '#d4a537'; g.lineWidth = .8; g.beginPath(); g.moveTo(sx + 1, top + 2); g.quadraticCurveTo(sx - 4, top + 12, sx - 3, top + 18); g.stroke(); g.fillStyle = '#d4a537'; g.fillRect(sx - 4.2, top + 18, 2.4, 3.4); }
+// an inner partition as a real wall: a thin run through the tile centres, half a segment toward each wall it meets,
+// with a baseboard, a cut top a shade darker (the cutaway view), and a lit edge; a lone tile is a short pillar
+function partition(g, p, sx, sy, wc) { const h = p.h || 34, nb = p.nb || 0, t = .13, cut = sh(wc, 1.22), edge = sh(wc, 1.35);
+  const part = (a, b, ox, oy) => { prism(g, sx, sy, a + .01, b + .01, 3, sh(wc, .62), 0, ox, oy); prism(g, sx, sy, a, b, h, wc, 0, ox, oy); prism(g, sx, sy, a, b, 1.4, cut, h, ox, oy); };
+  // the far halves first, so the near ones overlap them (iso painter's order inside the tile)
+  if (nb & 8) part(t, .25, 0, -.25); if (nb & 4) part(.25, t, -.25, 0);
+  part(nb ? t : .2, nb ? t : .2, 0, 0);
+  if (nb & 1) part(.25, t, .25, 0); if (nb & 2) part(t, .25, 0, .25);
+  g.strokeStyle = edge; g.lineWidth = .8; }
+
 function furnShape(g, p, sx, sy, t, wallCol) {
   const k = p.k, wc = wallCol || '#7b8794';
   switch (k) {
-    case 'wall': prism(g, sx, sy, .5, .5, p.h || 58, wc); if (p.h > 8) { prism(g, sx, sy, .51, .51, 4, sh(wc, .62)); /* a baseboard */ prism(g, sx, sy, .5, .5, 3, sh(wc, 1.25), p.h); prism(g, sx, sy, .52, .52, 1.2, sh(wc, 1.45), p.h + 3); /* a lit top edge */ deco(g, sx, sy, p, t); } return;
+    case 'wall': if (p.h === 34 && !p.deco && !p.front) { partition(g, p, sx, sy, wc); return; } prism(g, sx, sy, .5, .5, p.h || 58, wc); if (p.h > 8) { prism(g, sx, sy, .51, .51, 4, sh(wc, .62)); /* a baseboard */ prism(g, sx, sy, .5, .5, 3, sh(wc, 1.25), p.h); prism(g, sx, sy, .52, .52, 1.2, sh(wc, 1.45), p.h + 3); /* a lit top edge */ deco(g, sx, sy, p, t); } return;
     case 'v': prism(g, sx, sy, .5, .5, p.h || 58, '#8e979f'); g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(sx, sy - 30, 6, 0, Math.PI * 2); g.fill(); return;
-    case 'U': prism(g, sx, sy, .5, .5, p.h || 58, wc); if (p.face) { onFace(g, sx, sy, p.face, -.38, .38, 0, 36, '#e2742b'); for (let z = 6; z < 34; z += 5) onFace(g, sx, sy, p.face, -.38, .38, z, z + 1, 'rgba(0,0,0,.18)'); } return;
+    case 'U': if (p.v === 'elev') { prism(g, sx, sy, .5, .5, p.h || 58, wc); if (p.face) { onFace(g, sx, sy, p.face, -.34, .34, 0, 42, '#3f4a57'); onFace(g, sx, sy, p.face, -.3, .3, 0, 40, '#a7b1bd'); onFace(g, sx, sy, p.face, -.3, -.12, 0, 40, '#c4ccd6'); onFace(g, sx, sy, p.face, -.012, .012, 0, 40, '#3f4a57'); onFace(g, sx, sy, p.face, -.1, .1, 45, 49, '#111827'); onFace(g, sx, sy, p.face, -.06, -.01, 46, 48, '#d4a537'); } return; } /* brushed steel doors, the floor numbers above */
+    prism(g, sx, sy, .5, .5, p.h || 58, wc); if (p.face) { onFace(g, sx, sy, p.face, -.38, .38, 0, 36, '#e2742b'); for (let z = 6; z < 34; z += 5) onFace(g, sx, sy, p.face, -.38, .38, z, z + 1, 'rgba(0,0,0,.18)'); } return;
     case 'door': g.fillStyle = 'rgba(245,184,0,.25)'; g.beginPath(); g.ellipse(sx, sy + TH / 2, 22, 10, 0, 0, Math.PI * 2); g.fill(); return;
     case 'L': shadow(g, sx, sy, 14); prism(g, sx, sy, .42, .3, 44, ['#5d6d7e', '#4b5d73', '#64748b'][p.seed % 3]); g.strokeStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(sx, sy - 4); g.lineTo(sx, sy - 42); g.stroke(); g.fillStyle = '#cbd5e1'; g.fillRect(sx - 4, sy - 26, 2, 4); g.fillRect(sx + 3, sy - 22, 2, 4); return;
     case 'k': shadow(g, sx, sy, 14); prism(g, sx, sy, .45, .32, 15, '#6b5a48'); { const pt = prism(g, sx, sy, .16, .05, 13, '#1f2937', 15); const s0 = pt(-.13, .06, 3), s1 = pt(.13, .06, 11); g.fillStyle = Math.floor(t / 1500 + sx) % 3 ? '#38bdf8' : '#22c55e'; g.fillRect(s0[0], s1[1], s1[0] - s0[0], s0[1] - s1[1]); { const W0 = s1[0] - s0[0], H0 = s0[1] - s1[1], k0 = Math.floor(t / 420 + sx) % 4; g.fillStyle = 'rgba(8,20,40,.55)'; for (let i = 0; i < 3; i++) { const w = W0 * (.35 + ((i + k0) * 37 % 50) / 100); g.fillRect(s0[0] + 1, s1[1] + 1.5 + i * (H0 / 3.2), Math.max(1, w - 2), .9); } } /* lines of text scroll on the screen */ prism(g, sx, sy, .14, .06, 1, '#374151', 15, .2, .18); } return;
@@ -805,6 +882,9 @@ function furnShape(g, p, sx, sy, t, wallCol) {
     case 't': shadow(g, sx, sy, 12); g.fillStyle = '#4b5563'; g.fillRect(sx - 1.5, sy - 13, 3, 13); g.fillStyle = '#c9a77a'; g.beginPath(); g.ellipse(sx, sy - 14, 14, 7, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#e8d5b5'; g.beginPath(); g.ellipse(sx, sy - 15, 12, 6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(sx + 3, sy - 16, 3, 1.6, 0, 0, Math.PI * 2); g.fill(); return;
     case 'c': prism(g, sx, sy, .5, .4, 18, '#a8916f'); prism(g, sx, sy, .5, .42, 2, '#e8dcc6', 18); if (p.life === 'coffee') coffee(g, sx, sy, t, 20); return;
     case 'q': prism(g, sx, sy, .5, .4, 18, '#57534e'); prism(g, sx, sy, .5, .42, 2, '#d6d3d1', 18); if (p.seed % 3 === 0) { prism(g, sx, sy, .16, .12, 8, '#1f2937', 20); g.fillStyle = '#22c55e'; g.fillRect(sx - 3, sy - 29, 5, 2); } if (p.life === 'coffee') coffee(g, sx, sy, t, 20); return;
+    case 's': if (p.v) { shadow(g, sx, sy, 14); prism(g, sx, sy, .45, .28, 36, p.v === 'books' ? '#6b4a2e' : '#7b828c'); for (let z = 5; z < 36; z += 10) { prism(g, sx, sy, .45, .3, 1.5, p.v === 'books' ? '#8a6240' : '#a3aab4', z);
+        const BK = p.v === 'books' ? ['#7f1d1d', '#1e3a8a', '#14532d', '#78350f', '#4c1d95', '#334155', '#a16207'] : ['#c9b48f', '#e5e7eb', '#9ca3af', '#c9b48f', '#d6c7a1', '#f3f4f6'];
+        for (let i = 0; i < 6; i++) { const c = BK[(i + z + (p.seed || 0)) % BK.length]; g.fillStyle = c; if (p.v === 'books') g.fillRect(sx - 13 + i * 4, sy - z - 9 + i * 2, 3, 8); else { g.fillRect(sx - 13 + i * 4.5, sy - z - 7 + i * 2.2, 4, 6); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(sx - 13 + i * 4.5, sy - z - 2 + i * 2.2, 4, 1); } } } return; } // supplies in boxes and binders, or books, never snacks in a church
     case 's': shadow(g, sx, sy, 14); prism(g, sx, sy, .45, .28, 34, '#8a8f96'); for (let z = 6; z < 34; z += 9) { prism(g, sx, sy, .45, .3, 1.5, '#cbd5e1', z); ['#e74c3c', '#f1c40f', '#3498db', '#2ecc71', '#9b59b6', '#f97316'].forEach((cc, i) => { g.fillStyle = cc; g.fillRect(sx - 13 + i * 4.6, sy - z - 6 + i * 1.2 - 2, 3, 5); }); } return;
     case '[': shadow(g, sx, sy, 14); prism(g, sx, sy, .46, .26, 46, '#5b3a1e'); for (let z = 4; z < 44; z += 10) { ['#7f1d1d', '#1e3a8a', '#14532d', '#78350f', '#4c1d95', '#b45309', '#334155'].forEach((cc, i) => { g.fillStyle = cc; g.fillRect(sx - 14 + i * 4, sy - z - 8 + i * 1.6 - 1, 3, 7 + (i % 2)); }); } return;
     case 'F': prism(g, sx, sy, .45, .35, 42, '#dfe7ee'); onFace(g, sx, sy - 0, 'y', -.4, .4, 4, 38, 'rgba(125,211,252,.5)'); ['#ef4444', '#22c55e', '#f59e0b', '#3b82f6'].forEach((c, i) => { g.fillStyle = c; g.fillRect(sx - 12 + i * 6, sy - 14 - (i % 2) * 10, 3, 6); }); return;
@@ -815,7 +895,8 @@ function furnShape(g, p, sx, sy, t, wallCol) {
     case 'p': prism(g, sx, sy, .5, .18, 10, '#7a4a2a'); prism(g, sx, sy, .5, .04, 22, '#6a3e22', 0, 0, p.fl ? .16 : -.16); return;
     case 'r': shadow(g, sx, sy, 16); prism(g, sx, sy, .48, .32, 54, '#3d5a80'); [12, 28, 44].forEach((z, i) => prism(g, sx, sy, .4, .26, 9, ['#b08850', '#c19a6b', '#a07a48'][(i + p.seed) % 3], z - 9)); return;
     case 'x': shadow(g, sx, sy, 12); if (p.seed % 4 === 3) { cyl(g, sx, sy, .3, 24, '#3f6f8f'); [5, 17].forEach((z) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(sx - 13, sy - z, 26, 1.5); }); return; } /* a drum among the crates */ prism(g, sx, sy, .36, .36, 22, '#b08850'); g.strokeStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(sx - 10, sy - 6); g.lineTo(sx + 10, sy - 18); g.stroke(); if (p.seed % 2) prism(g, sx, sy, .22, .22, 12, '#c19a6b', 22); return;
-    case 'C': g.strokeStyle = '#4b5563'; g.lineWidth = 2; for (let i = -3; i <= 3; i++) { const a = [sx + i * 4.5, sy + i * 2.2 + 8]; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0], a[1] - 46); g.stroke(); } g.fillStyle = '#4b5563'; g.fillRect(sx - 15, sy - 44, 30, 3); return;
+    case 'C': cellBars(g, p, sx, sy); return;
+    case 'C_old': g.strokeStyle = '#4b5563'; g.lineWidth = 2; for (let i = -3; i <= 3; i++) { const a = [sx + i * 4.5, sy + i * 2.2 + 8]; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0], a[1] - 46); g.stroke(); } g.fillStyle = '#4b5563'; g.fillRect(sx - 15, sy - 44, 30, 3); return;
     case 'S': g.fillStyle = '#c0392b'; g.beginPath(); g.ellipse(sx, sy - 10, 6, 3, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#9ca3af'; g.fillRect(sx - 1, sy - 10, 2, 10); return;
     case 'b': prism(g, sx, sy, .45, .22, 10, '#b52a35'); prism(g, sx, sy, .45, .06, 26, '#9e2430', 0, 0, p.fl ? .18 : -.18); return;
     case 'P': cyl(g, sx, sy, .19, 11, ['#b4532a', '#e5e7eb', '#1f2937'][p.seed % 3], 0, .72); /* a tapered pot */ g.fillStyle = '#2f7a35'; [[-6, -16, 7], [5, -18, 7], [0, -24, 8], [-2, -30, 5]].forEach(([a, b, r]) => { g.beginPath(); g.arc(sx + a, sy + b, r, 0, Math.PI * 2); g.fill(); }); g.fillStyle = '#3f9142'; g.beginPath(); g.arc(sx + 2, sy - 22, 4, 0, Math.PI * 2); g.fill(); return;
@@ -842,9 +923,11 @@ function furnShape(g, p, sx, sy, t, wallCol) {
     case 'y': cyl(g, sx, sy, .04, 12, '#6b7280'); cyl(g, sx, sy, .17, 3, ['#374151', '#b91c1c', '#1e3a8a'][p.seed % 3], 12); return; /* a round stool */
     case 'z': prism(g, sx, sy, .2, .16, 26, '#6b4226'); prism(g, sx, sy, .26, .2, 3, '#8b5a2b', 26); return;
     case '=': prism(g, sx, sy, .48, .16, 8, '#7a5a3a'); prism(g, sx, sy, .06, .14, 8, '#374151', -8, .4, 0); return;
-    case '%': g.fillStyle = '#d4a017'; g.fillRect(sx - 1.5, sy - 18, 3, 18); g.strokeStyle = '#991b1b'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 16); g.quadraticCurveTo(sx + 16, sy - 6, sx + 32, sy); g.stroke(); return;
+    case '%': stanchion(g, p, sx, sy); return;
+    case '%_old': g.fillStyle = '#d4a017'; g.fillRect(sx - 1.5, sy - 18, 3, 18); g.strokeStyle = '#991b1b'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 16); g.quadraticCurveTo(sx + 16, sy - 6, sx + 32, sy); g.stroke(); return;
     case '^': prism(g, sx, sy, .45, .3, 24, '#1f2937'); prism(g, sx, sy, .45, .1, 2, '#f8fafc', 18, 0, .2); return;
-    case '&': g.fillStyle = '#9ca3af'; g.fillRect(sx - 1, sy - 46, 2, 46); g.fillStyle = '#1e3a8a'; g.fillRect(sx + 1, sy - 46, 14, 9); g.fillStyle = '#b91c1c'; for (let i = 0; i < 3; i++) g.fillRect(sx + 1, sy - 37 + i * 3, 18, 1.5); g.fillStyle = '#f5b800'; g.beginPath(); g.arc(sx, sy - 47, 2, 0, Math.PI * 2); g.fill(); return;
+    case '&': flagStand(g, p, sx, sy); return;
+    case '&_old': g.fillStyle = '#9ca3af'; g.fillRect(sx - 1, sy - 46, 2, 46); g.fillStyle = '#1e3a8a'; g.fillRect(sx + 1, sy - 46, 14, 9); g.fillStyle = '#b91c1c'; for (let i = 0; i < 3; i++) g.fillRect(sx + 1, sy - 37 + i * 3, 18, 1.5); g.fillStyle = '#f5b800'; g.beginPath(); g.arc(sx, sy - 47, 2, 0, Math.PI * 2); g.fill(); return;
     case '~': prism(g, sx, sy, .34, .26, 34, '#7c2d12'); g.fillStyle = Math.floor(t / 250) % 3 === 0 ? '#f472b6' : Math.floor(t / 250) % 3 === 1 ? '#facc15' : '#38bdf8'; g.beginPath(); g.arc(sx - 2, sy - 32, 7, Math.PI, 0); g.fill(); return;
     case 'f': prism(g, sx, sy, .42, .38, 30, '#f8fafc'); g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(sx - 4, sy - 14, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = (p.seed + Math.floor(t / 300)) % 4 ? '#bfdbfe' : '#e0f2fe'; g.beginPath(); g.arc(sx - 4, sy - 14, 5, 0, Math.PI * 2); g.fill(); return;
     case 'm': cyl(g, sx, sy, .06, 10, '#9ca3af'); prism(g, sx, sy, .3, .3, 8, '#111827', 10); prism(g, sx, sy, .3, .06, 22, '#111827', 10, 0, -.24); return;

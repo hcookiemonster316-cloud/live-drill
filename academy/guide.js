@@ -15,6 +15,7 @@ const G = [
   ['board', 'The weekly board', 'Every seventh shift Castillo reads right answers on calls for you, Pike and Navarro.', (S) => !!S.boardAt],
   ['exam', 'Your exam date', 'Set your real test date in Settings and each shift opens with the days left, the facts to go and a daily target.', (S) => !!(S.cfg && S.cfg.examDate)],
   ['partner', 'Partners', 'Walsh, Park or Castillo may ride with you; pick one in Settings or let the shift decide. They talk about the shift and react to your choices.', (S) => !!S.vpart || !!(S.pmem && Object.keys(S.pmem).length)],
+  ['units', 'Specialty units', 'Everyone starts in Patrol. SWAT, K9, negotiators, detectives and the rest are earned: meet a lead\'s bar (rank, a clean file, and what their unit cares about), finish their two quests, then pass the tryout. Open Specialty Units in the menu, or tap your unit name at the top, to see what each lead is waiting for.', () => true],
   ['stories', 'Stories', 'Port Meridian has more than one main case. You get one per career; finish it and the next career may find another.', (S) => Object.values(S.story || {}).some((v) => v > 0)]];
 export function guideHtml(S, esc) {
   const met = G.filter((g) => g[3](S)), rest = G.length - met.length;
