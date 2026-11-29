@@ -169,7 +169,7 @@ export function readiness(S) {
 }
 const OUT_NOW = []; // facts handed out recently, so two scenes in a row don't ask the same one
 export function record(S, q, ok) {
-  S.seen[q.id] = Date.now(); if (ok) delete S.miss[q.id]; else S.miss[q.id] = 1;
+  S.seen[q.id] = Date.now(); if (ok) delete S.miss[q.id]; else S.miss[q.id] = 1; if (!ok && globalThis.__ptLog) globalThis.__ptLog('miss', String(q.fact || q.fid || q.q || q.id).slice(0, 90));
   let review = false;
   if (q.fid) { S.fseen = S.fseen || {}; S.fseen[q.fid] = Date.now(); S.fmiss = S.fmiss || {}; S.fdue = S.fdue || {}; S.frev = S.frev || {}; const id = q.fid, now = Date.now();
     if (!ok) { S.fmiss[id] = now; delete S.fdue[id]; S.frev[id] = 0; }

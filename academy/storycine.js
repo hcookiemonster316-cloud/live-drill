@@ -189,7 +189,7 @@ export function installStoryCine(X) {
       const want = Math.min(line.length, Math.floor(Math.max(0, t - (s.capAt || .3)) * 38)); if (want !== typed) { typed = want; capP.textContent = line.slice(0, typed); }
       if (t >= s.d) next(); raf = requestAnimationFrame(loop); };
     const key2 = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); end(); } };
-    el.querySelector('.bfSkip').onclick = (e) => { e.stopPropagation(); end(); }; addEventListener('keydown', key2);
+    el.querySelector('.bfSkip').onclick = (e) => { e.stopPropagation(); if (globalThis.__ptLog) globalThis.__ptLog('skip', key || 'story scene'); end(); }; addEventListener('keydown', key2);
     live = { end }; next(); raf = requestAnimationFrame(loop);
   }
   const ok = (l) => l && typeof l[1] === 'string' && l[0] !== 'choice' && l[0] !== 'q' && l[0] !== 'gate' && !/^\(over the radio\)/.test(l[1]);

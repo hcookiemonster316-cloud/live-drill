@@ -92,7 +92,7 @@ export const YOU_WRAP = {
   quick: ["You're all set, {n}. Call us if it starts again.", "That's it for now. Take care of yourself.", "Okay. I'm clearing. Call if you need us."]
 };
 export const WRAP_REPLY = {
-  case: ["A case number. Okay. That makes it feel real.", "I'm putting it in my phone right now.", "Okay. So if anything else happens, I call and give them this?", "Thank you. I feel better knowing it's written down."],
+  case: ["A case number. Okay. That makes it feel real.", "I'm putting it in my phone right now.", "Okay. So if anything else happens, I call and give them this?", "Okay. Okay. At least it's written down."],
   resources: ["I didn't know half of that existed.", "Okay. I'll call them tomorrow. Today, actually.", "Thank you for not just leaving."]
 };
 

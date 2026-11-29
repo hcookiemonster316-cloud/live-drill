@@ -61,7 +61,7 @@ export function installCinema(H) {
     const tok = { waits: [], dead: false }, el = frame(opts.mood), stopMusic = opts.music === false ? () => {} : H.cue(opts.mood || 'resolve');
     H.lock(true); live = { tok };
     const end = () => { if (tok.dead) return; tok.dead = true; tok.waits.forEach((f) => f()); live = null; stopMusic(); H.lock(false); H.release(); el.classList.remove('on'); el.classList.add('out'); setTimeout(() => el.remove(), 500); if (opts.key) { S.cutSeen[opts.key] = (S.cutSeen[opts.key] || 0) + 1; H.save(); } done && done(true); };
-    el.querySelector('.cnSkip').onclick = (e) => { e.stopPropagation(); end(); }; el.onclick = end;
+    el.querySelector('.cnSkip').onclick = (e) => { e.stopPropagation(); if (globalThis.__ptLog) globalThis.__ptLog('skip', (opts && opts.key) || 'scene'); end(); }; el.onclick = end;
     const esc0 = (e) => { if (e.key === 'Escape' && !tok.dead) { removeEventListener('keydown', esc0); end(); } }; addEventListener('keydown', esc0);
     (async () => { for (const s of shots) { if (tok.dead) return; await shot(s, el, tok); } end(); })();
   }

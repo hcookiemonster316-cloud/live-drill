@@ -145,6 +145,7 @@ import { installRumors, LEAD_ONLY } from './rumors.js';
 import { rememberAll, installFallout, FALLOUT } from './fallout.js';
 import { installTouch } from './touch.js';
 import { installPaper, nicknameOf } from './paper.js';
+import { installPlaytest } from './playtest.js';
 import { installFailure } from './failure.js';
 import { installLifeday } from './lifeday.js';
 import { installCastbook } from './castbook.js';
@@ -444,11 +445,14 @@ function load(did) {
   if (W.river && S.unit === 'marine') { const y = Math.max(2, Math.min(N - 3, Math.round(P.y))); pboat = { x: 36.6, y: y + .5, dir: 1, dock: [35.5, y + .5] }; }
   VAR.warmDecisions(W.D.lessons); STREET_T0 = Date.now(); STAGE.set(); exploreInit(); liveInit(); placeRegulars(); ambienceInit(); SS = { rp: 0, calls: 0, right: 0, answered: 0, ords: {}, st0: Object.assign({}, S.story), sd0: Object.assign({}, S.side), facts0: Object.keys(S.facts || {}).length }; COMBO = 0; bestCombo = 0; ordersInit(); comboHud(); if (CERTX) CERTX.check(); abilitiesInit(); $('hExp').textContent = 'Explored ' + Math.floor(exCount / exTotal * 100) + '%';
   cam.x = iso(P.x, P.y)[0]; cam.y = iso(P.x, P.y)[1]; cam.free = false;
-  setTimeout(() => { if (PAPER.due() && streetFree(true)) PAPER.show(); }, 2500); /* every fifth shift, the paper */ hud(); radio('Dispatch', 'All units, ' + shiftOf().name.toLowerCase() + ' in ' + W.D.name + ' is on. ' + S.cs + ', you are in service.'); VAR.onShift(); PART.onShift(S.vpart); ptnHud(); SARC.onShift(); ECHO.onShift(); MEM.onShift(); COURT.onShift(); WL.start(); SPEC.onShift(); CAL.onShift(); if (SPROUT_R[L.rankOf(S.xp).name] && !S.sproutTip) { S.sproutTip = 1; saveS(); setTimeout(() => toast('🌱 New cadets wear a sprout. Ask for backup any time: veterans earn a bonus for helping you.'), 9000); }
+  setTimeout(() => { if (PAPER.due() && streetFree(true)) PAPER.show(); }, 2500); /* every fifth shift, the paper */ setTimeout(examPlan, 7000); hud(); radio('Dispatch', 'All units, ' + shiftOf().name.toLowerCase() + ' in ' + W.D.name + ' is on. ' + S.cs + ', you are in service.'); VAR.onShift(); PART.onShift(S.vpart); ptnHud(); SARC.onShift(); ECHO.onShift(); MEM.onShift(); COURT.onShift(); WL.start(); SPEC.onShift(); CAL.onShift(); if (SPROUT_R[L.rankOf(S.xp).name] && !S.sproutTip) { S.sproutTip = 1; saveS(); setTimeout(() => toast('🌱 New cadets wear a sprout. Ask for backup any time: veterans earn a bonus for helping you.'), 9000); }
   CHAT.list = []; CHAT.seen = new Set(); if (net && net.chatOn) net.chatOn(did, chatIn); if (MG) MG.watch(did);
   if (net) Promise.resolve(net.join(did, S.shift, { cs: S.cs, unit: S.unit, flair: myTokens(), x: P.x, y: P.y, rank: L.rankFull(S.xp).label })).then(commsJoin).then(() => COOP.joinDistrict()).catch(() => {});
 }
-const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+// no-repeat line memory: a pick from the same list (known by its first entry) avoids the last few it gave, so a bark,
+// a quip or a praise word doesn't come back twice in a row. Cheap: one small array per list, capped at 400 lists.
+const RND_MEM = new Map();
+const rnd = (a) => { if (!a || a.length < 3) return a && a[Math.floor(Math.random() * a.length)]; const key = typeof a[0] === 'string' ? a[0] : a; let m = RND_MEM.get(key); if (!m) { if (RND_MEM.size > 400) RND_MEM.clear(); RND_MEM.set(key, (m = [])); } const keep = Math.min(a.length - 1, Math.ceil(a.length / 2)); let i, n = 0; do { i = Math.floor(Math.random() * a.length); } while (m.indexOf(i) >= 0 && ++n < 12); m.push(i); while (m.length > keep) m.shift(); return a[i]; };
 const SKIN = ['#f1c9a5', '#e0b48f', '#c68e63', '#a26a42', '#7a4b2a', '#5a3620'], SHIRT = ['#c0392b', '#2980b9', '#27ae60', '#f39c12', '#8e44ad', '#ecf0f1', '#16a085', '#d35400', '#7f8c8d', '#f5b7b1'], HAIR = ['#2b1d14', '#4a3020', '#8a5a2b', '#d8b46a', '#1a1a1a', '#9a9a9a'];
 function nearTile(list, r) { const c = focus(); for (let k = 0; k < 60; k++) { const t = list[Math.floor(Math.random() * list.length)]; if (t && Math.hypot(t[0] - c[0], t[1] - c[1]) < r) return t; } return list[Math.floor(Math.random() * list.length)]; }
 function newPed() { const p0 = newPed0(), p = CITY ? CITY.seasonLook(p0) : p0; folkWarm(p, pedKey(p)); return p; }
@@ -862,6 +866,7 @@ const RUM = installRumors({ S, W: () => W, P, inside: () => !!inside, free: () =
 const TOUCH = installTouch({ S, W: () => W, P, inside: () => !!inside, free: () => streetFree(true) && !CIN.on && !SC.on, iso: (x, y) => iso(x, y), ring: (...a) => ring(...a), bubble: (...a) => bubble(...a), shiftNo: () => MEM.shiftNo,
   dialogue: (l, d, o) => { LASTCHOICE = null; dialogue(l, d, o); }, lastChoice: () => LASTCHOICE, award: (n, w) => award(n, w), trust: (n) => blockTrust(n), note: (t) => CASE.note(t), wasteTime: (m) => { clock += m; }, conduct: (id) => COND.wrong(id === 'theft' ? 'cash' : id),
   lead: () => RUM.hear(true), stat: (k) => stat(k), saveS: () => saveS(), sparkle: (...a) => sparkle(...a), banner: (...a) => banner(...a), dname: () => W.D.name });
+const PT = installPlaytest({ S, where: () => (W ? DISTRICTS[W.did].name : 'title') + (call ? ', on a call' : '') + (storyBusy ? ', in the story' : '') + (inside ? ', inside ' + (inside.name || 'a building') : '') });
 // the weekly paper at roll call (paper.js): what you did, printed
 const PAPER = installPaper({ S, shiftNo: () => MEM.shiftNo, saveS: () => saveS(), esc: (x) => esc(x), openModal: (h) => openModal(h), closeModal: () => closeModal(), stat: (k) => stat(k),
   tale: () => { const c = CHAPTERS.find((x) => (S.story[x.d] || 0) > 0 && (S.story[x.d] || 0) < x.steps.length); return c ? 'Police say the investigation known around HQ as "' + MAIN_TITLE + '" is ongoing in ' + DISTRICTS[c.d].name + '.' : ''; }, fallText: (k) => (FALLOUT[k] || [])[2] || '' });
@@ -1619,9 +1624,15 @@ let PBEAT = 0;
 function partnerBeat(o) { const pt = typeof VAR !== 'undefined' && VAR.partner && VAR.partner(); if (!pt || !o || performance.now() - PBEAT < 60000) return; const bad = o.bad || o.good === 0 || o.trust < 0, good = !bad && (o.good || o.trust > 0); if (!bad && !good) return; if (Math.random() > (bad ? .6 : .3)) return;
   PBEAT = performance.now(); const line = bad ? rnd(['...Okay. Your call.', 'Hm.', 'We\'re going to talk about that one.', 'That\'s not how I\'d have done it.', 'Noted.']) : rnd(['Nice.', 'Good call.', 'That\'s the one.', 'Mm-hm. Smooth.', 'See, that\'s why I ride with you.']);
   setTimeout(() => radio(ptnName(pt), line), 900); }
+// "This will come back" (Telltale's "they'll remember", cutscene rec 158): a choice the city will pay off later gets a
+// small steel pin on the dialogue panel for two seconds, so the player knows it mattered without being told how.
+// Loop: choose -> the city remembers; reads the fallout table and the story's flags, feeds the journal's memory rows.
+let RMB_T = 0, SFLAGS = null; /* flags the main story and side cases set, worked out once */
+const storyFlags = () => SFLAGS || (SFLAGS = new Set((JSON.stringify([CHAPTERS, SIDE]).match(/"set":"[^"]+"/g) || []).map((x) => x.slice(7, -1))));
+function remembered() { const now = performance.now(); if (now - RMB_T < 4000) return; RMB_T = now; const p = document.querySelector('#dlg .dlgPanel') || $('dlg'); if (!p) return; const m = document.createElement('div'); m.className = 'rmbMark'; m.innerHTML = '<i>📌</i> This will come back.'; p.appendChild(m); setTimeout(() => m.remove(), 2600); if (navigator.vibrate && S.cfg && S.cfg.buzz !== false) try { navigator.vibrate(12); } catch (e) {} }
 function applyChoice(o) {
   LASTCHOICE = o;
-  if (o.set) S.flags[o.set] = Date.now();
+  if (o.set) { S.flags[o.set] = Date.now(); if (FALLOUT[o.set] || storyFlags().has(o.set)) remembered(); }
   if (o.trust) blockTrust(o.trust);
   if (o.trust > 0) { const nod = PART.street(); if (PART.last && PART.last.w.indexOf('street') > 0 && Date.now() - PART.last.at < 50) { ptnHud(true); const pt = VAR.partner(); if (nod && pt) setTimeout(() => radio(ptnName(pt), nod), 1800); } } /* your partner sees it */
   if (o.trust) { S.trust[W.did] = Math.max(0, Math.min(100, (S.trust[W.did] == null ? 50 : S.trust[W.did]) + o.trust * 4 * (o.trust > 0 && hasSk('com2') ? 1.5 : 1))); }
@@ -3679,7 +3690,14 @@ function districtIntro(d) { if (!d || !DINTRO[d] || inside) return false; if (/[
   dialogue(lines, () => {}, { kicker: DISTRICTS[d].name.toUpperCase() + ' · YOUR FIRST SHIFT HERE' }); return true; }
 // after a call in a district with its own officer, now and then they come on the radio (they were nearby, they saw)
 function officerCheckIn() { const o = officerOf(W.did); if (!o || !o.radio || inside || Math.random() > .3) return; setTimeout(() => radio(o.short, o.radio[(Math.random() * o.radio.length) | 0].replace(/^\(over the radio\) /, '')), 2600); }
-function applyCfg() { setMotion(S.cfg.motion); music.volume(S.sound ? S.cfg.music : 0); resize(); if (typeof POL !== 'undefined') POL.applyA11y(); if (typeof EP !== 'undefined') EP.applyDisplay(); }
+function applyCfg() { if (typeof PT !== 'undefined') PT.readout(); setMotion(S.cfg.motion); music.volume(S.sound ? S.cfg.music : 0); resize(); if (typeof POL !== 'undefined') POL.applyA11y(); if (typeof EP !== 'undefined') EP.applyDisplay(); }
+// the exam countdown (task 159): set your real test date in Settings and each shift opens with the days left, the facts
+// still to learn, a daily target and the district with the most left. Loop: career grows; reads the fact list and the
+// calendar, feeds roll call and the district picker. Cheap: counted once a shift.
+function examPlan() { const d = S.cfg && S.cfg.examDate; if (!d || S.examTold === MEM.shiftNo || !streetFree(true)) return; const days = Math.ceil((new Date(d + 'T12:00:00') - Date.now()) / 864e5); if (!(days >= 0) || days > 400) return; S.examTold = MEM.shiftNo;
+  const F = S.facts || {}; let left = 0, best = null; DISTRICTS.forEach((D, i) => { const n = L.factList(D.lessons).filter((f) => !F[f.id]).length; left += n; if (n && (!best || n > best[1])) best = [i, n]; });
+  const msg = days === 0 ? 'Exam day. You know more than you think. Breathe.' : !left ? days + ' day' + (days > 1 ? 's' : '') + ' to your exam, and every fact is checked off. Keep them warm.' : days + ' day' + (days > 1 ? 's' : '') + ' to your exam. ' + left + ' facts to go, about ' + Math.ceil(left / Math.max(1, days)) + ' a day. Most left in ' + DISTRICTS[best[0]].name + '.';
+  toast('📅 ' + msg); saveS(); }
 function settingsPanel(back) {
   const c = S.cfg, seg = (k, opts) => '<div class="seg" data-k="' + k + '">' + opts.map(([v, t]) => '<button type="button" data-v="' + v + '" class="' + (String(c[k]) === String(v) ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   const el = fe(); el.hidden = false; el.onclick = null; el.className = 'fe menuBg';
@@ -3702,10 +3720,15 @@ function settingsPanel(back) {
     '<label>Conversation timers' + seg('timers', [['on', 'Timed'], ['off', 'No time limit']]) + '</label>' +
     '<label>Dialogue flow' + seg('dlgFlow', [[true, 'Smart'], [false, 'Classic']]) + '</label>' +
     '<label>Short lines' + seg('dlgAuto', [['short', 'Continue on their own'], ['tap', 'Wait for a tap']]) + '</label>' +
+    '<label>Speed readout' + seg('perf', [[false, 'Off'], [true, 'On']]) + '</label>' +
+    '<label>Playtest log' + seg('playtest', [[false, 'Off'], [true, 'On']]) + (c.playtest ? '<button type="button" class="feBtn" id="ptCopy">Copy playtest report</button>' : '') + '</label>' +
+    '<label>My exam date<input type="date" data-d="examDate" value="' + esc(c.examDate || '') + '"></label>' +
     '</div><div class="feBtns"><button type="button" class="feBtn" id="setBack">Back</button></div></div>';
   el.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { const k = b.closest('.seg').dataset.k; let v = b.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false;
     if (k === 'sound') { S.sound = v; if (v) { audio(); music.start(ATTRACT ? 'title' : moodNow()); } else music.stop(); hud && !ATTRACT && hud(); } else { c[k] = v; if (k === 'quality') c.qMax = v; } saveS(); applyCfg(); feSound('move'); settingsPanel(back); });
   el.querySelectorAll('[data-r]').forEach((r) => r.oninput = () => { c[r.dataset.r] = +r.value; applyCfg(); if (r.dataset.r === 'sfx') beep(880, .05, 'triangle', .04); }); el.querySelectorAll('[data-r]').forEach((r) => r.onchange = () => saveS());
+  { const b = $('ptCopy'); if (b) b.onclick = async (e) => { e.preventDefault(); const r = await PT.copy(); b.textContent = r === true ? 'Copied. Paste it in a message.' : 'Copy failed: long-press to select'; if (r !== true) { const t = document.createElement('textarea'); t.value = r; t.className = 'ptText'; b.after(t); } }; }
+  el.querySelectorAll('[data-d]').forEach((r) => r.onchange = () => { c[r.dataset.d] = r.value || ''; S.examTold = null; saveS(); feSound('move'); });
   $('setBack').onclick = () => { feSound('back'); back(); };
 }
 // ---- trophies ----
