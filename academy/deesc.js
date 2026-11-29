@@ -80,7 +80,11 @@ export function installDeesc(H) {
     else if (a === 'name') d = used ? 1 : -8; else if (a === 'open') d = T > 88 ? -4 : p.need === 'heard' ? -13 : -8; else if (a === 'reflect') d = T > 90 ? -3 : p.need === 'heard' || p.need === 'respect' ? -14 : -9;
     else if (a === 'options') d = p.need === 'control' ? -14 : T > 80 ? 3 : -6; else if (a === 'explain') d = p.need === 'safety' ? -12 : -5; else if (a === 'silence') d = p.need === 'time' ? -10 : T > 70 ? 4 : -4;
     else if (a === 'calmdown') d = 12; else if (a === 'command') d = T > 60 ? 10 : 4; else if (a === 'joke') d = T < 35 ? -8 : 10; else if (a === 'key') d = -22;
-    if (a === p.trigger) d += 8; if (d < 0) d *= dim; return Math.round(d);
+    if (a === p.trigger) d += 8; if (d < 0) d *= dim;
+    // your voice (interaction rec 7, SWAT 4's escalating commands): calm softens what you say, firm backs a boundary, and
+    // loud only works once they're already listening; shouting at someone who's hot puts them over the edge
+    const vo = st.voice || 'calm'; if (a !== 'key' && a !== 'wait') { if (vo === 'calm') d += T > 60 ? -2 : 0; else if (vo === 'firm') d += a === 'firm' || a === 'explain' || a === 'options' ? -4 : T > 80 ? 3 : 0; else if (vo === 'loud') d += T > 40 ? 9 : -3; }
+    return Math.round(d);
   }
   function offer(st) {
     const all = Object.keys(ACT), good = all.filter((a) => !RISKY.includes(a)).sort((a, b) => eff(a, st) - eff(b, st)), risky = RISKY.filter((a) => a !== st.last);
@@ -107,22 +111,32 @@ export function installDeesc(H) {
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +
       (document.body.classList.toggle('dangerEdge', st.T > 75), '') +
       '<div class="deMeter"><span>Tension</span><em><u style="width:' + st.T + '%;background:' + col(st.T) + '"></u></em><strong style="color:' + col(st.T) + '">' + (delta == null ? '' : delta > 0 ? '▲' : delta < 0 ? '▼' : '·') + '</strong></div>' +
-      '<blockquote class="deLine">' + esc(line) + '</blockquote><div class="deTimer"><u id="deT"></u></div>' +
+      '<blockquote class="deLine">' + esc(line) + '</blockquote>' + (st.tell ? '<div class="deTell" role="alert"><b>' + esc(st.tell[0]) + '</b><button type="button" id="deTellB">' + esc(st.tell[1]) + '</button><i><u></u></i></div>' : '') + '<div class="deTimer"><u id="deT"></u></div>' +
+      '<div class="deVoice" role="radiogroup" aria-label="Your voice"><small>Your voice</small>' + [['calm', 'Calm'], ['firm', 'Firm'], ['loud', 'Loud']].map(([k, t]) => '<button type="button" role="radio" aria-checked="' + ((st.voice || 'calm') === k) + '" data-vo="' + k + '" class="' + ((st.voice || 'calm') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
       '<div class="dlgOpts deOpts">' + opts.map((a, k) => '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</span></button>').join('') + '</div>' +
       '<div class="qAct deAlt"><button type="button" class="ghost" id="deBack">Call for a cover unit</button><button type="button" class="ghost" id="deLeave">Give it time and step away</button></div></div>');
     document.querySelectorAll('.deOpts [data-k]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.k]));
+    document.querySelectorAll('.deVoice [data-vo]').forEach((b) => b.onclick = () => { st.voice = b.dataset.vo; document.querySelectorAll('.deVoice [data-vo]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); if (H.beep) H.beep(st.voice === 'loud' ? 330 : st.voice === 'firm' ? 440 : 550, .05, 'triangle', .03); });
+    // a readable tell (interaction rec 6, L.A. Noire, Sekiro): when they run hot, their body warns you first. Two and a half
+    // seconds to act on it; act and it drops, miss it and it spikes. Reads their temperament; feeds the use-of-force side
+    if (st.tell) { const tb = document.getElementById('deTellB'), t0 = performance.now(), TW = 2500 * (+(S.cfg && S.cfg.timeX) || 1); let gone = false; const bar = document.querySelector('.deTell u'); const tk = setInterval(() => { const f = 1 - (performance.now() - t0) / TW; if (bar) bar.style.width = Math.max(0, f * 100) + '%'; if (f <= 0 && !gone) { gone = true; clearInterval(tk); tellMiss(); } }, 50); st.tellTk = tk;
+      if (tb) tb.onclick = () => { if (gone) return; gone = true; clearInterval(tk); const tl = st.tell; st.tell = null; st.T = Math.max(0, st.T - 12); st.tells = (st.tells || 0) + 1; st.log.push({ t: (performance.now() - st.t0) / 1000, a: 'tell', T: st.T, before: st.T + 12, d: -12, line: tl[2] }); if (H.buzz) H.buzz('ok'); render(tl[2], -12); }; }
     const bb = document.getElementById('deBack'); if (bb) bb.onclick = () => { st.backup = 1; bb.disabled = true; bb.textContent = 'Cover unit on the way'; H.toast('Cover unit en route. Keep talking.'); };
     const lv = document.getElementById('deLeave'); if (lv) lv.onclick = () => end('walk');
     const bar = document.getElementById('deT'); if (S.cfg && S.cfg.timers === 'off') { if (bar) bar.parentNode.style.visibility = 'hidden'; } else timer = setInterval(() => { left -= .25; if (bar) bar.style.width = Math.max(0, left / secs * 100) + '%'; if (left <= -.35) { clearInterval(timer); choose('wait'); } }, 250);
     tick = (e) => { if (/^[1-4]$/.test(e.key) && opts[+e.key - 1]) choose(opts[+e.key - 1]); }; window.onkeydown = tick;
   }
+  const TELLS = [['His weight shifts to his back foot. He glances at the gap behind you.', 'Step off the line, give him the way out', 'He looks at the open space, then back at you. His shoulders come down an inch.', 'He bolts two steps for the gap and stops, breathing hard. Now he\'s cornered and knows it.'],
+    ['Her hands are clenching and unclenching at her sides.', 'Step back and show your open hands', 'She sees your hands, open, at chest height. Hers stop moving.', 'She swings at the air between you. Nobody\'s hit, but everyone heard it.'],
+    ['His jaw sets. He\'s blading his body toward you.', 'Create distance and slow everything down', 'You take two steps back. He blinks, like he\'s noticing where he is.', 'He closes the distance fast. You have to raise your voice to stop him.']];
+  function tellMiss() { const st = E; if (!st || !st.tell) return; const tl = st.tell; st.tell = null; st.T = Math.min(100, st.T + 10); st.tellMiss = (st.tellMiss || 0) + 1; st.log.push({ t: (performance.now() - st.t0) / 1000, a: 'tellMiss', T: st.T, before: st.T - 10, d: 10, line: tl[3] }); if (H.buzz) H.buzz('bad'); render(tl[3], 10); }
   function choose(a) {
-    const st = E; if (!st) return; clearInterval(timer); window.onkeydown = null;
+    const st = E; if (!st) return; clearInterval(timer); clearInterval(st.tellTk); window.onkeydown = null;
     const before = st.T, d = a === 'wait' ? 5 : eff(a, st); st.T = Math.max(0, Math.min(100, st.T + d)); st.used[a] = (st.used[a] || 0) + 1; st.turn++; st.last = a;
     if (a === 'open' || a === 'reflect' || a === 'silence') st.keyOpen = st.T < 75;
     const p = st.p, line = a === 'key' ? p.key[1] : a === 'wait' ? '...Hello? Are you going to say something?' : d <= -6 ? pick(p.better) : d >= 4 ? (a === p.trigger ? p.worse[0] : pick(p.worse.slice(1))) : pick(p.same);
     st.log.push({ t: (performance.now() - st.t0) / 1000, a, T: st.T, before, d, line });
-    if (d >= 8 && H.buzz) H.buzz('bad'); render(line, d);
+    if (d >= 8 && H.buzz) H.buzz('bad'); st.tell = st.T > 60 && !st.tellAt && Math.random() < .5 || st.T > 75 && st.turn - (st.tellAt || 0) >= 3 && Math.random() < .5 ? TELLS[(st.turn + (p.id || '').length) % TELLS.length] : null; if (st.tell) st.tellAt = st.turn; render(line, d);
   }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   function end(how) { document.body.classList.remove('dangerEdge'); clearTimeout(hbT); hbT = 0;
@@ -131,7 +145,7 @@ export function installDeesc(H) {
     const xp = how === 'win' ? 110 + Math.max(0, 9 - st.turn) * 8 : how === 'walk' ? 35 : how === 'partial' ? 45 : 15, best = st.log.filter((l) => l.d <= -10).length;
     S.de = S.de || { n: 0, win: 0 }; S.de.n++; if (how === 'win') S.de.win++; H.saveS();
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">■ STOP</span><b>' + (how === 'win' ? 'Everyone went home' : how === 'lose' ? 'It got away from you' : 'Left for another day') + '</b><small>' + esc(p.title) + '</small></div><p class="deSet">' + esc(text) + '</p>' +
-      '<div class="deSum"><span>Turns <b>' + st.turn + '</b></span><span>Final tension <b>' + st.T + '</b></span><span>Strong moves <b>' + best + '</b></span><span>+' + xp + ' RP</span></div>' +
+      '<div class="deSum"><span>Turns <b>' + st.turn + '</b></span><span>Final tension <b>' + st.T + '</b></span><span>Strong moves <b>' + best + '</b></span>' + (st.tells || st.tellMiss ? '<span>Tells read <b>' + (st.tells || 0) + ' of ' + ((st.tells || 0) + (st.tellMiss || 0)) + '</b></span>' : '') + '<span>+' + xp + ' RP</span></div>' +
       '<div class="qAct"><button type="button" id="deCam">▶ Review body cam</button><button type="button" class="ghost" id="mClose">Back in service</button></div></div>');
     const fin = () => { H.closeModal(); H.setPaused(false); H.award(xp, 'de-escalation ' + how); if (st.done) st.done(how, st); };
     document.getElementById('mClose').onclick = fin; document.getElementById('deCam').onclick = () => bodycam(st, fin);
@@ -152,5 +166,5 @@ export function installDeesc(H) {
     document.getElementById('mClose').onclick = fin;
   }
   const isOpen = () => !!E;
-  return { start, isOpen, ENCOUNTERS };
+  return { start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = TELLS[0]; E.tellAt = E.turn; render('...', 0); } } };
 }
