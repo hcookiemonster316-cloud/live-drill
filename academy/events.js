@@ -16,7 +16,7 @@ const EVENTS = [
   { id: 'parade', d: 0, name: 'Founders Day Parade', icon: '🎺', at: 'Founders Plaza', blurb: 'Marching bands down Main Street, floats around the plaza. Crowds, lost kids and road closures.' },
   { id: 'nightmarket', d: 1, name: 'Eastside Night Market', icon: '🏮', at: 'Eastside Plaza', blurb: 'Food stalls fill the Eastside Plaza lot after dark. Traffic, crowds and very full stomachs.' },
   { id: 'riverfest', d: 2, name: 'River Fest', icon: '🎣', at: 'Riverside Park', blurb: 'Boat races, a fishing derby and music in Riverside Park.' },
-  { id: 'homecoming', d: 2, name: 'Gators Homecoming', icon: '🏈', at: 'River Stadium', blurb: 'The biggest game of the year at River Stadium. Every seat sold.' },
+  { id: 'homecoming', d: 2, name: 'Gators Homecoming', icon: '🏈', at: 'River Stadium', win: [[9, 15], [11, 10]], blurb: 'The biggest game of the year at River Stadium. Every seat sold.' },
   { id: 'rigshow', d: 3, name: 'Big Rig Show', icon: '🚛', at: 'Big Rig Truck Stop', blurb: 'Chrome, horns and a lot of trucks at the truck stop. Traffic posts needed.' },
   { id: 'lawday', d: 4, name: 'Law Day Open House', icon: '⚖️', at: 'Justice Plaza', blurb: 'The courthouse opens its doors. School groups, tours and a mock trial.' },
   { id: 'hurricane', d: -1, name: 'Hurricane Prep Week', icon: '🌀', at: null, season: 'hurricane', blurb: 'A storm is in the Gulf. Sandbags, wellness checks on older residents and evacuation routes, in every district.' },

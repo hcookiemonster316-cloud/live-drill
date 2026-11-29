@@ -1309,7 +1309,10 @@ export function drawVehicle(g, sx, sy, dir, v, t, night, on) {
   vQuad(g, roof, rg, line);
   // a rank bar across the roof: the side stripe disappears from above, the roof is what reads from across the map
   if (v.roofBar) { const m = c.ta + (c.tb - c.ta) * .28, d = (c.tb - c.ta) * .15; vQuad(g, [P(m - d, -c.tw, cH + .05), P(m + d, -c.tw, cH + .05), P(m + d, c.tw, cH + .05), P(m - d, c.tw, cH + .05)], v.roofBar, line); }
-  if (kind === 'truck') { vQuad(g, [P(-1, -1, H), P(-.1, -1, H), P(-.1, 1, H), P(-1, 1, H)], '#0b2536'); const q = P(-.55, 0, H + 3); g.fillStyle = '#e2e8f0'; g.beginPath(); g.ellipse(q[0], q[1], 6 * s, 2.8 * s, 0, 0, Math.PI * 2); g.fill(); }
+  if (kind === 'truck') { // an open bed: a ribbed liner and a toolbox across the front (it was a dark hole with a white oval in it)
+    vQuad(g, [P(-1, -1, H), P(-.1, -1, H), P(-.1, 1, H), P(-1, 1, H)], '#2a2f36');
+    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = .7 * s; g.beginPath(); for (let k = 1; k < 4; k++) { const v = -1 + k * .5, a0 = P(-.95, v, H + .2), a1 = P(-.18, v, H + .2); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); } g.stroke();
+    vQuad(g, [P(-.3, -.95, H + 2.6), P(-.12, -.95, H + 2.6), P(-.12, .95, H + 2.6), P(-.3, .95, H + 2.6)], '#cbd5e1'); vQuad(g, [P(-.3, -.95, H), P(-.3, .95, H), P(-.3, .95, H + 2.6), P(-.3, -.95, H + 2.6)], '#94a3b8'); }
   if (kind === 'armored') { g.fillStyle = '#14180f'; for (let k = -2; k <= 1; k++) { const q = P(k * .3 + .1, vE, H * .7); g.fillRect(q[0] - 1.2 * s, q[1] - 1, 2.4 * s, 2.4 * s); } }
   // roof text (unit number)
   if (v.roofText) { const q = P(c.ta * .4 + c.tb * .6, 0, cH + .2); g.save(); g.translate(q[0], q[1]); g.scale(1, .5); g.rotate(R.U[0] ? Math.PI / 4 : -Math.PI / 4); g.fillStyle = '#111'; g.font = '800 ' + 5 * s + 'px Meridian,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v.roofText, 0, 0); g.restore(); }
