@@ -2,7 +2,7 @@
 // a gentle nudge on a second try, and a follow-up so the conversation keeps going afterward.
 // p: praise · r: right on the second try · a: what they say next (the conversation continues)
 export const VOICES = {
-  castillo: { p: ['Good. That\'s the right answer.', 'Correct. Keep thinking like that.', 'That\'s right. That\'s the habit I want to see.'], r: ['You got there. Out on the street you might not get a second try, so remember it.', 'Okay, that\'s it. Next time get it on the first try.'],
+  castillo: { p: ['Good.', 'That\'s it.', 'Right.', 'Earned it.', 'Good. That\'s the habit.'], r: ['There. Next time, first try.', 'You got there. The street won\'t always give you two tries.', 'That\'s it. Slower next time. Then faster.'], // praise is rare and plain: a word, not a sentence (STYLE.md, How people actually talk)
     a: ['Alright, eyes up. We\'re still working.', 'Write that down when you get a chance. For now, stay sharp.', 'Good. Let\'s keep moving.', 'Every call teaches you something. Remember this one.'] },
   okonkwo: { p: ['That\'s exactly what I wanted to hear.', 'That\'s the right answer, and the right instinct.'], r: ['You caught your own mistake. That counts for something.'],
     a: ['This shift runs on officers who know this stuff cold. Carry on.', 'Good. I\'ll let Castillo know you\'re coming along.', 'Stay ready. The night\'s not over yet.'] },

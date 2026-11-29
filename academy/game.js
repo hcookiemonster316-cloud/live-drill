@@ -1611,8 +1611,9 @@ function hintLine() {
   if (S.x6) opts.push('You\'re still X6. Go X8 when you want calls again.');
   return opts.length ? rnd(opts) : 'Keep it up.';
 }
-const PRAISE = ['Exactly right.', 'That\'s it, by the book.', 'Good. That\'s how it\'s done.', 'Right answer. You were listening in class.', 'Correct. Nice.'];
-const CORRECT = ['Not quite. Here\'s how it actually works:', 'Close, but no. Remember this:', 'Careful. The chapter says otherwise:', 'That\'s not it. For next time:'];
+// how people really answer: a right answer gets a word or two; a correction stalls a beat, then gives the reason
+const PRAISE = ['Yep. That\'s it.', 'There you go.', 'That\'s the one.', 'Right. By the book.', 'Mm-hm. Exactly.', 'Good.'];
+const CORRECT = ['No. Thing is:', 'Close, but no.', 'Not quite. The way it works:', 'Hm. No. The book says:', 'Well, no.'];
 const CINE = { on: false, x: 0, y: 0, z: 1, z0: 1, back: 0, sp: 1 };
 // a directed shot (cinema.js): aim the camera at a spot with its own glide speed, or put it there at once
 function cineGo(x, y, z, sp, snap) { const [ix, iy] = iso(x, y); CINE.on = true; CINE.x = ix; CINE.y = iy - 18; CINE.z = Math.min(2.2, Math.max(.6, z || 1.5)); CINE.back = 0; CINE.sp = sp || 1; if (snap) { cam.free = true; cam.x = CINE.x; cam.y = CINE.y; cam.z = CINE.z * (cam.zMul || 1); } }
@@ -2609,14 +2610,14 @@ function ordersHud() {
 // judgment calls on the way in: each choice is reasonable, and each has a consequence that shows up later
 const APPROACH = [
   { les: [10, 11], fit: (c) => c.prio === 1, q: 'Running code to this one. How do you drive it?', opts: [
-    { t: 'Lights and siren, slowing at every intersection', eff: 'smart', reply: [['velvet', '(over the radio) Copy, emergency response. Clear each intersection.']] },
-    { t: 'Lights and siren, holding your speed through lights', eff: 'front', trust: -1, reply: [['castillo', '(over the radio) Your siren isn\'t a shield. Not everyone hears it. Slow down at the intersections.']] }] },
+    { t: 'Lights and siren, slowing at every intersection', eff: 'smart', reply: [['velvet', ['(over the radio) Copy, emergency response. Clear each intersection.', '(over the radio) Copy, running code. Every intersection, all the way stopped if you have to.']]] },
+    { t: 'Lights and siren, holding your speed through lights', eff: 'front', trust: -1, reply: [['castillo', ['(over the radio) Your siren isn\'t a shield. Not everyone hears it. Slow down at the intersections.', '(over the radio) Windows up, radio on. They won\'t hear you. Slow at every light.']]] }] },
   { les: [1, 2, 3, 9], fit: () => !!FX.rain || isNight(hourNow()), q: 'Wet, dark streets on the way. How do you drive in?', opts: [
-    { t: 'Slow it down and leave six seconds to the car ahead', eff: 'smart', reply: [['castillo', '(over the radio) Good. Bad weather, six seconds.']] },
-    { t: 'Keep your speed, it\'s only a few blocks away', eff: 'direct', reply: [['velvet', '(over the radio) Copy, en route.']] }] },
+    { t: 'Slow it down and leave six seconds to the car ahead', eff: 'smart', reply: [['castillo', ['(over the radio) Good. Bad weather, six seconds.', '(over the radio) Six seconds. Good.', '(over the radio) Good. Wet road, long gap.']]] },
+    { t: 'Keep your speed, it\'s only a few blocks away', eff: 'direct', reply: [['velvet', ['(over the radio) Copy, en route.', '(over the radio) Copy. Show you en route.', '(over the radio) En route, copy.']]] }] },
   { les: [0, 4, 5, 6, 7, 8], fit: (c) => (c.prio || 3) >= 3, q: 'The car sat all shift. Before you roll?', opts: [
-    { t: 'Quick walk-around: tires, leaks, lights', eff: 'smart', reply: [['castillo', '(over the radio) Good habit. Thirty seconds now saves the shift.']] },
-    { t: 'Jump in and go, it was fine this morning', eff: 'direct', reply: [['velvet', '(over the radio) Copy, en route.']] }] },
+    { t: 'Quick walk-around: tires, leaks, lights', eff: 'smart', reply: [['castillo', ['(over the radio) Good habit. Thirty seconds now saves the shift.', '(over the radio) Good. Tires, leaks, lights. Every time.', '(over the radio) Good.']]] },
+    { t: 'Jump in and go, it was fine this morning', eff: 'direct', reply: [['velvet', ['(over the radio) Copy, en route.', '(over the radio) Copy. Show you en route.', '(over the radio) En route, copy.']]] }] },
   { les: [1, 3, 11], fit: (c) => /vehicle|car\b|truck|van\b|driver|plate|tag\b|bolo|stolen|speed|reckless|swerv|weav|follow/i.test((c.title || '') + ' ' + (c.text || '')) && !/stockroom|inside|apartment|house|store/i.test(c.text || ''), q: 'The car you\'re looking for hasn\'t seen you yet.', opts: [
     { t: 'Hang back and watch it for a minute', eff: 'observe', reply: [['castillo', '(over the radio) Good. Where is it headed? Who is inside?']] },
     { t: 'Pull right up behind it', eff: 'contact', reply: [['castillo', '(over the radio) Okay. Leave yourself room, and tell dispatch where you are.']] }] }
@@ -2751,7 +2752,7 @@ function openCallSceneQ(c) {
   const n = 3, qs = VAR.mixQs(c.les, L.pickFacts(S, [c.les], n, { near: [c.title, c.text, c.where].filter(Boolean).join(' ') }), true), /* questions about this call first */ fast = clock - c.t0 < BLD.fastWin(), a = approachFor(c), cl = VAR.caller(c), rw = c.rep ? REPS.who(c.rep) : null, cid = sayAs('caller', rw || { name: cl[0], icon: cl[1], role: 'Caller · ' + c.where }), dsp = VAR.dispatcher(); c.cid = cid; SCENE_C = c; const solo = soloCall(c); c.solo = solo;
   // how you drive in comes first, then dispatch logs you on scene (it came after "you're on scene", and the reply was
   // always Velvet's, even in another district's channel)
-  const aCh = a ? ['choice', (hasSk('tac2') ? a.opts.concat([{ t: 'Stage a block away and wait for a second unit', eff: 'quiet', reply: [['velvet', '(over the radio) Copy. Second unit is two minutes out. Hold at the corner.'], ['castillo', '(over the radio) Good. Nobody walks into a call alone if they don\'t have to.']] }]) : a.opts).map((o) => Object.assign({}, o, { reply: (o.reply || []).map((r) => (r[0] === 'velvet' ? [dsp.id, r[1]] : r)) })), a.q] : null;
+  const aCh = a ? ['choice', (hasSk('tac2') ? a.opts.concat([{ t: 'Stage a block away and wait for a second unit', eff: 'quiet', reply: [['velvet', '(over the radio) Copy. Second unit is two minutes out. Hold at the corner.'], ['castillo', '(over the radio) Good. Nobody walks into a call alone if they don\'t have to.']] }]) : a.opts).map((o) => Object.assign({}, o, { reply: (o.reply || []).map((r) => { const t = Array.isArray(r[1]) ? rnd(r[1]) : r[1]; return [r[0] === 'velvet' ? dsp.id : r[0], t]; }) })), a.q] : null; /* each reply has a few wordings, so the same one isn't heard every call */
   const lines = [['narr', c.title + '. ' + c.where + '.' + (c.swNotes && c.swNotes.length ? ' Before going in, you ' + c.swNotes.join(' and ') + '.' : '')]].concat(aCh ? [aCh] : [], [[dsp.id, '(over the radio) ' + VAR.pick('onScene', [S.cs + ', you\'re on scene. ', 'Showing you on scene, ' + S.cs + '. ', S.cs + ', you\'re out at ' + c.where + '. ']) + c.text]]);
   const cover = c.cover || (COVER && Date.now() - COVER.t < 180000 ? COVER.c : null); c.coop = cover;
   if (solo) c.open = null; if (c.open === 'assess') lines.push(['narr', 'You stop short and take in the whole scene first: exits, hands, who is watching.']); else if (c.open === 'id') lines.push(['narr', 'You ask for ID up front. The caller fumbles for a wallet, then hands it over.']); // what you chose on arrival happens first
@@ -3338,7 +3339,7 @@ function arrestLines(c) {
 let RING = null;
 const RING_OPTS = [['contact', 'chat', 'Make contact'], ['assess', 'eye', 'Assess first'], ['id', 'idcard', 'ID first'], ['backup', 'radio', 'Backup']];
 function ringOpen(c) {
-  if (soloCall(c) && !c.ops && !c.deesc) { RING = { c, t: performance.now() }; ringPick('contact'); return; } // nobody to size up or ID on a drill or a pursuit: straight in
+  if (soloCall(c) && !c.ops && !c.deesc && !c.pursuit) { RING = { c, t: performance.now() }; ringPick('contact'); return; } // a pursuit keeps its own start: it begins once you're in the car // nobody to size up or ID on a drill or a pursuit: straight in
   RING = { c, t: performance.now() }; P.path = []; PREM.buzz('tap'); const el = $('ring');
   el.innerHTML = '<div class="rgHub"><b>' + esc(c.title) + '</b><small>' + esc(c.where) + '</small></div>' + RING_OPTS.filter((o) => o[0] !== 'backup' || (net && !c.backup)).map((o, k) => '<button type="button" data-r="' + o[0] + '" style="--k:' + k + '"><i>' + ico(o[1]) + '</i><span>' + o[2] + '</span></button>').join('');
   el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); beep(740, .06, 'triangle', .03);

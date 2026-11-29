@@ -64,6 +64,34 @@ boards, drawn in code.
 
 People talk like people. Short lines, real rhythm, no lectures. The fact is in the scene; nobody recites it.
 
+### How people actually talk (research, 2026-11-28)
+
+What recorded conversation shows, and what it means for a line in this game:
+
+- **Answers come fast and short; bad news comes slow.** Gaps between turns average 200 to 300 ms, so a yes is
+  quick and bare ("Yep."). A no, a refusal or an unwelcome answer is built differently: it's delayed, starts with
+  "Well," hedges, and gives a reason ("Well... I'd like to, but it's my sister's birthday"). A bare "No" reads as rude
+  or as sulking. *Use it:* agreeable characters answer in a word or two; reluctant ones stall before they answer.
+- **People fix their own words mid-line.** Self-repair ("It was blue. No, gray.") and asking again ("Sorry, what?")
+  are normal. *Use it:* a rattled caller corrects a detail; nobody delivers a perfect statement under stress.
+- **Small words carry a lot.** "Mm-hm", "okay", "yeah" show you're listening without taking the floor. *Use it:*
+  praise is usually one of these, not a sentence ("Yep. That's it.", not "Correct. Keep thinking like that.").
+- **Fragments are fine.** Spoken grammar drops subjects and trails off ("Saw him run. Toward the bank, I think.").
+- **People say less than they feel and don't always answer the question asked.** They leave things out, bend the
+  truth a little, change the subject, or go quiet. Subtext beats stated emotion.
+- **Names drop after the first time.** Full names once; after that a first name, a nickname or nothing.
+- **People like telling stories**, and a long speech only sounds natural framed as one ("So my cousin...").
+- **Respect is in the wording.** In 36,000 officer utterances from body-camera footage, the most respectful speech
+  had apologies, thanks, softened commands and concern for the person's safety; the least respectful had informal
+  titles ("bro", "dude") and bare commands. *Use it:* the cadet's good options carry these; the poor ones don't.
+- **Listening is a skill you can hear.** Crisis negotiators use open questions ("Tell me how it happened"), small
+  encouragers ("I see"), mirroring the last words back, naming the feeling ("You sound pretty hurt"), and pauses.
+  *Use it:* the "Talk it through" lines do exactly this.
+
+Sources: Hoey and Kendrick, *Conversation Analysis* (2018); Loughborough University CA tutorials on preference
+organisation; Voigt et al., PNAS 2017 (Stanford); FBI Behavioral Change Stairway, as summarized by The Week;
+The Write Practice, "16 Observations About Real Dialogue".
+
 **Sgt. Dana Castillo**, field training officer. Calm, exact, never raises her voice. Complete sentences, often very
 short ones. Praise is rare and plain ("Good.", "Earned it."). No slang, no pet names.
 *"That's why we watch the tape. Not to catch you. So the next one goes right."*
