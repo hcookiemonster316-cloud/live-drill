@@ -142,8 +142,9 @@ import { installCareers } from './careers.js';
 import { installHooks } from './hooks.js';
 import { installLassiter } from './lassiter.js';
 import { installRumors, LEAD_ONLY } from './rumors.js';
-import { rememberAll, installFallout } from './fallout.js';
+import { rememberAll, installFallout, FALLOUT } from './fallout.js';
 import { installTouch } from './touch.js';
+import { installPaper, nicknameOf } from './paper.js';
 import { installFailure } from './failure.js';
 import { installLifeday } from './lifeday.js';
 import { installCastbook } from './castbook.js';
@@ -443,7 +444,7 @@ function load(did) {
   if (W.river && S.unit === 'marine') { const y = Math.max(2, Math.min(N - 3, Math.round(P.y))); pboat = { x: 36.6, y: y + .5, dir: 1, dock: [35.5, y + .5] }; }
   VAR.warmDecisions(W.D.lessons); STREET_T0 = Date.now(); STAGE.set(); exploreInit(); liveInit(); placeRegulars(); ambienceInit(); SS = { rp: 0, calls: 0, right: 0, answered: 0, ords: {}, st0: Object.assign({}, S.story), sd0: Object.assign({}, S.side), facts0: Object.keys(S.facts || {}).length }; COMBO = 0; bestCombo = 0; ordersInit(); comboHud(); if (CERTX) CERTX.check(); abilitiesInit(); $('hExp').textContent = 'Explored ' + Math.floor(exCount / exTotal * 100) + '%';
   cam.x = iso(P.x, P.y)[0]; cam.y = iso(P.x, P.y)[1]; cam.free = false;
-  hud(); radio('Dispatch', 'All units, ' + shiftOf().name.toLowerCase() + ' in ' + W.D.name + ' is on. ' + S.cs + ', you are in service.'); VAR.onShift(); PART.onShift(S.vpart); ptnHud(); SARC.onShift(); ECHO.onShift(); MEM.onShift(); COURT.onShift(); WL.start(); SPEC.onShift(); CAL.onShift(); if (SPROUT_R[L.rankOf(S.xp).name] && !S.sproutTip) { S.sproutTip = 1; saveS(); setTimeout(() => toast('🌱 New cadets wear a sprout. Ask for backup any time: veterans earn a bonus for helping you.'), 9000); }
+  setTimeout(() => { if (PAPER.due() && streetFree(true)) PAPER.show(); }, 2500); /* every fifth shift, the paper */ hud(); radio('Dispatch', 'All units, ' + shiftOf().name.toLowerCase() + ' in ' + W.D.name + ' is on. ' + S.cs + ', you are in service.'); VAR.onShift(); PART.onShift(S.vpart); ptnHud(); SARC.onShift(); ECHO.onShift(); MEM.onShift(); COURT.onShift(); WL.start(); SPEC.onShift(); CAL.onShift(); if (SPROUT_R[L.rankOf(S.xp).name] && !S.sproutTip) { S.sproutTip = 1; saveS(); setTimeout(() => toast('🌱 New cadets wear a sprout. Ask for backup any time: veterans earn a bonus for helping you.'), 9000); }
   CHAT.list = []; CHAT.seen = new Set(); if (net && net.chatOn) net.chatOn(did, chatIn); if (MG) MG.watch(did);
   if (net) Promise.resolve(net.join(did, S.shift, { cs: S.cs, unit: S.unit, flair: myTokens(), x: P.x, y: P.y, rank: L.rankFull(S.xp).label })).then(commsJoin).then(() => COOP.joinDistrict()).catch(() => {});
 }
@@ -861,6 +862,9 @@ const RUM = installRumors({ S, W: () => W, P, inside: () => !!inside, free: () =
 const TOUCH = installTouch({ S, W: () => W, P, inside: () => !!inside, free: () => streetFree(true) && !CIN.on && !SC.on, iso: (x, y) => iso(x, y), ring: (...a) => ring(...a), bubble: (...a) => bubble(...a), shiftNo: () => MEM.shiftNo,
   dialogue: (l, d, o) => { LASTCHOICE = null; dialogue(l, d, o); }, lastChoice: () => LASTCHOICE, award: (n, w) => award(n, w), trust: (n) => blockTrust(n), note: (t) => CASE.note(t), wasteTime: (m) => { clock += m; }, conduct: (id) => COND.wrong(id === 'theft' ? 'cash' : id),
   lead: () => RUM.hear(true), stat: (k) => stat(k), saveS: () => saveS(), sparkle: (...a) => sparkle(...a), banner: (...a) => banner(...a), dname: () => W.D.name });
+// the weekly paper at roll call (paper.js): what you did, printed
+const PAPER = installPaper({ S, shiftNo: () => MEM.shiftNo, saveS: () => saveS(), esc: (x) => esc(x), openModal: (h) => openModal(h), closeModal: () => closeModal(), stat: (k) => stat(k),
+  tale: () => { const c = CHAPTERS.find((x) => (S.story[x.d] || 0) > 0 && (S.story[x.d] || 0) < x.steps.length); return c ? 'Police say the investigation known around HQ as "' + MAIN_TITLE + '" is ongoing in ' + DISTRICTS[c.d].name + '.' : ''; }, fallText: (k) => (FALLOUT[k] || [])[2] || '' });
 const COOP = installCoop({ S, esc: (x) => esc(x), net: () => net, weekKey: () => { const d = new Date(), j = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)), w = Math.ceil(((d - j) / 864e5 + j.getUTCDay() + 1) / 7); return d.getUTCFullYear() + 'w' + String(w).padStart(2, '0'); },
   W: () => W, stat: (...a) => stat(...a), toast: (m) => toast(m), banner: (...a) => banner(...a), buzz: (k) => PREM.buzz(k), saveS: () => saveS(), L, dialogue: (...a) => dialogue(...a), sayAs: (...a) => sayAs(...a), award: (...a) => award(...a), busy: () => stageBusy() || !!scene || !!RING,
   setRiding: (v) => { RIDING = v; P.path = []; if (v) { if (P.inCar) exitCar(); call = null; callCard(); } if (net) net.status(v ? 'busy' : 'patrol'); }, follow: (x, y) => { const k = .25; P.x += (x + .45 - P.x) * k; P.y += (y + .35 - P.y) * k; P.path = []; },

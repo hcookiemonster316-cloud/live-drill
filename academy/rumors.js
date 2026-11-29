@@ -12,6 +12,7 @@
 // rewards' overlooks and notes, and the main story's next stop; feeds the case file (every lead is a note), the map
 // marks and the end-of-shift recap. Cheap: one check every few seconds, the candidates worked out once per district.
 import { styleOf } from './pixelfolk.js';
+import { nicknameOf } from './paper.js';
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const OPEN = { old: ['Don\'t quote me, but ', 'Back in my day nobody talked about it, but ', 'I\'ll tell you what I told my sister. ', 'Mm. '], kid: ['Okay so, ', 'No cap, ', 'Yo. ', 'Bro, '],
@@ -53,6 +54,7 @@ export function installRumors(H) {
   const fill = (s, c) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'them' ? c.them || 'them' : c[k] != null ? c[k] : ''));
   // a passer-by tells you something: their voice, the lead, the mark on the map
   function hear(force) { const W = H.W(); if (!W || H.inside()) return false; const P = H.P, did = W.did;
+    { const nick = nicknameOf(S), bk0 = H.barks() || [], pd = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !bk0.some((b) => b.e === p)); if (nick && pd && S.nickShift !== (H.shiftNo ? H.shiftNo() : 0) && Math.random() < .25) { S.nickShift = H.shiftNo ? H.shiftNo() : 0; bk0.push({ e: pd, text: rnd(['Hey, that\'s ', 'Look, it\'s ', 'Oh, it\'s ']) + nick + '.', t: 4.5, t0: 4.5 }); saidAt = performance.now(); return true; } } // now and then the street just calls you by your nickname (paper.js)
     if (L().filter((l) => !l.done && l.did === did).length >= 3) return false; // three open leads per district at most: a few threads, not a checklist
     const bk = H.barks() || [], ped = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk.some((b) => b.e === p)); if (!ped && !force) return false;
     let c = null; const list = candidates();

@@ -11,7 +11,7 @@ export const TALES = [
   { id: 'sedan', ready: 1, title: 'The Gray Sedan', hook: 'A stolen car that keeps circling the plaza, and the man who swears he sold it.' },
   { id: 'fire', ready: 1, title: 'The Quiet Fire', hook: 'Small fires on lots nobody wants, until one of them is somebody\'s home.' },
   { id: 'staged', ready: 1, title: 'Staged', hook: 'Crashes with no injuries that somehow bill like disasters, and the tow truck that is always first.' },
-  { id: 'hour', title: 'The Missing Hour', hook: 'One hour gone from an evidence log, and a case that should never have been dismissed.' }];
+  { id: 'hour', ready: 1, title: 'The Missing Hour', hook: 'One hour gone from an evidence log, and a case that should never have been dismissed.' }];
 const KEY = 'patrolcity:v1', META = 'patrolcity:tales';
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 export const seenTales = () => { const m = read(META); return Array.isArray(m) ? m.filter((id) => TALES.some((t) => t.id === id)) : []; };

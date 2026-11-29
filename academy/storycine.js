@@ -26,7 +26,7 @@ export function installStoryCine(X) {
 
   // ---------- the places: painted once each ----------
   // kind of place from the step's location; every kind has one light (x, y, radius, colour) and two marks on the floor
-  const KIND = [[/Dispatch/, 'dispatch'], [/Records|Clerk/, 'records'], [/HQ|Substation/, 'office'], [/Auto|Garage|Truck Stop|Fuel|Gas/, 'garage'], [/Motel/, 'motel'], [/Bodega|Pawn|Shop|Jewel/, 'shop'], [/School/, 'school'],
+  const KIND = [[/Dispatch/, 'dispatch'], [/Records|Clerk|Evidence/, 'records'], [/Tower|Office/, 'office'], [/HQ|Substation/, 'office'], [/Auto|Garage|Truck Stop|Fuel|Gas/, 'garage'], [/Motel/, 'motel'], [/Bodega|Pawn|Shop|Jewel/, 'shop'], [/School/, 'school'],
     [/Marina|Dock|River/, 'marina'], [/Storage|Rail|Yard|Scrap|Salvage|Freight/, 'yard'], [/Fire Station/, 'firehouse'], [/Courthouse|Court of|Clerk/, 'court'], [/Court$|Lane|Row\b|Terrace|Street|Drive|Way\b|Apartments|Circle|Place\b/, 'street'], [/Jail/, 'jail'], [/Plaza|Justice/, 'plaza']];
   const kindOf = (at) => (KIND.find(([re]) => re.test(at || '')) || [0, 'plaza'])[1];
   const SETS = new Map();
