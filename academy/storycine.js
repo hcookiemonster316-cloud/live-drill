@@ -157,10 +157,12 @@ export function installStoryCine(X) {
   function closeUp(g, st, s, t, push, side, o) { g.drawImage(st.bg, 0, 0); if (!s) return; const sc = 6.6 + (still() ? 0 : push) * t, em = (o && o.em) || '', jx = em === 'anger' && !still() ? Math.sin(t * 38) * 1.4 * Math.max(0, 1 - t / 1.2) : 0, sy = em === 'grief' ? Math.min(1, t / 1.5) * .9 : em === 'joy' && !still() ? -Math.abs(Math.sin(t * 7)) * .5 * Math.max(0, 1 - t / 1.4) : 0, x = (side < 0 ? 170 : 310) + jx * sc; { const aw = o && o.away && t > o.away[0] && t < o.away[1]; if (aw) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); } g.drawImage(s, x - 24 * sc, 46 - 9 * sc - ((o && o.bob) || 0) * sc + sy * sc, 48 * sc, 64 * sc); if (aw) g.restore(); } /* looks away on an evasive line (rec 180) */
     if (o && o.ots) { const k = 9.4, ox = side < 0 ? 446 : 34; g.drawImage(o.ots, ox - (o.ots.width / 2) * k, 70 - 6 * k, o.ots.width * k, o.ots.height * k); }
     const gr = g.createLinearGradient(0, H - 80, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, H - 80, W, 80); }
+  // how a temperament stands still (rec 147): [rhythm, size, a quick shift now and then]; a worrier never settles
+  const TEMPO = { calm: [1, 1, 0], worrier: [1.8, 1.3, 1.2], shy: [1.3, .8, .8], chatty: [1.5, 1.2, .6], nosy: [1.4, 1, .9], hustler: [1.7, 1.2, .7], tired: [.6, .7, 0], gruff: [.8, .7, 0], formal: [.7, .6, 0], proud: [.8, .8, 0], cheerful: [1.3, 1.1, .4], dry: [.7, .7, 0] };
   // the set softened behind the people while they talk (rec 169): the walls blurred, the floor they stand on sharp; made once per set
   const softOf = (st) => { if (st.cSoft) return st.cSoft; const [c, g] = C(W, H); g.drawImage(st.c, 0, 0); try { g.filter = 'blur(2px)'; } catch (e) {} g.save(); g.beginPath(); g.rect(0, 0, W, st.fl - 6); g.clip(); g.drawImage(st.c, 0, 0); g.restore(); g.filter = 'none'; return (st.cSoft = c); };
   function wide(g, st, t, z0, z1, cast, flick, soft) { const z = still() ? z1 : z0 + (z1 - z0) * ease(Math.min(1, t)); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(soft ? softOf(st) : st.c, 0, 0);
-    const idle = !still(); cast.forEach(([s, x, sc], i) => stand(g, s, x, st.fl + 20, sc, st.L, idle ? Math.max(0, Math.sin(t * 1.7 + i * 2.3)) * .5 * sc : 0, idle ? Math.sin(t * .45 + i * 4.1) * .8 * sc : 0)); /* breathing and a weight shift, each on their own rhythm (rec 147) */ if (flick) { g.globalAlpha = flick; g.drawImage(st.light, 0, 0); g.globalAlpha = 1; } g.restore(); }
+    const idle = !still(); cast.forEach(([s, x, sc, tp], i) => { const f = TEMPO[tp] || TEMPO.calm; stand(g, s, x, st.fl + 20, sc, st.L, idle ? Math.max(0, Math.sin(t * 1.7 * f[0] + i * 2.3)) * .5 * sc * f[1] : 0, idle ? Math.sin(t * .45 * f[0] + i * 4.1) * .8 * sc * f[1] + (f[2] && Math.sin(t * 7 + i) > .92 ? f[2] * sc : 0) : 0); }); /* breathing and a weight shift, each on their own rhythm (rec 147) */ if (flick) { g.globalAlpha = flick; g.drawImage(st.light, 0, 0); g.globalAlpha = 1; } g.restore(); }
   // the thing a line names, held on while the line goes on: a hard cut, then a slow push in, the exposure settling
   function insertShot(g, pic, t) { const u = Math.min(1, t / 5), z = 1.02 + .07 * ease(u); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2 + Math.sin(t * .6) * 3, -H / 2); g.drawImage(pic, 0, 0); g.restore();
     if (t < .4) { g.fillStyle = 'rgba(2,4,9,' + (.5 * (1 - t / .4)) + ')'; g.fillRect(0, 0, W, H); } }
@@ -220,12 +222,15 @@ export function installStoryCine(X) {
   const firstLine = (st) => { const l = (st.say || [])[0]; return ok(l) && (l[0] === 'narr' || isPerson(l[0])) ? l : null; };
 
   // a part of a chapter (about fifteen seconds): the place, the person, their first line
+  const coldPick = (c) => { for (let k = c.steps.length - 1; k >= 1; k--) { const st = c.steps[k], l = (st.say || []).find((x) => ok(x) && isPerson(x[0]) && x[0] !== '@you' && x[0] !== '@think' && !(x[2] && typeof x[2] === 'object') && x[1].length < 110 && (EMO_OF(x[1]) || CONFESS.test(x[1]) || /[?!]$/.test(x[1]))); if (l) return { st, l }; } return null; };
   function part(c, idx, st, done) {
     const key = 'st' + c.d + '_' + idx; if ((S.cutSeen || {})[key]) { done(false); return; }
     const D = X.district(c.d), at = st.at || D.name, sv = set(kindOf(at), at, D.color), l0 = firstLine(st), who = st.who || (l0 && isPerson(l0[0]) ? l0[0] : null), meA = cast('@you', 1), themA = who && who !== '@you' ? cast(who, 7) : null, me = meA.rest, them = themA ? themA.rest : null;
     const opening = idx === 0;
     const cut = [];
-    if (opening) { const sky = skyline(D, X.day());
+    if (opening) { const cold = coldPick(c); if (cold) { const csv = set(kindOf(cold.st.at || D.name), (cold.st.at || D.name) + '|cold', D.color), ca = cast(cold.l[0], 7), sh = lineShot({ a: ca, line: cold.l[1], sv: csv, side: 1, listener: null, seen: {} }), d0 = sh.draw; sh.cap = [(X.who(cold.l[0]) || {}).name || '', cold.l[1]]; sh.draw = (g, t) => { d0(g, t); grade(g, '40,70,120', .2); };
+        const black = (g) => { g.fillStyle = '#020409'; g.fillRect(0, 0, W, H); }; cut.push({ d: 1.4, cap: ['', 'LATER'], capAt: .2, draw: black }, sh, { d: 2.2, cap: ['', 'EARLIER THAT DAY'], capAt: .3, draw: black }); } // the chapter opens mid-scene, then cuts back (rec 97)
+      const sky = skyline(D, X.day());
       cut.push({ d: 3.4, cap: ['', 'PORT MERIDIAN · ' + D.name.toUpperCase() + ' · ' + X.hour()], draw: (g, t) => { g.fillStyle = '#020409'; g.fillRect(0, 0, W, H); g.globalAlpha = Math.min(1, t / 2.4) * .5; g.drawImage(sky.c, -60, 0); g.globalAlpha = 1; } },
         { d: 6.2, draw: (g, t) => { const k = ease(Math.min(1, t / 6.2)); g.drawImage(sky.c, -120 * k, 0); const r = seeded('tw' + Math.floor(t * 4)); if (!sky.day) for (let n = 0; n < 6; n++) { const w = sky.wins[Math.floor(r() * sky.wins.length)]; if (w) R(g, 'rgba(3,6,13,.9)', w[0] - 120 * k, w[1], 2, 3); }
           { const v = g.createRadialGradient(240, 128, 20, 240, 128, 260); v.addColorStop(0, 'rgba(2,4,10,' + Math.min(.62, t * .3) + ')'); v.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = v; g.fillRect(0, 0, W, H); } // the title gets a pool of shade to sit in
@@ -293,7 +298,7 @@ export function installStoryCine(X) {
   // a run of lines from a scene, staged: who says what, to whom, what they point at, what you think
   function stage(lines, sv, me, them, solo, after) { const seen = {}, out = []; const who = {}; const actorOf = (id) => (id === '@you' || id === '@think' ? me : id === them_id ? them : who[id] || (who[id] = cast(id, 7))); let them_id = them ? them.id : null;
     const little = (lines.map((l) => l[1]).join(' ').match(/\b(little (girl|boy|one)|toddler|the kid|a kid|the child|her daughter|his daughter|her son|his son|the baby|dog|puppy|pup)\b/i) || [])[0], firstHit = little ? lines.findIndex((l, k) => k > 0 && l[0] !== '@think' && (EMO_OF(l[1]) || hits(l[1]))) : -1; // kids and animals react first (rec 184)
-    let hot = false; lines.forEach((l, k) => { if (k === firstHit) { const pic = insert(/dog|pup/i.test(little) ? 'dog' : 'kid'); if (pic) out.push({ d: 1.2, draw: (g, t) => insertShot(g, pic, t + 1) }); } const [id, line] = l; if (id && id !== 'narr' && id !== '@think' && EMO_OF(line) === 'anger') hot = true; if (!id || id === 'narr') { out.push(narrShot(sv, solo || !them ? [[me && me.rest, 200, 1.6]] : [[me && me.rest, 150, 1.6], [them.rest, gapX(them.id, hot), 1.6]], line, seen, after)); return; }
+    let hot = false; lines.forEach((l, k) => { if (k === firstHit) { const pic = insert(/dog|pup/i.test(little) ? 'dog' : 'kid'); if (pic) out.push({ d: 1.2, draw: (g, t) => insertShot(g, pic, t + 1) }); } const [id, line] = l; if (id && id !== 'narr' && id !== '@think' && EMO_OF(line) === 'anger') hot = true; if (!id || id === 'narr') { out.push(narrShot(sv, solo || !them ? [[me && me.rest, 200, 1.6]] : [[me && me.rest, 150, 1.6], [them.rest, gapX(them.id, hot), 1.6, X.temper ? X.temper(them.id) : null]], line, seen, after)); return; }
       if (id === '@think') { out.push(thinkShot(sv, me, line)); return; }
       const mine = id === '@you', a = actorOf(id), side = mine ? -1 : 1, nm = mine ? (S.cs || 'You') : (X.who(id) || {}).name || '', listener = solo ? null : mine ? them : me;
       if (a) poseOf(a, gestOf(line)); if (listener) backOf(listener, side < 0 ? 5 : 3); // built now, while the scene is set up, so no cut ever waits on a sprite
@@ -326,6 +331,7 @@ export function installStoryCine(X) {
   const liveShot = (at) => ({ d: 2.6, live: 1, cap: ['', (at || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .5, draw: (g) => g.clearRect(0, 0, W, H) });
   function side(phase, o, done) {
     const key = (phase === 'open' ? 'so:' : 'sc:') + o.id; if ((S.cutSeen || {})[key]) { done(false); return; }
+    if (phase === 'open' && !o.saga && X.did) { const d = X.did(), k = d + ':' + ((S.story || {})[d] || 0); S.scB = S.scB || {}; const b = S.scB[d] && S.scB[d].k === k ? S.scB[d] : (S.scB[d] = { k, m: 0 }); if (b.m >= 3) { done(false); return; } b.m++; } // three side-case openings per district per story part (rec 198)
     const sv = set(kindOf(o.at), o.at || 'side' + o.id, null), me = cast('@you', 1), them = o.who ? cast(o.who, 7) : null;
     const cut = [], here = liveHere(o.at);
     if (phase === 'open') {
