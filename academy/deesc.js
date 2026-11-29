@@ -98,7 +98,7 @@ export function installDeesc(H) {
   function render(line, delta) {
     const st = E, p = st.p; if (!st) return; clearInterval(timer);
     if (st.T <= 18) return end('win'); if (st.T >= 100) return end('lose'); if (st.turn >= 9) return end(st.T <= 40 ? 'win' : 'partial');
-    const opts = offer(st); st.opts = opts; const secs = 14; let left = secs;
+    const opts = offer(st); st.opts = opts; const secs = 14 * (+(S.cfg && S.cfg.timeX) || 1); let left = secs; /* decision time assist */
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">● REC</span><b>' + esc(p.title) + '</b><small>' + esc(st.c.where || '') + '</small></div>' +
       (st.turn === 0 ? '<p class="deSet">' + esc(p.setup) + '</p>' : '') +
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +
@@ -110,7 +110,7 @@ export function installDeesc(H) {
     document.querySelectorAll('.deOpts [data-k]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.k]));
     const bb = document.getElementById('deBack'); if (bb) bb.onclick = () => { st.backup = 1; bb.disabled = true; bb.textContent = 'Cover unit on the way'; H.toast('Cover unit en route. Keep talking.'); };
     const lv = document.getElementById('deLeave'); if (lv) lv.onclick = () => end('walk');
-    const bar = document.getElementById('deT'); if (S.cfg && S.cfg.timers === 'off') { if (bar) bar.parentNode.style.visibility = 'hidden'; } else timer = setInterval(() => { left -= .25; if (bar) bar.style.width = Math.max(0, left / secs * 100) + '%'; if (left <= 0) { clearInterval(timer); choose('wait'); } }, 250);
+    const bar = document.getElementById('deT'); if (S.cfg && S.cfg.timers === 'off') { if (bar) bar.parentNode.style.visibility = 'hidden'; } else timer = setInterval(() => { left -= .25; if (bar) bar.style.width = Math.max(0, left / secs * 100) + '%'; if (left <= -.35) { clearInterval(timer); choose('wait'); } }, 250);
     tick = (e) => { if (/^[1-4]$/.test(e.key) && opts[+e.key - 1]) choose(opts[+e.key - 1]); }; window.onkeydown = tick;
   }
   function choose(a) {

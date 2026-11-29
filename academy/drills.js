@@ -89,7 +89,7 @@ export function installDrills(H) {
     const was = c.brk; c.brk = wantB ? Math.min(1, c.brk + dt * 2.6) : Math.max(0, c.brk - dt * 8); if (was > .15 && c.brk <= .15 && Math.abs(c.v) > 1) { R.pumps++; if (R.dr.id === 'brake' && R.lit) sfx('oops'); }
     // steering: the wheel turns as fast as hands can shuffle it; let go and the caster effect straightens it, going forward only
     const ws = (keys.r || touch.r ? 1 : 0) - (keys.l || touch.l ? 1 : 0);
-    if (ws) c.steer = Math.max(-1, Math.min(1, c.steer + ws * dt * 2.2)); else if (c.v > .3) c.steer -= Math.sign(c.steer) * Math.min(Math.abs(c.steer), dt * 2.6 * Math.min(1, c.v / 1.5));
+    const asst = S.cfg && S.cfg.steerAssist ? 1.45 : 1; /* steering help (assists): quicker hands and a wheel that settles sooner */ if (ws) c.steer = Math.max(-1, Math.min(1, c.steer + ws * dt * 2.2 * asst)); else if (c.v > .3) c.steer -= Math.sign(c.steer) * Math.min(Math.abs(c.steer), dt * 2.6 * asst * Math.min(1, c.v / 1.5));
     // longitudinal: gas pushes, the brake holds, ABS lets you keep steering; tires spin if you stomp from a stop
     const dirv = Math.sign(c.v) || c.gear;
     let along = c.gas * .34 * G * c.gear; R.spin = c.gas > .75 && Math.abs(c.v) < 1.1 && R.gasT < .5; if (R.spin) along *= .35;
