@@ -957,6 +957,9 @@ body.cine .ackChip,body.photo .ackChip,body.attract .ackChip{display:none}
 @media (prefers-reduced-motion:reduce){.rfB.cur{animation:none}.rfLock.in{animation:none;opacity:.92;transform:rotate(-8deg)}}
 .uofStrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:8px 0;padding:0;list-style:none;counter-reset:u}.uofStrip li{position:relative;min-height:52px;padding:8px 8px 8px 26px;border:1px dashed #475569;border-radius:6px;font-size:.8rem;counter-increment:u}.uofStrip li::before{content:counter(u);position:absolute;left:8px;top:8px;font:800 .7rem 'Meridian',system-ui;color:#93c5fd}.uofStrip li i{opacity:.35;font-style:normal}.uofStrip li small{display:block;margin-top:4px;font-size:.66rem;opacity:.75}.uofStrip li.ok{border:1px solid #4ade80}.uofStrip li.no{border:1px solid #f87171}
 .uofPool{display:flex;flex-wrap:wrap;gap:6px}.uofPool button{padding:8px 11px;border:1px solid #39414d;border-radius:6px;background:#161b23;color:#e5e7eb;font:600 .8rem 'Meridian Text',system-ui;cursor:pointer}
+.dlgStmt{margin:6px 0 10px;line-height:2.1}.dlgStmt button{margin:0 2px;padding:3px 8px;border:1px dashed rgba(201,210,220,.5);border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}.dlgStmt button:hover,.dlgStmt button:focus-visible{border-style:solid;outline:none;background:rgba(201,210,220,.1)}.dlgStmt button.wrongw{border:2px solid #f87171;color:#fecaca}.dlgStmtOk{padding:6px 12px;border:1px solid #39414d;border-radius:10px;background:transparent;color:#cbd5e1;font:600 .8rem 'Meridian Text',system-ui;cursor:pointer}
+.hEye{margin-left:6px}.hEye:disabled{opacity:.4;cursor:default}body.eyeOn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(10,20,40,.55));animation:eyeOn 2.6s ease-out forwards}@keyframes eyeOn{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){body.eyeOn::after{animation:none;opacity:.8}}
 .setH{margin:14px 0 2px;font:700 12px/1.2 var(--ui,inherit);letter-spacing:.12em;text-transform:uppercase;color:#93c5fd}
 .setNote{margin:0 0 8px;font-size:12px;opacity:.75}
 body.hiMark #mini,body.hiMark .fmCv{filter:contrast(1.35) saturate(1.4)}
@@ -1622,7 +1625,7 @@ body.wasted #view{filter:grayscale(1) contrast(1.1) brightness(.75);transition:f
 <canvas id="view" aria-label="Patrol City map"></canvas>
 <div class="hTop">
   <div class="hCard hMe"><div class="hRing" id="hMast"><span id="hMastN">0/0</span></div><div class="hId"><b id="hCs">—</b><span id="hUnit"></span><span id="hRank"></span></div></div>
-  <div class="hCard hShift"><span id="hClock">—</span><span id="hDist">—</span><span id="hOn">Connecting…</span><span id="hPtn" class="hPtn" hidden></span><span id="hStreak" class="hStreak" hidden></span><button type="button" id="hBwc" class="hBwc" aria-pressed="false" title="Body camera">BWC OFF</button></div>
+  <div class="hCard hShift"><span id="hClock">—</span><span id="hDist">—</span><span id="hOn">Connecting…</span><span id="hPtn" class="hPtn" hidden></span><span id="hStreak" class="hStreak" hidden></span><button type="button" id="hBwc" class="hBwc" aria-pressed="false" title="Body camera">BWC OFF</button><button type="button" id="hEye" class="hBwc hEye" title="Officer's eye: details stand out for a moment (E)">EYE 3</button></div>
 </div>
 <div id="radio" aria-live="polite" role="log"></div>
 <div id="orders" class="orders"></div>
