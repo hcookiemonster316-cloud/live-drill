@@ -12,7 +12,8 @@
    "tcomfort"
   ],
   "calendar.js": [
-   "t97"
+   "t97",
+   "tsquadwall"
   ],
   "careers.js": [
    "tcareer"
@@ -274,7 +275,8 @@
    "tspend"
   ],
   "squadroom.js": [
-   "tlate"
+   "tlate",
+   "tsquadwall"
   ],
   "stage.js": [
    "tstage"
