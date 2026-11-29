@@ -146,6 +146,23 @@ const PAINT = {
     g.strokeStyle = '#9aa3ae'; g.lineWidth = 2; for (let k = -20; k < 40; k++) { g.beginPath(); g.moveTo(k * 16, 0); g.lineTo(k * 16 + 270, 270); g.stroke(); g.beginPath(); g.moveTo(k * 16, 0); g.lineTo(k * 16 - 270, 270); g.stroke(); }
     g.fillStyle = '#16191e'; g.beginPath(); g.moveTo(180, 270); g.lineTo(190, 150); g.quadraticCurveTo(250, 120, 310, 150); g.lineTo(320, 270); g.fill();
     for (let k = 0; k < 9; k++) R(g, '#f8fafc', 192 + k * 14, 146 + Math.abs(k - 4) * 4, 3, 3); light(g, 380, 30, '220,230,255'); },
+  kid(g, r) { surf(g, 'wall', r); // a child hiding behind a grown-up's leg: half a face, one eye, small fingers on the trouser seam
+    poly(g, '#5b3f78', [[178, 128], [246, 120], [250, 270], [184, 270]]); // the child's shirt, behind the leg
+    disc(g, '#7a5236', 224, 96, 30); g.fillStyle = '#24160e'; g.beginPath(); g.arc(224, 92, 32, Math.PI * 1.02, Math.PI * 2.02); g.fill(); // face, hair
+    disc(g, '#f8fafc', 236, 98, 5); disc(g, '#0b0f19', 238, 99, 3); disc(g, '#f8fafc', 239, 97, 1); R(g, '#5a3a24', 230, 88, 12, 2); // one wide eye under a worried brow
+    const lg = g.createLinearGradient(246, 0, 330, 0); lg.addColorStop(0, '#2b3345'); lg.addColorStop(.5, '#1c2230'); lg.addColorStop(1, '#141924'); g.fillStyle = lg; g.beginPath(); g.moveTo(246, 0); g.lineTo(328, 0); g.lineTo(336, 270); g.lineTo(240, 270); g.closePath(); g.fill(); line(g, '#3a4458', 2, [[288, 0], [290, 270]]); // the grown-up's leg in front, a crease down the seam
+    g.fillStyle = '#8a5d3d'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(250 + (k % 2), 146 + k * 9, 8, 3.6, .15, 0, 7); g.fill(); } // four small fingers wrapped round the edge
+    poly(g, '#e2e8f0', [[190, 252], [226, 248], [228, 268], [186, 268]]); R(g, '#dc2626', 186, 264, 42, 5); // one sneaker showing, toe turned in
+    light(g, 380, 50); },
+  dog(g, r) { surf(g, 'asphalt', r); // a dog gone still: head low, ears flat, the whites of its eyes showing
+    const fur = g.createRadialGradient(200, 90, 10, 240, 150, 170); fur.addColorStop(0, '#9a6a3c'); fur.addColorStop(1, '#4a2e17'); g.fillStyle = fur;
+    g.beginPath(); g.ellipse(240, 250, 150, 70, 0, 0, 7); g.fill(); // shoulders, low to the ground
+    g.beginPath(); g.moveTo(170, 120); g.quadraticCurveTo(240, 60, 310, 120); g.quadraticCurveTo(318, 190, 280, 222); g.lineTo(200, 222); g.quadraticCurveTo(162, 190, 170, 120); g.fill(); // the head
+    g.fillStyle = '#3a2310'; g.beginPath(); g.ellipse(166, 160, 18, 46, .5, 0, 7); g.fill(); g.beginPath(); g.ellipse(314, 160, 18, 46, -.5, 0, 7); g.fill(); // ears pressed flat and back
+    g.fillStyle = '#b4885a'; g.beginPath(); g.ellipse(240, 200, 38, 28, 0, 0, 7); g.fill(); disc(g, '#140b05', 240, 186, 10); line(g, '#140b05', 2, [[240, 196], [240, 208]]); line(g, '#140b05', 2, [[226, 214], [240, 208], [254, 214]]); // muzzle, nose, mouth shut
+    for (const x of [210, 270]) { g.fillStyle = '#efe4cf'; g.beginPath(); g.ellipse(x, 140, 11, 8, 0, 0, 7); g.fill(); disc(g, '#1a0f06', x + (x < 240 ? 4 : -4), 141, 6); disc(g, '#f8fafc', x + (x < 240 ? 5 : -3), 139, 1.6); } // eyes slid sideways: the whites show
+    line(g, '#5a3a1e', 2, [[198, 126], [222, 130]]); line(g, '#5a3a1e', 2, [[282, 126], [258, 130]]); // brows pulled in
+    light(g, 110, 40); },
   light(g, r) { surf(g, 'asphalt', r); // a flashlight dropped on the ground, still on
     g.save(); g.translate(180, 170); g.rotate(-.25); R(g, '#1f2937', -60, -12, 110, 24); R(g, '#374151', 40, -16, 26, 32); R(g, '#fef3c7', 64, -12, 4, 24); g.restore();
     g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(254,243,199,.22)'; g.beginPath(); g.moveTo(240, 150); g.lineTo(480, 40); g.lineTo(480, 200); g.closePath(); g.fill(); glow(g, 330, 130, 110, '254,243,199', .25); g.globalCompositeOperation = 'source-over';
