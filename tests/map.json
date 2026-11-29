@@ -98,6 +98,9 @@
    "trecord",
    "treplay"
   ],
+  "flares.js": [
+   "tflares"
+  ],
   "fresh.js": [
    "tfresh"
   ],

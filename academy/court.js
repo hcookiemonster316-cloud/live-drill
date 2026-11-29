@@ -12,7 +12,7 @@ const AGO = ['this morning', 'last shift', 'two shifts ago', 'three shifts ago']
 export function installCourt(H) {
   const S = H.S, C = () => (S.court = S.court || { pend: [], hist: [] });
   // a pursuit arrest files a case: what the report got wrong comes with it
-  function file(o) { const c = C(); c.pend.push({ how: LAW[o.how] || o.how === 'arrest' ? o.how : 'sticks', les: o.les, miss: o.miss || [], x: o.x, y: o.y, did: o.did, title: o.title || '', ordered: !!o.ordered, wrong: o.wrong | 0, filed: !!o.filed, proc: o.procOk | 0, where: o.where || 'the east side', sh: H.shift(), due: H.shift() + 2, t: Date.now() }); while (c.pend.length > 3) c.pend.shift(); H.saveS(); }
+  function file(o) { const c = C(); c.pend.push({ how: LAW[o.how] || o.how === 'arrest' ? o.how : 'sticks', les: o.les, miss: o.miss || [], x: o.x, y: o.y, did: o.did, title: o.title || '', ordered: !!o.ordered, wrong: o.wrong | 0, filed: !!o.filed, proc: o.procOk | 0, bwc: o.bwc !== false, where: o.where || 'the east side', sh: H.shift(), due: H.shift() + 2, t: Date.now() }); while (c.pend.length > 3) c.pend.shift(); H.saveS(); }
   let wait = -1;
   function onShift() { if (C().pend.some((p) => p.due <= H.shift())) wait = 16; } /* after the shift briefing settles */
   let kq = null; // the defense attorney, waiting on the steps after court
@@ -21,6 +21,7 @@ export function installCourt(H) {
     const def = H.sayAs('defense', { name: 'Marisol Keane', icon: '⚖️', role: 'Defense attorney' }), ada = H.sayAs('ada', { name: 'ADA Ruth Fenwick', icon: '🏛️', role: 'Assistant State Attorney' });
     const ago = AGO[Math.min(3, H.shift() - p.sh)] || 'a while back', st = { honest: null };
     const lines = [['narr', p.how === 'arrest' ? 'Court day. County Courthouse, courtroom 3B. The arrest at ' + p.where + (p.title ? ' (' + p.title.toLowerCase() + ')' : '') + ', ' + ago + '. Before you go in, remember how you made it.' : 'Court day. County Courthouse, courtroom 3B. The arrest from your pursuit near ' + p.where + ', ' + ago + '. Before you go in, remember: ' + HOW[p.how] + '.'], ['hattie', 'Officer, you\'re up. Raise your right hand.']];
+    if (p.bwc === false) lines.push(['narr', 'The defense notes, twice, that there is no body camera footage of the arrest. The jury notices too.']); /* rec 51 */
     const m0 = (p.miss || [])[0];
     if (p.how === 'arrest' && m0) lines.push([def, 'Officer. ' + MISS[m0][0]], ['choice', [{ t: 'That\'s right. I should have, and I didn\'t.', fx: () => { st.honest = true; }, reply: [[def, '...Thank you, officer. That\'s refreshing.'], ['narr', 'The jury writes it down, but a couple of them look at you differently. Owning it costs you less than defending it would have.']] },
         { t: 'I followed procedure the whole time.', fx: () => { st.honest = false; }, reply: [[def, 'Your own report says otherwise, officer. Your Honor, I have nothing further.'], ['narr', 'The judge looks at you over her glasses for a long second.']] },
