@@ -168,11 +168,13 @@ export function installEpic(H) {
   function graduation() {
     S.graduated = S.graduated || Date.now(); H.saveS(); H.stat('graduated');
     const friends = H.NPCS.filter((n) => (H.S.npc || {})[n.id] >= 3).slice(0, 6).map((n) => n.name), vance = ((H.S.side || {}).vance5 || 0) >= 1;
-    H.setMood('debrief');
+    const talk = () => { H.setMood('debrief');
     H.dialogue([['narr', 'Graduation day. Justice Plaza is full of folding chairs, families, and one very curious cat.'], ['okonkwo', 'Cadets, today you stop being cadets. Port Meridian trusted you with its streets for your whole academy. Now it\'s trusting you with them for real.']]
       .concat(vance ? [['vance', 'Next to me. Not behind me, not in front of me. Like I said.']] : [])
       .concat(friends.length ? [['narr', 'In the crowd: ' + friends.join(', ') + '. Somebody is holding a sign with your call sign on it.']] : [])
-      .concat([['castillo', 'Twenty-two years, and I keep a list of every cadet who called me "ma\'am" on their first day. You\'re on it. You\'re also on my other list. The short one.'], ['narr', 'Sergeant Castillo pins the badge on your chest. Her hands are steady. For once, her voice isn\'t.'], ['castillo', 'Officer ' + H.S.cs + '. Go keep them safe.']]), () => credits(), { kicker: 'GRADUATION · FLORIDA BASIC RECRUIT TRAINING', voiced: true });
+      .concat([['castillo', 'Twenty-two years, and I keep a list of every cadet who called me "ma\'am" on their first day. You\'re on it. You\'re also on my other list. The short one.'], ['narr', 'Sergeant Castillo pins the badge on your chest. Her hands are steady. For once, her voice isn\'t.'], ['castillo', 'Officer ' + H.S.cs + '. Go keep them safe.']]), () => credits(), { kicker: 'GRADUATION · FLORIDA BASIC RECRUIT TRAINING', voiced: true }); };
+    // the graduation as a film, cut to its own score (owner's call, 2026-11-29); with cutscenes off, the scene as dialogue
+    if (H.gradCine) H.gradCine('Officer ' + H.S.cs + '. Twenty-two years, and you are on my short list. Go keep them safe.', (shown) => (shown ? credits() : talk())); else talk();
   }
   function credits() {
     H.setMood('title'); const stopCue = H.creditsMusic ? H.creditsMusic() : null; /* "Last Watch", the credits' own score */ const st = H.S.stats || {}, cast = ['Sgt. Dana Castillo', 'Lt. Okonkwo', 'Velvet (Dispatch)', 'Officer Pike', 'Det. Navarro', 'Lena Marsh', 'Cadet Devin Vance'];

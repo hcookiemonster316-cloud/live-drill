@@ -2,7 +2,7 @@
 // with ffmpeg, at one fixed gain to a cinematic loudness (the cue keeps its whole dynamic arc).
 // Needs the local server on :8765. Usage: node tools/render-cue.js [brief|credits|mood_<name>]
 const { chromium } = require('playwright'); const fs = require('fs'); const { execFileSync, spawnSync } = require('child_process');
-const CUES = { brief: ['briefscore.js', 'briefScore', 'CUE_LEN', 'brief_cue', -17], credits: ['creditscore.js', 'creditScore', 'CREDIT_LEN', 'credits_cue', -20] };
+const CUES = { brief: ['briefscore.js', 'briefScore', 'CUE_LEN', 'brief_cue', -17], credits: ['creditscore.js', 'creditScore', 'CREDIT_LEN', 'credits_cue', -20], grad: ['gradscore.js', 'gradScore', 'GRAD_LEN', 'grad_cue', -17] };
 const ARG = process.argv[2] || 'brief', MOODK = /^mood_/.test(ARG) ? ARG.slice(5) : null; // mood_<name>: a cue from the mood library
 const [MOD, FN, LEN, NAME, TARGET] = MOODK ? ['moodscore.js', 'moodScore', 'MOOD_LEN', ARG, -18] : CUES[ARG];
 const OUT = require('os').tmpdir() + '/' + NAME + '.raw', DEST = require('path').join(__dirname, '../academy/music/' + NAME + '.mp3');

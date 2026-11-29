@@ -400,7 +400,7 @@ const PLANS = {
     '#..."..?..i..#',
     '#P..........P#',
     '######D#######'] },
-  gym: { name: 'Boxing Gym', floor: 'concrete', rug: '#1d4ed8', wall: '#7a2e2e', blurb: 'The ring, heavy bags, a weight rack and a coach who sees everything.', plan: [
+  gym: { name: 'Boxing Gym', floor: 'concrete', rug: '#c9c3b4', wall: '#7a2e2e', blurb: 'The ring, heavy bags, a weight rack and a coach who sees everything.', plan: [
     '#4##2##8888##3##2###',
     '#WWWW..o.o.o..LLLL.#',
     '#..................#',
@@ -599,7 +599,7 @@ export function buildInterior(lot, outW, idx) {
   const rows = vi === 1 || vi === 3 ? pl.plan.map((r) => [...r].reverse().join('')) : pl.plan, h = rows.length, w = rows[0].length; // mirrored on variations 1 and 3
   const ox = Math.floor((N - w) / 2), oy = Math.floor((N - h) / 2);
   const g = new Uint8Array(N * N), at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : g[y * N + x]), set = (x, y, v) => { if (x >= 0 && y >= 0 && x < N && y < N) g[y * N + x] = v; };
-  const I = { inside: true, key, kind: lot.kind, name: lot.name || pl.name, blurb: pl.blurb, did: outW.did, D: outW.D, g, at, set, buildings: [], props: [], lots: [], lights: [], parking: [], walk: [], quiet: [], gates: [], secrets: [], staff: [], visitors: [], citz: [], infos: [], obs: [], caches: [], river: false, blocked: new Set(), floor: sv >= 0 && SWAPFLOOR.has(pl.floor) ? st.floor[sv] : pl.floor, floor2: pl.floor2 || pl.floor, rug: sv >= 0 ? st.rug[sv] : pl.rug || '#334155', wallCol: muteWall(sv >= 0 ? mixHex(pl.wall, st.wall[sv], .55) : pl.wall), variant: vi, w, h, ox, oy, mat: {} };
+  const I = { inside: true, key, kind: lot.kind, name: lot.name || pl.name, blurb: pl.blurb, did: outW.did, D: outW.D, g, at, set, buildings: [], props: [], lots: [], lights: [], parking: [], walk: [], quiet: [], gates: [], secrets: [], staff: [], visitors: [], citz: [], infos: [], obs: [], caches: [], river: false, blocked: new Set(), floor: sv >= 0 && SWAPFLOOR.has(pl.floor) ? st.floor[sv] : pl.floor, floor2: pl.floor2 || pl.floor, rug: sv >= 0 && key !== 'gym' ? st.rug[sv] : pl.rug || '#334155', /* the ring's canvas keeps its own colour (a teal one read as a pool) */ wallCol: muteWall(sv >= 0 ? mixHex(pl.wall, st.wall[sv], .55) : pl.wall), variant: vi, w, h, ox, oy, mat: {} };
   const ch = (c, r) => (r < 0 || c < 0 || r >= h || c >= w ? ' ' : rows[r][c]);
   const isWall = (c, r) => WALLS.indexOf(ch(c, r)) >= 0;
   const kits = (STAFF[key] || STAFF.office)[0];
@@ -614,7 +614,7 @@ export function buildInterior(lot, outW, idx) {
       continue;
     }
     set(x, y, T.PLAZA);
-    I.mat[y * N + x] = k === ',' ? 2 : k === ':' ? 3 : 1;
+    I.mat[y * N + x] = k === ',' ? 2 : k === ':' || (key === 'gym' && (k === 'R' || k === '_')) ? 3 : 1; /* the ring's canvas runs under its ropes */
     if (k === 'D') { I.door = [x + .5, y + .5]; I.props.push({ t: 'furn', k: 'door', x: x + .5, y: y + .5 }); continue; }
     if (FURN.indexOf(k) >= 0) { I.props.push({ t: 'furn', k, x: x + .5, y: y + .5, block: SOFT.indexOf(k) < 0, seed: (c * 7 + r * 13) % 10 }); if (SOFT.indexOf(k) < 0) I.blocked.add(y * N + x); else I.walk.push([x, y]); continue; }
     I.walk.push([x, y]);
@@ -640,7 +640,7 @@ export function buildInterior(lot, outW, idx) {
       q.ax = ax && ay ? (q.k === 'R' ? 'xy' : 'x') : ay ? 'y' : ax ? 'x' : (q.k === 'h' || q.k === 'j') ? (tbl(-1, 0) || tbl(1, 0) ? 'y' : 'x') : wallX && !wallY ? 'y' : 'x';
       if ('bphje'.indexOf(q.k) >= 0 && ((q.ax === 'x' && tbl(0, -1)) || (q.ax === 'y' && tbl(-1, 0)))) q.fl = 1; /* a seat faces its table: its back goes to the other side */ }); }
   // pieces that depend on the room: a shelf in a shop sells things, a shelf anywhere else holds supplies; the tower's doors are elevators
-  { const SHOP = new Set(['store', 'gas', 'truckstop', 'pawn', 'marina', 'pizza', 'cafe', 'salon', 'barber']); I.props.forEach((q) => { if (q.t !== 'furn') return; if (q.k === 's' && !SHOP.has(key)) q.v = key === 'books' || key === 'library' ? 'books' : 'supply'; if (q.k === 'U' && (key === 'tower' || key === 'office')) q.v = 'elev'; }); }
+  { const SHOP = new Set(['store', 'gas', 'truckstop', 'pawn', 'marina', 'pizza', 'cafe', 'salon', 'barber']); I.props.forEach((q) => { if (q.t !== 'furn') return; if (q.k === 's' && !SHOP.has(key)) q.v = key === 'books' || key === 'library' ? 'books' : 'supply'; if (q.k === 'U' && (key === 'tower' || key === 'office')) q.v = 'elev'; if (q.k === 'R' && key === 'gym') q.v = 'ring'; }); }
   // the runs (interior overhaul): bits 1 +x, 2 +y, 4 -x, 8 -y for neighbours of the same run; walls join walls, cell bars join bars and walls, and know where their doorway is
   { const kindAt = (x, y) => ch(x - ox, y - oy), isW = (c) => WALLS.indexOf(c) >= 0, DIRS = [[1, 0, 1], [0, 1, 2], [-1, 0, 4], [0, -1, 8]];
     I.props.forEach((q) => { if (q.t !== 'furn' || q.k === 'door' || q.k === 'beam' || q.k === 'detail') return; const x = Math.floor(q.x), y = Math.floor(q.y), k0 = kindAt(x, y); let nb = 0, dr = 0;
@@ -804,7 +804,7 @@ function joinClip(g, sx, sy, b, h, plus, minus, fill) { const X = (u, v, z) => [
   if (minus) { const p1 = X(-.5, -b - .02, h + 2), p2 = X(-.5, b + .02, h + 2), p3 = X(-.5, b + .02, -2), p0 = [p1[0] + 640, p1[1] - 320]; g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p3[0], sy + F); g.lineTo(sx - F, sy + F); g.lineTo(sx - F, sy - F); g.lineTo(p0[0], sy - F); g.closePath(); }
   if (fill) g.fill('evenodd'); else g.clip('evenodd'); }
 // which ends of a run this tile joins (in the drawing frame, where a run along y is drawn mirrored as one along x)
-const joinOf = (p) => { const J = JOIN[p.k]; if (!J || !p.nb) return null; const yAx = p.ax === 'y', plus = !!(yAx ? p.nb & 2 : p.nb & 1), minus = !!(yAx ? p.nb & 8 : p.nb & 4); return plus || minus ? { J, yAx, plus, minus } : null; };
+const joinOf = (p) => { const J = JOIN[p.k]; if (!J || !p.nb || p.v === 'ring') return null; const yAx = p.ax === 'y', plus = !!(yAx ? p.nb & 2 : p.nb & 1), minus = !!(yAx ? p.nb & 8 : p.nb & 4); return plus || minus ? { J, yAx, plus, minus } : null; };
 function clipRun(g, sx, sy, jo, fill) { if (jo.yAx) { g.translate(sx, 0); g.scale(-1, 1); g.translate(-sx, 0); } joinClip(g, sx, sy, jo.J[0], jo.J[1], jo.plus, jo.minus, fill); if (jo.yAx) { g.translate(sx, 0); g.scale(-1, 1); g.translate(-sx, 0); } }
 // raw: paint the tile with its neighbours' halves and no trim (the pixel pass trims afterwards, so no edge is toned at a joint)
 function furnTurned(g, p, sx, sy, t, wallCol, raw) { const jo = joinOf(p); if (!jo) { furnTurned0(g, p, sx, sy, t, wallCol); return; }
@@ -814,6 +814,7 @@ function furnTurned(g, p, sx, sy, t, wallCol, raw) { const jo = joinOf(p); if (!
 function trimRun(c, p) { const jo = joinOf(p); if (!jo || c.width < 2) return c; const k = c.width / c.lw, o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const g = o.getContext('2d');
   g.save(); g.scale(k, k); g.translate(-c.x0, -c.y0); clipRun(g, 60, 130, jo); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore(); o.x0 = c.x0; o.y0 = c.y0; o.lw = c.lw; o.lh = c.lh; return o; }
 function furnTurned0(g, p, sx, sy, t, wallCol) {
+  if (p.v === 'ring') { furnShape(g, p, sx, sy, t, wallCol); return; } // the ring draws its own directions
   if (p.ax === 'y' || p.ax === 'xy') { g.save(); g.translate(sx, 0); g.scale(-1, 1); g.translate(-sx, 0); MIR = true; try { furnShape(g, p, sx, sy, t, wallCol); } finally { MIR = false; g.restore(); } if (p.ax === 'y') return; }
   furnShape(g, p, sx, sy, t, wallCol);
 }
@@ -824,6 +825,11 @@ function furnTurned0(g, p, sx, sy, t, wallCol) {
 const HALF = [[1, TW / 4, TH / 4], [2, -TW / 4, TH / 4], [4, -TW / 4, -TH / 4], [8, TW / 4, -TH / 4]];
 // holding-cell bars: a steel post at the centre, bars every few pixels toward each neighbour, rails top, middle and
 // bottom; a cell door left standing open into the cell where the run meets a doorway
+// a boxing ring's edge: the apron, three ropes (red, white, blue) run post to post; padded posts at the corners
+function ringSide(g, p, sx, sy) { const nb = p.nb || 0, corner = (nb & 5) && (nb & 10), H0 = 30;
+  // the canvas under the ropes is the floor's (mat 3), one piece with the middle
+  HALF.forEach(([bit, dx, dy]) => { if (!(nb & bit)) return; [[12, '#2b4c9b'], [20, '#e7e5df'], [28, '#b3243a']].forEach(([z, c]) => { g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(sx, sy - z + 1); g.lineTo(sx + dx, sy + dy - z + 1); g.stroke(); g.strokeStyle = c; g.lineWidth = 1.6; g.beginPath(); g.moveTo(sx, sy - z); g.lineTo(sx + dx, sy + dy - z); g.stroke(); }); });
+  if (corner || !nb) { g.fillStyle = '#1f2937'; g.fillRect(sx - 2, sy - H0, 4, H0); g.fillStyle = '#4b5563'; g.fillRect(sx - 2, sy - H0, 1.4, H0); g.fillStyle = '#b3243a'; g.fillRect(sx - 3, sy - H0 + 2, 6, 18); g.fillStyle = '#d9505f'; g.fillRect(sx - 3, sy - H0 + 2, 2, 18); } }
 function cellBars(g, p, sx, sy) { const H0 = 54, nb = p.nb || 0, door = p.dr || 0;
   const seg = (dx, dy, open) => { const n = 4; for (let i = 1; i <= n; i++) { const k = i / n, x = sx + dx * k, y = sy + dy * k; g.fillStyle = '#5b6573'; g.fillRect(x - .6, y - H0, 1.2, H0); g.fillStyle = '#9aa4b2'; g.fillRect(x - .6, y - H0, .5, H0); }
     [[0, 2.2, '#3f4752'], [H0 * .56, 1.6, '#4b5563'], [H0, 2.4, '#6b7280']].forEach(([z, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(sx, sy - z); g.lineTo(sx + dx, sy + dy - z); g.stroke(); });
@@ -903,7 +909,7 @@ function furnShape(g, p, sx, sy, t, wallCol) {
     case 'e': shadow(g, sx, sy, 16); prism(g, sx, sy, .45, .3, 10, ['#5b6b8a', '#7c2d12', '#365314'][p.seed % 3]); prism(g, sx, sy, .45, .07, 20, ['#4b5a78', '#6b2510', '#2d4410'][p.seed % 3], 0, 0, p.fl ? .22 : -.22); prism(g, sx, sy, .08, .3, 15, ['#4b5a78', '#6b2510', '#2d4410'][p.seed % 3], 0, .4, 0); return;
     case 'V': prism(g, sx, sy, .3, .12, 10, '#3a2a1a'); prism(g, sx, sy, .34, .03, 22, '#111827', 10); g.fillStyle = Math.floor(t / 900) % 2 ? '#2563eb' : '#7c3aed'; g.fillRect(sx - 9, sy - 28, 16, 9); return;
     case 'J': prism(g, sx, sy, .5, .45, 30, '#6b4226'); prism(g, sx, sy, .52, .47, 3, '#8b5a2b', 30); return;
-    case 'R': prism(g, sx, sy, .5, .07, 12, '#8b5a2b'); prism(g, sx, sy, .06, .06, 16, '#6b4226', 0, .44, 0); return;
+    case 'R': if (p.v === 'ring') { ringSide(g, p, sx, sy); return; } prism(g, sx, sy, .5, .07, 12, '#8b5a2b'); prism(g, sx, sy, .06, .06, 16, '#6b4226', 0, .44, 0); return;
     case 'a': prism(g, sx, sy, .48, .3, 14, '#efe8da'); prism(g, sx, sy, .5, .32, 2, '#7f1d1d', 14); g.fillStyle = '#ffd34d'; g.beginPath(); g.arc(sx - 6, sy - 22, 2.5, 0, Math.PI * 2); g.arc(sx + 6, sy - 22, 2.5, 0, Math.PI * 2); g.fill(); return;
     case 'M': prism(g, sx, sy, .45, .2, 30, '#9aa3ad'); g.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) g.fillRect(sx - 12 + i * 8, sy - 26 + j * 7 + i * 4, 5, 3); return;
     case 'K': shadow(g, sx, sy, 14); prism(g, sx, sy, .3, .22, 14, '#f5b800'); prism(g, sx, sy, .05, .2, 40, '#374151', 0, .32, 0); prism(g, sx, sy, .18, .14, 12, '#222', 14); return;

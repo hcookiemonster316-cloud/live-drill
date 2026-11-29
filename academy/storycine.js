@@ -12,6 +12,7 @@
 // Field Journal uses to play a scene again.
 import { sprite, fromLook } from './pixelfolk.js';
 import { thingIn, insert } from './inserts.js';
+import { paint, iconFor } from './icons.js';
 
 const W = 480, H = 270, NUM = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 const OPEN_MOOD = ['dawn', 'mystery', 'eerie', 'tension', 'resolve'], PART_MOOD = ['dawn', 'mystery', 'mystery', 'tension', 'resolve'], END_MOOD = ['hope', 'hope', 'aftermath', 'hope', 'triumph'];
@@ -418,6 +419,71 @@ export function installStoryCine(X) {
     const cut = [{ d: 3.4, cap: ['', 'UNIT ' + (S.cs || '') + ' · ' + X.hour()], capAt: .5, draw: (g, t) => carWide(g, sv, t, [[me.rest, 170, 1.6], [them.rest, 310, 1.6]]) }];
     const two = [[me.rest, 170, 1.6], [them.rest, 310, 1.6]]; stage(ls, sv, me, them, false, passing).forEach((x) => { if (x.cap && x.cap[0] === '') x.draw = (g, t) => carWide(g, sv, t + 3.4, two); cut.push(x); }); // narration stays in the car
     run(key, o.mood || 'resolve', cut, (shown) => done(shown, ls.length)); }
+  // ---------- graduation (owner's call, 2026-11-29: a graduation cinematic, as cinematic as the opening) ----------
+  // Cut to "Badge Day" (gradscore.js): 80 bpm, one bar three seconds, every shot a whole number of bars, the badge pinned
+  // on the score's impact and the title on its last motif. Painted once per piece; only the light, the people and the
+  // camera move. o: { cs, name, line (Castillo's), reel: [[icon, text]] }
+  const GB = 3, DRESS = { shirt: '#1b2a4a', pants: '#141f38', hat: 'cap', hatCol: '#0f1830', patch: '#d4a537' };
+  const folk = (look, d, k) => { const key = 'gr' + k + '|' + d; if (SPR.has(key)) return SPR.get(key); let s = null; try { s = sprite(fromLook(look), d, 0, false); } catch (e) {} SPR.set(key, s); return s; };
+  const cadetL = (i) => ({ kit: DRESS, ph: 11 + i * 7, sex: i % 3 === 1 ? 'f' : 'm', skin: ['#f1c9a5', '#c68e63', '#7a4b2a', '#e0b48f', '#a26a42'][i % 5] });
+  const famL = (i) => ({ ph: 101 + i * 13, shirt: ['#c0392b', '#2980b9', '#16a085', '#8e44ad', '#d35400', '#ecf0f1', '#f1c40f'][i % 7], pants: ['#3b4a5c', '#2c3e50', '#5d4037'][i % 3], skin: ['#f1c9a5', '#e0b48f', '#c68e63', '#a26a42', '#7a4b2a', '#5a3620'][i % 6] });
+  let GR = null;
+  function gradSets() { if (GR) return GR; const out = {};
+    { const [c, g] = C(W + 80, H), gr = g.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, '#1d2b4d'); gr.addColorStop(.55, '#b86b5a'); gr.addColorStop(1, '#f6c58a'); g.fillStyle = gr; g.fillRect(0, 0, W + 80, 180); // dawn
+      glow(g, 420, 150, 140, '255,214,150', .55); g.fillStyle = '#ffe3b0'; g.beginPath(); g.arc(420, 160, 16, 0, 7); g.fill();
+      const r = seeded('gradsky'); g.fillStyle = '#3a3552'; for (let x = 0; x < W + 80; x += 18 + Math.floor(r() * 16)) { const h = 30 + r() * 70; g.fillRect(x, 180 - h, 16 + r() * 12, h); } // the city behind, in the haze
+      g.fillStyle = 'rgba(246,197,138,.25)'; g.fillRect(0, 120, W + 80, 60);
+      R(g, '#cfc6b2', 150, 92, 240, 96); R(g, '#e7dfcc', 140, 84, 260, 10); g.fillStyle = '#e7dfcc'; g.beginPath(); g.moveTo(140, 84); g.lineTo(270, 52); g.lineTo(400, 84); g.fill(); // the courthouse
+      for (let i = 0; i < 8; i++) { R(g, '#f1ead8', 160 + i * 30, 96, 10, 84); R(g, '#b8ad95', 167 + i * 30, 96, 3, 84); } R(g, '#b8ad95', 140, 180, 260, 6); R(g, '#a79c84', 130, 186, 280, 6); R(g, '#968b74', 120, 192, 300, 6);
+      g.font = '800 9px "Meridian",sans-serif'; g.fillStyle = '#6b6250'; g.fillText('PORT MERIDIAN HALL OF JUSTICE', 196, 80);
+      const fl = g.createLinearGradient(0, 198, 0, H); fl.addColorStop(0, '#b9a98e'); fl.addColorStop(1, '#6f6352'); g.fillStyle = fl; g.fillRect(0, 198, W + 80, H - 198);
+      g.strokeStyle = 'rgba(80,70,55,.35)'; for (let k = -12; k < 14; k++) { g.beginPath(); g.moveTo(270 + k * 18, 198); g.lineTo(270 + k * 60, H); g.stroke(); } for (let y = 204; y < H; y += 10 + (y - 198) * .3) R(g, 'rgba(80,70,55,.3)', 0, y, W + 80, 1);
+      [70, 470].forEach((x) => R(g, '#d6d3cc', x, 60, 3, 140)); out.dawn = c; }
+    { const [c, g] = C(W, H); g.drawImage(out.dawn, -40, -30); g.fillStyle = 'rgba(10,14,26,.25)'; g.fillRect(0, 0, W, H); // the ceremony, from the back of the rows
+      R(g, '#2b3550', 100, 150, 280, 16); R(g, '#3a4666', 100, 146, 280, 5); R(g, '#1b2a4a', 130, 90, 220, 30); R(g, '#d4a537', 130, 90, 220, 2); R(g, '#d4a537', 130, 118, 220, 2);
+      g.font = '800 10px "Meridian",sans-serif'; g.fillStyle = '#d4a537'; g.textAlign = 'center'; g.fillText('PORT MERIDIAN POLICE ACADEMY', 240, 104); g.font = '700 8px "Meridian Text",sans-serif'; g.fillStyle = '#e8edf5'; g.fillText('CLASS 26-10 · GRADUATION', 240, 114); g.textAlign = 'left';
+      R(g, '#4a3626', 228, 128, 24, 22); R(g, '#5a4430', 224, 124, 32, 6); glow(g, 240, 136, 26, '212,165,55', .25); g.fillStyle = '#d4a537'; g.beginPath(); g.arc(240, 138, 4, 0, 7); g.fill(); // the podium and its seal
+      for (let i = 0; i < 6; i++) { const s = folk(famL(i), 0, 'fam' + i); if (s) g.drawImage(s, 18 + (i % 3) * 22 - 24 * .9 + (i > 2 ? 400 : 0), 150 - 61 * .9, 48 * .9, 64 * .9); } // families at the sides
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { const s = folk(cadetL(r * 9 + i), 4, 'cad' + (r * 9 + i)), sc = .7 + r * .18, x = 40 + i * 50 + (r % 2) * 20 - r * 6, y = 200 + r * 28; if (s) g.drawImage(s, x - 24 * sc, y - 61 * sc, 48 * sc, 64 * sc); } // the class, in dress blues
+      out.wide = c; }
+    { const [c, g] = C(W, H); g.fillStyle = '#0d1424'; g.fillRect(0, 0, W, H); R(g, '#1b2a4a', 0, 0, W, 170); for (let x = 0; x < W; x += 24) R(g, 'rgba(255,255,255,.04)', x, 0, 10, 170); // the stage: a curtain, the boards
+      glow(g, 240, 60, 60, '212,165,55', .18); g.fillStyle = '#d4a537'; g.beginPath(); g.moveTo(240, 30); g.lineTo(262, 40); g.lineTo(262, 62); g.quadraticCurveTo(260, 84, 240, 94); g.quadraticCurveTo(220, 84, 218, 62); g.lineTo(218, 40); g.closePath(); g.fill(); g.fillStyle = '#1b2a4a'; g.beginPath(); g.arc(240, 60, 10, 0, 7); g.fill();
+      const fl = g.createLinearGradient(0, 170, 0, 210); fl.addColorStop(0, '#5a4430'); fl.addColorStop(1, '#3a2a1e'); g.fillStyle = fl; g.fillRect(0, 170, W, 40); for (let x = 0; x < W; x += 30) R(g, 'rgba(0,0,0,.2)', x, 170, 1, 40); R(g, '#241a12', 0, 208, W, 4);
+      out.stage = c; }
+    { const [c, g] = C(W, H); try { g.filter = 'blur(4px)'; } catch (e) {} g.drawImage(out.stage, -120, -60, W * 1.5, H * 1.5); g.filter = 'none'; g.fillStyle = 'rgba(4,6,12,.35)'; g.fillRect(0, 0, W, H); const r = seeded('grcu');
+      for (let k = 0; k < 14; k++) { const x = r() * W, y = 20 + r() * 150, rr = 6 + r() * 14; glow(g, x, y, rr, k % 3 ? '255,214,150' : '212,165,55', .22 + r() * .2); } glow(g, 240, 40, 220, '255,226,170', .12); out.cu = c; } // the stage out of focus: the lights become warm discs
+    return (GR = out); }
+  // the badge: a brass shield, the city's seal in the middle
+  const badge = (g, x, y, s, shine) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#8a6a1c'; g.beginPath(); g.moveTo(0, -22); g.lineTo(18, -14); g.lineTo(18, 4); g.quadraticCurveTo(16, 20, 0, 28); g.quadraticCurveTo(-16, 20, -18, 4); g.lineTo(-18, -14); g.closePath(); g.fill();
+    g.fillStyle = '#d4a537'; g.beginPath(); g.moveTo(0, -19); g.lineTo(15, -12); g.lineTo(15, 3); g.quadraticCurveTo(13, 17, 0, 24); g.quadraticCurveTo(-13, 17, -15, 3); g.lineTo(-15, -12); g.closePath(); g.fill(); g.fillStyle = '#1b2a4a'; g.beginPath(); g.arc(0, 2, 7, 0, 7); g.fill(); g.fillStyle = '#d4a537'; g.fillRect(-1, -4, 2, 12); g.fillRect(-5, 1, 10, 2);
+    g.fillStyle = 'rgba(255,248,220,.7)'; g.fillRect(-12, -10, 3, 14); if (shine > 0) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,240,200,' + shine + ')'; g.beginPath(); g.moveTo(8, -16); g.lineTo(10, -8); g.lineTo(18, -6); g.lineTo(10, -4); g.lineTo(8, 4); g.lineTo(6, -4); g.lineTo(-2, -6); g.lineTo(6, -8); g.closePath(); g.fill(); g.globalCompositeOperation = 'source-over'; } g.restore(); };
+  function graduation(o, done) {
+    const key = 'grad'; if (mode() === 'off') { done(false); return; }
+    const S2 = gradSets(), sv = { bg: S2.cu }, me = cast('@you:grad', 1), ok2 = cast('okonkwo', 7), cas = cast('castillo', 7), name = o.name || S.cs || 'Cadet';
+    const flags = (g, t, dx) => [70, 470].forEach((x, i) => { for (let c = 0; c < 22; c++) { const y = 62 + Math.sin(t * 3 + c * .45 + i) * (c * .12); g.fillStyle = c < 9 ? '#1b2a4a' : c % 2 ? '#e8edf5' : '#b3243a'; g.fillRect(x + 3 + c + dx, y + (c < 9 ? 0 : 0), 1, 12); } });
+    const birds = (g, t) => { g.fillStyle = '#2a2740'; for (let k = 0; k < 5; k++) { const x = (k * 97 + t * 26) % (W + 40) - 20, y = 40 + k * 9 + Math.sin(t * 2 + k) * 3, f = Math.sin(t * 9 + k) > 0 ? 2 : -1; g.fillRect(x, y, 3, 1); g.fillRect(x - 2, y + f, 2, 1); g.fillRect(x + 3, y + f, 2, 1); } };
+    const reel = (o.reel || []).slice(0, 3); while (reel.length < 3) reel.push(['📻', 'Calls answered, by the book.']);
+    const caps = Array.from({ length: 26 }, (_, i) => ({ x: 30 + (i * 37) % 420, v: 150 + (i * 53) % 90, s: (i % 5) * .6 - 1.2, d: (i % 7) * .06 }));
+    const cut = [
+      { d: 2 * GB, cap: ['', 'JUSTICE PLAZA · GRADUATION DAY · 0800 HOURS'], capAt: .8, draw: (g, t) => { const k = ease(Math.min(1, t / 6)); g.drawImage(S2.dawn, -k * 40, 0); flags(g, t, -k * 40); birds(g, t); if (t < 1) { g.fillStyle = 'rgba(2,4,9,' + (1 - t) + ')'; g.fillRect(0, 0, W, H); } } },
+      { d: 2 * GB, cap: ['', 'Port Meridian Police Academy, Class 26-10. Families in folding chairs. One very curious cat.'], capAt: .6, draw: (g, t) => { const z = 1.16 - .12 * ease(Math.min(1, t / 6)); g.save(); g.translate(W / 2, H * .7); g.scale(z, z); g.translate(-W / 2, -H * .7); g.drawImage(S2.wide, 0, 0); g.restore(); grade(g, '255,214,150', .06); } },
+      { d: 2 * GB, cap: ['Lt. Femi Okonkwo', 'Today you stop being cadets. This city trusted you with its streets. Now it trusts you with its people.'], draw: (g, t) => { const [s, bob] = acting(ok2, 'Today you stop being cadets.', t, .3); closeUp(g, sv, s, t, .05, 1, { bob }); R(g, '#1f2937', 300, 150, 3, 80); R(g, '#111827', 296, 146, 11, 8); grade(g, '255,214,150', .05); } },
+      { d: GB, cap: ['Lt. Femi Okonkwo', 'Cadet ' + name + '.'], capAt: 99, draw: (g, t) => { g.fillStyle = '#04060c'; g.fillRect(0, 0, W, H); const txt = 'CADET ' + String(name).toUpperCase(), n = Math.min(txt.length, Math.floor(Math.max(0, t - .3) * 14)); g.font = '900 26px "Meridian",sans-serif'; g.textAlign = 'center'; g.fillStyle = '#d4a537'; g.fillText(txt.slice(0, n), W / 2, H / 2 + 8); g.textAlign = 'left'; glow(g, W / 2, H / 2, 160, '212,165,55', .08 * Math.min(1, t)); } },
+      { d: GB, think: 1, cap: ['You · thinking', 'Breathe. Stand up. Walk.'], draw: (g, t) => { closeUp(g, sv, me.rest, t, .12, -1, { bob: Math.sin(t * 1.4) * .15 }); grade(g, '255,214,150', .05); } },
+      { d: 2 * GB, draw: (g, t) => { g.drawImage(S2.stage, 0, 0); const k = Math.min(1, t / 5.4), x = 40 + 300 * k, step = k < .98 ? walkOf(me, Math.floor(t * 7)) : me.rest; glow(g, x, 150, 70, '255,240,210', .3); if (step) stand(g, step, x, 196, 1.9); if (cas.rest) stand(g, cas.rest, 380, 196, 1.9);
+          g.fillStyle = '#070a12'; for (let i = 0; i < 12; i++) { const hx = ((i * 52 - t * 18) % 560 + 560) % 560 - 40; g.beginPath(); g.ellipse(hx, 262, 17, 22, 0, 0, 7); g.fill(); } } }, // you cross the stage; heads in the front row pass the lens
+      { d: GB, draw: (g, t) => { g.fillStyle = '#1b2a4a'; g.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 6) R(g, 'rgba(0,0,0,.08)', 0, y, W, 2); R(g, '#d4a537', 230, 0, 4, H); [60, 150, 240].forEach((y) => { g.fillStyle = '#c9a43a'; g.beginPath(); g.arc(232, y, 5, 0, 7); g.fill(); }); // the chest of your dress blues
+          const pin = Math.min(1, t / 1.5), hx = 470 - 292 * ease(pin) + (t > 1.9 ? (t - 1.9) * 260 : 0); badge(g, 150 + (1 - ease(pin)) * 160, 120, 3.2, t > 1.5 && t < 2.3 ? (1 - Math.abs(t - 1.8) / .5) : 0); const hy = 112; g.fillStyle = '#22355e'; g.fillRect(hx + 70, hy - 8, 200, 50); R(g, '#d4a537', hx + 70, hy - 8, 3, 50); R(g, '#e8edf5', hx + 62, hy - 6, 9, 46); g.fillStyle = '#5a3620'; g.beginPath(); g.ellipse(hx + 40, hy + 16, 30, 20, 0, 0, 7); g.fill(); for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(hx + 8 - k * 2, hy + 2 + k * 9, 14, 4.5, 0, 0, 7); g.fill(); } g.fillStyle = '#6e4428'; g.beginPath(); g.ellipse(hx + 14, hy - 6, 16, 5, -.3, 0, 7); g.fill(); g.fillStyle = 'rgba(255,220,180,.25)'; g.fillRect(hx + 20, hy + 2, 40, 3); /* Castillo's hand, sleeve and cuff */ } }, // the pin goes in on the score's impact
+      { d: GB, draw: (g, t) => { const z = 1.25 + .06 * ease(Math.min(1, t / 3)); g.save(); g.translate(W / 2, 196); g.scale(z, z); g.translate(-W / 2, -196); g.drawImage(S2.stage, 0, 0); glow(g, 245, 150, 90, '255,240,210', .32); if (me.rest) stand(g, me.rest, 214, 196, 1.9); if (cas.rest) stand(g, cas.rest, 276, 196, 1.9); g.restore(); grade(g, '255,214,150', .05); } }, // the handshake, in the one light on the stage
+      { d: 2 * GB, cap: [(X.who('castillo') || {}).name || 'Sgt. Castillo', o.line || 'You did it right when it was slow and when nobody was watching. Keep doing that.'], draw: (g, t) => { const [s, bob] = acting(cas, o.line || '', t, .3); closeUp(g, sv, s, t, .07, 1, { bob, ots: backOf(me, 5) }); grade(g, '255,214,150', .06); } },
+      { d: 2 * GB, cap: ['', 'Class dismissed.'], capAt: .2, draw: (g, t) => { const tilt = Math.max(0, t - 1.6) * 26; g.save(); g.translate(0, tilt); g.drawImage(S2.dawn, -20, -60); g.fillStyle = 'rgba(10,14,26,.15)'; g.fillRect(0, -60, W, H + 60);
+          for (let i = 0; i < 9; i++) { const s = folk(cadetL(i), 0, 'cadf' + i); if (s) g.drawImage(s, 30 + i * 50 - 24 * 1.4, 270 - 61 * 1.4, 48 * 1.4, 64 * 1.4); }
+          caps.forEach((c) => { const tt = Math.max(0, t - .5 - c.d), y = 190 - c.v * tt + 60 * tt * tt, x = c.x + c.s * tt * 20; if (tt <= 0) return; g.save(); g.translate(x, y); g.rotate(tt * 3 + c.s); g.fillStyle = '#0f1830'; g.fillRect(-11, -6, 22, 7); g.fillStyle = '#e8edf5'; g.fillRect(-12, -7, 24, 2); g.fillStyle = '#05070c'; g.fillRect(-9, 1, 18, 3); g.fillStyle = '#d4a537'; g.fillRect(-2, -5, 4, 4); g.fillRect(-11, 0, 22, 1); g.restore(); });
+          g.restore(); for (let k = 0; k < 40; k++) { const tt = (t * .35 + k * .07) % 1; g.fillStyle = k % 3 ? 'rgba(212,165,55,.9)' : 'rgba(255,255,255,.85)'; g.fillRect((k * 61) % W + Math.sin(t * 2 + k) * 6, tt * H, 2, 3); } } }, // caps up; the camera follows them into the sky
+      ...reel.map(([ic, txt], i) => ({ d: GB, cap: ['Your reel', txt], capAt: .3, draw: (g, t) => { const sky = skyline(X.district(i % 5), true); g.fillStyle = '#0b1220'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2 - 10); g.rotate((i - 1) * .05 + Math.sin(t * .6) * .01); R(g, '#f4f1ea', -130, -84, 260, 168); g.drawImage(sky.c, 60, 40, 300, 160, -120, -76, 240, 128); g.fillStyle = 'rgba(255,220,160,.18)'; g.fillRect(-120, -76, 240, 128); try { paint(g, iconFor(ic) || 'sparkle', -14, 58, 28); } catch (e) {} g.restore(); } })), // three moments from your own save, as photographs
+      { d: 4 * GB, title: ['Officer', String(o.cs || S.cs || ''), 'Port Meridian Police Department'], stamp: 'SWORN', stampAt: 6.8, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); const k = Math.min(1, t / 1.5); glow(g, W / 2, 60, 220, '212,165,55', .22 * k); badge(g, W / 2, 52, 1.2 + .15 * ease(k), t > 1.2 && t < 2.2 ? 1 - Math.abs(t - 1.7) * 2 : 0); if (t > 9.5) { g.fillStyle = 'rgba(5,8,15,' + Math.min(1, (t - 9.5) / 2.5) + ')'; g.fillRect(0, 0, W, H); } } }];
+    run(key, '@grad_cue', cut, (shown) => done(shown));
+  }
   const _poses = (id) => ['rest'].concat(Object.keys(GP)).map((k) => (k === 'rest' ? body(id, 7) : body(id, 7, GP[k]))); // for the pose gallery test
-  return { _poses, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
+  return { _poses, graduation, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }
