@@ -149,10 +149,11 @@ export function installStoryCine(X) {
   // a person standing on the set, lit from the set's light, with a contact shadow
   function stand(g, s, x, y, sc, L) { if (!s) return; g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y + 1, 15 * sc / 1.6, 4 * sc / 1.6, 0, 0, 7); g.fill(); g.drawImage(s, x - 24 * sc, y - 61 * sc, 48 * sc, 64 * sc); }
   // o: { bob (in sprite pixels), ots (the listener's dark back, near the lens) }
-  function closeUp(g, st, s, t, push, side, o) { g.drawImage(st.bg, 0, 0); if (!s) return; const sc = 6.6 + push * t, x = side < 0 ? 170 : 310; g.drawImage(s, x - 24 * sc, 46 - 9 * sc - ((o && o.bob) || 0) * sc, 48 * sc, 64 * sc);
+  const still = () => S.cfg && S.cfg.motion === false; // reduced motion: cuts instead of push-ins and zooms (rec 201)
+  function closeUp(g, st, s, t, push, side, o) { g.drawImage(st.bg, 0, 0); if (!s) return; const sc = 6.6 + (still() ? 0 : push) * t, x = side < 0 ? 170 : 310; g.drawImage(s, x - 24 * sc, 46 - 9 * sc - ((o && o.bob) || 0) * sc, 48 * sc, 64 * sc);
     if (o && o.ots) { const k = 9.4, ox = side < 0 ? 446 : 34; g.drawImage(o.ots, ox - (o.ots.width / 2) * k, 70 - 6 * k, o.ots.width * k, o.ots.height * k); }
     const gr = g.createLinearGradient(0, H - 80, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, H - 80, W, 80); }
-  function wide(g, st, t, z0, z1, cast, flick) { const z = z0 + (z1 - z0) * ease(Math.min(1, t)); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(st.c, 0, 0);
+  function wide(g, st, t, z0, z1, cast, flick) { const z = still() ? z1 : z0 + (z1 - z0) * ease(Math.min(1, t)); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(st.c, 0, 0);
     cast.forEach(([s, x, sc]) => stand(g, s, x, st.fl + 20, sc, st.L)); if (flick) { g.globalAlpha = flick; g.drawImage(st.light, 0, 0); g.globalAlpha = 1; } g.restore(); }
   // the thing a line names, held on while the line goes on: a hard cut, then a slow push in, the exposure settling
   function insertShot(g, pic, t) { const u = Math.min(1, t / 5), z = 1.02 + .07 * ease(u); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2 + Math.sin(t * .6) * 3, -H / 2); g.drawImage(pic, 0, 0); g.restore();
@@ -161,7 +162,8 @@ export function installStoryCine(X) {
   // when the line names a thing, the camera cuts to the thing partway through and stays there while the line ends
   function lineShot(o) { const { a, line, sv, side, listener, seen } = o, d = fit(line), k = thingIn(line), pic = k && !seen[k] ? insert(k, line) : null; if (pic) seen[k] = 1;
     const cutAt = pic ? Math.min(2.4, Math.max(1.3, d * .38)) : 99, ots = listener ? backOf(listener, side < 0 ? 5 : 3) : null;
-    return { d: pic ? d + 1 : d, draw: (g, t) => { if (t >= cutAt) { insertShot(g, pic, t - cutAt); return; } const [s, bob] = acting(a, line, t, .3); closeUp(g, sv, s, t, .05, side, { bob, ots }); if (o.after) o.after(g, t); } }; }
+    return { d: pic ? d + 1 : d, draw: (g, t) => { if (t >= cutAt) { insertShot(g, pic, t - cutAt); return; } const [s, bob] = acting(a, line, t, .3); closeUp(g, sv, s, t, CONFESS.test(line) ? .11 : .05, side, { bob, ots }); /* a slow push-in on a confession (rec 143) */ if (o.after) o.after(g, t); } }; }
+  const CONFESS = /\b(I did it|it was me|I lied|I\'m sorry|I never told|the truth is|I should have|forgive)\b/i;
   // a thought: the cadet's face, still, the frame a shade cooler; nobody in the scene hears it
   const thinkShot = (sv, me, line) => ({ d: fit(line), think: 1, cap: ['You \u00b7 thinking', line], draw: (g, t) => { closeUp(g, sv, me ? me.rest : null, t, .03, -1, { bob: Math.sin(t * 1.4) * .15 }); grade(g, '120,90,200', .1); } });
   const ease = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
@@ -180,7 +182,7 @@ export function installStoryCine(X) {
     const cap = el.querySelector('.bfCap'), capB = cap.querySelector('b'), capP = cap.querySelector('p'), tl = el.querySelector('.scTitle'), cd = el.querySelector('.scCard'), sp = el.querySelector('.scStamp');
     const stop = X.cue(mood); X.lock(true);
     let i = -1, t0 = 0, raf = 0, typed = 0, line = '';
-    const end = (natural) => { if (!live) return; live = null; if (natural !== true && X.toast) { const key1 = cut.slice(Math.max(0, i)).map((s) => s.cap).filter((c) => c && c[1]).sort((a, b) => b[1].length - a[1].length)[0]; if (key1) X.toast('🎬 ' + (key1[0] ? key1[0] + ': ' : '') + '"' + (key1[1].length > 110 ? key1[1].slice(0, key1[1].lastIndexOf(' ', 106)) + '...' : key1[1]) + '"'); } /* skip that keeps the meaning (rec 172): the line that mattered most, on the way out */ if (X.hush) X.hush(false); cancelAnimationFrame(raf); removeEventListener('keydown', key2); try { stop(natural === true); } catch (e) {} S.cutSeen = S.cutSeen || {}; S.cutSeen[key] = 1; X.save(); el.classList.add('out'); X.lock(false); setTimeout(() => { el.remove(); done && done(true); }, 650); };
+    const end = (natural) => { if (!live) return; live = null; if (natural === true && X.ended) setTimeout(() => X.ended(key), 700); /* end on the next action (rec 135) */ if (natural !== true && X.toast) { const key1 = cut.slice(Math.max(0, i)).map((s) => s.cap).filter((c) => c && c[1]).sort((a, b) => b[1].length - a[1].length)[0]; if (key1) X.toast('🎬 ' + (key1[0] ? key1[0] + ': ' : '') + '"' + (key1[1].length > 110 ? key1[1].slice(0, key1[1].lastIndexOf(' ', 106)) + '...' : key1[1]) + '"'); } /* skip that keeps the meaning (rec 172): the line that mattered most, on the way out */ if (X.hush) X.hush(false); cancelAnimationFrame(raf); removeEventListener('keydown', key2); try { stop(natural === true); } catch (e) {} S.cutSeen = S.cutSeen || {}; S.cutSeen[key] = 1; X.save(); el.classList.add('out'); X.lock(false); setTimeout(() => { el.remove(); done && done(true); }, 650); };
     const next = () => { i++; if (i >= cut.length) return end(true); const s = cut[i]; t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.classList.toggle('think', !!s.think); cap.hidden = !s.cap;
       if (s.title) { tl.querySelector('small').textContent = s.title[0]; tl.querySelector('b').textContent = s.title[1]; tl.querySelector('span').textContent = s.title[2] || ''; tl.classList.remove('in'); void tl.offsetWidth; tl.classList.add('in'); setTimeout(() => live && X.thud('open'), 380); } else if (s.keepTitle !== true) tl.classList.remove('in');
       if (X.hush) X.hush(!!(s.cap && /\b(dead|died|gone|confess|arrest(ed)?|it was (him|her|you)|lied|the truth|warrant)\b/i.test(s.cap[1] || ''))); // silence before the hit (rec 164)
@@ -272,13 +274,14 @@ export function installStoryCine(X) {
   // the listener's face, no words: how it landed (held after the lines that hit hardest)
   const reactShot = (sv, a, side, after) => ({ d: 1.4, draw: (g, t) => { closeUp(g, sv, a.rest, t, .04, side, { bob: Math.sin(t * 1.6) * .15 }); if (after) after(g, t); } });
   const hits = (l) => /[?!]|\b(sorry|never|gone|promise|why|trust|lied?|lying)\b/i.test(l || '');
+  const NOTICE = { dent: 'That dent\'s fresh. Paint still in it.', pry: 'Pry marks. Flat blade, and somebody was in a hurry.', lock: 'Scratches around the keyhole. Not from a key.', phone: 'Screen\'s cracked from the inside out. Dropped, not thrown.', keys: 'Spare key. Somebody planned on coming back.', note: 'Same handwriting as before. Same pen, too.', photo: 'Somebody looked at this a lot. The corners are soft.', receipt: 'Time stamp on the receipt. That goes in the report.', taillight: 'Broken from the outside. Not a bulb.', prints: 'Prints. Don\'t touch anything near those.', ledger: 'Two sets of numbers. Two different pens.', tire: 'Cut, not worn.' }
   // a run of lines from a scene, staged: who says what, to whom, what they point at, what you think
   function stage(lines, sv, me, them, solo, after) { const seen = {}, out = []; const who = {}; const actorOf = (id) => (id === '@you' || id === '@think' ? me : id === them_id ? them : who[id] || (who[id] = cast(id, 7))); let them_id = them ? them.id : null;
     lines.forEach((l, k) => { const [id, line] = l; if (!id || id === 'narr') { out.push(narrShot(sv, solo || !them ? [[me && me.rest, 200, 1.6]] : [[me && me.rest, 150, 1.6], [them.rest, 318, 1.6]], line, seen, after)); return; }
       if (id === '@think') { out.push(thinkShot(sv, me, line)); return; }
       const mine = id === '@you', a = actorOf(id), side = mine ? -1 : 1, nm = mine ? (S.cs || 'You') : (X.who(id) || {}).name || '', listener = solo ? null : mine ? them : me;
       if (a) poseOf(a, gestOf(line)); if (listener) backOf(listener, side < 0 ? 5 : 3); // built now, while the scene is set up, so no cut ever waits on a sprite
-      const sh = lineShot({ a, line, sv, side, listener, seen, after }); sh.cap = [nm, line]; out.push(sh);
+      const k0 = thingIn(line), fresh = k0 && !seen[k0]; const sh = lineShot({ a, line, sv, side, listener, seen, after }); sh.cap = [nm, line]; out.push(sh); if (fresh && NOTICE[k0] && !mine && Math.random() < .5) out.push(thinkShot(sv, me, NOTICE[k0])); /* the cadet notices what the camera just showed (rec 155) */
       const nx = lines[k + 1]; if (listener && hits(line) && nx && nx[0] !== id) out.push(reactShot(sv, listener, -side, after)); }); // shot, reverse shot
     return out; }
   // rising hearts over a face: what you did for them, without them saying it again
@@ -320,6 +323,7 @@ export function installStoryCine(X) {
   // a call's wrap-up (owner's call, 2026-11-28: no zoom-and-tint that repeats the ending): the place, you and the
   // person you came for, warm if it went well and cold if it didn't; then the cadet's own line, then the stamp
   function callEnd(o, done) {
+    { const sh = X.shiftNo ? X.shiftNo() : 0, B = S.cutBud && S.cutBud.sh === sh ? S.cutBud : (S.cutBud = { sh, s: 0 }); if (B.s > ((S.calls || 0) < 4 ? 20 : 75)) { done && done(false); return; } B.s += 9; } // a scene budget per shift: call endings stop once the shift has had its share (recs 137, 199; story scenes always play)
     const sv = set(kindOf(o.at), o.at || 'call', null), me = cast(o.home ? '@you:off' : '@you', 1), them = o.who ? cast(o.who, 7) : null, col = o.good ? '253,186,116' : '96,140,220';
     const cut = [{ d: 3, cap: ['', (o.at || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .4, draw: (g, t) => { wide(g, sv, t / 3, 1.04, 1.12, them ? [[me.rest, 150, 1.6], [them.rest, 318, 1.6]] : [[me.rest, 200, 1.6]], .26); grade(g, col, Math.min(.14, t * .06)); } }];
     if (o.mine) { const th = thinkShot(sv, me, o.mine), d0 = th.draw; th.draw = (g, t) => { d0(g, t); grade(g, col, .06); }; cut.push(th); } // what you think of how it went
