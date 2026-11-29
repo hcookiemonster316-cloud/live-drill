@@ -19,6 +19,12 @@ export function loadState() {
   return Object.assign({ cs: '', home: null, unlocked: [], cleared: [], shift: 'day', xp: 0, log: {}, seen: {}, miss: {}, calls: 0, answered: 0, right: 0, sound: true, trust: {}, zoom: 0, shiftStats: null, unit: '' }, s);
 }
 export function saveState(S) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+// ranks as tiers (owner's call, 2026-11-28): each of the ten titles is a tier of ten ranks, 100 in all ("Cadet · Rank
+// 7"). A tier's RP is split into ten equal ranks; the last tier runs 3,000 RP past its start. Unit bars and demotions
+// still work by tier (rankOf), so nothing earned moves.
+export function rankFull(xp) { xp = xp || 0; let t = 0; for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i][0]) t = i;
+  const lo = RANKS[t][0], hi = RANKS[t + 1] ? RANKS[t + 1][0] : lo + 3000, step = (hi - lo) / 10, sub = Math.max(0, Math.min(9, Math.floor((xp - lo) / step)));
+  const n = t * 10 + sub + 1; return { tier: t, tierName: RANKS[t][1], rank: n, sub: sub + 1, lo: Math.round(lo + sub * step), hi: Math.round(lo + (sub + 1) * step), label: RANKS[t][1] + ' \u00b7 Rank ' + n }; }
 export function rankOf(xp) { let r = RANKS[0][1], next = null; for (let i = 0; i < RANKS.length; i++) { if (xp >= RANKS[i][0]) { r = RANKS[i][1]; next = RANKS[i + 1] || null; } } return { name: r, next }; }
 
 let BANK = null;

@@ -278,6 +278,9 @@
   "together.js": [
    "tsq"
   ],
+  "touch.js": [
+   "ttouch"
+  ],
   "units.js": [
    "tunits"
   ],

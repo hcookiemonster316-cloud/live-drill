@@ -1,8 +1,9 @@
 // Feel: interface sounds, footsteps that change with the ground, people who look at you and wave,
 // a cruiser that leans into turns and throws its lights across wet roads, and numbers that count up.
 import { RANKS } from './data.js';
+import { rankFull } from './learn.js';
 // where you stand between this rank and the next, 0 to 1
-const rankProg = (xp) => { let lo = 0, hi = null; for (const [t] of RANKS) { if (xp >= t) lo = t; else { hi = t; break; } } return hi == null ? 1 : (xp - lo) / (hi - lo); };
+const rankProg = (xp) => { const r = rankFull(xp); return r.rank >= 100 && xp >= r.hi ? 1 : (xp - r.lo) / Math.max(1, r.hi - r.lo); }; // toward the next rank, not the next tier
 const RM = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const rankNext = (xp) => RANKS.find(([t]) => t > xp) || null;
 export function installFeel(H) {

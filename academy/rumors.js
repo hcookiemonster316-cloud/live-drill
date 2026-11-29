@@ -57,7 +57,8 @@ export function installRumors(H) {
     if (Math.random() < .12 && !lastTall) { const l = W.lots.filter((x) => x.name && x.door); if (l.length) { const lt = rnd(l); c = { id: 't:' + did + ':' + Date.now(), k: 'tall', x: lt.door[0] + .5, y: lt.door[1] + .8, where: lt.name, tall: (Math.random() * TALL.length) | 0 }; } } // now and then, nonsense
     if (!c) { if (!list.length) return false; c = pick(list); } lastTall = c.k === 'tall'; // never two tall tales in a row
     const v = voiceOf(ped), op = rnd(OPEN[v]), body = fill(rnd(SAY[c.k]), c), text = op + (!op || /[.?!]\s$/.test(op) ? cap(body) : (/^(Ever|You|Somebody|Something|There|Word|Half|Walk|Heard|If|Best|Go|I|Big|Next)\b/.test(body) && !/^I\b/.test(body) ? body.charAt(0).toLowerCase() + body.slice(1) : body)) + rnd(CLOSE[v]); // after "Look, " the sentence runs on in lower case
-    const lead = { id: c.id, k: c.k, did, x: c.x, y: c.y, where: c.where, said: text.slice(0, 220), t: Date.now(), tall: c.tall };
+    const lead = { id: c.id, k: c.k, did, x: c.x, y: c.y, where: c.where, said: text.slice(0, 220), t: Date.now(), tall: c.tall, sh: H.shiftNo ? H.shiftNo() : 0 };
+    if (!S.leadIntro) { S.leadIntro = 1; setTimeout(() => H.radio && H.radio('Sgt. Castillo', 'People talk to a uniform. Most of it\'s nothing. Some of it is the whole case. Follow the good ones.'), 4200); } // the first lead introduces itself, once
     L().push(lead); if (L().length > 30) L().splice(0, L().length - 30); CAND = null; H.saveS();
     const barks = H.barks(); if (barks && ped) barks.push({ e: ped, text, t: 6.5, t0: 6.5 });
     H.note('Lead (street): "' + text + '"' + (c.blurb ? ' ' + c.blurb : '')); setTimeout(() => H.toast('\u{1f442} New lead: ' + (c.k === 'quest' ? c.who + ', ' : '') + c.where + '. Marked on your map.'), 1400); H.buzz && H.buzz('tap'); saidAt = performance.now(); return true; }
@@ -69,6 +70,7 @@ export function installRumors(H) {
     H.banner('\u{1f442}', 'The tip was good', l.k === 'quest' ? 'They\'re right here, and they have something for you.' : l.k === 'main' ? 'This is where the case goes next.' : l.k === 'view' ? 'Somebody knew what they were talking about.' : l.k === 'note' ? 'There it is. Go read it.' : 'Now you know where ' + l.where + ' is.');
   }
   function tick(dt) { t -= dt; if (t > 0) return; t = 2.5; if (!H.free()) return; const P = H.P, W = H.W(); if (!W) return;
+    if (H.shiftNo) { const sh = H.shiftNo(); for (const l of L()) if (!l.done && l.k !== 'quest' && l.k !== 'main' && sh - (l.sh || sh) >= 2) { l.done = Date.now(); l.cold = 1; } } // a tip goes cold after two shifts: the man with the van moved on
     for (const l of L()) { if (l.done || l.did !== W.did) continue; if (Math.hypot(l.x - P.x, l.y - P.y) < 2.8) { follow(l); return; } }
     if (performance.now() - saidAt > (P.inCar ? 150000 : 70000) && !P.inCar && Math.random() < .35) hear(); } // on foot, among people, every minute or two
   // the marks: a soft ear over each open lead in this district, brighter as you get near
