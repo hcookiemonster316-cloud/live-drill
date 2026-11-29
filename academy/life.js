@@ -114,7 +114,9 @@ export function installLife(H) {
   const ride = (base) => { if (S.car.skinSpec) return Object.assign({}, base, { stripe: S.car.skinSpec.stripe, text: S.car.skinSpec.text }); const d = DECALS.find((x) => x[0] === S.car.decal); return d ? Object.assign({}, base, { stripe: d[1] }) : base; };
   function carHud() {
     const el = H.$('carHud'); if (!el) return; const P = H.P; if (!P.inCar || H.inside || H.rideKind() === 'bike' || H.rideKind() === 'horse') { if (!el.hidden) el.hidden = true; return; } if (el.hidden) el.hidden = false; const c = S.car;
-    el.innerHTML = '<span title="Fuel">⛽<i style="--v:' + c.fuel + '"></i></span><span title="Clean">🧽<i style="--v:' + (1 - c.dirt) + '"></i></span><span title="Condition">🔧<i style="--v:' + (1 - c.wear) + '"></i></span>';
+    if (!el._b) { el._b = 1; el.innerHTML = '<span title="Fuel">⛽<i></i></span><span title="Clean">🧽<i></i></span><span title="Condition">🔧<i></i></span><div class="fid"><button type="button" data-fid="wipe" aria-label="Wipers">WIPE</button><button type="button" data-fid="dial" aria-label="Radio dial">DIAL</button><button type="button" data-fid="dome" aria-label="Dome light">DOME</button></div><small class="fidLcd" hidden></small>';  } /* built once; the bars only move (rec 74) */
+    { const h = el.offsetHeight; if (h && h !== el._h) { el._h = h; document.body.style.setProperty('--chH', h + 'px'); } } /* the morale chip stacks above, at whatever height the panel is */
+    const bars = el.querySelectorAll('span i:not(.pcIco)'); [c.fuel, 1 - c.dirt, 1 - c.wear].forEach((v, k) => { const s = String(Math.round(v * 100) / 100); if (bars[k] && bars[k]._v !== s) { bars[k]._v = s; bars[k].style.setProperty('--v', s); } });
   }
   let hudT = 0;
   return {

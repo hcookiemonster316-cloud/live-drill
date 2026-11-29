@@ -905,6 +905,14 @@ body.cine #nod{bottom:auto;top:calc(92px + env(safe-area-inset-top))} /* in a sc
 @media (prefers-reduced-motion:reduce){.scStamp.big.in{animation:none;opacity:1;transform:rotate(-8deg)}}
 .dlgQuiet{justify-self:start;margin-top:2px;padding:6px 12px;border:1px dashed rgba(201,210,220,.45);border-radius:10px;background:transparent;color:rgba(226,232,240,.8);font:600 .85rem 'Meridian Text',system-ui;cursor:pointer}
 .dlgQuiet:hover,.dlgQuiet:focus-visible{border-style:solid;color:#fff;outline:none}
+.carHud .fid{display:flex;gap:4px;margin-top:2px}.carHud .fid button{flex:1;min-height:30px;padding:0 6px;border:1px solid #39414d;border-radius:4px;background:#161b23;color:#cbd5e1;font:800 .58rem 'Meridian',system-ui;letter-spacing:.12em;cursor:pointer}
+.carHud .fid button.on{border-color:#e9c46a;color:#fde68a;box-shadow:0 0 8px rgba(233,196,106,.35)}.carHud .fid button.tick{animation:fidTick .25s ease-out}@keyframes fidTick{40%{transform:scale(.9)}}
+body:has(#carHud:not([hidden])) .offHud{bottom:calc(150px + var(--chH,96px) + 8px + var(--safe-b))!important}body.phHud:has(#carHud:not([hidden])) .offHud{bottom:calc(118px + var(--chH,96px) + 6px + var(--safe-b))!important} /* the morale chip stacks above the car panel */
+.carHud i.pcIco{width:1.1em;height:1.1em;background:none;border-radius:0;overflow:visible}.carHud i.pcIco:after{content:none} /* the gauge icons, not more bars */
+.carHud .fidLcd{display:block;max-width:190px;padding:3px 6px;border-radius:3px;background:#06130b;color:#86efac;font:600 .62rem/1.3 'Meridian Text',system-ui;letter-spacing:.04em;box-shadow:inset 0 0 0 1px #14532d}.carHud .fidLcd[hidden]{display:none}.carHud .fidLcd.in{animation:fidLcd .3s ease-out}@keyframes fidLcd{from{opacity:0;filter:brightness(2)}}
+.wipeFx{position:fixed;inset:0;z-index:4;pointer-events:none;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.07) 48%,rgba(20,24,30,.28) 50%,rgba(255,255,255,.07) 52%,transparent 58%);background-size:260% 100%;animation:wipeFx .85s ease-in-out both}@keyframes wipeFx{from{background-position:100% 0}to{background-position:0 0}}
+body.domeOn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 55%,rgba(255,214,150,.16),rgba(255,190,110,.05) 45%,transparent 70%)}
+@media (prefers-reduced-motion:reduce){.wipeFx{animation-duration:.01s}.carHud .fid button.tick{animation:none}}
 .setH{margin:14px 0 2px;font:700 12px/1.2 var(--ui,inherit);letter-spacing:.12em;text-transform:uppercase;color:#93c5fd}
 .setNote{margin:0 0 8px;font-size:12px;opacity:.75}
 body.hiMark #mini,body.hiMark .fmCv{filter:contrast(1.35) saturate(1.4)}

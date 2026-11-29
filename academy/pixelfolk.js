@@ -484,7 +484,7 @@ export function fromLook(o) {
     else if (J === 'work') { delete D.shorts; delete D.bag; if (rr(28) < .5) { D.vest = 1; D.cols.vest = '#d4ff3a'; } else D.overalls = 1; D.boots = 1; }
     else if (J === 'dispatch') { tidy(); D.top = { kind: 'cardigan' }; D.cols.top2 = light; D.hat = { kind: 'headset' }; D.cols.hat = '#1a1a1a'; D.cols.hat2 = '#3a3a3a'; }
     else if (J === 'fire') { tidy(); D.top = { kind: 'tee', sleeve: .42 }; D.cols.top = '#1e293b'; D.cols.pants = '#1f2937'; D.boots = 1; } }
-  if (o.wave) D.pose = 'up'; if (o.sit) D.sit = 1;
+  if (o.wave) D.pose = 'up'; if (o.sit) D.sit = 1; if (o.gest && !o.wave) { D.pose = o.gest; if (o.gest !== 'hold') delete D.prop; } /* a gesture: the procedure poses and the cadet's idles */
   if (o.mic) { D.pose = 'mic'; delete D.prop; } // a hand to the shoulder mic while you talk on the radio
   // rank you can see: chevrons (ranks 1, 3, 5), a collar pin (6) and a gold cap band (8)
   if (o.rank) { D.chev = o.rank >= 5 ? 3 : o.rank >= 3 ? 2 : 1; if (o.rank >= 6) D.pin = 1; if (o.rank >= 8 && D.hat) { D.cols = D.cols || {}; D.cols.hat2 = '#b8892a'; } }
