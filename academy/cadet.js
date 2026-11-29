@@ -105,6 +105,11 @@ export const CAST = {
 // speaking"). Thoughts are shorter and blunter than speech and never repeat what was just said; they add what
 // wasn't (STYLE.md, Writing it for the screen, rule 8). Each situation has lines for the voice your choices have
 // forged: plain until there are enough choices to tell, then warm, wry, by the book or bold.
+// how the cadet says they feel (interaction rec 26, Kentucky Route Zero): picked in a quiet moment, it colours their
+// thoughts for the rest of the shift
+const MOODT = { tired: ['Long shift. Stay sharp anyway. Tired is when you miss things.', 'Coffee later. Hands first.', 'Slow down. Tired makes you rush.'],
+  proud: ['That last one went right. Don\'t let it make you sloppy.', 'Do it like last time. By the book, and kind.', 'Good streak. Keep earning it.'],
+  shaken: ['Breathe. That one\'s over. This one is new.', 'Still thinking about the last call. Put it down for now.', 'Steady. One thing at a time.'] };
 export const THINK = {
   // sizing up the person you came for
   calm: { plain: ['They look fine. Don\'t get lazy because they look fine.', 'Easy one. Probably. Watch the hands anyway.'],
@@ -191,6 +196,6 @@ export function installCadet(H) {
   // a thought the player hears: ['@think', text], picked for the situation and the voice your choices have forged,
   // never the same one twice in a row
   let lastThink = '';
-  function think(kind, chance) { if (chance != null && Math.random() > chance) return null; const P = THINK[kind]; if (!P) return null; const v = voice(), L = (P[v] || P.plain).filter((t) => t !== lastThink); if (!L.length) return null; const t = L[Math.floor(Math.random() * L.length)]; lastThink = t; return ['@think', t]; }
+  function think(kind, chance) { if (chance != null && Math.random() > chance) return null; { const md = S.cadet && S.cadet.mood; if (md && md.at === (H.shiftNo ? H.shiftNo() : 0) && MOODT[md.k] && Math.random() < .35) { const L0 = MOODT[md.k].filter((t) => t !== lastThink); if (L0.length) { const t = L0[Math.floor(Math.random() * L0.length)]; lastThink = t; return ['@think', t]; } } } /* the mood you named colours what you think (rec 26) */ const P = THINK[kind]; if (!P) return null; const v = voice(), L = (P[v] || P.plain).filter((t) => t !== lastThink); if (!L.length) return null; const t = L[Math.floor(Math.random() * L.length)]; lastThink = t; return ['@think', t]; }
   return { chose, voice, traits, accept, afterLine, after, close, tick, play: (n, d) => play(ARC[n - 1], d), stage, epilogue, think };
 }
