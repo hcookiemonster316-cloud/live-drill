@@ -74,7 +74,7 @@ export function installRumors(H) {
     // noticing the mismatch pays a little more than a clean tip
     let real = null; if (/^(place|view|note)$/.test(c.k) && Math.random() < .2) { const nb = W.lots.filter((x) => x.name && x.door && x.name !== c.where && Math.hypot(x.door[0] - c.x, x.door[1] - c.y) < 12); if (nb.length) { const o = rnd(nb); real = { x: c.x, y: c.y, where: c.where }; c = Object.assign({}, c, { x: o.door[0] + .5, y: o.door[1] + .8, where: o.name }); } }
     const v = voiceOf(ped), op = rnd(OPEN[v]), body = fill(rnd(SAY[c.k]), c), text = op + (!op || /[.?!]\s$/.test(op) ? cap(body) : (/^(Ever|You|Somebody|Something|There|Word|Half|Walk|Heard|If|Best|Go|I|Big|Next)\b/.test(body) && !/^I\b/.test(body) ? body.charAt(0).toLowerCase() + body.slice(1) : body)) + rnd(CLOSE[v]); // after "Look, " the sentence runs on in lower case
-    const lead = { id: c.id, k: c.k, did, x: c.x, y: c.y, where: c.where, said: text.slice(0, 220), t: Date.now(), tall: c.tall, sh: H.shiftNo ? H.shiftNo() : 0, real };
+    const lead = { id: c.id, k: c.k, did, x: c.x, y: c.y, hx: Math.round(P.x * 2) / 2, hy: Math.round(P.y * 2) / 2, where: c.where, /* hx, hy: where you heard it, for the thread on the map */ said: text.slice(0, 220), t: Date.now(), tall: c.tall, sh: H.shiftNo ? H.shiftNo() : 0, real };
     if (!S.leadIntro) { S.leadIntro = 1; setTimeout(() => H.radio && H.radio('Sgt. Castillo', 'People talk to a uniform. Most of it\'s nothing. Some of it is the whole case. Follow the good ones.'), 4200); } // the first lead introduces itself, once
     L().push(lead); if (L().length > 30) L().splice(0, L().length - 30); CAND = null; H.saveS();
     const barks = H.barks(); if (barks && ped) barks.push({ e: ped, text, t: 6.5, t0: 6.5 });
@@ -98,5 +98,8 @@ export function installRumors(H) {
       list.push({ d: l.x + l.y + .8, f: () => { H.ring(sx, sy, '#c4b5fd', now); H.bubble(sx, sy - 52, '\u{1f442}', '#c4b5fd', now); } }); } }
   function miniDots(dot) { const W = H.W(); if (!W) return; for (const l of L()) if (!l.done && l.did === W.did) dot(l.x, l.y, '#c4b5fd', 3); }
   const open = () => L().filter((l) => !l.done);
-  return { tick, draw, miniDots, hear, follow, open, candidates };
+  // the rumor web (interaction rec 17): each lead you're still chasing, as a thread from where you heard it to where it
+  // points, like a ship's log of who told you what. Read by the full map only when it's open.
+  function threads() { const W = H.W(); if (!W) return []; const out = []; for (const l of L()) if (!l.done && l.did === W.did && l.hx != null && l.x != null) out.push([l.hx, l.hy, l.x, l.y, l.tall ? 'rgba(248,180,90,.6)' : 'rgba(196,181,253,.6)']); return out; }
+  return { tick, draw, miniDots, hear, follow, open, candidates, threads };
 }

@@ -152,7 +152,8 @@
    "tcourt",
    "tfallout",
    "trecon",
-   "treps"
+   "treps",
+   "tweb"
   ],
   "mood.js": [
    "tmood"
@@ -237,7 +238,8 @@
   ],
   "rumors.js": [
    "tlate",
-   "trumors"
+   "trumors",
+   "tweb"
   ],
   "sagas.js": [
    "tfinal"
