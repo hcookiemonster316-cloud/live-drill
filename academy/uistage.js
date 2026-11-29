@@ -18,8 +18,8 @@ export function installUiStage(H) {
   ];
   const css = document.createElement('style');
   css.textContent = STAGES.map((s) => 'body.uiStaged:not(.ui-' + s.k + ') :is(' + s.sel.join(',') + '){display:none!important}').join('') +
-    '.uiNew{animation:uiNew 1.2s ease-out 3}@keyframes uiNew{0%{box-shadow:0 0 0 0 rgba(245,184,0,.8)}100%{box-shadow:0 0 0 14px rgba(245,184,0,0)}}' +
-    '.whatNext{margin:12px 0 0;padding:8px 10px;border-radius:10px;background:rgba(245,184,0,.1);border:1px solid rgba(245,184,0,.28);font-size:.86em;line-height:1.35;color:#fde68a}.whatNext b{color:#f5b800;margin-right:4px}';
+    '.uiNew{animation:uiNew 1.2s ease-out 3}@keyframes uiNew{0%{box-shadow:0 0 0 0 rgba(201,210,220,.8)}100%{box-shadow:0 0 0 14px rgba(201,210,220,0)}}' +
+    '.whatNext{margin:12px 0 0;padding:8px 10px;border-radius:10px;background:rgba(201,210,220,.1);border:1px solid rgba(201,210,220,.28);font-size:.86em;line-height:1.35;color:#e3e8ee}.whatNext b{color:#c9d2dc;margin-right:4px}';
   document.head.appendChild(css);
   function apply(announce) {
     const staged = !!S.uiStage; document.body.classList.toggle('uiStaged', staged); if (!staged) return;

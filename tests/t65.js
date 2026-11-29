@@ -12,10 +12,10 @@ const { chromium, devices } = require('playwright');
   const ua = await uidOf(A), ub = await uidOf(B); console.log('uids', !!ua, !!ub, ua !== ub);
   // 1. unit-specific: A asks for a K9; B (patrol) should NOT get a card
   await A.bringToFront(); await A.evaluate(() => window.__pc.dispatchCall()); await A.waitForTimeout(400);
-  await A.evaluate(() => document.getElementById('ccBk').click()); await A.waitForTimeout(300); console.log('picker:', await A.evaluate(() => (document.getElementById('wantCard') || {}).innerText.replace(/\n+/g, ' | ')));
-  await A.evaluate(() => document.querySelector('#wantCard [data-w="k9"]').click()); await A.waitForTimeout(2500);
+  await A.waitForSelector('#ccBk', { state: 'attached', timeout: 15000 }); await A.evaluate(() => document.getElementById('ccBk').click()); await A.waitForTimeout(300); console.log('picker:', await A.evaluate(() => (document.getElementById('wantCard') || {}).innerText.replace(/\n+/g, ' | ')));
+  await A.waitForSelector('#wantCard [data-w="k9"]', { state: 'attached', timeout: 15000 }); await A.evaluate(() => document.querySelector('#wantCard [data-w="k9"]').click()); await A.waitForTimeout(2500);
   await B.bringToFront(); await B.waitForTimeout(1500); console.log('B card for K9 request (should be hidden):', await B.evaluate(() => document.getElementById('bkCard').hidden));
-  await A.bringToFront(); await A.evaluate(() => document.getElementById('ccBk').click()); await A.waitForTimeout(800);
+  await A.bringToFront(); await A.waitForSelector('#ccBk', { state: 'attached', timeout: 15000 }); await A.evaluate(() => document.getElementById('ccBk').click()); await A.waitForTimeout(800);
   // 2. partner request B -> A
   await B.bringToFront(); await B.evaluate((u) => window.__pc.COOP.partnerAsk(u, '1-Alpha-12', false), ua); await B.waitForTimeout(1200);
   await A.bringToFront(); await A.waitForTimeout(1800); console.log('A partner card:', await A.evaluate(() => { const e = document.getElementById('ptCard'); return e && !e.hidden ? e.innerText.replace(/\n+/g, ' | ') : 'none'; }));
@@ -24,7 +24,7 @@ const { chromium, devices } = require('playwright');
   await B.bringToFront(); await B.waitForTimeout(1800);
   console.log('partners:', await A.evaluate(() => JSON.stringify(window.__pc.S.partner && window.__pc.S.partner.c)), await B.evaluate(() => JSON.stringify(window.__pc.S.partner && window.__pc.S.partner.c)));
   // 3. commendation A -> B
-  await A.bringToFront(); await A.evaluate((u) => { window.__pc.COOP.commendPrompt(u, '2-Bravo-14', 'test'); }, ub); await A.waitForTimeout(400); await A.evaluate(() => document.querySelector('#cmCard [data-k="1"]').click()); await A.waitForTimeout(1500);
+  await A.bringToFront(); await A.evaluate((u) => { window.__pc.COOP.commendPrompt(u, '2-Bravo-14', 'test'); }, ub); await A.waitForTimeout(400); await A.waitForSelector('#cmCard [data-k="1"]', { state: 'attached', timeout: 15000 }); await A.evaluate(() => document.querySelector('#cmCard [data-k="1"]').click()); await A.waitForTimeout(1500);
   await B.bringToFront(); await B.waitForTimeout(2000); console.log('B commends:', await B.evaluate(() => JSON.stringify(window.__pc.S.comms2)));
   // 4. ride-along: A invites B
   await A.bringToFront(); await A.evaluate((u) => window.__pc.COOP.partnerAsk(u, '2-Bravo-14', true), ub); await A.waitForTimeout(1200);
@@ -32,11 +32,11 @@ const { chromium, devices } = require('playwright');
   await B.evaluate(() => { const y = document.getElementById('ptYes'); y && y.click(); }); await B.waitForTimeout(2500);
   console.log('B riding:', await B.evaluate(() => window.__pc.RIDING), 'chip:', await B.evaluate(() => { const e = document.getElementById('rideChip'); return e && !e.hidden ? e.innerText : 'none'; }));
   // host goes on a call -> rider gets a question
-  await A.bringToFront(); await A.evaluate(() => { const pc = window.__pc; pc.dispatchCall(); document.getElementById('ccGo').click(); }); await A.waitForTimeout(2500);
+  await A.bringToFront(); await A.evaluate(() => window.__pc.dispatchCall()); await A.waitForSelector('#ccGo', { state: 'attached', timeout: 15000 }); await A.evaluate(() => document.getElementById('ccGo').click()); await A.waitForTimeout(2500);
   await B.bringToFront(); await B.waitForTimeout(2500); console.log('B ride question:', await B.evaluate(() => document.getElementById('dlg').hidden ? 'none' : document.getElementById('dlg').innerText.slice(0, 120).replace(/\n+/g, ' | ')));
   for (let i = 0; i < 12; i++) { await B.evaluate(() => { const q = document.querySelector('#dlg .dlgOpts [data-k]:not([disabled])'); if (q) q.click(); else { const d = document.getElementById('dlg'); if (!d.hidden) d.click(); } }); await B.waitForTimeout(400); }
   await A.bringToFront(); await A.waitForTimeout(2500); console.log('A trainer pts:', await A.evaluate(() => window.__pc.S.ftoPts || 0));
-  await B.bringToFront(); await B.evaluate(() => document.getElementById('rideChip').click()); await B.waitForTimeout(500); console.log('B riding after end:', await B.evaluate(() => window.__pc.RIDING));
+  await B.bringToFront(); await B.evaluate(() => { const r = document.getElementById('rideChip'); if (r) r.click(); }); await B.waitForTimeout(500); console.log('B riding after end:', await B.evaluate(() => window.__pc.RIDING));
   // 5. mutual aid card in B (simulate a request from district 1)
   await B.evaluate(() => { const t = JSON.parse(localStorage.getItem('liveMockDB')); t.mmo.aid = { 0: { uFAKE: { x: 40, y: 40, c: '3-Charlie-7', f: 1, l: 'Disturbance at the marina', s: 'day', t: Date.now() } } }; localStorage.setItem('liveMockDB', JSON.stringify(t)); new BroadcastChannel('liveMock').postMessage(1); });
   await B.waitForTimeout(2500); console.log('B aid card:', await B.evaluate(() => { const e = document.getElementById('aidCard'); return e && !e.hidden ? e.innerText.replace(/\n+/g, ' | ').slice(0, 160) : 'none'; }));

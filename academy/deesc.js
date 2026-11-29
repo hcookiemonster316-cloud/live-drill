@@ -89,7 +89,7 @@ export function installDeesc(H) {
     return [...new Set(pick)].sort(() => Math.random() - .5);
   }
   const posture = (T) => T > 85 ? 'Shouting, pacing, fists clenched' : T > 65 ? 'Loud, arms crossed, won\'t sit' : T > 45 ? 'Talking fast, watching you closely' : T > 25 ? 'Shoulders down, listening' : 'Calm, nodding along';
-  const col = (T) => T > 75 ? '#ef4444' : T > 50 ? '#f59e0b' : T > 25 ? '#facc15' : '#22c55e';
+  const col = (T) => T > 75 ? '#ff3b4e' : T > 50 ? '#e0707b' : T > 25 ? '#bfa9ae' : '#c9d2dc'; // gunmetal when calm, the lightbar red as it boils over (palette: red means urgent)
   function start(c, done) {
     const p = ENCOUNTERS.find((x) => x.id === c.deesc) || ENCOUNTERS[0];
     E = { p, c, done, T: p.t0, used: {}, turn: 0, log: [{ t: 0, a: null, T: p.t0, line: p.open }], keyOpen: false, last: null, t0: performance.now() };
@@ -139,8 +139,8 @@ export function installDeesc(H) {
     const ts = (s) => '00:' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
     const stamp = new Date(); const head = 'BODY CAM · ' + esc(S.cs || 'UNIT') + ' · ' + stamp.toLocaleDateString() + ' · ' + stamp.toTimeString().slice(0, 5);
     H.openModal('<div class="bcBox"><div class="bcHead"><span class="deRec">● ' + head + '</span></div>' +
-      '<svg class="bcGraph" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none"><rect x="0" y="0" width="' + W + '" height="' + Hh + '" fill="#0b1220"/><line x1="0" x2="' + W + '" y1="' + y(18) + '" y2="' + y(18) + '" stroke="#22c55e" stroke-dasharray="4 4" stroke-width="1"/><path d="' + path + '" fill="none" stroke="#f5b800" stroke-width="2.5"/>' +
-      st.log.map((l, i) => '<circle cx="' + x(i) + '" cy="' + y(l.T) + '" r="4" fill="' + (l.d == null ? '#94a3b8' : l.d <= -6 ? '#22c55e' : l.d >= 4 ? '#ef4444' : '#facc15') + '"/>').join('') + '</svg>' +
+      '<svg class="bcGraph" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none"><rect x="0" y="0" width="' + W + '" height="' + Hh + '" fill="#111317"/><line x1="0" x2="' + W + '" y1="' + y(18) + '" y2="' + y(18) + '" stroke="#22c55e" stroke-dasharray="4 4" stroke-width="1"/><path d="' + path + '" fill="none" stroke="#f5b800" stroke-width="2.5"/>' +
+      st.log.map((l, i) => '<circle cx="' + x(i) + '" cy="' + y(l.T) + '" r="4" fill="' + (l.d == null ? '#94a3b8' : l.d <= -6 ? '#c9d2dc' : l.d >= 4 ? '#ff3b4e' : '#bfa9ae') + '"/>').join('') + '</svg>' +
       '<ol class="bcList">' + st.log.map((l, i) => { if (!l.a) return '<li><time>' + ts(0) + '</time><div><b>Arrival</b><q>' + esc(l.line) + '</q></div></li>';
         const good = l.d <= -6, bad = l.d >= 4, note = l.a === 'key' ? NOTE.key[0] : (NOTE[l.a] || ['', ''])[good ? 0 : bad ? 1 : 0] || (bad ? 'That one cost you.' : 'Neutral. It didn\'t hurt, it didn\'t help much.');
         return '<li class="' + (good ? 'g' : bad ? 'b' : '') + '"><time>' + ts(l.t) + '</time><div><b>' + esc(l.a === 'wait' ? '(You hesitated)' : l.a === 'key' ? st.p.key[0] : ACT[l.a]) + ' <em>' + (l.d > 0 ? '+' : '') + l.d + '</em></b><q>' + esc(l.line) + '</q><p class="bcNote"><i>Sgt. Castillo:</i> ' + esc(note) + '</p></div></li>'; }).join('') + '</ol>' +

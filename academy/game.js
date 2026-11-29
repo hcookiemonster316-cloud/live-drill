@@ -764,7 +764,7 @@ function renderTop(now, z, tx, ty) {
   if (CUT) return; // a clean frame: no pins, labels or route line in the shot during a scene (and less to draw)
   if (!ATTRACT) { routeDraw(now); guideDraw(now, z); if (!inside) { EVT.draw(now); LIFE.draw(now); OFF.draw(now); ACAD.draw(now); POL.drawBarks(ctx); EP.clueDraw(now); MEM.draw(now); REC.draw(now); arcReadyRegs(now).forEach((r) => { const [sx, sy] = iso(r.x, r.y); if (sx > BV[0] && sx < BV[1] && sy - 92 > BV[2] - 40 && sy - 92 < BV[3]) bubble(sx, sy - 92, '💛', '#f472b6', now); }); } storyMarker(now); floatsDraw(now); pingsDraw(now); if (SELF_SAY.text && performance.now() - SELF_SAY.at < 6000) { const [sx, sy] = iso(P.x, P.y); speech(sx, sy - (P.inCar ? 52 : 70), SELF_SAY.text.length > 34 ? SELF_SAY.text.slice(0, 32) + '…' : SELF_SAY.text); } }
   if (!inside) SPEC.draw(now); // street stops belong to the street, not the room you walked into
-  if (call) { const [sx, sy] = iso(call.x, call.y); ring(sx, sy, call.prio === 1 ? '#ff4d4d' : '#f5b800', now); bubble(sx, sy - 40, '📻', call.prio === 1 ? '#ff4d4d' : '#f5b800', now); label(sx, sy - 66, call.title, '#ffffff'); }
+  if (call) { const [sx, sy] = iso(call.x, call.y); ring(sx, sy, call.prio === 1 ? '#ff3b4e' : '#c9d2dc', now); bubble(sx, sy - 40, '📻', call.prio === 1 ? '#ff4d4d' : '#f5b800', now); label(sx, sy - 66, call.title, '#ffffff'); }
   infos.forEach((i) => { const [sx, sy] = iso(i.x, i.y); bubble(sx, sy - 30, '📖', i.cool > 0 ? '#6b7280' : '#8b5cf6', now); });
   observes.forEach((o) => { if (!o.seen) return; const [sx, sy] = iso(o.x, o.y); ring(sx, sy, '#a855f7', now); bubble(sx, sy - 30, '!', '#a855f7', now); }); sweepDraw(now);
   Object.keys(others).forEach((k) => { const o = others[k]; if (o.b && o.b.t && N0() - o.b.t < 180000) { const [sx, sy] = iso(o.b.x, o.b.y); ring(sx, sy, '#3b82f6', now); bubble(sx, sy - 40, '🚓', '#3b82f6', now); label(sx, sy - 66, 'Backup: ' + o.c, '#9cc3ff'); } });
@@ -1704,7 +1704,7 @@ function portraitLook(id) {
 }
 // a speaker's accent colour and voice (pitch, timbre) stay the same every time you meet them
 function speakerStyle(id, lk) {
-  let col; const h = hashStr(id); const vc = SUBJ.col(id); if (vc) return { col: vc, f: 120, wave: 'sine', voice: true }; col = id === '@you' ? '#f5b800' : CAST[id] ? '#f5b800' : lk && (lk.kit ? lk.kit.shirt : lk.shirt) || ['#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6'][h % 5];
+  let col; const h = hashStr(id); const vc = SUBJ.col(id); if (vc) return { col: vc, f: 120, wave: 'sine', voice: true }; col = id === '@you' ? '#c9d2dc' : CAST[id] ? '#c9d2dc' : lk && (lk.kit ? lk.kit.shirt : lk.shirt) || ['#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6'][h % 5];
   const rgb = /^#[0-9a-f]{6}$/i.test(col) ? [1, 3, 5].map((k) => parseInt(col.substr(k, 2), 16)) : null; if (rgb && !CAST[id] && id !== '@you' && (Math.max(...rgb) - Math.min(...rgb) < 40 || Math.max(...rgb) < 70)) col = ['#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#f472b6'][h % 5];
   return { col, f: id === 'exhibita' ? 720 : 150 + (h % 9) * 24, wave: ['triangle', 'sine', 'triangle', 'square'][(h >> 4) % 4] };
 }
@@ -1745,7 +1745,7 @@ const KIDNAME = (n) => { const m = /\bage (\d+)\b/i.exec(n || ''); return !!m &&
 function radioStrip(name, text, col) {
   let el = $('dlgRadio'); if (!el) { el = document.createElement('div'); el.id = 'dlgRadio'; el.className = 'dlgRadio'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
   const last = el.lastElementChild; if (last && last.dataset.t === name + '|' + text && !last.classList.contains('out')) return; // the same line twice in a row shows once
-  const row = document.createElement('div'); row.className = 'drRow'; row.dataset.t = name + '|' + text; row.style.setProperty('--acc', col || '#f5b800'); row.innerHTML = '<i>📻</i><div><b>' + esc(name) + '</b><span>' + esc(text) + '</span></div>';
+  const row = document.createElement('div'); row.className = 'drRow'; row.dataset.t = name + '|' + text; row.style.setProperty('--acc', col || '#c9d2dc'); row.innerHTML = '<i>📻</i><div><b>' + esc(name) + '</b><span>' + esc(text) + '</span></div>';
   el.appendChild(row); while (el.children.length > 2) el.firstChild.remove(); // two lines at most, so the strip never reaches the speaker
   setTimeout(() => { row.classList.add('out'); setTimeout(() => row.remove(), 400); }, Math.max(4200, text.length * 70));
 }
