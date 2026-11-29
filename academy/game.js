@@ -130,6 +130,7 @@ import { installIntranet } from './intranet.js';
 import { installSplash } from './splash.js';
 import { installCinema } from './cinema.js';
 import { installStoryCine } from './storycine.js';
+import { installCineSound } from './cinesound.js';
 import { installRareFinds, RARE_CAST } from './rarefinds.js';
 import { installSpend } from './spend.js';
 import { installReach } from './reach.js';
@@ -975,12 +976,12 @@ function cuePlay(name) { if (!S.sound) return () => {}; const a = audio(); if (!
   return () => { if (!dead) CUEON = Math.max(0, CUEON - 1); dead = true; if (!src) return; const t = a.currentTime, s0 = src; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.4); setTimeout(() => { try { s0.stop(); } catch (e) {} }, 1500); src = null; }; }
 // cutscenes (cinema.js): mood cues dip the score under them rather than stopping it
 const MOOD_BEAT = { tension: 60 / 84, heartbreak: 1, triumph: .6, mystery: 60 / 70, danger: .5, humor: 60 / 112, dawn: 60 / 72, aftermath: 60 / 64, pursuit: 60 / 132, hope: .75, eerie: 1.2, resolve: 60 / 90, '@grad_cue': .75 };
-function moodPlay(m) { const none = () => {}; none.untilBeat = () => null; if (!S.sound) return none; const a = audio(); if (!a) return none; let src = null, g = null, dead = false, t0 = 0; music.volume(S.cfg.music * .15);
+function moodPlay(m) { const none = () => {}; none.untilBeat = () => null; none.ready = null; if (!S.sound) return none; const a = audio(); if (!a) return none; let src = null, g = null, dead = false, t0 = 0, readyOk = null; const ready = new Promise((ok) => { readyOk = ok; }); music.volume(S.cfg.music * .15);
   const mf = m[0] === '@' ? m.slice(1) : 'mood_' + m; /* '@file': a scene's own score (the graduation) */
   (CUEB[mf] = CUEB[mf] || fetch('music/' + mf + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? new Promise((ok, no) => a.decodeAudioData(b, ok, no)) : null)).catch(() => null))
-    .then((buf) => { if (dead || !buf) return; g = a.createGain(); g.gain.value = .9 * (S.cfg.music != null ? S.cfg.music : .8); src = a.createBufferSource(); src.buffer = buf; src.connect(g).connect(a.destination); src.start(); t0 = a.currentTime; });
+    .then((buf) => { if (dead || !buf) return; g = a.createGain(); g.gain.value = .9 * (S.cfg.music != null ? S.cfg.music : .8); src = a.createBufferSource(); src.buffer = buf; src.connect(g).connect(a.destination); src.start(); t0 = a.currentTime; if (readyOk) readyOk(); });
   const stop = () => { if (dead) return; dead = true; music.volume(S.cfg.music); if (!src) return; const t = a.currentTime, s0 = src; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .9); setTimeout(() => { try { s0.stop(); } catch (e) {} }, 1000); src = null; };
-  stop.untilBeat = () => { const b = MOOD_BEAT[m]; if (!src || !b) return null; const r = b - ((a.currentTime - t0) % b); return [r < .02 ? 0 : r, b]; }; return stop; } // seconds to the next beat, and the beat (rec 192)
+  stop.untilBeat = () => { const b = MOOD_BEAT[m]; if (!src || !b) return null; const r = b - ((a.currentTime - t0) % b); return [r < .02 ? 0 : r, b]; }; stop.ready = ready; return stop; } // seconds to the next beat, and the beat (rec 192)
 let CUT = false;
 function CIN_SFX(k) { if (!S.sound) return; if (k === 'siren') { for (let i = 0; i < 4; i++) beep(i % 2 ? 770 : 960, .22, 'square', .022, i * .24); } else if (k === 'crash') { beep(70, .5, 'sawtooth', .09); beep(140, .3, 'square', .05, .03); beep(46, .7, 'sine', .12, .05); } else if (k === 'door') { beep(90, .18, 'sine', .1); beep(180, .08, 'square', .03, .02); } else if (k === 'shot') beep(60, .4, 'sawtooth', .08); } // heard a beat before it's seen (rec 193)
 function CIN_THUD(tone) { if (!S.sound) return; beep(55, .5, 'sine', .14); const f = tone === 'good' ? [523, 784] : tone === 'open' ? [440, 587] : [311, 277]; f.forEach((x, k) => beep(x, .45, 'triangle', .035, .04 + k * .07)); } // the stinger under a stamp or a title
@@ -991,8 +992,9 @@ const CIN = installCinema({ S, esc, callEnd: (c, o, go) => SC.callEnd({ key: o.k
   investigates: (c) => INV.fits(c), me: () => P, save: () => saveS() });
 // the story's illustrated scenes (storycine.js): a chapter's opening, each part and the close; they cover the screen, so the
 // city isn't drawn while one is up (covered())
+const CSND = installCineSound({ S, audio: () => audio() }); // each scene's place under its music (cinematic pass 3)
 const SC = installStoryCine({ S, temper: (id) => { const n = NPCS.find((x) => x.id === id) || TEMP[id]; return n ? n.temper || null : null; }, did: () => (W ? W.did : 0), inside: () => !!inside, shiftNo: () => MEM.shiftNo, ended: () => { const nx = chStep(); if (nx && nx.goal) objectiveFlash(nx.goal); }, toast: (m) => toast(m), hush: (on) => { if (S.sound && music && music.volume) music.volume(S.cfg.music * (on ? .12 : 1)); }, mockOff: () => /[?&]mock\b/.test(location.search) && !/[?&]cuts\b/.test(location.search), cue: (m) => moodPlay(m), lock: (on) => { CUT = on; if (on) P.path = []; }, save: () => saveS(),
-  thud: (tone) => CIN_THUD(tone), sfx: (k) => CIN_SFX(k), district: (d) => DISTRICTS[d], who: (id) => (id === '@you' ? { name: S.cs || 'You' } : (() => { const n = TEMP[id] || CAST[id] || UNIT_CAST[id] || NPCS.find((x) => x.id === id); return n ? { name: n.name, role: n.role } : null; })()),
+  thud: (tone) => CIN_THUD(tone), sfx: (k) => CIN_SFX(k), bed: (k, o) => CSND.bed(k, o), hit: (k) => CSND.hit(k), district: (d) => DISTRICTS[d], who: (id) => (id === '@you' ? { name: S.cs || 'You' } : (() => { const n = TEMP[id] || CAST[id] || UNIT_CAST[id] || NPCS.find((x) => x.id === id); return n ? { name: n.name, role: n.role } : null; })()),
   look: (id) => portraitLook(id), hour: () => { const h = hourNow(); return String(Math.floor(h)).padStart(2, '0') + String(Math.floor((h % 1) * 60)).padStart(2, '0') + ' HRS'; }, day: () => { const h = hourNow(); return h >= 6.5 && h < 18.5; } });
 // the briefing before the start screen (brief.js): once per new cadet, and from the main menu
 const BRIEF = installBriefing({ S, esc, audio: () => audio(), boom: () => boom(), chirp: () => chirp(), castLook: (id) => castLook(id), districts: () => DISTRICTS, save: () => saveS(),
