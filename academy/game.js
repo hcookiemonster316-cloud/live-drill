@@ -519,7 +519,7 @@ function dispatchCall() {
   PREM.buzz(cc.prio === 1 ? 'p1' : 'call'); setTimeout(() => { if (call && !call.accepted) PREM.callIntro(call); }, 650);
   if (cc.prio === 1) { shake(5, .5); EP.zoomPunch(); if (S.sound) setTimeout(() => music.sting('p1'), 300); } const dm = cc.pursuit ? { who: 'Dispatch', msg: S.cs + ', ' + cc.title.toLowerCase() + ' at ' + cc.where + '. ' + cc.text } : VAR.dispatchText(cc); radio(dm.who, dm.msg); chirp(); callCard(); };
   // now and then two calls are holding at once and you pick; another unit takes the other one
-  if (!th && !pur && !hotP1 && !opsId && !deId && VAR.wantPair()) { const ls2 = W.D.lessons.filter((x) => x !== les), les2 = ls2.length ? rnd(ls2) : les, c2 = VAR.pickCall(CALLS[les2] || [c]).slice(); c2.les0 = les2;
+  if (!th && !pur && !hotP1 && !opsId && !deId && $('dlg').hidden && !DLG_LIVE && VAR.wantPair()) { /* never while someone is talking to you: the pair's choice took over the dialogue box (a court-steps conversation lost its last choice) */ const ls2 = W.D.lessons.filter((x) => x !== les), les2 = ls2.length ? rnd(ls2) : les, c2 = VAR.pickCall(CALLS[les2] || [c]).slice(); c2.les0 = les2;
     if (c2[0] !== c[0]) { const a = call, b = place(c2); b.les = les2; if (b.where !== a.where) { call = null; nextCall = 999; chirp(); const unit = VAR.offerPair(a, b, (x, y) => { call = x; x.t0 = clock; announce(); VAR.otherOutcome(y, unit, x); }); return; } } }
   announce();
 }
@@ -4119,7 +4119,7 @@ function pauseMenu() {
   pauseMenu.close = close;
 }
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (PHOTO) { photoExit(); return; } const el = fe(); if (!el.hidden && PAUSED_BY_MENU && pauseMenu.close) { pauseMenu.close(); return; } if (!$('modal').hidden || !$('dlg').hidden) return; pauseMenu(); }
+  if (e.key === 'Escape') { if (document.querySelector('.brief')) return; /* Escape skips the cutscene; it never also opens the pause menu behind it */ { const gc = document.querySelector('.gradCred .icSkip'); if (gc) { gc.click(); return; } } /* and closes the credits */ if (PHOTO) { photoExit(); return; } const el = fe(); if (!el.hidden && PAUSED_BY_MENU && pauseMenu.close) { pauseMenu.close(); return; } if (!$('modal').hidden || !$('dlg').hidden) return; pauseMenu(); }
   if ((e.key || '').toLowerCase() === ((S.cfg.keys || {}).photo || 'p') && !e.target.closest('input,textarea') && !ATTRACT && $('modal').hidden && fe().hidden) { if (PHOTO) photoExit(); else photoMode(); }
 });
 // ---- loading screen between districts ----

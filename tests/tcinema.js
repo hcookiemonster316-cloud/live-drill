@@ -13,4 +13,9 @@ const { chromium } = require('playwright');
   await a.evaluate(() => window.__pc.EP.graduation()); await a.waitForSelector('.brief.sc', { timeout: 8000 });
   for (const [t, want] of [[1500, 'JUSTICE PLAZA'], [20000, 'CADET']]) { await a.waitForTimeout(t === 1500 ? 1500 : 18500); const seen = await a.evaluate(() => document.querySelector('.brief.sc') ? document.querySelector('.brief.sc').innerText : ''); console.log('at', t, JSON.stringify(seen.slice(0, 60))); }
   await a.evaluate(() => window.__pc.SC.end()); await a.waitForSelector('.gradCred', { timeout: 6000 }).catch(() => errs.push('no credits after the graduation'));
+  // Escape skips a scene and does nothing else: no pause menu left open behind it (pass 10 finding)
+  await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.gradCred').forEach((x) => x.remove()); window.__pc.SC.beat({ n: 991, set: 'office', title: 'Esc', mood: 'tension', cut: [['narr', 'A quiet office.'], ['castillo', 'Sit.']] }, () => {}); });
+  await a.waitForSelector('.brief.sc.on:not(.out)', { timeout: 5000 }); await a.waitForTimeout(800); await a.keyboard.press('Escape'); await a.waitForFunction(() => !document.querySelector('.brief.sc'), null, { timeout: 4000 }).catch(() => {}); await a.waitForTimeout(300);
+  const esc = await a.evaluate(() => ({ scene: !!document.querySelector('.brief.sc'), menu: !!document.querySelector('.fe:not([hidden]) .pmBox') })); console.log('after Escape', JSON.stringify(esc));
+  if (esc.scene) errs.push('Escape did not skip the scene'); if (esc.menu) errs.push('Escape opened the pause menu behind the scene');
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
