@@ -18,6 +18,8 @@ const { chromium } = require('playwright');
   // context: on a call the side chips step back
   const ctx = await a.evaluate(() => { const pc = window.__pc; return pc.quietTest.ctx; }); console.log('context on foot', ctx); if (ctx !== 'foot') errs.push('context on foot: ' + ctx);
   // never 90 seconds without a choice: a quiet patrol gets something to act on close by
-  const bg = await a.evaluate(() => { const pc = window.__pc; pc.dropCall(); pc.closeModal(); document.getElementById('dlg').hidden = true; pc.quietTest.set0(-1e9); /* a quiet patrol: no call waiting (on a slow machine one may already be dispatched) */ pc.lastBeat = performance.now() - 80000; const n0 = pc.observes ? pc.observes.length : -1; const r = pc.beatGuard(); const again = pc.beatGuard(); return { r, again }; });
+  for (let i = 0; i < 20; i++) { if (await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); if (pc.curCall) pc.dropCall(); return pc.free; })) break; await a.waitForTimeout(300); } // wait for a free street (a slow machine may still be showing something)
+  const why = await a.evaluate(() => JSON.stringify(window.__pc.dbg())); console.log('before the guard', why);
+  const bg = await a.evaluate(() => { const pc = window.__pc; pc.dropCall(); pc.closeModal(); pc.quietTest.set0(-1e9); /* a quiet patrol: no call waiting (on a slow machine one may already be dispatched) */ pc.lastBeat = performance.now() - 80000; const n0 = pc.observes ? pc.observes.length : -1; const r = pc.beatGuard(); const again = pc.beatGuard(); return { r, again }; });
   console.log('beat guard', JSON.stringify(bg)); if (!bg.r || bg.again) errs.push('the quiet-patrol guard did not offer something (once): ' + JSON.stringify(bg));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
