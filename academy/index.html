@@ -903,7 +903,7 @@ body.cine #nod{bottom:auto;top:calc(92px + env(safe-area-inset-top))} /* in a sc
 .scStamp.big{right:50%;top:17%;margin-right:calc(-1 * min(28vw,220px));font-size:clamp(1.7rem,5.6vw,3.4rem);border-width:6px;box-shadow:0 0 0 2px rgba(74,222,128,.25),0 0 40px rgba(74,222,128,.35)}
 .scStamp.big.in{animation:scStampBig .5s cubic-bezier(.2,1.5,.35,1) forwards}@keyframes scStampBig{0%{opacity:0;transform:rotate(-8deg) scale(3.2)}60%{opacity:1;transform:rotate(-8deg) scale(.94)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.scStamp.big.in{animation:none;opacity:1;transform:rotate(-8deg)}}
-.dlgQuiet{justify-self:start;margin-top:2px;padding:6px 12px;border:1px dashed rgba(201,210,220,.45);border-radius:10px;background:transparent;color:rgba(226,232,240,.8);font:600 .85rem 'Meridian Text',system-ui;cursor:pointer}
+.dlgQuiet{display:block;margin-top:8px;padding:6px 12px;border:1px dashed rgba(201,210,220,.45);border-radius:10px;background:transparent;color:rgba(226,232,240,.8);font:600 .85rem 'Meridian Text',system-ui;cursor:pointer}
 .dlgQuiet:hover,.dlgQuiet:focus-visible{border-style:solid;color:#fff;outline:none}
 .carHud .fid{display:flex;gap:4px;margin-top:2px}.carHud .fid button{flex:1;min-height:30px;padding:0 6px;border:1px solid #39414d;border-radius:4px;background:#161b23;color:#cbd5e1;font:800 .58rem 'Meridian',system-ui;letter-spacing:.12em;cursor:pointer}
 .carHud .fid button.on{border-color:#e9c46a;color:#fde68a;box-shadow:0 0 8px rgba(233,196,106,.35)}.carHud .fid button.tick{animation:fidTick .25s ease-out}@keyframes fidTick{40%{transform:scale(.9)}}
