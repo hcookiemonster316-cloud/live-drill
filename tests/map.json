@@ -32,6 +32,9 @@
    "t70",
    "tshare"
   ],
+  "citylog.js": [
+   "tlate"
+  ],
   "citysound.js": [
    "tsound"
   ],
@@ -59,6 +62,9 @@
   ],
   "deesc.js": [
    "t81"
+  ],
+  "dispatchseat.js": [
+   "tlate"
   ],
   "drills.js": [
    "tdrill"
@@ -213,6 +219,7 @@
    "t73"
   ],
   "rarefinds.js": [
+   "tlate",
    "trare"
   ],
   "record.js": [
@@ -230,6 +237,7 @@
    "tdecor"
   ],
   "rumors.js": [
+   "tlate",
    "trumors"
   ],
   "sagas.js": [
@@ -262,6 +270,9 @@
   ],
   "spend.js": [
    "tspend"
+  ],
+  "squadroom.js": [
+   "tlate"
   ],
   "stage.js": [
    "tstage"

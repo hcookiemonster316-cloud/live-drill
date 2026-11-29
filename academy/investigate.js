@@ -76,6 +76,7 @@ export function installInvestigate(H) {
   // ---------- the investigation itself ----------
   function run(c, cid, res, done, opt) {
     opt = opt || {}; const sp = c.inv = c.inv || spec(c); CUR = sp; const K = KINDS[sp.k] || KINDS[0], notes = [], cards = [], budget = { rec: opt.phone ? 1 : 3 };
+    const mate = (H.coverName && H.coverName()) || ['Navarro', 'Pike', 'Mbeki', 'Tremblay'][Math.floor((sp.seed || 0) * 4)]; let radioDone = null;
     let knocks = 4, sep = null, asked = {}, camOpen = !!opt.phone, closed = false, tab = opt.phone ? 'cam' : 'wit', clip = null, chose = {};
     const rec = (les, re, stem, ok) => { if (budget.rec <= 0) return; const fid = factFor(les, re); if (!fid) return; budget.rec--; H.record({ id: 'inv:' + stem.slice(0, 18), les, fid, stem }, ok); res.n++; if (ok) res.right++; (res.qs = res.qs || []).push({ stem, ok, fact: H.factText(fid) }); };
     const note = (row, val, src, bad) => { if (!notes.some((n) => n.row === row && n.val === val && n.src === src)) notes.push({ row, val, src, bad: !!bad }); };
@@ -83,10 +84,18 @@ export function installInvestigate(H) {
       '<div class="ivTabs" id="ivTabs"></div><div class="ivBody" id="ivBody"></div><div class="ivNotes" id="ivNotes"></div>' +
       '<div class="qAct"><button type="button" id="ivBolo">Write the BOLO</button><button type="button" class="ghost" id="ivLater">Wrap up for now</button></div>');
     document.body.classList.add('woOn'); const $ = (id) => document.getElementById(id), body = $('ivBody');
-    const tabs = () => { $('ivTabs').innerHTML = (opt.phone ? [['cam', '📹 Their footage']] : [['wit', '🗣️ Witnesses'], ['door', '🚪 Canvass · ' + knocks + ' knocks left'], ['cam', camOpen ? '📹 Camera' : '🔒 No camera yet']]).map(([k, t]) => '<button type="button" data-t="' + k + '" class="' + (tab === k ? 'on' : '') + '"' + (k === 'cam' && !camOpen ? ' disabled' : '') + '>' + esc(t) + '</button>').join('');
+    const tabs = () => { $('ivTabs').innerHTML = (opt.phone ? [['cam', '📹 Their footage']] : [['wit', '🗣️ Witnesses'], ['door', '🚪 Canvass · ' + knocks + ' knocks left'], ['radio', '📻 ' + mate + (radioDone ? '' : ' has a lead')], ['cam', camOpen ? '📹 Camera' : '🔒 No camera yet']]).map(([k, t]) => '<button type="button" data-t="' + k + '" class="' + (tab === k ? 'on' : '') + '"' + (k === 'cam' && !camOpen ? ' disabled' : '') + '>' + esc(t) + '</button>').join('');
       $('ivTabs').querySelectorAll('button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; H.beep(); draw(); }; }); };
     const drawNotes = () => { $('ivNotes').innerHTML = notes.length ? '<small>What you have</small>' + notes.map((n) => '<span class="ivChip">' + esc(ROWS.find((r) => r[0] === n.row)[2][n.val]) + ' <em>' + esc(n.src) + '</em></span>').join('') : '<small>Nothing written down yet.</small>'; };
-    const draw = () => { tabs(); drawNotes(); ({ wit, door, cam, bolo })[tab](); };
+    const draw = () => { tabs(); drawNotes(); ({ wit, door, radio, cam, bolo })[tab](); };
+    // the cover unit's statement: theirs, not yours, until it's shared on the radio (rec 115)
+    function radio() { const cp = sp.cul, hat = cp.hat === 'none' ? 'no hat, bareheaded' : 'a ' + HAT[cp.hat].toLowerCase();
+      if (radioDone) { body.innerHTML = '<p class="ivSay">' + esc(radioDone) + '</p>'; return; }
+      body.innerHTML = '<p class="ivSay"><b>' + esc(mate) + '</b> took a statement from the bus driver across the street. They have a detail you don\'t. How do you get it?</p>' + shuffle([['ask', 'Key up: "What did your witness give you on the suspect?"'], ['wait', 'Compare notes at the end of the shift'], ['walk', 'Wave them over to tell you in person']]).map(([o, t]) => '<button type="button" class="woOpt" data-o="' + o + '">' + esc(t) + '</button>').join('');
+      body.querySelectorAll('.woOpt').forEach((b) => { b.onclick = () => { const o = b.dataset.o; H.beep();
+        if (o === 'wait') { radioDone = 'By the end of the shift the BOLO has already gone out without it. Share what you have while it still helps.'; }
+        else { if (o === 'walk') knocks = Math.max(0, knocks - 1); radioDone = mate + (o === 'ask' ? ' (radio): "Copy. My witness says ' : ': "My witness says ') + hat + '. Over."' + (o === 'walk' ? ' It took a few minutes you could have spent on the doors.' : ''); note('hat', cp.hat, mate); if (H.sharedClue) H.sharedClue(mate, o === 'ask'); }
+        draw(); }; }); }
     // witnesses: separate them or not, then how you ask
     function wit() {
       if (sep === null) { body.innerHTML = '<p class="ivSay">' + esc(sp.w1) + ' (' + esc(K.wit.toLowerCase()) + ') and ' + esc(sp.w2) + ' (a passer-by) both saw someone near ' + esc(K.where) + '. They are already comparing notes.</p>' +
@@ -101,7 +110,7 @@ export function installInvestigate(H) {
         const tag = nm.split(' ').pop(); let say;
         if (o === 'lead') { say = 'A ' + wrong + ' one? ...Yeah. Yeah, I think so.'; note('col', wrong, tag, true); note('top', cp.top, tag); }
         else if (o === 'fast') { say = k === 'w1' ? 'A ' + TOP[cp.top].toLowerCase() + '. That is all I really saw.' : 'Went ' + cp.dir + '. Fast.'; if (k === 'w1') note('top', cp.top, tag); else note('dir', cp.dir, tag); }
-        else if (k === 'w1') { say = (sep ? '' : 'Like ' + sp.w2 + ' said, ') + 'a ' + color + ' ' + TOP[cp.top].toLowerCase() + (cp.hat !== 'none' ? ', and a ' + HAT[cp.hat].toLowerCase() : '') + '. ' + (sp.lit ? 'It was under that orange streetlight, though.' : 'I got a good look.'); note('top', cp.top, tag); note('col', color, tag, color !== cp.col); if (cp.hat !== 'none') note('hat', cp.hat, tag); }
+        else if (k === 'w1') { say = (sep ? '' : 'Like ' + sp.w2 + ' said, ') + 'a ' + color + ' ' + TOP[cp.top].toLowerCase() + '. ' + (sp.lit ? 'It was under that orange streetlight, though.' : 'I got a good look.'); note('top', cp.top, tag); note('col', color, tag, color !== cp.col); }
         else { const c2 = sep ? cp.col : color; say = 'I passed ' + him + ' on the sidewalk. ' + c2[0].toUpperCase() + c2.slice(1) + ', ' + (cp.bag === 'none' ? 'nothing in his hands' : 'a ' + BAG[cp.bag].toLowerCase()) + '. ' + he[0].toUpperCase() + he.slice(1) + ' went ' + cp.dir + ', toward the bus depot.'; note('col', c2, tag, c2 !== cp.col); note('bag', cp.bag, tag); note('dir', cp.dir, tag); }
         body.innerHTML = '<p class="ivSay"><b>' + esc(nm) + ':</b> “' + esc(say) + '”</p><button type="button" class="woOpt" id="ivCard">Give ' + esc(nm) + ' your card</button><button type="button" id="woNext">Next</button>';
         $('ivCard').onclick = () => { H.addContact('inv:' + nm, { name: nm, role: 'Witness, ' + c.where }); cards.push(nm); $('ivCard').disabled = true; }; $('woNext').onclick = draw; }; }); }

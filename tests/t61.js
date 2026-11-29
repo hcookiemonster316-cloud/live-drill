@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
     for (let i = 0; i < 5; i++) { await a.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /back to patrol|keep patrolling/i.test(x.innerText) && x.offsetParent); if (b) b.click(); document.querySelectorAll('.tCard').forEach((x) => x.click()); document.querySelectorAll('.lorePop').forEach((x) => x.remove()); }); await a.waitForTimeout(500); }
     return a; };
   const A = await boot('1-Alpha-12'); const B = await boot('2-Bravo-14');
-  await A.bringToFront(); await A.evaluate(() => window.__pc.dispatchCall()); await A.waitForTimeout(400);
+  await A.bringToFront(); for (let k = 0; k < 8 && !(await A.evaluate(() => !!document.getElementById('ccBk') && !!window.__pc.curCall)); k++) { await A.evaluate(() => { const pc = window.__pc; if (!pc.curCall) pc.dispatchCall(); }); await A.waitForTimeout(400); } // the storyteller can hold a call for a beat: ask until one is up
   await A.evaluate(() => document.getElementById('ccBk').click()); await A.waitForTimeout(2500);
   await B.bringToFront(); await B.waitForTimeout(1500);
   const card = await B.evaluate(() => { const e = document.getElementById('bkCard'); return e.hidden ? 'hidden' : e.innerText.replace(/\n+/g, ' | '); }); console.log('B card:', card);

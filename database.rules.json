@@ -817,6 +817,96 @@
             }
           }
         }
+      },
+      "dp": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$from": {
+            ".write": "auth != null && (auth.uid === $from || auth.uid === $uid)",
+            ".validate": "newData.hasChildren(['c','t'])",
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150"
+            },
+            "y": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150"
+            },
+            "l": {
+              ".validate": "newData.isString() && newData.val().length <= 48"
+            },
+            "d": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+            },
+            "p": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+            },
+            "ok": {
+              ".validate": "newData.isBoolean()"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "hs": {
+        "$term": {
+          ".read": "auth != null && $term.matches(/^[0-9]{4}T[1-4]$/)",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['c','n','t'])",
+            "c": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+            },
+            "e": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "lf": {
+        "$d": {
+          ".read": "auth != null && $d.matches(/^[0-4]$/)",
+          "$id": {
+            ".write": "auth != null && $id.matches(/^[A-Za-z0-9]{6,24}$/) && (!data.exists() || newData.child('k').val() === data.child('k').val())",
+            ".validate": "newData.hasChildren(['k','o','w','c'])",
+            "k": {
+              ".validate": "newData.isString() && newData.val().matches(/^(keys|wallet|phone|glove)$/)"
+            },
+            "o": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "w": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+            },
+            "r": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
+        }
       }
     }
   }
