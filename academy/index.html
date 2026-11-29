@@ -888,6 +888,47 @@ body.cine #nod{bottom:auto;top:calc(92px + env(safe-area-inset-top))} /* in a sc
 .fmKey{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#121720;border-top:1px solid #2a313c}.fmKey button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid #2a313c;border-radius:4px;background:transparent;color:#64748b;font:700 .7rem 'Meridian Text',system-ui;letter-spacing:.06em;cursor:pointer}.fmKey button.on{color:#e2e8f0;border-color:#39414d;background:#1a2029}.fmKey i{width:9px;height:9px;border-radius:2px;opacity:.35}.fmKey button.on i{opacity:1}
 @media (max-width:640px){.fmap{padding:var(--safe-t) 0 0}.fmBox{height:100%;border-radius:0;box-shadow:none;border:0}.fmTop [data-a="board"]{display:none}.fmKey{overflow-x:auto;flex-wrap:nowrap;padding-bottom:calc(8px + var(--safe-b))}.fmKey button{flex:none}}
 
+/* ===== the gameplay HUD as a mobile data terminal (owner's call, 2026-11-29) =====
+   The in-car MDT: hard-edged gunmetal panels with a bezel, the system's status in phosphor green (CAD online, GPS,
+   in service), numbers in fixed width, the call as a CAD incident, the bar as the terminal's function keys and the
+   minimap as the AVL inset. Brass stays for what you earn and red and blue for urgency (the palette rule). */
+:root{--mdt:#4ade80;--mdtDim:rgba(74,222,128,.55);--mdtEdge:#2b323d;--mdtPanel:linear-gradient(180deg,rgba(22,27,35,.94),rgba(11,15,21,.95))}
+.hTop .hCard,.qtHead,.hExp,#callCard,.orders>*:first-child{border-radius:5px!important;background:var(--mdtPanel)!important;border:1px solid var(--mdtEdge)!important;box-shadow:0 0 0 1px #05070a,inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px rgba(0,0,0,.45)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hTop .hCard::before{left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mdtDim) 20%,var(--mdtDim) 80%,transparent)}
+#hClock,#hMastN,.hExp,.qtHead b,#callCard .ccTop{font-variant-numeric:tabular-nums}
+#hOn{color:var(--mdt);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.62rem;text-shadow:0 0 6px rgba(74,222,128,.35)}#hOn::before{background:var(--mdt);box-shadow:0 0 6px var(--mdt);border-radius:1px}
+.hShift::after{content:'PMPD MDT · CAD';display:block;margin-top:2px;font:800 .5rem 'Meridian Text',system-ui;letter-spacing:.22em;color:rgba(148,163,184,.6)}
+.mini{border-radius:6px!important;box-shadow:0 0 0 2px #05070a,0 0 0 3px var(--mdtEdge),0 10px 28px rgba(0,0,0,.5)!important}
+.mini::after{content:'AVL';position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:800 .5rem 'Meridian Text',system-ui;letter-spacing:.18em;color:var(--mdt);text-shadow:0 0 5px rgba(74,222,128,.5);pointer-events:none}
+.mini::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.hExp{border-radius:4px!important;color:var(--mdtDim)!important;letter-spacing:.08em;text-transform:uppercase;font-size:.58rem!important}
+#radio{border-left:2px solid var(--mdtDim)!important;border-radius:0 4px 4px 0!important;font-variant-numeric:tabular-nums}
+.hBot{width:max-content;max-width:calc(100% - 16px);margin:0 auto;padding:6px;gap:5px;background:linear-gradient(180deg,#151a21,#0a0d12);border:1px solid var(--mdtEdge);border-radius:8px;box-shadow:0 0 0 1px #05070a,inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.5);left:50%;right:auto;transform:translateX(-50%)}
+.hBot button{border-radius:4px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 0 #05070a!important;background:linear-gradient(180deg,#232a34,#141920)!important;border:1px solid #303845!important}
+.hBot button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important}
+.hBot button[data-k]::after{border-radius:2px;color:var(--mdtDim);border-color:rgba(74,222,128,.3)}
+.hBot button.on{background:linear-gradient(180deg,#e3e8ee,#c9d2dc)!important}
+#callCard{border-left-width:4px!important}#callCard .ccTop{display:flex;justify-content:space-between;gap:8px;padding-bottom:5px;margin-bottom:6px;border-bottom:1px dashed rgba(148,163,184,.25)}
+#callCard .ccTop b{font:800 .62rem 'Meridian Text',system-ui;letter-spacing:.16em;color:var(--mdt)}#callCard.p1 .ccTop b{color:#ff6b78}#callCard .ccTop span{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#callCard .ccTop b{white-space:nowrap;flex:none}
+#callCard .ccRow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:baseline}#callCard .ccRow>i{font:800 .54rem 'Meridian Text',system-ui;font-style:normal;letter-spacing:.16em;color:rgba(148,163,184,.7)}
+#callCard .ccB button{border-radius:4px}
+.qtHead{border-radius:4px!important}
+@media (max-width:640px){.hBot{width:auto;left:8px;right:8px;transform:none;justify-content:space-between}.hShift::after{display:none}#callCard .ccRow{display:contents}#callCard .ccRow>i{display:none}#callCard .ccTop{border-bottom:0;margin-bottom:0;padding-bottom:0}}
+
+/* PMPD Connect, deeper (owner's call, 2026-11-29: "even more like a law enforcement intranet page"): a search box that
+   filters the page, the bulletin strip under the top bar, each menu group tagged with the system it lives in (CAD,
+   RMS, LMS), the systems' status and the idle session clock in the footer */
+.ix .ixTop{grid-template-columns:auto auto minmax(0,1fr) auto auto}
+.ixSearch{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid rgba(148,163,184,.28);border-radius:4px;background:rgba(8,11,16,.7);color:#94a3b8;min-width:0}
+.ixSearch:focus-within{border-color:#60a5fa;box-shadow:0 0 0 2px rgba(96,165,250,.25)}.ixSearch svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ixSearch input{width:180px;min-width:0;border:0;outline:0;background:transparent;color:#e2e8f0;font:600 .78rem 'Meridian Text',system-ui}.ixSearch input::placeholder{color:#64748b}
+.ixAlert{display:flex;gap:10px;align-items:center;padding:6px 16px;background:linear-gradient(90deg,rgba(245,184,0,.16),rgba(245,184,0,.04));border-bottom:1px solid rgba(245,184,0,.3);font:600 .74rem 'Meridian Text',system-ui;color:#fde68a;min-width:0}
+.ixAlert b{flex:none;padding:1px 6px;border:1px solid rgba(245,184,0,.6);border-radius:3px;font:800 .6rem 'Meridian Text',system-ui;letter-spacing:.16em;color:#f5b800}.ixAlert span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ixSys{display:flex;gap:8px;align-items:center}.ixSys i{font-style:normal;display:inline-flex;align-items:center;gap:4px}.ixSys i::before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 5px #22c55e}.ixSess{font-style:normal;color:#94a3b8;font-variant-numeric:tabular-nums;margin-left:4px}
+.ixHide{display:none!important}
+.pmApp{display:inline-block;margin-right:7px;padding:0 5px;border:1px solid rgba(96,165,250,.5);border-radius:3px;font:800 .56rem 'Meridian Text',system-ui;font-style:normal;letter-spacing:.14em;color:#93c5fd;vertical-align:1px}
+@media (max-width:760px){.ix .ixTop{grid-template-columns:auto minmax(0,1fr) auto}.ixSearch{grid-column:1/-1;order:9}.ixSearch input{width:100%}.ixAlert{padding:5px 12px;font-size:.68rem}.ixSys{display:none}}
+
 .scStamp{position:absolute;right:12%;top:22%;z-index:3;padding:4px 16px;border:4px solid #4ade80;border-radius:8px;font:800 clamp(1.2rem,3.6vw,2.4rem) 'Meridian',system-ui;letter-spacing:.12em;color:#4ade80;opacity:0;transform:rotate(-8deg) scale(2.2);pointer-events:none}.scStamp.in{animation:scStamp .35s cubic-bezier(.2,1.4,.4,1) forwards}@keyframes scStamp{to{transform:rotate(-8deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.scName{transition:none}.scTitle.in b,.scTitle.in span{animation:none;opacity:1}.scStamp.in{animation:none;opacity:1;transform:rotate(-8deg)}}
 
