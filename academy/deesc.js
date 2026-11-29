@@ -95,7 +95,10 @@ export function installDeesc(H) {
     E = { p, c, done, T: p.t0, used: {}, turn: 0, log: [{ t: 0, a: null, T: p.t0, line: p.open }], keyOpen: false, last: null, t0: performance.now() };
     H.setPaused(true); H.buzz && H.buzz('ok'); render(p.open, null);
   }
-  function render(line, delta) {
+  // the heartbeat (interaction rec 66): silent below a quarter tension, then a low lub-dub that speeds up and gets louder
+  // as tension climbs, with a short buzz on phones past the halfway mark. One timer, no audio files.
+  let hbT = 0; function pulse() { clearTimeout(hbT); hbT = 0; const st = E; if (!st) return; const T = st.T, v = Math.max(0, (T - 25) / 75); if (v > 0) { if (H.thump) H.thump(v); if (T > 55 && H.buzz) H.buzz(T > 80 ? 'gate' : 'tap'); } hbT = setTimeout(pulse, 60000 / (58 + T * .8)); }
+  function render(line, delta) { if (!hbT) hbT = setTimeout(pulse, 400);
     const st = E, p = st.p; if (!st) return; clearInterval(timer);
     if (st.T <= 18) return end('win'); if (st.T >= 100) return end('lose'); if (st.turn >= 9) return end(st.T <= 40 ? 'win' : 'partial');
     const opts = offer(st); st.opts = opts; const secs = 14 * (+(S.cfg && S.cfg.timeX) || 1); let left = secs; /* decision time assist */
@@ -122,7 +125,7 @@ export function installDeesc(H) {
     if (d >= 8 && H.buzz) H.buzz('bad'); render(line, d);
   }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  function end(how) { document.body.classList.remove('dangerEdge');
+  function end(how) { document.body.classList.remove('dangerEdge'); clearTimeout(hbT); hbT = 0;
     const st = E; if (!st) return; clearInterval(timer); window.onkeydown = null; E = null; const p = st.p;
     const text = how === 'win' ? p.win : how === 'lose' ? p.lose + ' Your cover unit arrives and Sgt. Castillo takes over the conversation. Sim round over; nobody was hurt.' : how === 'walk' ? 'You step back and give it space. Sometimes time is the tool. ' + (st.T < 60 ? 'They watch you go, quieter than when you arrived. You\'ll check back in an hour.' : 'It isn\'t solved, but it didn\'t get worse.') : 'Not solved, not worse. You leave a card and a plan to follow up.';
     const xp = how === 'win' ? 110 + Math.max(0, 9 - st.turn) * 8 : how === 'walk' ? 35 : how === 'partial' ? 45 : 15, best = st.log.filter((l) => l.d <= -10).length;

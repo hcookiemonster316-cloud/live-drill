@@ -252,7 +252,7 @@ export function installStoryCine(X) {
       if (X.hush) X.hush(!!(s.cap && HUSH.test(s.cap[1] || ''))); // silence before the hit (rec 164)
       { const nmEl = el.querySelector('.scName'); clearTimeout(nmEl._t); if (s.who) { nmEl.querySelector('b').textContent = s.who[0]; nmEl.querySelector('span').textContent = s.who[1]; nmEl.classList.remove('in'); void nmEl.offsetWidth; nmEl.classList.add('in'); nmEl._t = setTimeout(() => nmEl.classList.remove('in'), 2800); } } /* a name card, lower third (pass 8) */
       if (s.card) { cd.querySelector('small').textContent = s.card[0]; cd.querySelector('b').textContent = s.card[1]; cd.querySelector('span').textContent = s.card[2] || ''; cd.classList.add('in'); } else cd.classList.remove('in');
-      if (s.stamp) { setTimeout(() => { if (live) X.thud('good'); }, Math.max(0, (s.stampAt || 1.2) - .3) * 1000); setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.add('in'); }, (s.stampAt || 1.2) * 1000); } // the thud lands just before the stamp (rec 193)
+      if (s.stamp) { const at = s.stampAt || 1.2; if (s.big) setTimeout(() => { if (live) X.hush(true); }, Math.max(0, at - .6) * 1000); /* the last step: the music holds its breath (rec 65) */ setTimeout(() => { if (live) X.thud('good'); }, Math.max(0, at - .3) * 1000); setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.toggle('big', !!s.big); sp.classList.add('in'); if (s.big) { X.hush(false); if (X.buzz) X.buzz('p1'); } }, at * 1000); } // the thud lands just before the stamp (rec 193)
       try { s.go && s.go(); } catch (e) {} };
     const loop = (now) => { if (!live) return; const s = cut[i], t = (now - t0) / 1000; const hh = !s.live && hand(g, s, t, mood); s.draw(g, t); if (hh) g.restore(); if (!s.live) look(g, s, t, now, mood, place, urgent);
       if (!still() && !s.live) { const pv = s._from; if (i === 0 && t < .6) { g.fillStyle = 'rgba(0,0,0,' + (1 - t / .6) + ')'; g.fillRect(0, 0, W, H); } /* fade up */ else if (pv && PREV && (s.think || pv.think) && t < .35 && !(s.cap && HUSH.test(s.cap[1] || ''))) { g.globalAlpha = 1 - t / .35; g.drawImage(PREV[0], 0, 0); g.globalAlpha = 1; } /* a thought dissolves */ else if ((s.title || s.card) && t < .3) { g.fillStyle = 'rgba(0,0,0,' + (1 - t / .3) + ')'; g.fillRect(0, 0, W, H); } /* up from the dip */
@@ -315,7 +315,7 @@ export function installStoryCine(X) {
           g.save(); g.beginPath(); g.rect(x - 29, y - 61, 58, 74); g.clip(); if (f.s) g.drawImage(f.s, x - 24 * 2.6, y - 70, 48 * 2.6, 64 * 2.6); g.restore();
           g.font = '700 8px "Meridian Text",monospace'; g.fillStyle = '#e2e8f0'; g.textAlign = 'center'; g.fillText((f.w.name || '').split(' ').slice(-1)[0].slice(0, 12), x, y + 26);
           for (let p = 0; p < 6; p++) R(g, p < f.n ? '#f5b800' : '#1e293b', x - 23 + p * 8, y + 32, 6, 4); g.textAlign = 'left'; g.globalAlpha = 1; }); } },
-      { d: 5.4, title: ['End of Chapter ' + NUM[c.d], c.title, ''], stamp: 'CASE NOTES FILED', stampAt: 1.6, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .5; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; } }];
+      { d: 5.4, title: ['End of Chapter ' + NUM[c.d], c.title, ''], stamp: 'CASE NOTES FILED', stampAt: 1.6, big: true, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .5; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; } }];
     run(key, END_MOOD[c.d] || 'hope', cut, () => done());
   }
   // a special shift (special.js) opens on the city under its conditions: a storm, the grid going dark, a festival
@@ -400,7 +400,7 @@ export function installStoryCine(X) {
       cut.push({ d: 3.6, draw: (g, t) => { wide(g, sv, t / 3.6, 1.04, 1.14, [[me.rest, 150, 1.6], [them && them.rest, 318, 1.6]], .3); grade(g, '253,186,116', Math.min(.14, t * .05)); } });
       if (o.mine) cut.push(thinkShot(sv, me, o.mine));
       if (them) cut.push({ d: 3.2, draw: (g, t) => { closeUp(g, sv, them.rest, t, .08, 1, { bob: Math.sin(t * 1.6) * .15 }); hearts(g, t, 310); } });
-      cut.push({ d: 4.4, title: [o.saga ? 'Story arc complete' : 'Side case closed', o.title, ''], stamp: 'CLOSED', stampAt: 1.5, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', .1); } });
+      cut.push({ d: 4.6, title: [o.saga ? 'Story arc complete' : 'Side case closed', o.title, ''], stamp: 'CLOSED', stampAt: 1.6, big: true, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', .1); } });
     }
     run(key, o.mood || (phase === 'open' ? 'mystery' : 'resolve'), cut, (shown) => done(shown && phase === 'open' && !!(o.line && them)));
   }
