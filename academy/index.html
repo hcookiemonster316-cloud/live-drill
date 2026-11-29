@@ -960,6 +960,8 @@ body.cine .ackChip,body.photo .ackChip,body.attract .ackChip{display:none}
 .dlgStmt{margin:6px 0 10px;line-height:2.1}.dlgStmt button{margin:0 2px;padding:3px 8px;border:1px dashed rgba(201,210,220,.5);border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}.dlgStmt button:hover,.dlgStmt button:focus-visible{border-style:solid;outline:none;background:rgba(201,210,220,.1)}.dlgStmt button.wrongw{border:2px solid #f87171;color:#fecaca}.dlgStmtOk{padding:6px 12px;border:1px solid #39414d;border-radius:10px;background:transparent;color:#cbd5e1;font:600 .8rem 'Meridian Text',system-ui;cursor:pointer}
 .hEye{margin-left:6px}.hEye:disabled{opacity:.4;cursor:default}body.eyeOn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(10,20,40,.55));animation:eyeOn 2.6s ease-out forwards}@keyframes eyeOn{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){body.eyeOn::after{animation:none;opacity:.8}}
+body.zoomToMap .fmap{animation:zoomToMap .45s ease-out}@keyframes zoomToMap{from{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){body.zoomToMap .fmap{animation:none}}
 .setH{margin:14px 0 2px;font:700 12px/1.2 var(--ui,inherit);letter-spacing:.12em;text-transform:uppercase;color:#93c5fd}
 .setNote{margin:0 0 8px;font-size:12px;opacity:.75}
 body.hiMark #mini,body.hiMark .fmCv{filter:contrast(1.35) saturate(1.4)}
