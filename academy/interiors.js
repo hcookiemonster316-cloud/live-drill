@@ -631,6 +631,20 @@ export function buildInterior(lot, outW, idx) {
     const free = (x, y) => at(x, y) === T.PLAZA && !I.blocked.has(y * N + x) && !busy.has(y * N + x), spots = I.walk.filter(([x, y]) => at(x, y - 1) === T.BLDG && free(x, y) && free(x - 1, y) && free(x + 1, y) && free(x, y + 1) && free(x - 1, y + 1) && free(x + 1, y + 1) && !(I.door && Math.abs(x + .5 - I.door[0]) + Math.abs(y + .5 - I.door[1]) < 4));
     let n = 0; for (let i = (vi * 3) % Math.max(1, spots.length); n < 3 && spots.length && i < spots.length * 2; i += Math.max(2, Math.floor(spots.length / 3))) { const [x, y] = spots[i % spots.length]; if (!free(x, y) || !free(x - 1, y) || !free(x + 1, y)) continue; const k = st.extra[n % st.extra.length];
       I.props.push({ t: 'furn', k, x: x + .5, y: y + .5, block: SOFT.indexOf(k) < 0, seed: (x * 7 + y * 13) % 10 }); if (SOFT.indexOf(k) < 0) I.blocked.add(y * N + x); I.walk = I.walk.filter(([a, b]) => a !== x || b !== y); n++; } }
+  // set dressing (interior overhaul, pass 3): long bare walls and empty corners made rooms read unfinished. A plain
+  // back-wall face now and then gets what that kind of place hangs on its walls (a clock and a notice board in civic
+  // buildings, a fire extinguisher by code everywhere, posters and art in shops and homes), and a free back corner
+  // gets a bin. Fixed by the building and its variation, so the same room looks the same every visit.
+  { const CIVIC = new Set(['hq', 'substation', 'dispatch', 'records', 'courthouse', 'jail', 'school', 'transit', 'library', 'clinic', 'tower', 'office', 'firestation', 'center', 'church']), HOME = new Set(['houses', 'apartments', 'motel']);
+    const pool = CIVIC.has(key) ? [3, 4, 6, 10, 11, 10] : HOME.has(key) ? [2, 11, 2] : [2, 8, 11, 10]; let clock = I.props.some((q) => q.deco === 3), ext = 0, put = 0;
+    const plain = I.props.filter((q) => q.wall && !q.deco && q.face && !q.front && q.h === 64);
+    plain.forEach((q, i) => { if (put >= 6) return; const hsh = (Math.floor(q.x) * 73 + Math.floor(q.y) * 31 + vi * 11) % 13; if (hsh > 2) return;
+      const nearDeco = I.props.some((o) => o !== q && o.wall && o.deco && Math.abs(o.x - q.x) + Math.abs(o.y - q.y) < 2.1); if (nearDeco) return;
+      let d = pool[(hsh + i) % pool.length]; if (d === 3 && clock) d = 11; if (d === 10 && ext >= 2) d = 11; if (d === 3) clock = true; if (d === 10) ext++; q.deco = d; put++; });
+    const busy = new Set(); [I.citz, I.infos, I.obs].forEach((L) => L.forEach(([x, y]) => busy.add(Math.floor(y) * N + Math.floor(x)))); I.caches.concat(I.secrets, I.staff, I.visitors).forEach((q) => busy.add(Math.floor(q.y) * N + Math.floor(q.x)));
+    const freeT = (x, y) => at(x, y) === T.PLAZA && !I.blocked.has(y * N + x) && !busy.has(y * N + x) && !(I.door && Math.abs(x + .5 - I.door[0]) + Math.abs(y + .5 - I.door[1]) < 3.5);
+    let bins = 0; I.walk.filter(([x, y]) => freeT(x, y) && at(x, y - 1) === T.BLDG && (at(x - 1, y) === T.BLDG || at(x + 1, y) === T.BLDG)).forEach(([x, y]) => { if (bins >= 2 || ((x * 5 + y * 3 + vi) % 3)) return; I.props.push({ t: 'furn', k: 'bin', x: x + .5, y: y + .5, block: true, seed: (x * 7 + y) % 10 }); I.blocked.add(y * N + x); bins++; });
+    I.walk = I.walk.filter(([x, y]) => !I.blocked.has(y * N + x)); }
   // orientation: every piece follows the line it's part of (a rail, a row of counters, pews, lockers), or runs along the
   // wall it stands against; a rail corner runs both ways
   { const at0 = (c, r) => ch(c - ox + 0, r), kindAt = (x, y) => ch(x - ox, y - oy);
@@ -750,6 +764,8 @@ function deco(g, sx, sy, p, t) {
     case 6: onFace(g, sx, sy, f, -.2, .2, 30, 54, '#1e3a8a'); onFace(g, sx, sy, f, -.12, .12, 36, 48, '#f5b800'); break;
     case 7: onFace(g, sx, sy, f, -.48, .48, 34, 56, '#111827'); [38, 42, 46, 50].forEach((z) => onFace(g, sx, sy, f, -.4, .25, z, z + 1.6, '#fbbf24')); break;
     case 8: onFace(g, sx, sy, f, -.42, .42, 38, 50, '#f5b800'); onFace(g, sx, sy, f, -.36, .36, 40, 48, '#111827'); break;
+    case 10: onFace(g, sx, sy, f, -.09, .09, 35, 41, '#dc2626'); onFace(g, sx, sy, f, -.035, .035, 36.5, 39.5, '#f8fafc'); onFace(g, sx, sy, f, -.08, .08, 26, 28, '#374151'); onFace(g, sx, sy, f, -.06, .06, 12, 30, '#b91c1c'); onFace(g, sx, sy, f, -.06, -.025, 13, 29, '#ef4444'); onFace(g, sx, sy, f, -.02, .03, 30, 33, '#111827'); onFace(g, sx, sy, f, .05, .09, 18, 30, '#1f2937'); break; // a fire extinguisher on its bracket, its sign above
+    case 11: onFace(g, sx, sy, f, -.19, .19, 25, 51, '#e8e4da'); onFace(g, sx, sy, f, -.16, .16, 38, 49, ART[(Math.round(sx + sy) >> 3) % ART.length]); onFace(g, sx, sy, f, -.13, .1, 33, 34.4, '#334155'); onFace(g, sx, sy, f, -.13, .03, 29.5, 30.9, '#334155'); onFace(g, sx, sy, f, -.17, -.15, 25, 51, 'rgba(0,0,0,.12)'); break; // a poster, a picture over two lines of type
     case 9: onFace(g, sx, sy, f, -.5, .5, 22, 50, '#f8fafc'); onFace(g, sx, sy, f, -.4, .1, 42, 43.5, '#1d4ed8'); onFace(g, sx, sy, f, -.4, .3, 36, 37.5, '#dc2626'); onFace(g, sx, sy, f, -.4, -.05, 30, 31.5, '#1d4ed8'); break;
   }
 }
@@ -905,6 +921,7 @@ function furnShape(g, p, sx, sy, t, wallCol) {
     case 'C_old': g.strokeStyle = '#4b5563'; g.lineWidth = 2; for (let i = -3; i <= 3; i++) { const a = [sx + i * 4.5, sy + i * 2.2 + 8]; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0], a[1] - 46); g.stroke(); } g.fillStyle = '#4b5563'; g.fillRect(sx - 15, sy - 44, 30, 3); return;
     case 'S': g.fillStyle = '#c0392b'; g.beginPath(); g.ellipse(sx, sy - 10, 6, 3, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#9ca3af'; g.fillRect(sx - 1, sy - 10, 2, 10); return;
     case 'b': prism(g, sx, sy, .45, .22, 10, '#b52a35'); prism(g, sx, sy, .45, .06, 26, '#9e2430', 0, 0, p.fl ? .18 : -.18); return;
+    case 'bin': shadow(g, sx, sy, 7); cyl(g, sx, sy, .13, 13, ['#4b5563', '#1f4e8c', '#2f6b3a'][p.seed % 3], 0, .9); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(sx, sy - 13, 5.2, 2.4, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#f8fafc'; g.fillRect(sx - 2, sy - 15, 3, 2); return; // a bin in the corner, a crumpled sheet on top
     case 'P': cyl(g, sx, sy, .19, 11, ['#b4532a', '#e5e7eb', '#1f2937'][p.seed % 3], 0, .72); /* a tapered pot */ g.fillStyle = '#2f7a35'; [[-6, -16, 7], [5, -18, 7], [0, -24, 8], [-2, -30, 5]].forEach(([a, b, r]) => { g.beginPath(); g.arc(sx + a, sy + b, r, 0, Math.PI * 2); g.fill(); }); g.fillStyle = '#3f9142'; g.beginPath(); g.arc(sx + 2, sy - 22, 4, 0, Math.PI * 2); g.fill(); return;
     case 'e': shadow(g, sx, sy, 16); prism(g, sx, sy, .45, .3, 10, ['#5b6b8a', '#7c2d12', '#365314'][p.seed % 3]); prism(g, sx, sy, .45, .07, 20, ['#4b5a78', '#6b2510', '#2d4410'][p.seed % 3], 0, 0, p.fl ? .22 : -.22); prism(g, sx, sy, .08, .3, 15, ['#4b5a78', '#6b2510', '#2d4410'][p.seed % 3], 0, .4, 0); return;
     case 'V': prism(g, sx, sy, .3, .12, 10, '#3a2a1a'); prism(g, sx, sy, .34, .03, 22, '#111827', 10); g.fillStyle = Math.floor(t / 900) % 2 ? '#2563eb' : '#7c3aed'; g.fillRect(sx - 9, sy - 28, 16, 9); return;

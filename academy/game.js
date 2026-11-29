@@ -130,6 +130,7 @@ import { installIntranet } from './intranet.js';
 import { installSplash } from './splash.js';
 import { installCinema } from './cinema.js';
 import { installStoryCine } from './storycine.js';
+import { installFullMap } from './fullmap.js';
 import { installCineSound } from './cinesound.js';
 import { installRareFinds, RARE_CAST } from './rarefinds.js';
 import { installSpend } from './spend.js';
@@ -797,6 +798,7 @@ function renderTop(now, z, tx, ty) {
       ctx.globalAlpha = k > .72 ? (1 - k) / .28 : 1; const gr = ctx.createRadialGradient(sx, sy, 2, sx, sy, 26 * pop); gr.addColorStop(0, 'rgba(255,214,120,.55)'); gr.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = gr; ctx.fillRect(sx - 30 * pop, sy - 30 * pop, 60 * pop, 60 * pop);
       ctx.font = '800 ' + Math.round(26 * pop) + 'px Meridian,system-ui,sans-serif'; ctx.fillText('💛', sx, sy); ctx.font = '800 10px Meridian,system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,14,28,.85)'; ctx.strokeText(h.n + ' / 6', sx, sy + 20); ctx.fillStyle = '#ffe9a8'; ctx.fillText(h.n + ' / 6', sx, sy + 20); }
     ctx.restore(); }
+  if (CUT && FMAP.on) FMAP.close(); /* a scene takes the screen */
   if ((MINI_N = (MINI_N + 1) % 3) === 0 && !CUT) drawMini(); // the minimap is out of the shot during a cutscene
 }
 const N0 = () => (net ? net.now() : Date.now());
@@ -992,6 +994,7 @@ const CIN = installCinema({ S, esc, callEnd: (c, o, go) => SC.callEnd({ key: o.k
   investigates: (c) => INV.fits(c), me: () => P, save: () => saveS() });
 // the story's illustrated scenes (storycine.js): a chapter's opening, each part and the close; they cover the screen, so the
 // city isn't drawn while one is up (covered())
+const FMAP = installFullMap({ S, esc, T, N: () => N, world: () => W, get P() { return P; }, inside: () => !!inside, marks: () => mapMarks(), route: (x, y) => goTo(x, y), board: () => { jTab = 'map'; journal(); }, explored: () => (inside ? null : (S.explored || {})[exKey()] || ''), districtName: () => (W && W.D ? W.D.name : ''), placeName: () => (inside && inside.lot ? inside.lot.name || '' : ''), hour: () => { const h = hourNow(); return String(Math.floor(h)).padStart(2, '0') + String(Math.floor((h % 1) * 60)).padStart(2, '0') + ' HRS'; }, buzz: (k) => PREM.buzz(k) }); // the AVL map (owner's call, 2026-11-29)
 const CSND = installCineSound({ S, audio: () => audio() }); // each scene's place under its music (cinematic pass 3)
 const SC = installStoryCine({ S, temper: (id) => { const n = NPCS.find((x) => x.id === id) || TEMP[id]; return n ? n.temper || null : null; }, did: () => (W ? W.did : 0), inside: () => !!inside, shiftNo: () => MEM.shiftNo, ended: () => { const nx = chStep(); if (nx && nx.goal) objectiveFlash(nx.goal); }, toast: (m) => toast(m), hush: (on) => { if (S.sound && music && music.volume) music.volume(S.cfg.music * (on ? .12 : 1)); }, mockOff: () => /[?&]mock\b/.test(location.search) && !/[?&]cuts\b/.test(location.search), cue: (m) => moodPlay(m), lock: (on) => { CUT = on; if (on) P.path = []; }, save: () => saveS(),
   thud: (tone) => CIN_THUD(tone), sfx: (k) => CIN_SFX(k), bed: (k, o) => CSND.bed(k, o), hit: (k) => CSND.hit(k), district: (d) => DISTRICTS[d], who: (id) => (id === '@you' ? { name: S.cs || 'You' } : (() => { const n = TEMP[id] || CAST[id] || UNIT_CAST[id] || NPCS.find((x) => x.id === id); return n ? { name: n.name, role: n.role } : null; })()),
@@ -1225,6 +1228,18 @@ function gateArt(sx, sy, open, g, now) {
 }
 // minimap
 let MINI_N = 0;
+
+// the full map's marks (owner's call, 2026-11-29): the minimap's marks, each with a name you can read
+function mapMarks() { const out = [], add = (k, x, y, label, c) => { if (x != null && y != null) out.push({ k, x, y, label, c }); };
+  if (call) add('call', call.x, call.y, (call.prio === 1 ? 'Priority 1 · ' : '') + call.title + (call.where ? ' · ' + call.where : ''), call.prio === 1 ? '#ff3b4e' : '#c9d2dc');
+  { const t = stepTarget(), st = chStep(); if (t && !t.exit) add('step', t.x, t.y, (st && st.goal) || 'Your next step'); }
+  citizens.forEach((c) => add('ask', c.x, c.y, 'Someone with a question')); infos.forEach((i) => add('info', i.x, i.y, i.title || i.name || 'Something to read'));
+  Object.keys(others).forEach((k) => { const o = others[k]; add(S.squad && o.g === S.squad.code ? 'squad' : 'cadet', o.rx, o.ry, o.c || o.n || 'Another cadet'); });
+  if (!inside) { SIDE.forEach((q) => { if (!sideAvail(q)) return; const r = giverPos(q); if (r) add('side', r.x, r.y, q.title || 'Side case'); });
+    (S.leads || []).forEach((l) => { if (!l.done && l.did === W.did && l.x != null) add('lead', l.x, l.y, l.text || 'A lead you heard about'); });
+    W.secrets.forEach((x) => { if (S.found[x.id]) add('secret', x.x, x.y, x.name || 'Secret spot'); }); regs.forEach((r) => { if ((S.npc || {})[r.n.id]) add('reg', r.x, r.y, r.n.name + (r.n.role ? ' · ' + r.n.role : '')); });
+    const dot = (x, y, c) => add('poi', x, y, 'Something worth a look', c); try { REW.miniDots(dot); RUM.miniDots(dot); TOUCH.miniDots(dot); } catch (e) {} }
+  return out; }
 function drawMini() {
   const m = $('mini'); if (!m) return; const g = m.getContext('2d'), s = m.width / N;
   if (!m.base || m.w !== W) { const b = document.createElement('canvas'); b.width = m.width; b.height = m.height; const bg = b.getContext('2d'); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = W.at(x, y); if (!v) continue; bg.fillStyle = v === T.ROAD ? '#515866' : v === T.BLDG ? '#9aa3b0' : v === T.WATER ? '#2d6c97' : v === T.GRASS ? '#3f6b2f' : v === T.LOT ? '#3a3f47' : '#7a756b'; bg.fillRect(x * s, y * s, s + .5, s + .5); } m.base = b; m.w = W; }
@@ -1381,7 +1396,7 @@ const bannerQ = []; let bannerOn = false, bannerPoll = 0;
 // cards and loot each wait for the others, for the first seconds of a shift and for any call you're working, and
 // then come one after another at the next lull
 let SHIFT_T0 = -1e9; const QUIET_MS = /[?&]mock\b/.test(location.search) && !/[?&]quiet\b/.test(location.search) ? 0 : 20000;
-function quiet(me) { if (ATTRACT) return true; if (performance.now() - SHIFT_T0 < QUIET_MS) return false; if (call && call.accepted) return false;
+function quiet(me) { if (ATTRACT) return true; if (FMAP.on) return false; /* nothing pops up over the map */ if (performance.now() - SHIFT_T0 < QUIET_MS) return false; if (call && call.accepted) return false;
   return !((me !== 'banner' && bannerOn) || (me !== 'trophy' && trBusy) || (me !== 'lore' && loreBusy) || (me !== 'loot' && looting)); }
 function banner(icon, title, sub, secret) { if (bannerQ.some((b) => b[1] === title)) return; bannerQ.push([icon, title, sub, secret]); pumpBanner(); }
 function pumpBanner() {
@@ -3221,7 +3236,7 @@ const ico = (k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '<
 // desktop: the action bar has keyboard shortcuts, shown as small key caps on the buttons
 const BAR_KEYS = { c: 'bCar', r: 'bRadio', f: 'bMe', k: 'bLock', m: 'bMap', x: 'bX' };
 addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,textarea,select'))) return; const id = BAR_KEYS[(e.key || '').toLowerCase()]; if (!id || ATTRACT || !$('start').hidden || !$('modal').hidden || !$('dlg').hidden || !fe().hidden) return; const b = $(id); if (b && b.offsetParent) { b.click(); e.preventDefault(); } });
-function setIcons() { Object.entries(BAR_KEYS).forEach(([k, id]) => { const b = $(id); if (b) b.dataset.k = k.toUpperCase(); }); { const b = $('bPause'); if (b) b.dataset.k = 'Esc'; } [['bRadio', 'comms', 'Comms'], ['bMe', 'target', 'Center'], ['bLock', 'locker', 'Locker'], ['bMap', 'map', 'City'], ['bPause', 'menu', 'Menu']].forEach(([id, k, t]) => { const b = $(id); if (!b) return; const badge = b.querySelector('.bBadge'); b.innerHTML = '<i>' + ico(k) + '</i><span>' + t + '</span>'; if (badge) b.appendChild(badge); }); }
+function setIcons() { Object.entries(BAR_KEYS).forEach(([k, id]) => { const b = $(id); if (b) b.dataset.k = k.toUpperCase(); }); { const b = $('bPause'); if (b) b.dataset.k = 'Esc'; } [['bRadio', 'comms', 'Comms'], ['bMe', 'target', 'Center'], ['bLock', 'locker', 'Locker'], ['bMap', 'map', 'Map'], ['bPause', 'menu', 'Menu']].forEach(([id, k, t]) => { const b = $(id); if (!b) return; const badge = b.querySelector('.bBadge'); b.innerHTML = '<i>' + ico(k) + '</i><span>' + t + '</span>'; if (badge) b.appendChild(badge); }); }
 // the HUD writes only what changed (it used to rebuild the Car and Sound buttons and reset every label on each call)
 const hw = (id, k, v) => { const e = $(id); if (e && e['_hw' + k] !== v) { e['_hw' + k] = v; if (k[0] === '-') e.style.setProperty(k, v); else e[k] = v; } return e; };
 let MAST0 = null;
@@ -3266,7 +3281,7 @@ function toastDodge() { const el = $('toast'); clearTimeout(TDT); if (el.hidden 
 let CVR = null; const cvRect = () => CVR || (CVR = cv.getBoundingClientRect()); addEventListener('resize', () => { CVR = null; });
 function pumpToast() { if (toastOn || !toastQ.length) return; const el = $('toast'); el.textContent = el.dataset.t = toastQ.shift(); el.hidden = false; toastOn = true; toastDodge(); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; toastOn = false; setTimeout(pumpToast, 250); }, toastQ.length ? 2600 : 3800); }
 $('bCar').onclick = () => { if (inside) { toast('Head outside first. The door is the glowing spot by the exit.'); return; } if (P.boat) exitBoat(); else if (P.inCar) exitCar(); else if (pcar) { if (Math.hypot(pcar.x - P.x, pcar.y - P.y) < 2.2) enterCar(); else { toast('Walking back to your ' + U().ride.label.toLowerCase() + '.'); goTo(pcar.x, pcar.y, enterCar); } } };
-$('bMap').onclick = () => { jTab = chStep() ? 'story' : 'map'; journal(); }; $('bLock').onclick = locker;
+$('bMap').onclick = () => FMAP.open(); { const mn = $('mini'); if (mn) { mn.style.cursor = 'pointer'; mn.onclick = () => FMAP.open(); } } /* the full map, from the bar or a tap on the minimap */ $('bLock').onclick = locker;
 $('bPause').onclick = () => pauseMenu();
 $('bSnd').onclick = () => { S.sound = !S.sound; saveS(); hud(); if (S.sound) { audio(); music.start(moodNow()); } else music.stop(); };
 $('bMe').onclick = () => { cam.free = false; }; { const mm = document.querySelector('.mini'); if (mm) mm.addEventListener('click', () => { cam.free = false; }); }
