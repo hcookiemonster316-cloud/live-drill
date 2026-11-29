@@ -185,6 +185,29 @@ export function installStoryCine(X) {
   let live = null;
   const mode = () => (X.mockOff() ? 'off' : (S.cfg && S.cfg.cutscenes) || 'all');
   const fit = (line) => Math.max(4.6, Math.min(9.5, (line || '').length / 38 + 2.6)); // time to type the line and read it
+
+  // ---------- the look of a scene (cinematic passes 4 and 5) ----------
+  // Light and grade: each mood has its own colour (teal for tension, red for danger, cold blue for heartbreak, warm gold
+  // for hope), laid over the shot in soft light; a lens vignette; a film grain that moves every frame. Light that moves
+  // with a reason: fluorescent tubes that dip now and then indoors, a lightbar's red and blue washing a street scene
+  // when it's urgent. Camera: a handheld drift on tense scenes (never with reduced motion, never on a title). All of it
+  // is drawn from a few cached layers, so a scene costs four extra copies a frame.
+  const MGRADE = { tension: ['40,96,118', .34], danger: ['170,34,34', .26], pursuit: ['170,34,34', .2], mystery: ['76,54,130', .3], heartbreak: ['62,86,130', .36, .28], aftermath: ['96,104,116', .26, .24], eerie: ['60,110,90', .3, .15],
+    triumph: ['255,190,110', .26], hope: ['255,200,130', .22], resolve: ['255,206,150', .18], dawn: ['255,180,140', .24], humor: ['255,226,180', .12] };
+  const HAND = { tension: 1, danger: 1.4, pursuit: 1.6, aftermath: .6, eerie: .7 };
+  const TUBES = { office: 1, dispatch: 1, records: 1, jail: 1, school: 1, court: 1 };
+  let VG = null, GRN = null;
+  const vign = () => { if (VG) return VG; const [c, g] = C(W, H), R = Math.hypot(W, H) / 2, gr = g.createRadialGradient(W / 2, H * .52, R * .45, W / 2, H * .52, R); gr.addColorStop(0, 'rgba(2,4,10,0)'); gr.addColorStop(.7, 'rgba(2,4,10,.32)'); gr.addColorStop(1, 'rgba(2,4,10,.7)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); return (VG = c); };
+  const grain = (k) => { if (!GRN) GRN = [0, 1, 2, 3].map((n) => { const [c, g] = C(W, H), im = g.createImageData(W, H), d = im.data, r = seeded('grain' + n); for (let i = 0; i < d.length; i += 4) { const v = r() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } g.putImageData(im, 0, 0); return c; }); return GRN[k & 3]; };
+  function look(g, s, t, now, mood, place, urgent) { const gr = MGRADE[mood];
+    if (gr && !s.title && !s.raw) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(' + gr[0] + ',' + gr[1] + ')'; g.fillRect(0, 0, W, H); if (gr[2]) { g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,' + gr[2] + ')'; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; }
+    if (!s.raw && TUBES[place] && !still()) { const k = Math.floor(now / 90), dip = (k * 2654435761 >>> 0) % 97 < 2; if (dip) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(0, 0, W, H); } } // a tube dips for a frame or two
+    if (urgent && !s.raw && !still()) { const ph = Math.floor(now / 260) % 2; g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(ph ? 0 : W, 0, ph ? W * .55 : W * .45, 0); lg.addColorStop(0, ph ? 'rgba(255,40,40,.12)' : 'rgba(40,90,255,.12)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; } // the lightbar washing the scene
+    g.drawImage(vign(), 0, 0);
+    if (!still()) { g.globalAlpha = .05; g.globalCompositeOperation = 'overlay'; g.drawImage(grain(Math.floor(now / 42)), 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } }
+  // the handheld camera: a slow drift from two sines, a hair of zoom so the edges never show
+  function hand(g, s, t, mood) { const a = HAND[mood]; if (!a || still() || s.title || s.card || s.raw) return false; const T = performance.now() / 1000, x = (Math.sin(T * 1.3) * .6 + Math.sin(T * 2.9 + 1) * .4) * 1.6 * a, y = (Math.sin(T * 1.7 + 2) * .6 + Math.sin(T * 3.3) * .4) * 1.1 * a, r = Math.sin(T * .9) * .0035 * a;
+    g.save(); g.translate(W / 2 + x, H / 2 + y); g.rotate(r); g.scale(1.035, 1.035); g.translate(-W / 2, -H / 2); return true; }
   function run(key, mood, cut, done) {
     if (live || mode() === 'off') { done && done(false); return; }
     const el = document.createElement('div'); el.className = 'brief sc';
@@ -194,7 +217,7 @@ export function installStoryCine(X) {
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
     const cv = el.querySelector('.bfCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     const cap = el.querySelector('.bfCap'), capB = cap.querySelector('b'), capP = cap.querySelector('p'), tl = el.querySelector('.scTitle'), cd = el.querySelector('.scCard'), sp = el.querySelector('.scStamp');
-    const stop = X.cue(mood); X.lock(true); const stopBed = X.bed ? X.bed(BED, { wet: BEDWET }) : () => {}; BED = null; // the place under the music (pass 3)
+    const stop = X.cue(mood); X.lock(true); const stopBed = X.bed ? X.bed(BED, { wet: BEDWET }) : () => {}; const place = BED, urgent = /^(danger|pursuit)$/.test(mood) && /street|plaza|car/.test(place || ''); BED = null; // the place under the music (pass 3)
     let i = -1, t0 = 0, raf = 0, typed = 0, line = '';
     const end = (natural) => { if (!live) return; live = null; if (natural === true && X.ended) setTimeout(() => X.ended(key), 700); /* end on the next action (rec 135) */ if (natural !== true && X.toast) { const key1 = cut.slice(Math.max(0, i)).map((s) => s.cap).filter((c) => c && c[1]).sort((a, b) => b[1].length - a[1].length)[0]; if (key1) X.toast('🎬 ' + (key1[0] ? key1[0] + ': ' : '') + '"' + (key1[1].length > 110 ? key1[1].slice(0, key1[1].lastIndexOf(' ', 106)) + '...' : key1[1]) + '"'); } /* skip that keeps the meaning (rec 172): the line that mattered most, on the way out */ if (X.hush) X.hush(false); cancelAnimationFrame(raf); removeEventListener('keydown', key2); try { stop(natural === true); } catch (e) {} try { stopBed(); } catch (e) {} S.cutSeen = S.cutSeen || {}; S.cutSeen[key] = 1; { const t0 = cut.find((s) => s.title) || cut.find((s) => s.cap && s.cap[1]); if (t0 && key) { S.cutT = S.cutT || {}; S.cutT[key] = [Date.now(), (t0.title ? t0.title[1] : t0.cap[1]).slice(0, 70)]; const ks = Object.keys(S.cutT); if (ks.length > 120) delete S.cutT[ks[0]]; } } /* the scene album (rec 194) */ X.save(); el.classList.add('out'); X.lock(false); if (!wasCine) document.body.classList.remove('cine'); setTimeout(() => { el.remove(); done && done(true); }, 650); };
     const next = () => { i++; if (i >= cut.length) return end(true); const s = cut[i]; el.classList.toggle('live', !!s.live); t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.classList.toggle('think', !!s.think); cap.hidden = !s.cap;
@@ -203,7 +226,7 @@ export function installStoryCine(X) {
       if (s.card) { cd.querySelector('small').textContent = s.card[0]; cd.querySelector('b').textContent = s.card[1]; cd.querySelector('span').textContent = s.card[2] || ''; cd.classList.add('in'); } else cd.classList.remove('in');
       if (s.stamp) { setTimeout(() => { if (live) X.thud('good'); }, Math.max(0, (s.stampAt || 1.2) - .3) * 1000); setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.add('in'); }, (s.stampAt || 1.2) * 1000); } // the thud lands just before the stamp (rec 193)
       try { s.go && s.go(); } catch (e) {} };
-    const loop = (now) => { if (!live) return; const s = cut[i], t = (now - t0) / 1000; s.draw(g, t);
+    const loop = (now) => { if (!live) return; const s = cut[i], t = (now - t0) / 1000; const hh = !s.live && hand(g, s, t, mood); s.draw(g, t); if (hh) g.restore(); if (!s.live) look(g, s, t, now, mood, place, urgent);
       const want = Math.min(line.length, Math.floor(Math.max(0, t - (s.capAt || .3)) * 38)); if (want !== typed) { typed = want; capP.textContent = line.slice(0, typed); }
       const nx = cut[i + 1]; if (nx && !s._pre && t >= s.d - .3) { s._pre = 1; if (nx.title) { nx._heard = 1; X.thud('open'); } const fx = nx.cap && SFX_OF(nx.cap[1]); if (fx && X.sfx) X.sfx(fx); } // sound before picture: the next shot's sound, 0.3 s early (rec 193)
       let due = t >= s.d || (typed && typed === line.length && /(—|--)$/.test(line) && t >= (s.capAt || .3) + line.length / 38 + .12);
