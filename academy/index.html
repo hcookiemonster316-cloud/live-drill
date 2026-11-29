@@ -921,6 +921,10 @@ body.domeOn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .ackChip{position:fixed;left:8px;top:calc(176px + var(--safe-t));z-index:6;padding:8px 12px;border:1px solid #e9c46a;border-radius:4px;background:#14110a;color:#fde68a;font:800 .72rem 'Meridian',system-ui;letter-spacing:.08em;cursor:pointer;opacity:0;transform:translateX(-8px);transition:opacity .25s,transform .25s}.ackChip.in{opacity:1;transform:none}.ackChip.sent{border-color:#4ade80;color:#86efac}
 body.cine .ackChip,body.photo .ackChip,body.attract .ackChip{display:none}
 @media (prefers-reduced-motion:reduce){.cgBar.hit,.cgBar.miss{animation:none}.ackChip{transition:none}}
+.dlgHintB{display:inline-flex;align-items:baseline;gap:8px;margin-top:8px;padding:6px 11px;border:1px dashed rgba(147,197,253,.5);border-radius:10px;background:transparent;color:#bfdbfe;font:700 .8rem 'Meridian Text',system-ui;cursor:pointer}.dlgHintB span{font-weight:500;font-size:.72rem;opacity:.7}.dlgHintB:hover,.dlgHintB:focus-visible{border-style:solid;outline:none;color:#fff}
+.dlgHintT{display:block;margin:4px 0 2px;font-style:normal;font-size:.86rem;color:#93c5fd}.dlgHintT.in{animation:fidLcd .3s ease-out}
+.dlgOpts.q button.struck{opacity:.42;text-decoration:line-through}
+.dlgOpts button.mast{box-shadow:inset 4px 0 0 #a78bfa!important}.dlgOpts button.mast .ot::after{content:'MASTERED';margin-left:8px;padding:1px 6px;border-radius:3px;background:rgba(167,139,250,.18);color:#c4b5fd;font:800 .58rem 'Meridian',system-ui;letter-spacing:.14em;vertical-align:2px}
 .setH{margin:14px 0 2px;font:700 12px/1.2 var(--ui,inherit);letter-spacing:.12em;text-transform:uppercase;color:#93c5fd}
 .setNote{margin:0 0 8px;font-size:12px;opacity:.75}
 body.hiMark #mini,body.hiMark .fmCv{filter:contrast(1.35) saturate(1.4)}
