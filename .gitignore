@@ -6,3 +6,4 @@ tests/package-lock.json
 /*.png
 /tests/*.png
 /academy/tanim_*.png
+/tools/out/

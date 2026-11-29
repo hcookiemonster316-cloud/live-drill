@@ -23,6 +23,20 @@ before=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2022 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 after=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
+# the page's own stylesheet is minified too (esbuild's CSS loader), and HTML comments go; the page stays one file
+hb=$(wc -c < "$OUT/academy/index.html")
+python3 - "$OUT/academy/index.html" "$ESB" <<'PY'
+import re, subprocess, sys, shlex
+p, esb = sys.argv[1], shlex.split(sys.argv[2])
+s = open(p, encoding='utf-8').read()
+def css(m):
+    r = subprocess.run(esb + ['--loader=css', '--minify', '--log-level=error'], input=m.group(2), capture_output=True, text=True)
+    return m.group(1) + (r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else m.group(2)) + m.group(3)
+s = re.sub(r'(<style[^>]*>)(.*?)(</style>)', css, s, flags=re.S)
+s = re.sub(r'<!--(?!\[if).*?-->', '', s, flags=re.S)
+open(p, 'w', encoding='utf-8').write(s)
+PY
+echo "page $((hb / 1024)) KB -> $(( $(wc -c < "$OUT/academy/index.html") / 1024 )) KB"
 # a syntax check of every built module, the same one used before every push
 for f in "${mods[@]}"; do node --input-type=module --check < "$f" || { echo "build broke $f"; exit 1; }; done
 echo "built $OUT: ${#mods[@]} modules, ${#classic[@]} classic scripts, scripts $((before / 1024)) KB -> $((after / 1024)) KB"
