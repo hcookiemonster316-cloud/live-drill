@@ -115,10 +115,11 @@ function figure(D, v, mir, ph, mv) {
   if (!twoSided) drawArm(farArm, true);
   // hips, skirts, robes
   const k = D.top ? D.top.kind : 'shirt';
+  if (k === 'dress') drawLeg(nearLeg, false); /* under a dress, both legs go down first so the skirt covers them (the near leg used to paint over a long dress) */
   if (k === 'dress') trap('hips', tx, Y(-20.6), Y(D.top.long ? -2.4 : -9.4 - (D.top.mini ? -2 : 0)), waist, (7 + (D.top.flare || 0) + (D.top.long ? 1.6 : 0)) * bw * W + (side ? 1.4 : 0), 'top', { cr: 0 }); // a long dress falls to the ankles and covers the legs
   else if (k === 'robe' || k === 'labcoat' || k === 'coat') trap('hips', tx, Y(-20.6), Y(k === 'robe' ? -3 : -10.6), waist + .2, (6.2 + (k === 'robe' ? 1.4 : 0)) * bw * W + (side ? 1 : 0), k === 'labcoat' ? 'coat' : 'top', { cr: 0, clip: k === 'robe' ? null : (x, y) => !(front && !side && Math.abs(x - tx - place(0, 1).x * 0) < .6) });
   else trap('hips', tx, Y(-20.4), Y(-15 + (B === 'heavy' ? 1 : 0)), waist + .3, waist + .5, 'pants', { cr: 0 });
-  drawLeg(nearLeg, false);
+  if (k !== 'dress') drawLeg(nearLeg, false);
   if (k === 'robe') trap('hips', tx, Y(-20.6), Y(-3), waist + .2, 7.6 * bw * W + (side ? 1 : 0), 'top', { cr: 0 });
   // body
   const bodyMat = (x, y) => { const yy = y - dy, cx = tx + place(0, 3).x * .55, fz = front && !side;

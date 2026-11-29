@@ -19,10 +19,8 @@ export function installIntranet(X) {
   // the systems a department portal shows the state of, and the session clock every agency system keeps (it never signs you out here)
   const SYS = ['CAD', 'RMS', 'FCIC', 'NCIC', 'LMS'];
   const foot = () => '<footer class="ixFoot"><span>AUTHORIZED USE ONLY · ACTIVITY ON THIS SYSTEM IS LOGGED</span><span class="ixSys">' + SYS.map((s) => '<i>' + s + '</i>').join('') + '<em class="ixSess">Session 30:00</em></span><span>' + esc(X.ver()) + ' · Training simulation, sim rounds only</span></footer>';
-  // the alert strip under the top bar: the department's bulletin of the moment
-  const alertBar = () => { let a = null; try { a = X.alert ? X.alert() : null; } catch (e) {} return a ? '<div class="ixAlert" role="status"><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div>' : ''; };
   // a whole page: the shell around what a menu already draws
-  const page = (crumb, inner, cls) => '<div class="ix' + (cls ? ' ' + cls : '') + '">' + top(crumb) + alertBar() + '<div class="ixBody">' + inner + '</div>' + foot() + '</div>';
+  const page = (crumb, inner, cls) => '<div class="ix' + (cls ? ' ' + cls : '') + '">' + top(crumb) + '<div class="ixBody">' + inner + '</div>' + foot() + '</div>';
   // the search box filters what's on the page: menu tiles, navigation, settings rows; Enter opens the first match
   const pickables = (ix) => [...ix.querySelectorAll('.ixBody button, .ixBody [data-i], .ixNav button')].filter((b, i, a) => a.indexOf(b) === i && !b.closest('.ixSearch'));
   document.addEventListener('input', (e) => { const inp = e.target.closest && e.target.closest('.ixSearch input'); if (!inp) return; const ix = inp.closest('.ix'), q = inp.value.trim().toLowerCase(); pickables(ix).forEach((b) => { b.classList.toggle('ixHide', !!q && b.textContent.toLowerCase().indexOf(q) < 0); }); ix.querySelectorAll('.pmSec').forEach((s) => { s.classList.toggle('ixHide', !!q && !s.querySelector('[data-i]:not(.ixHide)')); }); });

@@ -980,12 +980,10 @@ body.hiMark .dlgOpts button:focus{outline:3px solid #fde047;outline-offset:2px}
 .ixSearch{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid rgba(148,163,184,.28);border-radius:4px;background:rgba(8,11,16,.7);color:#94a3b8;min-width:0}
 .ixSearch:focus-within{border-color:#60a5fa;box-shadow:0 0 0 2px rgba(96,165,250,.25)}.ixSearch svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .ixSearch input{width:180px;min-width:0;border:0;outline:0;background:transparent;color:#e2e8f0;font:600 .78rem 'Meridian Text',system-ui}.ixSearch input::placeholder{color:#64748b}
-.ixAlert{display:flex;gap:10px;align-items:center;padding:6px 16px;background:linear-gradient(90deg,rgba(245,184,0,.16),rgba(245,184,0,.04));border-bottom:1px solid rgba(245,184,0,.3);font:600 .74rem 'Meridian Text',system-ui;color:#fde68a;min-width:0}
-.ixAlert b{flex:none;padding:1px 6px;border:1px solid rgba(245,184,0,.6);border-radius:3px;font:800 .6rem 'Meridian Text',system-ui;letter-spacing:.16em;color:#f5b800}.ixAlert span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ixSys{display:flex;gap:8px;align-items:center}.ixSys i{font-style:normal;display:inline-flex;align-items:center;gap:4px}.ixSys i::before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 5px #22c55e}.ixSess{font-style:normal;color:#94a3b8;font-variant-numeric:tabular-nums;margin-left:4px}
 .ixHide{display:none!important}
 .pmApp{display:inline-block;margin-right:7px;padding:0 5px;border:1px solid rgba(96,165,250,.5);border-radius:3px;font:800 .56rem 'Meridian Text',system-ui;font-style:normal;letter-spacing:.14em;color:#93c5fd;vertical-align:1px}
-@media (max-width:760px){.ix .ixTop{grid-template-columns:auto minmax(0,1fr) auto}.ixSearch{grid-column:1/-1;order:9}.ixSearch input{width:100%}.ixAlert{padding:5px 12px;font-size:.68rem}.ixSys{display:none}}
+@media (max-width:760px){.ix .ixTop{grid-template-columns:auto minmax(0,1fr) auto}.ixSearch{grid-column:1/-1;order:9}.ixSearch input{width:100%}.ixSys{display:none}}
 
 .scStamp{position:absolute;right:12%;top:22%;z-index:3;padding:4px 16px;border:4px solid #4ade80;border-radius:8px;font:800 clamp(1.2rem,3.6vw,2.4rem) 'Meridian',system-ui;letter-spacing:.12em;color:#4ade80;opacity:0;transform:rotate(-8deg) scale(2.2);pointer-events:none}.scStamp.in{animation:scStamp .35s cubic-bezier(.2,1.4,.4,1) forwards}@keyframes scStamp{to{transform:rotate(-8deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.scName{transition:none}.scTitle.in b,.scTitle.in span{animation:none;opacity:1}.scStamp.in{animation:none;opacity:1;transform:rotate(-8deg)}}
