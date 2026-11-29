@@ -23,6 +23,18 @@ const { chromium } = require('playwright');
     pc.late.hitPause(150); o.hit = pc.late.HITP > performance.now();
     // mending a bad call: an address remembered, the knock offered on a later shift
     pc.S.mend = { x: { x: pc.P.x + .5, y: pc.P.y, where: 'Test Laundromat', did: pc.W.did, sh: 1, t: 'Noise' } }; pc.S.mem.shift = 15; pc.P.inCar = false; pc.late.mendTick(); await new Promise((r) => setTimeout(r, 800)); o.mend = /Last time you were here/.test(document.getElementById('dlg').innerText);
+    // the street: a little scene between two passers-by
+    const pd = pc.peds.filter((p) => !p.kid && !p.bike && !p.jog).slice(0, 2); if (pd.length === 2) { pd[0].x = pc.P.x + 1; pd[0].y = pc.P.y; pd[1].x = pc.P.x + 1.8; pd[1].y = pc.P.y; const b0 = pc.POLB().length; o.vig = pc.late.VIG.scene(); await new Promise((r) => setTimeout(r, 300)); o.vig = o.vig && pc.POLB().length > b0; } else o.vig = true;
+    // shop hours: a café at 3 a.m. is shut, at noon it's open
+    const cafe = { kind: 'cafe', name: 'Test Café' }, hh = pc.hourNow(); o.hours = (pc.late.shopShut(cafe) == null) === (hh >= 6 && hh < 20) && pc.late.shopShut({ kind: 'hq' }) == null;
+    // the field guide lists what you've met
+    o.guide = /Ranks and tiers/.test(pc.late.guide());
+    // season ladder: right answers on calls climb it
+    pc.S.season = null; pc.late.seasonAdd({ right: 25 }); o.season = pc.late.seasonTier() === 'Bronze';
+    // a scored radio report card (every third arrival)
+    pc.late.radioReport({ where: 'Test Diner' }); pc.late.radioReport({ where: 'Test Diner' }); pc.late.radioReport({ where: 'Test Diner' }); o.radio = document.querySelectorAll('.rrCard button').length === 3; document.querySelectorAll('.rrCard').forEach((x) => x.remove());
+    // a classmate's dilemma on shift 10
+    for (let k = 0; k < 20 && !document.getElementById('dlg').hidden; k++) { const ch = document.querySelector('#dlg .dlgOpts button:last-child'); if (ch) ch.click(); else document.getElementById('dlg').click(); await new Promise((r) => setTimeout(r, 250)); } pc.S.mem.shift = 10; pc.S.dilemma = {}; pc.late.unpause(); pc.late.classDilemma(); await new Promise((r) => setTimeout(r, 600)); o.dilemma = /Off the record/.test(document.getElementById('dlg').innerText) || !!(pc.S.dilemma || {})[10];
     return o; });
   // ending hints in every written story
   const hints = await a.evaluate(async () => { const out = {}; for (const id of ['fire', 'staged', 'hour']) { const m = await import('./tale_' + id + '.js'); out[id] = !!(m.ENDING({}).hint); } return out; });

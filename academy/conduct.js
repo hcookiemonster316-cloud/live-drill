@@ -136,7 +136,7 @@ export const EVIDENCE = {
 export const LADDER = [
   null,
   { name: 'Written reprimand', standing: -6, debuff: { k: 'com', n: -1, shifts: 2, why: 'On notice' } },
-  { name: 'Formal discipline', standing: -12, confiscate: true, debuff: { k: 'rap', n: -1, shifts: 3, why: 'Under review' } },
+  { name: 'Formal discipline', standing: -12, confiscate: true, rankDrop: 3, debuff: { k: 'rap', n: -1, shifts: 3, why: 'Under review' } },
   { name: 'Demotion and suspension', standing: -22, demote: true, debuff: { k: 'rpCall', n: -50, shifts: 1, why: 'Suspended without pay', also: { rpCit: -50 } } },
   { name: 'Termination', fired: true },
   { name: 'Arrest', arrested: true }
@@ -251,6 +251,7 @@ export function installConduct(H) {
     else {
       bump(R.standing || 0); const bits = [R.name + '.'];
       if (R.confiscate) { const slot = ['carry', 'belt', 'boots', 'cover', 'uniform'].find((s) => (S.gear || {})[s]); if (slot) { const id = S.gear[slot]; delete S.gear[slot]; if (S.items) delete S.items[id]; bits.push('Your ' + H.itemName(id) + ' is taken back.'); } }
+      if (R.rankDrop && H.rankDrop) { const r = H.rankDrop(R.rankDrop); if (r) bits.push('You drop to ' + r + '.'); } /* a minor offense costs ranks, not a tier (L10) */
       if (R.demote) { const dropped = H.demote(); if (dropped) bits.push('You\'re demoted to ' + dropped + '.'); }
       if (R.debuff) { const d = Object.assign({}, R.debuff, { left: R.debuff.shifts }); k.debuffs.push(d); bits.push(d.why + ' for ' + d.shifts + ' shift' + (d.shifts > 1 ? 's' : '') + '.'); }
       out.lines.push(['iacroft', bits.join(' ')]);
