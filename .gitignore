@@ -5,3 +5,4 @@ tests/package-lock.json
 # screenshots some tests write into the repo root
 /*.png
 /tests/*.png
+/academy/tanim_*.png

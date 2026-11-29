@@ -9,6 +9,10 @@
 // date; feeds the Field Journal (a lore entry each), the secret trophies and the Service Record (Exploration).
 
 export const RARE_CAST = {
+  rare_lotman: { name: 'Lonnie Ferro', role: 'Night lot attendant', look: { shirt: '#3f3f46', pants: '#27272a', hair: '#9ca3af', skin: '#c68e63' } },
+  rare_bellman: { name: 'Capt. Luis Ruiz (ret.)', role: 'Station 3, thirty years', look: { shirt: '#7f1d1d', pants: '#1f2937', hair: '#e5e7eb', skin: '#a26a42' } },
+  rare_sweeper: { name: 'Benny Sato', role: 'Street sweeper, Route 9', look: { shirt: '#ea580c', pants: '#374151', hair: '#1a1a1a', skin: '#e0b48f' } },
+  rare_florist: { name: 'Mateo Lin', role: 'Florist\'s driver', look: { shirt: '#14532d', pants: '#1f2937', hair: '#1a1a1a', skin: '#e0b48f' } },
   rare_organ: { name: 'Mr. Abernathy', role: 'Retired church organist', look: { shirt: '#3f4a5c', pants: '#374151', hair: '#e5e7eb', skin: '#e0ac69' } },
   rare_gator: { name: 'Wanda Pruett', role: 'Neighbor in a bathrobe', look: { shirt: '#f9a8d4', pants: '#94a3b8', hair: '#5a3825', skin: '#c68642' } },
   rare_turtle: { name: 'Dr. Imani Cole', role: 'Sea turtle volunteer', look: { shirt: '#0f766e', pants: '#1f2937', hair: '#1a1a1a', skin: '#8d5524' } },
@@ -18,6 +22,26 @@ export const RARE_CAST = {
 
 // kinds: lot kinds to be near · hours: [from, to) in game hours (may wrap) · need(): extra conditions · mood: the cue
 export const RARE = [
+  { id: 'sedanlot', tale: 'sedan', icon: '🚗', title: 'The Sedan, Parked', kinds: ['parking', 'lot'], hours: [0, 5], mood: 'tension', who: 'rare_lotman',
+    card: 'A gray sedan is idling in an empty lot, lights off.', hint: 'Somebody keeps seeing a gray sedan idle in empty lots after midnight.',
+    say: [['narr', 'The gray sedan. Engine running, nobody in it. On the passenger seat, two coffees, one untouched.'], ['rare_lotman', 'He does that. Parks, leaves two coffees, walks off. Like he\'s waiting for a friend who never shows.']],
+    ask: 'The lot attendant waits to see what you do.', opts: [['Note the time and plate for the case file and leave it untouched', 1, [['narr', 'You write it down: 2:10 a.m., same plate. In the morning the coffees are gone and so is the car.']]], ['Open the door and turn the engine off', 0, [['narr', 'Without a reason to enter it, that\'s a search. The defense would love it. You leave the door alone and write it down instead.']]], ['Wait in the shadows to see who comes back', 0, [['narr', 'Nobody comes back while you watch. He knows what a patrol car looks like, even dark. You write it down and go.']]]],
+    lore: 'Lassiter\'s habit of two coffees started the week his partner was killed. He never says who the second one is for.' },
+  { id: 'firebell', tale: 'fire', icon: '🔔', title: 'The Bell at Station 3', kinds: ['firestation'], hours: [2, 5], mood: 'heartbreak', who: 'rare_bellman',
+    card: 'Someone is polishing the old fire bell outside Station 3 at three in the morning.', hint: 'The old bell at Station 3 gets polished in the middle of the night. Nobody admits to it.',
+    say: [['narr', 'An old firefighter in a station T-shirt is polishing the brass bell by hand, slow circles.'], ['rare_bellman', 'Maple Court\'s first fire, I was on the hose. We had it out in twenty minutes. Called it electrical. I signed it.']],
+    ask: 'He keeps polishing.', opts: [['Ask him, gently, what made him doubt it', 1, [['rare_bellman', 'The outlet was clean. Burn started low, by the door. Electrical doesn\'t start by doors.'], ['narr', 'You write down his name. Captain Ruiz, retired. That\'s a witness nobody interviewed.']]], ['Tell him the case is closed and he should go home', 0, [['narr', 'He nods and keeps polishing. Later you find out nobody ever asked him anything. You go back.']]], ['Ask if he started it', 0, [['rare_bellman', 'Son, I\'ve put out four hundred fires. I never started one.'], ['narr', 'He tells you anyway, eventually. You were lucky he\'s patient.']]]],
+    lore: 'Captain Ruiz signed the first Maple Court report as electrical. He has polished the station bell every night since he retired.' },
+  { id: 'tiretrack', tale: 'staged', icon: '🛞', title: 'Skid Marks at Dawn', kinds: ['truckstop', 'gas', 'parking'], hours: [5, 7.5], mood: 'eerie', who: 'rare_sweeper',
+    card: 'A street sweeper has stopped next to a fresh set of skid marks.', hint: 'The morning sweeper keeps stopping at the same skid marks on Route 9.',
+    say: [['narr', 'The street sweeper idles beside two black stripes on the road. They start nowhere and stop nowhere.'], ['rare_sweeper', 'Third time this month. Same corner. Real panic stops look like a comma. These look like somebody practiced.']],
+    ask: 'He\'s waiting to clean them up.', opts: [['Photograph them with a scale before he sweeps', 1, [['narr', 'Even, straight and short. Somebody braked on purpose, at low speed. That goes in the file.']]], ['Let him clean them, they\'re just marks', 0, [['narr', 'The marks are gone in a minute. Later you\'d have liked a photo. You ask him to call you next time.']]], ['Tell him to block the corner off all day', 0, [['narr', 'You can\'t close a road over old skid marks. You photograph them instead.']]]],
+    lore: 'Staged crashes leave practiced marks: straight, even, short. The Route 9 sweeper noticed before anyone else did.' },
+  { id: 'lilies', tale: 'hour', icon: '🌷', title: 'Lilies at Midnight', kinds: ['church', 'park', 'plaza'], hours: [23, 24], mood: 'tension', who: 'rare_florist',
+    card: 'A florist\'s van is delivering lilies to a closed church at midnight.', hint: 'Someone delivers lilies after midnight. Never a card.',
+    say: [['narr', 'A florist\'s van, engine running. A young man carries a wrapped bunch of lilies to the church steps and sets them down.'], ['rare_florist', 'Standing order. Cash, every week. No name, no card. I just drive.']],
+    ask: 'He wants to get back in the van.', opts: [['Ask who placed the order and how it was paid', 1, [['rare_florist', 'A man in a good coat. Paid a year up front. He said "for whoever needs them."'], ['narr', 'A year of lilies, paid in cash. You write down the shop name.']]], ['Take the lilies as evidence', 0, [['narr', 'They\'re flowers on church steps. Nothing to seize. You get the shop name instead.']]], ['Tell him delivering at midnight is suspicious and send him off', 0, [['narr', 'It\'s not illegal to deliver flowers. You call him back and ask the questions you should have asked.']]]],
+    lore: 'Ashford Kade sends lilies to people he has hurt. He calls it manners.' },
   { id: 'organ', icon: '🎵', title: 'The 3 A.M. Hymn', kinds: ['church'], hours: [1, 4.5], mood: 'heartbreak', who: 'rare_organ',
     card: 'A hymn is playing in a chapel that should be dark.', hint: 'Folks by the chapel swear they hear organ music around three in the morning.',
     say: [['narr', 'The side door is propped open with a hymnal. Inside, an old man in pajamas and a church blazer is playing the organ.'], ['rare_organ', 'Oh. Is it Sunday already? I lose track now. I always lose track.']],
@@ -72,10 +96,10 @@ export function installRareFinds(H) {
     T -= dt; if (T > 0) return; T = 2.5;
     if (!H.free() || Date.now() - (S.rareT || 0) < 12 * 60e3) return; // at most one rare moment every twelve minutes
     const h = H.hour();
-    for (const r of RARE) { if (S.rare[r.id] || !inWin(h, r.hours) || (r.need && !r.need(H))) continue; const l = near(r); if (!l) continue; if (Math.random() > .35) return; play(r, l); return; }
+    for (const r of RARE) { if ((r.tale && r.tale !== (S.tale || 'sedan')) || S.rare[r.id] || !inWin(h, r.hours) || (r.need && !r.need(H))) continue; const l = near(r); if (!l) continue; if (Math.random() > .35) return; play(r, l); return; }
   }
   // a hint on the radio, once per find, after a few shifts on the job
-  function hint() { if ((H.shiftNo() || 0) < 3 || !H.free()) return; const r = RARE.find((x) => !S.rare[x.id] && !S.rareHint[x.id]); if (!r || Math.random() < .5) return; S.rareHint[r.id] = Date.now(); H.save(); H.radio('Dispatch', r.hint); }
+  function hint() { if ((H.shiftNo() || 0) < 3 || !H.free()) return; const r = RARE.find((x) => (!x.tale || x.tale === (S.tale || 'sedan')) && !S.rare[x.id] && !S.rareHint[x.id]); if (!r || Math.random() < .5) return; S.rareHint[r.id] = Date.now(); H.save(); H.radio('Dispatch', r.hint); }
   function play(r, l) {
     busy = true; S.rareT = Date.now(); const at = [l.door[0] + .5, l.door[1] + .5];
     const go = () => {

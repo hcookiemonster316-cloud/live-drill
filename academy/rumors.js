@@ -19,7 +19,16 @@ const OPEN = { old: ['Don\'t quote me, but ', 'Back in my day nobody talked abou
   work: ['Look, ', 'Not my business, but ', 'Heard it on break. ', ''], book: ['Technically, ', 'I read somewhere, well, heard, that ', 'Interesting thing. '], pro: ['Quick one. ', 'For what it\'s worth, ', 'Between us, '], plain: ['Hey. ', 'You didn\'t hear it from me, but ', 'So, ', 'I mean, '] };
 const CLOSE = { old: [' That\'s what they say.', ' What do I know.', ''], kid: [' For real.', ' Swear.', ''], work: [' Anyway.', '', ''], book: ['', ' Fascinating, really.'], pro: ['', ' I have a meeting.'], plain: ['', ' Just saying.', ''] };
 // the kinds of things people pass on, worded for what they're about
+// a hidden regular in each district (rec 85): only found by following three leads there. Then someone finally says
+// where to find the person everybody on the block knows and nobody mentions.
+const HIDDEN = [
+  ['Rosalind Ames', 'Runs the night switchboard at the old hotel. Knows every call before Dispatch does.', [['Three leads, and you followed every one. They told me you would.'], ['I answered phones in this building for forty years. Every secret in Central came through my headset first.'], ['Here. My card. When something doesn\'t add up, call me before you call anybody.']]],
+  ['Pops Delveccio', 'Fixes radios on a card table behind the bodega.', [['You\'re the one who listens. Sit.'], ['I fix radios. People talk while I work. Thirty years, I\'ve heard everything twice.'], ['Next time you hear something on the street that doesn\'t make sense, bring it here. I\'ll tell you which half is true.']]],
+  ['Captain Mae Odum', 'Retired harbor pilot. Watches the river from a lawn chair.', [['Took you three tips to find me. That\'s about right.'], ['Forty years on that water. The river tells you who\'s coming before the cars do.'], ['Come by at dawn sometime. I\'ll show you where the boats that don\'t want to be seen tie up.']]],
+  ['Brother Eli', 'Feeds whoever shows up at the back door of the mission.', [['You came the long way. Good.'], ['Everybody on this side of town eats at my door sooner or later. The scared ones and the dangerous ones. Sometimes the same one.'], ['If you ever need somebody found, ask me first. I won\'t tell you where. I\'ll tell them you\'re looking, and that you\'re fair.']]],
+  ['Lucy Thibodeaux', 'Runs the bait shop at the end of the road, open since 1971.', [['Three people sent you to me. That\'s a record.'], ['Folks out here don\'t call police. They call me. Then sometimes I call you.'], ['You keep being who they said you are, and I\'ll keep calling.']]]];
 const SAY = {
+  hidden: ['You want to really know this district? Find {who}. {where}. Don\'t tell her I sent you.', 'Nobody talks about {who}. Everybody knows {who}. Try {where}.'],
   quest: ['{who} has been asking for a cop. Try {where}.', '{who}, by {where}? Something\'s eating at {them}.', 'Word is {who} needs somebody official. {where}.', '{who} keeps looking for a uniform. Over by {where}.'],
   place: ['Ever been inside {where}? Everybody has a story about it.', 'Swing by {where} sometime. You\'d be surprised.', 'Half this district runs through {where}. Ever stopped?'],
   view: ['Spot near {where}? You can see the whole district.', 'Walk up past {where}. Best view on this side of town.'],
@@ -59,6 +68,7 @@ export function installRumors(H) {
     const bk = H.barks() || [], ped = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk.some((b) => b.e === p)); if (!ped && !force) return false;
     let c = null; const list = candidates();
     if (Math.random() < .12 && !lastTall) { const l = W.lots.filter((x) => x.name && x.door); if (l.length) { const lt = rnd(l); c = { id: 't:' + did + ':' + Date.now(), k: 'tall', x: lt.door[0] + .5, y: lt.door[1] + .8, where: lt.name, tall: (Math.random() * TALL.length) | 0 }; } } // now and then, nonsense
+    { const hd = S.hidden = S.hidden || {}, done3 = L().filter((l) => l.did === did && l.done && !l.cold && l.k !== 'tall').length >= 3; if (!c && done3 && !hd[did] && !L().some((l) => l.k === 'hidden' && l.did === did && !l.done)) { const lots = W.lots.filter((x) => x.name && x.door); if (lots.length) { const lt = lots[(did * 7 + 3) % lots.length], h = HIDDEN[did % HIDDEN.length]; c = { id: 'h:' + did, k: 'hidden', x: lt.door[0] + .5, y: lt.door[1] + .8, where: lt.name, who: h[0], them: 'her' }; } } }
     if (!c) { if (!list.length) return false; c = pick(list); } lastTall = c.k === 'tall'; // never two tall tales in a row
     // half right (rec 4): one place tip in five names the wrong door. The real spot is a lot or two over; walking up and
     // noticing the mismatch pays a little more than a clean tip
@@ -73,13 +83,14 @@ export function installRumors(H) {
   // you went: did it pan out?
   function follow(l) { if (l.real) { const r = l.real, said = l.where; l.real = null; l.half = 1; l.x = r.x; l.y = r.y; l.where = r.where; H.saveS(); H.award(5, 'noticed the tip was off'); H.dialogue([['@think', 'Nothing here. They said ' + said + '. ...No. They meant ' + r.where + '. Next door over.']], () => {}); return; } /* half right: the pin moves to where it really was */
   l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads');
+    if (l.k === 'hidden') { const did = H.W().did, h = HIDDEN[did % HIDDEN.length], id = H.sayAs ? H.sayAs('hid' + did, { name: h[0], icon: '\u{1f50d}', role: h[1] }) : 'narr'; S.hidden = S.hidden || {}; S.hidden[did] = Date.now(); H.saveS(); H.award(60, 'found ' + h[0]); H.dialogue(h[2].map((x) => [id, x[0]]).concat([['@think', 'Three tips to get here. Worth it.']]), () => {}, { kicker: 'SOMEONE NOBODY MENTIONS' }); return; }
     if (l.k === 'tall') { H.dialogue(TALL[l.tall || 0].map((x) => [x[0], fill(x[1], l)]), () => {}, { kicker: 'A LEAD THAT WENT NOWHERE' }); H.wasteTime(10); return; } // the cost: ten minutes off the shift clock and a little pride
     const pay = { quest: 30, place: 15, view: 20, note: 20, main: 25 }[l.k] || 15;
     H.award(pay, 'followed a lead'); H.sting && H.sting('card');
     H.banner('\u{1f442}', 'The tip was good', l.k === 'quest' ? 'They\'re right here, and they have something for you.' : l.k === 'main' ? 'This is where the case goes next.' : l.k === 'view' ? 'Somebody knew what they were talking about.' : l.k === 'note' ? 'There it is. Go read it.' : 'Now you know where ' + l.where + ' is.');
   }
   function tick(dt) { t -= dt; if (t > 0) return; t = 2.5; if (!H.free()) return; const P = H.P, W = H.W(); if (!W) return;
-    if (H.shiftNo) { const sh = H.shiftNo(); for (const l of L()) if (!l.done && l.k !== 'quest' && l.k !== 'main' && sh - (l.sh || sh) >= 2) { l.done = Date.now(); l.cold = 1; } } // a tip goes cold after two shifts: the man with the van moved on
+    if (H.shiftNo) { const sh = H.shiftNo(); for (const l of L()) if (!l.done && l.k !== 'quest' && l.k !== 'main' && l.k !== 'hidden' && sh - (l.sh || sh) >= 2) { l.done = Date.now(); l.cold = 1; } } // a tip goes cold after two shifts: the man with the van moved on
     for (const l of L()) { if (l.done || l.did !== W.did) continue; if (Math.hypot(l.x - P.x, l.y - P.y) < 2.8) { follow(l); return; } }
     if (performance.now() - saidAt > (P.inCar ? 150000 : 70000) && !P.inCar && Math.random() < .35) hear(); } // on foot, among people, every minute or two
   // the marks: a soft ear over each open lead in this district, brighter as you get near

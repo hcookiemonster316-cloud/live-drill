@@ -11,7 +11,7 @@ OUT="${1:-_site}"
 ESB="${ESBUILD:-npx --yes esbuild@0.28.2}"
 rm -rf "$OUT" && mkdir -p "$OUT"
 # everything but the parts a player never loads
-tar --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./tools --exclude="./$OUT" --exclude='./*.md' --exclude=./ch5.json -cf - . | tar -xf - -C "$OUT"
+tar --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./tools --exclude="./$OUT" --exclude='./*.md' --exclude=./ch5.json --exclude=./academy/facts.json --exclude='./academy/tanim_*.png' --exclude='./*.png' -cf - . | tar -xf - -C "$OUT"
 mods=(); classic=()
 while IFS= read -r f; do
   if grep -qE '^\s*(import|export)\b' "$f"; then mods+=("$f"); else classic+=("$f"); fi

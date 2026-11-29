@@ -47,7 +47,29 @@ export const LIVES = [
       ['choice', [{ t: 'Say no and walk away', set: 'w9No', reply: [[sa.vic, 'Your funeral. Don\'t say I never did anything for you.']] },
         { t: 'Say no and ask him to turn them in', set: 'w9Turn', reply: [[sa.vic, 'Turn them in? Dana. Come on. Who\'s it hurting?'], ['narr', 'There\'s nothing you can say that\'ll make him understand. There\'s only an answer that\'s going to cost you a friend.']] }], 'He holds out the folded pages.'],
       ['narr', 'You study until three in the morning and pass by four points. On Friday you walk into the training director\'s office and tell him about the printer.'],
-      ['narr', 'Vic washes out that afternoon. He doesn\'t say goodbye. Twenty-three years later, in a courthouse hallway, he\'ll say "Tell Dana I said hello," and you\'ll finally know what those four points cost you.']] }
+      ['narr', 'Vic washes out that afternoon. He doesn\'t say goodbye. Twenty-three years later, in a courthouse hallway, he\'ll say "Tell Dana I said hello," and you\'ll finally know what those four points cost you.']] },
+  // one Other Lives chapter for each of the other main stories (rec 29): the same case from someone else's side
+  { id: 'driver', title: 'The Man Who Drove', who: 'Boone Tackett', year: 'The night of the second fire', icon: '🚚', open: (S) => S.tale === 'fire' && (S.story[2] || 0) >= 5,
+    lines: () => [['narr', 'You\'re Boone Tackett. You drive a box truck for a living, and tonight you\'re parked behind Maple Court with your lights off and the engine running.'],
+      ['narr', 'Varga said nobody would be inside. Varga says a lot of things. There\'s a light on in the third-floor window.'],
+      ['choice', [{ t: 'Get out and bang on the door until somebody wakes up', set: 'bnKnock', reply: [['narr', 'You pound on the door with both fists. A woman in a robe comes down, then a kid, then four more. Nobody asks who you are. You don\'t tell them.']] },
+        { t: 'Drive. It\'s not your fire', set: 'bnDrove', reply: [['narr', 'You drive. At the light on Bay Street you hear the sirens behind you, going the other way. You turn the radio up until you can\'t.']] }], 'The light is still on.'],
+      ['narr', 'Months later a cadet will sit across a table from you and ask why a man who drives for a living was parked with his lights off. You\'ll have an answer ready. It won\'t be the true one, at first.'],
+      ['narr', 'The true one is that you saw the light, and you\'ve been seeing it every night since.']] },
+  { id: 'walt', title: 'Route 9', who: 'Walt, bus driver', year: 'The morning of the first crash', icon: '🚌', open: (S) => S.tale === 'staged' && (S.story[1] || 0) >= 5,
+    lines: () => [['narr', 'You\'re Walt. You\'ve driven Route 9 for twenty-two years. You know every pothole and every regular, and you know that the gray car in front of you just braked for nothing.'],
+      ['narr', 'The bump is soft. Barely a tap. The man in the gray car gets out holding his neck before he\'s even looked at his bumper.'],
+      ['choice', [{ t: 'Write down everything: the time, the plate, how he got out', set: 'wtNotes', reply: [['narr', 'You fill the back of a transfer slip in tiny letters. 7:42. Braked hard, no light, no dog. Holding his neck before he turned around.']] },
+        { t: 'Apologize and let the company sort it out', set: 'wtSorry', reply: [['narr', 'You say you\'re sorry. You are, sort of. The company lawyer tells you later that sorry is the most expensive word in English.']] }], 'Passengers are watching.'],
+      ['narr', 'The company puts you on light duty pending review. Twenty-two years, and a man with a sore neck he didn\'t have is about to take your route.'],
+      ['narr', 'If a cadet ever asks you about that morning, you\'ll tell them. Somebody should.']] },
+  { id: 'nora', title: 'One Hour', who: 'Nora Bramley', year: 'The night of the hit-and-run', icon: '🌙', open: (S) => S.tale === 'hour' && (S.story[2] || 0) >= 5,
+    lines: () => [['narr', 'You\'re Nora Bramley. You\'re sixty-one, you walk the river path every night at ten, and tonight you saw a car hit a man on a bicycle and keep going.'],
+      ['narr', 'You saw the plate. Most of it. You also saw who was driving, and you\'ve known his mother for thirty years.'],
+      ['choice', [{ t: 'Call it in now, with everything you saw', set: 'nrCalled', reply: [['narr', 'Your hands shake so hard you dial wrong twice. The dispatcher\'s voice is calm. You tell her everything. Even his name.']] },
+        { t: 'Go home and decide in the morning', set: 'nrWaited', reply: [['narr', 'You go home. You sit at the kitchen table with your coat on. One hour, you tell yourself. Just one hour to think.']] }], 'The man on the path isn\'t moving.'],
+      ['narr', 'Somewhere downtown, an evidence bag is about to go missing for exactly one hour. You don\'t know that yet. You only know your hour.'],
+      ['narr', 'When a cadet finally finds you, you\'ll make them tea before you say a word. Then you\'ll say all of it.']] },
 ];
 
 const HEADS = {

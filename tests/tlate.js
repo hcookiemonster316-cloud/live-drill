@@ -44,6 +44,12 @@ const { chromium } = require('playwright');
     return o; });
   // ending hints in every written story
   const hints = await a.evaluate(async () => { const out = {}; for (const id of ['fire', 'staged', 'hour']) { const m = await import('./tale_' + id + '.js'); out[id] = !!(m.ENDING({}).hint); } return out; });
+  // story-only rare finds and Other Lives for every story; a hidden regular behind three followed leads
+  const more = await a.evaluate(async () => { const R = await import('./rarefinds.js'), Lv = await import('./lives.js'), pc = window.__pc, o = {};
+    o.rare = ['sedan', 'fire', 'staged', 'hour'].every((t) => R.RARE.some((r) => r.tale === t)); o.lives = ['fire', 'staged', 'hour'].every((t) => Lv.LIVES.some((x) => x.open({ tale: t, story: { 0: 9, 1: 9, 2: 9 } }, () => false) && x.id !== 'velvet' && x.id !== 'depot'));
+    const did = pc.W.did; pc.S.hidden = {}; pc.S.leads = [0, 1, 2].map((i) => ({ id: 'x' + i, k: 'place', did, done: Date.now(), x: 0, y: 0 })); pc.late.unpause(); for (let i = 0; i < 6 && !pc.S.leads.some((l) => l.k === 'hidden'); i++) pc.RUM.hear(true); const h = pc.S.leads.find((l) => l.k === 'hidden'); o.hiddenLead = !!h;
+    if (h) { pc.RUM.follow(h); await new Promise((r) => setTimeout(r, 500)); o.hiddenMet = !!(pc.S.hidden || {})[did]; } return o; });
+  console.log('more', JSON.stringify(more)); Object.entries(more).forEach(([k, v]) => { if (!v) errs.push(k + ' failed'); });
   // notes at the scene: offering one leaves a card with choices
   const note = await a.evaluate(() => { document.getElementById('dlg').click(); window.__pc.SH.offer({ where: 'Test Laundromat' }); const c = document.querySelector('.ntCard:not(.rrCard)'); const n = c ? c.querySelectorAll('button').length : 0; if (c) c.querySelector('[data-n="-1"]').click(); return n; });
   console.log(JSON.stringify(r), JSON.stringify(hints), 'note buttons', note);
