@@ -114,7 +114,7 @@ export function installHandsOn(H) {
   function radioBuild(ctx, done) {
     const tiles = shuffle([
       { t: ctx.cs, k: 'unit' }, { t: 'in pursuit', k: 'start', fact: /tell dispatch when you start or stop it/i }, { t: ctx.where, k: 'where' }, { t: ctx.dir + 'bound', k: 'dir' },
-      { t: ctx.car, k: 'car' }, { t: 'for ' + ctx.why, k: 'why' },
+      { t: ctx.car, k: 'car' }, { t: 'for ' + ctx.why, k: 'why' }, { t: '10-80', k: 'code' }, /* plain-language radio (interaction rec 54): a code is allowed, and corrected */
       { t: 'setting up a block just past the curve', k: 'bad', fact: /bad site sits over a hilltop or in, on or near a curve/i, fix: 'A roadblock just past a curve gives him no time to stop. A good site can be seen from both directions.' },
       { t: 'going quiet until he stops', k: 'bad', fact: /tell dispatch when you start or stop it/i, fix: 'Stay in contact with dispatch and the other units the whole time.' },
       { t: 'moving up to ram him off the road', k: 'bad', fact: /used on purpose as a weapon is a deadly weapon/i, fix: 'A patrol car used to ram is a deadly weapon, under use of force policy.' }]);
@@ -138,6 +138,7 @@ export function installHandsOn(H) {
       const notes = [];
       if (!told) notes.push('You never said you\'re in pursuit. Tell dispatch when you start it and when you stop it.');
       bad.forEach((x) => notes.push(x.fix));
+      if (has('code')) notes.push(told ? 'You said it twice: "10-80" and "in pursuit". Plain words are enough, and every agency on the channel understands them.' : '"10-80" means a pursuit here and something else two counties over. On a shared channel, say it plainly: "in pursuit".');
       if (told && !bad.length && !(has('where') && has('car'))) notes.push('Say where you are and what he\'s driving, so units can help.');
       finish({ said, told, bad: bad.length, notes, full: told && !bad.length && has('where') && has('car') && has('dir') });
     };
