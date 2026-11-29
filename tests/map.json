@@ -163,6 +163,7 @@
    "tcons",
    "tcourt",
    "tfallout",
+   "tphotos",
    "trecon",
    "treps",
    "tweb"
@@ -211,6 +212,9 @@
   ],
   "persona.js": [
    "tlooks"
+  ],
+  "photos.js": [
+   "tphotos"
   ],
   "pixelfolk.js": [
    "tlooks"
