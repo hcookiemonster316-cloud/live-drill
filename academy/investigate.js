@@ -134,7 +134,7 @@ export function installInvestigate(H) {
       const picks = sent ? Object.entries(chose).filter(([, v]) => v) : [], right = picks.filter(([r, v]) => sp.cul[r] === v).length, wrong = picks.length - right;
       if (sent) rec(4, /A BOLO should include as much as possible/i, 'You are sending a BOLO. What goes in it?', picks.length >= 3 && !wrong);
       const out = wrong ? 'wrong' : right >= 4 || (right >= 3 && sp.clipped === 'cul') ? 'solved' : 'open';
-      sp.out = out; sp.right = right; sp.wrong = wrong; sp.cards = cards; c.invRow = ['🔎', 'Investigation', out === 'solved' ? 10 : out === 'open' ? Math.min(6, 2 + right) : 2, 10, out === 'solved' ? 'Your BOLO found them' : out === 'wrong' ? 'Your BOLO stopped the wrong person' : right ? 'Not enough to find them yet' : 'The trail went cold'];
+      sp.out = out; sp.right = right; sp.wrong = wrong; sp.cards = cards; sp.picks = Object.fromEntries(picks); c.invRow = ['🔎', 'Investigation', out === 'solved' ? 10 : out === 'open' ? Math.min(6, 2 + right) : 2, 10, out === 'solved' ? 'Your BOLO found them' : out === 'wrong' ? 'Your BOLO stopped the wrong person' : right ? 'Not enough to find them yet' : 'The trail went cold'];
       H.caseNote(c.title + ' at ' + c.where + ': ' + (notes.length ? notes.map((n) => n.src + ' said ' + ROWS.find((r) => r[0] === n.row)[2][n.val].toLowerCase()).join('; ') : 'no leads') + '. BOLO: ' + (picks.length ? picks.map(([r, v]) => ROWS.find((x) => x[0] === r)[2][v].toLowerCase()).join(', ') : 'none sent') + '.');
       if (out === 'open' && !opt.phone) H.coldAdd(c, sp); done(out); }
     $('ivBolo').onclick = () => { tab = 'bolo'; draw(); }; $('ivLater').onclick = () => finish(false);
@@ -146,7 +146,9 @@ export function installInvestigate(H) {
       : o === 'wrong' ? u + ' stops someone who matches your BOLO. They were at work all afternoon, and their manager says so. They are not happy, and they are right.'
       : 'You file the report. Without more to go on, the case stays open.' + (sp.cards && sp.cards.length ? ' Your card is with ' + sp.cards.length + (sp.cards.length > 1 ? ' people.' : ' person.') : '');
     c.ended = { good: o === 'solved', line, read: o !== 'wrong' }; return [['narr', line]]; }
-  return { fits, run, ending, KINDS, spec, inFrame };
+  // the facts as you sent them, each marked right, wrong or unknown, for the replay (rec 151)
+  function rebuild(sp) { if (!sp || !sp.cul || !sp.picks) return null; const p = sp.picks, f = {}; ROWS.forEach(([r, lab, V]) => { const v = p[r]; f[r] = { v: v || null, ok: v ? v === sp.cul[r] : null, label: v ? V[v] : lab + ' unknown' }; }); f.hex = f.col.v ? COLS[f.col.v] : null; f.took = (KINDS[sp.k] || KINDS[0]).where; return f; }
+  return { fits, run, ending, KINDS, spec, inFrame, rebuild };
 }
 
 // cold cases: open investigations wait for a call back from someone you left a card with

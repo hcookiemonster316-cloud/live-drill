@@ -163,6 +163,24 @@ const PAINT = {
     for (const x of [210, 270]) { g.fillStyle = '#efe4cf'; g.beginPath(); g.ellipse(x, 140, 11, 8, 0, 0, 7); g.fill(); disc(g, '#1a0f06', x + (x < 240 ? 4 : -4), 141, 6); disc(g, '#f8fafc', x + (x < 240 ? 5 : -3), 139, 1.6); } // eyes slid sideways: the whites show
     line(g, '#5a3a1e', 2, [[198, 126], [222, 130]]); line(g, '#5a3a1e', 2, [[282, 126], [258, 130]]); // brows pulled in
     light(g, 110, 40); },
+  mdt(g, r) { surf(g, 'table', r); // the car's laptop, a plate query on the screen
+    R(g, '#0b0e14', 96, 34, 288, 196); R(g, '#0e1a33', 106, 44, 268, 168); R(g, '#3d8bff', 106, 44, 268, 18);
+    g.font = '800 11px "Meridian",sans-serif'; g.fillStyle = '#e6edf7'; g.fillText('PLATE QUERY', 114, 57);
+    const rows = [['PLATE', 'KTR 4471'], ['STATUS', 'VALID'], ['OWNER', 'ON FILE'], ['WANTS', 'NONE']]; g.font = '700 12px "Meridian Text",monospace';
+    rows.forEach(([a, b], k) => { g.fillStyle = '#9db0c3'; g.fillText(a, 120, 92 + k * 26); g.fillStyle = k === 3 ? '#d4a537' : '#e6edf7'; g.fillText(b, 220, 92 + k * 26); });
+    glow(g, 240, 128, 200, '120,170,255', .22); light(g, 240, 120, '150,190,255'); },
+  license(g, r) { surf(g, 'paint', r); // a license held up in the flashlight
+    g.save(); g.translate(240, 136); g.rotate(-.06); R(g, '#e8e2d0', -120, -74, 240, 148); R(g, '#3d8bff', -120, -74, 240, 24);
+    g.font = '800 11px "Meridian",sans-serif'; g.fillStyle = '#f8fafc'; g.fillText('DRIVER LICENSE', -108, -57);
+    R(g, '#9aa5b4', -108, -38, 70, 88); disc(g, '#6b5444', -73, -6, 18); R(g, '#6b5444', -96, 16, 46, 34); // the photo
+    g.fillStyle = '#334155'; for (let k = 0; k < 5; k++) R(g, '#334155', -26, -32 + k * 16, 100 + (k * 23) % 34, 5);
+    R(g, '#d4a537', 70, 30, 34, 26); g.restore(); // the seal
+    g.globalCompositeOperation = 'lighter'; glow(g, 260, 120, 160, '254,243,199', .25); g.globalCompositeOperation = 'source-over'; light(g, 260, 120, '254,243,199'); },
+  report(g, r) { surf(g, 'table', r); // the report on a clipboard, being written
+    R(g, '#5a4632', 140, 14, 200, 250); R(g, '#9ca3af', 206, 8, 68, 18); R(g, '#f4f1ea', 152, 34, 176, 222);
+    g.font = '800 10px "Meridian",sans-serif'; g.fillStyle = '#1e293b'; g.fillText('INCIDENT REPORT', 164, 52);
+    scrib(g, r, 164, 76, 150, 12, '#334155'); R(g, '#1e293b', 300, 200, 6, 40); poly(g, '#d4a537', [[300, 240], [306, 240], [303, 248]]); // the pen, mid-line
+    light(g, 300, 60); },
   light(g, r) { surf(g, 'asphalt', r); // a flashlight dropped on the ground, still on
     g.save(); g.translate(180, 170); g.rotate(-.25); R(g, '#1f2937', -60, -12, 110, 24); R(g, '#374151', 40, -16, 26, 32); R(g, '#fef3c7', 64, -12, 4, 24); g.restore();
     g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(254,243,199,.22)'; g.beginPath(); g.moveTo(240, 150); g.lineTo(480, 40); g.lineTo(480, 200); g.closePath(); g.fill(); glow(g, 330, 130, 110, '254,243,199', .25); g.globalCompositeOperation = 'source-over';

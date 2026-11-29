@@ -77,7 +77,8 @@ export function installPartners(H) {
     if (!pending || performance.now() < pending.at || !H.free()) return;
     const { k, id } = pending, s = st(k); pending = null; if (s.stage >= 3) return;
     const sc = CASES[k][s.stage](id); s.last = shiftNo; H.saveS();
-    H.dialogue(sc.lines, () => { s.stage++; H.saveS(); if (sc.twist) setTimeout(() => H.twist(sc.twist()), 400); }, { kicker: k === 'castillo' ? 'SGT. CASTILLO' : k === 'walsh' ? 'BERNIE WALSH' : 'THEO PARK' });
+    const fin = () => { s.stage++; H.saveS(); if (sc.twist) setTimeout(() => H.twist(sc.twist()), 400); }, talk = (n) => { const rest = sc.lines.slice(n || 0); if (rest.length) H.dialogue(rest, fin, { kicker: k === 'castillo' ? 'SGT. CASTILLO' : k === 'walsh' ? 'BERNIE WALSH' : 'THEO PARK' }); else fin(); };
+    if (H.rideScene) H.rideScene({ who: id, key: 'ride:' + k + s.stage, lines: sc.lines }, talk); else talk(0); // it opens in the cruiser (rec 174)
   }
   // a shift's opening line for a partner whose story has turned (null: use their usual lines)
   function startLine(k) { const s = S.pcase[k], a = s && s.out && AFTER[k] && AFTER[k][s.out]; return a ? a[(Math.random() * a.length) | 0] : null; }

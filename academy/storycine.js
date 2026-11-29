@@ -157,7 +157,9 @@ export function installStoryCine(X) {
   function closeUp(g, st, s, t, push, side, o) { g.drawImage(st.bg, 0, 0); if (!s) return; const sc = 6.6 + (still() ? 0 : push) * t, em = (o && o.em) || '', jx = em === 'anger' && !still() ? Math.sin(t * 38) * 1.4 * Math.max(0, 1 - t / 1.2) : 0, sy = em === 'grief' ? Math.min(1, t / 1.5) * .9 : em === 'joy' && !still() ? -Math.abs(Math.sin(t * 7)) * .5 * Math.max(0, 1 - t / 1.4) : 0, x = (side < 0 ? 170 : 310) + jx * sc; { const aw = o && o.away && t > o.away[0] && t < o.away[1]; if (aw) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); } g.drawImage(s, x - 24 * sc, 46 - 9 * sc - ((o && o.bob) || 0) * sc + sy * sc, 48 * sc, 64 * sc); if (aw) g.restore(); } /* looks away on an evasive line (rec 180) */
     if (o && o.ots) { const k = 9.4, ox = side < 0 ? 446 : 34; g.drawImage(o.ots, ox - (o.ots.width / 2) * k, 70 - 6 * k, o.ots.width * k, o.ots.height * k); }
     const gr = g.createLinearGradient(0, H - 80, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, H - 80, W, 80); }
-  function wide(g, st, t, z0, z1, cast, flick) { const z = still() ? z1 : z0 + (z1 - z0) * ease(Math.min(1, t)); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(st.c, 0, 0);
+  // the set softened behind the people while they talk (rec 169): the walls blurred, the floor they stand on sharp; made once per set
+  const softOf = (st) => { if (st.cSoft) return st.cSoft; const [c, g] = C(W, H); g.drawImage(st.c, 0, 0); try { g.filter = 'blur(2px)'; } catch (e) {} g.save(); g.beginPath(); g.rect(0, 0, W, st.fl - 6); g.clip(); g.drawImage(st.c, 0, 0); g.restore(); g.filter = 'none'; return (st.cSoft = c); };
+  function wide(g, st, t, z0, z1, cast, flick, soft) { const z = still() ? z1 : z0 + (z1 - z0) * ease(Math.min(1, t)); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(soft ? softOf(st) : st.c, 0, 0);
     const idle = !still(); cast.forEach(([s, x, sc], i) => stand(g, s, x, st.fl + 20, sc, st.L, idle ? Math.max(0, Math.sin(t * 1.7 + i * 2.3)) * .5 * sc : 0, idle ? Math.sin(t * .45 + i * 4.1) * .8 * sc : 0)); /* breathing and a weight shift, each on their own rhythm (rec 147) */ if (flick) { g.globalAlpha = flick; g.drawImage(st.light, 0, 0); g.globalAlpha = 1; } g.restore(); }
   // the thing a line names, held on while the line goes on: a hard cut, then a slow push in, the exposure settling
   function insertShot(g, pic, t) { const u = Math.min(1, t / 5), z = 1.02 + .07 * ease(u); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2 + Math.sin(t * .6) * 3, -H / 2); g.drawImage(pic, 0, 0); g.restore();
@@ -183,26 +185,32 @@ export function installStoryCine(X) {
     if (live || mode() === 'off') { done && done(false); return; }
     const el = document.createElement('div'); el.className = 'brief sc';
     el.innerHTML = '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div><div class="scTitle"><small></small><b></b><span></span></div><div class="scCard"><small></small><b></b><span></span></div><div class="scStamp"></div><div class="bfCap"><b></b><p></p></div><button type="button" class="bfSkip">Skip ›</button>';
-    { const tot = cut.reduce((a, s) => a + (s.d || 0), 0); el.classList.add(tot < 8 ? 'w1' : tot < 25 ? 'w2' : 'w3'); } // letterbox by weight: thin bars for a beat, full for a cinematic (rec 170)
+    { const tot = cut.reduce((a, s) => a + (s.d || 0), 0); el.classList.add(tot < 8 ? 'w1' : tot < 25 ? 'w2' : 'w3'); }
+    const wasCine = document.body.classList.contains('cine'); if (cut[0] && cut[0].live) { el.classList.add('live', 'pre'); document.body.classList.add('cine'); setTimeout(() => el.classList.remove('pre'), 90); } // the HUD steps back for the live shot // opens on the live street, then the bars slide in (rec 173) // letterbox by weight: thin bars for a beat, full for a cinematic (rec 170)
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
     const cv = el.querySelector('.bfCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     const cap = el.querySelector('.bfCap'), capB = cap.querySelector('b'), capP = cap.querySelector('p'), tl = el.querySelector('.scTitle'), cd = el.querySelector('.scCard'), sp = el.querySelector('.scStamp');
     const stop = X.cue(mood); X.lock(true);
     let i = -1, t0 = 0, raf = 0, typed = 0, line = '';
-    const end = (natural) => { if (!live) return; live = null; if (natural === true && X.ended) setTimeout(() => X.ended(key), 700); /* end on the next action (rec 135) */ if (natural !== true && X.toast) { const key1 = cut.slice(Math.max(0, i)).map((s) => s.cap).filter((c) => c && c[1]).sort((a, b) => b[1].length - a[1].length)[0]; if (key1) X.toast('🎬 ' + (key1[0] ? key1[0] + ': ' : '') + '"' + (key1[1].length > 110 ? key1[1].slice(0, key1[1].lastIndexOf(' ', 106)) + '...' : key1[1]) + '"'); } /* skip that keeps the meaning (rec 172): the line that mattered most, on the way out */ if (X.hush) X.hush(false); cancelAnimationFrame(raf); removeEventListener('keydown', key2); try { stop(natural === true); } catch (e) {} S.cutSeen = S.cutSeen || {}; S.cutSeen[key] = 1; { const t0 = cut.find((s) => s.title) || cut.find((s) => s.cap && s.cap[1]); if (t0 && key) { S.cutT = S.cutT || {}; S.cutT[key] = [Date.now(), (t0.title ? t0.title[1] : t0.cap[1]).slice(0, 70)]; const ks = Object.keys(S.cutT); if (ks.length > 120) delete S.cutT[ks[0]]; } } /* the scene album (rec 194) */ X.save(); el.classList.add('out'); X.lock(false); setTimeout(() => { el.remove(); done && done(true); }, 650); };
-    const next = () => { i++; if (i >= cut.length) return end(true); const s = cut[i]; t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.classList.toggle('think', !!s.think); cap.hidden = !s.cap;
-      if (s.title) { tl.querySelector('small').textContent = s.title[0]; tl.querySelector('b').textContent = s.title[1]; tl.querySelector('span').textContent = s.title[2] || ''; tl.classList.remove('in'); void tl.offsetWidth; tl.classList.add('in'); setTimeout(() => live && X.thud('open'), 380); } else if (s.keepTitle !== true) tl.classList.remove('in');
-      if (X.hush) X.hush(!!(s.cap && /\b(dead|died|gone|confess|arrest(ed)?|it was (him|her|you)|lied|the truth|warrant)\b/i.test(s.cap[1] || ''))); // silence before the hit (rec 164)
+    const end = (natural) => { if (!live) return; live = null; if (natural === true && X.ended) setTimeout(() => X.ended(key), 700); /* end on the next action (rec 135) */ if (natural !== true && X.toast) { const key1 = cut.slice(Math.max(0, i)).map((s) => s.cap).filter((c) => c && c[1]).sort((a, b) => b[1].length - a[1].length)[0]; if (key1) X.toast('🎬 ' + (key1[0] ? key1[0] + ': ' : '') + '"' + (key1[1].length > 110 ? key1[1].slice(0, key1[1].lastIndexOf(' ', 106)) + '...' : key1[1]) + '"'); } /* skip that keeps the meaning (rec 172): the line that mattered most, on the way out */ if (X.hush) X.hush(false); cancelAnimationFrame(raf); removeEventListener('keydown', key2); try { stop(natural === true); } catch (e) {} S.cutSeen = S.cutSeen || {}; S.cutSeen[key] = 1; { const t0 = cut.find((s) => s.title) || cut.find((s) => s.cap && s.cap[1]); if (t0 && key) { S.cutT = S.cutT || {}; S.cutT[key] = [Date.now(), (t0.title ? t0.title[1] : t0.cap[1]).slice(0, 70)]; const ks = Object.keys(S.cutT); if (ks.length > 120) delete S.cutT[ks[0]]; } } /* the scene album (rec 194) */ X.save(); el.classList.add('out'); X.lock(false); if (!wasCine) document.body.classList.remove('cine'); setTimeout(() => { el.remove(); done && done(true); }, 650); };
+    const next = () => { i++; if (i >= cut.length) return end(true); const s = cut[i]; el.classList.toggle('live', !!s.live); t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.classList.toggle('think', !!s.think); cap.hidden = !s.cap;
+      if (s.title) { tl.querySelector('small').textContent = s.title[0]; tl.querySelector('b').textContent = s.title[1]; tl.querySelector('span').textContent = s.title[2] || ''; tl.classList.remove('in'); void tl.offsetWidth; tl.classList.add('in'); if (!s._heard) setTimeout(() => live && X.thud('open'), 380); } else if (s.keepTitle !== true) tl.classList.remove('in');
+      if (X.hush) X.hush(!!(s.cap && HUSH.test(s.cap[1] || ''))); // silence before the hit (rec 164)
       if (s.card) { cd.querySelector('small').textContent = s.card[0]; cd.querySelector('b').textContent = s.card[1]; cd.querySelector('span').textContent = s.card[2] || ''; cd.classList.add('in'); } else cd.classList.remove('in');
-      if (s.stamp) setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.add('in'); X.thud('good'); }, (s.stampAt || 1.2) * 1000);
+      if (s.stamp) { setTimeout(() => { if (live) X.thud('good'); }, Math.max(0, (s.stampAt || 1.2) - .3) * 1000); setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.add('in'); }, (s.stampAt || 1.2) * 1000); } // the thud lands just before the stamp (rec 193)
       try { s.go && s.go(); } catch (e) {} };
     const loop = (now) => { if (!live) return; const s = cut[i], t = (now - t0) / 1000; s.draw(g, t);
       const want = Math.min(line.length, Math.floor(Math.max(0, t - (s.capAt || .3)) * 38)); if (want !== typed) { typed = want; capP.textContent = line.slice(0, typed); }
-      if (t >= s.d || (typed && typed === line.length && /(—|--)$/.test(line) && t >= (s.capAt || .3) + line.length / 38 + .12)) next(); raf = requestAnimationFrame(loop); }; // a cut-off line hands straight to the next speaker (rec 157)
+      const nx = cut[i + 1]; if (nx && !s._pre && t >= s.d - .3) { s._pre = 1; if (nx.title) { nx._heard = 1; X.thud('open'); } const fx = nx.cap && SFX_OF(nx.cap[1]); if (fx && X.sfx) X.sfx(fx); } // sound before picture: the next shot's sound, 0.3 s early (rec 193)
+      let due = t >= s.d || (typed && typed === line.length && /(—|--)$/.test(line) && t >= (s.capAt || .3) + line.length / 38 + .12);
+      if (due && nx && (nx.title || nx.stamp || (nx.cap && HUSH.test(nx.cap[1] || ''))) && stop.untilBeat) { if (s._hold == null) { const ub = stop.untilBeat(); s._hold = ub && ub[0] > 0 && ub[0] <= ub[1] / 2 ? t + ub[0] : 0; } if (s._hold && t < s._hold) due = false; } // a reveal lands on the beat: wait up to half a beat (rec 192)
+      if (due) next(); raf = requestAnimationFrame(loop); }; // a cut-off line hands straight to the next speaker (rec 157)
     const key2 = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); end(); } };
     el.querySelector('.bfSkip').onclick = (e) => { e.stopPropagation(); if (globalThis.__ptLog) globalThis.__ptLog('skip', key || 'story scene'); end(); }; addEventListener('keydown', key2);
     live = { end }; next(); raf = requestAnimationFrame(loop);
   }
+  const HUSH = /\b(dead|died|gone|confess|arrest(ed)?|it was (him|her|you)|lied|the truth|warrant)\b/i;
+  const SFX_OF = (l) => (/\b(siren|sirens)\b/i.test(l || '') ? 'siren' : /\b(crash(ed)?|slams? into|smash(ed)?|collid)/i.test(l || '') ? 'crash' : /\b(door slams|slams the door|kicks? (the|a) door)\b/i.test(l || '') ? 'door' : null);
   const ok = (l) => l && typeof l[1] === 'string' && l[0] !== 'choice' && l[0] !== 'q' && l[0] !== 'gate' && !/^\(over the radio\)/.test(l[1]);
   const isPerson = (id) => id && id !== 'narr' && !String(id).startsWith('v_');
   // the first line of a scene, shown in the scene and then left out of the conversation that follows
@@ -277,7 +285,7 @@ export function installStoryCine(X) {
     if (ts) stand(g, ts, tx || 318, sv.fl + 20, 1.6); if (ms) stand(g, ms, -40 + 190 * k, sv.fl + 20, 1.6); g.globalAlpha = .2 + .1 * Math.sin(t * 2); g.drawImage(sv.light, 0, 0); g.globalAlpha = 1; g.restore(); };
   // narration over the set; if it names a thing, the camera finds the thing
   function narrShot(sv, people, line, seen, after) { const d = fit(line), k = thingIn(line), pic = k && !seen[k] ? insert(k, line) : null; if (pic) seen[k] = 1; const cutAt = pic ? Math.min(2, d * .35) : 99;
-    return { d: pic ? d + 1 : d, cap: ['', line], draw: (g, t) => { if (t >= cutAt) { insertShot(g, pic, t - cutAt); return; } wide(g, sv, 1 + t / 9, 1.1, 1.18, people, .3); if (after) after(g, t); } }; }
+    return { d: pic ? d + 1 : d, cap: ['', line], draw: (g, t) => { if (t >= cutAt) { insertShot(g, pic, t - cutAt); return; } wide(g, sv, 1 + t / 9, 1.1, 1.18, people, .3, true); if (after) after(g, t); } }; }
   // the listener's face, no words: how it landed (held after the lines that hit hardest)
   const reactShot = (sv, a, side, after) => ({ d: 1.4, draw: (g, t) => { closeUp(g, sv, a.rest, t, .04, side, { bob: a.me && !still() && t > .35 && t < .95 ? -Math.sin((t - .35) / .6 * Math.PI) * .6 : Math.sin(t * 1.6) * .15 }); if (after) after(g, t); } }); // the cadet nods: heard you (rec 183)
   const hits = (l) => /[?!]|\b(sorry|never|gone|promise|why|trust|lied?|lying)\b/i.test(l || '');
@@ -312,12 +320,16 @@ export function installStoryCine(X) {
   // the line): opening = the place, the cadet walking in, the case's name, then the person's first line on their face
   // (left out of the talk that follows); closing = the two of them, the cadet's own thought, the person's face as the
   // hearts rise (no words: they just said them), then CLOSED.
+  // the opening shot is the street you're standing on (rec 173): the world keeps drawing under the bars, nothing new to
+  // paint; only outdoors, and only when you are out there (a scene indoors still cuts to its set)
+  const liveHere = (at) => !!X.inside && !X.inside() && /^(street|plaza|marina|yard)$/.test(kindOf(at));
+  const liveShot = (at) => ({ d: 2.6, live: 1, cap: ['', (at || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .5, draw: (g) => g.clearRect(0, 0, W, H) });
   function side(phase, o, done) {
     const key = (phase === 'open' ? 'so:' : 'sc:') + o.id; if ((S.cutSeen || {})[key]) { done(false); return; }
     const sv = set(kindOf(o.at), o.at || 'side' + o.id, null), me = cast('@you', 1), them = o.who ? cast(o.who, 7) : null;
-    const cut = [];
+    const cut = [], here = liveHere(o.at);
     if (phase === 'open') {
-      cut.push({ d: 3.4, cap: ['', (o.at || o.district || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .5, draw: (g, t) => wide(g, sv, t / 3.4, 1.18, 1.06, them ? [[them.rest, 318, 1.6]] : [], .2 + .1 * Math.sin(t * 2.2)) },
+      cut.push(here ? liveShot(o.at || o.district) : { d: 3.4, cap: ['', (o.at || o.district || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .5, draw: (g, t) => wide(g, sv, t / 3.4, 1.18, 1.06, them ? [[them.rest, 318, 1.6]] : [], .2 + .1 * Math.sin(t * 2.2)) },
         { d: 4.2, card: ['Side case \u00b7 ' + (o.district || ''), o.title, o.blurb || ''], draw: (g, t) => walk(g, sv, t, 2.6, me, them, 1.06, 1.12, o.who ? gapX(o.who) : 318) });
       if (o.line && them) stage([[o.who, o.line]], sv, me, them, false).forEach((x) => cut.push(x));
     } else {
@@ -330,14 +342,76 @@ export function installStoryCine(X) {
   }
   // a call's wrap-up (owner's call, 2026-11-28: no zoom-and-tint that repeats the ending): the place, you and the
   // person you came for, warm if it went well and cold if it didn't; then the cadet's own line, then the stamp
+  // what happened, as your BOLO tells it (rec 151): grainy footage of the place, a figure made from the facts you sent
+  function rebuildShot(sv, f) { const dir = f.dir.v === 'west' ? -1 : 1, wrongs = ['top', 'col', 'hat', 'bag', 'dir'].filter((r) => f[r].ok === false);
+    const say = ['top', 'col', 'hat', 'bag', 'dir'].map((r) => f[r].v ? f[r].label + (f[r].ok === false ? ' (wrong)' : '') : null).filter(Boolean);
+    const part = (r, g, t, fn) => { const st = f[r].ok; if (st === false) { if (Math.floor(t * 14) % 3 === 0) return; g.save(); g.translate(Math.sin(t * 53) * 4, 0); fn(st); g.restore(); return; } fn(st); };
+    return { d: 4.6, cap: ['', 'What happened, from what you sent: ' + (say.length ? say.join(', ') : 'nothing') + '.'], capAt: .6, draw: (g, t) => {
+      g.drawImage(sv.c, 0, 0); g.fillStyle = 'rgba(8,14,10,.55)'; g.fillRect(0, 0, W, H); // the place, as a security camera sees it
+      const u = Math.min(1, t / 4.4), x = W / 2 - dir * 90 + dir * 180 * u, y = sv.fl + 14, step = Math.sin(t * 9) * 4, gray = '#4b5563', col = (st) => (st === null || !f.hex ? gray : f.hex);
+      g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, y + 2, 16, 4, 0, 0, 7); g.fill();
+      R(g, '#1f2937', x - 8 + step * .5, y - 34, 7, 34); R(g, '#1f2937', x + 1 - step * .5, y - 34, 7, 34); // legs, walking
+      part('bag', g, t, (st) => { if (!f.bag.v || f.bag.v === 'none') return; g.fillStyle = st === null ? gray : '#3f3f46'; if (f.bag.v === 'pack') g.fillRect(x - dir * 18 - 6, y - 70, 12, 24); else { g.fillRect(x + dir * 10, y - 44, 10, 12); g.fillRect(x - 2, y - 72, 2, 30); } });
+      part('col', g, t, (st) => { g.fillStyle = col(st); g.fillRect(x - 12, y - 74, 24, 42); if (f.top.v === 'tee') { g.fillStyle = '#a77b58'; g.fillRect(x - 16, y - 64, 4, 22); g.fillRect(x + 12, y - 64, 4, 22); } else { g.fillStyle = col(st); g.fillRect(x - 16, y - 72, 4, 32); g.fillRect(x + 12, y - 72, 4, 32); } });
+      part('top', g, t, (st) => { if (f.top.v === 'hoodie') { g.fillStyle = st === null ? gray : (f.hex || gray); g.beginPath(); g.arc(x, y - 84, 12, Math.PI, 0); g.fill(); } else if (f.top.v === 'jacket') { g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 74); g.lineTo(x, y - 32); g.stroke(); } });
+      g.fillStyle = '#8a6a50'; g.beginPath(); g.arc(x, y - 84, 9, 0, 7); g.fill(); // the head: never shown in detail, nobody's face
+      part('hat', g, t, (st) => { if (!f.hat.v || f.hat.v === 'none') return; g.fillStyle = st === null ? gray : '#111827'; if (f.hat.v === 'cap') { g.fillRect(x - 9, y - 95, 18, 6); g.fillRect(x + dir * 6, y - 91, dir * 10, 3); } else g.fillRect(x - 10, y - 97, 20, 9); });
+      if (f.dir.ok === false && Math.floor(t * 6) % 2) { g.fillStyle = 'rgba(194,85,96,.35)'; g.fillRect(0, 0, W, H); } // the wrong way: the whole frame stutters
+      for (let yy = 0; yy < H; yy += 3) R(g, 'rgba(0,0,0,.18)', 0, yy, W, 1); // scan lines
+      g.font = '700 10px "Meridian Text",monospace'; g.fillStyle = wrongs.length ? '#c25560' : '#c9d2dc'; g.fillText((wrongs.length ? 'RECONSTRUCTION · ' + wrongs.length + ' DETAIL' + (wrongs.length > 1 ? 'S' : '') + ' WRONG' : 'RECONSTRUCTION'), 14, 22); g.fillStyle = '#c9d2dc'; g.fillText('CAM 2 · ' + X.hour(), W - 120, 22);
+    } }; }
+  const PROC = /\b(speed(ing|er)?|ran (a|the) (red|stop)|red light|stop sign|swerv|reckless|traffic stop|expired tag|no tag|plate|headlight out|taillight|tinted|DUI|drunk driv)/i;
   function callEnd(o, done) {
     { const sh = X.shiftNo ? X.shiftNo() : 0, B = S.cutBud && S.cutBud.sh === sh ? S.cutBud : (S.cutBud = { sh, s: 0 }); if (B.s > ((S.calls || 0) < 4 ? 20 : 75)) { done && done(false); return; } B.s += 9; } // a scene budget per shift: call endings stop once the shift has had its share (recs 137, 199; story scenes always play)
     const sv = set(kindOf(o.at), o.at || 'call', null), me = cast(o.home ? '@you:off' : '@you', 1), them = o.who ? cast(o.who, 7) : null, col = o.good ? '253,186,116' : '96,140,220';
-    const cut = [{ d: 3, cap: ['', (o.at || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .4, draw: (g, t) => { wide(g, sv, t / 3, 1.04, 1.12, them ? [[me.rest, 150, 1.6], [them.rest, 318, 1.6]] : [[me.rest, 200, 1.6]], .26); grade(g, col, Math.min(.14, t * .06)); } }];
+    const cut = [liveHere(o.at) ? liveShot(o.at) : { d: 3, cap: ['', (o.at || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .4, draw: (g, t) => { wide(g, sv, t / 3, 1.04, 1.12, them ? [[me.rest, 150, 1.6], [them.rest, 318, 1.6]] : [[me.rest, 200, 1.6]], .26); grade(g, col, Math.min(.14, t * .06)); } }];
+    if (o.rebuild) cut.push(rebuildShot(sv, o.rebuild));
+    else if (PROC.test(o.title || '')) [['mdt', '1 \u00b7 Run the plate'], ['license', '2 \u00b7 Check the license'], ['report', '3 \u00b7 Write it up']].forEach(([k, txt]) => { const pic = insert(k); if (pic) cut.push({ d: 1.4, cap: ['Procedure', txt], capAt: .05, draw: (g, t) => insertShot(g, pic, t + .4) }); }); // the routine, in order (rec 185)
     if (o.mine) { const th = thinkShot(sv, me, o.mine), d0 = th.draw; th.draw = (g, t) => { d0(g, t); grade(g, col, .06); }; cut.push(th); } // what you think of how it went
     cut.push({ d: 3.2, title: [o.good ? 'Cleared' : 'On record', o.title || '', ''], stamp: o.stamp && o.stamp[0], stampAt: .9, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, col, .1); } });
     run(o.key, o.mood || 'resolve', cut, () => done());
   }
+
+  // ---------- the car is a set (rec 174) ----------
+  // the cruiser seen through its own windshield: you at the wheel, your partner beside you, the rear window behind
+  // you with the street sliding away; in front, the dash glow, the laptop and (in the rain) the wipers. Painted once per
+  // weather; per frame only the streetlights that slide past and the wipers move.
+  let CAR = null;
+  function carSet(wet) { const key = wet ? 'w' : 'd'; if (CAR && CAR.key === key) return CAR;
+    const [c, g] = C(W, H), fl = 214, L = { x: 150, y: 200, r: 200, col: '120,220,200', a: .26 };
+    R(g, '#07090e', 0, 0, W, H); R(g, '#141820', 0, 0, W, 40); // the roof liner
+    { const gr = g.createLinearGradient(0, 52, 0, 122); gr.addColorStop(0, '#0a1426'); gr.addColorStop(1, '#1c2436'); g.fillStyle = gr; g.fillRect(104, 52, 272, 70); } // the rear window, the street behind
+    for (let x = 108; x < 372; x += 16) R(g, '#0d1220', x, 92 - ((x * 7) % 22), 12, 30 + ((x * 7) % 22)); // rooftops through the glass
+    R(g, '#2a2f3a', 236, 52, 8, 70); // the cage between the seats and the back
+    for (let x = 108; x < 372; x += 9) R(g, 'rgba(120,130,150,.25)', x, 52, 1, 70);
+    const seat = (x) => { R(g, '#1b1f27', x - 46, 112, 92, 100); R(g, '#232833', x - 40, 104, 80, 14); R(g, '#12151b', x - 46, 204, 92, 10); };
+    seat(170); seat(310);
+    const [lc, lg] = C(W, H); glow(lg, 150, 214, 200, '120,220,200', .3); glow(lg, 240, 230, 140, '150,190,255', .28); // the dash and the laptop
+    g.drawImage(lc, 0, 0);
+    const [bc, bgx] = C(W, H); try { bgx.filter = 'blur(3px)'; } catch (e) {} bgx.drawImage(c, 60, 30, W * .7, H * .7, 0, 0, W, H); bgx.filter = 'none'; bgx.fillStyle = 'rgba(4,6,12,.5)'; bgx.fillRect(0, 0, W, H); glow(bgx, 60, 240, 300, '120,220,200', .2);
+    const [fc, fg] = C(W, H); // in front of you: the dash, the laptop, the pillars, the top of the windshield
+    { const gr = fg.createLinearGradient(0, 196, 0, H); gr.addColorStop(0, '#1d222c'); gr.addColorStop(1, '#090b10'); fg.fillStyle = gr; fg.beginPath(); fg.moveTo(0, 206); fg.quadraticCurveTo(240, 184, W, 206); fg.lineTo(W, H); fg.lineTo(0, H); fg.closePath(); fg.fill(); }
+    R(fg, '#0c1016', 110, 214, 86, 30); for (let k = 0; k < 3; k++) { fg.strokeStyle = 'rgba(120,220,200,.8)'; fg.lineWidth = 2; fg.beginPath(); fg.arc(128 + k * 26, 230, 9, Math.PI, Math.PI * 2); fg.stroke(); } // the gauges
+    R(fg, '#10141c', 214, 176, 56, 40); R(fg, '#9cc3ff', 218, 180, 48, 30); R(fg, '#3d8bff', 218, 180, 48, 6); for (let k = 0; k < 4; k++) R(fg, 'rgba(18,40,90,.7)', 222, 190 + k * 5, 20 + (k * 9) % 22, 2); // the laptop on its mount: the call card glowing
+    poly(fg, '#06080c', [[0, 0], [70, 0], [26, 270], [0, 270]]); poly(fg, '#06080c', [[W, 0], [W - 70, 0], [W - 26, 270], [W, 270]]); R(fg, '#06080c', 0, 0, W, 22); // the pillars and the roof edge
+    if (wet) for (let n = 0; n < 160; n++) { const x = (n * 53) % W, y = (n * 97) % 200 + 20; fg.fillStyle = 'rgba(200,220,255,.18)'; fg.fillRect(x, y, 1.5, 3 + (n % 4)); } // drops on the glass
+    return (CAR = { key, c, bg: bc, light: lc, fg: fc, L, fl, wet, car: true }); }
+  // the street sliding past: a warm sweep across the whole frame every few seconds, and the lights in the rear window
+  const passing = (g, t) => { if (still()) return; const p = (t * .42) % 1, x = -200 + p * 900; g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(x - 120, 0, x + 120, 0); gr.addColorStop(0, 'rgba(255,214,150,0)'); gr.addColorStop(.5, 'rgba(255,214,150,.09)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore(); };
+  function carWide(g, st, t, cast) { g.drawImage(st.c, 0, 0);
+    g.save(); g.beginPath(); g.rect(104, 52, 272, 70); g.clip(); for (let n = 0; n < 5; n++) { const u = ((t * .5 + n * .2) % 1), x = 120 + n * 52 + u * 30, y = 70 + u * 24, r = 2 + u * 5; g.fillStyle = 'rgba(255,214,150,' + (.7 * (1 - u)) + ')'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.restore(); // streetlights falling away behind you
+    const idle = !still(); cast.forEach(([s, x, sc], i) => stand(g, s, x, st.fl + 20, sc, st.L, idle ? Math.max(0, Math.sin(t * 1.7 + i * 2.3)) * .4 * sc + Math.abs(Math.sin(t * 9)) * .25 : 0, 0)); // the road under you
+    g.drawImage(st.fg, 0, 0);
+    if (st.wet && !still()) { const a = Math.sin(t * 2.6) * .9; for (const ox of [150, 330]) { g.save(); g.translate(ox, 262); g.rotate(a - .2); R(g, '#0a0c10', -3, -150, 5, 150); g.restore(); } } // the wipers
+    passing(g, t); }
+  // a quiet beat in the cruiser: the partner scene's opening lines, played in the car, then the talk goes on as usual
+  function ride(o, done) {
+    const key = o.key; if (key && (S.cutSeen || {})[key]) { done(false, 0); return; }
+    const sv = carSet(!!o.wet), me = cast('@you', 1), them = o.who ? cast(o.who, 7) : null, ls = openLines({ say: o.lines || [] });
+    if (!ls.length || !them) { done(false, 0); return; }
+    const cut = [{ d: 3.4, cap: ['', 'UNIT ' + (S.cs || '') + ' · ' + X.hour()], capAt: .5, draw: (g, t) => carWide(g, sv, t, [[me.rest, 170, 1.6], [them.rest, 310, 1.6]]) }];
+    const two = [[me.rest, 170, 1.6], [them.rest, 310, 1.6]]; stage(ls, sv, me, them, false, passing).forEach((x) => { if (x.cap && x.cap[0] === '') x.draw = (g, t) => carWide(g, sv, t + 3.4, two); cut.push(x); }); // narration stays in the car
+    run(key, o.mood || 'resolve', cut, (shown) => done(shown, ls.length)); }
   const _poses = (id) => ['rest'].concat(Object.keys(GP)).map((k) => (k === 'rest' ? body(id, 7) : body(id, 7, GP[k]))); // for the pose gallery test
-  return { _poses, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
+  return { _poses, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }
