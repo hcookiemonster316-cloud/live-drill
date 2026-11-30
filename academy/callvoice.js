@@ -126,7 +126,7 @@ export const MID_REPLY = {
 
 // wrapping up
 export const YOU_WRAP = {
-  case: ["Here's your case number, {n}. If anything else happens, call and give them this.", "I'm writing the case number on my card. Keep it somewhere you'll find it.", "This number is your report. Anybody follows up, they'll use it."],
+  case: ["Here's your case number, {n}. If anything else happens, call and give them this.", "I'm writing the case number on my card. Keep it somewhere you'll find it.", "So: the report goes in tonight, here's the number, and a detective may call this week.", "Here's what happens next. The report goes in today, and this number follows it."],
   resources: ["There's help for this beyond me. Here's a number that can do more than I can.", "I'm writing down a number for you. They can do more than I can.", "I want to connect you with someone who handles this every day. Here."],
   quick: ["You're all set, {n}. Call us if it starts again.", "That's it for now. Take care of yourself.", "Okay. I'm clearing. Call if you need us."]
 };
@@ -141,6 +141,11 @@ export const YOU_COVER = {
   skip: ["We're good. They can see us.", "No need to tie up the channel.", "We'll tell them when we clear."],
   wave: ["(over the radio) I'm good here. Go take the holding call.", "(over the radio) Clear to go, I've got this one.", "(over the radio) You can take the next one. I'm fine."]
 };
+
+// before the wrap, the person asks what happens now (recs 8, 35: victims need a forecast)
+export const ASK_NEXT = ["So what happens now?", "Is he coming back tonight?", "Do I need to do anything?", "Will somebody call me?", "So that's it? What now?"];
+// when an angry person cuts you off mid-line (rec 9): what they say over you
+export const CUT_IN = ["Let me finish. That's the thing.", "I know what you're going to say. Just listen.", "No. Listen. It's been three weeks."];
 
 // the last word: what they say as you leave, by mood and whether you read them right
 export const LAST_WORD = {
@@ -283,6 +288,7 @@ export function installCallVoice(H) {
   // the way you chose, said out loud, and what it got you with this person
   function way(k, c, cid, dflt) {
     const m = intentOf(c), mine = YOU_WAY[k][m] || YOU_WAY[k].none, early = (H.calls ? H.calls() : 99) < 12 && m !== 'none' && Math.random() < .6, out = [['@you', fill(early ? pick('ye_' + k, YOU_EARLY[k]) : pick('yw_' + k + m, mine), c)]];
+    if (k === 'talk' && m === 'angry' && cid && Math.random() < .35) { const y = out[0][1], cut = y.search(/[,.] /); if (cut > 8) { out[0][1] = y.slice(0, cut) + '\u2014'; out.push([cid, pick('cutin', CUT_IN)]); } } /* who cuts in characterizes them (Oxenfree); you can let it go */
     const R = (WAY_REPLY[k] || {})[m]; if (R) { const r = pick('wr_' + k + m, R), T = TYPE_SAY[(c.vc || {}).k], fit = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' }[m] === k; out.push(['narr', r[0]], [cid, T && m !== 'lying' && Math.random() < .75 ? pick('ts_' + c.vc.k + (fit ? 'g' : 'b'), fit ? T.good : T.bad) : r[1]]); } else if (dflt) out.push(...dflt);
     return out;
   }
@@ -313,5 +319,6 @@ export function installCallVoice(H) {
   function voice(c) { const k = c && c.vc && c.vc.k, R = CALLER_REACT[k]; if (!R) return null; return { p: [pick('crp_' + k, R.p)], r: [pick('crr_' + k, R.r)], a: [pick('cra_' + k, R.a)] }; }
   const argueBack = (c) => { const k = (c && c.vc && c.vc.k) || 'any'; return pick('ab_' + k, ARGUE_BACK[k] || ARGUE_BACK.any); };
   const pt = (pk, kind) => { const P = PT_SAY[pk] || PT_SAY.walsh; return pick('pt_' + pk + kind, P[kind] || P.read); };
-  return { voice, partnerVoice, say, way, wayAct, ending, lastWord, dressMid, dressWrap, callName, fill, intentOf, argueBack, pt };
+  const askNext = () => pick('asknext', ASK_NEXT);
+  return { voice, partnerVoice, say, way, wayAct, ending, lastWord, dressMid, dressWrap, callName, fill, intentOf, argueBack, pt, askNext };
 }

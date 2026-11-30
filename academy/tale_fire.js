@@ -81,7 +81,7 @@ export const CHAPTERS = [
       ['castillo', 'And Dot\'s coffee. Free things come with a memory attached. Somebody always remembers who took what.', { if: 'freeCoffee' }],
       ['castillo', 'Dot told the whole block you paid for a coffee she gave you. Cheapest reputation you\'ll ever buy.', { if: 'paidDot' }],
       ['castillo', 'Dot says you pushed her coffee back across the counter. She\'s offended. She also likes you now. Both can be true.', { if: 'declinedCoffee' }],
-      ['castillo', 'Learn Central and pass the District Final Call. Then we go to Eastside. Varga has offers out on Maple Court too.']], reward: { rp: 150, loot: 'u' } }
+      ['castillo', 'Learn Central. The final call\'s Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.']], reward: { rp: 150, loot: 'u' } }
   ] },
   { d: 1, title: 'Maple Court', sub: 'Eastside · Unit 2 · Roads, Weather and Crash Avoidance', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [

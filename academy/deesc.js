@@ -9,6 +9,25 @@ const ACT = {
   explain: 'Explain exactly what happens next', silence: 'Say nothing for a moment and just listen', calmdown: 'Tell them they need to calm down', command: 'Order them to lower their voice now', joke: 'Try a little humor to ease things up'
 };
 const RISKY = ['calmdown', 'command', 'joke', 'approach'];
+// what you actually say (natural-speech recs 10, 11, 68-70): the button is the words, the technique sits under it; the
+// lines every course warns against are written to sound reasonable in the moment
+const SAYS = {
+  space: ['(You step back.) "Take your time. I\'m right here."', '(You give them a few feet.) "Okay. I\'m not going anywhere."'],
+  approach: ['(You step in close.) "Let\'s just talk, you and me."', '(You close the distance.) "Hey. Talk to me."'],
+  calm: ['"Okay. Let\'s slow this down a little."', '"Alright. We\'ve got time. Nobody\'s rushing."'],
+  firm: ['"I need you to stay on the sidewalk. That\'s all I need."', '"One thing. Hands where I can see them. Then we talk."'],
+  name: ['"I\'m Officer {me}. What\'s your name?"', '"Hi. I\'m {me}. What do I call you?"'],
+  open: ['"Tell me what happened. From the start."', '"What\'s going on tonight?"'],
+  reflect: ['"You sound worn out. What happened tonight?"', '"That sounds scary. What happened next?"'],
+  options: ['"You can sit in the car or on the curb. Your call."', '"We can talk here, or over by the steps. You pick."'],
+  explain: ['"Here\'s what happens next. No surprises."', '"I\'m going to tell you every step before I do it."'],
+  silence: ['[Wait. Let them talk.]', '[Say nothing. Nod.]'],
+  calmdown: ['"Okay. Calm down and tell me what happened."', '"You need to calm down so we can sort this out."'],
+  command: ['"Lower your voice. Now."', '"Stop. Hands down. Now."'],
+  joke: ['"Well. This is a weird Tuesday."', '"Hey, at least it\'s not raining."']
+};
+const sayFor = (a) => { const L = SAYS[a]; if (!L) return null; return L[(Math.random() * L.length) | 0].replace(/\{me\}/g, (S0 && S0.lname) || 'Officer'); };
+let S0 = null;
 // what your sergeant says on the body cam review
 const NOTE = {
   space: ['Distance buys time. Time is your friend.', 'You gave ground when you didn\'t need to. Fine, but don\'t drift out of earshot.'],
@@ -71,7 +90,7 @@ export const ENCOUNTERS = [
     win: 'The neighbor turns out to be a college kid with no idea anyone sleeps days. They swap numbers. The bass goes off. Mr. Feld says it\'s the first time he\'s smiled this week.', lose: 'He slams his own door. The music keeps going. You\'ll be back here, and next time it will be worse.' }
 ];
 
-export function installDeesc(H) {
+export function installDeesc(H) { S0 = H.S;
   const S = H.S, esc = H.esc;
   let E = null, timer = 0, tick = 0;
   function eff(a, st) {
@@ -113,7 +132,7 @@ export function installDeesc(H) {
       '<div class="deMeter"><span>Tension</span><em><u style="width:' + st.T + '%;background:' + col(st.T) + '"></u></em><strong style="color:' + col(st.T) + '">' + (delta == null ? '' : delta > 0 ? '▲' : delta < 0 ? '▼' : '·') + '</strong></div>' +
       '<blockquote class="deLine">' + esc(line) + '</blockquote>' + (st.tell ? '<div class="deTell' + (st.watch ? ' watched' : '') + '" role="alert">' + (st.watch ? '<small>' + esc(st.watch) + ' is watching. Quietly: </small>' : '') + '<b>' + esc(st.tell[0]) + '</b><button type="button" id="deTellB">' + esc(st.tell[1]) + '</button><i><u></u></i></div>' : '') + '<div class="deTimer"><u id="deT"></u></div>' +
       '<div class="deVoice" role="radiogroup" aria-label="Your voice"><small>Your voice</small>' + [['calm', 'Calm'], ['firm', 'Firm'], ['loud', 'Loud']].map(([k, t]) => '<button type="button" role="radio" aria-checked="' + ((st.voice || 'calm') === k) + '" data-vo="' + k + '" class="' + ((st.voice || 'calm') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
-      '<div class="dlgOpts deOpts">' + opts.map((a, k) => '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</span></button>').join('') + '</div>' +
+      '<div class="dlgOpts deOpts">' + opts.map((a, k) => { const sl = a === 'key' ? null : sayFor(a); return '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(a === 'key' ? p.key[0] : sl || ACT[a]) + (sl ? '<small class="wlv">' + esc(ACT[a]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
       '<div class="qAct deAlt"><button type="button" class="ghost" id="deBack">Call for a cover unit</button><button type="button" class="ghost" id="deLeave">Give it time and step away</button></div></div>');
     document.querySelectorAll('.deOpts [data-k]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.k]));
     document.querySelectorAll('.deVoice [data-vo]').forEach((b) => b.onclick = () => { st.voice = b.dataset.vo; document.querySelectorAll('.deVoice [data-vo]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); if (H.beep) H.beep(st.voice === 'loud' ? 330 : st.voice === 'firm' ? 440 : 550, .05, 'triangle', .03); });

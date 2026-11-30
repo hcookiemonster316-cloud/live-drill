@@ -276,7 +276,7 @@ export function installStoryCine(X) {
   // the first line of a scene, shown in the scene and then left out of the conversation that follows
   // the lines a scene opens with, up to the first choice, question or line that depends on something (at most five):
   // played in the cutscene, then left out of the conversation that follows
-  const openLines = (st) => { const out = []; for (const l of st.say || []) { if (out.length >= 5 || !ok(l) || (l[2] && typeof l[2] === 'object') || !(l[0] === 'narr' || l[0] === '@think' || isPerson(l[0]))) break; out.push(l); } return out; };
+  const openLines = (st) => { const out = []; let wds = 0; for (const l of st.say || []) { if (out.length >= 5 || wds > 60 || !ok(l) || (l[2] && typeof l[2] === 'object') || !(l[0] === 'narr' || l[0] === '@think' || isPerson(l[0]))) break; out.push(l); wds += String(l[1] || '').split(/\s+/).length; } return out; }; /* long lines became two beats (natural-speech rec 33): the scene keeps the same length by counting words, not lines */
   const firstLine = (st) => { const l = (st.say || [])[0]; return ok(l) && (l[0] === 'narr' || isPerson(l[0])) ? l : null; };
 
   // a part of a chapter (about fifteen seconds): the place, the person, their first line
