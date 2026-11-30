@@ -120,6 +120,9 @@ export function installSpecial(H) {
     const s = st(), sp = SPECIAL[k], spots = H.places(3, sp.crowd ? 'hub' : 'spread');
     if (spots.length < 3) return;
     cur = s.cur = { id: k, no, did: H.did(), stops: spots.map((p, i) => ({ i, name: p.name, x: p.x, y: p.y, done: false })), right: 0, hub: spots.hub || null };
+    // a night that needs everyone (interaction rec 93, Destiny 2's public events): the other cadets on shift, or your
+    // classmates, each hold a post of their own; they check in on the radio, and the night's ending counts every post
+    { const names = (H.othersHere ? H.othersHere() : []).slice(0, 4).concat(['Pike', 'Navarro', 'Mbeki', 'Tremblay']).slice(0, 4), ps = H.places(7, 'spread').filter((p) => !spots.some((q) => q.name === p.name)).slice(0, 4); cur.posts = ps.map((p, i) => ({ who: names[i], name: p.name, x: p.x, y: p.y })); cur.postT = 25; }
     setTimeout(() => { if (!cur) return; H.radio('Dispatch', sp.radio); H.banner(sp.icon, sp.name, 'A special shift. Routine calls are on hold.'); setTimeout(() => H.whenFree(() => { const talk = (said) => { const b = said ? sp.brief.slice(1) : sp.brief; if (b.length) H.dialogue(b, null, { kicker: 'SPECIAL SHIFT · ' + sp.kick }); }; if (H.scene) H.scene(k, sp, talk); else talk(false); }), 2600); /* the night opens on a scene (storycine.js), then the brief */ }, 3200);
   }
   // the rules for the night
@@ -140,7 +143,9 @@ export function installSpecial(H) {
   }
   const dark = () => !!(active() && SPECIAL[cur.id].dark);
   // a stop plays when you reach it and the street is free
+  const POSTSAY = ['holding. Crowd\'s thick but moving.', 'all quiet here. Holding.', 'I could use a minute, then I\'m good. Holding.', 'had a lost kid, reunited with mom. Holding.', 'traffic\'s backing up, I\'m waving it through. Holding.'];
   function tick(dt, x, y) {
+    if (active() && cur.posts && cur.posts.length && (cur.postT -= dt) <= 0) { cur.postT = 45 + Math.random() * 30; const p = cur.posts[Math.floor(Math.random() * cur.posts.length)]; H.radio(p.who, p.who + ', post at ' + p.name + ', ' + POSTSAY[Math.floor(Math.random() * POSTSAY.length)]); }
     if (!active() || !H.free()) return; const now = performance.now(); if (now - lastStop < 1500) return;
     const o = cur.stops.find((q) => !q.done && Math.hypot(q.x - x, q.y - y) < 1.6); if (!o) return;
     lastStop = now + 1e9; play(o);
@@ -151,14 +156,14 @@ export function installSpecial(H) {
     const lines = S0.scene.concat([['choice', opts, S0.ask]]);
     H.dialogue(lines, (r) => {
       lastStop = performance.now();
-      o.done = true; cur.right += right ? 1 : 0; H.ord('sp' + o.i); H.award(right ? 60 : 20, sp.name.toLowerCase());
+      o.done = true; cur.right += right ? 1 : 0; if (cur.posts && cur.posts.length) { const p = cur.posts[o.i % cur.posts.length]; setTimeout(() => H.radio(p.who, right ? 'Saw that from my post. Nice. We\'re all still holding.' : 'Copy from my post. We\'ll cover the gap.'), 2200); } H.ord('sp' + o.i); H.award(right ? 60 : 20, sp.name.toLowerCase());
       H.saveS(); if (!active()) { H.lamps(false); setTimeout(finish, 900); }
     }, { kicker: 'SPECIAL SHIFT · ' + S0.title.toUpperCase(), onLeave: () => { lastStop = performance.now() + 8000; H.leave(); } }); // walking away leaves the stop open
   }
   function finish() {
     const s = st(), sp = SPECIAL[cur.id], r = cur.right, e = sp.end(r); s.done[cur.id] = Math.max(s.done[cur.id] || 0, r); s.seen[cur.id] = (s.seen[cur.id] || 0) + 1;
     H.award(120 + r * 30, 'special shift'); H.radio('Dispatch', 'All units, resuming normal dispatch.'); H.saveS();
-    H.twist({ title: e.title, text: e.text + ' (' + r + ' of 3 stops handled right.)' });
+    const np = (cur.posts || []).length; if (np) { H.award(np * 10, 'every post held'); H.stat && H.stat('sharedNights'); } H.twist({ title: e.title, text: e.text + ' (' + r + ' of 3 stops handled right' + (np ? '; ' + np + ' other posts held all night: ' + cur.posts.map((p) => p.who).join(', ') : '') + '.)' });
     s.cur = cur; // kept so a reload this shift doesn't start it again
   }
   // the stop markers
@@ -166,6 +171,7 @@ export function installSpecial(H) {
     if (!active()) return;
     for (const o of cur.stops) { if (o.done) continue; const [sx, sy] = H.iso(o.x, o.y); H.ring(sx, sy, '#38bdf8', now); H.bubble(sx, sy - 40, SPECIAL[cur.id].stops[o.i].icon, '#38bdf8', now);
       if (Math.hypot(o.x - H.px(), o.y - H.py()) < 9) H.label(sx, sy - 66, SPECIAL[cur.id].stops[o.i].title, '#ffffff'); }
+    for (const p of cur.posts || []) { if (Math.hypot(p.x - H.px(), p.y - H.py()) > 14) continue; const [sx, sy] = H.iso(p.x, p.y); H.label(sx, sy - 30, '🚓 ' + p.who + ' · post', '#93c5fd'); }
   }
   // the next stop, for the minimap and the guide arrow
   const next = (x, y) => active() ? cur.stops.filter((o) => !o.done).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0] : null;

@@ -70,6 +70,7 @@
   ],
   "deesc.js": [
    "t81",
+   "tposts",
    "tuof",
    "tvoiceladder"
   ],
@@ -308,6 +309,7 @@
    "tways"
   ],
   "special.js": [
+   "tposts",
    "tspecial"
   ],
   "spend.js": [
