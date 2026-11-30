@@ -26,7 +26,7 @@ export function installSchedBook(H) {
   // every 2 s: the regulars close to you are seen, at this hour, at their spot
   function tick(dt, force) { t -= dt; if (t > 0 && !force) return 0; t = 2; if (H.inside() || !H.W()) return 0; const P = H.P(), slot = slotOf(H.hour()), got = [];
     H.regs().forEach((r) => { if (!r.n || !r.n.name || !r.lot) return; if (Math.hypot(r.x - P.x, r.y - P.y) > 9) return; if (note(r.n, slot, r.lot.name || r.lot.kind, true)) got.push(r.n.name); });
-    if (got.length && !force) H.toast('📒 Noted: ' + (got.length === 1 ? got[0] : got.slice(0, 2).join(' and ') + (got.length > 2 ? ' and ' + (got.length - 2) + ' more' : '')) + ', ' + SLOTS[slot].toLowerCase() + '.'); return got.length; }
+    if (got.length && !force && !S.sbIntro) { S.sbIntro = 1; H.toast('📒 Your notebook writes down who is where, and when. It\'s in the calendar.'); } /* after the first time, notes are written quietly: a soft chime, no toast (owner's call, 2026-11-29: less clutter) */ return got.length; }
   // what the calendar says about where someone is: only what you've seen
   function known(n) { const row = book()[n.id] || {}, p = row[slotOf(H.hour())]; return p ? 'Usually at ' + p + ' around now' : 'Not sure where at this hour'; }
   function rowHtml(n) { const row = book()[n.id] || {}, now = slotOf(H.hour()); return '<span class="sbRow">' + SLOTS.map((s, i) => '<i class="' + (row[i] ? 'k' : '') + (i === now ? ' now' : '') + '" title="' + H.esc(s + ': ' + (row[i] || 'not seen yet')) + '">' + H.esc(row[i] ? s[0] + ' · ' + row[i] : s[0] + ' · ?') + '</i>').join('') + '</span>'; }
