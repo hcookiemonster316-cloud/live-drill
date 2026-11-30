@@ -112,6 +112,9 @@
   "flashlight.js": [
    "tflashlight"
   ],
+  "footchase.js": [
+   "tfoot"
+  ],
   "fresh.js": [
    "tfresh"
   ],
@@ -218,6 +221,9 @@
   "patrolops.js": [
    "t85",
    "tstopdocs"
+  ],
+  "perimeter.js": [
+   "tfoot"
   ],
   "persona.js": [
    "tlooks"
