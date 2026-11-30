@@ -90,6 +90,8 @@ export function createScore(getCtx, synth) {
       if (!wait) jump(mood); else pending = setTimeout(() => { if (on && cur === mood) jump(mood); }, wait);
     },
     pump() {},
+    // the tab went to the background (optimization rec 27): the decks pause and pick up where they were when it's back
+    hide(h) { if (!decks || !decks.forEach) return; decks.forEach((d) => { if (!d || !d.el) return; if (h) { d._was = !d.el.paused; if (d._was) d.el.pause(); } else if (d._was) { d._was = false; d.el.play().catch(() => {}); } }); },
     __pick(mood) { const e = entry(mood); if (e) playing = e; return e && e.id; }, // test hook: the next pick without playing it
     get __rot() { return { plan: Object.assign({}, plan), hist: hist.slice(), here, bags: JSON.parse(JSON.stringify(bags)), playing: playing && playing.id }; }, // test hook
     __seekEnd() { if (live < 0 || !playing) return; try { decks[live].el.currentTime = playing.start + playing.len - 3; } catch (e) {} }, // test hook

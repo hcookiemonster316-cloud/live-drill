@@ -18,7 +18,7 @@ while IFS= read -r f; do
 done < <(find "$OUT" -name '*.js' -not -path '*/node_modules/*')
 # stamp the build into the page and the code, so the game can tell an old saved page from new code
 BID=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
-sed -i "s/__BUILD__/$BID/g" "$OUT/academy/index.html" "$OUT/academy/game.js"
+sed -i "s/__BUILD__/$BID/g" "$OUT/academy/index.html" "$OUT/academy/game.js" "$OUT/academy/sw.js"
 before=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2022 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
@@ -39,4 +39,21 @@ PY
 echo "page $((hb / 1024)) KB -> $(( $(wc -c < "$OUT/academy/index.html") / 1024 )) KB"
 # a syntax check of every built module, the same one used before every push
 for f in "${mods[@]}"; do node --input-type=module --check < "$f" || { echo "build broke $f"; exit 1; }; done
+# the code manifest the service worker installs from (optimization rec 2): every built script and stylesheet with a hash of
+# its contents, so a new version downloads only what changed and swaps in all at once
+python3 - "$OUT/academy" "$BID" <<'PY'
+import hashlib, json, os, sys
+root, v = sys.argv[1], sys.argv[2]; files = {}
+for d, _, fs in os.walk(root):
+    for f in fs:
+        if not f.endswith(('.js', '.css')) or f == 'sw.js': continue
+        p = os.path.join(d, f); rel = os.path.relpath(p, root).replace(os.sep, '/')
+        if rel.startswith(('music/', 'howto/')): continue
+        files[rel] = hashlib.sha1(open(p, 'rb').read()).hexdigest()[:16]
+for rel in ('../db.js', '../config.js'):  # shared with the site root, loaded by the game at boot
+    p = os.path.join(root, rel)
+    if os.path.exists(p): files[rel] = hashlib.sha1(open(p, 'rb').read()).hexdigest()[:16]
+json.dump({'v': v, 'files': dict(sorted(files.items()))}, open(os.path.join(root, 'precache.json'), 'w'), separators=(',', ':'))
+print('precache.json:', len(files), 'files')
+PY
 echo "built $OUT: ${#mods[@]} modules, ${#classic[@]} classic scripts, scripts $((before / 1024)) KB -> $((after / 1024)) KB"

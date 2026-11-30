@@ -1022,16 +1022,23 @@ const SPL = installSplash({ S, audio: () => audio() });
 // the menus as the department intranet (intranet.js): the title is the portal, every menu page wears the same shell
 const IX = installIntranet({ S, esc, hour: () => hourNow(), rank: () => L.rankFull(S.xp).label, ver: () => STUDIO.ver + ' · A ' + STUDIO.name.replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()) + ' production' });
 // scores that play once in place of the music (the credits' "Last Watch"): loaded once, started at once, faded on the way out
-const CUEB = {}; let CUEON = 0; // while a score plays on its own, the music loop leaves it alone
+// decoded cues (optimization recs 24, 25): a decoded cue is raw audio, about 14 MB for a 36-second mood, so only the two
+// most recent are kept (the file itself stays in the service-worker cache, so a later replay costs a decode, not a
+// download), and decodes run one at a time (parallel decodes are what crash iPhone tabs)
+const CUEB = new Map(); let DECQ = Promise.resolve(), CUEON = 0;
+function cueBuf(a, mf) { let p = CUEB.get(mf); if (p) { CUEB.delete(mf); CUEB.set(mf, p); return p; }
+  p = DECQ = DECQ.then(() => fetch('music/' + mf + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? new Promise((ok, no) => a.decodeAudioData(b, ok, no)) : null)).catch(() => null));
+  CUEB.set(mf, p); while (CUEB.size > 2) CUEB.delete(CUEB.keys().next().value); return p; }
+// CUEON: while a score plays on its own, the music loop leaves it alone
 function cuePlay(name) { if (!S.sound) return () => {}; const a = audio(); if (!a) return () => {}; music.stop(); CUEON++; let src = null, g = null, dead = false;
-  (CUEB[name] = CUEB[name] || fetch('music/' + name + '.mp3').then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => a.decodeAudioData(b, ok, no))).catch(() => null))
+  cueBuf(a, name)
     .then((buf) => { if (dead || !buf) return; g = a.createGain(); g.gain.value = .9 * (S.cfg.music != null ? S.cfg.music : .8); src = a.createBufferSource(); src.buffer = buf; src.connect(g).connect(a.destination); src.start(); });
   return () => { if (!dead) CUEON = Math.max(0, CUEON - 1); dead = true; if (!src) return; const t = a.currentTime, s0 = src; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.4); setTimeout(() => { try { s0.stop(); } catch (e) {} }, 1500); src = null; }; }
 // cutscenes (cinema.js): mood cues dip the score under them rather than stopping it
 const MOOD_BEAT = { tension: 60 / 84, heartbreak: 1, triumph: .6, mystery: 60 / 70, danger: .5, humor: 60 / 112, dawn: 60 / 72, aftermath: 60 / 64, pursuit: 60 / 132, hope: .75, eerie: 1.2, resolve: 60 / 90, '@grad_cue': .75 };
 function moodPlay(m) { const none = () => {}; none.untilBeat = () => null; none.ready = null; if (!S.sound) return none; const a = audio(); if (!a) return none; let src = null, g = null, dead = false, t0 = 0, readyOk = null; const ready = new Promise((ok) => { readyOk = ok; }); music.volume(S.cfg.music * .15);
   const mf = m[0] === '@' ? m.slice(1) : 'mood_' + m; /* '@file': a scene's own score (the graduation) */
-  (CUEB[mf] = CUEB[mf] || fetch('music/' + mf + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? new Promise((ok, no) => a.decodeAudioData(b, ok, no)) : null)).catch(() => null))
+  cueBuf(a, mf)
     .then((buf) => { if (dead || !buf) return; g = a.createGain(); g.gain.value = .9 * (S.cfg.music != null ? S.cfg.music : .8); src = a.createBufferSource(); src.buffer = buf; src.connect(g).connect(a.destination); src.start(); t0 = a.currentTime; if (readyOk) readyOk(); });
   const stop = () => { if (dead) return; dead = true; music.volume(S.cfg.music); if (!src) return; const t = a.currentTime, s0 = src; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .9); setTimeout(() => { try { s0.stop(); } catch (e) {} }, 1000); src = null; };
   stop.untilBeat = () => { const b = MOOD_BEAT[m]; if (!src || !b) return null; const r = b - ((a.currentTime - t0) % b); return [r < .02 ? 0 : r, b]; }; stop.ready = ready; return stop; } // seconds to the next beat, and the beat (rec 192)
@@ -2763,7 +2770,7 @@ let trackToast = 0; music.onTrack = (name, id) => { if (id === 'orig' || !S.soun
 // browsers only let audio start from a tap or key press: every tap makes sure the music is actually running
 // (this also wakes it after the phone locks or the tab goes to the background)
 ['pointerdown', 'touchend', 'keydown'].forEach((ev) => addEventListener(ev, () => { if (!S.sound) return; const a = audio(); if (!a) return; if (a.state !== 'running' && a.resume) { try { const r = a.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } if (!music.mood) { try { music.volume(S.cfg ? S.cfg.music : .8); music.start(ATTRACT ? 'title' : moodNow()); } catch (e) {} } }, { passive: true, capture: true }));
-document.addEventListener('visibilitychange', () => { if (document.hidden || !S.sound || !AC) return; if (AC.state !== 'running' && AC.resume) AC.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (!S.sound || !AC) return; if (document.hidden) { if (music.hide) music.hide(true); if (AC.state === 'running' && AC.suspend) AC.suspend().catch(() => {}); return; } /* in the background the music and the audio engine rest (battery and CPU) */ if (music.hide) music.hide(false); if (AC.state !== 'running' && AC.resume) AC.resume().catch(() => {}); });
 let musT = 0;
 function moodNow() {
   if (ATTRACT) return 'title';
