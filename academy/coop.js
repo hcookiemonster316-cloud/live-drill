@@ -5,7 +5,7 @@ const COMMENDS = [['🛡️', 'Good cover'], ['🧘', 'Calm under pressure'], ['
 const PT_RANKS = [[30, 'Bronze Partners', '#cd7f32'], [80, 'Silver Partners', '#c0c7d1'], [150, 'Gold Partners', '#f5b800']];
 const CM_TITLES = [[3, 'Trusted Partner'], [10, 'Officer\'s Officer'], [25, 'The One You Call']];
 const WANT = [['any', '🚓', 'Any unit'], ['k9', '🐕', 'K9'], ['swat', '🛡️', 'SWAT'], ['neg', '🗣️', 'Negotiator'], ['det', '🕵️', 'Detective'], ['sup', '⭐', 'Supervisor']];
-const PTT = [[0, '10-4'], [1, 'En route'], [4, 'Code 4'], [9, 'Need a supervisor']];
+const PTT = [[0, 'Copy'], [1, 'En route'], [4, 'All clear'], [9, 'Need a supervisor']];
 export const QUICK_EXTRA = 'Need a supervisor';
 export function installCoop(H) {
   const S = H.S, esc = H.esc, net = () => H.net(), wk = () => H.weekKey().replace('w', 'W');
