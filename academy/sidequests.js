@@ -92,8 +92,8 @@ export const SIDE2 = [
       { at: 'Grind & Badge Coffee', who: 'barista', goal: 'Ask Noor at Grind & Badge about the pastry heists', say: [['barista', 'Every day at three. They swoop down, grab one, and they\'re gone. Only the croissants, too. They\'ve got good taste, I\'ll give them that.'], ['barista', 'It started when the elementary school began letting out early on Wednesdays. There\'s a little kid who sits on our bench with a bag of bread.']], quiz: { les: 0, n: 1 } },
       { at: 'Founders Elementary', who: 'kid', goal: 'Find the kid at Founders Elementary', say: [['kid', 'I\'m not training them! I\'m just... teaching them. That\'s different.'],
         ['choice', [
-          { t: 'Ask him to use birdseed in the park', set: 'pigeonSeed', trust: 1, reply: [['kid', 'Birdseed? Is that better for them? Okay. Okay, I\'ll do that.']] },
-          { t: 'Tell him the café feeding has to stop', set: 'pigeonStop', reply: [['kid', '...Fine. Sorry, pigeons.']] },
+          { t: '"Could you use birdseed in the park instead?"', set: 'pigeonSeed', trust: 1, reply: [['kid', 'Birdseed? Is that better for them? Okay. Okay, I\'ll do that.']] },
+          { t: '"The feeding at the café has to stop."', set: 'pigeonStop', reply: [['kid', '...Fine. Sorry, pigeons.']] },
           { t: 'Introduce him to Sgt. Pruitt instead', set: 'pigeonPruitt', npc: { pruitt: 1 }, reply: [['pruitt', '(on your work cell) A young pigeon man! Bring him to Founders Park on Sunday. I\'ve got forty years of stuff to teach him.']] }]]] }
     ], reward: { rp: 110, loot: 'u' } },
   { id: 'deadair', d: 0, title: 'Dead Air', giver: 'kevin', req: [0, 1], blurb: 'Kevin from IT found a radio dead spot downtown.',
@@ -129,8 +129,8 @@ export const SIDE2 = [
     steps: [
       { at: 'First Light Chapel', who: 'hale', goal: 'Ask about the bulletin at First Light Chapel', say: [['hale', 'Oh. Oh my. That\'s my handwriting in the margin.'], ['hale', 'I borrowed it for a sermon about patience. Then I got embarrassed about how late it was. Then it had been ten years. Then thirty-nine. I put it in the bin hoping nobody would notice.'],
         ['choice', [
-          { t: 'Suggest he return it to the library himself', set: 'haleReturns', trust: 1, reply: [['hale', 'In person. You\'re right. That\'s exactly what I\'d tell anybody else.']] },
-          { t: 'Offer to return it for him', reply: [['hale', 'You\'d do that for me? ...No. No, I should be the one to do it. But thank you.']] }]]], quiz: { les: 13, n: 1 } },
+          { t: '"Return it to the library yourself."', set: 'haleReturns', trust: 1, reply: [['hale', 'In person. You\'re right. That\'s exactly what I\'d tell anybody else.']] },
+          { t: '"I\'ll return it for you."', reply: [['hale', 'You\'d do that for me? ...No. No, I should be the one to do it. But thank you.']] }]]], quiz: { les: 13, n: 1 } },
       { at: 'Dog-Eared Books', who: 'shopowner', goal: 'Tell Mrs. Ellery what you found', say: [['shopowner', 'A reverend! I\'m going to be telling this story for years.'], ['okafor', '(on your work cell) Thirty-nine years of feeling guilty is punishment enough. No fine. Tell him the reading club meets on Thursdays.', { if: 'haleReturns' }]] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'corner', d: 0, title: 'Corner Wars', giver: 'gio', giverAt: 'Slice of Justice', req: [0, 2], blurb: 'Gio and Mr. Delgado are fighting over the same corner.',
@@ -157,7 +157,7 @@ export const SIDE2 = [
       { at: 'Bayfront Dog Run', who: 'diaz', goal: 'Get back to Mrs. Diaz at the Dog Run', say: [['diaz', 'So what do I tell my friends?'],
         ['choice', [
           { t: 'Have the PIO warn people on the real page', set: 'fakeWarned', trust: 2, reply: [['pio', '(over the radio) Posted. It\'s on our real page now with a warning. The fake one should be down by tonight.'], ['diaz', 'I\'m telling everybody. Pepito\'s telling everybody.']] },
-          { t: 'Tell her friends to ignore the fake page', reply: [['diaz', 'Ignore it? Mrs. Rosen already sent fifty dollars!']] }]]] }
+          { t: '"Tell your friends to ignore the fake page."', reply: [['diaz', 'Ignore it? Mrs. Rosen already sent fifty dollars!']] }]]] }
     ], reward: { rp: 140, loot: 'r' } },
 
   // ================= Eastside =================
@@ -168,7 +168,7 @@ export const SIDE2 = [
       { at: 'Eastgate Pines', who: 'boxer', goal: 'Find Tre on the trail in Eastgate Pines', say: [['boxer', 'He hit me after the bell! Everybody saw it!'],
         ['choice', [
           { t: 'Keep your distance and let him vent', set: 'glovesCalm', trust: 1, npc: { reyes: 1 }, reply: [['boxer', '...Yeah. Okay. I\'m just tired, man. I train every day.'], ['reyes', '(on your work cell) Saturday. Three rounds, headgear, I\'ll referee, and they shake hands after. That\'s how we settle things at my gym.']] },
-          { t: 'Tell him firmly to calm down now', set: 'glovesOrder', reply: [['boxer', 'Don\'t tell me to calm down! ...Fine. Fine.']] }]]], quiz: { les: 5, n: 1 } }
+          { t: '"Calm down. Now."', set: 'glovesOrder', reply: [['boxer', 'Don\'t tell me to calm down! ...Fine. Fine.']] }]]], quiz: { les: 5, n: 1 } }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'sockbandit', d: 1, title: 'The Sock Bandit', giver: 'kim', req: [1, 0], blurb: 'Single socks keep vanishing from the dryers at Spin City.',
     offer: [['kim', 'Officer. Socks. One sock out of every pair, every day. My customers think I\'m the one stealing them. I don\'t want socks. I have enough socks.'], ['kim', 'There are little paw prints behind dryer four. They go toward the dog park.']],
@@ -195,7 +195,7 @@ export const SIDE2 = [
       { at: 'Eastside Middle School', who: 'principal', goal: 'Ask about the lot at Eastside Middle School', say: [['principal', 'Our back lot is empty every evening. If the kids follow the rules, I\'d rather have them here than in the street.'],
         ['choice', [
           { t: 'Propose skate hours, 4 to 9 p.m., and a sign-in sheet', set: 'skateHours', trust: 2, npc: { dez: 1 }, reply: [['principal', 'Done. And I\'m making Dez the monitor. Don\'t tell him it\'s a job.'], ['dez', '(on your work cell) A whole lot? For real? Thank you!']] },
-          { t: 'Tell them to take it to the city council', reply: [['principal', 'The council meets at two in the afternoon. They\'re in school. Think about it.']] }]]] }
+          { t: '"Take it to the city council."', reply: [['principal', 'The council meets at two in the afternoon. They\'re in school. Think about it.']] }]]] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'bubbles', d: 1, title: 'Suds and Scams', giver: 'washkid', giverAt: 'Bubbles Car Wash', req: [1, 2], blurb: 'Kids at a car wash were told they were raising money for a police league that doesn\'t exist.',
     offer: [['washkid', 'Officer? A guy paid us ten bucks each to wash cars and give him all the money. He said it was for the "Police Youth League." Is that... not a real thing?']],
@@ -242,7 +242,7 @@ export const SIDE2 = [
       { at: 'The Rowboat Café', who: 'boatowner', goal: 'Find the owner at the Rowboat Café', say: [['boatowner', 'My boat?! My knots are excellent. The rope was old. Blame the rope.'],
         ['choice', [
           { t: 'Document the recovery and get a signature', set: 'boatLogged', reply: [['boatowner', 'Signed. Thank you. I\'m buying new rope today. And maybe a book about knots.']] },
-          { t: 'Tell him where the boat is and move on', reply: [['hal', '(on your work cell) No paperwork? Your sergeant isn\'t going to like that.']] }]]] }
+          { t: '"The boat\'s at the north dock. Okay. Moving on."', reply: [['hal', '(on your work cell) No paperwork? Your sergeant isn\'t going to like that.']] }]]] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'fenceline', d: 2, title: 'A Fence Too Far', giver: 'gus', req: [2, 0], blurb: 'Two neighbors out past the creek are feuding over a fence line.',
     offer: [['gus', 'My cousin Pruett out at Willow Creek Farm put up a fence, and his neighbor Ms. Okoro says it\'s six inches over the line. They both have surveys. They both have tempers.']],
@@ -251,7 +251,7 @@ export const SIDE2 = [
       { at: 'River Pawn', who: 'okoro', goal: 'Hear Ms. Okoro\'s side at River Pawn, where she works', say: [['okoro', 'Well, my survey says it\'s mine. And he cut down my roses.'],
         ['choice', [
           { t: 'Explain it is a civil matter for a court', set: 'fenceCivil', trust: 1, reply: [['okoro', 'So a judge decides, not you. Okay. That\'s fair.'], ['gus', '(on your work cell) Pruett says he\'s calling a lawyer. And he says he\'s sorry about the roses.']] },
-          { t: 'Tell her the coop has to be moved', set: 'fenceSide', trust: -2, reply: [['okoro', 'You can\'t order me to do that. I\'m filing a complaint.']] }]]] }
+          { t: '"The coop has to move, ma\'am."', set: 'fenceSide', trust: -2, reply: [['okoro', 'You can\'t order me to do that. I\'m filing a complaint.']] }]]] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'smoke', d: 2, title: 'Where There\'s Smoke', giver: 'bell', giverAt: 'Fire Station 3', req: [2, 1], blurb: 'Smoke is pouring off a back deck on Cypress Lane.',
     offer: [['bell', 'Smoke call on Cypress Lane, back deck. Our engine\'s out on another call. Can you get eyes on it while we head over?']],
@@ -269,7 +269,7 @@ export const SIDE2 = [
       { at: 'Cypress Hammock', who: 'trapper', goal: 'Find Dale the trapper out in Cypress Hammock', say: [['trapper', 'A six-footer next to a daycare? That\'s a relocation. Don\'t let anybody feed him or poke at him. I\'ll be there in an hour with my truck.'],
         ['choice', [
           { t: 'Radio the daycare: kids inside until Dale arrives', set: 'gatorTrapper', reply: [['director', '(on your work cell) Indoor recess. The kids are devastated. They\'re going to miss Mr. Chompers.']] },
-          { t: 'Ask if you could just shoo it back to the river', trust: -1, reply: [['trapper', 'With what, a broom? No. Leave it to the people with the license.']] }]]] }
+          { t: '"Can I just shoo it back to the river?"', trust: -1, reply: [['trapper', 'With what, a broom? No. Leave it to the people with the license.']] }]]] }
     ], reward: { rp: 130, loot: 'r' } },
   { id: 'hardknock', d: 2, title: 'The Hardest Knock', giver: 'chaplain', giverAt: 'Substation', req: [2, 2], blurb: 'A mother must be told that her son has died.',
     offer: [['chaplain', 'There\'s been a crash on the interstate. A young man from River Bend Apartments. His mother doesn\'t know yet. I\'d like an officer to come with me.'], ['chaplain', 'We do this in person, never over the phone. We confirm it\'s him. We use plain words. And then we stay as long as she needs us.']],
@@ -349,7 +349,7 @@ export const SIDE2 = [
       { at: 'Sandhill Sod Farm', who: 'sod', goal: 'Look for the keys at Sandhill Sod Farm', say: [['sod', 'Keys? Hm. My mower made a funny clanking noise this morning. Let\'s check the bagger.'], ['narr', 'Inside the bagger, wrapped up in grass clippings, there\'s a ring of keys with a tag that says SAWDUST.'],
         ['choice', [
           { t: 'Log them as found property and run them back', set: 'keysLogged', reply: [['foreman', '(on your work cell) My keys! Gate\'s open. Forty truck drivers just started honking. I think they\'re cheering.']] },
-          { t: 'Ask Ellis to drive them over', reply: [['sod', 'On the tractor? That\'d take an hour. ...Fine, you take them.']] }]]], quiz: { les: 13, n: 1 } }
+          { t: '"Ellis, can you drive them over?"', reply: [['sod', 'On the tractor? That\'d take an hour. ...Fine, you take them.']] }]]], quiz: { les: 13, n: 1 } }
     ], reward: { rp: 100, loot: 'u' } },
   { id: 'seals', d: 3, title: 'Broken Seal', giver: 'evtech', giverAt: 'County Evidence Storage', req: [3, 3], blurb: 'A broken seal at County Evidence Storage needs explaining.',
     offer: [['evtech', 'One of the evidence bags has a broken seal. The log shows it was opened for a court viewing yesterday, but nobody signed off on resealing it. I need an officer to document this the right way.']],
@@ -357,7 +357,7 @@ export const SIDE2 = [
       { at: 'Substation', inside: true, who: 'castillo', goal: 'Bring it to Castillo at the Substation', say: [['castillo', 'Chain of custody only works if every step is written down. One missing signature is all a lawyer needs to start arguing.'],
         ['choice', [
           { t: 'Document the gap honestly in a supplemental report', set: 'sealHonest', trust: 1, reply: [['castillo', 'That\'s integrity. The gap\'s explained, not hidden. The case will hold up.']] },
-          { t: 'Ask the tech to just sign it now', set: 'sealFudge', trust: -2, reply: [['castillo', 'Backdate a signature? No. Never. Write it down exactly the way it happened.']] }]]], quiz: { les: 20, n: 2 } }
+          { t: '"Can you just sign it now?"', set: 'sealFudge', trust: -2, reply: [['castillo', 'Backdate a signature? No. Never. Write it down exactly the way it happened.']] }]]], quiz: { les: 20, n: 2 } }
     ], reward: { rp: 140, loot: 'r' } },
   { id: 'nighttrain', d: 3, title: 'The Night Train', giver: 'railcop', giverAt: 'Eastline Rail Yard', req: [3, 2], blurb: 'Teenagers have been hopping freight trains at night.',
     offer: [['railcop', 'Railroad police. We\'ve got three kids jumping onto moving freight cars, three nights in a row, on camera. They\'re not criminals yet. They\'re just kids being dumb. They hang out at the Vacant Lot before the 11:15 comes through.']],
@@ -392,7 +392,7 @@ export const SIDE2 = [
       { at: 'County Records Annex', inside: true, who: 'propoff', goal: 'Review the inventory with Sgt. Ibarra', say: [['propoff', 'Two officers counted it in front of him, and the body camera has the count on video. Two hundred, in twenties.'],
         ['choice', [
           { t: 'Pull the video and share it with the defender', set: 'propVideo', trust: 1, reply: [['pd', '(on your work cell) Two hundred on video, counted right in front of him. Thank you for being upfront about it.']] },
-          { t: 'Tell the defender the sheet is final', reply: [['pd', '(on your work cell) That\'s not how this works. I\'ll subpoena the video.']] }]]], quiz: { les: 20, n: 2 } }
+          { t: '"The sheet is final."', reply: [['pd', '(on your work cell) That\'s not how this works. I\'ll subpoena the video.']] }]]], quiz: { les: 20, n: 2 } }
     ], reward: { rp: 130, loot: 'u' } },
   { id: 'juryduty', d: 4, title: 'Jury Duty', giver: 'juror', giverAt: 'Magnolia Terrace', req: [4, 0], blurb: 'Jurors are getting calls saying they\'ll be arrested unless they pay a fine.',
     offer: [['juror', 'Officer, a man called me saying he was a deputy. He said I missed jury duty and had to pay a fine in gift cards or I\'d be arrested. He knew my name. I almost went to the store.']],
@@ -416,7 +416,7 @@ export const SIDE2 = [
     steps: [
       { at: 'The Gavel Grill', who: 'lawyerA', goal: 'Settle the booth standoff at The Gavel Grill', say: [['lawyerA', 'I\'d like the record to show I was here first.'], ['lawyerB', 'Objection. My sandwich was here first.'],
         ['choice', [
-          { t: 'Suggest they share the booth and split a basket of fries', set: 'boothShare', reply: [['lawyerA', '...A joint venture. I can live with that.'], ['lawyerB', 'Fine. Espresso afterward\'s on me.']] },
+          { t: '"Share the booth. Split some fries."', set: 'boothShare', reply: [['lawyerA', '...A joint venture. I can live with that.'], ['lawyerB', 'Fine. Espresso afterward\'s on me.']] },
           { t: 'Cookie decides. It\'s his restaurant.', reply: [['cook', 'Both of you, out. The booth goes to the cadet.']] }]]], quiz: { les: 15, n: 1 } }
     ], reward: { rp: 110, loot: 'u' } },
   { id: 'secondchance', d: 4, title: 'Second Chances', giver: 'po', giverAt: 'Probation & Parole', req: [4, 2], blurb: 'A man on probation missed his check-in.',
@@ -425,7 +425,7 @@ export const SIDE2 = [
       { at: 'Gavel Green', who: 'probationer', goal: 'Find Luis at Gavel Green', say: [['probationer', 'I lost my job Tuesday. I didn\'t want to tell them. I figured they\'d lock me up.'],
         ['choice', [
           { t: 'Walk him to Probation & Parole and help him explain', set: 'luisWalk', trust: 2, reply: [['po', '(on your work cell) Thanks for bringing him in. We\'ll reschedule, and I\'ve got a job lead for him.']] },
-          { t: 'Tell him to report on his own by tomorrow', reply: [['probationer', '...Okay. Tomorrow. I\'ll go tomorrow.']] }]]], quiz: { les: 9, n: 1 } }
+          { t: '"Report on your own by tomorrow."', reply: [['probationer', '...Okay. Tomorrow. I\'ll go tomorrow.']] }]]], quiz: { les: 9, n: 1 } }
     ], reward: { rp: 140, loot: 'r' } },
   { id: 'exhibitb', d: 4, title: 'Exhibit B', giver: 'exhibita', req: [4, 1], blurb: 'Exhibit A wants you to follow her. She is very insistent.',
     offer: [['exhibita', '(Exhibit A meows at you, walks a few steps toward Old Stone Church, and looks back. Then she does it again.)']],
@@ -487,8 +487,8 @@ SIDE2.push({ id: 'odell', d: 1, title: 'The Man Who Complains', giver: 'odell', 
       ['odell', 'March, they cut the fence and took the copper. July, they took the tools off two trucks. Both times an officer wrote it down and handed me a card with a number on it.'],
       ['odell', 'And my alarm? I call, and it\'s forty minutes before anybody shows. Forty. I could build you a shed in forty minutes.'],
       ['choice', [{ t: 'Take notes and ask for both case numbers', set: 'odellHeard', npc: { odell: 1 }, reply: [['odell', '...Huh. Nobody\'s asked for the numbers before. Here. Both of them, on the back of the same card.']] },
-        { t: 'Tell him patrol is stretched thin this year', reply: [['odell', 'That\'s what the last one said. Thin. I\'m the one getting robbed, and somehow I\'m the one getting lectured.']] },
-        { t: 'Suggest he file a written complaint about it', reply: [['odell', 'I filed one. You\'re looking at the guy who filed one. Here, take the case numbers anyway. Somebody should.']] }]]], quiz: { n: 1 } },
+        { t: '"Patrol\'s stretched thin this year."', reply: [['odell', 'That\'s what the last one said. Thin. I\'m the one getting robbed, and somehow I\'m the one getting lectured.']] },
+        { t: '"Put it in a written complaint."', reply: [['odell', 'I filed one. You\'re looking at the guy who filed one. Here, take the case numbers anyway. Somebody should.']] }]]], quiz: { n: 1 } },
     { at: 'Substation', inside: true, who: 'castillo', goal: 'Look up his reports at the Eastside Substation', say: [
       ['castillo', 'Pull them up. ...He\'s right. Both burglaries closed out with no follow-up contact. Nobody called him back.'],
       ['castillo', 'The alarm is less simple. His system threw six false alarms last spring, a bad door sensor. After that, his alarms go out at a lower priority.'],
@@ -496,6 +496,6 @@ SIDE2.push({ id: 'odell', d: 1, title: 'The Man Who Complains', giver: 'odell', 
       after: [['castillo', '(over the radio) Tell him both. The part where we dropped it, and the part that\'s on his sensor.']], set: 'odellChecked' },
     { at: 'Manatee Lumber', npc: 'odell', who: 'odell', goal: 'Bring Frank Odell what you found', say: [
       ['odell', 'Well? Go ahead. Tell me I\'m imagining it.'],
-      ['choice', [{ t: 'Tell him he was right, and about the sensor', set: 'odellBoth', npc: { odell: 2 }, trust: 1, reply: [['odell', '...Nobody followed up. I knew it. And the sensor? Six times? I thought those were raccoons.'], ['odell', 'Fine. I\'ll get the sensor fixed. And you call me when there\'s news on the cases. You, personally.'], ['narr', 'He writes your name on the card, under the case numbers, and underlines it twice.']] },
-        { t: 'Tell him only that the reports were dropped', set: 'odellHalf', npc: { odell: 1 }, reply: [['odell', 'I knew it. I knew it! Wait till the paper hears about this.'], ['narr', 'Two weeks later his alarm goes off at 3 a.m. for the seventh time. It\'s the sensor again.']] },
-        { t: 'Tell him only about the false alarms', set: 'odellSensor', reply: [['odell', 'So it\'s my fault. Of course it is. And the two break-ins nobody called me back about?'], ['narr', 'He doesn\'t wait for an answer.']] }]]] }] });
+      ['choice', [{ t: '"You were right. It was the sensor."', set: 'odellBoth', npc: { odell: 2 }, trust: 1, reply: [['odell', '...Nobody followed up. I knew it. And the sensor? Six times? I thought those were raccoons.'], ['odell', 'Fine. I\'ll get the sensor fixed. And you call me when there\'s news on the cases. You, personally.'], ['narr', 'He writes your name on the card, under the case numbers, and underlines it twice.']] },
+        { t: '"The reports were dropped."', set: 'odellHalf', npc: { odell: 1 }, reply: [['odell', 'I knew it. I knew it! Wait till the paper hears about this.'], ['narr', 'Two weeks later his alarm goes off at 3 a.m. for the seventh time. It\'s the sensor again.']] },
+        { t: '"It was the false alarms."', set: 'odellSensor', reply: [['odell', 'So it\'s my fault. Of course it is. And the two break-ins nobody called me back about?'], ['narr', 'He doesn\'t wait for an answer.']] }]]] }] });

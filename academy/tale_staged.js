@@ -49,7 +49,7 @@ export const CHAPTERS = [
       ['voss', 'Morning, officer. Lena Voss. Saw the lights. I\'ll have the sedan out of your way in five.'],
       ['narr', 'She has the hook down before you finish reading her name.'],
       ['choice', [
-        { t: 'Ask her who called her', set: 'askedVoss', reply: [['voss', 'Called me? Honey, I\'ve got a scanner and good timing. Ask anybody.'], ['narr', 'She smiles. Her driver doesn\'t.']] },
+        { t: '"Who called you?"', set: 'askedVoss', reply: [['voss', 'Called me? Honey, I\'ve got a scanner and good timing. Ask anybody.'], ['narr', 'She smiles. Her driver doesn\'t.']] },
         { t: 'Let her tow it; it clears the plaza', set: 'letVoss', reply: [['voss', 'That\'s what I like. Somebody who keeps traffic moving.']] }]],
       ['@think', 'Five minutes after a crash nobody called in. That\'s a good scanner.']], quiz: { les: 2, n: 2 } },
     { at: 'Downtown Transit Center', inside: true, goal: 'Ask Tasha about the injured driver', who: 'tasha', npc: 'tasha', say: [
@@ -79,8 +79,8 @@ export const CHAPTERS = [
       ['earl', 'Twenty cars is my whole winter. I wrote two. I didn\'t like it.'],
       ['narr', 'There\'s a sticky note on his clipboard in somebody else\'s handwriting: ADD FRAME LABOR.'],
       ['choice', [
-        { t: 'Tell him to write down every call from Kip, dates and times, starting now', set: 'earlLog', npc: { earl: 1 }, reply: [['earl', 'A log. Okay. I can keep a log.'], ['narr', 'He peels the sticky note off and puts it in an envelope, very carefully, like it might bite.']] },
-        { t: 'Tell him to keep his head down and take the work', set: 'earlRound', reply: [['earl', 'That\'s... not what I thought a cop would say.'], ['@think', 'It\'s not what a cop should say.']] }]]], quiz: { les: 4, n: 2 } },
+        { t: '"Write down every call from Kip. Dates, times. Starting now."', set: 'earlLog', npc: { earl: 1 }, reply: [['earl', 'A log. Okay. I can keep a log.'], ['narr', 'He peels the sticky note off and puts it in an envelope, very carefully, like it might bite.']] },
+        { t: '"Keep your head down. Take the work."', set: 'earlRound', reply: [['earl', 'That\'s... not what I thought a cop would say.'], ['@think', 'It\'s not what a cop should say.']] }]]], quiz: { les: 4, n: 2 } },
     { at: 'Eastgate Motel', goal: 'Find the squat car\'s driver at the Eastgate Motel', who: 'tito', say: [
       ['narr', 'Room 14. A kid opens the door on the chain. He\'s maybe nineteen and hasn\'t slept.'],
       ['tito', 'I didn\'t do anything. The bus hit me. That\'s what it says.'],
@@ -113,7 +113,7 @@ export const CHAPTERS = [
       ['sam', 'I can pull our run reports for you. Or you can request them the slow way.'],
       ['choice', [
         { t: 'Request them through the department\'s records process', set: 'samProper', npc: { sam: 1 }, reply: [['sam', 'Slow way it is. Two weeks. They\'ll hold up, though.'], ['narr', 'The request goes in with a case number. Two weeks later, a stamped envelope.']] },
-        { t: 'Ask him to slip you copies tonight', set: 'samFavor', reply: [['sam', '...Yeah. Okay. Don\'t tell anyone where you got them.'], ['@think', 'Medical records. Off the books. That is going to come up.']] }]]], quiz: { les: 11, n: 2 } },
+        { t: '"Slip me copies tonight."', set: 'samFavor', reply: [['sam', '...Yeah. Okay. Don\'t tell anyone where you got them.'], ['@think', 'Medical records. Off the books. That is going to come up.']] }]]], quiz: { les: 11, n: 2 } },
     { at: 'Riverside Marina', goal: 'Find out why a Voss truck is at the marina', who: 'hal', npc: 'hal', say: [
       ['hal', 'Voss keeps a second wrecker here, by the boat ramp. Says it\'s for boats. It\'s never towed a boat.'],
       ['hal', 'It\'s got a police scanner in it and a list of crash corners taped to the dash. I saw it when I walked by. Didn\'t open anything.'],
@@ -168,7 +168,7 @@ export const CHAPTERS = [
         { t: '"Say what you came to say."', set: 'vossHeard', reply: [['voss', 'Lose the yard photos and I\'ll put your whole academy class on my payroll. Good money. Honest towing.'], ['castillo', 'That\'s a bribe to two officers. Write down the time.']] }], { if: 'yardWarrant' }],
       ['choice', [
         { t: 'Watch her walk past you to her truck', set: 'vossWalked', reply: [['narr', 'She tips two fingers off her cap and walks out. Her truck is double-parked. Of course it is.']] },
-        { t: 'Tell her Haller will talk', set: 'vossWarned', reply: [['voss', 'Simon? Simon talks to his golf clubs. Good luck.'], ['castillo', 'Don\'t tell people in a case what other people in the case will do.']] }], { unless: 'yardWarrant' }]], quiz: { les: 19, n: 3 } },
+        { t: '"Haller\'s going to talk."', set: 'vossWarned', reply: [['voss', 'Simon? Simon talks to his golf clubs. Good luck.'], ['castillo', 'Don\'t tell people in a case what other people in the case will do.']] }], { unless: 'yardWarrant' }]], quiz: { les: 19, n: 3 } },
     { at: 'County Jail', inside: true, goal: 'Finish the bookings at the County Jail', who: 'ramos', npc: 'ramos', say: [
       ['ramos', 'Haller tried to give me his card. I said I don\'t have a neck injury.'],
       ['ramos', 'And Voss is downstairs asking for a phone call to her mother. I gave it to her. Everybody gets the call.', { if: 'yardWarrant' }]], quiz: { les: 20, n: 3 } },
@@ -200,7 +200,7 @@ const MEET = [
     say: [['narr', 'She\'s leaning on the wrecker\'s fender with two coffees and a box of donuts from Tía Bea\'s.'],
       ['voss', 'Officer! I brought the good donuts. My drivers say you\'re the one asking questions.'],
       ['voss', 'Ask me anything. I\'ve got nothing to hide and a scanner that never sleeps.']],
-    ch: [{ t: 'Ask if she has a minute to talk here', set: 'vsAsk', good: 1, reply: [['voss', 'For you? Ten. Ask away.'], ['voss', 'How am I first? I listen. I know the corners. My grandfather taught me where cars crash.']],
+    ch: [{ t: '"Got a minute to talk?"', set: 'vsAsk', good: 1, reply: [['voss', 'For you? Ten. Ask away.'], ['voss', 'How am I first? I listen. I know the corners. My grandfather taught me where cars crash.']],
         note: 'Talked with Lena Voss at {at}, consensual. Says she knows "the corners where cars crash."', cas: ['She just told you she knows the corners. Write that sentence down exactly.', 4] },
       { t: 'Order her to move the truck', set: 'vsOrder', reply: [['voss', 'It\'s a legal spot, officer. I measured. I always measure.']], note: 'Lena Voss at {at}. Ordered her to move a legally parked truck. She refused, correctly.', cas: ['You can\'t order a legal truck to move. She knows the law better than you did today.', -3] },
       { t: 'Take a donut and say thanks', set: 'vsDonut', reply: [['voss', 'There you go. Everybody needs a friend with a tow truck.']], note: 'Lena Voss at {at} gave me a donut. I took it.', cas: ['A donut from somebody in your case. Throw it out and write it up.', -4] }],
@@ -210,8 +210,8 @@ const MEET = [
     say: [['narr', 'No truck. She\'s on the curb outside a lot with a FOR LEASE sign, turning her keys over in her hand.'],
       ['voss', 'This was Voss Towing. Three trucks and my father in a lawn chair with a radio.'],
       ['voss', 'A company from Atlanta bid two dollars less a tow. The city took it. He never got up out of the chair after that.']],
-    ch: [{ t: 'Tell her you\'re sorry about her father', set: 'vsSorry', good: 1, reply: [['voss', '...He would have liked you. He liked people who asked about other people.']], note: 'Lena Voss at {at}: her father lost Voss Towing\'s city contract in 2009.', cas: ['You let her talk about her father. That\'s how you learn why somebody does what they do.', 3] },
-      { t: 'Ask her about Tito Marsh', set: 'vsPush', reply: [['voss', 'Tito\'s family. We take care of family. Talk to my lawyer about family.']], note: 'Lena Voss at {at}. Asked about Tito Marsh; referred me to counsel.', cas: ['She\'s represented now. Questions about the case go through her lawyer.', -2] },
+    ch: [{ t: '"I\'m sorry about your father."', set: 'vsSorry', good: 1, reply: [['voss', '...He would have liked you. He liked people who asked about other people.']], note: 'Lena Voss at {at}: her father lost Voss Towing\'s city contract in 2009.', cas: ['You let her talk about her father. That\'s how you learn why somebody does what they do.', 3] },
+      { t: '"Tell me about Tito Marsh."', set: 'vsPush', reply: [['voss', 'Tito\'s family. We take care of family. Talk to my lawyer about family.']], note: 'Lena Voss at {at}. Asked about Tito Marsh; referred me to counsel.', cas: ['She\'s represented now. Questions about the case go through her lawyer.', -2] },
       { t: 'Sit down on the curb and wait', set: 'vsSit', good: 1, reply: [['voss', 'Being first is the only thing that keeps you alive in towing. First, or nothing.']], note: 'Lena Voss at {at}: "First, or nothing."', cas: ['First, or nothing. That\'s her whole case in three words.', 4] }],
     bye: [['narr', 'She stands, brushes off her jeans, and walks away without looking back at the lot.']] },
   { k: 'light', due: (st) => st(4) >= 1 && st(4) < 3,

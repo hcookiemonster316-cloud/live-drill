@@ -17,13 +17,14 @@
 // Until about eight choices, the cadet is still finding their voice (plain, a little nervous).
 export const TRAITS = { warm: 'Warm', wry: 'Wry', book: 'By the book', bold: 'Bold' };
 const CUE = {
-  warm: /\b(ask (how|if|what|her|him|them)|listen|sit (with|down)|comfort|reassure|thank|sorry|apolog|kind|gentle|calm (her|him|them)|check on|hug|smile|offer|help (her|him|them)|feel|okay\?)/i,
+  // choices are mostly the words you say now (natural-speech rec 10), so each cue reads a spoken line as well as a label
+  warm: /\b(ask (how|if|what|her|him|them)|how are you|you okay|are you okay|take your time|i'm sorry|i believe you|you don't have to|want (some|to sit)|i'll (go|help|walk|wait|sit)|tell me about|what do you (need|want)|listen|sit (with|down)|comfort|reassure|thank|sorry|apolog|kind|gentle|calm (her|him|them)|check on|hug|smile|offer|help (her|him|them)|feel|okay\?)/i,
   wry: /\b(joke|tease|laugh|dance|sing|yell|start the wave|play along|wink|banter|pun|anything but|bet|show off|cartoon|pizza)\b/i,
-  book: /\b(policy|report|document|write (it|up|down)|log|record|radio|call it in|dispatch|backup|supervisor|sergeant|statement|rights|evidence|by the book|per |procedure|notify|warrant|cite|citation|run the)\b/i,
-  bold: /\b(step in|take (charge|over|the lead)|tell (him|her|them) (to|straight)|now\b|confront|demand|order|push|chase|go in|right away|first|firm|straight|direct|insist|stand (up|your ground))/i
+  book: /\b(policy|report|document|i'm calling|my sergeant|sarge|union rep|case number|certified copy|write (it|up|down)|log|record|radio|call it in|dispatch|backup|supervisor|sergeant|statement|rights|evidence|by the book|per |procedure|notify|warrant|cite|citation|run the)\b/i,
+  bold: /\b(step in|take (charge|over|the lead)|step out|hang up|move along|calm down|that's a bribe|tell (him|her|them) (to|straight)|now\b|confront|demand|order|push|chase|go in|right away|first|firm|straight|direct|insist|stand (up|your ground))/i
 };
 // the traits a choice shows (a choice can show two); a choice marked kind or harsh by the game counts too
-export function traitsOf(o) { const t = (o && o.t) || '', out = []; for (const k in CUE) if (CUE[k].test(t)) out.push(k); if (o && (o.trust > 0 || o.npc > 0) && out.indexOf('warm') < 0) out.push('warm'); return out; }
+export function traitsOf(o) { const t = ((o && o.t0) || '') + ' ' + ((o && o.t) || ''), out = []; for (const k in CUE) if (CUE[k].test(t)) out.push(k); if (o && (o.trust > 0 || o.npc > 0) && out.indexOf('warm') < 0) out.push('warm'); return out; }
 
 // where the cadet is in their arc, by calls cleared
 export const STAGE = (calls) => (calls < 10 ? 'new' : calls < 30 ? 'doubt' : calls < 60 ? 'finding' : 'steady');

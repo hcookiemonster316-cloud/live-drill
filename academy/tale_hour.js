@@ -53,7 +53,7 @@ export const CHAPTERS = [
       ['kevin', 'I have admin access for the county contract. I could just... look. Right now. Nobody would know.'],
       ['choice', [
         { t: 'Have him wait for a formal request from the department', set: 'kevinProper', npc: { kevin: 1 }, reply: [['kevin', 'Formal request. Okay. That\'s, like, a week.'], ['narr', 'Castillo files it that afternoon. Eight days later Kevin pulls the trail with a supervisor watching, and it\'s stamped.']] },
-        { t: 'Tell him to look now', set: 'kevinPeek', reply: [['narr', 'He types for four minutes. "User NBRAMLEY, 01:58. Edited the log at 03:04." He prints it and hands it over, warm.'], ['@think', 'That printout has no warrant behind it. Neither does Kevin\'s job.']] }]]], quiz: { les: 3, n: 2 } },
+        { t: '"Look now."', set: 'kevinPeek', reply: [['narr', 'He types for four minutes. "User NBRAMLEY, 01:58. Edited the log at 03:04." He prints it and hands it over, warm.'], ['@think', 'That printout has no warrant behind it. Neither does Kevin\'s job.']] }]]], quiz: { les: 3, n: 2 } },
     { at: 'Patrol HQ', inside: true, goal: 'Report back to Sgt. Castillo at HQ', who: 'castillo', say: [
       ['castillo', 'A blank line at 2 a.m. and an audit trail. Somebody inside let somebody in.'],
       ['castillo', 'You promised Marcus justice. Justice isn\'t ours to give. Our job is the truth, done right.', { if: 'promiseMarcus' }],
@@ -92,8 +92,8 @@ export const CHAPTERS = [
       ['narr', 'Jojo is walking the path with a cane and a physical therapist. Eleven steps, then he rests. He doesn\'t like you watching him rest.'],
       ['jojo', 'Marcus says there\'s a new cop on my case. Is it open again? Just tell me if it\'s open.'],
       ['choice', [
-        { t: 'Tell him the truth: it\'s not open yet, but you\'re working it', set: 'jojoTruth', npc: { jojo: 1 }, reply: [['jojo', 'Not yet. Okay. Not yet is better than never.'], ['narr', 'He takes twelve steps this time.']] },
-        { t: 'Tell him it\'s as good as reopened', set: 'jojoLie', reply: [['jojo', 'Really? I\'m going to tell my mom.'], ['@think', 'I just handed him something I don\'t have.']] }]]], quiz: { les: 9, n: 2 } },
+        { t: '"Truth is, it\'s not open yet. I\'m working it."', set: 'jojoTruth', npc: { jojo: 1 }, reply: [['jojo', 'Not yet. Okay. Not yet is better than never.'], ['narr', 'He takes twelve steps this time.']] },
+        { t: '"It\'s as good as reopened."', set: 'jojoLie', reply: [['jojo', 'Really? I\'m going to tell my mom.'], ['@think', 'I just handed him something I don\'t have.']] }]]], quiz: { les: 9, n: 2 } },
     { at: 'Community Church', inside: true, goal: 'Talk to Father Miguel about the lilies', who: 'miguel', npc: 'miguel', say: [
       ['miguel', 'The lilies came to Jojo\'s mother. No card. Then an envelope with ten thousand dollars and a note: For the hospital. Please accept with no conditions.'],
       ['miguel', 'She brought it to me. She didn\'t know what to do. I told her money with no conditions always has one.'],
@@ -115,7 +115,7 @@ export const CHAPTERS = [
       ['nora', 'A man called. He knew about my daughter\'s bills. He said his photographer just needed an hour with the bag. I let him in at two.'],
       ['nora', 'I didn\'t know he\'d swap them. I swear to God I didn\'t know until the lab report.'],
       ['choice', [
-        { t: 'Tell her how to report it herself, with her union rep, today', set: 'noraPath', npc: { nora: 1 }, reply: [['nora', 'Myself. Okay. Okay. I can do that if I do it right now.'], ['narr', 'She calls her rep from the intake phone while you stand there. Her voice doesn\'t shake once she starts.']] },
+        { t: '"Report it yourself, today, with your union rep. Here\'s how."', set: 'noraPath', npc: { nora: 1 }, reply: [['nora', 'Myself. Okay. Okay. I can do that if I do it right now.'], ['narr', 'She calls her rep from the intake phone while you stand there. Her voice doesn\'t shake once she starts.']] },
         { t: 'Arrest her on the spot', set: 'noraCuff', reply: [['narr', 'The cuffs go on at the intake window. Two other techs watch. Nobody says anything.'], ['nora', 'I want a lawyer. I\'m not saying anything else.']] }]]], quiz: { les: 17, n: 3 } },
     { at: 'County Evidence Storage', inside: true, goal: 'Handle the original evidence bag', who: 'castillo', say: [
       ['narr', 'The paint-chip bag is on the steel table. The seal has been cut and taped back over, neatly. You can see the seam if you tilt it toward the light.'],
@@ -147,7 +147,7 @@ export const CHAPTERS = [
         { t: '"Go on. Finish your sentence."', set: 'kadeHeard', reply: [['kade', 'Everybody has an hour they\'d sell. Name yours. I\'m very discreet.'], ['castillo', 'That is attempted bribery of an officer, in front of a second officer. Write down the time.']] }], { if: 'noraPath' }],
       ['choice', [
         { t: 'Let him walk past you', set: 'kadeWalked', reply: [['narr', 'He nods, straightens his tie and walks out. He holds the door for an old woman. Of course he does.']] },
-        { t: 'Tell him you know about the six dismissals', set: 'kadeWarned', reply: [['kade', 'Six? Hattie undercounts. Good day, officer.'], ['castillo', 'Never show your cards to a man who collects them.']] }], { unless: 'noraPath' }]], quiz: { les: 19, n: 3 } },
+        { t: '"I know about the six dismissals."', set: 'kadeWarned', reply: [['kade', 'Six? Hattie undercounts. Good day, officer.'], ['castillo', 'Never show your cards to a man who collects them.']] }], { unless: 'noraPath' }]], quiz: { les: 19, n: 3 } },
     { at: 'County Jail', inside: true, goal: 'Finish the booking at the County Jail', who: 'ramos', npc: 'ramos', say: [
       ['ramos', 'Kade asked if he could make a call. Then he asked if he could make it from a different phone. No.', { if: 'noraPath' }],
       ['ramos', 'Lyle turned himself in this morning. His father came with him. First time I\'ve seen the old man without a lawyer.']], quiz: { les: 20, n: 3 } },
@@ -179,9 +179,9 @@ const MEET = [
     say: [['narr', 'He has a newspaper folded to the crossword. Every square is filled in, in pen.'],
       ['kade', 'Officer. Sit, if your sergeant allows it. I don\'t bite. I barely chew.'],
       ['kade', 'I hear you\'re asking about an old case. Old cases are like old shoes. They never fit the way you remember.']],
-    ch: [{ t: 'Ask if he has a minute to talk', set: 'kdAsk', good: 1, reply: [['kade', 'I have nothing but minutes. Ask.'], ['kade', 'What do I do? I help people avoid mistakes. Usually after they\'ve made them.']],
+    ch: [{ t: '"Got a minute?"', set: 'kdAsk', good: 1, reply: [['kade', 'I have nothing but minutes. Ask.'], ['kade', 'What do I do? I help people avoid mistakes. Usually after they\'ve made them.']],
         note: 'Talked with Ashford Kade at {at}, consensual. Says he "helps people avoid mistakes, usually after they\'ve made them."', cas: ['He told you what he does in one sentence. Write it exactly.', 4] },
-      { t: 'Tell him to move along', set: 'kdOrder', reply: [['kade', 'From a public bench? Officer. Please. Ask your sergeant about the First Amendment.']], note: 'Ashford Kade at {at}. Told him to move along with no grounds.', cas: ['He has every right to that bench. He wanted you to forget that. You did.', -3] },
+      { t: '"Move along, sir."', set: 'kdOrder', reply: [['kade', 'From a public bench? Officer. Please. Ask your sergeant about the First Amendment.']], note: 'Ashford Kade at {at}. Told him to move along with no grounds.', cas: ['He has every right to that bench. He wanted you to forget that. You did.', -3] },
       { t: 'Accept the coffee he offers', set: 'kdCoffee', reply: [['kade', 'Cream? I took the liberty.']], note: 'Ashford Kade at {at} gave me a coffee. I took it.', cas: ['Coffee from Kade. Pour it out. Write it up. Never again.', -4] }],
     bye: [['kade', 'Good day, officer. Mind the corner at Main and Fourth. It\'s a bad one.'], ['narr', 'He folds the paper, tucks it under his arm and leaves it on the bench for you. The crossword answer to 1-Across is DISMISSED.']] },
   { k: 'mother', due: (st) => st(3) >= 1 && st(4) < 3, nocar: true,
@@ -189,8 +189,8 @@ const MEET = [
     say: [['narr', 'He\'s alone, without the newspaper, looking at a door with a hand-painted sign: CLOSED FOR GOOD.'],
       ['kade', 'My mother cleaned offices in this building for thirty years. When she slipped on a wet floor, the company had a better lawyer than she did.'],
       ['kade', 'I learned something that year. The truth doesn\'t win. The one with the better hour wins.']],
-    ch: [{ t: 'Tell him you\'re sorry about his mother', set: 'kdSorry', good: 1, reply: [['kade', '...She\'d have liked you. She liked people who said sorry and meant it.']], note: 'Ashford Kade at {at}: his mother lost a case to a better lawyer. "The one with the better hour wins."', cas: ['That\'s why he does it. It doesn\'t excuse it. Now you know.', 3] },
-      { t: 'Ask him about Nora Bramley', set: 'kdPush', reply: [['kade', 'Who? You\'ll have to ask my attorney. I believe he\'s in the book.']], note: 'Ashford Kade at {at}. Asked about Bramley; referred to counsel.', cas: ['He has a lawyer now. Questions about the case go through the lawyer.', -2] }],
+    ch: [{ t: '"I\'m sorry about your mother."', set: 'kdSorry', good: 1, reply: [['kade', '...She\'d have liked you. She liked people who said sorry and meant it.']], note: 'Ashford Kade at {at}: his mother lost a case to a better lawyer. "The one with the better hour wins."', cas: ['That\'s why he does it. It doesn\'t excuse it. Now you know.', 3] },
+      { t: '"Tell me about Nora Bramley."', set: 'kdPush', reply: [['kade', 'Who? You\'ll have to ask my attorney. I believe he\'s in the book.']], note: 'Ashford Kade at {at}. Asked about Bramley; referred to counsel.', cas: ['He has a lawyer now. Questions about the case go through the lawyer.', -2] }],
     bye: [['narr', 'He touches the door handle once, like checking it\'s still locked, and walks away.']] },
   { k: 'light', due: (st) => st(4) >= 1 && st(4) < 3,
     radio: 'Black sedan with a driver stopped at {at}. Kade in the back. Driver asked which unit is yours.',

@@ -70,8 +70,8 @@ export const EXPAND = {
     { at: 'Founders Park', who: 'pruitt', goal: 'Bring Mateo\'s notebook to Pruitt', say: [
       ['pruitt', '"Captain Feathers, speed: very fast." "Lola, speed: medium but brave." ...Cadet, this kid is a natural.'],
       ['pruitt', 'Racing pigeons can visit people. Short trips, a carrier and a little paperwork. I\'ve taken birds to the VA every spring for twenty years.'],
-      ['choice', [{ t: 'Ask Pruitt to bring a real racer to Mateo\'s abuelo', set: 'pigeonVisit', npc: { pruitt: 1 }, reply: [['pruitt', 'Sunday. Rocket\'s the fastest bird I\'ve got. Let\'s go make an old man\'s week.']] },
-        { t: 'Ask Pruitt to teach Mateo at the park instead', set: 'pigeonLessons', reply: [['pruitt', 'Every Sunday at ten. Bring the notebook. We\'ll get him some real speeds.']] }], 'Pruitt has an idea']] },
+      ['choice', [{ t: '"Pruitt, could you bring a real racer to Mateo\'s abuelo?"', set: 'pigeonVisit', npc: { pruitt: 1 }, reply: [['pruitt', 'Sunday. Rocket\'s the fastest bird I\'ve got. Let\'s go make an old man\'s week.']] },
+        { t: '"Pruitt, teach him at the park instead."', set: 'pigeonLessons', reply: [['pruitt', 'Every Sunday at ten. Bring the notebook. We\'ll get him some real speeds.']] }], 'Pruitt has an idea']] },
     { at: 'Grind & Badge Coffee', who: 'barista', goal: 'Close it out with Noor at Grind & Badge', say: [
       ['barista', 'No pigeons in four days! The croissants are safe. I almost miss them. Almost.'],
       ['barista', 'The kid came by with an old man in a wheelchair and a pigeon in a box. The old man cried. Then he ordered a croissant and gave half to the bird. I let it happen.', { if: 'pigeonVisit' }],
@@ -99,8 +99,8 @@ export const EXPAND = {
       ['abernathy', 'You\'re the officer Hank sent? Hank sent the police after me. That man.'],
       ['abernathy', 'My wife, Loretta, worked the night shift at the Night Owl for twenty-six years. I rode the 11:40 out to pick her up every night. She passed in March.'],
       ['abernathy', 'I kept riding it. I know that\'s silly. Dot pours the coffee and doesn\'t ask. Hank saves the seat. It\'s the only part of the day that still has her in it.'],
-      ['choice', [{ t: 'Tell him it isn\'t silly at all', set: 'aberHeard', reply: [['abernathy', 'No. I suppose it isn\'t. Loretta would say I\'m being dramatic. Then she\'d get me pie.']] },
-        { t: 'Ask about Loretta', set: 'aberRuthie', reply: [['abernathy', 'She could carry six plates on one arm. She called every trucker "sweetheart" and every cop "trouble." You\'d have been trouble.'], ['narr', 'He laughs, and it turns into a cough, and then into something else for a while. You wait.']] }], 'Mr. Ostrander'],
+      ['choice', [{ t: '"It isn\'t silly. Not at all."', set: 'aberHeard', reply: [['abernathy', 'No. I suppose it isn\'t. Loretta would say I\'m being dramatic. Then she\'d get me pie.']] },
+        { t: '"Tell me about Loretta."', set: 'aberRuthie', reply: [['abernathy', 'She could carry six plates on one arm. She called every trucker "sweetheart" and every cop "trouble." You\'d have been trouble.'], ['narr', 'He laughs, and it turns into a cough, and then into something else for a while. You wait.']] }], 'Mr. Ostrander'],
       ['nurse', 'He goes home Thursday. Doctor says no more cherry pie. He says that\'s a death sentence.', { if: 'pieDelivered' }]] },
     { at: 'City Garage', who: 'hank', goal: 'Ride along with Hank at the City Garage', say: [
       ['narr', 'Thursday, 11:40 p.m. The night bus pulls away from Harbor View with one rider in the third row, left side.'],
@@ -163,7 +163,7 @@ export const EXPAND = {
     { at: 'Sharp Edges Barbershop', who: 'barber', goal: 'Take the call at Sharp Edges Barbershop', say: [
       ['narr', 'You\'re mid-sentence with Otis when Mrs. Diaz\'s phone rings in her purse. She looks at it. "Microsoft Support." She looks at you.'],
       ['choice', [{ t: 'Have her put it on speaker while you take notes', set: 'scamListen', reply: [['narr', 'A calm man with a script. "Your computer is sending us errors, ma\'am." Callback number, a company name, a request for remote access, then gift cards. You write it all down. She hangs up when you nod.'], ['diaz', 'He called me "dear" eleven times. I counted. Pepito growled at the phone, I\'m so proud of him.']] },
-        { t: 'Tell her to hang up right now', set: 'scamHang', reply: [['diaz', 'Hung up! Ha! ...He\'s calling back. He\'s calling back again. He\'s persistent, I\'ll give him that.'], ['narr', 'You note the number and the time. That\'s something.']] }], 'The phone rings']] },
+        { t: '"Hang up. Right now."', set: 'scamHang', reply: [['diaz', 'Hung up! Ha! ...He\'s calling back. He\'s calling back again. He\'s persistent, I\'ll give him that.'], ['narr', 'You note the number and the time. That\'s something.']] }], 'The phone rings']] },
     { o: 1 },
     { at: 'Sharp Edges Barbershop', who: 'barber', goal: 'Run Saturday\'s class at Sharp Edges', onlyIf: 'scamClass', say: [
       ['narr', 'Saturday. Fourteen people in barber chairs and folding chairs. Kevin\'s slides are on a TV that usually shows baseball.'],
@@ -183,7 +183,7 @@ export const EXPAND = {
       ['rosen', 'Fifty dollars. In gift cards. My grandson graduated from a police academy in Ohio. The page had his class photo on it. That\'s why I believed it.'],
       ['rosen', 'Everybody at the run knows now. I\'ve been coming here nine years and I want to crawl under this bench.'],
       ['choice', [{ t: 'Help her file a report so the card company can trace it', set: 'rosenReport', reply: [['narr', 'Card numbers, the time, screenshots from her phone. It takes twenty minutes. By the end she\'s sitting up straight.'], ['rosen', 'Most of it won\'t come back, I know. But they don\'t get to keep it without a fight.']] },
-        { t: 'Tell her it happens to smart people every day', set: 'rosenComfort', reply: [['rosen', 'Smart people. Hm. My husband was a CPA for forty years. He\'d have caught it.'], ['narr', 'She doesn\'t look convinced. But she doesn\'t look away, either.']] }], 'Mrs. Rosen']] },
+        { t: '"It happens to smart people every day."', set: 'rosenComfort', reply: [['rosen', 'Smart people. Hm. My husband was a CPA for forty years. He\'d have caught it.'], ['narr', 'She doesn\'t look convinced. But she doesn\'t look away, either.']] }], 'Mrs. Rosen']] },
     { at: 'Bayfront Dog Run', who: 'diaz', goal: 'See it through with Mrs. Diaz', say: [
       ['diaz', 'Edie Rosen! Come over here. Pepito wants to sit with Noodle. Pepito insists.'],
       ['diaz', 'Listen, I almost bought four hundred dollars of gift cards for "Microsoft" last month. The barber saved me. Otis! A barber! We\'re all idiots together.'],
@@ -221,8 +221,8 @@ export const EXPAND = {
     { at: 'Eastgate Apartments', who: 'mia', goal: 'Find out what started it at Eastgate Apartments', say: [
       ['mia', 'It wasn\'t really the punch. That boy Darius said something about our dad. Our dad\'s in prison up in Raiford. Tre doesn\'t talk about it, so of course that\'s where people go.'],
       ['mia', 'Tre\'s got a scholarship tryout in Tampa in two weeks. If he catches a battery charge, it\'s gone. Everything Mr. Reyes did for him is gone.'],
-      ['choice', [{ t: 'Ask Mia to come to Saturday\'s match', set: 'miaComes', reply: [['mia', 'He\'ll pretend he\'s mad I came. He won\'t be. I\'ll bring a sign. A small sign.']] },
-        { t: 'Tell her Tre has to make his own choices now', set: 'miaStays', reply: [['mia', 'I know. I\'ve been telling him that since he was nine. He never listens to me. Maybe he\'ll listen to you.']] }], 'Mia']] },
+      ['choice', [{ t: '"Come to the match Saturday, Mia."', set: 'miaComes', reply: [['mia', 'He\'ll pretend he\'s mad I came. He won\'t be. I\'ll bring a sign. A small sign.']] },
+        { t: '"Tre has to make his own choices now."', set: 'miaStays', reply: [['mia', 'I know. I\'ve been telling him that since he was nine. He never listens to me. Maybe he\'ll listen to you.']] }], 'Mia']] },
     { at: 'Eastgate Apartments', who: 'boxer', goal: 'Watch the Saturday match with Tre', onlyIf: 'glovesCalm', say: [
       ['narr', 'Saturday. Coach Reyes\'s gym. Three rounds, headgear, Reyes in a striped shirt that\'s two sizes too small.'],
       ['narr', 'Tre fights clean. Darius fights scared. At the final bell they stand there breathing hard, and then Darius says something too quiet to hear, and Tre nods once.'],
@@ -272,8 +272,8 @@ export const EXPAND = {
     { at: 'Eastside Community Center', who: 'dez', goal: 'Bring Dez the box at the Community Center', say: [
       ['narr', 'A shoebox of 1970s skateboard trucks, rusted, with HAROLD ALBURY written on the lid in marker.'],
       ['dez', 'These are, like, vintage-vintage. People pay hundreds for these. She just... gave them to me?'],
-      ['choice', [{ t: 'Suggest he skate them at the school lot in Harold\'s name', set: 'dezHarold', npc: { dez: 1 }, reply: [['dez', 'The Harold Albury Memorial Kickflip. Every Saturday. We\'ll invite her. We\'ll get her a lawn chair.']] },
-        { t: 'Suggest he sell them for new boards for everybody', set: 'dezSell', reply: [['dez', 'Six new boards for kids who don\'t have one. She\'d like that, right? I\'ll ask her first. I\'m not a monster.']] }], 'Harold\'s trucks']] },
+      ['choice', [{ t: '"Skate them at the school lot. In Harold\'s name."', set: 'dezHarold', npc: { dez: 1 }, reply: [['dez', 'The Harold Albury Memorial Kickflip. Every Saturday. We\'ll invite her. We\'ll get her a lawn chair.']] },
+        { t: '"Sell them. New boards for everybody."', set: 'dezSell', reply: [['dez', 'Six new boards for kids who don\'t have one. She\'d like that, right? I\'ll ask her first. I\'m not a monster.']] }], 'Harold\'s trucks']] },
     { at: 'Eastside Middle School', who: 'albury', goal: 'Watch Saturday at Eastside Middle School', onlyIf: 'skateHours', say: [
       ['narr', 'Saturday, 4 p.m. Twelve kids, the school lot, a sign-in sheet that says DEZ IS IN CHARGE (NOT A JOB).'],
       ['narr', 'Mrs. Albury arrives in a lawn chair carried by three eighth graders. She watches Dez try a kickturn on a board with Harold\'s trucks on it.', { if: 'dezHarold' }],
@@ -284,7 +284,7 @@ export const EXPAND = {
     { at: 'Bubbles Car Wash', who: 'washkid', goal: 'Talk to the kids at Bubbles Car Wash', say: [
       ['washkid', 'We washed forty-one cars. Forty-one. At ten bucks a car, that\'s four hundred and ten dollars, and he said it was for the league, and we said okay, because, like, who lies about a youth league?'],
       ['washkid', 'Two of us are on the real Eastside rec league. Our uniforms are from 2011. That\'s why we did it.'],
-      ['choice', [{ t: 'Ask Sgt. Vargas about the real league', set: 'sudsLeague', reply: [['vargas', '(over the radio) The rec league? I coach the fourteen-and-unders on Tuesdays. Those uniforms are from 2011 because I bought them in 2011. Let me make some calls.']] },
+      ['choice', [{ t: '"Sergeant Vargas coaches a league. Let me ask."', set: 'sudsLeague', reply: [['vargas', '(over the radio) The rec league? I coach the fourteen-and-unders on Tuesdays. Those uniforms are from 2011 because I bought them in 2011. Let me make some calls.']] },
         { t: 'Promise to get their money back if you can', set: 'sudsMoney', reply: [['washkid', 'Can you do that? Like, legally? Okay. Okay, cool. I\'m telling everybody you said that. No pressure.']] }], 'Forty-one cars']] },
     { at: 'Bubbles Car Wash', who: 'washkid', goal: 'Wrap it up at Bubbles Car Wash', say: [
       ['disp_drummond', '(over the radio) Eastside, Drummond. One, the van from Gas & Go was stopped on the highway this morning. Two, the cash box was in the back. Three, it had a label on it: POLICE YOUTH LEAGUE. He labeled it.', { if: 'sudsStatements' }],
@@ -300,7 +300,7 @@ export const EXPAND = {
     { at: 'Corner Cell Repair', who: 'linh', goal: 'Talk to Linh at Corner Cell Repair', say: [
       ['linh', 'My dad thinks I don\'t read the posts. I read all the posts. Wade knows what time I close. He wrote it.'],
       ['choice', [{ t: 'Walk her through what to save and report', set: 'linhSafety', reply: [['narr', 'Screenshots with dates. The posts, the time she closes, the hoodie on the camera. Who to call and what to say. You write the case number on the back of her hand in pen and she laughs for the first time.'], ['linh', 'Okay. It\'s a list. I can do a list.']] },
-        { t: 'Ask a unit to be near the shop at closing', set: 'linhUnit', reply: [['duarte', '(over the radio) Duarte. I\'ll be on my bike at the corner at nine every night this week. She won\'t see me. Or she will. Whichever helps.']] }], 'Linh']] },
+        { t: '"I\'ll get a unit near the shop at closing."', set: 'linhUnit', reply: [['duarte', '(over the radio) Duarte. I\'ll be on my bike at the corner at nine every night this week. She won\'t see me. Or she will. Whichever helps.']] }], 'Linh']] },
     { at: 'Corner Cell Repair', who: 'tran', goal: 'Close it out with the Trans at Corner Cell', say: [
       ['vargas', '(over the radio) Vargas. The threat team looked at the whole pattern. They\'re getting a protection order in front of a judge this week, and somebody\'s going to sit down with Wade and his family. That\'s a win. That\'s a quiet win.', { if: 'btamReferral' }],
       ['vargas', '(over the radio) Vargas. Vandalism report\'s filed. The posts kept going, though. I\'m sending it to the threat team anyway. Next time, look at the whole picture.', { if: 'btamVandal' }],
@@ -326,7 +326,7 @@ export const EXPAND = {
       ['tony', 'Lights, huh? I got one bulb back there. It\'s been out since the Bush administration. The first one.'],
       ['tony', 'You know why he picks my door? My dad put that door in in 1981. It\'s wood. Everybody else on the strip has steel.'],
       ['choice', [{ t: 'Walk the alley with him and point out the weak spots', set: 'tonyWalk', reply: [['narr', 'The wood door. The dumpster you can climb to reach the window. The bulb. You write it up as a list. He reads it like a menu.'], ['tony', 'Steel door, motion light, move the dumpster. Seven hundred bucks. That\'s a lot of pizza. That\'s fewer break-ins than pizza. Okay.']] },
-        { t: 'Tell him to call the non-emergency line if it happens again', set: 'tonyCall', reply: [['tony', 'I called the last two times. That\'s how I met Pike. I\'d like to meet fewer people from the police, no offense.']] }], 'Tony\'s back door']] },
+        { t: '"If it happens again, call the non-emergency line."', set: 'tonyCall', reply: [['tony', 'I called the last two times. That\'s how I met Pike. I\'d like to meet fewer people from the police, no offense.']] }], 'Tony\'s back door']] },
     { at: 'The Donut Stop', who: 'pike', goal: 'Debrief with Pike at The Donut Stop', say: [
       ['pike', 'So the guy from room 9 hit eleven businesses on four strips. Eleven. He wrote them all down in a notebook like a to-do list. Tony\'s was crossed out twice.', { if: 'tonyLights' }],
       ['pike', 'We sat on the alley until four. Nothing. He hit a laundromat on the other side of the highway instead. I ate nine donuts. Nine. For nothing.', { if: 'tonySit' }],
@@ -350,8 +350,8 @@ export const EXPAND = {
       ['theomom', 'I worked a night shift and fell asleep in the stands. Asleep! At a football game! I woke up and his seat was empty and I couldn\'t breathe.'],
       ['theomom', 'He was fishing. With a stranger. And you know what, he\'s fine. He\'s more than fine. Look at him.'],
       ['gus', 'He\'s got a good wrist. Don\'t let anybody tell you different, Milo.'],
-      ['choice', [{ t: 'Suggest she bring Milo back on Saturday to fish with Gus', set: 'miloFish', npc: { gus: 1 }, reply: [['gus', 'Saturdays at seven. Bring worms. I\'ll bring the patience.']] },
-        { t: 'Tell her to get some sleep, and walk them to her car', set: 'miloHome', reply: [['theomom', 'Sleep. What\'s that. ...Thank you. Really. I\'m going to sleep for a day.']] }], 'Milo\'s mom']] },
+      ['choice', [{ t: '"Bring Milo back Saturday. Gus will teach him to fish."', set: 'miloFish', npc: { gus: 1 }, reply: [['gus', 'Saturdays at seven. Bring worms. I\'ll bring the patience.']] },
+        { t: '"Go get some sleep. I\'ll walk you to the car."', set: 'miloHome', reply: [['theomom', 'Sleep. What\'s that. ...Thank you. Really. I\'m going to sleep for a day.']] }], 'Milo\'s mom']] },
     { o: 2, add: [['sam', 'Saturday I drove by the park. Old Gus and that kid, two fishing poles, one cooler, zero fish. Happiest people on the river.', { if: 'miloFish' }]] }] },
 
   garden: { steps: [{ o: 0, say: [['whitfield', 'Small footprints. A watering can. Better tomatoes than mine.']] }, { o: 1 },
@@ -359,8 +359,8 @@ export const EXPAND = {
       ['teo', 'She told you I was a stranger in her garden? Great. That\'s great.'],
       ['teo', 'I quit school in October. Her hospital bills. I work here days, so I water her stuff at night, when she\'s asleep, so she won\'t ask why I\'m not in class.'],
       ['teo', 'If she knew I quit for her, she\'d never forgive herself. She\'s been saying "finish school" since I was six.'],
-      ['choice', [{ t: 'Tell him about the evening GED classes at the library', set: 'teoGed', reply: [['teo', 'At night? I could do that. I could do that and still water the tomatoes.']] },
-        { t: 'Tell him she\'d rather know than wonder', set: 'teoTell', reply: [['teo', 'Yeah. She would. She\'s going to yell at me. Then she\'s going to make me eat.']] }], 'Teo']] },
+      ['choice', [{ t: '"The library does GED classes at night."', set: 'teoGed', reply: [['teo', 'At night? I could do that. I could do that and still water the tomatoes.']] },
+        { t: '"She\'d rather know than wonder."', set: 'teoTell', reply: [['teo', 'Yeah. She would. She\'s going to yell at me. Then she\'s going to make me eat.']] }], 'Teo']] },
     { o: 2 },
     { at: 'Willow Street', who: 'benoit', goal: 'Sit with Mrs. Benoit on Willow Street', say: [
       ['benoit', 'Sergeant Whitfield used to come by every year on the anniversary. The flood, you know. He pulled us off this roof in \'04. Me, my husband, Teo\'s mama, and a cat that never forgave him.'],
@@ -375,7 +375,7 @@ export const EXPAND = {
       ['junie', 'Officer, look at the end of the rope. It\'s not frayed. It\'s cut. Clean. Somebody cut it.'],
       ['junie', 'Captain Hal says two other boats came loose this month. Everybody blamed old rope.'],
       ['choice', [{ t: 'Write it up as an attempted theft, with the cut line as evidence', set: 'boatTheft', npc: { hal: 1 }, reply: [['hal', '(on your work cell) Cut lines. Three boats. Somebody\'s shopping. Good eyes, both of you.']] },
-        { t: 'Tell Mr. Albright to buy better rope and lock up', set: 'boatRope', reply: [['junie', 'Okay. But that rope was cut. I\'m writing it in Captain Hal\'s log anyway.']] }], 'A clean cut']] },
+        { t: '"Mr. Albright, better rope. And lock it up."', set: 'boatRope', reply: [['junie', 'Okay. But that rope was cut. I\'m writing it in Captain Hal\'s log anyway.']] }], 'A clean cut']] },
     { at: 'The Rowboat Café', who: 'boatowner', goal: 'Tell Mr. Albright at the Rowboat Café', say: [
       ['boatowner', 'Cut? Someone tried to take her? ...She was my brother\'s. Fergus. He sailed her every Sunday for thirty years. I don\'t even like sailing. I just can\'t sell her.'],
       ['boatowner', 'I lecture people about knots because he lectured me about knots. That\'s all it is.'],
@@ -387,7 +387,7 @@ export const EXPAND = {
       ['okoro', 'These were my mother\'s roses. She planted them the year we got here from Lagos. Forty-one years. He cut them for a fence post.'],
       ['farmer', 'I didn\'t know they were her mother\'s. ...I just thought they were roses.'],
       ['narr', 'Neither of them looks at the other. Both of them look at the stumps.'],
-      ['choice', [{ t: 'Tell them about the county\'s free mediation center', set: 'fenceMediate', reply: [['okoro', 'A mediator. Someone who isn\'t a cousin of either of us. ...Fine.'], ['farmer', 'Fine.']] },
+      ['choice', [{ t: '"The county has a free mediation center."', set: 'fenceMediate', reply: [['okoro', 'A mediator. Someone who isn\'t a cousin of either of us. ...Fine.'], ['farmer', 'Fine.']] },
         { t: 'Leave the line for a judge and keep the peace until then', set: 'fenceCourt', reply: [['farmer', 'Then we wait. I\'ll keep my side. She keeps hers.']] }], 'The roses']] },
     { at: 'Willow Creek Farm', who: 'gus', goal: 'Hear how it ended at Willow Creek Farm', say: [
       ['gus', 'The mediator split the six inches, three and three. Then Pruett did something nobody saw coming. He went to a nursery in Tampa and found the same roses. Same color.', { if: 'fenceMediate' }],
@@ -398,8 +398,8 @@ export const EXPAND = {
     { at: 'Cypress Lane', who: 'tenant', goal: 'Check back on Mr. Kessler on Cypress Lane', say: [
       ['tenant', 'Officer! You came back. Look. Ten feet. I measured. I used a tape measure and string. My wife says I have a problem.'],
       ['tenant', 'I want to do something for the station. They came out for my brisket. On their day off, practically.'],
-      ['choice', [{ t: 'Suggest he cook for the station\'s open house', set: 'briskOpen', reply: [['tenant', 'The open house! Two hundred people! I\'ll need a second smoker. Ten feet from the first one.']] },
-        { t: 'Suggest he just drop off a thank-you note', set: 'briskNote', reply: [['tenant', 'A note. Sure. With brisket attached. A note is mostly brisket.']] }], 'Mr. Kessler']] },
+      ['choice', [{ t: '"Cook for the open house."', set: 'briskOpen', reply: [['tenant', 'The open house! Two hundred people! I\'ll need a second smoker. Ten feet from the first one.']] },
+        { t: '"Just drop off a note."', set: 'briskNote', reply: [['tenant', 'A note. Sure. With brisket attached. A note is mostly brisket.']] }], 'Mr. Kessler']] },
     { at: 'Fire Station 3', who: 'bell', goal: 'Stop by Fire Station 3', say: [
       ['bell', 'He set up two smokers at the open house, twenty feet apart, with a fire extinguisher between them like a referee. Fed two hundred people. Kids lined up for the smoke demo.', { if: 'briskOpen' }],
       ['bell', 'He brought a note. And eleven pounds of brisket. The note said "sorry about the railing." The brisket said a lot more.', { if: 'briskNote' }],
@@ -421,8 +421,8 @@ export const EXPAND = {
       ['narr', 'Back at the substation, you sit in the car for a while before you go in. Whitfield is at the window. He doesn\'t come out. He waits.'],
       ['whitfield', 'Her boy\'s name was Andre. Nineteen.'],
       ['whitfield', 'My first one was a mother too. 1997. I still know her address.'],
-      ['choice', [{ t: 'Ask him how he carries it', set: 'knockAsk', reply: [['whitfield', 'I talk to somebody. Every year. Department pays.'], ['whitfield', 'Took me ten years to start. Don\'t take ten years.']] },
-        { t: 'Tell him you\'re fine', set: 'knockFine', reply: [['whitfield', 'Okay.'], ['narr', 'He puts a card on the dash anyway. The department counselor. A phone number, and under it, in his handwriting: "I go Tuesdays."']] }], 'Whitfield']] },
+      ['choice', [{ t: '"How do you carry it?"', set: 'knockAsk', reply: [['whitfield', 'I talk to somebody. Every year. Department pays.'], ['whitfield', 'Took me ten years to start. Don\'t take ten years.']] },
+        { t: '"I\'m fine."', set: 'knockFine', reply: [['whitfield', 'Okay.'], ['narr', 'He puts a card on the dash anyway. The department counselor. A phone number, and under it, in his handwriting: "I go Tuesdays."']] }], 'Whitfield']] },
     { at: 'River Bend Apartments', who: 'chaplain', goal: 'Return Andre\'s things at River Bend', say: [
       ['narr', 'A week later. The property from the crash: a phone, a wallet, a graduation tassel from last May, hanging from the mirror.'],
       ['chaplain', 'You don\'t have to come back for this. Most don\'t. You\'re here.'],
@@ -440,7 +440,7 @@ export const EXPAND = {
     { o: 1 },
     { at: 'Riverside School', who: 'johnson', goal: 'Follow up at the Riverside School crosswalk', say: [
       ['choice', [{ t: 'Write up the unlit crosswalk as a safety hazard for the county', set: 'signsLight', npc: { johnson: 1 }, reply: [['disp_coleman', '(over the radio) Your hazard report was forwarded to county traffic engineering at 2:14 p.m. For the record, I underlined the word "dark."']] },
-        { t: 'Tell the parents to keep taking it to the school board', set: 'signsBoard', reply: [['organizer', 'We\'ve been to three board meetings. They have a clock that buzzes when you\'ve talked for two minutes. Two minutes.']] }], 'The dark crosswalk'],
+        { t: '"Keep taking it to the school board."', set: 'signsBoard', reply: [['organizer', 'We\'ve been to three board meetings. They have a clock that buzzes when you\'ve talked for two minutes. Two minutes.']] }], 'The dark crosswalk'],
       ['johnson', 'A streetlight. A real one, on a pole, right over my crosswalk. The county put it in Tuesday. Twenty years I\'ve asked for that light.', { if: 'signsLight' }],
       ['organizer', 'We still don\'t love the schedule. But my son walks home under a light now. I can live with that.', { if: 'signsLight' }],
       ['johnson', 'They\'re back with their signs tomorrow. On the sidewalk. Nicely. I\'ll be there in my vest. We\'re all on the same side, honestly.', { if: 'signsBoard' }]] }] },
@@ -449,8 +449,8 @@ export const EXPAND = {
     { at: 'Heron Point', who: 'lucia', goal: 'Stay a minute at Heron Point', say: [
       ['lucia', 'He goes to dock three because that\'s where Abuelo\'s boat was. Abuelo took him fishing every morning. Abuelo died in the summer.'],
       ['lucia', 'Mom sold the boat. Biscuit doesn\'t know. He goes and sits there and waits for it.'],
-      ['choice', [{ t: 'Ask Junie if Lucia and Biscuit can ride along on a boat sometime', set: 'biscuitBoat', npc: { junie: 1 }, reply: [['junie', '(on your work cell) Captain Hal says yes. Saturday mornings. Dog life vest included. We have one. Don\'t ask why.']] },
-        { t: 'Tell her Biscuit is waiting because he loved him too', set: 'biscuitLove', reply: [['lucia', 'Yeah. Me too. ...Can I sit on dock three with him sometime? Just to wait with him?']] }], 'Lucia']] },
+      ['choice', [{ t: '"Junie, could Lucia and Biscuit ride along sometime?"', set: 'biscuitBoat', npc: { junie: 1 }, reply: [['junie', '(on your work cell) Captain Hal says yes. Saturday mornings. Dog life vest included. We have one. Don\'t ask why.']] },
+        { t: '"Biscuit\'s waiting because he loved him too."', set: 'biscuitLove', reply: [['lucia', 'Yeah. Me too. ...Can I sit on dock three with him sometime? Just to wait with him?']] }], 'Lucia']] },
     { at: 'Riverside Marina', who: 'junie', goal: 'See Biscuit off at the Marina', say: [
       ['narr', 'Saturday, 7 a.m. Biscuit stands in the bow of Captain Hal\'s skiff in a life vest two sizes too big, ears straight back in the wind. Lucia is laughing so hard she can\'t hold the rail.', { if: 'biscuitBoat' }],
       ['narr', 'Saturday, 7 a.m. A little girl and a dog sit at the end of dock three with their feet hanging over the water, waiting for nothing in particular. Junie brings them two hot chocolates and sits down too.', { if: 'biscuitLove' }],
@@ -462,7 +462,7 @@ export const EXPAND = {
     { at: 'River Market', who: 'pham', goal: 'Tell Mr. Pham at the River Market', say: [
       ['pham', 'A broken hip. Eighty-four years old and she wanted to sell mangoes with a broken hip.'],
       ['pham', 'Her stall is next to mine for nineteen years. We do not get along. She says my mangoes are sour. They are not sour.'],
-      ['choice', [{ t: 'Ask if he could keep her stall open while she heals', set: 'phamStall', npc: { pham: 1 }, reply: [['pham', 'Keep her stall. Sell her mangoes. Next to my mangoes. ...Fine. For six weeks. She will say I did it wrong.']] },
+      ['choice', [{ t: '"Could you keep her stall open while she heals?"', set: 'phamStall', npc: { pham: 1 }, reply: [['pham', 'Keep her stall. Sell her mangoes. Next to my mangoes. ...Fine. For six weeks. She will say I did it wrong.']] },
         { t: 'Set up a daily phone check from the building', set: 'linCheck', reply: [['narr', 'The building manager agrees to knock every morning at nine. Mrs. Lin will hate it. Mrs. Lin will get used to it.']] }], 'Mr. Pham']] },
     { at: 'River Market', who: 'lin', goal: 'Visit Mrs. Lin back at the River Market', say: [
       ['narr', 'Six weeks later. Mrs. Lin is back in a folding chair behind her stall, with a cane hooked on the table.'],
@@ -523,7 +523,7 @@ export const EXPAND = {
       ['copperman', 'I was a lineman for the utility for eighteen years. Laid off in August. I know exactly which substations they don\'t check on weekends. I put them up. I know how to take them down.'],
       ['copperman', 'I got two kids and a truck payment. You think I wanted to be this guy?'],
       ['narr', 'Mrs. Kowal is watching from 1D with her notebook open. She writes something down. She underlines it.'],
-      ['choice', [{ t: 'Tell him a cooperation statement will matter to the prosecutor', set: 'copperCoop', reply: [['copperman', 'There\'s a guy who buys it from me by the ton. In Tampa. I\'ll tell them everything. I just want to see my kids graduate.']] },
+      ['choice', [{ t: '"A cooperation statement will matter to the prosecutor."', set: 'copperCoop', reply: [['copperman', 'There\'s a guy who buys it from me by the ton. In Tampa. I\'ll tell them everything. I just want to see my kids graduate.']] },
         { t: 'Read him his rights and leave the rest to court', set: 'copperRights', reply: [['copperman', 'Yeah. Okay. I knew this day was coming. I knew it every night.']] }], 'The lineman']] },
     { at: 'Green Bin Recycling', who: 'shonda', goal: 'Close it out with Shonda at Green Bin', say: [
       ['shonda', 'Detective says the Tampa buyer had nine thousand pounds of utility copper in a warehouse. Nine thousand. Our guy was one of eleven.', { if: 'copperCoop' }],
@@ -538,16 +538,16 @@ export const EXPAND = {
       ['packer', 'I don\'t do speeches. My wife said, "Mo, say something." So I wrote it on my hand.'],
       ['packer', '"I came here at nineteen. I didn\'t know anything. Every one of you taught me something, mostly how not to do it. Thank you. I love you idiots."'],
       ['narr', 'He tries to say more and can\'t. Saito, at the back, out of uniform, raises her coffee.'],
-      ['choice', [{ t: 'Tell everybody where the hat was', set: 'moHat', npc: { lupe: 1 }, reply: [['packer', 'Go ahead, laugh. The DOG had it. On the porch. Thirty-one years and the dog\'s the one who takes my lucky hat.'], ['narr', 'The whole room loses it. Lupe has to sit down.']] },
-        { t: 'Ask him what the hat means to him', set: 'moStory', reply: [['packer', 'First day, the old foreman handed it to me. Said, "This hat\'s never been hurt. Don\'t ruin its record." I didn\'t.']] }], 'Big Mo'],
+      ['choice', [{ t: '"Everybody, guess where the hat was."', set: 'moHat', npc: { lupe: 1 }, reply: [['packer', 'Go ahead, laugh. The DOG had it. On the porch. Thirty-one years and the dog\'s the one who takes my lucky hat.'], ['narr', 'The whole room loses it. Lupe has to sit down.']] },
+        { t: '"What does the hat mean to you?"', set: 'moStory', reply: [['packer', 'First day, the old foreman handed it to me. Said, "This hat\'s never been hurt. Don\'t ruin its record." I didn\'t.']] }], 'Big Mo'],
       ['saito', 'Thirty-one years and nobody hurt. Congratulations, Mo.']] }] },
 
   keys: { steps: [{ o: 0 },
     { at: 'Sawdust Lumber Yard', who: 'foreman', goal: 'Bring the keys to the Sawdust Lumber Yard', say: [
       ['foreman', 'Forty trucks. You know what happens if forty trucks miss a delivery? Nine houses don\'t get framed. Nine families wait another month.'],
       ['foreman', 'Ellis and me haven\'t spoken in six years. Over a fence post invoice. Thirty-two dollars. And his mower saved my week.'],
-      ['choice', [{ t: 'Suggest he take Ellis a thank-you in person', set: 'keysThanks', reply: [['foreman', 'In person. Six years. Over thirty-two dollars. ...Yeah. Yeah, okay. I\'ll bring the thirty-two dollars.']] },
-        { t: 'Suggest he keep a spare key in the office', set: 'keysSpare', reply: [['foreman', 'A spare key. Revolutionary. Twenty-two years running this yard and nobody thought of a spare key.']] }], 'The foreman']] },
+      ['choice', [{ t: '"Thank Ellis in person."', set: 'keysThanks', reply: [['foreman', 'In person. Six years. Over thirty-two dollars. ...Yeah. Yeah, okay. I\'ll bring the thirty-two dollars.']] },
+        { t: '"Keep a spare key in the office."', set: 'keysSpare', reply: [['foreman', 'A spare key. Revolutionary. Twenty-two years running this yard and nobody thought of a spare key.']] }], 'The foreman']] },
     { at: 'Sandhill Sod Farm', who: 'sod', goal: 'Check in with Ellis at Sandhill Sod Farm', say: [
       ['sod', 'He showed up with thirty-two dollars in an envelope. Six years. I told him to keep it and buy me lunch. We had lunch. He still owes me lunch, technically.', { if: 'keysThanks' }],
       ['sod', 'He put a spare key in a coffee can. I know because he told everybody. He\'s very proud of the coffee can.', { if: 'keysSpare' }],
@@ -555,7 +555,7 @@ export const EXPAND = {
 
   seals: { steps: [{ o: 0, say: [['saito', 'Chain of custody. Every step, written.'], ['saito', 'One missing signature, a lawyer has a whole afternoon.'],
       ['choice', [{ t: 'Document the gap honestly in a supplemental report', set: 'sealHonest', reply: [['saito', 'Good. The gap is explained, not hidden. That holds.']] },
-        { t: 'Ask the tech to just sign it now', set: 'sealFudge', reply: [['saito', 'Backdate a signature? No. Never.'], ['saito', 'Write it exactly the way it happened.']] }]]] },
+        { t: '"Can you just sign it now?"', set: 'sealFudge', reply: [['saito', 'Backdate a signature? No. Never.'], ['saito', 'Write it exactly the way it happened.']] }]]] },
     { at: 'County Evidence Storage', who: 'evtech', goal: 'Finish the report at County Evidence Storage', say: [
       ['evtech', 'I\'ve worked evidence eleven years. I missed one signature. I was covering two windows and a court runner was yelling at me.'],
       ['evtech', 'Thank you for writing what actually happened. Not what makes me look good. What happened.'],
@@ -590,7 +590,7 @@ export const EXPAND = {
       ['bottler', 'A raccoon. In my orange syrup. I\'ve made Sunrise Fizz in this building for twenty-six years and a raccoon has finally tried it.'],
       ['bottler', 'You know, my dad started this place with a used bottling line and a recipe he got from a Cuban grandmother in Ybor. Everybody said soda was dead. Everybody\'s always saying something\'s dead.'],
       ['choice', [{ t: 'Help him list what to fix so it doesn\'t happen again', set: 'fizzFix', reply: [['bottler', 'Latch, vent screen, trash lids. Three things. I can do three things. My dad would\'ve done them in 1981.']] },
-        { t: 'Suggest he call animal control for the raccoon', set: 'fizzAC', reply: [['bottler', 'They\'re coming at two. I\'m naming him. Mr. Fizz. Don\'t judge me.']] }], 'The bottler']] },
+        { t: '"Call animal control for the raccoon."', set: 'fizzAC', reply: [['bottler', 'They\'re coming at two. I\'m naming him. Mr. Fizz. Don\'t judge me.']] }], 'The bottler']] },
     { at: 'Substation', who: 'saito', goal: 'Report to Sgt. Saito at the Substation', say: [
       ['saito', 'One raccoon. One latch. Nobody hurt.'],
       ['saito', 'You announced. A person behind those tanks would know who you were. That\'s why.', { if: 'fizzAnnounce' }],
@@ -603,8 +603,8 @@ export const EXPAND = {
       ['moore', 'You want to know why the judge won\'t start without her? Sit down. Nineteen years, I\'ve told this twice.'],
       ['moore', 'Judge Thornbury\'s husband died the week of a very ugly trial. She came in anyway. A gray kitten walked in off the steps and sat in front of the jury box like she\'d been summoned.'],
       ['moore', 'The judge laughed. First time all week. She said, "Let the record show the court has a witness." The cat\'s been here ever since. Same step. Same sunny spot.'],
-      ['choice', [{ t: 'Ask if the judge knows you found her', set: 'catJudge', reply: [['moore', 'She knows. She asked for your name and wrote it on her blotter. She doesn\'t do that.']] },
-        { t: 'Ask what happens when Exhibit A gets old', set: 'catOld', reply: [['moore', 'She\'s already old. Fourteen. We don\'t talk about it in the courthouse. ...I wrote her a poem for that day. It\'s in my desk. Don\'t tell her.']] }], 'Bailiff Moore'],
+      ['choice', [{ t: '"Does the judge know I found her?"', set: 'catJudge', reply: [['moore', 'She knows. She asked for your name and wrote it on her blotter. She doesn\'t do that.']] },
+        { t: '"What happens when Exhibit A gets old?"', set: 'catOld', reply: [['moore', 'She\'s already old. Fourteen. We don\'t talk about it in the courthouse. ...I wrote her a poem for that day. It\'s in my desk. Don\'t tell her.']] }], 'Bailiff Moore'],
       ['narr', 'Exhibit A climbs onto the warm step, turns around twice, and goes to sleep facing the door of Courtroom 2A.']] }] },
 
   pike: { steps: [{ o: 0, pre: [
@@ -637,8 +637,8 @@ export const EXPAND = {
       ['pd', 'Your count is clean. I watched it twice. Two hundred, counted out loud, in front of him.', { if: 'propVideo' }],
       ['pd', 'I got the video by subpoena. Two hundred, counted out loud. It would\'ve saved us both a week if you\'d just sent it.', { unless: 'propVideo' }],
       ['pd', 'Here\'s my problem. He still swears it was three hundred. He\'s not a liar. He\'d been up for two days. Something happened to that hundred.'],
-      ['choice', [{ t: 'Ask Sgt. Ibarra for any other video from that night', set: 'propBoth', reply: [['propoff', '(over the radio) Detectives pulled a gas station camera for something else that night. I\'ll queue it up. Come by.']] },
-        { t: 'Tell her the count is the count', set: 'propCount', reply: [['pd', 'It is. I just hoped somebody would care where it went.']] }], 'The missing hundred']] },
+      ['choice', [{ t: '"Sergeant Ibarra, is there any other video from that night?"', set: 'propBoth', reply: [['propoff', '(over the radio) Detectives pulled a gas station camera for something else that night. I\'ll queue it up. Come by.']] },
+        { t: '"The count is the count."', set: 'propCount', reply: [['pd', 'It is. I just hoped somebody would care where it went.']] }], 'The missing hundred']] },
     { at: 'County Records Annex', who: 'propoff', goal: 'Watch the pump video with Sgt. Ibarra', onlyIf: 'propBoth', say: [
       ['narr', 'Gas station camera, an hour before the stop. Ibarra slows it down. A man at pump four hands five twenties to a young guy in a hoodie and hugs him.'],
       ['propoff', 'He came in with three hundred. Then he gave a hundred away. People don\'t remember things like that, on the worst day of their year.'],
@@ -727,8 +727,8 @@ export const EXPAND = {
     { o: 1, add: [['deputy', 'Christmas cards. Glove box. Go ahead, look.'],
       ['narr', 'Twenty-six of them, rubber-banded, the same handwriting on every envelope. The return address changes over the years. The last nine are from a house in Ocala.'],
       ['deputy', 'Drove him up in \'98. He was a kid, like this one. Treat them like a person on the worst day, and sometimes they remember there\'s another way to be.'],
-      ['choice', [{ t: 'Ask Wells what he writes back', set: 'wellsAsk', reply: [['deputy', 'Same thing every year. "Seat belt on. Long ride, short traffic." He knows what it means.']] },
-        { t: 'Tell him you\'ll remember the twenty minutes', set: 'wellsKeep', reply: [['deputy', 'Do. Most of this job is twenty minutes nobody sees.']] }], 'Deputy Wells']] }] },
+      ['choice', [{ t: '"What do you write back?"', set: 'wellsAsk', reply: [['deputy', 'Same thing every year. "Seat belt on. Long ride, short traffic." He knows what it means.']] },
+        { t: '"I\'ll remember the twenty minutes."', set: 'wellsKeep', reply: [['deputy', 'Do. Most of this job is twenty minutes nobody sees.']] }], 'Deputy Wells']] }] },
   // ===================== The Ledger: an investigation (Phase 8, step 6) =====================
   // You choose which lead to follow, the evidence turns against the man Lena is trying to clear, and the truth
   // costs something: the mayor who wanted the money is still alive.
@@ -750,8 +750,8 @@ export const EXPAND = {
       ['kim', 'Birch Lane roofs, 1987. I remember. My shop was here, the roof was gone. A man in a city car brought shingles himself. Wouldn\'t take money. Wouldn\'t give his name.'],
       ['kim', 'He said, "Somebody already paid for it." I thought he meant God. I put up a cross on the dryer for a year.'],
       ['narr', 'Lena writes it all down. Her hand is shaking so much she switches to her phone.'],
-      ['choice', [{ t: 'Ask Mr. Kim if he\'d sign a statement about the shingles', set: 'kimStatement', reply: [['kim', 'Forty years I\'ve been waiting to thank that man. A statement is a kind of thank you. Yes.']] },
-        { t: 'Ask him if he remembers anything else about the car', set: 'kimCar', reply: [['kim', 'City car. Number 31 on the door. And a bumper sticker for the library. I remember thinking a thief would not have a library sticker.']] }], 'Mr. Kim'],
+      ['choice', [{ t: '"Mr. Kim, would you sign a statement about the shingles?"', set: 'kimStatement', reply: [['kim', 'Forty years I\'ve been waiting to thank that man. A statement is a kind of thank you. Yes.']] },
+        { t: '"Anything else about the car?"', set: 'kimCar', reply: [['kim', 'City car. Number 31 on the door. And a bumper sticker for the library. I remember thinking a thief would not have a library sticker.']] }], 'Mr. Kim'],
       ['marsh', 'He was building things. He wasn\'t stealing, he was building things. ...But then why did he take the blame?'],
       ['marsh', 'A signed statement from a witness. My editor is going to faint.', { if: 'kimStatement' }],
       ['marsh', 'A library sticker. Of course. He took me to the library every Saturday.', { if: 'kimCar' }]] },
@@ -765,8 +765,8 @@ export const EXPAND = {
       ['narr', 'Lena is sitting on an overturned crate behind River Pawn with a file folder open on her knees. She doesn\'t look up.'],
       ['marsh', 'County archives found the First Meridian box. Account 4417. October 9, 1987. A cash withdrawal. Two million dollars. Signed by my father. Alone.'],
       ['marsh', 'Not a transfer. Cash. In a bag. Who takes two million dollars in cash if they\'re not stealing it?'],
-      ['choice', [{ t: 'Tell her what the record shows, and what it doesn\'t yet', set: 'ledgerHonest', reply: [['narr', 'You go through it line by line. The withdrawal is real. Where the cash went is not on this page. A record of a withdrawal is not a record of a theft.'], ['marsh', 'You\'re right. You\'re right. I just... for one second I thought everybody was right about him.']] },
-        { t: 'Tell her the families\' houses prove he\'s innocent', set: 'ledgerHope', reply: [['marsh', 'Do they? Houses could be guilt. A man steals two million, gives some back to feel better. I\'ve covered that story. Twice.'], ['narr', 'She closes the folder. You realize you told her what she wanted to hear, not what the paper says.']] }], 'Account 4417'],
+      ['choice', [{ t: '"Here\'s what the record shows. And what it doesn\'t, yet."', set: 'ledgerHonest', reply: [['narr', 'You go through it line by line. The withdrawal is real. Where the cash went is not on this page. A record of a withdrawal is not a record of a theft.'], ['marsh', 'You\'re right. You\'re right. I just... for one second I thought everybody was right about him.']] },
+        { t: '"The families\' houses prove he\'s innocent."', set: 'ledgerHope', reply: [['marsh', 'Do they? Houses could be guilt. A man steals two million, gives some back to feel better. I\'ve covered that story. Twice.'], ['narr', 'She closes the folder. You realize you told her what she wanted to hear, not what the paper says.']] }], 'Account 4417'],
       ['marsh', 'If the evidence says he did it, I\'ll print that too. I need you to know that. I\'m not asking you to prove he\'s innocent. I\'m asking you to find out.']] },
     { at: 'Willow Street', who: 'benoit', goal: 'Ask Mrs. Benoit about the man with the ledger', say: [
       ['benoit', 'The man in the photo? Tall. Glasses. A tie that didn\'t match. He sat on my steps with a ledger and wrote down everything we needed. Stilts, wiring, a new floor.'],
@@ -793,8 +793,8 @@ export const EXPAND = {
       ['cobb', 'Walter Marsh. I haven\'t heard that name said out loud in thirty years. Sit down. I\'m too old to make you stand.'],
       ['cobb', 'I wanted that money for my brother-in-law\'s company. Walter wouldn\'t move it. So I told the paper he stole it. I thought he\'d run. He didn\'t run. He just let them say it.'],
       ['cobb', 'He never told anyone what I asked him to do. Not once, not even to save himself. I spent thirty years waiting for him to. Then he died, and I was still waiting.'],
-      ['choice', [{ t: 'Ask if he\'ll put that in a sworn statement', set: 'cobbSworn', reply: [['cobb', 'I\'m eighty-nine. What are they going to do, give me a life sentence? ...Yes. Bring the paper. I owe him the paper.']] },
-        { t: 'Tell him you\'re only here to find the truth, not to punish him', set: 'cobbMercy', reply: [['cobb', 'That\'s what he would have said. Exactly that. ...Tell his daughter I\'m sorry. She won\'t believe me. She shouldn\'t.']] }], 'Harlan Cobb']] },
+      ['choice', [{ t: '"Will you put that in a sworn statement?"', set: 'cobbSworn', reply: [['cobb', 'I\'m eighty-nine. What are they going to do, give me a life sentence? ...Yes. Bring the paper. I owe him the paper.']] },
+        { t: '"I\'m here for the truth. Not to punish you."', set: 'cobbMercy', reply: [['cobb', 'That\'s what he would have said. Exactly that. ...Tell his daughter I\'m sorry. She won\'t believe me. She shouldn\'t.']] }], 'Harlan Cobb']] },
     { o: 0, add: [['barnes', 'And a sworn statement from the former mayor admitting he invented the theft. I didn\'t think I\'d live to read one of those.', { if: 'cobbSworn' }],
       ['barnes', 'The statute of limitations ran out decades ago on anything Cobb did. This can only fix a name, not punish anyone. Lena knows that.'],
       ['marsh', 'I don\'t want him punished. I wanted it written down. That\'s all a reporter ever wants.']] },
@@ -807,8 +807,8 @@ export const EXPAND = {
       ['narr', 'Ten at night. The HQ study room. Vance is the only one there, flash cards in rubber-banded stacks by chapter, color-coded, a highlighter in his teeth.'],
       ['vance', 'Don\'t look at my cards. Okay, look. Chapter 4, Night and Subdued Light. I have four hundred cards for one chapter. That\'s normal. Probably.'],
       ['vance', 'You know Castillo wrote "good instincts" on your evaluation? She wrote "thorough" on mine. Thorough. Like a vacuum.'],
-      ['choice', [{ t: 'Offer to quiz him from his cards', set: 'vanceQuiz', reply: [['narr', 'Forty minutes. He gets thirty-nine right. On the fortieth he stops, laughs, and admits he made the card up to see if you\'d notice. You did.'], ['vance', 'Okay. You\'re not just good on the street. That\'s annoying.']] },
-        { t: 'Tell him "thorough" is a compliment', set: 'vanceThorough', reply: [['vance', 'From Castillo? ...Huh. She says "thorough" about Navarro too. And Navarro\'s a genius.'], ['narr', 'He picks up the highlighter again, but slower.']] }], 'Vance'],
+      ['choice', [{ t: '"Give me your cards. I\'ll quiz you."', set: 'vanceQuiz', reply: [['narr', 'Forty minutes. He gets thirty-nine right. On the fortieth he stops, laughs, and admits he made the card up to see if you\'d notice. You did.'], ['vance', 'Okay. You\'re not just good on the street. That\'s annoying.']] },
+        { t: '"From Castillo, "thorough" is a compliment."', set: 'vanceThorough', reply: [['vance', 'From Castillo? ...Huh. She says "thorough" about Navarro too. And Navarro\'s a genius.'], ['narr', 'He picks up the highlighter again, but slower.']] }], 'Vance'],
       ['vance', 'Same time tomorrow? You bring the questions. I\'ll bring the four hundred cards.', { if: 'vanceQuiz' }],
       ['vance', 'Thorough. Fine. I\'m going to be the most thorough cop this city has ever seen. Watch.', { if: 'vanceThorough' }]] },
     { at: 'Downtown Transit Center', who: 'vance', goal: 'Catch the early bus with Vance', say: [
@@ -833,7 +833,7 @@ export const EXPAND = {
       ['narr', 'Gate C has a small brass plate on the post that nobody notices: CAPT. R. VANCE. HE KEPT US SAFE. 2004-2025.'],
       ['vance', 'I never came here. Not once. He asked me every season. I always had something. Studying. Practice. Being first at something.'],
       ['choice', [{ t: 'Stay quiet and let him have the moment', set: 'vanceQuiet', reply: [['narr', 'He stands with his hand flat on the plate for a long time. You stand behind him, at the distance a partner would.'], ['vance', 'Thanks for not saying anything. Everybody always says something.']] },
-        { t: 'Ask him to tell you one story about his dad', set: 'vanceStory', reply: [['vance', 'Rain delay, 2011. A kid got lost. Dad found her in forty minutes, sat with her in the press box, and they watched the tarp come off together. She sent him a Christmas card every year.'], ['vance', 'I found the cards when I cleaned out his desk. Nine of them. I never knew.']] }], 'Gate C'],
+        { t: '"Tell me one story about your dad."', set: 'vanceStory', reply: [['vance', 'Rain delay, 2011. A kid got lost. Dad found her in forty minutes, sat with her in the press box, and they watched the tarp come off together. She sent him a Christmas card every year.'], ['vance', 'I found the cards when I cleaned out his desk. Nine of them. I never knew.']] }], 'Gate C'],
       ['vance', 'I\'m going to come to a game. Next season. I\'ll sit by Gate C.', { if: 'vanceQuiet' }],
       ['vance', 'I\'m going to find her. The girl with the cards. I want to tell her he kept them.', { if: 'vanceStory' }]] },
     { at: 'Riverside Vet Clinic', who: 'ines', goal: 'Bring Vance back to Dr. Inés', say: [
@@ -857,8 +857,8 @@ export const EXPAND = {
       ['narr', 'She\'s the girl from the 2011 rain delay. She came on her own.', { if: 'vanceStory' }],
       ['vance', 'Graduation\'s in two weeks. They post the final class ranks tomorrow. For the first time since I was twelve, I don\'t care where my name is.'],
       ['vance', 'You know where I want it? Next to his on this wall someday. Not because I died. Because I showed up. Every time.'],
-      ['choice', [{ t: 'Tell him he already shows up', set: 'vanceShows', reply: [['vance', 'Don\'t. I\'ll cry at a memorial in front of three captains. ...Okay. Thank you.']] },
-        { t: 'Tell him you\'ll race him for it', set: 'vanceRace', reply: [['vance', 'Ha. Race me to showing up. You\'ll lose. ...We\'ll both lose. That\'s the point, isn\'t it.']] }], 'The wall'],
+      ['choice', [{ t: '"You already show up."', set: 'vanceShows', reply: [['vance', 'Don\'t. I\'ll cry at a memorial in front of three captains. ...Okay. Thank you.']] },
+        { t: '"I\'ll race you for it."', set: 'vanceRace', reply: [['vance', 'Ha. Race me to showing up. You\'ll lose. ...We\'ll both lose. That\'s the point, isn\'t it.']] }], 'The wall'],
       ['vance', 'Second place gets you a better parking spot than first, by the way. Closer to the gym. I checked. Dad would\'ve laughed.', { if: 'vanceRace' }],
       ['vance', 'You keep saying I show up. I\'m going to make you right about that.', { if: 'vanceShows' }],
       ['narr', 'The class ranks go up the next morning. Vance is second. He sends you a photo of the list with one word: "Again." Then a second message: "Kidding. Proud of us."']] },
@@ -882,7 +882,7 @@ export const EXPAND = {
       ['odom', 'A letter came. From lawyers. If I "publish defamatory statements" about ClearDocket, they\'ll sue me for everything I have. I have a car and a cat.'],
       ['odom', 'And last night someone was in the parking lot for an hour with their engine running. Seven years nobody cared what I wrote down. Now everybody does.'],
       ['choice', sh([{ t: 'Arrange for the original ledger to go into the evidence vault', set: 'p3vault', reply: [['odom', 'The vault. So if they come for it, it\'s not here. ...Seven years it never left my kitchen. Take it. Bring me a receipt.'], ['narr', 'She watches the ledger go into an evidence bag like she\'s watching someone she loves get into an ambulance.']] },
-        { t: 'Ask Dispatch for extra patrols at her building and leave the ledger with her', set: 'p3patrol', reply: [['disp_coleman', '(on the radio) Bayou Senior is on extra patrol, every two hours, nights. For as long as it takes.'], ['odom', 'It stays here. With me. It\'s the only thing I have left that I did right.']] }]), 'Mrs. Fairley'],
+        { t: '"Keep the ledger. I\'ll get extra patrols on your building."', set: 'p3patrol', reply: [['disp_coleman', '(on the radio) Bayou Senior is on extra patrol, every two hours, nights. For as long as it takes.'], ['odom', 'It stays here. With me. It\'s the only thing I have left that I did right.']] }]), 'Mrs. Fairley'],
       ['narr', 'In the parking lot on your way out: a dark sedan, engine off, nobody inside. The hood is still warm.'],
       ['toby', '(on your work cell) Somebody went through Mrs. Fairley\'s car last night. Glove box, trunk, under the seats. They didn\'t find anything. It\'s in your vault.', { if: 'p3vault' }],
       ['toby', '(on your work cell) Patrol car went by her building four times last night. She waved at every one from the window. She\'s sleeping again.', { if: 'p3patrol' }]] }] },
@@ -900,8 +900,8 @@ export const EXPAND = {
       ['narr', 'Her apartment is half packed. Not moving, she says. Just putting things in boxes because it\'s the only thing that calms her down.'],
       ['tamsin', 'He left me a voicemail. Thirty-one seconds. He didn\'t yell. He said, "I always knew you\'d be the honest one." Then he said, "Wear the blue jacket. It looks good on you." Then nothing.'],
       ['tamsin', 'I\'m going to put my father in prison tomorrow so a bunch of strangers can get their birth certificates back. And I\'d do it again. I hate that I\'d do it again.'],
-      ['choice', sh([{ t: 'Tell her doing the right thing can still cost something real', set: 'p5cost', reply: [['tamsin', 'Thank you for not telling me it\'ll be fine. Everybody keeps telling me it\'ll be fine.']] },
-        { t: 'Offer to have Duarte drive her to the courthouse in the morning', set: 'p5ride', reply: [['duarte', '(on the radio) Seven-thirty. I\'ll bring coffee and I won\'t talk unless she does. Nobody should walk into that alone.']] }]), 'Tamsin'],
+      ['choice', sh([{ t: '"Doing the right thing can still cost you something real."', set: 'p5cost', reply: [['tamsin', 'Thank you for not telling me it\'ll be fine. Everybody keeps telling me it\'ll be fine.']] },
+        { t: '"Duarte can drive you to the courthouse in the morning."', set: 'p5ride', reply: [['duarte', '(on the radio) Seven-thirty. I\'ll bring coffee and I won\'t talk unless she does. Nobody should walk into that alone.']] }]), 'Tamsin'],
       ['narr', 'She hangs the blue jacket on the back of the door before you leave.']] },
     { o: 1, add: [['narr', 'Tamsin isn\'t at the tables. She\'s outside on the curb with her bike, in the blue jacket, watching people walk out holding their files like they\'re made of glass.'],
       ['tamsin', 'He asked if I was okay. ...I\'m going to visit him Sunday. Is that allowed? I don\'t know what you\'re supposed to do after.', { if: 'p5cost' }],
@@ -932,8 +932,8 @@ export const EXPAND = {
   f_hollis: { steps: [{ o: 0 }, { o: 1 }, { o: 2, add: [['hollis', 'I said I\'d shake his hand twice. I shook it three times. Once for 2009, once for today, and once because I couldn\'t stop.', { if: 'hoLose' }],
       ['rook', 'He asked why I never came back. I told him the truth. Bus fare. That\'s all it was. Two dollars. He looked like it hurt him.', { if: 'hoWhy' }]] }] },
   f_greer: { steps: [{ o: 0 }, { o: 1, add: [['juror9', 'Do you want to know what that one word was? Sixteen years I\'ve wanted somebody to ask.'],
-      ['choice', sh([{ t: 'Ask him what the word was', set: 'greerWord', reply: [['juror9', '"Didn\'t." She typed "did." The witness said he didn\'t see a gun. The transcript said he did. She caught it overnight and filed the correction at seven a.m.'], ['juror9', 'A man went home because of one apostrophe and a woman who couldn\'t sleep.']] },
-        { t: 'Tell him that\'s hers to tell', set: 'greerHers', reply: [['juror9', 'Hm. Yes. You\'re right. Let her tell it. She\'s earned that.']] }]), 'Mr. Kessler']] },
+      ['choice', sh([{ t: '"What was the word?"', set: 'greerWord', reply: [['juror9', '"Didn\'t." She typed "did." The witness said he didn\'t see a gun. The transcript said he did. She caught it overnight and filed the correction at seven a.m.'], ['juror9', 'A man went home because of one apostrophe and a woman who couldn\'t sleep.']] },
+        { t: '"That\'s hers to tell."', set: 'greerHers', reply: [['juror9', 'Hm. Yes. You\'re right. Let her tell it. She\'s earned that.']] }]), 'Mr. Kessler']] },
     { o: 2, add: [['greer', 'He told you the word? "Didn\'t." Four letters and an apostrophe. I lay awake for three hours over an apostrophe.', { if: 'greerWord' }],
       ['greer', 'You let me tell it. Most people want the ending first. Thank you.', { if: 'greerHers' }]] }] },
   f_bea: { steps: [{ o: 0 }, { o: 1 },
@@ -967,7 +967,7 @@ export const EXPAND = {
     { at: 'Justice Plaza', who: 'tess', goal: 'Help Tess unload the window at Justice Plaza', say: [
       ['narr', 'The stained glass from Siding 9, laid flat on moving blankets in the back of Tess\'s flatbed, parked at the curb on Justice Plaza. Blue and gold. A lighthouse, a ship, a line of waves.'],
       ['tess', 'Dad found this in a boxcar in 1987 and spent the rest of his life trying to get it where it was supposed to go. He never made it. Thirty-nine years.'],
-      ['choice', sh([{ t: 'Offer to walk it the last two blocks to the church', set: 'lhRide', reply: [['tess', 'The last two blocks? Walking it in? ...Okay. He\'d want somebody to walk with it.']] },
+      ['choice', sh([{ t: '"Let\'s walk it the last two blocks."', set: 'lhRide', reply: [['tess', 'The last two blocks? Walking it in? ...Okay. He\'d want somebody to walk with it.']] },
         { t: 'Help her write down where every panel goes', set: 'lhLog', reply: [['tess', 'A log. Panel by panel. Like a waybill. Yes. That\'s exactly what he\'d do.']] }]), 'Tess']] },
     { o: 0, add: [['tess', 'You walked the whole way with your hand on the crate. He\'d have liked you.', { if: 'lhRide' }], ['sexton', 'The panel log Tess wrote with you is going in a frame by the window. Somebody should know how it got here.', { if: 'lhLog' }]] },
     { at: 'Gavel Green', who: 'tess', goal: 'Sit with Tess on Gavel Green after the dedication', say: [
@@ -978,8 +978,8 @@ export const EXPAND = {
     { at: 'Riverside Park', who: 'eli', goal: 'Help Eli set up the class at the canoe dock', say: [
       ['narr', 'Folding chairs on the canoe dock, twenty plastic dummies in a row on beach towels, and a cooler of lemonade with a hand-lettered sign: FREE IF YOU PUSH HARD.'],
       ['eli', 'Last summer a man went down on this dock. Heart. I did what I could. I didn\'t know what I was doing. He lived. I don\'t know how.'],
-      ['choice', sh([{ t: 'Offer to go first so nobody feels silly', set: 'cprFirst', reply: [['narr', 'You kneel on the towel in front of twenty strangers and do compressions on a plastic dummy. Two kids start counting out loud with you. Then everybody does.']] },
-        { t: 'Ask Eli to tell the class what happened last summer', set: 'cprStory', reply: [['eli', 'Me? In front of people? ...Okay. If it gets one more person to push.']] }]), 'Eli']] },
+      ['choice', sh([{ t: '"I\'ll go first. So nobody feels silly."', set: 'cprFirst', reply: [['narr', 'You kneel on the towel in front of twenty strangers and do compressions on a plastic dummy. Two kids start counting out loud with you. Then everybody does.']] },
+        { t: '"Eli, tell them about last summer."', set: 'cprStory', reply: [['eli', 'Me? In front of people? ...Okay. If it gets one more person to push.']] }]), 'Eli']] },
     { o: 0, add: [['eli', 'Twenty-two people. Your going first did that. Nobody wanted to be the only one.', { if: 'cprFirst' }], ['eli', 'I told it. My hands shook. Three people came up after and asked where to buy an AED.', { if: 'cprStory' }]] },
     { at: 'Riverside Marina', who: 'hal', goal: 'See the new AED at the canoe shack', say: [
       ['narr', 'Two weeks later. A bright green AED cabinet bolted to the canoe shack wall, with a sticker: "CPR CLASS GRADUATES PUSH HARD."'],
@@ -989,7 +989,7 @@ export const EXPAND = {
       ['narr', 'A fifth grader with a bike helmet still on is sitting at the last chess table, alone, setting up the pieces exactly right.'],
       ['andy', 'Amir. Ten. Biked four miles from Central on his own. His mom called me, panicking. He says the Central club only plays on Fridays and he can\'t wait until Friday.'],
       ['choice', sh([{ t: 'Call his mom and offer to bring the bike home in your car', set: 'nmRide', reply: [['narr', 'His mom cries on the phone, then laughs, then asks whether he won.']] },
-        { t: 'Ask him why chess, why here', set: 'nmWhy', reply: [['amir', 'Because Keisha plays here. She beat a sixteen-year-old. I want to beat her. Not now. Someday.']] }]), 'Amir']] },
+        { t: '"Why chess? Why here?"', set: 'nmWhy', reply: [['amir', 'Because Keisha plays here. She beat a sixteen-year-old. I want to beat her. Not now. Someday.']] }]), 'Amir']] },
     { o: 0, add: [['keisha', 'You drove him home last time? His mom made you cookies. She dropped them off here. We ate them. Sorry.', { if: 'nmRide' }], ['keisha', 'He wants to beat me someday? ...Good. Tell him I said good.', { if: 'nmWhy' }]] },
     { at: 'Eastside Community Center', who: 'amir', goal: 'Watch Amir\'s first club game', say: [
       ['narr', 'His first game. He loses in nineteen moves to an eighth grader. He shakes her hand, writes down every move in a notebook, and asks for a rematch.'],

@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   const p1 = await mk('complaint'); if (!p1 || p1.k !== 'complaint') errs.push('no complaint queued');
   const h1 = await a.evaluate(() => window.__pc.HK.pick()); console.log('hook', h1 && h1.t); if (!h1 || h1.k !== 'fail') errs.push('teaser is not the complaint');
   const r0 = await a.evaluate(() => (window.__pc.S.stat || {}).right || 0);
-  await trig(); const n1 = await play('Tell it straight', 'tfail.png');
+  await trig(); const n1 = await play('it straight', 'tfail.png');
   const r1 = await a.evaluate(() => (window.__pc.S.stat || {}).right || 0); console.log('complaint asked', n1, 'right', r0, '->', r1);
   if (n1 !== 1) errs.push('complaint should ask exactly one question'); if (!(r1 > r0)) errs.push('second chance did not count');
   if (!(await notes()).some((t) => /Complaint about Car parked/.test(t) && /honest/.test(t))) errs.push('no complaint note');
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   await free(); await a.evaluate(() => { window.__pc.S.vpart = 'walsh'; }); const p2 = await mk('cover'); if (!p2) errs.push('no cover queued (partner?)');
   await trig(); await play('Leave it out');
   const pm = await a.evaluate(() => window.__pc.S.fail.pend && window.__pc.S.fail.pend.k); if (pm !== 'mismatch') errs.push('taking the cover did not come due');
-  await free(); await trig(); await play('Tell her what happened');
+  await free(); await trig(); await play('what happened. I');
   if (!(await notes()).some((t) => /Corrected the Car parked/.test(t))) errs.push('no correction note');
   // 3) the camera review
   await free(); await mk('again'); await trig(); const n3 = await play('');

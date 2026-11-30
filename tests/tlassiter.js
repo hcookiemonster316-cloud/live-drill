@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   const t1 = await a.evaluate(() => window.__pc.S.pmem && window.__pc.S.pmem.castillo ? window.__pc.S.pmem.castillo.t : 60);
   await a.evaluate(() => { const pc = window.__pc, r = pc.regs.find((x) => x.n.las); pc.P.x = r.x; pc.P.y = r.y + 1.2; pc.npcTalk(r); });
   await a.waitForTimeout(800); await a.screenshot({ path: 'tlassiter.png' });
-  await play('Ask if he has a minute');
+  await play('Got a minute');
   const after = await a.evaluate(() => { const pc = window.__pc, S = pc.S; return { seen: S.las && S.las.seen.coffee, flag: !!S.flags.lasAsk, t: S.pmem.castillo.t, still: pc.regs.some((x) => x.n.las), note: (S.olog || []).map((x) => x[2]).filter((t) => /Lassiter/.test(t)).length, hits: pc.CASE.search('gray sedan').n }; });
   console.log('after', JSON.stringify(after), 'castillo', t1, '->', after.t);
   if (after.seen !== 'lasAsk' || !after.flag) errs.push('choice not remembered'); if (after.still) errs.push('he never left'); if (!after.note || !after.hits) errs.push('no case-file note'); if (!(after.t > t1)) errs.push('Castillo trust did not rise');

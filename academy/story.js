@@ -69,7 +69,7 @@ const SEDAN = [
     { at: "Rosa's Bodega", goal: "Check in with Rosa at Rosa's Bodega", who: 'rosa', npc: 'rosa', say: [['rosa', 'Mijo! Sit down, sit down. The man with the sunglasses? He buys cigarettes here. Always pays cash, and he always parks around back where my camera can\'t see.'], ['rosa', 'Last week he said something weird to me. "After this week, I won\'t need this neighborhood anymore." He said it like he was taking off a coat.']], quiz: { les: 7, n: 2 }, after: [['castillo', 'Is that a threat, or is he just talking? That\'s your call, cadet. Make it.'],
       ['choice', [
         { t: 'Write it down and report it', set: 'reportedThreat', trust: 1, npc: { rosa: 1 }, reply: [['rosa', 'You\'re writing it down? Good. Write the date too. Nobody writes the date.']] },
-        { t: 'Tell Rosa not to worry about it', set: 'shrugThreat', trust: -2, npc: { rosa: -1 }, reply: [['rosa', '...Okay, mijo. If you say so.'], ['castillo', '(over the radio) Hm. Noted.']] }]]] },
+        { t: '"Don\'t worry about it, Rosa."', set: 'shrugThreat', trust: -2, npc: { rosa: -1 }, reply: [['rosa', '...Okay, mijo. If you say so.'], ['castillo', '(over the radio) Hm. Noted.']] }]]] },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', say: [['castillo', 'So we\'ve got a first name, a bunch of stolen cars, and cash for anything nobody\'s looking for. Cars like that either end up in pieces, or they end up carrying something.'], ['pike', 'Sarge, are you okay? You keep saying "Vic" like you\'re trying to remember where you heard it.'], ['beat', { ms: 2000 }], ['castillo', 'Riverside\'s next, Pike. People sell things over there. Let\'s see what\'s for sale.', { gesture: 'away' }]], reward: { rp: 200, loot: 'u' } }
   ] },
   { d: 2, title: 'Everything Has a Serial Number', sub: 'Riverside · Unit 3 · Handling and Steering', steps: [
@@ -90,8 +90,8 @@ const SEDAN = [
     { at: 'Eastline Rail Yard', goal: 'Set a perimeter at Eastline Rail Yard', who: 'pike', say: [['pike', 'Somebody just ran out of the storage lot! He\'s going into the rail yard!'], ['castillo', 'We are not chasing him into a maze of boxcars. We contain it. Perimeter first, then we search it together, in order.']], quiz: { les: 18, n: 3 }, after: [['pike', 'I\'ve got the north corner. I owe you one from the motel. He\'s not getting past me.', { if: 'pikeLed' }],
       ['narr', 'Twenty minutes later, behind a boxcar: out of breath, nineteen years old, with a fresh scar along his jaw from a car accident.'], ['castillo', 'That\'s Danny Ortega. Rosa\'s grandson.'],
       ['choice', [
-        { t: 'Tell him his grandmother asked you to bring him home', set: 'dannyHome', npc: { rosa: 2 }, reply: [['narr', 'He sits down on the gravel like all the fight just went out of him.'], ['danny', 'She said that? After everything I did? ...Okay. Okay. I\'ll tell you whatever you want to know.']] },
-        { t: 'Tell him plainly how much trouble he is in', set: 'dannyHard', reply: [['danny', 'I know how much trouble I\'m in. I\'ve known for a month.'], ['narr', 'He stares at the ground for a long time. Then he starts talking anyway.']] }]],
+        { t: '"Your grandmother asked me to bring you home."', set: 'dannyHome', npc: { rosa: 2 }, reply: [['narr', 'He sits down on the gravel like all the fight just went out of him.'], ['danny', 'She said that? After everything I did? ...Okay. Okay. I\'ll tell you whatever you want to know.']] },
+        { t: '"You\'re in real trouble. Here\'s how much."', set: 'dannyHard', reply: [['danny', 'I know how much trouble I\'m in. I\'ve known for a month.'], ['narr', 'He stares at the ground for a long time. Then he starts talking anyway.']] }]],
       ['danny', 'Vic pays me fifty bucks a car to move them. Boxes too. He does paperwork for a bail bonds office, so he\'s at the courthouse every morning for first appearances. Nine o\'clock sharp. Every day.'], ['danny', 'He says cops are easy. He says he almost was one.']] },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo', who: 'castillo', say: [['castillo', 'Stolen property in his company\'s unit, a boat full of stuff, a stolen sedan, and a witness who walked into this scared and is walking out honest. That\'s enough for a warrant.'], ['castillo', 'Tomorrow, nine o\'clock sharp, Justice Row. We know exactly where he\'ll be. We do this right, or we don\'t do it at all.'], ['pike', 'Sarge. That photo. Are you okay being there?'], ['beat', { ms: 2200 }], ['castillo', 'That\'s exactly why I\'m going to be there, Pike.', { gesture: 'nod' }]], reward: { rp: 300, loot: 'r' } }
   ] },
@@ -151,7 +151,7 @@ export const SIDE = [
     steps: [
       { at: 'Founders Park', npc: 'pruitt', who: 'pruitt', goal: 'Ask Sgt. Pruitt (Ret.) where Judge was stabled', say: [['pruitt', 'Judge\'s stable? My grandfather used to shovel it out. It was right where the Transit Center is now. The pigeons still remember. Look at them. They know.'],
         ['choice', [
-          { t: 'Ask Pruitt to come along', set: 'pruittAlong', npc: { pruitt: 1 }, reply: [['pruitt', 'Ha! I haven\'t worked a case since 1998. I\'ll bring the pigeons. Well, not all of them.']] },
+          { t: '"Pruitt, come with me."', set: 'pruittAlong', npc: { pruitt: 1 }, reply: [['pruitt', 'Ha! I haven\'t worked a case since 1998. I\'ll bring the pigeons. Well, not all of them.']] },
           { t: 'Thank him and go on your own', reply: [['pruitt', 'Go ahead, then. If you find that key, tell Judge I said hello.']] }]]], quiz: { n: 1 } },
       { at: 'Downtown Transit Center', npc: 'marcus', who: 'marcus', goal: 'Search the old stable site at the Transit Center', say: [['marcus', 'The old horse plaque? Yeah, it\'s behind the bike racks. There\'s a little brass door in it. I never opened it. I figured it was haunted.'], ['pruitt', 'Well, would you look at that. A brass key, green as a pickle.', { if: 'pruittAlong' }],
         ['choice', [
@@ -186,7 +186,7 @@ export const SIDE = [
       { at: 'Maple Court', npc: 'ruth', who: 'ruth', goal: 'Report back to Grandma Ruth', say: [['ruth', 'So I\'m not just a nosy old woman after all? Well, I am. But I\'m a useful one.'],
         ['choice', [
           { t: 'Help her start a real neighborhood watch', set: 'ruthWatch', trust: 2, npc: { ruth: 1 }, reply: [['ruth', 'A real one? With meetings? I\'ll make lemon bars. Nobody skips a meeting when there are lemon bars.']] },
-          { t: 'Ask her to call the non-emergency line next time', reply: [['ruth', 'I\'ll put the number on the fridge, dear. Right next to the mailman\'s schedule.']] }]]] }
+          { t: '"Next time, call the non-emergency line, okay?"', reply: [['ruth', 'I\'ll put the number on the fridge, dear. Right next to the mailman\'s schedule.']] }]]] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'gameday', d: 2, title: 'Game Day', giver: 'sam', req: [2, 1], blurb: 'The Meridian Gators are playing at River Stadium, and everything is happening at once.',
     offer: [['sam', 'It\'s game day. Forty thousand fans, three parking lots and one bridge. Engine 3\'s on standby. Want to see what game day looks like from our side?']],
@@ -205,7 +205,7 @@ export const SIDE = [
       { at: 'Willow Street', who: 'castillo', goal: 'Look over Mrs. Benoit\'s garden on Willow Street', say: [['castillo', 'Small footprints. A watering can that wasn\'t here yesterday. And the tomatoes look better than mine ever have.']], quiz: { n: 2 } },
       { at: 'Riverside Vet Clinic', who: 'navarro', goal: 'Review the trail camera at the Vet Clinic', say: [['navarro', 'The vet let us borrow her trail camera. Night one, a raccoon. Night two, the same raccoon. Night three... a teenager watering the tomatoes. It\'s her grandson.'],
         ['choice', [
-          { t: 'Tell Mrs. Benoit who has been helping', set: 'toldAlvarez', reply: [['navarro', 'She\'s going to cry. The good kind, I think.']] },
+          { t: '"Mrs. Benoit, here\'s who\'s been helping."', set: 'toldAlvarez', reply: [['navarro', 'She\'s going to cry. The good kind, I think.']] },
           { t: 'Let her grandson tell her himself', set: 'keptSecret', reply: [['navarro', 'Give him the chance to do it right. I like that.']] }]]] },
       { at: 'Community Church', npc: 'miguel', who: 'miguel', goal: 'Let Father Miguel know', say: [['miguel', 'Her grandson was afraid she\'d worry if she knew he was out at night, so he ended up making her worry about a stranger instead. Teenagers.'],
         ['miguel', 'He went and told her himself this morning. They sat in the garden together for two hours. Thank you for giving him that.', { if: 'keptSecret' }],
@@ -230,8 +230,8 @@ export const SIDE = [
           { t: 'Let Pike go in and find the source', set: 'whistlePike', trust: -1, reply: [['pike', 'Going in! ...I\'m in a puddle. It\'s a really deep puddle. The whistle\'s coming from the scrapyard, by the way.']] }]]], quiz: { n: 2 } },
       { at: "Rusty's Scrap & Salvage", npc: 'rusty', who: 'rusty', goal: 'Find the whistle at Rusty\'s Scrap & Salvage', say: [['rusty', 'Guilty. It\'s a 1924 steam whistle off the old Meridian Line. Took me two years to restore it. I test it at midnight because that\'s when the compressor\'s free.'],
         ['choice', [
-          { t: 'Ask him to test it during the day', set: 'whistleDay', reply: [['rusty', 'During the day, huh? I guess the neighbors deserve some sleep. Fine.']] },
-          { t: 'Suggest he lend it to the depot museum', set: 'whistleMuseum', npc: { rusty: 1 }, reply: [['rusty', 'The depot? Where people can actually hear it? ...Graduation\'s under the old depot clock, isn\'t it? Leave that with me.']] }]]] }
+          { t: '"Could you test it during the day?"', set: 'whistleDay', reply: [['rusty', 'During the day, huh? I guess the neighbors deserve some sleep. Fine.']] },
+          { t: '"Lend it to the depot museum."', set: 'whistleMuseum', npc: { rusty: 1 }, reply: [['rusty', 'The depot? Where people can actually hear it? ...Graduation\'s under the old depot clock, isn\'t it? Leave that with me.']] }]]] }
     ], reward: { rp: 130, loot: 'r' } },
   { id: 'exhibit', d: 4, title: 'Where Is Exhibit A?', giver: 'moore', req: [4, 1], blurb: 'The courthouse cat is missing on the morning of a big trial.',
     offer: [['moore', 'Cadet, Exhibit A is missing. The judge won\'t start without the cat. I know how that sounds. I\'ve worked here nineteen years. That\'s just how it is.']],
@@ -250,7 +250,7 @@ export const SIDE = [
         ['choice', [
           { t: 'Walk him through it step by step', set: 'helpedPike', reply: [['pike', 'Who, what, when, where, how. In order. Facts, not feelings. Okay. Okay, I can do this.']] },
           { t: 'Write it for him to save time', set: 'wrotePike', reply: [['pike', 'You\'re a lifesaver. Castillo\'s never going to know.']] },
-          { t: 'Tell him to work it out himself', set: 'leftPike', reply: [['pike', '...Right. Yeah. Thanks.']] }]]], quiz: { n: 2 } },
+          { t: '"Work it out yourself."', set: 'leftPike', reply: [['pike', '...Right. Yeah. Thanks.']] }]]], quiz: { n: 2 } },
       { at: 'Quick Copy & Notary', who: 'navarro', goal: 'Have Navarro check the report', say: [['navarro', 'This is so much better. It\'s in order, it\'s specific, and there aren\'t any opinions in it. I only have four notes. That\'s a compliment.', { if: 'helpedPike' }], ['navarro', 'This doesn\'t sound like Pike at all. It sounds like you. Castillo reads everybody\'s reports, you know.', { if: 'wrotePike' }], ['navarro', 'He did it by himself. It\'s rough, but it\'s his. I\'ll help him clean it up.', { if: 'leftPike' }]], quiz: { n: 1 } },
       { at: 'Clerk of Court', inside: true, who: 'hattie', goal: 'File the report with Clerk Hattie', say: [['hattie', 'Filed and stamped. And it\'s spelled right, thank goodness.'], ['castillo', '(over the radio) Cadet, I read Pike\'s report. It reads exactly like yours. Don\'t do his work for him. That doesn\'t help him out on the street.', { if: 'wrotePike' }], ['castillo', '(over the radio) Pike\'s report is actually good. Somebody taught him something. I wonder who.', { if: 'helpedPike' }]] }
     ], reward: { rp: 140, loot: 'r' } }

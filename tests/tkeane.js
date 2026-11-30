@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   for (let i = 0; i < 160 && !keane; i++) { await a.waitForTimeout(380); const st = await a.evaluate(() => { const pc = window.__pc; document.querySelectorAll('.lorePop [data-a="ok"], .tCard').forEach((x) => x.click()); const d = document.getElementById('dlg');
       if (d.hidden) { const m = document.getElementById('modal'); if (!m.hidden) { const bt = m.querySelector('#mClose,#mDone,.qAct button'); if (bt) bt.click(); } if (pc.curCall) pc.dropCall(); return null; }
       const txt = d.innerText; const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { qb.find((x) => +x.dataset.k === window.__curQ.c).click(); return 'q'; }
-      const bs = [...d.querySelectorAll('.dlgOpts:not(.q) [data-k]')]; if (bs.length) { (bs.find((x) => /didn.t do anything wrong|followed|by the book|Everybody|don.t recall|she was right/i.test(x.textContent)) || bs[bs.length - 1]).click(); return 'c:' + txt.slice(0, 60); } d.click(); return 'n:' + txt.slice(0, 80); });
+      const bs = [...d.querySelectorAll('.dlgOpts:not(.q) [data-k]')]; if (bs.length) { (bs.find((x) => /didn.t do anything wrong|followed|by the book|Everybody|don.t recall|she was right|were right about the report/i.test(x.textContent)) || bs[bs.length - 1]).click(); return 'c:' + txt.slice(0, 60); } d.click(); return 'n:' + txt.slice(0, 80); });
     if (st) seen.push(st); keane = await a.evaluate(() => !!(window.__pc.S.flags || {}).keaneRight); }
   const K = await a.evaluate(() => window.__pc.S.keane); console.log('keane', JSON.stringify(K), 'right:', keane);
   if (!K || !K.n) errs.push('Keane never met you on the steps'); if (!keane) errs.push('could not tell her she was right');

@@ -195,7 +195,7 @@ export function installColdCases(H, INV) {
     const C = list().filter((x) => !x.done && !x.myst && x.cards.length && Date.now() - x.at > 60000); if (!C.length) return; const k = C[Math.floor(Math.random() * C.length)], who = k.cards[Math.floor(Math.random() * k.cards.length)];
     const id = H.sayAs('coldcall', { name: who, icon: '📱', role: 'Calling your work cell' });
     H.dialogue([['narr', 'Your work cell buzzes. A number you do not know.'], [id, 'Officer? You left your card. It is about ' + k.t.toLowerCase() + ', back at ' + k.w + '. My camera caught something. Want to see it?'],
-      ['choice', [{ t: 'Ask them to send you the clip', reply: [['wait', (res, resume) => { const c = { title: k.t, where: k.w, inv: Object.assign({}, k.sp, { doors: [] }) };
+      ['choice', [{ t: '"Can you send me the clip?"', reply: [['wait', (res, resume) => { const c = { title: k.t, where: k.w, inv: Object.assign({}, k.sp, { doors: [] }) };
         INV.run(c, id, res, (out) => { k.done = out === 'solved' ? 1 : 0; if (k.done) { H.award(60, 'Cold case closed'); H.stat('invCold'); H.caseNote('Closed: ' + k.t + ' at ' + k.w + ', from a clip a resident sent.'); H.toast('🗂️ Cold case closed: ' + k.t + '.'); } resume(); }, { phone: who + ' sends you the clip from that afternoon. Same time window as before.' }); }]] },
         { t: 'Thank them, and say you will pass it to detectives', reply: [['narr', 'You forward it with a note. Someone else will close it, maybe.']], fx: () => { k.done = 2; } }]]], null, { kicker: 'WORK CELL' }); }
   return { add, tick, list, why: () => H.ready() };

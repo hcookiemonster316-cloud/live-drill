@@ -57,7 +57,7 @@ export const CHAPTERS = [
       ['marcus', 'A V and something. Guy got out with a red can. I figured he was a plumber or whatever.'],
       ['choice', [
         { t: 'Take his statement now, in his own words', set: 'marcusStatement', npc: { marcus: 1 }, reply: [['narr', 'You write it the way he says it. White truck, no lights, a V on the door, a red can.'], ['marcus', 'You\'re actually writing all that down. Okay.']] },
-        { t: 'Tell him to call it in later', set: 'marcusBrush', reply: [['marcus', 'Yeah. Sure. I\'ll call.'], ['narr', 'He rides off. You both know he won\'t.']] }]]], quiz: { les: 2, n: 2 },
+        { t: '"Call it in later."', set: 'marcusBrush', reply: [['marcus', 'Yeah. Sure. I\'ll call.'], ['narr', 'He rides off. You both know he won\'t.']] }]]], quiz: { les: 2, n: 2 },
       after: [['marcus', 'You want to know who called all three fires in? Ask the dispatch lady. Same voice every time, I heard.', { if: 'marcusStatement' }]] },
     { at: 'Dispatch Center', inside: true, goal: 'Ask Velvet who called the fires in', who: 'velvet', say: [
       ['velvet', 'So you\'re the one Dana\'s been bragging on. Pull up a chair, sugar.'],
@@ -118,7 +118,7 @@ export const CHAPTERS = [
       ['earl', 'Look. He\'s my biggest customer. If this comes back on me, I lose the shop.'],
       ['choice', [
         { t: 'Promise him his name stays out of it', set: 'earlPromise', npc: { earl: 1 }, reply: [['earl', 'Okay. Okay. Thank you. I\'ll call you if the truck comes in.'], ['@think', 'Can I actually promise that?']] },
-        { t: 'Tell him the truth: he may have to testify', set: 'earlHonest', reply: [['earl', 'Yeah. I figured. ...Okay. Least you didn\'t lie to me.'], ['narr', 'He writes down the truck\'s plate and VIN from his service log and hands it over.']] }]]] },
+        { t: '"Truth is, you may have to testify."', set: 'earlHonest', reply: [['earl', 'Yeah. I figured. ...Okay. Least you didn\'t lie to me.'], ['narr', 'He writes down the truck\'s plate and VIN from his service log and hands it over.']] }]]] },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', say: [
       ['castillo', 'A name, a truck, a receipt. Good work.'],
       ['castillo', 'You made the arrest the crowd wanted. Now we find out if it was the right one.', { if: 'dezArrested' }],
@@ -161,7 +161,7 @@ export const CHAPTERS = [
       ['choice', [
         { t: 'Hand the card back politely', set: 'vargaDecline', trust: 1, reply: [['varga', 'Of course. Rules. I like that in a person. It makes them predictable.']] },
         { t: 'Keep the card, say you\'ll think about it', set: 'vargaCard', reply: [['varga', 'Do. I find most people think about it for exactly one week.'], ['@think', 'Why did I keep it?']] },
-        { t: 'Ask her about Maple Court', set: 'vargaAsk', reply: [['varga', 'Terrible thing. I sent flowers to the woman next door.'], ['narr', 'Her smile doesn\'t change. A man in a gray suit appears at her elbow. Her lawyer. He was standing there the whole time.']] }]]], quiz: { les: 13, n: 2 } },
+        { t: '"Tell me about Maple Court."', set: 'vargaAsk', reply: [['varga', 'Terrible thing. I sent flowers to the woman next door.'], ['narr', 'Her smile doesn\'t change. A man in a gray suit appears at her elbow. Her lawyer. He was standing there the whole time.']] }]]], quiz: { les: 13, n: 2 } },
     { at: 'Fire Station 3', inside: true, goal: 'Get the lab results from Sam at Fire Station 3', who: 'sam', npc: 'sam', say: [
       ['sam', 'Lab came back on the Maple Court floor. Gasoline. Plain old pump gas.'],
       ['sam', 'That\'s not wiring. It never was.'],
@@ -229,7 +229,7 @@ export const CHAPTERS = [
         { t: '"Go ahead. Say what you came to say."', set: 'heardOffer', reply: [['varga', 'Everybody has a number. Your academy loans, your mother\'s house. Write it on the back of the card.'], ['castillo', 'That\'s a bribe offered to two officers. Write down the time, cadet.']] }], { if: 'warrantFire' }],
       ['choice', [
         { t: 'Watch her walk out of the building', set: 'vargaWalked', reply: [['narr', 'She gathers her papers, nods to you like a neighbor, and walks out into the sun. Her driver is already at the curb.'], ['castillo', 'This is what an hour costs. Remember it.']] },
-        { t: 'Tell her this isn\'t over', set: 'vargaWarned', reply: [['varga', 'Nothing ever is, cadet. That\'s what makes it interesting.'], ['castillo', 'Don\'t give her lines. She collects them.']] }], { unless: 'warrantFire' }]], quiz: { les: 19, n: 3 },
+        { t: '"This isn\'t over."', set: 'vargaWarned', reply: [['varga', 'Nothing ever is, cadet. That\'s what makes it interesting.'], ['castillo', 'Don\'t give her lines. She collects them.']] }], { unless: 'warrantFire' }]], quiz: { les: 19, n: 3 },
       after: [['varga', '...I want my lawyer.', { if: 'warrantFire' }]] },
     { at: 'County Jail', inside: true, goal: 'Finish the booking at the County Jail', who: 'ramos', npc: 'ramos', say: [
       ['ramos', 'Search again before they come through my door. I don\'t care who searched upstairs.'],
@@ -264,9 +264,9 @@ const MEET = [
     say: [['narr', 'The back window rolls down. She\'s on the phone, and she finishes the call before she looks at you.'],
       ['varga', 'The cadet from Maple Court. I hear you\'re thorough. I like thorough. I hire thorough.'],
       ['varga', 'Have lunch with me. Objection! Espresso, my treat. Bring your sergeant if she\'ll come.']],
-    ch: [{ t: 'Ask if she has a minute to talk here', set: 'vgAsk', good: 1, reply: [['varga', 'Here? On the street? How charming.'], ['varga', 'I have every minute you want. Ask about anything but Maple Court. My lawyer gets jealous.']],
+    ch: [{ t: '"Got a minute to talk?"', set: 'vgAsk', good: 1, reply: [['varga', 'Here? On the street? How charming.'], ['varga', 'I have every minute you want. Ask about anything but Maple Court. My lawyer gets jealous.']],
         note: 'Talked with Celeste Varga at {at}, consensual. She offered lunch. Declined. Will not discuss Maple Court without counsel.', cas: ['Good. You asked, she stayed, you wrote it down.', 4] },
-      { t: 'Tell her to step out of the car', set: 'vgOrder', reply: [['varga', 'On what grounds, officer? I\'m parked. I\'m on the phone. I\'m a taxpayer.'], ['narr', 'The window goes up. The car pulls away, signaling.']],
+      { t: '"Step out of the car, please."', set: 'vgOrder', reply: [['varga', 'On what grounds, officer? I\'m parked. I\'m on the phone. I\'m a taxpayer.'], ['narr', 'The window goes up. The car pulls away, signaling.']],
         note: 'Celeste Varga at {at}. Ordered her out of the car with no grounds. She left.', cas: ['You had no reason to order her anywhere. She knows it. Now her lawyer knows it.', -3] },
       { t: 'Say yes to lunch', set: 'vgLunch', reply: [['varga', 'Wonderful. Thursday. I\'ll send a car.'], ['castillo', '(over the radio) You are not having lunch with her. Call her office and cancel. Today.']],
         note: 'Celeste Varga at {at} invited me to lunch. I said yes, then cancelled.', cas: ['You don\'t eat with people in your own case. Not lunch, not coffee.', -4] }],
@@ -277,9 +277,9 @@ const MEET = [
       ['varga', 'My father\'s store was right there. Varga Hardware. Nails by the pound.'],
       ['varga', 'The fire marshal said wiring. My father said gasoline. Nobody listened to him. The bank listened to the marshal.'],
       ['varga', 'I learned one thing that year. Land belongs to whoever is still standing on it when the smoke clears.']],
-    ch: [{ t: 'Tell her you\'re sorry about her father', set: 'vgSorry', good: 1, reply: [['varga', '...Thank you. Nobody says that. They say "ancient history."'], ['narr', 'For a second she looks nine years old. Then she doesn\'t.']],
+    ch: [{ t: '"I\'m sorry about your father."', set: 'vgSorry', good: 1, reply: [['varga', '...Thank you. Nobody says that. They say "ancient history."'], ['narr', 'For a second she looks nine years old. Then she doesn\'t.']],
         note: 'Celeste Varga at {at}. Talked about her father\'s store, burned 1979. Marshal called it wiring.', cas: ['You let her talk. People like her tell you everything if you let them.', 3] },
-      { t: 'Ask her where Boone Tackett is', set: 'vgPush', reply: [['varga', 'Ask my lawyer. I\'m sure he\'ll find time for you.']],
+      { t: '"Where\'s Boone Tackett?"', set: 'vgPush', reply: [['varga', 'Ask my lawyer. I\'m sure he\'ll find time for you.']],
         note: 'Celeste Varga at {at}. Asked about Tackett. Referred me to counsel.', cas: ['She\'s represented. Questions about the case go through her lawyer now. You know that.', -2] },
       { t: 'Say nothing and let her finish', set: 'vgSilent', good: 1, reply: [['varga', 'You\'re very good at standing still. Dana teach you that?'], ['varga', 'He paid the gasoline man, you know. Whoever burned my father out. Somebody always pays the gasoline man.']],
         note: 'Celeste Varga at {at}: "Somebody always pays the gasoline man."', cas: ['Write that line down exactly. She just told you how she thinks.', 4] }],

@@ -64,11 +64,11 @@ export function installCourt(H) {
     const hole = k.paper < 2, lines = [['narr', 'Outside, on the courthouse steps, the defense attorney is waiting for a cab. She nods you over.']];
     if (first) lines.push([def, 'Marisol Keane. You probably think I\'m the enemy.'], [def, 'My client is nineteen. Whatever you write in a report follows him for the rest of his life: jobs, apartments, loans. So I read every word. Somebody has to.']);
     if (hole) lines.push([def, k.honest ? 'Your report had a hole in it today. You owned it on the stand, which almost nobody does. I noticed.' : 'Your report had a hole in it today. I didn\'t put it there. I just read it out loud.'],
-      ['choice', [{ t: 'Tell her she was right about the report', set: 'keaneRight', reply: [[def, 'Then fix the habit, not the paragraph. That\'s the only advice I give away for free.']] },
-        { t: 'Tell her she twisted what you wrote', reply: [[def, 'I didn\'t twist anything, officer. I read it to twelve people, slowly.']] }]]);
+      ['choice', [{ t: '"You were right about the report."', set: 'keaneRight', reply: [[def, 'Then fix the habit, not the paragraph. That\'s the only advice I give away for free.']] },
+        { t: '"You twisted what I wrote."', reply: [[def, 'I didn\'t twist anything, officer. I read it to twelve people, slowly.']] }]]);
     else lines.push([def, k.v === 'held' ? 'Today it held, because your paper was clean. I\'d rather lose to that than win on a sloppy report. Strange thing for me to say.' : 'Clean report today. The rest wasn\'t up to you.'],
-      ['choice', [{ t: 'Ask why she does this work', set: 'keaneWhy', reply: [[def, 'My cousin did eight months on a report nobody checked. One wrong line. That\'s why I read every word.']] },
-        { t: 'Tell her you\'ll see her next time', reply: [[def, 'You will. Bring the same report.']] }]]);
+      ['choice', [{ t: '"Why do you do this work?"', set: 'keaneWhy', reply: [[def, 'My cousin did eight months on a report nobody checked. One wrong line. That\'s why I read every word.']] },
+        { t: '"See you next time."', reply: [[def, 'You will. Bring the same report.']] }]]);
     if (k.v === 'held' && !hole) S.flags.keaneHeld = Date.now();
     H.dialogue(lines, () => H.stat('keane'), { kicker: 'THE COURTHOUSE STEPS' });
   }

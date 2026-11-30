@@ -38,7 +38,7 @@ export function installFailure(H) {
     const take = { t: 'Leave it out the way they offered', reply: [[id, 'Done. Nobody has to know.'], ['narr', 'It sits wrong the whole way back to the car.']], fx: () => { trust(-1); const f = F(); f.pend = Object.assign({}, p, { k: 'mismatch', sh: H.shiftNo() }); H.saveS(); H.note('Left the mistake out of the ' + p.title + ' report.'); } };
     H.dialogue([['narr', 'Back in the car. ' + pt.name + ' doesn\'t start the engine right away.'],
       [id, rnd(['That last one, at ' + p.where + '. You don\'t have to put the part where it went sideways in the report. I didn\'t see anything.', 'About ' + p.where + '. Write it however you want. My report will match yours. That\'s what partners do.'])],
-      ['choice', [honest, take, { t: 'Ask what they would do in your place', reply: [[id, 'Honestly? I\'d write it down. I covered for somebody once. It didn\'t help either of us.'], ['choice', [honest, take]]] }]]], () => {}, { kicker: 'AFTER THE CALL' });
+      ['choice', [honest, take, { t: '"What would you do in my place?"', reply: [[id, 'Honestly? I\'d write it down. I covered for somebody once. It didn\'t help either of us.'], ['choice', [honest, take]]] }]]], () => {}, { kicker: 'AFTER THE CALL' });
   }
   function complaint(p) {
     const st = (d) => { S.trust = S.trust || {}; const did = H.did(); S.trust[did] = clamp((S.trust[did] == null ? 50 : S.trust[did]) + d); H.saveS(); };
@@ -46,7 +46,7 @@ export function installFailure(H) {
       ['okonkwo', 'A complaint came in about "' + p.title + '" at ' + p.where + '. I\'ve watched your camera. Before you give me a statement, show me you know what the right move was.'],
       ['q', fresh(p.q), 'okonkwo'],
       ['okonkwo', 'Now. Your statement.'],
-      ['choice', [{ t: 'Tell it straight, the mistake included', reply: [['okonkwo', 'Sustained, and it goes in your file as a counseling note, not discipline. Honest statements are the only kind that survive a review.']], fx: () => { st(2); done('Complaint about ' + p.title + ' at ' + p.where + ': gave a full, honest statement. Sustained, counseling note.', 30, 'an honest statement'); } },
+      ['choice', [{ t: '"Here it is straight. The mistake too."', reply: [['okonkwo', 'Sustained, and it goes in your file as a counseling note, not discipline. Honest statements are the only kind that survive a review.']], fx: () => { st(2); done('Complaint about ' + p.title + ' at ' + p.where + ': gave a full, honest statement. Sustained, counseling note.', 30, 'an honest statement'); } },
         { t: 'Leave out the part that went wrong', reply: [['okonkwo', 'The camera doesn\'t leave anything out. Now it isn\'t a mistake on a call, it\'s a truthfulness problem, and those end careers.'], ['okonkwo', 'Rewrite it. All of it. I\'ll wait.']], fx: () => { st(-2); done('Complaint about ' + p.title + ' at ' + p.where + ': left part of it out, and the camera showed it. Told to rewrite the statement.'); } },
         { t: 'Say the caller is overstating it', reply: [['okonkwo', 'Maybe they are. The video isn\'t. Try again, and this time just tell me what happened.']], fx: () => { st(-1); done('Complaint about ' + p.title + ' at ' + p.where + ': called the caller\'s account overstated. The video didn\'t back that up.'); } }]]], () => {}, { kicker: 'A CITIZEN COMPLAINT' });
   }
@@ -60,7 +60,7 @@ export function installFailure(H) {
   // the cover you took comes due: the radio log and the report don't match
   function mismatch(p) {
     H.dialogue([['castillo', 'The radio log from ' + p.where + ' and your report don\'t match. Your partner\'s report doesn\'t either. I\'m going to ask once.'],
-      ['choice', [{ t: 'Tell her what happened and fix the report', reply: [['castillo', 'Thank you. Correct it today. Next time, the first version is the true one.']], fx: () => { const m = H.pmem('castillo'); m.t = clamp(m.t - 1); done('Corrected the ' + p.title + ' report after Sgt. Castillo found it didn\'t match the radio log.', 10, 'came clean'); } },
+      ['choice', [{ t: '"Here\'s what happened. I\'ll fix the report."', reply: [['castillo', 'Thank you. Correct it today. Next time, the first version is the true one.']], fx: () => { const m = H.pmem('castillo'); m.t = clamp(m.t - 1); done('Corrected the ' + p.title + ' report after Sgt. Castillo found it didn\'t match the radio log.', 10, 'came clean'); } },
         { t: 'Say the report is accurate as written', reply: [['castillo', 'Then I\'ll let the log speak for itself. This goes up the chain, and it goes up with your name on it.']], fx: () => { const m = H.pmem('castillo'); m.t = clamp(m.t - 6); H.saveS(); done('Stood by a ' + p.title + ' report that didn\'t match the radio log. Sent up the chain.'); } }]]], () => {}, { kicker: 'THE REPORT' });
   }
   const hook = () => { const p = F().pend; if (!p || p.k === 'cover') return null;

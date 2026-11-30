@@ -17,7 +17,7 @@ export function installSubjects(H) {
   return {
     on, key,
     nudge: (les) => line(les, 'nudge'),
-    wrong: (les, fact) => line(les, 'wrong', fact),
+    wrong: (les, fact) => line(les, 'wrong'), /* the rule itself goes in the notebook (game.js) */
     right: (les) => line(les, 'right'),
     open: (les) => (Math.random() < .4 ? line(les, 'open') : null),
     col: (sp) => { const k = String(sp || '').startsWith('v_') ? String(sp).slice(2) : null; return k && SUBJECTS[k] ? SUBJECTS[k].col : null; }

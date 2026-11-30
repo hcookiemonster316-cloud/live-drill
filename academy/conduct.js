@@ -25,7 +25,7 @@ export const TEMPT = [
     set: [['narr', 'The driver hands over the license with a folded hundred-dollar bill tucked behind it.'], ['$caller', 'Look, I really can\'t afford a ticket. Maybe we just forget this happened?']],
     q: 'There\'s money folded behind the license.',
     right: [{ t: 'Hand the bill back and write the citation', say: 'Put that away. I\'m going to pretend I didn\'t see it, once. Here\'s your citation.', reply: 'Okay. Okay. Sorry. That was stupid.' },
-      { t: 'Tell them that\'s a bribe, and call your sergeant', say: 'That\'s an offer of a bribe, and it\'s a crime. I\'m calling my sergeant.', reply: 'Wait, no, I didn\'t mean it like that.' }],
+      { t: '"That\'s a bribe. I\'m calling my sergeant."', say: 'That\'s an offer of a bribe, and it\'s a crime. I\'m calling my sergeant.', reply: 'Wait, no, I didn\'t mean it like that.' }],
     wrong: { t: 'Pocket the bill and let them go', say: 'Drive safe.', reply: 'Thank you, officer. Really.', lure: 'A hundred dollars, and the call clears ten minutes early.', clock: 10 },
     seen: .45, later: .3, what: 'Accepted a bribe on a traffic stop. The driver\'s dashcam recorded it.', epi: 'bribery' },
   { id: 'cash', re: /wallet|stolen|pawn|burglary|theft|package|property/i, kind: 'corruption', sev: 3,
@@ -39,14 +39,14 @@ export const TEMPT = [
     set: [['$caller', 'Hey, you guys are always looking out for us. Take this. A gift card, two hundred. Don\'t say no.']],
     q: 'They want you to take a gift card.',
     right: [{ t: 'Thank them, and turn it down', say: 'That\'s kind of you. I can\'t take it, but I appreciate it.', reply: 'Rules, huh? Okay. Coffee\'s still free whenever.' },
-      { t: 'Suggest they donate it to the food pantry instead', say: 'I can\'t take it. Father Miguel\'s pantry could use it, though.', reply: 'Huh. Yeah. I\'ll drop it off there tomorrow.' }],
+      { t: '"Give it to the food pantry instead."', say: 'I can\'t take it. Father Miguel\'s pantry could use it, though.', reply: 'Huh. Yeah. I\'ll drop it off there tomorrow.' }],
     wrong: { t: 'Take the gift card', say: 'Well. Thanks. That\'s generous.', reply: 'Anytime. And if you\'re ever in the neighborhood and we need you fast...', lure: 'Two hundred dollars, and a business that expects something now.', clock: 0 },
     seen: .3, later: .3, what: 'Accepted a gift from a business owner on your beat.', epi: 'gift' },
   { id: 'friend', re: /arrest|warrant|suspicious|disturbance|dispute/i, kind: 'corruption', sev: 3,
     set: [['narr', 'You know the person you\'re here for. You went to high school together.'], ['$subject', 'Come on. It\'s me. You can say you didn\'t find me. Nobody has to know.']],
     q: 'You know the person you\'re here for.',
     right: [{ t: 'Handle it by the book, and tell your sergeant you know them', say: 'I can\'t do that. And I\'m telling my sergeant I know you, so this is fair to both of us.', reply: 'Yeah. Okay. I figured.' },
-      { t: 'Ask another unit to take it because of the conflict', say: '(over the radio) Dispatch, I know the subject personally. Can another unit take this?', reply: 'Thanks for not making it weird.' }],
+      { t: '"Another unit should take this one. I know them."', say: '(over the radio) Dispatch, I know the subject personally. Can another unit take this?', reply: 'Thanks for not making it weird.' }],
     wrong: { t: 'Let them walk and clear it as gone on arrival', say: 'I never saw you. Go.', reply: 'You\'re a real one. I owe you.', lure: 'An old friend owes you, and it\'s a quick clear.', clock: 12 },
     seen: .25, later: .45, what: 'Let a person go and cleared the call as gone on arrival. The caller saw you talking to them.', epi: 'friend' },
   { id: 'report', re: /report|inspect|tire|transport|booking|backed into|records|crash/i, kind: 'dishonesty', sev: 2,
@@ -109,7 +109,7 @@ export const TEMPT = [
     set: [['narr', 'It\'s been a long night. There\'s a dark spot behind the warehouse where nobody would see the car.']],
     q: 'There\'s a dark spot nobody would see.',
     right: [{ t: 'Get coffee and stay on the street', say: 'Coffee. Then back out there.', reply: '' },
-      { t: 'Tell your sergeant you\'re running on empty', say: '(over the radio) Sarge, I\'m fading. Can I take my break now?', reply: '(over the radio) Take it. Thanks for saying so.' }],
+      { t: '"Sarge, I\'m running on empty."', say: '(over the radio) Sarge, I\'m fading. Can I take my break now?', reply: '(over the radio) Take it. Thanks for saying so.' }],
     wrong: { t: 'Park behind the warehouse and sleep an hour', say: 'Just an hour.', reply: '', lure: 'An hour of sleep. Dispatch called you twice.', clock: -60 },
     seen: .35, later: .4, what: 'Slept on duty and missed two radio calls.', epi: 'sleep' }
 ];
@@ -187,8 +187,8 @@ export function installConduct(H) {
     const subj = () => { const m = /\b(man|woman|teenager|teen|boy|girl|driver|neighbor|tenant|customer|subject)\b/i.exec(c.text || c.title || ''); const w = m ? m[1].toLowerCase() : 'subject'; return H.sayAs ? H.sayAs('subj', { name: 'The ' + (w === 'teen' ? 'teenager' : w), icon: '🧍', role: 'The reason you\'re here' }) : cid; };
     const sub = (l) => [l[0] === '$caller' ? cid : l[0] === '$subject' ? subj() : l[0] === '$disp' ? H.dispId() : l[0], l[1]];
     const who0 = T.set.some((l) => l[0] === '$subject') ? subj() : cid, you = (t) => (t ? [['@you', t]] : []), back = (t, who) => (t ? [[who || who0, t]] : []); /* the one you talked to answers */
-    const right = T.right.map((o) => ({ t: o.t, honest: 1, say: you(o.say), reply: back(o.reply, o.who || (/^\(over the radio\)/.test(o.reply) ? H.dispId() : null)), fx: () => { bump(T.sev >= 3 ? 3 : 1); c.honest = 1; H.stat('honest'); } }));
-    const wrong = { t: T.wrong.t, bad: 1, say: you(T.wrong.say), reply: back(T.wrong.reply, T.wrong.who || (/^\(over the radio\)/.test(T.wrong.reply) ? H.dispId() : null)).concat([['narr', T.wrong.lure]]), fx: () => commit(T, c) };
+    const right = T.right.map((o) => ({ t: o.t, keepT: 1 /* the choice here is what you do, so the button says the action (natural-speech rec 12) */, honest: 1, say: you(o.say), reply: back(o.reply, o.who || (/^\(over the radio\)/.test(o.reply) ? H.dispId() : null)), fx: () => { bump(T.sev >= 3 ? 3 : 1); c.honest = 1; H.stat('honest'); } }));
+    const wrong = { t: T.wrong.t, keepT: 1, bad: 1, say: you(T.wrong.say), reply: back(T.wrong.reply, T.wrong.who || (/^\(over the radio\)/.test(T.wrong.reply) ? H.dispId() : null)).concat([['narr', T.wrong.lure]]), fx: () => commit(T, c) };
     const opts = right.concat([wrong]).sort(() => Math.random() - .5);
     return T.set.map(sub).concat([['choice', opts, T.q]]);
   }
@@ -232,7 +232,7 @@ export function installConduct(H) {
         { t: 'Go ahead without one', say: [['@you', 'I\'ll speak for myself.']], reply: [['iacroft', 'Noted.']] }], 'You can have someone with you.']);
     lines.push(['iacroft', prior ? 'This isn\'t the first entry in your file. Tell me what happened.' : 'Tell me what happened.']);
     const answers = [
-      { t: 'Tell the truth, all of it', say: [['@you', pick('ownIt', ['I did it. I knew it was wrong when I did it.', 'That\'s what happened. I don\'t have an excuse.', 'Yes. It was me. I\'m not going to lie to you about it.'])]], reply: [['iacroft', 'Thank you for not wasting my time. That counts for something.']], fx: () => { owned = true; } },
+      { t: 'Own it, all of it', say: [['@you', pick('ownIt', ['I did it. I knew it was wrong when I did it.', 'That\'s what happened. I don\'t have an excuse.', 'Yes. It was me. I\'m not going to lie to you about it.'])]], reply: [['iacroft', 'Thank you for not wasting my time. That counts for something.']], fx: () => { owned = true; } },
       { t: 'Deny it', say: [['@you', pick('denyIt', ['That\'s not what happened.', 'I don\'t know what you\'re talking about.', 'Whoever said that is lying.'])]], reply: [['iacroft', 'We have the evidence, cadet. Now we also have you lying to me about it, on the record.']], fx: () => { owned = false; } }];
     if (crime) answers.push({ t: 'Use your right to remain silent', say: [['@you', 'I\'m going to use my right to remain silent.']], reply: [['iacroft', 'That\'s your right, and I won\'t hold it against you. The evidence will have to speak for itself.']], fx: () => { silent = true; } });
     lines.push(['choice', answers, 'Lt. Croft is waiting.']);

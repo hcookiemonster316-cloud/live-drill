@@ -13,7 +13,7 @@ const POLICE = /^(castillo|walsh|park|lassiter|whitfield|duarte|saito|carrasco|w
 const YEARS = /^(\([^)]*\)\s*)?(Twenty|Thirty|Forty|Fifty|Sixty|Ten|Fifteen|Eleven|Twelve|Nineteen|Twenty-\w+|Thirty-\w+|Forty-\w+|\d+)\s+years\b/i;
 const CLEAN = (process.env.NAT_CLEAN || '').split(',').filter(Boolean).concat(['callvoice.js', 'variety.js', 'cartalk.js', 'topics.js', 'partners.js', 'voices.js', 'temper.js', 'npcgen.js']);
 // game-wide ceilings (2026-11-30 baseline: banned 35, years 168, long 516, radioCiv 121, label 502, tag 9, okok 11)
-const BUDGET = { banned: 0, factSeam: 0, radioCiv: 0, years: 49, long: 517, label: 492, tag: 9, okok: 11, everytime: 8, donttell: 11 }; // lower these as the story pass lands
+const BUDGET = { banned: 0, factSeam: 0, radioCiv: 0, label: 3, years: 49, long: 517, tag: 9, okok: 11, everytime: 8, donttell: 11 }; // lower these as the story pass lands
 const tot = {}, perF = {}, ex = {};
 const add = (f, k, t) => { tot[k] = (tot[k] || 0) + 1; (perF[f] = perF[f] || {})[k] = (perF[f][k] || 0) + 1; (ex[k] = ex[k] || []).push(f + ': "' + t.slice(0, 80) + '"'); };
 function judge(f, who, t) { if (!/\s/.test(t)) return; add(f, 'speech', t);
@@ -39,7 +39,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
   const src = fs.readFileSync(path.join(dir, f), 'utf8'); let m; SP.lastIndex = 0;
   while ((m = SP.exec(src))) { const who = m[1], t = m[2].replace(/\\'/g, '\''); if (NOT.has(who)) continue; judge(f, who, t); }
   if (POOLS[f]) (await poolStrings(f, POOLS[f])).forEach((t) => judge(f, null, t));
-  OPT.lastIndex = 0; while ((m = OPT.exec(src))) { const t = m[1]; add(f, 'opts', t); if (/^(Ask|Tell|Suggest|Offer)\b/.test(t)) add(f, 'label', t); }
+  OPT.lastIndex = 0; while ((m = OPT.exec(src))) { const t = m[1]; add(f, 'opts', t); if (/^(Ask|Tell|Suggest|Offer)\b/.test(t) && !/^[^{}]{0,40}say:\s*[[\x27"]/.test(src.slice(m.index + m[0].length))) add(f, 'label', t); } /* an option with a say line shows that line, not its label */
 }
 for (const f of CLEAN) { const p = perF[f] || {}; for (const k of ['banned', 'factSeam', 'years', 'long', 'radioCiv', 'label', 'tag', 'okok', 'everytime', 'donttell']) if (p[k]) errs.push(f + ' is on the clean list but has ' + p[k] + ' ' + k + ': ' + ex[k].filter((x) => x.startsWith(f)).slice(0, 2).join(' | ')); }
 for (const k in BUDGET) if ((tot[k] || 0) > BUDGET[k]) errs.push(k + ': ' + tot[k] + ' over the ceiling of ' + BUDGET[k] + ' (e.g. ' + (ex[k] || []).slice(0, 2).join(' | ') + ')');

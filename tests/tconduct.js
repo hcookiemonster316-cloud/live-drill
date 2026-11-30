@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   let st = await a.evaluate(() => window.__pc.COND.state.pending.map((p) => p.id));
   if (st.indexOf('errand') < 0) fail.push('the wrong choice left nothing for IA to find: ' + JSON.stringify(st));
   await a.evaluate(() => { const S = window.__pc.S; S.stat.shifts++; S.cond.pending.forEach((p) => { p.seen = true; }); window.__pc.COND.rollCall(() => { window.__rc = 1; }); });
-  await play(/truth/i, 'w_conduct_ia.png');
+  await play(/truth|I did it|what happened. I don|It was me/i, 'w_conduct_ia.png');
   const after1 = await a.evaluate(() => ({ rc: window.__rc, file: window.__pc.S.cond.file.map((f) => f.out), com: window.__pc.stats().com, st: window.__pc.S.cond.standing }));
   // the hearing follows the officers' bill of rights: told who complained, shown the evidence, a representative, the law named
   const heard = SEEN.join(' | '); ['complaint comes from', 'recorded', 'fire lane', 'Lacombe', '112.532'].forEach((w) => { if (heard.indexOf(w) < 0) fail.push('hearing never said: ' + w); });
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   await a.evaluate(() => { const pc = window.__pc; const l = pc.COND.tempt({ title: 'Disturbance in progress', text: '', where: 'Eastgate Motel' }, 'castillo', false, 'shove'); pc.dlg(l); });
   await play(/shove/i);
   await a.evaluate(() => { const S = window.__pc.S; S.stat.shifts++; S.cond.pending.forEach((p) => { p.seen = true; }); window.__pc.COND.rollCall(() => {}); });
-  await play(/deny/i);
+  await play(/deny|not what happened|talking about|is lying/i);
   await a.waitForSelector('.endCareer.body', { timeout: 8000 }).catch(() => fail.push('no end-of-career screen'));
   const ec = await a.evaluate(() => { const e = document.querySelector('.endCareer'); return e ? { stamp: e.querySelector('.ecStamp').innerText, why: e.querySelector('.ecWhy').innerText } : null; });
   console.log('end screen', JSON.stringify(ec));
