@@ -1,0 +1,18 @@
+// dialogue, fourth batch (dialogue recs D35, D11, D14, D27): the call flowchart draws the path taken and not; pressing
+// a line on a call gets more and is once a call; two notes that agree are confirmed in an investigation
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto('http://localhost:8765/academy/?mock&skiptitle');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 } })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(1500);
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); pc.late.unpause(); });
+  // choice points are recorded, and the flowchart shows them
+  const pts = await a.evaluate(async () => { const pc = window.__pc; let res = null; pc.dialogue([['castillo', 'Two ways to do this.'], ['choice', [{ t: 'Talk first' }, { t: 'Cite and go' }], 'First move'], ['castillo', 'And then?'], ['choice', [{ t: 'Follow up next shift' }, { t: 'Let it go' }], 'After']], (r) => { res = r; }); const d = document.getElementById('dlg'); for (let i = 0; i < 30 && !d.hidden; i++) { const ch = d.querySelector('.dlgOpts [data-k="1"]'); if (ch) ch.click(); else d.click(); await new Promise((r) => setTimeout(r, 120)); } return res && res.points; });
+  if (!pts || pts.length !== 2 || pts[0].k !== 1) errs.push('choice points were not recorded: ' + JSON.stringify(pts));
+  await a.evaluate((p) => window.__pc.late.flowOpen('Test call', p), pts || []); await a.waitForTimeout(200); const fc = await a.evaluate(() => [document.querySelectorAll('.fcNode').length, document.querySelectorAll('.fcBr .took').length, document.querySelectorAll('.fcBr .not').length]); console.log('flowchart', JSON.stringify(fc)); if (fc[0] !== 2 || fc[1] !== 2 || fc[2] !== 2) errs.push('the flowchart did not show taken and not-taken paths');
+  if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT });
+  await a.evaluate(() => window.__pc.closeModal());
+  // press a line on a call
+  const pr = await a.evaluate(async () => { const pc = window.__pc; pc.dispatchCall(); const c = pc.call; if (!c) return 'no call'; c.accepted = true; c.rules = { intent: 'nervous' }; pc.dialogue([['caller1', 'He was out there by the cars, and then he wasn\'t, and I don\'t know.'], ['caller1', 'That\'s all.']], () => {}); await new Promise((r) => setTimeout(r, 300)); const b = document.querySelector('.dlgPress'); if (!b) return 'no press'; b.click(); await new Promise((r) => setTimeout(r, 300)); const d = document.getElementById('dlg'); let t = ''; for (let i = 0; i < 10 && !d.hidden; i++) { t += d.textContent; d.click(); await new Promise((r) => setTimeout(r, 150)); } return [c.pressed, /didn.t see all of it/.test(t)]; });
+  console.log('press', JSON.stringify(pr)); if (!Array.isArray(pr) || !pr[0] || !pr[1]) errs.push('pressing a line did not get more');
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

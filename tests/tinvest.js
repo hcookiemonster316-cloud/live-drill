@@ -30,6 +30,8 @@ const { chromium } = require('playwright');
     await a.evaluate((m) => { const s = document.getElementById('ivScrub'); s.value = m; s.dispatchEvent(new Event('input')); }, m); await a.waitForTimeout(300);
     await a.screenshot({ path: 'w_invest_cam.png' });
     await a.evaluate(() => document.getElementById('ivClip').click()); await a.waitForTimeout(200);
+    // link two notes that agree (D14)
+    { const lk = await a.evaluate(async () => { const cs = [...document.querySelectorAll('#ivNotes [data-ni]')], val = (c) => c.firstChild.textContent.replace(/^\W+/, '').trim(), src = (c) => (c.querySelector('em') || {}).textContent; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) if (val(cs[i]) === val(cs[j]) && src(cs[i]) !== src(cs[j])) { const vi = val(cs[i]); cs[i].click(); await new Promise((r) => setTimeout(r, 50)); [...document.querySelectorAll('#ivNotes [data-ni]')].filter((c) => val(c) === vi)[1].click(); await new Promise((r) => setTimeout(r, 80)); return [document.querySelectorAll('.ivChip.conf').length, (document.querySelector('.ivLink') || {}).textContent]; } return 'no pair'; }); console.log('linked', JSON.stringify(lk)); if (Array.isArray(lk) && lk[0] < 2) fail.push('two agreeing notes were not confirmed'); }
     // the timeline: put the six events in order and lock them (rec 37)
     await a.evaluate(() => document.querySelector('#ivTabs [data-t="time"]').click()); await a.waitForTimeout(150);
     for (let i = 0; i < 6; i++) { await a.evaluate((i) => document.querySelector('.tlPool [data-p="' + i + '"]').click(), i); await a.waitForTimeout(60); }
