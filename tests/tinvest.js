@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
   else {
     await a.evaluate(() => [...document.querySelectorAll('#ivBody .woOpt')].find((b) => /Separate them/.test(b.innerText)).click()); await a.waitForTimeout(200);
     for (let w = 0; w < 2; w++) { await a.evaluate(() => [...document.querySelectorAll('#ivBody .woOpt')].find((b) => /start to finish/.test(b.innerText)).click()); await a.waitForTimeout(200); if (w === 0) await a.evaluate(() => document.getElementById('ivCard').click()); await a.evaluate(() => document.getElementById('woNext').click()); await a.waitForTimeout(200); }
+    { const k = await a.evaluate(() => [window.__ic.inv.key, !!document.querySelector('.ivChip.key')]); console.log('telling detail', JSON.stringify(k)); if (!k[0] || !k[1]) fail.push('open questions to both witnesses did not turn up the telling detail (rec 44)'); }
     await a.evaluate(() => document.querySelector('#ivTabs [data-t="door"]').click());
     // knock on the camera door (a test peeks at which one it is; a player has to guess)
     const ci = await a.evaluate(() => window.__ic.inv.doors.findIndex((d) => d.r === 'cam')); await a.evaluate((ci) => document.querySelector('.ivDoor[data-i="' + ci + '"]').click(), ci); await a.waitForTimeout(250);

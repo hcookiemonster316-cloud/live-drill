@@ -263,6 +263,9 @@
   "sagas.js": [
    "tfinal"
   ],
+  "schedbook.js": [
+   "tschedbook"
+  ],
   "score.js": [
    "t77",
    "tmood"
