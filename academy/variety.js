@@ -159,6 +159,20 @@ export function installVariety(H) {
   };
   function partner() { const k = S.vpart; if (!k || !PARTNERS[k]) return null; const p = PARTNERS[k]; const id = p.id || H.sayAs('partner', { name: p.name, icon: p.icon, role: p.role, look: p.look }); return { k, id, p }; }
   const pLine = (part, key) => { const v = pick('p_' + part.k + '_' + key, part.p[key]); return v; };
+  // lines picked by what's true right now (natural-speech rec 39, Valve's dynamic dialog): each rule names the facts it
+  // needs; the most specific rule that matches and hasn't been heard lately wins, otherwise the partner's ordinary pool.
+  // Reads the address memory, the last call's grade, the shift and tonight's conditions; feeds the partner's voice
+  const RULES = {
+    walsh: [[{ rep: 'bad' }, "We've been here. It didn't go well. Let's not do that twice."], [{ rep: 'good' }, "This one again. You did fine here last time. Do that."], [{ night: 1, prio: 1 }, "Middle of the night and it's hot. Slow your feet down, not your head."],
+      [{ lastBad: 1 }, "Shake off the last one. Different door."], [{ prio: 1 }, "Hot call. I've got your back side. Go."], [{ night: 1 }, "Lights in the windows. People are watching. Don't give them a show."], [{ cond: 'moon' }, "Full moon. Everybody's a little off tonight. Us included."], [{ cond: 'heat' }, "Heat like this, tempers go first. Keep yours."]],
+    park: [[{ rep: 'bad' }, "Isn't this where... yeah. Okay. Second try. That's good, right?"], [{ rep: 'good' }, "Oh, I remember this place. You were good here. I wrote it down."], [{ lastBad: 1 }, "Hey. That last one wasn't all you. Okay? Okay."],
+      [{ night: 1, prio: 1 }, "It's dark and it's a real one. I'm right behind you. Like, right behind."], [{ prio: 1 }, "This is a real one. Okay. I've got cover."], [{ night: 1 }, "Why is everything scarier at night? Same street. Just darker."], [{ cond: 'heat' }, "It's so hot. Is it hot? It's hot. Okay, go."], [{ cond: 'moon' }, "Walsh says full moons are real. I looked it up. They're not. Probably."]],
+    castillo: [[{ rep: 'bad' }, "You've been here before. Show me what you learned."], [{ rep: 'good' }, "They know you here. Use it."], [{ lastBad: 1 }, "Last one's done. I want to see what you do with this one."], [{ prio: 1 }, "Priority one. Talk first if you can. I'm watching hands."]]
+  };
+  function ruleLine(part, key, c) { const R = key === 'arrive' && RULES[part.k]; if (!R) return pLine(part, key); const a = c && S.addr[aKey(c)], g = S.recentG || [];
+    const F = { rep: a ? (a.e === 0 ? 'bad' : a.e === 1 ? 'good' : 'met') : null, night: S.shift === 'night' ? 1 : 0, prio: c && c.prio === 1 ? 1 : 0, lastBad: g.length && /[CD]/.test(g[g.length - 1]) ? 1 : 0, cond: S.vcond || 'normal' };
+    const seen = (S.ruleSeen = S.ruleSeen || {}), now = S.calls || 0, ok = R.filter(([w, l]) => Object.keys(w).every((k) => F[k] === w[k]) && !(seen[l] != null && now - seen[l] < 8)); /* heard within the last eight calls: let it rest */
+    if (!ok.length) return pLine(part, key); const top = Math.max(...ok.map(([w]) => Object.keys(w).length)), best = ok.filter(([w]) => Object.keys(w).length === top), l = best[Math.floor(Math.random() * best.length)][1]; seen[l] = now; return l; }
 
   // ---------- shift conditions ----------
   const COND = {
@@ -192,7 +206,7 @@ export function installVariety(H) {
   // ---------- the call scene ----------
   function callerLines(c, cid) {
     const C = c.vc || {}, a = S.addr[aKey(c)], out = [], p = partner(), cond = COND[S.vcond || 'normal'];
-    if (p && Math.random() < .7) out.push([p.id, pLine(p, 'arrive')]);
+    if (p && Math.random() < .7) out.push([p.id, ruleLine(p, 'arrive', c)]);
     if (c.vtw) out.push(...c.vtw.on);
     if (C.pre) out.push(['narr', rnd(C.pre)]);
     if (a && c.vret) out.push([cid, a.e === 0 ? pick('retBad', ["Oh. It's you. Last time, with the " + a.t.toLowerCase() + ", didn't exactly go great.", "You again. Let's hope this one goes better than last time.", "I remember you. I'm hoping you remember how last time went, too."])
@@ -601,7 +615,7 @@ export function installVariety(H) {
   }
 
   return {
-    pick, hold, pickCall, logEvent, heat, dispatcher, dispatchText, caller, callerLines, complication, midChoice, wrapChoice, afterLines, afterScene, enRoute,
+    pick, ruleLine, hold, pickCall, logEvent, heat, dispatcher, dispatchText, caller, callerLines, complication, midChoice, wrapChoice, afterLines, afterScene, enRoute,
     wantPair, offerPair, otherOutcome, mixQs, formatQ, actify, decisionQ, decisionsFor, ACTS, sceneMini, miniLine, GAMES, tick, onShift, partner, questSeq, questDone, questShape, stepShape, offerOK, splitLong,
     cond: () => COND[S.vcond || 'normal'], aKey, warmDecisions
   };

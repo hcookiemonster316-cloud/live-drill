@@ -13,7 +13,7 @@ const POLICE = /^(castillo|walsh|park|lassiter|whitfield|duarte|saito|carrasco|w
 const YEARS = /^(\([^)]*\)\s*)?(Twenty|Thirty|Forty|Fifty|Sixty|Ten|Fifteen|Eleven|Twelve|Nineteen|Twenty-\w+|Thirty-\w+|Forty-\w+|\d+)\s+years\b/i;
 const CLEAN = (process.env.NAT_CLEAN || '').split(',').filter(Boolean).concat(['callvoice.js', 'variety.js', 'cartalk.js', 'topics.js', 'partners.js', 'voices.js', 'temper.js', 'npcgen.js']);
 // game-wide ceilings (2026-11-30 baseline: banned 35, years 168, long 516, radioCiv 121, label 502, tag 9, okok 11)
-const BUDGET = { banned: 0, factSeam: 0, radioCiv: 0, label: 3, long: 31, years: 25, tag: 7, okok: 1, everytime: 8, donttell: 1 }; // ceilings: lower them as lines get rewritten
+const BUDGET = { banned: 0, factSeam: 0, radioCiv: 0, label: 3, long: 31, years: 15, tag: 7, okok: 1, everytime: 8, donttell: 1 }; // ceilings: lower them as lines get rewritten
 const tot = {}, perF = {}, ex = {};
 const add = (f, k, t) => { tot[k] = (tot[k] || 0) + 1; (perF[f] = perF[f] || {})[k] = (perF[f][k] || 0) + 1; (ex[k] = ex[k] || []).push(f + ': "' + t.slice(0, 80) + '"'); };
 function judge(f, who, t) { if (!/\s/.test(t)) return; add(f, 'speech', t);

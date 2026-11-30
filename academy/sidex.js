@@ -540,7 +540,7 @@ export const EXPAND = {
       ['narr', 'He tries to say more and can\'t. Saito, at the back, out of uniform, raises her coffee.'],
       ['choice', [{ t: '"Everybody, guess where the hat was."', set: 'moHat', npc: { lupe: 1 }, reply: [['packer', 'Go ahead, laugh. The DOG had it. On the porch. Thirty-one years and the dog\'s the one who takes my lucky hat.'], ['narr', 'The whole room loses it. Lupe has to sit down.']] },
         { t: '"What does the hat mean to you?"', set: 'moStory', reply: [['packer', 'First day, the old foreman handed it to me. Said, "This hat\'s never been hurt. Don\'t ruin its record." I didn\'t.']] }], 'Big Mo'],
-      ['saito', 'Thirty-one years and nobody hurt. Congratulations, Mo.']] }] },
+      ['saito', 'Not one person hurt, start to finish. Congratulations, Mo.']] }] },
 
   keys: { steps: [{ o: 0 },
     { at: 'Sawdust Lumber Yard', who: 'foreman', goal: 'Bring the keys to the Sawdust Lumber Yard', say: [
@@ -750,7 +750,7 @@ export const EXPAND = {
       ['kim', 'Birch Lane roofs, 1987. I remember. My shop was here, the roof was gone.'], ['kim', 'A man in a city car brought shingles himself. Wouldn\'t take money. Wouldn\'t give his name.'],
       ['kim', 'He said, "Somebody already paid for it." I thought he meant God. I put up a cross on the dryer for a year.'],
       ['narr', 'Lena writes it all down. Her hand is shaking so much she switches to her phone.'],
-      ['choice', [{ t: '"Mr. Kim, would you sign a statement about the shingles?"', set: 'kimStatement', reply: [['kim', 'Forty years I\'ve been waiting to thank that man. A statement is a kind of thank you. Yes.']] },
+      ['choice', [{ t: '"Mr. Kim, would you sign a statement about the shingles?"', set: 'kimStatement', reply: [['kim', 'I\'ve waited most of my life to thank that man. A statement is a kind of thank you. Yes.']] },
         { t: '"Anything else about the car?"', set: 'kimCar', reply: [['kim', 'City car. Number 31 on the door. And a bumper sticker for the library. I remember thinking a thief would not have a library sticker.']] }], 'Mr. Kim'],
       ['marsh', 'He was building things. He wasn\'t stealing, he was building things. ...But then why did he take the blame?'],
       ['marsh', 'A signed statement from a witness. My editor is going to faint.', { if: 'kimStatement' }],

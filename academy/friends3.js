@@ -185,7 +185,7 @@ export const ARCS3 = {
   ] },
   eli: { title: 'Kenny\'s Jacket', parts: [
     [['eli', 'Kenny\'s mom still lives on Bayou Road. Every year on the anniversary I drive past her house. I never stop.'], ['eli', 'Thirty-one years. I was the one who didn\'t wear one first.'],
-      ['choice', [{ t: '"What would you want to say to her?"', reply: [['eli', 'That I\'m sorry. That I tell every kid. That it isn\'t enough. I don\'t know.']] }, { t: '"You don\'t have to carry that by yourself."', reply: [['eli', 'Thirty-one years says otherwise. ...But thanks.']] }]]],
+      ['choice', [{ t: '"What would you want to say to her?"', reply: [['eli', 'That I\'m sorry. That I tell every kid. That it isn\'t enough. I don\'t know.']] }, { t: '"You don\'t have to carry that by yourself."', reply: [['eli', 'My whole career says otherwise. ...But thanks.']] }]]],
     [['eli', 'Somebody\'s been taking my canoes at night. Teenagers. No life jackets. In the dark. I found one canoe floating upside down.'],
       ['choice', [{ t: 'Talk to the teens at the boat launch, not just run them off', set: 'eliTalk', reply: [['narr', 'Four sixteen-year-olds. You tell them about a boy named Kenny. Eli stands behind you and doesn\'t say anything. The canoes stay put after that.']] }, { t: '"Lock the canoes. Put a light on the dock."', reply: [['narr', 'He locks them. A week later the kids swim out instead. Eli spends the night on the dock, waiting with a flashlight. They come back. He talks to them himself.']] }]]],
     [['eli', 'Mrs. Ortiz called me. She saw the Gazette story about the teenagers. She asked me to come by.'],
@@ -282,7 +282,7 @@ export const ARCS3 = {
       ['alvarez', 'He said, "You didn\'t have to say all that." I said, "Yes, I did."']],
     [['alvarez', 'Curtis got the job. The kids at the center call him Mr. Webb. He told me one of them is nineteen.'], ['alvarez', 'He asked if I would come talk to them. About the law. About what it can do and what it can\'t.']],
     [['narr', 'An envelope at HQ, the address in neat old-fashioned cursive. Inside is a copy of the letter, with a note clipped to it.'], ['narr', '"For your robe pocket, when you have one. You helped me answer the question. The answer was: for what came after. — M. Alvarez"'],
-      ['alvarez', 'Twenty years is a long time. I can\'t give it back.'], ['alvarez', 'I could give him a page. Sometimes a page is the only thing a judge has left.']]
+      ['alvarez', 'That\'s a long time to take from somebody. I can\'t give it back.'], ['alvarez', 'I could give him a page. Sometimes a page is the only thing a judge has left.']]
   ] },
   nico: { title: 'The Oath and the Stamp', parts: [
     [['nico', 'Bar exam is in eight weeks. I\'m studying between espresso shots.'], ['nico', 'Last night I fell asleep on Evidence and woke up on a stack of napkins.'],
