@@ -126,6 +126,12 @@
   "friends.js": [
    "tfinal"
   ],
+  "game.js": [
+   "tglpost"
+  ],
+  "glpost.js": [
+   "tglpost"
+  ],
   "groups.js": [
    "t98"
   ],

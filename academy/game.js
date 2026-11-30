@@ -184,6 +184,7 @@ import { installNightRun } from './nightrun.js';
 import { pickFresh } from './fresh.js';
 import { CALLS as VO_CALLS } from './vodata.js';
 import { ITEMS, RARITY, SLOTS, OUTFITS, itemById, slotOf, roll, reveal, holdReveals, collectionHTML, equipHTML, itemCardHTML, gearTotals, looks } from './items.js';
+import { installGLPost } from './glpost.js';
 import { ENTER, buildInterior, drawFurn, staffDraw, staffLook, visitorDraw, STAFF_LINES } from './interiors.js';
 
 const $ = (id) => document.getElementById(id);
@@ -784,9 +785,9 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
   { const [sx, sy] = iso(P.x, P.y); ctx.globalAlpha = .35; ctx.strokeStyle = '#f5b800'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 13, 6.5, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
   if (P.path.length) { const [tx, ty] = P.path[P.path.length - 1], [sx, sy] = iso(tx, ty); ctx.strokeStyle = 'rgba(245,184,0,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 10 + Math.sin(now / 150) * 2, 5, 0, 0, Math.PI * 2); ctx.stroke(); }
   // lighting
-  const dk = darkness();
+  const dk = darkness(), GLON = !!(GLP && GLP.ok && S.cfg.quality !== 'ultra' && !PHOTO && (S.cfg.glpost === true || (S.cfg.glpost === 'auto' && (GLA.run ? GLA.try : S.glAuto && S.glAuto.k === cv.width + 'x' + cv.height && S.glAuto.on)))); GLF.lc = GLF.gc = null; GLF.tint = null; /* fused effects (Settings > Graphics engine): the layers below are gathered and laid on in one GPU pass at the grade */
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (dk.tint) { ctx.fillStyle = dk.tint; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'source-over'; }
+  if (dk.tint) { if (GLON) { const m = /rgba\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/.exec(dk.tint.replace(/\s/g, '')); if (m) GLF.tint = [m[1] / 255, m[2] / 255, m[3] / 255, +m[4]]; } else { ctx.fillStyle = dk.tint; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'source-over'; } }
   if (dk.a > 0.02) {
     const s = .5; if (lc.width !== Math.ceil(cv.width * s)) { lc.width = Math.ceil(cv.width * s); lc.height = Math.ceil(cv.height * s); }
     lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lc.width, lc.height);
@@ -801,7 +802,7 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
     eachOther((k, o) => { if (o.nearRank > 24) return; const [ix, iy] = iso(o.rx, o.ry); hole(ix, iy - 10, 70, .6); });
     const marks = markerPoints(); marks.forEach((m) => hole(m[0], m[1], 50, .7));
     FX.events.forEach((e) => { const [ix, iy] = iso(e.x, e.y); hole(ix, iy - 10, 70, .7); });
-    ctx.drawImage(lc, 0, 0, cv.width, cv.height);
+    if (GLON) GLF.lc = lc; else ctx.drawImage(lc, 0, 0, cv.width, cv.height);
     // additive glows: soft light, so they gather on a half-resolution layer that is added to the frame in one pass
     ctx.globalCompositeOperation = 'lighter';
     if (glc.width !== lc.width || glc.height !== lc.height) { glc.width = lc.width; glc.height = lc.height; }
@@ -813,17 +814,18 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
       { const c4 = 'rgba(' + dnight().lamp + ',.22)'; VL.forEach((p) => { if (p.t === 'lamp' && p.on) { const q = isoC(p); glowE(q[0] + 10, q[1] + 4, 9, 26, c4); } }); } }
     // lit windows and signs spill a little warm light; cars show headlights and taillights
     SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q, k) => { if (k % 2 === 0) glow(q[0], q[1], 16, 'rgba(255,214,140,.10)'); }); });
-    if (dk.a > .3) { const beam = (sx, sy, dir) => { const X = (v) => cv.width / 2 + (v - cam.x) * z, Yy = (v) => cv.height / 2 + (v - cam.y) * z, m = 140 * z; if (X(sx) < -m || X(sx) > cv.width + m || Yy(sy) < -m || Yy(sy) > cv.height + m) return; /* headlights of cars off screen aren't built (was a gradient for every car, every night frame) */ const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][dir & 3], x0 = sx + f[0] * 14, y0 = sy + f[1] * 14 - 4, x1 = sx + f[0] * 120, y1 = sy + f[1] * 120, nx = -f[1] * 34, ny = f[0] * 34; const bg = ctx.createLinearGradient(X(x0), Yy(y0), X(x1), Yy(y1)); bg.addColorStop(0, 'rgba(255,245,215,.22)'); bg.addColorStop(1, 'rgba(255,245,215,0)'); ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(X(x0 - nx * .15), Yy(y0 - ny * .15)); ctx.lineTo(X(x1 - nx), Yy(y1 - ny)); ctx.lineTo(X(x1 + nx), Yy(y1 + ny)); ctx.lineTo(X(x0 + nx * .15), Yy(y0 + ny * .15)); ctx.closePath(); ctx.fill(); }; /* the beam is painted once per direction and stamped (it was a new gradient and path for every car, every night frame) */
+    if (dk.a > .3) { const BX = GLON ? gx : ctx; if (GLON) gx.setTransform(s, 0, 0, s, 0, 0); /* fused effects: the headlights join the glow layer */ const beam = (sx, sy, dir) => { const X = (v) => cv.width / 2 + (v - cam.x) * z, Yy = (v) => cv.height / 2 + (v - cam.y) * z, m = 140 * z; if (X(sx) < -m || X(sx) > cv.width + m || Yy(sy) < -m || Yy(sy) > cv.height + m) return; /* headlights of cars off screen aren't built (was a gradient for every car, every night frame) */ const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][dir & 3], x0 = sx + f[0] * 14, y0 = sy + f[1] * 14 - 4, x1 = sx + f[0] * 120, y1 = sy + f[1] * 120, nx = -f[1] * 34, ny = f[0] * 34; const bg = BX.createLinearGradient(X(x0), Yy(y0), X(x1), Yy(y1)); bg.addColorStop(0, 'rgba(255,245,215,.22)'); bg.addColorStop(1, 'rgba(255,245,215,0)'); BX.fillStyle = bg; BX.beginPath(); BX.moveTo(X(x0 - nx * .15), Yy(y0 - ny * .15)); BX.lineTo(X(x1 - nx), Yy(y1 - ny)); BX.lineTo(X(x1 + nx), Yy(y1 + ny)); BX.lineTo(X(x0 + nx * .15), Yy(y0 + ny * .15)); BX.closePath(); BX.fill(); if (GLON) glowN++; }; /* the beam is painted once per direction and stamped (it was a new gradient and path for every car, every night frame) */
       traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1]; beam(ix, iy, c.dir); }); if (P.inCar && !inside) { const [ix, iy] = iso(P.x, P.y); beam(ix, iy, P.dir || 0); } }
+    if (GLON) gx.setTransform(1, 0, 0, 1, 0, 0);
     if (dk.a > .3) traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1], f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir]; glow(ix + f[0] * 22, iy + f[1] * 22 - 6, 26, 'rgba(255,245,210,.20)'); glow(ix - f[0] * 14, iy - f[1] * 14 - 6, 9, 'rgba(255,40,30,.45)'); });
     ambienceGlow(glow, now);
     const bar = (x, y, on) => { const ph = Math.floor(now / 180) % 2; glow(x, y - 22, 46, on ? (ph ? 'rgba(255,40,40,.45)' : 'rgba(40,90,255,.45)') : 'rgba(0,0,0,0)'); };
     if ((P.inCar || P.boat) && call && call.accepted) { const [ix, iy] = iso(P.x, P.y); bar(ix, iy, true); }
     eachOther((k, o) => { if (o.v && o.st === 'call') { const [ix, iy] = iso(o.rx, o.ry); bar(ix, iy, true); } });
-    if (glowN) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(glc, 0, 0, cv.width, cv.height); }
+    if (GLON) GLF.gc = glowN ? glc : null; else if (glowN) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(glc, 0, 0, cv.width, cv.height); }
     ctx.globalCompositeOperation = 'source-over';
   }
-  const pr4 = PROBE ? performance.now() : 0; grade(); if (!ATTRACT) MOOD.draw(ctx, cv.width, cv.height, now); rainSnap(); renderTop(now, z, tx, ty);
+  const pr4 = PROBE ? performance.now() : 0; if (GLON) gradeGL(); else grade(); if (!ATTRACT) MOOD.draw(ctx, cv.width, cv.height, now); rainSnap(); renderTop(now, z, tx, ty);
   if (PROBE) probeRec([pr1 - pr0, pr2 - pr1, pr3 - pr2, pr4 - pr3, performance.now() - pr4], fresh + "|made" + gMade + "|" + GPATH + "|z" + z.toFixed(3));
 }
 // everything above the color grade: rain, fog, sky effects, markers and the minimap
@@ -2717,6 +2719,16 @@ function grade(dk) { // screen-space color grade by time of day
   // night and in storms; one cached layer stamped at the hour's strength.
   vigDraw(vk, W0, H0);
 }
+// fused effects: the same cached layers grade() would lay on, handed to one shader pass with the night layers
+const GLF = { lc: null, gc: null, tint: null }; let GLP = null; try { GLP = installGLPost(); } catch (e) { GLP = null; }
+function gradeGL() { const W0 = cv.width, H0 = cv.height, f = { src: cv, lc: GLF.lc, gc: GLF.gc, tint: GLF.tint, grade: null, bloom: null, gold: null, goK: 0, vig: null, vk: 0, sat: 0 };
+  if (S.cfg.quality !== 'low') { const h = hourNow(), band = h >= 6 && h < 8.5 ? 0 : h >= 8.5 && h < 16.5 ? 1 : h >= 16.5 && h < 19.5 ? 2 : 3, dd = inside || !W ? -1 : W.did, DG = DLIGHT[dd] || DLIGHT[-1];
+    f.grade = gradeLayer('g' + band + '|' + dd + false + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, DG[band][0]); gr.addColorStop(1, DG[band][1]); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); });
+    if (!inside) { const night = h >= 19.5 || h < 5.5, day = h >= 8 && h < 17, gk = h >= 15.5 && h < 18.5 ? (h < 17.25 ? (h - 15.5) / 1.75 : 1 - (h - 17.25) / 1.25) : 0;
+      if (night) f.sat = .28; else if (day) f.bloom = gradeLayer('b' + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => { const sg = g.createRadialGradient(W0 * .1, -H0 * .1, 0, W0 * .1, -H0 * .1, Math.max(W0, H0) * .9); sg.addColorStop(0, 'rgba(255,236,190,' + (FX.rain ? .04 : .14) + ')'); sg.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); });
+      if (gk > .02) { const gd = DNIGHT[W.did] || DNIGHT[0]; f.gold = gradeLayer('gh' + gd.dusk + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => goldPaint(g, W0, H0, gd)); f.goK = Math.min(1, gk); }
+      f.vk = (night ? .42 : h >= 17.5 && h < 19.5 ? .3 : .17) + (FX.storm ? .1 : 0); f.vig = gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => vigPaint(g, W0, H0)); } }
+  const out = GLP.run(f); if (!out) { grade(); return; } ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'copy'; ctx.drawImage(out, 0, 0); ctx.globalCompositeOperation = 'source-over'; }
 let BGL = null; // the merged bloom and golden-hour layer (one at a time: it changes as the hour turns)
 function goldPaint(g, W0, H0, gd) { const R = Math.max(W0, H0), sg = g.createRadialGradient(-W0 * .08, H0 * .3, 0, -W0 * .08, H0 * .3, R * 1.05); sg.addColorStop(0, 'rgba(' + gd.dusk + ',' + (FX.rain ? .08 : .28) + ')'); sg.addColorStop(.45, 'rgba(' + gd.dusk + ',' + (FX.rain ? .04 : .12) + ')'); sg.addColorStop(1, 'rgba(' + gd.dusk + ',0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); }
 function vigPaint(g, W0, H0) { const R = Math.hypot(W0, H0) / 2, vg = g.createRadialGradient(W0 / 2, H0 * .54, R * .42, W0 / 2, H0 * .54, R); vg.addColorStop(0, 'rgba(6,9,22,0)'); vg.addColorStop(.6, 'rgba(6,9,22,.45)'); vg.addColorStop(1, 'rgba(6,9,22,1)'); g.fillStyle = vg; g.fillRect(0, 0, W0, H0); }
@@ -4450,6 +4462,7 @@ function settingsPanel(back) {
     '<label>Family mode: only my squad online' + seg('family', [[false, 'Off'], [true, 'On']]) + '</label>' +
     '<label>Ride with' + seg('rideWith', [['any', 'Whoever\'s on'], ['walsh', 'Walsh'], ['park', 'Park'], ['castillo', 'Castillo'], ['solo', 'Alone']]) + '</label>' +
     '<label>Speed readout' + seg('perf', [[false, 'Off'], [true, 'On']]) + '</label>' +
+    (GLP && GLP.ok ? '<label>Graphics engine' + seg('glpost', [[false, 'Classic'], [true, 'Fused effects (beta)'], ['auto', 'Auto: test both']]) + (c.glpost === 'auto' && S.glAuto ? '<small class="setNote">Picked ' + (S.glAuto.on ? 'fused' : 'classic') + ': ' + S.glAuto.c + ' ms classic, ' + S.glAuto.f + ' ms fused per frame</small>' : '') + '</label>' : '') + /* the screen effects in one GPU pass: try it on a desktop that runs slow */
     '<label>Playtest log' + seg('playtest', [[false, 'Off'], [true, 'On']]) + (c.playtest ? '<button type="button" class="feBtn" id="ptCopy">Copy playtest report</button>' : '') + '</label>' +
     '<label>My exam date<input type="date" data-d="examDate" value="' + esc(c.examDate || '') + '"></label>' +
     '</div><div class="feBtns"><button type="button" class="feBtn" id="setBack">Back</button></div></div>';
@@ -4735,7 +4748,17 @@ function lampGlowSpr(LM) { let c = LGS.get(LM); if (c) return c; c = document.cr
 function radSprite(col) { let c = RADS.get(col); if (c) return c; if (RADS.size > 64) RADS.clear(); c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); RADS.set(col, c); return c; }
 // dynamic resolution: watch the real frame rate against the screen's refresh rate (60, 90, 120 Hz...) and trade a little
 // sharpness for smoothness when frames run long, then sharpen back up when there's headroom
+// Graphics engine: Auto. Once per screen size, after the street has settled, the game times 90 frames each way (classic
+// and fused effects) and keeps whichever ran faster on this machine; a tie keeps classic. Frame intervals, so the GPU's
+// share of the work counts, not just the script's.
+const GLA = { run: false, try: false, t: [], at: 0 };
+function glAutoTick(now, ms) { if (S.cfg.glpost !== 'auto' || !GLP || !GLP.ok) { GLA.run = false; return; } const k = cv.width + 'x' + cv.height; if (!GLA.run && S.glAuto && S.glAuto.k === k) return;
+  if (!GLA.run) { if (paused || CUT || inside || !W || now < 8000) return; GLA.run = true; GLA.try = false; GLA.t = []; GLA.c = null; return; }
+  if (paused || CUT) { GLA.run = false; return; } /* a scene interrupted the timing: try again later */ GLA.t.push(ms); if (GLA.t.length < 90) return;
+  const med = GLA.t.slice(15).sort((a, b) => a - b)[37]; if (!GLA.try) { GLA.c = med; GLA.try = true; GLA.t = []; return; }
+  S.glAuto = { k, on: med < GLA.c * .95, c: +GLA.c.toFixed(2), f: +med.toFixed(2) }; GLA.run = false; GLA.try = false; saveS(); }
 function drsTick(now, ms) {
+  glAutoTick(now, ms);
   if (S.cfg && S.cfg.drs === false) return;
   if (CINE.on || !(DLGE || (DLGE = $('dlg'))).hidden) { DRS.ts = []; DRS.at = now; return; } /* no resolution steps while the camera holds on a conversation: on a desktop that can't keep up, the steps came every 1.5 s and the picture jumped each time */ DRS.ts.push(ms); if (DRS.ts.length > 90) DRS.ts.shift(); if (now - DRS.at < 1500 || DRS.ts.length < 20) return; DRS.at = now;
   const sorted = DRS.ts.slice().sort((a, b) => a - b), best = sorted[Math.floor(sorted.length * .1)], med = sorted[Math.floor(sorted.length / 2)];
