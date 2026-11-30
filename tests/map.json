@@ -1,6 +1,9 @@
 {
  "note": "Built by tests/mkmap.js. Module -> regression tests that exercise it. Core files (see run.sh) always add the quick set.",
  "map": {
+  "aar.js": [
+   "taar"
+  ],
   "brief.js": [
    "tbrief"
   ],
@@ -148,6 +151,9 @@
    "t87",
    "t88",
    "tchapter"
+  ],
+  "leftflares.js": [
+   "tweather"
   ],
   "lifeday.js": [
    "tlife"
