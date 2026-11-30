@@ -194,7 +194,7 @@ if (!S.unitsV) { S.unit = 'patrol'; S.units = { patrol: 1 }; S.unitsV = 1; } S.u
 S.gear = S.gear || {}; S.outfit = OUTFITS[S.outfit] ? S.outfit : 'std'; if (S.flair) { delete S.flair; } if (S.items && S.items.vest && !S.gear.uniform) S.gear.uniform = 'vest';
 // the street canvas is opaque (every frame paints it edge to edge), so the browser can skip blending it over the page
 const cv = $('view'), ctx = cv.getContext('2d');
-const DRS = { k: 1, ts: [], at: 0, refresh: 16.7, hz: 0 }; // dynamic resolution state (see drsTick)
+const DRS = { k: 1, ts: [], at: 0, refresh: 16.7, hz: 0 }; let DLGE = null; // dynamic resolution state (see drsTick)
 // measure the screen's refresh rate once, right away, while almost nothing is drawing (a 120 Hz phone shows ~8.3 ms frames)
 { let n = 0, prev = 0; const d = []; const f = (t) => { if (prev) d.push(t - prev); prev = t; if (++n < 45) requestAnimationFrame(f); else { d.sort((a, b) => a - b); DRS.hz = Math.max(6.5, Math.min(17.5, d[Math.floor(d.length * .25)] || 16.7)); } }; requestAnimationFrame(f); }
 const lc = document.createElement('canvas'), lx = lc.getContext('2d'), glc = document.createElement('canvas'), gx = glc.getContext('2d');
@@ -4725,7 +4725,8 @@ function radSprite(col) { let c = RADS.get(col); if (c) return c; if (RADS.size 
 // dynamic resolution: watch the real frame rate against the screen's refresh rate (60, 90, 120 Hz...) and trade a little
 // sharpness for smoothness when frames run long, then sharpen back up when there's headroom
 function drsTick(now, ms) {
-  if (S.cfg && S.cfg.drs === false) return; DRS.ts.push(ms); if (DRS.ts.length > 90) DRS.ts.shift(); if (now - DRS.at < 1500 || DRS.ts.length < 20) return; DRS.at = now;
+  if (S.cfg && S.cfg.drs === false) return;
+  if (CINE.on || !(DLGE || (DLGE = $('dlg'))).hidden) { DRS.ts = []; DRS.at = now; return; } /* no resolution steps while the camera holds on a conversation: on a desktop that can't keep up, the steps came every 1.5 s and the picture jumped each time */ DRS.ts.push(ms); if (DRS.ts.length > 90) DRS.ts.shift(); if (now - DRS.at < 1500 || DRS.ts.length < 20) return; DRS.at = now;
   const sorted = DRS.ts.slice().sort((a, b) => a - b), best = sorted[Math.floor(sorted.length * .1)], med = sorted[Math.floor(sorted.length / 2)];
   DRS.refresh = DRS.hz ? Math.min(DRS.hz, Math.max(6.9, best)) : Math.max(6.9, Math.min(17, best)); // the screen's refresh interval
   let k = DRS.k; if (med > DRS.refresh * 1.3 && k > .6) k = Math.max(.6, k - .1); else if (med < DRS.refresh * 1.08 && k < 1) k = Math.min(1, k + .05);

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     for (let k = 0; k < 120; k++) {
       await a.waitForTimeout(120);
       const st = await a.evaluate((wrong) => { const d = document.getElementById('dlg'); if (d.hidden) return null;
-        const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { const q = window.__curQ; const pick = wrong ? qb.find((x) => +x.dataset.k !== q.c) : qb.find((x) => +x.dataset.k === q.c); pick.click(); return 'q'; }
+        const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { const q = window.__curQ; const pick = q && (wrong ? qb.find((x) => +x.dataset.k !== q.c) : qb.find((x) => +x.dataset.k === q.c)); (pick || qb[0]).click(); return 'q'; }
         const ch = d.querySelector('.dlgOpts:not(.q) [data-k="0"]'); if (ch) { ch.click(); return 'ch'; }
         const t = (d.querySelector('#dlgP') || {}).innerText || ''; d.click(); return 'L:' + t.slice(0, 70); }, wrong);
       if (st === null) break; if (st && st.startsWith('L:') && said[said.length - 1] !== st) said.push(st);
