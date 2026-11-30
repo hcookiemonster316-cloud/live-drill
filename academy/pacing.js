@@ -75,12 +75,14 @@ export function installPacing(H) {
     if (grades.length >= 3 && grades.slice(-3).every((g) => g === 'A' || g === 'S')) return { k: 'hot' };
     const miss = S.fmiss || {}, fresh = Object.keys(miss).filter((f) => now - miss[f] < 15 * 60000).sort((a, b) => miss[b] - miss[a])[0];
     if (fresh) { const les = H.lessonOfFact ? H.lessonOfFact(fresh) : null; if (les != null && (H.districtLessons ? H.districtLessons() : []).indexOf(les) >= 0) return { k: 'review', les, fid: fresh }; }
+    { const old = Object.keys(miss).filter((f) => now - miss[f] >= 15 * 60000 && now - miss[f] < 7 * 864e5 && !(S.fback || {})[f]).sort((a, b) => miss[a] - miss[b])[0]; /* missed on an earlier day: it comes back as a situation, not a quiz (interaction rec 97) */
+      if (old && Math.random() < .4) { const les = H.lessonOfFact ? H.lessonOfFact(old) : null; if (les != null && (H.districtLessons ? H.districtLessons() : []).indexOf(les) >= 0) { S.fback = S.fback || {}; S.fback[old] = now; return { k: 'review', les, fid: old, late: 1 }; } } }
     return { k: 'steady' }; }
   let lastPick = '';
   function pick() { const m = mood(); if (m.k === lastPick && m.k !== 'steady' && m.k !== 'review') return { k: 'steady' }; lastPick = m.k;
     if (m.k === 'tired') { heavy('tired'); due = 3; H.radio('Dispatch', 'Board\'s quiet for a minute. Take five, you\'ve been running all shift.'); return { k: 'tired', hold: 45 }; }
     if (m.k === 'hot') { grades.length = 0; setTimeout(() => H.radio('Dispatch', "You're on a roll. This next one's a priority, and it's yours."), 400); return { k: 'hot', prio: 1 }; }
-    if (m.k === 'review') { setTimeout(() => say('This one\'s like the one you missed earlier. Slow down and get it right this time.'), 2500); return m; }
+    if (m.k === 'review') { setTimeout(() => say(m.late ? 'Heads up. This one\'s the kind that tripped you up last time. Same rules apply out here.' : 'This one\'s like the one you missed earlier. Slow down and get it right this time.'), 2500); return m; }
     return m; }
   return { pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free() }; } };
 }

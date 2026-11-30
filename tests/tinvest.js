@@ -30,6 +30,12 @@ const { chromium } = require('playwright');
     await a.evaluate((m) => { const s = document.getElementById('ivScrub'); s.value = m; s.dispatchEvent(new Event('input')); }, m); await a.waitForTimeout(300);
     await a.screenshot({ path: 'w_invest_cam.png' });
     await a.evaluate(() => document.getElementById('ivClip').click()); await a.waitForTimeout(200);
+    // the timeline: put the six events in order and lock them (rec 37)
+    await a.evaluate(() => document.querySelector('#ivTabs [data-t="time"]').click()); await a.waitForTimeout(150);
+    for (let i = 0; i < 6; i++) { await a.evaluate((i) => document.querySelector('.tlPool [data-p="' + i + '"]').click(), i); await a.waitForTimeout(60); }
+    await a.evaluate(() => document.getElementById('tlCheck').click()); await a.waitForTimeout(200);
+    { const tl = await a.evaluate(() => [window.__ic.inv.tl, document.querySelectorAll('.tlCard.lock').length, /camera, \d/.test(document.querySelector('.tlStrip').textContent)]); console.log('timeline', JSON.stringify(tl)); if (tl[0] !== 6 || tl[1] !== 6) fail.push('six events in order did not lock (' + tl + ')'); if (!tl[2]) fail.push('the timeline did not carry the camera time'); }
+    await a.screenshot({ path: 'w_invest_time.png' });
     await a.evaluate(() => document.getElementById('ivBolo').click()); await a.waitForTimeout(200);
     await a.evaluate(() => document.querySelectorAll('#ivBody select').forEach((s) => { const o = [...s.options].find((x) => /camera/.test(x.textContent)); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } }));
     await a.screenshot({ path: 'w_invest_bolo.png' });

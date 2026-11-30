@@ -191,7 +191,8 @@
    "tpromo"
   ],
   "pacing.js": [
-   "t101"
+   "t101",
+   "ttrafficdir"
   ],
   "partners.js": [
    "tpart",
@@ -322,6 +323,9 @@
   ],
   "touch.js": [
    "ttouch"
+  ],
+  "trafficdir.js": [
+   "ttrafficdir"
   ],
   "units.js": [
    "tunits"
