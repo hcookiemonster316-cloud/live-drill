@@ -178,6 +178,7 @@
    "t95",
    "t98",
    "tarc",
+   "tbalance",
    "tcons",
    "tcourt",
    "tfallout",
@@ -246,6 +247,7 @@
   ],
   "polish.js": [
    "t79",
+   "tbalance",
    "tptn",
    "treport",
    "tsweep"
