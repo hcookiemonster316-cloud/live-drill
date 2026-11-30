@@ -71,7 +71,8 @@
    "tvoiceladder"
   ],
   "dispatchseat.js": [
-   "tlate"
+   "tlate",
+   "ttrafficdir"
   ],
   "drills.js": [
    "tdrill"
@@ -105,7 +106,8 @@
    "treplay"
   ],
   "flares.js": [
-   "tflares"
+   "tflares",
+   "ttrafficdir"
   ],
   "flashlight.js": [
    "tflashlight"
