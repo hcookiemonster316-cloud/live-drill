@@ -1597,6 +1597,8 @@ body.phHud:has(#callCard:not([hidden])) .offHud,body.phHud:has(#callCard:not([hi
 .stopBtn b{font:800 .9rem system-ui;color:#fff}.stopBtn small{font-size:.7rem}@keyframes stopP{50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 5px rgba(194,85,96,.25)}}
 body.phHud .stopBtn{bottom:calc(172px + var(--safe-b))}
 .dlgRadio{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + var(--safe-t));z-index:60;display:grid;gap:6px;width:min(560px,calc(100% - 20px));pointer-events:none}
+@media not (max-aspect-ratio:3/4){body:has(.dlg.on) .dlgRadio{top:calc(9vh + 10px + var(--safe-t,0px))}} /* wide screens: the radio sits under the letterbox bar, not over its caption */
+@media not (max-aspect-ratio:3/4){body:has(.dlg.on) .saving{top:calc(9vh + 10px + var(--safe-t,0px))!important;right:14px!important}}
 /* a card (debrief, report, hearing) owns the light: the radio strip steps back while it's open; the lines are still in the radio log */
 body:has(#modal:not([hidden])) .dlgRadio{opacity:0;transition:opacity .25s}
 /* a card owns the screen: the objective bar under it dims and can't be tapped (on phones it showed below the roll-call card, and its call button started the first scene behind the card) */

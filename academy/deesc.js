@@ -37,7 +37,7 @@ const SAYS = {
   relate: ['"Believe me, I know exactly how you feel."', '"I get it. I\'ve been there too."'],
   notreal: ['"There\'s nobody in those cars. It\'s not real."', '"Nobody\'s following you. Look, they\'re just cars."']
 };
-const sayFor = (a) => { const L = SAYS[a]; if (!L) return null; return L[(Math.random() * L.length) | 0].replace(/\{me\}/g, (S0 && S0.lname) || 'Officer'); };
+const sayFor = (a) => { const L = SAYS[a]; if (!L) return null; const me = (S0 && S0.lname) || ''; return L[(Math.random() * L.length) | 0].replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); };
 let S0 = null;
 // what your sergeant says on the body cam review
 const NOTE = {

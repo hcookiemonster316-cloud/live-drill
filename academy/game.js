@@ -192,6 +192,7 @@ const S = L.loadState();
 // specialty units are earned now (units.js): every save starts back in Patrol once, and keeps only units it has earned
 if (!S.unitsV) { S.unit = 'patrol'; S.units = { patrol: 1 }; S.unitsV = 1; } S.units = S.units || { patrol: 1 }; S.units.patrol = 1; if (!S.units[S.unit]) S.unit = 'patrol';
 S.gear = S.gear || {}; S.outfit = OUTFITS[S.outfit] ? S.outfit : 'std'; if (S.flair) { delete S.flair; } if (S.items && S.items.vest && !S.gear.uniform) S.gear.uniform = 'vest';
+// the street canvas is opaque (every frame paints it edge to edge), so the browser can skip blending it over the page
 const cv = $('view'), ctx = cv.getContext('2d');
 const DRS = { k: 1, ts: [], at: 0, refresh: 16.7, hz: 0 }; // dynamic resolution state (see drsTick)
 // measure the screen's refresh rate once, right away, while almost nothing is drawing (a 120 Hz phone shows ~8.3 ms frames)
@@ -2494,8 +2495,8 @@ function trackerHud(dt) {
     el.querySelectorAll('[data-qt]').forEach((rw) => rw.onclick = (e) => { if (e.target.closest('.qtGo')) return; S.track = rw.dataset.qt; saveS(); beep(660, .06, 'triangle', .04); objectiveFlash(); TRAIL.t = 0; trkT = 0; });
     const go = el.querySelector('.qtGo'); if (go) go.onclick = (e) => { e.stopPropagation(); const tg = stepTarget(); if (!tg) return; if (tg.exit && inside) { exitBuilding(); return; } goTo(tg.x, tg.y); beep(880, .06, 'triangle', .04); };
   }
-  el.hidden = false; const lk = ['hExp', 'hCombo'].map((id) => { const e = $(id); return e ? (e.hidden ? 0 : 1) + ':' + e.className + ':' + e.textContent.length : '-'; }).join('|') + innerWidth + 'x' + innerHeight + el.dataset.k; /* measure the layout only when something that moves it changed (was a forced layout every 0.4 s) */
-  if (!PH.on() && lk !== el._lk) { el._lk = lk; let top = 0; ['hExp', 'hCombo'].forEach((id) => { const e = $(id); if (e && !e.hidden && e.offsetParent !== null) { const r = e.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom); } }); if (top) el.style.top = (top + 8) + 'px'; }
+  el.hidden = false; const lk = ['hExp', 'hCombo'].map((id) => { const e = $(id); return e ? (e.hidden ? 0 : 1) + ':' + e.className + ':' + e.textContent.length + ':' + e.style.top : '-'; }).join('|') + innerWidth + 'x' + innerHeight + el.dataset.k; /* measure the layout only when something that moves it changed (was a forced layout every 0.4 s) */
+  if (!PH.on() && lk !== el._lk) { el._lk = lk; let top = 0; ['hExp', 'hCombo'].forEach((id) => { const e = $(id); if (e && !e.hidden) { const r = e.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom); } /* fixed pieces have no offsetParent: the size says whether it shows */ }); if (top) el.style.top = (top + 8) + 'px'; const pt = $('ptt'), pr = pt && pt.getBoundingClientRect(); if (pr && pr.height && pr.left < innerWidth && pr.right > el.getBoundingClientRect().left) { el.style.maxHeight = Math.max(64, Math.round(pr.top - 10 - (top ? top + 8 : el.getBoundingClientRect().top))) + 'px'; el.style.overflowY = 'auto'; } else { el.style.maxHeight = ''; el.style.overflowY = ''; } /* the case list stops above the radio button and scrolls, never runs under it */ }
   const dd = $('qtD'); if (dd) dd.textContent = !t ? '' : t.exit ? 'exit' : dist < 2.5 ? 'here' : Math.round(dist * 4) * 5 + ' ft';
 }
 
@@ -3654,8 +3655,19 @@ function radio(who, msg) { if (who === 'Dispatch' && typeof msg === 'string' && 
   // small gestures: your officer keys the shoulder mic when you talk or dispatch calls your number, and the radio button blinks
   if (S.cs && (who === S.cs || String(msg).indexOf(S.cs) >= 0)) MICT = performance.now() + 1700;
   replay($('bRadio'), 'rx'); while (feed.length > 30) feed.shift(); const el = $('radio'); el.innerHTML = feed.slice(-3).map((f) => '<div><b>' + esc(f[0]) + ':</b> ' + esc(f[1]) + '</div>').join(''); /* the shift orders follow the radio box through a ResizeObserver, which reads after layout instead of forcing one per radio line */ }
+// desktop HUD (owner's call, 2026-11-30: nothing overlaps): the top cards grow with the desktop UI zoom and with what
+// they show, so the radio feed, the minimap, its explored tag, the saving mark and the toast are placed under the cards
+// they belong to, measured when a card changes size (ResizeObserver), never per frame. The phone HUD lays out in CSS
+function placeTop() { if (PH.on()) return; const me = document.querySelector('.hTop .hMe'), sh = document.querySelector('.hTop .hShift'); if (!me || !sh) return;
+  const zm = (e) => parseFloat(getComputedStyle(e).zoom) || 1, A = me.getBoundingClientRect(), B = sh.getBoundingClientRect(), r = $('radio'), mw = document.querySelector('.mini'), ex = $('hExp'), sv = $('saving'), to = $('toast');
+  if (r && A.height) r.style.top = Math.round((A.bottom + 6) / zm(r)) + 'px';
+  let low = B.bottom; if (mw && B.height) { mw.style.top = Math.round((B.bottom + 10) / zm(mw)) + 'px'; const m = mw.getBoundingClientRect(); if (m.height) low = m.bottom; }
+  if (ex && B.height) ex.style.top = Math.round((low + 8) / zm(ex)) + 'px';
+  if (sv && B.width) { sv.style.right = Math.round(innerWidth - B.left + 10) + 'px'; sv.style.top = Math.round(B.top + 8) + 'px'; } /* beside the clock card, not on it */
+  if (to && r) { const rb = r.getBoundingClientRect(); to.style.top = Math.round(Math.max(196, A.bottom + 10, rb.height ? rb.bottom + 10 : 0)) + 'px'; }
+  const qt = $('qTrack'); if (qt) { qt._lk = null; /* and re-measures on its next tick */ if (!qt.hidden && ex) { const eb = ex.getBoundingClientRect(); if (eb.height) qt.style.top = Math.round(eb.bottom + 8) + 'px'; } } placeOrders(); }
 function placeOrders() { const r = $('radio'), o = $('orders'); if (!r || !o || PH.on()) return; /* phone HUD lays these out in CSS: no forced layout per radio line */ const b = r.getBoundingClientRect(); o.style.top = Math.max(b.bottom + 6, 0) + 'px'; }
-addEventListener('resize', placeOrders); if (window.ResizeObserver && $('radio')) new ResizeObserver(() => placeOrders()).observe($('radio'));
+addEventListener('resize', placeTop); if (window.ResizeObserver && $('radio')) { const ro = new ResizeObserver(() => placeTop()); ro.observe($('radio')); document.querySelectorAll('.hTop .hCard').forEach((c) => ro.observe(c)); } setTimeout(placeTop, 0);
 const toastQ = []; let toastOn = false;
 function toast(t) { if (toastOn && $('toast').dataset.t === t) return; if (toastQ.indexOf(t) >= 0) return; if (toastQ.length >= 3) toastQ.shift(); toastQ.push(t); pumpToast(); }
 /* a toast never sits on top of what it's telling you about: if the neighbor at work (or you) would be under it, it drops to just above the bottom bar, and follows while it's up */

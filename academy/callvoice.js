@@ -280,7 +280,7 @@ export function installCallVoice(H) {
   const pick = (k, a) => H.pick(k, a);
   // the name you'd use: Mrs. Galloway stays Mrs. Galloway, Rick Dawson is Rick, "Angela Brooks, manager" is Angela
   const callName = (c) => { const raw = String((c && c.vcn) || '').replace(/\s*\(.*\)\s*/g, '').replace(/,.*$/, '').trim(); if (!raw) return 'sir'; return /^(Mr|Mrs|Ms|Dr|Miss)\.?\s/.test(raw) ? raw : raw.split(/\s+/)[0]; };
-  const fill = (t, c) => String(t).replace(/\{n\}/g, callName(c)).replace(/\{me\}/g, (H.me && H.me()) || 'Officer');
+  const fill = (t, c) => { const me = (H.me && H.me()) || ''; return String(t).replace(/\{n\}/g, callName(c)).replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); }; /* no last name on file: "Officer", never "Officer Officer" */
   const intentOf = (c) => (c && c.rules && c.rules.intent) || 'none';
   // a line you say, picked without repeating the last few
   const POOLS = { mid: YOU_MID, wrap: YOU_WRAP, argue: YOU_ARGUE, cover: YOU_COVER };

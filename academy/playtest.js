@@ -12,9 +12,10 @@ export function installPlaytest(H) {
   const S = H.S, q = location.search;
   const on = (k, flag) => !!((S.cfg && S.cfg[k]) || new RegExp('[?&]' + flag + '\\b').test(q));
   let card = null, raf = 0, last = 0, FT = [], shown = 0;
+  const V = document.getElementById('view'); /* the canvas size in device pixels: on a desktop this says how much the game is really drawing */
   function frame(t) { if (last) { FT.push(t - last); if (FT.length > 240) FT.shift(); } last = t;
     if (t - shown > 500 && card) { shown = t; const s = FT.slice().sort((a, b) => a - b), avg = s.reduce((a, b) => a + b, 0) / (s.length || 1), p95 = s[Math.floor(s.length * .95)] || 0, mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '';
-      card.textContent = Math.round(1000 / (avg || 16.7)) + ' fps · slow frames ' + p95.toFixed(1) + ' ms · ' + ((S.cfg && S.cfg.quality) || 'high') + ' · x' + (window.devicePixelRatio || 1).toFixed(1) + (mem ? ' · ' + mem : ''); }
+      card.textContent = Math.round(1000 / (avg || 16.7)) + ' fps · slow frames ' + p95.toFixed(1) + ' ms · ' + ((S.cfg && S.cfg.quality) || 'high') + ' · x' + (window.devicePixelRatio || 1).toFixed(1) + (V ? ' · ' + V.width + '×' + V.height : '') + (mem ? ' · ' + mem : ''); }
     raf = requestAnimationFrame(frame); }
   function readout() { const want = on('perf', 'perf'); if (want && !card) { card = document.createElement('div'); card.id = 'perfCard'; document.body.appendChild(card); last = 0; FT = []; raf = requestAnimationFrame(frame); } else if (!want && card) { cancelAnimationFrame(raf); card.remove(); card = null; } }
   // the playtest log
