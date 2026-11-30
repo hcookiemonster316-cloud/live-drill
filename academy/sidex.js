@@ -65,7 +65,7 @@ export const EXPAND = {
   pigeons: { steps: [{ o: 0 }, { o: 1 },
     { at: 'Founders Elementary', who: 'kid', goal: 'Ask Mateo why at Founders Elementary', say: [
       ['kid', 'My abuelo had pigeons. Real ones, racing ones. In Cuba and then here, on the roof on Palmetto Row.'],
-      ['kid', 'Now he\'s at Bayou Senior Apartments and they don\'t let you keep birds. So I feed them for him and tell him about them on Sundays.'], ['kid', 'He knows all their names. I make them up. He doesn\'t know I make them up.'],
+      ['kid', 'Now he\'s at Bayou Senior Apartments and they don\'t let you keep birds.'], ['kid', 'So I feed them for him and tell him about them on Sundays.'], ['kid', 'He knows all their names. I make them up. He doesn\'t know I make them up.'],
       ['narr', 'He holds up a notebook. Every page has a pigeon drawn in crayon, with a name and a "speed."']] },
     { at: 'Founders Park', who: 'pruitt', goal: 'Bring Mateo\'s notebook to Pruitt', say: [
       ['pruitt', '"Captain Feathers, speed: very fast." "Lola, speed: medium but brave." ...Cadet, this kid is a natural.'],
@@ -195,7 +195,7 @@ export const EXPAND = {
   ghostcar: { steps: [{ o: 0 }, { o: 1 },
     { at: 'Eastside Community Center', who: 'kiara', goal: 'Meet Kiara at the Eastside Community Center', say: [
       ['kiara', 'Dez told you. Of course he told you. He tells everybody everything.'],
-      ['kiara', 'My mom drives for a delivery app. If I don\'t pass Friday, I can\'t drive my little brothers to school, and she can\'t take the morning shifts.'], ['kiara', 'That\'s the whole thing. That\'s why I\'m out there at midnight.'],
+      ['kiara', 'My mom drives for a delivery app.'], ['kiara', 'If I don\'t pass Friday, I can\'t drive my little brothers to school, and she can\'t take the morning shifts.'], ['kiara', 'That\'s the whole thing. That\'s why I\'m out there at midnight.'],
       ['kiara', 'I hit Earl\'s cone eleven times last night. I counted. Eleven.'],
       ['narr', 'She shows you her hands. There are pen marks on her knuckles: L, R, L, the way she\'s been trying to remember which way to turn the wheel.']] },
     { at: 'Eastside Community Center', who: 'kiara', goal: 'Coach Kiara in the Community Center lot', onlyIf: 'tashaHelp', say: [
@@ -568,7 +568,7 @@ export const EXPAND = {
 
   nighttrain: { steps: [{ o: 0 },
     { at: 'Vacant Lot', who: 'railcop', goal: 'Talk with the railroad officer at the Vacant Lot', say: [
-      ['railcop', 'Ten years ago, a kid from this same lot. Fourteen.'], ['railcop', 'He grabbed a ladder on a car doing twenty. He lived. He lost a leg below the knee.'],
+      ['railcop', 'There was another one, from this same lot. Fourteen years old.'], ['railcop', 'He grabbed a ladder on a car doing twenty. He lived. He lost a leg below the knee.'],
       ['railcop', 'His name is Nate Bell. He runs the railroad safety talks now. He\'s the one who\'d want to meet these three.'],
       ['choice', [{ t: 'Set up a meeting between the teens and Nate', set: 'trainNate', reply: [['railcop', 'He\'ll come. He always comes. He says he\'s trying to stand in front of every kid that\'s standing where he stood.']] },
         { t: 'Leave it with the warnings and the parents', set: 'trainEnough', reply: [['railcop', 'Maybe it\'s enough. I\'ve thought that before.']] }], 'The railroad officer']] },
@@ -685,7 +685,7 @@ export const EXPAND = {
       ['narr', 'Next Thursday. The window booth is fixed. Both of them are in the other one anyway, same side, a basket of fries in the middle.', { if: 'boothShare' }],
       ['lawyerA', 'Don\'t read into it. It\'s a strategic alliance. Against the fries.', { if: 'boothShare' }],
       ['narr', 'Next Thursday. Two booths, back to back, both lawyers facing away from each other. Then one of them slides a basket of fries over the top of the seat without turning around.', { unless: 'boothShare' }],
-      ['cook', 'Eleven years. And a milkshake did what no judge could. I\'m putting it on the menu. The Mediation Milkshake.']] }] },
+      ['cook', 'All that fighting, and a milkshake did what no judge could. I\'m putting it on the menu. The Mediation Milkshake.']] }] },
 
   secondchance: { steps: [{ o: 0, pre: [
       ['probationer', 'Eighteen months clean. Eighteen. I had a job at a tire shop.'], ['probationer', 'A customer recognized me from the news, and they let me go. Same day.'],
@@ -833,7 +833,7 @@ export const EXPAND = {
       ['narr', 'Gate C has a small brass plate on the post that nobody notices: CAPT. R. VANCE. HE KEPT US SAFE. 2004-2025.'],
       ['vance', 'I never came here. Not once. He asked me every season. I always had something. Studying. Practice. Being first at something.'],
       ['choice', [{ t: 'Stay quiet and let him have the moment', set: 'vanceQuiet', reply: [['narr', 'He stands with his hand flat on the plate for a long time. You stand behind him, at the distance a partner would.'], ['vance', 'Thanks for not saying anything. Everybody always says something.']] },
-        { t: '"Tell me one story about your dad."', set: 'vanceStory', reply: [['vance', 'Rain delay, 2011. A kid got lost. Dad found her in forty minutes, sat with her in the press box, and they watched the tarp come off together.'], ['vance', 'She sent him a Christmas card every year.'], ['vance', 'I found the cards when I cleaned out his desk. Nine of them. I never knew.']] }], 'Gate C'],
+        { t: '"Tell me one story about your dad."', set: 'vanceStory', reply: [['vance', 'Rain delay, 2011. A kid got lost.'], ['vance', 'Dad found her in forty minutes, sat with her in the press box, and they watched the tarp come off together.'], ['vance', 'She sent him a Christmas card every year.'], ['vance', 'I found the cards when I cleaned out his desk. Nine of them. I never knew.']] }], 'Gate C'],
       ['vance', 'I\'m going to come to a game. Next season. I\'ll sit by Gate C.', { if: 'vanceQuiet' }],
       ['vance', 'I\'m going to find her. The girl with the cards. I want to tell her he kept them.', { if: 'vanceStory' }]] },
     { at: 'Riverside Vet Clinic', who: 'ines', goal: 'Bring Vance back to Dr. Inés', say: [

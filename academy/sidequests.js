@@ -352,7 +352,7 @@ export const SIDE2 = [
           { t: '"Ellis, can you drive them over?"', reply: [['sod', 'On the tractor? That\'d take an hour. ...Fine, you take them.']] }]]], quiz: { les: 13, n: 1 } }
     ], reward: { rp: 100, loot: 'u' } },
   { id: 'seals', d: 3, title: 'Broken Seal', giver: 'evtech', giverAt: 'County Evidence Storage', req: [3, 3], blurb: 'A broken seal at County Evidence Storage needs explaining.',
-    offer: [['evtech', 'One of the evidence bags has a broken seal. The log shows it was opened for a court viewing yesterday, but nobody signed off on resealing it.'], ['evtech', 'I need an officer to document this the right way.']],
+    offer: [['evtech', 'One of the evidence bags has a broken seal.'], ['evtech', 'The log shows it was opened for a court viewing yesterday, but nobody signed off on resealing it.'], ['evtech', 'I need an officer to document this the right way.']],
     steps: [
       { at: 'Substation', inside: true, who: 'castillo', goal: 'Bring it to Castillo at the Substation', say: [['castillo', 'Chain of custody only works if every step is written down. One missing signature is all a lawyer needs to start arguing.'],
         ['choice', [
@@ -404,7 +404,7 @@ export const SIDE2 = [
           { t: 'Just tell Mrs. Whitlock to call the clerk next time', reply: [['juror', '(on your work cell) I will. Thank you, dear.']] }]]] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'otherside', d: 4, title: 'The Other Side', giver: 'barnes', req: [4, 2], blurb: 'A defense attorney wants your honest account of an arrest.',
-    offer: [['barnes', 'Cadet, I\'m defending a man you helped arrest. I\'m not trying to trick you. Your report says you read him his rights before you questioned him.'], ['barnes', 'Was that before or after he volunteered that statement in the car? You can talk to the prosecutor first if you want.']],
+    offer: [['barnes', 'Cadet, I\'m defending a man you helped arrest. I\'m not trying to trick you.'], ['barnes', 'Your report says you read him his rights before you questioned him.'], ['barnes', 'Was that before or after he volunteered that statement in the car? You can talk to the prosecutor first if you want.']],
     steps: [
       { at: 'State Attorney\'s Office', who: 'asa', goal: 'See the prosecutor at the State Attorney\'s Office', say: [['asa', 'Tell him the truth. Exactly what\'s in your report, and nothing else. That\'s all you have to do here.'],
         ['choice', [

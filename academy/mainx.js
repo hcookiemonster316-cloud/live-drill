@@ -202,7 +202,7 @@ export const MAIN_MORE = {
     { at: 'Riverside Park', who: 'bramlett', goal: 'Meet Ofc. Bramlett at Riverside Park', say: [
       ['narr', 'Riverside Park at seven a.m. A heron on the dock, a jogger with a stroller, and Ofc. Pete Bramlett waving both arms at you from the bridge like you\'re a plane he\'s landing.'],
       ['bramlett', 'YOU\'RE the cadet! Bramlett! Pete! Born on this river, raised on this river, will probably be buried in this river.'], ['bramlett', 'Welcome to Riverside! Nothing happens here! Until it does!'],
-      ['bramlett', 'Okay, real stuff. Whitfield wants you to know three things. One, the river\'s up. Two, Mrs. Benoit on Willow didn\'t wave at the crossing guard this morning.'], ['bramlett', 'Three, there\'s a gray sedan at the marina at night. That last one\'s from me. He doesn\'t know I noticed.'],
+      ['bramlett', 'Okay, real stuff. Whitfield wants you to know three things. One, the river\'s up.'], ['bramlett', 'Two, Mrs. Benoit on Willow didn\'t wave at the crossing guard this morning.'], ['bramlett', 'Three, there\'s a gray sedan at the marina at night. That last one\'s from me. He doesn\'t know I noticed.'],
       ['choice', [{ t: '"What did you notice about the sedan?"', set: 'bramSedan', reply: [['bramlett', 'Parks under the one broken light. Every time. Lights off, engine on.'], ['bramlett', 'A guy who knows exactly where the camera doesn\'t reach. That\'s not a tourist.']] },
         { t: '"Why does nothing happen until it does?"', set: 'bramRiver', reply: [['bramlett', 'The river. It\'s calm for eleven months. Then one night it comes up nine feet and you learn who your neighbors are. Same with people.']] }], 'Ofc. Bramlett'],
       ['whitfield', '(on the radio) Bramlett. Inside voice.']] } ] },

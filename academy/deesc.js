@@ -101,7 +101,7 @@ export const ENCOUNTERS = [
     win: 'He climbs down. His sister Naomi arrives twenty minutes later with the crisis counselor you requested, and he goes with them on his own, calmly, to get help.', lose: 'He runs across the lot. Nobody is hurt. The crisis team keeps looking for him, and you replay every word on the drive back.' },
   // a person in crisis (recs 67, 68, 70): he only hints. The direct question opens the real conversation, and the two
   // lines that sound kind ("I'm not here to hurt you", "I know how you feel") push him back toward the rail
-  { id: 'garage', title: 'Man at the rail on the top deck of a garage', where: 'garage', who: 'Wes Corliss', icon: '🧔', need: 'heard', trigger: 'reassure', t0: 76, acts: ['ask', 'reassure', 'relate', 'audit'], crisis: 1,
+  { id: 'garage', title: 'Man at the rail on the top deck of a garage', where: 'garage', who: 'Thad Corliss', icon: '🧔', need: 'heard', trigger: 'reassure', t0: 76, acts: ['ask', 'reassure', 'relate', 'audit'], crisis: 1,
     setup: 'Top deck of the Harbor Street garage, near dusk. A man in a work jacket sits on the low wall with his back to the drop. A security guard called it in and is keeping the ramp clear.',
     open: 'You can go. Really. I\'m just sitting. It won\'t be anybody\'s problem after tonight.',
     hint: ['I gave my brother my dog this morning. Figured she should get used to his place.', 'I paid off my truck today. Weird thing to do, right? Cleaned it out and everything.', 'Everybody\'ll be better off. They just don\'t know it yet.'],
@@ -109,7 +109,7 @@ export const ENCOUNTERS = [
     key: ['Ask what has kept him going until tonight', 'Biscuit. My dog. She sleeps on my boots so I can\'t leave for work without her knowing. ...She\'s at my brother\'s. She\'s probably on his boots right now, waiting.', '"What\'s kept you going, all the way up to tonight?"'],
     better: ['...It\'s been a bad year. A really bad year.', 'I lost the job in March. Didn\'t tell anybody till June.', 'Okay. Okay. You can stay. Just don\'t come closer.'],
     same: ['It doesn\'t matter.', 'I\'m fine. I\'m just sitting.'], worse: ['Hurt me? I\'m not the one... you think I\'m dangerous? Great.', 'You don\'t know. Nobody knows.', 'Don\'t come any closer. I mean it.'],
-    win: 'He swings his legs back over the wall and sits on the concrete with his head in his hands. You sit too. His brother answers on the second ring and drives over with Biscuit, and Wes goes with the mobile crisis team on his own.', lose: 'He stands up on the wall and won\'t answer you. The crisis negotiator takes over the conversation and talks him down after an hour. You go over every word on the drive back.' },
+    win: 'He swings his legs back over the wall and sits on the concrete with his head in his hands. You sit too. His brother answers on the second ring and drives over with Biscuit, and Thad goes with the mobile crisis team on his own.', lose: 'He stands up on the wall and won\'t answer you. The crisis negotiator takes over the conversation and talks him down after an hour. You go over every word on the drive back.' },
   { id: 'noise', title: 'Noise complaint about to boil over', where: 'apartments', who: 'Mr. Feld', icon: '🧑', need: 'heard', trigger: 'calmdown', t0: 66,
     setup: 'A man in hospital scrubs is standing in a hallway banging on a neighbor\'s door. Bass is thumping inside. It is two in the afternoon.',
     open: 'I work nights. ICU. I\'ve slept four hours in three days. This is the fifth time this week.',

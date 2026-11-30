@@ -90,7 +90,7 @@ export const CHAPTERS = [
       ['narr', 'She doesn\'t say anything else. She\'s already got her keys out.']] },
     { at: 'Maple Court', goal: 'Talk to Grandma Ruth at Maple Court', who: 'ruth', npc: 'ruth', say: [
       ['narr', 'The vacant unit is a black hole in the middle of the row. Ruth\'s porch is wet from the hoses. She\'s sitting on it anyway.'],
-      ['ruth', 'Forty-one years in this house. My husband built that porch rail. It\'s scorched now. I keep touching it.'],
+      ['ruth', 'My husband built that porch rail the summer we moved in. It\'s scorched now. I keep touching it.'],
       ['ruth', 'A lady sent me a letter in March. Very nice paper. Offering to buy. I said no. She sent another. I said no again.'],
       ['ruth', 'Last night I saw a boy run past. Skinny. Skateboard under his arm. Running like the devil was behind him.'],
       ['@think', 'Running from a fire, or running from what he saw?']], quiz: { les: 4, n: 2 },

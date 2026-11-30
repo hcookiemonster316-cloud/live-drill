@@ -163,7 +163,7 @@ export const SIDE = [
           { t: 'Leave it five minutes slow', set: 'clockSlow', reply: [['okafor', 'Tradition it is. Five extra minutes for everybody, forever.']] }]]] }
     ], reward: { rp: 140, loot: 'r' } },
   { id: 'ghostcar', d: 1, title: 'Earl\'s Ghost Car', giver: 'earl', req: [1, 2], blurb: 'A car keeps appearing in Big Earl\'s lot at night with the radio on.',
-    offer: [['earl', 'Cadet, don\'t laugh at me. Every night a car shows up in my back lot with the radio playing and the engine running, and by morning it\'s gone.'], ['earl', 'My nephew says it\'s a ghost. I say ghosts don\'t buy gas.']],
+    offer: [['earl', 'Cadet, don\'t laugh at me.'], ['earl', 'Every night a car shows up in my back lot with the radio playing and the engine running, and by morning it\'s gone.'], ['earl', 'My nephew says it\'s a ghost. I say ghosts don\'t buy gas.']],
     steps: [
       { at: "Big Earl's Auto", npc: 'earl', who: 'earl', goal: 'Look over Big Earl\'s back lot', say: [['earl', 'The tire marks go back and forth, back and forth, right between my two cones. It\'s like somebody\'s practicing something.']], quiz: { n: 2 } },
       { at: 'Eastside Community Center', npc: 'dez', who: 'dez', goal: 'Ask Dez what the kids are saying', say: [['dez', 'Okay, okay. It\'s my cousin Kiara. She\'s got her driving test on Friday and she can\'t parallel park.'], ['dez', 'She takes her mom\'s car out at night so nobody sees her mess up.'],

@@ -184,14 +184,14 @@ export const ARCS3 = {
       ['cora', 'I\'m standing where a lost kid would look. So are you now. That\'s what this job is, isn\'t it.']]
   ] },
   eli: { title: 'Kenny\'s Jacket', parts: [
-    [['eli', 'Kenny\'s mom still lives on Bayou Road. Every year on the anniversary I drive past her house. I never stop.'], ['eli', 'Thirty-one years. I was the one who didn\'t wear one first.'],
+    [['eli', 'Kenny\'s mom still lives on Bayou Road. Every year on the anniversary I drive past her house. I never stop.'], ['eli', 'I was the one who didn\'t wear one first. Back when nobody did.'],
       ['choice', [{ t: '"What would you want to say to her?"', reply: [['eli', 'That I\'m sorry. That I tell every kid. That it isn\'t enough. I don\'t know.']] }, { t: '"You don\'t have to carry that by yourself."', reply: [['eli', 'My whole career says otherwise. ...But thanks.']] }]]],
     [['eli', 'Somebody\'s been taking my canoes at night. Teenagers. No life jackets. In the dark. I found one canoe floating upside down.'],
       ['choice', [{ t: 'Talk to the teens at the boat launch, not just run them off', set: 'eliTalk', reply: [['narr', 'Four sixteen-year-olds. You tell them about a boy named Kenny. Eli stands behind you and doesn\'t say anything. The canoes stay put after that.']] }, { t: '"Lock the canoes. Put a light on the dock."', reply: [['narr', 'He locks them. A week later the kids swim out instead. Eli spends the night on the dock, waiting with a flashlight. They come back. He talks to them himself.']] }]]],
     [['eli', 'Mrs. Ortiz called me. She saw the Gazette story about the teenagers. She asked me to come by.'],
       ['choice', [{ t: '"I\'ll go with you."', set: 'eliWent', reply: [['narr', 'She opens the door before he knocks. She holds him for a long time. She tells him Kenny would have been the first one to make fun of him for the life jackets.']] }, { t: '"This one you have to do yourself."', reply: [['narr', 'He goes alone. He comes back to the dock two hours later with red eyes and a casserole.']] }]]],
     [['narr', 'The boat launch has something new: a wooden rack of bright orange loaner life jackets, free to anyone.'], ['narr', 'Carved into the top board: KENNY\'S RACK. WEAR IT FOR WHOEVER WOULD HAVE TO TELL YOUR MOM.'], ['eli', 'Mrs. Ortiz picked the color. She said Kenny hated orange. She said that\'s the point.']],
-    [['eli', 'Here. Every officer who works this river should have one.'], ['narr', 'A plastic whistle on an orange lanyard. Scratched into the whistle: K.O.'], ['eli', 'Twenty years, never lost a customer. Thirty-one years, never stopped Kenny. Both are true. Keep that whistle on you.']]
+    [['eli', 'Here. Every officer who works this river should have one.'], ['narr', 'A plastic whistle on an orange lanyard. Scratched into the whistle: K.O.'], ['eli', 'Never lost a customer in that shop. Never once stopped Kenny, either. Both are true. Keep that whistle on you.']]
   ] },
   toby: { title: 'Terrible Coffee', parts: [
     [['toby', 'The post office is moving me to a new route. Next month. Somebody new gets Willow Street.'], ['toby', 'Who\'s going to knock on Mr. Baptiste\'s door? The new guy won\'t know to.'],

@@ -71,7 +71,7 @@ export const ARCX = {
       add: [['narr', 'Tre is teaching the jump-rope kids how to wrap their hands, slowly, the same way, every time.'], ['reyes', 'He\'s going to take over this place one day. Don\'t tell him. He\'ll get a big head. Bigger head.']] }
   ],
   hal: [
-    { pre: [['narr', 'Riverside Marina at dawn. Hal sits on an upturned bucket with the logbook on his knees, holding a magnifying glass up to the river gauge like it owes him money.'], ['hal', 'Forty-three years, every morning. I logged the day my wife died.'], ['hal', 'I logged the day my son was born. The river doesn\'t care, and that\'s why I like it.']],
+    { pre: [['narr', 'Riverside Marina at dawn. Hal sits on an upturned bucket with the logbook on his knees, holding a magnifying glass up to the river gauge like it owes him money.'], ['hal', 'Every morning since I was a young man. I logged the day my wife died.'], ['hal', 'I logged the day my son was born. The river doesn\'t care, and that\'s why I like it.']],
       add: [['narr', 'He writes the reading. Then he squints at it, crosses it out, and writes it again. The second number is the same as the first.']] },
     { pre: [['narr', 'Junie is sitting on the end of the dock with her eyes closed. A boat goes by. "Evinrude. 1980s. Bad plug," she says, without opening them. She\'s right.']],
       add: [['bobby', '(from the bait shop window) She failed algebra. She can tell you the tide table for next Thursday from memory. Explain that.']] },
@@ -146,7 +146,7 @@ export const ARCX = {
       add: [['moore', 'The court recognizes Hattie Benson. Forty years. Eleven thousand stamps a year. Not one crooked since 1985. All rise.'], ['narr', 'Everybody rises. Even the defendants waiting on the benches. Exhibit A wakes up, looks around, and rises too.']] }
   ],
   pruitt: [
-    { pre: [['narr', 'The depot clock bench. Pruitt has an old shoebox on his knees. Inside, wrapped in a handkerchief: a pigeon band, a faded ribbon, and a photo of a young sergeant holding a bird like it\'s a trophy.'], ['pruitt', 'Thirty-one years on this job and the best day I had was a Saturday in 1979 with a pigeon.'], ['pruitt', 'That says something about the job. Or about me.']],
+    { pre: [['narr', 'The depot clock bench. Pruitt has an old shoebox on his knees. Inside, wrapped in a handkerchief: a pigeon band, a faded ribbon, and a photo of a young sergeant holding a bird like it\'s a trophy.'], ['pruitt', 'Best day I ever had on this job was a Saturday in 1979. With a pigeon.'], ['pruitt', 'That says something about the job. Or about me.']],
       add: [['narr', 'He closes the box carefully, like it might wake up.']] },
     { pre: [['narr', 'Founders Elementary, after school. Mateo is on the fence with a cardboard carrier, talking to the pigeon inside it in a whisper. Pruitt stands ten feet back, pretending not to listen.']],
       add: [['kid', 'Rocket knows my voice. He knows my abuelo\'s voice too. When abuelo got sick, Rocket sat on his window every day.'], ['narr', 'Pruitt takes off his hat. He doesn\'t say anything for a moment.']] },
@@ -270,7 +270,7 @@ export const ARCX = {
     { pre: [['narr', 'The Community Church, dusk. The side door propped open with a brick. On the step outside: a rolled-up blanket, a backpack, a man asleep sitting up, with his boots still on.'], ['miguel', 'Every night for a month. I put a plate inside the door. In the morning the plate\'s on the step, clean. He even washes it.']],
       add: [['narr', 'The man wakes when you come close, instantly, eyes open, hands where you can see them. He\'s been woken up by police before.']] },
     { pre: [['narr', 'Raymond on the church step, a paper cup of coffee in both hands. He keeps his back to the wall. He clocks every car that turns the corner.']],
-      add: [['raymond', 'Twenty years in. Two ships. I did fine in a crowd of five thousand sailors. It\'s the little rooms now. People close behind me.'], ['narr', 'He says it like a fact about the weather. Then he drinks his coffee.']] },
+      add: [['raymond', 'Two ships, a whole career. I did fine in a crowd of five thousand sailors. It\'s the little rooms now. People close behind me.'], ['narr', 'He says it like a fact about the weather. Then he drinks his coffee.']] },
     { pre: [['narr', 'Thursday on the church step. The outreach worker is a woman in her fifties with a Navy ball cap and a folder she doesn\'t open.']],
       add: [['narr', 'When the worker leaves, Raymond stays on the step, but he moves his blanket six inches closer to the open door.'], ['narr', 'She and Raymond talk about Norfolk for twenty minutes, the bars and the rain and a chief they both somehow knew. The folder never comes out. At the end he asks for it.']] },
     { pre: [['narr', 'The apartment is two rooms over the river, a mattress on the floor, a kitchen table with one chair. Raymond stands in the doorway for a long time before he walks in.']],
@@ -305,7 +305,7 @@ export const ARCX = {
   dee: [
     { pre: [['narr', 'The Industrial Park truck stop, 5 a.m. Dee\'s rig idles in the lot, cab light on. Diesel, a gray-muzzled shepherd mix, sits in the passenger seat wearing a bandana like he has somewhere to be.'], ['dee', 'I\'ve slept in this cab more nights than I\'ve slept in a bed.'], ['dee', 'My sister says I\'m running from something. I say I\'m running toward Albuquerque.']],
       add: [['narr', 'Diesel stands up, turns around three times, and lies back down with a groan that sounds exactly like Dee getting out of the cab.']] },
-    { pre: [['narr', 'The truck stop diner. Dee has the community college flyer flattened under her coffee cup. She\'s circled "Must have CDL-A and 10 years safe driving" twice.'], ['dee', 'Twenty-two years. I watched a kid jackknife on I-10 in 2009. Nineteen.'], ['dee', 'Nobody taught him to brake on a downgrade. I think about him a lot.']],
+    { pre: [['narr', 'The truck stop diner. Dee has the community college flyer flattened under her coffee cup. She\'s circled "Must have CDL-A and 10 years safe driving" twice.'], ['dee', 'I watched a kid jackknife on I-10 in 2009. He was nineteen.'], ['dee', 'Nobody taught him to brake on a downgrade. I think about him a lot.']],
       add: [['dee', 'Maybe that\'s why. Maybe I\'ve been driving past that kid for fifteen years.']] },
     { pre: [['narr', 'The Lunch Pail, a booth made of two milk crates and a cable spool. A laptop, a stack of logbooks going back to 2002, and Lupe leaning out of the truck window to read over your shoulder.']],
       add: [['lupe', 'Put down the time you drove a load of insulin through a hurricane to Pensacola. She did that. She doesn\'t think it counts.'], ['dee', 'It doesn\'t count. It was just a load. ...Okay. Put it down.']] },
