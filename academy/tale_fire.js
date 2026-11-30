@@ -117,7 +117,7 @@ export const CHAPTERS = [
       ['narr', 'Earl keeps wiping the same clean wrench.'],
       ['earl', 'Look. He\'s my biggest customer. If this comes back on me, I lose the shop.'],
       ['choice', [
-        { t: 'Promise him his name stays out of it', set: 'earlPromise', npc: { earl: 1 }, reply: [['earl', 'Okay. Okay. Thank you. I\'ll call you if the truck comes in.'], ['@think', 'Can I actually promise that?']] },
+        { t: 'Promise him his name stays out of it', set: 'earlPromise', npc: { earl: 1 }, reply: [['earl', 'Alright. Okay. Thank you. I\'ll call you if the truck comes in.'], ['@think', 'Can I actually promise that?']] },
         { t: '"Truth is, you may have to testify."', set: 'earlHonest', reply: [['earl', 'Yeah. I figured. ...Okay. Least you didn\'t lie to me.'], ['narr', 'He writes down the truck\'s plate and VIN from his service log and hands it over.']] }]]] },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', say: [
       ['castillo', 'A name, a truck, a receipt. Good work.'],

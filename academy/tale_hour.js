@@ -95,7 +95,7 @@ export const CHAPTERS = [
         { t: '"Truth is, it\'s not open yet. I\'m working it."', set: 'jojoTruth', npc: { jojo: 1 }, reply: [['jojo', 'Not yet. Okay. Not yet is better than never.'], ['narr', 'He takes twelve steps this time.']] },
         { t: '"It\'s as good as reopened."', set: 'jojoLie', reply: [['jojo', 'Really? I\'m going to tell my mom.'], ['@think', 'I just handed him something I don\'t have.']] }]]], quiz: { les: 9, n: 2 } },
     { at: 'Community Church', inside: true, goal: 'Talk to Father Miguel about the lilies', who: 'miguel', npc: 'miguel', say: [
-      ['miguel', 'The lilies came to Jojo\'s mother. No card. Then an envelope with ten thousand dollars and a note: For the hospital. Please accept with no conditions.'],
+      ['miguel', 'The lilies came to Jojo\'s mother. No card.'], ['miguel', 'Then an envelope with ten thousand dollars and a note: For the hospital. Please accept with no conditions.'],
       ['miguel', 'She brought it to me. She didn\'t know what to do. I told her money with no conditions always has one.'],
       ['narr', 'He hands you the envelope in a plastic sleeve. He has already written down when it arrived and who touched it.']], quiz: { les: 11, n: 2 } },
     { at: 'Riverwalk', goal: 'See who is watching from the Riverwalk', who: 'castillo', say: [
@@ -112,10 +112,10 @@ export const CHAPTERS = [
     { at: 'County Evidence Storage', inside: true, goal: 'Find Nora Bramley at County Evidence Storage', who: 'nora', say: [
       ['narr', 'Rows of steel shelves and brown bags. Nora Bramley is at the intake window, labeling a bag with hands that won\'t stay still.'],
       ['nora', 'You\'re here about the paint chips. I knew somebody would come. I didn\'t think it would take three months.'],
-      ['nora', 'A man called. He knew about my daughter\'s bills. He said his photographer just needed an hour with the bag. I let him in at two.'],
+      ['nora', 'A man called. He knew about my daughter\'s bills.'], ['nora', 'He said his photographer just needed an hour with the bag. I let him in at two.'],
       ['nora', 'I didn\'t know he\'d swap them. I swear to God I didn\'t know until the lab report.'],
       ['choice', [
-        { t: '"Report it yourself, today, with your union rep. Here\'s how."', set: 'noraPath', npc: { nora: 1 }, reply: [['nora', 'Myself. Okay. Okay. I can do that if I do it right now.'], ['narr', 'She calls her rep from the intake phone while you stand there. Her voice doesn\'t shake once she starts.']] },
+        { t: '"Report it yourself, today, with your union rep. Here\'s how."', set: 'noraPath', npc: { nora: 1 }, reply: [['nora', 'Myself. Okay. Yeah. I can do that if I do it right now.'], ['narr', 'She calls her rep from the intake phone while you stand there. Her voice doesn\'t shake once she starts.']] },
         { t: 'Arrest her on the spot', set: 'noraCuff', reply: [['narr', 'The cuffs go on at the intake window. Two other techs watch. Nobody says anything.'], ['nora', 'I want a lawyer. I\'m not saying anything else.']] }]]], quiz: { les: 17, n: 3 } },
     { at: 'County Evidence Storage', inside: true, goal: 'Handle the original evidence bag', who: 'castillo', say: [
       ['narr', 'The paint-chip bag is on the steel table. The seal has been cut and taped back over, neatly. You can see the seam if you tilt it toward the light.'],
@@ -137,7 +137,7 @@ export const CHAPTERS = [
       ['castillo', 'There\'s a warrant for Kade. Evidence tampering, bribery of a public servant.', { if: 'noraPath' }],
       ['castillo', 'No warrant for Kade. Without Nora, it\'s his word against a dead phone line.', { unless: 'noraPath' }]] },
     { at: 'Clerk of Court', inside: true, goal: 'Check the reopened case with Clerk Hattie', who: 'hattie', npc: 'hattie', say: [
-      ['hattie', 'State versus Lyle. Refiled this morning. And look here, honey. The original dismissal motion was filed by a lawyer whose fee was paid by a company called AK Consulting.'],
+      ['hattie', 'State versus Lyle. Refiled this morning. And look here, honey.'], ['hattie', 'The original dismissal motion was filed by a lawyer whose fee was paid by a company called AK Consulting.'],
       ['hattie', 'AK. I\'ve seen those initials on six dismissals in four years.']], quiz: { les: 19, n: 2 } },
     { at: 'County Courthouse', inside: true, goal: 'Find Ashford Kade at the County Courthouse', who: 'kade', say: [
       ['kade', 'Officer. I sent flowers to the boy\'s mother. Did she like them? Lilies. People like lilies.'],
@@ -187,7 +187,7 @@ const MEET = [
   { k: 'mother', due: (st) => st(3) >= 1 && st(4) < 3, nocar: true,
     radio: 'Caller says a man in a suit is standing outside a closed hardware store at {at}, not moving. Matches Kade.',
     say: [['narr', 'He\'s alone, without the newspaper, looking at a door with a hand-painted sign: CLOSED FOR GOOD.'],
-      ['kade', 'My mother cleaned offices in this building for thirty years. When she slipped on a wet floor, the company had a better lawyer than she did.'],
+      ['kade', 'My mother cleaned offices in this building for thirty years.'], ['kade', 'When she slipped on a wet floor, the company had a better lawyer than she did.'],
       ['kade', 'I learned something that year. The truth doesn\'t win. The one with the better hour wins.']],
     ch: [{ t: '"I\'m sorry about your mother."', set: 'kdSorry', good: 1, reply: [['kade', '...She\'d have liked you. She liked people who said sorry and meant it.']], note: 'Ashford Kade at {at}: his mother lost a case to a better lawyer. "The one with the better hour wins."', cas: ['That\'s why he does it. It doesn\'t excuse it. Now you know.', 3] },
       { t: '"Tell me about Nora Bramley."', set: 'kdPush', reply: [['kade', 'Who? You\'ll have to ask my attorney. I believe he\'s in the book.']], note: 'Ashford Kade at {at}. Asked about Bramley; referred to counsel.', cas: ['He has a lawyer now. Questions about the case go through the lawyer.', -2] }],

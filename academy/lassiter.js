@@ -28,7 +28,7 @@ export const MEET = [
     radio: 'Caller says a man in a white shirt and dark tie has been standing at {at} for an hour. Description matches Lassiter.',
     say: [['narr', 'No car this time. He\'s just standing there, hands in his pockets, like he\'s been waiting for a bus that doesn\'t run.'],
       ['lassiter', 'You found my photo. Lock-It sent me a letter. "Unit opened under warrant." Very polite.'],
-      ['lassiter', 'Did she tell you why I washed out? She tells it like a lesson. It was a Friday. I had a box at the door by noon.'],
+      ['lassiter', 'Did she tell you why I washed out? She tells it like a lesson.'], ['lassiter', 'It was a Friday. I had a box at the door by noon.'],
       ['lassiter', 'I was good at this, you know. Faster than her on the driving course. I\'d be a sergeant by now.']],
     ch: [{ t: '"I can\'t talk about the case."', set: 'lasQuiet', good: 1, reply: [['lassiter', 'Good answer. She trained you well. That\'s the thing about Dana. Everything she touches turns out right.']],
         note: 'Victor Lassiter at {at} brought up the Lock-It warrant and the academy photo. I didn\'t discuss the case.', cas: ['You kept your mouth shut about an open case. That\'s harder than it sounds with him.', 3] },

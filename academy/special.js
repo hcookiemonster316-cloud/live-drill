@@ -6,7 +6,7 @@
 const SPECIAL = {
   hurricane: {
     name: 'Hurricane Iris', icon: '🌀', kick: 'HURRICANE IRIS', speed: .78,
-    brief: [['castillo', 'Iris came ashore south of us at four. Sixty-mile-an-hour gusts, water over the low roads, power going in and out.'], ['castillo', 'Dispatch is holding everything that isn\'t storm related. You\'ve got three stops. Slow down, leave room, and do not drive into water you can\'t see the bottom of.']],
+    brief: [['castillo', 'Iris came ashore south of us at four. Sixty-mile-an-hour gusts, water over the low roads, power going in and out.'], ['castillo', 'Dispatch is holding everything that isn\'t storm related. You\'ve got three stops.'], ['castillo', 'Slow down, leave room, and do not drive into water you can\'t see the bottom of.']],
     radio: 'All units, Hurricane Iris conditions. Holding routine calls. Storm calls only until further notice.',
     stops: [
       { title: 'Water over the road', icon: '🌊', at: 'the low road by', scene: [['narr', 'Brown water across both lanes, a stalled hatchback in the middle of it. A pickup behind it is inching forward.'], ['narr', 'The pickup driver rolls his window down. "I\'ve got a lift kit. I can go around her, right?"']],
@@ -29,7 +29,7 @@ const SPECIAL = {
   },
   festival: {
     name: 'Street Festival', icon: '🎉', kick: 'STREET FESTIVAL', crowd: 24, crawl: .38,
-    brief: [['castillo', 'Festival day. Twenty thousand people, food trucks, a stage, and every street around the plaza closed to traffic.'], ['castillo', 'Near the crowd you drive at walking pace, if you drive at all. Dispatch is routing routine calls to the next sector. Three things need you.']],
+    brief: [['castillo', 'Festival day. Twenty thousand people, food trucks, a stage, and every street around the plaza closed to traffic.'], ['castillo', 'Near the crowd you drive at walking pace, if you drive at all.'], ['castillo', 'Dispatch is routing routine calls to the next sector. Three things need you.']],
     radio: 'All units, festival detail. Streets around the event are closed. Routine calls go to the adjacent sector.',
     stops: [
       { title: 'Lost child', icon: '🧒', at: 'the crowd at', scene: [['narr', 'A girl, maybe five, in a yellow festival shirt, crying by a lemonade stand. She says her name is Maya and her dad has a red hat.']],
@@ -75,7 +75,7 @@ const SPECIAL = {
   },
   parade: {
     name: 'Graduation parade', icon: '🎓', kick: 'GRADUATION PARADE', day: true, speed: .5,
-    brief: [['castillo', 'Class 26-03 graduates today. The ones a few months ahead of you. Tradition says they march from the academy to the courthouse steps, and patrol leads them.'], ['castillo', 'Escort pace all shift. Lights on, no siren, keep your spacing. Three stops along the route.']],
+    brief: [['castillo', 'Class 26-03 graduates today. The ones a few months ahead of you.'], ['castillo', 'Tradition says they march from the academy to the courthouse steps, and patrol leads them.'], ['castillo', 'Escort pace all shift. Lights on, no siren, keep your spacing. Three stops along the route.']],
     radio: 'All units, graduation escort in progress. Routine calls are holding until the class reaches the courthouse.',
     stops: [
       { title: 'Line up the escort', icon: '🎺', at: 'the start at', scene: [['narr', 'Three patrol cars, a band and forty recruits in dress uniform. Castillo points at the lead spot.'], ['castillo', 'You\'re in front. How do you run it?']],

@@ -77,7 +77,7 @@ export const UNIT_QUESTS = [
         { t: '"Sir, you need to move off the steps."', reply: [['narr', 'He stands, folds the notice smaller, and walks away without a word.'], ['negvale', 'He moved. We lost him anyway.']] }], 'He hasn\'t said a word.']], quiz: { les: 3, n: 1 } },
      { at: 'Courtside Lofts', who: 'negvale', goal: 'Talk it over with Lt. Vale', say: [['negvale', 'Nobody remembers what a negotiator says. They remember whether they felt heard.'], ['negvale', 'I\'ve talked people off bridges by asking about their dog. The dog is never the point.']], quiz: { les: 2, n: 1 } }]),
   Q('neg', 2, 4, 'The Phone', 'Courtside Lofts', 'A man has locked himself in the records office and will only talk on the phone.',
-    [['negvale', 'Locked in the records office with a lighter and a box of his own court files. He won\'t open the door. He\'ll talk on the phone.']],
+    [['negvale', 'Locked in the records office with a lighter and a box of his own court files.'], ['negvale', 'He won\'t open the door. He\'ll talk on the phone.']],
     [{ at: 'County Records Annex', who: 'negvale', goal: 'Take the phone at the County Records Annex', say: [['narr', 'The line clicks. "I\'m burning it. All of it. Twenty years of paper that says who I am."'],
       ['choice', [best('Ask him what the papers would say if they were fair', 'neg', 2, [['narr', 'A long pause. "That I did my time. That I\'m done." He keeps talking. The lighter goes back in his pocket.']]),
         { t: '"Burning records is a felony."', reply: [['narr', '"Then I\'ll be a felon twice." The line goes dead for a terrible minute before he calls back.']] }], 'He\'s holding the lighter.']], quiz: { les: 11, n: 1 } },

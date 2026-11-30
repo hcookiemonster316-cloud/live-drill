@@ -64,7 +64,7 @@ export const CHAPTERS = [
     { at: 'Patrol HQ', inside: true, goal: 'Report back to Sgt. Castillo at HQ', who: 'castillo', say: [
       ['castillo', 'Four crashes, one car, one clinic, one tow company. That isn\'t bad luck.'],
       ['castillo', 'You wrote what you saw. That report just kept a thirty-year bus driver on his route.', { if: 'sawSwoop' }],
-      ['castillo', 'You wrote it as a rear-end. Walt gets the points, and the clinic gets a clean report to bill against. Fix it with a supplement. Today.', { if: 'tookWord' }],
+      ['castillo', 'You wrote it as a rear-end. Walt gets the points, and the clinic gets a clean report to bill against.', { if: 'tookWord' }], ['castillo', 'Fix it with a supplement. Today.', { if: 'tookWord' }],
       ['castillo', 'You asked Voss who called her. She didn\'t like that. Good.', { if: 'askedVoss' }],
       ['castillo', 'You let a tow nobody called take the evidence away. The sedan is in her yard now, not ours.', { if: 'letVoss' }],
       ['castillo', 'Pass the District Final Call. Then Eastside. Big Earl fixed two of those four cars.']], reward: { rp: 150, loot: 'u' } }
@@ -116,7 +116,7 @@ export const CHAPTERS = [
         { t: '"Slip me copies tonight."', set: 'samFavor', reply: [['sam', '...Yeah. Okay. Don\'t tell anyone where you got them.'], ['@think', 'Medical records. Off the books. That is going to come up.']] }]]], quiz: { les: 11, n: 2 } },
     { at: 'Riverside Marina', goal: 'Find out why a Voss truck is at the marina', who: 'hal', npc: 'hal', say: [
       ['hal', 'Voss keeps a second wrecker here, by the boat ramp. Says it\'s for boats. It\'s never towed a boat.'],
-      ['hal', 'It\'s got a police scanner in it and a list of crash corners taped to the dash. I saw it when I walked by. Didn\'t open anything.'],
+      ['hal', 'It\'s got a police scanner in it and a list of crash corners taped to the dash.'], ['hal', 'I saw it when I walked by. Didn\'t open anything.'],
       ['narr', 'Through the window, plain as day from the dock: a laminated list. MAIN & 4TH. WILLOW & BAY. GATOR GAS.']], quiz: { les: 13, n: 2 } },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Riverside Substation', who: 'castillo', say: [
       ['castillo', 'A list of corners on a tow truck dash, seen from a public dock. That\'s plain view. That\'s ours.'],
@@ -136,7 +136,7 @@ export const CHAPTERS = [
         { t: 'Photograph from Rusty\'s side and get a warrant', set: 'yardWarrant', reply: [['narr', 'Rusty lets you stand on a crate. You photograph everything you can see from his lot. The warrant is signed by dinner.'], ['castillo', 'Everything you shot from here is plain view. Everything inside is now ours too.']] },
         { t: 'Slip through the open gate and look', set: 'yardWalk', reply: [['narr', 'You squeeze through. The braces, the dents, a ledger of dates and corners on a desk in the shed.'], ['castillo', 'An open gate isn\'t an invitation. Out. Now.'], ['castillo', 'That ledger is fruit of an illegal search. You just found the best evidence in the case and made it useless.']] }]]], quiz: { les: 18, n: 3 } },
     { at: 'Big Rig Truck Stop', goal: 'Respond when Tito runs at the truck stop', who: 'dee', npc: 'dee', say: [
-      ['velvet', '(over the radio) Units in Industrial, a young man in a silver sedan is fleeing a black SUV at the truck stop. SUV driver is chasing him. Raining hard.'],
+      ['velvet', '(over the radio) Units in Industrial, a young man in a silver sedan is fleeing a black SUV at the truck stop.'], ['velvet', 'SUV driver is chasing him. Raining hard.'],
       ['dee', 'That kid tore out of here like his life depended on it. SUV right behind him.'],
       ['choice', [
         { t: 'Pursue both vehicles through the rain', set: 'chaseRain', reply: [['narr', 'Wet asphalt, a sixty-mile curve. The SUV spins out. Tito\'s sedan clips a guardrail. You come within a car length of the same rail.'], ['castillo', 'Everybody lived. That\'s luck, not policy. We terminate in this.']] },
@@ -160,7 +160,7 @@ export const CHAPTERS = [
       ['hattie', 'Forty-one civil claims in two years. Same law firm, same clinic, same tow company. Same three injuries.'],
       ['hattie', 'Forty-one. I counted twice, honey. I always count twice.']], quiz: { les: 19, n: 2 } },
     { at: 'County Courthouse', inside: true, goal: 'Find Lena Voss at the County Courthouse', who: 'voss', say: [
-      ['voss', 'Officer. My father had a yard on this street once. Then a company from Atlanta bought the city contract. He sat in a chair for nine years.'],
+      ['voss', 'Officer. My father had a yard on this street once.'], ['voss', 'Then a company from Atlanta bought the city contract. He sat in a chair for nine years.'],
       ['voss', 'I got the contract back. You know how? By being first.'],
       ['voss', 'You asked me who called me, that first morning. Nobody had ever asked.', { if: 'askedVoss' }],
       ['choice', [

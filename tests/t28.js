@@ -11,8 +11,8 @@ const { chromium } = require('playwright');
     await a.waitForTimeout(250);
     const st = await a.evaluate(() => { const d = document.querySelector('#dlg'); if (d.hidden) return null; const t = d.querySelector('.dlgTxt'); return { txt: t ? t.innerText.replace(/\n/g, ' | ') : '', q: !!d.querySelector('.dlgOpts.q [data-k]:not([disabled])'), ch: [...d.querySelectorAll('.dlgOpts:not(.q) [data-k]')].map((x) => x.innerText.replace(/\n/g, ' ')) }; });
     if (!st) break;
-    if (st.q) { log.push('Q: ' + st.txt.slice(0, 80)); await a.evaluate(() => { const q = window.__curQ; document.querySelector('#dlg .dlgOpts.q [data-k="' + q.c + '"]').click(); }); await a.waitForTimeout(900); continue; }
-    if (st.ch.length) { log.push('CHOICE: ' + st.ch.join(' / ')); const pick = st.ch.findIndex((c) => /help/.test(c)); const k2 = pick >= 0 ? pick : st.ch.length > 2 ? 0 : st.ch.length - 1; await a.evaluate((k2) => document.querySelector('#dlg [data-k="' + k2 + '"]').click(), k2); continue; }
+    if (st.q) { log.push('Q: ' + st.txt.slice(0, 80)); await a.evaluate(() => { const q = window.__curQ; const b = document.querySelector('#dlg .dlgOpts.q [data-k="' + q.c + '"]'); if (b) b.click(); }); await a.waitForTimeout(900); continue; }
+    if (st.ch.length) { log.push('CHOICE: ' + st.ch.join(' / ')); const pick = st.ch.findIndex((c) => /help/.test(c)); const k2 = pick >= 0 ? pick : st.ch.length > 2 ? 0 : st.ch.length - 1; await a.evaluate((k2) => { const b = document.querySelector('#dlg [data-k="' + k2 + '"]'); if (b) b.click(); }, k2); await a.waitForTimeout(120); continue; } /* a choice can re-render (a question back) between the read and the click */
     await a.evaluate(() => { const d = document.querySelector('#dlg'); d.click(); d.click(); }); log.push(st.txt.slice(0, 140)); await a.waitForTimeout(100);
   }
   console.log(log.join('\n')); console.log(errs.join('\n') || 'no errors'); await b.close();

@@ -236,7 +236,7 @@ export function installConduct(H) {
       { t: 'Deny it', say: [['@you', pick('denyIt', ['That\'s not what happened.', 'I don\'t know what you\'re talking about.', 'Whoever said that is lying.'])]], reply: [['iacroft', 'We have the evidence, cadet. Now we also have you lying to me about it, on the record.']], fx: () => { owned = false; } }];
     if (crime) answers.push({ t: 'Use your right to remain silent', say: [['@you', 'I\'m going to use my right to remain silent.']], reply: [['iacroft', 'That\'s your right, and I won\'t hold it against you. The evidence will have to speak for itself.']], fx: () => { silent = true; } });
     lines.push(['choice', answers, 'Lt. Croft is waiting.']);
-    lines.push(['fx', () => { const out = decide(T, owned, prior, silent && p.seen); return out.lines.concat([['castillo', 'What happened in there is the law: section 112.532. You\'re told what it\'s about and who complained. You can see the evidence first and have a representative. It\'s recorded, and nobody can threaten you or promise you anything for an answer.']]); }]);
+    lines.push(['fx', () => { const out = decide(T, owned, prior, silent && p.seen); return out.lines.concat([['castillo', 'What happened in there is the law: section 112.532. You\'re told what it\'s about and who complained.'], ['castillo', 'You can see the evidence first and have a representative. It\'s recorded, and nobody can threaten you or promise you anything for an answer.']]); }]);
     H.dialogue(lines, () => { const r = LAST; LAST = null; if (r && (r.fired || r.arrested)) end(r.arrested ? 'arrested' : 'fired', r.epi, done); else done && done(); }, { noLeave: true });
   }
   let LAST = null;
