@@ -27,6 +27,9 @@
    "ttale",
    "twatch"
   ],
+  "casereview.js": [
+   "tcasereview"
+  ],
   "ch5data.js": [
    "t93"
   ],
@@ -311,6 +314,7 @@
    "tspend"
   ],
   "squadroom.js": [
+   "tcasereview",
    "tlate",
    "tnotes",
    "tsquadwall"
