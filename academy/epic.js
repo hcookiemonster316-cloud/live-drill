@@ -110,6 +110,7 @@ export function installEpic(H) {
   let chatT = 30, chatQ = [], lastScene = null;
   function chatter(dt) {
     if (H.cine() || H.S.offDuty || !H.W) return; chatT -= dt; if (chatT > 0) return; chatT = 45 + Math.random() * 60;
+    if (H.brewing && H.brewing()) { chatQ = []; chatT = 15; return; } /* rec 84: "when you hear something brewing, shut up": other units keep off the air while your call is hot, and a half-told scene is dropped, not finished over it */
     if (!chatQ.length && Math.random() < .65) { const night = H.S.shift === 'night', pool = RADIO_SCENES.filter((x) => !x.when || (x.when === 'night') === night); let sc = pool[Math.floor(Math.random() * pool.length)]; for (let k = 0; k < 3 && sc && sc === lastScene; k++) sc = pool[Math.floor(Math.random() * pool.length)]; if (sc) { lastScene = sc; chatQ = sc.l.slice(); } }
     if (!chatQ.length) { const k = Math.floor(Math.random() * CHATTER.length); chatQ = [CHATTER[k]]; if (CHATTER[k + 1] && /^(Copy|Code 4|I\'ll|Engine 3|Return)/.test(CHATTER[k + 1][1]) || (CHATTER[k + 1] && CHATTER[k + 1][0] === 'Engine 3')) chatQ.push(CHATTER[k + 1]); }
     const [who, msg] = chatQ.shift(), lots = H.W.lots.filter((l) => l.name), place = lots.length ? rnd(lots).name : 'Main St', street = rnd(['Main St', 'Bay St', 'Oak Ave', 'Pine St', 'Harbor Rd']);
