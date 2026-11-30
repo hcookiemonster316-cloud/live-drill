@@ -9,7 +9,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || r.headers.has('range')) return; // audio range requests go straight to the network
   if (u.origin !== location.origin) return; // never Firebase or other live data
-  if (u.pathname.endsWith('/sw.js')) return;
+  if (u.pathname.endsWith('/sw.js')) return; if (/\/howto\/.*\.(mp4|vtt)$/.test(u.pathname)) return; // tutorial videos stream from the network, never into the cache
   e.respondWith(BIG.test(u.pathname) || /fonts\./.test(u.hostname) ? stale(r) : fresh(r));
 });
 async function put(r, res) { if (res && (res.ok || res.type === 'opaque')) { const c = await caches.open(CACHE); await c.put(r, res.clone()); } return res; }
