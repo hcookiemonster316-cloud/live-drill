@@ -91,7 +91,7 @@ const SPECIAL = {
       { title: 'The courthouse steps', icon: '🎓', at: 'the steps near', scene: [['narr', 'The class halts at the steps. The band stops. The chief reads forty names, and forty new officers say "Here."'], ['castillo', 'That\'s you in a few months. Look at their faces. Remember what it took to get here.'],
         ['narr', 'One of the graduates, Officer Diaz, comes over and shakes your hand. "You led us in. Thanks. You\'re next."']],
         ask: 'Diaz is still shaking your hand.', opts: [
-          ['"Congratulations. Stay safe out there."', 1, [['narr', 'She grins. "That\'s the whole job, isn\'t it?"']]],
+          ['"Congratulations. Stay safe out there."', 1, [['narr', 'She grins. "Thank you. Really."']]],
           ['"Save me a spot on day shift."', 1, [['narr', 'She laughs. "Nobody gets day shift. See you on midnights."']]]] }
     ],
     end: (r) => ({ title: 'Class 26-03', text: 'Forty new officers throw their caps on the courthouse steps. Castillo doesn\'t say anything for a while. Then: "Your turn\'s coming. Drive like it."' + (r < 3 ? ' On the way back she goes over the escort with you.' : '') })

@@ -116,7 +116,7 @@ export const ARCS3 = {
       ['choice', [{ t: 'Slow down, give Cole space, and let Andy talk with you', set: 'andyCalm', reply: [['narr', 'You keep your distance and your voice low. Andy sits down on the curb. After twenty minutes, Cole sits down too. Mobile crisis takes it from there.']] }, { t: 'Close the distance and give him clear commands', reply: [['narr', 'Cole backs away and gets louder. Andy steps in and asks you for room. You give it. It takes an hour, and it shouldn\'t have.']] }]]],
     [['narr', 'Thursday night. Seven men and one woman at the center, coffee, chess, almost no talking.'], ['narr', 'Cole is at the board in the corner. His back is to the door.'], ['andy', 'You see that? His back is to the door. Took me two years.']],
     [['andy', 'This is from the tent. The set the four of us played on. I\'ve got the whole thing, except the white knight. It\'s yours.'], ['narr', 'A plastic knight, chipped, held together with green tape.'],
-      ['andy', 'You slowed down when it counted.', { if: 'andyCalm' }], ['andy', 'One problem at a time. That\'s the whole job. Mine, yours, his.']]
+      ['andy', 'You slowed down when it counted.', { if: 'andyCalm' }], ['andy', 'One problem at a time. Mine, yours, his.']]
   ] },
   sunny: { title: 'The Oranges Outlive Us', parts: [
     [['sunny', 'Look at this leaf. See the blotchy yellow? That\'s greening. It\'s in the north rows.'], ['sunny', 'There\'s no cure. It spreads tree to tree. My grandfather\'s trees.'],
@@ -205,7 +205,7 @@ export const ARCS3 = {
   // ---------------- Industrial ----------------
   tess: { title: 'A Prayer for Every Car', parts: [
     [['tess', 'The railroad is replacing the old switch tower. Automated. Somebody in an office two states away will throw my switches with a mouse.'], ['tess', 'They\'re tearing down the tower next month. The window frame with my grandmother\'s initials goes in a dumpster.'],
-      ['choice', [{ t: 'Offer to ask the railroad to save the window frame', set: 'tessFrame', reply: [['tess', 'They\'ll say no. ...Ask anyway. Nobody ever asks them anything.']] }, { t: 'Ask what she\'ll do after the tower closes', reply: [['tess', 'They offered me the office job. Throwing switches with a mouse. I said I\'d think about it. I\'ve been thinking about it with my fists.']] }]]],
+      ['choice', [{ t: 'Offer to ask the railroad to save the window frame', set: 'tessFrame', reply: [['tess', 'They\'ll say no. ...Ask anyway. They never get asked.']] }, { t: 'Ask what she\'ll do after the tower closes', reply: [['tess', 'They offered me the office job. Throwing switches with a mouse. I said I\'d think about it. I\'ve been thinking about it with my fists.']] }]]],
     [['tess', 'Kids have been hopping the freight cars at the north end. Riding them a mile and jumping off. One of them is going to lose a leg.'],
       ['choice', [{ t: 'Bring the kids to the tower and let Tess explain how it really works', set: 'tessKids', reply: [['narr', 'Tess shows them a train taking a full mile to stop. Two of the boys go quiet. One asks if he can come back and learn the switches.']] }, { t: 'Increase patrols near the north end', reply: [['narr', 'You park at the north end for a week. The kids find a new spot. Tess shakes her head. "You can chase them or you can teach them."']] }]]],
     [['narr', 'Tess\'s last shift in the tower. The final train is a long freight, ninety cars.'], ['narr', 'She stands at the window and counts every car out loud, the way her grandmother did. You stand behind her. You count too.'],
@@ -229,7 +229,7 @@ export const ARCS3 = {
   ] },
   ivy: { title: 'They Always Come Home', parts: [
     [['ivy', 'Somebody\'s been spraying pesticide on the sod farm next door. Wrong kind, wrong time. I lost two hives this week. Forty thousand bees each.'],
-      ['choice', [{ t: 'Offer to talk with the farm manager together', set: 'ivyTalk', reply: [['ivy', 'He\'s not a bad man. He just doesn\'t know. Nobody ever told him bees are out in the morning.']] }, { t: 'Explain she can report it to the state agriculture department', reply: [['ivy', 'I don\'t want to get him fined. I want my bees alive. ...Fine. If he won\'t listen, I\'ll call.']] }]]],
+      ['choice', [{ t: 'Offer to talk with the farm manager together', set: 'ivyTalk', reply: [['ivy', 'He\'s not a bad man. He just doesn\'t know. Nobody told him bees are out in the morning.']] }, { t: 'Explain she can report it to the state agriculture department', reply: [['ivy', 'I don\'t want to get him fined. I want my bees alive. ...Fine. If he won\'t listen, I\'ll call.']] }]]],
     [['narr', 'The farm manager, Glenn, hadn\'t known. He agrees to spray after sundown, when the bees are home.', { if: 'ivyTalk' }], ['narr', 'Glenn didn\'t listen until the state called him. He sprays after sundown now. He doesn\'t wave at Ivy anymore.', { unless: 'ivyTalk' }],
       ['ivy', 'My son called. First time since Easter. I told him about the bees. He actually asked questions.']],
     [['ivy', 'He wants to bring my granddaughter down for the summer. She\'s nine. I\'ve met her twice.'], ['ivy', 'What if she\'s scared of bees? What if she\'s scared of me?'],
@@ -258,7 +258,7 @@ export const ARCS3 = {
     [['narr', 'Mercy General, room 412. Pat stands in the doorway holding grocery store flowers.', { if: 'patVisit' }], ['narr', 'Pat calls from the freight office. You can hear Velvet\'s voice through the phone, laughing.', { unless: 'patVisit' }],
       ['narr', 'Velvet looks up. "Pat. You look exactly like you sound." "Is that good?" "It\'s perfect."', { if: 'patVisit' }]],
     [['pat', 'Velvet is back on the radio. First call of the night, she said "Welcome back, everyone." Only one person on that frequency knew she meant me.']],
-    [['narr', 'Christmas Eve. On the freight channel, faint through the static, you hear two old voices. Worst call first. Funniest call last.'], ['pat', '(on the radio) Velvet says your cadet laughs like a car alarm. That\'s our funniest call this year. Merry Christmas, kid.'],
+    [['narr', 'Christmas Eve. On the freight channel, faint through the static, you hear two old voices. Worst call first. Funniest call last.'], ['pat', '(on your work cell) Velvet says your cadet laughs like a car alarm. That\'s our funniest call this year. Merry Christmas, kid.'],
       ['narr', 'Then, for the first time in thirty years, they add a third story. Pat tells Velvet about you.']]
   ] },
   lou: { title: 'Signed in My Own Name', parts: [
@@ -314,7 +314,7 @@ export const ARCS3 = {
       ['choice', [{ t: 'Suggest Felix read it to him line by line, just to be sure', set: 'felixRead', reply: [['narr', 'Felix reads every line out loud. Mr. Adeyemi nods, asks two questions and signs. Felix stamps it. It\'s the cleanest stamp he\'s ever made.']] }, { t: 'Suggest Mrs. Chen come in too, so everyone hears it together', reply: [['narr', 'Mrs. Chen comes in with a casserole. Mr. Adeyemi explains it himself, slowly. Felix stamps it.']] }]]],
     [['felix', 'The goldfish adoption family came back. The goldfish died. They wanted me to notarize the death certificate. I did it. Kids made it. It had a drawing.']],
     [['narr', 'A small envelope at HQ, embossed with a notary seal. Inside: a card that says only THANK YOU, stamped, signed and witnessed.'], ['narr', '"Second best thing I ever put my seal on. Mr. Adeyemi kept his house. — F."'],
-      ['felix', 'You remember the people who sit in that chair. So do you. That\'s the whole job, isn\'t it.']]
+      ['felix', 'You remember the people who sit in that chair. So do you.']]
   ] },
   ada: { title: 'The Unclaimed Box', parts: [
     [['ada', 'I found something in the unclaimed box. Letters from a woman named Lucille Moreau, 1952. To a sister in Louisiana. Never mailed.'], ['ada', 'Forty-one letters. Every one says she\'s sorry. They never say for what.'],

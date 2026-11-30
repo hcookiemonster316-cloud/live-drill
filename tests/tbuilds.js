@@ -32,7 +32,7 @@ const SAVES = {
       await clear();
     }
     const sawRead = await a.evaluate(() => !!window.__sawRead); r.lines = said.size; r.waysN = await a.evaluate(() => window.__waysN || 0); r.ways = [...said].some((x) => /Talk it through|Look it over/.test(x)); 
-    r.read = sawRead; r.intent = [...said].some((x) => /The person you.re here for/.test(x)); // the talker's read shows exactly when there's a person to read
+    r.read = sawRead; r.intent = [...said].some((x) => /hands still|dish towel|looking back at the door|close enough to hear|phone in both hands|already shouting|pacing a line|jaw tight|then at the problem|wants you to know it|won.t look at you|glancing at the car|very friendly, very fast|story ready|laughs at nothing|holding out an ID|keys in hand|checks a watch|tired smile|back of an envelope/.test(x)); // the talker's read shows exactly when there's a person to read
     r.notes = (await a.evaluate(() => (window.__pc.S.olog || []).length)) - olog0;
     // open the skill tree; anything still queued (a report, a promotion) gets closed first
     for (let i = 0; i < 12 && !(await a.evaluate(() => !!document.querySelector('.bdCard'))); i++) { await clear(); await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-t=skills]'); if (t) t.click(); else { window.__pc.closeModal(); window.__pc.locker('skills'); } }); await a.waitForTimeout(400); }

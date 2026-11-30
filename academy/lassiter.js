@@ -17,7 +17,7 @@ export const MEET = [
     say: [['narr', 'The gray sedan is parked legally, engine running. The man leaning on it is holding two coffees.'],
       ['lassiter', 'You must be Dana\'s new cadet. I bought you a coffee. Cream, no sugar. I asked around.'],
       ['lassiter', 'Victor. Vic, to people I like. I\'m told my name came up at River Pawn. Small city.']],
-    ch: [{ t: 'Ask if he has a minute to talk', set: 'lasAsk', good: 1, reply: [['lassiter', 'A minute? Look at that. You asked. Nobody asks anymore.'], ['lassiter', 'I sold this car last year, by the way. To a man whose name I can\'t remember. Write that down.']],
+    ch: [{ t: 'Ask if he has a minute to talk', set: 'lasAsk', good: 1, reply: [['lassiter', 'A minute? Look at that. You asked. People don\'t ask anymore.'], ['lassiter', 'I sold this car last year, by the way. To a man whose name I can\'t remember. Write that down.']],
         note: 'Talked with Victor Lassiter at {at}. He stayed to talk. Says he sold the gray sedan last year, can\'t name the buyer.', cas: ['Good. A consensual talk, and he chose to stay. Everything he said is in your notes now.', 4] },
       { t: 'Order him to step away from his car', set: 'lasOrder', reply: [['lassiter', 'Order me? On what, exactly? I\'m parked legally, drinking coffee. Ask Dana what reasonable suspicion means.'], ['narr', 'He gets in, waves, and drives off. You have nothing to hold him on, and he knows it.']],
         note: 'Victor Lassiter at {at}, gray sedan. Left when ordered out of the car. No grounds to hold him.', cas: ['He\'s right, and I hate that he\'s right. No suspicion, no stop. Next time ask. Don\'t order.', -3] },
@@ -45,7 +45,7 @@ export const MEET = [
     ch: [{ t: 'Tell him you\'ll see him at the courthouse', set: 'lasSee', reply: [['lassiter', 'I\'ll wear the good tie.']],
         note: 'Victor Lassiter pulled beside me at {at}. Knows the case is going to Justice Row.', cas: ['He likes being told he\'s important. Don\'t give him that.', -1] },
       { t: 'Say nothing and wait for the light', set: 'lasSilent', good: 1, reply: [['narr', 'You give him nothing. He waits, smiles, and the light turns green.'], ['lassiter', 'Smart.']],
-        note: 'Victor Lassiter pulled beside me at {at} and warned me about my reports. I didn\'t engage.', cas: ['Nothing said, nothing to twist in court. That\'s the job.', 3] },
+        note: 'Victor Lassiter pulled beside me at {at} and warned me about my reports. I didn\'t engage.', cas: ['Nothing said, nothing to twist in court. Good.', 3] },
       { t: 'Ask him why he\'s telling you this now', set: 'lasWhy', good: 1, reply: [['lassiter', 'Because somebody should have told me. Nobody did.']],
         note: 'Victor Lassiter pulled beside me at {at}. Said somebody should have warned him once, and nobody did.', cas: ['That\'s the most honest thing he\'s said in twenty years. Write it down anyway.', 1] }],
     bye: [['narr', 'He signals, merges, and is gone before the next light.']] }

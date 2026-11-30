@@ -230,7 +230,7 @@ export const HEART = {
   greer: ['Please speak clearly and don\'t talk over each other. That\'s all I ever ask.',
     'You say "um" about four times a minute on the stand. Sorry, I count. It\'s a habit.',
     'Eleven hundred trials. The funny thing is, I remember the words but not the faces. I could recite a defendant\'s sentence and walk right past him in the grocery store.',
-    'Some testimony I typed with my eyes closed because I couldn\'t look at the person saying it. My fingers just kept going. That\'s the job, you don\'t stop the record because it hurts. When I get home, my husband reads me the comics out loud. Every night for twenty-eight years.'],
+    'Some testimony I typed with my eyes closed because I couldn\'t look at the person saying it. My fingers just kept going. You don\'t stop the record because it hurts. When I get home, my husband reads me the comics out loud. Every night for twenty-eight years.'],
   felix: ['Two forms of ID, and you sign it in front of me, not before. Sorry. It\'s the law.',
     'You wouldn\'t believe what people want notarized. Yesterday it was an adoption agreement for a goldfish. It was legal, too.',
     'I caught that forged deed because the woman who supposedly signed it had died the year before. I knew because I\'d notarized her will. You remember the people who sit in that chair.',

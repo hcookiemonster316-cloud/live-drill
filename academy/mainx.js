@@ -27,7 +27,7 @@ export const MAIN_PRE = {
   '0|Report back to Sgt. Castillo at HQ': [
     { at: 'Founders Plaza', who: 'delgado', npc: 'delgado', goal: 'Check on Delgado at Founders Plaza', say: [
       ['delgado', 'That guy in the sunglasses? He bought a hot dog yesterday. Paid with a fifty. Said keep the change.'],
-      ['delgado', 'Then he asked what time I close. And which way I walk home. Nobody asks which way I walk home.'],
+      ['delgado', 'Then he asked what time I close. And which way I walk home. Customers don\'t ask which way I walk home.'],
       ['narr', 'Delgado laughs. His hands keep wiping the same clean spot on the counter.'],
       ['delgado', 'Twenty-two years, I carry the cash home in my jacket. Same street. Marisol says I\'m a creature of habit. I say I\'m a creature of Thursdays.'],
       ['delgado', 'He was watching me count, wasn\'t he. Shopping, you call it. I\'m the store.', { if: 'sedanWatch' }],
@@ -50,7 +50,7 @@ export const MAIN_PRE = {
         { t: 'Stay with the family and secure the scene', set: 'rainStay', reply: [['narr', 'You set flares, call rescue, and kneel by the open door so she can see a face instead of the rain. Rescue says she\'ll need four stitches. The baby falls asleep in your jacket.'], ['castillo', '(over the radio) Right call. A car is a car. She\'s a person. And the sedan just left paint on a minivan, which is evidence that doesn\'t run.']] },
         { t: 'Send Pike after the car while you stay', set: 'rainSplit', reply: [['narr', 'Pike takes off in the rain. You stay with the family. Four minutes later, the radio.'], ['pike', '(over the radio) Lost him at the overpass. I hydroplaned. I\'m fine. The car\'s fine. Mostly. I\'m so sorry.'], ['castillo', '(over the radio) Nobody chases in this. Not for a fender bender. Pike, come back slow. We talk later.']] }], 'In the rain'],
       ['narr', 'In the gas station camera, through the rain: a white shirt, a dark tie, a face turned toward the minivan for one second. Then the sedan is gone.'],
-      ['earl', '(on the radio) That\'s Vic\'s car. I\'d know those tires anywhere. I put them on.']] }
+      ['earl', '(on your work cell) That\'s Vic\'s car. I\'d know those tires anywhere. I put them on.']] }
   ],
   '1|Report back to Castillo at the Substation': [
     { at: "Rosa's Bodega", who: 'rosa', npc: 'rosa', goal: 'Rosa needs you back at the bodega', say: [
@@ -68,7 +68,7 @@ export const MAIN_PRE = {
   // ---------- Chapter 3, Everything Has a Serial Number (Riverside) ----------
   '2|Report back to Castillo': [
     { at: 'Riverside Marina', who: 'theresa', goal: 'Meet the woman at slip nine after dark', say: [
-      ['hal', '(on the radio) Somebody\'s on slip nine with a flashlight. Woman. Scrubs. She\'s just sitting in the boat.'],
+      ['hal', '(on your work cell) Somebody\'s on slip nine with a flashlight. Woman. Scrubs. She\'s just sitting in the boat.'],
       ['narr', 'She doesn\'t run. She holds the flashlight in her lap, pointed at the floor, the way you hold a candle at a vigil.'],
       ['theresa', 'Theresa Lassiter. It\'s my name on the slip. You already know that. You want to know if I know what he keeps on here.'],
       ['theresa', 'I don\'t. I pay a bill he gives me cash for. I don\'t ask. I stopped asking when he was twenty-two.'],
@@ -165,7 +165,7 @@ export const MAIN_MORE = {
   '1|Respond to the disturbance at the Eastgate Motel': { pos: 'start', scenes: [
     { at: "Big Earl's Auto", who: 'earl', goal: 'Go back to Big Earl\'s Auto after closing', say: [
       ['narr', 'Big Earl\'s Auto, after closing. The bay door is half down. Earl is sitting on an overturned tire with a flashlight, going through a shoebox of receipts.'],
-      ['earl', 'Couldn\'t sleep. Kept thinking about that guy. "How hard is it to swap a plate." Nobody asks that unless they already know the answer.'],
+      ['earl', 'Couldn\'t sleep. Kept thinking about that guy. "How hard is it to swap a plate." You don\'t ask that unless you already know the answer.'],
       ['earl', 'Found it. Four tires, cash, the fourteenth of last month. He wrote a phone number on the warranty card. Who writes a real number on a warranty card?'],
       ['narr', 'The number is written in neat, careful block capitals. Every seven crossed. The way they teach you at the academy so nobody misreads a report.'],
       ['choice', [{ t: 'Ask Earl for the original card, and write him a receipt for it', set: 'earlCard', reply: [['earl', 'A receipt for my receipt. Pop would\'ve loved you.'], ['narr', 'You bag the card, write the time and Earl\'s name on it, and give him a copy. Earl tapes his copy to the wall above the register like a diploma.']] },
@@ -231,7 +231,7 @@ export const MAIN_MORE = {
       ['carrasco', 'Every row looks the same at night. That\'s the trap. People run in here and get lost.'],
       ['carrasco', 'Officers too. Don\'t chase in here. Ever. Hold the edges. Let the yard keep him.'],
       ['choice', [{ t: 'Ask her to show you the ways out', set: 'carrascoExits', reply: [['carrasco', 'Three. North gate, the spur, the drainage culvert. Nobody remembers the culvert.'], ['narr', 'You write all three down. She watches you write. She nods once.']] },
-        { t: 'Ask why she left the railroad', set: 'carrascoWhy', reply: [['carrasco', 'A kid grabbed a ladder on the spur. Fourteen. Nate Bell. Lost his leg. I saw it.'], ['carrasco', 'I wanted to be the one who keeps kids off the spur.'], ['carrasco', 'That\'s the job. Keeping people off the spur.']] }], 'Ofc. Carrasco'],
+        { t: 'Ask why she left the railroad', set: 'carrascoWhy', reply: [['carrasco', 'A kid grabbed a ladder on the spur. Fourteen. Nate Bell. Lost his leg. I saw it.'], ['carrasco', 'I wanted to be the one who keeps kids off the spur.'], ['carrasco', 'Somebody has to. Keeping people off the spur.']] }], 'Ofc. Carrasco'],
       ['carrasco', 'Okay, cadet. Maybe you\'re one of the ones who listens. We\'ll see.']] } ] },
   // ---------- Chapter 1, First Watch: two more scenes (Pike in the locker room; Dot at the Night Owl) ----------
   '0|Walk to Founders Plaza and meet the locals': { pos: 'end', scenes: [
@@ -249,7 +249,7 @@ export const MAIN_MORE = {
       ['dot', 'Hon, you look like Castillo had you out on the plaza. She brings all her cadets here after. She says it\'s for the coffee. It\'s for me.'],
       ['dot', 'Funny you\'d come tonight. A man was in here an hour ago. White shirt, dark tie, sunglasses. At midnight. Ordered black coffee and left a fifty.'],
       ['dot', 'He asked me what time the last bus leaves Founders Plaza. Then he asked if Mr. Delgado still walks home the same way. Why would a stranger know Mr. Delgado walks home?'],
-      ['choice', [{ t: 'Write down everything she remembers, word for word', set: 'dotNotes', reply: [['dot', 'Word for word? Nobody ever wants it word for word. Okay. "Does the hot dog man still walk home past the bank." That\'s exactly how he said it.'], ['narr', 'You write it down. Your hand is steadier than you feel.']] },
+      ['choice', [{ t: 'Write down everything she remembers, word for word', set: 'dotNotes', reply: [['dot', 'Word for word? Nobody wants it word for word. Okay. "Does the hot dog man still walk home past the bank." That\'s exactly how he said it.'], ['narr', 'You write it down. Your hand is steadier than you feel.']] },
         { t: 'Ask her to call you if he comes back', set: 'dotCall', reply: [['dot', 'Call you? Hon, I\'ll call Velvet and Velvet will call everybody. That\'s how the night shift works.'], ['velvet', '(on the radio) Already noted, sugar. Night Owl, gray sedan, sunglasses. Every car in Central will know by two.']] }], 'Dot'],
       ['narr', 'Mr. Abernathy looks up from his crossword. "Fourteen down," he says to nobody. "Eight letters. Watching." He writes it in pen.']] } ] },
 
@@ -287,7 +287,7 @@ export const MAIN_MORE = {
         { t: 'Wait for Toby to find the neighbor with a key', set: 'benoitWait', reply: [['narr', 'Toby runs. Four minutes. The neighbor has a key. Mrs. Benoit is on the bathroom floor where she slipped getting out of the tub on Saturday. Four minutes is a long time on a bathroom floor.'], ['castillo', '(on the radio) A voice calling for help inside is an emergency. You don\'t need a key for that. Next time, you go in.']] }], 'Willow Street'],
       ['benoit', 'Two days. I counted the ceiling tiles. Forty-one. Somebody painted one of them blue in 1974. That was my husband. He thought it was funny.'],
       ['benoit', 'Young man with the mail. You came back. You knocked. That\'s why I\'m alive. Write that down somewhere.'],
-      ['johnson', '(on the radio) She slipped in the tub? Since Saturday? Oh, Lord. ...Thank you for going in. Most people knock once and leave.']] } ] },
+      ['johnson', '(on your work cell) She slipped in the tub? Since Saturday? Oh, Lord. ...Thank you for going in. Most people knock once and leave.']] } ] },
   '2|Report back to Castillo': { pos: 'start', scenes: [
     { at: 'Riverside Marina', who: 'whitfield', goal: 'Take the river boat out with Sgt. Whitfield', say: [
       ['narr', 'Sgt. Ray Whitfield runs the Riverside boat like it\'s part of his body. He doesn\'t talk much. He points.'],
@@ -326,7 +326,7 @@ export const MAIN_MORE = {
       ['saito', 'He went over the fence. Nobody there. Pike caught him. Luck, not plan.', { if: 'saitoGate' }],
       ['saito', 'Duarte called. Says you keep facts and questions apart. Keep doing it.', { if: 'duarteFacts' }],
       ['carrasco', '(on the radio) He tried the culvert. You wrote it down. He came out right into Pike.', { if: 'carrascoExits' }],
-      ['carrasco', '(on the radio) Nobody got hurt on the spur tonight. That\'s the job. Okay, cadet. You listen.', { if: 'carrascoWhy' }],
+      ['carrasco', '(on the radio) Nobody got hurt on the spur tonight. Okay, cadet. You listen.', { if: 'carrascoWhy' }],
       ['saito', 'Duarte called. Says you guessed Danny worked for Vic. He did. He also ran from him. Both true.', { if: 'duarteGuess' }],
       ['saito', 'Family in the lobby. Kid in the room. Do it gently. Do it right.']] },
     { at: 'Substation', who: 'danny', inside: true, goal: 'Sit in on Danny\'s statement at the Substation', say: [

@@ -2,6 +2,7 @@
 // recaps, accessibility and controls (text size, colour modes, readable font, key remapping, gamepad), collectible
 // case files and the Academy Season track. Everything here is cosmetic or presentational; no live fire anywhere.
 import { ROUTINE4 } from './act2.js';
+import { VOICES } from './voices.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
 export function installPolish(H) {
   const S = H.S, esc = H.esc;
@@ -74,8 +75,9 @@ export function installPolish(H) {
     if (f < 5 && Math.random() < .3 && H.wxBark) { const w = H.wxBark(); if (w) return w; }
     const tod = h < 11 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
     if (f >= 3 && S.title && Math.random() < .25) return rnd([tod + ', ' + S.title + '!', 'Well, if it isn\'t ' + S.title + '.', S.title + '! Heard about that.']);
-    if (f >= 5) return rnd(['There\'s my favorite cadet!', 'Hey, you! Come over here and say hi!', tod + ', partner!', 'Don\'t be a stranger now!', 'Oh, I\'m so glad to see you.']);
-    if (f >= 3) return rnd([tod + ', cadet!', 'Hey! How\'s your shift going?', 'Stay safe out there!', 'Good to see you around.', 'Hey, come find me later, okay?']);
+    { const V = VOICES[n.id]; if (f >= 1 && V && V.hi && Math.random() < .6) return rnd(V.hi); } /* their own hello (natural-speech rec 3) */
+    if (f >= 5) return rnd(['Hey, you! Come over here and say hi.', tod + ', partner.', 'Oh, I\'m so glad to see you.', 'Look who it is.']);
+    if (f >= 3) return rnd([tod + ', cadet.', 'Hey. How\'s your shift going?', 'Good to see you around.', 'Hey, come find me later, okay?']);
     if (f >= 1) return rnd([tod + ', officer.', 'Oh, hey. Hi.', 'Back on patrol?', 'Hi there.']);
     if (tr < 35) return rnd(['…', 'Didn\'t call you.', 'Hmph.', '(looks away)']);
     if (tr > 70) return rnd(['Thanks for looking out for us.', tod + ', officer!', 'Glad you\'re around.', 'Appreciate you.']);

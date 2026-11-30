@@ -164,8 +164,43 @@ happens ("WE PASSED!"). The four above are not.
   quiz reactions there keep their limits.
 - Castillo uses no slang ("gonna", "wanna", "gotta") and no pet names ("buddy", "kiddo", "honey").
 - Lassiter never curses or threatens out loud.
+- Natural speech (tests/tnatural.js): no textbook recitation, fan club, stapled morals or civilian radio in the
+  rewritten modules; game-wide ceilings on boxes over 25 words, menu-label choices and the shared tics.
 - District casts: Whitfield's sentences stay at 12 words or fewer, Duarte's at 15, Saito's at 16, Carrasco's at 16 and
   Wells's at 18. None of them, or Moreau, uses an exclamation mark. Vargas and Bramlett may.
+
+**Natural speech** (research, 2026-11-30: 160 sources on conversation, police talk, game and screen dialogue; the
+full write-up is the "Natural Conversation" doc). What every line in the game now follows, and what tests/tnatural.js
+counts:
+- **The button is the line.** When a choice is something the cadet says, the button shows the words in quotes, and the
+  cadet says exactly that. A label ("Ask how the block has been") only stays where the choice is an action.
+- **Open mid-action, close with a person.** Calls open on arrival, not on the log heading. People close in their own
+  words, with a reason in the scene (a bus, a phone, a pot on the stove), never a shared "Don't be a stranger."
+- **Nobody recites the course.** A fact you missed goes in your notebook (a 📓 note), not into a partner's mouth. A
+  question that sounds like the textbook is something you remember from class, not something Castillo asks at a crash.
+- **No fan club.** Civilians don't thank the cadet for being "the first person who ever listened." Satisfaction shows
+  as acceptance ("Fair enough. A warning. Okay.").
+- **No stapled morals.** Stories end on a beat ("He drank it while I worked the hanger."), not "Lesson:" or "That's the
+  job."
+- **Who, then mood.** A kid, a manager and a grandmother push back differently even when the scene rolled the same mood.
+- **Partners never share a line.** Walsh, Park and Castillo each have their own reaction to the same beat.
+- **Civilians aren't on the police radio.** Their messages come to your work cell.
+- **Short boxes.** Nothing over about 25 words; split long lines into beats.
+- **Tics are rationed:** "N years" as a personality, "Mostly." / "Barely." tags, "Okay. Okay.", "Every time.", "Don't tell
+  anybody." The checker caps each game-wide and allows none in the rewritten modules.
+
+**Voice sheets** (what each wants, how they sound, what they never say):
+- **Walsh**: wants a quiet shift and you safe. Short, dry. "Well." Never: exclamation marks, "Lesson:", pep talks.
+- **Park**: wants to be useful. Quick bursts, lists, fixes his own sentences. Never: exclamation marks, sarcasm.
+- **Castillo**: wants you to think, not recite. Clipped questions ("What else?", "Again."). Never: course wording,
+  statute numbers, "Remember this:".
+- **Dispatchers**: unit first, plain, short; personality only after the traffic. Never: morals, civilian chat.
+- **The cadet**: greeting, name and reason together; softened commands; "Here's what happens next." Never: "Calm
+  down", "Do you know why I stopped you?", "Have a nice day" after a ticket (those are wrong options, written to
+  tempt).
+- **Callers**: shaken people speak in fragments, danger first; annoyed people soften after being heard; kids are
+  concrete and worried about trouble; learners of English show it in word choice, never misspelling; older people
+  talk from their own history.
 
 **Quiz text.** At most three questions per interaction. Four options of similar length; the right one is never the
 obvious one; never "all of the above" or "none of the above".

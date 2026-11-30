@@ -68,7 +68,7 @@ const SEDAN = [
       ['castillo', 'The one who stayed says a guy named Vic pays good money for cars nobody\'s looking for. The one who ran took the car with him.', { if: 'pikeLed' }], ['pike', 'Okay. That was actually pretty cool. I take back half of what I said about planning. Maybe a third.', { if: 'plannedMotel' }], ['pike', 'That one\'s on me. I know it is. I owe you one, and I don\'t forget when I owe somebody.', { if: 'pikeLed' }]] },
     { at: "Rosa's Bodega", goal: "Check in with Rosa at Rosa's Bodega", who: 'rosa', npc: 'rosa', say: [['rosa', 'Mijo! Sit down, sit down. The man with the sunglasses? He buys cigarettes here. Always pays cash, and he always parks around back where my camera can\'t see.'], ['rosa', 'Last week he said something weird to me. "After this week, I won\'t need this neighborhood anymore." He said it like he was taking off a coat.']], quiz: { les: 7, n: 2 }, after: [['castillo', 'Is that a threat, or is he just talking? That\'s your call, cadet. Make it.'],
       ['choice', [
-        { t: 'Write it down and report it', set: 'reportedThreat', trust: 1, npc: { rosa: 1 }, reply: [['rosa', 'You\'re writing it down? Good. Forty years on this corner, and nobody ever wrote anything down.']] },
+        { t: 'Write it down and report it', set: 'reportedThreat', trust: 1, npc: { rosa: 1 }, reply: [['rosa', 'You\'re writing it down? Good. Write the date too. Nobody writes the date.']] },
         { t: 'Tell Rosa not to worry about it', set: 'shrugThreat', trust: -2, npc: { rosa: -1 }, reply: [['rosa', '...Okay, mijo. If you say so.'], ['castillo', '(over the radio) Hm. Noted.']] }]]] },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', say: [['castillo', 'So we\'ve got a first name, a bunch of stolen cars, and cash for anything nobody\'s looking for. Cars like that either end up in pieces, or they end up carrying something.'], ['pike', 'Sarge, are you okay? You keep saying "Vic" like you\'re trying to remember where you heard it.'], ['beat', { ms: 2000 }], ['castillo', 'Riverside\'s next, Pike. People sell things over there. Let\'s see what\'s for sale.', { gesture: 'away' }]], reward: { rp: 200, loot: 'u' } }
   ] },
@@ -118,7 +118,7 @@ const SEDAN = [
       ['castillo', 'For twenty-three years I\'ve wondered if I could have said something different. Something that might have kept him. Today I watched a cadet turn down a free hot dog, and I finally stopped wondering.', { unless: 'freeDog' }],
       ['castillo', 'For twenty-three years I\'ve wondered if I could have said something different. Something that might have kept him. Today you showed me it\'s not about the right speech. It\'s about habits. So start building yours.', { if: 'freeDog' }],
       ['beat', { ms: 2400 }], ['pike', 'I\'d like it on the record that I helped. And also that I ran a 5K.'], ['navarro', 'I\'m highlighting this moment. In my head. In yellow.'],
-      ['delgado', '(over the radio) This is Delgado! I heard it on the scanner. The honest cadet! You still have to pay for your next hot dog. But I\'m going to be very proud while you do it.', { if: 'paidDelgado' }], ['velvet', '(over the radio) All units, be advised, Port Meridian\'s got a new officer in training who did good work today. Velvet clear. ...And Dana? I\'m proud of you too, hon.'], ['castillo', 'Graduation\'s at Founders Park, under the old depot clock. You earned every minute of it, cadet.']], reward: { rp: 500, loot: 'l' } }
+      ['delgado', '(on your work cell) This is Delgado! I heard it on the scanner. The honest cadet! You still have to pay for your next hot dog. But I\'m going to be very proud while you do it.', { if: 'paidDelgado' }], ['velvet', '(over the radio) All units, be advised, Port Meridian\'s got a new officer in training who did good work today. Velvet clear. ...And Dana? I\'m proud of you too, hon.'], ['castillo', 'Graduation\'s at Founders Park, under the old depot clock. You earned every minute of it, cadet.']], reward: { rp: 500, loot: 'l' } }
   ] }
 ];
 
@@ -176,12 +176,12 @@ export const SIDE = [
         ['earl', 'A ticket, huh. Well, she won\'t do it again. I guess that\'s the point.', { if: 'tashaCite' }]] }
     ], reward: { rp: 130, loot: 'u' } },
   { id: 'ruth', d: 1, title: 'The Maple Court Notebook', giver: 'ruth', req: [1, 1], blurb: 'Grandma Ruth has been keeping a notebook of everything that happens on Maple Court.',
-    offer: [['ruth', 'Young man, I keep a notebook. Everything that happens on Maple Court gets written down. Most of it\'s about the mailman. Would you take a look? Nobody ever looks at it.']],
+    offer: [['ruth', 'Young man, I keep a notebook. Everything that happens on Maple Court gets written down. Most of it\'s about the mailman. Would you take a look? It\'s only four pages.']],
     steps: [
       { at: 'Maple Court', npc: 'ruth', who: 'ruth', goal: 'Read Grandma Ruth\'s notebook', say: [['ruth', 'Entry one: the mailman whistles. Entry two: the mailman whistles a different song. You see the pattern.'],
         ['choice', [
           { t: 'Go through every entry with her', set: 'ruthListened', npc: { ruth: 1 }, reply: [['ruth', 'Entry fourteen. A gray car idling on Birch Lane at three in the morning, two different nights. The plate starts with a 7. I couldn\'t see the rest without my good glasses.']] },
-          { t: 'Skim it and thank her', set: 'ruthSkimmed', reply: [['ruth', 'Oh. Well, thank you, dear. Nobody ever reads past the mailman.']] }]]] },
+          { t: 'Skim it and thank her', set: 'ruthSkimmed', reply: [['ruth', 'Oh. Well, thank you, dear. You read past the mailman. Most people stop at the mailman.']] }]]] },
       { at: 'Birch Lane', who: 'castillo', goal: 'Canvass Birch Lane', say: [['castillo', 'Knock, introduce yourself, and listen more than you talk. Somebody always saw something.'], ['castillo', 'A plate starting with a 7 matches what we have on the sedan. That notebook\'s evidence now.', { if: 'ruthListened' }]], quiz: { n: 2 } },
       { at: 'Maple Court', npc: 'ruth', who: 'ruth', goal: 'Report back to Grandma Ruth', say: [['ruth', 'So I\'m not just a nosy old woman after all? Well, I am. But I\'m a useful one.'],
         ['choice', [
@@ -261,10 +261,10 @@ export const SIDE = [
   const at = (d, step) => CHAPTERS[d].steps[step];
   const fin = at(4, CHAPTERS[4].steps.length - 1).say;
   fin.push(
-    ['okafor', '(over the radio) The depot clock is on time today for the first time since 1932. Look up when you walk across the stage.', { if: 'clockFixed' }],
-    ['okafor', '(over the radio) The depot clock\'s still five minutes slow. Five extra minutes to be proud, just like the tradition says.', { if: 'clockSlow' }],
-    ['rusty', '(over the radio) Listen for the whistle, cadets! That\'s the 1924 Meridian Line whistle, all fixed up and playing for your graduation!', { if: 'whistleMuseum' }],
-    ['ruth', '(over the radio) This is the Maple Court Neighborhood Watch checking in! Thirty-one members and a tray of lemon bars. Congratulations, dear.', { if: 'ruthWatch' }],
-    ['dez', '(over the radio) Yo! Kiara passed her driving test! She parallel parked on the first try. She wanted you to know.', { if: 'tashaHelp' }],
+    ['okafor', '(on your work cell) The depot clock is on time today for the first time since 1932. Look up when you walk across the stage.', { if: 'clockFixed' }],
+    ['okafor', '(on your work cell) The depot clock\'s still five minutes slow. Five extra minutes to be proud, just like the tradition says.', { if: 'clockSlow' }],
+    ['rusty', '(on your work cell) Listen for the whistle, cadets! That\'s the 1924 Meridian Line whistle, all fixed up and playing for your graduation!', { if: 'whistleMuseum' }],
+    ['ruth', '(on your work cell) This is the Maple Court Neighborhood Watch checking in! Thirty-one members and a tray of lemon bars. Congratulations, dear.', { if: 'ruthWatch' }],
+    ['dez', '(on your work cell) Yo! Kiara passed her driving test! She parallel parked on the first try. She wanted you to know.', { if: 'tashaHelp' }],
     ['pike', 'Hey. Thanks for not writing it for me. I wrote my own. That\'s going to matter out there.', { if: 'helpedPike' }]);
 })();

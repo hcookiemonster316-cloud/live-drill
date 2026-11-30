@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
   const st2 = await a.evaluate(() => window.__pc.UNITX.stage('hoi')); if (st2 !== 'tryout') fail.push('after both quests: ' + st2);
   await a.evaluate(() => window.__pc.careerBoard()); await a.waitForTimeout(400);
   await a.evaluate(() => document.querySelector('.uCard[data-u="hoi"]').click()); await a.waitForTimeout(800);
-  await play(/shelter safe/i); await a.waitForTimeout(600);
+  await play(/shelter safe|feel safe/i); await a.waitForTimeout(600);
   await a.waitForFunction(() => !!document.getElementById('uNow'), null, { timeout: 8000 }).catch(() => {});
   const acc = await a.evaluate(() => !!document.getElementById('uNow')); if (!acc) fail.push('tryout passed but no acceptance'); if (!global.__cer) fail.push('no patch ceremony at roll call');
   if (acc) { await a.evaluate(() => document.getElementById('uNow').click()); await a.waitForTimeout(2500); }

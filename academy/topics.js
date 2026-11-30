@@ -22,7 +22,7 @@ export function installTopics(H) {
     return 'Huh. Couldn\'t tell you.'; }
   // the ask-about option for any conversation: a sub-choice of up to three chips
   function option(id, whoName, speakAs) { const cs = chips(); if (!cs.length) return null;
-    return { k: 'topic', t: 'Ask about something you heard', reply: [['choice', cs.map((tp) => ({ t: (tp.k === 'lead' ? '👂 ' : tp.k === 'odd' ? '👀 ' : '🤝 ') + tp.label, fx: () => H.stat('topicAsked'), reply: [[speakAs || id, answer(tp, id, whoName)]] })), 'Ask about']] }; }
+    return { k: 'topic', t: '"Can I ask you about something I heard?"', reply: [['choice', cs.map((tp) => ({ t: (tp.k === 'lead' ? '👂 ' : tp.k === 'odd' ? '👀 ' : '🤝 ') + tp.label, fx: () => H.stat('topicAsked'), reply: [[speakAs || id, answer(tp, id, whoName)]] })), 'Ask about']] }; }
   // the ledger: promises you made, to whom
   function promise(who, whoName, t) { if (!/\b(I'll|I will|I promise|we'll|we will|I'm going to)\b/i.test(t)) return false; const L = (S.ledger = S.ledger || []); L.push({ who, n: whoName, t: String(t).slice(0, 100), sh: H.shiftNo(), kept: 0 }); if (L.length > 30) L.shift(); H.saveS(); return true; }
   function owed(who) { return (S.ledger || []).find((p) => p.who === who && !p.raised && H.shiftNo() - p.sh >= 2) || null; }

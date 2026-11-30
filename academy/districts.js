@@ -129,7 +129,7 @@ export const DINTRO = {
     ['choice', [{ t: 'Ask him how long he\'s worked the river', set: 'whitRiver', reply: [['whitfield', 'Twenty years.'], ['narr', 'He looks out the window at the water for a long second.'], ['whitfield', 'Wasn\'t enough.']] },
       { t: 'Tell him you\'ll learn the streets fast', set: 'whitFast', reply: [['whitfield', 'Don\'t learn them fast. Learn them right. Fast comes on its own.']] }], 'Sgt. Whitfield'],
     ['disp_coleman', '(on the radio) Riverside, Coleman. Welcome to the district, cadet. A reminder: there are three streets called Oak. I will always tell you which. Please always listen.'],
-    ['bramlett', '(on the radio) Bramlett! Hi! So my cousin says you\'re the one who found the badge downtown. Is that true? That\'s so cool. Whitfield, isn\'t that cool? ...He\'s not answering. He does that.'],
+    ['bramlett', '(on your work cell) Bramlett! Hi! So my cousin says you\'re the one who found the badge downtown. Is that true? That\'s so cool. Whitfield, isn\'t that cool? ...He\'s not answering. He does that.'],
     ['whitfield', 'Bramlett talks. He\'s good when it counts. Go on.'],
     ['castillo', '(on the radio) Castillo. Whitfield says about ten words a day. If one of them is "good," frame it.']],
   3: [['saito', 'Day sixty-one.'], ['narr', 'Sgt. Saito taps the number on the substation door: 61 DAYS WITHOUT AN INJURY. A gray cat is asleep on the radio charger under it.'],

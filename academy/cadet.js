@@ -52,7 +52,7 @@ export const LINES = {
     warm: ['This is why I wanted the badge.', 'Somebody\'s day got better. Mine too.', 'I hope they remember this. I will.'],
     funny: ['Nobody at the academy warned me about this part.', 'I am going to tell this one for years.', 'Put it on my tombstone. Weirdest case ever.'],
     sad: ['Some calls you carry home. This is one.', 'I wish I could have done more. I did what I could.'],
-    triumph: ['Whitaker would have liked that one.', 'That. Right there. That\'s the job.'],
+    triumph: ['Whitaker would have liked that one.', 'That. Right there.'],
     tense: ['Okay. Hands are still shaking. That\'s fine.', 'Everybody\'s safe. Now I can breathe.'],
     gray: ['Not every case ends clean. This one didn\'t.', 'I did it right. It still doesn\'t feel right.'] }
 };
@@ -145,7 +145,7 @@ export const THINK = {
     bold: ['Don\'t. You know you don\'t.', 'Not me. Not today. Not ever.'] },
   // after the call
   good: { plain: ['That went right. Remember how it felt.', 'Okay. That one I\'d sign my name to.'],
-    warm: ['They\'ll sleep tonight. That\'s the job.', 'Did right by them. That\'s enough.'],
+    warm: ['They\'ll sleep tonight.', 'Did right by them. That\'s enough.'],
     wry: ['Look at me. Competent. Tell nobody.', 'Nobody yelled at me. Banner day.'],
     book: ['Clean scene, clean report. That\'s the standard.', 'Every step in order. Again tomorrow.'],
     bold: ['Next one. Bring it.', 'That\'s how it\'s done. Do it again.'] },

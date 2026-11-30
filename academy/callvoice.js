@@ -15,24 +15,24 @@
 // what you say for each way through a call, by the person's mood. {n} is the name you'd use for them.
 export const YOU_WAY = {
   talk: {
-    calm: ["Thanks for waiting, {n}. Walk me through it from the start. Take your time.", "{n}, I'm here as long as this takes. Tell me what happened, in your own words.", "Okay. Let's slow it down. Start wherever it makes sense to you."],
-    nervous: ["Hey. You're okay. I'm going to stand right here. What's your name?", "{n}, take a breath with me. Nothing's going to happen fast. Just tell me what you saw.", "You did the right thing calling. Let's sit down a second, and you tell me in your own words."],
-    angry: ["I hear you. You've been waiting, and that's on us. Tell me what's going on.", "{n}, I'm not going anywhere. I want to get this right, so help me understand it.", "Okay. You're upset, and you've got a reason. Start from the top. I'm listening."],
-    lying: ["Let's start over, {n}. Slowly this time. Where were you when it started?", "Tell me the whole thing again, from the beginning. I want to make sure I've got it.", "Help me understand the timeline. What time did you first notice something?"],
+    calm: ["Thanks for waiting, {n}. Walk me through it from the start. Take your time.", "{n}, I'm here as long as this takes. Tell me what happened, in your own words.", "Okay. Let's slow it down. Start wherever it makes sense to you.", "Hi, {n}. Officer {me}. I'm here about your call. Tell me what happened.", "Thanks for calling it in. Start wherever you want. I'll keep up."],
+    nervous: ["Hey. You're okay. I'm going to stand right here. What's your name?", "{n}, take a breath with me. Nothing's going to happen fast. Just tell me what you saw.", "You did the right thing calling. Let's sit down a second, and you tell me in your own words.", "Hey. Hi. I'm {me}. You're okay. Take your time.", "Okay. Nobody's in a hurry. What happened first?"],
+    angry: ["I hear you. You've been waiting, and that's on us. Tell me what's going on.", "{n}, I'm not going anywhere. I want to get this right, so help me understand it.", "Okay. You're upset, and you've got a reason. Start from the top. I'm listening.", "Sorry for the wait. We had two crashes. What happened?", "You're right to be mad. Tell me the part that matters most."],
+    lying: ["Let's start over, {n}. Slowly this time. Where were you when it started?", "Tell me the whole thing again, from the beginning. I want to make sure I've got it.", "Help me understand the timeline. What time did you first notice something?", "Walk me back to the start. Where were you standing?", "Okay. Once more, slower. I'm writing it down this time."],
     none: ["Let's talk this one through before we touch anything.", "Tell me what you're seeing. I'll tell you what I'm seeing.", "Slow is smooth. Walk me through it."]
   },
   observe: {
-    calm: ["Give me one second, {n}. I just want to take a look around first.", "Hang on. Before we start, let me see the whole scene.", "Bear with me a moment. I like to look before I ask."],
-    nervous: ["Stay right there for me. I'm going to take a quick look around.", "One second. Let me see what we've got here first.", "Okay. Just give me a minute to look things over."],
-    angry: ["Give me a minute. I need to see this for myself.", "Hold on. Let me look at it before we talk.", "One second, {n}. I'm looking."],
-    lying: ["Stay with me a second, {n}. I'm just going to look around.", "Hang on. Let me take this in before you tell me anything else.", "One moment. I want to see it before I hear it."],
+    calm: ["Give me one second, {n}. I just want to take a look around first.", "Hang on. Before we start, let me see the whole scene.", "Bear with me a moment. I like to look before I ask.", "Give me a second. I want to see it before I write it."],
+    nervous: ["Stay right there for me. I'm going to take a quick look around.", "One second. Let me see what we've got here first.", "Okay. Just give me a minute to look things over.", "You're fine. I'm just looking. Stay right there with me."],
+    angry: ["Give me a minute. I need to see this for myself.", "Hold on. Let me look at it before we talk.", "One second, {n}. I'm looking.", "I hear you. Let me look at it so I can do something about it."],
+    lying: ["Stay with me a second, {n}. I'm just going to look around.", "Hang on. Let me take this in before you tell me anything else.", "One moment. I want to see it before I hear it.", "Hang on. Let me see where everything is first."],
     none: ["Hold on. Let me just look at it for a second.", "Nobody touch anything yet. Eyes first.", "Let me see the whole thing before we start."]
   },
   enforce: {
-    calm: ["{n}, here's what's going to happen. I'll take your statement, check the scene, and we'll get you on your way.", "Okay. I need your name, what you saw, and then I'll handle the rest.", "Let's get this done for you. Name and date of birth first, then the short version."],
-    nervous: ["I need you to stand right there and answer a few questions. Name first.", "{n}, I'm going to need ID and a statement. Let's do it now.", "Here's how this works. I ask, you answer, and we get through it. Name?"],
-    angry: ["{n}, I need you to lower your voice and answer my questions.", "Stop. Here's what happens now. I ask the questions, then I decide what's next.", "Hey. I need quiet so I can hear you. Name first."],
-    lying: ["ID, please. Then tell me what happened, short version.", "{n}, I'm going to need identification and a straight answer.", "Name, date of birth, and what you saw. In that order."],
+    calm: ["{n}, here's what's going to happen. I'll take your statement, check the scene, and we'll get you on your way.", "Okay. I need your name, what you saw, and then I'll handle the rest.", "Let's get this done for you. Name and date of birth first, then the short version.", "{n}, I'll be quick. Name, what you saw, and you're done."],
+    nervous: ["I need you to stand right there and answer a few questions. Name first.", "{n}, I'm going to need ID and a statement. Let's do it now.", "Here's how this works. I ask, you answer, and we get through it. Name?", "I need a few answers, {n}, and then I'll explain everything. Name first?"],
+    angry: ["{n}, I need you to lower your voice and answer my questions.", "Stop. Here's what happens now. I ask the questions, then I decide what's next.", "Hey. I need quiet so I can hear you. Name first.", "{n}, I'll hear all of it. First I need your name and a little less volume."],
+    lying: ["ID, please. Then tell me what happened, short version.", "{n}, I'm going to need identification and a straight answer.", "Name, date of birth, and what you saw. In that order.", "ID first, please. Then the short version, start to finish."],
     none: ["Checklist. Top to bottom, every item.", "By the book. Start at the front and work around.", "Let's run it exactly the way we were taught."]
   }
 };
@@ -41,8 +41,8 @@ export const YOU_WAY = {
 export const WAY_REPLY = {
   talk: {
     calm: [["They tell it start to finish, with times. It's a clean story.", "That's everything. Thanks for not rushing me."], ["It takes a while. They're thorough, and they appreciate that you are too.", "Sorry, that was long. I wanted you to have all of it."], ["They talk, you listen. Halfway through they glance at their watch, but they finish.", "Okay. That's what happened. I appreciate you hearing all of it."]],
-    nervous: [["Their shoulders drop. Their hands finally stop moving.", "Okay. Okay. Thank you. I can do this."], ["They sit on the curb. After a minute the words start coming in order.", "I'm sorry. I'm usually not like this. Here's what happened."], ["They take the breath with you, then a second one on their own.", "Sorry. Okay. I'm okay now. Ask me anything."]],
-    angry: [["The volume comes down a notch, then another.", "...Fine. Thank you. Nobody's actually listened to me about this yet."], ["They're still mad, but now they're mad at the problem instead of you.", "Alright. I'm not yelling at you. I'm just done with this."], ["They stop mid-sentence, look at you, and start over at a normal volume.", "Okay. Here's the whole thing. Calmly."]],
+    nervous: [["Their shoulders drop. Their hands finally stop moving.", "Okay. Thank you. I can do this."], ["They sit on the curb. After a minute the words start coming in order.", "I'm sorry. I'm usually not like this. Here's what happened."], ["They take the breath with you, then a second one on their own.", "Sorry. Okay. I'm okay now. Ask me anything."]],
+    angry: [["The volume comes down a notch, then another.", "...Fine. Thanks. Okay. It started Tuesday."], ["They're still mad, but now they're mad at the problem instead of you.", "Alright. I'm not yelling at you. I'm just done with this."], ["They stop mid-sentence, look at you, and start over at a normal volume.", "Okay. Here's the whole thing. Calmly."]],
     lying: [["The story gets longer as they talk. A detail from the start doesn't match the end.", "That's what happened. I mean, roughly. It was a lot."], ["They're friendly and quick with every answer. A little too quick.", "Like I said. Exactly like I said."], ["You listen. They fill every silence, and the times keep shifting.", "Ten minutes ago. Maybe twenty. Does it matter?"]]
   },
   observe: {
@@ -57,6 +57,45 @@ export const WAY_REPLY = {
     angry: [["They square up and dig in. Every answer is an argument now.", "Oh, so now I'm the problem? Unbelievable."], ["They comply, barely, through their teeth.", "Fine. Here. Happy?"]],
     lying: [["They hand you ID and stick to their story. You've got nothing to check it against yet.", "Like I told you. That's all there is."], ["Short questions get short, smooth answers. Too smooth.", "Yep. That's right. Anything else?"]]
   }
+};
+
+// your first dozen calls: you know the steps, and it shows (rec 85, NPR on recruits who freeze up)
+export const YOU_EARLY = {
+  talk: ["Hi. Um. Officer {me}. What's\u2014 what's going on?", "Hi, I'm\u2014 sorry. Officer {me}. Can you tell me what happened?", "Okay. So. Tell me what happened. From the start, I mean."],
+  observe: ["Sorry, one second. I'm just going to\u2014 look. First.", "Hang on. Let me, um. Let me see it.", "Just a second. Hands, exits. Sorry. Go ahead in a second."],
+  enforce: ["Okay. I need your name. And ID. Please. And then what happened.", "Hi. Officer {me}. I need\u2014 ID first, please.", "Name and date of birth? Sorry. Then we'll get to it."]
+};
+// who the caller is decides how they take the way you chose (rec 20): a kid who rolled "angry" doesn't say
+// "Unbelievable"; good: the way fit them, bad: it didn't
+export const TYPE_SAY = {
+  kid: { good: ["Okay. Can I tell you the whole thing? I wrote some down.", "Okay. It was like nine. Maybe. My mom's not home."], bad: ["Am I in trouble? I just called. You said call.", "Sorry. I don't know. I don't know what you want me to say."] },
+  pro: { good: ["Good. Here's the timeline. I wrote it down with times.", "Appreciate that. Footage is cued up whenever you want it."], bad: ["I'm the one who called you. Can we talk like that's true?", "I'll answer whatever you want. I just need my staff back inside."] },
+  language: { good: ["(through the interpreter) Thank you. Slowly is good. I tell you everything.", "(through the interpreter) Yes. Okay. I start from the beginning."], bad: ["Sorry. Too fast. Please, slow.", "(through the interpreter) I don't understand what he wants. Am I in trouble?"] },
+  chatty: { good: ["Well! Sit, sit. So it starts Tuesday, really.", "Oh, you're a listener. My husband was a listener."], bad: ["Well. All business, aren't we.", "Oh. Fine. The short version. It's still long."] },
+  wary: { good: ["...Okay. Here's what happened. I'm not trying to get anybody jammed up.", "Alright. You're actually asking. Fine."], bad: ["See, this is why I don't call.", "I called you, man. Why am I the one getting questions?"] },
+  sheepish: { good: ["Okay. Sorry. It's probably nothing, but here.", "Okay. Thank you. I almost didn't call."], bad: ["Sorry. Sorry. I knew I shouldn't have called.", "I can go. I can just go, if this is nothing."] },
+  shaken: { good: ["Okay. Okay, I can do that. He came from the side.", "Sorry. Give me a second. ...Okay. Here's what happened."], bad: ["I\u2014 I don't know. Sorry. I can't think.", "Can you just\u2014 slower? Please?"] },
+  annoyed: { good: ["...Fine. Okay. Third time this week, that's the thing.", "Alright. Here's what keeps happening."], bad: ["Unbelievable. I'm the one who called.", "Great. Forty minutes for this."] },
+  regular: { good: ["See, you listen. Okay, so. It's the fence again.", "Right. So. Don't make the face. It's real this time."], bad: ["I know how this looks. It's real this time.", "Fine. Nobody believes the regular."] }
+};
+// when going straight to it turns into an argument, the caller pushes back in their own words (rec 59)
+export const ARGUE_BACK = {
+  any: ["Hold on. You just walked up and started telling me what happens?", "Whoa. Can I say something first?"],
+  kid: ["Wait. Am I in trouble? I called you.", "Sorry. I don't\u2014 what did I do?"],
+  pro: ["Hang on. I called you. I'm the manager here.", "Excuse me. Can I finish telling you what happened?"],
+  chatty: ["Well! Aren't you in a hurry.", "Now hold on, I haven't even gotten to the good part."],
+  annoyed: ["Unbelievable. I waited forty minutes for this?", "Are you serious right now? I'm the one who called."],
+  wary: ["See? This. This is why nobody calls you.", "Man, I called you. Why are you coming at me?"],
+  sheepish: ["Sorry. Sorry. I can just\u2014 I can go.", "Oh. Okay. I didn't mean to\u2014 okay."],
+  shaken: ["Wait. Please. I can't\u2014 just wait.", "I'm trying. I'm trying, okay?"],
+  language: ["(through the interpreter) Why is he angry with me? I called for help.", "Please. Slow. I don't understand."],
+  regular: ["Here we go. Same thing with you people.", "I know what you think of me. Listen anyway."]
+};
+// your partner's beats in a call, each in their own voice (rec 14: Walsh, Park and Castillo shared every one)
+export const PT_SAY = {
+  walsh: { level: ["Huh. That looked easy. It isn't.", "Noticed that.", "Smooth. Don't get used to it."], short: ["Well. That was a scene.", "Could've gone quieter.", "...Okay. Let's not do that twice."], crowd: ["I've got the crowd. Go.", "I'll stand here and look mean.", "Crowd's mine."], read: ["Yep. Saw it too.", "Good eyes.", "That's what I saw."] },
+  park: { level: ["Okay, that was really good. I'm writing that down.", "Wait, how did you\u2014 okay. Teach me that later.", "That was so clean. That's annoying."], short: ["Okay. That was... a lot. You good?", "Um. Was that the plan?", "Okay. Okay. We're fine. We're fine."], crowd: ["I've got the crowd. I think. Yes. Got it.", "I'll keep them back. Go, go.", "Crowd's handled. Go."], read: ["Yes. Same. I saw that too. I think.", "Oh, good read. I was going to say that.", "Right? I noticed that too."] },
+  castillo: { level: ["Better.", "That's the one. Again next time.", "Good. Keep that."], short: ["Again. Reason first.", "Louder isn't clearer.", "We'll talk in the car."], crowd: ["I have the crowd.", "Work your scene. I've got them.", "Go. I'm watching the street."], read: ["Good read.", "Correct.", "You saw it. Good."] }
 };
 
 // the action each way names on the button, so the same three ways read like this call's choices
@@ -80,7 +119,7 @@ export const YOU_MID = {
 };
 // more of what they say back, so the same caller type doesn't repeat itself across a shift
 export const MID_REPLY = {
-  calm: ["That helps. Knowing what comes next helps.", "Okay. Thank you for explaining it. Nobody ever does.", "Alright. I can breathe now."],
+  calm: ["That helps. Knowing what comes next helps.", "Okay. So I just wait for the number? Okay.", "Alright. Okay. Go ahead."],
   brief: ["Around nine. Maybe a little after.", "Got it. Ask away.", "Sure. Go."],
   canvass: ["The guy across the street has one of those doorbell cameras. He'll want to help.", "There was a woman walking a dog. She lives on the corner, I think.", "The store on the end has cameras. They point right at the lot."]
 };
@@ -92,7 +131,7 @@ export const YOU_WRAP = {
   quick: ["You're all set, {n}. Call us if it starts again.", "That's it for now. Take care of yourself.", "Okay. I'm clearing. Call if you need us."]
 };
 export const WRAP_REPLY = {
-  case: ["A case number. Okay. That makes it feel real.", "I'm putting it in my phone right now.", "Okay. So if anything else happens, I call and give them this?", "Okay. Okay. At least it's written down."],
+  case: ["A case number. Okay. That makes it feel real.", "Hang on, let me find a pen. ...Okay. Go.", "Okay. That goes on the fridge.", "At least it's written down somewhere."],
   resources: ["I didn't know half of that existed.", "Okay. I'll call them tomorrow. Today, actually.", "Thank you for not just leaving."]
 };
 
@@ -106,8 +145,8 @@ export const YOU_COVER = {
 // the last word: what they say as you leave, by mood and whether you read them right
 export const LAST_WORD = {
   calm: { good: ["Quick and painless. That's all I wanted. Thank you.", "Honestly, that was easier than calling the cable company.", "You made that simple. I'll tell my neighbors."], rough: ["Thanks. Took a while, but thanks.", "Okay. I figured it'd be faster, but okay.", "Alright. I guess that's done."] },
-  nervous: { good: ["Thank you for slowing down for me. Really.", "I feel like I can actually sleep tonight.", "I was so scared when I called. I'm not now."], rough: ["Okay. Sorry I was such a mess.", "Thanks. I'm still kind of shaking, but thanks.", "I'll be okay. I think."] },
-  angry: { good: ["Alright. You're alright. Thank you for listening.", "I came out here ready to fight somebody. Thanks for not making it you.", "Okay. That's the first time anyone's taken this seriously."], rough: ["Whatever. Just make sure it doesn't happen again.", "Yeah. Thanks for nothing. No, sorry. Thanks.", "We'll see if anything changes."] },
+  nervous: { good: ["Thank you for slowing down for me. Really.", "...I'm leaving the porch light on anyway.", "Okay. I'm going to call my sister. Thank you."], rough: ["Okay. Sorry I was such a mess.", "Thanks. My hands are still doing the thing. Thanks.", "I'll be okay. I think."] },
+  angry: { good: ["Alright. You're alright. Thank you for listening.", "I came out here ready to fight somebody. Thanks for not making it you.", "Okay. It's written down. That's something."], rough: ["Whatever. Just make sure it doesn't happen again.", "Yeah. Thanks for nothing. No, sorry. Thanks.", "We'll see if anything changes."] },
   lying: { good: ["...Okay. Fine. That's not exactly how it went. You know that.", "You're not going to let that go, are you.", "Fine. You got me. It was my fault."], rough: ["See? Told you. Nothing to it.", "So we're done? Great. Have a good one.", "Like I said, officer."] },
   none: { good: ["Clean. Like it should be.", "That's how it's done."], rough: ["Close enough. Next time, tighter.", "We'll talk about that one later."] }
 };
@@ -173,7 +212,7 @@ export const ENDS = {
   'Death notification': ["You tell them in person, in plain words, and you stay until their sister arrives.", "You say it simply and don't rush them. Father Miguel comes when they ask for him.", "You say too much, too fast, in the doorway. They'll remember the doorway."],
   'Aggressive dog loose': ["Animal control catches him with a leash and a sandwich. Nobody's bitten.", "You keep joggers back and give the dog space until animal control gets there.", "You chase the dog. It runs straight through a family picnic."],
   'Alligator in a pool': ["You keep everyone inside and wait for the trapper. The gator goes back to the lake.", "The trapper gets it in ten minutes. The homeowner gets a story for life.", "You try to scare it out with a pool skimmer. It does not leave. The trapper is not impressed."],
-  'Vehicle fire': ["You stay upwind and push everyone back a hundred feet. The tire blows, and nobody's near it.", "You keep traffic away and let fire take it. Nobody breathes the smoke.", "You try the extinguisher from too close. Your eyebrows survive. Barely."],
+  'Vehicle fire': ["You stay upwind and push everyone back a hundred feet. The tire blows, and nobody's near it.", "You keep traffic away and let fire take it. Nobody breathes the smoke.", "You try the extinguisher from too close. Your eyebrows survive. Most of them."],
   'Fire alarm activation': ["It's a burnt bag of popcorn in the custodian's office. You wait for fire anyway.", "You stage out front and let fire clear it. A pipe burst in the boiler room, and they'd have been the ones to find it.", "You go in to look before fire arrives. It's smoke from a real electrical fire."],
   'Stolen TV at the pawn shop': ["The serial number matches. The TV is evidence, and the seller's ID is on the pawn slip.", "The match confirms. The owner gets her TV back, and detectives get a seller's name.", "You take the TV without the pawn slip. The seller's info is lost in the shuffle."],
   'Wallet turned in': ["You log it, count it with a witness, and the owner gets it back with every dollar.", "It goes into property with a receipt. The owner calls the next day, amazed.", "You count it alone. When the owner says twenty dollars is missing, you can't prove it isn't."],
@@ -216,35 +255,35 @@ export const ENDS_ANY = [["It's handled. Everyone leaves calmer than when you go
 // how the person you came for reacts when you get something right in front of them, by who they are (variety.js
 // caller types). p: you got it right, r: right on the second try, a: when the question was the last thing said.
 export const CALLER_REACT = {
-  shaken: { p: ["Okay. Okay, that makes sense. I can breathe.", "You sound like you've done this a hundred times. That helps.", "Okay. I believe you. I'm still shaking, but I believe you.", "Thank you. I didn't know any of that."], r: ["Okay. I think I follow now.", "Sorry, my head's everywhere. Okay. Got it."], a: ["What happens to me now? Sorry. I just need to know.", "Can I sit down? I think I need to sit down."] },
+  shaken: { p: ["Okay. That makes sense. Okay.", "You sound like you've done this a hundred times. That helps.", "Okay. I believe you. I'm still shaking, but I believe you.", "Thank you. I didn't know any of that."], r: ["Okay. I think I follow now.", "Sorry, my head's everywhere. Okay. Got it."], a: ["What happens to me now? Sorry. I just need to know.", "Can I sit down? I think I need to sit down."] },
   chatty: { p: ["Well, isn't that something. My husband always said the same thing.", "I'm going to tell the whole street you said that.", "See, that's what I told my neighbor. She didn't listen either.", "Well. You learn something every day, don't you."], r: ["Oh, now I see what you mean.", "Ah. That's different. That's very different."], a: ["Now, do you want some coffee before you go? It's still hot.", "You'll come back and tell me how it turns out, won't you?"] },
-  annoyed: { p: ["...Fine. That actually makes sense.", "Huh. Okay. That's the first useful thing anyone's told me.", "Alright. I'll give you that one.", "Okay. That's fair."], r: ["Yeah, okay. I see it now.", "Fine. You're right. Moving on."], a: ["So is anything actually going to happen this time?", "Just tell me this is the last time I have to call."] },
+  annoyed: { p: ["...Fine. That actually makes sense.", "Huh. Okay. That I didn't know.", "Alright. I'll give you that one.", "Okay. That's fair."], r: ["Yeah, okay. I see it now.", "Fine. You're right. Moving on."], a: ["So is anything actually going to happen this time?", "Just tell me this is the last time I have to call."] },
   sheepish: { p: ["Oh. Okay. So I wasn't overreacting.", "That makes me feel a lot less dumb, honestly.", "Okay. Good. I really didn't want to waste your time.", "Oh. Huh. I wouldn't have known that."], r: ["Oh. Right. Sorry. Got it.", "Okay. Yeah. That makes sense now."], a: ["Sorry again for calling. But I'm glad I did.", "Should I have called sooner? Next time I'll call sooner."] },
   kid: { p: ["Whoa. Okay. That's actually really cool.", "Can I tell my mom you said that?", "Okay. I'm writing that down. I mean it.", "Huh. They don't teach us that at school."], r: ["Oh. Okay. Yeah, I get it now.", "Wait, okay. That makes more sense."], a: ["Am I in trouble for calling? I'm not, right?", "Can I text my mom now? She's going to freak out."] },
-  language: { p: ["(through the interpreter) Thank you. Now I understand.", "(through the interpreter) Good. Nobody explained this to me before.", "Yes, yes. I understand. Thank you.", "(through the interpreter) That is clear. Thank you for slowing down."], r: ["(through the interpreter) Ah. Yes. Now I see.", "Okay. Okay. Yes."], a: ["(through the interpreter) What do I do now?", "(through the interpreter) Thank you for being patient with me."] },
-  regular: { p: ["See? I told them. Somebody who knows what they're doing.", "Write that down somewhere. I'm going to quote you.", "Finally. A professional.", "That's what I've been saying for years."], r: ["Okay, okay. Fair point.", "Huh. Alright. I'll allow it."], a: ["Same time next week? I'm kidding. Mostly.", "You'll put in the report that I was right, yes?"] },
+  language: { p: ["(through the interpreter) Thank you. Now I understand.", "(through the interpreter) Good. Now the paper makes sense.", "Yes, yes. I understand. Thank you.", "(through the interpreter) That is clear. Thank you for slowing down."], r: ["(through the interpreter) Ah. Yes. Now I see.", "Okay. Okay. Yes."], a: ["(through the interpreter) What do I do now?", "(through the interpreter) Thank you for being patient with me."] },
+  regular: { p: ["See? I told them. Somebody who knows what they're doing.", "Write that down somewhere. I'm going to quote you.", "See? Took a while, but see?", "That's what I've been saying for years."], r: ["Okay, okay. Fair point.", "Huh. Alright. I'll allow it."], a: ["Put in the computer that I was right. The computer forgets.", "You'll put in the report that I was right, yes?"] },
   pro: { p: ["Good. That's exactly what I'll tell my staff.", "Clear and simple. I appreciate that.", "That helps. I'll put it in our procedures.", "Perfect. That answers what I was going to ask."], r: ["Understood. Thanks for clarifying.", "Got it. That's clearer."], a: ["Is there anything you need from us for the report?", "I'll have the footage on a drive for you by tonight."] },
   wary: { p: ["...Okay. That's fair. I didn't expect you to explain it.", "Alright. You're alright.", "Huh. Okay. That's not what I thought you'd say.", "Fine. That makes sense."], r: ["Okay. Yeah. I see it.", "Alright. Got it."], a: ["We done here? No offense. I just want this over with.", "So nobody's getting in trouble, right?"] }
 };
 // your partner's reactions when a question was theirs to ask (Walsh and Park had none and borrowed a caller's lines)
 export const PARTNER_REACT = {
-  walsh: { p: ["Yep. That's the one.", "Took me five years to learn that. You did it in five seconds.", "Good. Don't tell anybody I said so.", "That's right. The old guys would be proud. Some of them."], r: ["There it is. Second time's still a time.", "Okay. You got there."], a: ["Alright. Let's get back to it.", "Write it down later. Eyes up now.", "Good. Coffee after this one. You're buying."] },
-  park: { p: ["Yes. That's it. That's literally in my notes.", "Okay, that was good. I'm writing down that you said that.", "Right. Right. That's the one.", "Nice. I had the same answer. Mostly."], r: ["There you go. I almost said the first one too.", "Okay, yeah. Second try counts."], a: ["Okay. Next thing. What's the next thing?", "Good. I'm making a note. Two notes."] }
+  walsh: { p: ["Yep. That's the one.", "Took me five years to learn that. You did it in five seconds.", "Good. I'll deny I said that.", "That's right. The old guys would be proud. Some of them."], r: ["There it is. Second time's still a time.", "Okay. You got there."], a: ["Alright. Let's get back to it.", "Write it down later. Eyes up now.", "Good. Coffee after this one. You're buying."] },
+  park: { p: ["Yes. That's it. That's literally in my notes.", "Okay, that was good. I'm writing down that you said that.", "Right. Right. That's the one.", "Nice. I had the same answer. Okay, I had the other one."], r: ["There you go. I almost said the first one too.", "Okay, yeah. Second try counts."], a: ["Okay. Next thing. What's the next thing?", "Good. I'm making a note. Two notes."] }
 };
 const ENDS_KEYS = Object.keys(ENDS);
 export function installCallVoice(H) {
   const pick = (k, a) => H.pick(k, a);
   // the name you'd use: Mrs. Galloway stays Mrs. Galloway, Rick Dawson is Rick, "Angela Brooks, manager" is Angela
   const callName = (c) => { const raw = String((c && c.vcn) || '').replace(/\s*\(.*\)\s*/g, '').replace(/,.*$/, '').trim(); if (!raw) return 'sir'; return /^(Mr|Mrs|Ms|Dr|Miss)\.?\s/.test(raw) ? raw : raw.split(/\s+/)[0]; };
-  const fill = (t, c) => String(t).replace(/\{n\}/g, callName(c));
+  const fill = (t, c) => String(t).replace(/\{n\}/g, callName(c)).replace(/\{me\}/g, (H.me && H.me()) || 'Officer');
   const intentOf = (c) => (c && c.rules && c.rules.intent) || 'none';
   // a line you say, picked without repeating the last few
   const POOLS = { mid: YOU_MID, wrap: YOU_WRAP, argue: YOU_ARGUE, cover: YOU_COVER };
   function say(name, key, c) { const a = (POOLS[name] || {})[key]; if (!a || !a.length) return null; return ['@you', fill(pick('you_' + name + key, a), c)]; }
   // the way you chose, said out loud, and what it got you with this person
   function way(k, c, cid, dflt) {
-    const m = intentOf(c), mine = YOU_WAY[k][m] || YOU_WAY[k].none, out = [['@you', fill(pick('yw_' + k + m, mine), c)]];
-    const R = (WAY_REPLY[k] || {})[m]; if (R) { const r = pick('wr_' + k + m, R); out.push(['narr', r[0]], [cid, r[1]]); } else if (dflt) out.push(...dflt);
+    const m = intentOf(c), mine = YOU_WAY[k][m] || YOU_WAY[k].none, early = (H.calls ? H.calls() : 99) < 12 && m !== 'none' && Math.random() < .6, out = [['@you', fill(early ? pick('ye_' + k, YOU_EARLY[k]) : pick('yw_' + k + m, mine), c)]];
+    const R = (WAY_REPLY[k] || {})[m]; if (R) { const r = pick('wr_' + k + m, R), T = TYPE_SAY[(c.vc || {}).k], fit = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' }[m] === k; out.push(['narr', r[0]], [cid, T && m !== 'lying' && Math.random() < .75 ? pick('ts_' + c.vc.k + (fit ? 'g' : 'b'), fit ? T.good : T.bad) : r[1]]); } else if (dflt) out.push(...dflt);
     return out;
   }
   // the mid-call and wrap-up choices: you say it your way, and they answer from a bigger pool than their type alone
@@ -272,5 +311,7 @@ export function installCallVoice(H) {
   // the quiz reaction for the person you came for: their own voice, never the same line twice in a row
   function partnerVoice(k) { const R = PARTNER_REACT[k]; if (!R) return null; return { p: [pick('ptp_' + k, R.p)], r: [pick('ptr_' + k, R.r)], a: [pick('pta_' + k, R.a)] }; }
   function voice(c) { const k = c && c.vc && c.vc.k, R = CALLER_REACT[k]; if (!R) return null; return { p: [pick('crp_' + k, R.p)], r: [pick('crr_' + k, R.r)], a: [pick('cra_' + k, R.a)] }; }
-  return { voice, partnerVoice, say, way, wayAct, ending, lastWord, dressMid, dressWrap, callName, fill, intentOf };
+  const argueBack = (c) => { const k = (c && c.vc && c.vc.k) || 'any'; return pick('ab_' + k, ARGUE_BACK[k] || ARGUE_BACK.any); };
+  const pt = (pk, kind) => { const P = PT_SAY[pk] || PT_SAY.walsh; return pick('pt_' + pk + kind, P[kind] || P.read); };
+  return { voice, partnerVoice, say, way, wayAct, ending, lastWord, dressMid, dressWrap, callName, fill, intentOf, argueBack, pt };
 }
