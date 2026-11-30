@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
   await a.waitForTimeout(300);
   const g = await a.evaluate(() => { const pc = window.__pc, A = pc.activeQ(); pc.playStep(A.q.steps[A.i]); const d = document.getElementById('dlg'); return { open: !d.hidden, kicker: (d.querySelector('.dlgK,.dlgKick,[class*=kick]') || {}).innerText || d.innerText.slice(0, 120) }; });
   console.log('gate:', JSON.stringify(g));
-  for (let k = 0; k < 40; k++) { await a.waitForTimeout(100); const st = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return null; const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { const q = window.__curQ; qb.find((x) => +x.dataset.k === q.c).click(); return 1; } d.click(); return 1; }); if (st === null) break; }
+  for (let k = 0; k < 40; k++) { await a.waitForTimeout(100); const st = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return null; const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { const q = window.__curQ; (qb.find((x) => q && +x.dataset.k === q.c) || qb[0]).click(); return 1; } d.click(); return 1; }); if (st === null) break; }
   console.log('after gate: facts', await a.evaluate(() => Object.keys(window.__pc.S.facts || {}).length), 'story', await a.evaluate(() => window.__pc.S.story[0]));
   await a.waitForTimeout(4500);
   for (let k = 0; k < 8; k++) { await a.evaluate(() => { document.querySelectorAll('.lorePop [data-a="ok"]').forEach((x) => x.click()); document.querySelectorAll('.tCard').forEach((x) => x.click()); const m = document.getElementById('modal'); if (!m.hidden) { const bt = m.querySelector('#mClose,#mDone,button'); if (bt) bt.click(); } }); await a.waitForTimeout(150); }
@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
     fc = await a.evaluate(() => { const d = document.getElementById('dlg'); return d.hidden ? null : d.innerText.slice(0, 160); }); }
   console.log('field check:', JSON.stringify(fc));
   await a.screenshot({ path: 'fc.png' });
-  for (let k = 0; k < 40; k++) { await a.waitForTimeout(100); const st = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return null; const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { const q = window.__curQ; qb.find((x) => +x.dataset.k === q.c).click(); return 1; } d.click(); return 1; }); if (st === null) break; }
+  for (let k = 0; k < 40; k++) { await a.waitForTimeout(100); const st = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return null; const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { const q = window.__curQ; (qb.find((x) => q && +x.dataset.k === q.c) || qb[0]).click(); return 1; } d.click(); return 1; }); if (st === null) break; }
   await a.waitForTimeout(800); await a.screenshot({ path: 'trk.png' });
   console.log('tracker:', await a.evaluate(() => (document.querySelector('.qtFacts') || {}).innerText || 'none'));
   // exam covers every fact
