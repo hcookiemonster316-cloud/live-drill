@@ -34,6 +34,14 @@ def css(m):
     return m.group(1) + (r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else m.group(2)) + m.group(3)
 s = re.sub(r'(<style[^>]*>)(.*?)(</style>)', css, s, flags=re.S)
 s = re.sub(r'<!--(?!\[if).*?-->', '', s, flags=re.S)
+# rec 14: the big stylesheet moves to its own file, so a deploy that changes only code or only styles doesn't re-download
+# the other with the page; the service worker keeps it with the code (same version, swapped together)
+import hashlib, os
+m = max(re.finditer(r'<style>(.*?)</style>', s, flags=re.S), key=lambda m: len(m.group(1)), default=None)
+if m and len(m.group(1)) > 50000:
+    body = m.group(1); h = hashlib.sha1(body.encode('utf-8')).hexdigest()[:10]
+    open(os.path.join(os.path.dirname(p), 'app.css'), 'w', encoding='utf-8').write(body)
+    s = s[:m.start()] + '<link rel="stylesheet" href="app.css?v=' + h + '">' + s[m.end():]
 open(p, 'w', encoding='utf-8').write(s)
 PY
 # rec 41: the game's own fonts also as WOFF2 (Brotli inside, about a quarter smaller than WOFF). The page asks for
