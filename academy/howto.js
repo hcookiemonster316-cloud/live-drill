@@ -57,7 +57,7 @@ export function installHowTo(H) {
   const all = () => HOWTO.flatMap(([sec, list]) => list.map((e) => ({ sec, k: e[0], ico: e[1], name: e[2], what: e[3], how: e[4], why: e[5], vid: e[6] || null })));
   function card(e, open) { return '<article class="htE' + (open ? ' open' : '') + '" data-k="' + e.k + '"><button type="button" class="htH" aria-expanded="' + !!open + '"><span class="htI">' + esc(e.ico) + '</span><b>' + esc(e.name) + '</b>' + (e.vid ? '<i class="htV">▶ Video</i>' : '') + '</button><div class="htB"><p>' + esc(e.what) + '</p><h4>How</h4><p>' + esc(e.how) + '</p><h4>Why</h4><p>' + esc(e.why) + '</p>' +
       (e.vid ? '<div class="htVid"><video preload="none" playsinline controls muted poster="howto/' + e.vid + '.jpg"><source src="howto/' + e.vid + '.mp4" type="video/mp4"><track kind="captions" src="howto/' + e.vid + '.vtt" srclang="en" label="English" default></video></div>' : '') + (H.tryIt && H.tryIt(e.k, true) ? '<button type="button" class="htTry" data-try="' + e.k + '">Try it</button>' : '') + '</div></article>'; }
-  function open(start) { const list = all(); let sec = start || HOWTO[0][0];
+  function open(start, key) { const list = all(); let sec = start || HOWTO[0][0]; const pick = key ? list.find((e) => e.k === key) : null; if (pick) sec = pick.sec;
     const paint = (q) => { const body = document.querySelector('.htList'); if (!body) return; const qq = (q || '').trim().toLowerCase(); const shown = qq ? list.filter((e) => (e.name + ' ' + e.what + ' ' + e.how + ' ' + e.why).toLowerCase().indexOf(qq) >= 0) : list.filter((e) => e.sec === sec);
       body.innerHTML = shown.length ? shown.map((e) => card(e, !!qq && shown.length <= 2)).join('') : '<p class="htNone">Nothing matches that. Try another word.</p>'; wire(); document.querySelectorAll('.htTabs [data-s]').forEach((b) => b.classList.toggle('on', !qq && b.dataset.s === sec)); };
     const wire = () => { document.querySelectorAll('.htE .htH').forEach((b) => { b.onclick = () => { const a = b.parentElement, on = !a.classList.contains('open'); a.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on)); if (!on) { const v = a.querySelector('video'); if (v) v.pause(); } H.beep && H.beep(); }; });
@@ -67,6 +67,6 @@ export function installHowTo(H) {
       '<input type="search" class="htQ" placeholder="Search: flares, BOLO, stance, court..." aria-label="Search how to play"><div class="htTabs" role="tablist">' + HOWTO.map(([s]) => '<button type="button" role="tab" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div><div class="htList"></div><div class="qAct"><button type="button" id="mClose">Close</button></div>');
     document.querySelectorAll('.htTabs [data-s]').forEach((b) => { b.onclick = () => { sec = b.dataset.s; document.querySelector('.htQ').value = ''; paint(''); }; });
     const qi = document.querySelector('.htQ'); qi.oninput = () => paint(qi.value); qi.onkeydown = (e) => e.stopPropagation();
-    document.getElementById('mClose').onclick = () => H.closeModal(); paint(''); H.stat && H.stat('howto'); }
+    document.getElementById('mClose').onclick = () => H.closeModal(); paint(''); if (pick) { const el = document.querySelector('.htE[data-k="' + pick.k + '"]'); if (el) { el.querySelector('.htH').click(); el.scrollIntoView({ block: 'start' }); } } H.stat && H.stat('howto'); }
   return { open, all };
 }
