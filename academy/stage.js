@@ -32,7 +32,7 @@ const BRIEF = { // per lesson: [where, staging], with Instructor Batista or Sgt.
   11: ['Roll call', [['narr', 'Castillo drops a coiled spike strip on the table. It clatters. Everyone looks at it.']]]
 };
 const STORY = [ // a partner's war story opener, by speaker
-  ['walsh', 'You want to know something about this job nobody puts on the poster?'], ['walsh', '(at a red light, not looking at you) Twenty-four years. Let me tell you about a night in \'09.'],
+  ['walsh', 'You want to know something about this job nobody puts on the poster?'], ['walsh', '(at a red light, not looking at you) Let me tell you about a night in \'09.'],
   ['park', 'Okay, this is going to sound like a lecture, but it isn\'t. It happened to my training officer.'], ['castillo', 'I\'m going to tell you something I learned the hard way. Listen to the whole thing.']
 ];
 

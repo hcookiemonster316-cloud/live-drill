@@ -105,7 +105,7 @@ export const ARCS3 = {
       ['choice', [{ t: '"You don\'t have to say anything. Let her help."', reply: [['lewis', 'Just let her help. Yeah. That\'s what her mother would have wanted. Something to do with her hands.']] }, { t: '"Just say thank you."', reply: [['lewis', 'Thank her? I wrote the letters. ...Yeah. She kept them. That\'s worth a thank you.']] }]]],
     [['narr', 'Birch Lane on a Saturday: Lewis with a clipboard, Mrs. Gaines\'s daughter with a tote bag, and a dozen eighth graders with envelopes.', { if: 'lewisPenpals' }], ['narr', 'Birch Lane on a Saturday: Lewis walking his old route with six volunteers, knocking on every door that never gets one.', { if: 'lewisKnock' }],
       ['lewis', 'Mr. Ferris got four letters this week. He read them to me. Twice.']],
-    [['narr', 'There\'s an envelope in your locker at HQ. No stamp. Hand-addressed in careful cursive.'], ['narr', 'Inside: "Dear Cadet. Somebody has to notice. You did. Keep noticing. — A friend from the route."'], ['lewis', 'Eleven years of practice. I\'m pretty good at those.']]
+    [['narr', 'There\'s an envelope in your locker at HQ. No stamp. Hand-addressed in careful cursive.'], ['narr', 'Inside: "Dear Cadet. Somebody has to notice. You did. Keep noticing. — A friend from the route."'], ['lewis', 'I\'ve had practice. I\'m pretty good at those.']]
   ] },
   andy: { title: 'One Problem at a Time', parts: [
     [['andy', 'There\'s a young guy who\'s been coming to the center. Cole. Marine, home six months. He sits facing the door.'], ['andy', 'I know that chair. I sat in it for two years.'],
@@ -251,7 +251,7 @@ export const ARCS3 = {
       ['wanda', 'I sat still long enough. Things came to me. You were one of them.']]
   ] },
   pat: { title: 'Two Old Ladies on the Phone', parts: [
-    [['pat', 'Thirty years of Christmas Eves. Velvet and I have a rule. Worst call first, funniest call last.'], ['pat', 'She hasn\'t been on your channel for three nights. I asked one of your guys.'], ['pat', 'He said she\'s out sick. Out sick. Velvet is never out sick.'],
+    [['pat', 'Every Christmas Eve. Velvet and I have a rule. Worst call first, funniest call last.'], ['pat', 'She hasn\'t been on your channel for three nights. I asked one of your guys.'], ['pat', 'He said she\'s out sick. Out sick. Velvet is never out sick.'],
       ['choice', [{ t: '"Want me to find out if she\'s okay?"', set: 'patAsk', reply: [['pat', 'Don\'t tell her I asked. ...No. Tell her. Tell her Pat asked.']] }, { t: '"Call her yourself, Pat."', reply: [['pat', 'In thirty years I\'ve never called her except Christmas Eve. That\'s the rule. ...Rules are dumb.']] }]]],
     [['narr', 'Velvet is in Mercy General. A heart procedure. She\'s fine. She says the hospital food is "a crime and somebody should call it in."'], ['pat', 'A heart thing. And she didn\'t tell me. Thirty years.'],
       ['choice', [{ t: '"Go see her. In person."', set: 'patVisit', reply: [['pat', 'In person? She\'ll see I\'m an old lady with bad knees. ...She\'s an old lady with a bad heart. Fair\'s fair.']] }, { t: '"Call her. Just this once."', reply: [['pat', 'Just this once. It\'s not even Christmas. That\'s practically a scandal.']] }]]],

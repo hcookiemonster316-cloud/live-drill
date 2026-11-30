@@ -38,7 +38,7 @@ export const CHAPTERS = [
     { at: 'Founders Plaza', goal: 'Work the bus crash at Founders Plaza', who: 'walt', npc: 'walt', say: [
       ['narr', 'Route 9 sits nose-to-bumper with a silver sedan. A dent in the sedan\'s trunk, a crack in the bus grille. The sedan\'s driver is already holding his neck.'],
       ['walt', 'He cut in from the left lane and stood on his brakes. For nothing. No light, no dog, nothing.'],
-      ['walt', 'Thirty-one years and I\'ve never had a crash. I\'m going to lose my route over this.'],
+      ['walt', 'I\'ve never had a crash. Not one. I\'m going to lose my route over this.'],
       ['narr', 'The sedan\'s brake lights are fine. There are no skid marks from the sedan at all, just a short black stripe from the bus.'],
       ['@think', 'A car that braked hard leaves marks. This one didn\'t brake hard. It braked on purpose.'],
       ['choice', [

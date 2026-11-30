@@ -86,7 +86,7 @@ export const UNIT_QUESTS = [
   Q('marine', 1, 2, 'No Wake', 'Riverside Marina', 'Sgt. Ashby wants to know if you can read water the way you read a street.',
     [['marmercer', 'Riverside likes you. That matters on the water. Out there, people have to trust the boat with the lights.'], ['marmercer', 'Captain Hal says you know a no-wake zone when you see one. Let\'s find out.']],
     [{ at: 'Riverside Marina', who: 'hal', goal: 'Ride along with Captain Hal at the marina', say: [['hal', 'Jet ski kids again, full throttle past the docks. There\'s a family in a canoe right there.'],
-      ['choice', [best('Come off plane, signal them over, and talk at idle', 'marine', 1, [['hal', 'Fifty years and I\'ve never seen a ticket teach as much as a calm talk at idle.']]),
+      ['choice', [best('Come off plane, signal them over, and talk at idle', 'marine', 1, [['hal', 'I\'ve never seen a ticket teach as much as a calm talk at idle.']]),
         { t: 'Chase them down at full speed', reply: [['hal', 'Now there are two wakes heading for that canoe. Ours is bigger.']] }], 'The canoe is rocking.']], quiz: { les: 4, n: 1 } },
      { at: 'Hook, Line & Sinker', who: 'bobby', goal: 'Check the life jacket loaner station at the bait shop', say: [['bobby', 'Kids take the loaners and bring them back. Mostly. Somebody\'s been taking the small ones.'], ['marmercer', '(over the radio) Then we restock the small ones. A kid without a jacket is a body recovery waiting to happen.']], quiz: { les: 2, n: 1 } }]),
   Q('marine', 2, 2, 'Night Water', 'Riverside Marina', 'A jon boat flipped near the Riverwalk after dark.',

@@ -712,7 +712,7 @@ export const EXPAND = {
       ['hattie', 'I came back to clean out my last drawer. Guess who was asleep in it.'],
       ['narr', 'In Hattie\'s bottom desk drawer, on a folded cardigan: a small gray cat with one white sock, deeply asleep.', { if: 'kittenB' }],
       ['narr', 'In Hattie\'s bottom desk drawer, on a folded cardigan: Exhibit A, deeply asleep, with a gray kitten-sized dent in the cardigan beside her.', { if: 'kittenShelter' }],
-      ['hattie', 'Forty years I kept this drawer for files. I\'m leaving it to the cats.'], ['hattie', 'Tell the new clerk it\'s in my retirement papers. It isn\'t. Tell her anyway.']] }] },
+      ['hattie', 'I kept this drawer for files my whole career. I\'m leaving it to the cats.'], ['hattie', 'Tell the new clerk it\'s in my retirement papers. It isn\'t. Tell her anyway.']] }] },
   transport: { steps: [{ o: 0 },
     { at: 'County Courthouse', who: 'deputy', goal: 'Ride the transport with Deputy Wells', say: [
       ['deputy', 'Second search turned up a lighter in his sock. Nobody looks in socks twice. You did.', { if: 'transSearch' }],
@@ -949,7 +949,7 @@ export const EXPAND = {
       ['narr', 'Then Coach Haskins blows his whistle and waves both arms. Every kid off the field, into the dugouts, in forty seconds.', { if: 'nashPhotos' }],
       ['narr', 'Coach Haskins looks at the sky, looks at the horn, and waves the kids in late, angry about it. Two minutes. They make it. Barely.', { if: 'nashCite' }],
       ['nash', 'Strike hit the outfield light pole nine minutes later. Nine. Same as last time. Nobody under it.'],
-      ['nash', 'Forty years I\'ve run that horn and people treated it like a car alarm. Today they treated it like a horn.']] }] },
+      ['nash', 'I\'ve run that horn my whole life, and people treated it like a car alarm. Today they treated it like a horn.']] }] },
   f_lou: { steps: [{ o: 0 }, { o: 1 },
     { at: 'Big Rig Truck Stop', who: 'dee', goal: 'Be there when Dee gets back to the truck stop', say: [
       ['narr', 'Dee\'s rig rolls in at dawn, two days early. She drove straight through. She\'s out of the cab before the air brakes finish hissing.'],
@@ -962,7 +962,7 @@ export const EXPAND = {
       ['ada', 'A service account. Not a person. A company login pretending to be a person. That\'s not carelessness. That\'s design.'],
       ['ada', 'The payment records say the same company billed for "temp staffing" in April.', { if: 'p1records' }], ['ada', 'They paid themselves to lose the forms, then paid themselves to find them.', { if: 'p1records' }],
       ['ada', 'And the temp who "found" the forms? Nobody at the clerk\'s office can describe her the same way twice.', { if: 'p1who' }], ['ada', 'Young. Quiet. A bike helmet. That\'s all.', { if: 'p1who' }],
-      ['ada', 'Thirty-nine years in archives. Every box tells you who touched it if you know how to read it. These boxes are screaming.']] }] },
+      ['ada', 'I\'ve spent my life in archives. Every box tells you who touched it if you know how to read it. These boxes are screaming.']] }] },
   lighthouse: { steps: [
     { at: 'Justice Plaza', who: 'tess', goal: 'Help Tess unload the window at Justice Plaza', say: [
       ['narr', 'The stained glass from Siding 9, laid flat on moving blankets in the back of Tess\'s flatbed, parked at the curb on Justice Plaza. Blue and gold. A lighthouse, a ship, a line of waves.'],

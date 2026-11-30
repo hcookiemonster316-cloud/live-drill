@@ -134,7 +134,7 @@ export const SIDE2 = [
       { at: 'Dog-Eared Books', who: 'shopowner', goal: 'Tell Mrs. Ellery what you found', say: [['shopowner', 'A reverend! I\'m going to be telling this story for years.'], ['okafor', '(on your work cell) Thirty-nine years of feeling guilty is punishment enough. No fine. Tell him the reading club meets on Thursdays.', { if: 'haleReturns' }]] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'corner', d: 0, title: 'Corner Wars', giver: 'gio', giverAt: 'Slice of Justice', req: [0, 2], blurb: 'Gio and Mr. Delgado are fighting over the same corner.',
-    offer: [['gio', 'Officer, I put a sandwich board on the plaza corner, and Delgado says it\'s his corner.'], ['gio', 'Twenty-two years, he says. It\'s a public sidewalk. It\'s for everybody.']],
+    offer: [['gio', 'Officer, I put a sandwich board on the plaza corner, and Delgado says it\'s his corner.'], ['gio', 'He\'s been there forever, he says. It\'s a public sidewalk. It\'s for everybody.']],
     steps: [
       { at: 'Founders Plaza', npc: 'delgado', who: 'delgado', goal: 'Mediate at Founders Plaza', say: [['delgado', 'Gio sent you? Of course he did. So who wins?'], ['gio', '(walking up) Yeah, officer. Who wins?'],
         ['choice', [
