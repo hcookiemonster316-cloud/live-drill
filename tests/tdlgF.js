@@ -1,0 +1,21 @@
+// dialogue, sixth batch (dialogue recs D8, D15, D18, D22, D39; interaction rec 25): mud on the uniform changes the
+// greeting; looking first adds an option; the regular who shades the truth gets caught; a talk replays at the academy
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto('http://localhost:8765/academy/?mock&skiptitle');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 } })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(1500);
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); pc.late.unpause(); });
+  const tapAll = () => a.evaluate(async () => { const d = document.getElementById('dlg'); for (let i = 0; i < 60 && !d.hidden; i++) { const ch = [...d.querySelectorAll('.dlgOpts [data-k]:not([disabled])')].pop(); if (ch) ch.click(); else d.click(); await new Promise((r) => setTimeout(r, 100)); } });
+  // D8
+  const mud = await a.evaluate(async () => { const pc = window.__pc; pc.S.mudSh = pc.MEM.shiftNo; pc.late.pedVerbs(pc.peds[0]); await new Promise((r) => setTimeout(r, 300)); return document.getElementById('dlg').textContent; }); if (!/mud|hedge|something/i.test(mud)) errs.push('the muddy uniform did not change the greeting'); await tapAll();
+  // D15: a look line adds an option to the next choice
+  const lk = await a.evaluate(async () => { const pc = window.__pc; let res = null; pc.dialogue([['castillo', 'He is standing by the car.'], ['look', { details: [['Fists clenched', { t: '"I can see you are upset."' }], ['New sneakers', null]] }], ['choice', [{ t: 'Ask for ID' }, { t: 'Wait' }]]], (r) => { res = r; }); await new Promise((r) => setTimeout(r, 200)); const d = document.getElementById('dlg'); for (let i = 0; i < 10 && !d.querySelector('.dlgLook'); i++) { d.click(); await new Promise((r) => setTimeout(r, 150)); } const b = d.querySelector('.dlgLook [data-l="0"]'); if (!b) return 'no look'; b.click(); await new Promise((r) => setTimeout(r, 300)); return [...d.querySelectorAll('.dlgOpts [data-k]')].map((x) => x.textContent).join(' | '); });
+  console.log('look', lk); if (!/upset/.test(lk)) errs.push('what you noticed did not add an option'); await tapAll();
+  // D18: follow the liar's tip, find nothing
+  const li = await a.evaluate(() => { const pc = window.__pc, n = pc.NPCS.find((x) => x.d === pc.W.did && pc.late.liarOf(x)); if (!n) return 'no liar'; pc.S.liarBait = { id: n.id, name: n.name, x: pc.P.x, y: pc.P.y, sh: pc.MEM.shiftNo }; return n.id; });
+  await a.waitForFunction((id) => !!(window.__pc.S.liarCaught || {})[id], li, { timeout: 6000 }).catch(() => {}); const caught = await a.evaluate((id) => !!(window.__pc.S.liarCaught || {})[id], li); console.log('liar', li, caught); if (typeof li === 'string' && li !== 'no liar' && !caught) errs.push('the liar was not caught at the empty spot');
+  // D39: keep a talk and replay it
+  const rp = await a.evaluate(async () => { const pc = window.__pc; pc.S.replays = []; pc.late.keepTalk('Noise complaint', [['castillo', 'Loud music again.'], ['choice', [{ t: 'Knock and ask', reply: [['castillo', 'Good.']] }, { t: 'Cite them' }], 'First move'], ['castillo', 'Done.']]); pc.late.replayTalk(0); await new Promise((r) => setTimeout(r, 300)); return [pc.S.replays.length, document.getElementById('dlg').textContent]; });
+  if (rp[0] !== 1 || !/ACADEMY REPLAY|training room/i.test(rp[1])) errs.push('the talk did not replay at the academy: ' + JSON.stringify(rp).slice(0, 120)); await tapAll();
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
