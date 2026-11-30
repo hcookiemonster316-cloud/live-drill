@@ -25,7 +25,7 @@ const PLACE = [[/diner|grill|cafe|café|espresso|bakery|lunch|pizza/i, ['Best co
 export function installCarTalk(H) {
   const S = H.S; let t = 0, chip = null, strip = null, cur = null, li = 0, lineT = 0, quietT = 0, parkT = 0, saidPlace = {}, held = null;
   const el = () => { if (!strip) { strip = document.createElement('div'); strip.className = 'carTalk'; strip.setAttribute('aria-live', 'polite'); strip.hidden = true; document.body.appendChild(strip); } return strip; };
-  const say = (who, line) => { const s = el(); s.hidden = false; s.innerHTML = '<b>' + H.esc(who) + '</b> ' + H.esc(line); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); H.log && H.log(who, line); };
+  const say = (who, line) => { const s = el(); s.hidden = false; if (H.beep) H.beep(520, .02, 'sine', .006); /* a soft tick as each line lands */ s.innerHTML = '<b>' + H.esc(who) + '</b> ' + H.esc(line); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); H.log && H.log(who, line); };
   const hide = () => { if (strip) strip.hidden = true; };
   function pick(k) { const done = (S.ctHeard = S.ctHeard || {}), pool = (STORIES[k] || []).concat(STORIES.any); const kl = (STORIES[k] || []).length; for (let i = 0; i < pool.length; i++) { const key = i < kl ? k + i : 'any' + (i - kl); if (!done[key]) return { key, lines: pool[i] }; } return null; }
   function showChip(p) { if (chip) return; chip = document.createElement('button'); chip.type = 'button'; chip.className = 'ctChip'; chip.textContent = held ? 'Ask ' + p.short + ' to finish the story' : 'Talk with ' + p.short; document.body.appendChild(chip); requestAnimationFrame(() => chip && chip.classList.add('in')); chip.onclick = () => start(p); }
