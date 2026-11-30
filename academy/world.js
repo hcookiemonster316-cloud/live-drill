@@ -516,7 +516,7 @@ let SUNLEN = 0; export function setSun(len) { SUNLEN = len || 0; }
 // the long sun shadow under people and cars: the same soft ellipse for every figure of a size at this sun angle, so it's
 // drawn once into a small cached sprite and stamped, instead of a rotated path fill per figure per frame
 const CSHC = new Map();
-function castShadow(g, sx, sy, w, k) { if (!SUNLEN) return; const L = SUNLEN * k; g.save(); g.translate(sx + L * .42, sy + L * .21); g.rotate(.46); g.fillStyle = 'rgba(10,16,30,.20)'; g.beginPath(); g.ellipse(0, 0, L * .5 + w * .4, w * .45, 0, 0, Math.PI * 2); g.fill(); g.restore(); } /* (a cached sprite was measured slower than this small fill, 0.57 vs 0.42 ms for 120: kept as a fill) */
+function castShadow(g, sx, sy, w, k) { if (!SUNLEN) return; const L = SUNLEN * k, f0 = g.fillStyle; g.fillStyle = 'rgba(10,16,30,.20)'; g.beginPath(); g.ellipse(sx + L * .42, sy + L * .21, L * .5 + w * .4, w * .45, .46, 0, Math.PI * 2); g.fill(); g.fillStyle = f0; } /* the ellipse turns itself (its rotation argument): no save, translate, rotate and restore of the whole state per figure */ /* (a cached sprite was measured slower than this small fill, 0.57 vs 0.42 ms for 120: kept as a fill) */
 // one scratch canvas for sprites that are drawn and then read back (pixelize): kept on the CPU (willReadFrequently), so
 // getImageData doesn't stall on a GPU read-back, and reused instead of making a new canvas for every car or dog
 let RDC = null;
@@ -1345,7 +1345,7 @@ const VPX = new Map(), EMPTYC = typeof document !== 'undefined' ? document.creat
 function vehicleFast(g, sx, sy, dir, v, t, night, on) {
   if (on && !PIXELFOLK) return drawVehicle(g, sx, sy, dir, v, t, night, on);
   if (PIXELFOLK) { // the pixel body does not depend on zoom, so zooming never rebuilds it; only the soft shadow is per zoom
-    const blink = on ? Math.floor(t / 160) % 2 : 0; let k = 'px' + dir + '|' + (night ? 1 : 0) + '|' + (on ? 'on' + blink : ''); for (const f in v) k += '|' + f + '=' + v[f];
+    const blink = on ? Math.floor(t / 160) % 2 : 0; let fs = v._fs; if (fs === undefined) { fs = ''; for (const f in v) if (f !== '_fs') fs += '|' + f + '=' + v[f]; Object.defineProperty(v, '_fs', { value: fs, writable: true }); } /* the spec's part of the key, written once per spec */ const k = 'px' + dir + '|' + (night ? 1 : 0) + '|' + (on ? 'on' + blink : '') + fs;
     let pc = VPX.get(k); if (!pc) { if (VPX.size > 300) { let n = 50; for (const kk of VPX.keys()) { VPX.delete(kk); if (--n <= 0) break; } } pc = vehiclePix(Math.ceil(150 * (v.scale || 1)), Math.ceil(120 * (v.scale || 1)), dir, Object.assign({}, v, { noText: true }), night, on, blink) || EMPTYC; VPX.set(k, pc); }
     const sk = 'vs' + dir + '|' + (v.kind || 'sedan') + '|' + (v.scale || 1) + '|' + Math.round(SUNLEN); let sh = VCACHE.get(sk); // a soft shadow looks the same at any zoom
     if (!sh) { if (VCACHE.size > 260) { let n = 40; for (const kk of VCACHE.keys()) { VCACHE.delete(kk); if (--n <= 0) break; } } const sc = v.scale || 1, W = Math.ceil(150 * sc), Hh = Math.ceil(120 * sc), [cv, cg] = hiCanvas(W, Hh, 1.5); drawVehicleShadow(cg, W / 2, Hh * .72, dir, v); sh = trimSprite(cv); sh.ax = W / 2 - sh.ox; sh.ay = Hh * .72 - sh.oy; VCACHE.set(sk, sh); }
@@ -1360,13 +1360,19 @@ function vehicleFast(g, sx, sy, dir, v, t, night, on) {
   if (!c) { if (VCACHE.size > 260) { let n = 40; for (const kk of VCACHE.keys()) { VCACHE.delete(kk); if (--n <= 0) break; } } const sc = v.scale || 1, W = Math.ceil(150 * sc), Hh = Math.ceil(120 * sc), [cv, cg] = hiCanvas(W, Hh, RES), [bv, bg] = hiCanvas(W, Hh, RES); drawVehicleShadow(cg, W / 2, Hh * .72, dir, v); drawVehicle(bg, W / 2, Hh * .72, dir, Object.assign({}, v, { noShadow: true }), 0, night, false); finishSprite(bv, { hiA: .32, loA: 0, inkA: .75 }); cg.drawImage(bv, 0, 0, bv.lw, bv.lh); c = trimSprite(cv); c.ax = W / 2 - c.ox; c.ay = Hh * .72 - c.oy; VCACHE.set(k, c); remember(base, c); }
   g.drawImage(c, sx - c.ax, sy - c.ay, c.lw, c.lh);
 }
+// a car's spec is the same object every frame for the same paint and size (it was a new object, and a new cache key
+// built from it, for every car every frame)
+const CARSPEC = new Map();
 export function car(g, sx, sy, dir, color, police, t, night, scale, bar) {
-  if (police) return vehicleFast(g, sx, sy, dir, { kind: 'sedan', body: '#111418', side: '#111418', doors: '#f2f2f2', bar: 'full', push: true, text: 'POLICE', scale: scale || 1 }, t, night, bar);
-  return vehicleFast(g, sx, sy, dir, { kind: (color.charCodeAt(1) + color.charCodeAt(2)) % 5 === 0 ? 'suv' : 'sedan', body: color, side: color, scale: scale || 1 }, t, night, false);
+  const ck = (police ? 'P' : color) + '|' + (scale || 1); let v = CARSPEC.get(ck); if (!v) { if (CARSPEC.size > 200) CARSPEC.clear(); v = police ? { kind: 'sedan', body: '#111418', side: '#111418', doors: '#f2f2f2', bar: 'full', push: true, text: 'POLICE', scale: scale || 1 } : { kind: (color.charCodeAt(1) + color.charCodeAt(2)) % 5 === 0 ? 'suv' : 'sedan', body: color, side: color, scale: scale || 1 }; CARSPEC.set(ck, v); }
+  return vehicleFast(g, sx, sy, dir, v, t, night, police ? bar : false);
 }
+// the drawing spec for a vehicle, made once per vehicle look (it was copied for every car, every frame, and so its cache
+// key was rebuilt every frame too); the looks are fixed objects, never changed after they're made
+const VSPEC = new WeakMap();
 export function vehicle(g, sx, sy, dir, v, t, night, on) {
   if (v.kind === 'boat') return boat(g, sx, sy, dir, t, on);
-  const spec = Object.assign({}, v); if (v.body === '#14171c') { spec.doors = '#f2f2f2'; spec.push = true; spec.side = v.body; }
+  let spec = VSPEC.get(v); if (!spec) { spec = Object.assign({}, v); if (v.body === '#14171c') { spec.doors = '#f2f2f2'; spec.push = true; spec.side = v.body; } VSPEC.set(v, spec); }
   return vehicleFast(g, sx, sy, dir, spec, t, night, on);
 }
 

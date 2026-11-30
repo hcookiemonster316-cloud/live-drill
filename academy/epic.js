@@ -133,7 +133,8 @@ export function installEpic(H) {
   let clT = 2;
   function clueTick(dt) {
     clT -= dt; if (clT > 0 || H.inside || !H.W || busy || !H.ready()) return; clT = 1; const P = H.P, d = H.W.did;
-    CLUES.forEach(([id, cd, place, text]) => { if (cd !== d || S.clues[id]) return; const l = H.W.lots.find((x) => (x.name || '').indexOf(place) >= 0); if (!l) return; if (Math.hypot(l.door[0] - P.x, l.door[1] - P.y) > 3) return;
+    const LC = H.W._clueLot || (H.W._clueLot = {}); /* each clue's lot, looked up once per map (was a search of every lot, every clue, every second) */
+    CLUES.forEach(([id, cd, place, text]) => { if (cd !== d || S.clues[id]) return; const l = id in LC ? LC[id] : (LC[id] = H.W.lots.find((x) => (x.name || '').indexOf(place) >= 0) || null); if (!l) return; if (Math.hypot(l.door[0] - P.x, l.door[1] - P.y) > 3) return;
       S.clues[id] = Date.now(); H.saveS(); H.stat('clue'); H.sting('set'); const n = CLUES.filter((c) => c[1] === d && S.clues[c[0]]).length;
       H.openModal('<div class="clueCard"><span>📜</span><small>THE LEDGER · CLUE ' + Object.keys(S.clues).length + ' OF ' + CLUES.length + '</small><h2>A torn ledger page</h2><p>' + esc(text) + '</p><em>' + (n >= 3 ? 'That\'s all three pages in ' + esc(H.dname(d)) + '. Someone at the Central Library has been asking about these.' : n + ' of 3 pages found in ' + esc(H.dname(d)) + '.') + '</em></div><div class="qAct"><button type="button" class="ghost" id="clBoard">Mystery board</button><button type="button" id="mClose">Keep patrolling</button></div>');
       H.$('mClose').onclick = H.closeModal; H.$('clBoard').onclick = board; });

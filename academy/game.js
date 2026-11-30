@@ -193,7 +193,7 @@ const S = L.loadState();
 if (!S.unitsV) { S.unit = 'patrol'; S.units = { patrol: 1 }; S.unitsV = 1; } S.units = S.units || { patrol: 1 }; S.units.patrol = 1; if (!S.units[S.unit]) S.unit = 'patrol';
 S.gear = S.gear || {}; S.outfit = OUTFITS[S.outfit] ? S.outfit : 'std'; if (S.flair) { delete S.flair; } if (S.items && S.items.vest && !S.gear.uniform) S.gear.uniform = 'vest';
 // the street canvas is opaque (every frame paints it edge to edge), so the browser can skip blending it over the page
-const cv = $('view'), ctx = cv.getContext('2d');
+const cv = $('view'), ctx = cv.getContext('2d', { alpha: false }); /* the street is painted edge to edge every frame (the ground buffer is opaque too): an opaque canvas lets the browser lay it down without blending it over the page */
 const DRS = { k: 1, ts: [], at: 0, refresh: 16.7, hz: 0 }; let DLGE = null; // dynamic resolution state (see drsTick)
 // measure the screen's refresh rate once, right away, while almost nothing is drawing (a 120 Hz phone shows ~8.3 ms frames)
 { let n = 0, prev = 0; const d = []; const f = (t) => { if (prev) d.push(t - prev); prev = t; if (++n < 45) requestAnimationFrame(f); else { d.sort((a, b) => a - b); DRS.hz = Math.max(6.5, Math.min(17.5, d[Math.floor(d.length * .25)] || 16.7)); } }; requestAnimationFrame(f); }
@@ -717,7 +717,11 @@ const DLIST = [], DCMP = (a, b) => a.d - b.d;
 // ?probe: where a frame's time goes (ground, building the draw list, drawing it, lighting, the top layer), kept for the
 // slowest frames, so hitches can be traced to a part of the frame (off by default, a skipped branch)
 const PROBE = /[?&]probe\b/.test(location.search), PRB = []; function probeRec(t, fresh) { const tot = t.reduce((a, b) => a + b, 0); PRB.push({ tot, t: t.map((x) => +x.toFixed(1)), fresh }); if (PRB.length > 900) PRB.shift(); }
-function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LBLR.length = 0; frameStart(); spriteResTick(false);
+// a car's lane spot on screen, worked out once a frame and shared by its light hole, headlight beam and glow (it was three times)
+function carIso(c) { if (c._lf !== TRIMN) { c._lf = TRIMN; const off = laneOff(c), q = iso(c.x + off[0], c.y + off[1]); c._lq = c._lq || [0, 0]; c._lq[0] = q[0]; c._lq[1] = q[1]; } return c._lq; }
+// every other cadet, without building a new array of their ids (it ran eight times a frame)
+function eachOther(fn) { for (const k in others) fn(k, others[k]); }
+let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LBLR.length = 0; frameStart(); spriteResTick(false); if ((++TRIMN & 31) === 0) trimSprites(); /* building sprites off screen are let go twice a second, day or night (it ran every night frame and never by day, so a day shift kept every building it had drawn) */
   const z = cam.z * dpr; RZ = z; ctx.setTransform(1, 0, 0, 1, 0, 0);
   // the camera lands on whole device pixels: crisper sprites, and the ground buffer copies 1:1 with no resampling
   const tx = Math.round(cv.width / 2 - cam.x * z), ty = Math.round(cv.height / 2 - cam.y * z);
@@ -744,7 +748,7 @@ function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LB
   else { doorMarks(list, vis, now); regsDraw(list, vis, now); }
   // locked gates get a barricade
   PINS.street((d, f) => list.push({ d, f }), iso, vis, ctx); /* your pins, as flags on the street */
-  W.gates.forEach((g) => { const [sx, sy] = iso(g.x + .5, g.y + 1); if (!vis(sx, sy)) return; const open = S.unlocked.includes(g.to); list.push({ d: g.x + g.y + 1.5, f: () => gateArt(sx, sy, open, g, now) }); });
+  W.gates.forEach((g) => { const q = g._giso || (g._giso = iso(g.x + .5, g.y + 1)); if (!vis(q[0], q[1])) return; list.push(g._it || (g._it = { d: g.x + g.y + 1.5, f: () => gateArt(q[0], q[1], S.unlocked.includes(g.to), g, RNOW) })); }); /* a gate doesn't move: its spot and draw item are made once */
   // each walker keeps one draw item and its screen spot, reused every frame (was a new object and closure per walker per frame)
   if (!ATTRACT) thanksDraw(list, now, vis);
   for (let i = 0; i < peds.length; i++) { const p = peds[i], q = iso(p.x, p.y); if (!vis(q[0], q[1])) continue; const it = p._it || (p._it = { d: 0, f: () => pedDraw(p) }); p._sx = q[0]; p._sy = q[1]; it.d = p.x + p.y; list.push(it); }
@@ -752,22 +756,22 @@ function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LB
     if (p.bike) { bikeFast(ctx, sx, sy, p.dir || 0, now, !!p.moving, (x, y, o) => { const r = p._rider || (p._rider = { s: .72, shirt: p.shirt, skin: p.skin, hair: p.hair, pants: p.pants, ph: p.ph, glance: false, acc: p.acc }); r.face = o.face; r.back = o.back; r.moving = false; r.s = o.s; personFast(ctx, x, y, r, now, p._rk || (p._rk = 'bk' + p.ph + (p.shirt || '') + (p.skin || '') + (p.hair || '') + (p.pants || ''))); }); return; }
     if (p.dog) { const side = p.face > 0 ? -1 : 1; dogFast(ctx, sx + side * 13, sy + 4, p.face || 1, !!p.moving, now); ctx.strokeStyle = 'rgba(30,30,30,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(sx + side * 4, sy - 14); ctx.quadraticCurveTo(sx + side * 9, sy - 2, sx + side * 13, sy - 4); ctx.stroke(); }
     if (!p.ent) Object.defineProperty(p, 'ent', { value: p }); /* walkers push off and settle (weight) */ personFast(ctx, sx, sy, p, now, p.wave ? pedKey(p) + '|w' : pedKey(p)); if (p._howl > now && p.dog) speech(sx + (p.face > 0 ? -13 : 13), sy - 22, 'Awooo!'); if (p._cheerAt && now > p._cheerAt - 0 && now < p._cheerAt + 3800 && !CUT) speech(sx, sy - 56, p._cheerLine); }
-  citizens.forEach((p) => { const [sx, sy] = iso(p.x, p.y); if (vis(sx, sy)) list.push({ d: p.x + p.y, f: () => { personFast(ctx, sx, sy, p, now, p._ck || (p._ck = 'c' + p.ph + (p.shirt || '') + (p.skin || '') + (p.hair || '') + (p.kit ? JSON.stringify(p.kit) : ''))); bubble(sx, sy - 46, '?', '#f5b800', now); } }); });
+  citizens.forEach((p) => { const q = iso(p.x, p.y); if (!vis(q[0], q[1])) return; p._sx = q[0]; p._sy = q[1]; const it = p._cit || (p._cit = { d: 0, f: () => { personFast(ctx, p._sx, p._sy, p, RNOW, p._ck || (p._ck = 'c' + p.ph + (p.shirt || '') + (p.skin || '') + (p.hair || '') + (p.kit ? JSON.stringify(p.kit) : ''))); bubble(p._sx, p._sy - 46, '?', '#f5b800', RNOW); } }); it.d = p.x + p.y; list.push(it); }); /* reused items, like the walkers */
   if (PUR && PUR.sus) { const c = PUR.sus, [sx, sy] = iso(c.x, c.y); if (vis(sx, sy)) list.push({ d: c.x + c.y, f: () => car(ctx, sx, sy, c.dir, c.color, false, now, NIGHT, 1) }); }
   traffic.forEach((c, ci) => { const off = laneOff(c), [sx, sy0] = iso(c.x + off[0], c.y + off[1]); if (vis(sx, sy0)) { /* living machines: a moving car rides on its springs, a fraction of a pixel, each on its own rhythm */ c._sx = sx; c._sy = sy0 - (c.moving !== false && !c.yieldT ? (Math.sin(now / 115 + ci * 1.7) + Math.sin(now / 71 + ci)) * .22 : 0); const it = c._it || (c._it = { d: 0, f: () => trafDraw(c) }); it.d = c.x + c.y; list.push(it); } });
   /* each car keeps one draw item, reused every frame (it was a new object and closure per car per frame), like the walkers */
   function trafDraw(c) { const sx = c._sx, sy = c._sy, now = RNOW; { if (c.viol) ring(sx, sy, '#ef4444', now); const dp = carWeight(c, now); if (dp) { const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir & 3]; ctx.save(); ctx.translate(sx, sy); ctx.rotate(dp * .035 * (f[0] > 0 ? 1 : -1)); ctx.translate(-sx, -sy + Math.abs(dp) * .8); } c.v ? vehicle(ctx, sx, sy, c.dir, c.v, now, NIGHT, !!c.on) : car(ctx, sx, sy, c.dir, c.color, false, now, NIGHT, 1); if (dp) ctx.restore(); } }
   if (!inside && !ATTRACT) { LIFE.drawKid(list, vis, now); PREM.drawSigns(list, vis, ctx); ECHO.draw(list, vis, ctx, observes); REW.draw(list, vis, ctx, now); RUM.draw(list, vis, now); TOUCH.draw(list, vis, now); CITY.draw(list, vis, ctx, now); }
-  if (!inside && !ATTRACT) SIDE.forEach((q) => { if (!q.giverAt || !sideAvail(q) || (LEAD_ONLY.has(q.id) && !(S.leadDone || {})['q:' + q.id])) return; /* found only by listening (rumors.js) */ const g = giverPos(q), t = TEMP[q.giver]; if (!g || !t) return; const [sx, sy] = iso(g.x, g.y); if (!vis(sx, sy)) return; const h = [...q.giver].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-    list.push({ d: g.x + g.y, f: () => { { const cl = castLook(q.giver); if (cl) personFast(ctx, sx, sy, (cl._draw || (cl._draw = Object.assign({}, cl, { moving: false, face: -1 }))), now, 'cl' + q.giver); } /* the same person you'll see in the dialogue portrait */ label(sx, sy - 50, t.icon + ' ' + t.name, '#7dd3fc'); } }); });
+  if (!inside && !ATTRACT) SIDE.forEach((q) => { if (!q.giverAt || !sideAvail(q) || (LEAD_ONLY.has(q.id) && !(S.leadDone || {})['q:' + q.id])) return; /* found only by listening (rumors.js) */ const g = giverPos(q), t = TEMP[q.giver]; if (!g || !t) return; const [sx, sy] = iso(g.x, g.y); if (!vis(sx, sy)) return;
+    const it = q._it || (q._it = { d: 0, f: () => { const sx = q._sx, sy = q._sy, t2 = TEMP[q.giver]; { const cl = castLook(q.giver); if (cl) personFast(ctx, sx, sy, (cl._draw || (cl._draw = Object.assign({}, cl, { moving: false, face: -1 }))), RNOW, 'cl' + q.giver); } /* the same person you'll see in the dialogue portrait */ if (t2) label(sx, sy - 50, t2.icon + ' ' + t2.name, '#7dd3fc'); } }); q._sx = sx; q._sy = sy; it.d = g.x + g.y; list.push(it); }); /* one draw item per giver, reused (was a new object, closure and string hash per quest per frame) */
   if (pcar && !P.inCar) { const [sx, sy] = iso(pcar.x, pcar.y); list.push({ d: pcar.x + pcar.y, f: () => { if (RIDE() !== 'car') rideArt(ctx, sx, sy, pcar.dir || 0, RIDE(), now, false, RIDE() === 'horse' ? () => {} : () => {}, false); else { const db = (now - DOORT) / 480, by = db >= 0 && db < 1 ? Math.sin(db * Math.PI * 2.5) * (1 - db) * 1.8 : 0; vehicle(ctx, sx, sy + by, pcar.dir, rankLvl() >= 4 ? myCruiser() : LIFE.ride(U().ride), now, NIGHT, false); } /* the car rocks on its springs when the door shuts */ if (Math.hypot(pcar.x - P.x, pcar.y - P.y) < 5) label(sx, sy - 40, RIDE() === 'car' ? 'Your ' + U().ride.label.toLowerCase() : 'Your ' + RIDES[RIDE()].name.toLowerCase(), '#f5b800'); } }); }
   if (NR.active() && !inside) { const gh = NR.ghost(NR.elapsed()); if (gh) { const [sx, sy] = iso(gh[0], gh[1]); if (vis(sx, sy)) list.push({ d: gh[0] + gh[1], f: () => { const a0 = ctx.globalAlpha; ctx.globalAlpha = .38; vehicle(ctx, sx, sy, gh[2], LIFE.ride(U().ride), now, NIGHT, false); ctx.globalAlpha = a0; } }); } } // your best Shift Rotation run, as a ghost car (rec 129)
   if (pboat && !P.boat) { const [sx, sy] = iso(pboat.x, pboat.y); list.push({ d: pboat.x + pboat.y, f: () => { vehicle(ctx, sx, sy, pboat.dir, { kind: 'boat' }, now, NIGHT, false); if (Math.hypot(pboat.x - P.x, pboat.y - P.y) < 6) label(sx, sy - 30, 'Patrol boat', '#7dd3fc'); } }); }
   if (S.unit === 'k9' && !P.inCar && !P.boat) { const [sx, sy] = iso(K9.x, K9.y); list.push({ d: K9.x + K9.y, f: () => dogFast(ctx, sx, sy, K9.face, K9.moving, now, call && !call.accepted ? 'alert' : K9.still > 1.6 ? 'sit' : '') }); }
   // other cadets: sprite keys and name labels are built when they change (labels at most twice a second), not every frame
   const NEAR_N = cw < 700 ? 10 : 18; // cw is innerWidth cached on resize: reading innerWidth here forced a layout flush every frame
-  Object.keys(others).forEach((k) => { const o = others[k]; if ((o.n == null ? -1 : o.n) !== (inside ? inside.idx : -1)) return; const [sx, sy] = iso(o.rx, o.ry); if (!vis(sx, sy)) return; list.push({ d: o.rx + o.ry, f: () => { const ou = unitOf(o.u); if (o.v) vehicle(ctx, sx, sy, o.d || 0, o.v === 2 ? { kind: 'boat' } : ou.ride, now, NIGHT, o.st === 'call'); else { const ck = (o.f || '') + '|' + o.u; if (o._ck !== ck) { const tk = String(o.f || 'ostd').split(','), of = (tk.find((t) => /^o(std|pt|unit)$/.test(t)) || 'ostd').slice(1), lk = looks(tk); o._ck = ck; o._kit = kitWith(kitOf(of, o.u), o.f ? lk : {}); o._fl = Object.assign({}, outfitLook(of), lk); o._po = Object.assign({ kit: o._kit, s: 1 }, lookOfToken(tk) || {}); } /* they look like the cadet they made */
-      const po = o._po; po.moving = o.moving; po.face = o.face || 1; po.back = o.back; po.stride = o.stride; po.skin = o.skin; if (o._sk !== o.skin || o._pkc !== ck) { o._sk = o.skin; o._pkc = ck; o._pk = 'o' + ck + (o.skin || ''); } personFast(ctx, sx, sy, po, now, o._pk, OCOUNT > 20); if (o.u === 'k9') dogFast(ctx, sx - 14, sy + 6, 1, o.moving, now); if (cam.z > .6 || DRAWN_OTHERS < 25) flair(o._fl, sx, sy, now, 1); } const mate = S.squad && o.g === S.squad.code; if (mate) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 15, 7.5, 0, 0, Math.PI * 2); ctx.stroke(); } if (mate || o.nearRank < NEAR_N) { if (!o._lt || now > o._ltAt) { o._ltAt = now + 500; o._lt = (sprout(o) ? '🌱 ' : '') + (o.k ? '[' + o.k + '] ' : '') + ou.icon + ' ' + o.c + (o.sh && o.sh !== S.shift ? ' · ' + ({ day: 'Day', mid: 'Mid', night: 'Night' }[o.sh] || '') : ''); } label(sx, sy - (o.v ? 40 : 50), o._lt, '#9cc3ff'); } if (!(mate || o.nearRank < 8)) { /* bubbles only for the closest few */ } else if (o.say && performance.now() - o.sayAt < 7000) speech(sx, sy - (o.v ? 52 : 68), o.say.length > 34 ? o.say.slice(0, 32) + '…' : o.say); else if (o.q && now - o.qAt < 6000) speech(sx, sy - (o.v ? 52 : 68), QUICK[o.q.k] || ''); } }); });
+  eachOther((k, o) => { if ((o.n == null ? -1 : o.n) !== (inside ? inside.idx : -1)) return; const oq = iso(o.rx, o.ry); if (!vis(oq[0], oq[1])) return; o._sx = oq[0]; o._sy = oq[1]; o._nn = NEAR_N; /* one reused draw item per cadet (was a new object and closure for each, every frame) */ const oit = o._oit || (o._oit = { d: 0, f: () => { const sx = o._sx, sy = o._sy, now = RNOW, NEAR_N = o._nn; const ou = unitOf(o.u); if (o.v) vehicle(ctx, sx, sy, o.d || 0, o.v === 2 ? { kind: 'boat' } : ou.ride, now, NIGHT, o.st === 'call'); else { const ck = (o.f || '') + '|' + o.u; if (o._ck !== ck) { const tk = String(o.f || 'ostd').split(','), of = (tk.find((t) => /^o(std|pt|unit)$/.test(t)) || 'ostd').slice(1), lk = looks(tk); o._ck = ck; o._kit = kitWith(kitOf(of, o.u), o.f ? lk : {}); o._fl = Object.assign({}, outfitLook(of), lk); o._po = Object.assign({ kit: o._kit, s: 1 }, lookOfToken(tk) || {}); } /* they look like the cadet they made */
+      const po = o._po; po.moving = o.moving; po.face = o.face || 1; po.back = o.back; po.stride = o.stride; po.skin = o.skin; if (o._sk !== o.skin || o._pkc !== ck) { o._sk = o.skin; o._pkc = ck; o._pk = 'o' + ck + (o.skin || ''); } personFast(ctx, sx, sy, po, now, o._pk, OCOUNT > 20); if (o.u === 'k9') dogFast(ctx, sx - 14, sy + 6, 1, o.moving, now); if (cam.z > .6 || DRAWN_OTHERS < 25) flair(o._fl, sx, sy, now, 1); } const mate = S.squad && o.g === S.squad.code; if (mate) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 15, 7.5, 0, 0, Math.PI * 2); ctx.stroke(); } if (mate || o.nearRank < NEAR_N) { if (!o._lt || now > o._ltAt) { o._ltAt = now + 500; o._lt = (sprout(o) ? '🌱 ' : '') + (o.k ? '[' + o.k + '] ' : '') + ou.icon + ' ' + o.c + (o.sh && o.sh !== S.shift ? ' · ' + ({ day: 'Day', mid: 'Mid', night: 'Night' }[o.sh] || '') : ''); } label(sx, sy - (o.v ? 40 : 50), o._lt, '#9cc3ff'); } if (!(mate || o.nearRank < 8)) { /* bubbles only for the closest few */ } else if (o.say && performance.now() - o.sayAt < 7000) speech(sx, sy - (o.v ? 52 : 68), o.say.length > 34 ? o.say.slice(0, 32) + '…' : o.say); else if (o.q && now - o.qAt < 6000) speech(sx, sy - (o.v ? 52 : 68), QUICK[o.q.k] || ''); } }); oit.d = o.rx + o.ry; list.push(oit); });
   if (!ATTRACT && !RIDING) { const [sx, sy] = iso(P.x, P.y); if (ME_SAY && now < ME_SAY.until && !CUT) { const ms = ME_SAY; list.push({ d: 1e9, f: () => speech(sx, sy - (P.inCar ? 84 : 96), ms.t) }); } /* the cadet's line sits above any pin or label on the same spot, drawn last */ list.push({ d: P.x + P.y, f: () => { if (P.boat) vehicle(ctx, sx, sy, P.dir, { kind: 'boat' }, now, NIGHT, call && call.accepted); else if (P.inCar && RIDE() !== 'car') rideArt(ctx, sx, sy, P.dir || 0, RIDE(), now, !!(P.path && P.path.length), riderFn(now), (call && call.accepted) || STOPLIGHTS); else if (P.inCar) { FEEL.wetLights(ctx, sx, sy, now); const rl = FEEL.rollIn(ctx, sx, sy), dip = P.pitch || 0; if (dip) { ctx.save(); const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][P.dir & 3]; ctx.translate(sx, sy); ctx.rotate(dip * .035 * (f[0] > 0 ? 1 : -1)); ctx.translate(-sx, -sy + Math.abs(dip) * .8); } vehicle(ctx, sx, sy, P.dir, rankLvl() >= 4 ? myCruiser() : LIFE.ride(U().ride), now, NIGHT, (call && call.accepted) || STOPLIGHTS); if (dip) ctx.restore(); if (rl) ctx.restore(); } else { /* your officer goes through the same cached, finished sprite pipeline as everyone else (ink, rim light, breathing) */ const { b: mb, rk, kk } = meLook(now); { const mic = now < MICT && !scene; if (P.moving || P.inCar || CUT || scene || paused) IDLE0 = now; const idl = !mic && now >= ACTP.until && now - IDLE0 > 7000 && (now - IDLE0 - 7000) % 4400 < 2400 ? IDLES[Math.floor((now - IDLE0 - 7000) / 4400) % IDLES.length] : null, G0 = now < ACTP.until && !P.moving ? ACTP.g : idl ? idl[0] : undefined, IP = idl ? idl[1] : undefined, IMIC = mic || !!(idl && idl[0] === 'mic'); ME_G = (G0 || '') + (IP ? ':' + IP : ''); personFast(ctx, sx, sy, { ent: P, kit: mb.kit, me: true, sex: mb.sex, hst: mb.hst, hair: mb.hair, beard: mb.beard, ph: mb.ph, shirt: mb.shirt, pants: mb.pants, top: mb.top, shorts: mb.shorts, acc: mb.acc, moving: P.moving, face: P.face, back: P.back, stride: P.stride, glance: false, skin: mb.skin, s: 1.08, rank: rk, mic, pet: S.unit === 'k9', gest: G0 === 'mic' ? undefined : G0, prop: IP, mic: IMIC }, now, (IMIC ? kk + '|mic' : kk) + (G0 && G0 !== 'mic' ? '|g' + G0 : '') + (IP ? '|p' + IP : ''), false); } } } }); }
   liveDraw(list, vis, now); if (!ATTRACT) storyCast(list, vis, now);
   ambienceGround(); vfxGround(now, vis); if (!ATTRACT) trailDraw(now);
@@ -791,10 +795,10 @@ function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LB
     const hole = (ix, iy, r, k) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, rr = r * z * s; if (x < -rr || y < -rr || x > lc.width + rr || y > lc.height + rr) return; lx.globalAlpha = k; lx.drawImage(radSprite('#000'), x - rr, y - rr, rr * 2, rr * 2); lx.globalAlpha = 1; };
     VL.length = 0; { const M = 260; eachVisIn(lightProps(), '_lb', -tx / z - M, -ty / z - M, (lc.width / s - tx) / z + M, (lc.height / s - ty) / z + M, vlPush); } // 260: the tallest light reaches 216 above its base
     VL.forEach((p) => { const q = isoC(p), ix = q[0], iy = q[1]; if (p.t === 'lamp') { if (p.on) hole(ix + 10, iy - 6, 92, .85); } else if (p.t === 'canopy') hole(ix, iy, 110, .9); else if (p.t === 'mast') hole(ix, iy - 200, 16, .9); else if (p.t === 'lights') hole(ix, iy - 30, 64, .8); }); /* block party string lights light up the night */
-    SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q) => hole(q[0], q[1], 34, .55)); }); trimSprites();
-    traffic.forEach((c) => { const off = laneOff(c), [ix, iy] = iso(c.x + off[0], c.y + off[1]), f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir]; hole(ix + f[0] * 34, iy + f[1] * 34, 56, .7); });
+    SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q) => hole(q[0], q[1], 34, .55)); });
+    traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1], f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir]; hole(ix + f[0] * 34, iy + f[1] * 34, 56, .7); });
     { const [ix, iy] = iso(P.x, P.y); hole(ix, iy - 10, (P.inCar || P.boat ? 120 : 96) * BUFF.light * (1 + gp('light') / 100), .8); }
-    Object.keys(others).forEach((k) => { const o = others[k]; if (o.nearRank > 24) return; const [ix, iy] = iso(o.rx, o.ry); hole(ix, iy - 10, 70, .6); });
+    eachOther((k, o) => { if (o.nearRank > 24) return; const [ix, iy] = iso(o.rx, o.ry); hole(ix, iy - 10, 70, .6); });
     const marks = markerPoints(); marks.forEach((m) => hole(m[0], m[1], 50, .7));
     FX.events.forEach((e) => { const [ix, iy] = iso(e.x, e.y); hole(ix, iy - 10, 70, .7); });
     ctx.drawImage(lc, 0, 0, cv.width, cv.height);
@@ -810,12 +814,12 @@ function render(now) { const pr0 = PROBE ? performance.now() : 0; RNOW = now; LB
     // lit windows and signs spill a little warm light; cars show headlights and taillights
     SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q, k) => { if (k % 2 === 0) glow(q[0], q[1], 16, 'rgba(255,214,140,.10)'); }); });
     if (dk.a > .3) { const beam = (sx, sy, dir) => { const X = (v) => cv.width / 2 + (v - cam.x) * z, Yy = (v) => cv.height / 2 + (v - cam.y) * z, m = 140 * z; if (X(sx) < -m || X(sx) > cv.width + m || Yy(sy) < -m || Yy(sy) > cv.height + m) return; /* headlights of cars off screen aren't built (was a gradient for every car, every night frame) */ const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][dir & 3], x0 = sx + f[0] * 14, y0 = sy + f[1] * 14 - 4, x1 = sx + f[0] * 120, y1 = sy + f[1] * 120, nx = -f[1] * 34, ny = f[0] * 34; const bg = ctx.createLinearGradient(X(x0), Yy(y0), X(x1), Yy(y1)); bg.addColorStop(0, 'rgba(255,245,215,.22)'); bg.addColorStop(1, 'rgba(255,245,215,0)'); ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(X(x0 - nx * .15), Yy(y0 - ny * .15)); ctx.lineTo(X(x1 - nx), Yy(y1 - ny)); ctx.lineTo(X(x1 + nx), Yy(y1 + ny)); ctx.lineTo(X(x0 + nx * .15), Yy(y0 + ny * .15)); ctx.closePath(); ctx.fill(); }; /* the beam is painted once per direction and stamped (it was a new gradient and path for every car, every night frame) */
-      traffic.forEach((c) => { const off = laneOff(c), [ix, iy] = iso(c.x + off[0], c.y + off[1]); beam(ix, iy, c.dir); }); if (P.inCar && !inside) { const [ix, iy] = iso(P.x, P.y); beam(ix, iy, P.dir || 0); } }
-    if (dk.a > .3) traffic.forEach((c) => { const off = laneOff(c), [ix, iy] = iso(c.x + off[0], c.y + off[1]), f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir]; glow(ix + f[0] * 22, iy + f[1] * 22 - 6, 26, 'rgba(255,245,210,.20)'); glow(ix - f[0] * 14, iy - f[1] * 14 - 6, 9, 'rgba(255,40,30,.45)'); });
+      traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1]; beam(ix, iy, c.dir); }); if (P.inCar && !inside) { const [ix, iy] = iso(P.x, P.y); beam(ix, iy, P.dir || 0); } }
+    if (dk.a > .3) traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1], f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir]; glow(ix + f[0] * 22, iy + f[1] * 22 - 6, 26, 'rgba(255,245,210,.20)'); glow(ix - f[0] * 14, iy - f[1] * 14 - 6, 9, 'rgba(255,40,30,.45)'); });
     ambienceGlow(glow, now);
     const bar = (x, y, on) => { const ph = Math.floor(now / 180) % 2; glow(x, y - 22, 46, on ? (ph ? 'rgba(255,40,40,.45)' : 'rgba(40,90,255,.45)') : 'rgba(0,0,0,0)'); };
     if ((P.inCar || P.boat) && call && call.accepted) { const [ix, iy] = iso(P.x, P.y); bar(ix, iy, true); }
-    Object.keys(others).forEach((k) => { const o = others[k]; if (o.v && o.st === 'call') { const [ix, iy] = iso(o.rx, o.ry); bar(ix, iy, true); } });
+    eachOther((k, o) => { if (o.v && o.st === 'call') { const [ix, iy] = iso(o.rx, o.ry); bar(ix, iy, true); } });
     if (glowN) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(glc, 0, 0, cv.width, cv.height); }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -836,7 +840,7 @@ function renderTop(now, z, tx, ty) {
   if (call) { const [sx, sy] = iso(call.x, call.y); ring(sx, sy, call.prio === 1 ? '#ff3b4e' : '#c9d2dc', now); bubble(sx, sy - 40, '📻', call.prio === 1 ? '#ff4d4d' : '#f5b800', now); label(sx, sy - 66, call.title, '#ffffff'); }
   infos.forEach((i) => { const [sx, sy] = iso(i.x, i.y); bubble(sx, sy - 30, '📖', i.cool > 0 ? '#6b7280' : '#8b5cf6', now); });
   observes.forEach((o) => { if (!o.seen) return; const [sx, sy] = iso(o.x, o.y); ring(sx, sy, '#a855f7', now); bubble(sx, sy - 30, '!', '#a855f7', now); }); sweepDraw(now);
-  Object.keys(others).forEach((k) => { const o = others[k]; if (o.b && o.b.t && N0() - o.b.t < 180000) { const [sx, sy] = iso(o.b.x, o.b.y); ring(sx, sy, '#3b82f6', now); bubble(sx, sy - 40, '🚓', '#3b82f6', now); label(sx, sy - 66, 'Backup: ' + o.c, '#9cc3ff'); } });
+  eachOther((k, o) => { if (o.b && o.b.t && N0() - o.b.t < 180000) { const [sx, sy] = iso(o.b.x, o.b.y); ring(sx, sy, '#3b82f6', now); bubble(sx, sy - 40, '🚓', '#3b82f6', now); label(sx, sy - 66, 'Backup: ' + o.c, '#9cc3ff'); } });
   // a heart rises from someone who trusts you more: drawn last, over every marker
   if (HEARTS.length && !CUT) { const t0 = performance.now(); ctx.save(); ctx.setTransform(z, 0, 0, z, cv.width / 2 - cam.x * z, cv.height / 2 - cam.y * z); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let i = HEARTS.length - 1; i >= 0; i--) { const h = HEARTS[i], k = Math.max(0, (t0 - h.t) / 1800); if (k >= 1) { HEARTS.splice(i, 1); continue; } const [sx, sy0] = iso(h.x, h.y), e = 1 - Math.pow(1 - k, 3), sy = sy0 - 78 - e * 40, pop = k < .12 ? .5 + k / .12 * .7 : 1.2 - Math.min(.2, (k - .12) * .6);
@@ -1268,7 +1272,7 @@ function carAhead(c) { const f = FW[c.dir] || FW[0]; for (const o of traffic) { 
   if (along > .2 && along < 1.25 && side < .6 && (o.dir === c.dir || Math.floor(o.x) % 11 <= 1 && Math.floor(o.y) % 11 <= 1)) return true; } return false; }
 function laneOff(c) { const k = .05 + (c.yieldK || 0) * .3; return [[0, k], [-k, 0], [0, -k], [k, 0]][c.dir] || [0, 0]; }
 let TRF = 0;
-function markerPoints() { const m = []; if (call) m.push(iso(call.x, call.y)); infos.forEach((i) => m.push(iso(i.x, i.y))); observes.forEach((o) => o.seen && m.push(iso(o.x, o.y))); citizens.forEach((c) => m.push(iso(c.x, c.y))); return m; }
+const MKP = []; function markerPoints() { const m = MKP; m.length = 0; /* one list, refilled each night frame */ if (call) m.push(iso(call.x, call.y)); infos.forEach((i) => m.push(iso(i.x, i.y))); observes.forEach((o) => o.seen && m.push(iso(o.x, o.y))); citizens.forEach((c) => m.push(iso(c.x, c.y))); return m; }
 function ring(sx, sy, col, now) { const k = (now % 1400) / 1400; ctx.strokeStyle = col; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx, sy, 12 + k * 26, (12 + k * 26) / 2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
 // map bubbles ("!", a radio, a heart) are drawn once per icon and color into a small sprite at the on-screen resolution,
 // then stamped with their bob each frame, like labels: same look, no per-frame circle, tail and icon text
@@ -1316,7 +1320,7 @@ function mapMarks() { const out = [], add = (k, x, y, label, c, heard) => { if (
   if (call) add('call', call.x, call.y, (call.prio === 1 ? 'Priority 1 · ' : '') + call.title + (call.where ? ' · ' + call.where : ''), call.prio === 1 ? '#ff3b4e' : '#c9d2dc', true); /* dispatch told you */
   { const t = stepTarget(), st = chStep(); if (t && !t.exit) add('step', t.x, t.y, (st && st.goal) || 'Your next step', null, true); } /* your quest told you */
   citizens.forEach((c) => add('ask', c.x, c.y, 'Someone with a question')); infos.forEach((i) => add('info', i.x, i.y, i.title || i.name || 'Something to read'));
-  Object.keys(others).forEach((k) => { const o = others[k]; add(S.squad && o.g === S.squad.code ? 'squad' : 'cadet', o.rx, o.ry, o.c || o.n || 'Another cadet', null, true); }); /* on the radio */
+  eachOther((k, o) => { add(S.squad && o.g === S.squad.code ? 'squad' : 'cadet', o.rx, o.ry, o.c || o.n || 'Another cadet', null, true); }); /* on the radio */
   if (!inside) PINS.marks().forEach((m) => out.push(m)); /* your own pins: always yours to see */
   if (!inside) { SIDE.forEach((q) => { if (!sideAvail(q)) return; const r = giverPos(q); if (r) add('side', r.x, r.y, q.title || 'Side case'); });
     (S.myNotes || []).forEach((m) => { if (m.d === W.did && m.x != null) add('note', m.x, m.y, 'Your note: ' + (SH.NOTES[m.n] || '') + (m.by ? ' (helpful to ' + m.by + ')' : ''), null, true); }); /* your notes on the map (rec 8) */
@@ -1604,13 +1608,13 @@ function regO(r) { const lk = r.n.look || {}, cv = costumeOf(r.n.id); if (r._cv 
   o.face = r.face; o.ph = r.ph; if (r._kph !== r.ph) { r._kph = r.ph; r._key = 'rg' + r.n.id + '|' + Math.round((r.ph || 0) * 100) + (r._cv || ''); } return o; }
 const regsWarm = () => regs.forEach((r) => { if (!r.n.cat) { const o = regO(r); o.wave = false; o.gest = ''; folkWarm(o, r._key); if (FOLK[r.n.id]) { o.gest = gestOf(r.n.id); folkWarm(o, r._key); o.gest = ''; } } }); // their idle gesture too, in the worker
 function regsDraw(list, vis, now) {
-  regs.forEach((r) => { if (r.car) { const c = r.car, [cx, cy] = iso(c.x, c.y); if (vis(cx, cy)) list.push({ d: c.x + c.y, f: () => car(ctx, cx, cy, c.dir, '#8b9099', false, now, NIGHT, 1) }); }
-    const [sx, sy] = iso(r.x, r.y); if (!vis(sx, sy)) return; const near = Math.hypot(r.x - P.x, r.y - P.y);
-    list.push({ d: r.x + r.y, f: () => {
+  regs.forEach((r) => { if (r.car) { const c = r.car, cq = iso(c.x, c.y); if (vis(cq[0], cq[1])) { c._sx = cq[0]; c._sy = cq[1]; const ci = c._rit || (c._rit = { d: 0, f: () => car(ctx, c._sx, c._sy, c.dir, '#8b9099', false, RNOW, NIGHT, 1) }); ci.d = c.x + c.y; list.push(ci); } }
+    const rq = iso(r.x, r.y); if (!vis(rq[0], rq[1])) return; r._sx = rq[0]; r._sy = rq[1]; r._near = Math.hypot(r.x - P.x, r.y - P.y);
+    const it = r._rit || (r._rit = { d: 0, f: () => { const sx = r._sx, sy = r._sy, near = r._near, now = RNOW; /* one reused draw item per regular (was a new object and closure each frame) */
       if (r.n.cat) cat(sx, sy, now); else { const wv = (r.waveT || 0) > performance.now(), o = regO(r); o.wave = wv; o.gest = !wv && FOLK[r.n.id] && gestOn(now, r.ph) ? gestOf(r.n.id) : ''; if (wv && !PIXELFOLK) person(ctx, sx, sy, o, now); else personFast(ctx, sx, sy, o, now, r._key); }
       if (near < 5.5) label(sx, sy - (r.n.cat ? 26 : PIXELFOLK ? 36 : 48), r.n.icon + ' ' + r.n.name, '#fde68a');
       if (!talkedNow[r.n.id] && near < 10) bubble(sx, sy - (r.n.cat ? 42 : PIXELFOLK ? 52 : 66), '💬', '#fde68a', now);
-    } });
+    } }); it.d = r.x + r.y; list.push(it);
   });
 }
 const hearts = (f) => '<span class="hearts">' + [1, 2, 3, 4, 5, 6].map((k) => '<i class="' + (k <= f ? 'on' : '') + '">★</i>').join('') + '</span>';
@@ -1622,7 +1626,7 @@ function doorsNear(r) { const G = W._dg || (W._dg = (() => { const m = new Map()
   const x0 = (P.x - r) >> 3, x1 = (P.x + r) >> 3, y0 = (P.y - r) >> 3, y1 = (P.y + r) >> 3; for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const a = G.get(cx * 1024 + cy); if (a) for (let i = 0; i < a.length; i++) out.push(a[i]); } return out; }
 function doorMarks(list, vis, now) {
   if (P.inCar || P.boat) return;
-  doorsNear(13).forEach((l) => { const [dx, dy] = doorSpot(l); if (Math.hypot(dx - P.x, dy - P.y) > 7) return; const [sx, sy] = iso(dx, dy); if (!vis(sx, sy)) return; list.push({ d: dx + dy + 2, f: () => { const k = (Math.sin(now / 300) + 1) / 2; ctx.fillStyle = 'rgba(245,184,0,' + (.25 + k * .25) + ')'; ctx.beginPath(); ctx.ellipse(sx, sy, 16, 8, 0, 0, Math.PI * 2); ctx.fill(); bubble(sx, sy - 26, '🚪', '#f5b800', now); } }); });
+  doorsNear(13).forEach((l) => { const ds = doorSpot(l), dx = ds[0], dy = ds[1]; if (Math.hypot(dx - P.x, dy - P.y) > 7) return; const q = l._dq || (l._dq = iso(dx, dy)); if (!vis(q[0], q[1])) return; list.push(l._dit || (l._dit = { d: dx + dy + 2, f: () => { const now = RNOW, k = (Math.sin(now / 300) + 1) / 2, a0 = ctx.globalAlpha; ctx.fillStyle = '#f5b800'; ctx.globalAlpha = a0 * (.25 + k * .25); ctx.beginPath(); ctx.ellipse(q[0], q[1], 16, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = a0; bubble(q[0], q[1] - 26, '🚪', '#f5b800', now); } })); }); /* a door's spot and draw item are made once; the pulse is an alpha, not a new color string every frame */
 }
 // shops with hours (rec 92): businesses close at night; a locked door says when it opens. Anything a call, a story
 // step or a side case needs stays open, and police, fire, medical, the diner, the motel and gas never close.
@@ -2650,7 +2654,7 @@ function vfxGround(now, vis) { // under the objects: puddles in the rain, sparkl
 function sirenWash(now) { // emergency lights wash over the street, day and night
   if (inside) return; const ph = Math.floor(now / 160) % 2, night = NIGHT, src = [];
   if ((P.inCar || P.boat) && call && call.accepted) src.push([P.x, P.y]);
-  Object.keys(others).forEach((k) => { const o = others[k]; if (o.v && o.st === 'call') src.push([o.rx, o.ry]); });
+  eachOther((k, o) => { if (o.v && o.st === 'call') src.push([o.rx, o.ry]); });
   if (!src.length) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
   src.forEach(([x, y]) => { const [sx, sy] = iso(x, y); [[-1, ph ? '255,40,40' : '40,90,255'], [1, ph ? '40,90,255' : '255,40,40']].forEach(([d, c]) => { const gx = sx + d * 26, gy = sy + 4, gg = ctx.createRadialGradient(gx, gy, 2, gx, gy, 90); gg.addColorStop(0, 'rgba(' + c + ',' + (night ? .45 : .2) + ')'); gg.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(gx, gy, 90, 46, 0, 0, Math.PI * 2); ctx.fill(); }); });
   ctx.restore();
@@ -2663,12 +2667,12 @@ function ambienceWorld(now) { // drawn in world space, after objects, before lig
     ctx.restore();
   }
   if (!inside) { const z = cam.z * dpr, hw = cv.width / 2 / z + 60, hh = cv.height / 2 / z + 80; AMB.holes.forEach((h, k) => { if (k % 2) return; const q = h._iso || (h._iso = iso(h[0], h[1])), sx = q[0], sy = q[1]; if (sx < cam.x - hw || sx > cam.x + hw || sy < cam.y - hh || sy > cam.y + hh) return;
-    if (k % 2 === 0) for (let i = 0; i < 4; i++) { const a = ((now / 2600 + i / 4 + k * .17) % 1), r = 5 + a * 12; ctx.fillStyle = 'rgba(230,236,245,' + (.22 * (1 - a)) + ')'; ctx.beginPath(); ctx.arc(sx + Math.sin(a * 6 + i) * 6, sy - a * 46, r, 0, Math.PI * 2); ctx.fill(); } }); }
+    const a0 = ctx.globalAlpha; ctx.fillStyle = '#e6ecf5'; for (let i = 0; i < 4; i++) { const a = ((now / 2600 + i / 4 + k * .17) % 1), r = 5 + a * 12; ctx.globalAlpha = a0 * .22 * (1 - a); ctx.beginPath(); ctx.arc(sx + Math.sin(a * 6 + i) * 6, sy - a * 46, r, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = a0; }); } /* the steam fades by alpha: no new color string per puff per frame */
 }
 function ambienceGlow(glow, now) { // additive pass at night
   const h = hourNow(), night = h >= 19.5 || h < 5.5;
   if (night && !inside) AMB.grass.forEach(([x, y, ph]) => { const t = now / 1000 + ph, fx = x + Math.sin(t * .7) * .6, fy = y + Math.cos(t * .5) * .6, [ix, iy] = iso(fx, fy), on = (Math.sin(t * 2.3) + 1) / 2; if (on > .45) glow(ix, iy - 14 - Math.sin(t) * 6, 6 + on * 4, 'rgba(210,255,120,' + (.35 * on) + ')'); });
-  if (FX.rain && !inside) lightProps().forEach((p) => { if (p.t !== 'lamp' || !p.on) return; const q = isoC(p), ix = q[0], iy = q[1]; glow(ix + 10, iy + 10, 22, 'rgba(255,214,150,.22)'); glow(ix + 10, iy + 26, 14, 'rgba(255,214,150,.14)'); });
+  if (FX.rain && !inside) VL.forEach((p) => { if (p.t !== 'lamp' || !p.on) return; /* the lights on screen this frame (VL), not every lamp in the district */ const q = isoC(p), ix = q[0], iy = q[1]; glow(ix + 10, iy + 10, 22, 'rgba(255,214,150,.22)'); glow(ix + 10, iy + 26, 14, 'rgba(255,214,150,.14)'); });
 }
 // the grade and the sun bloom are smooth gradients that only change with the hour band, so they are painted once at
 // half resolution and stamped onto each frame (the same look, without re-rasterising two gradients every frame)
@@ -2690,26 +2694,33 @@ function grade(dk) { // screen-space color grade by time of day
   const dd = inside || !W ? -1 : W.did, DG = DLIGHT[dd] || DLIGHT[-1];
   const gl = gradeLayer('g' + band + '|' + dd + ultra + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, DG[band][0]); gr.addColorStop(1, DG[band][1]);
     if (!ultra) g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); });
+  const night = h >= 19.5 || h < 5.5, day = h >= 8 && h < 17, gk = h >= 15.5 && h < 18.5 ? (h < 17.25 ? (h - 15.5) / 1.75 : 1 - (h - 17.25) / 1.25) : 0, vk = (night ? .42 : h >= 17.5 && h < 19.5 ? .3 : .17) + (FX.storm ? .1 : 0);
+  // dawn and early evening: nothing is blended between the grade and the vignette, and both are plain layers laid over the
+  // frame, so they are painted into one layer and laid down once (one full-screen pass instead of two, the same picture)
+  if (!ultra && !inside && !night && !day && gk <= .02) { ctx.drawImage(gradeLayer('gv' + band + '|' + dd + '|' + vk + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, DG[band][0]); gr.addColorStop(1, DG[band][1]); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); g.globalAlpha = vk; vigPaint(g, W0, H0); g.globalAlpha = 1; }), 0, 0, W0, H0); return; }
   if (ultra) ctx.globalCompositeOperation = 'soft-light'; ctx.drawImage(gl, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
   if (inside) return;
-  const night = h >= 19.5 || h < 5.5, day = h >= 8 && h < 17;
   if (night) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.28)'; ctx.fillRect(0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; }
   else if (day) { // the sun sits up and to the left; a soft warm bloom from that corner
-    const bl = gradeLayer('b' + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => { const sg = g.createRadialGradient(W0 * .1, -H0 * .1, 0, W0 * .1, -H0 * .1, Math.max(W0, H0) * .9);
-      sg.addColorStop(0, 'rgba(255,236,190,' + (FX.rain ? .04 : .14) + ')'); sg.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); });
+    const bloomPaint = (g) => { const sg = g.createRadialGradient(W0 * .1, -H0 * .1, 0, W0 * .1, -H0 * .1, Math.max(W0, H0) * .9); sg.addColorStop(0, 'rgba(255,236,190,' + (FX.rain ? .04 : .14) + ')'); sg.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); };
+    if (gk > .02) { // late afternoon: the bloom and the golden hour are both screened on, and screen over screen is one screen of the two together, so they go down as one layer (one pass, the same picture)
+      const gq = Math.round(Math.min(1, gk) * 64) / 64, gd = DNIGHT[W.did] || DNIGHT[0], key = 'bg' + (FX.rain ? 1 : 0) + gd.dusk + gq + W0 + 'x' + H0; if (!BGL || BGL.k !== key) { const c = BGL && BGL.c && BGL.c.width === Math.ceil(W0 / 2) && BGL.c.height === Math.ceil(H0 / 2) ? BGL.c : document.createElement('canvas'); c.width = Math.ceil(W0 / 2); c.height = Math.ceil(H0 / 2); const g = c.getContext('2d'); g.setTransform(.5, 0, 0, .5, 0, 0); bloomPaint(g); g.globalCompositeOperation = 'screen'; g.globalAlpha = gq; goldPaint(g, W0, H0, gd); BGL = { k: key, c }; }
+      ctx.globalCompositeOperation = 'screen'; ctx.drawImage(BGL.c, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; vigDraw(vk, W0, H0); return; }
+    const bl = gradeLayer('b' + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, bloomPaint);
     ctx.globalCompositeOperation = 'screen'; ctx.drawImage(bl, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
   }
   // golden hour: the sun drops to the left edge and lays a low amber glow across the city (it was a flat afternoon right
   // up to dark). Painted once per screen size and faded in with the hour, so it costs one copy.
-  const gk = h >= 15.5 && h < 18.5 ? (h < 17.25 ? (h - 15.5) / 1.75 : 1 - (h - 17.25) / 1.25) : 0;
-  if (gk > .02) { const gd = DNIGHT[W.did] || DNIGHT[0], gl2 = gradeLayer('gh' + gd.dusk + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => { const R = Math.max(W0, H0), sg = g.createRadialGradient(-W0 * .08, H0 * .3, 0, -W0 * .08, H0 * .3, R * 1.05);
-      sg.addColorStop(0, 'rgba(' + gd.dusk + ',' + (FX.rain ? .08 : .28) + ')'); sg.addColorStop(.45, 'rgba(' + gd.dusk + ',' + (FX.rain ? .04 : .12) + ')'); sg.addColorStop(1, 'rgba(' + gd.dusk + ',0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); });
+  if (gk > .02) { const gd = DNIGHT[W.did] || DNIGHT[0], gl2 = gradeLayer('gh' + gd.dusk + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => goldPaint(g, W0, H0, gd));
     ctx.globalAlpha = Math.min(1, gk); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(gl2, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   // a lens vignette, as on the title cards: the eye settles in the middle of the frame where the player is. Deeper at
   // night and in storms; one cached layer stamped at the hour's strength.
-  const vk = (night ? .42 : h >= 17.5 && h < 19.5 ? .3 : .17) + (FX.storm ? .1 : 0);
-  ctx.globalAlpha = vk; ctx.drawImage(gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => { const R = Math.hypot(W0, H0) / 2, vg = g.createRadialGradient(W0 / 2, H0 * .54, R * .42, W0 / 2, H0 * .54, R); vg.addColorStop(0, 'rgba(6,9,22,0)'); vg.addColorStop(.6, 'rgba(6,9,22,.45)'); vg.addColorStop(1, 'rgba(6,9,22,1)'); g.fillStyle = vg; g.fillRect(0, 0, W0, H0); }), 0, 0, W0, H0); ctx.globalAlpha = 1;
+  vigDraw(vk, W0, H0);
 }
+let BGL = null; // the merged bloom and golden-hour layer (one at a time: it changes as the hour turns)
+function goldPaint(g, W0, H0, gd) { const R = Math.max(W0, H0), sg = g.createRadialGradient(-W0 * .08, H0 * .3, 0, -W0 * .08, H0 * .3, R * 1.05); sg.addColorStop(0, 'rgba(' + gd.dusk + ',' + (FX.rain ? .08 : .28) + ')'); sg.addColorStop(.45, 'rgba(' + gd.dusk + ',' + (FX.rain ? .04 : .12) + ')'); sg.addColorStop(1, 'rgba(' + gd.dusk + ',0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); }
+function vigPaint(g, W0, H0) { const R = Math.hypot(W0, H0) / 2, vg = g.createRadialGradient(W0 / 2, H0 * .54, R * .42, W0 / 2, H0 * .54, R); vg.addColorStop(0, 'rgba(6,9,22,0)'); vg.addColorStop(.6, 'rgba(6,9,22,.45)'); vg.addColorStop(1, 'rgba(6,9,22,1)'); g.fillStyle = vg; g.fillRect(0, 0, W0, H0); }
+function vigDraw(vk, W0, H0) { ctx.globalAlpha = vk; ctx.drawImage(gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => vigPaint(g, W0, H0)), 0, 0, W0, H0); ctx.globalAlpha = 1; }
 
 // ---------- title screen: the city at night behind the logo, then the start screen ----------
 let attT = 0;
@@ -2892,7 +2903,7 @@ function lookFor(d, skin, off) { const st = { me: true, sex: d.sex, hst: d.hst, 
   if (off) return Object.assign(st, { ph: 7, shirt: d.off.shirt, pants: d.off.pants, top: d.off.top, shorts: !!d.off.shorts, acc: 'none', skin, shoes: d.off.top === 'tank' ? '#f1f1f1' : '#2b2b2b' }); const was = S.offDuty; S.offDuty = false; const kit = kitWith(myKit(), myLooks()); S.offDuty = was; return Object.assign(st, { kit, skin }); }
 function meLook(now) { if (MELOOK && now - MELOOKT < 250 && now >= MELOOKT) return MELOOK; MELOOKT = now; const b = meBase(), rk = S.cfg.rankShow && !S.offDuty ? rankLvl() : 0; /* rank on the sleeve only if you want it (Settings) */ return (MELOOK = { b, kt: b.kit, sk: b.skin, rk, kk: 'me|' + JSON.stringify(b) + '|r' + rk }); }
 const RANK_XP = [0, 200, 600, 1200, 2000, 3000, 4200, 5600, 7200, 9000];
-function rankLvl() { return RANK_XP.filter((t) => (S.xp || 0) >= t).length - 1; }
+let RKX = -1, RKV = 0; function rankLvl() { const x = S.xp || 0; if (x !== RKX) { RKX = x; RKV = RANK_XP.filter((t) => x >= t).length - 1; } return RKV; } /* worked out when the XP changes, not every frame */
 let MYCAR = null, MYCARK = null; // one object per ride, so the vehicle sprite cache keeps hitting
 function myCruiser() { const r = LIFE.ride(U().ride), rk = !!S.cfg.rankShow && rankLvl() >= 4; if (MYCARK !== r || MYCAR.rk !== rk) { MYCARK = r; MYCAR = Object.assign({}, r, rk ? { stripe: '#d4a017', roofBar: '#e3b341' } : {}); Object.defineProperty(MYCAR, 'rk', { value: rk }); } return MYCAR; } // the gold stripe and roof bar come with Squad Leader 1 (rank 4)
 // the people you ride with notice: once after each promotion, your partner's first line is about it
@@ -3795,7 +3806,7 @@ async function squadLeave(quiet) {
   if (sq && sq.i.l === myUid) { const rest = Object.keys(sq.m).filter((u) => u !== myUid); if (rest.length) { try { await net.sqLead(code, rest[0]); } catch (e) {} } }
   try { await net.sqLeave(code); } catch (e) {} squadDrop(); if (!quiet) toast('You left the squad.');
 }
-function nearSquad() { if (!S.squad) return 0; let n = 0; Object.keys(others).forEach((k) => { const o = others[k]; if (o.g === S.squad.code && Math.hypot(o.rx - P.x, o.ry - P.y) < 16) n++; }); return n; }
+function nearSquad() { if (!S.squad) return 0; let n = 0; eachOther((k, o) => { if (o.g === S.squad.code && Math.hypot(o.rx - P.x, o.ry - P.y) < 16) n++; }); return n; }
 function squadMult() { return nearSquad() ? 1 + .1 + gp('rpSquad') / 100 : 1; }
 function squadTick(dt) {
   if (!S.squad || !net) { const sq = $('sqChip'); if (sq && !sq.hidden) sq.hidden = true; return; } COMMS.sqT -= dt; if (COMMS.sqT <= 0) { COMMS.sqT = 25; net.sqBeat(S.squad.code, meInfo()); }
@@ -4185,7 +4196,7 @@ function onPlayers(all, uid) {
 }
 let DRAWN_OTHERS = 0, rankT = 0;
 function rankOthers(dt) { rankT -= dt; if (rankT > 0) return; rankT = .5; const ks = Object.keys(others); DRAWN_OTHERS = ks.length; ks.map((k) => [k, Math.hypot(others[k].rx - P.x, others[k].ry - P.y)]).sort((a, b) => a[1] - b[1]).forEach(([k], i) => { others[k].nearRank = i; }); }
-function smoothOthers(dt) { rankOthers(dt); OCOUNT = Object.keys(others).length; Object.keys(others).forEach((k) => { const o = others[k]; if (o.tx == null) return; const dx = o.tx - o.rx, dy = o.ty - o.ry, dd = Math.hypot(dx, dy); o.moving = dd > .05; if (o.moving) { if (Math.abs(dx - dy) > .02) o.face = dx - dy > 0 ? 1 : -1; o.back = dx + dy < -.02; } const kk = Math.min(1, dt * 5); o.stride = (o.stride || 0) + dd * kk; o.rx += dx * kk; o.ry += dy * kk; }); }
+function smoothOthers(dt) { rankOthers(dt); OCOUNT = Object.keys(others).length; eachOther((k, o) => { if (o.tx == null) return; const dx = o.tx - o.rx, dy = o.ty - o.ry, dd = Math.hypot(dx, dy); o.moving = dd > .05; if (o.moving) { if (Math.abs(dx - dy) > .02) o.face = dx - dy > 0 ? 1 : -1; o.back = dx + dy < -.02; } const kk = Math.min(1, dt * 5); o.stride = (o.stride || 0) + dd * kk; o.rx += dx * kk; o.ry += dy * kk; }); }
 
 // ---------- unit picker ----------
 // the career board: switch between the units you've earned, see the road to the rest, and your file (units.js, conduct.js)
