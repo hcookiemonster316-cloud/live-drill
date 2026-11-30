@@ -9,12 +9,12 @@ const { chromium } = require('playwright');
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 20000 });
   const shot = async (n, t) => { await a.waitForTimeout(t); await a.screenshot({ path: n }); };
   // the opening of chapter one: district, title, the place, the first line
-  const first = await a.evaluate(async () => { const { CHAPTERS } = await import('./story.js'), pc = window.__pc, c = CHAPTERS[0], st = c.steps[0]; window.__r = null; pc.SC.part(c, 0, st, (said) => { window.__r = { said }; }); const l = pc.SC.firstLine(st); return l && l[1]; });
+  const first = await a.evaluate(async () => { const { CHAPTERS } = await import('./story.js'), pc = window.__pc, c = CHAPTERS[0], st = c.steps[0]; window.__r = null; window.__ttl = ''; new MutationObserver(() => { const t = document.querySelector('.scTitle.in b'); if (t && t.textContent) window.__ttl = t.textContent; }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); /* the title is caught the moment it shows, however slow the screenshots before it are */ pc.SC.part(c, 0, st, (said) => { window.__r = { said }; }); const l = pc.SC.firstLine(st); return l && l[1]; });
   await a.waitForSelector('.brief.sc', { timeout: 3000 }).catch(() => fail.push('no opening scene'));
   await shot('w_story_sky.png', 2400);
-  await a.waitForFunction(() => document.querySelector('.scTitle.in b') && document.querySelector('.scTitle.in b').textContent.length > 0, null, { timeout: 9000 }).catch(() => fail.push('no chapter title'));
+  await a.waitForFunction(() => window.__ttl, null, { timeout: 16000 }) /* a cold open (LATER, a line, EARLIER THAT DAY) can come before the title */.catch(() => fail.push('no chapter title'));
   await shot('w_story_title.png', 900);
-  const title = await a.evaluate(() => document.querySelector('.scTitle b').textContent); if (title !== 'First Watch') fail.push('title reads ' + title);
+  const title = await a.evaluate(() => window.__ttl || document.querySelector('.scTitle b').textContent); if (title !== 'First Watch') fail.push('title reads ' + title);
   await a.waitForSelector('.scCard.in', { timeout: 16000 }).catch(() => fail.push('no place card')); await shot('w_story_place.png', 1600);
   const covered = await a.evaluate(() => window.__pc.SC.on);
   if (first) { await a.waitForFunction((t) => document.querySelector('.sc .bfCap p') && document.querySelector('.sc .bfCap p').textContent.length > Math.min(30, t.length - 1), first, { timeout: 12000 }).catch(() => fail.push('the first line never types'));
