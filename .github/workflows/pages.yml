@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Font tools (WOFF2 fonts in the build)
+        run: pip install --quiet fonttools brotli || true
       - name: Build the minified site
         run: tools/build-site.sh _site
       - name: Install Playwright and Chromium

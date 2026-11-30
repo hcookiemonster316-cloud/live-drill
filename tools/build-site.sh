@@ -36,6 +36,27 @@ s = re.sub(r'(<style[^>]*>)(.*?)(</style>)', css, s, flags=re.S)
 s = re.sub(r'<!--(?!\[if).*?-->', '', s, flags=re.S)
 open(p, 'w', encoding='utf-8').write(s)
 PY
+# rec 41: the game's own fonts also as WOFF2 (Brotli inside, about a quarter smaller than WOFF). The page asks for
+# WOFF2 first and keeps WOFF as the fallback. Needs fontTools with brotli; without them the fonts stay WOFF only.
+python3 - "$OUT/academy" <<'PY' || true
+import os, re, sys
+root = sys.argv[1]
+try:
+    from fontTools.ttLib import TTFont; import brotli  # noqa: F401
+except Exception as e:
+    print('fonts: WOFF only (' + type(e).__name__ + ')'); sys.exit(0)
+done = []
+for f in sorted(os.listdir(os.path.join(root, 'fonts'))):
+    if not f.endswith('.woff'): continue
+    t = TTFont(os.path.join(root, 'fonts', f)); t.flavor = 'woff2'; t.save(os.path.join(root, 'fonts', f + '2')); done.append(f)
+p = os.path.join(root, 'index.html'); s = open(p, encoding='utf-8').read()
+for f in done:
+    s = s.replace('href="fonts/%s" as="font" type="font/woff"' % f, 'href="fonts/%s2" as="font" type="font/woff2"' % f)
+    s = re.sub(r"url\((['\"]?)fonts/%s\1\) format\((['\"])woff\2\)" % re.escape(f), "url(fonts/%s2) format('woff2'),url(fonts/%s) format('woff')" % (f, f), s)
+open(p, 'w', encoding='utf-8').write(s)
+a = sum(os.path.getsize(os.path.join(root, 'fonts', f)) for f in done); b = sum(os.path.getsize(os.path.join(root, 'fonts', f + '2')) for f in done)
+print('fonts: %d as WOFF2, %d KB -> %d KB' % (len(done), a // 1024, b // 1024))
+PY
 echo "page $((hb / 1024)) KB -> $(( $(wc -c < "$OUT/academy/index.html") / 1024 )) KB"
 # a syntax check of every built module, the same one used before every push
 for f in "${mods[@]}"; do node --input-type=module --check < "$f" || { echo "build broke $f"; exit 1; }; done

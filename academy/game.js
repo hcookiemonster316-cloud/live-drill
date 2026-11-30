@@ -4842,4 +4842,7 @@ window.__booted = true; { const bf = document.getElementById('bootFail'); if (bf
 // both, and an older page reloads once with a version tag the service worker always fetches fresh
 { const PC_BUILD = '__BUILD__', pg = document.querySelector('meta[name="pc-build"]'), pb = pg && pg.content;
   if (PC_BUILD.indexOf('__') < 0 && pb !== PC_BUILD) { let tried = ''; try { tried = sessionStorage.getItem('pcReload'); } catch (e) {} if (tried !== PC_BUILD) { try { sessionStorage.setItem('pcReload', PC_BUILD); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', PC_BUILD); location.replace(u.href); } } }
-if ('serviceWorker' in navigator && !/[?&](mock|skiptitle)\b/.test(location.search) && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && !/[?&](mock|skiptitle)\b/.test(location.search) && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {});
+  // rec 17: ask the browser to keep the saved game files when space runs low. Chrome, Edge and Safari decide quietly;
+  // Firefox would show a prompt, so it is not asked there
+  const st = navigator.storage; if (st && st.persist && !('mozInnerScreenX' in window)) st.persisted().then((p) => p || st.persist()).catch(() => {}); });
