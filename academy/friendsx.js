@@ -87,7 +87,7 @@ export const ARCX = {
     { pre: [['narr', 'The old pier, dawn. Gus has three rods out, a thermos, and a tackle box older than your parents. He doesn\'t look up when you sit down.'], ['gus', 'Quiet. He can hear you. Sixty-five years he\'s heard everybody.']],
       add: [['narr', 'His wife\'s name, ELAINE, is scratched into the tackle box lid. Under it, smaller: "Gus, let him go."'], ['gus', 'She thought it was silly. Then one summer she came out every morning just to watch me lose. Best summer of my life.']] },
     { pre: [['narr', 'Gus has spread a paper map of the river across the bait shop counter, covered in sixty years of pencil: X\'s, dates, a few words like "CLOSE" and "SO CLOSE" and once "LIAR."']],
-      add: [['bobby', 'I\'ve been selling him shiners since 1990. If he switches to crawfish, my whole business model collapses.']] },
+      add: [['bobby', 'I\'ve been selling him shiners since 1990. Two dozen, every morning, rain or shine. If he switches to crawfish, my whole business model collapses.']] },
     { pre: [['narr', 'The marina wall, dusk. The water goes orange, then gray. Gus breathes very slowly, the way you do when you\'ve waited a long time and know how to wait longer.']],
       add: [['narr', 'He pulls the broken line in and ties it to the rail of the marina wall. A little memorial.'], ['gus', 'Sixty-five years and he\'s still smarter than me. That\'s the best news I\'ve had all year.']] },
     { pre: [['narr', 'Gus is at the bait shop without a rod. He keeps touching his chest pocket, where a pill bottle rattles.'], ['gus', 'Doc says if I have an episode alone on the wall, I go in the water and nobody knows.'], ['gus', 'He said it just like that. I respected it.']],
