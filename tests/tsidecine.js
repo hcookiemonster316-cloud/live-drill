@@ -23,6 +23,10 @@ const { chromium } = require('playwright');
     await a.waitForFunction(() => document.getElementById('dlg').hidden && document.getElementById('modal').hidden && !window.__pc.SC.on, null, { timeout: 6000 }).catch(() => {});
     await a.evaluate(() => { const d = document.getElementById('dlg'); if (!d.hidden) { const l = d.querySelector('[data-c="leave"]'); if (l) { l.click(); l.click(); } } window.__pc.sideDone(window.__q); });
     for (let k = 0; k < 12 && !(await a.$('.brief.sc')); k++) { await a.evaluate(() => document.querySelectorAll('.lorePop [data-a]:not([data-a="read"]), .rv').forEach((x) => x.click())); await a.waitForTimeout(500); } // a lore card holds the payoff until it's dismissed
+    // their closing statement (closings.js), not hearts: one of the lines written for this case, under their name
+    { const { CLOSING } = await import(require('path').resolve(__dirname, '../academy/closings.js')); const mine = ['pos', 'neu', 'neg'].flatMap((f) => (CLOSING[q.id] || {})[f] || []).map((v) => v.slice(v.indexOf('|') + 1));
+      const said = await a.waitForFunction((L) => { const c = document.querySelector('.brief.sc .bfCap'); const t = c && !c.hidden ? c.querySelector('p').textContent : ''; return L.find((x) => x.slice(0, 20) === t.slice(0, 20) && t.length > 4) || false; }, mine, { timeout: 25000 }).then((h) => h.jsonValue()).catch(() => null);
+      if (!said) fail.push('no closing statement'); else { await a.waitForTimeout(2600); if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT }); console.log(q.id, 'closing:', said); } }
     await a.waitForSelector('.brief.sc .scTitle.in', { timeout: 25000 }).catch(() => fail.push('no payoff scene'));
     await a.waitForSelector('.brief.sc .scStamp.in', { timeout: 12000 }).catch(() => fail.push('no stamp')); await a.waitForTimeout(400);
     await a.waitForSelector('.chEnd', { timeout: 12000 }).catch(() => fail.push('the case card never followed'));

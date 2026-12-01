@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1630">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 4v9c0 8-5 13-12 15C9 28 4 23 4 15V6z' fill='%23f5b800'/%3E%3Cpath d='M16 8l2 4 4.5.6-3.3 3.1.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.1 4.5-.6z' fill='%230b1630'/%3E%3C/svg%3E">
 <!-- every game module and the study data start downloading at once, instead of one after another -->
-<link rel="modulepreload" href="game.js" fetchpriority="high"><link rel="modulepreload" href="build.js"><link rel="modulepreload" href="convo.js"><link rel="modulepreload" href="callx.js">
+<link rel="modulepreload" href="game.js" fetchpriority="high"><link rel="modulepreload" href="build.js"><link rel="modulepreload" href="convo.js"><link rel="modulepreload" href="callx.js"><link rel="modulepreload" href="citizens.js">
 <link rel="modulepreload" href="academy.js">
 <link rel="modulepreload" href="data.js">
 <link rel="modulepreload" href="pixelfolk.js">
@@ -18,7 +18,7 @@
 <link rel="modulepreload" href="handson.js">
 <link rel="modulepreload" href="mood.js">
 <link rel="modulepreload" href="partners.js">
-<link rel="modulepreload" href="ways.js">
+<link rel="modulepreload" href="ways.js"><link rel="modulepreload" href="closeouts.js">
 <link rel="modulepreload" href="special.js">
 <link rel="modulepreload" href="moments.js">
 <link rel="modulepreload" href="epic.js">
@@ -840,7 +840,7 @@ body.cine #nod{bottom:auto;top:calc(92px + env(safe-area-inset-top))} /* in a sc
 .dlgLogRow{padding-left:10px;border-left:3px solid var(--steel)}.dlgLogRow b{font-size:.78rem;color:var(--steel)}.dlgLogRow p{margin:1px 0 0;font-size:.9rem;line-height:1.45;color:#dbe3ef}
 .dlgLogRow.narr{border-left-color:rgba(255,255,255,.2)}.dlgLogRow.narr p{font-style:italic;color:#aab6c8}
 @media (max-width:520px){.dlgPanel{grid-template-columns:72px minmax(0,1fr);column-gap:11px}.dlgPort{width:72px!important;height:72px!important;border-radius:14px!important}.dlgCv{width:72px;height:72px}.dlgPlate{padding-right:36px}.dlgPlate small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlgPlate b{font-size:1.1rem}.dlgBody .dlgTxt p{font-size:.98rem}}
-.dlgChoice{grid-template-columns:64px minmax(0,1fr)!important;grid-template-areas:"port plate" "body body"!important;row-gap:8px!important}.dlgChoice .dlgPort{width:64px!important;height:64px!important;border-radius:14px!important}.dlgChoice .dlgCv{width:64px;height:64px}.dlgChoice .dlgPlate{align-self:center}
+.dlgChoice{grid-template-columns:64px minmax(0,1fr)!important;grid-template-areas:"port plate" "body body"!important;row-gap:8px!important}.dlgChoice .dlgPort{width:64px!important;height:64px!important;border-radius:14px!important}.dlgChoice .dlgCv{width:64px;height:64px}.dlgChoice .dlgPlate{align-self:center}.dlgChoice .dlgPlate small{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.35}
 /* since your last shift: what people remember */
 .memList{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:8px}
 .memRow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);line-height:1.4}

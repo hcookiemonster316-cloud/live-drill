@@ -4,6 +4,8 @@
 // also has one signature case written three ways from the start, with different people, places and endings per route.
 // Every route is lawful and follows policy; the book route is enforcement with cause, never a shortcut.
 
+import { CLOSE } from './closeouts.js';
+
 export const SIG_CAST = {
   sgGuard: { name: 'Mrs. Pruett', icon: '🦺', role: 'Crossing guard, Founders Elementary' },
   sgNurse: { name: 'Renee Odell', icon: '🩺', role: 'Night nurse, Downtown Urgent Care' },
@@ -182,16 +184,35 @@ const ENDS = {
   corner: { talk: 'They split it: Gio mornings, Mr. Delgado afternoons. By summer they\'re sharing a cooler.', look: 'The permit map shows the corner was never anybody\'s. The city paints two spots, and both men complain about the paint.', book: 'Permits checked, both valid, spots marked by ordinance. Nobody\'s happy, and nobody\'s fighting.' }
 };
 export const CASE_ENDS = ENDS;
+const pick = (a) => a && a.length ? a[Math.floor(Math.random() * a.length)] : null;
+// 'flag|text', '!flag|text' and 'a&b|text' hold only when their flags do; the lines that use the most of what you
+// learned win, and a random one of those is shown
+export const lineConds = (v) => { const i = v.indexOf('|'); return i < 0 ? [] : v.slice(0, i).split('&'); };
+export const lineText = (v) => v.slice(v.indexOf('|') + 1);
+export function pickLine(list, F) {
+  if (!list || !list.length) return null;
+  let best = -1, pool = [];
+  for (const v of list) {
+    const cs = lineConds(v);
+    if (!cs.every((f) => f[0] === '!' ? !F[f.slice(1)] : !!F[f])) continue;
+    const n = cs.filter((f) => f[0] !== '!').length;
+    if (n > best) { best = n; pool = [v]; } else if (n === best) pool.push(v);
+  }
+  return pool.length ? lineText(pick(pool)) : null;
+}
 export function installWays(H) {
   const S = H.S; S.ways = S.ways || {}; FLAGS = () => { H.S.flags = H.S.flags || {}; return H.S.flags; };
   // the way a signature case went, from the flag its first scene set
   const sigWay = (q) => { const f = routeFlag(q); return ['talk', 'look', 'book'].find((w) => S.flags[f + '_' + w]); };
   const routeFlag = (q) => ({ sigCentral: 'sgA', sigEast: 'sgB', sigRiver: 'sgC', sigInd: 'sgD', sigJustice: 'sgE' })[q.id];
   // the last scene of a side case: put the choice of way in front of it (once, and never in story arcs or signature cases)
+  // the close-out for this case (closeouts.js): its own question, and each answer put one of several ways, preferring a
+  // line built on what you learned earlier in the case (a flag you set) over a plain one
   function seq(c, st, seq0, last, side) {
     if (!side || !last || c.saga || c.ways === false || S.ways[c.id]) return seq0;
-    const opt = (k) => ({ t: GEN[k].t, fx: () => { S.ways[c.id] = k; H.saveS(); }, reply: [['narr', GEN[k].beat]] });
-    return [['choice', [opt('talk'), opt('look'), opt('book')], PROMPT]].concat(seq0);
+    const C = CLOSE[c.id], F = S.flags || {};
+    const opt = (k, i) => ({ t: (C && pickLine(C[k], F)) || GEN[k].t, fx: () => { S.ways[c.id] = k; H.saveS(); }, reply: [['narr', (C && C.b && C.b[i]) || GEN[k].beat]] });
+    return [['choice', [opt('talk', 0), opt('look', 1), opt('book', 2)], (C && pick(C.p)) || PROMPT]].concat(seq0);
   }
   // when a side case closes: the line for the closing card, and what the way changes
   function close(q, rw) {

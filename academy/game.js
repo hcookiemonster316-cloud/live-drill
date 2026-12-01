@@ -157,6 +157,7 @@ import { createMusic } from './music.js';
 import { createScore, fetchDecode, soundtrackURLs } from './score.js';
 import { THREADS, HEARD, heardKind } from './convo.js';
 import { callExchange } from './callx.js';
+import { CIT, BUSK as BUSKL, TRUCK } from './citizens.js';
 import { thinkGroup } from './thinkcall.js';
 import { PC_BUILD } from './build.js';
 // rec 69: the talk text (about 340 KB of lines in talkvoice, talkmore, talkreply and calltone) is not needed on the title
@@ -1076,7 +1077,7 @@ function moodPlay(m) { const none = () => {}; none.untilBeat = () => null; none.
 let CUT = false;
 function CIN_SFX(k) { if (!S.sound) return; if (k === 'siren') { for (let i = 0; i < 4; i++) beep(i % 2 ? 770 : 960, .22, 'square', .022, i * .24); } else if (k === 'crash') { beep(70, .5, 'sawtooth', .09); beep(140, .3, 'square', .05, .03); beep(46, .7, 'sine', .12, .05); } else if (k === 'door') { beep(90, .18, 'sine', .1); beep(180, .08, 'square', .03, .02); } else if (k === 'shot') beep(60, .4, 'sawtooth', .08); } // heard a beat before it's seen (rec 193)
 function CIN_THUD(tone) { if (!S.sound) return; beep(55, .5, 'sine', .14); const f = tone === 'good' ? [523, 784] : tone === 'open' ? [440, 587] : [311, 277]; f.forEach((x, k) => beep(x, .45, 'triangle', .035, .04 + k * .07)); } // the stinger under a stamp or a title
-const CIN = installCinema({ S, esc, callEnd: (c, o, go) => SC.callEnd({ key: o.key, at: c.where, title: c.title, rebuild: c.inv && c.inv.out ? INV.rebuild(c.inv) : null, who: TEMP.caller ? 'caller' : null, good: o.good, stamp: o.stamp, mood: o.mood, mine: c.thought ? null : CADET.afterLine(o.good) }, go), mockOff: () => /[?&]mock\b/.test(location.search) && !/[?&]cuts\b/.test(location.search),
+const CIN = installCinema({ S, esc, callEnd: (c, o, go) => { const end = (close) => SC.callEnd({ key: o.key, at: c.where, title: c.title, rebuild: c.inv && c.inv.out ? INV.rebuild(c.inv) : null, who: TEMP.caller ? 'caller' : null, good: o.good, stamp: o.stamp, mood: o.mood, mine: c.thought ? null : CADET.afterLine(o.good), close }, go); /* the caller's closing statement (closings.js): glad, even or let down, by how it went and how you handled it */ if (!TEMP.caller) { end(null); return; } const g = thinkGroup(c), feel = !o.good ? 'neg' : c.way === 'enforce' ? 'neu' : 'pos'; import('./closings.js').then((m) => { const line = g && m.callClosing(g.k, (c.title || '') + ' ' + (c.text || ''), feel); end(line ? { line, feel } : null); }).catch(() => end(null)); }, mockOff: () => /[?&]mock\b/.test(location.search) && !/[?&]cuts\b/.test(location.search),
   ready: () => !inside && !ATTRACT && $('modal').hidden && fe().hidden && !document.querySelector('.brief, .lorePop, .endCareer'), cue: (m) => moodPlay(m), lock: (on) => { CUT = on; document.body.classList.toggle('cnOn', !!on); if (on) P.path = []; }, release: () => cineRelease(),
   cam: (x, y, z, sp, snap) => cineGo(x, y, z, sp, snap), who: (id) => { const n = TEMP[id] || CAST[id] || UNIT_CAST[id] || NPCS.find((x) => x.id === id); return n ? { name: n.name, role: n.role } : null; },
   portrait: (id) => portraitOf(portraitLook(id)), thud: (tone) => CIN_THUD(tone), slow: (d) => EP.slowMo(d), hour: () => hourNow(),
@@ -1813,7 +1814,9 @@ function sideDone(q) { S.sideRest = Date.now(); AVC = null;
   const said = (last.say || []).filter((ln) => ln[0] === wv && typeof ln[1] === 'string'), pick = said.find((ln) => ln[2] && ln[2].if && fl[ln[2].if]) || said.find((ln) => !ln[2]) || said[0];
   const at = (wv && regOf(wv)) || giverPos(q) || P;
   { const em = emoOf(q), MO = { funny: 'humor', tense: 'resolve', sad: 'aftermath', gray: 'aftermath', triumph: 'triumph', warm: 'hope' }, lastAt = ((q.steps[q.steps.length - 1] || {}).at) || q.giverAt || '';
-    SC.side('close', { id: q.id, at: lastAt, district: DISTRICTS[q.d] && DISTRICTS[q.d].name, title: q.title, who: wv, saga: !!q.saga, mine: CADET.close(em), mood: MO[em] || 'resolve' }, () => sideDoneCard(q, rw, wy)); }
+    // their closing statement (closings.js, loaded when a case first closes): how they feel about you and how it came out
+    const go = (cl) => SC.side('close', { id: q.id, at: lastAt, district: DISTRICTS[q.d] && DISTRICTS[q.d].name, title: q.title, who: (cl && cl.who) || wv || q.giver, saga: !!q.saga, mine: CADET.close(em), mood: MO[em] || 'resolve', close: cl }, () => sideDoneCard(q, rw, wy));
+    import('./closings.js').then((m) => go(m.closingFor(q.id, S.flags || {}, (S.ways || {})[q.id]))).catch(() => go(null)); }
 }
 function sideDoneCard(q, rw, wy) { music.sting('done');
   const n = SIDE.filter(sideClosed).length;
@@ -3527,15 +3530,17 @@ function openCallSceneQ(c) { bwcArrive(c); premArrive(c);
 }
 function streetLife(e) {
   if (e.k === 'music') { const id = sayAs('busker', { name: 'Street Musician', icon: '🎸', role: 'Founders Plaza regular', look: BUSK }); // the same man you see playing
-    dialogue([[id, rnd(['Officer! Any requests? I know three songs and one of them is the academy fight song. There is no academy fight song. I made one up.', 'Evening, officer. This next one is called "Ode to the Gig Line."'])], ['choice', [
-      { t: 'Drop a dollar in the case', reply: [[id, 'A patron of the arts! This one\'s for you.']], fx: () => { if (!e.tipped) { e.tipped = true; award(8, 'community morale'); } } },
-      { t: 'Request "anything but the PT playlist"', reply: [[id, 'A man of taste. Or woman of taste. Cadet of taste.']], fx: () => { if (!e.tipped) { e.tipped = true; award(5, 'community morale'); } } },
-      { t: 'Remind him about the noise ordinance after 2200', reply: [[id, 'Fair. I\'ll wrap it up by ten. Promise.']], fx: () => { stat('ordinance'); } }]]], null, { focus: [e.x, e.y], kicker: 'STREET LIFE' }); }
+    const bk = BUSKL[(S.buskN = ((S.buskN || 0) + 1)) % BUSKL.length]; /* five ways he opens, each answered in kind (citizens.js) */
+    dialogue([[id, bk.a], ['choice', [
+      { t: bk.tip[0], reply: [[id, bk.tip[1]]], fx: () => { if (!e.tipped) { e.tipped = true; award(8, 'community morale'); } } },
+      { t: bk.req[0], reply: [[id, bk.req[1]]], fx: () => { if (!e.tipped) { e.tipped = true; award(5, 'community morale'); } } },
+      { t: bk.rule[0], reply: [[id, bk.rule[1]]], fx: () => { stat('ordinance'); } }]]], null, { focus: [e.x, e.y], kicker: 'STREET LIFE' }); }
   if (e.k === 'truck') { const id = sayAs('truck', { name: e.name || 'Food Truck', icon: '🌮', role: 'Parked for the shift' });
-    dialogue([[id, rnd(['Officer! First taco is on the house.', 'Hungry? You look hungry. Cadets always look hungry.'])], ['choice', [
-      { t: 'Thank her and pay anyway', trust: 1, reply: [[id, 'Ha! Okay, okay. Extra salsa for the honest one.']], fx: () => { if (!e.tipped) { e.tipped = true; award(6, 'integrity'); queueLoot(e.name, .45, 'c'); } S.flags.paidTruck = Date.now(); } },
-      { t: 'Accept the free taco', reply: [[id, 'Enjoy! Tell your friends.'], ['narr', 'It is a very good taco. Somewhere, Sgt. Castillo frowns and does not know why.']], fx: () => { if (!e.tipped) { e.tipped = true; queueLoot(e.name, .35, 'c'); } S.flags.freeTaco = Date.now(); } },
-      { t: 'Politely decline, you\'re on a call schedule', reply: [[id, 'Next time, then. I\'m here all week.']] }]]], null, { focus: [e.x, e.y], kicker: 'STREET LIFE' }); }
+    const tk = TRUCK[(S.truckN = ((S.truckN || 0) + 1)) % TRUCK.length];
+    dialogue([[id, tk.a], ['choice', [
+      { t: tk.pay[0], trust: 1, reply: [[id, tk.pay[1]]], fx: () => { if (!e.tipped) { e.tipped = true; award(6, 'integrity'); queueLoot(e.name, .45, 'c'); } S.flags.paidTruck = Date.now(); } },
+      { t: tk.free[0], reply: [[id, tk.free[1]], ['narr', 'It is a very good taco. Somewhere, Sgt. Castillo frowns and does not know why.']], fx: () => { if (!e.tipped) { e.tipped = true; queueLoot(e.name, .35, 'c'); } S.flags.freeTaco = Date.now(); } },
+      { t: tk.no[0], reply: [[id, tk.no[1]]] }]]], null, { focus: [e.x, e.y], kicker: 'STREET LIFE' }); }
 }
 // two verbs for anyone on the street (interaction rec 31, Red Dead's greet and antagonize, made into policy): check on
 // them, or ask them to move along. Each person remembers you (by their look, for the rest of the shift and after).
@@ -3559,10 +3564,12 @@ function citizenTalk(c) {
   const sx = sexOfLook(c), old = oldOfLook(c), who = old ? [sx === 'f' ? 'Retired teacher' : 'Retired mail carrier', sx === 'f' ? '👵' : '🧔'] : rnd([['Curious resident', '🙋'], ['Local business owner', '🧑‍💼'], ['Commuter', '🙋'], ['College student', '🧑‍🎓']]); /* the name fits the person standing there */
   const q = L.pickFacts(S, [c.les], 1)[0], id = sayAs('cit', { look: Object.assign({}, c, { moving: false, path: null, x: 0, y: 0 }), name: who[0], icon: who[1], role: 'Has a question' });
   let rude = false;
-  dialogue([[id, rnd(['Excuse me, officer? Quick question about something I read.', 'Officer, can I ask you something? My cousin says one thing, my neighbor says another.', 'Hi! Settle a bet for me?'])], ['choice', [
-    { t: 'Of course. What\'s on your mind?', trust: 1, reply: [[id, 'Okay, so:']] },
-    { t: 'Sure, but I\'ve only got a minute', reply: [[id, 'I\'ll be quick:']] },
-    { t: 'I\'m busy. Call the non-emergency line', trust: -1, reply: [[id, 'Wow. Okay. I\'ll ask somebody else, I guess.']], fx: () => { rude = true; } }]],
+  // who they are shapes how they open, and your answers answer that opening (citizens.js)
+  const ck = { 'Retired teacher': 'teacher', 'Retired mail carrier': 'mail', 'Curious resident': 'resident', 'Local business owner': 'owner', 'Commuter': 'commuter', 'College student': 'student' }[who[0]] || 'resident', CL = CIT[ck], cn = (S.citN = S.citN || {}), op = CL[(cn[ck] = ((cn[ck] || 0) + 1)) % CL.length];
+  dialogue([[id, op.a], ['choice', [
+    { t: '"' + op.w[0] + '"', trust: 1, reply: [[id, op.w[1]]] },
+    { t: '"' + op.b[0] + '"', reply: [[id, op.b[1]]] },
+    { t: '"' + op.r[0] + '"', trust: -1, reply: [[id, op.r[1]]], fx: () => { rude = true; } }], 'They\'re waiting on your answer.', { noQuiet: 1 }],
     ['fx', () => {}]], (res) => {
     if (rude) { const i0 = citizens.indexOf(c); if (i0 >= 0) citizens[i0] = newCitizen(); radio('Dispatch', 'Complaint line got a call about a short-tempered cadet. Just so you know.'); return; }
     dialogue([['q', q, id]], (r) => { if (r.right) ord('citizen'); award(Math.round((r.right ? 15 : 5) * rapMult() * (S.unit === 'hoi' ? 1.5 : 1) * (1 + gp('rpCit') / 100)), 'citizen contact'); if (r.right && Math.random() < .35) radio('Dispatch', 'A resident called in to say a cadet was really helpful. Nice work.'); queueLoot('A thankful citizen hands you something', .15); const i0 = citizens.indexOf(c); if (i0 >= 0) citizens[i0] = newCitizen(); }, { focus: [c.x, c.y], kicker: 'CITIZEN CONTACT' });

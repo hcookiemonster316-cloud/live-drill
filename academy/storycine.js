@@ -130,31 +130,31 @@ export function installStoryCine(X) {
   const SPR = new Map();
   // the sprite cache is keyed by the look too: 'caller' and the other stand-in speakers are a different person every call
   // pz: a gesture ([right arm, left arm] poses from pixelfolk: raise, hold, hip, cross, up); ph: a walking step
-  const body = (id, d, pz, ph, fz) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (pz ? pz.join(',') : '') + '|' + (ph == null ? '' : ph) + '|' + (fz || '') + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k);
-    let s = null; try { if (lk && !lk.cat) { let D = lk.folk || fromLook(lk); if (pz) D = Object.assign({}, D, { pose: pz[0] || undefined, poseL: pz[1] || undefined }); if (fz) D = Object.assign({}, D, fz === 'b' ? { eyes: 'closed' } : { talk: 1 }); s = sprite(D, d, ph || 0, ph != null); } } catch (e) {} SPR.set(k, s); if (SPR.size > 260) SPR.delete(SPR.keys().next().value); return s; };
+  const body = (id, d, pz, ph, fz, ex) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (pz ? pz.join(',') : '') + '|' + (ph == null ? '' : ph) + '|' + (fz || '') + '|' + (ex || '') + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k);
+    let s = null; try { if (lk && !lk.cat) { let D = lk.folk || fromLook(lk); if (pz) D = Object.assign({}, D, { pose: pz[0] || undefined, poseL: pz[1] || undefined }); if (fz) D = Object.assign({}, D, fz === 'b' ? { eyes: 'closed' } : { talk: 1 }); if (ex) D = Object.assign({}, D, ex === 'smile' ? { smile: 1 } : { expr: ex }); /* how they feel shows on the face (closing statements) */ s = sprite(D, d, ph || 0, ph != null); } } catch (e) {} SPR.set(k, s); if (SPR.size > 260) SPR.delete(SPR.keys().next().value); return s; };
   // ---------- acting (owner's call, 2026-11-28: "they have bodies, they can use their hands, they can walk") ----------
   // a person in a scene: their resting pose, the gestures they talk with, their walk and their back (for an
   // over-the-shoulder shot), each made once when the scene is built and never per frame
   const GP = { ask: ['raise', null], point: ['raise', null], open: ['hold', 'hold'], hips: ['hip', 'hip'], arms: ['cross', 'cross'], wave: ['up', null] };
   const gestOf = (l) => (/\?["\u201d]?\s*$/.test(l) ? 'ask' : /\b(there|that one|over there|look at|right here|this one|see that|that door|that car)\b/i.test(l) ? 'point' : /!|\b(never|enough|told you|unbelievable|ridiculous|seriously|again)\b/i.test(l) ? 'hips'
     : /\b(sorry|gone|lost|alone|miss (him|her)|passed|funeral|scared|afraid)\b/i.test(l) ? 'arms' : /^(hi|hey|hello|morning|evening|oh,? it's you)\b/i.test(l) ? 'wave' : 'open');
-  const cast = (id, d) => (id ? { id, d, me: /^@you/.test(id), rest: body(id, d), g: {}, w: null, back: {}, f: {}, bph: ([...id].reduce((h, c) => h + c.charCodeAt(0), 0) % 37) / 10 } : null);
+  const cast = (id, d, ex) => (id ? { id, d, ex, me: /^@you/.test(id), rest: body(id, d, null, null, null, ex), g: {}, w: null, back: {}, f: {}, bph: ([...id].reduce((h, c) => h + c.charCodeAt(0), 0) % 37) / 10 } : null);
   // a face that lives (cinematic pass 7): a blink every few seconds (each person on their own rhythm) and the mouth
   // opening on the syllables while the words come; each variant drawn once per person and pose, then reused
-  const faceOf = (a, pk, fz) => { if (!fz) return pk === 'rest' ? a.rest : poseOf(a, pk); const k = pk + fz; if (a.f[k] !== undefined) return a.f[k]; return (a.f[k] = body(a.id, a.d, pk === 'rest' ? null : GP[pk], null, fz) || (pk === 'rest' ? a.rest : poseOf(a, pk))); };
+  const faceOf = (a, pk, fz) => { if (!fz) return pk === 'rest' ? a.rest : poseOf(a, pk); const k = pk + fz; if (a.f[k] !== undefined) return a.f[k]; return (a.f[k] = body(a.id, a.d, pk === 'rest' ? null : GP[pk], null, fz, a.ex) || (pk === 'rest' ? a.rest : poseOf(a, pk))); };
   // where the other person stands (rec 181): a stranger keeps their distance, a friend stands close (hearts from the
   // regulars' trust), and an argument closes the gap
   const gapX = (id, hot) => Math.round(318 - Math.max(0, Math.min(6, (S.npc || {})[id] || 0)) * 9 - (hot ? 34 : 0));
-  const poseOf = (a, k) => (a.g[k] !== undefined ? a.g[k] : (a.g[k] = body(a.id, a.d, GP[k])));
+  const poseOf = (a, k) => (a.g[k] !== undefined ? a.g[k] : (a.g[k] = body(a.id, a.d, GP[k], null, null, a.ex)));
   const walkOf = (a, n) => { if (!a.w) a.w = [0, 1, 2, 3].map((k) => body(a.id, 2, null, k * Math.PI / 2 + .01)); return a.w[n % 4] || a.rest; };
   // the listener seen from behind, dark and soft: the near shoulder in an over-the-shoulder shot
   const backOf = (a, d) => { if (!a) return null; if (a.back[d] !== undefined) return a.back[d]; const s = body(a.id, d); if (!s) return (a.back[d] = null); const c = document.createElement('canvas'); c.width = s.width + 8; c.height = s.height + 8; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     try { g.filter = 'blur(1px)'; } catch (e) {} g.drawImage(s, 4, 4); g.filter = 'none'; g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(5,8,15,.6)'; g.fillRect(0, 0, c.width, c.height); return (a.back[d] = c); };
   // this instant of a line: a gesture on the beats of what they say, back to rest in the pauses and once it's said;
   // a small lift while the words come, breathing when they don't
-  function acting(a, line, t, capAt) { if (!a) return [null, 0]; const typed = (t - (capAt == null ? .3 : capAt)) * 38, talking = typed > 0 && typed < (line || '').length + 6, k = gestOf(line || '');
+  function acting(a, line, t, capAt, force, hold) { if (!a) return [null, 0]; const typed = (t - (capAt == null ? .3 : capAt)) * 38, talking = typed > 0 && typed < (line || '').length + 6, k = force || gestOf(line || '');
     const k1 = a.me && k !== 'ask' && k !== 'wave' ? 'open' : k; /* the cadet talks with open hands, never hands on hips or arms crossed at someone (rec 183) */
-    const on = talking && (k1 === 'arms' || k1 === 'hips' ? true : k1 === 'wave' ? typed < 24 : Math.floor(typed / 24) % 2 === 0), pk = on && poseOf(a, k1) ? k1 : 'rest';
+    const on = hold ? k1 !== 'rest' : talking && (k1 === 'arms' || k1 === 'hips' ? true : k1 === 'wave' ? typed < 24 : Math.floor(typed / 24) % 2 === 0), pk = on && poseOf(a, k1) ? k1 : 'rest';
     const blink = !still() && ((t + (a.bph || 0)) % 3.6) < .13, open = talking && !blink && typed < (line || '').length && Math.floor(t * 7.5) % 2 === 0 && !/[ ,.?!]/.test((line || '')[Math.floor(typed)] || ' ');
     return [faceOf(a, pk, blink ? 'b' : open ? 't' : null), talking ? Math.abs(Math.sin(t * 9.5)) * .5 : Math.sin(t * 1.8) * .2]; }
   // a person standing on the set, lit from the set's light, with a contact shadow
@@ -363,9 +363,18 @@ export function installStoryCine(X) {
       const k0 = thingIn(line), fresh = k0 && !seen[k0]; const sh = lineShot({ a, line, sv, side, listener, seen, after }); sh.cap = [nm, line]; if (!mine && isPerson(id) && !met[id] && X.who(id)) { met[id] = 1; const w = X.who(id); if (w.role) sh.who = [w.name, w.role]; } out.push(sh); /* their name card the first time they speak (pass 8) */ if (fresh && NOTICE[k0] && !mine && Math.random() < .5) out.push(thinkShot(sv, me, NOTICE[k0])); /* the cadet notices what the camera just showed (rec 155) */
       const nx = lines[k + 1]; if (listener && hits(line) && nx && nx[0] !== id) out.push(reactShot(sv, listener, -side, after)); }); // shot, reverse shot
     return out; }
-  // rising hearts over a face: what you did for them, without them saying it again
-  const hearts = (g, t, x) => { for (let n = 0; n < 5; n++) { const p = (t * .55 + n * .21) % 1, a = Math.sin(p * Math.PI); g.globalAlpha = a * .9; const hx = x + Math.sin(n * 2.1 + t) * 26, hy = 170 - p * 120; g.fillStyle = '#f472b6';
-    g.beginPath(); g.arc(hx - 3, hy, 3.4, 0, 7); g.arc(hx + 3, hy, 3.4, 0, 7); g.moveTo(hx - 6.4, hy + 1); g.lineTo(hx, hy + 8); g.lineTo(hx + 6.4, hy + 1); g.fill(); } g.globalAlpha = 1; };
+  // their closing statement (owner's call, 2026-12-01: no hearts): how they feel about you and how it came out, said on
+  // their face and in their body. Glad: a smile (a laugh on an exclaimed line, a quiet proud look after a hard case),
+  // hands open, a small lift, warm light. Even: a calm face, hands at rest. Hurt: a worried face, arms crossed, eyes
+  // going away partway through; angry when they're asking or telling you off, hands on hips, a jolt. Cold light.
+  function closingShot(sv, me, id, cl) {
+    const line = cl.line, sharp = /[!?]["\u201d]?\s*$/.test(line) || /^(you|a |next time|telling|filling|threat|handcuffs|break)/i.test(line);
+    const f = cl.feel === 'pos' ? (cl.sad ? { ex: 'proud', g: 'open' } : { ex: /!/.test(line) ? 'laugh' : 'smile', g: 'open', em: 'joy', col: '253,186,116' })
+      : cl.feel === 'neg' ? (sharp ? { ex: 'angry', g: 'hips', em: 'anger', hold: 1, col: '96,140,220' } : { ex: 'worried', g: 'arms', hold: 1, away: 1, col: '96,140,220' }) : { ex: '', g: 'open' };
+    const a = cast(id, 7, f.ex), d = fit(line) + .9, ots = backOf(me, 3), nm = (X.who(id) || {}).name || '';
+    poseOf(a, f.g); // built now, so no frame waits on a sprite
+    return { d, cap: [nm, line], draw: (g, t) => { const [s, bob] = acting(a, line, t, .3, f.g, f.hold); closeUp(g, sv, s, t, .06, 1, { bob: bob + (f.em === 'joy' ? .15 : 0), ots, em: f.em, away: f.away ? [d * .55, d] : null }); if (f.col) grade(g, f.col, Math.min(.1, t * .05)); } };
+  }
   const grade = (g, col, a) => { g.fillStyle = 'rgba(' + col + ',' + a + ')'; g.fillRect(0, 0, W, H); };
   // a scene from the cadet's own story (cadet.js): the place, then each line on the face of whoever says it
   function beat(b, done) {
@@ -381,8 +390,8 @@ export function installStoryCine(X) {
   }
   // side cases, drawn like the story (owner's call, 2026-11-28: "more cinematic", not a zoom and a tint that repeats
   // the line): opening = the place, the cadet walking in, the case's name, then the person's first line on their face
-  // (left out of the talk that follows); closing = the two of them, the cadet's own thought, the person's face as the
-  // hearts rise (no words: they just said them), then CLOSED.
+  // (left out of the talk that follows); closing = the two of them, the cadet's own thought, the person's closing
+  // statement on their face (how they feel about you and how it came out), then CLOSED.
   // the opening shot is the street you're standing on (rec 173): the world keeps drawing under the bars, nothing new to
   // paint; only outdoors, and only when you are out there (a scene indoors still cuts to its set)
   const liveHere = (at) => !!X.inside && !X.inside() && /^(street|plaza|marina|yard)$/.test(kindOf(at));
@@ -399,7 +408,7 @@ export function installStoryCine(X) {
     } else {
       cut.push({ d: 3.6, draw: (g, t) => { wide(g, sv, t / 3.6, 1.04, 1.14, [[me.rest, 150, 1.6], [them && them.rest, 318, 1.6]], .3); grade(g, '253,186,116', Math.min(.14, t * .05)); } });
       if (o.mine) cut.push(thinkShot(sv, me, o.mine));
-      if (them) cut.push({ d: 3.2, draw: (g, t) => { closeUp(g, sv, them.rest, t, .08, 1, { bob: Math.sin(t * 1.6) * .15 }); hearts(g, t, 310); } });
+      if (them && o.close && o.close.line) cut.push(closingShot(sv, me, o.who, o.close)); else if (them) cut.push({ d: 2.4, draw: (g, t) => closeUp(g, sv, them.rest, t, .08, 1, { bob: Math.sin(t * 1.6) * .15 }) });
       cut.push({ d: 4.6, title: [o.saga ? 'Story arc complete' : 'Side case closed', o.title, ''], stamp: 'CLOSED', stampAt: 1.6, big: true, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, '253,186,116', .1); } });
     }
     run(key, o.mood || (phase === 'open' ? 'mystery' : 'resolve'), cut, (shown) => done(shown && phase === 'open' && !!(o.line && them)));
@@ -432,6 +441,7 @@ export function installStoryCine(X) {
     if (o.rebuild) cut.push(rebuildShot(sv, o.rebuild));
     else if (PROC.test(o.title || '')) [['mdt', '1 \u00b7 Run the plate'], ['license', '2 \u00b7 Check the license'], ['report', '3 \u00b7 Write it up']].forEach(([k, txt]) => { const pic = insert(k); if (pic) cut.push({ d: 1.4, cap: ['Procedure', txt], capAt: .05, draw: (g, t) => insertShot(g, pic, t + .4) }); }); // the routine, in order (rec 185)
     if (o.mine) { const th = thinkShot(sv, me, o.mine), d0 = th.draw; th.draw = (g, t) => { d0(g, t); grade(g, col, .06); }; cut.push(th); } // what you think of how it went
+    if (them && o.close && o.close.line) cut.push(closingShot(sv, me, o.who, o.close)); // what they think of how it went
     cut.push({ d: 3.2, title: [o.good ? 'Cleared' : 'On record', o.title || '', ''], stamp: o.stamp && o.stamp[0], stampAt: .9, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .55; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; grade(g, col, .1); } });
     run(o.key, o.mood || 'resolve', cut, () => done());
   }
