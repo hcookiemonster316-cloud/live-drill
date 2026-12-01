@@ -23,6 +23,9 @@
   "calltone.js": [
    "tcalltone"
   ],
+  "callx.js": [
+   "tcallx"
+  ],
   "careers.js": [
    "tcareer"
   ],
