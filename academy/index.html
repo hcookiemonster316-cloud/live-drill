@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1630">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 4v9c0 8-5 13-12 15C9 28 4 23 4 15V6z' fill='%23f5b800'/%3E%3Cpath d='M16 8l2 4 4.5.6-3.3 3.1.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.1 4.5-.6z' fill='%230b1630'/%3E%3C/svg%3E">
 <!-- every game module and the study data start downloading at once, instead of one after another -->
-<link rel="modulepreload" href="game.js">
+<link rel="modulepreload" href="game.js" fetchpriority="high"><link rel="modulepreload" href="build.js">
 <link rel="modulepreload" href="academy.js">
 <link rel="modulepreload" href="data.js">
 <link rel="modulepreload" href="pixelfolk.js">
@@ -32,10 +32,10 @@
 <link rel="modulepreload" href="pins.js"><link rel="modulepreload" href="stopconsole.js"><link rel="modulepreload" href="flares.js"><link rel="modulepreload" href="flashlight.js"><link rel="modulepreload" href="photos.js"><link rel="modulepreload" href="schedbook.js"><link rel="modulepreload" href="trafficdir.js"><link rel="modulepreload" href="aar.js"><link rel="modulepreload" href="leftflares.js"><link rel="modulepreload" href="footchase.js"><link rel="modulepreload" href="perimeter.js"><link rel="modulepreload" href="casereview.js"><link rel="modulepreload" href="cartalk.js"><link rel="modulepreload" href="vdir.js"><link rel="modulepreload" href="nudges.js"><link rel="modulepreload" href="howto.js"><link rel="modulepreload" href="topics.js"><link rel="modulepreload" href="inserts.js"><link rel="modulepreload" href="rarefinds.js"><link rel="modulepreload" href="spend.js"><link rel="modulepreload" href="friends2.js"><link rel="modulepreload" href="friends3.js"><link rel="modulepreload" href="friends3x.js"><link rel="modulepreload" href="replay.js"><link rel="modulepreload" href="offmoments.js"><link rel="modulepreload" href="cadet.js"><link rel="modulepreload" href="temper.js"><link rel="modulepreload" href="friendsx.js"><link rel="modulepreload" href="emotions.js"><link rel="modulepreload" href="recap.js"><link rel="modulepreload" href="callvoice.js"><link rel="modulepreload" href="conduct.js"><link rel="modulepreload" href="units.js"><link rel="modulepreload" href="persona.js"><link rel="modulepreload" href="creator.js"><link rel="modulepreload" href="reach.js">
 <link rel="modulepreload" href="interiors.js">
 <link rel="modulepreload" href="glpost.js">
-<link rel="modulepreload" href="talkvoice.js">
-<link rel="modulepreload" href="talkmore.js">
-<link rel="modulepreload" href="talkreply.js">
-<link rel="modulepreload" href="calltone.js"><link rel="modulepreload" href="thinkcall.js">
+
+
+
+<link rel="modulepreload" href="thinkcall.js">
 <link rel="modulepreload" href="items.js">
 <link rel="modulepreload" href="learn.js">
 <link rel="modulepreload" href="life.js">
@@ -105,8 +105,8 @@
 <link rel="preload" href="fonts/meridian-text-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/meridian-text-700.woff" as="font" type="font/woff" crossorigin>
 <script>window.__pre = {}; ['../vo.json', 'facts_vo.json'].forEach(function (u) { window.__pre[u] = fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); });</script>
-<link rel="preload" href="fonts/meridian-700.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="fonts/meridian-text-400.woff" as="font" type="font/woff" crossorigin>
+
+
 <style>:root{--steel:#c9d2dc;--brass:#d4a537;--siren:#3d8bff}:root{--g1:#eceef1;--g2:#cfd3d9;--g3:#a3a9b2;--g4:#6b7079;--deep:#171a1f;--t-fast:.12s;--t-base:.24s;--t-slow:.42s} /* art guide tokens (academy/artguide.html): three greys, one deep ink instead of black, three motion speeds */
 
 @font-face{font-family:'Meridian';font-weight:600;font-display:swap;src:url(fonts/meridian-600.woff) format('woff')}@font-face{font-family:'Meridian';font-weight:700;font-display:swap;src:url(fonts/meridian-700.woff) format('woff')}@font-face{font-family:'Meridian';font-weight:800 900;font-display:swap;src:url(fonts/meridian-800.woff) format('woff')}@font-face{font-family:'Meridian Text';font-weight:300 500;font-display:swap;src:url(fonts/meridian-text-400.woff) format('woff')}@font-face{font-family:'Meridian Text';font-weight:600;font-display:swap;src:url(fonts/meridian-text-600.woff) format('woff')}@font-face{font-family:'Meridian Text';font-weight:700 900;font-display:swap;src:url(fonts/meridian-text-700.woff) format('woff')}
@@ -336,7 +336,7 @@ body.attract #start{background:linear-gradient(180deg,rgba(14,16,20,.55),rgba(14
 .chStamp{display:inline-block;margin:14px 0;padding:6px 18px;border:3px solid #dc2626;color:#dc2626;font:900 1.3rem 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.12em;transform:rotate(-6deg);border-radius:6px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) .3s both}@keyframes stamp{from{transform:rotate(-6deg) scale(2.4);opacity:0}}
 .chNext{color:var(--ink)!important}.chLore{font-size:.8rem}.paper{background:#f3ead7;color:#1f1a14;padding:14px 16px 10px;border-radius:6px;box-shadow:inset 0 0 0 1px #c9b994}.ppMast{font-family:Meridian,serif;font-size:20px;letter-spacing:.06em;text-align:center;border-bottom:3px double #1f1a14;padding-bottom:6px;margin-bottom:8px}.ppMast small{display:block;font-size:11px;letter-spacing:.1em;opacity:.7;margin-top:2px}.paper h2{font-family:Meridian,serif;font-size:19px;line-height:1.2;margin:4px 0 6px}.ppLede{font-style:italic;margin:0 0 8px;border-bottom:1px solid #c9b994;padding-bottom:8px}.paper ul{margin:0;padding-left:18px;font-size:14px;line-height:1.4}.paper li{margin:3px 0}
 .rmbMark{position:absolute;right:12px;top:-34px;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(20,22,27,.94);border:1px solid rgba(201,210,220,.45);color:var(--steel);font-size:.78rem;letter-spacing:.02em;pointer-events:none;animation:rmbIn 2.6s ease forwards}.rmbMark i{font-style:normal;margin-right:4px}@keyframes rmbIn{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
-#perfCard{position:fixed;left:8px;bottom:calc(4px + var(--safe-b));z-index:60;padding:3px 8px;border-radius:6px;background:rgba(12,13,16,.82);color:var(--steel);font:600 11px 'Meridian Text',monospace;pointer-events:none;letter-spacing:.02em}.ptText{width:100%;min-height:120px;margin-top:6px;background:#111317;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:12px}
+#perfCard{position:fixed;left:8px;bottom:calc(4px + var(--safe-b));z-index:60;padding:3px 8px;white-space:pre-line;max-width:calc(100% - 16px);border-radius:6px;background:rgba(12,13,16,.82);color:var(--steel);font:600 11px 'Meridian Text',monospace;pointer-events:none;letter-spacing:.02em}.ptText{width:100%;min-height:120px;margin-top:6px;background:#111317;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:12px}
 #hitFx{position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(circle at 50% 55%,rgba(212,165,55,.16),transparent 60%);opacity:0}#hitFx.on{animation:hitFx .34s ease-out}@keyframes hitFx{0%{opacity:1}100%{opacity:0}}
 body.dangerEdge::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:39;box-shadow:inset 0 0 70px 6px rgba(255,59,78,.38);animation:dEdge 1.6s ease-in-out infinite}@keyframes dEdge{50%{box-shadow:inset 0 0 40px 2px rgba(255,59,78,.16)}}@media (prefers-reduced-motion:reduce){body.dangerEdge::after{animation:none}}
 .chHint{display:block;margin-top:.45em;color:var(--g3);font-size:.82rem;font-style:italic}
@@ -1419,7 +1419,7 @@ body.calm #beatFx{display:none!important}
 .bkTop{display:flex;justify-content:space-between;align-items:center;font:800 .72rem 'Meridian',system-ui;letter-spacing:.16em;color:#93c5fd}.bkCard.p1 .bkTop b{color:#fca5a5}.bkTop span{letter-spacing:.04em;color:var(--g2)}
 .bkWho{margin-top:5px;font-size:.98rem}.bkWhat{color:var(--g3);font-size:.85rem;margin-top:2px}
 .bkBtns{display:flex;gap:8px;margin-top:10px}.bkBtns button{flex:1;padding:10px;border-radius:11px;border:0;font-weight:800;background:var(--blue);color:#fff;cursor:pointer}.bkBtns button.ghost{flex:.6;background:rgba(255,255,255,.08);color:var(--g2);border:1px solid rgba(255,255,255,.12)}
-.bkTime{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--left,1) * 100%);background:var(--blue);transition:width .25s linear}.bkCard.p1 .bkTime{background:var(--red)}
+.bkTime{position:absolute;left:0;bottom:0;height:3px;width:100%;transform:scaleX(var(--left,1));transform-origin:left;background:var(--blue);transition:transform .25s linear}.bkCard.p1 .bkTime{background:var(--red)}
 .ccBkS{margin-top:6px;font-size:.78rem;color:#93c5fd}
 body.cine .bkCard,body.attract .bkCard{display:none!important}
 .ring{position:fixed;left:0;top:0;z-index:7;pointer-events:none;will-change:transform}
@@ -1548,7 +1548,7 @@ body:has(.fe.pauseBg:not([hidden])) .trToast,body:has(.fe.pauseBg:not([hidden]))
 .deRec{font:700 .66rem/1 'Meridian Text',monospace;letter-spacing:.16em;color:var(--bad);padding:3px 7px;border:1px solid rgba(194,85,96,.5);border-radius:4px;animation:deBlink 1.4s steps(2) infinite}@keyframes deBlink{50%{opacity:.45}}
 .deSet{color:var(--g2);font-size:.9rem;line-height:1.5;margin:0 0 10px}.deWho{display:flex;gap:10px;align-items:center;margin:6px 0}.deWho b{display:block;font:700 1rem 'Meridian',sans-serif}.deWho small{color:var(--g3);font-size:.78rem}.deIco{font-style:normal;font-size:2.2rem;line-height:1}
 .deMeter{display:flex;align-items:center;gap:8px;font:700 .7rem 'Meridian Text';letter-spacing:.1em;text-transform:uppercase;color:var(--g3)}.deMeter em{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.deMeter u{display:block;height:100%;border-radius:6px;transition:width .5s cubic-bezier(.2,.8,.2,1),background .5s}.deMeter strong{width:14px;text-align:center}
-.deLine{margin:10px 0 8px;padding:10px 12px;border-left:3px solid var(--steel);background:rgba(255,255,255,.04);border-radius:0 8px 8px 0;font-size:1rem;line-height:1.5}.deTimer{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-bottom:10px;overflow:hidden}.deTimer u{display:block;height:100%;width:100%;background:#38bdf8;transition:width .25s linear}
+.deLine{margin:10px 0 8px;padding:10px 12px;border-left:3px solid var(--steel);background:rgba(255,255,255,.04);border-radius:0 8px 8px 0;font-size:1rem;line-height:1.5}.deTimer{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-bottom:10px;overflow:hidden}.deTimer u{display:block;height:100%;width:100%;transform-origin:left;background:#38bdf8;transition:transform .25s linear}
 .deAlt{margin-top:6px}.deAlt button{font-size:.78rem}.deSum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.deSum span{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);font-size:.8rem;color:var(--g2)}.deSum b{color:#fff}
 .bcHead{margin-bottom:8px}.bcGraph{width:100%;height:110px;border-radius:8px;display:block;margin-bottom:10px}.bcList{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}.bcList li{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.07)}.bcList time{font:600 .72rem 'Meridian Text',monospace;color:#6b7079;min-width:62px}
 .bcList b{display:block;font-size:.88rem}.bcList b em{font-style:normal;font-size:.75rem;color:var(--g3);margin-left:4px}.bcList li.g b em{color:#22c55e}.bcList li.b b em{color:var(--bad)}.bcList q{display:block;color:var(--g2);font-size:.84rem;margin:3px 0;quotes:'\201C' '\201D'}.bcNote{margin:3px 0 0;font-size:.8rem;color:#e3e8ee}.bcNote i{font-style:normal;color:var(--steel);font-weight:700}
@@ -1746,6 +1746,6 @@ body.wasted #view{filter:grayscale(1) contrast(1.1) brightness(.75);transition:f
   setTimeout(function () { if (!window.__booted) fail('Still loading after 25 seconds.'); }, 25000);
 })();
 </script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js" fetchpriority="high"></script>
 </body>
 </html>

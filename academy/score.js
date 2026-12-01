@@ -14,6 +14,8 @@ function opusOK() { try { if (/[?&]mp3\b/.test(location.search)) return false; c
 // a missing Opus file falls back to its MP3 alone; no network gives null
 export function fetchDecode(a, name, v) { const one = (ext) => fetch('music/' + name + ext + (v || '')).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject('status'))).then((b) => new Promise((ok, no) => { const q = a.decodeAudioData(b, ok, no); if (q && q.catch) q.catch(() => {}); /* the promise form rejects too: handled by the callback */ }));
   const ext = AEXT; return one(ext).catch((e) => (ext !== '.opus' || e instanceof TypeError ? null : (e !== 'status' && noOpus(), one('.mp3')))).catch(() => null); }
+// every track of the soundtrack, for saving it all for offline play (recs 55-56)
+export const soundtrackURLs = () => Object.keys(META).map((id) => new URL('music/' + id + AEXT + MV, location.href).href);
 const FILE = () => 'music/title_1' + AEXT + MV; // loaded first; once it can play, the file score takes over from the live synth
 const NAMES = {}; for (const k in META) if (META[k].base) NAMES[META[k].base] = META[k].name;
 const PRIORITY = { call: 1, urgent: 1, scene: 1, story: 1 }; // these cut in right away; calmer moods wait a little so the music doesn't jump around
@@ -52,14 +54,14 @@ export function createScore(getCtx, synth) {
     d0.load(); watch = setInterval(tick, 400); return true;
   }
   // warm the cache with the next track of this mood so the change is instant
-  const warmed = {}; function warm(mood) { if (!plan[mood]) plan[mood] = draw(mood); const id = plan[mood]; if (!id || warmed[id]) return; warmed[id] = 1; const c = navigator.connection; if (c && c.saveData) return; try { fetch('music/' + id + AEXT + MV).catch(() => {}); } catch (e) {} }
+  const warmed = {}; function warm(mood) { if (!plan[mood]) plan[mood] = draw(mood); const id = plan[mood]; if (!id || warmed[id]) return; warmed[id] = 1; const c = navigator.connection; if (c && c.saveData) return; try { fetch('music/' + id + AEXT + MV, { priority: 'low' }).catch(() => {}); } catch (e) {} /* rec 57: never ahead of code or data */ }
   function jump(mood, now, e) {
     const a = ctx(); if (!a || !ready) return; e = e || entry(mood); if (!e) return; const t = a.currentTime, nxt = live < 0 ? 0 : 1 - live, D = decks[nxt], O = live < 0 ? null : decks[live];
     const src = new URL(e.src, location.href).href, go = () => { try { D.el.currentTime = e.start + (e.seek || 0); } catch (x) {} const p = D.el.play(); if (p && p.catch) p.catch(() => {}); };
     if (D.el.src !== src) { D.el.src = src; D.el.preload = 'auto'; D.el.addEventListener('error', () => { if (/\.opus\?/.test(e.src)) { noOpus(); e.src = e.src.replace('.opus?', '.mp3?'); if (on && cur === mood) jump(mood, true, e); return; } bad[e.id] = 1; if (on && cur === mood) jump(mood, true); }, { once: true }); D.el.addEventListener('loadedmetadata', go, { once: true }); D.el.load(); } else go();
     D.g.gain.cancelScheduledValues(t); D.g.gain.setValueAtTime(D.g.gain.value, t); D.g.gain.linearRampToValueAtTime(1, t + (now ? .6 : 2.2));
     if (O && playing && !O.el.ended) { const pos = O.el.currentTime - playing.start; if (pos > 8 && pos < playing.len - 25) resume[playing.id] = { pos, at: performance.now() }; } // remember where we left off
-    if (O) { O.g.gain.cancelScheduledValues(t); O.g.gain.setValueAtTime(O.g.gain.value, t); O.g.gain.linearRampToValueAtTime(0, t + 2.2); const old = O.el; setTimeout(() => { if (decks[live] && decks[live].el !== old) old.pause(); }, 2600); }
+    if (O) { O.g.gain.cancelScheduledValues(t); O.g.gain.setValueAtTime(O.g.gain.value, t); O.g.gain.linearRampToValueAtTime(0, t + 2.2); const old = O.el; setTimeout(() => { if (decks[live] && decks[live].el !== old) { old.pause(); try { old.removeAttribute('src'); old.load(); } catch (x) {} /* rec 83: the faded-out deck lets go of its file and decoder until it is needed again (a resumed track reloads from the saved copy) */ } }, 2600); }
     live = nxt; lastJump = performance.now(); playing = e; warm(mood);
     if (e.name && api.onTrack) try { api.onTrack(e.name, e.id); } catch (x) {}
   }

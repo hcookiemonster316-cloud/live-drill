@@ -137,7 +137,9 @@
    "tfinal"
   ],
   "game.js": [
-   "tglpost"
+   "tbudget",
+   "tglpost",
+   "tspeedcard"
   ],
   "glpost.js": [
    "tglpost"
@@ -159,7 +161,11 @@
   "howto.js": [
    "thowto"
   ],
+  "index.html": [
+   "tbudget"
+  ],
   "interiors.js": [
+   "tbudget",
    "tdecor"
   ],
   "investigate.js": [
@@ -205,6 +211,7 @@
    "tweb"
   ],
   "mood.js": [
+   "tbudget",
    "tmood"
   ],
   "music.js": [
@@ -264,6 +271,9 @@
   ],
   "pixelsign.js": [
    "tsign"
+  ],
+  "playtest.js": [
+   "tspeedcard"
   ],
   "polish.js": [
    "t79",
@@ -351,6 +361,7 @@
    "tstage"
   ],
   "storycine.js": [
+   "tbudget",
    "tcadet",
    "tcinema",
    "tinserts",
@@ -434,6 +445,7 @@
   ],
   "world.js": [
    "tbike",
+   "tbudget",
    "tdrill"
   ]
  }

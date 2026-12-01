@@ -18,7 +18,7 @@ while IFS= read -r f; do
 done < <(find "$OUT" -name '*.js' -not -path '*/node_modules/*')
 # stamp the build into the page and the code, so the game can tell an old saved page from new code
 BID=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
-sed -i "s/__BUILD__/$BID/g" "$OUT/academy/index.html" "$OUT/academy/game.js" "$OUT/academy/sw.js"
+sed -i "s/__BUILD__/$BID/g" "$OUT/academy/index.html" "$OUT/academy/build.js" "$OUT/academy/sw.js"
 before=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2022 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
@@ -85,4 +85,25 @@ for rel in ('../db.js', '../config.js'):  # shared with the site root, loaded by
 json.dump({'v': v, 'files': dict(sorted(files.items()))}, open(os.path.join(root, 'precache.json'), 'w'), separators=(',', ':'))
 print('precache.json:', len(files), 'files')
 PY
+# rec 72: shipped JSON loses its whitespace; rec 52: the study data the page prefetches is named with a hash of its
+# contents, so the copy the service worker keeps is always the one this version of the code expects
+python3 - "$OUT" <<'PY'
+import hashlib, json, os, re, sys
+out = sys.argv[1]; n = 0; saved = 0
+for dp, _, fs in os.walk(out):
+    for f in fs:
+        if not f.endswith('.json') or f in ('precache.json', 'manifest.json'): continue
+        p = os.path.join(dp, f); b = os.path.getsize(p)
+        try: d = json.load(open(p, encoding='utf-8'))
+        except Exception: continue
+        json.dump(d, open(p, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False); n += 1; saved += b - os.path.getsize(p)
+h = os.path.join(out, 'academy', 'index.html'); s = open(h, encoding='utf-8').read(); V = {}
+for u in ('../vo.json', 'facts_vo.json'):
+    p = os.path.normpath(os.path.join(out, 'academy', u))
+    if os.path.exists(p): V[u] = '?v=' + hashlib.sha1(open(p, 'rb').read()).hexdigest()[:10]
+s2 = s.replace("window.__pre[u] = fetch(u, {", "window.__pre[u] = fetch(u + (" + json.dumps(V, separators=(',', ':')) + "[u] || ''), {", 1)
+if s2 != s: open(h, 'w', encoding='utf-8').write(s2)
+print('json: %d files minified, %d KB smaller; study data versioned: %s' % (n, saved // 1024, 'yes' if s2 != s else 'NO (prefetch line changed?)'))
+PY
+python3 tools/buildreport.py "$OUT" || true
 echo "built $OUT: ${#mods[@]} modules, ${#classic[@]} classic scripts, scripts $((before / 1024)) KB -> $((after / 1024)) KB"
