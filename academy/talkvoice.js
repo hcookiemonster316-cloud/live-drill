@@ -719,3 +719,13 @@ const HI = {
 };
 for (const k in W) if (A[k]) A[k].wx = W[k];
 for (const k in HI) if (A[k]) A[k].hi = HI[k];
+
+// ---------- More of each (owner's call, 2026-11-30: 5 to 10 variations for every kind of response) ----------
+// talkmore.js adds variants in the same shape; every slot becomes a list, and game.js says the least recent one next
+import { MORE } from './talkmore.js';
+const arr = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
+const LIST = ['deflect', 'help', 'story', 'hi'], TUPLE = { joke: 2, tip: 3, bday: 4, today: 3, wx: 3 };
+for (const id in A) { const t = A[id], m = MORE[id] || {};
+  for (const k of LIST) if (t[k] != null || m[k]) t[k] = arr(t[k]).concat(arr(m[k]));
+  for (const k in TUPLE) if (t[k]) t[k] = Array.from({ length: TUPLE[k] }, (_, i) => arr(t[k][i]).concat(arr((m[k] || [])[i])));
+  if (m.ask) t.ask = (t.ask || []).concat(m.ask); }

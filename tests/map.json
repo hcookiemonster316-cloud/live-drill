@@ -356,6 +356,9 @@
   "sw.js": [
    "topus"
   ],
+  "talkmore.js": [
+   "ttalkvoice"
+  ],
   "talkvoice.js": [
    "ttalkvoice"
   ],
@@ -402,6 +405,9 @@
    "t91",
    "tunlock",
    "tvo"
+  ],
+  "voices.js": [
+   "ttalkvoice"
   ],
   "watchlog.js": [
    "trecord",
