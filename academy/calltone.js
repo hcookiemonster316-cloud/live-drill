@@ -1,0 +1,98 @@
+// Your first words to the caller, in your own tone (owner's call, 2026-11-30: choices fit the situation and let the player
+// play their own personality, and every response type has 5 to 10 variations). Loop: take a call, choose how to handle
+// it (feeds the block's trust and the call's mend flag in game.js; reads the caller type from variety.js CALLERS).
+// For each kind of caller: five ways to say it in each tone, five ways that caller answers each tone, and fit: how the
+// tone lands by policy and plain decency (1 builds trust, 0 neutral, -1 costs trust and the block remembers). A joke can
+// help a sheepish caller breathe and hurt a shaken one; plain short words help someone working in a second language.
+export const FIRST = {
+  shaken: {
+    fit: { warm: 1, curious: 0, funny: -1, straight: 1 },
+    warm: ['You\'re okay now. Take a breath with me.', 'I\'m here. You did the right thing calling.', 'Sit down a second. I\'m not going anywhere.', 'It\'s over. You\'re safe. Breathe.', 'Hey. Look at me. You\'re okay.'],
+    curious: ['Tell me what happened. Start anywhere.', 'What\'s the first thing you noticed?', 'Walk me through it from the beginning.', 'Where were you when this started?', 'What did you see first?'],
+    funny: ['Well, this is one way to meet the police.', 'Rough day, huh? Mine too, kind of.', 'Hey, at least the weather\'s nice.', 'Relax, I only bite on Tuesdays.', 'So, come here often?'],
+    straight: ['Police. Are you hurt anywhere?', 'Are you injured? Is anyone else hurt?', 'First thing: are you hurt?', 'Does anybody here need a medic?', 'Is anyone still in danger right now?'],
+    re: { warm: ['Okay. Okay. I\'m breathing. Thank you.', 'Thank you. I\'m shaking. I can\'t stop.', 'Sorry. I\'m okay. I think I\'m okay.', 'Thank you for coming so fast.', 'Okay. Okay. You\'re here. Good.'],
+      curious: ['I heard it first. Then I saw. I don\'t know which part to tell you.', 'It was so fast. I keep replaying it.', 'I was right there. Right there.', 'I don\'t know. I don\'t know where to start.', 'Okay. It started outside. I think.'],
+      funny: ['...What? Is that supposed to be funny?', 'I don\'t... I can\'t laugh right now.', 'Please. I\'m really scared.', '...Okay. Can we just do this?', 'That\'s not funny. Not today.'],
+      straight: ['No. No, I\'m not hurt. Just scared.', 'I\'m okay. Nobody\'s hurt. I don\'t think.', 'I\'m not hurt. I don\'t think anybody is.', 'No. I\'m fine. Physically.', 'Nobody needs a medic. I just need a minute.'] } },
+  chatty: {
+    fit: { warm: 1, curious: 1, funny: 0, straight: 0 },
+    warm: ['Good to meet you. Thanks for keeping an eye on things.', 'You did right calling. Tell me everything.', 'I\'m glad somebody on this street watches out.', 'Thanks for waiting for me.', 'Nice to meet you. I\'ve got time.'],
+    curious: ['So what did you see?', 'Start from the beginning. I\'m listening.', 'How long has this been going on?', 'What made you call tonight?', 'Who else around here noticed?'],
+    funny: ['I hear you\'re the eyes of the neighborhood.', 'Neighborhood watch captain, I take it?', 'You\'d make a good detective.', 'I see you\'ve got the best seat on the street.', 'Did you bring notes? You look like you brought notes.'],
+    straight: ['Just the main points, please.', 'What happened, short version?', 'I need the who and the what.', 'Let\'s keep it to what you saw.', 'Give me the basics first.'],
+    re: { warm: ['Oh, aren\'t you nice! Nobody listens to me.', 'Well! Thank you, officer. Most people roll their eyes.', 'You\'re a sweetheart. Okay, so...', 'Oh, finally, someone polite.', 'Thank you! Now, where do I start...'],
+      curious: ['Oh, where do I begin. So Tuesday...', 'Well. It started with the dog. No, the noise. No, the dog.', 'Months. Months, officer. I wrote it all down.', 'Because tonight was the last straw, that\'s why.', 'Oh, everybody noticed. Nobody calls but me.'],
+      funny: ['Ha! I did bring notes, actually.', 'Well, somebody has to be.', 'Oh, you. Okay, so...', 'I should get a badge for this.', 'Ha. My husband says the same thing.'],
+      straight: ['Oh. Okay. The short version. That\'s hard for me.', 'Fine, fine. The basics.', 'Well. Okay. Short. I\'ll try.', 'All business. Okay.', 'Right. I\'ll skip the part about the dog.'] } },
+  annoyed: {
+    fit: { warm: 0, curious: 0, funny: -1, straight: 1 },
+    warm: ['I hear you. Let\'s get this sorted.', 'Sorry for the wait. I\'m here now.', 'I get it. That\'s frustrating.', 'Fair. Let\'s fix it.', 'You\'ve had a long day. I\'m listening.'],
+    curious: ['What\'s got you this fired up?', 'How long has this been happening to you?', 'What\'s the main problem?', 'Has this happened before?', 'What would fixing it look like to you?'],
+    funny: ['Somebody\'s having a day.', 'Whoa, who ruined your morning?', 'Relax, I\'m on the clock either way.', 'Easy. I\'m the good news.', 'Coffee wear off?'],
+    straight: ['I\'m here. Tell me what happened.', 'Let\'s handle it. What\'s going on?', 'Okay. Facts first, then options.', 'I\'ll take it from here. What happened?', 'I\'m listening. Go.'],
+    re: { warm: ['...Fine. Thank you. Finally.', 'About time somebody said that.', 'Okay. Okay. Sorry. It\'s been a day.', '...Yeah. Thanks.', 'Fine. I appreciate it. I guess.'],
+      curious: ['What happened? Same thing as last time, that\'s what.', 'Three weeks. Three weeks of this.', 'The problem is nobody does anything.', 'Every. Single. Week.', 'Fixing it would be somebody doing their job.'],
+      funny: ['Are you kidding me right now?', 'Oh, great. A comedian.', 'Is that a joke? I\'m getting your name.', 'Not funny. Not even a little.', 'Wow. Unbelievable.'],
+      straight: ['Fine. Here\'s what happened.', 'Okay. Good. Finally someone direct.', 'Right. Here.', 'Okay. That I can work with.', 'Good. Listen.'] } },
+  sheepish: {
+    fit: { warm: 1, curious: 0, funny: 1, straight: 0 },
+    warm: ['You didn\'t waste anybody\'s time. This is what we\'re for.', 'It\'s okay. Calling was the right move.', 'Don\'t apologize. I\'m glad you called.', 'Hey, no shame. Let\'s figure it out.', 'Better to call than not.'],
+    curious: ['So what\'s got you worried?', 'What made you pick up the phone?', 'Walk me through it, slowly.', 'When did you first notice?', 'What\'s going on, exactly?'],
+    funny: ['Relax, you\'re not the strangest call I\'ve had today.', 'Trust me, I\'ve seen weirder before lunch.', 'You\'re not in trouble. Unless you\'re hiding a goat.', 'Don\'t worry. My last call was a raccoon.', 'I promise I won\'t put this on the news.'],
+    straight: ['What can I help with?', 'Okay. What\'s the situation?', 'Tell me what you need.', 'Go ahead, I\'ve got time.', 'Okay. What did you see?'],
+    re: { warm: ['Oh. Okay. Thank you. I felt so dumb calling.', 'Really? Okay. That helps.', 'Thanks. I almost hung up.', 'Okay. Phew. Thank you.', 'That\'s nice. Okay.'],
+      curious: ['It\'s probably nothing. But...', 'I heard something. Maybe. I don\'t know.', 'Okay, so this sounds silly, but...', 'I just had a feeling.', 'It\'s kind of embarrassing.'],
+      funny: ['(laughs) Okay. Okay, that helps.', 'Ha. No goats. I promise.', 'A raccoon? Okay, I feel better.', '(laughs) Okay. Thank you.', 'Ha. Okay. So here\'s the thing.'],
+      straight: ['Oh. Right. Sorry. So...', 'Okay. Yes. So.', 'Right. Um. Okay.', 'Sure. Sorry. Here.', 'Okay. Yes.'] } },
+  kid: {
+    fit: { warm: 1, curious: 0, funny: 0, straight: 0 },
+    warm: ['You did really good calling. I\'m here now.', 'Hey. You\'re brave. Is your mom on her way?', 'You\'re not in trouble. You did the right thing.', 'Hi. I\'m a police officer. You can talk to me.', 'Good job calling. Let\'s make sure you\'re safe.'],
+    curious: ['Can you tell me what happened?', 'Who\'s home with you right now?', 'What did you hear?', 'Where were you when it happened?', 'Is there a grown-up I can call?'],
+    funny: ['Nice job. You\'d make a good officer.', 'That was a smart call. Want a sticker? I\'ll find one.', 'You\'re handling this better than most grown-ups.', 'High five for calling. Gentle one.', 'You\'re the boss of this house tonight, huh?'],
+    straight: ['Are you hurt?', 'Is anybody else inside?', 'Where\'s your mom or dad?', 'Is the door locked right now?', 'Are you safe right now?'],
+    re: { warm: ['Okay. Mom\'s at work. She said call you.', 'I was really scared.', 'Okay. Thank you.', 'Am I really not in trouble?', 'Okay. Can you stay a minute?'],
+      curious: ['I heard something. Then it was quiet.', 'Just me and my little brother.', 'A bang. Then it got quiet.', 'In my room. I hid.', 'My mom\'s phone number is on the fridge.'],
+      funny: ['(small laugh) Really?', 'Okay. Can I have the sticker?', 'I guess. My brother\'s still asleep.', '(smiles) Okay.', 'Mom says I\'m the boss when she\'s gone.'],
+      straight: ['No. I\'m not hurt.', 'Just my brother. He\'s asleep.', 'She\'s at work.', 'I locked it. I think.', 'I think so.'] } },
+  language: {
+    fit: { warm: 1, curious: 0, funny: -1, straight: 1 },
+    warm: ['It\'s okay. Slow. I\'m listening.', 'Take your time. I\'m here.', 'You are safe. I am here to help.', 'No rush. Okay?', 'Good. I understand you. Keep going.'],
+    curious: ['What happened? Show me.', 'Where? Can you point?', 'When did it happen?', 'Who is involved? Show me.', 'Is anyone hurt?'],
+    funny: ['Wow, you speak better English than my sergeant.', 'Don\'t worry, my Spanish is worse.', 'We\'ll figure it out. Charades?', 'I\'m terrible with accents. Bear with me.', 'Okay, let\'s play twenty questions.'],
+    straight: ['Are you hurt? Yes or no?', 'I can get someone who speaks your language.', 'Show me where.', 'Point to what happened.', 'One thing at a time. Are you okay?'],
+    re: { warm: ['Thank you. Thank you. Okay.', 'Okay. Slow. Yes.', 'Thank you. I am scared.', 'Okay. You understand. Good.', 'Yes. Okay.'],
+      curious: ['There. It start there.', 'Here. Look. Here.', 'One hour. Maybe less.', 'This one. And that one. Them.', 'No. Nobody hurt. Just scared.'],
+      funny: ['...Sorry? I don\'t understand.', 'What? Sorry. Slow, please.', '...I don\'t understand the joke.', 'Sorry. Again?', '...Okay?'],
+      straight: ['No. Not hurt.', 'Yes. Please. My son speaks good.', 'Here. This way.', 'This. Here. Look.', 'Okay. Yes. I am okay.'] } },
+  regular: {
+    fit: { warm: 1, curious: 0, funny: 1, straight: 0 },
+    warm: ['Hey, good to see you again. What\'s going on?', 'Glad you called. Really.', 'No problem. That\'s what we\'re here for.', 'I know you wouldn\'t call for nothing.', 'Okay. Tell me.'],
+    curious: ['What happened this time around?', 'Same as before, or something new?', 'When did it start tonight?', 'What\'s different from last time?', 'Did anybody else see it this time?'],
+    funny: ['You and me, we\'ve got to stop meeting like this.', 'At this point I should get your coffee order.', 'You\'re my most loyal customer.', 'Back again? I\'m starting to think you like me.', 'Frequent caller card, one more punch.'],
+    straight: ['Okay. What\'s the problem tonight?', 'Go ahead. I\'m listening.', 'What happened, start to finish?', 'Tell me exactly what you saw.', 'What do you need from me?'],
+    re: { warm: ['Oh, thank you. I know I call a lot.', 'You\'re kind. Okay. So.', 'Thank you. I always feel bad.', 'Okay. You\'re nice. So listen.', 'That\'s sweet. Okay.'],
+      curious: ['Different! This time it\'s real.', 'It\'s new. Totally new.', 'Ten minutes ago. I timed it.', 'This time there were two of them.', 'Nobody ever sees anything but me.'],
+      funny: ['(laughs) I know, I know.', 'Ha! Black, two sugars.', 'Ha. You\'re my favorite one.', '(laughs) Okay, okay.', 'Ha! I\'ll earn the free one.'],
+      straight: ['Right. Okay. So.', 'Okay. Here.', 'Fine. Listen.', 'Okay. Sorry.', 'Right.'] } },
+  pro: {
+    fit: { warm: 0, curious: 1, funny: 0, straight: 1 },
+    warm: ['Thanks for keeping things calm here.', 'Appreciate you calling it in early.', 'You did this right.', 'Thanks for meeting me.', 'Good call bringing us in.'],
+    curious: ['What\'s your read on it?', 'What do your cameras show?', 'Has this happened here before?', 'What did your staff see?', 'Walk me through the timeline.'],
+    funny: ['Bet this wasn\'t in the job description.', 'Customer service, huh?', 'Busy day at the office?', 'Want to trade jobs?', 'Bet you love Mondays.'],
+    straight: ['What do you need from us today?', 'What happened and when?', 'Is everyone on site safe right now?', 'Who\'s the best person here to talk to?', 'Give me the timeline.'],
+    re: { warm: ['Thanks. We try.', 'Appreciate that, officer.', 'Thank you.', 'Of course. Let me show you.', 'Glad you could come.'],
+      curious: ['Honestly? I think it\'s the same thing as last month.', 'Cameras got everything. I can pull it now.', 'Twice this month. Both Tuesdays.', 'My staff saw most of it.', 'It started at ten after. I called at quarter after.'],
+      funny: ['(laughs) It definitely wasn\'t.', 'Ha. Something like that.', 'Every day\'s a Monday here.', 'Ha. No thanks.', '(smiles) Yeah.'],
+      straight: ['Here\'s what we have.', 'Started about twenty minutes ago. I called right away.', 'It\'s right through here. I\'ll show you.', 'Me. I\'m the one who called. I\'ve got it all written down.', 'Timeline\'s written down. Here.'] } },
+  wary: {
+    fit: { warm: 0, curious: -1, funny: -1, straight: 1 },
+    warm: ['I\'m just here to help. That\'s it.', 'Thanks for calling us. That\'s not nothing.', 'You did the right thing. I know it wasn\'t easy.', 'I\'m not here to jam you up.', 'I appreciate you trusting us this much.'],
+    curious: ['So what\'s your part in this?', 'Why didn\'t you call sooner?', 'How do you know them?', 'You live here?', 'What were you doing out here?'],
+    funny: ['Relax, I\'m one of the nice ones.', 'I don\'t bite.', 'Don\'t look so worried.', 'You look like you\'ve seen a cop before.', 'Easy. I left my attitude at the station.'],
+    straight: ['I\'m here for what you called about. Nothing else.', 'Tell me what happened. That\'s all I need.', 'You called. I came. What\'s going on?', 'You\'re not in trouble. What happened?', 'Just the call. What do you need?'],
+    re: { warm: ['...Okay. We\'ll see.', 'Mm. Okay.', '...Thanks. I guess.', 'Alright. Just this, then.', 'Okay. That\'s fair.'],
+      curious: ['My part? I called you. That\'s my part.', 'See, this is why I didn\'t want to call.', 'Why does that matter?', 'Am I being questioned now?', 'I knew this would happen.'],
+      funny: ['Yeah. Sure.', 'That\'s what they all say.', '...Okay.', 'Funny.', 'Right.'],
+      straight: ['Okay. Good. Here\'s what happened.', 'Alright. Just that. Okay.', 'Fine. Here.', 'Okay. That I can do.', 'Good. Thank you.'] } }
+};

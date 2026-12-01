@@ -19,6 +19,9 @@
    "t97",
    "tsquadwall"
   ],
+  "calltone.js": [
+   "tcalltone"
+  ],
   "careers.js": [
    "tcareer"
   ],

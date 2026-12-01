@@ -284,7 +284,7 @@ export function installCallVoice(H) {
   const intentOf = (c) => (c && c.rules && c.rules.intent) || 'none';
   // a line you say, picked without repeating the last few
   const POOLS = { mid: YOU_MID, wrap: YOU_WRAP, argue: YOU_ARGUE, cover: YOU_COVER };
-  function say(name, key, c) { const a = (POOLS[name] || {})[key]; if (!a || !a.length) return null; return ['@you', fill(pick('you_' + name + key, a), c)]; }
+  function say(name, key, c) { let a = (POOLS[name] || {})[key]; if (!a || !a.length) return null; if (c && !CRIME.test((c.title || '') + ' ' + (c.text || ''))) { const b = a.filter((t) => !/detective/i.test(t)); if (b.length) a = b; } /* no detective follows up on a call with no crime */ return ['@you', fill(pick('you_' + name + key, a), c)]; }
   // the way you chose, said out loud, and what it got you with this person
   function way(k, c, cid, dflt) {
     const m = intentOf(c), mine = YOU_WAY[k][m] || YOU_WAY[k].none, early = (H.calls ? H.calls() : 99) < 12 && m !== 'none' && Math.random() < .6, out = [['@you', fill(early ? pick('ye_' + k, YOU_EARLY[k]) : pick('yw_' + k + m, mine), c)]];
@@ -296,7 +296,7 @@ export function installCallVoice(H) {
   function dressMid(ch, c, cid) { ch[1].forEach((o) => { const k = o.eff2; if (!YOU_MID[k]) return; o.say = [say('mid', k, c)]; const own = ((c.vc || {})[k] || []).concat(MID_REPLY[k]); o.reply = [[cid, pick('mr_' + k + ((c.vc || {}).k || ''), own)]]; }); return ch; }
   const CRIME = /theft|stolen|burglar|break|assault|fight|dispute|disturbance|shout|yell|threat|death|notification|lockout|repossess|warrant|shots|alarm|package|wallet|pawn/i;
   const RES_T = ["Tell them who else can help with this", "Point them to someone who handles this every day", "Give them a number for help after tonight"];
-  function dressWrap(ch, c, cid) { const o1 = ch[1][1]; if (o1 && /victim services/i.test(o1.t) && !CRIME.test(c.title + ' ' + (c.text || ''))) o1.t = pick('rest', RES_T); ['case', 'resources', 'quick'].forEach((k, i) => { const o = ch[1][i]; if (!o) return; o.say = [say('wrap', k, c)]; o.reply = WRAP_REPLY[k] ? [[cid, pick('wrr_' + k, WRAP_REPLY[k])]] : []; /* a quick goodbye: their last word is the reply */ }); return ch; }
+  function dressWrap(ch, c, cid) { const o1 = ch[1][1]; if (o1 && /victim services/i.test(o1.t) && !CRIME.test(c.title + ' ' + (c.text || ''))) o1.t = pick('rest', RES_T); ['case', 'resources', 'quick'].forEach((k, i) => { const o = ch[1][i]; if (!o) return; o.say = [say('wrap', k, c)]; if (!o.own) o.reply = WRAP_REPLY[k] ? [[cid, pick('wrr_' + k, WRAP_REPLY[k])]] : []; /* a reply written for this kind of caller stays */ /* a quick goodbye: their last word is the reply */ }); return ch; }
   // the button for a way: its name and level, then what it means on this call
   const wayAct = (k) => pick('wa_' + k, WAY_ACT[k]);
   // how the call ended, then the last word from the person you came for
