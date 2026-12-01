@@ -26,8 +26,8 @@ export function freshLines(c) {
   return out;
 }
 // the first line this regular hasn't said lately (or ever, for the once-only ones); null if they've said them all
-export function pickFresh(S, id, c, now) {
+export function pickFresh(S, id, c, now, own) { // own: this person's own words for some keys (talkvoice.js wx)
   const said = (S.said = S.said || {})[id] || {}, cands = freshLines(c).filter((x) => !(x.key in said) || (!x.once && now - said[x.key] > 7 * DAY));
   if (!cands.length) return null; const x = cands[0]; S.said[id] = Object.assign(said, { [x.key]: now });
-  const ks = Object.keys(S.said[id]); if (ks.length > 40) delete S.said[id][ks[0]]; return x.line;
+  const ks = Object.keys(S.said[id]); if (ks.length > 40) delete S.said[id][ks[0]]; return (own && own[x.key]) || x.line;
 }
