@@ -154,7 +154,7 @@ import { installSpend } from './spend.js';
 import { installReach } from './reach.js';
 import { ARCS } from './friends.js';
 import { createMusic } from './music.js';
-import { createScore } from './score.js';
+import { createScore, fetchDecode } from './score.js';
 import { BRANCHES, SKILLS, skillById, skillPoints, canLearn } from './skills.js';
 import { installBuilds } from './builds.js';
 import { installOffTime } from './offtime.js';
@@ -735,7 +735,7 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
   const sx0 = cam.x - cv.width / 2 / z - 80, sx1 = cam.x + cv.width / 2 / z + 80, sy0 = cam.y - cv.height / 2 / z - 40, sy1 = cam.y + cv.height / 2 / z + 150;
   const vis = (sx, sy) => sx > sx0 && sx < sx1 && sy > sy0 && sy < sy1; BV[0] = cam.x - cv.width / 2 / z - 20; BV[1] = cam.x + cv.width / 2 / z + 20; BV[2] = cam.y - cv.height / 2 / z - 24; BV[3] = cam.y + cv.height / 2 / z + 20;
   const list = DLIST; list.length = 0; // one draw list reused every frame (a new array each frame was garbage)
-  if (!inside && LFL.list.length) LFL.drawEach((f) => { const [fx, fy] = iso(f.x, f.y); if (vis(fx, fy)) list.push({ d: f.x + f.y - .4, f: () => LFL.draw(ctx, fx, fy, now, f) }); }); /* flares other cadets left on the road (rec 56) */
+  if (!inside && LFL.list.length) LFL.drawEach((f) => { const q = iso(f.x, f.y); if (!vis(q[0], q[1])) return; f._sx = q[0]; f._sy = q[1]; list.push(f._it || (f._it = { d: f.x + f.y - .4, f: () => LFL.draw(ctx, f._sx, f._sy, RNOW, f) })); }); /* flares other cadets left on the road (rec 56) */
   if (P.inCar && P.path && P.path.length > 1) { ROUTE_ITEM.z = z; ROUTE_ITEM.tx = tx; ROUTE_ITEM.ty = ty; list.push(ROUTE_ITEM); } /* the route line lies on the road, under every car and person (rec 75) */
   // buildings between you and the camera fade so you can always see yourself (and others near you)
   const [pix, piy] = iso(P.x, P.y), pd = P.x + P.y, cw = REC.crew, [cix, ciy] = cw ? iso(cw.x, cw.y) : [0, 0], cd = cw ? cw.x + cw.y : 1e9; /* and the neighbor taking the plywood down, so you can watch */
@@ -768,7 +768,7 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
   if (pcar && !P.inCar) { const [sx, sy] = iso(pcar.x, pcar.y); list.push({ d: pcar.x + pcar.y, f: () => { if (RIDE() !== 'car') rideArt(ctx, sx, sy, pcar.dir || 0, RIDE(), now, false, RIDE() === 'horse' ? () => {} : () => {}, false); else { const db = (now - DOORT) / 480, by = db >= 0 && db < 1 ? Math.sin(db * Math.PI * 2.5) * (1 - db) * 1.8 : 0; vehicle(ctx, sx, sy + by, pcar.dir, rankLvl() >= 4 ? myCruiser() : LIFE.ride(U().ride), now, NIGHT, false); } /* the car rocks on its springs when the door shuts */ if (Math.hypot(pcar.x - P.x, pcar.y - P.y) < 5) label(sx, sy - 40, RIDE() === 'car' ? 'Your ' + U().ride.label.toLowerCase() : 'Your ' + RIDES[RIDE()].name.toLowerCase(), '#f5b800'); } }); }
   if (NR.active() && !inside) { const gh = NR.ghost(NR.elapsed()); if (gh) { const [sx, sy] = iso(gh[0], gh[1]); if (vis(sx, sy)) list.push({ d: gh[0] + gh[1], f: () => { const a0 = ctx.globalAlpha; ctx.globalAlpha = .38; vehicle(ctx, sx, sy, gh[2], LIFE.ride(U().ride), now, NIGHT, false); ctx.globalAlpha = a0; } }); } } // your best Shift Rotation run, as a ghost car (rec 129)
   if (pboat && !P.boat) { const [sx, sy] = iso(pboat.x, pboat.y); list.push({ d: pboat.x + pboat.y, f: () => { vehicle(ctx, sx, sy, pboat.dir, { kind: 'boat' }, now, NIGHT, false); if (Math.hypot(pboat.x - P.x, pboat.y - P.y) < 6) label(sx, sy - 30, 'Patrol boat', '#7dd3fc'); } }); }
-  if (S.unit === 'k9' && !P.inCar && !P.boat) { const [sx, sy] = iso(K9.x, K9.y); list.push({ d: K9.x + K9.y, f: () => dogFast(ctx, sx, sy, K9.face, K9.moving, now, call && !call.accepted ? 'alert' : K9.still > 1.6 ? 'sit' : '') }); }
+  if (S.unit === 'k9' && !P.inCar && !P.boat) { const q = iso(K9.x, K9.y); K9._sx = q[0]; K9._sy = q[1]; const it = K9._it || (K9._it = { d: 0, f: () => dogFast(ctx, K9._sx, K9._sy, K9.face, K9.moving, RNOW, call && !call.accepted ? 'alert' : K9.still > 1.6 ? 'sit' : '') }); it.d = K9.x + K9.y; list.push(it); }
   // other cadets: sprite keys and name labels are built when they change (labels at most twice a second), not every frame
   const NEAR_N = cw < 700 ? 10 : 18; // cw is innerWidth cached on resize: reading innerWidth here forced a layout flush every frame
   eachOther((k, o) => { if ((o.n == null ? -1 : o.n) !== (inside ? inside.idx : -1)) return; const oq = iso(o.rx, o.ry); if (!vis(oq[0], oq[1])) return; o._sx = oq[0]; o._sy = oq[1]; o._nn = NEAR_N; /* one reused draw item per cadet (was a new object and closure for each, every frame) */ const oit = o._oit || (o._oit = { d: 0, f: () => { const sx = o._sx, sy = o._sy, now = RNOW, NEAR_N = o._nn; const ou = unitOf(o.u); if (o.v) vehicle(ctx, sx, sy, o.d || 0, o.v === 2 ? { kind: 'boat' } : ou.ride, now, NIGHT, o.st === 'call'); else { const ck = (o.f || '') + '|' + o.u; if (o._ck !== ck) { const tk = String(o.f || 'ostd').split(','), of = (tk.find((t) => /^o(std|pt|unit)$/.test(t)) || 'ostd').slice(1), lk = looks(tk); o._ck = ck; o._kit = kitWith(kitOf(of, o.u), o.f ? lk : {}); o._fl = Object.assign({}, outfitLook(of), lk); o._po = Object.assign({ kit: o._kit, s: 1 }, lookOfToken(tk) || {}); } /* they look like the cadet they made */
@@ -1027,7 +1027,7 @@ const IX = installIntranet({ S, esc, hour: () => hourNow(), rank: () => L.rankFu
 // download), and decodes run one at a time (parallel decodes are what crash iPhone tabs)
 const CUEB = new Map(); let DECQ = Promise.resolve(), CUEON = 0;
 function cueBuf(a, mf) { let p = CUEB.get(mf); if (p) { CUEB.delete(mf); CUEB.set(mf, p); return p; }
-  p = DECQ = DECQ.then(() => fetch('music/' + mf + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? new Promise((ok, no) => a.decodeAudioData(b, ok, no)) : null)).catch(() => null));
+  p = DECQ = DECQ.then(() => fetchDecode(a, mf));
   CUEB.set(mf, p); while (CUEB.size > 2) CUEB.delete(CUEB.keys().next().value); return p; }
 // CUEON: while a score plays on its own, the music loop leaves it alone
 function cuePlay(name) { if (!S.sound) return () => {}; const a = audio(); if (!a) return () => {}; music.stop(); CUEON++; let src = null, g = null, dead = false;
@@ -1060,7 +1060,7 @@ const SC = installStoryCine({ S, buzz: (k) => PREM.buzz(k), temper: (id) => { co
   thud: (tone) => CIN_THUD(tone), sfx: (k) => CIN_SFX(k), bed: (k, o) => CSND.bed(k, o), hit: (k) => CSND.hit(k), district: (d) => DISTRICTS[d], who: (id) => (id === '@you' ? { name: S.cs || 'You' } : (() => { const n = TEMP[id] || CAST[id] || UNIT_CAST[id] || NPCS.find((x) => x.id === id); return n ? { name: n.name, role: n.role } : null; })()),
   look: (id) => portraitLook(id), hour: () => { const h = hourNow(); return String(Math.floor(h)).padStart(2, '0') + String(Math.floor((h % 1) * 60)).padStart(2, '0') + ' HRS'; }, day: () => { const h = hourNow(); return h >= 6.5 && h < 18.5; } });
 // the briefing before the start screen (brief.js): once per new cadet, and from the main menu
-const BRIEF = installBriefing({ S, esc, audio: () => audio(), boom: () => boom(), chirp: () => chirp(), castLook: (id) => castLook(id), districts: () => DISTRICTS, save: () => saveS(),
+const BRIEF = installBriefing({ S, esc, audio: () => audio(), cueLoad: (a, n, v) => fetchDecode(a, n, v), boom: () => boom(), chirp: () => chirp(), castLook: (id) => castLook(id), districts: () => DISTRICTS, save: () => saveS(),
   addressed: () => (S.lname ? 'Cadet ' + S.lname : 'Cadet'), musicStop: () => music.stop() });
 // echoes you can see: road hazards you report get fixed and stay fixed
 const ECHO = installEchoes({ S, T, N, W: () => W, shiftKey: () => MEM.shiftNo, saveS: () => saveS(), radio: (w, m) => radio(w, m), toast: (t) => toast(t), iso, hiCanvas, did: () => W.did, inside: () => !!inside, nearName: (x, y) => nearName(x, y) });
@@ -1440,7 +1440,7 @@ function noteSpr(i) { let c = NOTESPR[i]; if (c && c.r === RES) return c; const 
 // the people at street events (busker, food-truck line, road crew) are cached sprites like everyone else on the street
 const BUSK = { shirt: '#6d28d9', pants: '#1f2937', hair: '#1a1a1a', skin: '#a26a42', ph: 0, sex: 'm', acc: 'none' }, CREW = { kit: { shirt: '#ff6b1a', pants: '#1f2937', hat: 'helmet', hatCol: '#f5d000', vest: '#d4ff3a', vestText: '' }, skin: '#c68e63', moving: false }, LINEUP = [];
 function liveDraw(list, vis, now) {
-  FX.birds.forEach((b) => { const [sx, sy] = iso(b.x, b.y); if (!vis(sx, sy)) return; list.push({ d: b.x + b.y + (b.fly ? 50 : 0), f: () => bird(sx, sy - b.h, b, now) }); });
+  FX.birds.forEach((b) => { const q = iso(b.x, b.y); if (!vis(q[0], q[1])) return; b._sx = q[0]; b._sy = q[1]; const it = b._it || (b._it = { d: 0, f: () => bird(b._sx, b._sy - b.h, b, RNOW) }); it.d = b.x + b.y + (b.fly ? 50 : 0); list.push(it); }); /* rec 39: one draw item per bird, reused */
   FX.events.forEach((e) => { const [sx, sy] = iso(e.x, e.y); if (!vis(sx, sy)) return;
     if (e.k === 'music') list.push({ d: e.x + e.y, f: () => { personFast(ctx, sx, sy, BUSK, now, 'evBusk'); ctx.fillStyle = '#8b5a2b'; ctx.save(); ctx.translate(sx + 4, sy - 18); ctx.rotate(-.5); ctx.fillRect(-8, -2, 16, 4); ctx.beginPath(); ctx.ellipse(-8, 0, 5, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); const k = (now / 900) % 1, k2 = (k + .5) % 1, n1 = noteSpr(0), n2 = noteSpr(1); ctx.globalAlpha = 1 - k; ctx.drawImage(n1, sx + 10 + k * 8 - 6, sy - 44 - k * 22 - 11, n1.lw, n1.lh); ctx.globalAlpha = 1 - k2; ctx.drawImage(n2, sx - 6 - k2 * 6 - 6, sy - 44 - k2 * 22 - 11, n2.lw, n2.lh); ctx.globalAlpha = 1; } });
     if (e.k === 'truck') list.push({ d: e.x + e.y, f: () => { vehicle(ctx, sx, sy, 1, { kind: 'van', body: '#f5b800', side: '#e6a800', stripe: '#d22d3d', scale: 1.3, text: 'FOOD' }, now, NIGHT, false); for (let k = 0; k < 3; k++) personFast(ctx, sx - 22 + k * 10, sy + 16 + k * 3, LINEUP[k] || (LINEUP[k] = { shirt: SHIRT[(k * 3) % SHIRT.length], pants: '#2c3e50', hair: HAIR[k], skin: SKIN[k + 1], ph: k }), now, 'evLine' + k); label(sx, sy - 46, e.name, '#ffd34d'); } });
@@ -4376,7 +4376,7 @@ function thanksAt(c, g) { if (inside || c.x == null || !/[SAB]/.test(g || '') ||
   Object.assign(p, { x: t[0] + .5, y: t[1] + .5, path: [], moving: false, wait: 1e9, did: W.did, until: performance.now() + 12 * 60000, said: false, line: rnd(['Thanks again, officer!', 'Hey! Thank you for earlier.', 'You made that a lot easier. Thanks.', 'Appreciate you coming out.']) }); if (THANKS.length > 4) THANKS.shift(); THANKS.push(p); }
 function thanksDraw(list, now, vis) { if (inside) return; for (let i = THANKS.length - 1; i >= 0; i--) { const p = THANKS[i]; if (now > p.until || p.did !== W.did) { THANKS.splice(i, 1); continue; } const d = Math.hypot(p.x - P.x, p.y - P.y), [sx, sy] = iso(p.x, p.y); if (!vis(sx, sy)) continue;
   if (d < 4 && !p.said) { p.said = true; p.sayT = now + 3500; LASTBEAT = performance.now(); }
-  p.wave = d < 8; p.face = Math.sign((P.x - P.y) - (p.x - p.y)) || 1; list.push({ d: p.x + p.y, f: () => { personFast(ctx, sx, sy, p, RNOW, pedKey(p)); if (p.sayT > RNOW) speech(sx, sy - 56, p.line); } }); } }
+  p.wave = d < 8; p.face = Math.sign((P.x - P.y) - (p.x - p.y)) || 1; p._sx = sx; p._sy = sy; list.push(p._it || (p._it = { d: p.x + p.y, f: () => { personFast(ctx, p._sx, p._sy, p, RNOW, pedKey(p)); if (p.sayT > RNOW) speech(p._sx, p._sy - 56, p.line); } })); } }
 // the district's own sergeant runs roll call (districts.js), one line from them each shift
 function rcSarge() { const sg = sergeantOf(W.did); if (!sg.rollcall) return ''; return '<p class="fact rcSgt"><b>' + esc(sg.name) + ':</b> "' + esc(sg.rollcall[(Math.random() * sg.rollcall.length) | 0]) + '"</p>'; }
 // the first shift in a district: meet its sergeant, dispatcher and officer (and Castillo checks in); the choice is kept
@@ -4733,8 +4733,9 @@ function photoExit() { if (!PHOTO) return; cv.style.filter = ''; document.body.c
 // ---------- boot ----------
 const FAST = /[?&]skiptitle\b/.test(location.search); // test / dev: no logos or loading screens
 function resize(drs) { const q = (S.cfg || {}).quality || 'high', dev = window.devicePixelRatio || 1; dpr = q === 'ultra' ? Math.min(3, Math.max(dev, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : 2, dev); const base = dpr; DPRB = base; dpr = Math.max(Math.min(1, base), base * DRS.k);
-  { const want = Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : q === 'ultra' ? 3 : 2, Math.ceil(base * 1.25 * 2) / 2); const gw = Math.min(2, want); if (gw !== GRES) { setGroundRes(gw); if (G && G.chunks) { G.chunks.clear(); G.gres = gw; G.gen = (G.gen || 0) + 1; } } RES_CAP = want; spriteResTick(true); } cw = innerWidth; ch = innerHeight; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cam.zUser = S.zoom || (cw < 600 ? .85 : 1.15); if (!ZINIT) { ZINIT = 1; cam.z = cam.zUser; } }
+  { const want = Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : q === 'ultra' ? 3 : 2, Math.ceil(base * 1.25 * 2) / 2); const gw = Math.min(2, want); if (gw !== GRES) { setGroundRes(gw); if (G && G.chunks) { G.chunks.clear(); G.gres = gw; G.gen = (G.gen || 0) + 1; } } RES_CAP = want; spriteResTick(true); } cw = innerWidth; ch = innerHeight; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); if (DPB && dpr === dev && DPB[0] && Math.abs(DPB[0] - cv.width) <= 2 && Math.abs(DPB[1] - cv.height) <= 2) { cv.width = DPB[0]; cv.height = DPB[1]; } /* rec 32: at full resolution, the exact device pixels the screen shows (125% and 150% Windows scaling), so the picture is never resampled */ cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cam.zUser = S.zoom || (cw < 600 ? .85 : 1.15); if (!ZINIT) { ZINIT = 1; cam.z = cam.zUser; } }
 let ZINIT = 0;
+let DPB = null; try { new ResizeObserver((es) => { const b = es[0] && es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0]; if (!b) return; const n = [b.inlineSize, b.blockSize]; if (!DPB || n[0] !== DPB[0] || n[1] !== DPB[1]) { DPB = n; resize(true); } }).observe(cv, { box: 'device-pixel-content-box' }); } catch (e) {} /* Chromium only; elsewhere the rounded size stays */
 addEventListener('resize', resize); resize();
 // soft round light and shadow spots are drawn once per color and stamped, instead of building a new gradient for every lamp every frame
 const RADS = new Map();

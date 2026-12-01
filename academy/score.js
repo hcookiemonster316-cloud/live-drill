@@ -5,7 +5,16 @@ import { META, ROTATION, POOLS, CONTEXT, TRACKS, trackLen, CHAR_MOTIFS } from '.
 import { parseTheme } from './music.js';
 const SCL = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], mix: [0, 2, 4, 5, 7, 9, 10] };
 const MV = '?v=10'; // bump when the soundtrack is re-rendered, so returning players hear the new files right away
-const FILE = 'music/title_1.mp3' + MV; // loaded first; once it can play, the file score takes over from the live synth
+// rec 3: Opus where the browser plays it (about 40% smaller than the MP3s, rendered from the same lossless score), MP3
+// elsewhere (Safari before 18.4). One Opus file that fails to play turns Opus off for the session and the MP3 plays.
+export let AEXT = opusOK() ? '.opus' : '.mp3';
+export function noOpus() { AEXT = '.mp3'; }
+function opusOK() { try { if (/[?&]mp3\b/.test(location.search)) return false; const ua = navigator.userAgent, ios = /\bOS (\d+)_(\d+)/.exec(ua), mac = !ios && !/Chrome|Chromium|Edg|Firefox/.test(ua) && /Version\/(\d+)\.(\d+)/.exec(ua), v = /iP(hone|ad|od)/.test(ua) ? ios : mac; if (v && (+v[1] < 18 || (+v[1] === 18 && +v[2] < 4))) return false; return !!document.createElement('audio').canPlayType('audio/ogg; codecs="opus"'); } catch (e) { return false; } }
+// a cue decoded whole (Web Audio): Opus first; a file Opus can't decode turns Opus off and the MP3 is decoded instead;
+// a missing Opus file falls back to its MP3 alone; no network gives null
+export function fetchDecode(a, name, v) { const one = (ext) => fetch('music/' + name + ext + (v || '')).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject('status'))).then((b) => new Promise((ok, no) => { const q = a.decodeAudioData(b, ok, no); if (q && q.catch) q.catch(() => {}); /* the promise form rejects too: handled by the callback */ }));
+  const ext = AEXT; return one(ext).catch((e) => (ext !== '.opus' || e instanceof TypeError ? null : (e !== 'status' && noOpus(), one('.mp3')))).catch(() => null); }
+const FILE = () => 'music/title_1' + AEXT + MV; // loaded first; once it can play, the file score takes over from the live synth
 const NAMES = {}; for (const k in META) if (META[k].base) NAMES[META[k].base] = META[k].name;
 const PRIORITY = { call: 1, urgent: 1, scene: 1, story: 1 }; // these cut in right away; calmer moods wait a little so the music doesn't jump around
 
@@ -29,25 +38,25 @@ export function createScore(getCtx, synth) {
     if (!b || !b.length) { b = P.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } if (!opened[mood]) { opened[mood] = 1; const own = (ROTATION[mood] || [])[0]; if (own && b.indexOf(own) > 0) { b.splice(b.indexOf(own), 1); b.unshift(own); } } bags[mood] = b; }
     const recent = hist.slice(-Math.min(3, P.length - 1)); let k = b.findIndex((id) => recent.indexOf(id) < 0); if (k < 0) k = 0; return b.splice(k, 1)[0]; }
   function entry(mood) { if (!pool(mood).length) { failed = true; if (on && cur) synth.start(cur); return null; }
-    const lid = lastOf[mood], r = lid && resume[lid]; if (r && performance.now() - r.at < 180000 && !bad[lid] && !(playing && playing.id === lid)) { delete resume[lid]; return { id: lid, src: 'music/' + lid + '.mp3' + MV, start: 0, seek: r.pos, len: trackLen(META[lid]) + 1.2, mood, name: META[lid].name, resumed: true }; }
+    const lid = lastOf[mood], r = lid && resume[lid]; if (r && performance.now() - r.at < 180000 && !bad[lid] && !(playing && playing.id === lid)) { delete resume[lid]; return { id: lid, src: 'music/' + lid + AEXT + MV, start: 0, seek: r.pos, len: trackLen(META[lid]) + 1.2, mood, name: META[lid].name, resumed: true }; }
     const id = plan[mood] && !bad[plan[mood]] && plan[mood] !== (playing && playing.id) ? plan[mood] : draw(mood); plan[mood] = null; if (!id) return null;
     hist.push(id); if (hist.length > 8) hist.shift(); lastOf[mood] = id; idx[mood] = (idx[mood] || 0) + 1;
-    return { id, src: 'music/' + id + '.mp3' + MV, start: 0, len: trackLen(META[id]) + 1.2, mood, name: META[id].name }; }
+    return { id, src: 'music/' + id + AEXT + MV, start: 0, len: trackLen(META[id]) + 1.2, mood, name: META[id].name }; }
   function graph() {
     const a = ctx(); if (!a || master) return !!master;
     master = a.createGain(); master.gain.value = vol; lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rainy ? 5200 : 16000; lp.connect(master); master.connect(a.destination);
-    decks = [0, 1].map((i) => { const el = new Audio(); el.preload = i ? 'none' : 'auto'; el.crossOrigin = 'anonymous'; el.setAttribute('playsinline', ''); if (!i) el.src = FILE; const g = a.createGain(); g.gain.value = 0; let src = null; try { src = a.createMediaElementSource(el); src.connect(g); } catch (e) {} g.connect(lp); return { el, g, src }; });
+    decks = [0, 1].map((i) => { const el = new Audio(); el.preload = i ? 'none' : 'auto'; el.crossOrigin = 'anonymous'; el.setAttribute('playsinline', ''); if (!i) el.src = FILE(); const g = a.createGain(); g.gain.value = 0; let src = null; try { src = a.createMediaElementSource(el); src.connect(g); } catch (e) {} g.connect(lp); return { el, g, src }; });
     const d0 = decks[0].el, ok = () => { if (ready) return; ready = true; if (on && cur) { synth.stop(); jump(cur, true); } };
     d0.addEventListener('canplaythrough', ok, { once: true }); d0.addEventListener('loadeddata', ok, { once: true });
-    d0.addEventListener('error', () => { failed = true; if (on && cur) synth.start(cur); }, { once: true });
+    const fail = () => { if (AEXT === '.opus') { noOpus(); d0.addEventListener('error', fail, { once: true }); d0.src = FILE(); d0.load(); return; } failed = true; if (on && cur) synth.start(cur); }; d0.addEventListener('error', fail, { once: true }); /* Opus that won't play: the MP3, then the live synth */
     d0.load(); watch = setInterval(tick, 400); return true;
   }
   // warm the cache with the next track of this mood so the change is instant
-  const warmed = {}; function warm(mood) { if (!plan[mood]) plan[mood] = draw(mood); const id = plan[mood]; if (!id || warmed[id]) return; warmed[id] = 1; const c = navigator.connection; if (c && c.saveData) return; try { fetch('music/' + id + '.mp3' + MV).catch(() => {}); } catch (e) {} }
+  const warmed = {}; function warm(mood) { if (!plan[mood]) plan[mood] = draw(mood); const id = plan[mood]; if (!id || warmed[id]) return; warmed[id] = 1; const c = navigator.connection; if (c && c.saveData) return; try { fetch('music/' + id + AEXT + MV).catch(() => {}); } catch (e) {} }
   function jump(mood, now, e) {
     const a = ctx(); if (!a || !ready) return; e = e || entry(mood); if (!e) return; const t = a.currentTime, nxt = live < 0 ? 0 : 1 - live, D = decks[nxt], O = live < 0 ? null : decks[live];
     const src = new URL(e.src, location.href).href, go = () => { try { D.el.currentTime = e.start + (e.seek || 0); } catch (x) {} const p = D.el.play(); if (p && p.catch) p.catch(() => {}); };
-    if (D.el.src !== src) { D.el.src = src; D.el.preload = 'auto'; D.el.addEventListener('error', () => { bad[e.id] = 1; if (on && cur === mood) jump(mood, true); }, { once: true }); D.el.addEventListener('loadedmetadata', go, { once: true }); D.el.load(); } else go();
+    if (D.el.src !== src) { D.el.src = src; D.el.preload = 'auto'; D.el.addEventListener('error', () => { if (/\.opus\?/.test(e.src)) { noOpus(); e.src = e.src.replace('.opus?', '.mp3?'); if (on && cur === mood) jump(mood, true, e); return; } bad[e.id] = 1; if (on && cur === mood) jump(mood, true); }, { once: true }); D.el.addEventListener('loadedmetadata', go, { once: true }); D.el.load(); } else go();
     D.g.gain.cancelScheduledValues(t); D.g.gain.setValueAtTime(D.g.gain.value, t); D.g.gain.linearRampToValueAtTime(1, t + (now ? .6 : 2.2));
     if (O && playing && !O.el.ended) { const pos = O.el.currentTime - playing.start; if (pos > 8 && pos < playing.len - 25) resume[playing.id] = { pos, at: performance.now() }; } // remember where we left off
     if (O) { O.g.gain.cancelScheduledValues(t); O.g.gain.setValueAtTime(O.g.gain.value, t); O.g.gain.linearRampToValueAtTime(0, t + 2.2); const old = O.el; setTimeout(() => { if (decks[live] && decks[live].el !== old) old.pause(); }, 2600); }

@@ -20,7 +20,9 @@ const OUT = require('os').tmpdir() + '/' + NAME + '.raw', DEST = require('path')
   const dur = await a.evaluate(() => window.R.len);
   const meas = spawnSync('ffmpeg', ['-hide_banner', '-f', 's16le', '-ar', '32000', '-ac', '2', '-i', OUT, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const I = +((meas.match(/I:\s+(-?[\d.]+) LUFS\s*\n\s*Threshold/g) || []).pop() || '').replace(/[^-\d.]/g, '').slice(0, 6) || -30, gain = Math.min(14, TARGET - I);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '32000', '-ac', '2', '-i', OUT, '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=limit=0.95,afade=t=out:st=' + (dur - 2.5) + ':d=2.5', '-ar', '32000', '-c:a', 'libmp3lame', '-b:a', '112k', DEST]);
+  if (!process.env.ONLY_OPUS) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '32000', '-ac', '2', '-i', OUT, '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=limit=0.95,afade=t=out:st=' + (dur - 2.5) + ':d=2.5', '-ar', '32000', '-c:a', 'libmp3lame', '-b:a', '112k', DEST]);
+  // rec 3: Opus from the same lossless render; the MP3 stays as the fallback
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '32000', '-ac', '2', '-i', OUT, '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=limit=0.95,afade=t=out:st=' + (dur - 2.5) + ':d=2.5', '-ar', '48000', '-c:a', 'libopus', '-b:a', '64k', '-vbr', 'constrained', '-application', 'audio', '-map_metadata', '-1', DEST.replace(/\.mp3$/, '.opus')]);
   fs.unlinkSync(OUT); console.log(NAME, 'measured ' + I + ' LUFS, gain ' + gain.toFixed(1) + ' dB', (fs.statSync(DEST).size / 1024).toFixed(0) + 'KB');
   console.log(errs.length ? errs.slice(0, 5) : 'no errors'); await b.close();
 })();

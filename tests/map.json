@@ -5,7 +5,8 @@
    "taar"
   ],
   "brief.js": [
-   "tbrief"
+   "tbrief",
+   "topus"
   ],
   "builds.js": [
    "tbuilds"
@@ -299,7 +300,8 @@
   ],
   "score.js": [
    "t77",
-   "tmood"
+   "tmood",
+   "topus"
   ],
   "scoredata.js": [
    "t77"
@@ -346,6 +348,9 @@
   ],
   "subjects.js": [
    "t96"
+  ],
+  "sw.js": [
+   "topus"
   ],
   "teach.js": [
    "tstage"

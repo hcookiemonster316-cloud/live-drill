@@ -82,7 +82,7 @@ export function installBriefing(X) {
   }
   // ---------- the score: "Hold the Line" (briefscore.js), rendered to an MP3 and started on the first frame ----------
   let CUE = null, cueSrc = null, cueGain = null;
-  function prefetch() { if (CUE || !S.sound) return CUE; const a = X.audio(); if (!a) return null; CUE = fetch('music/brief_cue.mp3' + (X.mv || '')).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => a.decodeAudioData(b, ok, no))).catch(() => null); return CUE; }
+  function prefetch() { if (CUE || !S.sound) return CUE; const a = X.audio(); if (!a) return null; CUE = X.cueLoad(a, 'brief_cue', X.mv || ''); return CUE; }
   function cueStart(buf) { const a = A(); if (!a || !buf) return; cueGain = a.createGain(); cueGain.gain.value = .9 * (S.cfg && S.cfg.music != null ? S.cfg.music : .8); cueSrc = a.createBufferSource(); cueSrc.buffer = buf; cueSrc.connect(cueGain).connect(a.destination); cueSrc.start(); }
   function cueStop(fast) { const a = A(); if (!a || !cueSrc) return; const t = a.currentTime, s0 = cueSrc; cueGain.gain.cancelScheduledValues(t); cueGain.gain.setValueAtTime(cueGain.gain.value, t); cueGain.gain.linearRampToValueAtTime(0, t + (fast ? .6 : 3.5)); setTimeout(() => { try { s0.stop(); } catch (e) {} CUE = null; /* the decoded score (20-30 MB) is let go once it has played */ }, fast ? 700 : 3600); cueSrc = null; }
   // ---------- the player ----------

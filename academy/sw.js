@@ -48,7 +48,7 @@ async function code(r) {
 const FILLING = new Set();
 async function ranged(r) {
   const hit = await look(r); if (hit) { const buf = await hit.arrayBuffer(), m = /bytes=(\d+)-(\d*)/.exec(r.headers.get('range') || ''), a = m ? +m[1] : 0, b = m && m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1;
-    return new Response(buf.slice(a, b + 1), { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': hit.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': 'bytes ' + a + '-' + b + '/' + buf.byteLength, 'Content-Length': String(b - a + 1), 'Accept-Ranges': 'bytes' } }); }
+    return new Response(buf.slice(a, b + 1), { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': hit.headers.get('Content-Type') || (/\.(opus|ogg)(\?|$)/.test(r.url) ? 'audio/ogg' : 'audio/mpeg'), 'Content-Range': 'bytes ' + a + '-' + b + '/' + buf.byteLength, 'Content-Length': String(b - a + 1), 'Accept-Ranges': 'bytes' } }); }
   const key = r.url; if (!FILLING.has(key)) { FILLING.add(key); fetch(r.url).then((res) => (res.ok ? caches.open(CACHE).then((c) => c.put(r.url, res)) : null)).catch(() => {}).finally(() => FILLING.delete(key)); }
   return fetch(r);
 }
