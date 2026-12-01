@@ -2756,8 +2756,16 @@ function ambienceGlow(glow, now) { // additive pass at night
 }
 // the grade and the sun bloom are smooth gradients that only change with the hour band, so they are painted once at
 // half resolution and stamped onto each frame (the same look, without re-rasterising two gradients every frame)
-const GRADEC = new Map();
-function gradeLayer(key, w, h, paint) { let c = GRADEC.get(key); if (!c) { if (GRADEC.size > 12) GRADEC.clear(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w / 2)); c.height = Math.max(1, Math.ceil(h / 2)); const g = c.getContext('2d'); g.scale(.5, .5); paint(g, w, h); GRADEC.set(key, c); } return c; }
+// (speed pass, 2026-12-01) The frame's own layers are painted at full size: stretching a half-size layer over the screen
+// costs about fifteen times a 1:1 copy where the browser draws without the graphics chip, and three of them went down
+// every frame. A full-size gradient is the same picture (smoother, if anything). The fused shader path keeps the half-
+// size ones: it uploads each layer to the graphics chip once. Kept layers stay under about six screens of pixels.
+const GRADEC = new Map(); let gradePx = 0;
+function gradeLayer(key, w, h, paint, full) { const k = (full ? 'F' : '') + key; let c = GRADEC.get(k); if (!c) { const sc = full ? 1 : .5; c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * sc)); c.height = Math.max(1, Math.ceil(h * sc)); const px = c.width * c.height;
+    while (GRADEC.size && (gradePx + px > 6 * w * h || GRADEC.size > 12)) { const [k0, c0] = GRADEC.entries().next().value; GRADEC.delete(k0); gradePx -= c0.width * c0.height; }
+    const g = c.getContext('2d'); g.scale(sc, sc); paint(g, w, h); GRADEC.set(k, c); gradePx += px; } else { GRADEC.delete(k); GRADEC.set(k, c); } return c; }
+// a color with the night's desaturation already in it (28% toward its own brightness, as the 'saturation' pass does)
+function desat(rgba) { const m = rgba.match(/[\d.]+/g).map(Number), L = .3 * m[0] + .59 * m[1] + .11 * m[2], f = (v) => +(v + .28 * (L - v)).toFixed(2); return 'rgba(' + f(m[0]) + ',' + f(m[1]) + ',' + f(m[2]) + ',' + m[3] + ')'; }
 // each district's own light at dawn, day, dusk and night (top of the screen, bottom): Central the warm civic default,
 // Eastside neon at night and hot afternoons, Riverside mist at dawn and gold off the water at dusk, the industrial park
 // hazy by day and sodium-orange at night, Justice Row cool marble and a violet dusk
@@ -2772,26 +2780,31 @@ function grade(dk) { // screen-space color grade by time of day
   const h = hourNow(), W0 = cv.width, H0 = cv.height, ultra = S.cfg.quality === 'ultra'; ctx.setTransform(1, 0, 0, 1, 0, 0);
   const band = h >= 6 && h < 8.5 ? 0 : h >= 8.5 && h < 16.5 ? 1 : h >= 16.5 && h < 19.5 ? 2 : 3;
   const dd = inside || !W ? -1 : W.did, DG = DLIGHT[dd] || DLIGHT[-1];
-  const gl = gradeLayer('g' + band + '|' + dd + ultra + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, DG[band][0]); gr.addColorStop(1, DG[band][1]);
-    if (!ultra) g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); });
+  const gl = () => gradeLayer('g' + band + '|' + dd + ultra + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, DG[band][0]); gr.addColorStop(1, DG[band][1]);
+    if (!ultra) g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); }, true);
   const night = h >= 19.5 || h < 5.5, day = h >= 8 && h < 17, gk = h >= 15.5 && h < 18.5 ? (h < 17.25 ? (h - 15.5) / 1.75 : 1 - (h - 17.25) / 1.25) : 0, vk = (night ? .42 : h >= 17.5 && h < 19.5 ? .3 : .17) + (FX.storm ? .1 : 0);
   // dawn and early evening: nothing is blended between the grade and the vignette, and both are plain layers laid over the
   // frame, so they are painted into one layer and laid down once (one full-screen pass instead of two, the same picture)
-  if (!ultra && !inside && !night && !day && gk <= .02) { ctx.drawImage(gradeLayer('gv' + band + '|' + dd + '|' + vk + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, DG[band][0]); gr.addColorStop(1, DG[band][1]); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); g.globalAlpha = vk; vigPaint(g, W0, H0); g.globalAlpha = 1; }), 0, 0, W0, H0); return; }
-  if (ultra) ctx.globalCompositeOperation = 'soft-light'; ctx.drawImage(gl, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
+  if (!ultra && !inside && !night && !day && gk <= .02) { ctx.drawImage(gradeLayer('gv' + band + '|' + dd + '|' + vk + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, DG[band][0]); gr.addColorStop(1, DG[band][1]); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); g.globalAlpha = vk; vigPaint(g, W0, H0); g.globalAlpha = 1; }, true), 0, 0, W0, H0); return; }
+  // night: grade, then the desaturation, then the vignette. The desaturation is a straight mix of each color toward its
+  // own brightness, so it can go first and the grade's colors can carry it already: the desaturation, then one layer
+  // holding the desaturated grade and the vignette (two full-screen passes instead of three, the same picture)
+  if (!ultra && !inside && night) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.28)'; ctx.fillRect(0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(gradeLayer('gn' + band + '|' + dd + '|' + vk + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, desat(DG[band][0])); gr.addColorStop(1, desat(DG[band][1])); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); g.globalAlpha = vk; vigPaint(g, W0, H0); g.globalAlpha = 1; }, true), 0, 0); return; }
+  if (ultra) ctx.globalCompositeOperation = 'soft-light'; ctx.drawImage(gl(), 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
   if (inside) return;
   if (night) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.28)'; ctx.fillRect(0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; }
   else if (day) { // the sun sits up and to the left; a soft warm bloom from that corner
     const bloomPaint = (g) => { const sg = g.createRadialGradient(W0 * .1, -H0 * .1, 0, W0 * .1, -H0 * .1, Math.max(W0, H0) * .9); sg.addColorStop(0, 'rgba(255,236,190,' + (FX.rain ? .04 : .14) + ')'); sg.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); };
     if (gk > .02) { // late afternoon: the bloom and the golden hour are both screened on, and screen over screen is one screen of the two together, so they go down as one layer (one pass, the same picture)
-      const gq = Math.round(Math.min(1, gk) * 64) / 64, gd = DNIGHT[W.did] || DNIGHT[0], key = 'bg' + (FX.rain ? 1 : 0) + gd.dusk + gq + W0 + 'x' + H0; if (!BGL || BGL.k !== key) { const c = BGL && BGL.c && BGL.c.width === Math.ceil(W0 / 2) && BGL.c.height === Math.ceil(H0 / 2) ? BGL.c : document.createElement('canvas'); c.width = Math.ceil(W0 / 2); c.height = Math.ceil(H0 / 2); const g = c.getContext('2d'); g.setTransform(.5, 0, 0, .5, 0, 0); bloomPaint(g); g.globalCompositeOperation = 'screen'; g.globalAlpha = gq; goldPaint(g, W0, H0, gd); BGL = { k: key, c }; }
+      const gq = Math.round(Math.min(1, gk) * 64) / 64, gd = DNIGHT[W.did] || DNIGHT[0], key = 'bg' + (FX.rain ? 1 : 0) + gd.dusk + gq + W0 + 'x' + H0; if (!BGL || BGL.k !== key) { const c = BGL && BGL.c && BGL.c.width === W0 && BGL.c.height === H0 ? BGL.c : document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); bloomPaint(g); g.globalCompositeOperation = 'screen'; g.globalAlpha = gq; goldPaint(g, W0, H0, gd); BGL = { k: key, c }; }
       ctx.globalCompositeOperation = 'screen'; ctx.drawImage(BGL.c, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; vigDraw(vk, W0, H0); return; }
-    const bl = gradeLayer('b' + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, bloomPaint);
+    const bl = gradeLayer('b' + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, bloomPaint, true);
     ctx.globalCompositeOperation = 'screen'; ctx.drawImage(bl, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
   }
   // golden hour: the sun drops to the left edge and lays a low amber glow across the city (it was a flat afternoon right
   // up to dark). Painted once per screen size and faded in with the hour, so it costs one copy.
-  if (gk > .02) { const gd = DNIGHT[W.did] || DNIGHT[0], gl2 = gradeLayer('gh' + gd.dusk + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => goldPaint(g, W0, H0, gd));
+  if (gk > .02) { const gd = DNIGHT[W.did] || DNIGHT[0], gl2 = gradeLayer('gh' + gd.dusk + (FX.rain ? 1 : 0) + W0 + 'x' + H0, W0, H0, (g) => goldPaint(g, W0, H0, gd), true);
     ctx.globalAlpha = Math.min(1, gk); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(gl2, 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   // a lens vignette, as on the title cards: the eye settles in the middle of the frame where the player is. Deeper at
   // night and in storms; one cached layer stamped at the hour's strength.
@@ -2810,7 +2823,7 @@ function gradeGL() { const W0 = cv.width, H0 = cv.height, f = { src: cv, lc: GLF
 let BGL = null; // the merged bloom and golden-hour layer (one at a time: it changes as the hour turns)
 function goldPaint(g, W0, H0, gd) { const R = Math.max(W0, H0), sg = g.createRadialGradient(-W0 * .08, H0 * .3, 0, -W0 * .08, H0 * .3, R * 1.05); sg.addColorStop(0, 'rgba(' + gd.dusk + ',' + (FX.rain ? .08 : .28) + ')'); sg.addColorStop(.45, 'rgba(' + gd.dusk + ',' + (FX.rain ? .04 : .12) + ')'); sg.addColorStop(1, 'rgba(' + gd.dusk + ',0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); }
 function vigPaint(g, W0, H0) { const R = Math.hypot(W0, H0) / 2, vg = g.createRadialGradient(W0 / 2, H0 * .54, R * .42, W0 / 2, H0 * .54, R); vg.addColorStop(0, 'rgba(6,9,22,0)'); vg.addColorStop(.6, 'rgba(6,9,22,.45)'); vg.addColorStop(1, 'rgba(6,9,22,1)'); g.fillStyle = vg; g.fillRect(0, 0, W0, H0); }
-function vigDraw(vk, W0, H0) { ctx.globalAlpha = vk; ctx.drawImage(gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => vigPaint(g, W0, H0)), 0, 0, W0, H0); ctx.globalAlpha = 1; }
+function vigDraw(vk, W0, H0) { ctx.globalAlpha = vk; ctx.drawImage(gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => vigPaint(g, W0, H0), true), 0, 0, W0, H0); ctx.globalAlpha = 1; }
 
 // ---------- title screen: the city at night behind the logo, then the start screen ----------
 let attT = 0;
@@ -4373,7 +4386,7 @@ function rollCall() {
 // ---------- front end: studio boot, main menu, settings, pause, loading, trophies, photo mode, credits ----------
 // Meridian Forge is the game's fictional in-world studio (it belongs to the Port Meridian setting).
 const STUDIO = { name: 'MERIDIAN FORGE', sub: 'INTERACTIVE', engine: 'SENTRY ENGINE', ver: 'v1.5.0' };
-S.cfg = Object.assign({ music: .8, sfx: .8, quality: 'high', shake: true, text: 'normal', motion: !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches), autoQ: true, rankShow: false, timeX: 1, steerAssist: false, hiMark: false, readAloud: false, navPing: false, holdCommit: !/[?&]mock\b/.test(location.search) || /[?&]hold\b/.test(location.search), glpost: typeof matchMedia !== 'undefined' && matchMedia('(pointer: fine)').matches && !/[?&]mock\b/.test(location.search) ? 'auto' : false } /* test runs tap choices; they opt in with &hold */ /* rec 29: a mouse-driven computer starts on Auto, which times both graphics engines once and keeps the faster (the same picture either way); phones keep Classic; test runs choose for themselves */, S.cfg || {}); // rank on the uniform and car is off unless you turn it on // a device set to reduce motion starts with Reduced
+S.cfg = Object.assign({ music: .8, sfx: .8, quality: 'high', res: 'auto', shake: true, text: 'normal', motion: !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches), autoQ: true, rankShow: false, timeX: 1, steerAssist: false, hiMark: false, readAloud: false, navPing: false, holdCommit: !/[?&]mock\b/.test(location.search) || /[?&]hold\b/.test(location.search), glpost: typeof matchMedia !== 'undefined' && matchMedia('(pointer: fine)').matches && !/[?&]mock\b/.test(location.search) ? 'auto' : false } /* test runs tap choices; they opt in with &hold */ /* rec 29: a mouse-driven computer starts on Auto, which times both graphics engines once and keeps the faster (the same picture either way); phones keep Classic; test runs choose for themselves */, S.cfg || {}); // rank on the uniform and car is off unless you turn it on // a device set to reduce motion starts with Reduced
 const fe = () => $('fe');
 // a menu page drawn into #fe is moved into the intranet shell right after (its buttons keep their handlers); the page's own heading is the breadcrumb
 { const feEl = document.getElementById('fe'); if (feEl) new MutationObserver(() => { if (feEl.hidden || !/\b(menuBg|pauseBg)\b/.test(feEl.className) || !feEl.firstElementChild || feEl.querySelector(':scope > .ix')) return;
@@ -4538,6 +4551,7 @@ function settingsPanel(back) {
     '<label>City sound<input type="range" min="0" max="1" step=".05" value="' + (c.amb != null ? c.amb : .7) + '" data-r="amb"></label>' +
     '<label>Effects volume<input type="range" min="0" max="1" step=".05" value="' + c.sfx + '" data-r="sfx"></label>' +
     '<label>Graphics quality' + seg('quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra 4K']]) + '</label>' +
+    '<label>Resolution' + seg('res', [['auto', 'Auto'], ['1', 'Full'], ['.75', '3/4'], ['.5', 'Half']]) + '<small class="setNote">Fewer pixels runs smoother on older phones and laptops. Auto follows Graphics quality.</small></label>' +
     '<label>Auto-adjust graphics' + seg('autoQ', [[true, 'On'], [false, 'Off']]) + '</label>' +
     '<label>Show rank on your uniform and car' + seg('rankShow', [[false, 'Off'], [true, 'On']]) + '</label>' +
     '<label>Compass bar (marks by direction)' + seg('compass', [[false, 'Off'], [true, 'On']]) + '</label>' +
@@ -4842,7 +4856,7 @@ function photoExit() { if (!PHOTO) return; cv.style.filter = ''; document.body.c
 
 // ---------- boot ----------
 const FAST = /[?&]skiptitle\b/.test(location.search); // test / dev: no logos or loading screens
-function resize(drs) { const q = (S.cfg || {}).quality || 'high', dev = window.devicePixelRatio || 1; dpr = q === 'ultra' ? Math.min(3, Math.max(dev, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : 2, dev); const base = dpr; DPRB = base; dpr = Math.max(Math.min(1, base), base * DRS.k);
+function resize(drs) { const q = (S.cfg || {}).quality || 'high', dev = window.devicePixelRatio || 1; dpr = q === 'ultra' ? Math.min(3, Math.max(dev, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : 2, dev); { const rs = Number((S.cfg || {}).res); if (rs > 0 && q !== 'ultra') dpr = Math.max(.5, dev * rs); } /* Resolution in Settings (owner's idea, 2026-12-01): a share of the screen's real pixels, the player's own trade of sharpness for speed; Auto leaves it to the quality */ const base = dpr; DPRB = base; dpr = Math.max(Math.min(1, base), base * DRS.k);
   { const want = Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : q === 'ultra' ? 3 : 2, Math.ceil(base * 1.25 * 2) / 2); const gw = Math.min(2, want); if (gw !== GRES) { setGroundRes(gw); if (G && G.chunks) { G.chunks.clear(); G.gres = gw; G.gen = (G.gen || 0) + 1; } } RES_CAP = want; spriteResTick(true); } cw = innerWidth; ch = innerHeight; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); if (DPB && dpr === dev && DPB[0] && Math.abs(DPB[0] - cv.width) <= 2 && Math.abs(DPB[1] - cv.height) <= 2) { cv.width = DPB[0]; cv.height = DPB[1]; } /* rec 32: at full resolution, the exact device pixels the screen shows (125% and 150% Windows scaling), so the picture is never resampled */ cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cam.zUser = S.zoom || (cw < 600 ? .85 : 1.15); if (!ZINIT) { ZINIT = 1; cam.z = cam.zUser; } }
 let ZINIT = 0;
 let DPB = null; try { new ResizeObserver((es) => { const b = es[0] && es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0]; if (!b) return; const n = [b.inlineSize, b.blockSize]; if (!DPB || n[0] !== DPB[0] || n[1] !== DPB[1]) { DPB = n; resize(true); } }).observe(cv, { box: 'device-pixel-content-box' }); } catch (e) {} /* Chromium only; elsewhere the rounded size stays */

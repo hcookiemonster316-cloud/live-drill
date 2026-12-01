@@ -160,7 +160,9 @@
   "game.js": [
    "tbudget",
    "tglpost",
+   "tgradefuse",
    "tnightlayers",
+   "tres",
    "tspeedcard"
   ],
   "glpost.js": [
