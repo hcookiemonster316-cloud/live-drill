@@ -19,6 +19,11 @@ export function freshLines(c) {
   if (c.style === 'observer') add('style-observer', 'You notice everything, don\'t you? I can see you doing it right now.', true);
   if (c.style === 'driver') add('style-driver', 'I see you come around that corner every day. You drive like you mean it, but you stop like you mean it too.', true);
   if (c.style === 'book') add('style-book', 'You\'re always so formal. It\'s fine. It\'s kind of nice, actually.', true);
+  // the way you talk to people, noticed once you've shown it (talkreply.js tones)
+  if (c.tone === 'warm') add('tone-warm', 'You always ask how people are doing. Like you actually want to know.', true);
+  if (c.tone === 'curious') add('tone-curious', 'You ask a lot of questions, you know that? Good ones, though.', true);
+  if (c.tone === 'funny') add('tone-funny', 'There\'s the comedian. Everybody on the block knows your jokes now.', true);
+  if (c.tone === 'straight') add('tone-straight', 'You don\'t waste words, do you? I like that.', true);
   if (c.unit === 'k9') add('u-k9', 'Can I pet him? I\'m going to pet him. Is that allowed?');
   if (c.partner) add('p-' + c.partner, 'Who\'s that riding with you, ' + c.partner + '? Tell them they look like they need a coffee.');
   if (c.season === 'holiday') add('s-holiday', 'You working through the holidays? That\'s rough. Bring your partner by, I\'ll have cookies.');

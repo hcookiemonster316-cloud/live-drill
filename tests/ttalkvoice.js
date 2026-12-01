@@ -19,5 +19,11 @@
   const first = new Map(); for (const n of regs) { const f = n.name.replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.|Sgt\.|Coach|Captain|Father|Grandma|Old|Miss|Doña|Tía|Bait Shop|Trucker|Night Guard|Firefighter|Attorney|Bondsman|Clerk|Bailiff|Officer|Judge|DJ|Big)\s+/, '').split(' ')[0]; if (f.length >= 3) first.set(f, n.id); }
   const ok = /(from|of|at|in|up|down|the|old|our|my)\b[^.]{0,30}$/i;
   for (const id in TALK) for (const l of lines(TALK[id])) for (const [f, who] of first) { if (who === id) continue; const m = new RegExp('\\b' + f + '\\b').exec(l); if (!m) continue; const after = l.slice(m.index + f.length, m.index + f.length + 40); if (!/^,? (from|at|in|up|down|the|over|who|on)\b|^ ?\(|^, the /i.test(after) && !ok.test(l.slice(0, m.index).replace(/(Mr|Ms|Mrs|Dr|Sgt)\.\s*$/, ''))) errs.push(id + ' names ' + f + ' with no who: "' + l + '"'); }
+  // your replies by tone (owner's call, 2026-11-30: situational choices that let the player play their own personality):
+  // five of each tone for each kind of moment, and every regular reacts in their own words, five per tone
+  const { PLAY, REACT, LIKE } = await import('../academy/talkreply.js'); let reacts = 0;
+  for (const k in PLAY) for (const t of ['warm', 'curious', 'funny', 'straight']) if (!PLAY[k][t] || PLAY[k][t].length < 5) errs.push('your ' + t + ' replies to ' + k + ' have fewer than 5');
+  for (const id of ids) { if (!LIKE[id]) errs.push(id + ' has no liked tones'); const r = REACT[id]; if (!r) { errs.push(id + ' has no tone reactions'); continue; } reacts++; for (const t of ['warm', 'funny', 'straight']) { if (!r[t] || r[t].length < 5) errs.push(id + ' reacts to ' + t + ' with fewer than 5'); for (const l of r[t] || []) { const k = l.toLowerCase().replace(/[^a-z ]/g, ''); if (k.length >= 12 && seen.has(k) && seen.get(k) !== id) errs.push('"' + l + '" is said by both ' + seen.get(k) + ' and ' + id); seen.set(k, id); } } }
+  console.log(reacts + ' of ' + ids.size + ' regulars react to your tone in their own words');
   console.log(ids.size + ' regulars, ' + [...seen.keys()].length + ' lines checked');
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();

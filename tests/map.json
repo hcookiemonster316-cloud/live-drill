@@ -359,6 +359,9 @@
   "talkmore.js": [
    "ttalkvoice"
   ],
+  "talkreply.js": [
+   "ttalkvoice"
+  ],
   "talkvoice.js": [
    "ttalkvoice"
   ],
