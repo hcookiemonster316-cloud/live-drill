@@ -58,6 +58,9 @@
    "toffm",
    "treplay"
   ],
+  "convo.js": [
+   "tconvo"
+  ],
   "coop.js": [
    "t65"
   ],
@@ -67,6 +70,7 @@
    "tkeane"
   ],
   "data.js": [
+   "tconvo",
    "tofftime",
    "tpromo",
    "ttalkvoice"
@@ -255,6 +259,7 @@
    "tstopdocs"
   ],
   "people2.js": [
+   "tconvo",
    "ttalkvoice"
   ],
   "perimeter.js": [
@@ -382,6 +387,7 @@
    "ttalkvoice"
   ],
   "talkvoice.js": [
+   "tconvo",
    "ttalkvoice"
   ],
   "teach.js": [
