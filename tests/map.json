@@ -29,6 +29,9 @@
   "careers.js": [
    "tcareer"
   ],
+  "cartalk.js": [
+   "tconvo"
+  ],
   "casefile.js": [
    "tcourt",
    "tlassiter",
