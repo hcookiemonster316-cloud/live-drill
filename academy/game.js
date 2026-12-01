@@ -2764,6 +2764,8 @@ const GRADEC = new Map(); let gradePx = 0;
 function gradeLayer(key, w, h, paint, full) { const k = (full ? 'F' : '') + key; let c = GRADEC.get(k); if (!c) { const sc = full ? 1 : .5; c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * sc)); c.height = Math.max(1, Math.ceil(h * sc)); const px = c.width * c.height;
     while (GRADEC.size && (gradePx + px > 6 * w * h || GRADEC.size > 12)) { const [k0, c0] = GRADEC.entries().next().value; GRADEC.delete(k0); gradePx -= c0.width * c0.height; }
     const g = c.getContext('2d'); g.scale(sc, sc); paint(g, w, h); GRADEC.set(k, c); gradePx += px; } else { GRADEC.delete(k); GRADEC.set(k, c); } return c; }
+// the night's desaturation: 28% of the way to each color's own brightness (the one place the frame uses that blend)
+function nightSat(W0, H0) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.28)'; ctx.fillRect(0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; }
 // a color with the night's desaturation already in it (28% toward its own brightness, as the 'saturation' pass does)
 function desat(rgba) { const m = rgba.match(/[\d.]+/g).map(Number), L = .3 * m[0] + .59 * m[1] + .11 * m[2], f = (v) => +(v + .28 * (L - v)).toFixed(2); return 'rgba(' + f(m[0]) + ',' + f(m[1]) + ',' + f(m[2]) + ',' + m[3] + ')'; }
 // each district's own light at dawn, day, dusk and night (top of the screen, bottom): Central the warm civic default,
@@ -2789,11 +2791,11 @@ function grade(dk) { // screen-space color grade by time of day
   // night: grade, then the desaturation, then the vignette. The desaturation is a straight mix of each color toward its
   // own brightness, so it can go first and the grade's colors can carry it already: the desaturation, then one layer
   // holding the desaturated grade and the vignette (two full-screen passes instead of three, the same picture)
-  if (!ultra && !inside && night) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.28)'; ctx.fillRect(0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
+  if (!ultra && !inside && night) { nightSat(W0, H0);
     ctx.drawImage(gradeLayer('gn' + band + '|' + dd + '|' + vk + W0 + 'x' + H0, W0, H0, (g) => { const gr = g.createLinearGradient(0, 0, 0, H0); gr.addColorStop(0, desat(DG[band][0])); gr.addColorStop(1, desat(DG[band][1])); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W0, H0); g.globalAlpha = vk; vigPaint(g, W0, H0); g.globalAlpha = 1; }, true), 0, 0); return; }
   if (ultra) ctx.globalCompositeOperation = 'soft-light'; ctx.drawImage(gl(), 0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over';
   if (inside) return;
-  if (night) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.28)'; ctx.fillRect(0, 0, W0, H0); ctx.globalCompositeOperation = 'source-over'; }
+  if (night) nightSat(W0, H0);
   else if (day) { // the sun sits up and to the left; a soft warm bloom from that corner
     const bloomPaint = (g) => { const sg = g.createRadialGradient(W0 * .1, -H0 * .1, 0, W0 * .1, -H0 * .1, Math.max(W0, H0) * .9); sg.addColorStop(0, 'rgba(255,236,190,' + (FX.rain ? .04 : .14) + ')'); sg.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); };
     if (gk > .02) { // late afternoon: the bloom and the golden hour are both screened on, and screen over screen is one screen of the two together, so they go down as one layer (one pass, the same picture)
