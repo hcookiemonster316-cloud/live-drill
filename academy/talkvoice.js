@@ -28,11 +28,11 @@ A.delgado = {
   story: ["I came here with forty dollars and a cousin who said he had a job for me. No job. I bought a cart instead.", "The alligator? Okay. 2009. It came up the storm drain right there, sat in front of my cart for an hour. I gave it a hot dog. It didn't eat it. Very rude."]
 };
 A.pruitt = {
-  joke: ["Heh. My squad had a guy who said that every day for twelve years. You'd have liked him.", "Hm. Gerald didn't laugh either."],
+  joke: ["Heh. My squad had a guy who said that every day for twelve years. You'd have liked him.", "Hm. Gerald, the gray pigeon, didn't laugh either."],
   deflect: "Knees. Weather. Nothing. Sit down.",
   help: "Question for you, cadet. They changed the rules on me since I retired. Tell me if I'm right.",
   tip: ["Two guys been walking {place} slow. Real slow. Looking at doors, not at the street. Thirty years, I know that walk.", "Something's wrong on that block. Can't tell you what. Hair on my neck.", "I don't know you yet, cadet. I tell things to cops I know."],
-  bday: ["Birthday's {when}. Eighty. Don't tell anybody. Especially not the birds.", "I'm eighty today. Gerald brought me nothing. Typical.", "Thanks. Didn't need it. Appreciate it anyway.", "Same as every day. Bread for the birds. Maybe a donut. A cop donut, as a joke."],
+  bday: ["Birthday's {when}. Eighty. Don't tell anybody. Especially not the birds.", "I'm eighty today. My pigeon Gerald brought me nothing. Typical.", "Thanks. Didn't need it. Appreciate it anyway.", "Same as every day. Bread for the birds. Maybe a donut. A cop donut, as a joke."],
   ask: [["You keep your weapon side away from people when you talk to them?", [["\"Always.\"", "Good. Watch yourself doing it, though. You'll forget the day you're tired."], ["\"I try to.\"", "Trying's for the academy. Out here it's a habit or it's nothing."]]],
     ["Who's your FTO going to be?", [["\"Don't know yet.\"", "Pray it's somebody who yells. The quiet ones let you make mistakes."], ["\"Somebody good, I hope.\"", "Hope. Heh. Okay."]]]],
   today: ["Morning shift with the birds. Best part of the day. They don't talk back.", "Afternoon I watch the street. Old habit. I count how many people jaywalk. Today it's nineteen.", "Getting dark. My wife always wanted me home by dark. I still go."],
@@ -106,7 +106,7 @@ A.leon = {
   deflect: "Oh, I'm okay. Just tired. The floors don't care how I feel.",
   help: "Can I ask you something? One of the kids asked me. I told her I'd find out the real answer.",
   tip: ["I lock up at eleven. Somebody's been sitting in a car outside {place} every night when I leave. Lights off. Just sitting.", "Something felt off on my walk to the car last night. I don't know. I just walked faster.", "I'm sorry. I don't really know you yet. I don't like to talk about people I'm not sure about."],
-  bday: ["It's my birthday {when}. The kids don't know. I'd like to keep it that way. They'd make a card. I'd cry.", "The kids found out. It's my birthday. There's a card on my cart. I cried.", "Thank you. That's very kind.", "My wife's making pot roast. That's my favorite. She knows."],
+  bday: ["It's my birthday {when}. The kids don't know. I'd like to keep it that way. They'd make a card. I'd cry.", "The kids found out. It's my birthday. There's a card on my cart. I cried.", "Thank you. I'll tell my wife somebody remembered.", "My wife's making pot roast. That's my favorite. She knows."],
   ask: [["Did you have somebody at school who was nice to you? A teacher, somebody?", [["\"I did.\"", "Good. Hold on to that. Maybe tell them, if you can."], ["\"Not really.\"", "Oh. I'm sorry. Then you know why it matters."]]]],
   today: ["I'm going home soon. Day shift takes it from here.", "Sleeping, mostly. I'm only up because of the dentist.", "Waxing the gym floor tonight. It's the best night of the month. Don't tell anybody that."],
   story: ["A boy left me a drawing once of me holding a mop like a sword. 'Mr. Leon, Knight of the Halls.' It's on my fridge.", "My father was a janitor too. He said you can tell everything about a school by how the bathrooms look at the end of the day."]
@@ -198,9 +198,9 @@ A.dez = {
   deflect: "I'm good. Like, it's whatever. I'm good. Yeah.",
   help: "Okay, real question. Is it legal to like, okay so there's this thing my friend did, hypothetically.",
   tip: ["Okay, don't say I said this. There's guys at {place} that aren't from around here. Like, they're not skaters. They just stand there. It's sus.", "Something's off at the park today. Like, everybody left early. Nobody said why.", "I don't really know you, man. No offense. Cops are kind of, you know."],
-  bday: ["My birthday's {when}. Nineteen. Grandma Ruth said she's making a cake. Her cakes are lopsided. I love them.", "It's my birthday, bro. Nineteen. Grandma Ruth already gave me a card with five bucks in it. Legend.", "Wait, for real? Thanks, man. That's actually cool.", "Skate session at the plaza. Then pizza. Then probably get kicked out by nine."],
+  bday: ["My birthday's {when}. Nineteen. Grandma Ruth, the lady on the porch on Maple Court, said she's making a cake. Her cakes are lopsided. I love them.", "It's my birthday, bro. Nineteen. Grandma Ruth from Maple Court already gave me a card with five bucks in it. Legend.", "Wait, for real? Thanks, man. That's actually cool.", "Skate session at the plaza. Then pizza. Then probably get kicked out by nine."],
   ask: [["Okay, real talk. Did you get in trouble when you were a kid?", [["\"A little.\"", "Okay, see? Everybody did. Thank you."], ["\"Never.\"", "Bro. I don't believe you even a little."]]]],
-  today: ["Morning I'm asleep. It's morning.", "Afternoon I'm at the plaza working on my kickflip. It's getting there.", "Night we're out till nine. Then Grandma Ruth yells and we go home."],
+  today: ["Morning I'm asleep. It's morning.", "Afternoon I'm at the plaza working on my kickflip. It's getting there.", "Night we're out till nine. Then the old lady on the porch, Grandma Ruth, yells and we go home."],
   story: ["My first board was from a cop. For real. I told you that, right? No? Okay so I was tagging, and he just. He gave me a board. I still have it. It's broken but I have it.", "I want to build a skatepark. Like, design it. Is that a job? That's a job, right?"]
 };
 A.mo = {
@@ -228,9 +228,9 @@ A.lewis = {
   deflect: "Oh, I'm fine. Just thinking about somebody on the old route.",
   help: "Let me ask you something. I've wondered about it for years and never had a cop to ask.",
   tip: ["You know what's odd? Mail's piling up at a house near {place}. Three days. Curtains closed. First it's the mail, then the curtains. You learn the order.", "Something's off on that street. I can't say what. A mail carrier just knows a street.", "I don't know you yet, young officer. Walk the route with me sometime."],
-  bday: ["My birthday's {when}. Seventy-four. Toby's taking me to lunch. He'll pay. I'll let him.", "It's my birthday. Toby left a card in my mailbox. Hand-delivered. He's learning.", "Well, thank you. That's kind.", "Lunch with Toby. Then I'll walk the old route, just to say hello."],
+  bday: ["My birthday's {when}. Seventy-four. Toby, the young carrier who has my old route, is taking me to lunch. He'll pay. I'll let him.", "It's my birthday. The kid who took over my route left a card in my mailbox. Hand-delivered. He's learning.", "Well, thank you. That's kind.", "Lunch with the kid who took my route. Then I'll walk the old route, just to say hello."],
   ask: [["You know your neighbors? By name?", [["\"A few.\"", "Learn the rest. Someday one of them will need you to know."], ["\"Not really.\"", "Start with the one next door. It's that easy."]]]],
-  today: ["Morning I walk. Same route. Old legs, old habit.", "Afternoon I sit and watch the mail come. Toby's late. Toby's always late.", "Night I write letters. People don't write letters anymore. I do."],
+  today: ["Morning I walk. Same route. Old legs, old habit.", "Afternoon I sit and watch the mail come. The new carrier's late. He's always late.", "Night I write letters. People don't write letters anymore. I do."],
   story: ["My first day, a dog named Brutus chased me four blocks. By the end of the year, he walked the whole route with me. Never bit me once. Bit everybody else.", "I found a man on his kitchen floor once because his mailbox was full. He lived ten more years. Sent me a Christmas card every one of them. Postage due, every time. He thought that was funny."]
 };
 A.andy = {
@@ -238,7 +238,7 @@ A.andy = {
   deflect: "I'm alright. Head's a little loud today. Board helps.",
   help: "Let me ask you something. One of my kids asked me, and I'd rather get it right than sound smart.",
   tip: ["Couple of guys keep parking by {place}, engine running, every afternoon when the kids get out. I don't like that. I'm probably wrong. I'd rather say it.", "Something's off around the center. My kids are jumpy. Kids pick up on stuff.", "I don't really know you yet. Come play a game sometime."],
-  bday: ["Birthday's {when}. Forty. The kids are making a chess cake. It's a cake shaped like a rook. It's a cylinder.", "It's my birthday. The kids made me a rook cake. It's a cylinder. Best cake I ever had.", "Thanks. Appreciate it.", "Club runs late. Then I'll call the guys from my old unit. The ones who answer."],
+  bday: ["Birthday's {when}. Forty. The kids are making a chess cake. It's a cake shaped like a rook. It's a cylinder.", "It's my birthday. The kids made me a rook cake. It's a cylinder. Best cake I ever had.", "Thanks. Means more than I let on.", "Club runs late. Then I'll call the guys from my old unit. The ones who answer."],
   ask: [["You play chess?", [["\"A little.\"", "Then you lose a little. Sit down."], ["\"No.\"", "Good. You don't have bad habits yet."]]]],
   today: ["Morning I'm at the VA. Then coffee. Then here.", "Afternoon's the club. Fourteen kids. Fourteen bad openings.", "Night I play online. Somebody in Norway beat me twice last night. I'll get him."],
   story: ["I learned chess in physical therapy, from an old Marine who said, 'You're going to sit here for six hours anyway.' He was right. He beat me four hundred times.", "One of my kids hadn't spoken in class all year. Then he beat me in eleven moves and said, 'Checkmate, Mr. Andy.' Teacher called me. Said it was the first thing he'd said all semester."]
@@ -300,7 +300,7 @@ A.miguel = {
   deflect: "I'm well, my friend. Just carrying some things for other people. That's the job.",
   help: "Can I ask you something? A parishioner asked me, and I'd rather send them the truth than my best guess.",
   tip: ["Someone's been sleeping in the alcove by {place}. I don't want him moved. I want him helped. But I thought you should know before somebody else calls.", "Something feels heavy over there today. I don't know how else to say it.", "I don't know you yet, my friend. Stop in for coffee. The door's open."],
-  bday: ["My birthday's {when}. The ladies of the church will make far too much food. I'll pretend I don't know.", "Today's my birthday. The ladies made four casseroles. It's eleven in the morning.", "Thank you. That's very kind of you.", "Eat too much at the church. Then a nap I'll call prayer."],
+  bday: ["My birthday's {when}. The ladies of the church will make far too much food. I'll pretend I don't know.", "Today's my birthday. The ladies made four casseroles. It's eleven in the morning.", "Thank you. I'll put you in my prayers. You can't stop me.", "Eat too much at the church. Then a nap I'll call prayer."],
   ask: [["Who takes care of you, after a shift like yours?", [["\"My family.\"", "Good. Let them. That's harder than it sounds."], ["\"Nobody, really.\"", "Then come sit with us Tuesdays. No sermon. Just soup."]]]],
   today: ["Morning I open the pantry. The line's already out the door.", "Afternoon's the hospital. I sit with whoever needs it.", "Evening I lock up. Or I mean to. Somebody always needs something."],
   story: ["My first funeral as a priest, I forgot the man's name halfway through. His widow whispered it to me. Then she laughed. Then everybody laughed. She said he'd have loved it.", "As a public defender I once lost a case I should have won. I went home and couldn't eat. A neighbor left soup on my step. That's when I started thinking about this."]
@@ -350,7 +350,7 @@ A.nash = {
   deflect: "I'm alright. Field's got a bad spot by second. Can't fix it. Bugs me.",
   help: "Hey, question for you. Fans argue about this every home game and I'd like to settle it.",
   tip: ["Couple of guys hanging around the gate by {place} after games. Not leaving. Just waiting. For what, I don't know.", "Something's off around the stadium tonight. Too many cars, no game.", "I don't really know you yet. Come to a game."],
-  bday: ["Birthday's {when}. I'll be striping the outfield. Best present there is.", "It's my birthday. I'm striping the outfield. Couldn't ask for more.", "Thanks. That's nice.", "Stripe the field, then a beer in the dugout. Alone. Perfect."],
+  bday: ["Birthday's {when}. I'll be striping the outfield. Best present there is.", "It's my birthday. I'm striping the outfield. Couldn't ask for more.", "Thanks. I'll stripe a little extra for you.", "Stripe the field, then a beer in the dugout. Alone. Perfect."],
   ask: [["You ever play ball?", [["\"Little League.\"", "That counts. That's where all of us peaked, some of us just kept going."], ["\"Never.\"", "Come to a game. I'll get you on the field before the first pitch."]]]],
   today: ["Morning I mow. Three hours. Checkerboard.", "Afternoon I drag the infield. It's like raking a zen garden. For a thousand people.", "Night games, I watch from the tunnel. Best seat."],
   story: ["My one at-bat in Double-A, I hit a ball off the wall. Ran so hard I passed the runner in front of me. Called out. Best mistake I ever made.", "A kid fell out of the stands once, right onto the field. I caught him. Not on purpose. He was just there. They gave me a plaque. It's in my truck."]
@@ -370,20 +370,20 @@ A.eli = {
   deflect: "I'm fine. Somebody took a canoe out without a jacket. Brought him back. I'm fine.",
   help: "Can I ask you something? Customer said there's no law about life jackets for adults. Is that true? I want to know before I argue.",
   tip: ["Somebody's been putting in a kayak by {place} at night. No lights. Coming back heavier. I can tell by how it sits.", "Something's off on the river tonight. Current's wrong. Or something in it is.", "I don't know you yet. Rent a canoe. Wear the jacket. Then we'll talk."],
-  bday: ["Birthday's {when}. Thirty-six. Every year I think about a friend who didn't get to thirty-six.", "It's my birthday. Miss Pearl up the road says she's bringing cake. She can't stand my cake. I can't stand hers. It's a whole thing.", "Thanks. Appreciate it.", "Take a canoe out at sunset. Alone. Then Pearl's terrible cake."],
+  bday: ["Birthday's {when}. Thirty-six. Every year I think about a friend who didn't get to thirty-six.", "It's my birthday. Miss Pearl up the road says she's bringing cake. She can't stand my cake. I can't stand hers. It's a whole thing.", "Thanks. Wear a jacket in my honor.", "Take a canoe out at sunset. Alone. Then Miss Pearl up the road brings her terrible cake."],
   ask: [["Would you wear a life jacket? Honestly?", [["\"Yes.\"", "Good. Most people say yes and then don't."], ["\"Probably not.\"", "That's what a friend of mine said once. Wear it."]]]],
   today: ["Morning I check every jacket. Every buckle. Every strap.", "Afternoon's rentals. Tourists, mostly. They argue about the jackets.", "Evening I pull the canoes and sit on the dock."],
   story: ["I keep a friend's old paddle behind the counter. Customers think it's decoration. It's not.", "A kid stood up in a canoe last summer to take a selfie. Over he went. Jacket on. Bobbed right up, laughing. I almost cried. Didn't let him see."]
 };
 A.toby = {
-  joke: ["Ha! Okay, good one. Pickles wouldn't laugh. Pickles hates me.", "Heh. Mr. Lewis told that one better."],
+  joke: ["Ha! Okay, good one. Pickles wouldn't laugh. Pickles hates me.", "Heh. Mr. Lewis, the old carrier who trained me, told that one better."],
   deflect: "I'm okay. Just a porch I'm worried about. I'll knock tomorrow.",
-  help: "Can I ask you something? Somebody on my route asked about the law and I said I'd find out. Mr. Lewis always found out.",
-  tip: ["Mail's piling up at a house near {place}. Three days now. I knocked. Nobody. The TV was on.", "Something's off on my route today. Too many closed curtains.", "I don't really know you yet. Mr. Lewis says you have to earn the route."],
-  bday: ["My birthday's {when}. Twenty-seven. Mr. Lewis is taking me to lunch. Then he'll correct how I sort.", "It's my birthday. A man on my route gave me terrible coffee in a mug that says 'World's Okayest Mailman.'", "Oh, hey, thanks! That's really nice.", "Lunch with Mr. Lewis, then I'll finish the route. Mail doesn't stop."],
+  help: "Can I ask you something? Somebody on my route asked about the law and I said I'd find out. The man who trained me always found out.",
+  tip: ["Mail's piling up at a house near {place}. Three days now. I knocked. Nobody. The TV was on.", "Something's off on my route today. Too many closed curtains.", "I don't really know you yet. The guy who trained me says you have to earn the route."],
+  bday: ["My birthday's {when}. Twenty-seven. Mr. Lewis, the carrier who trained me, is taking me to lunch. Then he'll correct how I sort.", "It's my birthday. A man on my route gave me terrible coffee in a mug that says 'World's Okayest Mailman.'", "Oh, hey, thanks! That's really nice.", "Lunch with the man who trained me, then I'll finish the route. Mail doesn't stop."],
   ask: [["You notice stuff, right? Like, on porches?", [["\"I'm learning.\"", "Me too. Mail first, then curtains. You'll get it."], ["\"Not really.\"", "Start with the mail. It's always the mail first."]]]],
   today: ["Morning I'm sorting at the station. Six a.m. Pray for me.", "Afternoon I'm on Willow. Pickles is waiting. Pickles is always waiting.", "Evening I'm done. I knock on one old man's door on my way home. Every day."],
-  story: ["Mr. Lewis made me walk the whole route without a cart my first week. 'You learn a route with your feet.' I hated him. He was right.", "Pickles bit me on day one. Then on day two. On day three I brought a biscuit. He bit me and took the biscuit. Progress."]
+  story: ["The carrier who trained me, Mr. Lewis, made me walk the whole route without a cart my first week. 'You learn a route with your feet.' I hated him. He was right.", "Pickles bit me on day one. Then on day two. On day three I brought a biscuit. He bit me and took the biscuit. Progress."]
 };
 
 // ---------- Industrial ----------
@@ -452,7 +452,7 @@ A.tess = {
   deflect: "I'm fine. Just thinking about my grandmother. The window does that.",
   help: "Question for you. Kid asked me about the law near the tracks and I want to tell him the real thing.",
   tip: ["Somebody's been on the tracks by {place} at night. Footprints in the ballast. Kids, maybe. Kids die out here.", "Something's off on track four. A coupling sounded wrong. I don't know what else to call it.", "Don't know you yet. Stay behind the yellow line and we'll see."],
-  bday: ["Birthday's {when}. The yard crew'll blow the horn for me. Three long. It's dumb. I love it.", "It's my birthday. They blew the horn three times at six a.m. Woke up half the district.", "Thanks. That's nice.", "Last shift of the week, then lasagna with my mom."],
+  bday: ["Birthday's {when}. The yard crew'll blow the horn for me. Three long. It's dumb. I love it.", "It's my birthday. They blew the horn three times at six a.m. Woke up half the district.", "Thanks. I'll have them blow one for you.", "Last shift of the week, then lasagna with my mom."],
   ask: [["You know how long it takes a train to stop?", [["\"About a mile.\"", "About a mile. Good. Most people say a hundred feet."], ["\"Not really.\"", "A mile. Now you'll never forget it."]]]],
   today: ["Morning's the big freight. Lumber, grain, cars.", "Afternoon's switching. Slow, careful, loud.", "Night's quiet. Just me and the signals."],
   story: ["My grandmother's initials are in the window frame. E.R. I added mine underneath when I got the job. Took me an hour with a pocketknife.", "A kid once climbed onto a stopped boxcar to take a picture. I talked him down for twenty minutes. He's an engineer now. Drives the 4:10."]
@@ -472,7 +472,7 @@ A.ivy = {
   deflect: "I'm fine. Just thinking about my son. The bees help.",
   help: "Can I ask you something? Neighbor said something about the law and bees, and I'd like to know before I lose my temper.",
   tip: ["Somebody's been driving onto the sod farm road near {place} at night. Lights off. My hives are right there. I hear them.", "The bees are restless today. Bees don't get restless for nothing.", "I don't know you yet. Come see the hives. Move slow."],
-  bday: ["My birthday's {when}. My son might call. Might.", "It's my birthday. My son called. Before noon. That's a first.", "Thank you. That's very kind.", "Sit with the hives at sunset. Honey on toast. That's a party for me."],
+  bday: ["My birthday's {when}. My son might call. Might.", "It's my birthday. My son called. Before noon. That's a first.", "Thank you. Here. A jar of honey. Birthday rules.", "Sit with the hives at sunset. Honey on toast. That's a party for me."],
   ask: [["Are you allergic to bees?", [["\"Don't think so.\"", "Good. Come see the hives sometime."], ["\"No idea.\"", "Then let's not find out today."]]]],
   today: ["Morning I'm checking the hives. Slowly. Always slowly.", "Afternoon I'm bottling. Sticky everything.", "Evening I watch them all come home. Forty thousand. Every one."],
   story: ["My first hive swarmed in the first week and settled on my mailbox. The mailman wouldn't come near the house for a month. I didn't get bills. Best month of my life.", "Honey never spoils. They found some in a tomb in Egypt that was still good. I think about that a lot. Something that keeps."]
@@ -502,7 +502,7 @@ A.lou = {
   deflect: "Fine. Bad brakes on a truck yesterday. Somebody drove it two hundred miles like that. Bugs me.",
   help: "Let me ask you something. Driver told me the law said one thing about inspections. I think he's lying to save money.",
   tip: ["Truck came in with fake inspection stickers. Driver ran off toward {place} before I could ask. Left the truck. Who leaves a truck?", "Something's off in the lot tonight. Too many trucks parked with nobody sleeping in them.", "I don't know you yet. Bring your car in. I'll know you by your brakes."],
-  bday: ["Birthday's {when}. The guys'll put a bow on a tire. Every year.", "It's my birthday. There's a bow on a tire. Funny guys.", "Thanks. Appreciate it.", "Change some oil, grill some burgers. Simple."],
+  bday: ["Birthday's {when}. The guys'll put a bow on a tire. Every year.", "It's my birthday. There's a bow on a tire. Funny guys.", "Thanks. Now go check your tires.", "Change some oil, grill some burgers. Simple."],
   ask: [["When'd you last check your tire pressure?", [["\"Last week.\"", "Good. Do it again."], ["\"I don't remember.\"", "Then today. Go."]]]],
   today: ["Morning's inspections. Brakes, tires, lights.", "Afternoon I'm under a truck. Somewhere under there.", "Night I'm on call for breakdowns. Somebody always breaks down."],
   story: ["A truck came in once with brakes so bad I could see daylight through the pads. Driver had his kids in the sleeper. I wouldn't let him leave. He was mad. Then he cried.", "My dad taught me that a mechanic's job is to make sure nobody remembers his work. If they remember, it's because something went wrong."]
@@ -594,7 +594,7 @@ A.felix = {
   deflect: "I'm fine. Someone tried to get me to notarize something today. I said no. I'm still upset.",
   help: "Can I ask you something? Customer argued with me about the law and I want to be sure I wasn't wrong to refuse.",
   tip: ["A man tried to notarize a deed for a house near {place}. ID looked off. I said no. He said he'd go somewhere else. Somebody else might say yes.", "Something's off today. Two people with the same ID photo. Different names.", "I don't know you yet. Show me your ID. Kidding. Partly."],
-  bday: ["My birthday's {when}. I'll check my own ID at the door.", "It's my birthday. I checked my own ID this morning. It's me. Happy birthday.", "Thank you. That's very kind.", "Close at four. Dinner with my mother. She'll ask why I'm not married."],
+  bday: ["My birthday's {when}. I'll check my own ID at the door.", "It's my birthday. I checked my own ID this morning. It's me. Happy birthday.", "Thank you. I'd notarize that if I could.", "Close at four. Dinner with my mother. She'll ask why I'm not married."],
   ask: [["Do you check IDs carefully? I mean really carefully?", [["\"Every time.\"", "Good. Hologram, photo, birthday. In that order."], ["\"Usually.\"", "Usually is how forgeries happen."]]]],
   today: ["Morning's real estate. Closings, deeds, signatures.", "Afternoon's walk-ins. Every one with a story.", "Evening I log everything. Every stamp."],
   story: ["A man once brought in a will he'd written on a napkin. It was valid. I notarized a napkin. Best day of my career.", "I refused to notarize a deed once because the woman signing kept looking at the man behind her. I called it in. Turned out he was forcing her to sign over her house. She sends me a Christmas card."]
@@ -604,7 +604,7 @@ A.ada = {
   deflect: "I'm fine. Just found something in an old file I wasn't looking for. That happens down here.",
   help: "Can I ask you something? I file the records, but I don't always know what the law behind them means. I'd like to.",
   tip: ["Someone's been pulling old deeds for every lot near {place}. Same requester, different names on the slip. The archive notices things.", "Something's off in the files. Folders are out of order. Nobody moves my folders.", "I don't know you yet. Fill out a request slip."],
-  bday: ["My birthday's {when}. I'll look up the newspaper from the day I was born. I do it every year.", "It's my birthday. The paper from the day I was born said rain. It rained today too.", "Thank you. That's very kind.", "Look up the old paper, then dinner with my sister."],
+  bday: ["My birthday's {when}. I'll look up the newspaper from the day I was born. I do it every year.", "It's my birthday. The paper from the day I was born said rain. It rained today too.", "Thank you. I'll make a note of it. In the good file.", "Look up the old paper, then dinner with my sister."],
   ask: [["Do you know your house's history? Who lived there before?", [["\"No.\"", "Come down sometime. I'll show you. People never forget it."], ["\"A little.\"", "There's always more. Come down."]]]],
   today: ["Morning I'm in the stacks. 1887 to 1920.", "Afternoon's requests. Lawyers, mostly. And one historian who never leaves.", "Evening I lock the vault. Then check it twice."],
   story: ["I found a marriage license from 1902 for a couple whose great-grandchildren were getting married. Same courthouse. I framed a copy for them.", "Every record down here is somebody's whole life. Birth, marriage, arrest, death. I try to treat every one like it matters. Because it does."]

@@ -1,0 +1,17 @@
+// every regular talks like themselves (owner's call, 2026-11-30): each one has every everyday slot in talkvoice.js, no
+// two regulars share a line word for word, the {place} and {when} blanks are where the game fills them, and no line
+// names another regular by first name alone (a name you haven't been told needs who they are). Runs without a browser.
+(async () => { const errs = [];
+  const { TALK } = await import('../academy/talkvoice.js'), { NPCS } = await import('../academy/data.js'), { NPCS2 } = await import('../academy/people2.js');
+  const regs = [...NPCS, ...NPCS2].filter((n) => !n.cat), ids = new Set(regs.map((n) => n.id));
+  for (const id of ids) { const t = TALK[id]; if (!t) { errs.push('no voice for ' + id); continue; }
+    for (const k of ['joke', 'deflect', 'help', 'tip', 'bday', 'ask', 'today', 'story', 'wx']) if (!t[k]) errs.push(id + ' has no ' + k);
+    if (t.tip && !/\{place\}/.test(t.tip[0])) errs.push(id + ' tip has no {place}'); if (t.bday && !/\{when\}/.test(t.bday[0])) errs.push(id + ' birthday has no {when}'); }
+  const lines = (t) => [].concat(t.joke || [], t.deflect || [], t.help || [], t.tip || [], t.bday || [], t.today || [], t.story || [], t.wx || [], t.hi || [], ...(t.ask || []).map((a) => [a[0], ...a[1].map((x) => x[1])]));
+  const seen = new Map(); for (const id in TALK) for (const l of lines(TALK[id])) { const k = l.toLowerCase().replace(/[^a-z ]/g, ''); if (k.length < 12) continue; if (seen.has(k) && seen.get(k) !== id) errs.push('"' + l + '" is said by both ' + seen.get(k) + ' and ' + id); seen.set(k, id); }
+  // a first name of another regular, said bare: needs who they are ("Hattie from the clerk's office")
+  const first = new Map(); for (const n of regs) { const f = n.name.replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.|Sgt\.|Coach|Captain|Father|Grandma|Old|Miss|Doña|Tía|Bait Shop|Trucker|Night Guard|Firefighter|Attorney|Bondsman|Clerk|Bailiff|Officer|Judge|DJ|Big)\s+/, '').split(' ')[0]; if (f.length > 3) first.set(f, n.id); }
+  const ok = /(from|of|at|in|up|down|the|old|our|my)\b[^.]{0,30}$/i;
+  for (const id in TALK) for (const l of lines(TALK[id])) for (const [f, who] of first) { if (who === id) continue; const m = new RegExp('\\b' + f + '\\b').exec(l); if (!m) continue; const after = l.slice(m.index + f.length, m.index + f.length + 40); if (!/^,? (from|at|in|up|down|the|over|who|on)\b|^ ?\(|^, the /i.test(after) && !ok.test(l.slice(0, m.index).replace(/(Mr|Ms|Mrs|Dr|Sgt)\.\s*$/, ''))) errs.push(id + ' names ' + f + ' with no who: "' + l + '"'); }
+  console.log(ids.size + ' regulars, ' + [...seen.keys()].length + ' lines checked');
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();

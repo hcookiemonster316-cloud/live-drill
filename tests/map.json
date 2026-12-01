@@ -63,7 +63,8 @@
   ],
   "data.js": [
    "tofftime",
-   "tpromo"
+   "tpromo",
+   "ttalkvoice"
   ],
   "decide.js": [
    "t91",
@@ -238,6 +239,9 @@
    "t85",
    "tstopdocs"
   ],
+  "people2.js": [
+   "ttalkvoice"
+  ],
   "perimeter.js": [
    "tfoot"
   ],
@@ -351,6 +355,9 @@
   ],
   "sw.js": [
    "topus"
+  ],
+  "talkvoice.js": [
+   "ttalkvoice"
   ],
   "teach.js": [
    "tstage"
