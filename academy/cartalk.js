@@ -42,6 +42,32 @@ const AFTER = {
 };
 const PLACE = [[/diner|grill|cafe|café|espresso|bakery|lunch|pizza/i, ['Best coffee on the beat. Worst parking.', 'They kept the lights on for us during the storm last year. Coffee all night.', 'Owner knows every cop by their order. Pick yours.']], [/church|chapel/i, ['Pastor here runs the food bank Thursdays. Good to know when somebody needs it.', 'Half the neighborhood comes through here on Sunday.']],
   [/park|plaza|green/i, ['Kids play here after school. I slow down past it.', 'Somebody fixed the fountain. Took the city two years.']], [/marina|river|pier|harbor|bay/i, ['Water calls scare me. People don\'t know how cold it gets.', 'Gerald the pelican lives around here. Lock your lunch.']], [/school/i, ['Drop-off is chaos. Be here at 7:45 and you prevent three fender benders.']], [/motel|pawn|bail/i, ['We get called here a lot. Most of the people here never call anybody.']]];
+// when a story ends you can answer it your way, for a few seconds (owner's call, 2026-11-30: responses that fit the
+// moment and the player's own personality). Your words, five per tone; your partner's answer, five per tone, their voice.
+// Curious asks for more, and the partner gives a closing detail; a tone they like builds partner trust.
+const ENDYOU = {
+  warm: ['That\'s a good one. Thanks for telling me.', 'I\'m glad you told me that.', 'That stuck with you, huh.', 'I like hearing these.', 'That\'s a real story.'],
+  curious: ['Wait. What happened after?', 'Do you ever think about it still?', 'Would you do it the same way now?', 'Then what?', 'How did that change you?'],
+  funny: ['That\'s going in my memoir. Under your name.', 'I\'m telling everybody at the academy.', 'You should do stand-up.', 'Okay, that\'s a ten.', 'I need a sequel.'],
+  straight: ['Noted.', 'Good lesson.', 'I\'ll remember that one.', 'Copy that.', 'Makes sense.']
+};
+const ENDBACK = {
+  walsh: { likes: ['straight', 'funny'],
+    warm: ['Don\'t get mushy on me. Watch the road.', 'Ha. Okay. You\'re all right, kid.', 'Appreciate it. My wife\'s heard it forty times.', 'Hm. Thanks. Signal your turn.', 'You\'re a good audience. Rare.'],
+    curious: ['After? I bought the sergeant a coffee every Friday for a year.', 'Sometimes. Mostly when I\'m parked.', 'Same way. Faster.', 'Then nothing. That\'s the job. Most of it\'s then nothing.', 'Made me slow down. Not driving. Everything else.'],
+    funny: ['Ha! Use my good side.', 'Tell \'em I was taller.', 'Ha. I\'ve got forty more like it.', 'Ha. Don\'t tell Sloane.', 'Kid, I was doing stand-up before you were born. In the back of a squad car.'],
+    straight: ['Good. That\'s why I told it.', 'Yep.', 'That\'s the whole point.', 'Good. Write it on your hand.', 'Right.'] },
+  park: { likes: ['warm', 'funny'],
+    warm: ['Oh! Okay. Thanks. I don\'t usually tell people that one.', 'Really? Okay. That\'s nice.', 'Thanks. You\'re easy to talk to. Is that weird to say?', 'Okay, I\'m blushing. Ignore that.', 'Thanks. I needed somebody to say that.'],
+    curious: ['After? I wrote it in my notebook. I write everything down.', 'All the time. Is that bad?', 'No way. I\'d do it better. I hope.', 'Then I called my mom. Don\'t tell anybody.', 'It made me want to be good at this. Like, really good.'],
+    funny: ['Ha! Please don\'t.', 'Okay, you\'re funny. I\'m writing that down.', 'Ha. My grandmother would love you.', 'Stop, I\'ll miss the turn.', 'Ha! Okay. Two hundred and seven good boys.'],
+    straight: ['Okay. Yes. Good.', 'Right. Lesson learned. Mostly.', 'Copy. Copy that. Yes.', 'Okay. Mirror check.', 'Right.'] },
+  castillo: { likes: ['curious', 'straight'],
+    warm: ['Hm. Thank you. Eyes on the road.', 'That\'s kind. Don\'t make it a habit.', 'I don\'t tell many people that.', 'Thank you. That one stays in this car.', 'Hm. You listen well. Keep that.'],
+    curious: ['After? I did my job the next day. That\'s what you do.', 'Every time I drive past it.', 'Same way. Slower.', 'Then I learned to sit with it.', 'It taught me what I can\'t control. That\'s most things.'],
+    funny: ['Hm. Don\'t.', 'You\'re lucky I like you.', 'Save it for the debrief.', '(almost smiles) No.', 'That\'ll cost you a report rewrite.'],
+    straight: ['Good. That\'s the lesson.', 'Right.', 'Good. Use it.', 'That\'s why I told you.', 'Correct.'] }
+};
 export function installCarTalk(H) {
   const S = H.S, rnd = (a) => a[Math.floor(Math.random() * a.length)]; let t = 0, chip = null, strip = null, cur = null, li = 0, lineT = 0, quietT = 0, parkT = 0, saidPlace = {}, held = null, afterWhere = null;
   const el = () => { if (!strip) { strip = document.createElement('div'); strip.className = 'carTalk'; strip.setAttribute('aria-live', 'polite'); strip.hidden = true; document.body.appendChild(strip); } return strip; };
@@ -51,6 +77,13 @@ export function installCarTalk(H) {
   // the chip is the question your partner would open with; answering it starts the story
   function showChip(p) { if (chip) return; const s = held ? null : pick(p.k); chip = document.createElement('button'); chip.type = 'button'; chip.className = 'ctChip'; chip.textContent = held ? p.short + ': "' + held.back + '"' : s ? p.short + ': "' + s.s.hook + '"' : 'Talk with ' + p.short; document.body.appendChild(chip); requestAnimationFrame(() => chip && chip.classList.add('in')); chip.onclick = () => start(p); }
   const dropChip = () => { if (chip) { chip.remove(); chip = null; } };
+  // your answer to the story, one of four, for eight seconds while you keep driving
+  let ends = null; const dropEnds = () => { if (ends) { ends.remove(); ends = null; } };
+  function endChips(k, who) { dropEnds(); const B = ENDBACK[k]; ends = document.createElement('div'); ends.className = 'ctEnds';
+    [['warm', '🤝'], ['curious', '🔍'], ['funny', '😄'], ['straight', '🎖']].forEach(([t, ic]) => { const mine = rnd(ENDYOU[t]), b = document.createElement('button'); b.type = 'button'; b.className = 'ctChip in'; b.textContent = ic + ' "' + mine + '"';
+      b.onclick = () => { dropEnds(); say(who, '> ' + mine); setTimeout(() => { say(who, rnd(B[t])); setTimeout(hide, 3800); }, 1600); (S.tone = S.tone || {})[t] = (S.tone[t] || 0) + 1; H.stat && H.stat('tone_' + t); if (B.likes.indexOf(t) >= 0 && H.ptTrust) H.ptTrust(k, 2); H.saveS && H.saveS(); };
+      ends.appendChild(b); });
+    document.body.appendChild(ends); { const st = document.querySelector('.carTalk'), r = st && st.getBoundingClientRect(); if (r && r.height) ends.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; } /* always just above the story strip, however many lines it wraps to */ setTimeout(dropEnds, 8000); }
   function start(p) { dropChip(); if (held) { cur = held; held = null; li = cur.at; lineT = 0; say(p.short, cur.back || 'Anyway.'); lineT = 2.6; H.stat && H.stat('ctResumed'); return; } const s = pick(p.k); if (!s) { say(p.short, { walsh: 'I\'m out of stories. Let\'s just drive.', park: 'Okay, I\'m out. I have to go live more.', castillo: 'That\'s all I\'ve got. Watch the road.' }[p.k] || 'Let\'s just drive.'); setTimeout(hide, 3000); return; } cur = { key: s.key, lines: [s.s.hook].concat(s.s.lines), back: s.s.back, at: 0, who: p.short, k: p.k }; li = 0; lineT = 0; }
   // a call cuts in: hold the story where it was
   function interrupt() { if (!cur) return; held = Object.assign({}, cur, { at: li }); if (!cur.after) { say(cur.who, rnd(CUT[cur.k] || ['Hold that thought.'])); setTimeout(hide, 2200); } else held = null; cur = null; }
@@ -58,7 +91,7 @@ export function installCarTalk(H) {
     if (H.onCall()) { dropChip(); if (cur) interrupt(); quietT = 0; return; }
     if (!H.free()) return;
     // the story, a line every few seconds while you drive; your own lines come quicker
-    if (cur) { lineT -= .5; if (lineT <= 0) { if (li < cur.lines.length) { const l = cur.lines[li]; say(cur.who, l); li++; lineT = /^> /.test(l) ? 2.4 : 4.2; } else { if (!cur.after) { S.ctHeard = S.ctHeard || {}; S.ctHeard[cur.key] = 1; H.heard && H.heard(cur.k); H.stat && H.stat('ctStories'); } cur = null; setTimeout(hide, 1500); } } return; }
+    if (cur) { lineT -= .5; if (lineT <= 0) { if (li < cur.lines.length) { const l = cur.lines[li]; say(cur.who, l); li++; lineT = /^> /.test(l) ? 2.4 : 4.2; } else { if (!cur.after) { S.ctHeard = S.ctHeard || {}; S.ctHeard[cur.key] = 1; H.heard && H.heard(cur.k); H.stat && H.stat('ctStories'); if (ENDBACK[cur.k]) endChips(cur.k, cur.who); } cur = null; setTimeout(hide, 1500); } } return; }
     quietT += .5;
     // a word about the call you just cleared, once (rec 78)
     const lw = S.lastCallWhere; if (lw && lw !== afterWhere && quietT > 5 && AFTER[p.k]) { afterWhere = lw; const g = /[SAB]/.test(((S.recentG || []).slice(-1)[0]) || 'B'), L = rnd(AFTER[p.k][g ? 'good' : 'rough']).map((x) => x.replace(/\{w\}/g, lw)); cur = { key: 'after', lines: L, at: 0, who: p.short, k: p.k, after: 1 }; li = 0; lineT = 0; H.stat && H.stat('ctAfter'); return; }

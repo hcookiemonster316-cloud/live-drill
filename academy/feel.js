@@ -75,7 +75,7 @@ export function installFeel(H) {
   // ---------- the drive: an engine note that follows the speed, tire marks on hard braking and fast corners ----------
   // marks are kept in world tiles and stroked in one path per run, two lines (the rear wheels) a little apart; they fade
   // over half a minute (longer and fainter on wet roads, where a skid runs further)
-  const MARKS = []; let run = null, lastH = null, lastX = 0, lastY = 0, eng = null;
+  const MARKS = []; let run = null, lastH = null, lastX = 0, lastY = 0, lastV = 0, eng = null;
   function engine(v, on) { const a = S.sound ? H.audio() : null; if (!a) return;
     if (!eng) { if (!on) return; const o1 = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = 9; f.type = 'lowpass'; f.frequency.value = 260; f.Q.value = 2; g.gain.value = 0;
       o1.connect(f); o2.connect(f); f.connect(g).connect(a.destination); o1.start(); o2.start(); eng = { o1, o2, f, g }; }
@@ -84,10 +84,13 @@ export function installFeel(H) {
     eng.g.gain.setTargetAtTime(on ? (.008 + k * .016) * vol : 0, t, on ? .3 : .12); }
   function drive(dt, P, wet, quiet) {
     const car = P.inCar && !P.boat, v = car ? (P.vel || 0) : 0; engine(v, car && !quiet);
-    if (!car || dt <= 0) { run = null; lastH = null; return; }
+    if (!car || dt <= 0) { run = null; lastH = null; lastV = 0; return; }
+    // a hard stop is judged on the speed going in: one long frame (a busy machine) can take the car from 3.3 to under 2.6
+    // in a single step, and the marks it laid in a short frame must still be laid
+    const vIn = Math.max(v, lastV); lastV = v;
     const dx = P.x - lastX, dy = P.y - lastY, d = Math.hypot(dx, dy); lastX = P.x; lastY = P.y; if (d < .0005 || d > 1) { run = null; return; }
     const h = Math.atan2(dy, dx), turn = lastH == null ? 0 : Math.abs(Math.atan2(Math.sin(h - lastH), Math.cos(h - lastH))) / dt; lastH = h;
-    const hard = v > 2.6 && ((P.pitch || 0) > .32 || (turn > 2.4 && v > 3.4));
+    const hard = vIn > 2.6 && v > .3 && ((P.pitch || 0) > .32 || (turn > 2.4 && v > 3.4));
     if (hard) { const now = performance.now(); if (!run) { run = { pts: [], t: now, wet: !!wet, did: H.W && H.W.did }; MARKS.push(run); if (MARKS.length > 40) MARKS.shift(); if (S.sound) thud(wet ? 2400 : 900, .7, wet ? .03 : .045, .25); }
       const L = run.pts[run.pts.length - 1]; if (!L || Math.hypot(L[0] - P.x, L[1] - P.y) > .12) { run.pts.push([P.x, P.y, -Math.sin(h), Math.cos(h)]); run.t = now; } if (run.pts.length > 60) run = null; }
     else run = null; }

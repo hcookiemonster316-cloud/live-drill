@@ -13,7 +13,8 @@
   ],
   "cadet.js": [
    "tcadet",
-   "tcomfort"
+   "tcomfort",
+   "tthink"
   ],
   "calendar.js": [
    "t97",
@@ -35,7 +36,8 @@
    "tcasereview"
   ],
   "ch5data.js": [
-   "t93"
+   "t93",
+   "tthink"
   ],
   "cinesound.js": [
    "tcinema"
@@ -100,6 +102,9 @@
    "tcourt",
    "tinvest",
    "trecon"
+  ],
+  "epicdata.js": [
+   "tthink"
   ],
   "failure.js": [
    "tfail"
@@ -371,6 +376,9 @@
   "teach.js": [
    "tstage"
   ],
+  "thinkcall.js": [
+   "tthink"
+  ],
   "together.js": [
    "tsq"
   ],
@@ -409,6 +417,7 @@
   ],
   "vodata.js": [
    "t91",
+   "tthink",
    "tunlock",
    "tvo"
   ],

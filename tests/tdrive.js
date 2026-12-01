@@ -20,8 +20,11 @@ const { chromium } = require('playwright');
   console.log('lead', lead.toFixed(1));
   if (lead < 15) fail.push('the camera did not lead at speed: ' + lead.toFixed(1));
   // a hard stop from speed lays marks
+  // the stop has to come at speed: a short route may already have ended, so drive again if the car has slowed
+  for (let k = 0; k < 3 && (await a.evaluate(() => (window.__pc.P.vel || 0) < 3)); k++) { await a.evaluate(() => { const pc = window.__pc, P = pc.P, W = pc.W; let best = null, bd = 0; for (const t of W.road || W.walk) { const d = Math.hypot(t[0] - P.x, t[1] - P.y); if (d > bd && d < 26 && (t[0] === Math.floor(P.x) || t[1] === Math.floor(P.y))) { bd = d; best = t; } } if (best) pc.goTo(best[0] + .5, best[1] + .5); }); await a.waitForFunction(() => (window.__pc.P.vel || 0) > 3.2, null, { timeout: 4000 }).catch(() => {}); }
+  console.log('speed at the stop', await a.evaluate(() => (window.__pc.P.vel || 0).toFixed(2)));
   await a.evaluate(() => { const P = window.__pc.P; P.path = []; });
-  await a.waitForTimeout(600); const m = await a.evaluate(() => window.__pc.FEEL.marks); console.log('marks', m);
+  await a.waitForFunction(() => window.__pc.FEEL.marks >= 1, null, { timeout: 3000 }).catch(() => {}); const m = await a.evaluate(() => window.__pc.FEEL.marks); console.log('marks', m);
   if (m < 1) fail.push('a hard stop left no tire marks');
   await a.screenshot({ path: 'w_marks.png' });
   // stopped: the lead settles back
