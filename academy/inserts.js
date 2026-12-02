@@ -15,7 +15,10 @@ const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const poly = (g, c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
 const line = (g, c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
 const disc = (g, c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-const glow = (g, x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+// a soft glow is one stamp per color and radius, laid down at the glow's strength (it was a new radial gradient per glow per
+// frame); the stamp holds the same falloff at full strength, and the copy's alpha scales it exactly as the color stop did
+const GLW = new Map(); const glow = (g, x, y, r, col, a) => { if (!(r > 1) || !(a > 0)) return; const rq = Math.max(2, Math.round(r)), key = col + '|' + rq; let c = GLW.get(key); if (!c) { if (GLW.size > 120) GLW.clear(); c = document.createElement('canvas'); c.width = c.height = rq * 2; const cg = c.getContext('2d'), gr = cg.createRadialGradient(rq, rq, 1, rq, rq, rq); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); cg.fillStyle = gr; cg.fillRect(0, 0, rq * 2, rq * 2); GLW.set(key, c); }
+  const ga = g.globalAlpha, sm = g.imageSmoothingEnabled; g.globalAlpha = ga * Math.min(1, a); g.imageSmoothingEnabled = true; g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = ga; g.imageSmoothingEnabled = sm; };
 const scrib = (g, r, x, y, w, rows, col) => { g.strokeStyle = col; g.lineWidth = 1.4; for (let k = 0; k < rows; k++) { g.beginPath(); let px = x; g.moveTo(px, y + k * 11); while (px < x + w * (.6 + r() * .4)) { px += 3 + r() * 5; g.lineTo(px, y + k * 11 + (r() - .5) * 4); } g.stroke(); } };
 
 // the surfaces a thing sits on (a dark table, wet asphalt, a concrete wall, a ribbed steel door, a car's paint)

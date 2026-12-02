@@ -23,7 +23,12 @@ export function installStoryCine(X) {
   const seeded = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 10000) / 10000; };
   const poly = (g, c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
   const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  const glow = (g, x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  // a soft glow is one stamp per color and radius, laid down at the glow's strength (it was a new radial gradient per glow per
+  // frame); the stamp holds the same falloff at full strength, and the copy's alpha scales it exactly as the color stop did
+  // pass 56: the pool of shade a title sits in is painted once at full strength and laid down at the moment's strength
+  let TSH = null; const titleShade = (g, a) => { if (!(a > 0)) return; if (!TSH) { const [c, cg] = C(W, H), v = cg.createRadialGradient(240, 128, 20, 240, 128, 260); v.addColorStop(0, 'rgba(2,4,10,1)'); v.addColorStop(1, 'rgba(2,4,10,0)'); cg.fillStyle = v; cg.fillRect(0, 0, W, H); TSH = c; } const ga = g.globalAlpha; g.globalAlpha = ga * a; g.drawImage(TSH, 0, 0); g.globalAlpha = ga; };
+  const GLW = new Map(); const glow = (g, x, y, r, col, a) => { if (!(r > 1) || !(a > 0)) return; const rq = Math.max(2, Math.round(r)), key = col + '|' + rq; let c = GLW.get(key); if (!c) { if (GLW.size > 120) GLW.clear(); c = document.createElement('canvas'); c.width = c.height = rq * 2; const cg = c.getContext('2d'), gr = cg.createRadialGradient(rq, rq, 1, rq, rq, rq); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); cg.fillStyle = gr; cg.fillRect(0, 0, rq * 2, rq * 2); GLW.set(key, c); }
+    const ga = g.globalAlpha, sm = g.imageSmoothingEnabled; g.globalAlpha = ga * Math.min(1, a); g.imageSmoothingEnabled = true; g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = ga; g.imageSmoothingEnabled = sm; };
 
   // ---------- the places: painted once each ----------
   // kind of place from the step's location; every kind has one light (x, y, radius, colour) and two marks on the floor
@@ -217,13 +222,14 @@ export function installStoryCine(X) {
     triumph: ['255,190,110', .26], hope: ['255,200,130', .22], resolve: ['255,206,150', .18], dawn: ['255,180,140', .24], humor: ['255,226,180', .12] };
   const HAND = { tension: 1, danger: 1.4, pursuit: 1.6, aftermath: .6, eerie: .7 };
   const TUBES = { office: 1, dispatch: 1, records: 1, jail: 1, school: 1, court: 1 };
-  let VG = null, GRN = null;
+  let VG = null, GRN = null, BARW = [];
+  const barWash = (ph) => { if (BARW[ph]) return BARW[ph]; const [c, g] = C(W, H), lg = g.createLinearGradient(ph ? 0 : W, 0, ph ? W * .55 : W * .45, 0); lg.addColorStop(0, ph ? 'rgba(255,40,40,.12)' : 'rgba(40,90,255,.12)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); return (BARW[ph] = c); };
   const vign = () => { if (VG) return VG; const [c, g] = C(W, H), R = Math.hypot(W, H) / 2, gr = g.createRadialGradient(W / 2, H * .52, R * .45, W / 2, H * .52, R); gr.addColorStop(0, 'rgba(2,4,10,0)'); gr.addColorStop(.7, 'rgba(2,4,10,.32)'); gr.addColorStop(1, 'rgba(2,4,10,.7)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); return (VG = c); };
   const grain = (k) => { if (!GRN) GRN = [0, 1, 2, 3].map((n) => { const [c, g] = C(W, H), im = g.createImageData(W, H), d = im.data, r = seeded('grain' + n); for (let i = 0; i < d.length; i += 4) { const v = r() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } g.putImageData(im, 0, 0); return c; }); return GRN[k & 3]; };
   function look(g, s, t, now, mood, place, urgent) { const gr = MGRADE[mood];
     if (gr && !s.title && !s.raw) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(' + gr[0] + ',' + gr[1] + ')'; g.fillRect(0, 0, W, H); if (gr[2]) { g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,' + gr[2] + ')'; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; }
     if (!s.raw && TUBES[place] && !still()) { const k = Math.floor(now / 90), dip = (k * 2654435761 >>> 0) % 97 < 2; if (dip) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(0, 0, W, H); } } // a tube dips for a frame or two
-    if (urgent && !s.raw && !still()) { const ph = Math.floor(now / 260) % 2; g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(ph ? 0 : W, 0, ph ? W * .55 : W * .45, 0); lg.addColorStop(0, ph ? 'rgba(255,40,40,.12)' : 'rgba(40,90,255,.12)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; } // the lightbar washing the scene
+    if (urgent && !s.raw && !still()) { const ph = Math.floor(now / 260) % 2; g.globalCompositeOperation = 'lighter'; g.drawImage(barWash(ph), 0, 0); g.globalCompositeOperation = 'source-over'; } /* pass 58: the two lightbar washes are painted once */ // the lightbar washing the scene
     g.drawImage(vign(), 0, 0);
     if (!still()) { g.globalAlpha = .05; g.globalCompositeOperation = 'overlay'; g.drawImage(grain(Math.floor(now / 42)), 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } }
   // the handheld camera: a slow drift from two sines, a hair of zoom so the edges never show
@@ -291,7 +297,7 @@ export function installStoryCine(X) {
       const sky = skyline(D, X.day());
       cut.push({ d: 3.4, cap: ['', 'PORT MERIDIAN · ' + D.name.toUpperCase() + ' · ' + X.hour()], draw: (g, t) => { g.fillStyle = '#020409'; g.fillRect(0, 0, W, H); g.globalAlpha = Math.min(1, t / 2.4) * .5; g.drawImage(sky.c, -60, 0); g.globalAlpha = 1; } },
         { d: 6.2, draw: (g, t) => { const k = ease(Math.min(1, t / 6.2)); g.drawImage(sky.c, -120 * k, 0); const r = seeded('tw' + Math.floor(t * 4)); if (!sky.day) for (let n = 0; n < 6; n++) { const w = sky.wins[Math.floor(r() * sky.wins.length)]; if (w) R(g, 'rgba(3,6,13,.9)', w[0] - 120 * k, w[1], 2, 3); }
-          { const v = g.createRadialGradient(240, 128, 20, 240, 128, 260); v.addColorStop(0, 'rgba(2,4,10,' + Math.min(.62, t * .3) + ')'); v.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = v; g.fillRect(0, 0, W, H); } // the title gets a pool of shade to sit in
+          titleShade(g, Math.min(.62, t * .3)); // the title gets a pool of shade to sit in
           if (sky.day) return; const a = .25 + .15 * Math.sin(t * .8); g.save(); g.globalAlpha = a; g.translate(380 - 120 * k, 236); g.rotate(-.5 + Math.sin(t * .5) * .35); const gr = g.createLinearGradient(0, 0, 0, -260); gr.addColorStop(0, 'rgba(255,244,214,.6)'); gr.addColorStop(1, 'rgba(255,244,214,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-3, 0); g.lineTo(-40, -260); g.lineTo(40, -260); g.lineTo(3, 0); g.fill(); g.restore(); },
           title: ['Chapter ' + NUM[c.d], c.title, D.name], capAt: 99, cap: null },
         { d: 4.6, keepTitle: true, draw: (g, t) => { g.drawImage(sky.c, -120, 0); g.fillStyle = 'rgba(2,4,9,' + Math.min(.7, t * .4) + ')'; g.fillRect(0, 0, W, H); } });
@@ -338,7 +344,7 @@ export function installStoryCine(X) {
     const D = X.district(did), sky = skyline(D, E.day), l0 = (sp.brief || [])[0], who = l0 && isPerson(l0[0]) ? l0[0] : null, sv = set('plaza', D.name + k, null), sp0 = who ? body(who, 7) : null;
     const cut = [
       { d: 5.4, cap: ['Dispatch', sp.radio || ''], draw: (g, t) => { const kk = ease(Math.min(1, t / 5.4)); g.drawImage(sky.c, -60 * kk, 0); weather(g, k, t, sky); } },
-      { d: 4.4, title: ['Special shift', sp.name, D.name], draw: (g, t) => { g.drawImage(sky.c, -60, 0); weather(g, k, 5.4 + t, sky); const v = g.createRadialGradient(240, 128, 20, 240, 128, 260); v.addColorStop(0, 'rgba(2,4,10,' + Math.min(.6, t * .4) + ')'); v.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = v; g.fillRect(0, 0, W, H); } }];
+      { d: 4.4, title: ['Special shift', sp.name, D.name], draw: (g, t) => { g.drawImage(sky.c, -60, 0); weather(g, k, 5.4 + t, sky); titleShade(g, Math.min(.6, t * .4)); } }];
     if (who && ok(l0)) { const sh = lineShot({ a: cast(who, 7), line: l0[1], sv, side: 1, listener: null, seen: {}, after: (g, t) => weather(g, k, 10 + t, sky) }); sh.cap = [(X.who(who) || {}).name || '', l0[1]]; cut.push(sh); }
     run(key, E.mood, cut, (shown) => done(shown && !!who && ok(l0)));
   }
@@ -471,7 +477,8 @@ export function installStoryCine(X) {
     if (wet) for (let n = 0; n < 160; n++) { const x = (n * 53) % W, y = (n * 97) % 200 + 20; fg.fillStyle = 'rgba(200,220,255,.18)'; fg.fillRect(x, y, 1.5, 3 + (n % 4)); } // drops on the glass
     return (CAR = { key, c, bg: bc, light: lc, fg: fc, L, fl, wet, car: true }); }
   // the street sliding past: a warm sweep across the whole frame every few seconds, and the lights in the rear window
-  const passing = (g, t) => { if (still()) return; const p = (t * .42) % 1, x = -200 + p * 900; g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(x - 120, 0, x + 120, 0); gr.addColorStop(0, 'rgba(255,214,150,0)'); gr.addColorStop(.5, 'rgba(255,214,150,.09)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore(); };
+  // pass 57: the passing light is one 240-wide band painted once and slid across (a new gradient over the whole frame before)
+  let PASSB = null; const passing = (g, t) => { if (still()) return; const p = (t * .42) % 1, x = -200 + p * 900; if (!PASSB) { const [c, cg] = C(240, H), gr = cg.createLinearGradient(0, 0, 240, 0); gr.addColorStop(0, 'rgba(255,214,150,0)'); gr.addColorStop(.5, 'rgba(255,214,150,.09)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); cg.fillStyle = gr; cg.fillRect(0, 0, 240, H); PASSB = c; } const op = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; g.drawImage(PASSB, x - 120, 0); g.globalCompositeOperation = op; };
   function carWide(g, st, t, cast) { g.drawImage(st.c, 0, 0);
     g.save(); g.beginPath(); g.rect(104, 52, 272, 70); g.clip(); for (let n = 0; n < 5; n++) { const u = ((t * .5 + n * .2) % 1), x = 120 + n * 52 + u * 30, y = 70 + u * 24, r = 2 + u * 5; g.fillStyle = 'rgba(255,214,150,' + (.7 * (1 - u)) + ')'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.restore(); // streetlights falling away behind you
     const idle = !still(); cast.forEach(([s, x, sc], i) => stand(g, s, x, st.fl + 20, sc, st.L, idle ? Math.max(0, Math.sin(t * 1.7 + i * 2.3)) * .4 * sc + Math.abs(Math.sin(t * 9)) * .25 : 0, 0)); // the road under you

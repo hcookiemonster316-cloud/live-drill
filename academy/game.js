@@ -892,7 +892,7 @@ function renderTop(now, z, tx, ty) {
   // a heart rises from someone who trusts you more: drawn last, over every marker
   if (HEARTS.length && !CUT) { const t0 = performance.now(); ctx.save(); ctx.setTransform(z, 0, 0, z, cv.width / 2 - cam.x * z, cv.height / 2 - cam.y * z); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let i = HEARTS.length - 1; i >= 0; i--) { const h = HEARTS[i], k = Math.max(0, (t0 - h.t) / 1800); if (k >= 1) { HEARTS.splice(i, 1); continue; } const [sx, sy0] = iso(h.x, h.y), e = 1 - Math.pow(1 - k, 3), sy = sy0 - 78 - e * 40, pop = k < .12 ? .5 + k / .12 * .7 : 1.2 - Math.min(.2, (k - .12) * .6);
-      ctx.globalAlpha = k > .72 ? (1 - k) / .28 : 1; const gr = ctx.createRadialGradient(sx, sy, 2, sx, sy, 26 * pop); gr.addColorStop(0, 'rgba(255,214,120,.55)'); gr.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = gr; ctx.fillRect(sx - 30 * pop, sy - 30 * pop, 60 * pop, 60 * pop);
+      ctx.globalAlpha = k > .72 ? (1 - k) / .28 : 1; if (!HGLOW) { HGLOW = document.createElement('canvas'); HGLOW.width = HGLOW.height = 104; const hg = HGLOW.getContext('2d'), gr = hg.createRadialGradient(52, 52, 4, 52, 52, 52); gr.addColorStop(0, 'rgba(255,214,120,.55)'); gr.addColorStop(1, 'rgba(255,214,120,0)'); hg.fillStyle = gr; hg.fillRect(0, 0, 104, 104); } ctx.drawImage(HGLOW, sx - 26 * pop, sy - 26 * pop, 52 * pop, 52 * pop); /* pass 19: the heart's glow is painted once and sized by its pop */
       ctx.font = '800 ' + Math.round(26 * pop) + 'px Meridian,system-ui,sans-serif'; ctx.fillText('💛', sx, sy); ctx.font = '800 10px Meridian,system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,14,28,.85)'; ctx.strokeText(h.n + ' / 6', sx, sy + 20); ctx.fillStyle = '#ffe9a8'; ctx.fillText(h.n + ' / 6', sx, sy + 20); }
     ctx.restore(); }
   if (CUT && FMAP.on) FMAP.close(); /* a scene takes the screen */
@@ -4903,7 +4903,7 @@ let ZINIT = 0;
 let DPB = null; try { new ResizeObserver((es) => { const b = es[0] && es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0]; if (!b) return; const n = [b.inlineSize, b.blockSize]; if (!DPB || n[0] !== DPB[0] || n[1] !== DPB[1]) { DPB = n; resize(true); } }).observe(cv, { box: 'device-pixel-content-box' }); } catch (e) {} /* Chromium only; elsewhere the rounded size stays */
 addEventListener('resize', resize); resize();
 // soft round light and shadow spots are drawn once per color and stamped, instead of building a new gradient for every lamp every frame
-const RADS = new Map(); let FOGR = null;
+const RADS = new Map(); let HGLOW = null; let FOGR = null;
 // pass 50: a light sheet is twice the screen each way; only the part on screen is named in the copy, so the copy never
 // walks the three quarters that fall off the edges
 function sheetCopy(g, c, x, y) { const W = g.canvas.width, H = g.canvas.height, x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y)), x1 = Math.min(W, Math.round(x) + c.width), y1 = Math.min(H, Math.round(y) + c.height); if (x1 > x0 && y1 > y0) g.drawImage(c, x0 - Math.round(x), y0 - Math.round(y), x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); } // the fog's clear circle (pass 37)

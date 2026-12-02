@@ -276,7 +276,7 @@ function reveal0(item, where, opts) {
     };
     const loop = () => {
       g.clearRect(0, 0, fx.width, fx.height);
-      parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .25 * dpr; p.vx *= .985; p.r += p.vr; p.life -= .008; g.save(); g.globalAlpha = Math.max(0, p.life); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
+      parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .25 * dpr; p.vx *= .985; p.r += p.vr; p.life -= .008; const co = Math.cos(p.r), si = Math.sin(p.r); g.globalAlpha = Math.max(0, p.life); g.setTransform(co, si, -si, co, p.x, p.y); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; /* pass 22: one transform per piece, no save and restore */
       parts = parts.filter((p) => p.life > 0 && p.y < fx.height + 40);
       if (big && stage === 2 && Math.random() < .3) parts.push({ x: Math.random() * fx.width, y: -10, vx: 0, vy: 2 * dpr, s: 4 * dpr, c: R.color, r: 0, vr: .1, life: 1.4 });
       raf = requestAnimationFrame(loop);

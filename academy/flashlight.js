@@ -1,3 +1,4 @@
+let BEAM = null; // the flashlight beam's falloff (pass 65)
 // The flashlight (interaction recs 16 and 61, Contraband Police, Alan Wake 2). A dark scene and a beam that follows your
 // finger or mouse (or the arrow keys). Two uses:
 //  - Night business checks: sweep the storefront's doors and windows; one of them isn't secure. Tap it.
@@ -17,7 +18,7 @@ export function installFlashlight(H0) {
     let bx = W / 2, by = H / 2, live = true, raf = 0; const found = new Set();
     const lit = (it) => Math.hypot(it.x - bx, it.y - by) < 70;
     function frame() { if (!live) return; g.fillStyle = '#02040a'; g.fillRect(0, 0, W, H); g.save(); g.globalAlpha = .07; g.drawImage(sc, 0, 0); g.restore();
-      g.save(); g.beginPath(); g.arc(bx, by, 92, 0, 6.283); g.clip(); g.drawImage(sc, 0, 0); const gr = g.createRadialGradient(bx, by, 10, bx, by, 92); gr.addColorStop(0, 'rgba(255,244,214,.12)'); gr.addColorStop(.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(bx - 92, by - 92, 184, 184); g.restore();
+      g.save(); g.beginPath(); g.arc(bx, by, 92, 0, 6.283); g.clip(); g.drawImage(sc, 0, 0); if (!BEAM) { BEAM = document.createElement('canvas'); BEAM.width = BEAM.height = 184; const bg = BEAM.getContext('2d'), gr = bg.createRadialGradient(92, 92, 10, 92, 92, 92); gr.addColorStop(0, 'rgba(255,244,214,.12)'); gr.addColorStop(.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); bg.fillStyle = gr; bg.fillRect(0, 0, 184, 184); } g.drawImage(BEAM, bx - 92, by - 92); /* pass 65: the beam's falloff is painted once */ g.restore();
       o.items.forEach((it) => { if (found.has(it) || lit(it)) { g.strokeStyle = found.has(it) ? '#4ade80' : 'rgba(253,230,138,.85)'; g.lineWidth = 2; g.strokeRect(it.x - it.r, it.y - it.r * .7, it.r * 2, it.r * 1.4); if (found.has(it)) { g.fillStyle = '#bbf7d0'; g.font = '600 12px "Meridian Text",sans-serif'; g.textAlign = 'center'; g.fillText(it.label, it.x, it.y - it.r * .7 - 6); } } });
       raf = requestAnimationFrame(frame); }
     raf = requestAnimationFrame(frame);

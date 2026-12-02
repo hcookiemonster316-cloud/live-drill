@@ -1,3 +1,5 @@
+// pass 60 (2026-12-02): a flare's glow is one stamp, made once and sized by its flicker (a new gradient per flare per frame before)
+let FSPR = null; function flareSpr() { if (FSPR) return FSPR; const c = document.createElement('canvas'); c.width = c.height = 104; const g = c.getContext('2d'), gr = g.createRadialGradient(52, 52, 0, 52, 52, 52); gr.addColorStop(0, 'rgba(255,70,60,.8)'); gr.addColorStop(1, 'rgba(255,70,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 104, 104); return (FSPR = c); }
 // Crash scene setup (interaction rec 48, Police Simulator's cones): before you work a crash, light the approach. A
 // strip of road with the wreck at the far end; tap to set up to four flares upstream, then run traffic: the next car
 // sees your farthest flare, the driver reacts (a second and a half) and brakes. Set them far enough back and the car
@@ -18,7 +20,7 @@ export function installFlares(H) {
       // the wreck: two cars, hazards blinking
       const bl = Math.floor((now || 0) / 400) % 2; g.fillStyle = '#7c2d12'; g.fillRect(X1 - 6, 70, 36, 22); g.fillStyle = '#4b5563'; g.fillRect(X1 + 2, 94, 32, 20); g.fillStyle = bl ? '#fbbf24' : '#78350f'; g.fillRect(X1 - 6, 70, 4, 4); g.fillRect(X1 + 26, 70, 4, 4); g.fillRect(X1 + 2, 110, 4, 4); g.fillRect(X1 + 30, 110, 4, 4); /* both wrecks inside the frame, hazards blinking */
       // flares: a red glow each, flickering
-      flares.forEach((f, k) => { const x = px(f), fl = .75 + .25 * Math.sin((now || 0) / 70 + k * 2.1); const gr = g.createRadialGradient(x, 120, 0, x, 120, 26 * fl); gr.addColorStop(0, 'rgba(255,70,60,.8)'); gr.addColorStop(1, 'rgba(255,70,60,0)'); g.fillStyle = gr; g.fillRect(x - 30, 90, 60, 60); g.fillStyle = '#fecaca'; g.fillRect(x - 1.5, 117, 3, 6); g.fillStyle = '#fca5a5'; g.font = '700 10px "Meridian Text",sans-serif'; g.fillText(f + ' ft', x, 52); });
+      flares.forEach((f, k) => { const x = px(f), fl = .75 + .25 * Math.sin((now || 0) / 70 + k * 2.1); const fs = flareSpr(); g.drawImage(fs, x - 26 * fl, 120 - 26 * fl, 52 * fl, 52 * fl); /* pass 60: one glow stamp, sized by the flicker */ g.fillStyle = '#fecaca'; g.fillRect(x - 1.5, 117, 3, 6); g.fillStyle = '#fca5a5'; g.font = '700 10px "Meridian Text",sans-serif'; g.fillText(f + ' ft', x, 52); });
       // the car: headlights, and brake lights once the driver reacts
       if (car) { const x = px(car.d); g.fillStyle = '#93c5fd'; g.fillRect(x - 30, 108, 30, 16); g.fillStyle = 'rgba(255,255,220,.25)'; g.beginPath(); g.moveTo(x, 110); g.lineTo(x + 60, 100); g.lineTo(x + 60, 134); g.lineTo(x, 122); g.fill(); if (car.br) { g.fillStyle = '#ef4444'; g.fillRect(x - 31, 110, 3, 4); g.fillRect(x - 31, 118, 3, 4); } } }
     const loop = (now) => { if (!live) return; draw(now); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);

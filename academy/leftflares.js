@@ -1,3 +1,5 @@
+// pass 61 (2026-12-02): a left flare's glow is one stamp made once (three new gradients per flare per frame before)
+let LFS = null; function lfSpr() { if (LFS) return LFS; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,80,60,.75)'); gr.addColorStop(1, 'rgba(255,80,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (LFS = c); }
 // Things other cadets left (interaction rec 56, Death Stranding's shared structures). When you set a good flare line at
 // a crash, the flares stay burning on that stretch of road, for you and for every other cadet in the district: their
 // game reads yours, yours reads theirs. Drive up on someone's flares and you see them burning on the road, a note says
@@ -25,6 +27,6 @@ export function installLeftFlares(H) {
   }
   // what to draw: three flares in a short line toward oncoming traffic, each a flickering red glow
   function drawEach(fn) { for (const f of list) fn(f); }
-  function draw(ctx, sx, sy, now, f) { for (let i = 0; i < 3; i++) { const fl = .75 + .25 * Math.sin(now / 70 + i * 2.1 + f.x), x = sx - 14 + i * 14, y = sy - 4 + i * 4, r = 16 * fl; const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,80,60,.75)'); gr.addColorStop(1, 'rgba(255,80,60,0)'); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = '#fecaca'; ctx.fillRect(x - 1.5, y - 3, 3, 5); } }
+  function draw(ctx, sx, sy, now, f) { for (let i = 0; i < 3; i++) { const fl = .75 + .25 * Math.sin(now / 70 + i * 2.1 + f.x), x = sx - 14 + i * 14, y = sy - 4 + i * 4, r = 16 * fl; ctx.drawImage(lfSpr(), x - r, y - r, r * 2, r * 2); /* pass 61: one stamp, sized by the flicker */ ctx.fillStyle = '#fecaca'; ctx.fillRect(x - 1.5, y - 3, 3, 5); } }
   return { leave, read, tick, drawEach, draw, get list() { return list; } };
 }

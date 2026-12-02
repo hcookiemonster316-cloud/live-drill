@@ -4,6 +4,7 @@
 import { RADIO_SCENES } from './heart.js';
 import { ENDING_FLAGS, ENDINGS, REFLECT, CLUES, SCENES, REPORT, CHATTER, WX_CALLS, TIPS2 } from './epicdata.js';
 
+let MOONG = null, SLOWV = null; // the moon's halo and the slow-motion vignette, painted once (passes 62, 63)
 export function installEpic(H) {
   const S = H.S, esc = H.esc, rnd = (a) => a[Math.floor(Math.random() * a.length)];
   S.clues = S.clues || {}; S.endings = S.endings || {}; S.repSeen = S.repSeen || {};
@@ -73,9 +74,9 @@ export function installEpic(H) {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (night && !H.wx().rain && !H.wx().fog) {
       const a = Math.min(1, h >= 19.5 ? (h - 19.5) / 1.5 : (5.5 - h) / 1.5), W = cv.width;
-      for (let i = 0; i < 26; i++) { const x = ((i * 9301 + 49297) % 233280) / 233280 * W, y = ((i * 4021 + 977) % 1000) / 1000 * cv.height * .16 + 6 * dpr, tw = .4 + .6 * Math.abs(Math.sin(now / 900 + i)); ctx.fillStyle = 'rgba(255,255,240,' + (a * tw * .55) + ')'; ctx.fillRect(x, y, 1.4 * dpr, 1.4 * dpr); }
+      ctx.fillStyle = 'rgb(255,255,240)'; for (let i = 0; i < 26; i++) { const x = ((i * 9301 + 49297) % 233280) / 233280 * W, y = ((i * 4021 + 977) % 1000) / 1000 * cv.height * .16 + 6 * dpr, tw = .4 + .6 * Math.abs(Math.sin(now / 900 + i)); ctx.globalAlpha = a * tw * .55; ctx.fillRect(x, y, 1.4 * dpr, 1.4 * dpr); } ctx.globalAlpha = 1; /* pass 64: one color, each star's twinkle as alpha (26 color strings a frame before) */
       const mx = W - 64 * dpr, my = 92 * dpr, r = 15 * dpr, ph = moonPhase();
-      const g = ctx.createRadialGradient(mx, my, r * .6, mx, my, r * 4.5); g.addColorStop(0, 'rgba(230,236,255,' + (.22 * a) + ')'); g.addColorStop(1, 'rgba(230,236,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, r * 4.5, 0, 7); ctx.fill();
+      { const R = Math.ceil(r * 4.5); if (!MOONG || MOONG.r !== r) { const c = document.createElement('canvas'); c.width = c.height = R * 2; const cg = c.getContext('2d'), gg = cg.createRadialGradient(R, R, r * .6, R, R, r * 4.5); gg.addColorStop(0, 'rgba(230,236,255,.22)'); gg.addColorStop(1, 'rgba(230,236,255,0)'); cg.fillStyle = gg; cg.fillRect(0, 0, R * 2, R * 2); MOONG = { r, c }; } const ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.drawImage(MOONG.c, mx - R, my - R); ctx.globalAlpha = ga; } /* pass 62: the moon's halo is painted once and laid down at the night's strength */
       ctx.globalAlpha = a; ctx.fillStyle = '#eef1f8'; ctx.beginPath(); ctx.arc(mx, my, r, 0, 7); ctx.fill();
       // the shadow side: a disc offset by the phase gives the crescent or gibbous shape
       const k = Math.cos(ph * 2 * Math.PI); ctx.fillStyle = 'rgba(12,18,34,.92)'; ctx.beginPath(); if (ph < .5) { ctx.arc(mx, my, r, Math.PI / 2, -Math.PI / 2, false); ctx.ellipse(mx, my, Math.abs(k) * r, r, 0, -Math.PI / 2, Math.PI / 2, k < 0); } else { ctx.arc(mx, my, r, -Math.PI / 2, Math.PI / 2, false); ctx.ellipse(mx, my, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k < 0); } ctx.fill();
@@ -103,7 +104,7 @@ export function installEpic(H) {
   const timeScale = () => (slow > 0 ? .35 : 1);
   function slowMo(sec) { if (H.S.cfg.motion === false) return; slow = sec; flash = 1; }
   function zoomPunch() { if (H.S.cfg.motion === false || punch > 0) return; punch = .9; }
-  function fxDraw(ctx, cv) { if (slow > 0) { slow -= 1 / 60; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * .3, cv.width / 2, cv.height / 2, cv.height * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,20,40,.35)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
+  function fxDraw(ctx, cv) { if (slow > 0) { slow -= 1 / 60; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (!SLOWV || SLOWV.width !== cv.width || SLOWV.height !== cv.height) { SLOWV = document.createElement('canvas'); SLOWV.width = cv.width; SLOWV.height = cv.height; const sg = SLOWV.getContext('2d'), g = sg.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * .3, cv.width / 2, cv.height / 2, cv.height * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,20,40,.35)'); sg.fillStyle = g; sg.fillRect(0, 0, cv.width, cv.height); } ctx.drawImage(SLOWV, 0, 0); /* pass 63: the slow-motion vignette is painted once per screen size */ ctx.restore(); }
     if (flash > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255,240,200,' + flash * .22 + ')'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); flash -= .05; } }
 
   // ================= 5. background radio traffic =================

@@ -48,6 +48,7 @@ export function installBriefing(X) {
   // the one light: the projector beam from behind the class, onto the screen
   // the beam is painted once at full strength and stamped at the strength each frame needs (no new gradient per frame)
   let BEAM = null;
+  let GOLDP = null; // the opening card's pool of gold (pass 17)
   function beam(g, k) { if (!BEAM) { const [c, b] = C(W, H), gr = b.createLinearGradient(240, H, 240, 22); gr.addColorStop(0, 'rgba(255,244,214,0)'); gr.addColorStop(1, 'rgba(255,244,214,.3)'); b.fillStyle = gr; b.beginPath(); b.moveTo(232, H); b.lineTo(150, 22); b.lineTo(330, 22); b.lineTo(248, H); b.closePath(); b.fill(); BEAM = c; }
     const a = Math.min(1, .16 * k / .3); if (a <= 0) return; g.globalAlpha = a; g.drawImage(BEAM, 0, 0); g.globalAlpha = 1; }
   function shade(g, k) { if (k < 1) { g.fillStyle = 'rgba(2,4,10,' + (1 - k) + ')'; g.fillRect(0, 0, W, H); } }
@@ -78,7 +79,7 @@ export function installBriefing(X) {
       { d: 2 * BAR, cap: ['Sgt. Castillo', 'Doing it right is not the slow way. It is the only way. On your feet.'], go: () => { riser(2 * BAR - .45); },
         draw: (g, t) => { g.drawImage(room(), 0, 0); screenArt(g, 'badge', t); shade(g, .5 - Math.min(.3, t * .05)); beam(g, 1 + t * .1); const lk = X.castLook('castillo') || { officer: true, sex: 'f' }, s = spr(lk, 0, 'cas0'); g.drawImage(s, 381 - 30, 152 - 76, 60, 80); if (t > 5.2) { g.fillStyle = 'rgba(255,255,255,' + Math.min(.9, (t - 5.2) * .9) + ')'; g.fillRect(0, 0, W, H); } } },
       { d: 2 * BAR, cap: ['', (cs ? nm + ', ' + cs + '. ' : nm + '. ') + 'Port Meridian is waiting.'], title: true,
-        draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); const k = Math.min(1, t * 3); g.globalAlpha = k; const gr = g.createRadialGradient(240, 120, 4, 240, 120, 260); gr.addColorStop(0, 'rgba(245,184,0,.22)'); gr.addColorStop(1, 'rgba(245,184,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }];
+        draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); const k = Math.min(1, t * 3); g.globalAlpha = k; if (!GOLDP) { const [c, b] = C(W, H), gr = b.createRadialGradient(240, 120, 4, 240, 120, 260); gr.addColorStop(0, 'rgba(245,184,0,.22)'); gr.addColorStop(1, 'rgba(245,184,0,0)'); b.fillStyle = gr; b.fillRect(0, 0, W, H); GOLDP = c; } g.drawImage(GOLDP, 0, 0); g.globalAlpha = 1; } }]; /* pass 17: the gold pool is painted once */
   }
   // ---------- the score: "Hold the Line" (briefscore.js), rendered to an MP3 and started on the first frame ----------
   let CUE = null, cueSrc = null, cueGain = null;

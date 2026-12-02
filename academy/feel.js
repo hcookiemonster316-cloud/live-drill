@@ -35,10 +35,11 @@ export function installFeel(H) {
   // ---------- the cruiser: lean into turns, lights on wet roads ----------
   let roll = 0, lastDir = null;
   function rollIn(g, sx, sy) { const P = H.P; if (lastDir != null && P.dir !== lastDir && P.moving) roll = (((P.dir - lastDir + 6) % 4) - 2 > 0 ? 1 : -1) * .055 * Math.min(1.5, .5 + (P.vel || 3) / 5) * (H.tall ? H.tall() : 1); /* the body rolls more the faster you turn, and more in a tall vehicle */ lastDir = P.dir; roll *= .9; if (Math.abs(roll) < .002 || S.cfg.motion === false) return false; g.save(); g.translate(sx, sy); g.rotate(roll); g.translate(-sx, -sy); return true; }
+  const WETL = []; // the lightbar's two wet-road reflections, painted once (pass 18)
   function wetLights(g, sx, sy, now) {
     if (!H.wet() || !H.lightsOn()) return; const ph = Math.floor(now / 160) % 2, a = .35;
     g.save(); g.globalCompositeOperation = 'lighter';
-    [[-1, '255,40,60'], [1, '40,110,255']].forEach(([side, c], k) => { const on = (k === ph); const gr = g.createRadialGradient(sx + side * 10, sy + 8, 0, sx + side * 10, sy + 8, 34); gr.addColorStop(0, 'rgba(' + c + ',' + (on ? a : a * .25) + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx + side * 10, sy + 10, 34, 12, 0, 0, 7); g.fill(); });
+    [[-1, '255,40,60'], [1, '40,110,255']].forEach(([side, c], k) => { const on = (k === ph); let sp = WETL[k]; if (!sp) { sp = WETL[k] = document.createElement('canvas'); sp.width = 70; sp.height = 28; const sg = sp.getContext('2d'), gr = sg.createRadialGradient(35, 12, 0, 35, 12, 34); gr.addColorStop(0, 'rgba(' + c + ',1)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); sg.fillStyle = gr; sg.beginPath(); sg.ellipse(35, 14, 34, 12, 0, 0, 7); sg.fill(); } g.globalAlpha = on ? a : a * .25; g.drawImage(sp, sx + side * 10 - 35, sy - 4); g.globalAlpha = 1; }); /* pass 18: the two reflections are stamps, laid at their blink strength */
     g.restore();
   }
   // the rank bar under your rank: how close the next promotion is, filled as the RP lands
@@ -100,8 +101,10 @@ export function installFeel(H) {
     const r = { pts: [[P.x - Math.cos(h) * len, P.y - Math.sin(h) * len, -Math.sin(h), Math.cos(h)], [P.x, P.y, -Math.sin(h), Math.cos(h)]], t: now, wet: !!wet, did: H.W && H.W.did }; MARKS.push(r); if (MARKS.length > 40) MARKS.shift(); if (S.sound) thud(wet ? 2400 : 900, .7, wet ? .03 : .045, .25); lastV = 0; halted = true; }
   function marksDraw(g, iso, now) { if (!MARKS.length) return; g.save(); g.lineCap = 'round'; g.lineWidth = 2.8;
     for (let m = MARKS.length - 1; m >= 0; m--) { const r = MARKS[m], age = (now - r.t) / 1000, life = r.wet ? 45 : 30; if (age > life) { MARKS.splice(m, 1); continue; } if (r.pts.length < 2 || H.inside || !H.W || r.did !== H.W.did) continue; /* marks stay in their own district */
-      const fade = Math.min(1, (1 - age / life) * 1.6); g.strokeStyle = r.wet ? 'rgba(2,3,5,' + (.62 * fade).toFixed(3) + ')' : 'rgba(0,0,0,' + (.88 * fade).toFixed(3) + ')'; /* holds dark most of its life, then fades */ g.beginPath();
-      for (const side of [-.16, .16]) r.pts.forEach(([x, y, px, py], i) => { const [sx, sy] = iso(x + px * side, y + py * side); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); }); g.stroke(); }
+      const fade = Math.min(1, (1 - age / life) * 1.6); g.strokeStyle = r.wet ? 'rgb(2,3,5)' : '#000'; g.globalAlpha = (r.wet ? .62 : .88) * fade; /* holds dark most of its life, then fades */
+      // passes 20, 21: the mark's screen points are worked out once per point (the city's iso never moves) and its fade is an alpha, not a color string
+      const Q = r._q || (r._q = []); if (Q.length !== r.pts.length * 4) { Q.length = 0; for (const side of [-.16, .16]) r.pts.forEach(([x, y, px, py]) => { const q = iso(x + px * side, y + py * side); Q.push(q[0], q[1]); }); }
+      g.beginPath(); const n = r.pts.length; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const j = (k * n + i) * 2; if (i) g.lineTo(Q[j], Q[j + 1]); else g.moveTo(Q[j], Q[j + 1]); } g.stroke(); }
     g.restore(); }
   function tick(dt) { steps(dt); faces(dt); }
   return { UI, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length; } };
