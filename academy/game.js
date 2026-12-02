@@ -4494,7 +4494,7 @@ function districtIntro(d) { if (!d || !DINTRO[d] || inside) return false; if (/[
   dialogue(lines, () => {}, { kicker: DISTRICTS[d].name.toUpperCase() + ' · YOUR FIRST SHIFT HERE' }); return true; }
 // after a call in a district with its own officer, now and then they come on the radio (they were nearby, they saw)
 function officerCheckIn() { const o = officerOf(W.did); if (!o || !o.radio || inside || Math.random() > .3) return; setTimeout(() => radio(o.short, o.radio[(Math.random() * o.radio.length) | 0].replace(/^\(over the radio\) /, '')), 2600); }
-function applyCfg() { PROBE = /[?&](probe|perf)\b/.test(location.search) || !!S.cfg.perf; document.body.classList.toggle('hiMark', !!S.cfg.hiMark); if (typeof PT !== 'undefined') PT.readout(); setMotion(S.cfg.motion); music.volume(S.sound ? S.cfg.music : 0); resize(); if (typeof POL !== 'undefined') POL.applyA11y(); if (typeof EP !== 'undefined') EP.applyDisplay(); }
+function applyCfg() { document.body.classList.toggle('qLow', (S.cfg.quality || 'high') === 'low'); /* Low drops the HUD's frosted glass: every blurred panel is re-blurred each frame */ PROBE = /[?&](probe|perf)\b/.test(location.search) || !!S.cfg.perf; document.body.classList.toggle('hiMark', !!S.cfg.hiMark); if (typeof PT !== 'undefined') PT.readout(); setMotion(S.cfg.motion); music.volume(S.sound ? S.cfg.music : 0); resize(); if (typeof POL !== 'undefined') POL.applyA11y(); if (typeof EP !== 'undefined') EP.applyDisplay(); }
 // the exam countdown (task 159): set your real test date in Settings and each shift opens with the days left, the facts
 // still to learn, a daily target and the district with the most left. Loop: career grows; reads the fact list and the
 // calendar, feeds roll call and the district picker. Cheap: counted once a shift.
@@ -4858,7 +4858,7 @@ function photoExit() { if (!PHOTO) return; cv.style.filter = ''; document.body.c
 
 // ---------- boot ----------
 const FAST = /[?&]skiptitle\b/.test(location.search); // test / dev: no logos or loading screens
-function resize(drs) { const q = (S.cfg || {}).quality || 'high', dev = window.devicePixelRatio || 1; dpr = q === 'ultra' ? Math.min(3, Math.max(dev, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : 2, dev); { const rs = Number((S.cfg || {}).res); if (rs > 0 && q !== 'ultra') dpr = Math.max(.5, dev * rs); } /* Resolution in Settings (owner's idea, 2026-12-01): a share of the screen's real pixels, the player's own trade of sharpness for speed; Auto leaves it to the quality */ const base = dpr; DPRB = base; dpr = Math.max(Math.min(1, base), base * DRS.k);
+function resize(drs) { const q = (S.cfg || {}).quality || 'high', dev = window.devicePixelRatio || 1; dpr = q === 'ultra' ? Math.min(3, Math.max(dev, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : 2, dev); { const rs = Number((S.cfg || {}).res); if (rs > 0 && q !== 'ultra') dpr = Math.max(.5, dev * rs); } /* Resolution in Settings (owner's idea, 2026-12-01): a share of the screen's real pixels, the player's own trade of sharpness for speed; Auto leaves it to the quality */ const base = dpr; DPRB = base; dpr = Math.max(Math.min(1, base) * Math.min(1, DRS.k / .6), base * DRS.k); /* normal steps stop at one drawing pixel per screen pixel; the floor's last steps (under 60%, only on the lowest tier still under 30 fps) ease below it, with no jump back */
   { const want = Math.min(q === 'low' ? 1 : q === 'medium' ? 1.5 : q === 'ultra' ? 3 : 2, Math.ceil(base * 1.25 * 2) / 2); const gw = Math.min(2, want); if (gw !== GRES) { setGroundRes(gw); if (G && G.chunks) { G.chunks.clear(); G.gres = gw; G.gen = (G.gen || 0) + 1; } } RES_CAP = want; spriteResTick(true); } cw = innerWidth; ch = innerHeight; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); if (DPB && dpr === dev && DPB[0] && Math.abs(DPB[0] - cv.width) <= 2 && Math.abs(DPB[1] - cv.height) <= 2) { cv.width = DPB[0]; cv.height = DPB[1]; } /* rec 32: at full resolution, the exact device pixels the screen shows (125% and 150% Windows scaling), so the picture is never resampled */ cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cam.zUser = S.zoom || (cw < 600 ? .85 : 1.15); if (!ZINIT) { ZINIT = 1; cam.z = cam.zUser; } }
 let ZINIT = 0;
 let DPB = null; try { new ResizeObserver((es) => { const b = es[0] && es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0]; if (!b) return; const n = [b.inlineSize, b.blockSize]; if (!DPB || n[0] !== DPB[0] || n[1] !== DPB[1]) { DPB = n; resize(true); } }).observe(cv, { box: 'device-pixel-content-box' }); } catch (e) {} /* Chromium only; elsewhere the rounded size stays */
@@ -4894,21 +4894,24 @@ function glAutoTick(now, ms) { if (S.cfg.glpost !== 'auto' || !GLP || !GLP.ok) {
 function drsTick(now, ms) {
   glAutoTick(now, ms);
   if (S.cfg && S.cfg.drs === false) return;
-  if (CINE.on || !(DLGE || (DLGE = $('dlg'))).hidden) { DRS.ts = []; DRS.at = now; return; } /* no resolution steps while the camera holds on a conversation: on a desktop that can't keep up, the steps came every 1.5 s and the picture jumped each time */ DRS.ts.push(ms); if (DRS.ts.length > 90) DRS.ts.shift(); if (now - DRS.at < 1500 || DRS.ts.length < 20) return; DRS.at = now;
-  const sorted = DRS.ts.slice().sort((a, b) => a - b), best = sorted[Math.floor(sorted.length * .1)], med = sorted[Math.floor(sorted.length / 2)];
+  if (CINE.on || !(DLGE || (DLGE = $('dlg'))).hidden) { DRS.ts = []; DRS.at = now; return; } /* no resolution steps while the camera holds on a conversation: on a desktop that can't keep up, the steps came every 1.5 s and the picture jumped each time */ DRS.ts.push(ms); if (DRS.ts.length > 90) DRS.ts.shift(); if (now - DRS.at < (DRS.miss ? 750 : 1500) || DRS.ts.length < (DRS.miss ? 10 : 20)) return; DRS.at = now; /* under the 30 fps floor, it looks twice as often */
+  const sorted = DRS.ts.slice().sort((a, b) => a - b), best = sorted[Math.floor(sorted.length * .1)], med = sorted[Math.floor(sorted.length / 2)]; DRS.miss = med > 33.4;
   DRS.refresh = DRS.hz ? Math.min(DRS.hz, Math.max(6.9, best)) : Math.max(6.9, Math.min(17, best)); // the screen's refresh interval
   // rec 30, even pacing: on a fast screen (100 Hz and up) that misses frames even at the lowest resolution, draw every
   // second refresh (72 fps on a 144 Hz screen) at a steady beat instead of missing frames at random, and look again every
   // 12 s in case the load has eased. A 60 Hz screen never halves.
   if (DRS.half) { if (now - DRS.hAt > 12000) { DRS.half = false; DRS.ts = []; } return; }
   if (S.cfg.pace !== false && DRS.hz && DRS.hz < 10 && DRS.k <= .6 && med > DRS.hz * 1.5) { DRS.half = true; DRS.hAt = now; DRS.ts = []; return; }
-  let k = DRS.k; if (med > DRS.refresh * 1.3 && k > .6) k = Math.max(.6, k - .1); else if (med < DRS.refresh * 1.08 && k < 1) k = Math.min(1, k + .05);
+  // the floor (owner's call, 2026-12-01: never under a steady 30 fps): resolution chases the screen's own rate down to
+  // 60%; on the lowest tier, still under 30 fps there, it may go on down (to half a pixel per screen pixel) rather than stop
+  const lowest = S.cfg.quality === 'low' || S.cfg.autoQ === false, kMin = lowest && (med > 33.4 || DRS.k < .6) ? .3 : .6;
+  let k = DRS.k; if (med > DRS.refresh * 1.3 && k > kMin) k = Math.max(kMin, k - (DRS.miss ? .15 : .1)); else if (med < DRS.refresh * 1.08 && k < 1) k = Math.min(1, k + .05);
   if (k !== DRS.k) { DRS.k = k; DRS.ts = []; resize(true); }
   // auto quality: if even the lowest resolution can't keep up, step the graphics tier down; step back up after a long smooth stretch
   if (S.cfg.autoQ !== false) { const tiers = ['low', 'medium', 'high', 'ultra'], qi = tiers.indexOf(S.cfg.quality), cap = tiers.indexOf(S.cfg.qMax || 'high');
-    if (k <= .6 && med > DRS.refresh * 1.3) { DRS.lowN = (DRS.lowN || 0) + 1; DRS.hiN = 0; } else if (k >= 1 && med < DRS.refresh * 1.05) { DRS.hiN = (DRS.hiN || 0) + 1; DRS.lowN = 0; } else { DRS.lowN = 0; DRS.hiN = 0; }
-    if (DRS.lowN >= 4 && qi > 0) { S.cfg.quality = tiers[qi - 1]; DRS.lowN = 0; DRS.k = 1; resize(true); saveS(); const q = S.cfg.quality, tell = () => document.querySelector('.tCard, .brief, .cn, .introCine') ? setTimeout(tell, 1500) : toast('⚙️ Graphics set to ' + q + ' to keep things smooth.'); tell(); } // never over a title card or a scene
-    else if (DRS.hiN >= 24 && qi < cap) { S.cfg.quality = tiers[qi + 1]; DRS.hiN = 0; resize(true); saveS(); } }
+    if (k <= .6 && med > Math.max(DRS.refresh * 1.3, 20)) { DRS.lowN = (DRS.lowN || 0) + 1; DRS.hiN = 0; } /* a tier only goes under 50 fps: on a 120 Hz screen, 70 fps at full quality beats chasing 120 with less */ else if (k >= 1 && med < DRS.refresh * 1.05) { DRS.hiN = (DRS.hiN || 0) + 1; DRS.lowN = 0; } else { DRS.lowN = 0; DRS.hiN = 0; }
+    if (DRS.lowN >= (DRS.miss ? 2 : 4) && qi > 0) { S.cfg.quality = tiers[qi - 1]; DRS.lowN = 0; DRS.k = DRS.miss ? DRS.k : 1; /* under the floor, keep the resolution it already gave up */ resize(true); saveS(); document.body.classList.toggle('qLow', S.cfg.quality === 'low'); const q = S.cfg.quality, tell = () => document.querySelector('.tCard, .brief, .cn, .introCine') ? setTimeout(tell, 1500) : toast('⚙️ Graphics set to ' + q + ' to keep things smooth.'); tell(); } // never over a title card or a scene
+    else if (DRS.hiN >= 24 && qi < cap) { S.cfg.quality = tiers[qi + 1]; DRS.hiN = 0; resize(true); saveS(); document.body.classList.toggle('qLow', S.cfg.quality === 'low'); } }
 }
 // a full-screen menu hides the city behind a blur: keep the last frame instead of redrawing (and re-blurring) it every frame
 let FE_EL = null, coverN = 0;
