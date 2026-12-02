@@ -1049,7 +1049,8 @@ body.hiMark .dlgOpts button:focus{outline:3px solid #fde047;outline-offset:2px}
 .hExp{border-radius:4px!important;color:var(--mdtDim)!important;letter-spacing:.08em;text-transform:uppercase;font-size:.58rem!important}
 #radio{border-left:2px solid var(--mdtDim)!important;border-radius:0 4px 4px 0!important;font-variant-numeric:tabular-nums}
 .hBot{width:max-content;max-width:calc(100% - 16px);margin:0 auto;padding:6px;gap:5px;background:linear-gradient(180deg,#151a21,#0a0d12);border:1px solid var(--mdtEdge);border-radius:8px;box-shadow:0 0 0 1px #05070a,inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.5);left:50%;right:auto;transform:translateX(-50%)}
-.hBot button{border-radius:4px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 0 #05070a!important;background:linear-gradient(180deg,#232a34,#141920)!important;border:1px solid #303845!important}
+/* pass 46: the bar and its buttons are opaque, so the blur behind them never showed; it was recomputed every frame for eight buttons */
+.hBot button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:4px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 0 #05070a!important;background:linear-gradient(180deg,#232a34,#141920)!important;border:1px solid #303845!important}
 .hBot button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important}
 .hBot button[data-k]::after{border-radius:2px;color:var(--mdtDim);border-color:rgba(74,222,128,.3)}
 .hBot button.on{background:linear-gradient(180deg,#e3e8ee,#c9d2dc)!important}
