@@ -196,7 +196,7 @@ import { CALLS as VO_CALLS } from './vodata.js';
 import { ITEMS, RARITY, SLOTS, OUTFITS, itemById, slotOf, roll, reveal, holdReveals, collectionHTML, equipHTML, itemCardHTML, gearTotals, looks } from './items.js';
 import { installGLPost } from './glpost.js';
 import { makeLightTiles } from './nightlayers.js';
-import { ENTER, buildInterior, drawFurn, staffDraw, staffLook, visitorDraw, STAFF_LINES } from './interiors.js';
+import { ENTER, buildInterior, drawFloor, drawFurn, staffDraw, staffLook, visitorDraw, STAFF_LINES } from './interiors.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -214,7 +214,7 @@ measureHz();
 // measured again when the game comes back into view or focus, and when the window moves to a screen of another size
 { let lastM = 0; const again = () => { const t = Date.now(); if (document.hidden || t - lastM < 4000) return; lastM = t; setTimeout(measureHz, 600); }; addEventListener('focus', again); document.addEventListener('visibilitychange', again); let sw = screen.width; addEventListener('resize', () => { if (screen.width !== sw) { sw = screen.width; again(); } }); }
 const lc = document.createElement('canvas'), lx = lc.getContext('2d'), glc = document.createElement('canvas'), gx = glc.getContext('2d');
-const LT = makeLightTiles(32), LT_OFF = /[?&]ltoff\b/.test(location.search); /* the night layers, copied only where a light reaches (nightlayers.js); &ltoff: the old full stretch */
+let GPREV = null; const LT = makeLightTiles(32), LT_OFF = /[?&]ltoff\b/.test(location.search); /* the night layers, copied only where a light reaches (nightlayers.js); &ltoff: the old full stretch */
 let W = null, G = null, SPR = [], NIGHT = false, net = null, others = {}, myUid = '';
 const PITCH = 'A cop show you learn from, where doing it right is the cool thing.'; // the one line on every screen that matters: the title, the first minute, the page description
 let QUIET_T = 0; // when the street last stopped being quiet (a dialogue, a card); scenes between calls wait for a lull
@@ -418,7 +418,11 @@ function torPaint(b, rx, ry, rw, rh, z, now) { if (rw <= 0 || rh <= 0) return tr
 function torBlit(b, sx, sy, vw, vh, tx, ty, f) { const W2 = b.c.width, H2 = b.c.height; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const [ax, aw, px] of gbSpan(sx, vw, W2)) for (const [ay, ah, py] of gbSpan(sy, vh, H2)) { if (f === 1) ctx.drawImage(b.c, px, py, aw, ah, ax + tx, ay + ty, aw, ah); else ctx.drawImage(b.c, px, py, aw, ah, ax * f + tx, ay * f + ty, aw * f, ah * f); } ctx.restore(); }
 let GPATH = ''; function groundDraw(z, tx, ty) { GPATH = '';
-  if (G.canvas) { ctx.drawImage(G.canvas, -G.ox, -G.oy, G.canvas.lw || G.canvas.width, G.canvas.lh || G.canvas.height); return; }
+  // pass 17 (2026-12-02): a room's floor goes down 1:1 on whole pixels once the camera has held a zoom for 24 frames
+  // (repainted at that exact scale); while zooming it is stretched as before
+  if (G.canvas) { const k = RZ; if (G.canvas.k === k) { const m = ctx.getTransform(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(G.canvas, Math.round(-G.ox * k + m.e), Math.round(-G.oy * k + m.f)); ctx.setTransform(m); return; }
+    if (G.fk !== k) { G.fk = k; G.fn = 0; } else if (++G.fn === 24 && inside && W && W.ground === G && k > .3 && k < 4) { try { const r = drawFloor(W, k); if (r && r.canvas && r.ox === G.ox && r.oy === G.oy) G.canvas = r.canvas; } catch (e) {} } /* inside, W is the room */
+    ctx.drawImage(G.canvas, -G.ox, -G.oy, G.canvas.lw || G.canvas.width, G.canvas.lh || G.canvas.height); return; }
   const now = performance.now(); let vw = cv.width, vh = cv.height; gMade = 0;
   // the buffer is kept at the zoom without dynamic resolution (zb): when the frame's resolution steps down or up, the
   // same ground is drawn scaled (f) instead of repainting the whole buffer, which took 30-70 ms on a slow device and
@@ -718,7 +722,11 @@ function prebuildSoon() { idleSoon((dl) => { if (!W || ATTRACT) return; const ne
 let RNOW = 0, RZ = 1, RES_CAP = 2, resWant = 0, resN = 0;
 // sprite resolution follows the on-screen scale once the zoom has settled for a moment (never while pinching)
 function spriteResTick(now) {
-  const q = (S.cfg || {}).quality || 'high', lo = q === 'low' ? 1 : 1.25, t = Math.max(lo, Math.min(RES_CAP, Math.floor(zoomTarget() * dpr * 10 + .02) / 10));
+  // pass 11 (2026-12-02): sprites are painted at exactly the scale they show at, so buildings and props go down 1:1 on
+  // whole pixels. They were painted at 1.25x or more in steps of 0.1 and shrunk as they were drawn, the dearest copy
+  // there is where the browser draws without the graphics chip (1.8 million pixels a night frame), and a shrink that
+  // small softens more than it sharpens. Still repainted only after 24 steady frames at a new zoom
+  const t = Math.max(.5, Math.min(RES_CAP, Math.round(zoomTarget() * dpr * 1e4) / 1e4));
   if (t === RES) { resN = 0; return; } if (t !== resWant) { resWant = t; resN = 0; } if (!now && ++resN < 24) return;
   setRes(t); resN = 0; SPR.forEach((x) => { if (x.canvas) x.stale = 1; });
 }
@@ -746,7 +754,7 @@ function eachOther(fn) { for (const k in others) fn(k, others[k]); }
 // a headlight beam, painted once per direction and zoom step and stamped (rec 98: it was a new gradient and path for every
 // car, every night frame, about 11 gradients a frame). The same shape and fade: the stamp is drawn at the exact zoom.
 const BEAMC = new Map();
-function beamSprite(dir, z) { const zq = Math.pow(2, Math.round(Math.log2(Math.max(.05, z)) * 12) / 12), k = dir + '|' + zq; let sp = BEAMC.get(k); if (sp) return sp;
+function beamSprite(dir, z) { const zq = Math.max(.05, Math.round(z * 100) / 100), k = dir + '|' + zq; /* pass 12: painted at the zoom it shows at (1% steps, was 6%) so it lands 1:1 */ let sp = BEAMC.get(k); if (sp) return sp;
   const f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][dir], x0 = f[0] * 14, y0 = f[1] * 14 - 4, x1 = f[0] * 120, y1 = f[1] * 120, nx = -f[1] * 34, ny = f[0] * 34;
   const P = [[x0 - nx * .15, y0 - ny * .15], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny], [x0 + nx * .15, y0 + ny * .15]], mx = Math.min(...P.map((p) => p[0])) - 1, my = Math.min(...P.map((p) => p[1])) - 1, w = Math.max(...P.map((p) => p[0])) + 1 - mx, h = Math.max(...P.map((p) => p[1])) + 1 - my;
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * zq)); c.height = Math.max(1, Math.ceil(h * zq)); const g = c.getContext('2d'); if (!g) return { c, ox: 0, oy: 0, w: 0, h: 0 }; g.scale(c.width / w, c.height / h); g.translate(-mx, -my);
@@ -820,32 +828,33 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (dk.tint) { if (GLON) { const m = /rgba\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/.exec(dk.tint.replace(/\s/g, '')); if (m) GLF.tint = [m[1] / 255, m[2] / 255, m[3] / 255, +m[4]]; } else { ctx.fillStyle = dk.tint; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'source-over'; } }
   if (dk.a > 0.02) {
-    const s = .5; if (lc.width !== Math.ceil(cv.width * s)) { lc.width = Math.ceil(cv.width * s); lc.height = Math.ceil(cv.height * s); }
-    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lc.width, lc.height);
-    const dkFill = 'rgba(' + (dk.col || '10,14,38') + ',' + dk.a + ')'; lx.fillStyle = dkFill; lx.fillRect(0, 0, lc.width, lc.height); LT.reset(cv.width, cv.height);
+    const s = GLON ? .5 : 1; /* full size: every light lands 1:1 and the layer goes down as a plain copy (the fused path keeps half size: it uploads the layers) */ if (lc.width !== Math.ceil(cv.width * s)) { lc.width = Math.ceil(cv.width * s); lc.height = Math.ceil(cv.height * s); }
+    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'copy'; /* one pass: the flat dark replaces last frame's layer outright */
+    const dkFill = 'rgba(' + (dk.col || '10,14,38') + ',' + dk.a + ')'; if (!(s === 1 && !LT_OFF && z === SHZ && SHN >= 7)) { lx.fillStyle = dkFill; lx.fillRect(0, 0, lc.width, lc.height); } LT.reset(cv.width, cv.height);
     lx.globalCompositeOperation = 'destination-out';
-    const hole = (ix, iy, r, k) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, rr = r * z * s; if (x < -rr || y < -rr || x > lc.width + rr || y > lc.height + rr) return; LT.mark(LT.L, (x - rr) / s, (y - rr) / s, (x + rr) / s, (y + rr) / s); lx.globalAlpha = k; lx.drawImage(radSprite('#000'), x - rr, y - rr, rr * 2, rr * 2); lx.globalAlpha = 1; };
+    const hole = (ix, iy, r, k) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, rr = r * z * s; if (x < -rr || y < -rr || x > lc.width + rr || y > lc.height + rr) return; LT.mark(LT.L, (x - rr) / s, (y - rr) / s, (x + rr) / s, (y + rr) / s); stampAt(lx, radSprite('#000'), '#000', x - rr, y - rr, rr * 2, rr * 2, k); };
     VL.length = 0; { const M = 260; eachVisIn(lightProps(), '_lb', -tx / z - M, -ty / z - M, (lc.width / s - tx) / z + M, (lc.height / s - ty) / z + M, vlPush); } // 260: the tallest light reaches 216 above its base
+    if (z !== SHZ) { SHZ = z; SHN = 0; } else SHN++; const SHEET = s === 1 && !LT_OFF && SHN >= 8; /* pass 18: the lights that don't move come from the dark sheet, once the zoom has held for 8 frames (while it glides, each frame cuts them as before) */ if (SHEET) { const D = darkSheet(z, tx, ty, lc.width, lc.height, 'rgb(' + (dk.col || '10,14,38') + ')'); lx.globalCompositeOperation = 'copy'; lx.globalAlpha = dk.a; lx.drawImage(D.c, D.bx + tx, D.by + ty); lx.globalAlpha = 1; lx.globalCompositeOperation = 'destination-out'; /* the sheet holds the dark at full strength; tonight's strength comes in as it is copied (a cut multiplies the dark either way) */ } else {
     VL.forEach((p) => { const q = isoC(p), ix = q[0], iy = q[1]; if (p.t === 'lamp') { if (p.on) hole(ix + 10, iy - 6, 92, .85); } else if (p.t === 'canopy') hole(ix, iy, 110, .9); else if (p.t === 'mast') hole(ix, iy - 200, 16, .9); else if (p.t === 'lights') hole(ix, iy - 30, 64, .8); }); /* block party string lights light up the night */
-    SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q) => hole(q[0], q[1], 34, .55)); });
+    SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q) => hole(q[0], q[1], 34, .55)); }); }
     traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1], f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir]; hole(ix + f[0] * 34, iy + f[1] * 34, 56, .7); });
     { const [ix, iy] = iso(P.x, P.y); hole(ix, iy - 10, (P.inCar || P.boat ? 120 : 96) * BUFF.light * (1 + gp('light') / 100), .8); }
     eachOther((k, o) => { if (o.nearRank > 24) return; const [ix, iy] = iso(o.rx, o.ry); hole(ix, iy - 10, 70, .6); });
     const marks = markerPoints(); marks.forEach((m) => hole(m[0], m[1], 50, .7));
     FX.events.forEach((e) => { const [ix, iy] = iso(e.x, e.y); hole(ix, iy - 10, 70, .7); });
-    if (GLON) GLF.lc = lc; else LT.blit(ctx, lc, LT.L, dkFill, LT_OFF);
+    if (GLON) GLF.lc = lc; else LT.blit(ctx, lc, LT.L, dkFill, LT_OFF || SHEET);
     // additive glows: soft light, so they gather on a half-resolution layer that is added to the frame in one pass
     ctx.globalCompositeOperation = 'lighter';
     if (glc.width !== lc.width || glc.height !== lc.height) { glc.width = lc.width; glc.height = lc.height; }
-    gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, glc.width, glc.height); gx.globalCompositeOperation = 'lighter'; let glowN = 0;
-    const glow = (ix, iy, r, col) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, rr = r * z * s; if (x < -rr || y < -rr || x > glc.width + rr || y > glc.height + rr) return; glowN++; LT.mark(LT.G, (x - rr) / s, (y - rr) / s, (x + rr) / s, (y + rr) / s); gx.drawImage(radSprite(col), x - rr, y - rr, rr * 2, rr * 2); };
-    VL.forEach((p) => { if (p.t !== 'lights') return; const q = isoC(p); ['rgba(245,184,0,.5)', 'rgba(239,68,68,.45)', 'rgba(34,197,94,.45)', 'rgba(59,130,246,.45)', 'rgba(244,114,182,.45)'].forEach((c, k) => { const u = (k * 1.5 + 1) / 8; glow(q[0] - 14 + 28 * u, q[1] - 37 + 22 * u * (1 - u), 9, c); }); glow(q[0], q[1] - 30, 40, 'rgba(255,214,140,.14)'); });
-    { const LS = lampGlowSpr(dnight().lamp), gw = 104 * z * s, gh = 112 * z * s; VL.forEach((p) => { if (p.t === 'lamp' && p.on) { const q = isoC(p), x = ((q[0] + 10) * z + tx) * s - gw / 2, y = ((q[1] - 37) * z + ty) * s - 46 * z * s; if (x > glc.width || y > glc.height || x + gw < 0 || y + gh < 0) return; glowN++; LT.mark(LT.G, x / s, y / s, (x + gw) / s, (y + gh) / s); gx.drawImage(LS, x, y, gw, gh); } }); } // one stamp per lamp: the head, its halo and the pool it throws on the pavement (three radial stamps before)
-    if (FX.rain && !inside) { const glowE = (ix, iy, rx, ry, col) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, w = rx * z * s, h = ry * z * s; if (x < -w || y < -h || x > glc.width + w || y > glc.height + h) return; glowN++; LT.mark(LT.G, (x - w) / s, (y - h * .2) / s, (x + w) / s, (y + h * 1.8) / s); gx.drawImage(radSprite(col), x - w, y - h * .2, w * 2, h * 2); };
+    gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; let glowN = 0; if (SHEET) { const GS = glowSheet(z, tx, ty, glc.width, glc.height); gx.globalCompositeOperation = 'copy'; gx.drawImage(GS.c, GS.bx + tx, GS.by + ty); glowN = 1; GPREV = null; /* pass 19: the glows that don't move come from the glow sheet */ } else if (s === 1 && !LT_OFF) LT.clearDrawn(gx, LT.G, GPREV); else gx.clearRect(0, 0, glc.width, glc.height); gx.globalCompositeOperation = 'lighter';
+    const glow = (ix, iy, r, col) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, rr = r * z * s; if (x < -rr || y < -rr || x > glc.width + rr || y > glc.height + rr) return; glowN++; LT.mark(LT.G, (x - rr) / s, (y - rr) / s, (x + rr) / s, (y + rr) / s); stampAt(gx, radSprite(col), col, x - rr, y - rr, rr * 2, rr * 2); };
+    if (!SHEET) VL.forEach((p) => { if (p.t !== 'lights') return; const q = isoC(p); ['rgba(245,184,0,.5)', 'rgba(239,68,68,.45)', 'rgba(34,197,94,.45)', 'rgba(59,130,246,.45)', 'rgba(244,114,182,.45)'].forEach((c, k) => { const u = (k * 1.5 + 1) / 8; glow(q[0] - 14 + 28 * u, q[1] - 37 + 22 * u * (1 - u), 9, c); }); glow(q[0], q[1] - 30, 40, 'rgba(255,214,140,.14)'); });
+    if (!SHEET) { const LS = lampGlowSpr(dnight().lamp), gw = 104 * z * s, gh = 112 * z * s; VL.forEach((p) => { if (p.t === 'lamp' && p.on) { const q = isoC(p), x = ((q[0] + 10) * z + tx) * s - gw / 2, y = ((q[1] - 37) * z + ty) * s - 46 * z * s; if (x > glc.width || y > glc.height || x + gw < 0 || y + gh < 0) return; glowN++; LT.mark(LT.G, x / s, y / s, (x + gw) / s, (y + gh) / s); stampAt(gx, LS, 'lamp' + dnight().lamp, x, y, gw, gh); } }); } // one stamp per lamp: the head, its halo and the pool it throws on the pavement (three radial stamps before)
+    if (FX.rain && !inside && !SHEET) { const glowE = (ix, iy, rx, ry, col) => { const x = (ix * z + tx) * s, y = (iy * z + ty) * s, w = rx * z * s, h = ry * z * s; if (x < -w || y < -h || x > glc.width + w || y > glc.height + h) return; glowN++; LT.mark(LT.G, (x - w) / s, (y - h * .2) / s, (x + w) / s, (y + h * 1.8) / s); stampAt(gx, radSprite(col), col, x - w, y - h * .2, w * 2, h * 2); };
       { const c4 = 'rgba(' + dnight().lamp + ',.22)'; VL.forEach((p) => { if (p.t === 'lamp' && p.on) { const q = isoC(p); glowE(q[0] + 10, q[1] + 4, 9, 26, c4); } }); } }
     // lit windows and signs spill a little warm light; cars show headlights and taillights
-    SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q, k) => { if (k % 2 === 0) glow(q[0], q[1], 16, 'rgba(255,214,140,.10)'); }); });
-    if (dk.a > .3) { const BX = GLON ? gx : ctx; if (GLON) gx.setTransform(s, 0, 0, s, 0, 0); /* fused effects: the headlights join the glow layer */ const beam = (sx, sy, dir) => { const X = (v) => cv.width / 2 + (v - cam.x) * z, Yy = (v) => cv.height / 2 + (v - cam.y) * z, m = 140 * z; if (X(sx) < -m || X(sx) > cv.width + m || Yy(sy) < -m || Yy(sy) > cv.height + m) return; /* headlights of cars off screen aren't built (was a gradient for every car, every night frame) */ const sp = beamSprite(dir & 3, z); BX.drawImage(sp.c, X(sx + sp.ox), Yy(sy + sp.oy), sp.w * z, sp.h * z); if (GLON) glowN++; }; /* the beam is painted once per direction and stamped (it was a new gradient and path for every car, every night frame) */
+    if (!SHEET) SPR.forEach((sp) => { if (sp.canvas) sp.lights.forEach((q, k) => { if (k % 2 === 0) glow(q[0], q[1], 16, 'rgba(255,214,140,.10)'); }); });
+    if (dk.a > .3) { const BX = GLON ? gx : ctx; if (GLON) gx.setTransform(s, 0, 0, s, 0, 0); /* fused effects: the headlights join the glow layer */ const beam = (sx, sy, dir) => { const X = (v) => cv.width / 2 + (v - cam.x) * z, Yy = (v) => cv.height / 2 + (v - cam.y) * z, m = 140 * z; if (X(sx) < -m || X(sx) > cv.width + m || Yy(sy) < -m || Yy(sy) > cv.height + m) return; /* headlights of cars off screen aren't built (was a gradient for every car, every night frame) */ const sp = beamSprite(dir & 3, z); if (GLON) BX.drawImage(sp.c, X(sx + sp.ox), Yy(sy + sp.oy), sp.w * z, sp.h * z); else BX.drawImage(sp.c, Math.round(X(sx + sp.ox)), Math.round(Yy(sy + sp.oy))); /* pass 12: whole pixels at the stamp's own size */ if (GLON) glowN++; }; /* the beam is painted once per direction and stamped (it was a new gradient and path for every car, every night frame) */
       traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1]; beam(ix, iy, c.dir); }); if (P.inCar && !inside) { const [ix, iy] = iso(P.x, P.y); beam(ix, iy, P.dir || 0); } }
     if (GLON) gx.setTransform(1, 0, 0, 1, 0, 0);
     if (dk.a > .3) traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1], f = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]][c.dir]; glow(ix + f[0] * 22, iy + f[1] * 22 - 6, 26, 'rgba(255,245,210,.20)'); glow(ix - f[0] * 14, iy - f[1] * 14 - 6, 9, 'rgba(255,40,30,.45)'); });
@@ -853,7 +862,7 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
     const bar = (x, y, on) => { const ph = Math.floor(now / 180) % 2; glow(x, y - 22, 46, on ? (ph ? 'rgba(255,40,40,.45)' : 'rgba(40,90,255,.45)') : 'rgba(0,0,0,0)'); };
     if ((P.inCar || P.boat) && call && call.accepted) { const [ix, iy] = iso(P.x, P.y); bar(ix, iy, true); }
     eachOther((k, o) => { if (o.v && o.st === 'call') { const [ix, iy] = iso(o.rx, o.ry); bar(ix, iy, true); } });
-    if (GLON) GLF.gc = glowN ? glc : null; else if (glowN) { ctx.setTransform(1, 0, 0, 1, 0, 0); LT.blit(ctx, glc, LT.G, null, LT_OFF); }
+    if (GLON) GLF.gc = glowN ? glc : null; else if (glowN) { ctx.setTransform(1, 0, 0, 1, 0, 0); LT.blit(ctx, glc, LT.G, null, LT_OFF || SHEET); } if (s === 1) { if (!GPREV || GPREV.length !== LT.G.length) GPREV = new Uint8Array(LT.G.length); GPREV.set(LT.G); GPREV.w = glc.width; } else GPREV = null; /* pass 7: next frame clears only these tiles */
     ctx.globalCompositeOperation = 'source-over';
   }
   const pr4 = PROBE ? performance.now() : 0; if (GLON) gradeGL(); else grade(); if (!ATTRACT) MOOD.draw(ctx, cv.width, cv.height, now); rainSnap(); renderTop(now, z, tx, ty);
@@ -2645,6 +2654,9 @@ function loreCheck(dt) {
   });
   if (fresh.length) { saveS(); loreQ.push(fresh); stat('lore', fresh.length); setTimeout(lorePop, 300); }
 }
+// pass 16 (2026-12-02): a pop-up's sparkle layer is the whole screen, but the sparkles cover a small part of it; each
+// frame clears only the box they covered last frame (plus their size) instead of every pixel
+function fxBox() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; return { add(x, y, r) { x0 = Math.min(x0, x - r - 2); y0 = Math.min(y0, y - r - 2); x1 = Math.max(x1, x + r * 2 + 2); y1 = Math.max(y1, y + r * 2 + 2); }, clear(g) { if (x1 >= x0) { g.globalAlpha = 1; g.clearRect(Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0) + 1, Math.ceil(y1 - y0) + 1); } else g.clearRect(0, 0, g.canvas.width, g.canvas.height); x0 = y0 = 1e9; x1 = y1 = -1e9; } }; }
 function lorePop() {
   if (loreBusy || !loreQ.length) { loreWait = 0; return; } loreWait = loreWait || performance.now(); if (!quiet('lore') || ON.active || scene || (call && !call.accepted) /* a call waiting for your answer comes first */ || storyBusy || looting || MG.busy || !$('modal').hidden || !$('dlg').hidden || !fe().hidden || EP.busy || document.querySelector('.tCard, .introCine, .gradCred, .recap, .brief, .cn')) { setTimeout(lorePop, 700); return; }
   loreBusy = true; loreWait = 0; PREM.onLore(); const es = loreQ.shift(), e = es[0], many = es.length > 1, tot = LORE.length, have = LORE.filter((x) => S.lore[x.id]).length;
@@ -2653,7 +2665,7 @@ function lorePop() {
   document.body.appendChild(el); paused = true;
   const fx = el.querySelector('.lpFx'), g = fx.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr;
   let parts = [], raf = 0; for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, v = (2 + Math.random() * 6) * dpr; parts.push({ x: fx.width / 2, y: fx.height * .42, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2 * dpr, s: (1.5 + Math.random() * 3) * dpr, life: 1 }); }
-  const loop = () => { g.clearRect(0, 0, fx.width, fx.height); parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .03 * dpr; p.life -= .007; g.globalAlpha = Math.max(0, p.life); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }); parts = parts.filter((p) => p.life > 0); if (Math.random() < .25) parts.push({ x: Math.random() * fx.width, y: fx.height + 5, vx: 0, vy: -1.2 * dpr, s: 1.6 * dpr, life: 1 }); raf = requestAnimationFrame(loop); }; loop();
+  const box = fxBox(); const loop = () => { if (!el.isConnected) return; /* pass 14: stops with its card */ box.clear(g); parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .03 * dpr; p.life -= .007; g.globalAlpha = Math.max(0, p.life); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); box.add(p.x, p.y, p.s); }); parts = parts.filter((p) => p.life > 0); if (Math.random() < .25) parts.push({ x: Math.random() * fx.width, y: fx.height + 5, vx: 0, vy: -1.2 * dpr, s: 1.6 * dpr, life: 1 }); raf = requestAnimationFrame(loop); }; loop();
   requestAnimationFrame(() => el.classList.add('in'));
   if (S.sound) [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .5, 'sine', .025, i * .11));
   const close = (read) => { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); el.remove(); paused = false; loreBusy = false; if (read) { jTab = 'lore'; JLORE = e.id; journal(); } else setTimeout(lorePop, 400); }, 380); };
@@ -2736,7 +2748,10 @@ function sirenWash(now) { // emergency lights wash over the street, day and nigh
   if ((P.inCar || P.boat) && call && call.accepted) src.push([P.x, P.y]);
   eachOther((k, o) => { if (o.v && o.st === 'call') src.push([o.rx, o.ry]); });
   if (!src.length) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  src.forEach(([x, y]) => { const [sx, sy] = iso(x, y); [[-1, ph ? '255,40,40' : '40,90,255'], [1, ph ? '40,90,255' : '255,40,40']].forEach(([d, c]) => { const gx = sx + d * 26, gy = sy + 4, gg = ctx.createRadialGradient(gx, gy, 2, gx, gy, 90); gg.addColorStop(0, 'rgba(' + c + ',' + (night ? .45 : .2) + ')'); gg.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(gx, gy, 90, 46, 0, 0, Math.PI * 2); ctx.fill(); }); });
+  // pass 13 (2026-12-02): each wash is one glow shape per color, made once and stamped at the size it lands on screen
+  // (it was a new gradient and path for every light, every frame)
+  const m = ctx.getTransform(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  src.forEach(([x, y]) => { const [sx, sy] = iso(x, y); [[-1, ph ? '255,40,40' : '40,90,255'], [1, ph ? '40,90,255' : '255,40,40']].forEach(([d, c]) => { const gx = sx + d * 26, gy = sy + 4, X = gx * m.a + m.e, Y = gy * m.d + m.f, key = 'wash' + c + (night ? 1 : 0); stampAt(ctx, washSprite(c, night), key, X - 90 * m.a, Y - 46 * m.d, 180 * m.a, 92 * m.d); }); });
   ctx.restore();
 }
 function ambienceWorld(now) { // drawn in world space, after objects, before lighting
@@ -2825,7 +2840,11 @@ function gradeGL() { const W0 = cv.width, H0 = cv.height, f = { src: cv, lc: GLF
 let BGL = null; // the merged bloom and golden-hour layer (one at a time: it changes as the hour turns)
 function goldPaint(g, W0, H0, gd) { const R = Math.max(W0, H0), sg = g.createRadialGradient(-W0 * .08, H0 * .3, 0, -W0 * .08, H0 * .3, R * 1.05); sg.addColorStop(0, 'rgba(' + gd.dusk + ',' + (FX.rain ? .08 : .28) + ')'); sg.addColorStop(.45, 'rgba(' + gd.dusk + ',' + (FX.rain ? .04 : .12) + ')'); sg.addColorStop(1, 'rgba(' + gd.dusk + ',0)'); g.fillStyle = sg; g.fillRect(0, 0, W0, H0); }
 function vigPaint(g, W0, H0) { const R = Math.hypot(W0, H0) / 2, vg = g.createRadialGradient(W0 / 2, H0 * .54, R * .42, W0 / 2, H0 * .54, R); vg.addColorStop(0, 'rgba(6,9,22,0)'); vg.addColorStop(.6, 'rgba(6,9,22,.45)'); vg.addColorStop(1, 'rgba(6,9,22,1)'); g.fillStyle = vg; g.fillRect(0, 0, W0, H0); }
-function vigDraw(vk, W0, H0) { ctx.globalAlpha = vk; ctx.drawImage(gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => vigPaint(g, W0, H0), true), 0, 0, W0, H0); ctx.globalAlpha = 1; }
+// pass 9 (2026-12-02): the vignette is fully clear inside 42% of its radius, so only the frame around a square inside
+// that circle is laid down (four 1:1 strips; the middle would have added nothing)
+function vigDraw(vk, W0, H0) { ctx.globalAlpha = vk; const L = gradeLayer('vg' + W0 + 'x' + H0, W0, H0, (g) => vigPaint(g, W0, H0), true), R = Math.hypot(W0, H0) / 2 * .42 / Math.SQRT2 - 2, cx = W0 / 2, cy = H0 * .54;
+  if (L.width !== W0 || R < 8) ctx.drawImage(L, 0, 0, W0, H0); else { const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(W0, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(H0, Math.ceil(cy + R)), b = (x, y, w, h) => { if (w > 0 && h > 0) ctx.drawImage(L, x, y, w, h, x, y, w, h); };
+    b(0, 0, W0, y0); b(0, y1, W0, H0 - y1); b(0, y0, x0, y1 - y0); b(x1, y0, W0 - x1, y1 - y0); } ctx.globalAlpha = 1; }
 
 // ---------- title screen: the city at night behind the logo, then the start screen ----------
 let attT = 0;
@@ -3058,7 +3077,7 @@ function promotion(rank) {
   if (S.sound) [392, 523, 659, 784, 1047].forEach((f, i) => beep(f, .35, 'triangle', .05, i * .12));
   const fx = el.querySelector('canvas'), g = fx.getContext('2d'), d = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * d; fx.height = innerHeight * d; let ps = [];
   for (let i = 0; i < 180; i++) { const a = Math.random() * Math.PI * 2, v = (3 + Math.random() * 9) * d; ps.push({ x: fx.width / 2, y: fx.height * .38, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 * d, c: ['#f5b800', '#fff3b0', '#ffffff', '#3b82f6'][i % 4], s: (3 + Math.random() * 4) * d, l: 1 }); }
-  let raf = 0; const loop = () => { g.clearRect(0, 0, fx.width, fx.height); ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .22 * d; p.l -= .007; g.globalAlpha = Math.max(0, p.l); g.fillStyle = p.c; g.fillRect(p.x, p.y, p.s, p.s / 2); }); ps = ps.filter((p) => p.l > 0); raf = requestAnimationFrame(loop); }; loop();
+  let raf = 0; const box = fxBox(); const loop = () => { if (!el.isConnected) return; /* pass 15: stops with its card */ box.clear(g); ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .22 * d; p.l -= .007; g.globalAlpha = Math.max(0, p.l); g.fillStyle = p.c; g.fillRect(p.x, p.y, p.s, p.s / 2); box.add(p.x, p.y, p.s); }); ps = ps.filter((p) => p.l > 0); if (ps.length) raf = requestAnimationFrame(loop); else box.clear(g); /* and once the confetti has fallen */ }; loop();
   setTimeout(() => el.classList.add('in'), 20);
   el.querySelector('.promoShare').onclick = () => share({ kick: 'PROMOTED', icon: '🎖️', title: rank, sub: S.cs + ' · ' + unitName(U()), rows: [['🚓', (S.calls || 0) + ' calls cleared'], ['📚', Object.keys(S.facts || {}).length + ' facts learned'], ['🤝', Object.keys(S.npc || {}).filter((k) => S.npc[k] >= 3).length + ' friends on the beat']], file: 'promoted' });
   el.querySelector('button').onclick = () => { cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.remove(), 300); paused = false; S.promoted = rank; saveS(); /* the pinning happens at the start of the next shift, in the briefing room */ };
@@ -4879,6 +4898,66 @@ const LGS = new Map();
 function lampGlowSpr(LM) { let c = LGS.get(LM); if (c) return c; c = document.createElement('canvas'); c.width = 208; c.height = 224; const g = c.getContext('2d'); g.scale(2, 2); g.globalCompositeOperation = 'lighter';
   const blob = (x, y, r, sy, a) => { g.save(); g.translate(x, y); g.scale(1, sy); const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, 'rgba(' + LM + ',' + a + ')'); gr.addColorStop(.5, 'rgba(' + LM + ',' + (a * .45).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + LM + ',0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore(); };
   blob(52, 81, 52, .5, .26); blob(52, 81, 22, .5, .2); blob(52, 46, 46, 1, .12); blob(52, 46, 18, 1, .55); LGS.set(LM, c); return c; }
+// a light stamped at the size it lands on screen, made once per size (speed pass, 2026-12-01): a stretched draw costs
+// about fifteen times a 1:1 copy where the browser draws without the graphics chip, and the night layers take dozens of
+// lights a frame. The stamp is the very same sprite drawn at that size; its corner is placed on the nearest pixel.
+// Sizes change while the camera zooms, so at most six new stamps are made a frame (the rest are drawn stretched, as
+// before) and the stamps kept stay under about 12 MB.
+const STAMPS = new Map(), STAMPK = new Map(); let stampPx = 0, stampNew = 0, stampFrame = -1;
+// pass 18 (2026-12-02): the dark sheet. Street lamps, canopies, masts, string lights and lit windows don't move, but each
+// frame cut every one of them out of the night's dark again (most of the lighting's cost). They are cut once into a
+// sheet anchored to the world, larger than the screen by half a screen each way; each frame copies the screen's part
+// 1:1 and cuts only what moves (cars, you, other players, markers, scenes). The sheet is made again when you travel past
+// its margin, the zoom or the dark changes, or a lamp turns on or off. A building whose windows light up later (its
+// drawing arrives) has its windows cut into the sheet then: a cut multiplies what's left of the dark, so cuts made later
+// land exactly as they would have. Its origin and the camera are whole pixels, so every cut lands where it did.
+let DS = null, SHZ = 0, SHN = 0;
+function sheetHole(g, ix, iy, r, k, ox, oy, z) { const x = ix * z + ox, y = iy * z + oy, rr = r * z; stampAt(g, radSprite('#000'), '#000', x - rr, y - rr, rr * 2, rr * 2, k); }
+function darkSheet(z, tx, ty, W0, H0, dkFill) { /* dkFill: the dark's color at full strength */
+  const sig = dkFill + '|' + z + '|' + W.did + '|' + (inside ? 1 : 0), vx0 = -tx, vy0 = -ty;
+  if (!DS || DS.sig !== sig || DS.W0 !== W0 || DS.H0 !== H0 || vx0 < DS.bx || vy0 < DS.by || vx0 + W0 > DS.bx + DS.c.width || vy0 + H0 > DS.by + DS.c.height) {
+    const mw = Math.round(W0 * .5), mh = Math.round(H0 * .5), c = DS && DS.c.width === W0 + mw * 2 && DS.c.height === H0 + mh * 2 ? DS.c : document.createElement('canvas'); c.width = W0 + mw * 2; c.height = H0 + mh * 2;
+    const g = c.getContext('2d'), bx = vx0 - mw, by = vy0 - mh; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.fillStyle = dkFill; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-out';
+    DS = { c, g, bx, by, sig, W0, H0, gen: (DS ? DS.gen : 0) + 1 };
+  }
+  // the fixed lights: each is cut once per sheet; a lamp coming on at dusk is cut when it does, and one going off at dawn
+  // (a cut can't be put back) makes the sheet again next frame
+  { const g = DS.g, gen = DS.gen, bx = DS.bx, by = DS.by, c = DS.c, M = 260; eachVisIn(lightProps(), '_lb', bx / z - M, by / z - M, (bx + c.width) / z + M, (by + c.height) / z + M, (p) => {
+    if (p._ds === gen) { if (p.t === 'lamp' && !p.on) DS.sig = 'lamp off'; return; } if (p.t === 'lamp' && !p.on) return; p._ds = gen;
+    const q = isoC(p), ix = q[0], iy = q[1]; if (p.t === 'lamp') sheetHole(g, ix + 10, iy - 6, 92, .85, -bx, -by, z); else if (p.t === 'canopy') sheetHole(g, ix, iy, 110, .9, -bx, -by, z); else if (p.t === 'mast') sheetHole(g, ix, iy - 200, 16, .9, -bx, -by, z); else if (p.t === 'lights') sheetHole(g, ix, iy - 30, 64, .8, -bx, -by, z); }); }
+  const wx0 = DS.bx / z - 40, wy0 = DS.by / z - 40, wx1 = (DS.bx + DS.c.width) / z + 40, wy1 = (DS.by + DS.c.height) / z + 40;
+  SPR.forEach((sp) => { if (!sp.canvas || !sp.lights.length || sp._ds === DS.gen && sp._dsL === sp.lights) return; if (sp._ds === DS.gen) { DS.sig = 'relit'; return; } /* windows changed: made again next frame */
+    if (sp.bx + sp.bw < wx0 || sp.bx > wx1 || sp.by + sp.bh < wy0 || sp.by > wy1) return; sp.lights.forEach((q) => sheetHole(DS.g, q[0], q[1], 34, .55, -DS.bx, -DS.by, z)); sp._ds = DS.gen; sp._dsL = sp.lights; });
+  return DS; }
+// pass 19: the same for the glows that don't move (lamp heads and pools, string lights, window spill, the lamps' wet
+// reflections in rain). Glows add, and adding caps at full brightness the same way in any order, so a lamp coming on
+// is added when it does; one going off makes the sheet again
+let GSH = null;
+function glowSheet(z, tx, ty, W0, H0) {
+  const lamp = dnight().lamp, wet = FX.rain && !inside, sig = lamp + '|' + (wet ? 1 : 0) + '|' + z + '|' + W.did + '|' + (inside ? 1 : 0), vx0 = -tx, vy0 = -ty;
+  if (!GSH || GSH.sig !== sig || GSH.W0 !== W0 || GSH.H0 !== H0 || vx0 < GSH.bx || vy0 < GSH.by || vx0 + W0 > GSH.bx + GSH.c.width || vy0 + H0 > GSH.by + GSH.c.height) {
+    const mw = Math.round(W0 * .5), mh = Math.round(H0 * .5), c = GSH && GSH.c.width === W0 + mw * 2 && GSH.c.height === H0 + mh * 2 ? GSH.c : document.createElement('canvas'); c.width = W0 + mw * 2; c.height = H0 + mh * 2;
+    const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'lighter';
+    GSH = { c, g, bx: vx0 - mw, by: vy0 - mh, sig, W0, H0, gen: (GSH ? GSH.gen : 0) + 1 }; }
+  const g = GSH.g, gen = GSH.gen, ox = -GSH.bx, oy = -GSH.by, c = GSH.c, M = 260, LS = lampGlowSpr(lamp), gw = 104 * z, gh = 112 * z, c4 = 'rgba(' + lamp + ',.22)';
+  const glow = (ix, iy, r, col) => { const x = ix * z + ox, y = iy * z + oy, rr = r * z; stampAt(g, radSprite(col), col, x - rr, y - rr, rr * 2, rr * 2); };
+  eachVisIn(lightProps(), '_lb', GSH.bx / z - M, GSH.by / z - M, (GSH.bx + c.width) / z + M, (GSH.by + c.height) / z + M, (p) => {
+    if (p._gs === gen) { if (p.t === 'lamp' && !p.on) GSH.sig = 'lamp off'; return; } if (p.t === 'lamp' && !p.on) return; if (p.t !== 'lamp' && p.t !== 'lights') return; p._gs = gen; const q = isoC(p);
+    if (p.t === 'lights') { ['rgba(245,184,0,.5)', 'rgba(239,68,68,.45)', 'rgba(34,197,94,.45)', 'rgba(59,130,246,.45)', 'rgba(244,114,182,.45)'].forEach((col, k) => { const u = (k * 1.5 + 1) / 8; glow(q[0] - 14 + 28 * u, q[1] - 37 + 22 * u * (1 - u), 9, col); }); glow(q[0], q[1] - 30, 40, 'rgba(255,214,140,.14)'); return; }
+    stampAt(g, LS, 'lamp' + lamp, (q[0] + 10) * z + ox - gw / 2, (q[1] - 37) * z + oy - 46 * z, gw, gh);
+    if (wet) { const w = 9 * z, h = 26 * z, x = (q[0] + 10) * z + ox, y = (q[1] + 4) * z + oy; stampAt(g, radSprite(c4), c4, x - w, y - h * .2, w * 2, h * 2); } });
+  const wx0 = GSH.bx / z - 40, wy0 = GSH.by / z - 40, wx1 = (GSH.bx + c.width) / z + 40, wy1 = (GSH.by + c.height) / z + 40;
+  SPR.forEach((sp) => { if (!sp.canvas || !sp.lights.length || sp._gs === gen && sp._gsL === sp.lights) return; if (sp._gs === gen) { GSH.sig = 'relit'; return; }
+    if (sp.bx + sp.bw < wx0 || sp.bx > wx1 || sp.by + sp.bh < wy0 || sp.by > wy1) return; sp.lights.forEach((q, k) => { if (k % 2 === 0) glow(q[0], q[1], 16, 'rgba(255,214,140,.10)'); }); sp._gs = gen; sp._gsL = sp.lights; });
+  return GSH; }
+function stampAt(g, src, key, x, y, w, h, al) { const W = Math.round(w), H = Math.round(h); if (W < 1 || H < 1) return; if (W > 700 || H > 700) { if (al != null) g.globalAlpha = al; g.drawImage(src, x, y, w, h); if (al != null) g.globalAlpha = 1; return; }
+  /* pass 8: a hole's strength is baked into its shape, so each cut is a plain copy; pass 10: looked up by numbers, no text key built per light */ const sub = STAMPK.get(key) || (STAMPK.set(key, new Map()), STAMPK.get(key)), nk = (W * 4096 + H) * 1000 + (al != null ? Math.round(al * 999) + 1 : 0), k = sub.get(nk) || (sub.set(nk, key + '|' + W + 'x' + H + '|' + (al != null ? al : '')), sub.get(nk)); let c = STAMPS.get(k);
+  if (!c) { if (stampFrame !== RNOW) { stampFrame = RNOW; stampNew = 0; } if (stampNew >= 6) { if (al != null) g.globalAlpha = al; g.drawImage(src, x, y, w, h); if (al != null) g.globalAlpha = 1; return; } stampNew++;
+    c = document.createElement('canvas'); c.width = W; c.height = H; { const cg = c.getContext('2d'); if (al != null) cg.globalAlpha = al; cg.drawImage(src, 0, 0, W, H); } STAMPS.set(k, c); stampPx += W * H;
+    while (stampPx > 3e6 && STAMPS.size > 1) { const [k0, c0] = STAMPS.entries().next().value; STAMPS.delete(k0); stampPx -= c0.width * c0.height; } }
+  else { STAMPS.delete(k); STAMPS.set(k, c); } // most recently used last, so the oldest go first
+  g.drawImage(c, Math.round(x), Math.round(y)); }
+const WASH = new Map(); function washSprite(c, night) { const k = c + (night ? 1 : 0); let w = WASH.get(k); if (w) return w; w = document.createElement('canvas'); w.width = 360; w.height = 184; const g = w.getContext('2d'); g.scale(2, 2); const gg = g.createRadialGradient(90, 46, 2, 90, 46, 90); gg.addColorStop(0, 'rgba(' + c + ',' + (night ? .45 : .2) + ')'); gg.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gg; g.beginPath(); g.ellipse(90, 46, 90, 46, 0, 0, Math.PI * 2); g.fill(); WASH.set(k, w); return w; }
 function radSprite(col) { let c = RADS.get(col); if (c) return c; if (RADS.size > 64) RADS.clear(); c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); RADS.set(col, c); return c; }
 // dynamic resolution: watch the real frame rate against the screen's refresh rate (60, 90, 120 Hz...) and trade a little
 // sharpness for smoothness when frames run long, then sharpen back up when there's headroom

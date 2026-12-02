@@ -693,9 +693,11 @@ export function buildInterior(lot, outW, idx) {
 
 // ---------- art ----------
 const FLOORS = { tile: ['#d9dde3', '#cfd4db'], carpet: ['#4b5d7a', '#46577a'], lino: ['#e4ddcf', '#d9d1c1'], marble: ['#efece6', '#e2ddd4'], wood: ['#b98a5e', '#ad7f55'], concrete: ['#a3a8ad', '#9ba0a5'], checker: ['#f2f2f2', '#2b2b2b'] };
-function drawFloor(I) {
+// k: the scale to paint at (the ground's resolution by default; the room repaints at the camera's exact scale once it
+// settles, so it goes down 1:1: pass 17)
+export function drawFloor(I, k) {
   const pad = 80, x0 = I.ox - 1, y0 = I.oy - 1, x1 = I.ox + I.w, y1 = I.oy + I.h;
-  const [c, g] = hiCanvas((x1 - x0 + y1 - y0 + 2) * TW / 2 + pad * 2, (x1 - x0 + y1 - y0 + 2) * TH / 2 + pad * 2, GRES), ox = -(x0 - y1 - 1) * TW / 2 + pad, oy = -(x0 + y0) * TH / 2 + pad;
+  const [c, g] = hiCanvas((x1 - x0 + y1 - y0 + 2) * TW / 2 + pad * 2, (x1 - x0 + y1 - y0 + 2) * TH / 2 + pad * 2, k || GRES), ox = -(x0 - y1 - 1) * TW / 2 + pad, oy = -(x0 + y0) * TH / 2 + pad;
   const RB = [], RT = []; // rug border segments (the outer edges) and the rug's tiles
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const v = I.at(x, y); if (!v) continue;
@@ -725,7 +727,7 @@ function drawFloor(I) {
     const [kx0, ky0] = iso(kx, ky), R = Math.max(I.w, I.h) * TW * .42, cx = kx0 + ox, cy = ky0 + oy + TH / 2; // the one light (art guide): the windows, else the middle of the room
     const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R); gr.addColorStop(0, 'rgba(255,238,205,.2)'); gr.addColorStop(.55, 'rgba(255,238,205,.05)'); gr.addColorStop(1, 'rgba(255,238,205,0)'); g.fillStyle = gr; g.fillRect(cx - R, cy - R, R * 2, R * 2);
     const vg = g.createRadialGradient(cx, cy, R * .35, cx, cy, R * 1.25); vg.addColorStop(0, 'rgba(8,10,18,0)'); vg.addColorStop(1, 'rgba(8,10,18,.26)'); g.fillStyle = vg; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
-  return { canvas: c, ox, oy };
+  c.k = k || GRES; return { canvas: c, ox, oy };
 }
 const sh = (hex, f) => { if (hex[0] !== '#') return hex; const n = parseInt(hex.slice(1), 16); const r = Math.min(255, Math.round((n >> 16) * f)), gg = Math.min(255, Math.round(((n >> 8) & 255) * f)), b = Math.min(255, Math.round((n & 255) * f)); return 'rgb(' + r + ',' + gg + ',' + b + ')'; };
 // an iso box on a tile: a and b are half-sizes in tiles along x and y, h is height in pixels; ox/oy shift it in tiles
