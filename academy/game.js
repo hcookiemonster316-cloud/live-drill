@@ -826,7 +826,7 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
   // lighting
   const dk = darkness(), GLON = !!(GLP && GLP.ok && S.cfg.quality !== 'ultra' && !PHOTO && (S.cfg.glpost === true || (S.cfg.glpost === 'auto' && (GLA.run ? GLA.try : S.glAuto && S.glAuto.k === cv.width + 'x' + cv.height && S.glAuto.on)))); GLF.lc = GLF.gc = null; GLF.tint = null; /* fused effects (Settings > Graphics engine): the layers below are gathered and laid on in one GPU pass at the grade */
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (dk.tint) { if (GLON) { const m = /rgba\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/.exec(dk.tint.replace(/\s/g, '')); if (m) GLF.tint = [m[1] / 255, m[2] / 255, m[3] / 255, +m[4]]; } else { ctx.fillStyle = dk.tint; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'source-over'; } }
+  if (dk.tint && !/,0(\.00[0-3]\d*)?\)$/.test(dk.tint)) { /* pass 29: a tint too faint to change a pixel is skipped */ if (GLON) { const m = /rgba\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/.exec(dk.tint.replace(/\s/g, '')); if (m) GLF.tint = [m[1] / 255, m[2] / 255, m[3] / 255, +m[4]]; } else { ctx.fillStyle = dk.tint; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'source-over'; } }
   if (dk.a > 0.02) {
     const s = GLON ? .5 : 1; /* full size: every light lands 1:1 and the layer goes down as a plain copy (the fused path keeps half size: it uploads the layers) */ if (lc.width !== Math.ceil(cv.width * s)) { lc.width = Math.ceil(cv.width * s); lc.height = Math.ceil(cv.height * s); }
     lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'copy'; /* one pass: the flat dark replaces last frame's layer outright */
@@ -1331,23 +1331,23 @@ function ring(sx, sy, col, now) { const k = (now % 1400) / 1400; ctx.strokeStyle
 const BUBC = new Map();
 const BV = [-1e9, 1e9, -1e9, 1e9]; // this frame's view in screen-world units: map bubbles outside it aren't drawn (a few px of slack for the bob)
 function bubble(sx, sy, txt, col, now) { if (CUT) return;  if (sx < BV[0] || sx > BV[1] || sy < BV[2] || sy > BV[3]) return; const b = Math.sin(now / 260) * 3, k = txt + '|' + col + '|' + RES; let c = BUBC.get(k);
-  if (!c) { if (BUBC.size > 120) BUBC.clear(); const [cv, g] = hiCanvas(26, 30, Math.max(1.5, RES)); g.translate(13, 12);
+  if (!c) { if (BUBC.size > 120) BUBC.clear(); const [cv, g] = hiCanvas(26, 30, RES); g.translate(13, 12); /* pass 31: at the on-screen scale, copied 1:1 on whole pixels */
     g.fillStyle = col; g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(-5, 8); g.lineTo(5, 8); g.lineTo(0, 15); g.fill();
     g.fillStyle = col === '#f5b800' ? '#0b1630' : '#fff'; g.font = '800 13px Meridian,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); c = cv; BUBC.set(k, c); }
-  ctx.drawImage(c, sx - 13, sy + b - 12, c.lw, c.lh); }
+  ctx.drawImage(c, Math.round((sx - 13) * RZ) / RZ, Math.round((sy + b - 12) * RZ) / RZ, c.lw, c.lh); }
 // name tags are rendered once per text and colour, then stamped; dozens of players cost one drawImage each
 const LABELC = new Map();
 // canvas text uses the game's own fonts; anything cached before they finished loading is redrawn once they have
 try { document.fonts.ready.then(() => { LABELC.clear(); BUBC.clear(); }); } catch (e) {}
 function label(sx, sy, txt, col) {
   if (CUT) return; // name tags and pins stay out of the shot during a scene
-  const k = txt + '|' + col + '|' + RES; let c = LABELC.get(k);
-  if (!c) { if (LABELC.size > 300) LABELC.clear(); ctx.font = '700 11px Meridian,system-ui,sans-serif'; const w = Math.ceil(ctx.measureText(txt).width + 12), [cv, g] = hiCanvas(w + 2, 20, Math.max(1.5, RES));
+  const ls = Math.min(1, 1.6 / (cam.z || 1)), lq = Math.round(ls * 20) / 20, k = txt + '|' + col + '|' + RES + '|' + lq; let c = LABELC.get(k); /* pass 30: a tag is painted at the size it shows, so it copies 1:1 */
+  if (!c) { if (LABELC.size > 300) LABELC.clear(); ctx.font = '700 11px Meridian,system-ui,sans-serif'; const w = Math.ceil(ctx.measureText(txt).width + 12), [cv, g] = hiCanvas(w + 2, 20, RES * lq);
     g.font = '700 11px Meridian,system-ui,sans-serif'; g.fillStyle = 'rgba(8,14,28,.82)'; g.beginPath(); g.roundRect(1, 1, w, 18, 9); g.fill(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 1 + w / 2, 10); c = cv; LABELC.set(k, c); }
   // labels never stack on each other or cover your officer: one that would collide this frame waits for a clear spot
   // a label keeps its size on screen: zoomed in past 1.6x it shrinks back with the zoom (it used to grow with the world
   // and cover the street), and it steps back a little so the art leads
-  const ls = Math.min(1, 1.6 / (cam.z || 1)), lw = c.lw * ls, lh = c.lh * ls, x0 = sx - lw / 2, y0 = sy - 10 * ls, x1 = x0 + lw, y1 = y0 + lh;
+  const lw = c.lw * ls, lh = c.lh * ls, x0 = Math.round((sx - lw / 2) * RZ) / RZ, y0 = Math.round((sy - 10 * ls) * RZ) / RZ, x1 = x0 + lw, y1 = y0 + lh;
   if (P && !inside) { const [px, py] = iso(P.x, P.y); if (x1 > px - 12 && x0 < px + 12 && y1 > py - 46 && y0 < py + 2) return; }
   for (let i = 0; i < LBLR.length; i += 4) if (x1 > LBLR[i] && x0 < LBLR[i + 2] && y1 > LBLR[i + 1] && y0 < LBLR[i + 3]) return;
   LBLR.push(x0, y0, x1, y1);
@@ -1524,7 +1524,8 @@ function flair(L, sx, sy, now, s) {
 }
 let FLASH = 0;
 function rainDraw() { if (!FX.rain) return; ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (!inside) { ctx.strokeStyle = 'rgba(210,225,245,.55)'; ctx.lineWidth = 1 * dpr; for (let i = 0; i < 26; i++) { const k = (performance.now() / 380 + i * .137) % 1, x = ((i * 7919) % 997) / 997 * cv.width, y = (((i * 3571) % 991) / 991 * .85 + .1) * cv.height; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(x, y, (1 + k * 6) * dpr, (.5 + k * 2.4) * dpr, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.globalAlpha = 1; }
+  if (!inside) { for (let i = 0; i < 26; i++) { const k = (performance.now() / 380 + i * .137) % 1, ki = Math.round(k * 40), kk = ki / 40, x = ((i * 7919) % 997) / 997 * cv.width, y = (((i * 3571) % 991) / 991 * .85 + .1) * cv.height, rx = (1 + kk * 6) * dpr, ry = (.5 + kk * 2.4) * dpr;
+    shapeAt(ctx, 'drop' + ki + '|' + dpr, x, y, rx + dpr, ry + dpr, (cg) => { cg.globalAlpha = 1 - kk; cg.strokeStyle = 'rgba(210,225,245,.55)'; cg.lineWidth = dpr; cg.beginPath(); cg.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); cg.stroke(); }); } } /* pass 21: each ring a stamp with its fade baked in */
   if ((NIGHT || FX.storm) && !inside && !ATTRACT && Math.random() < (FX.storm ? .004 : .0009) && S.cfg.motion) { FLASH = 1; if (S.sound) setTimeout(() => { const a = audio(); if (!a) return; const t = a.currentTime, n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); n.buffer = b; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 180; const gg = a.createGain(); gg.gain.setValueAtTime(.0001, t); gg.gain.exponentialRampToValueAtTime(.35 * S.cfg.sfx, t + .3); gg.gain.exponentialRampToValueAtTime(.0001, t + 2); n.connect(f); f.connect(gg); gg.connect(a.destination); n.start(t); }, 900); }
   if (FLASH > 0) { ctx.fillStyle = 'rgba(220,230,255,' + (FLASH * .35) + ')'; ctx.fillRect(0, 0, cv.width, cv.height); FLASH -= .06; } ctx.fillStyle = 'rgba(30,40,60,.18)'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.strokeStyle = 'rgba(190,210,235,.45)'; ctx.lineWidth = 1.2 * dpr; ctx.beginPath(); FX.drops.forEach((d) => { const x = d.x * cv.width, y = d.y * cv.height; ctx.moveTo(x, y); ctx.lineTo(x - 4 * dpr, y + 14 * dpr); }); ctx.stroke(); }
 // a top-of-screen banner for discoveries
@@ -2665,7 +2666,7 @@ function lorePop() {
   document.body.appendChild(el); paused = true;
   const fx = el.querySelector('.lpFx'), g = fx.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr;
   let parts = [], raf = 0; for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, v = (2 + Math.random() * 6) * dpr; parts.push({ x: fx.width / 2, y: fx.height * .42, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2 * dpr, s: (1.5 + Math.random() * 3) * dpr, life: 1 }); }
-  const box = fxBox(); const loop = () => { if (!el.isConnected) return; /* pass 14: stops with its card */ box.clear(g); parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .03 * dpr; p.life -= .007; g.globalAlpha = Math.max(0, p.life); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); box.add(p.x, p.y, p.s); }); parts = parts.filter((p) => p.life > 0); if (Math.random() < .25) parts.push({ x: Math.random() * fx.width, y: fx.height + 5, vx: 0, vy: -1.2 * dpr, s: 1.6 * dpr, life: 1 }); raf = requestAnimationFrame(loop); }; loop();
+  const box = fxBox(); const loop = () => { if (!el.isConnected) return; /* pass 14: stops with its card */ box.clear(g); parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .03 * dpr; p.life -= .007; const ai = Math.round(Math.max(0, p.life) * 24); if (ai) shapeAt(g, 'ember' + ai + '|' + p.s, p.x, p.y, p.s + 1, p.s + 1, (cg) => { cg.globalAlpha = ai / 24; cg.fillStyle = '#ffe9a8'; cg.beginPath(); cg.arc(0, 0, p.s, 0, 7); cg.fill(); }); box.add(p.x, p.y, p.s + 2); }); /* pass 24: each ember a stamp by fade step */ parts = parts.filter((p) => p.life > 0); if (Math.random() < .25) parts.push({ x: Math.random() * fx.width, y: fx.height + 5, vx: 0, vy: -1.2 * dpr, s: 1.6 * dpr, life: 1 }); raf = requestAnimationFrame(loop); }; loop();
   requestAnimationFrame(() => el.classList.add('in'));
   if (S.sound) [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .5, 'sine', .025, i * .11));
   const close = (read) => { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); el.remove(); paused = false; loreBusy = false; if (read) { jTab = 'lore'; JLORE = e.id; journal(); } else setTimeout(lorePop, 400); }, 380); };
@@ -2729,7 +2730,7 @@ function waterChunks() { if (WCHF === AMB.water && WCH) return WCH; WCHF = AMB.w
   for (const [x, y] of AMB.water) { const k = (x >> 3) + ',' + (y >> 3), ph = x * 1.7 + y * 2.3, p = iso(x + .5 + Math.sin(ph) * .3, y + .5 + Math.cos(ph) * .3); let B = m.get(k); if (!B) m.set(k, B = { a: [], x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 }); B.a.push(ph, p[0], p[1]); B.x0 = Math.min(B.x0, p[0] - 6); B.x1 = Math.max(B.x1, p[0] + 6); B.y0 = Math.min(B.y0, p[1] - 4); B.y1 = Math.max(B.y1, p[1] + 4); }
   WCH = [...m.values()].map((B) => ({ t: Float32Array.from(B.a), x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1 })); return WCH; }
 // rain puddles by block, with each puddle's screen spot and ripple offset worked out once: [x, r, sx, sy, ox, oy] per puddle
-let PCH = null, PCHF = null; const RIPC = Array.from({ length: 41 }, (_, i) => 'rgba(220,235,250,' + (.5 * i / 40).toFixed(4) + ')');
+let PCH = null, PCHF = null; const RIPQ = [], PUDQ = []; const RIPC = Array.from({ length: 41 }, (_, i) => 'rgba(220,235,250,' + (.5 * i / 40).toFixed(4) + ')');
 function puddleChunks() { if (PCHF === AMB.puddles && PCH) return PCH; PCHF = AMB.puddles; const m = new Map();
   for (const [x, y, r] of AMB.puddles) { const k = (x >> 3) + ',' + (y >> 3), [sx, sy] = iso(x, y); let B = m.get(k); if (!B) m.set(k, B = { a: [], x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 }); B.a.push(x, r, sx, sy, Math.sin(x * 9) * 6, Math.cos(y * 7) * 2); const w = 20 * r + 14; B.x0 = Math.min(B.x0, sx - w); B.x1 = Math.max(B.x1, sx + w); B.y0 = Math.min(B.y0, sy - 12 * r - 8); B.y1 = Math.max(B.y1, sy + 12 * r + 8); }
   PCH = [...m.values()].map((B) => ({ t: Float32Array.from(B.a), x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1 })); return PCH; }
@@ -2737,8 +2738,12 @@ function vfxGround(now, vis) { // under the objects: puddles in the rain, sparkl
   if (inside) return; const h = hourNow(), day = h >= 7 && h < 18.5;
   if (FX.rain) { const ch = puddleChunks(); ctx.lineWidth = .8; // in 8x8-tile blocks like the river: blocks off screen are skipped whole, and each puddle's place is worked out once
     for (let c = 0; c < ch.length; c++) { const B = ch[c]; if (B.x1 < BV[0] || B.x0 > BV[1] || B.y1 < BV[2] || B.y0 > BV[3]) continue; const t = B.t;
-      for (let i = 0; i < t.length; i += 6) { const sx = t[i + 2], sy = t[i + 3]; if (!vis(sx, sy)) continue; const pz = puddleSprite(day, t[i + 1]); ctx.drawImage(pz, sx - pz.lw / 2, sy - pz.lh / 2, pz.lw, pz.lh);
-        const k = ((now / 700 + t[i] * 3.1) % 1); ctx.strokeStyle = RIPC[Math.round((1 - k) * 40)]; ctx.beginPath(); ctx.ellipse(sx + t[i + 4], sy + t[i + 5], 1 + k * 7, .5 + k * 3.5, 0, 0, Math.PI * 2); ctx.stroke(); } } }
+      for (let i = 0; i < t.length; i += 6) { const sx = t[i + 2], sy = t[i + 3]; if (!vis(sx, sy)) continue; PUDQ.push(sx, sy, Math.round(t[i + 1] * 10) / 10);
+        const k = ((now / 700 + t[i] * 3.1) % 1), ki = Math.round(k * 40); RIPQ.push(sx + t[i + 4], sy + t[i + 5], ki); } }
+    // pass 20: the rings are stamps (one per step of 40 and zoom), laid down on whole pixels after the puddles
+    // pass 25: the puddles too, painted at the screen's own scale and laid down 1:1 instead of stretched from a 2x sprite
+    if (PUDQ.length) { const m = ctx.getTransform(), z2 = m.a; ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < PUDQ.length; i += 3) { const q = PUDQ[i + 2]; shapeAt(ctx, 'pud' + (day ? 'd' : 'n') + q + '|' + z2, PUDQ[i] * m.a + m.e, PUDQ[i + 1] * m.d + m.f, (18 * q + 1) * z2, (8 * q + 1) * z2, (cg) => { cg.scale(z2, z2); const pg = cg.createRadialGradient(-4, -2, 1, 0, 0, 16 * q); pg.addColorStop(0, day ? 'rgba(200,220,240,.35)' : 'rgba(255,220,160,.22)'); pg.addColorStop(.7, 'rgba(60,80,110,.25)'); pg.addColorStop(1, 'rgba(60,80,110,0)'); cg.fillStyle = pg; cg.beginPath(); cg.ellipse(0, 0, 18 * q, 8 * q, 0, 0, Math.PI * 2); cg.fill(); }); } ctx.setTransform(m); PUDQ.length = 0; }
+    if (RIPQ.length) { const m = ctx.getTransform(), z2 = m.a; ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < RIPQ.length; i += 3) { const ki = RIPQ[i + 2], k = ki / 40, rx = (1 + k * 7) * z2, ry = (.5 + k * 3.5) * z2; shapeAt(ctx, 'rip' + ki + '|' + z2, RIPQ[i] * m.a + m.e, RIPQ[i + 1] * m.d + m.f, rx + z2, ry + z2, (cg) => { cg.strokeStyle = RIPC[40 - ki]; cg.lineWidth = .8 * z2; cg.beginPath(); cg.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); cg.stroke(); }); } ctx.setTransform(m); RIPQ.length = 0; } }
   if (S.cfg.quality !== 'low') { const tw = now / 1000 * 2.2, ch = waterChunks(); // the river in 8x8-tile blocks: blocks off screen are skipped whole, and each sparkle's place and phase are worked out once
     for (let c = 0; c < ch.length; c++) { const B = ch[c]; if (B.x1 < BV[0] || B.x0 > BV[1] || B.y1 < BV[2] || B.y0 > BV[3]) continue; const t = B.t;
       for (let i = 0; i < t.length; i += 3) { const k = Math.sin(tw + t[i]); if (k < .86) continue; const sx = t[i + 1], sy = t[i + 2]; if (!vis(sx, sy)) continue; const a = (k - .86) / .14; ctx.fillStyle = day ? 'rgba(255,255,255,' + (.8 * a) + ')' : 'rgba(255,240,200,' + (.45 * a) + ')'; ctx.beginPath(); ctx.moveTo(sx - 4 * a, sy); ctx.lineTo(sx, sy - 1.5 * a); ctx.lineTo(sx + 4 * a, sy); ctx.lineTo(sx, sy + 1.5 * a); ctx.fill(); } } }
@@ -2762,7 +2767,8 @@ function ambienceWorld(now) { // drawn in world space, after objects, before lig
     ctx.restore();
   }
   if (!inside) { const z = cam.z * dpr, hw = cv.width / 2 / z + 60, hh = cv.height / 2 / z + 80; AMB.holes.forEach((h, k) => { if (k % 2) return; const q = h._iso || (h._iso = iso(h[0], h[1])), sx = q[0], sy = q[1]; if (sx < cam.x - hw || sx > cam.x + hw || sy < cam.y - hh || sy > cam.y + hh) return;
-    const a0 = ctx.globalAlpha; ctx.fillStyle = '#e6ecf5'; for (let i = 0; i < 4; i++) { const a = ((now / 2600 + i / 4 + k * .17) % 1), r = 5 + a * 12; ctx.globalAlpha = a0 * .22 * (1 - a); ctx.beginPath(); ctx.arc(sx + Math.sin(a * 6 + i) * 6, sy - a * 46, r, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = a0; }); } /* the steam fades by alpha: no new color string per puff per frame */
+    const m = ctx.getTransform(), z2 = m.a; ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 4; i++) { const a = ((now / 2600 + i / 4 + k * .17) % 1), ai = Math.round(a * 32), aa = ai / 32, r = (5 + aa * 12) * z2, X = (sx + Math.sin(a * 6 + i) * 6) * m.a + m.e, Y = (sy - a * 46) * m.d + m.f;
+      shapeAt(ctx, 'puff' + ai + '|' + z2, X, Y, r + 1, r + 1, (cg) => { cg.globalAlpha = .22 * (1 - aa); cg.fillStyle = '#e6ecf5'; cg.beginPath(); cg.arc(0, 0, r, 0, Math.PI * 2); cg.fill(); }); } ctx.setTransform(m); }); } /* pass 23: puffs are stamps by size step, laid on whole pixels */ /* the steam fades by alpha: no new color string per puff per frame */
 }
 function ambienceGlow(glow, now) { // additive pass at night
   const h = hourNow(), night = h >= 19.5 || h < 5.5;
@@ -4884,14 +4890,6 @@ let DPB = null; try { new ResizeObserver((es) => { const b = es[0] && es[0].devi
 addEventListener('resize', resize); resize();
 // soft round light and shadow spots are drawn once per color and stamped, instead of building a new gradient for every lamp every frame
 const RADS = new Map();
-// a rain puddle is painted once per size (and day or night), then stamped, instead of a new gradient per puddle per frame
-const PUDS = new Map();
-function puddleSprite(day, r) {
-  const q = Math.round(r * 10) / 10, k = (day ? 'd' : 'n') + q; let c = PUDS.get(k); if (c) return c;
-  const w = 36 * q + 2, h = 16 * q + 2, [cv, g] = hiCanvas(w, h, 2), cx = w / 2, cy = h / 2;
-  const pg = g.createRadialGradient(cx - 4, cy - 2, 1, cx, cy, 16 * q); pg.addColorStop(0, day ? 'rgba(200,220,240,.35)' : 'rgba(255,220,160,.22)'); pg.addColorStop(.7, 'rgba(60,80,110,.25)'); pg.addColorStop(1, 'rgba(60,80,110,0)');
-  g.fillStyle = pg; g.beginPath(); g.ellipse(cx, cy, 18 * q, 8 * q, 0, 0, Math.PI * 2); g.fill(); PUDS.set(k, cv); return cv;
-}
 // a streetlight's whole glow, drawn once per lamp color: the bright head, its soft halo and the warm oval pool it lays on
 // the pavement below (in perspective, wider than deep, so it reads as light on the ground and not a ball in the air)
 const LGS = new Map();
@@ -4950,6 +4948,9 @@ function glowSheet(z, tx, ty, W0, H0) {
   SPR.forEach((sp) => { if (!sp.canvas || !sp.lights.length || sp._gs === gen && sp._gsL === sp.lights) return; if (sp._gs === gen) { GSH.sig = 'relit'; return; }
     if (sp.bx + sp.bw < wx0 || sp.bx > wx1 || sp.by + sp.bh < wy0 || sp.by > wy1) return; sp.lights.forEach((q, k) => { if (k % 2 === 0) glow(q[0], q[1], 16, 'rgba(255,214,140,.10)'); }); sp._gs = gen; sp._gsL = sp.lights; });
   return GSH; }
+// small shapes drawn dozens of times a frame (rain ripples, raindrop rings, steam puffs), made once per size and step
+// and laid down on whole pixels (passes 20, 21, 23, 2026-12-02); draw(g) paints it centered in a box of half-size hw, hh
+const SHAPES = new Map(); function shapeAt(g, key, X, Y, hw, hh, draw) { let c = SHAPES.get(key); if (!c) { if (SHAPES.size > 600) SHAPES.clear(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(hw * 2) + 2); c.height = Math.max(1, Math.ceil(hh * 2) + 2); const cg = c.getContext('2d'); cg.translate(c.width / 2, c.height / 2); draw(cg); SHAPES.set(key, c); } g.drawImage(c, Math.round(X - c.width / 2), Math.round(Y - c.height / 2)); }
 function stampAt(g, src, key, x, y, w, h, al) { const W = Math.round(w), H = Math.round(h); if (W < 1 || H < 1) return; if (W > 700 || H > 700) { if (al != null) g.globalAlpha = al; g.drawImage(src, x, y, w, h); if (al != null) g.globalAlpha = 1; return; }
   /* pass 8: a hole's strength is baked into its shape, so each cut is a plain copy; pass 10: looked up by numbers, no text key built per light */ const sub = STAMPK.get(key) || (STAMPK.set(key, new Map()), STAMPK.get(key)), nk = (W * 4096 + H) * 1000 + (al != null ? Math.round(al * 999) + 1 : 0), k = sub.get(nk) || (sub.set(nk, key + '|' + W + 'x' + H + '|' + (al != null ? al : '')), sub.get(nk)); let c = STAMPS.get(k);
   if (!c) { if (stampFrame !== RNOW) { stampFrame = RNOW; stampNew = 0; } if (stampNew >= 6) { if (al != null) g.globalAlpha = al; g.drawImage(src, x, y, w, h); if (al != null) g.globalAlpha = 1; return; } stampNew++;
@@ -5015,7 +5016,7 @@ function quietSkip() { const tz = (CINE.on ? CINE.z : cam.zUser) * (cam.zMul || 
 let CUT_INTRO = false;
 // the next frame is asked for FIRST, and a frame that throws is caught and logged: one bad frame used to stop the loop for
 // good, freezing the picture while pop-ups and the map (timers and the DOM) carried on (owner's report, 2026-11-29)
-let HALFP = 0; const FRAME_ERR = []; function frame(now) { requestAnimationFrame(frame); if (DRS.half && (HALFP ^= 1)) return; try { frameBody(now); } catch (e) { try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } catch (e2) {} if (FRAME_ERR.length < 20) { FRAME_ERR.push(String(e && e.stack || e).slice(0, 400)); console.error('frame', e); try { const m = /(\w+\.js):(\d+)/.exec(String(e && e.stack || '')) || []; dispatchEvent(new ErrorEvent('error', { message: 'frame: ' + (e && e.message || e), filename: m[1] ? location.origin + '/academy/' + m[1] : '', lineno: +m[2] || 0, error: e })); } catch (e3) {} } /* still sent to the quiet error report, so the cause reaches the owner */ } }
+let HALFP = 0; const FRAME_ERR = []; let PMF = 0; function frame(now) { requestAnimationFrame(frame); if (DRS.half && (HALFP ^= 1)) return; if (PAUSED_BY_MENU && (PMF = (PMF + 1) % 6)) { last = now; return; } /* pass 28: behind the dimmed, blurred pause menu the world redraws at a sixth of the rate */ try { frameBody(now); } catch (e) { try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } catch (e2) {} if (FRAME_ERR.length < 20) { FRAME_ERR.push(String(e && e.stack || e).slice(0, 400)); console.error('frame', e); try { const m = /(\w+\.js):(\d+)/.exec(String(e && e.stack || '')) || []; dispatchEvent(new ErrorEvent('error', { message: 'frame: ' + (e && e.message || e), filename: m[1] ? location.origin + '/academy/' + m[1] : '', lineno: +m[2] || 0, error: e })); } catch (e3) {} } /* still sent to the quiet error report, so the cause reaches the owner */ } }
 function frameBody(now) { { const on = STAGE_EL[2].length > 0 || STAGE_EL[0].length > 0; if (on !== CUT_INTRO) { CUT_INTRO = on; CUT = on || CIN.on || SC.on; } } /* a running scene keeps its own clean frame */ const dt = Math.min(.05, (now - last) / 1000) * (typeof EP !== 'undefined' ? EP.timeScale() : 1); drsTick(now, now - last); last = now; shakeUpdate(dt); cineCam(dt); if (W) { if (ATTRACT) attractUpdate(dt, now); else { if (now >= HITP) update(dt, now); smoothOthers(dt); if ((BKT -= dt) <= 0) { BKT = .25; bkTick(); ringTick(); opsTick(dt); if (LF) LF.tick(.25); VAR.tick(.25); MEM.tick(.25); COURT.tick(.25); REC.tick(.25); ECHO.tick(.25); ECHO.walkBy(.25, P); PART.tick(); GRP.tick(.25); PACE.tick(.25); mendTick(); convoyTick(); if (NR.active()) NR.rec(.25, P); REACH.tick(.25); } COOP.tick(dt, others, call); PINS.tick(dt); REW.tick(dt); RUM.tick(dt); SH.tick(dt); VIG.tick(dt); TOUCH.tick(dt); CITY.tick(dt); PREM.memoryBarks(dt); POL.tick(dt); EP.tick(dt); ON.tick(dt); FEEL.tick(dt); if (!S.seenCine && !EP.busy && W && !inside && !ATTRACT && $('start').hidden && $('modal').hidden && fe().hidden && $('dlg').hidden && !paused) EP.intro(); } if (!covered()) { if (!quietSkip()) render(now); else if (QRAIN) rainFrame(now); }; } }
 // ---------- the unlock from the study hub ----------
 // The hub opens this page with a pass code once the cadet passes a 100-question test at 85% or better.

@@ -1,3 +1,4 @@
+import { RES } from './world.js'; // the sprite scale, so small sprites are painted at the size they show
 // Rewards for everything you do: a Service Record with ten tracks that level up from any activity, a daily variety
 // bonus, overlooks that reveal the map around them, rumors that point you at undiscovered history, and a shimmer at
 // places with a story you haven't found yet. Cheap per frame: overlook/rumor spots are computed once per district.
@@ -96,7 +97,7 @@ export function installRewards(H) {
     const list = (H.NOTES || []).filter((n) => n.d === W.did).map((n) => { const l = W.lots.find((x) => x.name && x.door && x.name.indexOf(n.at) >= 0); if (!l) return null; const x = l.door[0] + 1.5, y = l.door[1] + .7, [sx, sy] = H.iso(x, y); return { n, x, y, sx, sy }; }).filter(Boolean);
     NT = { w: W, list }; return list; }
   let NSP = null, NSP2 = null;
-  function noteSprite(read) { if (read ? NSP2 : NSP) return read ? NSP2 : NSP; const [c, g] = H.hiCanvas(20, 30, 3);
+  function noteSprite(read) { if ((read ? NSP2 : NSP) && (read ? NSP2 : NSP).res === RES) return read ? NSP2 : NSP; const [c, g] = H.hiCanvas(20, 30, RES); c.res = RES; /* pass 32: at the on-screen scale, so it copies 1:1 */
     g.fillStyle = '#5b4636'; g.fillRect(9, 12, 2.4, 17); // post
     g.save(); g.translate(10, 9); g.rotate(-.08); g.fillStyle = read ? '#d6cfc2' : '#fdf6e3'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 2; g.fillRect(-7, -7, 14, 12); g.shadowBlur = 0;
     g.fillStyle = read ? '#9ca3af' : '#7c5a3a'; for (let i = 0; i < 4; i++) g.fillRect(-5, -4 + i * 2.6, i === 3 ? 6 : 10, .9); g.fillStyle = '#dc2626'; g.beginPath(); g.arc(0, -6, 1.4, 0, 7); g.fill(); g.restore();

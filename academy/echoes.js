@@ -1,3 +1,4 @@
+import { RES } from './world.js'; // the sprite scale, so small sprites are painted at the size they show
 // Echoes you can see in the city. Some "something's off" moments are road hazards from Lesson 2.2: a pothole in the
 // lane, a streetlight out over a crosswalk, a stop sign knocked flat. They're drawn in the world where they are. When you
 // check one out and report it, a cone goes up; a few minutes later public works fixes it, dispatch tells you, and the
@@ -100,17 +101,17 @@ export function installEchoes(H) {
     out.push(SEASON[wk % SEASON.length]);
     return out;
   }
-  function sprite2(k) {
-    if (SPR[k]) return SPR[k];
+  function sprite2(k) { const rk = k + '|' + RES; /* pass 33: kept per on-screen scale and painted at it, so it copies 1:1 */
+    if (SPR[rk]) return SPR[rk];
     let c, g;
-    if (k === 'memorial' || k === 'memorialNote') { [c, g] = H.hiCanvas(30, 30, 2); g.fillStyle = '#e7e5e4'; g.fillRect(14, 4, 2.4, 22); g.fillRect(9, 9, 12, 2.4); // a white cross
+    if (k === 'memorial' || k === 'memorialNote') { [c, g] = H.hiCanvas(30, 30, RES); g.fillStyle = '#e7e5e4'; g.fillRect(14, 4, 2.4, 22); g.fillRect(9, 9, 12, 2.4); // a white cross
       [[7, 24, '#f43f5e'], [11, 26, '#facc15'], [19, 26, '#f472b6'], [23, 24, '#fb7185'], [15, 27, '#fde047']].forEach(([x, y, col]) => { g.fillStyle = '#15803d'; g.fillRect(x - .4, y - 5, .8, 5); g.fillStyle = col; g.beginPath(); g.arc(x, y - 5, 2, 0, 7); g.fill(); });
       g.fillStyle = '#fef3c7'; g.fillRect(4, 22, 3, 5); g.fillStyle = '#fbbf24'; g.beginPath(); g.ellipse(5.5, 21.3, .9, 1.4, 0, 0, 7); g.fill(); // a candle
       if (k === 'memorialNote') { g.fillStyle = '#f8fafc'; g.save(); g.translate(21, 14); g.rotate(.15); g.fillRect(-4, -3, 8, 6); g.fillStyle = '#2563eb'; g.fillRect(-3, -1.6, 6, .7); g.fillRect(-3, .2, 4.4, .7); g.restore(); } }
-    if (k === 'board') { [c, g] = H.hiCanvas(30, 34, 2); g.fillStyle = '#78350f'; g.fillRect(6, 14, 2, 20); g.fillRect(22, 14, 2, 20); g.fillStyle = '#a16207'; g.fillRect(3, 2, 24, 16); g.fillStyle = '#d6b37a'; g.fillRect(4.5, 3.5, 21, 13);
+    if (k === 'board') { [c, g] = H.hiCanvas(30, 34, RES); g.fillStyle = '#78350f'; g.fillRect(6, 14, 2, 20); g.fillRect(22, 14, 2, 20); g.fillStyle = '#a16207'; g.fillRect(3, 2, 24, 16); g.fillStyle = '#d6b37a'; g.fillRect(4.5, 3.5, 21, 13);
       [[6, 5, '#fef9c3', 0.1], [13, 4.5, '#bfdbfe', -0.08], [19, 6, '#fecaca', .12], [8, 11, '#bbf7d0', -.1], [16, 11, '#f8fafc', .06]].forEach(([x, y, col, r]) => { g.save(); g.translate(x + 2.5, y + 2.5); g.rotate(r); g.fillStyle = col; g.fillRect(-2.6, -2.6, 5.2, 5.2); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(0, -2.1, .55, 0, 7); g.fill(); g.restore(); }); }
-    if (k === 'open') { [c, g] = H.hiCanvas(16, 22, 2); g.fillStyle = '#1f2937'; g.beginPath(); g.moveTo(2, 21); g.lineTo(5, 2); g.lineTo(11, 2); g.lineTo(14, 21); g.closePath(); g.fill(); g.fillStyle = '#4ade80'; g.font = '800 3.6px Meridian,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 8, 8); g.fillStyle = '#f8fafc'; g.font = '600 2.4px Meridian,system-ui,sans-serif'; g.fillText('come on in', 8, 12); g.fillText('officers', 8, 15); }
-    SPR[k] = c; return c;
+    if (k === 'open') { [c, g] = H.hiCanvas(16, 22, RES); g.fillStyle = '#1f2937'; g.beginPath(); g.moveTo(2, 21); g.lineTo(5, 2); g.lineTo(11, 2); g.lineTo(14, 21); g.closePath(); g.fill(); g.fillStyle = '#4ade80'; g.font = '800 3.6px Meridian,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 8, 8); g.fillStyle = '#f8fafc'; g.font = '600 2.4px Meridian,system-ui,sans-serif'; g.fillText('come on in', 8, 12); g.fillText('officers', 8, 15); }
+    SPR[rk] = c; return c;
   }
   function drawDecor(list, vis, ctx) {
     if (H.inside()) return; const W = H.W(), d = decorFor(W), did = H.did();

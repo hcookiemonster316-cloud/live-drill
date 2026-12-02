@@ -112,7 +112,8 @@
   ],
   "echoes.js": [
    "tdecor",
-   "techo"
+   "techo",
+   "tpass3"
   ],
   "epic.js": [
    "t51",
@@ -122,6 +123,7 @@
    "tcons",
    "tcourt",
    "tinvest",
+   "tpass3",
    "trecon"
   ],
   "epicdata.js": [
@@ -162,6 +164,7 @@
    "tglpost",
    "tgradefuse",
    "tnightlayers",
+   "tpass3",
    "tres",
    "tspeedcard"
   ],
@@ -334,7 +337,8 @@
    "t74",
    "t75",
    "t76",
-   "tdecor"
+   "tdecor",
+   "tpass3"
   ],
   "rumors.js": [
    "tlate",
@@ -477,7 +481,8 @@
   "world.js": [
    "tbike",
    "tbudget",
-   "tdrill"
+   "tdrill",
+   "tpass3"
   ]
  }
 }
