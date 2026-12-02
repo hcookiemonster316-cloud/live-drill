@@ -165,8 +165,10 @@
    "tgradefuse",
    "tnightlayers",
    "tpass3",
+   "tquestrp",
    "tres",
-   "tspeedcard"
+   "tspeedcard",
+   "tunitfind"
   ],
   "glpost.js": [
    "tglpost"
@@ -204,6 +206,7 @@
    "ttale"
   ],
   "learn.js": [
+   "tquestrp",
    "tready",
    "tsq",
    "tunlock",
@@ -374,6 +377,7 @@
    "tarc"
   ],
   "sidequests.js": [
+   "tquestrp",
    "tways"
   ],
   "special.js": [
@@ -391,6 +395,9 @@
   ],
   "stage.js": [
    "tstage"
+  ],
+  "story.js": [
+   "tquestrp"
   ],
   "storycine.js": [
    "tbudget",
@@ -434,6 +441,7 @@
    "ttrafficdir"
   ],
   "units.js": [
+   "tunitfind",
    "tunits"
   ],
   "variety.js": [

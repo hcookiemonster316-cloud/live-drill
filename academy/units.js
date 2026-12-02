@@ -177,6 +177,11 @@ export function installUnits(H) {
   // the quests open only when the lead has noticed you (side-case need)
   UNIT_QUESTS.forEach((q) => { q.need = () => !has(q.unit) && noticed(q.unit) && (q.un === 1 || H.sideClosed(qOf(q.unit, 1))); });
 
+  // the moment a lead notices you (owner's report, 2026-12-02: it happened silently, and the quest could sit unseen):
+  // once per unit, the lead reaches you by radio, the case goes in your notes and the guide points the way (game.js)
+  let T_NOTICE = Date.now() - 60000; function tick(force) { if (!force && Date.now() - (T_NOTICE || 0) < 90000) return; S.unitSeen = S.unitSeen || {}; for (const u in UNIT_REQ) { if (S.unitSeen[u] || has(u) || !noticed(u)) continue; S.unitSeen[u] = 1; const st = stage(u); if (st === 'noticed' && H.notice) { T_NOTICE = Date.now(); H.notice(u, qOf(u, 1)); return; } } } /* one lead at a time; the next one calls on a later tick */
+  // the quest the lead has waiting right now (the first, or the second once the first is closed), for "Show me"
+  const openQuest = (u) => { const q1 = qOf(u, 1), q2 = qOf(u, 2); if (has(u)) return null; if (!H.sideClosed(q1)) return noticed(u) ? q1 : null; if (!H.sideClosed(q2)) return q2; return null; };
   // when a unit's second quest closes: an exceptional record means you're simply moved; otherwise the tryout is next
   function questDone(q) {
     if (!q || !q.unit || q.un !== 2) return; const u = q.unit, R = UNIT_REQ[u], fl = S.flags || {};
@@ -222,9 +227,9 @@ export function installUnits(H) {
       const status = st === 'in' ? (S.unit === U.id ? 'Your unit now' : 'Earned · tap to switch') : st === 'tryout' ? 'Ready for tryout' : st === 'bar' ? 'Quests done · meet the bar for the tryout' : st === 'quests' ? 'On ' + esc(H.who(R.lead).name) + '\'s quests' : st === 'noticed' ? esc(H.who(R.lead).name) + ' noticed you · find them in ' + esc(H.districtName(R.d)) : 'Not yet';
       const rows = st === 'in' || !b ? '' : '<div class="uReq">' + b.map((r) => '<div class="' + (r.ok ? 'ok' : '') + '"><span>' + esc(r.label) + '</span><b>' + (r.label.indexOf('District open') === 0 ? (r.ok ? 'Yes' : 'No') : r.label.indexOf('Rank') === 0 ? (r.ok ? 'Yes' : 'Now ' + H.rankName(r.v)) : Math.min(r.v, 9999) + ' / ' + r.t) + '</b><i class="rchBar"><i style="width:' + Math.max(4, Math.min(100, Math.round(r.v / Math.max(1, r.t) * 100))) + '%"></i></i></div>').join('') + '</div>';
       return '<button type="button" class="uCard' + (st === 'in' ? ' have' : ' lock') + (U.id === sel ? ' on' : '') + '" data-u="' + U.id + '" data-st="' + st + '" style="--uc:' + U.color + '"><div class="uTop"><span class="uIco">' + U.icon + '</span><div><b>' + esc(U.name) + '</b><em>' + status + '</em></div></div>' +
-        '<p class="uPerk"><b>' + esc(U.perk) + ':</b> ' + esc(U.perkText) + '</p>' + rows + (st === 'tryout' ? '<span class="uTry">Start the tryout ▸</span>' : '') + '</button>'; }).join('') + '</div>';
+        '<p class="uPerk"><b>' + esc(U.perk) + ':</b> ' + esc(U.perkText) + '</p>' + rows + (st === 'tryout' ? '<span class="uTry">Start the tryout ▸</span>' : st === 'noticed' || st === 'quests' ? '<span class="uTry">Show me ▸</span>' : '') + '</button>'; }).join('') + '</div>';
   }
-  return { bar, stage, has, own, tryout, transfer, accept, questDone, boardHtml, noticed, barOk };
+  return { bar, stage, has, own, tryout, transfer, accept, questDone, boardHtml, noticed, barOk, tick, openQuest, lead: (u) => UNIT_REQ[u] && UNIT_REQ[u].lead };
 }
 
 // what the lead says as the patch goes on: your first day in the unit

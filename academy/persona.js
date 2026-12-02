@@ -26,6 +26,9 @@ const KID = /\b(age (\d|1[0-2])\b|kid|child|third grade|fourth grade|fifth grade
 const TEEN = /\b(age 1[3-7]|teen|teenager|middle school|high school|student|skater|skateboarder|\(1[3-7]\)|sixteen|seventeen|fifteen)\b/i, GROWN = /\b(principal|counselor|teacher|coach|nurse|director|officer|parent|mom|dad|janitor|custodian|staff)\b/i;
 const ELDER = /\b(grandma|grandpa|granny|retired|ret\.|elderly|widow|porch-sitter|eighty|ninety|abuela|abuelo|great-grand)\b|^old\b/i;
 
+// a young adult by their own description ("Nineteen, on the transport run"): never drawn with gray hair or an old man's
+// beard (owner's report, 2026-12-02: Kenny, 19, came out gray and bearded). "twenty years on the river" is service, not age.
+const YOUNG = /\b(eighteen|nineteen|twenty-(one|two|three|four|five|six|seven|eight|nine)|age (1[89]|2\d)|in (his|her|their) twenties|college|freshman|sophomore)\b(?!\s+years)/i;
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 function firstName(name) {
   const n = String(name || '').replace(/\(.*?\)/g, '').replace(/,.*$/, '').replace(/["“”]/g, '').trim();
@@ -45,7 +48,7 @@ export function sexOf(name, role, id) {
   return hash(id || n) % 2 ? 'f' : 'm';
 }
 // how old they read
-export function ageOf(name, role) { const s = name + ' ' + role, n = /\((\d{1,2})\)/.exec(name); if (n) { const a = +n[1]; return a < 13 ? 'kid' : a < 18 ? 'teen' : a >= 65 ? 'elder' : 'adult'; } /* an age in the name ("Sofia (13)") decides it: she was drawn as a grown woman */ if (KID.test(s) && !GROWN.test(s)) return 'kid'; if (TEEN.test(s) && !GROWN.test(s)) return 'teen'; if (ELDER.test(s)) return 'elder'; return 'adult'; }
+export function ageOf(name, role) { const s = name + ' ' + role, n = /\((\d{1,2})\)/.exec(name); if (n) { const a = +n[1]; return a < 13 ? 'kid' : a < 18 ? 'teen' : a < 30 ? 'young' : a >= 65 ? 'elder' : 'adult'; } /* an age in the name ("Sofia (13)") decides it: she was drawn as a grown woman */ if (KID.test(s) && !GROWN.test(s)) return 'kid'; if (TEEN.test(s) && !GROWN.test(s)) return 'teen'; if (ELDER.test(s)) return 'elder'; if (YOUNG.test(s)) return 'young'; return 'adult'; }
 // what they'd be wearing at work
 export function jobOf(name, role) {
   const s = (name || '') + ' · ' + (role || '');

@@ -465,7 +465,7 @@ export function fromLook(o) {
     if (o.hs == null && !o.hst) D.hair = (SX === 'f' ? HF : HM)[Math.floor(rr(17) * 9)];
     if (SX === 'm' && grown && senior && rr(18) < .35) D.hair = 'bald';
     if (SX === 'm' && D.top && D.top.kind === 'dress') { D.top = { kind: 'shirt' }; D.placket = 1; D.cols.top2 = shadeHex(shirt, .8); }
-    if (SX === 'm' && grown && !o.beard && !o.me && rr(19) < .3) { D.beard = ['stache', 'goatee', 'full'][Math.floor(rr(20) * 3)]; D.cols.beard = D.cols.hair; }
+    if (SX === 'm' && grown && !o.beard && !o.me && !o.young && rr(19) < .3) { D.beard = ['stache', 'goatee', 'full'][Math.floor(rr(20) * 3)]; D.cols.beard = D.cols.hair; }
     if (SX === 'f') { delete D.beard; D.fem = 1; if (D.glasses === 'shades' && !o.me) delete D.glasses; if (D.hat && D.hat.kind === 'cap' && !o.me) delete D.hat; /* nothing hides the face or the hair */ if (K && ['long', 'waves', 'curly', 'updo'].indexOf(D.hair) >= 0) D.hair = rr(29) < .5 ? 'bun' : 'ponytail'; /* hair up in uniform */ } }
   if (o.hst) D.hair = o.hst; // your own hair, as you chose it
   { const MK = (K && K.marks) || o.marks; if (MK && MK.length) { D.marks = MK.slice(); D.cols.crease = shadeHex(D.cols.top || shirt, 1.22); } const pr = (K && K.prop) || (o.me && o.prop); if (pr && !D.prop) D.prop = pr; }
