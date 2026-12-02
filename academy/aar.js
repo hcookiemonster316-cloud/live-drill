@@ -29,8 +29,8 @@ export function installAAR(H) {
       tEl.textContent = t.toFixed(1) + 's / ' + T.toFixed(0) + 's'; scrub.value = Math.round(t / T * 1000); }
     function frame(now) { if (!live) return; raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (playing) { if (hold > 0) hold -= dt; else { t = Math.min(T, t + dt * 3); const m = marks[mi]; if (m && t >= m.t) { mi++; hold = 1.4; cap.textContent = m.label; cap.className = 'rpCap ' + (m.ok ? 'ok' : m.ok === false ? 'no' : ''); H.beep(m.ok === false ? 330 : 880, .06, 'triangle', .02); } if (t >= T) { playing = false; playB.textContent = 'Replay'; cap.textContent = o.verdict || cap.textContent; } } }
-      draw(); }
-    raf = requestAnimationFrame(frame);
+      if (t !== drawnT) { drawnT = t; draw(); } } /* pass 30: the replay is redrawn when its moment changes, not every frame while paused */
+    let drawnT = -1; raf = requestAnimationFrame(frame);
     playB.onclick = () => { if (t >= T) { t = 0; mi = 0; } playing = !playing; playB.textContent = playing ? 'Pause' : 'Play'; };
     scrub.oninput = () => { t = scrub.value / 1000 * T; mi = marks.filter((m) => m.t <= t).length; hold = 0; };
     const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); playB.click(); } };

@@ -1,7 +1,7 @@
 let FOGG = null; // the fog's gradient, kept while the fog level and screen height hold
 // pass 44 (2026-12-02): a census pigeon is one stamp per color and zoom, laid down on whole pixels (two paths each before)
 const PIGS = new Map(); function pigeon(ctx, x, y, col) { const m = ctx.getTransform(), z = m.a, key = col + z; let c = PIGS.get(key); if (!c) { if (PIGS.size > 40) PIGS.clear(); const n = Math.ceil(10 * z) + 2; c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.setTransform(z, 0, 0, z, n / 2, n / 2); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 3.2, 2.2, 0, 0, 7); g.fill(); g.fillStyle = '#4b5563'; g.beginPath(); g.arc(2.6, -1.6, 1.3, 0, 7); g.fill(); PIGS.set(key, c); }
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, Math.round(x * m.a + m.e - c.width / 2), Math.round(y * m.d + m.f - c.height / 2)); ctx.setTransform(m); }
+  ctx.drawImage(c, (Math.round(x * m.a + m.e - c.width / 2) - m.e) / m.a, (Math.round(y * m.d + m.f - c.height / 2) - m.f) / m.d, c.width / m.a, c.height / m.d); } /* no transform switch */
 // The living calendar: weather and seasons (from the real date), a city event every week that the whole server
 // works on together, and collectibles (department patches, the pigeon census for Sgt. Pruitt, a landmark photo album).
 const weekKey = () => { const d = new Date(), j = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)), w = Math.ceil(((d - j) / 864e5 + j.getUTCDay() + 1) / 7); return d.getUTCFullYear() + 'w' + String(w).padStart(2, '0'); };

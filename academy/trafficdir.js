@@ -5,6 +5,7 @@
 // waves north-south, left or right waves east-west, space stops everyone; Escape walks away.
 // Loop: take a call -> choose how to handle it. Reads the traffic call (a signal out); feeds block trust and the
 // call's hazard handling. Cheap: one small canvas animated only while it's open.
+let TDBG = null; // the empty intersection (pass 28)
 const W = 520, H = 380, CX = W / 2, CY = H / 2, BOX = 64, DUR = 40, CROSS = 1.15, GAP = .75;
 const AX = { N: 'ns', S: 'ns', E: 'ew', W: 'ew' };
 export function installTrafficDir(Hs) {
@@ -35,9 +36,9 @@ export function installTrafficDir(Hs) {
         const w = Math.max(q.N, q.S, q.E, q.W); worst = Math.max(worst, w); if (w >= 8 && (honk -= dt) <= 0) { honk = 2.2; Hs.beep(330, .25, 'square', .02); Hs.beep(415, .25, 'square', .02, .02); }
         if (t >= DUR) finish(); }
       flash = Math.max(0, flash - dt);
-      g.fillStyle = '#16202d'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f3541'; g.fillRect(CX - 40, 0, 80, H); g.fillRect(0, CY - 40, W, 80); g.fillStyle = '#e9c46a'; for (let y = 0; y < H; y += 26) if (Math.abs(y - CY) > 44) g.fillRect(CX - 1, y, 2, 14); for (let x = 0; x < W; x += 26) if (Math.abs(x - CX) > 44) g.fillRect(x, CY - 1, 14, 2);
+      if (!TDBG) { TDBG = document.createElement('canvas'); TDBG.width = W; TDBG.height = H; const b = TDBG.getContext('2d'); b.fillStyle = '#16202d'; b.fillRect(0, 0, W, H); b.fillStyle = '#2f3541'; b.fillRect(CX - 40, 0, 80, H); b.fillRect(0, CY - 40, W, 80); b.fillStyle = '#e9c46a'; for (let y = 0; y < H; y += 26) if (Math.abs(y - CY) > 44) b.fillRect(CX - 1, y, 2, 14); for (let x = 0; x < W; x += 26) if (Math.abs(x - CX) > 44) b.fillRect(x, CY - 1, 14, 2); } g.drawImage(TDBG, 0, 0); /* pass 28: the empty intersection is painted once */
       g.fillStyle = '#e5e7eb'; g.fillRect(CX - 40, CY - BOX + 4, 40, 3); g.fillRect(CX, CY + BOX - 7, 40, 3); g.fillRect(CX + BOX - 7, CY - 40, 3, 40); g.fillRect(CX - BOX + 4, CY, 3, 40); /* stop lines */
-      g.fillStyle = flash > 0 ? 'rgba(239,68,68,' + (flash * .6).toFixed(2) + ')' : 'rgba(255,255,255,.03)'; g.fillRect(CX - 40, CY - 40, 80, 80);
+      if (flash > 0) { g.fillStyle = 'rgb(239,68,68)'; g.globalAlpha = Math.min(1, flash * .6); } else g.fillStyle = 'rgba(255,255,255,.03)'; g.fillRect(CX - 40, CY - 40, 80, 80); g.globalAlpha = 1; /* pass 29 */
       ['N', 'S', 'E', 'W'].forEach((d) => { for (let i = 0; i < q[d]; i++) { const [x, y] = qPos(d, i); if (x > -20 && x < W + 20 && y > -20 && y < H + 20) car(x, y, d, i === 0 && mode === AX[d] ? '#93c5fd' : '#64748b'); } if (q[d] >= 8) { const [x, y] = qPos(d, 0); g.fillStyle = '#fca5a5'; g.font = '700 11px "Meridian Text",sans-serif'; g.textAlign = 'center'; g.fillText(q[d] + ' waiting', x + (d === 'E' ? 40 : d === 'W' ? -40 : 0), y + (d === 'N' ? 30 : d === 'S' ? -26 : -14)); } });
       box.forEach((c) => { const [x, y] = boxPos(c); car(x, y, c.d, c.col); });
       // you, in the middle: arms say what you're signaling

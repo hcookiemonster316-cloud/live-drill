@@ -71,6 +71,7 @@ export function installEpic(H) {
   const skyDpr = (cv) => { if (cv.width !== dprW) { dprW = cv.width; dprV = cv.width / cv.clientWidth || 1; } return dprV; };
   function skyDraw(ctx, cv, now) {
     if (H.inside || H.S.cfg.quality === 'low') return; const h = H.hour(), night = h >= 19.5 || h < 5.5, dpr = skyDpr(cv);
+    { const w0 = H.wx(); if (!(night && !w0.rain && !w0.fog) && !((/Hot/.test(w0.label || '') && h >= 11 && h < 17 && !w0.rain) && H.S.cfg.motion !== false) && !((w0.storm || w0.wind > .5) && H.S.cfg.motion !== false)) { debris.length = 0; return; } } /* pass 46: a quiet sky (day, no heat, no wind) costs nothing, not a save and restore of the whole state */
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (night && !H.wx().rain && !H.wx().fog) {
       const a = Math.min(1, h >= 19.5 ? (h - 19.5) / 1.5 : (5.5 - h) / 1.5), W = cv.width;
@@ -105,7 +106,7 @@ export function installEpic(H) {
   function slowMo(sec) { if (H.S.cfg.motion === false) return; slow = sec; flash = 1; }
   function zoomPunch() { if (H.S.cfg.motion === false || punch > 0) return; punch = .9; }
   function fxDraw(ctx, cv) { if (slow > 0) { slow -= 1 / 60; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (!SLOWV || SLOWV.width !== cv.width || SLOWV.height !== cv.height) { SLOWV = document.createElement('canvas'); SLOWV.width = cv.width; SLOWV.height = cv.height; const sg = SLOWV.getContext('2d'), g = sg.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * .3, cv.width / 2, cv.height / 2, cv.height * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,20,40,.35)'); sg.fillStyle = g; sg.fillRect(0, 0, cv.width, cv.height); } ctx.drawImage(SLOWV, 0, 0); /* pass 63: the slow-motion vignette is painted once per screen size */ ctx.restore(); }
-    if (flash > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255,240,200,' + flash * .22 + ')'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); flash -= .05; } }
+    if (flash > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(255,240,200)'; ctx.globalAlpha = Math.min(1, flash * .22); ctx.fillRect(0, 0, cv.width, cv.height); /* pass 47: as alpha */ ctx.restore(); flash -= .05; } }
 
   // ================= 5. background radio traffic =================
   let chatT = 30, chatQ = [], lastScene = null;

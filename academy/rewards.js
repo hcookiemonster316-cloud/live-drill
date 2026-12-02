@@ -78,15 +78,15 @@ export function installRewards(H) {
     setTimeout(() => H.toast('📍 Rumor: ' + ['old-timers say', 'a regular mentioned', 'dispatch heard', 'a shop owner swears'][Math.floor(Math.random() * 4)] + ' there\'s a story at ' + s.l.name + '. Marked on your map.'), 2500);
   }
   function rumorPins() { const W = H.W(); if (!W) return []; const mine = S.rumors[W.did] || {}; return spots().filter((s) => mine[s.e.id]); }
-  function draw(list, vis, ctx, now) {
-    if (H.inside()) return; const P = H.P;
-    for (const o of overlooks()) { if (S.overlooks[o.id] || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; const sx = o.sx, sy = o.sy; if (!vis(sx, sy)) continue; list.push({ d: o.x + o.y + .5, f: () => { H.ring(sx, sy, '#38bdf8', now); H.bubble(sx, sy - 34, '🔭', '#7dd3fc', now); } }); }
-    for (const o of caches()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 40) continue; const sx = o.sx, sy = o.sy; if (!vis(sx, sy)) continue; list.push({ d: o.x + o.y + .5, f: () => { H.ring(sx, sy, '#fbbf24', now); H.bubble(sx, sy - 40, '✦', '#fbbf24', now); } }); }
-    for (const o of marks()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; const sx = o.sx, sy = o.sy; if (!vis(sx, sy)) continue; list.push({ d: o.x + o.y + .4, f: () => { const sp = markSprite(o.m); ctx.drawImage(sp, sx - 26, sy - 39, sp.lw, sp.lh); } }); }
-    for (const o of notes()) { const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 26) continue; const sx = o.sx, sy = o.sy; if (!vis(sx, sy)) continue; const read = !!S.notes[o.n.id];
-      list.push({ d: o.x + o.y + .4, f: () => { const sp = noteSprite(read); ctx.drawImage(sp, sx - 10, sy - 30, sp.lw, sp.lh); if (!read && d < 9) H.sparkle(sx, sy - 34, now + o.x * 53, '#fef3c7'); } }); }
-    const pins = S.rumors[H.W().did] || {}; for (const s of spots()) { const dx = s.dx, dy = s.dy, d = Math.abs(dx - P.x) + Math.abs(dy - P.y), pinned = pins[s.e.id]; if (d > (pinned ? 40 : 9)) continue; const sx = s.sx, sy = s.sy; if (!vis(sx, sy)) continue;
-      list.push({ d: dx + dy + .7, f: () => { H.sparkle(sx, sy - 40, now + dx * 97, '#fde68a'); if (pinned) H.bubble(sx, sy - 58, '?', '#fde68a', now); } }); }
+  let RN = 0; function draw(list, vis, ctx, now) {
+    if (H.inside()) return; const P = H.P; RN = now; /* pass 45: one reused draw item per marker (a new object and closure each per frame before); they read the frame's time from RN */
+    for (const o of overlooks()) { if (S.overlooks[o.id] || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .5, f: () => { H.ring(o.sx, o.sy, '#38bdf8', RN); H.bubble(o.sx, o.sy - 34, '🔭', '#7dd3fc', RN); } })); }
+    for (const o of caches()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 40) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .5, f: () => { H.ring(o.sx, o.sy, '#fbbf24', RN); H.bubble(o.sx, o.sy - 40, '✦', '#fbbf24', RN); } })); }
+    for (const o of marks()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .4, f: () => { const sp = markSprite(o.m); ctx.drawImage(sp, o.sx - 26, o.sy - 39, sp.lw, sp.lh); } })); }
+    for (const o of notes()) { const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 26) continue; if (!vis(o.sx, o.sy)) continue; o._d = d;
+      list.push(o._it || (o._it = { d: o.x + o.y + .4, f: () => { const read = !!S.notes[o.n.id], sp = noteSprite(read); ctx.drawImage(sp, o.sx - 10, o.sy - 30, sp.lw, sp.lh); if (!read && o._d < 9) H.sparkle(o.sx, o.sy - 34, RN + o.x * 53, '#fef3c7'); } })); }
+    const pins = S.rumors[H.W().did] || {}; for (const s of spots()) { const dx = s.dx, dy = s.dy, d = Math.abs(dx - P.x) + Math.abs(dy - P.y), pinned = pins[s.e.id]; if (d > (pinned ? 40 : 9)) continue; if (!vis(s.sx, s.sy)) continue; s._pin = !!pinned;
+      list.push(s._it || (s._it = { d: dx + dy + .7, f: () => { H.sparkle(s.sx, s.sy - 40, RN + s.dx * 97, '#fde68a'); if (s._pin) H.bubble(s.sx, s.sy - 58, '?', '#fde68a', RN); } })); }
   }
   function miniDots(dot) { for (const o of caches()) dot(o.x, o.y, '#fbbf24', 3.2); for (const o of notes()) if (S.notes[o.n.id]) dot(o.x, o.y, '#e7d8b8', 1.8); for (const o of overlooks()) if (!S.overlooks[o.id]) dot(o.x, o.y, '#38bdf8', 2.6); for (const s of rumorPins()) dot(s.l.door[0], s.l.door[1], '#fde68a', 2.8); }
   // ================= notes: letters, plaques and flyers left around the city =================

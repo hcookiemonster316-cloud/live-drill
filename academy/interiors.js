@@ -773,7 +773,7 @@ function deco(g, sx, sy, p, t) {
 }
 // a coffee maker on a counter, steam curling up from the pot
 function coffee(g, sx, sy, t, top) { prism(g, sx + 5, sy - 1, .1, .08, 9, '#1f2937', top); g.fillStyle = '#7c2d12'; g.fillRect(sx + 2.5, sy - top - 5, 4, 3);
-  for (let i = 0; i < 3; i++) { const k = ((t / 1400 + i / 3) % 1), y = sy - top - 9 - k * 14, x = sx + 4.5 + Math.sin(k * 6 + i * 2) * 2.2; g.fillStyle = 'rgba(255,255,255,' + (.34 * (1 - k)).toFixed(3) + ')'; g.beginPath(); g.ellipse(x, y, 1.6 + k * 1.6, 1.1 + k, 0, 0, Math.PI * 2); g.fill(); } }
+  for (let i = 0; i < 3; i++) { const k = ((t / 1400 + i / 3) % 1), y = sy - top - 9 - k * 14, x = sx + 4.5 + Math.sin(k * 6 + i * 2) * 2.2; const ga = g.globalAlpha; g.fillStyle = '#fff'; g.globalAlpha = ga * .34 * (1 - k); g.beginPath(); g.ellipse(x, y, 1.6 + k * 1.6, 1.1 + k, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = ga; } } /* pass 42: the steam's fade as alpha */
 // the telling detail: a board on an easel, a box, a paper stack, a coat rack or a bucket under a drip
 function detailObj(g, p, sx, sy, t) { shadow(g, sx, sy, 9);
   if (p.obj === 'board') { prism(g, sx, sy, .05, .05, 18, '#5b4636'); prism(g, sx, sy, .3, .03, 14, '#7c5c3e', 14); prism(g, sx, sy, .26, .035, 11, '#e9e2d0', 15.5); g.fillStyle = '#334155'; for (let i = 0; i < 3; i++) g.fillRect(sx - 6 + i * 4, sy - 27 + (i % 2) * 2, 3, 2); }
@@ -787,20 +787,22 @@ function detailObj(g, p, sx, sy, t) { shadow(g, sx, sy, 9);
 let BEAMI = null; function beam(g, sx, sy, t) { g.save(); g.globalCompositeOperation = 'lighter'; if (typeof document !== 'undefined') { if (!BEAMI) { BEAMI = document.createElement('canvas'); BEAMI.width = 34 * 4; BEAMI.height = 50 * 4; const b = BEAMI.getContext('2d'); b.scale(4, 4); b.translate(17, 36); const gr = b.createLinearGradient(0, 14, 0, -34); gr.addColorStop(0, 'rgba(255,240,200,.10)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); b.fillStyle = gr; b.beginPath(); b.moveTo(-16, 12); b.lineTo(16, 12); b.lineTo(9, -34); b.lineTo(-9, -34); b.closePath(); b.fill(); } const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(BEAMI, sx - 17, sy - 36, 34, 50); g.imageSmoothingEnabled = sm; }
   else { const gr = g.createLinearGradient(sx, sy + 14, sx, sy - 34); gr.addColorStop(0, 'rgba(255,240,200,.10)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(sx - 16, sy + 12); g.lineTo(sx + 16, sy + 12); g.lineTo(sx + 9, sy - 34); g.lineTo(sx - 9, sy - 34); g.closePath(); g.fill(); }
   g.fillStyle = 'rgb(255,246,220)'; for (let i = 0; i < 7; i++) { const k = ((t / 6000 + i * .143) % 1), x = sx + Math.sin(i * 2.3 + t / 2400) * 9 * (1 - k * .4), y = sy + 8 - k * 40; g.globalAlpha = .5 * Math.sin(k * Math.PI); g.fillRect(x, y, 1, 1); } g.restore(); }
-const FPX = new Map(), WPX = new Map(), LPX = new Map();
+const FPX = new Map(), WPX = new Map(), LPX = new Map(), DETC = new Map();
 // an animated piece as pixel art each step: drawn at one world unit a pixel, then the deep-ink outline around its shape
 // (the same outline the cached furniture gets), on a small canvas kept on the CPU so reading it back is cheap
+const PXSOLID = new Uint8Array(120 * 150);
 function pixLive(paint, reuse, noInk) {
   const W = 120, H = 150, c = reuse || Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d', { willReadFrequently: true });
   c.lw = W; c.lh = H; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.save(); g.translate(0, 0); paint(g); g.restore();
-  const im = g.getImageData(0, 0, W, H), d = im.data, solid = new Uint8Array(W * H);
+  const im = g.getImageData(0, 0, W, H), d = im.data, solid = PXSOLID; solid.fill(0); /* pass 26: one mask buffer for every live piece (a new one per piece ten times a second before) */
   for (let i = 0; i < W * H; i++) { const a = d[i * 4 + 3]; if (a >= 110) { solid[i] = 1; d[i * 4 + 3] = 255; } else if (a) d[i * 4 + 3] = 0; }
   if (!noInk) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (solid[i]) continue;
     if ((x > 0 && solid[i - 1]) || (x < W - 1 && solid[i + 1]) || (y > 0 && solid[i - W]) || (y < H - 1 && solid[i + W])) { const o = i * 4; d[o] = 11; d[o + 1] = 15; d[o + 2] = 28; d[o + 3] = 255; } }
   g.putImageData(im, 0, 0); return c;
 }
 export function drawFurn(g, p, sx, sy, t, wallCol) {
-  if (p.k === 'detail') return detailObj(g, p, sx, sy, t);
+  if (p.k === 'detail') { if (typeof document === 'undefined') return detailObj(g, p, sx, sy, t); /* pass 41: the telling detail never moves, so it is painted once (at 4x, it is drawn in soft shapes) and copied, instead of eight to ten solids a frame */
+    let c = DETC.get(p.obj); if (!c) { c = document.createElement('canvas'); c.width = 48 * 4; c.height = 48 * 4; const dg = c.getContext('2d'); dg.scale(4, 4); detailObj(dg, p, 24, 40, t); DETC.set(p.obj, c); } const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(c, sx - 24, sy - 40, 48, 48); g.imageSmoothingEnabled = sm; return; }
   if (p.k === 'beam') return beam(g, sx, sy, t);
   const smoothOff = (c, x, y) => { const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(c, x, y, c.lw, c.lh); g.imageSmoothingEnabled = sm; };
   if ((p.k === 'wall' || p.k === 'v' || p.k === 'U') && p.deco !== 5 && typeof document !== 'undefined') { // walls on the same pixel grid as the furniture (one world unit a pixel), drawn once per kind;

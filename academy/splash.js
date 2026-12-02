@@ -54,7 +54,7 @@ export function installSplash(X) {
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       // sparks: drawn in twelve batches (three colors as they cool, four brightness steps), not one by one
       if (sparks.length) { const B = Array.from({ length: 12 }, () => []); for (const p of sparks) { if (p.l <= 0) continue; const px = p.x, py = p.y, f = Math.pow(.975, k); p.x += p.vx * k; p.y += p.vy * k; p.vx *= f; p.vy = p.vy * f + .22 * dpr * k; p.l -= .011 * k; if (p.l <= 0) continue; const c = p.l > .7 ? 0 : p.l > .35 ? 1 : 2; B[c * 4 + Math.min(3, Math.floor(p.l * 4))].push(px, py, p.x, p.y); }
-        g.lineWidth = 1.8 * dpr; for (let b = 0; b < 12; b++) { const a = B[b]; if (!a.length) continue; g.strokeStyle = 'rgba(' + SPARKC[b >> 2] + ',' + ((b & 3) + .5) / 4 + ')'; g.beginPath(); for (let i = 0; i < a.length; i += 4) { g.moveTo(a[i], a[i + 1]); g.lineTo(a[i + 2], a[i + 3]); } g.stroke(); } }
+        g.lineWidth = 1.8 * dpr; for (let b = 0; b < 12; b++) { const a = B[b]; if (!a.length) continue; g.strokeStyle = 'rgb(' + SPARKC[b >> 2] + ')'; const ga = g.globalAlpha; g.globalAlpha = ga * ((b & 3) + .5) / 4; g.beginPath(); for (let i = 0; i < a.length; i += 4) { g.moveTo(a[i], a[i + 1]); g.lineTo(a[i + 2], a[i + 3]); } g.stroke(); g.globalAlpha = ga; } } /* pass 39: each batch's brightness as alpha */
       if (t > 1.2 && embers.length < 60 && Math.random() < .5 * k) embers.push({ x: cx + (Math.random() - .5) * R * 5, y: H * .9, vy: -(.4 + Math.random()) * dpr, l: 1, s: (1 + Math.random() * 1.5) * dpr, ph: Math.random() * 9 });
       if (embers.length) { const B = [[], [], [], []]; for (const e of embers) { e.y += e.vy * k; e.l -= .004 * k; e.x += Math.sin(t * 2 + e.ph) * .3 * dpr * k; if (e.l > 0) B[Math.min(3, Math.floor(e.l * 4))].push(e); }
         for (let b = 0; b < 4; b++) { if (!B[b].length) continue; g.fillStyle = 'rgba(255,150,40,' + ((b + .5) / 4) * .7 + ')'; g.beginPath(); for (const e of B[b]) { g.moveTo(e.x + e.s, e.y); g.arc(e.x, e.y, e.s, 0, 7); } g.fill(); } }
@@ -102,9 +102,9 @@ export function installSplash(X) {
         if (lit > .9 && !B.pinged && M) { B.pinged = 1; if (Math.random() < .35) ping(0, 1100 + Math.random() * 600); }
         P[Math.min(AL - 1, Math.floor(lit * AL))].push(B, up); }
       const col = gold ? '245,184,0' : '56,189,248';
-      for (let q = 0; q < AL; q++) { const a = P[q]; if (!a.length) continue; g.strokeStyle = 'rgba(' + col + ',' + (.35 + (q + .5) / AL * .65) * fade + ')'; g.beginPath();
+      const ga0 = g.globalAlpha; g.strokeStyle = 'rgb(' + col + ')'; for (let q = 0; q < AL; q++) { const a = P[q]; if (!a.length) continue; g.globalAlpha = ga0 * Math.min(1, (.35 + (q + .5) / AL * .65) * fade); g.beginPath();
         for (let n = 0; n < a.length; n += 2) { const B = a[n], [x0, y0] = iso(B.i, B.j, 0), [x1, y1] = iso(B.i, B.j, a[n + 1]); g.moveTo(x0 - s, y0); g.lineTo(x1 - s, y1); g.moveTo(x0 + s, y0); g.lineTo(x1 + s, y1); g.moveTo(x1 - s, y1); g.lineTo(x1, y1 - s * .5); g.lineTo(x1 + s, y1); g.lineTo(x1, y1 + s * .5); g.closePath(); }
-        g.stroke(); }
+        g.stroke(); } g.globalAlpha = ga0; /* pass 40: one color, each step's light as alpha */
       // the radar sweep
       if (beamA > 0 && fade > 0) { g.save(); g.globalAlpha = fade; g.translate(cx, cy); g.scale(1, .5); g.rotate(beamA); g.drawImage(wedge, -RR, -RR); g.restore(); }
       g.globalCompositeOperation = 'source-over';
