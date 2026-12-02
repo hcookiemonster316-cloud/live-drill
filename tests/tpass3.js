@@ -1,6 +1,6 @@
 // graphics passes 20-29 (2026-12-02): on a rainy night the city's own canvas has no stretched sprite copies left
-// (puddles, ripples, car shadows are painted at the screen's scale and laid down 1:1), the rain still shows, and behind
-// the pause menu the world redraws at a sixth of the rate
+// (puddles, ripples, car shadows, tags are painted at the screen's scale and laid down 1:1), and behind the pause menu
+// the city stops drawing (covered()), coming back at full rate when it closes
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 700 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   await a.addInitScript(() => { const C = window.__sc = { scaled: 0, all: 0, frames: 0 }; const P = CanvasRenderingContext2D.prototype, di = P.drawImage;
@@ -14,9 +14,9 @@ const { chromium } = require('playwright');
   const sc = await a.evaluate(() => window.__sc); console.log('sprite copies', sc.all, 'stretched', sc.scaled, JSON.stringify(sc.ex || []));
   if (sc.all < 50) errs.push('too few sprite copies seen (' + sc.all + '): the city did not draw'); if (sc.scaled > sc.all * .02) errs.push('stretched sprite copies came back: ' + sc.scaled + ' of ' + sc.all + ' ' + JSON.stringify(sc.ex));
   if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT });
-  // the pause menu: the frame loop keeps going, the world draws a sixth as often
+  // the pause menu: the city behind it is not drawn
   const cnt = () => a.evaluate(() => new Promise((res) => { const c = document.getElementById('view'), P = CanvasRenderingContext2D.prototype, di = P.drawImage; let n = 0; P.drawImage = function (...x) { if (this.canvas === c) n++; return di.apply(this, x); }; setTimeout(() => { P.drawImage = di; res(n); }, 1000); }));
   const live = await cnt(); await a.evaluate(() => { try { window.__pc.closeModal(); } catch (e) {} document.getElementById('bPause').click(); }); await a.waitForSelector('.pauseBg', { timeout: 5000 }).catch(() => errs.push('no pause menu')); await a.waitForTimeout(300); const paused = await cnt();
-  console.log('world draws per second, playing', live, 'paused', paused); if (!(paused > 0)) errs.push('the world stopped drawing behind the pause menu'); else if (paused > live * .4) errs.push('the world still redraws at full rate behind the pause menu');
+  console.log('world draws per second, playing', live, 'paused', paused); if (paused > live * .4) errs.push('the city still draws at full rate behind the pause menu'); 
   await a.evaluate(() => { const b = [...document.querySelectorAll('.pauseBg button')].find((x) => /resume|back to|continue/i.test(x.textContent)); if (b) b.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await a.waitForTimeout(500); if (await a.evaluate(() => !!document.querySelector('.pauseBg:not([hidden])'))) errs.push('the pause menu did not close'); const back = await cnt(); if (back < live * .5) errs.push('full rate did not come back after the pause menu closed (' + back + ' vs ' + live + ')');
   console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

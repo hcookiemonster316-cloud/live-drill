@@ -1,3 +1,4 @@
+let FOGG = null; // the fog's gradient, kept while the fog level and screen height hold
 // The living calendar: weather and seasons (from the real date), a city event every week that the whole server
 // works on together, and collectibles (department patches, the pigeon census for Sgt. Pruitt, a landmark photo album).
 const weekKey = () => { const d = new Date(), j = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)), w = Math.ceil(((d - j) / 864e5 + j.getUTCDay() + 1) / 7); return d.getUTCFullYear() + 'w' + String(w).padStart(2, '0'); };
@@ -187,6 +188,6 @@ export function installEvents(H) {
       patches.forEach((p) => { const d = Math.hypot(P.x - p.x, P.y - p.y); if (d > 6) return; const [sx, sy] = iso(p.x, p.y); ctx.globalAlpha = Math.min(1, (6 - d) / 3); ctx.font = '16px Meridian,system-ui'; ctx.textAlign = 'center'; ctx.fillText('🎖️', sx, sy - 6 + Math.sin(now / 300) * 3); const tw = (now / 120) % 6; ctx.fillStyle = '#fff7c2'; ctx.beginPath(); ctx.arc(sx + 8, sy - 18 - tw, 1.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; });
       flocks.forEach((f) => { const d = Math.hypot(P.x - f.x, P.y - f.y); if (d > 14) return; const [sx, sy] = iso(f.x, f.y); for (let i = 0; i < f.n; i++) { const ox = ((i * 37) % 23) - 11, oy = ((i * 53) % 11) - 5, b = flap(now, i) > .85 ? -2 : 0; ctx.fillStyle = i % 3 ? '#8a8f99' : '#6b7280'; ctx.beginPath(); ctx.ellipse(sx + ox, sy + oy + b, 3.2, 2.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#4b5563'; ctx.beginPath(); ctx.arc(sx + ox + 2.6, sy + oy - 1.6 + b, 1.3, 0, 7); ctx.fill(); } if (d < 6) H.label(sx, sy - 18, '🐦 Count the flock', '#e5e7eb'); });
     },
-    drawFog() { if (!WX.fog || H.inside) return; const ctx = H.ctx, c = ctx.canvas; ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, 'rgba(205,214,224,' + WX.fog * .55 + ')'); g.addColorStop(1, 'rgba(205,214,224,' + WX.fog * .25 + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height); }
+    drawFog() { if (!WX.fog || H.inside) return; const ctx = H.ctx, c = ctx.canvas; ctx.setTransform(1, 0, 0, 1, 0, 0); const k = WX.fog + '|' + c.height; if (!FOGG || FOGG.k !== k) { const g = ctx.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, 'rgba(205,214,224,' + WX.fog * .55 + ')'); g.addColorStop(1, 'rgba(205,214,224,' + WX.fog * .25 + ')'); FOGG = { k, g }; } ctx.fillStyle = FOGG.g; ctx.fillRect(0, 0, c.width, c.height); } /* pass 38: the gradient is made once per fog level and screen height */
   };
 }
