@@ -6,12 +6,13 @@
 // Loop: it draws the city you drive (every part of it); reads the sprite caches and light layers from game.js; feeds the
 // fused-effects pass (glpost.js) and the Speed readout. Off unless Settings > Graphics engine > GPU city (beta) or ?gpu.
 const VS = `#version 300 es
-in vec2 a_p; in vec2 a_t; in vec4 a_c; uniform vec2 uRes; uniform float uFlip; out vec2 t; out vec4 c;
-void main() { t = a_t; c = a_c; gl_Position = vec4(a_p.x / uRes.x * 2. - 1., uFlip * (1. - a_p.y / uRes.y * 2.), 0., 1.); }`;
+in vec2 a_p; in vec3 a_t; in vec4 a_c; uniform vec2 uRes; uniform float uFlip; out vec2 t; out vec4 c; flat out float n;
+void main() { t = a_t.xy; n = a_t.z; c = a_c; gl_Position = vec4(a_p.x / uRes.x * 2. - 1., uFlip * (1. - a_p.y / uRes.y * 2.), 0., 1.); }`;
 const FS = `#version 300 es
-precision mediump float; in vec2 t; in vec4 c; uniform sampler2D T; out vec4 o;
-void main() { o = texture(T, t) * c; }`;
-const MAXQ = 4096, FL = 8; // quads per batch, floats per vertex: x y u v r g b a
+precision highp float; in vec2 t; in vec4 c; flat in float n; uniform sampler2D T; out vec4 o;
+// stage 8: pixel art asks for nearest sampling per quad (n = 1): the texel's center is sampled, so one batch holds both kinds
+void main() { vec2 sz = vec2(textureSize(T, 0)); vec2 uv = n > .5 ? (floor(t * sz) + .5) / sz : t; o = texture(T, uv) * c; }`;
+const MAXQ = 4096, FL = 9; // quads per batch, floats per vertex: x y u v nearest r g b a
 
 // every 2D draw onto any canvas bumps that canvas's version, so a texture made from it is re-sent only when it changed
 let HOOKED = false; const GDBG = /[?&]gpudbg\b/.test(typeof location !== 'undefined' ? location.search : ''), BIGUP = [];
@@ -37,13 +38,24 @@ export function makeGL2D(gl, view) {
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, MAXQ * 4 * FL * 4, gl.DYNAMIC_DRAW);
   const ib = gl.createBuffer(), idx = new Uint16Array(MAXQ * 6); for (let i = 0; i < MAXQ; i++) { const v = i * 4, o = i * 6; idx[o] = v; idx[o + 1] = v + 1; idx[o + 2] = v + 2; idx[o + 3] = v + 2; idx[o + 4] = v + 1; idx[o + 5] = v + 3; }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-  [['a_p', 2, 0], ['a_t', 2, 8], ['a_c', 4, 16]].forEach(([n, k, off]) => { const l = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, FL * 4, off); });
+  [['a_p', 2, 0], ['a_t', 3, 8], ['a_c', 4, 20]].forEach(([n, k, off]) => { const l = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, FL * 4, off); });
   gl.bindVertexArray(null);
   const smpL = gl.createSampler(), smpN = gl.createSampler(); for (const [s, f] of [[smpL, gl.LINEAR], [smpN, gl.NEAREST]]) { gl.samplerParameteri(s, gl.TEXTURE_MIN_FILTER, f); gl.samplerParameteri(s, gl.TEXTURE_MAG_FILTER, f); gl.samplerParameteri(s, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(s, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
   const V = new Float32Array(MAXQ * 4 * FL); let nq = 0, bTex = null, bSmp = null, bOp = null;
   // textures: one per source canvas or bitmap, re-sent when its version moves, let go when unused for a while
   const TX = new WeakMap(), LIVE = new Set(); let frame = 0, sent = 0, sentPx = 0;
-  const texOf = (src) => { let e = TX.get(src); const v = src.__v || 0; if (!e) { e = { t: gl.createTexture(), v: -1, w: 0, h: 0, last: 0, src: new WeakRef(src) }; TX.set(src, e); LIVE.add(e); }
+  // stage 7: small sprites (people, cars, props, tags, stamps) share 2048-square atlas pages, packed in shelves with a
+  // 2-pixel gap, so a street of them draws in a few batches instead of one per sprite; a changed sprite is re-sent into
+  // its own slot; a full page set starts over (its sprites are packed again as they are drawn)
+  const AP = 2048, PAD = 2, ATL = new WeakMap(), PAGES = []; let atlasGen = 0;
+  const newPage = () => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, AP, AP, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const p = { t, x: PAD, y: PAD, rowH: 0, gen: atlasGen }; PAGES.push(p); return p; };
+  const atlasOf = (src) => { let a = ATL.get(src); const v = src.__v || 0, w = src.width, h = src.height;
+    if (a && (a.a.gen !== atlasGen || a.a.w !== w || a.a.h !== h)) { ATL.delete(src); a = null; }
+    if (!a) { let p = PAGES[PAGES.length - 1]; if (!p || p.x + w + PAD > AP) { if (p) { p.x = PAD; p.y += p.rowH + PAD; p.rowH = 0; } } if (!p || p.y + h + PAD > AP) { if (PAGES.length >= 6) { flush(); PAGES.forEach((q) => gl.deleteTexture(q.t)); PAGES.length = 0; atlasGen++; } p = newPage(); }
+      a = { p, x: p.x, y: p.y, w, h, v: -1, gen: atlasGen, u: p.x / AP, v0: p.y / AP, sw: w / AP, sh: h / AP }; a.v = -1; a.vv = p.y / AP; p.x += w + PAD; if (h > p.rowH) p.rowH = h; ATL.set(src, { u: a.u, v: a.vv, sw: a.sw, sh: a.sh, a }); }
+    const A = ATL.get(src).a; if (A.v !== v) { flush(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.p.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, A.x, A.y, gl.RGBA, gl.UNSIGNED_BYTE, src); A.v = v; sent++; sentPx += w * h; } return A.p.t; };
+  const texOf = (src) => { if (src.width <= 256 && src.height <= 256 && src !== scratch) { const t = atlasOf(src); const A = ATL.get(src); if (A.a.gen === atlasGen) return t; }
+    let e = TX.get(src); const v = src.__v || 0; if (!e) { e = { t: gl.createTexture(), v: -1, w: 0, h: 0, last: 0, src: new WeakRef(src) }; TX.set(src, e); LIVE.add(e); }
     e.last = frame; if (e.v !== v || e.w !== src.width || e.h !== src.height) { flush(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       const d = src.__d, same = e.w === src.width && e.h === src.height && e.v >= 0; let px = src.width * src.height;
       if (same && d && d[0] > -1e8) { const x0 = Math.max(0, Math.floor(d[0])), y0 = Math.max(0, Math.floor(d[1])), x1 = Math.min(src.width, Math.ceil(d[2])), y1 = Math.min(src.height, Math.ceil(d[3])); px = Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
@@ -76,14 +88,18 @@ export function makeGL2D(gl, view) {
   ctx.scale = (x, y) => { const m = st.m; m[0] *= x; m[1] *= x; m[2] *= y; m[3] *= y; };
   ctx.rotate = (r) => { const c = Math.cos(r), s = Math.sin(r); ctx.transform(c, s, -s, c, 0, 0); };
   // a quad: four corners through the transform, texture corners, one premultiplied color
-  const quad = (tex, smp, op, x, y, w, h, u0, v0, u1, v1, r, g, b, a) => { if (bTex !== tex || bSmp !== smp || bOp !== op || nq >= MAXQ) { flush(); bTex = tex; bSmp = smp; bOp = op; }
+  const quad = (tex, smp, op, x, y, w, h, u0, v0, u1, v1, r, g, b, a) => { const nn = smp === smpN ? 1 : 0; smp = smpL; if (bTex !== tex || bSmp !== smp || bOp !== op || nq >= MAXQ) { flush(); bTex = tex; bSmp = smp; bOp = op; }
     const m = st.m, o = nq * 4 * FL, x1 = x + w, y1 = y + h; let k = o;
-    for (let i = 0; i < 4; i++) { const px = i & 1 ? x1 : x, py = i & 2 ? y1 : y; V[k++] = m[0] * px + m[2] * py + m[4]; V[k++] = m[1] * px + m[3] * py + m[5]; V[k++] = i & 1 ? u1 : u0; V[k++] = i & 2 ? v1 : v0; V[k++] = r * a; V[k++] = g * a; V[k++] = b * a; V[k++] = a; }
+    for (let i = 0; i < 4; i++) { const px = i & 1 ? x1 : x, py = i & 2 ? y1 : y; V[k++] = m[0] * px + m[2] * py + m[4]; V[k++] = m[1] * px + m[3] * py + m[5]; V[k++] = i & 1 ? u1 : u0; V[k++] = i & 2 ? v1 : v0; V[k++] = nn; V[k++] = r * a; V[k++] = g * a; V[k++] = b * a; V[k++] = a; }
     nq++; };
   let fallN = 0, scratchDirty = false, scratchOp = 'source-over', draws = 0, opMiss = 0;
   const opOK = () => { const op = st.globalCompositeOperation; if (BLEND[op]) return true; opMiss++; return false; };
   const copyClear = () => { if (st.globalCompositeOperation === 'copy') { flush(); bindTarget(); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } };
   ctx.drawImage = (img, a1, a2, a3, a4, a5, a6, a7, a8) => { if (!img || !img.width || !img.height) return; flushScratch(); opOK(); copyClear(); const tex = texOf(img), iw = img.width, ih = img.height, al = st.globalAlpha, smp = st.imageSmoothingEnabled ? smpL : smpN, op = BLEND[st.globalCompositeOperation] ? st.globalCompositeOperation : 'source-over';
+    const A = ATL.get(img); if (A) { const U = A.u, Vv = A.v, sw = A.sw, sh2 = A.sh; // an atlas slot: the source's own corners map into the page
+      if (a3 === undefined) quad(tex, smp, op, a1, a2, iw, ih, U, Vv, U + sw, Vv + sh2, 1, 1, 1, al);
+      else if (a5 === undefined) quad(tex, smp, op, a1, a2, a3, a4, U, Vv, U + sw, Vv + sh2, 1, 1, 1, al);
+      else quad(tex, smp, op, a5, a6, a7, a8, U + a1 / iw * sw, Vv + a2 / ih * sh2, U + (a1 + a3) / iw * sw, Vv + (a2 + a4) / ih * sh2, 1, 1, 1, al); return; }
     if (a3 === undefined) quad(tex, smp, op, a1, a2, iw, ih, 0, 0, 1, 1, 1, 1, 1, al);
     else if (a5 === undefined) quad(tex, smp, op, a1, a2, a3, a4, 0, 0, 1, 1, 1, 1, 1, al);
     else quad(tex, smp, op, a5, a6, a7, a8, a1 / iw, a2 / ih, (a1 + a3) / iw, (a2 + a4) / ih, 1, 1, 1, al); };

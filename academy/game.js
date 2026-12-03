@@ -806,7 +806,7 @@ function renderBody(now, pr0) { RNOW = now; LBLR.length = 0; frameStart(); sprit
   for (let i = 0; i < peds.length; i++) { const p = peds[i], q = iso(p.x, p.y); if (!vis(q[0], q[1])) continue; const it = p._it || (p._it = { d: 0, f: () => pedDraw(p) }); p._sx = q[0]; p._sy = q[1]; it.d = p.x + p.y; list.push(it); }
   function pedDraw(p) { const sx = p._sx, sy = p._sy, now = RNOW;
     if (p.bike) { bikeFast(ctx, sx, sy, p.dir || 0, now, !!p.moving, (x, y, o) => { const r = p._rider || (p._rider = { s: .72, shirt: p.shirt, skin: p.skin, hair: p.hair, pants: p.pants, ph: p.ph, glance: false, acc: p.acc }); r.face = o.face; r.back = o.back; r.moving = false; r.s = o.s; personFast(ctx, x, y, r, now, p._rk || (p._rk = 'bk' + p.ph + (p.shirt || '') + (p.skin || '') + (p.hair || '') + (p.pants || ''))); }); return; }
-    if (p.dog) { const side = p.face > 0 ? -1 : 1; dogFast(ctx, sx + side * 13, sy + 4, p.face || 1, !!p.moving, now); ctx.strokeStyle = 'rgba(30,30,30,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(sx + side * 4, sy - 14); ctx.quadraticCurveTo(sx + side * 9, sy - 2, sx + side * 13, sy - 4); ctx.stroke(); }
+    if (p.dog) { const side = p.face > 0 ? -1 : 1; dogFast(ctx, sx + side * 13, sy + 4, p.face || 1, !!p.moving, now); wShape('leash' + side, sx + side * 8.5, sy - 8, 7, 8, (g) => { g.strokeStyle = 'rgba(30,30,30,.7)'; g.lineWidth = .8; g.beginPath(); g.moveTo(side * -4.5, -6); g.quadraticCurveTo(side * .5, 6, side * 4.5, 4); g.stroke(); }); } /* GPU stage 6: the leash is a stamp */
     if (!p.ent) Object.defineProperty(p, 'ent', { value: p }); /* walkers push off and settle (weight) */ personFast(ctx, sx, sy, p, now, p.wave ? pedKey(p) + '|w' : pedKey(p)); if (p._howl > now && p.dog) speech(sx + (p.face > 0 ? -13 : 13), sy - 22, 'Awooo!'); if (p._cheerAt && now > p._cheerAt - 0 && now < p._cheerAt + 3800 && !CUT) speech(sx, sy - 56, p._cheerLine); }
   citizens.forEach((p) => { const q = iso(p.x, p.y); if (!vis(q[0], q[1])) return; p._sx = q[0]; p._sy = q[1]; const it = p._cit || (p._cit = { d: 0, f: () => { personFast(ctx, p._sx, p._sy, p, RNOW, p._ck || (p._ck = 'c' + p.ph + (p.shirt || '') + (p.skin || '') + (p.hair || '') + (p.kit ? JSON.stringify(p.kit) : ''))); bubble(p._sx, p._sy - 46, '?', '#f5b800', RNOW); } }); it.d = p.x + p.y; list.push(it); }); /* reused items, like the walkers */
   if (PUR && PUR.sus) { const c = PUR.sus, [sx, sy] = iso(c.x, c.y); if (vis(sx, sy)) list.push({ d: c.x + c.y, f: () => car(ctx, sx, sy, c.dir, c.color, false, now, NIGHT, 1) }); }
@@ -2600,9 +2600,9 @@ function trailDraw(now) {
   for (let i = 1; i < n; i += 2) {
     const a = p[i], b = p[i + 1], [x0, y0] = iso(a[0], a[1]), [x1, y1] = iso(b[0], b[1]);
     const al = (.28 + .6 * Math.pow((Math.sin(i * .55 - now / 170) + 1) / 2, 3)) * Math.min(1, (n - i) / 12 + .25);
-    ctx.setTransform(m0); ctx.translate(x0, y0); ctx.scale(1, .5); ctx.rotate(Math.atan2((y1 - y0) * 2, x1 - x0));
-    ctx.globalAlpha = a0 * al * .35; ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-6, -7); ctx.lineTo(3, 0); ctx.lineTo(-6, 7); ctx.stroke();
-    ctx.globalAlpha = a0 * al; ctx.strokeStyle = cs; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-6, -7); ctx.lineTo(3, 0); ctx.lineTo(-6, 7); ctx.stroke();
+    // GPU stage 6: a chevron is a stamp per heading (the route runs along the grid, so a handful), laid at its fade
+    const ang = Math.round(Math.atan2((y1 - y0) * 2, x1 - x0) / (Math.PI / 32)) * (Math.PI / 32); ctx.globalAlpha = a0 * al;
+    wShape('chev' + ang.toFixed(3) + cs, x0, y0, 10, 10, (g) => { g.scale(1, .5); g.rotate(ang); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = .35; g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.moveTo(-6, -7); g.lineTo(3, 0); g.lineTo(-6, 7); g.stroke(); g.globalAlpha = 1; g.strokeStyle = cs; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-6, -7); g.lineTo(3, 0); g.lineTo(-6, 7); g.stroke(); });
   }
   ctx.setTransform(m0); ctx.globalAlpha = a0;
 }
