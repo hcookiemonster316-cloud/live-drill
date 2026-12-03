@@ -179,7 +179,7 @@ export function installUnits(H) {
 
   // the moment a lead notices you (owner's report, 2026-12-02: it happened silently, and the quest could sit unseen):
   // once per unit, the lead reaches you by radio, the case goes in your notes and the guide points the way (game.js)
-  let T_NOTICE = Date.now() - 60000; function tick(force) { if (!force && Date.now() - (T_NOTICE || 0) < 90000) return; S.unitSeen = S.unitSeen || {}; for (const u in UNIT_REQ) { if (S.unitSeen[u] || has(u) || !noticed(u)) continue; S.unitSeen[u] = 1; const st = stage(u); if (st === 'noticed' && H.notice) { T_NOTICE = Date.now(); H.notice(u, qOf(u, 1)); return; } } } /* one lead at a time; the next one calls on a later tick */
+  let T_NOTICE = Date.now() - 60000; function tick(force) { if (!force && Date.now() - (T_NOTICE || 0) < 90000) return; S.unitSeen = S.unitSeen || {}; for (const u in UNIT_REQ) { if (S.unitSeen[u] || has(u) || !noticed(u)) continue; S.unitSeen[u] = 1; const st = stage(u); if (st === 'noticed' && H.notice) { if (H.notice(u, qOf(u, 1)) === false) { delete S.unitSeen[u]; return; } T_NOTICE = Date.now(); return; } } } /* one lead at a time; the next one calls on a later tick */
   // the quest the lead has waiting right now (the first, or the second once the first is closed), for "Show me"
   const openQuest = (u) => { const q1 = qOf(u, 1), q2 = qOf(u, 2); if (has(u)) return null; if (!H.sideClosed(q1)) return noticed(u) ? q1 : null; if (!H.sideClosed(q2)) return q2; return null; };
   // when a unit's second quest closes: an exceptional record means you're simply moved; otherwise the tryout is next

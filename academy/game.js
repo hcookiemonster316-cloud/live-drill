@@ -4412,7 +4412,7 @@ function unitPicker() {
 }
 // a lead notices you: they reach you on the radio by name and say where to meet, the case goes in your notes, and the
 // guide arrow points at them until you take their quest
-function unitNotice(u, q) { const U = UNITS.find((x) => x.id === u), lead = UNITX.lead(u), n = TEMP[lead] || { name: lead }; if (!U || !q) return;
+function unitNotice(u, q) { const U = UNITS.find((x) => x.id === u), lead = UNITX.lead(u), n = TEMP[lead] || { name: lead }; if (!U || !q) return; if (CUT || paused || !$('dlg').hidden || (call && call.accepted) || document.querySelector('.tCard, .brief, .cn, .introCine')) return false; /* the lead waits for a quiet moment: never over a conversation, a scene or a call */
   const where = q.giverAt + ', ' + DISTRICTS[q.d].name; S.unitGo = q.id; saveS();
   setTimeout(() => { radio(n.name, VAR.pick('unitNotice', ['Cadet, I\'ve been reading your file. Come find me at ' + where + '. I have something for you.', 'You\'re the one with the numbers I keep seeing. ' + where + ', when you\'re free. Ask for me.', 'I don\'t do this often. Meet me at ' + where + '. ' + U.name + ' wants a look at you.'])); toast(U.icon + ' ' + n.name + ' (' + U.name + ') noticed you. Meet them at ' + where + '.'); CASE.note(U.icon + ' ' + n.name + ' of ' + U.name + ' wants to meet you at ' + where + '.'); PREM.buzz('ok'); if (S.sound) music.sting('accept'); }, 1200); }
 function unitShow(u) { const q = UNITX.openQuest(u); if (!q) return; if (sideLive(q)) { S.track = q.id; S.unitGo = null; } else S.unitGo = q.id; saveS(); toast((UNITS.find((x) => x.id === u) || {}).icon + ' ' + (q.giverAt || '') + ', ' + DISTRICTS[q.d].name + '. Follow the arrow.'); }
