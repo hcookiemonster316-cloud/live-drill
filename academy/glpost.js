@@ -47,13 +47,14 @@ export function installGLPost() {
   // a cached gradient layer: uploaded the first time it's seen, then it stays on the GPU
   const layer = (unit, c) => { if (!c) { up(unit, T.blank); return; } let t = LAYER.get(c); if (!t) { t = T.mk(); LAYER.set(c, t); up(unit, t, c); } else up(unit, t); };
   return {
-    get ok() { return ok; }, canvas: cv,
+    get ok() { return ok; }, canvas: cv, get gl() { return gl; },
     // f: { src (the street canvas), lc, gc (night layers or null), tint [r,g,b,a] (0..1, a 0 = none), grade, bloom, gold,
     // goK, vig, vk, sat } -> the finished frame on this module's canvas, to be laid back over the street
-    run(f) { if (!ok) return null; const W0 = f.src.width, H0 = f.src.height; if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; } gl.viewport(0, 0, W0, H0);
-      up(0, T.W, f.src); if (f.lc) up(1, T.LC, f.lc); else up(1, T.blank); if (f.gc) up(2, T.GC, f.gc); else up(2, T.blank);
+    // f.tex: the GPU city renderer's own frame (gpu2d.js), already on the GPU, read in place of uploading f.src
+    run(f) { if (!ok) return null; const W0 = f.src.width, H0 = f.src.height; if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; } gl.useProgram(prog); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.viewport(0, 0, W0, H0);
+      if (f.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.tex); } else up(0, T.W, f.src); if (f.lcTex) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.lcTex); } else if (f.lc) up(1, T.LC, f.lc); else up(1, T.blank); if (f.gcTex) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, f.gcTex); } else if (f.gc) up(2, T.GC, f.gc); else up(2, T.blank);
       layer(3, f.grade); layer(4, f.bloom); layer(5, f.gold); layer(6, f.vig);
-      gl.uniform4fv(U.tint, f.tint || [1, 1, 1, 0]); gl.uniform1f(U.lcOn, f.lc ? 1 : 0); gl.uniform1f(U.gcOn, f.gc ? 1 : 0); gl.uniform1f(U.grOn, f.grade ? 1 : 0); gl.uniform1f(U.sat, f.sat || 0); gl.uniform1f(U.blOn, f.bloom ? 1 : 0); gl.uniform1f(U.goK, f.gold ? f.goK : 0); gl.uniform1f(U.vk, f.vig ? f.vk : 0);
+      gl.uniform4fv(U.tint, f.tint || [1, 1, 1, 0]); gl.uniform1f(U.lcOn, f.lc || f.lcTex ? 1 : 0); gl.uniform1f(U.gcOn, f.gc || f.gcTex ? 1 : 0); gl.uniform1f(U.grOn, f.grade ? 1 : 0); gl.uniform1f(U.sat, f.sat || 0); gl.uniform1f(U.blOn, f.bloom ? 1 : 0); gl.uniform1f(U.goK, f.gold ? f.goK : 0); gl.uniform1f(U.vk, f.vig ? f.vk : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return cv; }
   };
 }

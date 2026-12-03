@@ -162,6 +162,7 @@
   "game.js": [
    "tbudget",
    "tglpost",
+   "tgpucity",
    "tgradefuse",
    "tnightlayers",
    "tpass3",
@@ -171,7 +172,11 @@
    "tunitfind"
   ],
   "glpost.js": [
-   "tglpost"
+   "tglpost",
+   "tgpucity"
+  ],
+  "gpu2d.js": [
+   "tgpucity"
   ],
   "groups.js": [
    "t98"
