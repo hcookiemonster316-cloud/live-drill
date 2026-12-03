@@ -47,14 +47,22 @@ export function makeGL2D(gl, view) {
   // stage 7: small sprites (people, cars, props, tags, stamps) share 2048-square atlas pages, packed in shelves with a
   // 2-pixel gap, so a street of them draws in a few batches instead of one per sprite; a changed sprite is re-sent into
   // its own slot; a full page set starts over (its sprites are packed again as they are drawn)
-  const AP = 2048, PAD = 2, ATL = new WeakMap(), PAGES = []; let atlasGen = 0;
-  const newPage = () => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, AP, AP, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const p = { t, x: PAD, y: PAD, rowH: 0, gen: atlasGen }; PAGES.push(p); return p; };
-  const atlasOf = (src) => { let a = ATL.get(src); const v = src.__v || 0, w = src.width, h = src.height;
-    if (a && (a.a.gen !== atlasGen || a.a.w !== w || a.a.h !== h)) { ATL.delete(src); a = null; }
-    if (!a) { let p = PAGES[PAGES.length - 1]; if (!p || p.x + w + PAD > AP) { if (p) { p.x = PAD; p.y += p.rowH + PAD; p.rowH = 0; } } if (!p || p.y + h + PAD > AP) { if (PAGES.length >= 6) { flush(); PAGES.forEach((q) => gl.deleteTexture(q.t)); PAGES.length = 0; atlasGen++; } p = newPage(); }
-      a = { p, x: p.x, y: p.y, w, h, v: -1, gen: atlasGen, u: p.x / AP, v0: p.y / AP, sw: w / AP, sh: h / AP }; a.v = -1; a.vv = p.y / AP; p.x += w + PAD; if (h > p.rowH) p.rowH = h; ATL.set(src, { u: a.u, v: a.vv, sw: a.sw, sh: a.sh, a }); }
+  // stage 9 (owner's call, 2026-12-03): buildings get sheets too: a second set of 4096-square pages for sprites up to 1024
+  // on a side, where the chip allows 4096 textures and the device has 4 GB or more (a sheet costs 64 MB of graphics
+  // memory; on smaller devices buildings keep a texture each). If the street's buildings don't fit (the pages keep
+  // filling and starting over), building sheets switch off for the session rather than re-sending every frame.
+  const PAD = 2, ATL = new WeakMap(); const MAXT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0, MEM = (typeof navigator !== 'undefined' && navigator.deviceMemory) || 8;
+  const packer = (AP, max, lim) => ({ AP, max, lim, PAGES: [], gen: 0, resets: [], off: false });
+  const SMALL = packer(2048, 6, 256), BIG = packer(4096, 3, 1024); if (MAXT < 4096 || MEM < 4) BIG.off = true;
+  const newPage = (K) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, K.AP, K.AP, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const p = { t, x: PAD, y: PAD, rowH: 0 }; K.PAGES.push(p); return p; };
+  const atlasOf = (src, K) => { const AP = K.AP; let a = ATL.get(src); const v = src.__v || 0, w = src.width, h = src.height;
+    if (a && (a.K !== K || a.a.gen !== K.gen || a.a.w !== w || a.a.h !== h)) { ATL.delete(src); a = null; }
+    if (!a) { let p = K.PAGES[K.PAGES.length - 1]; if (!p || p.x + w + PAD > AP) { if (p) { p.x = PAD; p.y += p.rowH + PAD; p.rowH = 0; } }
+      if (!p || p.y + h + PAD > AP) { if (K.PAGES.length >= K.max) { flush(); K.PAGES.forEach((q) => gl.deleteTexture(q.t)); K.PAGES.length = 0; K.gen++; K.resets.push(frame); while (K.resets.length && frame - K.resets[0] > 300) K.resets.shift(); if (K.resets.length > 3) { K.off = true; return null; } } p = newPage(K); }
+      a = { p, x: p.x, y: p.y, w, h, v: -1, gen: K.gen }; p.x += w + PAD; if (h > p.rowH) p.rowH = h; ATL.set(src, { u: a.x / AP, v: a.y / AP, sw: w / AP, sh: h / AP, a, K }); }
     const A = ATL.get(src).a; if (A.v !== v) { flush(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.p.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, A.x, A.y, gl.RGBA, gl.UNSIGNED_BYTE, src); A.v = v; sent++; sentPx += w * h; } return A.p.t; };
-  const texOf = (src) => { if (src.width <= 256 && src.height <= 256 && src !== scratch) { const t = atlasOf(src); const A = ATL.get(src); if (A.a.gen === atlasGen) return t; }
+  const texOf = (src) => { if (src !== scratch) { const w = src.width, h = src.height, K = !BIG.off && w <= BIG.lim && h <= BIG.lim ? BIG : w <= SMALL.lim && h <= SMALL.lim ? SMALL : null; /* with big sheets on, everything shares them (one or two textures for the whole street) */
+      if (K && !K.off) { const t = atlasOf(src, K); if (t) return t; ATL.delete(src); } else ATL.delete(src); }
     let e = TX.get(src); const v = src.__v || 0; if (!e) { e = { t: gl.createTexture(), v: -1, w: 0, h: 0, last: 0, src: new WeakRef(src) }; TX.set(src, e); LIVE.add(e); }
     e.last = frame; if (e.v !== v || e.w !== src.width || e.h !== src.height) { flush(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       const d = src.__d, same = e.w === src.width && e.h === src.height && e.v >= 0; let px = src.width * src.height;
@@ -150,6 +158,6 @@ export function makeGL2D(gl, view) {
     end() { flushScratch(); flush(); toScreen = false; },
     // an offscreen layer (the dark, the glows) is finished: its texture, for the fused pass
     done() { flushScratch(); flush(); return fboTex; },
-    get stats() { return { fallN, draws, sent, sentPx, opMiss, tex: LIVE.size, areas: FAREA.slice(), big: BIGUP.slice() }; },
+    get stats() { return { fallN, draws, sent, sentPx, opMiss, tex: LIVE.size, areas: FAREA.slice(), big: BIGUP.slice(), sheets: { small: SMALL.PAGES.length + '/' + SMALL.gen + (SMALL.off ? ' off' : ''), big: BIG.PAGES.length + '/' + BIG.gen + (BIG.off ? ' off' : '') } }; },
   };
 }
