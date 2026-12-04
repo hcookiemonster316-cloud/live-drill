@@ -4,7 +4,7 @@
 // into your career journal, which is also searchable in the case file.
 const HHMM = (h) => { const m = Math.round((h % 1) * 60), hh = Math.floor(h) % 24; return String(hh).padStart(2, '0') + String(m === 60 ? 59 : m).padStart(2, '0'); };
 // how much each kind of entry matters when picking the line that sums up the shift
-const WEIGHT = { court: 9, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1 };
+const WEIGHT = { court: 9, echo: 8.5, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1 };
 const WAYS = { talk: 'talked it through', observe: 'watched first', enforce: 'went by the book on enforcement' };
 
 export function installWatch(H) {
@@ -36,7 +36,7 @@ export function installWatch(H) {
     const J0 = J(), c = (S.court && S.court.hist) || [], n = (v) => c.filter((h) => h.v === v).length, reps = Object.values(S.reps || {}), parties = new Set(Object.keys(S.bparty || {}).concat(Object.keys(S.bturn || {}))).size; /* a block counts once whether it took the plywood down, threw you a party, or both */
     const tile = (big, small) => '<div class="wkT"><b>' + big + '</b><small>' + small + '</small></div>';
     const tiles = '<div class="wkTiles">' + tile(J0.length, J0.length === 1 ? 'shift logged' : 'shifts logged') + tile(n('held') + '<i>·</i>' + n('plea') + '<i>·</i>' + n('lost'), 'held · plea · lost in court') + tile(parties, parties === 1 ? 'block turned around' : 'blocks turned around') + (reps.some((r) => r.done) ? tile(reps.filter((r) => r.done === 'good').length + ' of ' + reps.filter((r) => r.done).length, 'regulars who turned it around') : reps.length ? tile(reps.length, reps.length === 1 ? 'regular you know' : 'regulars you know') : tile('—', 'no regulars yet')) + '</div>';
-    const pts = (T.partners || []).map((p) => '<div class="wkP ' + p.st + '"><b>' + esc(p.name) + '</b><u><s style="--w:' + p.t + '%"></s></u><small>' + esc(p.word) + '</small></div>').join('');
+    const pts = (T.partners || []).map((p) => '<div class="wkP ' + p.st + '"><b>' + esc(p.name) + '</b><u><s style="--w:' + p.t + '%"></s></u><small>' + esc(p.word) + (p.arc ? ' \u00b7 ' + esc(p.arc) : '') + '</small></div>').join('');
     const best = J0.length ? J0.reduce((a, e) => ('DCBAS'.indexOf(e.grade) > 'DCBAS'.indexOf(a.grade) ? e : a), J0[0]) : null;
     const rows = J0.slice().reverse().map((e, i) => '<details class="wkS"' + (i === 0 ? ' open' : '') + '><summary><span class="wkG g' + esc(e.grade) + '">' + esc(e.grade) + '</span><b>Shift ' + (e.sh + 1) + ' · ' + esc(e.shift) + '</b><small>' + esc(e.district) + (e === best && J0.length > 2 ? ' · your best shift' : '') + '</small><em>' + esc(e.why) + '</em></summary>' + (e.lines.length ? '<ol>' + e.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ol>' : '<p>No calls logged.</p>') + '</details>').join('');
     // the moments worth remembering: each shift's line that summed it up, leaving out the quiet ones

@@ -249,7 +249,7 @@ export function installConduct(H) {
     if (R.arrested) { out.arrested = true; out.lines.push(['iacroft', 'Stand up and turn around, please. You have the right to remain silent.']); }
     else if (R.fired) { out.fired = true; out.lines.push(['iacroft', 'Your employment is terminated, effective now. Leave your badge and your ID on the desk.']); }
     else {
-      bump(R.standing || 0); const bits = [R.name + '.'];
+      bump(R.standing || 0); const bits = [R.name + '.']; k.mend = { need: 2 + step, done: 0, sh: shiftNo(), what: R.name, owned: owned === true }; /* the way back (PLAN100 item 28): clean shifts in a row sign the notice off */
       if (R.confiscate) { const slot = ['carry', 'belt', 'boots', 'cover', 'uniform'].find((s) => (S.gear || {})[s]); if (slot) { const id = S.gear[slot]; delete S.gear[slot]; if (S.items) delete S.items[id]; bits.push('Your ' + H.itemName(id) + ' is taken back.'); } }
       if (R.rankDrop && H.rankDrop) { const r = H.rankDrop(R.rankDrop); if (r) bits.push('You drop to ' + r + '.'); } /* a minor offense costs ranks, not a tier (L10) */
       if (R.demote) { const dropped = H.demote(); if (dropped) bits.push('You\'re demoted to ' + dropped + '.'); }
@@ -282,12 +282,18 @@ export function installConduct(H) {
   function reload() { let ck = null; try { ck = JSON.parse(localStorage.getItem(CKPT) || 'null'); } catch (e) {} if (!ck) return newCadet(); H.writeSave(keepLearning(ck)); location.reload(); }
   function newCadet() { const fresh = keepLearning({}); fresh.past = S.past || []; fresh.tale = ''; /* starting over rolls a story (tale.js) */ try { localStorage.removeItem(CKPT); } catch (e) {} H.writeSave(fresh); location.reload(); }
   // end of a shift: debuffs count down, and a clean shift with no new wrongs earns standing back slowly
-  function endWatch() { const k = C(); k.debuffs.forEach((d) => { d.left = (d.left || 1) - 1; }); const wrong = k.pending.some((p) => p.sh === shiftNo()); if (!wrong) bump(2); H.saveS(); return wrong; }
+  // the way back (PLAN100 item 28): after a discipline short of firing, Castillo puts you on notice for a few clean
+  // shifts in a row (more for a worse step). Finish them and she signs it off: a real standing bonus on top of the slow
+  // trickle, and the file says so. A new wrong starts the count over. It never pays back the wrong itself (the
+  // reprimand stays in the file); it pays for the clean shifts after it.
+  function endWatch() { const k = C(); k.debuffs.forEach((d) => { d.left = (d.left || 1) - 1; }); const wrong = k.pending.some((p) => p.sh === shiftNo()); if (!wrong) bump(2);
+    const m = k.mend; if (m && m.sh !== shiftNo()) { if (wrong) m.done = 0; else if (++m.done >= m.need) { k.mend = null; bump(6); k.file.push({ id: 'mend', kind: 'record', sev: 0, what: 'Notice signed off after ' + m.need + ' clean shifts in a row.', owned: true, ans: 'owned', out: 'Back in good standing', sh: shiftNo(), when: Date.now() }); if (H.mended) setTimeout(() => H.mended(m), 1200); } }
+    H.saveS(); return wrong; }
   // the file, as the journal shows it
   function fileHtml() {
     const k = C(), d = k.debuffs.filter((x) => x.left > 0);
     return '<div class="cdFile"><div class="cdTop"><b>Standing</b><i class="rchBar"><i style="width:' + k.standing + '%"></i></i><span>' + k.standing + ' / 100</span></div>' +
-      (d.length ? '<p class="cdDeb">' + d.map((x) => esc(x.why) + ' (' + x.left + ' shift' + (x.left > 1 ? 's' : '') + ' left)').join(' · ') + '</p>' : '') +
+      (k.mend ? '<p class="cdDeb">On notice: ' + k.mend.done + ' of ' + k.mend.need + ' clean shifts in a row to get back in good standing.</p>' : '') + (d.length ? '<p class="cdDeb">' + d.map((x) => esc(x.why) + ' (' + x.left + ' shift' + (x.left > 1 ? 's' : '') + ' left)').join(' · ') + '</p>' : '') +
       (k.file.length ? '<ul>' + k.file.slice(-6).reverse().map((f) => '<li><b>' + esc(f.out) + '</b> ' + esc(f.what) + (f.ans === 'silent' ? ' You stayed silent.' : f.owned ? ' You owned it.' : ' You denied it.') + '</li>').join('') + '</ul>' : '<p>Your file is clean.</p>') +
       ((S.past || []).length ? '<p class="cdPast">Careers before this one: ' + S.past.map((x) => esc(x.cs) + ' (' + (x.kind === 'arrested' ? 'arrested' : 'fired') + ')').join(', ') + '</p>' : '') + '</div>';
   }

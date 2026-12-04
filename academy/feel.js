@@ -21,6 +21,16 @@ export function installFeel(H) {
   };
   // tabs anywhere in the interface get a soft click
   document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-j], [data-cd], [data-lc], .lkTabs button, .seg button'); if (t) UI.tab(); }, true);
+  // every press answers back (PLAN100 item 1, owner's call 2026-11-27: "every action answers back right away, in picture,
+  // sound and a buzz, scaled to how much it matters"). Any button that didn't make a sound of its own within a few
+  // milliseconds gets one sized to what it does: closing and going back are light, ordinary choices a click, and
+  // committing (accept, arrest, submit, confirm) a two-note answer and a firmer buzz. The press itself shows on the
+  // button at once (a quick dip), sound or not. Loop: every step of it; reads the sound cap's clock, feeds the buzz.
+  const HEAVY = /^(#?mDone|stGo)$|accept|commit|confirm|submit|arrest|take (the|this) call|sign|file|start/i, LIGHT = /close|back|skip|cancel|later|not now|^x$|ghost|^mClose$/i;
+  const weight = (b) => { const id = b.id || '', c = typeof b.className === 'string' ? b.className : '', t = (b.textContent || '').trim().slice(0, 40); if (LIGHT.test(id) || LIGHT.test(c) || LIGHT.test(t)) return 1; if (HEAVY.test(id) || /primary|go\b/.test(c) || HEAVY.test(t)) return 3; return 2; };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button, [role="button"], .ackChip'); if (!b || b.disabled) return; const w = weight(b), t0 = performance.now();
+    b.classList.remove('ackP'); void b.offsetWidth; b.classList.add('ackP'); setTimeout(() => b.classList.remove('ackP'), 200);
+    setTimeout(() => { if ((globalThis.__sfxAt || 0) >= t0) return; if (w === 1) UI.close(); else if (w === 2) UI.tab(); else { H.beep(784, .05, 'triangle', .022); H.beep(1175, .08, 'triangle', .018, .05); } if (w > 1 && H.buzz) H.buzz(w === 3 ? 'ok' : 'tap'); }, 35); }, true);
   // footsteps
   let stepT = 0, lastFace = 0;
   const SURF = { 1: [900, 1.2, .05, .07], 2: [1300, 1.4, .045, .06], 3: [480, .8, .05, .09], 4: [1500, 1.6, .045, .06], 5: [950, 1.2, .05, .07], 9: [2400, .7, .05, .11], 10: [2800, .6, .06, .1], 11: [1100, 1, .05, .08] };
@@ -49,18 +59,20 @@ export function installFeel(H) {
     const nx = rankNext(xp); if (b._nx !== (nx && nx[0])) { b._nx = nx && nx[0]; b.title = nx ? (nx[0] - xp) + ' RP to ' + nx[1] : 'Top rank'; } }
   // ---------- rewards that travel: RP bursts from where you earned it and flies into the counter ----------
   let holdTo = 0, flyN = 0;
-  function fly(xp, x, y) {
-    const el = H.$('hRank'); if (!el || S.cfg.motion === false || RM.matches || !el.offsetParent || document.hidden || flyN > 40) return;
+  // to: the meter it fills (the rank line by default; PLAN100 item 25 sends partner trust to the partner's pips and
+  // mastery to the facts meter); kind tints the motes
+  function fly(xp, x, y, to, kind) {
+    const el = H.$(to || 'hRank'); if (!el || S.cfg.motion === false || RM.matches || !el.offsetParent || document.hidden || flyN > 40) return;
     const r = el.getBoundingClientRect(), tx = r.left + Math.min(r.width * .55, 120), ty = r.top + r.height / 2, n = Math.max(3, Math.min(12, Math.round(Math.sqrt(xp) / 1.4)));
     x = Math.max(20, Math.min(innerWidth - 20, x)); y = Math.max(60, Math.min(innerHeight - 60, y));
     const now = performance.now(); let first = 1e9;
-    for (let k = 0; k < n; k++) { const m = document.createElement('i'); m.className = 'mote'; document.body.appendChild(m); flyN++;
+    for (let k = 0; k < n; k++) { const m = document.createElement('i'); m.className = 'mote' + (kind ? ' ' + kind : ''); document.body.appendChild(m); flyN++;
       const ang = -Math.PI / 2 + (k / (n - 1 || 1) - .5) * 2.6 + (Math.random() - .5) * .4, rad = 26 + Math.random() * 26, bx = x + Math.cos(ang) * rad, by = y + Math.sin(ang) * rad, delay = 40 + k * 38, dur = 560 + Math.random() * 140;
       first = Math.min(first, delay + dur);
       const an = m.animate([{ transform: 'translate(' + x + 'px,' + y + 'px) scale(.3)', opacity: 0 }, { transform: 'translate(' + bx + 'px,' + by + 'px) scale(1.15)', opacity: 1, offset: .22, easing: 'cubic-bezier(.55,0,.8,.2)' }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.55)', opacity: .95 }],
         { duration: dur, delay, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'backwards' });
       an.onfinish = () => { m.remove(); flyN--; H.beep(1250 + k * 85, .03, 'triangle', .011); if (k === n - 1) { el.classList.remove('land'); requestAnimationFrame(() => el.classList.add('land')); if (H.buzz) H.buzz('tap'); } }; }
-    holdTo = now + first; // the counter waits for the first mote to land
+    if (!to || to === 'hRank') holdTo = now + first; // the counter waits for the first mote to land
   }
   // ---------- numbers that count up ----------
   const disp = { xp: null, cash: null, t: 0 }; let raf = 0, holdT = 0;

@@ -9,7 +9,8 @@
    "topus"
   ],
   "builds.js": [
-   "tbuilds"
+   "tbuilds",
+   "tfitcall"
   ],
   "cadet.js": [
    "tcadet",
@@ -55,9 +56,6 @@
    "t70",
    "tshare"
   ],
-  "citylog.js": [
-   "tlate"
-  ],
   "citysound.js": [
    "tsound"
   ],
@@ -72,6 +70,7 @@
   "conduct.js": [
    "tconduct",
    "tinvest",
+   "tmend",
    "toffm",
    "treplay"
   ],
@@ -104,7 +103,6 @@
    "tvoiceladder"
   ],
   "dispatchseat.js": [
-   "tlate",
    "ttrafficdir"
   ],
   "drills.js": [
@@ -240,6 +238,7 @@
    "tcons",
    "tcourt",
    "tfallout",
+   "tfallwhy",
    "tphotos",
    "trecon",
    "treps",
@@ -277,6 +276,7 @@
   ],
   "partners.js": [
    "tpart",
+   "tpartend",
    "tptn",
    "trecord",
    "twatch"
@@ -299,14 +299,8 @@
   "perimeter.js": [
    "tfoot"
   ],
-  "persona.js": [
-   "tlooks"
-  ],
   "photos.js": [
    "tphotos"
-  ],
-  "pixelfolk.js": [
-   "tlooks"
   ],
   "pixelsign.js": [
    "tsign"
@@ -331,8 +325,10 @@
    "treportfill"
   ],
   "rarefinds.js": [
-   "tlate",
    "trare"
+  ],
+  "reach.js": [
+   "tlate"
   ],
   "record.js": [
    "trecord"
@@ -350,7 +346,6 @@
    "tpass3"
   ],
   "rumors.js": [
-   "tlate",
    "trumors",
    "tsource",
    "tweb"
@@ -376,7 +371,6 @@
    "tsergeant"
   ],
   "shared.js": [
-   "tlate",
    "tnotes"
   ],
   "shiftarc.js": [
@@ -395,7 +389,6 @@
   ],
   "squadroom.js": [
    "tcasereview",
-   "tlate",
    "tnotes",
    "tsquadwall"
   ],
@@ -459,6 +452,7 @@
    "tarc",
    "tcons",
    "tcourt",
+   "tfitcall",
    "tinvest",
    "tlastfact",
    "tpart",
@@ -471,9 +465,6 @@
   "vdir.js": [
    "tbalance"
   ],
-  "vignettes.js": [
-   "tlate"
-  ],
   "vodata.js": [
    "t91",
    "tthink",
@@ -484,6 +475,7 @@
    "ttalkvoice"
   ],
   "watchlog.js": [
+   "tfallwhy",
    "trecord",
    "twatch"
   ],

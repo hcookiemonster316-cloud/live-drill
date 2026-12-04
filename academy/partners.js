@@ -54,6 +54,41 @@ export function installPartners(H) {
           : { title: 'She reads one', text: 'She folds one letter into her pocket and reads the other. Walking out, she drops the folded one in the trash, then goes back and takes it out again.', art: 'castillo' } })
     ]
   };
+  // where it ends up (PLAN100 item 31): a fourth scene, a few rides after the turn, decided by two things you did: the
+  // choice you helped them make, and how you've treated them on calls since (their trust, partners' "stance"). Each
+  // partner wants something (Walsh: to make his worst night worth something; Park: to stop being the rookie who
+  // breaks things; Castillo: to put Marco down without letting go of him), and the ending says whether they got it.
+  const END = {
+    walsh: {
+      talk: { good: { lines: (w) => [[w, 'Kid from my Thursday class called off a pursuit last night. Two blocks early. Everybody went home.'], [w, 'His sergeant called me. Said the kid quoted me on the radio. "End it when it gets dangerous."'], [w, 'You pushed me into that room. I don\'t say thank you much, so that\'s what this is.']],
+          say: ['"You did the hard part. I just drove."', '"Guess you\'re teaching now."'], reply: [['Don\'t get soft on me. ...But yeah. I\'m teaching now.'], ['Every spring. They asked. I said yes before they finished asking.']], twist: { title: 'Walsh, every spring', text: 'The academy puts him on the schedule for every class. He asks them to list your call sign as his assistant. You never asked. He never mentions it.' } },
+        short: { lines: (w) => [[w, 'Thursday talks went fine. They\'re doing it every class now.'], [w, 'I\'m riding with Navarro starting next week. Nothing personal.'], ['narr', 'He says it looking out the window. It\'s a little personal.']],
+          say: ['"I get it."', '"Did I do something?"'], reply: [['Yeah. Good.'], ['You did fine on the stuff that\'s easy. The calls where it mattered, you didn\'t listen.']], twist: { title: 'Walsh moves on', text: 'He tells his story every spring now, and it saves somebody. You helped start it. You\'re just not in it anymore.' } } },
+      quiet: { good: { lines: (w) => [[w, 'Two years from now I\'m done. Fishing. A boat I can\'t afford.'], [w, 'Every year on that date I stop at the corner. Next year, you drive.'], ['narr', 'It isn\'t a question.']],
+          say: ['"I\'ll drive."', '"I\'ll bring the coffee."'], reply: [['Good. Don\'t talk the whole way. Just drive.'], ['Black. Don\'t get the big one. I\'ll be there an hour.']], twist: { title: 'Next year, you drive', text: 'He never told the cadets. He told you. He writes the date in your notebook himself, in pen, and underlines it twice.' } },
+        short: { lines: (w) => [[w, 'I put in for days. Quieter.'], [w, 'You\'ve got the job down. You don\'t need an old man telling war stories.'], ['narr', 'He doesn\'t look at you when he says it.']],
+          say: ['"I\'d still listen."', '"Enjoy days, Walsh."'], reply: [['Would you? You didn\'t on the calls.'], ['Yeah. You too, kid.']], twist: { title: 'Walsh keeps it to himself', text: 'He keeps his story and his corner and his coffee. Twenty years of it. Nobody hears it but him.' } } } },
+    park: {
+      report: { good: { lines: (p) => [[p, 'First solo shift Monday. Castillo signed off.'], [p, 'I wrote on my hand: "Tell her first." That\'s from you. Don\'t laugh.'], [p, 'If I scratch it, she\'ll know before the paint dries.']],
+          say: ['"You\'re going to be good at this."', '"Back into the space, Park."'], reply: [['I\'m going to be okay at this. Okay is a big step for me.'], ['Turned all the way around. Like a professional.']], twist: { title: 'Park goes solo', text: 'His first solo report lands on Castillo\'s desk with a sticky note: "Nothing happened. Reporting that too." She keeps it.' } },
+        short: { lines: (p) => [[p, 'I passed probation.'], [p, 'I asked Castillo for a different training officer for the last part. She said fine.'], [p, 'I did the right thing with the bumper. You just made me feel stupid the whole time after.']],
+          say: ['"That\'s fair."', '"Congratulations, Park."'], reply: [['...Yeah. Thanks for saying it.'], ['Thanks. Really.']], twist: { title: 'Park passes, somewhere else', text: 'He made the right call on the bumper and he made it through. He tells it as a story about Castillo now. You\'re not in it.' } } },
+      cover: { good: { lines: (p) => [[p, 'I\'m not mad anymore. About the bumper.'], [p, 'You were looking out for me. Wrong way. But you were.'], [p, 'Next time something happens, I\'m telling her. Even if it\'s you.']],
+          say: ['"Good. Tell her. Even if it\'s me."', '"I should have told you to report it."'], reply: [['Deal. Wow. Okay. Deal.'], ['Yeah. You should have. I should have too. We\'re both learning.']], twist: { title: 'Park, square with it', text: 'He goes to Castillo on his own a month later about a parking ticket nobody would have found. She looks at him a long time, then signs it. "Better."' } },
+        short: { lines: (p) => [[p, 'They\'re moving me to nights.'], [p, 'The reprimand\'s in my file for two years. I keep thinking about how it\'d be if I\'d just written it up.']],
+          say: ['"I\'m sorry, Park."', '"It was your call."'], reply: [['Yeah. Me too.'], ['It was. You helped me make the wrong one.']], twist: { title: 'Park, on nights', text: 'The written reprimand follows him for two years. A dent the shop would have fixed in an hour.' } } } },
+    castillo: {
+      both: { good: { lines: (c) => [[c, 'Safety brief Monday. I\'m doing seat belts.'], [c, 'I\'m going to say his name. Marco. In front of all of them.'], [c, 'I want you up front. If I lose it, you finish the slide.']],
+          say: ['"I\'ll be up front."', '"You won\'t lose it."'], reply: [['Good. Slide eleven. It\'s just the numbers.'], ['I might. That\'s all right. That\'s the point.']], twist: { title: 'Marco\'s brief', text: 'She gets through slide eleven. The room is quiet for a long time. Three cadets buckle their belts in the parking lot that night before they start the car.' } },
+        short: { lines: (c) => [[c, 'Thank you for Thursday.'], [c, 'I\'ve put you on someone else\'s squad for next month. It\'s nothing to do with that. It\'s your calls.']],
+          say: ['"Understood, Sergeant."', '"Can I fix it?"'], reply: [['Good.'], ['Do the calls right for a month. Then ask me again.']], twist: { title: 'Castillo, on her own', text: 'She read both letters and slept that night. She just doesn\'t talk about it with you.' } } },
+      sleep: { good: { lines: (c) => [['narr', 'Castillo takes the folded letter out of her pocket at a red light.'], [c, 'This is the one I didn\'t read. Keep him in.'], [c, 'I don\'t need it anymore. You hold onto it. I\'ll know where it is.']],
+          say: ['[Take it.]', '"You sure?"'], reply: [['Thank you.'], ['No. That\'s why you\'re holding it.']], twist: { title: 'The other letter', text: 'It goes in your locker, still folded. She never asks for it back. Some days she taps the locker on her way past.' } },
+        short: { lines: (c) => [[c, 'Still carrying it.'], ['narr', 'She means the letter. That\'s all she says about it, and she rides alone for a while after that.']],
+          say: ['"If you want to talk..."', '[Say nothing.]'], reply: [['I don\'t.'], ['...']], twist: { title: 'Still in her pocket', text: 'The letter stays folded. The man stays in. Castillo works doubles for a month and nobody asks why.' } } } }
+  };
+  function endScene(k, id) { const s = st(k), E = END[k] && s.out && END[k][s.out]; if (!E) return null; const tier = stance(k) === 'short' ? 'short' : 'good', e = E[tier]; s.end = tier;
+    return { lines: e.lines(id).concat([['choice', e.say.map((t, i) => ({ t, reply: [[id, e.reply[i][0]]] })), 'How do you answer?']]), twist: () => Object.assign({ art: k, kicker: 'WHERE IT ENDS UP' }, e.twist) }; }
   // how they open a shift once their story has turned
   const AFTER = {
     walsh: { talk: ['Thursday went okay. One kid asked if I\'d do it different. I said yes.', 'I told your class to end it when it gets dangerous. Now I have to listen to myself.'],
@@ -64,20 +99,20 @@ export function installPartners(H) {
       sleep: ['Still got that letter in my pocket. Don\'t ask.', 'You did good last week. I don\'t say that much.'] }
   };
   // shifts together needed before each scene
-  const NEED = [1, 3, 5];
+  const NEED = [1, 3, 5, 9]; /* the fourth: where it ends up (PLAN100 item 31) */
   let pending = null, shiftNo = 0;
   function onShift(k) { shiftNo++; Object.keys(S.pmem || {}).forEach((pk) => { const m = S.pmem[pk]; if (m.away > 0 && --m.away === 0) { m.t = Math.max(m.t, 45); m.back = 1; } }); /* a partner who asked out comes back after two shifts, willing to start over */ const pk = S.pcase.park; if (pk && pk.bench > 0) pk.bench--; if (k && CASES[k]) { st(k).rides++; } H.saveS(); }
   // a call cleared with a partner aboard: their next scene, if it's time, plays once the street is free
   function afterCall() {
     const p = H.partner(); if (!p || !CASES[p.k]) return; const s = st(p.k);
-    if (s.stage >= 3 || s.rides < NEED[s.stage] || s.last === shiftNo) return;
+    if (s.stage >= 4 || s.rides < NEED[s.stage] || s.last === shiftNo) return;
     pending = { k: p.k, id: p.id, at: performance.now() + 2500 };
   }
   function tick() {
     if (!pending || performance.now() < pending.at || !H.free()) return;
-    const { k, id } = pending, s = st(k); pending = null; if (s.stage >= 3) return;
-    const sc = CASES[k][s.stage](id); s.last = shiftNo; H.saveS();
-    const fin = () => { s.stage++; H.saveS(); if (sc.twist) setTimeout(() => H.twist(sc.twist()), 400); }, talk = (n) => { const rest = sc.lines.slice(n || 0); if (rest.length) H.dialogue(rest, fin, { kicker: k === 'castillo' ? 'SGT. CASTILLO' : k === 'walsh' ? 'BERNIE WALSH' : 'THEO PARK' }); else fin(); };
+    const { k, id } = pending, s = st(k); pending = null; if (s.stage >= 4) return;
+    const sc = s.stage === 3 ? endScene(k, id) : CASES[k][s.stage](id); if (!sc) return; if (H.motif) H.motif(k); /* their theme opens each of their scenes (PLAN100 item 75) */ s.last = shiftNo; H.saveS();
+    const fin = () => { s.stage++; H.saveS(); if (sc.twist) setTimeout(() => { H.twist(sc.twist()); if (s.stage >= 4 && H.motif) setTimeout(() => H.motif(k, s.end), 900); }, 400); }, talk = (n) => { const rest = sc.lines.slice(n || 0); if (rest.length) H.dialogue(rest, fin, { kicker: k === 'castillo' ? 'SGT. CASTILLO' : k === 'walsh' ? 'BERNIE WALSH' : 'THEO PARK' }); else fin(); };
     if (H.rideScene) H.rideScene({ who: id, key: 'ride:' + k + s.stage, lines: sc.lines }, talk); else talk(0); // it opens in the cruiser (rec 174)
   }
   // a shift's opening line for a partner whose story has turned (null: use their usual lines)
@@ -130,5 +165,7 @@ export function installPartners(H) {
   function endWatch(k) { const m = k && S.pmem && S.pmem[k]; if (!m || m.away > 0 || m.t >= 25) return null; m.away = 2; H.saveS(); return { name: NAME[k] || 'Your partner', said: LEAVE[k] || 'I asked for a different partner.' }; }
   function backLine(k) { const m = S.pmem && S.pmem[k]; if (!m || !m.back) return null; m.back = 0; H.saveS(); return BACK[k] || null; }
   const stance = (k) => { const t = trust(k); return t >= 70 ? 'good' : t < 40 ? 'short' : 'even'; };
-  return { remember, street, endWatch, backLine, bringUp, trust, stance, get last() { return last; }, onShift, afterCall, tick, startLine, benched, CASES, get state() { return S.pcase; }, get pending() { return pending; } };
+  // how far each partner's story has come, for the career board: 0-4 scenes, and how it ended
+  const arc = (k) => { const s = S.pcase[k] || {}; return { stage: s.stage || 0, of: 4, out: s.out || null, end: s.end || null }; };
+  return { arc, END, remember, street, endWatch, backLine, bringUp, trust, stance, get last() { return last; }, onShift, afterCall, tick, startLine, benched, CASES, get state() { return S.pcase; }, get pending() { return pending; } };
 }

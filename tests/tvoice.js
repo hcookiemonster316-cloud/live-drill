@@ -28,5 +28,11 @@ const chk = (who, t, max, loud) => { n++; per[who] = (per[who] || 0) + 1; const 
   for (const s of t.replace(/^\([^)]*\)\s*/, '').split(/(?<=[.?])\s+/)) { const w = s.split(/\s+/).filter(Boolean).length; if (w > max) errs.push('sentence of ' + w + ' words (max ' + max + '): ' + where); } };
 for (const P of ['YOU_WAY', 'YOU_ARGUE', 'YOU_MID', 'YOU_WRAP', 'YOU_COVER']) { const o = pool(P); if (!o) { errs.push('callvoice.js: ' + P + ' not found'); continue; } lines(o).forEach((t) => chk('you', t, 22)); }
 { const pr = pool('PARTNER_REACT'); if (!pr) errs.push('callvoice.js: PARTNER_REACT not found'); else for (const k of Object.keys(pr)) lines(pr[k]).forEach((t) => chk(k, t, MAX[k] || 22)); }
+// the partners' own stories (partners.js) name the speaker by a short variable, [w, '...'] for Walsh, [p, ...] for Park
+// and [c, ...] for Castillo; their lines keep the same limits (PLAN100 item 39)
+{ const ps = fs.readFileSync(path.join(dir, 'partners.js'), 'utf8'), WHO = { w: 'walsh', p: 'park', c: 'castillo' };
+  for (const m of ps.matchAll(/\[(w|p|c), '((?:[^'\\]|\\.)*)'\]/g)) { const who = WHO[m[1]], t = m[2].replace(/\\'/g, '\''); if (!/\s/.test(t)) continue; chk(who, t, MAX[who], false);
+    if (who === 'castillo' && /\b(gonna|wanna|gotta|dude|buddy|kiddo|sweetie|honey)\b/i.test(t)) errs.push('slang or a pet name: partners.js: ' + t.slice(0, 60)); }
+  for (const m of ps.matchAll(/reply: \[\['((?:[^'\\]|\\.)*)'\]/g)) { const t = m[1].replace(/\\'/g, '\''); if (/\s/.test(t) && t.indexOf('!') >= 0) errs.push('exclamation mark in a partner ending: ' + t.slice(0, 60)); } }
 console.log('checked', n, 'lines', JSON.stringify(per)); if (n < 200) errs.push('found only ' + n + ' lines; the pattern may have broken');
 console.log(errs.length ? 'ERRORS ' + errs.slice(0, 12).join(' / ') + (errs.length > 12 ? ' / and ' + (errs.length - 12) + ' more' : '') : 'no errors'); process.exit(errs.length ? 1 : 0);

@@ -36,6 +36,8 @@ export async function startNet(onPlayers) {
     },
     // a speed report from this device (PLAN100 item 81): written once, never read back by players; the rules keep it
     // small and the writer's own (perf/{uid}/{key})
+    // how a shift went (PLAN100 item 100): one tap, no name, written once
+    async rateSend(o) { const k = Date.now().toString(36); await db.set('rate/' + db.uid + '/' + k, Object.assign({}, o, { t: db.TS })); return true; },
     async perfSend(r) { const k = Date.now().toString(36); await db.set('perf/' + db.uid + '/' + k, Object.assign({}, r, { t: db.TS })); return true; },
     beat() { if (base) db.update(base + '/' + db.uid, { t: db.TS }); },
     status(st) { if (base) db.update(base + '/' + db.uid, { st }); },

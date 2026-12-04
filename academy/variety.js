@@ -27,11 +27,15 @@ export function installVariety(H) {
   // after a run of intense calls the radio goes quiet for a bit; ambient moments fill the gap
   function hold() { const h = heat(); if (h > 5 && Math.random() < .6) return 18 + Math.random() * 14; if (h > 3.2 && Math.random() < .35) return 10 + Math.random() * 10; return 0; }
   // pick a call: no repeat of the last few, intensity follows the director, and tonight's conditions lean the mix
+  // dispatch knows you (PLAN100 item 14): once a style leads (builds.js), calls that fit it come a little more often
+  // (half again as likely, never more, so the mix stays varied) and now and then the dispatcher says why
+  const FIT = { talker: /argu|dispute|upset|refus|yell|loiter|neighbor|welfare|won't leave|shelter|family|noise|complain/i, observer: /theft|stolen|suspicious|burglar|\bID\b|missing|someone else|found|open door|prowler/i, driver: /crash|traffic|road|speed|vehicle|car\b|driver|lane|pursuit/i, book: /warrant|trespass|detain|shoplift|fight|security|refusing|bat\b/i };
+  let lastFit = null;
   function pickCall(list) {
-    const h = heat(), cond = COND[S.vcond || 'normal'], fresh = list.filter((c) => recentT.indexOf(c[0]) < 0), pool = fresh.length ? fresh : list;
-    const w = pool.map((c) => { let x = H.arcBias ? H.arcBias(c) : 1; if (h > 3.5 && c[1] === 1) x *= .3; if (h < 1 && c[1] <= 2) x *= 1.8; if (cond && cond.bias && cond.bias.test(c[0])) x *= 2.6; return x; });
+    const h = heat(), cond = COND[S.vcond || 'normal'], fresh = list.filter((c) => recentT.indexOf(c[0]) < 0), pool = fresh.length ? fresh : list, sty = H.style ? H.style() : null, fx = sty && S.cfg.fitCalls !== false ? FIT[sty] : null;
+    const w = pool.map((c) => { let x = H.arcBias ? H.arcBias(c) : 1; if (fx && fx.test(c[0] + ' ' + (c[3] || ''))) x *= 1.5; if (h > 3.5 && c[1] === 1) x *= .3; if (h < 1 && c[1] <= 2) x *= 1.8; if (cond && cond.bias && cond.bias.test(c[0])) x *= 2.6; return x; });
     let r = Math.random() * w.reduce((a, b) => a + b, 0), out = pool[0]; for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) { out = pool[i]; break; } }
-    recentT.push(out[0]); while (recentT.length > 5) recentT.shift(); return out;
+    recentT.push(out[0]); while (recentT.length > 5) recentT.shift(); lastFit = fx && fx.test(out[0] + ' ' + (out[3] || '')) ? sty : null; if (lastFit && H.ss) { const ss = H.ss(); if (ss) { ss.fit = (ss.fit || 0) + 1; ss.fitK = lastFit; } } return out;
   }
 
   // ---------- more calls per lesson ----------
@@ -76,6 +80,7 @@ export function installVariety(H) {
     const D = dispatcher(), a = S.addr[aKey(c)], o = { cs: S.cs, t: c.title.toLowerCase(), t2: c.title.toLowerCase(), w: c.where, x: c.text, n: a ? ord(a.n + 1) : '' };
     let msg = (c.prio === 1 ? 'Priority one. ' : '') + fill(pick('give_' + D.k, D.d.give), o);
     if (a && a.n >= 1 && Math.random() < .8) msg = fill(pick('again_' + D.k, D.d.again), o) + ' ' + c.title + '. ' + c.text;
+    if (lastFit && Math.random() < .3) msg += ' ' + pick('fit_' + lastFit, { talker: ['Sending you. You\'re good with people.', 'You\'re up. This one needs somebody who listens.', 'Sending you on this one. You talk people down.'], observer: ['Sending you. You notice things.', 'You\'re up. Bring your eyes.', 'This one needs somebody who looks around first.'], driver: ['Sending you. You\'re closest and you\'re quick.', 'You\'re up. Get there, carefully.', 'You get there first. Go.'], book: ['Sending you. Do it by the book like you do.', 'You\'re up. Steady hands on this one.', 'This one needs somebody calm and clear.'] }[lastFit]); lastFit = null;
     msg = msg.replace(/([.!?:]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()); /* a title dropped in after a period starts its sentence (rec 26) */
     return { who: D.label, msg };
   }

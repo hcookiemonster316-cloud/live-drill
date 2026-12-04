@@ -22,7 +22,9 @@ export function saveState(S) { try { localStorage.setItem(KEY, JSON.stringify(S)
 // ranks as tiers (owner's call, 2026-11-28): each of the ten titles is a tier of ten ranks, 100 in all ("Cadet · Rank
 // 7"). A tier's RP is split into ten equal ranks; the last tier runs 3,000 RP past its start. Unit bars and demotions
 // still work by tier (rankOf), so nothing earned moves.
-export function rankFull(xp) { xp = xp || 0; let t = 0; for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i][0]) t = i;
+let RF_X = -1, RF_R = null; /* the HUD, award() and the boards ask for the same rank many times between awards (PLAN100 item 21's speed pass): the last answer is kept until RP changes */
+export function rankFull(xp) { xp = xp || 0; if (xp === RF_X && RF_R) return RF_R; RF_X = xp; return (RF_R = rankFull0(xp)); }
+function rankFull0(xp) { let t = 0; for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i][0]) t = i;
   const lo = RANKS[t][0], hi = RANKS[t + 1] ? RANKS[t + 1][0] : lo + 3000, step = (hi - lo) / 10, sub = Math.max(0, Math.min(9, Math.floor((xp - lo) / step)));
   const n = t * 10 + sub + 1, stars = !RANKS[t + 1] && xp >= hi ? 1 + Math.floor((xp - hi) / 1000) : 0; /* rank 100 is a title, not an end (L12) */
   return { tier: t, tierName: RANKS[t][1], rank: n, sub: sub + 1, stars, lo: Math.round(lo + sub * step), hi: stars ? Math.round(hi + stars * 1000) : Math.round(lo + (sub + 1) * step), label: RANKS[t][1] + ' \u00b7 Rank ' + n + (stars ? ' \u00b7 ' + stars + ' service star' + (stars > 1 ? 's' : '') : '') }; }

@@ -15,7 +15,7 @@ FULL=$(ls t*.js | sed 's/\.js$//' | grep -v '^mkmap$' | sort -V | tr '\n' ' ')
 KNOWN="t85 t90" # failing before Phase 4; reported, not retried, never fail the run
 # tests whose fixed pauses carry real waiting (loading, travel, a scene finishing): they run with full-length pauses.
 # Every first-try failure in Phase 4 came from fast.js halving these, so they no longer get halved.
-WHOLE="t21 t41 t50 t58 t60 t62 t65 t70 t74 t76 t83 t87 t98 t99 tpart"
+WHOLE="t21 t41 t50 t58 t60 t62 t65 t70 t74 t76 t83 t87 t98 t99 tpart tpartend tstuck"
 CORE="academy/game.js academy/world.js academy/index.html academy/pixelfolk.js academy/data.js academy/net.js academy/db.js academy/learn.js academy/sw.js"
 MODE=${1:-quick}
 case "$MODE" in

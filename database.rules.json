@@ -1,5 +1,13 @@
 {
   "rules": {
+    "rate": {
+      "$uid": {
+        "$k": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.child('r').isNumber() && newData.child('r').val() >= 1 && newData.child('r').val() <= 4 && $k.length <= 12"
+        }
+      }
+    },
     "perf": {
       "$uid": {
         "$k": {

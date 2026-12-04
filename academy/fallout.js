@@ -204,6 +204,34 @@ export const FALLOUT = {
   "u_swat1": [null, null, "Sgt. Keel: nobody went in alone. Together, on the count. He wrote your name on the stack board."],
   "u_swat2": [null, null, "The negotiator talked him out. Four hours. Sgt. Keel says time was on your side, and you let it be."],
   "whistlePike": ["carl", "Pike's still drying out from that puddle. The whistle was a pipe. I'm keeping the story.", null],
+  // first meetings with the people at the center of the four main stories (PLAN100 item 41, pass 6: these 26 choices
+  // set a flag nothing read): how you approached them comes back in the next briefing, good or bad
+  "vgAsk": [null, null, "Celeste Varga's lawyer called HQ about you. Not a complaint. He wanted to know who you were. Castillo told him: a cadet who asks."],
+  "vgOrder": [null, null, "Celeste Varga's lawyer sent HQ a letter about the cadet who ordered her out of a parked car with no grounds. It's in your file now. Castillo read it twice."],
+  "vgLunch": [null, null, "Somebody at City Hall heard Varga invited a cadet to lunch and he said yes. Castillo heard it too. You cancelled, and that's the only part that saved you."],
+  "vgPush": [null, null, "Varga's lawyer filed a note: the cadet asked about Boone Tackett on the street, with no warrant and no reason. Castillo says you showed your hand for nothing."],
+  "vgSilent": [null, null, "You let Varga talk at the light. What she said about the gasoline man is in the case file now, word for word. Castillo underlined it."],
+  "vgSee": [null, null, "Castillo read your note about page nine of the rezoning file. She pulled it. Then she shut her office door for an hour."],
+  "vgQuiet": [null, null, "Varga told someone at the courthouse you're \"hard to read.\" Castillo heard about it. She thinks that's the nicest thing Varga has ever said about a cop."],
+  "kdAsk": [null, null, "Ashford Kade mentioned you to a reporter: \"the one who asks politely.\" He meant it as a warning to his friends. Castillo took it as a compliment."],
+  "kdOrder": [null, null, "Kade's office sent HQ a complaint: a cadet told him to move along with no grounds. It's logged. You'll hear about it at your review."],
+  "kdCoffee": [null, null, "Kade told the courthouse crowd he bought a cadet a coffee. Castillo heard about it by lunch. Don't take anything from people in your case. Not coffee."],
+  "kdPush": [null, null, "Kade's lawyer wrote to HQ asking why a cadet questioned his client about Nora Bramley on the street. Castillo had to answer it. She wasn't happy."],
+  "kdTie": [null, null, "Kade told somebody the cadets these days are \"observant.\" He's collecting what you say. Castillo says the less he gets, the better."],
+  "kdQuiet": [null, null, "Kade asked around about you. Nobody had anything to tell him. That's how Castillo likes it."],
+  "vsAsk": [null, null, "Lena Voss told the tow lot guys a cadet asked her a fair question and listened to the answer. Word gets around the lot fast."],
+  "vsOrder": [null, null, "Lena Voss filed a complaint: a cadet tried to make her move a legally parked truck. She was right, and it's in your file."],
+  "vsDonut": [null, null, "Voss tells everybody at the tow lot she fed a cadet. Castillo says the donut was the most expensive thing you ate all month."],
+  "vsPush": [null, null, "Voss's lawyer called HQ about the cadet asking about Tito Marsh on the street. Castillo had to explain it. She wants it done right next time: with grounds."],
+  "vsSit": [null, null, "You sat on the curb and waited. Voss told the lot you're \"the patient one.\" She doesn't trust patient. She watches it."],
+  "vsKnow": [null, null, "Voss laughed about you at the tow lot. \"He knows.\" Castillo says don't give her anything else to repeat."],
+  "vsQuiet": [null, null, "Voss asked the dispatcher who you were. The dispatcher didn't say. You didn't either. Good."],
+  "lasOrder": [null, null, "Lassiter's attorney sent HQ a letter about a cadet ordering him away from a legally parked car. Castillo answered it herself. She did not enjoy it."],
+  "lasQuiet": [null, null, "Lassiter told someone at the courthouse that Dana trains them well. Castillo heard about it. She didn't smile, but she didn't not smile."],
+  "lasPush": [null, null, "Lassiter's attorney called about the cadet asking where his client was last Tuesday, with no reason to ask. Castillo said next time, bring a reason."],
+  "lasSee": [null, null, "Lassiter wore the good tie to the courthouse. The bailiff noticed. So did everybody who heard you say you'd see him there."],
+  "lasSilent": [null, null, "Lassiter asked around about the cadet who wouldn't talk at a red light. Nobody had much to tell him. That's how it should be."],
+  "lasWhy": [null, null, "What Lassiter said at the light, about nobody telling him, is in your notes. Castillo read it and didn't say anything for a while."],
 };
 // the people who were there remember: their line joins what they say when you meet them (first, so the newest
 // thing you did together is what they bring up)
@@ -211,8 +239,12 @@ export function rememberAll(TM) { for (const k in FALLOUT) { const [who, say] = 
 export function installFallout(H) {
   const S = H.S;
   // the briefing: how things turned out since your last shift (the newest two not told yet)
-  function rows() { const told = (S.fallTold = S.fallTold || {}), f = S.flags || {};
-    const due = Object.keys(FALLOUT).filter((k) => f[k] && !told[k] && FALLOUT[k][2]).sort((a, b) => (+f[b] || 0) - (+f[a] || 0)).slice(0, 2);
-    due.forEach((k) => { told[k] = Date.now(); }); if (due.length) H.saveS(); return due.map((k) => ({ icon: '\u{1f4ec}', text: FALLOUT[k][2] })); }
-  return { rows };
+  // PLAN100 item 41: a payoff waits at least one shift (it's news, not an instant reply) and says what caused it: the
+  // words of the choice you made and how many shifts ago, so the link between them is never lost
+  const shNow = () => (H.shiftNo ? H.shiftNo() : 0), ago = (k) => { const s0 = (S.flagSh || {})[k]; if (s0 == null) return ''; const n = shNow() - s0; return n <= 1 ? 'last shift' : n + ' shifts ago'; };
+  function why(k) { const w = (S.flagWhy || {})[k]; return w ? String(w).replace(/^(\p{Extended_Pictographic})\uFE0F?\s*/u, '').replace(/^["\u201c](.*)["\u201d]$/, '$1') : ''; }
+  function rows() { const told = (S.fallTold = S.fallTold || {}), f = S.flags || {}, fs = S.flagSh || {};
+    const due = Object.keys(f).filter((k) => FALLOUT[k] && !told[k] && FALLOUT[k][2] /* walks the flags you've set, not all 197 payoffs (PLAN100 item 41's speed pass) */ && !(fs[k] != null && fs[k] >= shNow())).sort((a, b) => (+f[b] || 0) - (+f[a] || 0)).slice(0, 2);
+    due.forEach((k) => { told[k] = Date.now(); }); if (due.length) H.saveS(); const out = due.map((k) => ({ k, icon: '\u{1f4ec}', text: FALLOUT[k][2], why: why(k), ago: ago(k) })); out.forEach((x) => { if (H.logged) H.logged(x); }); return out; }
+  return { rows, why, ago };
 }

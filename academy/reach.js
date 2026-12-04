@@ -28,6 +28,14 @@ export function installReach(H) {
     const m = H.mastery(did); if (m && m.facts && m.facts.total) { const left = m.facts.total - m.facts.done; if (left > 0 && left <= 12) out.push({ k: 'final:' + did, icon: '🎓', title: dn + ' Final Call', sub: left + ' fact' + (left > 1 ? 's' : '') + ' to go', pct: m.facts.done / m.facts.total, here: true, test: () => { const x = H.mastery(did); return x.facts.done >= x.facts.total; } }); }
     // the next rank
     const rk = H.rank(); if (rk.next) { const lo = rk.lo, hi = rk.next[0], left = hi - S.xp; if (left > 0 && left <= Math.max(150, (hi - lo) * .35)) out.push({ k: 'rank', icon: '🎖', title: rk.next[1], sub: left + ' RP to your next rank', pct: (S.xp - lo) / Math.max(1, hi - lo), here: true, test: () => S.xp >= hi }); }
+    // after the story (PLAN100 item 21): quests stop paying near rank 70, so from Vice President up the late-career
+    // work is listed too: the sergeant's board, cold cases, special nights and, after graduating, field training. When
+    // no case or chapter is in progress these come first, so the last thirty ranks always have something to aim at.
+    if ((S.xp || 0) >= 4200) { const st = S.stat || {}, story = out.some((g) => g.k.slice(0, 5) === 'case:' || g.k.slice(0, 5) === 'main:'), base = story ? 0 : .45;
+      const sg = (S.sgt || {}).runs || 0, sgN = Math.ceil((sg + 1) / 5) * 5; out.push({ k: 'late:sgt', late: 1, icon: '📋', title: 'The sergeant\'s board', sub: 'Run the board at roll call: ' + sg + ' of ' + sgN + ' nights', pct: base + (sg % 5) / 5 * .5, here: true, test: () => ((S.sgt || {}).runs || 0) > sg });
+      const cc = st.invCold || 0; out.push({ k: 'late:cold', late: 1, icon: '🧊', title: 'Cold cases', sub: cc ? cc + ' closed. Check the case board for another' : 'An old case on the board nobody closed. It pays 60 RP', pct: base + .1, here: true, test: () => ((S.stat || {}).invCold || 0) > cc });
+      const sp = S.spec || { done: {} }, spD = Object.keys(sp.done || {}).length; if (spD < 4) out.push({ k: 'late:spec', late: 1, icon: '🌀', title: 'Nights that change the rules', sub: spD + ' of 4 special nights worked. They come every fifth shift', pct: base + spD / 4 * .4, here: false, test: () => Object.keys((S.spec || {}).done || {}).length > spD });
+      if (S.fto) { const f = S.ftoCalls || 0; out.push({ k: 'late:fto', late: 1, icon: '🔰', title: 'Field training', sub: 'Teach Tran on the street: ' + f + ' calls together', pct: base + .15, here: true, test: () => (S.ftoCalls || 0) > f }); } }
     return out;
   }
   // the three closest, things in this district first when it's a tie
@@ -39,7 +47,7 @@ export function installReach(H) {
     session++; const t = top(3);
     const stop = session >= 3 ? '<p class="rchStop">That\'s ' + session + ' shifts tonight. This is a good place to stop: everything is saved, and all of this will be right here.</p>' : '';
     if (!t.length) return stop;
-    return '<div class="rch"><h4>Within reach</h4>' + t.map(bar).join('') + '</div>' + stop;
+    return '<div class="rch"><h4>' + (t.every((g) => g.late) ? 'After the story: ranks 71 to 100' : 'Within reach') + '</h4>' + t.map(bar).join('') + '</div>' + stop;
   }
 
   // your call: after roll call, pick what this shift is for
