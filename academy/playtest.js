@@ -21,13 +21,13 @@ export function installPlaytest(H) {
   // the second and third lines (recs 88, 93, 81, 62, 129-134): how frames land against the screen's own refresh, what
   // each part of the frame costs, canvas and decoded-audio memory, storage, what this launch downloaded, how long the
   // title and the first shift took, and main-thread long tasks. Worked out every two seconds, never per frame.
-  let DET = '', detAt = 0, LT = 0, STO = '', stoAt = 0;
+  let DET = '', detAt = 0, LT = 0, STO = '', stoAt = 0, NETN = 0, NETB = 0, NETF = 0;
   try { new PerformanceObserver((l) => { LT += l.getEntries().length; }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
   const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
   function details() { const hz = (H.hz && H.hz()) || 16.7, n = FT.length || 1; let a = 0, b = 0, c = 0; for (const x of FT) { if (x <= hz * 1.25) a++; else if (x <= hz * 2.25) b++; else c++; }
     const L = ['frames on time ' + Math.round(a / n * 100) + '% · one late ' + Math.round(b / n * 100) + '% · hitches ' + c + ' · long tasks ' + LT];
     const ps = H.passes && H.passes(); if (ps) L.push('ms: ground ' + ps[0].toFixed(1) + ' · build ' + ps[1].toFixed(1) + ' · draw ' + ps[2].toFixed(1) + ' · effects ' + ps[3].toFixed(1) + ' · grade+top ' + ps[4].toFixed(1));
-    let net = 0, files = 0; try { for (const r of performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource'))) { net += r.transferSize || 0; files++; } } catch (e) {}
+    /* what this launch downloaded: only the entries new since the last look are added (it re-summed every file every two seconds before; PLAN100 item 81's speed pass) */ try { if (!NETN) for (const r of performance.getEntriesByType('navigation')) { NETB += r.transferSize || 0; NETF++; } const rs = performance.getEntriesByType('resource'); for (let i = NETN; i < rs.length; i++) { NETB += rs[i].transferSize || 0; NETF++; } NETN = rs.length || NETN || 1; } catch (e) {} const net = NETB, files = NETF;
     const mk = (k) => { try { const m = performance.getEntriesByName(k)[0]; return m ? (m.startTime / 1000).toFixed(1) + ' s' : '–'; } catch (e) { return '–'; } };
     L.push('sprites ' + (H.canvasMB ? H.canvasMB().toFixed(0) : '?') + ' MB · cues ' + (H.cueMB ? H.cueMB().toFixed(0) : '?') + ' MB' + STO + ' · this launch ' + mb(net) + ' MB in ' + files + ' files · title ' + mk('pc-title') + ' · first shift ' + mk('pc-play'));
     DET = L.join('\n');
@@ -47,6 +47,30 @@ export function installPlaytest(H) {
   // rec 53: Safari wipes a site's saved files after seven days without a visit (home-screen games are exempt). When the
   // game's saved code is gone but this save had seen it, the playtest log says so: it shows how often players re-download
   try { if (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller !== undefined) caches.has('pc-meta').then((h) => { if (h) { if (!S.cacheSeen) { S.cacheSeen = 1; H.saveS && H.saveS(); } } else if (S.cacheSeen) { log('cache wiped', 'saved files were gone at launch' + (matchMedia('(display-mode: standalone)').matches ? ' (home screen)' : ' (browser tab)')); S.cacheSeen = 0; H.saveS && H.saveS(); } }).catch(() => {}); } catch (e) {}
+  // Speed reports from real devices (PLAN100 item 81): what the phone is, what it's set to, what Auto picked, and how
+  // its frames land, as one small object. "Run speed test" draws the same spot for six seconds on each renderer (GPU
+  // city off, then on) so reports from different phones compare like with like; Copy puts it on the clipboard; Send
+  // stores it anonymously for tuning (nothing personal: no call sign, no save). Cheap: the test is the only time it
+  // samples frames on its own; the report reads what the readout already keeps.
+  const hist = (ft) => { const hz = (H.hz && H.hz()) || 16.7, n = ft.length || 1, s = ft.slice().sort((a, b) => a - b); let a = 0, b = 0, c = 0; for (const x of ft) { if (x <= hz * 1.25) a++; else if (x <= hz * 2.25) b++; else c++; }
+    const avg = s.reduce((x, y) => x + y, 0) / n; return { n: ft.length, fps: Math.round(1000 / (avg || 16.7)), p50: +(s[Math.floor(n * .5)] || 0).toFixed(1), p95: +(s[Math.floor(n * .95)] || 0).toFixed(1), onTime: Math.round(a / n * 100), late: Math.round(b / n * 100), hitch: c }; };
+  let BENCH = null;
+  function bench(done) { if (BENCH) return; const info0 = H.speedInfo ? H.speedInfo() : {}, can = !!info0.canGpu, modes = can ? [false, true] : [null], out = {}; let i = 0, ft = [], last = 0, t0 = 0, raf2 = 0;
+    BENCH = { stop: () => { cancelAnimationFrame(raf2); H.forceGPU && H.forceGPU(null); BENCH = null; } };
+    const next = () => { if (i >= modes.length) { BENCH.stop(); LASTB = { at: Date.now(), modes: out }; done && done(LASTB); return; } H.forceGPU && H.forceGPU(modes[i]); ft = []; last = 0; t0 = 0; raf2 = requestAnimationFrame(f); };
+    const f = (t) => { if (!t0) t0 = t; if (t - t0 > 1000) { if (last) ft.push(t - last); } last = t; /* the first second settles the switch */ if (t - t0 > 7000) { out[modes[i] === null ? 'now' : modes[i] ? 'gpu' : 'classic'] = hist(ft); i++; next(); return; } raf2 = requestAnimationFrame(f); };
+    next(); }
+  let LASTB = null;
+  function speedReport() { const nav = navigator, info = H.speedInfo ? H.speedInfo() : {}, ps = H.passes && H.passes();
+    return { v: 1, at: Date.now(), build: info.build || '', ua: String(nav.userAgent || '').slice(0, 160), mem: nav.deviceMemory || 0, cores: nav.hardwareConcurrency || 0, scr: screen.width + 'x' + screen.height, dpr: +(devicePixelRatio || 1).toFixed(2), gl: String(info.renderer || '').slice(0, 120),
+      canvas: info.w + 'x' + info.h, q: info.q || '', res: String(info.res || ''), gpu: String(info.gpu), glpost: String(info.glpost), gpuOn: !!info.gpuOn, glAuto: info.glAuto || null, gpuAuto: info.gpuAuto || null,
+      now: FT.length > 30 ? hist(FT) : null, passes: ps ? ps.map((x) => +x.toFixed(1)) : null, longTasks: LT, bench: LASTB }; }
+  function speedText(r) { const L = []; const b = r.bench && r.bench.modes; if (b && b.classic && b.gpu) { const d = 1000 / b.classic.fps - 1000 / b.gpu.fps; /* average milliseconds a frame */ L.push('Speed test: ' + b.classic.fps + ' fps classic, ' + b.gpu.fps + ' fps with the GPU city (' + (Math.abs(d) < .3 ? 'about the same' : d > 0 ? 'GPU city faster by ' + d.toFixed(1) + ' ms a frame' : 'classic faster by ' + (-d).toFixed(1) + ' ms a frame') + ').'); }
+    else if (b && b.now) L.push('Speed test: ' + b.now.fps + ' fps, ' + b.now.onTime + '% of frames on time.'); else if (r.now) L.push('Right now: ' + r.now.fps + ' fps, ' + r.now.onTime + '% of frames on time.'); else L.push('Run the speed test for numbers.');
+    L.push('Device: ' + (r.mem ? r.mem + ' GB memory, ' : '') + (r.cores ? r.cores + ' cores, ' : '') + r.scr + ' at ' + r.dpr + 'x' + (r.gl ? ', ' + r.gl : '') + '.');
+    L.push('Settings: ' + r.q + ' quality, GPU city ' + (r.gpu === 'auto' ? 'Auto (' + (r.gpuAuto ? (r.gpuAuto.on ? 'picked on' : 'picked off') : 'not decided yet') + ')' : r.gpu === 'true' ? 'On' : 'Off') + '.');
+    return L.join('\n'); }
+  async function speedCopy() { const r = speedReport(), t = 'Patrol City speed report\n' + speedText(r) + '\n' + JSON.stringify(r); try { await navigator.clipboard.writeText(t); return true; } catch (e) { return t; } }
   readout();
-  return { readout, log, report, copy, clear: () => { LOG = []; try { localStorage.removeItem(KEY); } catch (e) {} } };
+  return { readout, log, report, copy, bench, speedReport, speedText, speedCopy, get benching() { return !!BENCH; }, clear: () => { LOG = []; try { localStorage.removeItem(KEY); } catch (e) {} } };
 }

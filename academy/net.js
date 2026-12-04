@@ -34,6 +34,9 @@ export async function startNet(onPlayers) {
       if (now - lastSent < gap || (!moved && now - lastSent < 8000)) return; lastSent = now; me.sx = nx; me.sy = ny; me.sv = nv; me.sd = nd;
       db.update(base + '/' + db.uid, { x: nx, y: ny, v: nv, d: nd, t: db.TS });
     },
+    // a speed report from this device (PLAN100 item 81): written once, never read back by players; the rules keep it
+    // small and the writer's own (perf/{uid}/{key})
+    async perfSend(r) { const k = Date.now().toString(36); await db.set('perf/' + db.uid + '/' + k, Object.assign({}, r, { t: db.TS })); return true; },
     beat() { if (base) db.update(base + '/' + db.uid, { t: db.TS }); },
     status(st) { if (base) db.update(base + '/' + db.uid, { st }); },
     quick(k) { if (base) db.update(base + '/' + db.uid, { q: { k, t: db.TS } }); },

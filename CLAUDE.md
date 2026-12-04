@@ -23,4 +23,5 @@ Architecture notes:
 - Feature modules export `installX(H)` and get a host object from `game.js` (POL, EP, ON, FEEL, SAFE, NG, PREM, COOP...).
 - Rendering: depth-sorted `list` of `{d, f}`; sprites are cached (personFast, drawPropFast, vehicleFast, dogFast, label); sprite resolution `RES` follows on-screen scale; ground goes through a sliding screen buffer; buildings can be painted in `sprw.js` (worker).
 - Regression tests live in `tests/` (`tests/run.sh quick|full|changed|<names>`, `SHARD=i/N` to split). After adding a test, run `node tests/mkmap.js` so `changed` knows which modules it covers. Wait for elements or conditions, never on fixed pauses alone.
+- Test flags: `&seed=N` makes Math.random repeat (each district's shift reseeds at load); `&calm` holds the city's own interruptions (unit leads, rumors, nudges, rare finds, flaggers, random events); `__pc.calm(on)`, `__pc.seed(n)`, `__pc.flush()` at runtime. Use `&seed` in new tests; add `&calm` when nothing ambient is under test.
 - Local test server: `cd live-drill && python3 -m http.server 8765`, open `/academy/?mock&skiptitle` (test saves need `seenCine: 1, tutDone: 1`).

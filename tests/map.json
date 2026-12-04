@@ -312,7 +312,8 @@
    "tsign"
   ],
   "playtest.js": [
-   "tspeedcard"
+   "tspeedcard",
+   "tspeedrep"
   ],
   "polish.js": [
    "t79",

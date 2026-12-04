@@ -1,5 +1,13 @@
 {
   "rules": {
+    "perf": {
+      "$uid": {
+        "$k": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.hasChildren(['v', 'ua']) && newData.child('ua').isString() && newData.child('ua').val().length <= 160 && newData.child('gl').val().length <= 120 && $k.length <= 12"
+        }
+      }
+    },
     "games": {
       "$pin": {
         ".read": "auth != null",
