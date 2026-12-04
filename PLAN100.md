@@ -10,6 +10,8 @@ Order: the top five first (98, 81, 21, 41, 31), then 1 to 100. Pushed live two o
 Also fixed along the way: every esbuild warning in the build (11 duplicate keys in the test hooks and the player's draw call, and a second `case 's'` in interiors.js that could never run, so shelves with no contents fell through to the next prop's drawing instead of the snack shelf).
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
+**Where it stands (2026-12-04, overnight):** 220 passes done and live, 101 already covered by code that existed (named in each item), 679 still open. Every one of the 100 items has had its audit (pass 1). 18 items got new work; most of the rest turned out to be built already, so their open passes are refinements. Six need the owner's answer (below), and four are big infrastructure jobs (83 to 86).
+
 ## Questions for the owner (skipped until answered)
 1. **Item 17, calls waiting.** When calls stack up, show a small "2 calls waiting" chip on the CAD card and let you pick which to take? It adds pressure on screen, against the calm-screen rule, so I held it.
 2. **Item 24, goals on the HUD.** A permanent "next three goals" panel would crowd the street. The goals show at the end of each shift and in "Your call" instead. Want the panel anyway, maybe collapsed by default?
