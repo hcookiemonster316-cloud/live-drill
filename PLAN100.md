@@ -180,18 +180,18 @@ Loop: drive the city. Wires: COMBO multiplier, clean-call streaks, shift orders.
 - [ ] 9 Test of counting and reset.
 - [~] 10 Optimization: the meter redraws only when the count changes.
 
-## 8. The shift report as a payoff — audited
+## 8. The shift report as a payoff — mostly covered
 Loop: the career grows. Wires: watchlog.js, reach.js, rewards.js.
-- [x] 1 Audit: End of watch (watchlog.js), within reach (reach.js), next-shift hooks (hooks.js).
-- [ ] 2 Two screens max: highlight, then numbers
-- [ ] 3 One highlight with its moment, from the watch log
-- [ ] 4 One thing to improve, specific
-- [ ] 5 Meters animate from old to new values
-- [ ] 6 Grade with a sound per letter
-- [ ] 7 Within reach panel last
-- [ ] 8 Skip button always visible
-- [ ] 9 Test: report renders with all parts
-- [ ] 10 Optimization: report HTML built while the last call closes
+- [x] 1 Audit: the report already has the grade, numbers, end of watch with the line that sums up the shift, what it added up to, the next-shift hook, within reach, and the facts meter.
+- [ ] 2 Two screens max (it's one long card today).
+- [~] 3 One highlight with its moment (end of watch picks it).
+- [x] 4 One thing for next shift: the weakest part of a call that came up most this shift, in the debrief's own words ("Body camera (2 calls): Off at contact").
+- [~] 5 Meters count up as RP lands.
+- [~] 6 A three-note sound with the grade.
+- [~] 7 Within reach comes last (before the rating).
+- [~] 8 Start next shift is always there.
+- [x] 9 tworkon.js.
+- [~] 10 Optimization: built once at the end of the shift.
 
 ## 9. Small interactions everywhere — audited
 Loop: drive the city. Wires: touch.js, vignettes.js, items.js.
