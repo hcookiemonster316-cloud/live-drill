@@ -274,6 +274,9 @@
    "t101",
    "ttrafficdir"
   ],
+  "paper.js": [
+   "tletter"
+  ],
   "partners.js": [
    "tpart",
    "tpartend",

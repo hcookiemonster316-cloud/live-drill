@@ -6,6 +6,8 @@ gap to 10/10 instead of building a parallel system (CLAUDE.md: reuse existing sy
 and the two systems it wires into, and the last pass is always the optimization pass with a before/after measurement.
 
 Order: the top five first (98, 81, 21, 41, 31), then 1 to 100. Pushed live two or three items per batch.
+
+Also fixed along the way: every esbuild warning in the build (11 duplicate keys in the test hooks and the player's draw call, and a second `case 's'` in interiors.js that could never run, so shelves with no contents fell through to the next prop's drawing instead of the snack shelf).
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
 ## Questions for the owner (skipped until answered)
@@ -126,18 +128,18 @@ Loop: drive the city. Wires: feel.js camera lead, tire marks, engine note.
 - [ ] 9 Test: a timed lap stays within bounds
 - [ ] 10 Optimization: vehicle physics on fixed steps, no allocation
 
-## 4. A radio that's alive — audited
+## 4. A radio that's alive — mostly covered
 Loop: drive the city. Wires: background traffic, the dispatcher, radio discipline.
-- [x] 1 Audit: Background radio traffic (epic.js), a dispatcher per district (districts.js), radio discipline when a call is brewing (game.js).
-- [ ] 2 Each district dispatcher gets 10 more variants per message type
-- [ ] 3 Other units' calls reference real streets
-- [ ] 4 Chatter quiets when your call escalates (exists; check)
-- [ ] 5 Your radio replies get short acknowledgements
-- [ ] 6 Rare funny radio moments
-- [ ] 7 Radio log shows the last 20 lines
-- [ ] 8 Volume ducking under dialogue
-- [ ] 9 Test: no line repeats inside 10 minutes
-- [ ] 10 Optimization: radio lines picked from precomputed pools
+- [x] 1 Audit: 32 radio scenes (heart.js RADIO_SCENES: funny, kind and night-only moments) and 30 single lines (epicdata.js CHATTER), picked without repeating the last scene; other units go quiet while your call is hot (rec 84).
+- [~] 2 Dispatcher variants per message type (variety.js give/again pools per district dispatcher).
+- [~] 3 Other units' calls name real places ({place}, {street}).
+- [~] 4 Chatter quiets when your call escalates.
+- [~] 5 Your radio replies get acknowledgements (dispatch confirms en route and on scene).
+- [x] 6 Rare funny moments: ten more scenes (the bathrobe traffic director, the cat in the locked car, the hot-dog-sandwich call, Bosco's sandwich, the kid and the siren button, an owl on a stop sign, and quieter ones).
+- [ ] 7 Radio log shows the last 20 lines.
+- [~] 8 Volume ducking under dialogue (music volume drops in scenes).
+- [ ] 9 Test: no line repeats inside 10 minutes.
+- [~] 10 Optimization: one timer, a scene picked every 45-105 s.
 
 ## 5. Arrival at a call — audited
 Loop: take a call. Wires: cinema.js call openings, the scene staging.
@@ -155,12 +157,12 @@ Loop: take a call. Wires: cinema.js call openings, the scene staging.
 ## 6. Choices with visible weight — audited
 Loop: choose how to handle it. Wires: board.js decisions, the ways (talk, observe, enforce).
 - [x] 1 Audit: Decisions in the scene (board.js), three ways through (ways.js), heavy calls paced (pacing.js).
-- [ ] 2 Each choice shows its approach icon and risk in plain words
-- [ ] 3 The person's body language changes before you choose
+- [~] 2 Each way shows its icon, plain words and its level in a quiet badge (game.js WAY3, owner's call 2026-11-29)
+- [~] 3 Body language before you choose: every caller shows a tell for their hidden read (INTENT tells: "waves you over, already holding out an ID")
 - [ ] 4 A short pause and sound after a heavy choice
-- [ ] 5 The consequence line appears on the next beat
+- [~] 5 The reply to a choice plays on the next line
 - [ ] 6 Bad choices can be recovered from with a second choice
-- [ ] 7 No choice text longer than two lines
+- [x] 7 Checked: none of the game's 1,295 written choices runs over 95 characters
 - [ ] 8 Choices keep similar length (no giveaway)
 - [ ] 9 Test: heavy choices trigger the pause beat
 - [ ] 10 Optimization: choice buttons built once per scene
@@ -362,7 +364,7 @@ Loop: the career grows. Wires: promotion scenes, sergeant lines, rewards.
 
 ## 23. Unlock verbs — audited
 Loop: the career grows. Wires: skills.js, units, patrol ops.
-- [x] 1 Audit: Skill tree (skills.js), units, patrol activities (patrolops.js).
+- [x] 1 Audit: The skill tree already does this: four branches, four tiers, "every skill changes what you can do: a new choice, a new tool or a new way the city treats you", with field abilities (skills.js); units add their own verbs (K-9 tracks, marine, SWAT stacks).
 - [ ] 2 Map one new verb per tier
 - [ ] 3 Call a supervisor (tier 2)
 - [ ] 4 Request K-9 (tier 4)
@@ -568,31 +570,31 @@ Loop: the story. Wires: tests/tvoice.js.
 - [x] 9 tvoice passes.
 - [~] 10 Optimization: one pass over the sources.
 
-## 40. Your cadet's reputation in dialogue — audited
+## 40. Your cadet's reputation in dialogue — mostly covered
 Loop: choose how to handle it. Wires: calltone.js tones, temper.js.
-- [x] 1 Audit: Your tone on calls (calltone.js), stance (game.js), temper (temper.js).
-- [ ] 2 Track tone counts
-- [ ] 3 Characters mention your usual tone
-- [ ] 4 Reputation label in the journal
-- [ ] 5 Some doors open by reputation
-- [ ] 6 Tone affects partner trust slightly
-- [ ] 7 Never locks content
-- [ ] 8 Voice checks
-- [ ] 9 Test: reputation updates
-- [ ] 10 Optimization: counts stored small
+- [x] 1 Audit: every tone you pick (Warm, Curious, Funny, Straight) is already counted (S.tone), and regulars say it once you've shown it (fresh.js tone lines).
+- [~] 2 Tone counts tracked.
+- [~] 3 Characters mention your usual tone (fresh.js).
+- [x] 4 The watch journal shows your manner as a tile ("Warm, how people know you, 54% of the time") after ten choices.
+- [ ] 5 Some doors open by reputation.
+- [ ] 6 Tone moves partner trust a little.
+- [~] 7 Never locks content.
+- [~] 8 Voice: the fresh lines are plain talk.
+- [ ] 9 Test.
+- [~] 10 Optimization: worked out only when the journal opens.
 
-## 42. Streets change after events — audited
+## 42. Streets change after events — covered
 Loop: the city remembers. Wires: record.js block trust, echoes.js.
-- [x] 1 Audit: Block trust on the street (record.js).
-- [ ] 2 Cleared corner becomes a food stand
-- [ ] 3 Neglected blocks get graffiti
-- [ ] 4 Repairs after crimes
-- [ ] 5 Changes persist
-- [ ] 6 Map notes them
-- [ ] 7 Paper mentions some
-- [ ] 8 Art guide check
-- [ ] 9 Test: changes appear
-- [ ] 10 Optimization: changes baked into ground chunks
+- [x] 1 Audit: record.js: blocks that trust you put out flowers and benches, burned blocks board up windows and stop picking up trash, people wave or turn away, a turned-around block throws a party.
+- [ ] 2 A cleared corner becomes a food stand.
+- [~] 3 Neglected blocks show it (boarded windows, trash).
+- [ ] 4 Repairs after crimes.
+- [~] 5 Changes persist (block trust is saved).
+- [ ] 6 Map notes.
+- [~] 7 The paper mentions your street.
+- [~] 8 Art guide: props from the game's own set.
+- [~] 9 trecord.js.
+- [~] 10 Optimization: dressed once per district load (REC.dress).
 
 ## 43. Trust on the map — already done
 Loop: the city remembers. Wires: fullmap.js, record.js.
@@ -620,31 +622,31 @@ Loop: the city remembers. Wires: barks, memory.js.
 - [ ] 9 Test: barks reference calls
 - [ ] 10 Optimization: bark pool per shift
 
-## 45. Newspaper from the storyteller — audited
+## 45. Newspaper from the storyteller — covered
 Loop: the city remembers. Wires: paper.js.
-- [x] 1 Audit: The Port Meridian Ledger (paper.js).
-- [ ] 2 Front page every fifth shift exists; add choices summary
-- [ ] 3 Opinion column reacting to you
-- [ ] 4 Letters to the editor from citizens you met
-- [ ] 5 Photo from your best call
-- [ ] 6 Archive
-- [ ] 7 Share
-- [ ] 8 Plot check
-- [ ] 9 Test: paper reflects choices
-- [ ] 10 Optimization: page built at shift start
+- [x] 1 Audit: paper.js: a front page every fifth shift written from your watch log, leads, closed stories, a choice that came back, your street, and a nickname from your habits.
+- [~] 2 Choices summary on the front page.
+- [ ] 3 Opinion column.
+- [x] 4 Letters to the editor: a regular you helped writes in, in their own words about what you did together, signed with name and role; each letter runs once (tletter.js).
+- [ ] 5 Photo from your best call.
+- [ ] 6 Archive.
+- [~] 7 Share (share cards).
+- [~] 8 Plot check: written from what happened.
+- [ ] 9 Test of choices on the page.
+- [~] 10 Optimization: built once when due.
 
-## 46. Repeat offenders remember — audited
+## 46. Repeat offenders remember — covered
 Loop: the city remembers. Wires: offenders.js.
-- [x] 1 Audit: Offenders.js.
-- [ ] 2 Make treatment visible in their first line
-- [ ] 3 Comply, run or cooperate branches
-- [ ] 4 Ending per offender
-- [ ] 5 Journal page
-- [ ] 6 Voice checks
-- [ ] 7 Court ties
-- [ ] 8 No reward for harshness
-- [ ] 9 Test: treatment changes next meeting
-- [ ] 10 Optimization: small state
+- [x] 1 Audit: offenders.js: two per district, four meetings that escalate, each remembering how you handled the last one.
+- [~] 2 Treatment visible in their first line (a line for talked, hard, watched).
+- [~] 3 Comply, run or cooperate: they come back calmer, angrier, or careful.
+- [~] 4 Ending per offender: turns it around (becomes a tipster), charged, or leaves the district.
+- [ ] 5 Journal page.
+- [~] 6 Voice: plain talk per person.
+- [~] 7 Court ties (charged ending).
+- [~] 8 No reward for harshness: the talked-to path ends best.
+- [ ] 9 Test.
+- [~] 10 Optimization: small state.
 
 ## 47. Old crime scenes change — audited
 Loop: the city remembers. Wires: echoes.js, record.js.
@@ -1142,7 +1144,7 @@ Loop: smoothness. Wires: tools/build-site.sh.
 
 ## 86. Load by need — audited
 Loop: smoothness. Wires: dynamic imports.
-- [x] 1 Audit: Some modules already load late (hintModule); more to do.
+- [x] 1 Audit: The talk modules (talkvoice, talkreply, calltone) already load when the browser is idle (loadTalk), drills and share cards on a hint (hintModule); game.js (920 KB) is the big one and every feature module installs from it at start, so further lazy loading means changing the install pattern.
 - [ ] 2 Interiors lazy
 - [ ] 3 Minigames lazy
 - [ ] 4 Late-game lazy
@@ -1298,7 +1300,7 @@ Loop: stability. Wires: beatGuard, uistage.js.
 
 ## 99. Automated quest playthroughs — audited
 Loop: stability. Wires: tests.
-- [x] 1 Audit: 221 browser tests; per-quest playthroughs still to write.
+- [x] 1 Audit: texpand.js already checks every side case without a browser (every step at a real place in its district, every speaker exists, every case has a choice read later); tchapter.js and ttale.js walk the main stories. A per-quest scripted playthrough is still to write.
 - [ ] 2 Scripted run per main quest
 - [ ] 3 Per side quest
 - [ ] 4 CI shard
