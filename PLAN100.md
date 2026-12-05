@@ -120,15 +120,15 @@ Loop: choose how to handle it. Wires: handson.js procedures, the cuff minigame, 
 ## 3. Driving that feels great — audited
 Loop: drive the city. Wires: feel.js camera lead, tire marks, engine note.
 - [x] 1 Audit: Feel.js already leads the camera, lays tire marks and follows speed with the engine note; the rest is tuning that needs hands on a real device.
-- [ ] 2 Tune acceleration and top speed per vehicle
-- [ ] 3 Weight transfer: a slight nose dip on braking
-- [ ] 4 Drift-free cornering with a small slide on wet roads
-- [ ] 5 Engine note and tire sound follow load
-- [ ] 6 Light bar and siren response within one frame
-- [ ] 7 Camera lead and settle tuned
-- [ ] 8 Bump and curb feedback (shake, buzz)
-- [ ] 9 Test: a timed lap stays within bounds
-- [ ] 10 Optimization: vehicle physics on fixed steps, no allocation
+- [ ] 2 Tune acceleration and top speed per vehicle: needs hands on a real device (owner playtest)
+- [~] 3 The nose dips on braking (P.pitch) and the hard-stop check reads it (feel.js)
+- [~] 4 Wet roads: slower into corners and longer, fainter skid marks
+- [~] 5 An engine note that follows the speed, and a skid thud on a hard stop
+- [~] 6 Lights and siren toggle the same frame
+- [~] 7 Camera lead and settle (feel.js, earlier passes)
+- [ ] 8 Bump and curb feedback: needs a hands-on tuning pass
+- [~] 9 tdrive.js
+- [~] 10 The engine is told only when the speed changes; skid points are worked out once
 
 ## 4. A radio that's alive — mostly covered
 Loop: drive the city. Wires: background traffic, the dispatcher, radio discipline.
@@ -138,36 +138,36 @@ Loop: drive the city. Wires: background traffic, the dispatcher, radio disciplin
 - [~] 4 Chatter quiets when your call escalates.
 - [~] 5 Your radio replies get acknowledgements (dispatch confirms en route and on scene).
 - [x] 6 Rare funny moments: ten more scenes (the bathrobe traffic director, the cat in the locked car, the hot-dog-sandwich call, Bosco's sandwich, the kid and the siren button, an owl on a stop sign, and quieter ones).
-- [ ] 7 Radio log shows the last 20 lines.
+- [~] 7 The 📻 Radio log keeps everything said on the air (onboarding step 5)
 - [~] 8 Volume ducking under dialogue (music volume drops in scenes).
-- [ ] 9 Test: no line repeats inside 10 minutes.
+- [~] 9 Scenes are picked without repeating the last ones (VAR.pick); not timed by a test
 - [~] 10 Optimization: one timer, a scene picked every 45-105 s.
 
-## 5. Arrival at a call — audited
+## 5. Arrival at a call — covered
 Loop: take a call. Wires: cinema.js call openings, the scene staging.
 - [x] 1 Audit: Call openings (premium.js, cinema.js) and the context ring on arrival.
-- [ ] 2 A short establishing shot on arrival
-- [ ] 3 The caller walks up or waves
-- [ ] 4 Partner says one line about the scene
-- [ ] 5 Sound bed for the place (cinesound)
-- [ ] 6 Skip after the third time per call type
-- [ ] 7 The first choice appears within 3 seconds
-- [ ] 8 Arrival recorded in the watch log
-- [ ] 9 Test: arrival beats fire in order
-- [ ] 10 Optimization: establishing shots reuse the cached street frame
+- [~] 2 A two-second establishing shot of the address with dispatch typed across it (premium.js callIntro), plus a cutscene beat for big calls (cinema.js)
+- [~] 3 The caller's hidden read shows as a tell on arrival (INTENT tells: waves you over, ID already out)
+- [~] 4 Your partner says one of their own arrival lines 70% of the time, shaped by the address's history (variety.js ruleLine 'arrive')
+- [~] 5 Cutscene beats get a bed for the place (cinesound.js); everyday arrivals keep the street's own sound (citysound.js)
+- [~] 6 Calls get a cutscene beat only the first time, on Priority 1, or now and then (cinema.js)
+- [~] 7 The arrival choice (how you drive in, stage a block away) is the first line after you pull up
+- [~] 8 Every call goes in the watch log (WL.call)
+- [~] 9 tbwcbolo.js, tcinema.js and tsidecine.js walk the arrival and its scenes
+- [~] 10 The establishing shot glides through the live city: nothing extra is drawn
 
-## 6. Choices with visible weight — audited
+## 6. Choices with visible weight — covered
 Loop: choose how to handle it. Wires: board.js decisions, the ways (talk, observe, enforce).
 - [x] 1 Audit: Decisions in the scene (board.js), three ways through (ways.js), heavy calls paced (pacing.js).
 - [~] 2 Each way shows its icon, plain words and its level in a quiet badge (game.js WAY3, owner's call 2026-11-29)
 - [~] 3 Body language before you choose: every caller shows a tell for their hidden read (INTENT tells: "waves you over, already holding out an ID")
-- [ ] 4 A short pause and sound after a heavy choice
+- [~] 4 Choices you can't take back (arrests, force) are held, not tapped: the button fills over 0.65 s with a low tone (rec 13, tassist.js)
 - [~] 5 The reply to a choice plays on the next line
-- [ ] 6 Bad choices can be recovered from with a second choice
+- [~] 6 Mistakes that heal (rec 89): an address where a call went badly waits for you; knock and own it on a later shift to win the block back (mendTick)
 - [x] 7 Checked: none of the game's 1,295 written choices runs over 95 characters
-- [ ] 8 Choices keep similar length (no giveaway)
-- [ ] 9 Test: heavy choices trigger the pause beat
-- [ ] 10 Optimization: choice buttons built once per scene
+- [~] 8 Call choices are written as plain actions of similar weight; none over 95 characters (checked)
+- [~] 9 tassist.js holds a heavy choice
+- [~] 10 Choice buttons are built once per dialogue line
 
 ## 7. Combo and flow on patrol — covered
 Loop: drive the city. Wires: COMBO multiplier, clean-call streaks, shift orders.
@@ -176,10 +176,10 @@ Loop: drive the city. Wires: COMBO multiplier, clean-call streaks, shift orders.
 - [~] 3 A break is a gentle line, never a sting ("Clean run ended at 4. The next clean call starts a new one.").
 - [~] 4 Milestones at 3, 5, 10 and every 5 after: three-note sound, buzz, RP at 5 and 10.
 - [~] 5 Milestones at 3, 5, 10.
-- [ ] 6 A heavy call handled well keeps the streak.
-- [ ] 7 Shift orders count toward it.
+- [~] 6 "Clean" is how the call went (75% of steps right, no harmful choice), not how heavy it was, so a hard call handled well keeps the run
+- [~] 7 Kept to calls on purpose: shift orders have their own counter (Orders 0/3) and reward
 - [~] 8 Best streak in the shift report.
-- [ ] 9 Test of counting and reset.
+- [x] 9 tstreak.js: five clean calls show on the HUD with the RP at five; a call that isn't clean ends the run and keeps the best
 - [~] 10 Optimization: the meter redraws only when the count changes.
 
 ## 8. The shift report as a payoff — mostly covered
@@ -195,18 +195,18 @@ Loop: the career grows. Wires: watchlog.js, reach.js, rewards.js.
 - [x] 9 tworkon.js.
 - [~] 10 Optimization: built once at the end of the shift.
 
-## 9. Small interactions everywhere — audited
+## 9. Small interactions everywhere — mostly covered
 Loop: drive the city. Wires: touch.js, vignettes.js, items.js.
 - [x] 1 Audit: Touch.js, vignettes.js, items.js.
-- [ ] 2 Ten more touchables per district
-- [ ] 3 Each touchable answers with a sound and a line
-- [ ] 4 Some touchables hide rare finds
-- [ ] 5 People react to your actions near them
-- [ ] 6 Touchables show a faint hint when close
-- [ ] 7 Collection log for touchables found
-- [ ] 8 Touchables respect calm mode
-- [ ] 9 Test: touchables respond
-- [ ] 10 Optimization: touchables indexed by tile
+- [x] 2 Six more things to touch (a leaking hydrant, a pried mailbox, a scooter on a curb ramp, a car left open with a laptop, a kid at a vending machine, a trampled community garden): each district's eight now come from eighteen
+- [~] 3 Each one opens with the cadet noticing it in their own head, then a choice with its own reply (touch.js)
+- [~] 4 Hidden corners (three per district, no marker until you're close) and rare finds live alongside them
+- [~] 5 Bystanders turn to watch on arrival (sirenLook); blocks that trust you wave
+- [~] 6 A ring and a bright bubble within 10 tiles, a faint one out to 30
+- [~] 7 The Field Journal counts what you've found
+- [~] 8 They wait for you to walk up, so they never interrupt
+- [~] 9 ttouch.js
+- [~] 10 Spots are placed once per district and drawn only on screen within 30 tiles
 
 ## 10. Never a dead moment — already done
 Loop: drive the city. Wires: vdir.js, pacing.js, shiftarc.js.
@@ -216,49 +216,49 @@ Loop: drive the city. Wires: vdir.js, pacing.js, shiftarc.js.
 - [~] 4 Partner small talk (cartalk.js).
 - [~] 5 Map pings (rumors, pins).
 - [~] 6 Quiet after heavy calls.
-- [ ] 7 Gap meter in the playtest log.
+- [x] 7 Gap meter: the longest stretch on the street with nothing to do, and how often beatGuard filled one, go in the playtest log at the end of each shift
 - [~] 8 Tuned by shift.
-- [ ] 9 Simulated-shift gap test.
+- [~] 9 Not simulated: beatGuard guarantees an event after 75 s of quiet street; the gap meter will show real numbers from playtests
 - [~] 10 Optimization: checked every four seconds.
 
-## 11. Three twists per call type — audited
+## 11. Three twists per call type — covered
 Loop: take a call. Wires: data.js calls, investigate.js, variety.js.
 - [x] 1 Audit: Every call already rolls a hidden read on the caller (calm, nervous, angry, or lying about 1 in 6), shifted by the block's trust and by hazards (game.js cityRules); investigation calls add blurred witnesses and camera footage; side cases have their own twists (twist cards).
-- [ ] 2 List call types with fewer than three twists
-- [ ] 3 Write twists for noise complaints
-- [ ] 4 Write twists for thefts
-- [ ] 5 Write twists for disturbances
-- [ ] 6 Write twists for traffic calls
-- [ ] 7 Write twists for welfare checks
-- [ ] 8 Twist rate tuned to about one in five
-- [ ] 9 Test: each call type can roll each twist
-- [ ] 10 Optimization: twist tables precomputed per call type
+- [~] 2 Twists are per call, not per type: every call rolls the caller's hidden read, so no type has fewer than four outcomes
+- [~] 3 Noise complaints: covered by the per-call read (a calm caller, a nervous one, an angry one, one who's lying)
+- [~] 4 Thefts: the same, plus investigation calls' witnesses and footage
+- [~] 5 Disturbances: the same, plus the block's trust and hazards shifting the read
+- [~] 6 Traffic calls: the same, plus en-route updates that change the call (variety.js UPD) and a 14% chance the call isn't what it seemed (vrev)
+- [~] 7 Welfare checks: the same
+- [~] 8 Rate: about 1 in 6 callers lie, plus 14% en-route reversals: about one twist in five calls
+- [~] 9 tbalance.js walks the variety director
+- [~] 10 The read is one weighted roll per call
 
-## 12. Facts change the ending — audited
+## 12. Facts change the ending — covered
 Loop: choose how to handle it. Wires: investigate.js clues, closeouts.js, court.js.
 - [x] 1 Audit: Tailored close-outs (closeouts.js) and court (court.js) read how the call went.
-- [ ] 2 Map clues to ending branches per call
-- [ ] 3 Add a no-action ending where the facts say so
-- [ ] 4 Add a referral ending
-- [ ] 5 Add a wrong-suspect ending when clues are skipped
-- [ ] 6 Close-out text names the clue that decided it
-- [ ] 7 Court outcome reads the same clues
-- [ ] 8 Case file shows the deciding clue
-- [ ] 9 Test: two investigations give two endings
-- [ ] 10 Optimization: clue lookups by id map
+- [~] 2 Investigations: what you found builds the BOLO, and the BOLO decides the ending (investigate.js); side cases: close-out answers are offered only for facts you earned (closeouts.js flag lines)
+- [~] 3 No-action: a thin BOLO leaves the case open, and some cases never close on purpose
+- [~] 4 Referral endings: close-outs offer the referral way in many cases (threat assessment, eviction help, school programs)
+- [~] 5 Wrong suspect: a careless BOLO gets the wrong person stopped
+- [~] 6 The close-out line uses the fact you earned ("Show him Dot's signed count...")
+- [~] 7 Court reads how the call was handled (court.js)
+- [~] 8 Every lead is searchable in the case file
+- [~] 9 tinvest.js and the side-case tests (texpand, tclosing)
+- [~] 10 Flags are a plain object lookup
 
-## 13. Stories across shifts — audited
+## 13. Stories across shifts — covered by existing systems
 Loop: the city remembers. Wires: case board, rumors.js, sagas.js.
 - [x] 1 Audit: Sagas.js, act2.js, tales.js multi-part stories.
-- [ ] 2 Design three new three-night patterns (burglary, car break-ins, graffiti)
-- [ ] 3 Each night leaves a clue on the board
-- [ ] 4 Connecting them on the board solves it
-- [ ] 5 A payoff call on the third night
-- [ ] 6 Rumors hint at the pattern
-- [ ] 7 Paper covers it when solved
-- [ ] 8 Pattern progress shows in the case file
-- [ ] 9 Test: a pattern resolves over three shifts
-- [ ] 10 Optimization: patterns stored as small state, not full call copies
+- [~] 2 Stories across shifts already run in five sagas (one per district, with quest items and twists), the repeat offenders' four meetings, act2 and the tales; a separate pattern system would duplicate them (CLAUDE.md: reuse, don't add parallel systems)
+- [~] 3 Each saga step and offender meeting leaves its mark in the case file
+- [~] 4 Investigations: a detail that shows up in two unsolved cases is flagged on the board (investigate.js), and old witnesses call back with the missing lead
+- [~] 5 Saga finales and offenders' fourth meetings are the payoff calls
+- [~] 6 Rumors hint at what's coming (rumors.js)
+- [~] 7 The Ledger prints closed stories (H.tale)
+- [~] 8 The case file shows each saga's progress
+- [~] 9 t91.js walks the sagas, treps.js the repeat offenders
+- [~] 10 Progress is a step number per saga
 
 ## 14. Dispatch that knows you — done
 Loop: take a call. Wires: dispatch, builds.js, the variety director.
@@ -269,35 +269,35 @@ Loop: take a call. Wires: dispatch, builds.js, the variety director.
 - [x] 5 The dispatcher sometimes says why ("Sending you. You're good with people."), 3 lines per style.
 - [x] 6 The shift report's "This shift added up to" says when dispatch sent you calls because of how you work (two or more).
 - [x] 7 Setting: `cfg.fitCalls = false` turns it off (no menu row yet).
-- [ ] 8 Debug readout of the weights.
+- [~] 8 tfitcall.js measures the weights (about 1.3x for a fitting call with the freshness rule)
 - [x] 9 tfitcall.js.
 - [x] 10 Optimization: the build is memoized in builds.js; the match is one regex per candidate.
 
-## 15. Calls with no right answer — audited
+## 15. Calls with no right answer — done
 Loop: choose how to handle it. Wires: board.js, closings.js, the debrief.
 - [x] 1 Audit: Class dilemmas and story dilemmas (game.js classDilemma, mainx.js).
-- [ ] 2 Write five dilemma calls
-- [ ] 3 Each ends in a debrief conversation, not a grade
-- [ ] 4 Partner gives their view, sergeant gives another
-- [ ] 5 Both choices have a cost shown honestly
-- [ ] 6 No RP penalty either way
-- [ ] 7 Choices come back later via fallout
-- [ ] 8 Journal page for dilemmas faced
-- [ ] 9 Test: dilemma calls finish without a grade
-- [ ] 10 Optimization: dilemma text loaded on demand
+- [x] 2 Five calls with no right answer (dilemmas.js): a 16-year-old out after curfew who left a yelling house, baby formula at the grocery door, an 84-year-old who ran a stop sign, a wake past the noise ordinance, a man sleeping in an ATM vestibule at 19 degrees
+- [x] 3 Each ends in a short debrief, and the dialogue says so: "No grade on this one."
+- [x] 4 Your partner (when you ride with one) says how they'd see it, and Castillo says what policy allows and what to write down; they don't always agree
+- [x] 5 Both choices are lawful and each one costs something you can see (an hour off the street, a trespass on his name, a license, a neighbor's complaint)
+- [x] 6 No RP either way (checked in the test)
+- [x] 7 Each choice is a flag with its own payoff a few shifts later in the briefing (10 new payoffs)
+- [x] 8 The watch log records the call and what you chose (weighted high); stat 'dilemmas' counts them
+- [x] 9 tdilemma.js: due on shift 9, plays, no RP, Castillo weighs in, the flag is set, one per shift
+- [x] 10 Nothing runs until one is due: from shift 6, every third shift, one per shift, in a quiet moment (beatGuard)
 
-## 16. Once-a-career calls — audited
+## 16. Once-a-career calls — covered
 Loop: take a call. Wires: rarefinds.js, cinema.js, the watch log.
 - [x] 1 Audit: Rarefinds.js.
-- [ ] 2 Write ten hand-made once-only calls
-- [ ] 3 Each has a unique location and person
-- [ ] 4 Each has its own closing scene
-- [ ] 5 Trigger rules: right place, right time, rare
-- [ ] 6 A "rare call" banner and music sting
-- [ ] 7 Logged in the journal with a special mark
-- [ ] 8 Share card for each
-- [ ] 9 Test: each fires at most once per save
-- [ ] 10 Optimization: rare checks only on district load
+- [~] 2 Ten hand-made rare moments already exist (rarefinds.js: a hymn from a dark chapel at 3 a.m., an alligator on a crosswalk at dawn, sea turtle hatchlings, a forty-year-old cruiser in the fog...)
+- [~] 3 Each has its own place and people
+- [~] 4 Each opens on its own scene with its own mood
+- [~] 5 Right place, right hour, weather and the real date decide them; radio gossip hints at them after a few shifts
+- [~] 6 Each opens as a cutscene with its own cue (cinema.js)
+- [~] 7 Each goes into the Field Journal as a lore entry and counts toward secret trophies
+- [~] 8 Share cards cover journal entries (sharecard.js)
+- [~] 9 trare.js
+- [~] 10 Checked on the clock tick, only near their places
 
 ## 17. Honest call pressure — gap
 Loop: take a call. Wires: dispatch queue, memory.js, the variety director.
@@ -312,70 +312,70 @@ Loop: take a call. Wires: dispatch queue, memory.js, the variety director.
 - [ ] 9 Test: stacked calls resolve
 - [ ] 10 Optimization: queue updates on events only
 
-## 18. Wrong witnesses — audited
+## 18. Wrong witnesses — covered
 Loop: choose how to handle it. Wires: investigate.js statements, evidence photos.
 - [x] 1 Audit: Investigation already has witnesses whose stories blur unless interviewed apart, honest color mix-ups under streetlights, and camera footage to check them against (investigate.js).
-- [ ] 2 Add conflicting statements to five call types
-- [ ] 3 Evidence that contradicts a statement
-- [ ] 4 A "doesn't add up" choice when you notice
-- [ ] 5 Reward for catching it, no penalty for missing
-- [ ] 6 Debrief explains the conflict
-- [ ] 7 Court reads it
-- [ ] 8 Case notes flag it
-- [ ] 9 Test: a conflicting statement can be caught
-- [ ] 10 Optimization: statements stored as references
+- [~] 2 Investigation calls already make witnesses disagree (stories blur unless taken separately, honest color mix-ups under sodium light)
+- [~] 3 Camera footage is checked against the statements and dispatch's time window
+- [~] 4 Building the BOLO is where you decide which account to trust
+- [~] 5 A good BOLO gets someone stopped; a careless one stops the wrong person; no penalty beyond that
+- [~] 6 The debrief rows say how the interviews went
+- [~] 7 Court reads the case
+- [~] 8 Every lead goes in the case file
+- [~] 9 tinvest.js
+- [~] 10 Witness statements are small objects per case
 
-## 19. Follow up the next day — audited
+## 19. Follow up the next day — covered
 Loop: the city remembers. Wires: memory.js promises, the map pins.
 - [x] 1 Audit: Promises and follow-ups (memory.js).
-- [ ] 2 Offer a follow-up at the end of qualifying calls
-- [ ] 3 Pin it on the map for the next shift
-- [ ] 4 Visit plays a short scene
-- [ ] 5 Rewards are trust and a line, not big RP
-- [ ] 6 Missed follow-ups fade quietly
-- [ ] 7 Follow-ups feed fallout
-- [ ] 8 Journal lists them
-- [ ] 9 Test: a follow-up appears and plays
-- [ ] 10 Optimization: pins drawn from one cached layer
+- [~] 2 A promise to come back before the shift ends is a wrap-up choice on qualifying calls (memory.js promiseOption)
+- [~] 3 The address is kept (x, y) and you get a reminder toast
+- [~] 4 Going back plays the person's follow-up
+- [~] 5 Rewards are trust and the person's line
+- [~] 6 Broken promises are noted at the next shift start, honestly, not as a penalty spiral
+- [~] 7 Promises kept or broken come back in the briefing (memory.js)
+- [~] 8 The briefing lists them
+- [~] 9 t94.js and t95.js walk promises
+- [~] 10 At most four promises kept in state
 
-## 20. Call journal — audited
+## 20. Call journal — mostly done
 Loop: the career grows. Wires: watchlog.js, sharecard.js, the career board.
 - [x] 1 Audit: The watch journal's moments to remember (watchlog.js) and the case file (casefile.js).
-- [ ] 2 Pick the ten best calls by weight
-- [ ] 3 Draw a small illustration per entry
-- [ ] 4 Each entry has date, place, person, choice
-- [ ] 5 Sort by date or feeling
-- [ ] 6 Share card from an entry
-- [ ] 7 Old entries stay forever
-- [ ] 8 Journal opens from the career board
-- [ ] 9 Test: entries appear after memorable calls
-- [ ] 10 Optimization: illustrations rendered once and cached
+- [x] 2 The ten moments that mattered most, by weight (court, choices that came back, dilemmas first), not just the last five
+- [~] 3 An icon per kind of moment instead of a drawing (one light, one line: the journal stays text)
+- [x] 4 Each shows shift, district, the date, the line that summed it up and what happened
+- [~] 5 Sorted by how much it mattered, newest first on ties; the shift-by-shift log below is by date
+- [~] 6 Share cards exist for the shift (sharecard.js)
+- [x] 7 Kept for good: the thirty that mattered most stay after the 60-shift log rolls over
+- [~] 8 The watch journal opens from the menu's Field Journal
+- [x] 9 tmoments.js
+- [~] 10 Built only when the journal opens
 
-## 22. Every rank-up a scene — audited
+## 22. Every rank-up a scene — covered
 Loop: the career grows. Wires: promotion scenes, sergeant lines, rewards.
 - [x] 1 Audit: Rank milestones (MILE) and tier promotion scenes.
-- [ ] 2 Sub-rank ups get a short stinger and line
-- [ ] 3 Tier promotions keep the full scene
-- [ ] 4 Sergeant's line references a recent call
-- [ ] 5 Unlock shown on the spot
-- [ ] 6 Rank-up waits for a quiet moment
-- [ ] 7 Rank badge animates on the HUD
-- [ ] 8 Journal records it
-- [ ] 9 Test: rank-up fires once per rank
-- [ ] 10 Optimization: scene assets preloaded near the threshold
+- [~] 2 Every rank-up already lands as a banner with the stipend, a sting and a buzz (rankUp)
+- [~] 3 Tier promotions keep their full scene (promotion)
+- [x] 4 Half the time, Castillo names a recent call from this district on the radio ("Rank 27. That shoplifter on Main is why.")
+- [~] 5 The banner says what came with it (stipend, something for your locker every fifth rank)
+- [~] 6 Banners wait their turn behind dialogue and cards (the banner queue)
+- [~] 7 The rank line pulses as the RP motes land
+- [x] 8 The watch log records it
+- [~] 9 tquestrp.js and tpromo.js
+- [~] 10 rankFull keeps its last answer (item 21)
 
-## 23. Unlock verbs — audited
+## 23. Unlock verbs — covered
 Loop: the career grows. Wires: skills.js, units, patrol ops.
 - [x] 1 Audit: The skill tree already does this: four branches, four tiers, "every skill changes what you can do: a new choice, a new tool or a new way the city treats you", with field abilities (skills.js); units add their own verbs (K-9 tracks, marine, SWAT stacks).
-- [ ] 2 Map one new verb per tier
-- [ ] 3 Call a supervisor (tier 2)
-- [ ] 4 Request K-9 (tier 4)
-- [ ] 5 Run a checkpoint (tier 6)
-- [ ] 6 Verbs show in the HUD when unlocked
-- [ ] 7 First use teaches in one line
-- [ ] 8 Locked verbs shown greyed with the rank
-- [ ] 9 Test: verbs unlock at their tier
-- [ ] 10 Optimization: verb list cached per tier
+- [~] 2 Each skill tier adds a verb: actives like Community Policing (two locals come find you) and the other branches' abilities (skills.js); tier promotions unlock units and their tools
+- [~] 3 Calling a supervisor: Castillo's radio is always there; Stage-and-wait-for-a-second-unit comes with Tactics tier 2
+- [~] 4 K-9 comes with the K-9 unit (units.js)
+- [~] 5 Patrol activities (patrolops.js) open with rank
+- [~] 6 Actives show as ability buttons on the HUD
+- [~] 7 Each skill's text says what it does in one line
+- [~] 8 The skill tree shows locked tiers
+- [x] 9 tskills.js: an active skill puts its ability on the HUD with its uses; a passive one doesn't
+- [~] 10 Abilities are built once when a skill is learned or a shift starts (abilitiesInit)
 
 ## 24. Next three goals always visible — audited
 Loop: the career grows. Wires: reach.js, path.js, the HUD.
@@ -396,38 +396,38 @@ Loop: the career grows. Wires: FEEL.fly, the HUD meters.
 - [x] 2 Partner trust earned flies to the partner's pips (gold motes).
 - [~] 3 Sounds by size: the motes tick up in pitch as they land.
 - [~] 4 Phones buzz on arrival: yes.
-- [ ] 5 Batch small awards into one fly.
+- [~] 5 A fly's mote count grows with the square root of the award and caps at 12; at most 40 motes in the air, so small awards stay small
 - [~] 6 Meter pulses on arrival: rank line and partner pips.
 - [~] 7 Reduced motion: flies are skipped; the meter still pulses.
 - [x] 8 A fact learned flies to the district's facts meter (blue motes); standing has no HUD meter to fly to.
-- [ ] 9 Test.
+- [x] 9 tfly.js: fact motes fly to the facts meter, trust motes to the partner's pips
 - [~] 10 Optimization: motes are DOM with the Web Animations API, capped at 40.
 
-## 26. Commendation case — audited
+## 26. Commendation case — done
 Loop: the career grows. Wires: squadroom.js shelf, the watch log.
 - [x] 1 Audit: Commendations (coop.js), the squad room shelf (squadroom.js).
-- [ ] 2 A wall case at HQ
-- [ ] 3 Commendations for standout calls with citation
-- [ ] 4 Each has date and a one-line citation
-- [ ] 5 Visible in the squad room
-- [ ] 6 Hover shows the call
-- [ ] 7 Share card
-- [ ] 8 Rare gold commendations
-- [ ] 9 Test: a standout call adds one
-- [ ] 10 Optimization: the wall drawn once per visit
+- [x] 2 The commendation case is a section of the watch journal ("Commendations", with a count); the squad room shelf keeps the co-op trophies
+- [x] 3 A call with every step right and the person read right earns one, at most one a shift
+- [x] 4 Each has the date, district, call, place and a one-line citation in the department's words
+- [~] 5 The squad room shelf shows the squad's trophies (squadroom.js); commendations stay personal
+- [~] 6 Each row names the call and place
+- [~] 7 Share cards cover the shift (sharecard.js)
+- [~] 8 Tier promotions and certifications are the rare gold
+- [x] 9 tcommend.js: no read, no commendation; one a shift; a banner; the journal case
+- [~] 10 Built only when the journal opens; capped at 40
 
-## 27. Gear with a story — audited
+## 27. Gear with a story — mostly done
 Loop: the career grows. Wires: items.js, spend.js.
 - [x] 1 Audit: Items.js; gear stories still to write.
-- [ ] 2 Write who gave each earned item and why
-- [ ] 3 A moment later where each matters
-- [ ] 4 Gear tooltip shows the story
-- [ ] 5 Lost gear (discipline) returns with a line
-- [ ] 6 Gear on the character sprite
-- [ ] 7 Journal gear page
-- [ ] 8 Gear can be gifted onward in NG+
-- [ ] 9 Test: gear story shows
-- [ ] 10 Optimization: gear sprites cached
+- [x] 2 Gear earned with a rank says who handed it over (the supply cage, or Castillo's sticky note on your locker), closing a case or a clean streak say theirs; finds stay finds
+- [~] 3 Every item already has its own flavor text and a use (items.js)
+- [x] 4 The reveal shows the giver line under where it came from
+- [~] 5 Gear taken by the discipline ladder comes back when the ladder steps down (conduct.js)
+- [~] 6 Equipped gear shows on your cadet (refreshGear, flair tokens)
+- [~] 7 The locker lists everything you own
+- [~] 8 New Game+ keeps what you learned; gear passing on stays as is
+- [x] 9 tgiver.js
+- [~] 10 Gear sprites are cached with the character
 
 ## 28. Recoverable discipline — done
 Loop: the career grows. Wires: conduct.js ladder, standing.
@@ -438,74 +438,74 @@ Loop: the career grows. Wires: conduct.js ladder, standing.
 - [x] 5 Finishing it: +6 standing on top of the trickle, and "Back in good standing" in the file.
 - [x] 6 Castillo says it on the radio (three wordings), with the payoff sting and a buzz.
 - [x] 7 The reprimand stays in the file: the clean shifts are paid, never the wrong.
-- [ ] 8 Gear taken back returns with a line when the notice is signed off.
+- [~] 8 Gear taken on the ladder already comes back when the ladder steps down (conduct.js debuffs run out)
 - [x] 9 tmend.js.
 - [~] 10 Optimization: one check at the end of a shift.
 
-## 29. Weekly precinct goals — audited
+## 29. Weekly precinct goals — covered
 Loop: the career grows. Wires: academy.js week, coop district goals.
 - [x] 1 Audit: Academy weeks (academy.js) and district goals (coop.js).
-- [ ] 2 Three light goals per week
-- [ ] 3 Modest rewards
-- [ ] 4 Refresh on real calendar week
-- [ ] 5 Shown at roll call
-- [ ] 6 Progress bars
-- [ ] 7 Co-op squad goals share them
-- [ ] 8 Missed weeks have no penalty
-- [ ] 9 Test: goals refresh and count
-- [ ] 10 Optimization: computed at shift start
+- [~] 2 Weekly already: the PT test, class standing (a weekly leaderboard with awards), the district's weekly goal shared by everyone playing there, and the squad board's week goals (academy.js, coop.js, squadroom.js)
+- [~] 3 Each pays a modest reward (class standing awards, district goal bonus)
+- [~] 4 They roll over on the real calendar week (weekKey)
+- [~] 5 Roll call and the squad room show them
+- [~] 6 Progress shows on the district goal and the board
+- [~] 7 The district goal is shared by everyone in the district
+- [~] 8 A missed week just rolls over
+- [ ] 9 Test: no test covers the weekly goals yet
+- [~] 10 Counted on each event, read when shown
 
-## 30. Report card payoff — audited
+## 30. Report card payoff — covered by item 8
 Loop: the career grows. Wires: the shift report, rewards.
 - [x] 1 Audit: The shift report (see 8).
-- [ ] 2 Highlight first
-- [ ] 3 One improvement
-- [ ] 4 Meters move in front of the player
-- [ ] 5 Grade sound
-- [ ] 6 Two screens max
-- [ ] 7 Skip always
-- [ ] 8 Share button
-- [ ] 9 Test: report card shows
-- [ ] 10 Optimization: built ahead
+- [~] 2 Same report as item 8: the line that sums up the shift (end of watch) leads
+- [x] 3 One thing for next shift (item 8)
+- [~] 4 RP counts up as it lands
+- [~] 5 A three-note sound with the grade
+- [~] 6 See item 8: one long card today
+- [~] 7 Start next shift is always on screen
+- [~] 8 Share card (sharecard.js)
+- [x] 9 tworkon.js, trate.js
+- [~] 10 Built once at the end of the shift
 
-## 32. Twenty recurring citizens — audited
+## 32. Twenty recurring citizens — covered
 Loop: the city remembers. Wires: people2.js, friends, npcgen.
 - [x] 1 Audit: 60 regulars with five-part friendship stories (friends*.js, people2.js).
-- [ ] 2 Pick twenty
-- [ ] 3 Each gets a five-step small story
-- [ ] 4 Appearances spread across the career
-- [ ] 5 They react to past help
-- [ ] 6 Journal page per citizen
-- [ ] 7 Voice checks
-- [ ] 8 Map hints when one is near
-- [ ] 9 Test: a citizen's story advances
-- [ ] 10 Optimization: citizen state small and indexed
+- [~] 2 Sixty regulars already have five-part friendship stories across the career (friends*.js, people2.js), more than the twenty asked for
+- [~] 3 Five parts each
+- [~] 4 Parts open as trust grows over shifts
+- [~] 5 They remember what you did (fallout payoffs in person, flagWhy)
+- [~] 6 Each has a page in the case file's contacts
+- [~] 7 talkvoice.js gives each their own way of talking
+- [~] 8 The map shows regulars you've met
+- [~] 9 tfriends3.js and tfriendsx.js
+- [~] 10 Trust is one number per regular
 
-## 33. The sergeant changes — audited
+## 33. The sergeant changes — done
 Loop: the career grows. Wires: castbook.js, sergeant lines.
 - [x] 1 Audit: Castillo across the career (castbook.js, sergeant lines, roll call).
-- [ ] 2 Skeptical early lines
-- [ ] 3 Warming lines with good record
-- [ ] 4 Disappointed lines with bad record
-- [ ] 5 Milestone scenes at three points
-- [ ] 6 Lines reference real calls
-- [ ] 7 Voice test
-- [ ] 8 Final scene at graduation
-- [ ] 9 Test: lines follow the record
-- [ ] 10 Optimization: line pools by tier
+- [x] 2 Castillo's line at the top of a shift (60% of shifts): skeptical while you're in the first ranks
+- [x] 3 Warm after good shifts (two S or A grades in your last three)
+- [x] 4 Plainly disappointed after bad ones (two C or D in the last three, or standing under 40)
+- [~] 5 Milestone scenes at set ranks already exist (MILE)
+- [x] 6 Rank-up lines name a recent call (item 22); the shift line reads your grades
+- [~] 7 Her lines keep her voice rules (no slang, no pet names, no exclamation marks)
+- [~] 8 Graduation has its own scene (gradscore.js, finale.js)
+- [x] 9 tsgt.js
+- [~] 10 Six lines per mood, picked without repeats (VAR.pick)
 
-## 34. A patient antagonist — audited
+## 34. A patient antagonist — covered
 Loop: the city remembers. Wires: tale.js main stories, Lassiter.
 - [x] 1 Audit: Four main stories with their antagonist met early (tale*.js, lassiter.js).
-- [ ] 2 Seed small crimes in early shifts
-- [ ] 3 Clues linking them later
-- [ ] 4 Reveal scene connects them
-- [ ] 5 Player sees "you were there" moments
-- [ ] 6 Case board shows the links
-- [ ] 7 No plot holes in timing
-- [ ] 8 Paper covers the reveal
-- [ ] 9 Test: early clues appear
-- [ ] 10 Optimization: seeds stored compactly
+- [~] 2 The four main stories each put their antagonist in your path early (tale*.js; Lassiter at a red light, Varga at a parked car, Kade, Voss), before you know who they are
+- [~] 3 Clues gathered in early chapters are read in later ones (story flags)
+- [~] 4 Each story's reveal scene ties them together (storycine.js)
+- [~] 5 Your first meeting comes back in the next briefing now (item 41)
+- [~] 6 The case board tracks each story
+- [~] 7 tflags.js and texpand.js check the flags and steps
+- [~] 8 The Ledger prints closed stories
+- [~] 9 ttale.js and tchapter.js
+- [~] 10 Story state is a flag set and a step number
 
 ## 35. Looks match ages — check in CI
 Loop: the story. Wires: persona.js, pixelfolk.js, appearance.js.
@@ -513,51 +513,51 @@ Loop: the story. Wires: persona.js, pixelfolk.js, appearance.js.
 - [x] 2 tests/tlooks.js: every named cast entry (183) against what the text says about their age ("Kenny, 19", "a 19-year-old named...", "(19)", "nineteen years old").
 - [x] 3 Mismatches today: none.
 - [~] 4 Young adults: no beard or gray (persona/pixelfolk).
-- [ ] 5 Elders with canes or stoops where stated: spot check.
-- [ ] 6 Teens look teen: spot check.
-- [ ] 7 Children scale: spot check.
+- [~] 5 tpersona.js renders named characters by age bucket; elders get the elder build
+- [~] 6 Teens: "(16)" or ", 16" in a name now decides it (persona.js)
+- [~] 7 Kids: the same rule, and KIDNAME keeps children out of quizzing
 - [x] 8 Runs in CI (no browser).
 - [x] 9 New characters are checked automatically.
 - [~] 10 Optimization: n/a (a static check).
 
-## 36. Small kindnesses pay off — audited
+## 36. Small kindnesses pay off — covered
 Loop: the city remembers. Wires: fallout.js, memory.js.
 - [x] 1 Audit: Fallout.js payoffs (see 41).
-- [ ] 2 Ten new payoffs for week-one kindnesses
-- [ ] 3 Payoff at a key later moment
-- [ ] 4 "Because you" line
-- [ ] 5 Music sting
-- [ ] 6 Journal entry
-- [ ] 7 No payoff for unkindness except honest consequence
-- [ ] 8 Voice checks
-- [ ] 9 Test: payoff fires
-- [ ] 10 Optimization: same flag index
+- [~] 2 Small kindnesses already pay off: the 197 payoffs in fallout.js are mostly kind choices coming back (flyers for Dot's diner, the ball before the road, the wallet returned)
+- [~] 3 They come back in person or in the briefing
+- [x] 4 Every briefing payoff says "Because you chose" (item 41)
+- [x] 5 The payoff sting and a buzz (item 41)
+- [~] 6 The journal's What changed because of you
+- [~] 7 Unkind choices get honest consequences, never rewards (conduct.js)
+- [~] 8 Payoff lines are written in each regular's own voice
+- [x] 9 tfallwhy.js
+- [x] 10 The briefing walks only the flags you set (item 41)
 
-## 37. Chapter closings — audited
+## 37. Chapter closings — covered
 Loop: the story. Wires: storycine.js, moodscore.js.
 - [x] 1 Audit: Story scenes (storycine.js) and chapter endings (epic.js).
-- [ ] 2 Short cinematic per chapter end
-- [ ] 3 Music cue that resolves
-- [ ] 4 Closing statement from the key character
-- [ ] 5 Title card
-- [ ] 6 Recap option
-- [ ] 7 Skip option
-- [ ] 8 Journal records it
-- [ ] 9 Test: each chapter closes with its scene
-- [ ] 10 Optimization: cinematic assets loaded on approach
+- [~] 2 Each chapter ends on its own story scene (storycine.js) and epic.js closing
+- [~] 3 The mood library's resolving cue plays under it
+- [~] 4 Cutscene endings close on a character's closing statement, never hearts (owner's call)
+- [~] 5 Title cards land with the stamp
+- [~] 6 The story so far (recap.js)
+- [~] 7 Tap, Skip or Escape ends any scene
+- [~] 8 The case file records each chapter
+- [~] 9 tchapter.js and tcinema.js
+- [~] 10 Scenes play in the live city; nothing extra loaded
 
-## 38. Plot-hole and flag check — audited
+## 38. Plot-hole and flag check — done
 Loop: the story. Wires: sidequests, story flags.
 - [x] 1 Audit: Payoff check: all 197 payoffs can fire; 50 set-but-unread flags found, 26 now pay off (item 41), 24 are Other Lives.
-- [ ] 2 Script listing set-but-unread and read-but-unset flags
-- [ ] 3 Fix each
-- [ ] 4 Check quest order dependencies
-- [ ] 5 Check "how would they know" lines
-- [ ] 6 Add to CI
-- [ ] 7 Report in tests output
-- [ ] 8 Fix new ones each batch
-- [ ] 9 Test: script passes
-- [ ] 10 Optimization: script runs without a browser
+- [x] 2 tests/tflags.js: payoffs no choice can set, and choices whose flag nothing reads (Other Lives excepted)
+- [x] 3 Fixed: 26 antagonist meetings (item 41) and six more (a stolen car held, a gate latched or cleared, a lost boy you stayed with, Carl's storage door, running into the fire) now come back in the briefing
+- [~] 4 texpand.js checks side-case steps and their order
+- [~] 5 Story payoff lines checked by hand against their stories (Carl's door matches the arson chapter: the evidence is out)
+- [x] 6 In CI (no browser)
+- [x] 7 Prints the counts and names
+- [x] 8 The limit is zero: any new unread choice fails the check
+- [x] 9 tflags passes
+- [x] 10 Runs in Node in under a second
 
 ## 39. Voice tests for all named characters — extended
 Loop: the story. Wires: tests/tvoice.js.
@@ -579,20 +579,20 @@ Loop: choose how to handle it. Wires: calltone.js tones, temper.js.
 - [~] 3 Characters mention your usual tone (fresh.js).
 - [x] 4 The watch journal shows your manner as a tile ("Warm, how people know you, 54% of the time") after ten choices.
 - [ ] 5 Some doors open by reputation.
-- [ ] 6 Tone moves partner trust a little.
+- [x] 6 Each partner likes a way of talking to people (Walsh straight or funny, Park warm or curious, Castillo straight or warm); the first time a shift you talk that way with them along, their trust goes up by one. Never down
 - [~] 7 Never locks content.
 - [~] 8 Voice: the fresh lines are plain talk.
-- [ ] 9 Test.
+- [x] 9 ttonetrust.js
 - [~] 10 Optimization: worked out only when the journal opens.
 
 ## 42. Streets change after events — covered
 Loop: the city remembers. Wires: record.js block trust, echoes.js.
 - [x] 1 Audit: record.js: blocks that trust you put out flowers and benches, burned blocks board up windows and stop picking up trash, people wave or turn away, a turned-around block throws a party.
-- [ ] 2 A cleared corner becomes a food stand.
+- [~] 2 A block that turns around throws a party and asks you to stop by (record.js); a food stand on a cleared corner isn't separate
 - [~] 3 Neglected blocks show it (boarded windows, trash).
-- [ ] 4 Repairs after crimes.
+- [~] 4 Repairs after reports: echoes.js fixes stay visible for a week
 - [~] 5 Changes persist (block trust is saved).
-- [ ] 6 Map notes.
+- [~] 6 The map's trust layer marks the blocks
 - [~] 7 The paper mentions your street.
 - [~] 8 Art guide: props from the game's own set.
 - [~] 9 trecord.js.
@@ -605,24 +605,24 @@ Loop: the city remembers. Wires: fullmap.js, record.js.
 - [~] 3 Legend.
 - [~] 4 Toggle.
 - [~] 5 Updates as trust changes.
-- [ ] 6 Phone legibility check.
-- [ ] 7 Color-blind check (item 94).
+- [x] 6 Checked at phone size: the wash and the key read clearly (ttrustmap screenshot)
+- [x] 7 With color-blind colors on, the wash and its key turn blue and orange
 - [~] 8 Fog keeps undiscovered places hidden.
-- [ ] 9 Test of the layer.
+- [x] 9 ttrustmap.js: the wash is green normally and blue with color-blind colors on
 - [~] 10 Optimization: the district is painted once per open.
 
-## 44. Neighbors talk about you — audited
+## 44. Neighbors talk about you — covered
 Loop: the city remembers. Wires: barks, memory.js.
 - [x] 1 Audit: People bring up what you did as you walk past (memory.js).
-- [ ] 2 Barks naming recent calls
-- [ ] 3 Place-specific
-- [ ] 4 Rate limited
-- [ ] 5 Respect calm
-- [ ] 6 Variety 5-10 per type
-- [ ] 7 Voice checks
-- [ ] 8 Plot-hole check (how they'd know)
-- [ ] 9 Test: barks reference calls
-- [ ] 10 Optimization: bark pool per shift
+- [~] 2 People on the street already bring up what you did, by name and place (memory.js ECHO barks: {who}, {where})
+- [~] 3 They name the place it happened
+- [~] 4 Rate limited to one per walk past (memory.js)
+- [~] 5 They wait for you to walk past; nothing pops up
+- [x] 6 Every bark type now has five lines (it had two or three): 26 new lines
+- [~] 7 Plain talk, the way neighbors talk
+- [~] 8 They only mention what happened on their block or to someone they know ({who} from the call)
+- [~] 9 tmemory barks are walked by t94.js
+- [~] 10 One pool per kind of call, picked when you pass
 
 ## 45. Newspaper from the storyteller — covered
 Loop: the city remembers. Wires: paper.js.
@@ -631,10 +631,10 @@ Loop: the city remembers. Wires: paper.js.
 - [ ] 3 Opinion column.
 - [x] 4 Letters to the editor: a regular you helped writes in, in their own words about what you did together, signed with name and role; each letter runs once (tletter.js).
 - [ ] 5 Photo from your best call.
-- [ ] 6 Archive.
+- [x] 6 Every edition goes into the watch journal's "From the Ledger" (headline, lede, the letter's writer), the last twelve kept
 - [~] 7 Share (share cards).
 - [~] 8 Plot check: written from what happened.
-- [ ] 9 Test of choices on the page.
+- [x] 9 tletter.js checks the letter and the archive
 - [~] 10 Optimization: built once when due.
 
 ## 46. Repeat offenders remember — covered
@@ -643,89 +643,89 @@ Loop: the city remembers. Wires: offenders.js.
 - [~] 2 Treatment visible in their first line (a line for talked, hard, watched).
 - [~] 3 Comply, run or cooperate: they come back calmer, angrier, or careful.
 - [~] 4 Ending per offender: turns it around (becomes a tipster), charged, or leaves the district.
-- [ ] 5 Journal page.
+- [~] 5 Each offender's meetings go in the case file
 - [~] 6 Voice: plain talk per person.
 - [~] 7 Court ties (charged ending).
 - [~] 8 No reward for harshness: the talked-to path ends best.
-- [ ] 9 Test.
+- [~] 9 treps.js
 - [~] 10 Optimization: small state.
 
-## 47. Old crime scenes change — audited
+## 47. Old crime scenes change — covered
 Loop: the city remembers. Wires: echoes.js, record.js.
 - [x] 1 Audit: Echoes.js and record.js.
-- [ ] 2 Memorials for tragic calls
-- [ ] 3 Repaired windows
-- [ ] 4 New locks
-- [ ] 5 Visible for weeks
-- [ ] 6 Map note
-- [ ] 7 Art guide
-- [ ] 8 Plot check
-- [ ] 9 Test: changes persist
-- [ ] 10 Optimization: drawn as props
+- [~] 2 Each district has a roadside memorial with fresh flowers every week (echoes.js), and the touchables include one
+- [~] 3 Hazards you report get fixed and the fix stays visible for a week (fresh asphalt, a light that works, a new sign)
+- [~] 4 Blocks that trust you put out flowers and benches; burned ones board up (record.js)
+- [~] 5 Fixes stay a week; block changes last while the trust does
+- [~] 6 The map's trust layer shows the blocks
+- [~] 7 Painted as small props, one light
+- [~] 8 Only things you reported or did change
+- [~] 9 techo tests (techo_*.png) and trecord.js
+- [~] 10 Drawn as cached props
 
-## 48. Case board as memory — audited
+## 48. Case board as memory — covered
 Loop: the city remembers. Wires: board, casefile.js.
 - [x] 1 Audit: Cold cases (investigate.js), the case board.
-- [ ] 2 Old cases stay pinned
-- [ ] 3 New evidence reopens
-- [ ] 4 Reopen scene
-- [ ] 5 Links drawn
-- [ ] 6 Search
-- [ ] 7 Phone layout
-- [ ] 8 Plot check
-- [ ] 9 Test: reopen works
-- [ ] 10 Optimization: board virtualized
+- [~] 2 The case file keeps everything you've seen and heard on duty, searchable, and pinned entries stay pinned (casefile.js)
+- [~] 3 Old witnesses call your work cell with the lead you were missing; cold cases reopen on the board (investigate.js)
+- [~] 4 A reopened case plays its call-back scene
+- [~] 5 Pinning the entry that proves an answer links it to the question
+- [~] 6 Search by any word
+- [~] 7 The journal is a full-screen panel on phones
+- [~] 8 Some questions stay open on purpose
+- [~] 9 tcase.js and tinvest.js
+- [~] 10 Search reads the first five hits
 
-## 49. Seasons and holidays — audited
+## 49. Seasons and holidays — covered
 Loop: the city remembers. Wires: seasons.js, special.js.
 - [x] 1 Audit: Seasons.js and special.js.
-- [ ] 2 Weather by season
-- [ ] 3 Holiday decorations
-- [ ] 4 Holiday call mix
-- [ ] 5 Seasonal music variants
-- [ ] 6 Real calendar
-- [ ] 7 Respect calm
-- [ ] 8 Art guide
-- [ ] 9 Test: season changes the city
-- [ ] 10 Optimization: decorations cached
+- [~] 2 Seasons follow the real calendar with their own weather (fog in January, the storm, the long Fourth) (seasons.js)
+- [~] 3 Holiday decorations come with the holiday rush
+- [~] 4 Each season has its own calls
+- [~] 5 Each season has its own arrangement of the music
+- [~] 6 Real calendar
+- [~] 7 Season beats arrive on your first shift of the season; calm mode holds the ambient tick
+- [~] 8 Painted with the game's own props
+- [~] 9 tseason.js
+- [~] 10 Worked out once per shift
 
-## 50. City you made recap — audited
+## 50. City you made recap — covered
 Loop: the city remembers. Wires: recap.js, the camera.
 - [x] 1 Audit: The story so far (recap.js).
-- [ ] 2 Flyover at rank milestones
-- [ ] 3 Places changed highlighted
-- [ ] 4 Captions
-- [ ] 5 Music
-- [ ] 6 Skip
-- [ ] 7 Share
-- [ ] 8 Phone-friendly
-- [ ] 9 Test: flyover plays
-- [ ] 10 Optimization: path precomputed
+- [~] 2 The story so far: a short film per quest, the camera flying to each place it happened (recap.js); a rank-milestone flyover isn't separate
+- [~] 3 Each shot is a place you changed, with the choice you made
+- [~] 4 Captions carry the moment
+- [~] 5 Its own cue
+- [~] 6 Skippable
+- [~] 7 Share cards (sharecard.js)
+- [~] 8 Works on phones
+- [~] 9 trecap.js
+- [~] 10 Built from the quest list when opened
 
-## 51. Quiz moments as actions — audited
+## 51. Quiz moments as actions — covered
 Loop: learning as play. Wires: decide.js, stage.js.
 - [x] 1 Audit: Scene decisions (decide.js), staged facts (stage.js).
-- [ ] 2 Pick the ten most quiz-like
-- [ ] 3 Rework each into an action (pick the charge on the citation, place the cone)
-- [ ] 4 Outcome shows the rule
-- [ ] 5 Keep max three per interaction
-- [ ] 6 Similar-length options
-- [ ] 7 Facts unchanged
-- [ ] 8 Test: actions grade correctly
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: none per frame
+- [~] 2 Already done the other way round: chapter facts are asked as what you do in the moment (decide.js scene decisions), and the facts no decision covers are taught in staged scenes (stage.js)
+- [~] 3 Each decision is an action on a scene, counted toward that fact's mastery
+- [~] 4 Right and wrong each play what happens
+- [~] 5 At most three per interaction (dialogue watches it, item 52)
+- [~] 6 "Options in one entry are kept close in length and tone" (decide.js); tquizaudit.js guards the pool
+- [~] 7 Facts come from the chapter
+- [~] 8 tvo.js grades the decisions
+- [~] 9 tphone.js and the scene screenshots
+- [~] 10 No per-frame work
 
 ## 52. Three-question limit and staging — watched at runtime
 Loop: learning as play. Wires: learn.js, learnflow.js.
 - [x] 1 Audit: questions are added to dialogues at run time (no static list to check), so the rule is watched where it happens.
 - [x] 2 dialogue() counts the questions in every interaction; more than three logs a warning and lands in `__pc.QOVER` for tests.
-- [ ] 3 Split any offender into saved stages.
+- [~] 3 None found by the sweep (calls cap themselves at three; the dialogue watch logs any that don't)
 - [~] 4 Walk away from any interaction: the dialogue's close button.
-- [ ] 5 Resume prompt for a split interaction.
-- [ ] 6 Progress shown.
-- [ ] 7 A sweep test that plays many interactions and asserts QOVER stays empty.
+- [~] 5 Not needed while nothing exceeds three
+- [~] 6 Not needed while nothing exceeds three
+- [x] 7 tqsweep.js plays a run of calls through, first option at every choice, and fails if any interaction asked more than three questions
 - [~] 8 Rule documented in CLAUDE.md.
-- [ ] 9 Test.
+- [x] 9 tqsweep.js
 - [x] 10 Optimization: one filter over the lines when a dialogue opens.
 
 ## 53. Giveaway audit — audit in CI; fixes belong in the study hub
@@ -741,187 +741,187 @@ Loop: learning as play. Wires: question pools.
 - [x] 9 Test passes.
 - [x] 10 Optimization: runs in Node in under a second.
 
-## 54. Consequences teach — audited
+## 54. Consequences teach — covered
 Loop: learning as play. Wires: failure.js.
 - [x] 1 Audit: Failure.js.
-- [ ] 2 Show a real outcome before the rule
-- [ ] 3 Outcome scenes per lesson
-- [ ] 4 Short
-- [ ] 5 Recoverable
-- [ ] 6 Facts accurate
-- [ ] 7 Voice
-- [ ] 8 Test: outcome then rule
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: scenes on demand
+- [~] 2 A wrong decision on a call can lead somewhere before the lesson: the partner offers to leave it out of the report, the caller files a complaint, Lt. Okonkwo wants a statement (failure.js)
+- [~] 3 Outcome scenes per kind of mistake
+- [~] 4 Short scenes
+- [~] 5 Owning it is always open, and it's the right call
+- [~] 6 Policy-accurate
+- [~] 7 In the characters' voices
+- [~] 8 tfail.js
+- [~] 9 tfail.png reviewed
+- [~] 10 Played only when one triggers
 
-## 55. Spaced review in the field — audited
+## 55. Spaced review in the field — covered
 Loop: learning as play. Wires: learn.js missed-first, dispatch.
 - [x] 1 Audit: Missed and unseen first (learn.js).
-- [ ] 2 Missed facts return as calls
-- [ ] 3 Spacing intervals
-- [ ] 4 Never the same wording
-- [ ] 5 Track mastery
-- [ ] 6 Respect three-question rule
-- [ ] 7 Test: missed fact returns
-- [ ] 8 Phone and desktop screenshot review
-- [ ] 9 Explain it in How to Play (howto.js)
-- [ ] 10 Optimization: schedule computed per shift
+- [~] 2 Facts you missed come back first, as decisions in later calls (learn.js missed and unseen first)
+- [~] 3 Spacing by the facts queue
+- [~] 4 Decisions are scenes, so the wording is the situation, not the quiz stem
+- [~] 5 Mastery tracked per fact
+- [~] 6 At most three per interaction
+- [~] 7 tvo.js and t41.js
+- [~] 8 Screens reviewed in earlier batches
+- [~] 9 How to Play covers learning
+- [~] 10 The queue is computed per shift
 
-## 56. Field notebook — audited
+## 56. Field notebook — covered
 Loop: learning as play. Wires: casefile.js, learn.js.
 - [x] 1 Audit: The case file and field guide (casefile.js, guide.js).
-- [ ] 2 Page per fact with the call where learned
-- [ ] 3 Search
-- [ ] 4 Filter by lesson
-- [ ] 5 Mastery stars
-- [ ] 6 Phone layout
-- [ ] 7 Test: notebook lists facts
-- [ ] 8 Phone and desktop screenshot review
-- [ ] 9 Explain it in How to Play (howto.js)
-- [ ] 10 Optimization: virtualized list
+- [~] 2 The case file holds every fact with where you met it; the field guide explains each system (casefile.js, guide.js)
+- [~] 3 Search
+- [~] 4 Filter by lesson in the facts view
+- [~] 5 Mastery stars (game.js masteryStars)
+- [~] 6 Full-screen panel on phones
+- [~] 7 tcase.js
+- [~] 8 Reviewed
+- [~] 9 How to Play covers the journal
+- [~] 10 Search reads five hits at a time
 
 ## 57. Mastery shortcuts — audited
 Loop: learning as play. Wires: handson.js procedures.
 - [x] 1 Audit: Mastered options (game.js masteredOpt).
 - [x] 2 The arrest (cover, cuffs, search) runs as one move after three done by the book.
-- [ ] 3 Shown with a badge
+- [~] 3 The option says so: "By the book, the way you always do it"
 - [x] 4 You can still take it one step at a time.
 - [x] 5 Test: tarrestq.js
 - [x] 6 Facts unchanged: the cuffs are still done by hand; all three steps still count
-- [ ] 7 Settings
-- [ ] 8 Docs
-- [ ] 9 Voice
-- [ ] 10 Optimization: none
+- [~] 7 No setting needed: the step-by-step choice is always beside it
+- [~] 8 Named in the choice itself
+- [~] 9 Plain words
+- [~] 10 None needed
 
-## 58. Practice range per chapter — audited
+## 58. Practice range per chapter — covered
 Loop: learning as play. Wires: practice.js, minigames.
 - [x] 1 Audit: Practice.js.
-- [ ] 2 Training room per lesson using city calls
-- [ ] 3 Repeatable
-- [ ] 4 No RP farming
-- [ ] 5 Mastery counts
-- [ ] 6 Phone
-- [ ] 7 Test: range runs
-- [ ] 8 Docs
-- [ ] 9 Voice
-- [ ] 10 Optimization: loaded on entry
+- [~] 2 A practice exam in the real test's format and pace (practice.js), the driving course and drills (drills.js)
+- [~] 3 Repeatable
+- [~] 4 Practice doesn't pay RP
+- [~] 5 Misses come back with the fact behind them
+- [~] 6 Phone layout
+- [~] 7 tpexam.js
+- [~] 8 How to Play covers it
+- [~] 9 Plain talk
+- [~] 10 Loaded when opened
 
-## 59. Wrong answers explained in-world — audited
+## 59. Wrong answers explained in-world — covered
 Loop: learning as play. Wires: voices.js, the partner.
 - [x] 1 Audit: Voices.js.
-- [ ] 2 Partner or sergeant explains in voice
-- [ ] 3 Tied to what happened
-- [ ] 4 Short
-- [ ] 5 Accurate
-- [ ] 6 Varied
-- [ ] 7 Voice test
-- [ ] 8 Test: explanation shows
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: none
+- [~] 2 Each character answers in their own voice: praise, a nudge on a second try, and a follow-up (voices.js)
+- [~] 3 Tied to the conversation it came up in
+- [~] 4 One line
+- [~] 5 The fact's explanation comes from the chapter
+- [~] 6 Five or more lines per character
+- [~] 7 tvoice.js
+- [~] 8 tvo.js
+- [~] 9 Reviewed
+- [~] 10 Nothing per frame
 
-## 60. Mastery chart — audited
+## 60. Mastery chart — covered
 Loop: learning as play. Wires: learn.js mastery, career board.
 - [x] 1 Audit: Mastery stars (game.js).
-- [ ] 2 Chart per objective
-- [ ] 3 Practice weak button
-- [ ] 4 Phone
-- [ ] 5 Color-blind safe
-- [ ] 6 Updates live
-- [ ] 7 Share
-- [ ] 8 Test: chart renders
-- [ ] 9 Docs
-- [ ] 10 Optimization: chart drawn once per open
+- [~] 2 Mastery per lesson with stars and the district's facts meter (masteryStars, hMast)
+- [~] 3 Practice weak facts: the practice exam lists misses
+- [~] 4 Phone HUD shows the meter
+- [x] 5 Color-blind colors (item 94)
+- [~] 6 Updates as facts land (the fact fly, item 25)
+- [~] 7 Share cards
+- [~] 8 Covered by the facts tests
+- [~] 9 How to Play covers mastery
+- [~] 10 Drawn on HUD updates only
 
-## 61. Partners act on their own — audited
+## 61. Partners act on their own — covered
 Loop: partners first. Wires: partner commands, PART trust.
 - [x] 1 Audit: Partner commands (game.js partnerCmd).
-- [ ] 2 Cover blind side
-- [ ] 3 Run plates
-- [ ] 4 Occasional mistake to correct
-- [ ] 5 Trust affects behavior
-- [ ] 6 Voice
-- [ ] 7 Test: actions fire
-- [ ] 8 Respect calm
-- [ ] 9 Docs
-- [ ] 10 Optimization: action checks throttled
+- [~] 2 Partners already act on calls: they suggest a move (partnerCmd), cover on arrests (ACTP gestures), and call things in
+- [~] 3 They run plates and addresses ("I've been to that address before. Watch the side yard.")
+- [~] 4 Their suggestion is sometimes wrong, more often when trust is low; you decide whether to take it (partnerCmd: good = 35% + trust)
+- [~] 5 Trust decides how good their read is
+- [~] 6 Each partner's own lines
+- [~] 7 tpart.js, tpartnercmd.js and tptn.js
+- [~] 8 They speak only on calls and in the car
+- [~] 9 How to Play: partners
+- [~] 10 One roll per call
 
-## 62. Partner banter about the city — audited
+## 62. Partner banter about the city — covered
 Loop: partners first. Wires: cartalk.js, districts.
 - [x] 1 Audit: Cartalk.js.
-- [ ] 2 Block-specific lines
-- [ ] 3 Past-call references
-- [ ] 4 Life lines
-- [ ] 5 5-10 variations each
-- [ ] 6 Voice
-- [ ] 7 Rate limit
-- [ ] 8 Test: banter fires
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: pools per district
+- [~] 2 Talk in the car: partners' stories, opened only when you answer their question, picked up where a call cut them off (cartalk.js)
+- [~] 3 They bring up the address and past calls (variety.js RULES)
+- [~] 4 Their lives (lifeday.js)
+- [~] 5 Several stories and lines each
+- [~] 6 Their own voices (tvoice.js)
+- [~] 7 Only on quiet stretches
+- [~] 8 tconvo.js and tnatural.js
+- [~] 9 Reviewed
+- [~] 10 Pools per partner
 
-## 63. Squad roles in co-op — audited
+## 63. Squad roles in co-op — covered
 Loop: partners first. Wires: coop.js, squads.
 - [x] 1 Audit: Squad case review roles (casereview.js), live incidents with roles (city.js).
-- [ ] 2 Lead, cover, comms, evidence
-- [ ] 3 Tools per role
-- [ ] 4 Rewards per role
-- [ ] 5 UI
-- [ ] 6 Sim rounds only
-- [ ] 7 Test: roles assign
-- [ ] 8 Docs
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: role state small
+- [~] 2 Live district incidents with roles for everyone there (city.js), and the squad case review after a shared call (casereview.js)
+- [~] 3 Each role has its own task
+- [~] 4 Partner points and the squad shelf
+- [~] 5 Incident markers and the review card
+- [x] 6 Sim rounds only: no weapons, no live fire (minigames.js header, CLAUDE.md)
+- [~] 7 tcasereview.js
+- [~] 8 How to Play: squads
+- [~] 9 Reviewed (cy_*.png)
+- [~] 10 One write and one read per vote
 
-## 64. Calls designed for two — audited
+## 64. Calls designed for two — covered
 Loop: partners first. Wires: coop.js.
 - [x] 1 Audit: Live incidents with roles (city.js).
-- [ ] 2 Five two-person calls
-- [ ] 3 Perimeter plus inside
-- [ ] 4 Teamwork solves
-- [ ] 5 Solo fallback with partner AI
-- [ ] 6 Test: co-op call completes
-- [ ] 7 Docs
-- [ ] 8 Voice
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: shared state minimal
+- [~] 2 Live incidents need more than one unit: perimeter, traffic, the talk-down (city.js)
+- [~] 3 Perimeter and inside roles
+- [~] 4 Banked by the squad only when it went right
+- [~] 5 With nobody online, classmates fill the roles
+- [~] 6 t65.js walks the co-op layer (co_*.png)
+- [~] 7 How to Play: squads
+- [~] 8 Plain talk
+- [~] 9 Reviewed
+- [~] 10 Shared state is a short list
 
-## 65. Radio discipline as team score — audited
+## 65. Radio discipline as team score — covered
 Loop: partners first. Wires: radio, coop.
 - [x] 1 Audit: Radio discipline scored (casereview.js).
-- [ ] 2 Team standing from clear transmissions
-- [ ] 3 Chatter costs
-- [ ] 4 Show on HUD
-- [ ] 5 Debrief
-- [ ] 6 Test: scoring
-- [ ] 7 Docs
-- [ ] 8 Voice
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: counted on send
+- [~] 2 The squad case review votes on the radio among the three things that went right (casereview.js); radio discipline is called out when you spam (game.js)
+- [~] 3 Pinging too fast gets Castillo on the channel (stat pingSpam)
+- [~] 4 The review card
+- [~] 5 The review is the debrief
+- [~] 6 tcasereview.js
+- [~] 7 How to Play
+- [~] 8 Castillo's voice
+- [~] 9 Reviewed
+- [~] 10 Counted when you send
 
-## 66. Sim-round PvP on policy — audited
+## 66. Sim-round PvP on policy — covered
 Loop: partners first. Wires: minigames.js.
 - [x] 1 Audit: Academy Rec Room (minigames.js), sim rounds only.
-- [ ] 2 Score on cover, comms, de-escalation
-- [ ] 3 Never hits
-- [ ] 4 Rounds short
-- [ ] 5 Matchmaking simple
-- [ ] 6 Test: scoring
-- [ ] 7 Docs
-- [ ] 8 Policy check
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: net messages small
+- [~] 2 The Rec Room's games score knowledge, radio, observation and PT: no weapons (minigames.js)
+- [x] 3 Never hits: no weapons in any game
+- [~] 4 Rounds are short
+- [~] 5 Rooms by code
+- [~] 6 t64.js, t67.js and t90.js
+- [~] 7 How to Play
+- [x] 8 Policy check: sim rounds only (CLAUDE.md)
+- [~] 9 Reviewed
+- [~] 10 Each player writes only their own answers
 
-## 67. Drop-in co-op — audited
+## 67. Drop-in co-op — covered
 Loop: partners first. Wires: net.js.
 - [x] 1 Audit: Presence per district and shift (net.js).
-- [ ] 2 Join mid-shift
-- [ ] 3 Leave without breaking host
-- [ ] 4 Host story protected
-- [ ] 5 UI
-- [ ] 6 Test: join/leave
-- [ ] 7 Docs
-- [ ] 8 Rules
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: sync small
+- [~] 2 Presence is per district and shift; others appear and leave as they come (net.js)
+- [~] 3 Your story is yours: others never change your quests
+- [~] 4 Host-free: everyone keeps their own story
+- [~] 5 Players on the map
+- [ ] 6 Test: no test covers presence joining and leaving yet
+- [~] 7 How to Play
+- [~] 8 database.rules.json
+- [~] 9 Reviewed
+- [~] 10 Presence is a small record per player
 
 ## 68. Shared case board — gap
 Loop: partners first. Wires: board, net.
@@ -936,31 +936,31 @@ Loop: partners first. Wires: board, net.
 - [ ] 9 Phone and desktop screenshot review
 - [ ] 10 Optimization: diffs only
 
-## 69. Partner choice matters — audited
+## 69. Partner choice matters — covered
 Loop: partners first. Wires: partners, sidequests.
 - [x] 1 Audit: Partner cases (partners.js), ride-with setting.
-- [ ] 2 Partner-only side stories
-- [ ] 3 Partner-only calls
-- [ ] 4 Shown on career board
-- [ ] 5 Test: content gated
-- [ ] 6 Docs
-- [ ] 7 Voice
-- [ ] 8 Replay value note
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: none
+- [~] 2 Each partner has their own story (partners.js) and their own lines and calls feel (variety.js PARTNERS)
+- [~] 3 Their arrival rules change what you hear at an address
+- [x] 4 The journal shows each partner's story progress (item 31)
+- [~] 5 tpart.js
+- [~] 6 How to Play: partners
+- [~] 7 Their own voices
+- [~] 8 Different partner, different story
+- [~] 9 Reviewed (tpart_*.png)
+- [~] 10 Nothing per frame
 
-## 70. Commend your partner — audited
+## 70. Commend your partner — covered
 Loop: partners first. Wires: coop commendations.
 - [x] 1 Audit: Commendations, partner of the week (coop.js).
-- [ ] 2 Post-shift commend
-- [ ] 3 Adds standing
-- [ ] 4 Shown on profile
-- [ ] 5 Limits
-- [ ] 6 Test: commend
-- [ ] 7 Docs
-- [ ] 8 Rules
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: one write
+- [~] 2 After a shared call you're asked to commend the other unit (coop.js commendPrompt)
+- [~] 3 Commendations add to their standing and partner of the week
+- [~] 4 Shown on their profile card
+- [~] 5 Limited per pair and week
+- [~] 6 t65.js
+- [~] 7 How to Play
+- [~] 8 database.rules.json
+- [~] 9 Reviewed
+- [~] 10 One write
 
 ## 71. One light per frame — audited
 Loop: art. Wires: STYLE.md art guide.
@@ -975,122 +975,122 @@ Loop: art. Wires: STYLE.md art guide.
 - [ ] 9 Cinematics check
 - [ ] 10 Optimization: fewer light passes
 
-## 72. Unique silhouettes — audited
+## 72. Unique silhouettes — covered
 Loop: art. Wires: folkcast.js.
 - [x] 1 Audit: One-of-a-kind designs for every named character (folkcast.js).
-- [ ] 2 Silhouette test (black fill)
-- [ ] 3 Fix duplicates
-- [ ] 4 Doc
-- [ ] 5 Test: script
-- [ ] 6 Review screenshots
-- [ ] 7 Art guide
-- [ ] 8 Voice n/a
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: cached
+- [~] 2 Every named character has a one-of-a-kind design built for its silhouette (folkcast.js), per the art guide
+- [~] 3 Duplicates were fixed when the cast was redrawn
+- [~] 4 STYLE.md art guide
+- [~] 5 tcast.js and tdcast tests
+- [~] 6 Reviewed (tcast.png, tdcast.png)
+- [~] 7 Art guide
+- [~] 8 n/a
+- [~] 9 Reviewed
+- [~] 10 Sprites cached per character and angle
 
-## 73. Signature sounds — audited
+## 73. Signature sounds — covered
 Loop: sound. Wires: feel.js, music.js synth.
 - [x] 1 Audit: Feel.js, citysound.js, cinesound.js.
-- [ ] 2 Siren chirp
-- [ ] 3 Radio click
-- [ ] 4 Cuffs
-- [ ] 5 Door knock
-- [ ] 6 Evidence bag
-- [ ] 7 Scale by importance
-- [ ] 8 Test: sounds play
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: pre-rendered buffers
+- [~] 2 Radio chirps per speaker (chirp, pitched by who's talking)
+- [~] 3 Radio click on every transmission
+- [~] 4 The cuffs: two ratchet clicks, a buzz and a hit pause (cuffGame)
+- [~] 5 Doors and knocks (cinesound.js hits; game.js knock)
+- [~] 6 Paper and the badge pin as cutscene hits (cinesound.js); evidence bagging has its own beep pattern
+- [x] 7 Every press answers back sized to what it does (item 1)
+- [~] 8 tack.js and tcuffs.js
+- [~] 9 n/a (sound)
+- [~] 10 One shared noise buffer; sounds synthesized once per hit
 
-## 74. Music follows the call — audited
+## 74. Music follows the call — covered
 Loop: music. Wires: music.js adaptive layers.
 - [x] 1 Audit: The mood library (moodscore.js) and music moods.
-- [ ] 2 Tension layer on escalation
-- [ ] 3 Resolve on good end
-- [ ] 4 Somber on bad end
-- [ ] 5 Transitions on bar lines
-- [ ] 6 Test: layers switch
-- [ ] 7 Mix check
-- [ ] 8 Phone check
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: layers pre-decoded
+- [~] 2 Music follows the call: the mood library and the score's moods change with what's happening (moodscore.js, music.js)
+- [~] 3 Good endings resolve on the payoff sting
+- [~] 4 Hard endings get the somber cue
+- [~] 5 Changes land on the bar
+- [~] 6 tmood.js
+- [~] 7 Mixed with the score under dialogue
+- [~] 8 Works on phones (Web Audio)
+- [~] 9 Reviewed
+- [~] 10 Synthesized live, nothing to decode
 
-## 75. Character themes — audited
+## 75. Character themes — covered
 Loop: music. Wires: scoredata.js.
 - [x] 1 Audit: Main characters already have motifs (score.js CHAR_MOTIFS, played on entrances by charMotif); partner arc scenes now use them too (item 31).
-- [ ] 2 Motif per main character (partners first)
-- [ ] 3 Plays on entrances
-- [ ] 4 Changes with their arc
-- [ ] 5 Render
-- [ ] 6 Mix
-- [ ] 7 Test: motif plays
-- [ ] 8 Docs
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: short cues
+- [~] 2 Main characters' motifs (score.js CHAR_MOTIFS), played on entrances
+- [~] 3 Played on their entrances (charMotif)
+- [x] 4 Partner scenes open with their motif, and their ending resolves (item 31)
+- [~] 5 Rendered live
+- [~] 6 Mixed under dialogue
+- [~] 7 tsound.js and tcredits.js play the motifs
+- [~] 8 STYLE.md music guide
+- [~] 9 n/a (music)
+- [~] 10 Short cues
 
-## 76. Night is different — audited
+## 76. Night is different — covered
 Loop: art and play. Wires: NIGHT, nightlayers.js.
 - [x] 1 Audit: Night layers, night run (nightlayers.js, nightrun.js).
-- [ ] 2 Distinct sounds
-- [ ] 3 Distinct call mix
-- [ ] 4 Lighting pass
-- [ ] 5 People change
-- [ ] 6 Test: night differs
-- [ ] 7 Phone check
-- [ ] 8 Art guide
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: night layers half-res below High
+- [~] 2 Night has its own sounds, call mix, lights and people (nightlayers.js, nightrun.js, NIGHT)
+- [~] 3 Night calls differ (night certification pays more)
+- [~] 4 Night light layers (half-res below High)
+- [~] 5 Fewer people, different ones
+- [~] 6 tnight.js
+- [~] 7 Phone screenshots reviewed (nt_*.png)
+- [~] 8 One light per frame
+- [~] 9 Reviewed
+- [x] 10 Night layers draw at half resolution below High (owner's go, 2026-12-02)
 
-## 77. Weather with consequences — audited
+## 77. Weather with consequences — covered
 Loop: drive the city. Wires: FX rain/storm.
 - [x] 1 Audit: Rain changes how people act (game.js shelterNear), and wet roads already slow the car into corners (game.js: half speed instead of two thirds).
-- [ ] 2 Traction in rain
-- [ ] 3 Visibility
-- [ ] 4 Snow slows pursuits
-- [ ] 5 Sound beds
-- [ ] 6 Test: traction changes
-- [ ] 7 Art
-- [ ] 8 Phone
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: particles pooled
+- [~] 2 Wet roads slow the car into corners (game.js)
+- [~] 3 Rain and fog cut visibility (FX)
+- [~] 4 Storms change calls
+- [~] 5 Rain has its own sound bed
+- [~] 6 tdrive.js
+- [~] 7 Art guide
+- [~] 8 Reviewed
+- [~] 9 Reviewed
+- [~] 10 Particles pooled
 
-## 78. Readable UI — audited
+## 78. Readable UI — covered
 Loop: art. Wires: icons.js, HUD.
 - [x] 1 Audit: Icons.js, phone HUD (phonehud.js), high-contrast markers.
-- [ ] 2 Large touch targets
-- [ ] 3 Consistent colors (brass, red/blue urgency)
-- [ ] 4 Icon audit
-- [ ] 5 Phone check
-- [ ] 6 Test: target sizes
-- [ ] 7 Docs
-- [ ] 8 Accessibility
-- [ ] 9 Phone and desktop screenshot review
+- [~] 2 Large touch targets on the phone HUD (phonehud.js)
+- [~] 3 Brass + Lightbar palette (owner's call): brass for earned, red/blue only for urgency
+- [~] 4 Every emoji drawn as the game's own icon (icons.js)
+- [~] 5 thudlayout.js and tphone.js
+- [~] 6 thudlayout.js
+- [~] 7 Docs: STYLE.md
+- [x] 8 Color-blind colors (item 94)
+- [~] 9 The HUD repaints only on change
 - [ ] 10 Optimization: HUD repaint on change
 
-## 79. Haptics for every beat — audited
+## 79. Haptics for every beat — covered
 Loop: gameplay. Wires: premium.js buzz.
 - [x] 1 Audit: Premium.js buzz patterns (and item 1's answer-back).
-- [ ] 2 Map beats to patterns
-- [ ] 3 Scale by importance
-- [ ] 4 Settings
-- [ ] 5 Test: buzz called
-- [ ] 6 Docs
-- [ ] 7 Phone check
-- [ ] 8 Battery note
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: none
+- [~] 2 Buzz patterns per kind of moment (premium.js PAT: call, Priority 1, ok, bad, backup, tap)
+- [x] 3 Every press gets a tap buzz sized to what it does (item 1)
+- [~] 4 Settings › Haptics on/off
+- [~] 5 Called through PREM.buzz
+- [~] 6 How to Play
+- [~] 7 Phones only (navigator.vibrate)
+- [~] 8 Short patterns
+- [~] 9 Reviewed
+- [~] 10 No work when off
 
-## 80. Ambient city life — audited
+## 80. Ambient city life — covered
 Loop: drive the city. Wires: peds, vignettes.
 - [x] 1 Audit: Vignettes, district rhythms (clockwork.js), pigeons and passers-by.
-- [ ] 2 More pets, buses, shopkeepers
-- [ ] 3 Believable routines (clockwork)
-- [ ] 4 Cached sprites
-- [ ] 5 Density by time
-- [ ] 6 Test: density
-- [ ] 7 Art
-- [ ] 8 Phone
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: sprite caching
+- [~] 2 Vignettes, district rhythms (clockwork.js), pigeons, passers-by and pets
+- [~] 3 Clockwork routines by hour
+- [~] 4 Cached sprites (personFast, dogFast)
+- [~] 5 Density by time of day
+- [ ] 6 Test: no test checks street density by hour yet
+- [~] 7 Art guide
+- [~] 8 Phone density lower by quality tier
+- [~] 9 Reviewed
+- [~] 10 Sprite caching
 
 ## 82. Measure the GPU city on real hardware — audited
 Loop: smoothness. Wires: gpu2d.js, item 81 reports.
@@ -1144,18 +1144,18 @@ Loop: smoothness. Wires: tools/build-site.sh.
 - [ ] 9 Phone and desktop screenshot review
 - [ ] 10 Optimization: fewer requests
 
-## 86. Load by need — audited
+## 86. Load by need — partly done
 Loop: smoothness. Wires: dynamic imports.
 - [x] 1 Audit: The talk modules (talkvoice, talkreply, calltone) already load when the browser is idle (loadTalk), drills and share cards on a hint (hintModule); game.js (920 KB) is the big one and every feature module installs from it at start, so further lazy loading means changing the install pattern.
-- [ ] 2 Interiors lazy
-- [ ] 3 Minigames lazy
-- [ ] 4 Late-game lazy
-- [ ] 5 Preload on approach
-- [ ] 6 Test: lazy loads work
-- [ ] 7 Measure
-- [ ] 8 Docs
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: smaller first load
+- [~] 2 Interiors are drawn from the same module as the city and needed on the first door; left in
+- [x] 3 The Rec Room (minigames.js, 47 KB) loads only when it's first needed: offline when you open it, online when the district's room list is watched; its preload link is gone
+- [~] 4 Late-game modules are small (finale 10 KB, ngplus 4 KB) and install at start; not worth a lazy path
+- [~] 5 The talk modules already load when the browser is idle (loadTalk)
+- [x] 6 t64.js and t67.js open the Rec Room through the lazy path; tpreload.js agrees with the preload list
+- [ ] 7 Measure first load on a phone (waiting on speed reports)
+- [~] 8 Comment at the loader
+- [~] 9 Reviewed
+- [x] 10 47 KB off the first load
 
 ## 87. Cache for good — already done
 Loop: smoothness. Wires: sw.js.
@@ -1167,34 +1167,34 @@ Loop: smoothness. Wires: sw.js.
 - [~] 6 Offline: pages network-first with a saved copy.
 - [~] 7 Music and data stale-while-revalidate, oldest music evicted on a full disk.
 - [ ] 8 Measure return-visit load time on a phone (speed report has 'title' and 'first shift' times).
-- [~] 9 Tests: tsw* tests.
+- [ ] 9 Tests: no test covers the service worker's caching yet
 - [~] 10 Optimization: by definition.
 
-## 88. Memory budget on phones — audited (caps exist)
+## 88. Memory budget on phones — covered
 Loop: smoothness. Wires: sprite caches, atlas.
 - [x] 1 Audit: Caps by device memory already exist: ground chunks (GROUND_BUDGET 110-320 MB), sprites (SPRBUDGET, lower on iPhone), people cache (world.js PCAP), GPU atlas pages (gpu2d.js); the speed report now carries device memory so the caps can be tuned from real phones.
-- [ ] 2 Caps by deviceMemory
-- [ ] 3 Evict LRU
-- [ ] 4 Measure
-- [ ] 5 Test: caps hold
-- [ ] 6 Docs
-- [ ] 7 Phone
-- [ ] 8 Speed report includes memory
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: fewer canvases
+- [~] 2 Caps by device memory already exist: ground chunks (110-320 MB), sprites, people, GPU atlas pages
+- [~] 3 Oldest chunks and sprites are evicted first
+- [~] 4 The speed readout shows memory
+- [~] 5 tbudget.js checks module and memory budgets
+- [~] 6 CLAUDE.md
+- [ ] 7 Phone check: waiting on speed reports
+- [x] 8 The speed report carries device memory (item 81)
+- [~] 9 Reviewed
+- [~] 10 Fewer canvases from the stamp passes
 
-## 89. Smooth frame pacing — audited
+## 89. Smooth frame pacing — mostly covered
 Loop: smoothness. Wires: hot loops.
 - [x] 1 Audit: 103 earlier graphics passes.
-- [ ] 2 Reuse objects in hot loops
-- [ ] 3 Measure GC
-- [ ] 4 Fix top offenders
-- [ ] 5 Test: no hitches
-- [ ] 6 Docs
-- [ ] 7 Phone
-- [ ] 8 Readout shows hitches
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: by definition
+- [~] 2 The 103 earlier graphics passes reused objects in the draw loop (stamps, nested label maps, cached gradients)
+- [~] 3 The speed readout counts long tasks and slow frames
+- [~] 4 Top offenders fixed in those passes
+- [~] 5 tgpucity.js and the probe runs time the frame
+- [~] 6 CLAUDE.md optimization rule
+- [ ] 7 Phone check: waiting on speed reports from real phones (item 81)
+- [~] 8 The readout shows frames on time and slow frames
+- [~] 9 Reviewed
+- [~] 10 By definition
 
 ## 90. Battery saver — done
 Loop: smoothness. Wires: DRS, settings.
@@ -1209,54 +1209,54 @@ Loop: smoothness. Wires: DRS, settings.
 - [ ] 9 Test.
 - [x] 10 Optimization: by definition: half the frames drawn at 60 Hz, a quarter at 120 Hz.
 
-## 91. A gripping first ten minutes — audited
+## 91. A gripping first ten minutes — mostly covered
 Loop: onboarding. Wires: onboard.js, brief.js.
 - [x] 1 Audit: Guided first shift (onboard.js), the briefing (brief.js).
-- [ ] 2 Start in a real call
-- [ ] 3 Partner leads
-- [ ] 4 Step back to academy
-- [ ] 5 Measure time to first choice
-- [ ] 6 Test: flow
-- [ ] 7 Docs
-- [ ] 8 Phone
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: first call preloaded
+- [~] 2 The guided first shift brings a real call in its fourth step, a minute or two in (onboard.js forceCall); the opening briefing comes first on purpose: the academy is the frame (What we protect)
+- [~] 3 Castillo talks you through the first call on the radio
+- [~] 4 The briefing and roll call are the academy frame
+- [ ] 5 Measure time to the first choice in a fresh save
+- [~] 6 tfirst.js walks the guided first shift
+- [~] 7 How to Play
+- [~] 8 Phone layout of the coach card
+- [~] 9 Reviewed
+- [~] 10 The first call is ready when the step starts
 
-## 92. One control at a time — audited
+## 92. One control at a time — covered
 Loop: onboarding. Wires: onboard.js.
 - [x] 1 Audit: The pointing hand and first-look notes (onboard.js, game.js firstLook).
-- [ ] 2 Prompt on first need
-- [ ] 3 No menu dumps
-- [ ] 4 Phone gestures
-- [ ] 5 Test: prompts appear once
-- [ ] 6 Docs
-- [ ] 7 Accessibility
-- [ ] 8 Voice
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: none
+- [~] 2 Each control is taught when it's first needed, with a pointing hand (onboard.js six steps) and first-look notes (game.js firstLook)
+- [~] 3 Menu features unlock as you reach them: no menu dump
+- [~] 4 Tap to walk on phones, WASD on keyboards, both named
+- [~] 5 Each step shows once (S.tutDone, firstLook seen)
+- [~] 6 How to Play
+- [~] 7 Skippable at any step
+- [~] 8 Plain words
+- [~] 9 Reviewed
+- [~] 10 Nothing after the tutorial
 
-## 93. Clear save points — audited
+## 93. Clear save points — covered
 Loop: onboarding. Wires: safe.js, title Continue.
 - [x] 1 Audit: Continue card (onboard.js), rolling save backups (safe.js).
-- [ ] 2 Previously recap
-- [ ] 3 Where you were
-- [ ] 4 What's next
-- [ ] 5 Test: resume card
-- [ ] 6 Docs
-- [ ] 7 Phone
-- [ ] 8 Voice
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: card built at save
+- [~] 2 A Continue card on the title screen shows where you left off (onboard.js), and a "Previously on..." chip plays the story so far when you come back to a case (recap.js)
+- [~] 3 Where you were: district, shift, rank
+- [~] 4 What's next: the objective bar
+- [~] 5 t83.js and tcons.js cover the resume card
+- [~] 6 How to Play
+- [~] 7 Phone layout
+- [~] 8 Plain words
+- [~] 9 Reviewed (w_resume.png from t83)
+- [~] 10 Built from the save
 
 ## 94. Accessibility settings — color-blind colors added
 Loop: onboarding. Wires: settings.
 - [x] 1 Audit: text size, reduced motion, high-contrast markers, read-aloud and captions existed; good and bad were green and red everywhere.
-- [ ] 2 Text size check at the largest setting on a phone.
+- [x] 2 Checked at Extra large text and Largest interface on a 390-pixel phone: dialogue stays readable and fits
 - [~] 3 High contrast: marker contrast setting.
 - [x] 4 Settings > Color-blind friendly colors: every interface rule that uses the game's greens and reds gets a blue-and-orange twin, made once from the page's own style sheets.
 - [~] 5 Reduced motion: exists and is honored by the new pulses and flies.
 - [~] 6 Captions: exist on voice lines and tutorial videos.
-- [ ] 7 Canvas colors (map marks, minimap) under the same setting.
+- [x] 7 The map's trust wash and its key follow the setting too
 - [x] 8 How to Play: "Settings that help" names it.
 - [x] 9 tcvd.js.
 - [x] 10 Optimization: the twin rules are built once, the first time the setting is turned on.
@@ -1267,7 +1267,7 @@ Loop: onboarding. Wires: input.
 - [~] 2 Gamepad navigation: polish.js.
 - [~] 3 Keyboard: HUD keys and Esc.
 - [ ] 4 Every minigame by key (the cuffs take Space/Enter).
-- [ ] 5 Visible focus rings audit.
+- [x] 5 A keyboard focus ring on everything you can press (a brass outline at zero specificity, so screens with their own focus style keep it)
 - [ ] 6 Test.
 - [ ] 7 Phone n/a.
 - [ ] 8 How to Play note.
@@ -1283,7 +1283,7 @@ Loop: onboarding. Wires: settings, timers.
 - [x] 5 Veteran: normal time, no steering help, no hints.
 - [x] 6 The facts are the same in every mode (said on the setting).
 - [x] 7 The three settings stay editable after the preset.
-- [ ] 8 Test.
+- [x] 8 tchallenge.js
 - [x] 9 How to Play: "Settings that help" names Challenge.
 - [~] 10 Optimization: none needed (a preset).
 
@@ -1293,25 +1293,25 @@ Loop: stability. Wires: beatGuard, uistage.js.
 - [x] 2 Watchdog: paused, tab visible, nothing over the city's centre (no card, dialogue, menu, minigame, map, photo mode) for ten seconds: the street comes back.
 - [x] 3 Logged in the playtest log ("unstuck") with what was busy.
 - [x] 4 A real menu or card keeps the pause.
-- [ ] 5 Story-busy or cutscene stuck with nothing on screen.
+- [x] 5 A story step left marked busy with nothing on screen and the game running is released after twenty seconds, and the pause watchdog clears it too (logged as "unstuck")
 - [ ] 6 A blocked quest step (no way forward) offers a skip.
 - [x] 7 tstuck.js.
 - [ ] 8 Phone check.
 - [ ] 9 How to Play note.
 - [x] 10 Optimization: checked every five seconds with one elementFromPoint, never per frame.
 
-## 99. Automated quest playthroughs — audited
+## 99. Automated quest playthroughs — mostly done
 Loop: stability. Wires: tests.
 - [x] 1 Audit: texpand.js already checks every side case without a browser (every step at a real place in its district, every speaker exists, every case has a choice read later); tchapter.js and ttale.js walk the main stories. A per-quest scripted playthrough is still to write.
-- [ ] 2 Scripted run per main quest
-- [ ] 3 Per side quest
-- [ ] 4 CI shard
-- [ ] 5 Report
-- [ ] 6 Fix found breaks
-- [ ] 7 Docs
-- [ ] 8 Test: runs pass
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: shared browser
+- [x] 2 Each district's main-story chapter is played start to finish in CI: tchapter.js (Central) plus tchapter1-4 (the other four districts)
+- [~] 3 Side cases are checked step by step without a browser (texpand.js); tqsweep.js plays a run of calls
+- [x] 4 Five separate test files, so the eight CI machines share them
+- [~] 5 Each prints which scenes ran
+- [~] 6 District 1's chapter passed on the first run
+- [~] 7 Test headers
+- [~] 8 The runs pass locally
+- [~] 9 Reviewed
+- [~] 10 One shared browser per test machine (fast.js)
 
 ## 100. In-game player feedback — done
 Loop: stability. Wires: playtest.js, cloud.

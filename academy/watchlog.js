@@ -4,7 +4,7 @@
 // into your career journal, which is also searchable in the case file.
 const HHMM = (h) => { const m = Math.round((h % 1) * 60), hh = Math.floor(h) % 24; return String(hh).padStart(2, '0') + String(m === 60 ? 59 : m).padStart(2, '0'); };
 // how much each kind of entry matters when picking the line that sums up the shift
-const WEIGHT = { court: 9, echo: 8.5, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1 };
+const WEIGHT = { court: 9, echo: 8.5, dilemma: 8, rank: 1, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1 };
 const WAYS = { talk: 'talked it through', observe: 'watched first', enforce: 'went by the book on enforcement' };
 
 export function installWatch(H) {
@@ -29,7 +29,11 @@ export function installWatch(H) {
     const top = log.slice().sort((a, b) => (WEIGHT[b.k] || 0) - (WEIGHT[a.k] || 0)).find((x) => x.why);
     const why = top ? top.why : log.length ? 'A quiet shift. Quiet shifts are how the city stays that way.' : 'Nothing logged. Some shifts are just driving.';
     const e = { sh: o.sh, at: Date.now(), shift: o.shift, district: o.district, grade: o.grade, lines: log.map((x) => x.t + ' · ' + x.text), why };
-    J().push(e); if (J().length > 60) J().splice(0, J().length - 60); H.saveS(); log = []; return e; }
+    J().push(e); if (J().length > 60) J().splice(0, J().length - 60);
+    // the call journal (PLAN100 item 20): each shift's best moment, kept for good: the thirty that mattered most stay
+    // even after the shift-by-shift log rolls over, with what happened, where and when
+    if (top && top.why) { const M = (S.moments = S.moments || []); M.push({ sh: o.sh, at: e.at, district: o.district, k: top.k, w: WEIGHT[top.k] || 0, text: top.text, why: top.why }); if (M.length > 30) { M.sort((a, b) => b.w - a.w || b.at - a.at); M.length = 30; } }
+    H.saveS(); log = []; return e; }
   const html = (e, esc) => '<div class="ewLog"><b>END OF WATCH</b>' + (e.lines.length ? '<ol>' + e.lines.slice(-8).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ol>' : '<p>No calls logged.</p>') + '<p class="ewWhy">' + esc(e.why) + '</p></div>';
   // your watch, in the field journal: the career told shift by shift, newest first, with what it all added up to
   function screen(esc, T) {
@@ -40,7 +44,11 @@ export function installWatch(H) {
     const best = J0.length ? J0.reduce((a, e) => ('DCBAS'.indexOf(e.grade) > 'DCBAS'.indexOf(a.grade) ? e : a), J0[0]) : null;
     const rows = J0.slice().reverse().map((e, i) => '<details class="wkS"' + (i === 0 ? ' open' : '') + '><summary><span class="wkG g' + esc(e.grade) + '">' + esc(e.grade) + '</span><b>Shift ' + (e.sh + 1) + ' · ' + esc(e.shift) + '</b><small>' + esc(e.district) + (e === best && J0.length > 2 ? ' · your best shift' : '') + '</small><em>' + esc(e.why) + '</em></summary>' + (e.lines.length ? '<ol>' + e.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ol>' : '<p>No calls logged.</p>') + '</details>').join('');
     // the moments worth remembering: each shift's line that summed it up, leaving out the quiet ones
-    const QUIET = /^(A quiet shift|Nothing logged)/, mom = J0.filter((e) => e.why && !QUIET.test(e.why)).slice(-5).reverse().map((e) => '<li><small>Shift ' + (e.sh + 1) + ' · ' + esc(e.district) + '</small>' + esc(e.why) + '</li>').join('');
-    return tiles + (mom ? '<div class="jSec"><b>Moments to remember</b></div><ol class="wkM">' + mom + '</ol>' : '') + (pts ? '<div class="jSec"><b>Partners</b></div><div class="wkPs">' + pts + '</div>' : '') + '<div class="jSec"><b>Shift by shift</b></div>' + (rows || '<p class="lkSum">Finish a shift and its End of Watch log lands here.</p>'); }
+    const QUIET = /^(A quiet shift|Nothing logged)/, ICON = { court: '⚖', echo: '📬', dilemma: '🤔', regular: '🤝', pursuit: '🚓', back: '🔁', scene: '🔎', call: '📻', partner: '👮' }, day = (t) => { try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+    const kept = (S.moments || []).slice().sort((a, b) => b.w - a.w || b.at - a.at).slice(0, 10); /* the ten that mattered most, kept for good (PLAN100 item 20) */
+    const mom = kept.length ? kept.map((m) => '<li><small>' + (ICON[m.k] || '★') + ' Shift ' + (m.sh + 1) + ' · ' + esc(m.district) + (m.at ? ' · ' + day(m.at) : '') + '</small>' + esc(m.why) + (m.text && m.text !== m.why ? '<i class="wkMt">' + esc(m.text) + '</i>' : '') + '</li>').join('') : J0.filter((e) => e.why && !QUIET.test(e.why)).slice(-5).reverse().map((e) => '<li><small>Shift ' + (e.sh + 1) + ' · ' + esc(e.district) + '</small>' + esc(e.why) + '</li>').join('');
+    const cm = (T.commends || []).slice(-12).reverse().map((c) => '<li><small>🎖 ' + (c.at ? day(c.at) + ' · ' : '') + esc(c.district || '') + '</small><b>' + esc(c.title) + (c.where ? ' on ' + esc(c.where) : '') + '</b><i class="wkMt">' + esc(c.cit) + '</i></li>').join(''); /* the commendation case (PLAN100 item 26) */
+    const pp = (T.papers || []).slice().reverse().map((p) => '<li><small>The Ledger · shift ' + p.n + ' edition' + (p.at ? ' · ' + day(p.at) : '') + '</small><b>' + esc(p.head) + '</b><i class="wkMt">' + esc(p.lede) + (p.letter ? ' Letter from ' + esc(p.letter) + '.' : '') + '</i></li>').join(''); /* the Ledger's archive (PLAN100 item 45) */
+    return tiles + (mom ? '<div class="jSec"><b>Moments to remember</b></div><ol class="wkM">' + mom + '</ol>' : '') + (cm ? '<div class="jSec"><b>Commendations</b> <small>' + (T.commends || []).length + '</small></div><ol class="wkM wkC">' + cm + '</ol>' : '') + (pts ? '<div class="jSec"><b>Partners</b></div><div class="wkPs">' + pts + '</div>' : '') + (pp ? '<div class="jSec"><b>From the Ledger</b></div><ol class="wkM">' + pp + '</ol>' : '') + '<div class="jSec"><b>Shift by shift</b></div>' + (rows || '<p class="lkSum">Finish a shift and its End of Watch log lands here.</p>'); }
   return { start, add, call, pursuit, regular, back, court, scene, partner, close, html, screen, get log() { return log; } };
 }

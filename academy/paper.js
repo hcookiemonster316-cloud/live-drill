@@ -28,7 +28,7 @@ export function installPaper(H) {
     if (!items.length) items.push('The academy class rotates through all five districts this term. Residents are asked to say hello.');
     const letter = H.letter ? H.letter() : null;
     return { head, lede: best ? best.why : 'No headlines this week. In police work, that is the headline.', items: items.slice(0, 3), letter, n }; }
-  function show(done) { const p = front(); S.paperAt = p.n; H.saveS();
+  function show(done) { const p = front(); S.paperAt = p.n; (S.papers = S.papers || []).push({ n: p.n, at: Date.now(), head: p.head, lede: p.lede, letter: p.letter ? p.letter.who : '' }); if (S.papers.length > 12) S.papers.shift(); /* the archive (PLAN100 item 45) */ H.saveS();
     H.openModal('<div class="paper"><div class="ppMast">THE PORT MERIDIAN LEDGER<small>Est. 1902 · Shift ' + p.n + ' edition</small></div><h2>' + H.esc(p.head) + '</h2><p class="ppLede">' + H.esc(p.lede) + '</p><ul>' + p.items.map((x) => '<li>' + H.esc(x) + '</li>').join('') + '</ul>' + (p.letter ? '<div class="ppLetter"><b>LETTERS</b><p>\u201c' + H.esc(p.letter.text) + '\u201d</p><small>' + H.esc(p.letter.who) + '</small></div>' : '') + '</div><div class="qAct"><button type="button" id="mDone">Back to roll call</button></div>');
     const b = document.getElementById('mDone'); if (b) b.onclick = () => { H.closeModal(); if (done) done(); }; H.stat('papers'); }
   return { due, show, front };

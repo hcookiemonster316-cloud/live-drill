@@ -48,7 +48,7 @@ export function sexOf(name, role, id) {
   return hash(id || n) % 2 ? 'f' : 'm';
 }
 // how old they read
-export function ageOf(name, role) { const s = name + ' ' + role, n = /\((\d{1,2})\)/.exec(name); if (n) { const a = +n[1]; return a < 13 ? 'kid' : a < 18 ? 'teen' : a < 30 ? 'young' : a >= 65 ? 'elder' : 'adult'; } /* an age in the name ("Sofia (13)") decides it: she was drawn as a grown woman */ if (KID.test(s) && !GROWN.test(s)) return 'kid'; if (TEEN.test(s) && !GROWN.test(s)) return 'teen'; if (ELDER.test(s)) return 'elder'; if (YOUNG.test(s)) return 'young'; return 'adult'; }
+export function ageOf(name, role) { const s = name + ' ' + role, n = /\((\d{1,2})\)|, (\d{1,2})$/.exec(name); if (n) { const a = +(n[1] || n[2]); /* "Kayla (16)" or "Kayla, 16" */ return a < 13 ? 'kid' : a < 18 ? 'teen' : a < 30 ? 'young' : a >= 65 ? 'elder' : 'adult'; } /* an age in the name ("Sofia (13)") decides it: she was drawn as a grown woman */ if (KID.test(s) && !GROWN.test(s)) return 'kid'; if (TEEN.test(s) && !GROWN.test(s)) return 'teen'; if (ELDER.test(s)) return 'elder'; if (YOUNG.test(s)) return 'young'; return 'adult'; }
 // what they'd be wearing at work
 export function jobOf(name, role) {
   const s = (name || '') + ' · ' + (role || '');

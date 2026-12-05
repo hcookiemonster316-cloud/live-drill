@@ -102,6 +102,9 @@
    "tuof",
    "tvoiceladder"
   ],
+  "dilemmas.js": [
+   "tdilemma"
+  ],
   "dispatchseat.js": [
    "ttrafficdir"
   ],
@@ -132,7 +135,8 @@
   ],
   "feel.js": [
    "tdrill",
-   "tdrive"
+   "tdrive",
+   "tfly"
   ],
   "finale.js": [
    "t95",
@@ -237,6 +241,7 @@
    "tbalance",
    "tcons",
    "tcourt",
+   "tdilemma",
    "tfallout",
    "tfallwhy",
    "tphotos",
@@ -282,6 +287,7 @@
    "tpartend",
    "tptn",
    "trecord",
+   "ttonetrust",
    "twatch"
   ],
   "path.js": [
@@ -478,7 +484,11 @@
    "ttalkvoice"
   ],
   "watchlog.js": [
+   "tcommend",
+   "tdilemma",
    "tfallwhy",
+   "tletter",
+   "tmoments",
    "trecord",
    "twatch"
   ],

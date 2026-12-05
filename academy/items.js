@@ -259,7 +259,7 @@ function reveal0(item, where, opts) {
     el.className = 'rv rv-' + item.r; el.style.setProperty('--rc', R.color); el.style.setProperty('--rg', R.glow);
     const act = item.kind === 'use' ? '<button type="button" data-a="use">Use it now</button>' : item.kind === 'gear' ? (opts.canEquip ? '<button type="button" data-a="equip">Equip now</button>' : '') : '';
     el.innerHTML = '<canvas class="rvFx"></canvas><div class="rvRays"></div><div class="rvStage">' +
-      '<div class="rvFrom">' + esc(where) + '</div>' +
+      '<div class="rvFrom">' + esc(where) + '</div>' + (opts.from ? '<p class="rvGiver">' + esc(opts.from) + '</p>' : '') + /* who handed it over, and why (PLAN100 item 27) */
       '<div class="rvBag"><span>' + (ORDER.indexOf(item.r) >= 3 ? '🎁' : '🛍️') + '</span><i>EVIDENCE</i></div>' +
       '<div class="rvItem"><div class="rvIcon">' + item.icon + '<b class="rvShine"></b></div>' +
       '<div class="rvTier">' + (isNew ? '<em>NEW</em>' : '') + 'Rank ' + R.short + ' · ' + esc(R.name) + '</div><h2>' + esc(item.name) + '</h2>' + slotTag(item) + '<p>' + esc(item.text) + '</p>' + perkHTML(item) +

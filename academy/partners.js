@@ -129,7 +129,8 @@ export function installPartners(H) {
   // what happened, and how much it moves their trust
   function remember(c, r, ext) {
     const p = H.partner(); if (!p) return 0; const m = PM(p.k); let d = 0, good = null, what = '';
-    if (ext && ext.party) { d = 3; good = true; what = 'got us invited to a block party on a block that used to be trouble'; }
+    if (ext && ext.tone) { d = 1; good = true; what = ext.tone; } /* the way you talk to people (PLAN100 item 40) */
+    else if (ext && ext.party) { d = 3; good = true; what = 'got us invited to a block party on a block that used to be trouble'; }
     else if (ext && ext.court) { const k = ext.court; if (k.honest === false) { d = -4; good = false; what = 'stood behind a report that was wrong, on the stand'; } else if (k.honest) { d = 3; good = true; what = 'owned a mistake on the stand instead of covering it'; } else if (k.v === 'held') { d = 2; good = true; what = 'testified and the case held'; } }
     else if (ext && ext.pur) { if (ext.pur === 'term' && !ext.ordered) { d = 6; good = true; what = 'called off that chase before it went bad'; } else if (ext.pur === 'term' && ext.ordered) { d = -2; good = false; what = 'kept chasing until the sergeant had to call it'; } else if (ext.pur === 'air') { d = 4; good = true; what = 'handed that chase to Air One'; } }
     else if (c && c.title) { const all = r && r.n && r.right === r.n;
@@ -139,7 +140,7 @@ export function installPartners(H) {
       else if (all) { d = 2; good = true; what = 'handled that ' + c.title.toLowerCase(); }
       else if (r && r.n && r.right === 0) { d = -2; good = false; what = 'missed everything on that ' + c.title.toLowerCase(); } }
     if (!d) return 0; m.t = Math.max(0, Math.min(100, m.t + d)); last = { k: p.k, d, w: what, t: m.t, at: Date.now() };
-    m.log.push({ sh: shiftNo, g: good, w: what, where: c && c.where || '' }); if (m.log.length > 12) m.log.shift(); H.saveS(); return d; }
+    m.log.push(Object.assign({ sh: shiftNo, g: good, w: what, where: c && c.where || '' }, ext && ext.tone ? { told: 1 } : {})); /* a tone isn't a story they'd bring up later */ if (m.log.length > 12) m.log.shift(); H.saveS(); return d; }
   const VOICE = {
     walsh: { g: ['That one at {p}. Good police work. I told the guys at the diner.', '{p}. Took me ten years to do that right.'],
       b: ['We should talk about {p}. Not now. Later.', '{p}. I\'ve seen where that goes. Don\'t make it a habit.'] },

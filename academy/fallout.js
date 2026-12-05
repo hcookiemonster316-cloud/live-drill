@@ -204,6 +204,13 @@ export const FALLOUT = {
   "u_swat1": [null, null, "Sgt. Keel: nobody went in alone. Together, on the count. He wrote your name on the stack board."],
   "u_swat2": [null, null, "The negotiator talked him out. Four hours. Sgt. Keel says time was on your side, and you let it be."],
   "whistlePike": ["carl", "Pike's still drying out from that puddle. The whistle was a pipe. I'm keeping the story.", null],
+  // six more choices that set a flag nothing read (found by tests/tflags.js, PLAN100 item 38)
+  "stolenHold": [null, null, "The stolen car you held for the detectives went to them untouched. They lifted prints off the steering column and closed two more car thefts with them."],
+  "gateSecured": [null, null, "The owners of the house with the swinging gate left a note at the substation thanking whoever latched it."],
+  "gateCleared": [null, null, "The neighbor told the owners you cleared their backyard before latching the gate. They called the substation to say thank you, by your call sign."],
+  "kidStay": [null, null, "The mother of the little boy you stayed with came by the substation. She said she'll never forget that you stayed put until she got there. Neither will he."],
+  "carlOpened": [null, null, "Celeste Varga is still filing appeals at the courthouse. What was in the storage unit Carl opened can't be used against anyone. Castillo hasn't brought it up again. She doesn't have to."],
+  "ranIn": [null, null, "The fire marshal's report says a cadet ran into a burning building with no gear and had to be dragged out. It's in your file. So is the fact that the worker got out on his own."],
   // first meetings with the people at the center of the four main stories (PLAN100 item 41, pass 6: these 26 choices
   // set a flag nothing read): how you approached them comes back in the next briefing, good or bad
   "vgAsk": [null, null, "Celeste Varga's lawyer called HQ about you. Not a complaint. He wanted to know who you were. Castillo told him: a cadet who asks."],
