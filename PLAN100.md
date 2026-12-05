@@ -452,7 +452,7 @@ Loop: the career grows. Wires: academy.js week, coop district goals.
 - [~] 6 Progress shows on the district goal and the board
 - [~] 7 The district goal is shared by everyone in the district
 - [~] 8 A missed week just rolls over
-- [ ] 9 Test: no test covers the weekly goals yet
+- [x] 9 tweekly.js: the district goal counts under this week and district; last week's class standing starts over
 - [~] 10 Counted on each event, read when shown
 
 ## 30. Report card payoff — covered by item 8
@@ -578,7 +578,7 @@ Loop: choose how to handle it. Wires: calltone.js tones, temper.js.
 - [~] 2 Tone counts tracked.
 - [~] 3 Characters mention your usual tone (fresh.js).
 - [x] 4 The watch journal shows your manner as a tile ("Warm, how people know you, 54% of the time") after ten choices.
-- [ ] 5 Some doors open by reputation.
+- [~] 5 Regulars already like certain ways of talking (talkreply.js LIKE): talk their way and their trust goes up once a shift, which opens their next story part sooner
 - [x] 6 Each partner likes a way of talking to people (Walsh straight or funny, Park warm or curious, Castillo straight or warm); the first time a shift you talk that way with them along, their trust goes up by one. Never down
 - [~] 7 Never locks content.
 - [~] 8 Voice: the fresh lines are plain talk.
@@ -628,7 +628,7 @@ Loop: the city remembers. Wires: barks, memory.js.
 Loop: the city remembers. Wires: paper.js.
 - [x] 1 Audit: paper.js: a front page every fifth shift written from your watch log, leads, closed stories, a choice that came back, your street, and a nickname from your habits.
 - [~] 2 Choices summary on the front page.
-- [ ] 3 Opinion column.
+- [x] 3 On the Beat: the paper's columnist on the cadet the street keeps talking about, from your manner (two columns each for warm, curious, funny and straight), never your grades
 - [x] 4 Letters to the editor: a regular you helped writes in, in their own words about what you did together, signed with name and role; each letter runs once (tletter.js).
 - [ ] 5 Photo from your best call.
 - [x] 6 Every edition goes into the watch journal's "From the Ledger" (headline, lede, the letter's writer), the last twelve kept
@@ -1064,7 +1064,7 @@ Loop: art. Wires: icons.js, HUD.
 - [~] 7 Docs: STYLE.md
 - [x] 8 Color-blind colors (item 94)
 - [~] 9 The HUD repaints only on change
-- [ ] 10 Optimization: HUD repaint on change
+- [~] 10 The HUD writes a value only when it changes (hw)
 
 ## 79. Haptics for every beat — covered
 Loop: gameplay. Wires: premium.js buzz.
@@ -1086,7 +1086,7 @@ Loop: drive the city. Wires: peds, vignettes.
 - [~] 3 Clockwork routines by hour
 - [~] 4 Cached sprites (personFast, dogFast)
 - [~] 5 Density by time of day
-- [ ] 6 Test: no test checks street density by hour yet
+- [x] 6 tdensity.js: a night shift has fewer people out than a day shift (18 against 36)
 - [~] 7 Art guide
 - [~] 8 Phone density lower by quality tier
 - [~] 9 Reviewed
@@ -1204,7 +1204,7 @@ Loop: smoothness. Wires: DRS, settings.
 - [x] 4 Auto reads the Battery Status API where the browser has it (Chrome on Android); elsewhere Auto stays off.
 - [x] 5 Same look: no resolution or effect changes.
 - [x] 6 The half-rate pacing steps aside while the saver runs.
-- [ ] 7 Phone check.
+- [ ] 7 Phone check: waiting on a real phone
 - [x] 8 How to Play: "Battery saver and speed report".
 - [ ] 9 Test.
 - [x] 10 Optimization: by definition: half the frames drawn at 60 Hz, a quarter at 120 Hz.
@@ -1266,12 +1266,12 @@ Loop: onboarding. Wires: input.
 - [~] 1 Audit: polish.js reads gamepads (polling only while one is connected); keyboard shortcuts on the HUD (C, R, X, F, K, M, Esc).
 - [~] 2 Gamepad navigation: polish.js.
 - [~] 3 Keyboard: HUD keys and Esc.
-- [ ] 4 Every minigame by key (the cuffs take Space/Enter).
+- [~] 4 The Rec Room, drills, flares and the flashlight take keys; the hands-on procedures are buttons, reachable with Tab
 - [x] 5 A keyboard focus ring on everything you can press (a brass outline at zero specificity, so screens with their own focus style keep it)
-- [ ] 6 Test.
-- [ ] 7 Phone n/a.
-- [ ] 8 How to Play note.
-- [ ] 9 STYLE.md check.
+- [x] 6 tkeys.js: Tab reaches a dialogue choice with a visible ring, Enter takes it
+- [~] 7 n/a on phones
+- [x] 8 How to Play: "Settings that help" explains Tab and Enter
+- [~] 9 The ring is brass, the art guide's color for what you can act on
 - [~] 10 Optimization: gamepad polling only while connected (exists).
 
 ## 96. Difficulty that respects time — done
@@ -1297,7 +1297,7 @@ Loop: stability. Wires: beatGuard, uistage.js.
 - [ ] 6 A blocked quest step (no way forward) offers a skip.
 - [x] 7 tstuck.js.
 - [ ] 8 Phone check.
-- [ ] 9 How to Play note.
+- [x] 9 How to Play says the game frees itself if it seems stuck
 - [x] 10 Optimization: checked every five seconds with one elementFromPoint, never per frame.
 
 ## 99. Automated quest playthroughs — mostly done

@@ -27,9 +27,16 @@ export function installPaper(H) {
     const fall = Object.keys(S.fallTold || {}).slice(-1)[0]; if (fall && H.fallText(fall)) items.push(H.fallText(fall));
     if (!items.length) items.push('The academy class rotates through all five districts this term. Residents are asked to say hello.');
     const letter = H.letter ? H.letter() : null;
-    return { head, lede: best ? best.why : 'No headlines this week. In police work, that is the headline.', items: items.slice(0, 3), letter, n }; }
+    // On the Beat (PLAN100 item 45): the paper's columnist on the cadet the street keeps talking about, from how you talk
+    // to people (your manner), never your grades
+    const mn = H.manner ? H.manner() : null, COL = { warm: ['Ask around about the academy cadets and one comes up more than the rest: the one who asks how you are and waits for the answer. We could use more of that.', 'A woman on the east side told us a cadet stayed ten extra minutes just to make sure she was all right. Ten minutes. She timed it.'],
+      curious: ['There\'s a cadet out there who asks a lot of questions. Good ones. The kind that make you think about your own answer.', 'Shopkeepers say one cadet always asks how business is, and then actually wants to know. Curiosity is a kind of respect.'],
+      funny: ['Somebody on the academy roster has the whole block repeating their jokes. Laughing at a traffic stop is new to us. We\'re not complaining.', 'A cadet made a grumpy man at the bus stop laugh this week. Witnesses say it was the first time in years.'],
+      straight: ['One cadet doesn\'t waste words. Says what happens next, then does it. People on the street like knowing where they stand.', 'Plain talk is underrated. One cadet this term has a lot of it, and the block has noticed.'] }[mn];
+    const column = COL ? COL[n % COL.length] : null;
+    return { head, lede: best ? best.why : 'No headlines this week. In police work, that is the headline.', items: items.slice(0, 3), letter, column, n }; }
   function show(done) { const p = front(); S.paperAt = p.n; (S.papers = S.papers || []).push({ n: p.n, at: Date.now(), head: p.head, lede: p.lede, letter: p.letter ? p.letter.who : '' }); if (S.papers.length > 12) S.papers.shift(); /* the archive (PLAN100 item 45) */ H.saveS();
-    H.openModal('<div class="paper"><div class="ppMast">THE PORT MERIDIAN LEDGER<small>Est. 1902 · Shift ' + p.n + ' edition</small></div><h2>' + H.esc(p.head) + '</h2><p class="ppLede">' + H.esc(p.lede) + '</p><ul>' + p.items.map((x) => '<li>' + H.esc(x) + '</li>').join('') + '</ul>' + (p.letter ? '<div class="ppLetter"><b>LETTERS</b><p>\u201c' + H.esc(p.letter.text) + '\u201d</p><small>' + H.esc(p.letter.who) + '</small></div>' : '') + '</div><div class="qAct"><button type="button" id="mDone">Back to roll call</button></div>');
+    H.openModal('<div class="paper"><div class="ppMast">THE PORT MERIDIAN LEDGER<small>Est. 1902 · Shift ' + p.n + ' edition</small></div><h2>' + H.esc(p.head) + '</h2><p class="ppLede">' + H.esc(p.lede) + '</p><ul>' + p.items.map((x) => '<li>' + H.esc(x) + '</li>').join('') + '</ul>' + (p.column ? '<div class="ppLetter"><b>ON THE BEAT</b><p>' + H.esc(p.column) + '</p></div>' : '') + (p.letter ? '<div class="ppLetter"><b>LETTERS</b><p>\u201c' + H.esc(p.letter.text) + '\u201d</p><small>' + H.esc(p.letter.who) + '</small></div>' : '') + '</div><div class="qAct"><button type="button" id="mDone">Back to roll call</button></div>');
     const b = document.getElementById('mDone'); if (b) b.onclick = () => { H.closeModal(); if (done) done(); }; H.stat('papers'); }
   return { due, show, front };
 }

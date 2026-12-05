@@ -35,7 +35,7 @@ export const DILEMMAS = [
     b: { t: 'Give him thirty minutes, music down, and tell the neighbor yourself', set: 'dlWakeTime', reply: [[null, 'The neighbor is not happy. "Thirty minutes. I\'m timing it." The music goes low. At twelve ten the yard is dark.'], ['@think', 'Thirty minutes of someone\'s brother. The neighbor will remember I picked them.']] },
     pa: 'Ordinance is the ordinance. You were kind about it. That counts.', pb: 'Thirty minutes. I\'d have given him the same. You talked to the neighbor yourself, too. Good.',
     ca: 'Ending it is lawful and the complaint was valid. How you said it matters as much as what you said.', cb: 'Discretion on a noise call is yours. You told the complainant what you did and why. That\'s the part people forget.' },
-  { id: 'atm', title: 'Cold night, ATM vestibule', who: { name: 'Earl', icon: '🧔', role: 'Sleeping in the vestibule' },
+  { id: 'atm', title: 'Cold night, ATM vestibule', who: { name: 'Ossie', icon: '🧔', role: 'Sleeping in the vestibule' },
     lines: (k) => [['narr', 'Nineteen degrees. A man asleep on cardboard in the bank\'s ATM vestibule, the door propped with his shoe. The bank\'s security company wants him out.'], [k, 'Shelter\'s full. I called. It\'s full.'], [k, 'I\'m not bothering nobody. I\'ll be gone before they open.'],
       ['@think', 'The bank can say leave. The cold doesn\'t care who\'s right.']],
     a: { t: 'Trespass him for the bank and drive him to the warming center across town', set: 'dlAtmDrive', reply: [[null, 'The warming center has a cot. It\'s twenty minutes each way and you\'re out of service for all of it. He sleeps in the back seat on the drive.'], ['@think', 'Warm tonight. Forty minutes off the street. A trespass on his name.']] },
@@ -53,8 +53,8 @@ export const DL_FALLOUT = {
   dlDriverExam: [null, null, 'Mr. Albright failed the vision part of the re-exam. A senior ride program drives him and his wife to the pharmacy now. He hasn\'t forgiven you yet.'],
   dlWakeEnd: [null, null, 'Marcus\'s family held the rest of his brother\'s wake indoors. A cousin left a thank-you card at the substation for the way you said it.'],
   dlWakeTime: [null, null, 'The neighbor on Marcus\'s street filed a complaint that you let a party run late. Castillo read it and filed it. She wrote one word on it: discretion.'],
-  dlAtmDrive: [null, null, 'Earl got a bed at the warming center for the rest of the cold snap. The trespass from the bank is still on his name.'],
-  dlAtmStay: [null, null, 'The bank\'s security company asked the department for a contact list of outreach workers. Earl was gone by six that morning, like he said.']
+  dlAtmDrive: [null, null, 'Ossie got a bed at the warming center for the rest of the cold snap. The trespass from the bank is still on his name.'],
+  dlAtmStay: [null, null, 'The bank\'s security company asked the department for a contact list of outreach workers. Ossie was gone by six that morning, like he said.']
 };
 
 export function installDilemmas(H) {
