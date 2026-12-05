@@ -74,5 +74,10 @@ export function installReach(H) {
     chk('acc', acc, (v, w) => v + '% accuracy over a full shift (best was ' + w + '%)');
     H.saveS(); return out.length ? '<div class="rchPb"><b>New personal best</b>' + out.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>' : '';
   }
-  return { records, top, reportHtml, offer, tick, candidates, get focus() { return focus; }, get session() { return session; } };
+  // the next three goals on screen (PLAN100 item 24, owner's call 2026-12-05: a small collapsible HUD panel): the same
+  // three the report ends on, with bars, your focus marked; tap one to make it your focus for the shift
+  function panelHtml(prev) { const t = top(3); if (!t.length) return null;
+    return { n: t.length, keys: t.map((g) => g.k + ':' + Math.round(g.pct * 100)).join('|'), html: t.map((g, i) => { const p = Math.max(4, Math.min(100, Math.round(g.pct * 100))), was = prev && prev[g.k], up = was != null && p > was;
+      return '<button type="button" class="gRow' + (focus && focus.k === g.k ? ' on' : '') + (up ? ' up' : '') + '" data-gk="' + i + '"><span class="rchI">' + g.icon + '</span><span class="gTx"><b>' + esc(g.title) + '</b><small>' + esc(g.sub) + '</small><i class="rchBar"><i style="width:' + (up ? was : p) + '%" data-to="' + p + '"></i></i></span></button>'; }).join(''), list: t }; }
+  return { records, top, reportHtml, offer, tick, candidates, panelHtml, setFocus: (g) => setFocus(g), get focus() { return focus; }, get session() { return session; } };
 }

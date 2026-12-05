@@ -300,17 +300,18 @@ Loop: take a call. Wires: rarefinds.js, cinema.js, the watch log.
 - [~] 10 Checked on the clock tick, only near their places
 
 ## 17. Honest call pressure — gap
+Owner's call (2026-12-05): yes, up to three waiting calls.
 Loop: take a call. Wires: dispatch queue, memory.js, the variety director.
 - [x] 1 Audit: Gap: no visible queue of waiting calls yet.
-- [ ] 2 Show up to three waiting calls
-- [ ] 3 Choosing one says what happens to the others
-- [ ] 4 Waiting calls escalate or resolve on their own
-- [ ] 5 Callers mention the wait when you arrive
-- [ ] 6 Debrief notes priority choices
-- [ ] 7 Never more than three stacked
-- [ ] 8 Calm mode holds them
-- [ ] 9 Test: stacked calls resolve
-- [ ] 10 Optimization: queue updates on events only
+- [x] 2 Up to three calls hold while you work one (holding.js): dispatch builds them with the same dispatcher, announces each on the radio, and the call card lists them by priority with minutes waited.
+- [x] 3 When you clear with two or three holding, you choose; the prompt says another unit takes the other (or other units split the rest), and each one you didn't take plays out on the radio (late if it outranked yours, with the block's trust and Castillo's note).
+- [x] 4 Waiting does something once per call: a routine call may sort itself out after 40 minutes, a priority 2 may get worse and become a priority 1 after 50, and a priority 1 left 30 minutes goes to another unit who gets there late.
+- [x] 5 The caller you pick mentions the wait: five lines for a short wait (20+ minutes), five for a long one (45+).
+- [x] 6 The call's debrief gets a Priority row: 10/10 for taking the highest priority first, 3/10 for taking a lower one while a higher one held; counted as prioRight / prioWrong.
+- [x] 7 Never more than three, never the same call twice, and nothing that can't wait or has no caller (pursuits, threads, ops, your own car's jobs).
+- [x] 8 Calm mode (and the guided first shift, special shifts, X6, off duty) holds them: no new held calls.
+- [x] 9 Test: tstack (three hold and a fourth is refused, the card lists them, the P1 goes to another unit, the routine one gets its chance, the choice and its consequences, the Priority row, the caller's wait line, calm).
+- [x] 10 Optimization: the queue is checked once a second, not per frame, and the card redraws only when the list changes.
 
 ## 18. Wrong witnesses — covered
 Loop: choose how to handle it. Wires: investigate.js statements, evidence photos.
@@ -378,17 +379,18 @@ Loop: the career grows. Wires: skills.js, units, patrol ops.
 - [~] 10 Abilities are built once when a skill is learned or a shift starts (abilitiesInit)
 
 ## 24. Next three goals always visible — audited
+Owner's call (2026-12-05): small collapsible HUD panel.
 Loop: the career grows. Wires: reach.js, path.js, the HUD.
 - [x] 1 Audit: Within reach (reach.js), the next step (path.js), the objective bar; a permanent HUD panel would crowd the street (screen stays calm).
-- [ ] 2 A small HUD panel with the top three
-- [ ] 3 Bars fill as you play
-- [ ] 4 Tap to set focus
-- [ ] 5 Hidden during calls
-- [ ] 6 Updates on award only
-- [ ] 7 Works on phones (collapsible)
-- [ ] 8 Settings toggle
-- [ ] 9 Test: panel shows and updates
-- [ ] 10 Optimization: computed on events, not frames
+- [x] 2 A small Next goals panel under the shift orders shows the same three closest goals the report ends on (reach.js panelHtml).
+- [x] 3 Bars fill from where they were to where they are, with a gold pulse on a goal that moved.
+- [x] 4 Tap a goal to make it this shift's focus: it becomes a shift order, the row lights gold, with a tone, a buzz and a toast.
+- [x] 5 Hidden on a call and in a call scene (body.onCall / ctxCall).
+- [x] 6 Recomputed after an award lands (once per burst), on a new focus, at shift start and on settings changes; it redraws only when a goal or its bar changed.
+- [x] 7 On a phone it sits in the chip row as a closed GOALS chip that opens on a tap; desktop starts open; the choice is remembered.
+- [x] 8 Settings: Next goals on screen, On/Off.
+- [x] 9 Test: tgoalhud (desktop and phone: shows, sits under the orders, an award moves it, tap sets focus, hidden on a call, settings toggle, phone chip).
+- [x] 10 Optimization: computed on events, never per frame; no layout reads except when it redraws.
 
 ## 25. Rewards travel to the meter — partly done
 Loop: the career grows. Wires: FEEL.fly, the HUD meters.
@@ -729,6 +731,7 @@ Loop: learning as play. Wires: learn.js, learnflow.js.
 - [x] 10 Optimization: one filter over the lines when a dialogue opens.
 
 ## 53. Giveaway audit — audit in CI; fixes belong in the study hub
+Owner's call (2026-12-05): fix in the study hub and re-export facts.json.
 Loop: learning as play. Wires: question pools.
 - [x] 1 Script: right-option-longest share, length outliers, limiting-word giveaways (fixed formats skipped), answer echoing the stem.
 - [x] 2 Run on all 1,834 single-answer questions: 26% longest, 138 length outliers, 42 limiting-word, 5 stem echoes.
@@ -924,6 +927,7 @@ Loop: partners first. Wires: net.js.
 - [~] 10 Presence is a small record per player
 
 ## 68. Shared case board — gap
+Owner's call (2026-12-05): yes, add the database rules and build it.
 Loop: partners first. Wires: board, net.
 - [x] 1 Audit: Gap: the case board isn't shared in a squad yet.
 - [ ] 2 Both pin evidence
@@ -1119,6 +1123,7 @@ Loop: smoothness. Wires: gpu2d.js atlas.
 - [ ] 10 Optimization: fewer uploads
 
 ## 84. Music to Opus — gap
+Owner's call (2026-12-05): Opus with MP3 fallback.
 Loop: smoothness. Wires: score.js, music files.
 - [x] 1 Audit: Big: needs an encoder pipeline in tools/render-score.js.
 - [ ] 2 Render Opus
@@ -1132,6 +1137,7 @@ Loop: smoothness. Wires: score.js, music files.
 - [ ] 10 Optimization: half the bytes
 
 ## 85. Bundle for first load — gap
+Owner's call (2026-12-05): bundle the built site; source stays as is.
 Loop: smoothness. Wires: tools/build-site.sh.
 - [x] 1 Audit: Big: build pipeline change.
 - [ ] 2 Bundle groups

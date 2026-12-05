@@ -11,7 +11,7 @@ export function installPhoneHud(H) {
     const on = mq.matches; body.classList.toggle('phHud', on);
     if (on) {
       if (!wrap) { wrap = document.createElement('div'); wrap.id = 'hChips'; wrap.className = 'hChips'; body.appendChild(wrap); }
-      ['orders', 'qTrack', 'hCombo'].forEach((id) => { const e = $(id); if (e && e.parentNode !== wrap) { e.style.top = ''; wrap.appendChild(e); } });
+      ['orders', 'goalHud', 'qTrack', 'hCombo'].forEach((id) => { const e = $(id); if (e && e.parentNode !== wrap) { e.style.top = ''; wrap.appendChild(e); } });
     } else if (wrap) [...wrap.children].forEach((e) => body.insertBefore(e, wrap));
     try { body.classList.toggle('phClean', on && localStorage.getItem('patrolcity:clean') === '1'); } catch (e) {}
   };

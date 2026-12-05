@@ -192,6 +192,9 @@
    "tknock",
    "treport"
   ],
+  "holding.js": [
+   "tstack"
+  ],
   "hooks.js": [
    "tfail",
    "thooks",
@@ -319,6 +322,7 @@
    "tsign"
   ],
   "playtest.js": [
+   "tfirst",
    "tspeedcard",
    "tspeedrep"
   ],
@@ -341,6 +345,7 @@
    "trare"
   ],
   "reach.js": [
+   "tgoalhud",
    "tlate"
   ],
   "record.js": [
