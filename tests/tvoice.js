@@ -34,5 +34,19 @@ for (const P of ['YOU_WAY', 'YOU_ARGUE', 'YOU_MID', 'YOU_WRAP', 'YOU_COVER']) { 
   for (const m of ps.matchAll(/\[(w|p|c), '((?:[^'\\]|\\.)*)'\]/g)) { const who = WHO[m[1]], t = m[2].replace(/\\'/g, '\''); if (!/\s/.test(t)) continue; chk(who, t, MAX[who], false);
     if (who === 'castillo' && /\b(gonna|wanna|gotta|dude|buddy|kiddo|sweetie|honey)\b/i.test(t)) errs.push('slang or a pet name: partners.js: ' + t.slice(0, 60)); }
   for (const m of ps.matchAll(/reply: \[\['((?:[^'\\]|\\.)*)'\]/g)) { const t = m[1].replace(/\\'/g, '\''); if (/\s/.test(t) && t.indexOf('!') >= 0) errs.push('exclamation mark in a partner ending: ' + t.slice(0, 60)); } }
+// the regulars (PLAN100 item 39): the ten most-heard townspeople each keep a rule. Quiet ones never exclaim; each has
+// a longest sentence; and a pet name belongs to the one who says it (Ruth's "dear", Dot's "hon", Velvet's "sugar",
+// "honey", "hon" and "baby"), so a line that borrows another regular's word reads as written for the wrong person.
+{ const REG = { vance: { max: 22, quiet: 1 }, okafor: { max: 22, quiet: 1 }, velvet: { max: 26, quiet: 1 }, navarro: { max: 24 }, earl: { max: 24 },
+    pike: { max: 24 }, delgado: { max: 20 }, pruitt: { max: 22 }, dot: { max: 22 }, ruth: { max: 22 } };
+  const PET = { dear: ['ruth'], hon: ['dot', 'velvet'], honey: ['velvet'], sugar: ['velvet'], baby: ['velvet'] };
+  const RR = new RegExp("\\[\\s*'(" + Object.keys(REG).join('|') + ")'\\s*,\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*[\\],]", 'g'); let rn = 0;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(RR)) { const who = m[1], r = REG[who], t = m[2].replace(/\\'/g, '\''); if (!/\s/.test(t)) continue; rn++;
+      const where = f + ': ' + who + ': "' + t.slice(0, 60) + '"';
+      if (r.quiet && t.indexOf('!') >= 0) errs.push('exclamation mark from a quiet regular: ' + where);
+      for (const s of t.replace(/^\([^)]*\)\s*/, '').split(/(?<=[.?!])\s+/)) { const w = s.split(/\s+/).filter(Boolean).length; if (w > r.max) errs.push('sentence of ' + w + ' words (max ' + r.max + '): ' + where); }
+      for (const [w, own] of Object.entries(PET)) if (!own.includes(who) && new RegExp('\\b' + w + '\\b', 'i').test(t)) errs.push('"' + w + '" belongs to ' + own.join(' and ') + ': ' + where); } }
+  per.regulars = rn; if (rn < 400) errs.push('found only ' + rn + ' regulars\' lines'); }
 console.log('checked', n, 'lines', JSON.stringify(per)); if (n < 200) errs.push('found only ' + n + ' lines; the pattern may have broken');
 console.log(errs.length ? 'ERRORS ' + errs.slice(0, 12).join(' / ') + (errs.length > 12 ? ' / and ' + (errs.length - 12) + ' more' : '') : 'no errors'); process.exit(errs.length ? 1 : 0);

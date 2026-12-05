@@ -37,6 +37,10 @@ the dialogue portrait. When the story calls someone he or she and the name doesn
 **One light, one line.**
 - Key light from the upper left on everything: people, cars, props, buildings. Shadows lean cool and blue,
   highlights lean warm (hue shifting, not just darker or lighter).
+- At night the moon takes over the key from the same upper left: roofs and upper-left faces catch it pale and cool.
+  Windows, street lamps, headlights and light bars are practicals: they glow and pool on the ground, but they never
+  become a second key that lights faces from another side. Screenshot audit (2026-12-04): day, midshift and 0100
+  night frames of Central read with one key; none competed.
 - Silhouettes get a one-pixel ink line in deep blue-black, never pure black (`rgba(12,16,28,.5)` on the detailed
   figures; the pixel people use the darkest step of their own ramp). Signs, props and trims share that ink line.
 - People are pixel sprites (pixelfolk.js): flat shapes snapped to hand-style 8-step ramps, five drawings per pose,
@@ -166,6 +170,10 @@ happens ("WE PASSED!"). The four above are not.
 - Lassiter never curses or threatens out loud.
 - Natural speech (tests/tnatural.js): no textbook recitation, fan club, stapled morals or civilian radio in the
   rewritten modules; game-wide ceilings on boxes over 25 words, menu-label choices and the shared tics.
+- Regulars (the ten most-heard townspeople): Vance, Okafor and Velvet never use an exclamation mark. Longest sentence:
+  Velvet 26 words, Navarro, Earl and Pike 24, Vance, Okafor, Pruitt, Dot and Ruth 22, Delgado 20. A pet name belongs
+  to the person who says it: "dear" is Ruth's, "hon" is Dot's and Velvet's, "sugar", "honey" and "baby" are Velvet's.
+  Nobody else borrows them, so a line can be placed without a name.
 - District casts: Whitfield's sentences stay at 12 words or fewer, Duarte's at 15, Saito's at 16, Carrasco's at 16 and
   Wells's at 18. None of them, or Moreau, uses an exclamation mark. Vargas and Bramlett may.
 

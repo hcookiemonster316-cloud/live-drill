@@ -4,6 +4,9 @@
   "aar.js": [
    "taar"
   ],
+  "academy.js": [
+   "tweekly"
+  ],
   "brief.js": [
    "tbrief",
    "topus"
@@ -78,7 +81,8 @@
    "tconvo"
   ],
   "coop.js": [
-   "t65"
+   "t65",
+   "tweekly"
   ],
   "court.js": [
    "tcontra",

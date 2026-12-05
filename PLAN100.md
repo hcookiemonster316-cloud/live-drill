@@ -185,7 +185,7 @@ Loop: drive the city. Wires: COMBO multiplier, clean-call streaks, shift orders.
 ## 8. The shift report as a payoff — mostly covered
 Loop: the career grows. Wires: watchlog.js, reach.js, rewards.js.
 - [x] 1 Audit: the report already has the grade, numbers, end of watch with the line that sums up the shift, what it added up to, the next-shift hook, within reach, and the facts meter.
-- [ ] 2 Two screens max (it's one long card today).
+- [x] 2 Two screens max: the first holds the grade, the one thing to work on, end of watch, the next-shift hook and the rating; what it added up to, records, within reach and mastery wait behind The details (tap, sound, buzz). Test: trptpages.
 - [~] 3 One highlight with its moment (end of watch picks it).
 - [x] 4 One thing for next shift: the weakest part of a call that came up most this shift, in the debrief's own words ("Body camera (2 calls): Off at contact").
 - [~] 5 Meters count up as RP lands.
@@ -563,12 +563,12 @@ Loop: the story. Wires: sidequests, story flags.
 Loop: the story. Wires: tests/tvoice.js.
 - [x] 1 Audit: tvoice.js checked the four main characters and the district casts by literal speaker id.
 - [x] 2 The partners' own stories (variable ids w/p/c in partners.js) are now checked too: 40 more lines.
-- [ ] 3 Regulars.
-- [ ] 4 Rules per regular.
+- [x] 3 The ten most-heard regulars (Vance, Okafor, Velvet, Navarro, Earl, Pike, Delgado, Pruitt, Dot, Ruth: 605 lines) are now checked by tvoice.js.
+- [x] 4 Rules per regular: quiet ones (Vance, Okafor, Velvet) never exclaim; each has a longest sentence; pet names belong to their owners (Ruth dear, Dot and Velvet hon, Velvet sugar/honey/baby).
 - [x] 5 Castillo's no-slang rule covers the new lines.
 - [x] 6 CI runs it.
 - [x] 7 No violations today.
-- [ ] 8 Rules in STYLE.md.
+- [x] 8 STYLE.md lists the regulars' rules under What the checker enforces.
 - [x] 9 tvoice passes.
 - [~] 10 Optimization: one pass over the sources.
 
@@ -630,7 +630,7 @@ Loop: the city remembers. Wires: paper.js.
 - [~] 2 Choices summary on the front page.
 - [x] 3 On the Beat: the paper's columnist on the cadet the street keeps talking about, from your manner (two columns each for warm, curious, funny and straight), never your grades
 - [x] 4 Letters to the editor: a regular you helped writes in, in their own words about what you did together, signed with name and role; each letter runs once (tletter.js).
-- [ ] 5 Photo from your best call.
+- [x] 5 Photo from your best call: a halftone picture drawn in code in the paper's inks, lit from the upper left, one composition per kind of story (street call, pursuit, courthouse, quiet dawn) with details moved by the edition number, captioned with your call sign and the street. tletter checks it.
 - [x] 6 Every edition goes into the watch journal's "From the Ledger" (headline, lede, the letter's writer), the last twelve kept
 - [~] 7 Share (share cards).
 - [~] 8 Plot check: written from what happened.
@@ -965,13 +965,13 @@ Loop: partners first. Wires: coop commendations.
 ## 71. One light per frame — audited
 Loop: art. Wires: STYLE.md art guide.
 - [x] 1 Audit: STYLE.md art guide; needs a screenshot audit.
-- [ ] 2 List scenes with competing lights
-- [ ] 3 Fix each
-- [ ] 4 Screenshot review
-- [ ] 5 Doc rules
+- [x] 2 Listed: day (0600s), midshift (1300) and night (0100) frames of Central at high quality reviewed; no scene had a competing key light. Found instead: the landmark toast repeating the banner's name (Patrol HQ · Patrol HQ), fixed.
+- [x] 3 Nothing to fix in the frames reviewed; the duplicate landmark toast was fixed.
+- [x] 4 Screenshots reviewed (day, midshift, night at 0100).
+- [x] 5 STYLE.md: at night the moon keeps the upper-left key; windows, lamps, headlights and light bars are practicals that glow and pool but never act as a second key.
 - [ ] 6 Test: screenshots
-- [ ] 7 Night check
-- [ ] 8 Interiors check
+- [x] 7 Night check at 0100: moonlit roofs from the upper left, warm windows, no second key.
+- [~] 8 Interior entry at 0100 was refused (shops shut at night); tinterior already checks each interior's doorway beam. A daytime interior frame still to review.
 - [ ] 9 Cinematics check
 - [ ] 10 Optimization: fewer light passes
 
@@ -1167,7 +1167,7 @@ Loop: smoothness. Wires: sw.js.
 - [~] 6 Offline: pages network-first with a saved copy.
 - [~] 7 Music and data stale-while-revalidate, oldest music evicted on a full disk.
 - [ ] 8 Measure return-visit load time on a phone (speed report has 'title' and 'first shift' times).
-- [ ] 9 Tests: no test covers the service worker's caching yet
+- [x] 9 Test: tsw registers the worker and checks study data saved and served from the cache, a music range request answered 206 and the file saved whole, a later range answered from the cache (exact bytes), code network-first with a saved copy, and data, music, code and the page itself served with the network gone.
 - [~] 10 Optimization: by definition.
 
 ## 88. Memory budget on phones — covered
