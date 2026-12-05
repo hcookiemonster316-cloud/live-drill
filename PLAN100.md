@@ -731,15 +731,15 @@ Loop: learning as play. Wires: learn.js, learnflow.js.
 - [x] 10 Optimization: one filter over the lines when a dialogue opens.
 
 ## 53. Giveaway audit — audit in CI; fixes belong in the study hub
-Owner's call (2026-12-05): fix in the study hub and re-export facts.json.
+Owner's call (2026-12-05): fix in the study hub and re-export facts.json; the facts are the Vehicle Operations hub's (facts_vo.json), not Chapter 5's.
 Loop: learning as play. Wires: question pools.
 - [x] 1 Script: right-option-longest share, length outliers, limiting-word giveaways (fixed formats skipped), answer echoing the stem.
-- [x] 2 Run on all 1,834 single-answer questions: 26% longest, 138 length outliers, 42 limiting-word, 5 stem echoes.
-- [ ] 3 Fix the flagged items (they come from the study hub; fix there and re-export facts.json).
-- [ ] 4 Re-run after the fix.
-- [x] 5 In CI as tests/tquizaudit.js (no browser); fails if any measure gets worse than today.
+- [x] 2 Run on the pool the game actually asks, facts_vo.json (Vehicle Operations, 458 single-answer): 14% longest, 20 length outliers, 25 limiting-word, 4 stem echoes. (The first run was on Chapter 5's facts.json, which the game doesn't load.)
+- [~] 3 Fixed the 28 flagged Vehicle Operations questions that aren't step-order items (options rewritten with real chapter material or near-copies, the right answer unchanged in meaning), in facts_vo.json. The hub page (4.4 MB, each question stored more than once) couldn't be changed safely from here; every fix is in tools/quizfix-vo.json, keyed by stem, ready to apply there.
+- [x] 4 Re-run: 14% longest, 15 length outliers, 2 limiting-word, 3 stem echoes; all that's left is step-order items. tquizaudit now audits facts_vo.json and holds these levels.
+- [x] 5 In CI as tests/tquizaudit.js, now on facts_vo.json.
 - [x] 6 Prints the worst cases.
-- [ ] 7 Hand spot-check.
+- [x] 7 Hand spot-check: every rewritten wrong option is still wrong per the chapter and none is defensibly right.
 - [x] 8 Documented in the test header.
 - [x] 9 Test passes.
 - [x] 10 Optimization: runs in Node in under a second.
@@ -1126,15 +1126,15 @@ Loop: smoothness. Wires: gpu2d.js atlas.
 Owner's call (2026-12-05): Opus with MP3 fallback.
 Loop: smoothness. Wires: score.js, music files.
 - [x] 1 Audit: Big: needs an encoder pipeline in tools/render-score.js.
-- [ ] 2 Render Opus
-- [ ] 3 MP3 fallback for Safari
-- [ ] 4 Service worker update
-- [ ] 5 Measure download
-- [ ] 6 Test: playback
-- [ ] 7 Docs
-- [ ] 8 Made from scratch kept
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: half the bytes
+- [x] 2 Already in place (commit 0e6691c, optimization rec 3): tools/render-score.js renders every cue from the score as Opus (48 kbps, constrained VBR) beside its MP3; all 75 have an Opus twin.
+- [x] 3 MP3 fallback: score.js picks Opus where it plays (opusOK: old iOS/Safari get MP3), falls back to the MP3 if an Opus file is missing or won't decode, and ?mp3 forces MP3.
+- [x] 4 The service worker treats .opus like .mp3: range requests answered from the saved file, stale-while-revalidate, least-played evicted first.
+- [x] 5 Measured: 75 tracks, 36 MB Opus vs 60 MB MP3 (40% smaller); a player downloads only one format.
+- [x] 6 Test: topus (Chromium picks Opus, an Opus cue decodes to the same length as its MP3, a missing Opus falls back, a broken one turns Opus off, ?mp3 forces MP3); passing.
+- [x] 7 Docs: the render script and score.js headers describe the two formats.
+- [x] 8 Made from scratch: both formats are rendered from the game's own score (scoredata.js), nothing borrowed.
+- [x] 9 Nothing visual changes; playback checked by topus.
+- [x] 10 40% fewer music bytes on every device that plays Opus.
 
 ## 85. Bundle for first load — gap
 Owner's call (2026-12-05): bundle the built site; source stays as is.

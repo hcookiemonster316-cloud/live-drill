@@ -1,0 +1,453 @@
+{
+ "note": "Option fixes for the Vehicle Operations study hub (PLAN100 item 53, 2026-12-05), keyed by question stem: the options before and after, the right answer unchanged at index c. Already applied to academy/facts_vo.json; apply the same to the hub (each question appears more than once in the hub page, so every copy needs the change).",
+ "fixes": [
+  {
+   "stem": "A broken branch is wedged under your car's frame. Why remove it before driving?",
+   "c": 2,
+   "before": [
+    "It changes the tire PSI on that side",
+    "It may be a harmful device that requires backing away",
+    "It can cause serious damage if it hits a moving part",
+    "It can blind other drivers at night"
+   ],
+   "after": [
+    "It changes the tire pressure on that side of the car",
+    "It may be a harmful device that requires backing away",
+    "It can cause serious damage if it hits a moving part",
+    "It can scratch the paint and hide body damage"
+   ]
+  },
+  {
+   "stem": "You turn the key and the fuel needle does not move. What does the chapter say about the gauges?",
+   "c": 1,
+   "before": [
+    "Only the temperature gauge needs to respond when the car starts",
+    "The fuel and battery gauges should move when the car is turned on",
+    "Gauge problems belong on the separate cargo-area checklist",
+    "The fuel gauge should read full before the start of every shift"
+   ],
+   "after": [
+    "The temperature gauge is the one that needs to respond",
+    "Fuel and battery readings should respond when the car starts",
+    "Gauge problems belong on the separate cargo-area checklist",
+    "The fuel gauge should read full before the start of every shift"
+   ]
+  },
+  {
+   "stem": "The engine is running and you want to check for leaks. Where do you stand?",
+   "c": 3,
+   "before": [
+    "Inside the car, watching the gauges on the dashboard",
+    "Behind the rear bumper, right beside the exhaust pipe",
+    "In front of the bumper, for the clearest view below",
+    "At the side of the vehicle, never in front of it"
+   ],
+   "after": [
+    "Inside the car, watching the gauges on the dashboard",
+    "Behind the rear bumper, never off to the side of it",
+    "In front of the bumper, for the clearest view below",
+    "At the side of the vehicle, never in front of it"
+   ]
+  },
+  {
+   "stem": "You load a shotgun and a long pry bar into the trunk. How should they be stored, and why?",
+   "c": 0,
+   "before": [
+    "Side to side, so a rear-end crash cannot drive them forward",
+    "On the back seat instead, so the trunk weight stays even",
+    "Front to back, so they lie flat and do not shift during turns",
+    "Upright against the seat back, so they are quick to reach"
+   ],
+   "after": [
+    "Side to side, so a rear-end crash cannot drive them forward",
+    "On the back seat instead, so the trunk weight stays even",
+    "Front to back, so they cannot shift during hard turns",
+    "Upright against the seat back, so they are quick to reach"
+   ]
+  },
+  {
+   "stem": "A cat darts across the road in front of your patrol car. What does the chapter warn about swerving or stopping hard?",
+   "c": 1,
+   "before": [
+    "It is what your agency's policy requires you to do",
+    "It may cause worse damage than hitting the animal",
+    "It is always safe at or below the posted speed limit",
+    "It is always safe as long as you use shuffle steering"
+   ],
+   "after": [
+    "It is what your agency's policy requires you to do",
+    "It may cause worse damage than hitting the animal",
+    "It is safe at or below the posted speed limit",
+    "It is safe as long as you use shuffle steering"
+   ]
+  },
+  {
+   "stem": "How much rain does the chapter say can float a car off the road?",
+   "c": 3,
+   "before": [
+    "Only rain during high wind",
+    "Only rain on brick or clay",
+    "Only standing water over a foot",
+    "Even a small amount"
+   ],
+   "after": [
+    "Rain combined with high wind",
+    "Rain on brick or clay roads",
+    "Standing water over a foot deep",
+    "Even a small amount of water"
+   ]
+  },
+  {
+   "stem": "A car pulls out of a driveway directly in front of you, forcing you to swerve. How does the chapter classify crashes like this?",
+   "c": 3,
+   "before": [
+    "Always preventable by keeping to the three-second rule",
+    "Caused mainly by an improper backing maneuver",
+    "Always the officer's fault for failing to see the hazard",
+    "Sometimes unavoidable because of another driver's actions"
+   ],
+   "after": [
+    "Preventable by keeping to the three-second following rule",
+    "Caused mainly by an improper or careless backing maneuver",
+    "The officer's fault for failing to see the hazard",
+    "Sometimes unavoidable because of another driver's actions"
+   ]
+  },
+  {
+   "stem": "Which kinds of belt does the chapter say count as wearing your seat belt?",
+   "c": 2,
+   "before": [
+    "A lap belt or a shoulder strap used on its own",
+    "Only a harness that the agency has formally approved",
+    "A standard lap and chest belt or a tactical harness",
+    "Only a lap belt, and only in older patrol vehicles"
+   ],
+   "after": [
+    "A lap belt or a shoulder strap used on its own",
+    "A harness that the agency has formally approved",
+    "A standard lap and chest belt or a tactical harness",
+    "A lap belt alone, as in older patrol vehicles"
+   ]
+  },
+  {
+   "stem": "A 15-year-old rides in your back seat. What does the law require?",
+   "c": 1,
+   "before": [
+    "A tactical harness like the driver wears",
+    "A safety belt or a child restraint device",
+    "No restraint at all while in the back seat",
+    "A safety belt, but only if seated in front"
+   ],
+   "after": [
+    "A tactical harness like the driver wears",
+    "A safety belt or a child restraint device",
+    "No restraint while seated in the back seat",
+    "A safety belt, but just when seated in front"
+   ]
+  },
+  {
+   "stem": "When is the three-second rule meant to be used?",
+   "c": 1,
+   "before": [
+    "Only during emergency responses to calls",
+    "At the posted speed in good conditions",
+    "Only when driving through fog or smoke",
+    "Only when following other responding units"
+   ],
+   "after": [
+    "During emergency responses to calls",
+    "At the posted speed in good conditions",
+    "When driving through fog or smoke",
+    "When following other responding units"
+   ]
+  },
+  {
+   "stem": "Where is a vehicle's weight carried, according to the chapter?",
+   "c": 3,
+   "before": [
+    "Mostly on the rear axle and rear tires",
+    "Evenly across the whole length of the frame",
+    "Mostly at the vehicle's center of gravity",
+    "Only where the tires touch the road"
+   ],
+   "after": [
+    "Only on the rear axle and rear tires",
+    "Evenly across the whole length of the frame",
+    "Mostly at the vehicle's center of gravity",
+    "Only where the tires touch the road"
+   ]
+  },
+  {
+   "stem": "Which rule holds throughout shuffle steering?",
+   "c": 2,
+   "before": [
+    "Both hands stay fixed at 4 and 8 o'clock",
+    "The left hand always stays at 12 o'clock",
+    "Neither hand crosses 12 or 6 o'clock",
+    "One hand always leaves the wheel at the top"
+   ],
+   "after": [
+    "Both hands stay fixed at 4 and 8 o'clock",
+    "The left hand stays at 12 o'clock",
+    "Neither hand crosses 12 or 6 o'clock",
+    "One hand leaves the wheel at the top"
+   ]
+  },
+  {
+   "stem": "Halfway through a left turn, your hands meet at 6 o'clock. What happens next?",
+   "c": 2,
+   "before": [
+    "Both hands let go so the wheel can spin back",
+    "The left hand grips and the right lets go of the wheel",
+    "The right hand grips and the left loosens but keeps contact",
+    "Both hands grip together and pull the wheel down"
+   ],
+   "after": [
+    "Both hands let go so the wheel can spin back on its own",
+    "The left hand grips and the right lets go of the wheel",
+    "The right hand grips and the left loosens but keeps contact",
+    "Both hands grip together and pull the wheel down"
+   ]
+  },
+  {
+   "stem": "What is the first step of proper braking?",
+   "c": 3,
+   "before": [
+    "Release the accelerator and coast",
+    "Lift the right foot and press the brake with the toes",
+    "Press the brake with the left foot",
+    "Pivot the right foot to the brake, heel on the floor"
+   ],
+   "after": [
+    "Release the accelerator and coast to a stop",
+    "Lift the right foot and press the brake with the toes",
+    "Press the brake pedal with the left foot instead",
+    "Pivot the right foot to the brake, heel on the floor"
+   ]
+  },
+  {
+   "stem": "When do ABS and non-ABS brakes behave differently?",
+   "c": 0,
+   "before": [
+    "In a hard or sudden emergency stop",
+    "Under normal, gradual, everyday braking",
+    "Only when the car is driving in reverse",
+    "Only on wet roads after a heavy rain"
+   ],
+   "after": [
+    "In a hard or sudden emergency stop",
+    "Under normal, gradual, everyday braking",
+    "When the car is driving in reverse",
+    "On wet roads after a heavy rain"
+   ]
+  },
+  {
+   "stem": "Why does the chapter call backing safely an officer safety skill?",
+   "c": 2,
+   "before": [
+    "Backing is required in every pursuit",
+    "Backing replaces the cornering exercise",
+    "Many crashes happen while backing",
+    "Backing is graded in every inspection"
+   ],
+   "after": [
+    "Backing is required in each pursuit",
+    "Backing replaces the cornering exercise",
+    "Many crashes happen while backing",
+    "Backing is graded in each inspection"
+   ]
+  },
+  {
+   "stem": "You are about to back out of a parking space. What is the very first step?",
+   "c": 3,
+   "before": [
+    "Look through the rear window and scan behind",
+    "Turn your upper body right and put your right arm over the seat back",
+    "Put your left hand at 12 o'clock and accelerate",
+    "Press the brake with your right foot while shifting into reverse"
+   ],
+   "after": [
+    "Look through the rear window and scan the area behind you",
+    "Turn your upper body right and put your right arm over the seat back",
+    "Put your left hand at 12 o'clock and accelerate",
+    "Press the brake with your right foot while shifting into reverse"
+   ]
+  },
+  {
+   "stem": "Your laptop and dome light are bright while you drive at night. What does the chapter say?",
+   "c": 3,
+   "before": [
+    "Leave them on so that they keep you alert",
+    "Turn them up to balance out the outside glare",
+    "Use them to help light up the road's edge",
+    "Control all interior lights to reduce glare"
+   ],
+   "after": [
+    "Leave them all on so that they keep you alert",
+    "Turn them up to balance out the outside glare",
+    "Use them to help light up the road's edge",
+    "Control all interior lights to reduce glare"
+   ]
+  },
+  {
+   "stem": "You have decided to respond in emergency mode. What must you stay concerned with the whole way there?",
+   "c": 1,
+   "before": [
+    "Matching the speed of other units",
+    "Certain safety factors while responding",
+    "Keeping the siren and lights on at all times",
+    "Arriving before every other unit"
+   ],
+   "after": [
+    "Matching the speed of other units",
+    "Certain safety factors while responding",
+    "Keeping the siren and lights on the whole way",
+    "Arriving before the other units"
+   ]
+  },
+  {
+   "stem": "The fleeing driver starts weaving through traffic at 90 mph. What does the chapter say about your own driving?",
+   "c": 0,
+   "before": [
+    "Never let the violator's driving dictate your own",
+    "Copy the violator's route exactly so you stay close",
+    "Drive ahead of the violator so you can cut him off",
+    "Match the violator's speed so that you don't lose him"
+   ],
+   "after": [
+    "Never let the violator's driving dictate your own",
+    "Copy the violator's route exactly so you stay close",
+    "Drive ahead of the violator so you can cut him off",
+    "Match the violator's speed so you never lose him"
+   ]
+  },
+  {
+   "stem": "What did the U.S. Supreme Court hold in DeShaney v. Winnebago County?",
+   "c": 0,
+   "before": [
+    "No duty to guarantee safety unless a special relationship exists",
+    "Every decision to pursue is reviewed under the doctrine of negligence",
+    "Every roadblock must give the violator enough time to stop",
+    "Officers must guarantee everyone's safety during every pursuit"
+   ],
+   "after": [
+    "No duty to guarantee safety unless a special relationship exists",
+    "Each decision to pursue is reviewed under the doctrine of negligence",
+    "A roadblock has to give the violator enough time to stop",
+    "Officers have to guarantee everyone's safety during a pursuit"
+   ]
+  },
+  {
+   "stem": "You end a pursuit, and the violator later crashes into a parked car. What does the chapter say about your liability?",
+   "c": 3,
+   "before": [
+    "You are liable unless a supervisor ordered the end",
+    "You are liable because you started the pursuit",
+    "You are liable if the crash happens within a mile",
+    "You are unlikely to be liable"
+   ],
+   "after": [
+    "You are liable unless a supervisor ordered the end",
+    "You are liable because you started the pursuit",
+    "You are liable if the crash happens within a mile",
+    "You are unlikely to be held liable for it"
+   ]
+  },
+  {
+   "stem": "What did City of Pinellas Park v. Brown hold?",
+   "c": 2,
+   "before": [
+    "Officers are liable only if their actions shock the conscience",
+    "Only the reasonableness of the officers' actions matters",
+    "Continuing a pursuit carries a duty to protect the public",
+    "Officers owe no duty unless the person is in their custody"
+   ],
+   "after": [
+    "Officers are liable just when their actions shock the conscience",
+    "Nothing matters but how reasonable the officers' actions were",
+    "Continuing a pursuit carries a duty to protect the public",
+    "Officers owe no duty unless the person is in their custody"
+   ]
+  },
+  {
+   "stem": "In the Pinellas Park pursuit, how many vehicles were involved and what did the officers do wrong?",
+   "c": 2,
+   "before": [
+    "About 15 vehicles, using a PIT at a very high speed",
+    "About 25 vehicles, chasing a stolen 18-wheeler truck",
+    "About 15 vehicles, all continuing against department policy",
+    "About 5 vehicles, using a roadblock set up around a curve"
+   ],
+   "after": [
+    "About 15 vehicles, using a PIT at a very high speed",
+    "About 25 vehicles, all chasing a stolen 18-wheeler truck",
+    "About 15 vehicles, all continuing against department policy",
+    "About 5 vehicles, using a roadblock set up around a curve"
+   ]
+  },
+  {
+   "stem": "What does the chapter call the best way to avoid liability in a pursuit?",
+   "c": 3,
+   "before": [
+    "Keeping the violator in sight at all costs",
+    "Using a PIT as early as possible",
+    "Letting dispatch make every decision",
+    "Following your agency's policies"
+   ],
+   "after": [
+    "Keeping the violator in sight whatever it takes",
+    "Using a PIT as early as possible",
+    "Letting dispatch make the decisions",
+    "Following your agency's policies"
+   ]
+  },
+  {
+   "stem": "What did Brower v. County of Inyo hold about some pursuit tactics?",
+   "c": 2,
+   "before": [
+    "They are always protected as reasonable by the courts",
+    "They are reviewed only under the doctrine of negligence",
+    "They can be an unconstitutional seizure by deadly force",
+    "They are banned outright in every state in the country"
+   ],
+   "after": [
+    "They are protected as reasonable by the courts",
+    "They are reviewed under the doctrine of negligence alone",
+    "They can be an unconstitutional seizure by deadly force",
+    "They are banned outright in each state in the country"
+   ]
+  },
+  {
+   "stem": "Why doesn't Scott v. Harris mean anything goes for Florida officers?",
+   "c": 3,
+   "before": [
+    "Scott v. Harris was later overturned by the Court's ruling in Lewis",
+    "The Scott decision applies only to sheriff's deputies, not officers",
+    "Florida law bans every pursuit that starts with a traffic offense",
+    "Florida officers are bound by Pinellas Park's negligence standard"
+   ],
+   "after": [
+    "Scott v. Harris was later overturned by the Court's ruling in Lewis",
+    "The Scott decision applies to sheriff's deputies, not officers",
+    "Florida law bans each pursuit that starts with a traffic offense",
+    "Florida officers are bound by Pinellas Park's negligence standard"
+   ]
+  },
+  {
+   "stem": "You start a pursuit. What must you do on the radio?",
+   "c": 3,
+   "before": [
+    "Stay off the radio entirely so you can focus on your driving",
+    "Contact only your supervisor and leave dispatch out of it",
+    "Report the pursuit on the radio only after it has ended",
+    "Tell dispatch, and stay in contact with dispatch and other units"
+   ],
+   "after": [
+    "Stay off the radio entirely so you can focus on your driving",
+    "Contact your supervisor and leave dispatch out of it",
+    "Report the pursuit on the radio after it has ended",
+    "Tell dispatch, and stay in contact with dispatch and other units"
+   ]
+  }
+ ]
+}

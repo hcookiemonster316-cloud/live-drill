@@ -1,11 +1,11 @@
 // giveaway audit (PLAN100 item 53; the owner's quiz rules: the right answer must never be obvious). Runs without a
-// browser over every single-answer question the game asks (facts.json): how often the right option is the longest,
+// browser over every single-answer question the game asks (facts_vo.json, the Vehicle Operations hub's facts): how often the right option is the longest,
 // options far longer or shorter than the rest, a limiting word ("only", "never"...) that only the right option has or
 // only it lacks, and the right option repeating the stem's words. The pool comes from the study hub, so this guards
 // against regressions: it fails if any measure gets worse than where it stands today, and lists the worst cases.
 const fs = require('fs'), path = require('path');
-const Q = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'academy', 'facts.json'), 'utf8')).q;
-const LIMIT = { longest: 0.30, len: 150, abs: 45, stem: 8 }; // on 2026-12-03: 26%, 138, 42, 5
+const Q = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'academy', 'facts_vo.json'), 'utf8')).q;
+const LIMIT = { longest: 0.16, len: 17, abs: 3, stem: 4 }; // Vehicle Operations pool after the 2026-12-05 fixes (tools/quizfix-vo.json): 14%, 15, 2, 3; what's left is step-order items, whose options are the procedure's own steps
 const ABS = /\b(only|always|never|all|none|every|must|cannot)\b/i, FIXED = /^(Both statements|Only statement|Neither statement)/;
 const STOP = new Set('the a an of to and or in on for with by at is are be as that this it from your you their his her they them was were which what who when where how not no'.split(' '));
 const words = (t) => new Set((String(t).toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !STOP.has(w)));
