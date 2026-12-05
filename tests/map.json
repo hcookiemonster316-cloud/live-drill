@@ -349,6 +349,9 @@
    "tgoalhud",
    "tlate"
   ],
+  "recall.js": [
+   "trecall"
+  ],
   "record.js": [
    "trecord"
   ],

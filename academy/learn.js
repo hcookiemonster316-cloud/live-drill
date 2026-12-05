@@ -191,3 +191,11 @@ export function districtMastery(S, did) { const ls = DISTRICTS[did].lessons, m =
 // a lesson with a missed fact due for review comes first, so review arrives as the next call over the radio
 export function weakest(S, did) { const ls = DISTRICTS[did].lessons.slice(), due = (l) => (dueReviews(S, [l]).length ? 0 : 1), open = (l) => { const p = factProgress(S, [l]); return p.done < p.total ? 0 : 1; }; return shuffle(ls).sort((a, b) => { const A = mastery(S, a), B = mastery(S, b); return (open(a) - open(b)) || (due(a) - due(b)) || (A.done - B.done) || (A.n - B.n) || (A.pct - B.pct); })[0]; }
 export function isRight(q, ans) { return q.multi ? (Array.isArray(ans) && ans.length === q.c.length && ans.every((k) => q.c.indexOf(k) >= 0)) : ans === q.c; }
+// procedures in order, rebuilt from the hub's own step questions ("To X, you have just done this: A. What comes next?"
+// with B right): each procedure becomes its list of steps, for the put-in-order and what-did-they-skip drills
+let SEQS = null;
+export function stepSeqs() { if (SEQS) return SEQS; const by = new Map();
+  POOL.forEach((r, qi) => { if (!r || Array.isArray(r[2])) return; const m = /^(To .+?), you have just done this: (.+?)\.? What comes next\?$/.exec(r[0]); if (!m) return; const t = m[1], a = m[2].replace(/\.$/, ''), b = String(r[1][r[2]]).replace(/\.$/, '');
+    const g = by.get(t) || by.set(t, { next: new Map(), into: new Set(), les: null }).get(t); g.next.set(a, b); g.into.add(b); if (g.les == null) { const f = FACTS.find((x) => x.qs.indexOf(qi) >= 0); if (f) g.les = f.les; } });
+  SEQS = []; for (const [title, g] of by) { const starts = [...g.next.keys()].filter((a) => !g.into.has(a)); for (const s0 of starts.slice(0, 1)) { const steps = [s0]; let cur = s0; while (g.next.has(cur) && steps.length < 9) { cur = g.next.get(cur); if (steps.indexOf(cur) >= 0) break; steps.push(cur); } if (steps.length >= 3) SEQS.push({ title: title.replace(/^To /, 'To ') , steps, les: g.les }); } }
+  return SEQS; }

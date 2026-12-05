@@ -1331,3 +1331,31 @@ Loop: stability. Wires: playtest.js, cloud.
 - [x] 8 Faces drawn as the game's own icons (new sad and meh faces in icons.js).
 - [x] 9 trate.js.
 - [x] 10 Optimization: one write per answer; nothing runs until the report opens.
+
+## Word for word (owner's call 2026-12-05): the 25 recommendations in "Patrol City: Learning the Book Word for Word"
+All tap, drag or slider; no typing. Engine: academy/recall.js (test: trecall).
+- [x] W1 Spot the changed word: a fact the cadet knows comes back with one word changed; tap it, then pick the right one (any question in the game can turn into one).
+- [x] W2 Clear it on the radio: after a call, a chip offers building the call's fact from tiles; dispatch answers in kind.
+- [x] W3 Fading tiles: one, two, then three key words missing as the fact's rung climbs; a miss drops a rung.
+- [x] W4 Mastery means built: two tiles builds on different days mark a fact word for word (shown in the report's mastery line).
+- [x] W5 Steps in order: nine procedures rebuilt from the hub's step questions; drag the steps into order.
+- [x] W6 What did they skip: the partner runs a procedure with one step left out; tap the gap, pick the step.
+- [x] W7 Complete the list: two items of a book list missing; the tray mixes in items from other lists.
+- [ ] W8 Numbers you set in play
+- [x] W9 Number ladders: a fact's number missing; the tray holds the chapter's other numbers.
+- [ ] W10 Case law in court
+- [ ] W11 Match the case to its rule
+- [ ] W12 Regulars who quote the book
+- [ ] W13 Catch the regular's mistake
+- [ ] W14 Word-for-word dispatch
+- [ ] W15 Signs and codes on the street
+- [x] W16 True, or one word off: the quick drill between calls (three for the combo).
+- [x] W17 Which one is word for word: two statements, one changed by a word.
+- [ ] W18 Squad recall duels
+- [ ] W19 Teach it back
+- [ ] W20 Read it aloud, then rebuild it
+- [ ] W21 The report writer
+- [ ] W22 Wrong word, real cost
+- [ ] W23 Shaky facts come back as calls
+- [ ] W24 Night before the test
+- [ ] W25 Hub Recall mode (in the hub)
