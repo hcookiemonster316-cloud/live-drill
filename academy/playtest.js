@@ -64,11 +64,12 @@ export function installPlaytest(H) {
   function speedReport() { const nav = navigator, info = H.speedInfo ? H.speedInfo() : {}, ps = H.passes && H.passes();
     return { v: 1, at: Date.now(), build: info.build || '', ua: String(nav.userAgent || '').slice(0, 160), mem: nav.deviceMemory || 0, cores: nav.hardwareConcurrency || 0, scr: screen.width + 'x' + screen.height, dpr: +(devicePixelRatio || 1).toFixed(2), gl: String(info.renderer || '').slice(0, 120),
       canvas: info.w + 'x' + info.h, q: info.q || '', res: String(info.res || ''), gpu: String(info.gpu), glpost: String(info.glpost), gpuOn: !!info.gpuOn, glAuto: info.glAuto || null, gpuAuto: info.gpuAuto || null,
-      now: FT.length > 30 ? hist(FT) : null, passes: ps ? ps.map((x) => +x.toFixed(1)) : null, longTasks: LT, bench: LASTB }; }
+      now: FT.length > 30 ? hist(FT) : null, passes: ps ? ps.map((x) => +x.toFixed(1)) : null, longTasks: LT, bench: LASTB, firstChoice: H.S && H.S.firstChoiceMs != null ? H.S.firstChoiceMs : null }; }
   function speedText(r) { const L = []; const b = r.bench && r.bench.modes; if (b && b.classic && b.gpu) { const d = 1000 / b.classic.fps - 1000 / b.gpu.fps; /* average milliseconds a frame */ L.push('Speed test: ' + b.classic.fps + ' fps classic, ' + b.gpu.fps + ' fps with the GPU city (' + (Math.abs(d) < .3 ? 'about the same' : d > 0 ? 'GPU city faster by ' + d.toFixed(1) + ' ms a frame' : 'classic faster by ' + (-d).toFixed(1) + ' ms a frame') + ').'); }
     else if (b && b.now) L.push('Speed test: ' + b.now.fps + ' fps, ' + b.now.onTime + '% of frames on time.'); else if (r.now) L.push('Right now: ' + r.now.fps + ' fps, ' + r.now.onTime + '% of frames on time.'); else L.push('Run the speed test for numbers.');
     L.push('Device: ' + (r.mem ? r.mem + ' GB memory, ' : '') + (r.cores ? r.cores + ' cores, ' : '') + r.scr + ' at ' + r.dpr + 'x' + (r.gl ? ', ' + r.gl : '') + '.');
     L.push('Settings: ' + r.q + ' quality, GPU city ' + (r.gpu === 'auto' ? 'Auto (' + (r.gpuAuto ? (r.gpuAuto.on ? 'picked on' : 'picked off') : 'not decided yet') + ')' : r.gpu === 'true' ? 'On' : 'Off') + '.');
+    if (r.firstChoice != null) L.push('First choice: ' + Math.round(r.firstChoice / 1000) + ' s after Start, in this save\'s first shift.');
     return L.join('\n'); }
   async function speedCopy() { const r = speedReport(), t = 'Patrol City speed report\n' + speedText(r) + '\n' + JSON.stringify(r); try { await navigator.clipboard.writeText(t); return true; } catch (e) { return t; } }
   readout();

@@ -969,11 +969,11 @@ Loop: art. Wires: STYLE.md art guide.
 - [x] 3 Nothing to fix in the frames reviewed; the duplicate landmark toast was fixed.
 - [x] 4 Screenshots reviewed (day, midshift, night at 0100).
 - [x] 5 STYLE.md: at night the moon keeps the upper-left key; windows, lamps, headlights and light bars are practicals that glow and pool but never act as a second key.
-- [ ] 6 Test: screenshots
+- [~] 6 tgpucity already screenshots day, night-in-rain and a room on both renderers; a dedicated one-light check (brightest face per building on the upper left) is not written.
 - [x] 7 Night check at 0100: moonlit roofs from the upper left, warm windows, no second key.
 - [~] 8 Interior entry at 0100 was refused (shops shut at night); tinterior already checks each interior's doorway beam. A daytime interior frame still to review.
-- [ ] 9 Cinematics check
-- [ ] 10 Optimization: fewer light passes
+- [x] 9 Cinematics check: office and apartment scene frames reviewed (storycine sets); each reads with one key and small warm practicals (desk lamp, wall board).
+- [~] 10 Below High the light layers already draw at half resolution (owner's go, 2026-12-02), and on the GPU city the light sheets are re-sent only in the box that changed.
 
 ## 72. Unique silhouettes — covered
 Loop: art. Wires: folkcast.js.
@@ -1108,11 +1108,11 @@ Loop: smoothness. Wires: gpu2d.js, item 81 reports.
 ## 83. More drawing on the GPU — gap
 Loop: smoothness. Wires: gpu2d.js atlas.
 - [x] 1 Audit: Big: next GPU stage.
-- [ ] 2 Characters on the atlas
-- [ ] 3 Vehicles on the atlas
-- [ ] 4 Lights
-- [ ] 5 Measure fallback count
-- [ ] 6 Test: A/B images match
+- [x] 2 Characters are on the atlas: stage 7 packs small sprites (people, cars, props, tags) into shared 2048-square pages, so a street of them draws in a few batches.
+- [x] 3 Vehicles share the same atlas pages (stage 7); buildings got their own 4096 sheets in stage 9.
+- [~] 4 Light sheets are big canvases re-sent only in the box that changed (stage 3); drawing the glows themselves as GPU quads is the next step.
+- [x] 5 Measured with tgpucity (SwiftShader, 2026-12-04): 1 fallback per frame by day (52 draws), 1 at night in the rain (59 draws), 2 in a room (10 draws).
+- [x] 6 tgpucity draws the same frame both ways (day street, night rain, a room) and checks the GPU picture matches the classic one; passing.
 - [ ] 7 Phone
 - [ ] 8 Docs
 - [ ] 9 Phone and desktop screenshot review
@@ -1215,7 +1215,7 @@ Loop: onboarding. Wires: onboard.js, brief.js.
 - [~] 2 The guided first shift brings a real call in its fourth step, a minute or two in (onboard.js forceCall); the opening briefing comes first on purpose: the academy is the frame (What we protect)
 - [~] 3 Castillo talks you through the first call on the radio
 - [~] 4 The briefing and roll call are the academy frame
-- [ ] 5 Measure time to the first choice in a fresh save
+- [~] 5 Instrumented: a fresh save records the time from Start to the first choice once (S.firstChoiceMs), writes it to the playtest log and carries it in the speed report; tfirst checks it. A headless run can't play the guided shift's walking steps, so the number itself comes from real players' speed reports.
 - [~] 6 tfirst.js walks the guided first shift
 - [~] 7 How to Play
 - [~] 8 Phone layout of the coach card

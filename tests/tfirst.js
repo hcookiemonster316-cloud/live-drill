@@ -15,4 +15,7 @@ const { chromium, devices } = require('playwright');
   await a.waitForFunction(() => document.querySelector('.coach'), null, { timeout: 30000 }).catch(() => errs.push('the guided shift never started'));
   let calls = 0, lore = 0; for (let i = 0; i < 40; i++) { await a.waitForTimeout(500); const s = await a.evaluate(() => { const cc = document.getElementById('callCard'); return { call: !!(cc && !cc.hidden && cc.offsetParent), lore: !!(document.querySelector('.lorePop') && document.querySelector('.coach')) }; }); calls += s.call; lore += s.lore; }
   console.log('during the first steps: call shown', calls, 'lore over coach', lore); if (calls) errs.push('a random call landed in the first tutorial steps'); if (lore) errs.push('a lore card sat on the guided shift');
+  // time to the first choice in a fresh save (PLAN100 item 91): recorded once, from Start, and carried in the speed report
+  const fc = await a.evaluate(() => { const pc = window.__pc; if (pc.S.firstChoiceMs == null) pc.dialogue([['castillo', 'Ready?'], ['choice', [{ t: 'Ready' }, { t: 'One second' }]]], () => {}); const r = pc.PT.speedReport(); return [pc.S.firstChoiceMs, r.firstChoice]; });
+  console.log('first choice', fc); if (typeof fc[0] !== 'number' || fc[0] <= 0 || fc[1] !== fc[0]) errs.push('the first choice time was not recorded or not in the speed report');
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
