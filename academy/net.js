@@ -67,6 +67,10 @@ export async function startNet(onPlayers) {
     sqBeat(code, me) { return db.update('mmo/sq/' + code + '/m/' + db.uid, Object.assign({ t: db.TS }, me)); },
     sqLeave(code, uid) { return db.remove('mmo/sq/' + code + '/m/' + (uid || db.uid)); },
     sqChatPath(code) { return 'mmo/sq/' + code + '/c/' + N.day(); },
+    // the squad's shared case board: one pin per entry, written by whoever pinned it (PLAN100 item 68)
+    sqBoardPath(code) { return 'mmo/sq/' + code + '/b'; },
+    sqPin(code, k, rec) { return db.set('mmo/sq/' + code + '/b/' + k, Object.assign({}, rec, { u: db.uid, t: db.TS })); },
+    sqUnpin(code, k) { return db.remove('mmo/sq/' + code + '/b/' + k); },
     // invites and direct messages
     invite(uid, d) { return db.set('mmo/inv/' + uid + '/' + db.uid, Object.assign({ t: db.TS }, d)); },
     invClear(from) { return db.remove('mmo/inv/' + db.uid + '/' + from); },

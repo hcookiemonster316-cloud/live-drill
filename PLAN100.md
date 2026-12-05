@@ -930,15 +930,15 @@ Loop: partners first. Wires: net.js.
 Owner's call (2026-12-05): yes, add the database rules and build it.
 Loop: partners first. Wires: board, net.
 - [x] 1 Audit: Gap: the case board isn't shared in a squad yet.
-- [ ] 2 Both pin evidence
-- [ ] 3 Live sync
-- [ ] 4 Conflict handling
-- [ ] 5 Test: sync
-- [ ] 6 Docs
-- [ ] 7 Rules
-- [ ] 8 Phone
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: diffs only
+- [x] 2 Both pin evidence: Share with squad on any case-file hit puts it on the squad board (mmo/sq/{code}/b); a squadmate's pin shows in your file as Squad board evidence and can answer one of your questions (counted as squadAssist, with a Partners first toast).
+- [x] 3 Live sync: the board follows your squad and updates as pins come and go; a squadmate's new pin arrives with a toast, a tone and a buzz, and an open case file redraws.
+- [x] 4 Conflicts: one entry goes up once. If it's already up, the board says who pinned it; a lost race (the rules refuse the write) rolls back with a plain message. Only the person who pinned it can take it down.
+- [x] 5 Test: tsqboard (two cadets in one squad: share, live arrival with notice, evidence use, no overwrite, board in the case file, take down and it goes).
+- [x] 6 How to Play: The squad board (and Calls holding, Next goals).
+- [x] 7 Rules: mmo/sq/$sid/b/$k: squad members only, new pins or your own, writer must be you, validated fields (callsign, entry up to 160, source up to 40, server time), nothing else.
+- [x] 8 Phone: the board lives in the case file modal, which is already laid out for phones.
+- [~] 9 Desktop screenshot reviewed (board card under the questions, owner's pins in blue, others in gold); phone screenshot still to review.
+- [x] 10 Optimization: diffs only: each pin is one small record written once, and the file redraws only when a key comes or goes.
 
 ## 69. Partner choice matters — covered
 Loop: partners first. Wires: partners, sidequests.
@@ -1140,15 +1140,15 @@ Loop: smoothness. Wires: score.js, music files.
 Owner's call (2026-12-05): bundle the built site; source stays as is.
 Loop: smoothness. Wires: tools/build-site.sh.
 - [x] 1 Audit: Big: build pipeline change.
-- [ ] 2 Bundle groups
-- [ ] 3 Keep source unminified
-- [ ] 4 Measure first load
-- [ ] 5 Service worker update
-- [ ] 6 Test: built site runs
-- [ ] 7 Docs
-- [ ] 8 CI
+- [x] 2 Bundle groups: the game and everything it imports become game.b.js; the three workers are entry points of the same build, so the code they share with the game is one shared chunk; minigames, drills, closings and the rest stay lazy chunks (14). The chunks the game imports at once are preloaded beside it.
+- [x] 3 Source stays as it is: bundling happens only in the built copy (tools/build-site.sh), after the per-file minify; the per-file copies stay on disk for anything that loads one by name (tales, tests).
+- [x] 4 Measured with gzip like GitHub Pages, 10 Mbps: first load to the start screen 2.8 s vs 3.3 s at 40 ms latency, 2.9 s vs 4.3 s at 100 ms, 3.3 s vs 7.0 s at 200 ms; 20-30 requests instead of ~190, and slightly fewer bytes (1.6-1.9 MB vs 1.7-2.0 MB).
+- [x] 5 Service worker: precache.json now lists only the bundles, chunks, tales and the stylesheet, so a new version downloads the few files that changed and nothing the page never loads.
+- [x] 6 Test: the quick set passes against the bundled build (19/19), and tsw, tstack, tgoalhud, tsqboard and tgpucity pass against it too.
+- [x] 7 Docs: CLAUDE.md's build line and the build script's header describe the bundle.
+- [x] 8 CI: pages.yml already runs the quick set against the built (now bundled) copy before anything goes live; the build fails if a bundle doesn't parse or the game's script tag moved.
 - [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: fewer requests
+- [x] 10 Fewer requests: ~190 at boot down to 20-30.
 
 ## 86. Load by need — partly done
 Loop: smoothness. Wires: dynamic imports.

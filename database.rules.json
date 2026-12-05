@@ -414,6 +414,30 @@
                 }
               }
             }
+          },
+          "b": {
+            "$k": {
+              ".write": "auth != null && root.child('mmo/sq/' + $sid + '/m/' + auth.uid).exists() && (!data.exists() || data.child('u').val() === auth.uid)",
+              ".validate": "$k.matches(/^[a-zA-Z0-9_-]{2,40}$/) && newData.hasChildren(['u','c','e','t']) && newData.child('u').val() === auth.uid",
+              "u": {
+                ".validate": "newData.isString()"
+              },
+              "c": {
+                ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+              },
+              "e": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 160"
+              },
+              "s": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "t": {
+                ".validate": "newData.val() === now"
+              },
+              "$o": {
+                ".validate": false
+              }
+            }
           }
         }
       },

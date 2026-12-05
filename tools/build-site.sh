@@ -2,7 +2,7 @@
 # Builds the site GitHub Pages serves: a copy of the repo with every script minified (smaller downloads, faster parse)
 # and nothing a player doesn't need (tests, tools, workflows, notes). Source files in the repo are never changed.
 #   tools/build-site.sh [out-dir]          (default: _site)
-# ES modules are fully minified file by file (no bundling, so every import path and worker URL stays the same);
+# ES modules are minified file by file, then the game and each worker are bundled (see below; worker URLs stay the same);
 # classic scripts (the service worker, config.js) only lose whitespace and get shorter syntax, so their global names
 # stay as they are. Uses esbuild: $ESBUILD if set, else npx esbuild@0.28.2.
 set -euo pipefail
@@ -23,6 +23,36 @@ before=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2022 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
 after=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
+# bundles for the first load (PLAN100 item 85, owner's call 2026-12-05): the game and everything it imports become one
+# module plus a few lazy chunks (minigames, drills, closings...), and each worker becomes one file, so a first visit
+# makes a handful of requests instead of ~170. Built from the minified copies above; the per-file copies stay on disk
+# (a test or a story that loads one by name still finds it) but the page and the service worker use only the bundles.
+TMPM=$(mktemp)
+# the workers are entry points of the same build, so the code they share with the game (the world, the sprites) is one
+# shared chunk the browser downloads once; the game's worker URLs are pointed at the bundled workers
+( cd "$OUT/academy" && $ESB game.js sprw.js groundw.js folkw.js --bundle --splitting --format=esm --target=es2022 --minify --legal-comments=none --log-level=warning --outdir=. --entry-names='[name].b' --chunk-names='c-[hash]' --metafile="$TMPM" )
+python3 - "$OUT/academy" <<'PY'
+import glob, os, sys
+n = 0
+for f in [os.path.join(sys.argv[1], 'game.b.js')] + glob.glob(os.path.join(sys.argv[1], 'c-*.js')):
+    s = open(f, encoding='utf-8').read(); t = s
+    for w in ('sprw', 'groundw', 'folkw'): t = t.replace('"./' + w + '.js"', '"./' + w + '.b.js"').replace("'./" + w + ".js'", "'./" + w + ".b.js'")
+    if t != s: open(f, 'w', encoding='utf-8').write(t); n += 1
+print('bundle: worker URLs pointed at the bundled workers in %d file(s)' % n); assert n, 'no worker URL found in the bundle'
+PY
+python3 - "$OUT/academy/index.html" "$TMPM" <<'PY'
+import json, re, sys
+p = sys.argv[1]; s = open(p, encoding='utf-8').read(); n0 = len(re.findall(r'rel="modulepreload"', s))
+# the chunks the game imports at once are preloaded beside it, so they download in parallel instead of after it
+meta = json.load(open(sys.argv[2])); outs = meta['outputs']; key = next(k for k in outs if k.endswith('game.b.js'))
+pre = [i['path'].split('/')[-1] for i in outs[key].get('imports', []) if i.get('kind') == 'import-statement']
+s = re.sub(r'<link rel="modulepreload"[^>]*>', '', s)
+s2 = s.replace('<script type="module" src="game.js"', ''.join('<link rel="modulepreload" href="%s">' % c for c in pre) + '<script type="module" src="game.b.js"', 1)
+assert s2 != s, 'the game script tag changed; update tools/build-site.sh'
+open(p, 'w', encoding='utf-8').write(s2); print('bundle: page loads game.b.js with %d chunks preloaded; %d per-file module preloads dropped' % (len(pre), n0))
+PY
+for f in "$OUT"/academy/*.b.js "$OUT"/academy/c-*.js; do node --input-type=module --check < "$f" || { echo "bundle broke $f"; exit 1; }; done
+echo "bundle: game.b.js $(( $(wc -c < "$OUT/academy/game.b.js") / 1024 )) KB + $(ls "$OUT"/academy/c-*.js | wc -l) lazy chunks"
 # the page's own stylesheet is minified too (esbuild's CSS loader), and HTML comments go; the page stays one file
 hb=$(wc -c < "$OUT/academy/index.html")
 python3 - "$OUT/academy/index.html" "$ESB" <<'PY'
@@ -76,10 +106,11 @@ root, v = sys.argv[1], sys.argv[2]; files = {}
 for d, _, fs in os.walk(root):
     for f in fs:
         if not f.endswith(('.js', '.css')) or f == 'sw.js': continue
+        if f.endswith('.js') and d == root and not (f.endswith('.b.js') or f.startswith(('c-', 'tale_'))): continue  # bundled: the page never loads the per-file copy
         p = os.path.join(d, f); rel = os.path.relpath(p, root).replace(os.sep, '/')
         if rel.startswith(('music/', 'howto/')): continue
         files[rel] = hashlib.sha1(open(p, 'rb').read()).hexdigest()[:16]
-for rel in ('../db.js', '../config.js'):  # shared with the site root, loaded by the game at boot
+for rel in ('../config.js',):  # shared with the site root, loaded by the page at boot (db.js is in the bundle)
     p = os.path.join(root, rel)
     if os.path.exists(p): files[rel] = hashlib.sha1(open(p, 'rb').read()).hexdigest()[:16]
 json.dump({'v': v, 'files': dict(sorted(files.items()))}, open(os.path.join(root, 'precache.json'), 'w'), separators=(',', ':'))
