@@ -917,7 +917,7 @@ Loop: partners first. Wires: net.js.
 - [~] 3 Your story is yours: others never change your quests
 - [~] 4 Host-free: everyone keeps their own story
 - [~] 5 Players on the map
-- [ ] 6 Test: no test covers presence joining and leaving yet
+- [x] 6 Test: tpresence opens two cadets on the same district and shift; each sees the other join, presence carries no quest state, and closing one game removes that cadet from the other's street.
 - [~] 7 How to Play
 - [~] 8 database.rules.json
 - [~] 9 Reviewed
@@ -1206,7 +1206,7 @@ Loop: smoothness. Wires: DRS, settings.
 - [x] 6 The half-rate pacing steps aside while the saver runs.
 - [ ] 7 Phone check: waiting on a real phone
 - [x] 8 How to Play: "Battery saver and speed report".
-- [ ] 9 Test.
+- [x] 9 Test: tsaver: Always holds 30 fps (30.5 measured, never above 32.5 or under 24), Off lets the screen rate back (60.5), Auto stays off without a low battery.
 - [x] 10 Optimization: by definition: half the frames drawn at 60 Hz, a quarter at 120 Hz.
 
 ## 91. A gripping first ten minutes — mostly covered
@@ -1294,7 +1294,7 @@ Loop: stability. Wires: beatGuard, uistage.js.
 - [x] 3 Logged in the playtest log ("unstuck") with what was busy.
 - [x] 4 A real menu or card keeps the pause.
 - [x] 5 A story step left marked busy with nothing on screen and the game running is released after twenty seconds, and the pause watchdog clears it too (logged as "unstuck")
-- [ ] 6 A blocked quest step (no way forward) offers a skip.
+- [x] 6 A blocked quest step (its place isn't on the map, nobody stands in for it) turns the objective bar into an offer after ten seconds: Play it from here (radio or phone when there's someone to call, in person otherwise), with a tone and buzz, counted and logged as unstuck. Test: tblocked.
 - [x] 7 tstuck.js.
 - [ ] 8 Phone check.
 - [x] 9 How to Play says the game frees itself if it seems stuck
