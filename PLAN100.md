@@ -1341,21 +1341,21 @@ All tap, drag or slider; no typing. Engine: academy/recall.js (test: trecall).
 - [x] W5 Steps in order: nine procedures rebuilt from the hub's step questions; drag the steps into order.
 - [x] W6 What did they skip: the partner runs a procedure with one step left out; tap the gap, pick the step.
 - [x] W7 Complete the list: two items of a book list missing; the tray mixes in items from other lists.
-- [ ] W8 Numbers you set in play
+- [x] W8 Numbers you set in play: on the way to a call or in bad weather, a chip offers the following-gap dial (slider); six seconds in bad conditions or responding, three otherwise; a wrong number plays as a close call (brakes, a jolt, your partner's word), the right one is set for the drive.
 - [x] W9 Number ladders: a fact's number missing; the tray holds the chapter's other numbers.
-- [ ] W10 Case law in court
-- [ ] W11 Match the case to its rule
-- [ ] W12 Regulars who quote the book
-- [ ] W13 Catch the regular's mistake
-- [ ] W14 Word-for-word dispatch
-- [ ] W15 Signs and codes on the street
+- [x] W10 Case law in court: the prosecutor's redirect adds a match-the-holding board; a wrong pairing costs the law point.
+- [x] W11 Match the case to its holding: three cases, three holdings in the book's words, one holding with a word changed as the trap.
+- [x] W12 Regulars who quote the book: each regular has one fact they say the same way every time ("Like I always say: ...").
+- [x] W13 Catch the regular's mistake: after you've heard it twice, one day a word is off; catching it raises their trust.
+- [x] W14 Word-for-word dispatch: dispatch uses a book term on a call; a chip offers the one-tap check of its meaning.
+- [x] W15 Signs on the street: at most every four minutes of driving, a sign shows a book term; the chip opens the same check.
 - [x] W16 True, or one word off: the quick drill between calls (three for the combo).
 - [x] W17 Which one is word for word: two statements, one changed by a word.
-- [ ] W18 Squad recall duels
-- [ ] W19 Teach it back
-- [ ] W20 Read it aloud, then rebuild it
-- [ ] W21 The report writer
-- [ ] W22 Wrong word, real cost
-- [ ] W23 Shaky facts come back as calls
-- [ ] W24 Night before the test
-- [ ] W25 Hub Recall mode (in the hub)
+- [x] W18 Squad drill of the day: the same three word-for-word items for everyone in a squad that day; scores go up on the squad board.
+- [x] W19 Teach it back: at the start of a shift Vance asks you to explain a fact; you build it from tiles, and he reacts.
+- [x] W20 Hear it, then rebuild it: your partner says a fact word for word, then asks you to say it back from tiles.
+- [x] W21 The report narrative: after a filed report, the sergeant reads one line; you build its key words in the book's terms.
+- [x] W22 Wrong word, real cost: a wrong term sends the report back (lower Narrative row, the sergeant's note); a wrong case pairing costs the law point in court.
+- [x] W23 Shaky facts come back as calls: now and then dispatch sends a call in a shaky fact's lesson ("straight out of the book") and that fact leads the scene's questions.
+- [x] W24 Exam prep: the district board offers rounds of your shaky facts, three at a time in word-for-word formats; a chip offers it at shift start when five or more are shaky.
+- [~] W25 Hub Recall mode: designed (tap-to-fill gaps over the cadet's own text, kept private); it belongs in the study hub, whose page couldn't be edited safely from here (4.4 MB, each question stored more than once). Needs the hub's source.

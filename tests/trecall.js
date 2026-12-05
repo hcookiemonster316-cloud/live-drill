@@ -2,7 +2,7 @@
 // a number or a list, all by tapping; right answers climb the fact's rung, a build on two days marks it word for word
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1000, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
-  const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=5&recall';
+  const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=5&recall&drill';
   await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
   // every kind builds for a real fact, and every wrong tile is different from the right one
@@ -44,6 +44,35 @@ const { chromium } = require('playwright');
   // the offer after a call: a chip, never a card
   const chip = await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.S.facts = pc.S.facts || {}; for (let i = 0; i < 40; i++) pc.S.facts['F' + i] = 1; pc.calm(false); history.replaceState(null, '', location.href + '&drill'); pc.drillOffer({ les: 0 }); const c = document.querySelector('.ackChip'); return { chip: c ? c.textContent : null, modal: !document.getElementById('modal').hidden }; });
   console.log('offer', JSON.stringify(chip)); if (!chip.chip || chip.modal) errs.push('the drill was not offered as a chip');
+  // inside a conversation: the speaker asks it word for word, and the scene goes on
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); const q = pc.factQ('F12'); q.rc = pc.RC().make({ id: 'F12', les: q.les, text: q.fact }, 'pair'); window.__rcq = q; window.__dlgDone = 0; pc.dialogue([['castillo', 'Quick one before we roll.'], ['q', q, 'castillo'], ['castillo', 'Good. Let\'s go.']], () => { window.__dlgDone = 1; }); });
+  await a.waitForSelector('#dlg .dlgRc', { timeout: 8000 }).catch(async () => { for (let k = 0; k < 6; k++) { await a.click('#dlg').catch(() => {}); if (await a.$('#dlg .dlgRc')) break; await a.waitForTimeout(300); } });
+  const inDlg = await a.evaluate(() => !!document.querySelector('#dlg .dlgRc [data-p]')); if (!inDlg) errs.push('a word-for-word item did not show inside a conversation'); else {
+    await a.screenshot({ path: 'trecall_dlg.png' }); await a.evaluate(() => { const q = window.__rcq; document.querySelector('#dlg [data-p="' + (q.rc.realA ? 1 : 0) + '"]').click(); });
+    for (let k = 0; k < 12 && !(await a.evaluate(() => window.__dlgDone)); k++) { await a.waitForTimeout(400); await a.click('#dlg').catch(() => {}); }
+    if (!(await a.evaluate(() => window.__dlgDone))) errs.push('the conversation did not go on after the word-for-word answer'); }
+  // a regular's own line, said the same way; then one day a word is off, and catching it earns their respect
+  const bl = await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); const n = { id: 'testreg', name: 'Test Regular' }, P = pc.P || { x: 0, y: 0 }; pc.S.bookL = { testreg: { n: 0, caught: 0 } }; const R = Math.random; Math.random = () => .1; const ran = pc.bookLine(n, 'castillo', { x: P.x, y: P.y }, 1); Math.random = R; return { ran, fact: (pc.bookFact('testreg') || {}).text }; });
+  if (!bl.ran || !bl.fact) errs.push('the regular did not say their line from the book'); else {
+    const said = await a.waitForFunction((t) => (document.getElementById('dlg').innerText || '').indexOf(t.slice(0, 30)) >= 0, bl.fact, { timeout: 8000 }).then(() => true, () => false); if (!said) errs.push('the regular\'s line was not the fact word for word');
+    await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.getElementById('dlg').hidden = true; });
+    await a.evaluate(() => { const pc = window.__pc; pc.S.bookL.testreg = { n: 2, caught: 0 }; const R = Math.random; Math.random = () => .1; window.__bl2 = pc.bookLine({ id: 'testreg', name: 'Test Regular' }, 'castillo', { x: 0, y: 0 }, 1); Math.random = R; });
+    let spot = false; for (let k = 0; k < 10 && !spot; k++) { spot = !!(await a.$('#dlg .rcW')); if (!spot) { await a.click('#dlg').catch(() => {}); await a.waitForTimeout(350); } }
+    if (!spot) errs.push('the regular\'s misquote did not ask you to catch the word'); else await a.screenshot({ path: 'trecall_book.png' }); }
+  // case law: match each case to its holding (one trap holding has a word changed)
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.getElementById('dlg').hidden = true; const q = pc.caseQ(); window.__rcq = q; window.__cd = 0; pc.runQuestions('<h2>Court</h2>', [q], () => {}); });
+  await a.waitForSelector('#modal .rcMatch', { timeout: 5000 }).catch(() => errs.push('no case matching board'));
+  await a.evaluate(() => { const it = window.__rcq.rc; it.left.forEach((_, l) => { document.querySelector('[data-l="' + l + '"]').click(); const j = it.right.findIndex((r) => r.i === l); document.querySelector('[data-r="' + j + '"]').click(); }); document.getElementById('qGo').click(); });
+  await a.screenshot({ path: 'trecall_match.png' });
+  if (!/ok/.test(await a.evaluate(() => (document.querySelector('#qFb .fb') || {}).className || ''))) errs.push('matching every case right was not scored right');
+  // a sign on the street: a book term; the chip opens a one-tap check of its meaning
+  const sg = await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.ackChip').forEach((c) => c.remove()); return pc.termOffer('sign'); });
+  const chipT = await a.waitForFunction(() => { const c = document.querySelector('.ackChip'); return c ? c.textContent : null; }, null, { timeout: 3000 }).then((h) => h.jsonValue(), () => null); console.log('sign', sg, chipT, await a.evaluate(() => { const c = document.querySelector('.ackChip'); return c ? getComputedStyle(c).display + ' ' + getComputedStyle(c).visibility : 'none'; }));
+  if (!sg || !chipT || !/A sign on/.test(chipT)) errs.push('no street-sign term chip'); else {
+    await a.evaluate(() => document.querySelector('.ackChip').click()); await a.waitForSelector('#modal .rcTerm', { timeout: 5000 }).catch(() => errs.push('the sign chip opened no term check'));
+    await a.waitForTimeout(500); await a.screenshot({ path: 'trecall_term.png' });
+    await a.evaluate(() => { const b = [...document.querySelectorAll('[data-d]')]; const it = document.querySelector('.rcTerm'); b.forEach((x) => { if (x.classList.contains('ok')) x.click(); }); });
+    const ok = await a.evaluate(() => { const pc = window.__pc; const btns = [...document.querySelectorAll('#modal [data-d]')]; return btns.length; }); if (ok < 3) errs.push('the term check has fewer than three meanings'); }
   // the setting turns it off
   const on = await a.evaluate(() => { const pc = window.__pc; pc.S.rung.F12 = 3; let n = 0; for (let i = 0; i < 20; i++) if (pc.RC().morph(Object.assign(pc.factQ('F12'), {})).rc) n++; return n; }); if (!on) errs.push('a known fact never came back word for word');
   const off = await a.evaluate(() => { const pc = window.__pc; pc.S.cfg.recall = false; const q = pc.RC().morph(Object.assign(pc.factQ('F12'), {})); pc.S.cfg.recall = true; return !!q.rc; }); if (off) errs.push('the setting did not turn recall formats off');

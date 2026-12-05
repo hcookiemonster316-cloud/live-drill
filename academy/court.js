@@ -43,6 +43,8 @@ export function installCourt(H) {
     const ids = p.how === 'arrest' ? lawFor(p) : (LAW[p.how] || LAW.sticks).filter((id) => H.factQ(id)).sort(() => Math.random() - .5).slice(0, 2);
     lines.push([ada, 'Redirect, Your Honor. Officer, the defense is going to argue you shouldn\'t have been out there at all. Help the jury with the law.']);
     ids.forEach((id) => { const q = H.factQ(id); if (q) lines.push(['q', q, ada]); });
+    // case law in the book's words (W10): the defense will cite it, so the jury hears each holding right or the law point is lost
+    if (H.caseQ && ids.length < 3 && (p.how !== 'arrest' || Math.random() < .35)) { const cq = H.caseQ(); if (cq) lines.push([ada, 'The defense is going to cite case law, officer. Make sure the jury hears each holding the way the court wrote it.'], ['q', cq, ada]); }
     H.dialogue(lines, (res) => {
       const paper = p.how === 'arrest' ? Math.max(0, (m0 ? (st.honest ? 1 : 0) : 2) - (p.wrong > 1 ? 1 : 0)) : !p.filed ? 0 : !p.wrong ? 2 : st.honest ? 1 : 0, law = res.right || 0, score = paper + law + (p.proc >= 3 ? 1 : 0);
       const v = score >= 4 ? 'held' : score >= 2 ? 'plea' : 'lost';
