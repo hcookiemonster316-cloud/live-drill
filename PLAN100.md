@@ -1147,7 +1147,7 @@ Loop: smoothness. Wires: tools/build-site.sh.
 - [x] 6 Test: the quick set passes against the bundled build (19/19), and tsw, tstack, tgoalhud, tsqboard and tgpucity pass against it too.
 - [x] 7 Docs: CLAUDE.md's build line and the build script's header describe the bundle.
 - [x] 8 CI: pages.yml already runs the quick set against the built (now bundled) copy before anything goes live; the build fails if a bundle doesn't parse or the game's script tag moved.
-- [ ] 9 Phone and desktop screenshot review
+- [x] 9 Bundled build checked on a desktop window and an emulated iPhone 13: 23 bundle requests, no per-file module loaded, no frame errors, the HUD lays out as before. Found and fixed on the way: a toast printed over the chapter title card; toasts now wait for the card.
 - [x] 10 Fewer requests: ~190 at boot down to 20-30.
 
 ## 86. Load by need — partly done

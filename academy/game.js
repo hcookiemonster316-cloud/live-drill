@@ -3989,7 +3989,8 @@ function toastDodge() { const el = $('toast'); clearTimeout(TDT); if (el.hidden 
   TDT = setTimeout(toastDodge, 300); }
 /* the canvas fills the window, so its box only changes on resize */
 let CVR = null; const cvRect = () => CVR || (CVR = cv.getBoundingClientRect()); addEventListener('resize', () => { CVR = null; });
-function pumpToast() { if (toastOn || !toastQ.length) return; const el = $('toast'); el.textContent = el.dataset.t = toastQ.shift(); el.hidden = false; toastOn = true; toastDodge(); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; toastOn = false; setTimeout(pumpToast, 250); }, toastQ.length ? 2600 : 3800); }
+let TCW = 0;
+function pumpToast() { if (toastOn || !toastQ.length) return; if (document.querySelector('.tCard')) { clearTimeout(TCW); TCW = setTimeout(pumpToast, 600); return; } /* a toast waits for a title card to finish instead of printing over its words */ const el = $('toast'); el.textContent = el.dataset.t = toastQ.shift(); el.hidden = false; toastOn = true; toastDodge(); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; toastOn = false; setTimeout(pumpToast, 250); }, toastQ.length ? 2600 : 3800); }
 $('bCar').onclick = () => { if (inside) { toast('Head outside first. The door is the glowing spot by the exit.'); return; } if (P.boat) exitBoat(); else if (P.inCar) exitCar(); else if (pcar) { if (Math.hypot(pcar.x - P.x, pcar.y - P.y) < 2.2) enterCar(); else { toast('Walking back to your ' + U().ride.label.toLowerCase() + '.'); goTo(pcar.x, pcar.y, enterCar); } } };
 $('bMap').onclick = () => FMAP.open(); { const mn = $('mini'); if (mn) { mn.style.cursor = 'pointer'; mn.onclick = () => FMAP.open(); } } /* the full map, from the bar or a tap on the minimap */ $('bLock').onclick = locker;
 $('bPause').onclick = () => pauseMenu();
