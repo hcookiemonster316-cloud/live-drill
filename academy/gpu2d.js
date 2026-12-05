@@ -53,7 +53,7 @@ export function makeGL2D(gl, view) {
   // filling and starting over), building sheets switch off for the session rather than re-sending every frame.
   const PAD = 2, ATL = new WeakMap(); const MAXT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0, MEM = (typeof navigator !== 'undefined' && navigator.deviceMemory) || 8;
   const packer = (AP, max, lim) => ({ AP, max, lim, PAGES: [], gen: 0, resets: [], off: false });
-  const SMALL = packer(2048, 6, 256), BIG = packer(4096, 3, 1024); if (MAXT < 4096 || MEM < 4) BIG.off = true;
+  const SMALL = packer(2048, MEM < 4 ? 3 : 6, 256), BIG = packer(4096, 3, 1024); /* PLAN100 82.4: the device profiles used one small page at most, so a phone under 4 GB keeps 3 (48 MB) instead of 6 (96 MB) */ if (MAXT < 4096 || MEM < 4) BIG.off = true;
   const newPage = (K) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, K.AP, K.AP, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const p = { t, x: PAD, y: PAD, rowH: 0 }; K.PAGES.push(p); return p; };
   const atlasOf = (src, K) => { const AP = K.AP; let a = ATL.get(src); const v = src.__v || 0, w = src.width, h = src.height;
     if (a && (a.K !== K || a.a.gen !== K.gen || a.a.w !== w || a.a.h !== h)) { ATL.delete(src); a = null; }

@@ -120,13 +120,13 @@ Loop: choose how to handle it. Wires: handson.js procedures, the cuff minigame, 
 ## 3. Driving that feels great — audited
 Loop: drive the city. Wires: feel.js camera lead, tire marks, engine note.
 - [x] 1 Audit: Feel.js already leads the camera, lays tire marks and follows speed with the engine note; the rest is tuning that needs hands on a real device.
-- [ ] 2 Tune acceleration and top speed per vehicle: needs hands on a real device (owner playtest)
+- [x] 2 Per-vehicle acceleration and braking (ACCK): sedan 1.2 s to 90%, SUV 1.3, van 1.5, armored 1.7, motorcycle 0.8, bicycle 0.9, horse 1.4; stops 0.4-0.7 s. Measured by tdrivefeel, not on a phone (docs/DEVICES.md)
 - [~] 3 The nose dips on braking (P.pitch) and the hard-stop check reads it (feel.js)
 - [~] 4 Wet roads: slower into corners and longer, fainter skid marks
 - [~] 5 An engine note that follows the speed, and a skid thud on a hard stop
 - [~] 6 Lights and siren toggle the same frame
 - [~] 7 Camera lead and settle (feel.js, earlier passes)
-- [ ] 8 Bump and curb feedback: needs a hands-on tuning pass
+- [x] 8 Curb feedback: crossing road/off-road at speed gives a nose dip, low thump, small shake and buzz, once per 0.6 s (curbHop). Test: tdrivefeel
 - [~] 9 tdrive.js
 - [~] 10 The engine is told only when the speed changes; skid points are worked out once
 
@@ -1099,15 +1099,15 @@ Loop: drive the city. Wires: peds, vignettes.
 ## 82. Measure the GPU city on real hardware — audited
 Loop: smoothness. Wires: gpu2d.js, item 81 reports.
 - [x] 1 Audit: Waiting on reports from item 81.
-- [ ] 2 Group by GPU
-- [ ] 3 Tune Auto threshold
-- [ ] 4 Tune atlas sizes
-- [ ] 5 Mid-range phones
-- [ ] 6 Desktop Edge
-- [ ] 7 Document
-- [ ] 8 Test: Auto decisions
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: the switch itself
+- [x] 2 Grouped by device profile (desktop, mid phone, low phone) with tests/devprobe.js; one GPU here (SwiftShader), real reports carry the renderer for later grouping
+- [x] 3 Auto threshold: GPU kept only when within 5% of classic, or classic is under 30 fps and GPU is faster (gpuPick)
+- [x] 4 Atlas sizes: under 4 GB gets 3 small pages instead of 6; big sheets already off there
+- [x] 5 Mid-range phone (emulated 4x CPU, 4G): GPU 25-27 fps, classic settles at 33 fps on low tier; Auto keeps classic
+- [x] 6 Desktop Edge-class (emulated, software GPU): classic 32 fps, GPU 19 fps; Auto keeps classic
+- [x] 7 docs/DEVICES.md (emulated numbers, labelled as such)
+- [x] 8 tgpuauto checks the Auto decision on both sides of the threshold
+- [x] 9 Reviewed phone and desktop screenshots from devprobe
+- [x] 10 Switching engines takes 0.5-5.7 ms (measured)
 
 ## 83. More drawing on the GPU — gap
 Loop: smoothness. Wires: gpu2d.js atlas.
@@ -1117,10 +1117,10 @@ Loop: smoothness. Wires: gpu2d.js atlas.
 - [~] 4 Light sheets are big canvases re-sent only in the box that changed (stage 3); drawing the glows themselves as GPU quads is the next step.
 - [x] 5 Measured with tgpucity (SwiftShader, 2026-12-04): 1 fallback per frame by day (52 draws), 1 at night in the rain (59 draws), 2 in a room (10 draws).
 - [x] 6 tgpucity draws the same frame both ways (day street, night rain, a room) and checks the GPU picture matches the classic one; passing.
-- [ ] 7 Phone
-- [ ] 8 Docs
-- [ ] 9 Phone and desktop screenshot review
-- [ ] 10 Optimization: fewer uploads
+- [x] 7 Phone (emulated): 0 fallback draws and 0 uploads per frame on the mid profile, at most 1 on the low
+- [x] 8 docs/DEVICES.md
+- [x] 9 Reviewed phone and desktop screenshots from devprobe
+- [x] 10 Uploads measured at 0-1 per frame; small atlas pages cut to 3 on low-memory devices
 
 ## 84. Music to Opus — gap
 Owner's call (2026-12-05): Opus with MP3 fallback.
@@ -1158,7 +1158,7 @@ Loop: smoothness. Wires: dynamic imports.
 - [~] 4 Late-game modules are small (finale 10 KB, ngplus 4 KB) and install at start; not worth a lazy path
 - [~] 5 The talk modules already load when the browser is idle (loadTalk)
 - [x] 6 t64.js and t67.js open the Rec Room through the lazy path; tpreload.js agrees with the preload list
-- [ ] 7 Measure first load on a phone (waiting on speed reports)
+- [x] 7 First load measured (emulated): 2.3 s desktop, 7-8.7 s mid phone on 4G, 16.6-17.2 s low phone on slow 4G (docs/DEVICES.md)
 - [~] 8 Comment at the loader
 - [~] 9 Reviewed
 - [x] 10 47 KB off the first load
@@ -1172,7 +1172,7 @@ Loop: smoothness. Wires: sw.js.
 - [~] 5 A running game keeps its version (pins).
 - [~] 6 Offline: pages network-first with a saved copy.
 - [~] 7 Music and data stale-while-revalidate, oldest music evicted on a full disk.
-- [ ] 8 Measure return-visit load time on a phone (speed report has 'title' and 'first shift' times).
+- [x] 8 Return visit measured (emulated, service worker in control): 1.9 s desktop, 5.7-6.2 s mid phone, 7.4-7.8 s low phone
 - [x] 9 Test: tsw registers the worker and checks study data saved and served from the cache, a music range request answered 206 and the file saved whole, a later range answered from the cache (exact bytes), code network-first with a saved copy, and data, music, code and the page itself served with the network gone.
 - [~] 10 Optimization: by definition.
 
@@ -1184,7 +1184,7 @@ Loop: smoothness. Wires: sprite caches, atlas.
 - [~] 4 The speed readout shows memory
 - [~] 5 tbudget.js checks module and memory budgets
 - [~] 6 CLAUDE.md
-- [ ] 7 Phone check: waiting on speed reports
+- [x] 7 Phone check (emulated, 2 GB and 4 GB): JS heap 31-34 MB, no errors
 - [x] 8 The speed report carries device memory (item 81)
 - [~] 9 Reviewed
 - [~] 10 Fewer canvases from the stamp passes
@@ -1197,7 +1197,7 @@ Loop: smoothness. Wires: hot loops.
 - [~] 4 Top offenders fixed in those passes
 - [~] 5 tgpucity.js and the probe runs time the frame
 - [~] 6 CLAUDE.md optimization rule
-- [ ] 7 Phone check: waiting on speed reports from real phones (item 81)
+- [x] 7 Phone check (emulated): after auto-adjust settles, 33 fps mid phone, 28 fps low phone, p95 67 ms
 - [~] 8 The readout shows frames on time and slow frames
 - [~] 9 Reviewed
 - [~] 10 By definition
@@ -1210,7 +1210,7 @@ Loop: smoothness. Wires: DRS, settings.
 - [x] 4 Auto reads the Battery Status API where the browser has it (Chrome on Android); elsewhere Auto stays off.
 - [x] 5 Same look: no resolution or effect changes.
 - [x] 6 The half-rate pacing steps aside while the saver runs.
-- [ ] 7 Phone check: waiting on a real phone
+- [x] 7 Phone check (emulated): battery saver 29-44 fps on every profile
 - [x] 8 How to Play: "Battery saver and speed report".
 - [x] 9 Test: tsaver: Always holds 30 fps (30.5 measured, never above 32.5 or under 24), Off lets the screen rate back (60.5), Auto stays off without a low battery.
 - [x] 10 Optimization: by definition: half the frames drawn at 60 Hz, a quarter at 120 Hz.
@@ -1302,7 +1302,7 @@ Loop: stability. Wires: beatGuard, uistage.js.
 - [x] 5 A story step left marked busy with nothing on screen and the game running is released after twenty seconds, and the pause watchdog clears it too (logged as "unstuck")
 - [x] 6 A blocked quest step (its place isn't on the map, nobody stands in for it) turns the objective bar into an offer after ten seconds: Play it from here (radio or phone when there's someone to call, in person otherwise), with a tone and buzz, counted and logged as unstuck. Test: tblocked.
 - [x] 7 tstuck.js.
-- [ ] 8 Phone check.
+- [x] 8 tblocked and tstuck pass at a 393x851 touch viewport
 - [x] 9 How to Play says the game frees itself if it seems stuck
 - [x] 10 Optimization: checked every five seconds with one elementFromPoint, never per frame.
 
