@@ -16,9 +16,9 @@ export const LINES = [
   // passers-by: the weather
   { who: 'ped', when: { wx: 'storm' }, say: ['Get inside, officer. This one\'s going to be bad.', 'You\'re out in this? They don\'t pay you enough.', 'Lights went out on the next block. Just so you know.', 'Hold onto your hat.'] },
   { who: 'ped', when: { wx: 'rain' }, say: ['You\'re soaked through, officer.', 'Rain all day. Figures.', 'Watch the corner by the drain, it floods.', 'Forgot my umbrella. You too, huh?'] },
-  { who: 'ped', when: { wx: 'fog' }, say: ['Can\'t see a thing in this.', 'Drive slow out there, all right?', 'Fog like this, I stay off the road.'] },
+  { who: 'ped', when: { wx: 'fog' }, say: ['Can\'t see a thing in this. Keep your lights on, officer.', 'Drive slow out there, all right?', 'Fog like this, I stay off the road.'] },
   { who: 'ped', when: { wx: 'cold' }, say: ['Cold enough for you?', 'You want a coffee? You look frozen.', 'My fingers stopped working an hour ago.'] },
-  { who: 'ped', when: { season: 'summer' }, say: ['Hot one, huh?', 'Drink some water, officer.', 'This heat. Every year I forget.'] },
+  { who: 'ped', when: { season: 'summer' }, say: ['Hot one, huh?', 'Drink some water, officer.', 'This heat. Find some shade when you can, officer.'] },
   // the hour
   { who: 'ped', when: { hour: 'late' }, say: ['Long night?', 'Quiet tonight. Let\'s keep it that way.', 'You\'re up late too.', 'Good to see a car out here this late.'] },
   { who: 'ped', when: { hour: 'early' }, say: ['Early start, huh?', 'Morning. First coffee yet?', 'Nobody\'s up yet but us.'] },
@@ -59,7 +59,7 @@ export const LINES = [
   // your partner on a quiet stretch in the car (cartalk.js); stories and after-call lines live there, these are the small reactive ones
   { who: 'partner', when: { wx: 'rain' }, say: ['Wipers on high and I still can\'t see. Easy on the brakes.', 'Rain like this, everybody forgets how to drive.', 'Puddles hide potholes. Ask me how I know.'] },
   { who: 'partner', when: { wx: 'storm' }, say: ['If the lights go out downtown, we\'re on traffic all night. Just saying.', 'Storm like this, the calls come in bunches.'] },
-  { who: 'partner', when: { wx: 'fog' }, say: ['Low beams. High beams just light up the fog.', 'I can\'t see the end of the hood.'] },
+  { who: 'partner', when: { wx: 'fog' }, say: ['Low beams. High beams just light up the fog.', 'I can\'t see the end of the hood. Slow it down.'] },
   { who: 'partner', when: { hour: 'late' }, say: ['This hour, it\'s either dead quiet or the worst call of the week.', 'Coffee soon. I\'m not kidding.', 'You ever notice the city sounds different after midnight?'] },
   { who: 'partner', when: { hour: 'early' }, say: ['Sun\'s not even up. Who decided shifts start now?', 'Early shift. The city\'s still yawning.'] },
   { who: 'partner', when: { rankUp: true }, once: true, say: ['{rank}. I\'m going to have to call you that now, aren\'t I?', 'New stripe. Let it go to your head a little, not a lot.'] },

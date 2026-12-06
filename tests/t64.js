@@ -11,5 +11,6 @@ const { chromium, devices } = require('playwright');
   let shot = 0; for (let i = 0; i < 160; i++) { await a.waitForTimeout(500); const st = await a.evaluate(() => { const b = document.querySelector('.mgOpts [data-o]:not([disabled])'); if (b) { b.click(); return 'pick'; } if (document.querySelector('.arReplay')) return 'replay'; if (document.querySelector('#mgAgain, #mgHub')) return 'done'; return 'wait'; }); if (st === 'replay' && !shot) { shot = 1; await a.waitForTimeout(1600); await a.screenshot({ path: 'ar_replay.png' }); } if (st === 'done') break; }
   console.log('final:', await a.evaluate(() => (document.querySelector('.mgCard') || {}).innerText.replace(/\n+/g, ' | ').slice(0, 300)));
   await a.screenshot({ path: 'ar_final.png' });
+  { const rv = await a.evaluate(() => ({ card: /Instructor review/.test((document.querySelector('.mgCard') || {}).innerText || ''), log: ((window.__pc && window.__pc.S.camLog) || []).some((x) => x[1] === 'Instructor') })); if (!rv.card) errs.push('no instructor review on the arena result (dialogue plan item 89)'); if (!rv.log) errs.push('the instructor line was not logged'); }
   console.log(errs.length ? errs : 'no errors'); await b.close();
 })();

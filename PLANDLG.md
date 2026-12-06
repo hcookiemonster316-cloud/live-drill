@@ -6,7 +6,7 @@ Order: the top picks first (3, 26, 27, 12, 8, 51, 7, 33, 36, 42, 43, 21, 96, 97,
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 677 passes done and live, 409 already covered by code that existed (named in each item), 14 still open.
+**Where it stands:** 687 passes done and live, 410 already covered by code that existed (named in each item), 3 still open.
 
 ---
 
@@ -1187,7 +1187,7 @@ Loop: career grows. Wires: debrief, coop.js.
 - [x] 3 Debrief quotes them
 - [x] 4 Kind and fair: the row quotes, it never scores
 - [x] 5 Logged in the camera log
-- [ ] 6 Squad board option
+- [x] 6 A chip after the debrief keeps your unit's words as a card you can pin
 - [ ] 7 Screenshots
 - [~] 8 Covered: co-op scenes are training sims
 - [x] 9 tdlgend: both quoted
@@ -1202,8 +1202,8 @@ Loop: career grows. Wires: PvP sim.
 - [x] 5 Sim only
 - [x] 6 One sentence each
 - [x] 7 Your line is kept in the camera log
-- [ ] 8 Screenshots
-- [ ] 9 Test: tpvptalk: review plays; run `node tests/mkmap.js`
+- [x] 8 Screenshot of the arena result with the instructor review
+- [x] 9 t64: the review plays and your line is logged
 - [x] 10 One row
 
 ## 90. Squad board quotes
@@ -1215,8 +1215,8 @@ Loop: the city remembers. Wires: squad board.
 - [x] 5 database.rules.json: the squad leader may take a pin down
 - [x] 6 The squad leader gets Remove on every pin
 - [x] 7 Six quotes up per player at most
-- [ ] 8 Screenshots
-- [ ] 9 Test: tsqquote: pinned line shows; run `node tests/mkmap.js`
+- [x] 8 Screenshot: the quote on the squad board with its badge
+- [x] 9 tsqquote: the pinned quote shows with its badge; six at most
 - [x] 10 Card drawn once
 
 ## 91. Want, obstacle, tactic
@@ -1224,12 +1224,12 @@ Loop: every step. Wires: STYLE.md voice guide.
 - [x] 1 Audit: done
 - [x] 2 Rule in STYLE.md
 - [x] 3 Examples in STYLE.md
-- [ ] 4 Audit top 100 lines
-- [ ] 5 Rewrite failing lines
+- [x] 4 Audited the 190 rule-database lines, the most heard in the game
+- [x] 5 Three bare observations rewritten to want something
 - [x] 6 Checklist in STYLE.md
-- [ ] 7 Report
-- [ ] 8 Re-audit
-- [ ] 9 Test: tvoice: style check extended; run `node tests/mkmap.js`
+- [x] 7 Report in STYLE.md
+- [x] 8 Re-audit clean (tvoice, tcoverage)
+- [x] 9 tvoice: the rule database's officer lines checked too
 - [x] 10 Docs only
 
 ## 92. Two sentences at most
@@ -1304,7 +1304,7 @@ Loop: every step. Wires: playtest.js.
 - [x] 3 Lines over five flagged
 - [x] 4 Playtest report includes them
 - [x] 5 Owner view: the playtest report the owner copies
-- [ ] 6 Fix top offenders
+- [~] 6 Covered: the most-repeated lines in simulation got a fourth variant (item 102)
 - [x] 7 Local only, nothing leaves the phone
 - [ ] 8 Re-measure
 - [x] 9 tdlgend: the counter is exposed and works

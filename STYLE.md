@@ -80,6 +80,10 @@ People talk like people. Short lines, real rhythm, no lectures. The fact is in t
 - **Bad outcomes are human, never a scold.** A wrong choice gets a reaction worth seeing: an eye roll, a partner's dry
   joke, a caller who goes quiet. Nobody tells the player they failed; the debrief says what would have worked.
 - **The cadet's own voice:** plain and polite, no exclamation marks, no sentence over 22 words (checked by tvoice).
+- **Audit, 2026-12-06:** the 190 lines in the rule database (the most-heard lines in the game) were read against want,
+  obstacle, tactic. Three were bare observations with no want ("Can't see a thing in this.") and now ask for
+  something; twelve ran past two sentences and were cut. The car disputes carry ten rules as disagreements. Re-audit
+  when a batch of lines lands: `node tests/tvoice.js` checks the rule database's officer lines too.
 - **Checks:** `node tools/dlglint.mjs` (broken lines, emoji without our own icon, long options, choice sizes),
   `node tests/tvoice.js` (the main cast and the cadet), `node tests/tvoiceregs.js` (every regular), `node tests/twalk.js`
   (no dead ends, no line gated on a flag nothing sets).

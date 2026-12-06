@@ -45,9 +45,11 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     o.coop = 'no options'; const ob = document.querySelector('#dlg .dlgOpts button'); if (ob) { pc.COOP.coopStart('u1', 'cover'); try { pc.COOP.sawPlayer('u1', { c: 'Cadet Ray', cc: { t: 5, x: (ob.querySelector('.ot') || ob).textContent, r: 'contact' } }); } catch (e) { o.coop = 'err ' + e.message; } const bk = document.querySelector('#dlg .coBack'); o.coop = bk ? 'back' : o.coop === 'no options' ? 'no back button' : o.coop; if (bk) bk.click(); o.backed = (S.stat || {}).coopBackup || 0; o.cq = (pc.coopQuote()[0] || [])[4] || ''; pc.COOP.coopEnd && pc.COOP.coopEnd(); }
     return o; }));
   await a.evaluate(() => { const d = document.getElementById('dlg'); if (d) d.hidden = true; });
+  r.keepChip = await a.waitForFunction(() => [...document.querySelectorAll('.ackChip')].some((x) => /Keep your unit/.test(x.textContent)), null, { timeout: 6000 }).then(() => true).catch(() => false);
   await a.evaluate(() => { const pc = window.__pc; document.querySelectorAll('.ctEnds').forEach((e) => e.remove()); pc.late.CT.force = 1; pc.late.CT.dispute({ k: 'park', short: 'Park' }); }); await a.waitForSelector('.ctDispute [data-side=right]', { timeout: 6000 }).catch(() => {}); const disp = await a.evaluate(() => { const b = document.querySelector('.ctDispute [data-side=right]'), n = document.querySelectorAll('.ctDispute button').length; if (b) b.click(); return { n, right: (window.__pc.S.stat || {}).dispRight || 0, heard: (window.__pc.S.dispHeard || []).length }; });
   console.log(JSON.stringify(r), JSON.stringify(disp)); const bad = [];
   if (r.coop !== 'back' || !r.backed) bad.push('co-op back-up failed: ' + r.coop);
+  if (!r.keepChip) bad.push('no chip to keep the unit\'s words');
   if (!/^You: .* · Cadet Ray: /.test(r.cq || '')) bad.push('co-op debrief does not quote both: ' + r.cq);
   if (disp.n !== 2 || !disp.right || disp.heard !== 1) bad.push('dispute did not play or credit the right side ' + JSON.stringify(disp));
   if (/Update on the dog list/.test(r.same || '')) bad.push('part two played on the same shift');
