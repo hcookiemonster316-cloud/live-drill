@@ -31,6 +31,7 @@ const SAY = {
   hidden: ['You want to really know this district? Find {who}. {where}. Don\'t tell her I sent you.', 'Nobody talks about {who}. Everybody knows {who}. Try {where}.'],
   quest: ['{who} has been asking for a cop. Try {where}.', '{who}, by {where}? Something\'s eating at {them}.', 'Word is {who} needs somebody official. {where}.', '{who} keeps looking for a uniform. Over by {where}.'],
   place: ['Ever been inside {where}? Everybody has a story about it.', 'Swing by {where} sometime. You\'d be surprised.', 'Half this district runs through {where}. Ever stopped?'],
+  deed: ['You were at {where} the other day, right? People there are still talking about it.', 'Somebody at {where} asked if the officer from last time would come by.', 'Go see how {where} is doing. They\'d like that.'],
   view: ['Spot near {where}? You can see the whole district.', 'Walk up past {where}. Best view on this side of town.'],
   note: ['Somebody pinned a letter up by {where}. Weeks now.', 'There\'s a note by {where}. People read it and go quiet.'],
   main: ['Something\'s going on at {where}. People talking low.', 'Heard your sergeant was asking about {where}.', 'If I were you, I\'d go look at {where}.'],
@@ -54,11 +55,14 @@ export function installRumors(H) {
     W.lots.forEach((l) => { if (!l.name || !l.door || S.disc[W.did + ':' + l.name] || !/Diner|Pawn|Marina|Church|Bodega|Scrap|Salvage|Bail|Espresso|Motel|Café|Cafe|Stadium|Library|Yard|Truck Stop|Lunch|Bakery|Gym|Barbershop|Market|Plaza|Park/.test(l.name)) return; const id = 'p:' + W.did + ':' + l.name; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'place', x: l.door[0] + .5, y: l.door[1] + .8, where: l.name, w: 1 }); });
     (H.overlooks() || []).forEach((o) => { if ((S.overlooks || {})[o.id]) return; const id = 'v:' + o.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'view', x: o.x, y: o.y, where: o.name, w: 2 }); });
     (H.notes() || []).forEach((o) => { if ((S.notes || {})[o.n.id]) return; const id = 'n:' + o.n.id; if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'note', x: o.x, y: o.y, where: H.nearName(o.x, o.y), w: 2 }); });
+    /* rumors grow from memory (PLANSYS 55, dialogue plan 136): what you did a shift or two ago is talked about, and the
+       lead takes you back for a follow-up visit */
+    (H.deeds ? H.deeds() : []).forEach((d) => { if (d.did !== W.did || d.x == null || !/help|kept|deeswin|solved|quick/.test(d.k) || H.shiftNo() - (d.sh || 0) < 1 || H.shiftNo() - (d.sh || 0) > 4) return; const id = 'd:' + W.did + ':' + Math.round(d.x) + ',' + Math.round(d.y); if (open.has(id) || (S.leadDone || {})[id]) return; list.push({ id, k: 'deed', x: d.x, y: d.y, where: d.where || H.nearName(d.x, d.y), who: d.who, w: 3 }); });
     const m = H.mainStop(); if (m && !/HQ|Substation|Dispatch|Records/.test(m.where)) { /* nobody gossips that there are cop cars at the police station */ const id = 'm:' + m.key; if (!open.has(id) && !(S.leadDone || {})[id]) list.push({ id, k: 'main', x: m.x, y: m.y, where: m.where, w: 3 }); }
     CAND = { w: W, list }; CT = now; return list; }
   // pick the kind of lead first (a person who needs you most often), then one of that kind: a district full of shops
   // shouldn't drown out the one person asking for a cop
-  const KW = { quest: 5, main: 3, note: 2, view: 1.5, place: 1.5 };
+  const KW = { quest: 5, main: 3, deed: 2.5, note: 2, view: 1.5, place: 1.5 };
   const pick = (list) => { const kinds = [...new Set(list.map((c) => c.k))], tot = kinds.reduce((n, k) => n + (KW[k] || 1), 0); let r = Math.random() * tot, k0 = kinds[0]; for (const k of kinds) { r -= KW[k] || 1; if (r <= 0) { k0 = k; break; } } const of = list.filter((c) => c.k === k0), hid = of.filter((c) => c.hidden), from = hid.length && Math.random() < .7 ? hid : of; return from[(Math.random() * from.length) | 0]; }; // a case only the street knows about comes up first
   const fill = (s, c) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'them' ? c.them || 'them' : c[k] != null ? c[k] : ''));
   // a passer-by tells you something: their voice, the lead, the mark on the map
@@ -90,6 +94,7 @@ export function installRumors(H) {
   l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads');
     if (l.k === 'hidden') { const did = H.W().did, h = HIDDEN[did % HIDDEN.length], id = H.sayAs ? H.sayAs('hid' + did, { name: h[0], icon: '\u{1f50d}', role: h[1] }) : 'narr'; S.hidden = S.hidden || {}; S.hidden[did] = Date.now(); H.saveS(); H.award(60, 'found ' + h[0]); H.dialogue(h[2].map((x) => [id, x[0]]).concat([['@think', 'Three tips to get here. Worth it.']]), () => {}, { kicker: 'SOMEONE NOBODY MENTIONS' }); return; }
     if (l.k === 'tall') { H.dialogue(TALL[l.tall || 0].map((x) => [x[0], fill(x[1], l)]), () => {}, { kicker: 'A LEAD THAT WENT NOWHERE' }); H.wasteTime(10); return; } // the cost: ten minutes off the shift clock and a little pride
+    if (l.k === 'deed') { /* the follow-up visit: the person is doing better, because of what you did */ const who = l.who || 'They'; H.award(25, 'follow-up visit'); H.stat('followUp'); H.dialogue([['narr', 'You stop by ' + l.where + '.'], ['@think', who + (who === 'They' ? ' look' : ' looks') + ' better than the last time you saw them. The porch light is fixed. Someone is laughing inside.'], ['narr', who + ': "You came back. Nobody comes back."']], () => {}, { kicker: 'A FOLLOW-UP VISIT' }); if (H.blockAt) H.blockAt(l.x, l.y, 1); return; }
     const pay = { quest: 30, place: 15, view: 20, note: 20, main: 25 }[l.k] || 15;
     H.award(pay, 'followed a lead'); H.sting && H.sting('card');
     H.banner('\u{1f442}', 'The tip was good', l.k === 'quest' ? 'They\'re right here, and they have something for you.' : l.k === 'main' ? 'This is where the case goes next.' : l.k === 'view' ? 'Somebody knew what they were talking about.' : l.k === 'note' ? 'There it is. Go read it.' : 'Now you know where ' + l.where + ' is.');

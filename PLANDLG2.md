@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 202 passes done and live, 108 already covered by code that existed (named in each item), 690 still open.
+**Where it stands:** 211 passes done and live, 109 already covered by code that existed (named in each item), 680 still open.
 
 ---
 
@@ -389,16 +389,16 @@ Wires: rumors, investigate, memory.
 
 ## 136. Follow-up visits
 Wires: memory, map plaques, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: map plaques reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nothing sent you back to an address
+- [~] 2 Covered: memory deeds keep where and who
+- [x] 3 A rumor about what you did leads back to the address
+- [x] 4 A short follow-up scene: they're doing better
+- [x] 5 The block's trust rises
+- [x] 6 RP and a stat
+- [x] 7 Lines
+- [x] 8 The lead's pin on the map
+- [x] 9 tweave: the rumor is offered
+- [x] 10 Only when the grapevine looks for leads
 
 ## 138. A street nickname
 Wires: your style, memory, lines.

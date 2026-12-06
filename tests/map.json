@@ -44,7 +44,8 @@
    "tsqboard",
    "tsqquote",
    "ttale",
-   "twatch"
+   "twatch",
+   "tweave"
   ],
   "casereview.js": [
    "tcasereview"
@@ -112,6 +113,7 @@
    "tdlgend",
    "tpillars",
    "tposts",
+   "ttalk2",
    "tuof",
    "tvoiceladder"
   ],
@@ -392,6 +394,7 @@
   "rumors.js": [
    "trumors",
    "tsource",
+   "tweave",
    "tweb"
   ],
   "sagas.js": [

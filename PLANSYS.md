@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 65 passes done and live, 25 already covered by code that existed (named in each item), 910 still open.
+**Where it stands:** 96 passes done and live, 34 already covered by code that existed (named in each item), 870 still open.
 
 ---
 
@@ -51,29 +51,29 @@ Wires: vdir, variety, learn.
 
 ## 79. One director
 Wires: vdir, shiftarc, pacing.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: vdir reads or feeds it
-- [ ] 6 Wire two: shiftarc reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pacing)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: four directors decided alone: the variety director, the shift arc, the pacing storyteller and the emotion tags
+- [~] 2 Covered: each keeps its own state
+- [x] 3 WV.plan(): the arc's phase, the pacing cooldown and a mood, in one place
+- [~] 4 The director shows through what happens, not a card
+- [x] 5 The variety director scales its chance by the plan (more at the peak, less after a heavy call)
+- [x] 6 The music reads the same plan (item 80)
+- [~] 7 No text
+- [x] 8 tweave reads the plan
+- [x] 9 tweave: the plan has a phase and a multiplier
+- [x] 10 A few lookups when a call is picked
 
 ## 77. One evidence type
 Wires: photos, inserts, casefile.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: photos reads or feeds it
-- [ ] 6 Wire two: inserts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, casefile)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: photos, kept quotes, settled statements and pursuit replays each lived apart; the case file had notes and items
+- [x] 2 S.evid: one evidence record (kind, text, source, place, shift)
+- [x] 3 CASE.evid writes it; the case file lists it as Evidence
+- [~] 4 Each source keeps its own sound
+- [x] 5 Photos and pursuit replays write evidence
+- [x] 6 Kept quotes and settled contradictions write evidence
+- [x] 7 Labels by kind: Photo, Statement, Replay
+- [x] 8 In the case file, searchable
+- [x] 9 tweave: evidence lands in the case file
+- [x] 10 Capped at 120; the case file's memo key includes it
 
 ## 97. One notification queue
 Wires: game, polish, rewards.
@@ -90,16 +90,16 @@ Wires: game, polish, rewards.
 
 ## 55. Rumors grow from memory
 Wires: rumors, memory, record.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rumors reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, record)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the grapevine pointed at cases, places and notes; nothing grew from what you did
+- [~] 2 Covered: memory keeps the deeds
+- [x] 3 Deeds from the last few shifts become rumors
+- [~] 4 Covered: the rumor's own voice, pin and sound
+- [x] 5 Memory feeds the grapevine
+- [x] 6 The follow-up visit raises the block's trust
+- [x] 7 Three lines
+- [x] 8 The pin on the map
+- [x] 9 tweave: a remembered deed becomes a rumor
+- [x] 10 The candidates list is cached for 20 seconds as before
 
 ## 21. One evening, one budget
 Wires: offtime, spend, academy.
@@ -1052,16 +1052,16 @@ Wires: aar, court, debrief.
 
 ## 80. Music reads the plan
 Wires: moodscore, pacing, emotions.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: moodscore reads or feeds it
-- [ ] 6 Wire two: pacing reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, emotions)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the score's intensity followed only where you were (foot, car, inside, on a call)
+- [~] 2 Nothing new stored
+- [x] 3 Intensity also follows the director's mood: softer after a heavy call, fuller at the peak
+- [x] 4 Heard, every 0.8 seconds with the music update
+- [x] 5 Pacing feeds it
+- [x] 6 The shift arc feeds it
+- [~] 7 No text
+- [~] 8 Heard
+- [x] 9 tweave: the plan's mood
+- [x] 10 One object per music update
 
 ## 81. Special shifts touch everything
 Wires: special, patrolops, regulars.

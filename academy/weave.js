@@ -46,5 +46,9 @@ export function installWeave(H) {
   // the bus: systems announce what happened (a shift starts or ends, a call closes, a talk opens, a radio ack, a choice)
   // and any system listens. emit returns what the listeners hand back (end-of-shift cards, extra lines)
   const BUS = {}; function on(ev, fn) { (BUS[ev] = BUS[ev] || []).push(fn); } function emit(ev, ...a) { const out = []; (BUS[ev] || []).forEach((fn) => { try { const r = fn(...a); if (r != null && r !== '') out.push(r); } catch (e) { console.warn('weave', ev, e); } }); return out; }
-  return { on, emit, shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy };
+  // 79: one director. The shift's arc (calm, rise, peak, cool), the pacing cooldown after a heavy call and the
+  // storyteller's mood make one plan; the variety director scales its chance by it, and the music reads the same plan
+  const ARCM = { calm: .7, rise: 1, peak: 1.3, cool: .5 };
+  function plan() { const ph = H.arc ? H.arc() : 'rise', heavy = H.paceCool ? H.paceCool() : false; let m = (ARCM[ph] || 1) * (heavy ? .5 : 1); return { phase: ph, heavy, mood: heavy ? 'somber' : ph === 'peak' ? 'tense' : ph === 'cool' || ph === 'calm' ? 'calm' : 'drive', mult: Math.round(m * 100) / 100 }; }
+  return { plan, on, emit, shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy };
 }
