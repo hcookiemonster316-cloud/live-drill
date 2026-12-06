@@ -22,11 +22,12 @@ function cmMix(hex, to, k) { const a = parseInt(String(hex).replace('#', '').sli
 const CM_ICON = [ /* each district's landmark, drawn small in the paper color: HQ, the motel sign, the marina, storage, the courthouse */
   '<path d="M-5 3V-3H5V3M-5 -3L0 -6L5 -3M0 -6V-10L4 -9L0 -8"/>', '<path d="M-4 3V-5H4V-1H-4M0 3V-1"/>', '<path d="M-6 0H6L4 3H-4ZM0 0V-7L4 -2H0"/>',
   '<path d="M-5 3V-3H5V3ZM-5 -3L-3 -5H7L5 -3M5 3L7 1V-5"/>', '<path d="M-6 3H6M-5 1H5M-4 1V-3M-1.3 1V-3M1.3 1V-3M4 1V-3M-5.5 -3H5.5L0 -6.5Z"/>'];
-export function cityMini(ds, cur, esc, opt) { return cmBuild(ds, cur, esc, opt || {}).svg; }
+const CMC = new Map(); /* built once per set of inputs */
+export function cityMini(ds, cur, esc, opt) { const k = JSON.stringify([ds, cur, opt || {}]); let v = CMC.get(k); if (v == null) { v = cmBuild(ds, cur, esc, opt || {}).svg; if (CMC.size > 24) CMC.clear(); CMC.set(k, v); } return v; }
 function cmBuild(ds, cur, esc, opt) { const { hw, hh, dep } = CM, boxes = [], tw = (t, f) => t.length * f * .56;
   const P = ds.map((d, i) => cmPos(DPOS[i] || [0, 0])), [lx, ly] = cmPos(LIGHT), nm = (d) => SHORT[d.name] || d.name;
   // land, bay and the point: one dark ground under the tiles, the bay curving in to the south
-  const land = '<path d="M16 48 L74 17 L250 61 L308 92 L216 146 L186 156 L176 152 L198 140 L74 80 Z" fill="#1b2638" stroke="#1b2638" stroke-width="10" stroke-linejoin="round"/>';
+  const LD = 'M16 48 L74 17 L250 61 L308 92 L216 146 L186 156 L176 152 L198 140 L74 80 Z', land = '<path d="' + LD + '" transform="translate(3,5)" fill="#0a1624" stroke="#0a1624" stroke-width="10" stroke-linejoin="round" opacity=".6"/><path d="' + LD + '" fill="#1b2638" stroke="#1b2638" stroke-width="10" stroke-linejoin="round"/>';
   const bay = '<path d="M0 104 Q36 92 70 96 Q140 128 168 158 Q190 172 230 160 Q270 146 320 128 L320 190 L0 190Z" fill="#1d3a52"/><path d="M0 150 Q80 140 150 176 Q220 186 320 162 L320 190 L0 190Z" fill="#17304a"/><path d="M8 184 Q90 176 170 186" stroke="#2c4a66" stroke-width="1" fill="none" opacity=".6"/>' +
     '<path d="M250 168 h6 M262 172 h4 M40 132 h5" stroke="#5b7a96" stroke-width="1" stroke-linecap="round" opacity=".55"/>';
   // the rail line past the Industrial Park, a few trees on the land, a compass, fog
@@ -48,10 +49,11 @@ function cmBuild(ds, cur, esc, opt) { const { hw, hh, dep } = CM, boxes = [], tw
     let g = '<g class="cmT' + (me ? ' cmMe' : '') + (d.fresh ? ' cmNew' : '') + '"><title>' + esc(d.name + (d.unit ? ' · ' + d.unit : '') + (on ? (d.pct != null ? ' · ' + d.pct + '% walked' : '') + (d.done ? ' · chapter closed' : '') : d.next ? ' · opens next' : ' · not open yet')) + '</title>';
     if (me) g += '<ellipse cx="' + x + '" cy="' + (y + 2) + '" rx="' + (hw + 12) + '" ry="' + (hh + 9) + '" fill="url(#cmGlow)" class="cmHalo"/>';
     if (on) g += '<path d="M' + (x - w) + ' ' + y + ' L' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h + dep) + ' L' + (x - w) + ' ' + (y + dep) + 'Z" fill="' + cmMix(base, '#000000', .35) + '"/><path d="M' + x + ' ' + (y + h) + ' L' + (x + w) + ' ' + y + ' L' + (x + w) + ' ' + (y + dep) + ' L' + x + ' ' + (y + h + dep) + 'Z" fill="' + cmMix(base, '#000000', .55) + '"/>';
-    g += '<polygon points="' + top + '" fill="' + base + '"' + (on ? '' : ' stroke="' + (d.next ? cmMix(d.color, '#cbd5e1', .4) : '#64748b') + '" stroke-width="1.1" stroke-dasharray="3 2.5"') + ' stroke-linejoin="round"/>';
+    g += '<polygon points="' + top + '" fill="' + base + '"' + (on ? ' stroke="' + base + '" stroke-width="2.4"' : ' stroke="' + (d.next ? cmMix(d.color, '#cbd5e1', .4) : '#64748b') + '" stroke-width="1.1" stroke-dasharray="3 2.5"') + ' stroke-linejoin="round"/>';
     if (on) g += '<path d="M' + (x - w) + ' ' + y + ' L' + x + ' ' + (y - h) + ' L' + (x + w) + ' ' + y + '" stroke="#fff" stroke-opacity="' + (me ? .55 : .25) + '" stroke-width="1" fill="none"/>';
     if (on && d.pct != null) { const k = Math.max(0, Math.min(1, d.pct / 100)); /* how much you've walked: a light stripe along the tile's left side */ g += '<path d="M' + (x - w) + ' ' + (y + dep / 2) + ' L' + (x - w + w * k) + ' ' + (y + dep / 2 + h * k) + '" stroke="#f5efe2" stroke-opacity="' + (me ? .8 : .5) + '" stroke-width="1.4" stroke-linecap="round"/>'; }
     if (on && !opt.small) { g += '<g transform="translate(' + x + ',' + (y - 9) + ')" stroke="' + ink + '" stroke-width="1" fill="none" stroke-linejoin="round" opacity=".85">' + (CM_ICON[i] || '') + '</g>'; if (d.done) g += '<path d="M' + (x + 9) + ' ' + (y - 8) + 'v-7l5 2-5 2" stroke="' + ink + '" stroke-width="1" fill="' + ink + '" fill-opacity=".6"/>'; }
+    if (on && d.road && !opt.small) g += '<path d="M' + (x - w * .5) + ' ' + (y + h * .5) + ' L' + (x + w * .5) + ' ' + (y - h * .5) + '" stroke="' + ink + '" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/>'; /* the main road, once you've driven it */
     if (on && opt.night && !opt.small) [[-22, 2], [-16, 5], [20, -3], [26, 1]].forEach(([a, b2]) => { g += '<rect x="' + (x + a) + '" y="' + (y + b2) + '" width="1.6" height="1.6" fill="#fff3d6" opacity=".7"/>'; }); /* windows at night */
     if (on && d.sec) for (let k = 0; k < Math.min(3, d.sec); k++) g += '<circle cx="' + (x + 14 + k * 5) + '" cy="' + (y + 11) + '" r="1.4" fill="' + ink + '" opacity=".85"/>';
     if (!on) g += '<path d="M' + (x - 3) + ' ' + (y + 4) + 'h6v4.5h-6zM' + (x - 1.8) + ' ' + (y + 4) + 'v-1.6a1.8 1.8 0 0 1 3.6 0V' + (y + 4) + '" stroke="#7f8ea3" stroke-width=".9" fill="none"/>';
