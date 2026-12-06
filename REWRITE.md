@@ -46,10 +46,12 @@ The city is **Port Meridian**, Florida, on a bay. Five districts, one academy te
 | District | Unit of the chapter | Chapter | Landmark |
 | --- | --- | --- | --- |
 | Central District | Unit 1–2, Inspection and Observation | Dismissed | Patrol HQ, Founders Plaza |
-| Eastside | Unit 2, Roads, Weather and Crash Avoidance | Graphite | the water tower |
-| Riverside | Unit 3, Handling and Steering | Parallel Bars | the bridge, the marina |
-| Industrial Park | Unit 3, Braking, Cornering and Backing | The Missing Hour | the cranes, the rail yard |
-| Justice Row | Unit 4, Lights and Sirens | Chain of Custody | the courthouse dome |
+| Eastside | Unit 2, Roads, Weather and Crash Avoidance | Graphite | the Eastgate Motel |
+| Riverside | Unit 3, Handling and Steering | Parallel Bars | the marina |
+| Industrial Park | Unit 3, Braking, Cornering and Backing | The Missing Hour | County Evidence Storage |
+| Justice Row | Unit 4, Lights and Sirens | Chain of Custody | the courthouse |
+
+The roads run in a ring (academy/landmark.js, DPOS): Justice Row, Central, Eastside and Riverside west to east, the Industrial Park north of Riverside, and Justice Row's road back round to Central.
 
 - The term is **20 academy days**; one full shift is one day; day 20 is the exam. Graduation, then New Game+ as a
   training officer.

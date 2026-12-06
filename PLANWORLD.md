@@ -6,7 +6,7 @@ Order: the top ten first (1, 6, 21, 24, 41, 45, 61, 64, 81, 95), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 93 passes done and live, 17 already covered by code that existed (named in each item), 890 still open.
+**Where it stands:** 134 passes done and live, 26 already covered by code that existed (named in each item), 840 still open.
 
 ---
 
@@ -129,16 +129,16 @@ Wires: render, minimap, districts.
 
 ## 2. A signature silhouette per district
 Wires: sprw, districts, photo mode.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: sprw reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, photo mode)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: districts differed in lot types but none was named as the place a district is known by
+- [x] 2 State: LANDMARKS in landmark.js (data); S.lmSeen per district
+- [x] 3 Core: landmarkOf finds each district's landmark among its real lots
+- [x] 4 Answer back: the first time past it: a toast, two tones and a buzz
+- [x] 5 Wire one: the full map (a landmark mark at any zoom)
+- [x] 6 Wire two: the loading screen into the district (its name under the city overview)
+- [x] 7 Content: a line for each landmark, and How to Play "Landmarks"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld (the district has its landmark)
+- [x] 10 Optimization: a lookup once a second while walking; the map adds one mark
 
 ## 3. One light per district
 Wires: lighting, districts, STYLE.
@@ -155,16 +155,16 @@ Wires: lighting, districts, STYLE.
 
 ## 4. Edges that mean something
 Wires: map, crossings, music.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: map reads or feeds it
-- [ ] 6 Wire two: crossings reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, music)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: travel already played a "Now entering" screen with art and lore
+- [~] 2 State: S.unlocked
+- [x] 3 Core: the loading screen adds the city overview with the district you're entering lit
+- [~] 4 Answer back: the loading screen's music and art (existing)
+- [~] 5 Wire one: the district gates on the map (world.js gates, gatePrompt)
+- [x] 6 Wire two: the full map overview (the same picture)
+- [~] 7 Content: each district's lore line (existing)
+- [x] 8 Visible: the full map overview
+- [x] 9 Test: tworld (city overview)
+- [~] 10 Optimization: built once per trip
 
 ## 5. A center you return to
 Wires: HQ, plaza, path.
@@ -207,29 +207,29 @@ Wires: streets, dispatch, Ledger.
 
 ## 9. Sightlines from high places
 Wires: cinema, interiors, fullmap.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: cinema reads or feeds it
-- [ ] 6 Wire two: interiors reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, fullmap)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nothing let you see a district from above
+- [x] 2 State: S.vantSh, once per place per shift
+- [x] 3 Core: a chip at tall places; the camera pulls up and the fog lifts for 26 tiles around
+- [x] 4 Answer back: three rising tones, a buzz, and a toast with what you can see and the district explored
+- [x] 5 Wire one: the camera (cineGo up, then release)
+- [x] 6 Wire two: the full map (revealAround lifts the fog)
+- [x] 7 Content: four places with their own words, and How to Play "High places"
+- [x] 8 Visible: the full map's fog and the explored percentage
+- [x] 9 Test: tworld (the fog lifts)
+- [x] 10 Optimization: checked once a second, never per frame
 
 ## 10. Landmarks tied to chapters
 Wires: chapters, storycine, landmarks.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: storycine reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, landmarks)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the chapters' turning points happen at Patrol HQ, the Eastgate Motel, the Riverwalk, County Evidence Storage and the courthouse, but nothing named them as the district's places
+- [~] 2 State: chapter steps keep their places (tale_hour.js at)
+- [x] 3 Core: the landmark of each district is the place its chapter turns on
+- [x] 4 Answer back: the landmark toast the first time past it
+- [x] 5 Wire one: chapters (the step places)
+- [x] 6 Wire two: landmarks (the full map and the loading screen)
+- [x] 7 Content: the landmark lines name what happens there
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld
+- [x] 10 Optimization: data only
 
 ## 11. The water is the spine
 Wires: water, marine, fullmap.
@@ -298,16 +298,16 @@ Wires: notes, rarefinds, map.
 
 ## 16. One interior that matters per district
 Wires: interiors, regulars, chapters.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: interiors reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, chapters)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: each district already had interiors; none was named as its one room
+- [~] 2 State: interiors keep their own state
+- [x] 3 Core: the landmark lot is the district's room that matters (HQ, the motel, the marina office, evidence storage, the courthouse)
+- [x] 4 Answer back: the landmark toast
+- [x] 5 Wire one: interiors (the landmark's doors)
+- [x] 6 Wire two: landmarks
+- [x] 7 Content: How to Play "Landmarks"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld
+- [x] 10 Optimization: data only
 
 ## 17. A skyline that changes at night
 Wires: sprw, lighting, time.

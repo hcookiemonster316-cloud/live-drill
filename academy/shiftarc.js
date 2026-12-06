@@ -21,7 +21,8 @@ const TURN = {
 export function installShiftArc(H) {
   const S = H.S; S.arc = S.arc || { slot: 0, snap: null, last: null };
   const A = S.arc;
-  const phase = () => ARC[Math.min(A.slot, ARC.length - 1)];
+  const TAIL = ['cool', 'rise']; /* a shift that runs long keeps moving, but never peaks twice */
+  const phase = () => (A.slot < ARC.length ? ARC[A.slot] : TAIL[(A.slot - ARC.length) % TAIL.length]);
   const snapNow = () => ({ calls: S.calls || 0, xp: S.xp || 0, facts: H.factsDone(), trust: Object.assign({}, S.trust || {}), at: Date.now() });
 
   // a new shift: what the last one added up to, then a fresh curve
@@ -45,7 +46,7 @@ export function installShiftArc(H) {
   // PLANWORLD 40: the shape of the shift, readable at a glance: the curve, and a dot where you are on it
   const HY = { calm: 13, rise: 8, peak: 2, cool: 11 };
   function arcSVG() { const n = ARC.length, x = (i) => 2 + i * (44 / (n - 1)), pts = ARC.map((p, i) => x(i) + ',' + HY[p]).join(' '), k = Math.min(A.slot, n - 1);
-    return '<polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.4" stroke-linejoin="round"/><circle cx="' + x(k) + '" cy="' + HY[ARC[k]] + '" r="2.4" fill="' + (ARC[k] === 'peak' ? '#ff3b4e' : '#f5b800') + '"/>'; }
+    return '<polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.4" stroke-linejoin="round"/><circle cx="' + x(k) + '" cy="' + HY[phase()] + '" r="2.4" fill="' + (phase() === 'peak' ? '#ff3b4e' : '#f5b800') + '"/>'; }
   // the top of the briefing: last shift in numbers, and one thing to work on
   function summaryHTML() {
     const l = A.last; if (!l) return '';

@@ -5,8 +5,21 @@
 // Loop: drive the city. Reads the district and your position; feeds the minimap (an edge mark) and the side case that
 // brought its window home (The Lighthouse Window). Cheap: the tower and the beam are painted once; each frame moves one
 // element (only when it moved a pixel) and, at night, draws one rotated image.
-export const DPOS = [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 1]]; // Central, Eastside, Riverside, Industrial Park, Justice Row, in district widths
-export const LIGHT = [1.55, 2.1]; // off Riverside's shore, out on the point
+// laid out the way the roads run (world.js: each district's east road leads to the next, Central's west road to Justice
+// Row): Justice Row, Central, Eastside, Riverside in a line west to east, the Industrial Park north of Riverside
+export const DPOS = [[0, 0], [1, 0], [2, 0], [2, -1], [-1, 0]]; // Central, Eastside, Riverside, Industrial Park, Justice Row, in district widths
+export const LIGHT = [2.6, 1.2]; // off Riverside's shore, out on the point of the bay
+// PLANWORLD 2, 10, 16: each district has one place it's known by, chosen from what's really there and from where its
+// chapter turns (Patrol HQ, the Eastgate Motel, the Riverwalk's marina, County Evidence Storage, the courthouse): the building
+// shows on the full map from any distance, the loading screen into the district names it, and your first time past
+// it the city tells you what it is. The chapter set pieces happen at or near these places.
+export const LANDMARKS = [
+  { type: 'hq', name: 'Patrol HQ', line: 'Roll call, the property room, and Castillo\'s desk. Everything starts here.' },
+  { type: 'motel', name: 'the Eastgate Motel', line: 'The neon sign has said VACANCY since 1981. Half of Eastside\'s trouble checks in here.' },
+  { type: 'marina', name: 'the marina', line: 'The Riverwalk ends here. Every boat in Riverside comes in past the Light.' },
+  { type: 'storage', name: 'County Evidence Storage', line: 'Every case in the county ends up in a box in here, signed in and signed out.' },
+  { type: 'courthouse', name: 'the courthouse', line: 'Every case in the city ends on these steps.' }];
+export function landmarkOf(W) { const L = LANDMARKS[W.did]; if (!L) return null; const lot = (W.lots || []).find((l) => (l.type || l.kind) === L.type && l.door); return lot ? { x: lot.door[0] + .5, y: lot.door[1] + .5, name: L.name, line: L.line, lot } : null; }
 export function installLandmark(H) {
   const S = H.S; let el = null, beam = null, last = '', shown = false;
   // the direction to the light from where you stand, in tiles of the shared map
@@ -40,5 +53,7 @@ export function installLandmark(H) {
   // the minimap: a small gold mark on the rim, pointing the same way (the minimap is turned 45 degrees)
   function mini(g, w, h) { const d = dir(); if (!d) return; const r = Math.PI / 4, mx = d[0] * Math.cos(r) - d[1] * Math.sin(r), my = d[0] * Math.sin(r) + d[1] * Math.cos(r), L = Math.hypot(mx, my) || 1, R = Math.min(w, h) / 2 - 5, x = w / 2 + mx / L * R, y = h / 2 + my / L * R;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fde68a'; g.strokeStyle = '#0c1428'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 3.5, y + 4); g.lineTo(x - 3.5, y + 4); g.closePath(); g.fill(); g.stroke(); g.restore(); }
-  return { draw, mini, dir, get el() { return el; } };
+  // your first time past a district's landmark: a toast that says what it is, once per district
+  let lmT = 0; function tick(dt, W) { if ((lmT -= dt) > 0 || !W || !H.P) return; lmT = 1; const L = landmarkOf(W), seen = (S.lmSeen = S.lmSeen || {}); if (!L || seen[W.did]) return; if (Math.hypot(H.P.x - L.x, H.P.y - L.y) > 7) return; seen[W.did] = 1; H.saveS(); H.caption('📍 ' + L.name.replace(/^./, (c) => c.toUpperCase()) + '. ' + L.line); H.beep(587, .07, 'triangle', .03); H.beep(880, .1, 'triangle', .03, .08); H.buzz('tap'); H.stat('landmark'); }
+  return { draw, mini, dir, tick, get el() { return el; } };
 }

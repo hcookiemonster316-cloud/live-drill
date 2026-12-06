@@ -33,7 +33,7 @@ export function installVariety(H) {
   let lastFit = null;
   function pickCall(list) {
     const h = heat(), cond = COND[S.vcond || 'normal'], fresh = list.filter((c) => recentT.indexOf(c[0]) < 0), pool = fresh.length ? fresh : list, sty = H.style ? H.style() : null, fx = sty && S.cfg.fitCalls !== false ? FIT[sty] : null;
-    const w = pool.map((c) => { let x = H.arcBias ? H.arcBias(c) : 1; if (fx && fx.test(c[0] + ' ' + (c[3] || ''))) x *= 1.5; if (h > 3.5 && c[1] === 1) x *= .3; if (h < 1 && c[1] <= 2) x *= 1.8; if (cond && cond.bias && cond.bias.test(c[0])) x *= 2.6; return x; });
+    const w = pool.map((c) => { let x = H.arcBias ? H.arcBias(c) : 1; if (fx && fx.test(c[0] + ' ' + (c[3] || ''))) x *= 1.7; /* the fresh-call filter dilutes it: 1.7 here comes out at about half again */ if (h > 3.5 && c[1] === 1) x *= .3; if (h < 1 && c[1] <= 2) x *= 1.8; if (cond && cond.bias && cond.bias.test(c[0])) x *= 2.6; return x; });
     let r = Math.random() * w.reduce((a, b) => a + b, 0), out = pool[0]; for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) { out = pool[i]; break; } }
     recentT.push(out[0]); while (recentT.length > 5) recentT.shift(); lastFit = fx && fx.test(out[0] + ' ' + (out[3] || '')) ? sty : null; if (lastFit && H.ss) { const ss = H.ss(); if (ss) { ss.fit = (ss.fit || 0) + 1; ss.fitK = lastFit; } } return out;
   }
