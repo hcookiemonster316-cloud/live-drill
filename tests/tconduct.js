@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
   if (!ec || ec.stamp !== 'FIRED') fail.push('expected FIRED, got ' + JSON.stringify(ec));
   await a.waitForTimeout(400); await a.screenshot({ path: 'w_conduct_fired.png' });
   // 3) start over: the facts stay, the career doesn't
-  const factsBefore = await a.evaluate(() => { const S = window.__pc.S; S.facts = S.facts || {}; ['vo-a', 'vo-b', 'vo-c'].forEach((k) => { S.facts[k] = 1; }); return Object.keys(S.facts).length; });
+  const factsBefore = await a.evaluate(() => { const S = window.__pc.S; S.facts = S.facts || {}; ['F0', 'F1', 'F2'].forEach((k) => { S.facts[k] = 1; }); /* real fact ids: made-up ones are dropped when the new cadet's save loads */ return Object.keys(S.facts).length; });
   await a.evaluate(() => document.querySelector('.endCareer [data-e="new"]').click());
   await a.waitForTimeout(2500);
   const fresh = await a.evaluate(() => { const s = JSON.parse(localStorage.getItem('patrolcity:v1')); return { cs: s.cs, xp: s.xp, facts: Object.keys(s.facts || {}).length, past: (s.past || []).length, gear: s.gear }; });
