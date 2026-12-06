@@ -289,7 +289,7 @@ export function installCallVoice(H) {
   function way(k, c, cid, dflt) {
     const m = intentOf(c), mine = YOU_WAY[k][m] || YOU_WAY[k].none, early = (H.calls ? H.calls() : 99) < 12 && m !== 'none' && Math.random() < .6, out = [['@you', fill(early ? pick('ye_' + k, YOU_EARLY[k]) : pick('yw_' + k + m, mine), c)]];
     if (k === 'talk' && m === 'angry' && cid && Math.random() < .35) { const y = out[0][1], cut = y.search(/[,.] /); if (cut > 8) { out[0][1] = y.slice(0, cut) + '\u2014'; out.push([cid, pick('cutin', CUT_IN)]); } } /* who cuts in characterizes them (Oxenfree); you can let it go */
-    const R = (WAY_REPLY[k] || {})[m]; if (R) { const r = pick('wr_' + k + m, R), T = TYPE_SAY[(c.vc || {}).k], fit = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' }[m] === k; out.push(['narr', r[0]], [cid, T && m !== 'lying' && Math.random() < .75 ? pick('ts_' + c.vc.k + (fit ? 'g' : 'b'), fit ? T.good : T.bad) : r[1]]); } else if (dflt) out.push(...dflt);
+    const R = (WAY_REPLY[k] || {})[m]; if (R) { const r = pick('wr_' + k + m, R), T = TYPE_SAY[(c.vc || {}).k], fit = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' }[m] === k; out.push(['narr', r[0]], [cid, T && m !== 'lying' && Math.random() < .75 ? pick('ts_' + c.vc.k + (fit ? 'g' : 'b'), fit ? T.good : T.bad) : r[1]].concat(m === 'lying' && Math.random() < .6 ? [{ gesture: 'away' }] : [])); } /* a liar's eyes slide off you for a beat as they say it (dialogue plan item 38, L.A. Noire's faces): there to catch, not announced */ else if (dflt) out.push(...dflt);
     return out;
   }
   // the mid-call and wrap-up choices: you say it your way, and they answer from a bigger pool than their type alone

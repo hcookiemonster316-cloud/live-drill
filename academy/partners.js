@@ -164,9 +164,14 @@ export function installPartners(H) {
   const LEAVE = { walsh: 'I put in for a different partner. It\'s not personal. Okay, it\'s a little personal.', park: 'I asked Sarge if I could ride with somebody else for a while. I\'m sorry. I just don\'t feel safe out there with you right now.', castillo: 'I\'m reassigning myself. Show me something on your own, then we\'ll talk.' };
   const BACK = { walsh: 'Sarge put us back together. Clean slate. Don\'t make me regret it.', park: 'Hey. So. They put us back together. I want this to work. Do you?', castillo: 'I\'m back in your car. I read your last two shifts. Let\'s see if it holds.' };
   function endWatch(k) { const m = k && S.pmem && S.pmem[k]; if (!m || m.away > 0 || m.t >= 25) return null; m.away = 2; H.saveS(); return { name: NAME[k] || 'Your partner', said: LEAVE[k] || 'I asked for a different partner.' }; }
+  // a partner you've upset carries it into the next shift (dialogue plan item 36, Firewatch's silences): a short, cool
+  // hello while their trust is under 40, and once it's back over 55 a few words that close it out
+  const COOL = { walsh: ['Morning.', 'You drive.', 'Let\'s just get through the shift.'], park: ['Hey. I\'ll take the radio.', 'Morning. Coffee\'s in the cup holder. Mine.'], castillo: ['Cadet.', 'Let\'s go. Quietly, today.'] };
+  const MEND = { walsh: 'About the other day. We\'re good. Just... talk to me next time before you do something like that.', park: 'Hey. I was kind of short with you. We\'re fine. Okay? Okay.', castillo: 'I was hard on you last week. You earned some of it. You\'ve earned this back.' };
+  function moodLine(k) { const m = S.pmem && S.pmem[k]; if (!m) return null; if (m.t < 40) { m.cool = 1; H.saveS(); const L = COOL[k] || ['Morning.']; return L[(Math.random() * L.length) | 0]; } if (m.cool && m.t >= 55) { m.cool = 0; H.saveS(); return MEND[k] || 'We\'re good.'; } return null; }
   function backLine(k) { const m = S.pmem && S.pmem[k]; if (!m || !m.back) return null; m.back = 0; H.saveS(); return BACK[k] || null; }
   const stance = (k) => { const t = trust(k); return t >= 70 ? 'good' : t < 40 ? 'short' : 'even'; };
   // how far each partner's story has come, for the career board: 0-4 scenes, and how it ended
   const arc = (k) => { const s = S.pcase[k] || {}; return { stage: s.stage || 0, of: 4, out: s.out || null, end: s.end || null }; };
-  return { arc, END, remember, street, endWatch, backLine, bringUp, trust, stance, get last() { return last; }, onShift, afterCall, tick, startLine, benched, CASES, get state() { return S.pcase; }, get pending() { return pending; } };
+  return { moodLine, arc, END, remember, street, endWatch, backLine, bringUp, trust, stance, get last() { return last; }, onShift, afterCall, tick, startLine, benched, CASES, get state() { return S.pcase; }, get pending() { return pending; } };
 }

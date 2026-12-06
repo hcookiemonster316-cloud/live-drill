@@ -230,6 +230,7 @@ export function installConduct(H) {
       ['choice', [
         { t: 'Ask for your union representative', say: [['@you', 'I\'d like my representative here.']], reply: [['narr', 'Ten minutes later, Sgt. Ruth Ann Lacombe from the union sits down beside you.'], ['unionrep', H.pick('repAdv', ['My advice is simple: tell the truth. Lying in this room ends more careers than anything anybody did out there.', 'I\'m here so this is fair, not so it goes away. Answer honestly, and let me worry about the process.'])]] },
         { t: 'Go ahead without one', say: [['@you', 'I\'ll speak for myself.']], reply: [['iacroft', 'Noted.']] }], 'You can have someone with you.']);
+    { const q = (H.S.saidAll || []).filter((x) => x.sh === p.sh && x.bad).pop() || (H.S.saidAll || []).filter((x) => x.sh === p.sh).pop(); if (q) lines.push(['iacroft', 'Your camera was running. At one point you said: "' + q.t + '" Those were your words.']); } /* IA quotes you back (dialogue plan item 106) */
     lines.push(['iacroft', prior ? 'This isn\'t the first entry in your file. Tell me what happened.' : 'Tell me what happened.']);
     const answers = [
       { t: 'Own it, all of it', say: [['@you', pick('ownIt', ['I did it. I knew it was wrong when I did it.', 'That\'s what happened. I don\'t have an excuse.', 'Yes. It was me. I\'m not going to lie to you about it.'])]], reply: [['iacroft', 'Thank you for not wasting my time. That counts for something.']], fx: () => { owned = true; } },

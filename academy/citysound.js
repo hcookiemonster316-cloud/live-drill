@@ -43,8 +43,8 @@ export function installCitySound(H) {
     if (birdT <= 0 && !st.rain && (dawn || day && Math.random() < .3)) { birdT = (dawn ? 2.5 : 9) + Math.random() * (dawn ? 4 : 14); if (st.cars < 6) chirp(t + Math.random() * .5); }
     if (crickT <= 0 && !st.rain && (st.hour >= 20.5 || st.hour < 5) && st.cars < 4) { crickT = .6 + Math.random() * 2.2; cricket(t + Math.random() * .5); } // crickets after dark, when it's quiet
     if (passT <= 0 && st.near > 0) { passT = 1.2 + Math.random() * 2; swish(t + Math.random() * .4, Math.min(1, .45 + st.near * .2) * (st.rain ? 1.3 : 1)); }
-    if (hornT <= 0 && day && st.cars >= 5) { hornT = 25 + Math.random() * 50; if (Math.random() < .6) horn(t + Math.random()); }
-    if (st.storm && (thT -= dt) <= 0) { thT = 18 + Math.random() * 35; thunder(t + Math.random() * 2); }
+    if (hornT <= 0 && day && st.cars >= 5) { hornT = 25 + Math.random() * 50; if (Math.random() < .6) (H.caption && H.caption('[a car horn, somewhere downtown]'), horn)(t + Math.random()); }
+    if (st.storm && (thT -= dt) <= 0) { thT = 18 + Math.random() * 35; (H.caption && H.caption('[thunder rolling in]'), thunder)(t + Math.random() * 2); }
     if (crackT <= 0 && st.inCar) { crackT = 20 + Math.random() * 25; staticBurst(t + Math.random(), .05 + Math.random() * .08, .012); } }
   // the radio keys up: a burst of static before dispatch talks and the squelch after
   function radio() { if (!L || !S.sound || a.state !== 'running') return; const t = a.currentTime; staticBurst(t, .14, .03); }

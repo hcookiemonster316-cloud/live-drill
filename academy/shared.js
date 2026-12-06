@@ -25,7 +25,7 @@ const weekOf = (d) => { const j = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); 
 export function installShared(H) {
   const S = H.S; let chatT = 90 + Math.random() * 90;
   // classmate chatter: only when you're the only cadet in the district, and never over a scene
-  function tick(dt) { if ((chatT -= dt) > 0) return; chatT = 120 + Math.random() * 150; if (H.othersHere() > 0 || !H.free()) return; const [w, l] = CHATTER[Math.floor(Math.random() * CHATTER.length)]; H.radio(w, l); }
+  function tick(dt) { if ((chatT -= dt) > 0) return; chatT = 120 + Math.random() * 150; if (H.othersHere() > 0 || !H.free()) return; const own = Math.random() < .5 && H.line ? H.line('unit') : null; /* half the time a line that notices the weather or a street you worked (lines.js) */ const [w, l] = own && own.indexOf('|') > 0 ? own.split('|') : CHATTER[Math.floor(Math.random() * CHATTER.length)]; H.radio(w, l); }
   // notes at the scene
   const nkey = (c) => H.did() + '_' + slug(c.where);
   async function noteFor(c) { if (!c || !c.where) return null; const n = H.net(); let v = null; if (n) { try { v = await n.gget('mmo/nt/' + nkey(c)); } catch (e) {} }

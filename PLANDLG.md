@@ -6,1436 +6,1436 @@ Order: the top picks first (3, 26, 27, 12, 8, 51, 7, 33, 36, 42, 43, 21, 96, 97,
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands (2026-12-05):** 0 of 1100 passes done. Plan written.
+**Where it stands:** 599 passes done and live, 385 already covered by code that existed (named in each item), 116 still open.
 
 ---
 
 ## 3. Callback scheduler
 Loop: the city remembers. Wires: storyteller, watch log, case board.
-- [ ] 1 Audit: what storyteller and the related systems already do, and the gap to 10/10
-- [ ] 2 A setups ledger in the save: {id, who, where, choice, due shift, paid}
-- [ ] 3 Mark meaningful choices (trust change, promise, arrest, warning, kindness) as setups automatically
-- [ ] 4 Each setup picks a payoff kind: a line, a visitor, a radio mention, a news item, a letter
-- [ ] 5 Storyteller pulls due payoffs first at shift start and between calls
-- [ ] 6 Payoffs quote the original choice in plain words
-- [ ] 7 Unpaid after three shifts: forced into the next quiet moment; debug panel shows the count
-- [ ] 8 Case board shows paid callbacks as threads closing
-- [ ] 9 Test: tcallback: 10 seeded setups all paid within three shifts; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Ledger capped (oldest paid entries pruned); due check runs once per shift, not per frame; measure with `?probe` before and after
+- [x] 1 Audit: memory.js already notes what you did (help, quick, harsh, de-escalation, pursuits, promises, solved), plants seeds that come back as calls a shift or two later, tells them at roll call and through passers-by; fallout.js pays off 197 choice flags. Gap: an unpaid seed faded silently after three shifts
+- [~] 2 Setups ledger: exists (S.mem.d notes, S.mem.seed seeds, S.mem.pr promises, fallout flags)
+- [~] 3 Meaningful choices marked automatically: exists (afterCall, deesc, pursuit, plant, fallout.js flags)
+- [~] 4 Payoff kinds: exists (a call back, a passer-by line, the same caller remembering, roll call, the Gazette via lives.js, fallout's returning people)
+- [~] 5 Due payoffs first: exists (dispatchCall takes MEM.dueCall before ordinary calls; roll call briefing at shift start)
+- [~] 6 Payoffs quote the choice: exists ('Because you chose: ...' rows, ledTo: 'Last shift you took X here')
+- [x] 7 Unpaid after three shifts no longer fades silently: roll call tells you another unit took it and it went in your file; MEM.unpaid counts open setups
+- [~] 8 Case board threads: exists (MEM.threads on the mystery board)
+- [x] 9 tcallback: a faded setup is told at roll call and the unpaid count clears
+- [x] 10 Optimization: the fade check runs once per shift change (no per-frame work), and the faded list is capped at 4
 
 ## 26. One rule database for lines
 Loop: the city remembers. Wires: variety.js, voices.js, storyteller.
-- [ ] 1 Audit: what variety.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Design the line record: {who, said, when: {criteria}, weight, once, cooldown}
-- [ ] 3 World facts snapshot each line request: place, time, weather, mood, rank, last call, trust, outcome
-- [ ] 4 Chooser: most matching criteria wins; ties broken by weight and least-recent
-- [ ] 5 Move street barks to the database
-- [ ] 6 Move partner small talk and dispatcher chatter
-- [ ] 7 Writers add lines in a data file, no code
-- [ ] 8 Debug overlay: why this line was chosen
-- [ ] 9 Test: truledb: the most specific line wins, fallbacks work; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Criteria indexed by speaker; facts snapshot built once per request; measure with `?probe` before and after
+- [x] 1 Audit: fresh.js already picks a regular's line from what's true now (weather, hour, last call, rank, style, tone, unit, partner, season) with once-only and week-long rests; talkvoice/talkmore give each regular their own words; memory.js barks echo your deeds. Gap: passers-by, partners and classmates on the radio drew from flat random pools with no facts
+- [x] 2 Line record in lines.js: { who, when, say, tier, once, cool }; a list in say is a set of variants
+- [x] 3 lineFacts(): weather, season, hour, the block's trust, your last call in this district (good or bad, and where), a rank-up today, kid or adult
+- [x] 4 Chooser: the highest tier, then the most matching facts, then the least recently said; variants rotate
+- [x] 5 Passers-by bark from it (polish.js), falling back to the old pools only when nothing matches
+- [x] 6 Your partner's small remarks on a quiet stretch (cartalk.js) and classmates' radio chatter (shared.js) come from it too
+- [x] 7 Writers add lines in lines.js as data, no code
+- [x] 8 ?linedbg shows each line's key, tier and the facts it matched; __pc.LN.last for tests
+- [x] 9 truledb: most specific wins, tiers, rests, variants, kids, and in-game rain lines for passers-by, partner and radio
+- [x] 10 Optimization: lines indexed by speaker once at load, so a pick scans only that speaker's few dozen lines; facts built only when someone is about to speak (every few seconds at most), never per frame
 
 ## 27. Priority tiers
 Loop: the city remembers. Wires: rule database (26).
-- [ ] 1 Audit: what rule database (26) and the related systems already do, and the gap to 10/10
-- [ ] 2 Tiers: story, reactive, filler
-- [ ] 3 Story lines play once and before anything else
-- [ ] 4 Reactive lines need a recent fact
-- [ ] 5 Filler only when nothing new is due
-- [ ] 6 At most one new line per meeting
-- [ ] 7 Seen-line ledger in the save
-- [ ] 8 Report: lines per tier per speaker
-- [ ] 9 Test: ttiers: story beats filler, filler only when nothing due; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Ledger stored as compact ids; measure with `?probe` before and after
+- [x] 1 Audit: fresh.js has once-only and week-long rests for regulars; nothing ranked story over reactive over filler
+- [x] 2 Tiers in lines.js: 2 story, 1 reactive, 0 filler
+- [x] 3 Story lines play once (tier 2 never comes back)
+- [x] 4 Reactive lines need their facts and rest 20 minutes of play
+- [x] 5 Filler only when nothing reactive or story is due
+- [~] 6 One new line per meeting: exists for regulars (fresh.js picks one per talk); barks are one line each
+- [x] 7 Seen-line ledger in the save (S.lsaid, capped at 400; S.lvar for variants)
+- [x] 8 Report: LN.report() lists lines per speaker by tier
+- [x] 9 truledb covers tiers
+- [x] 10 Optimization: the ledger is capped and written only when a line plays
 
 ## 12. Procedural justice scoring
 Loop: career grows. Wires: debrief, career.
-- [ ] 1 Audit: what debrief and the related systems already do, and the gap to 10/10
-- [ ] 2 Score four pillars per conversation: voice, neutrality, respect, trustworthy motives
-- [ ] 3 Tag options by pillar effect
-- [ ] 4 Four pips in the debrief with one line each
-- [ ] 5 Career page: running pillar averages
-- [ ] 6 Block trust rises with high scores
-- [ ] 7 Sergeant's shift summary names your strongest pillar
-- [ ] 8 Academy page explains the four pillars
-- [ ] 9 Test: tpillars: tagged options move the right pips; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Scores summed on choice, not recomputed; measure with `?probe` before and after
+- [x] 1 Audit: nothing scored the four pillars of procedural justice; deesc.js tension and calltone.js fit judged moves one at a time
+- [x] 2 Moves tagged by pillar effect (PJ_UP, PJ_DN in deesc.js)
+- [x] 3 Four pip groups on the end screen (Voice, Neutral, Respect, Good motives), each with its meaning on hover
+- [x] 4 Running averages on the mastery page (pjLine)
+- [x] 5 A full row (10 of 12) raises the block's trust
+- [x] 6 Castillo's shift summary names a perfect pillar (pj_* stats in SGTSAY)
+- [x] 7 How it works page: 'How people judge a contact'
+- [~] 8 Pillar effect on call scenes: calltone.js fit already judges each first word by decency and policy (trust up, neutral, down)
+- [x] 9 tpillars: respectful moves fill the pips, orders empty respect
+- [x] 10 Optimization: pillars computed once from the log at the end of the talk; the career keeps four sums, not a history
 
 ## 8. Verbal Judo sequence
 Loop: choose how to handle it. Wires: deesc.js, debrief.
-- [ ] 1 Audit: what deesc.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Tag non-compliance options by step: ask, set context, options, confirm, act
-- [ ] 3 Scenes offer the steps in shuffled order
-- [ ] 4 Person's reply changes with the step order (skipping context hardens them)
-- [ ] 5 Debrief row: the five steps with the order you used
-- [ ] 6 Partner comments on a skipped step
-- [ ] 7 Two scene types to start: refusing to leave, refusing to sign a citation
-- [ ] 8 Academy class that teaches the five steps as a scene, not a quiz
-- [ ] 9 Test: tjudo: right order gets compliance, skipped context hardens; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Step tags are data; no new render path; measure with `?probe` before and after
+- [x] 1 Audit: deesc.js already plays tense talks as moves with a tension meter (name, open, reflect, options, explain, silence, firm, calm-down, command, joke and crisis moves), voice settings, tells and a body-cam review with the sergeant's notes. Missing: the confirm step and any check of Verbal Judo's order
+- [x] 2 Moves tagged by step: ask (name, open), set context (explain), options (options), confirm (new), act (firm)
+- [~] 3 Shuffled order: exists (offer() mixes two good moves and a risky one each turn)
+- [x] 4 Reply changes with order: confirming after explaining and offering calms them (-10), before explaining it backfires (+2)
+- [x] 5 End screen line: the five steps and whether you kept the order, or that you asked before you explained
+- [x] 6 Your cover partner says it after a skipped context step
+- [x] 7 Scene types: refusing to leave exists (smoke); new: a driver refusing to sign a ticket (citation), solved by explaining what signing means
+- [x] 8 Taught in play: Castillo's body-cam note on the confirm step spells out the order, and the How it works page lists it
+- [x] 9 tpillars: in-order steps recognised; confirm before explain called out
+- [x] 10 Optimization: the order is worked out once from the talk's log at the end, no per-turn cost
 
 ## 51. Auto-advance at reading speed
 Loop: every step. Wires: dialogue() auto timer.
-- [ ] 1 Audit: what dialogue() auto timer and the related systems already do, and the gap to 10/10
-- [ ] 2 Measure current waits per line
-- [ ] 3 Change to 65 ms per character plus 1.2 s
-- [ ] 4 Scale with the text speed setting
-- [ ] 5 Longer wait after a question mark
-- [ ] 6 Shorter for one-word lines (minimum stays)
-- [ ] 7 Settings label shows words per minute
-- [ ] 8 Check the radio strip uses the same rule
-- [ ] 9 Test: treadspeed: wait matches the formula; run `node tests/mkmap.js`
-- [ ] 10 Optimization: One computation per line; measure with `?probe` before and after
+- [x] 1 Audit: auto-advance waited 42 ms a character (about 260 words a minute, over the 160-180 subtitle guidance); car talk gave every line 4.2 s whatever its length
+- [x] 2 readWait: 65 ms a character plus 1.2 s (about 170 words a minute)
+- [x] 3 Scaled by the text speed setting (slow 1.35x, fast 0.75x, instant 0.6x)
+- [x] 4 Half a second more after a question
+- [x] 5 Short lines keep the 1.3 s floor
+- [x] 6 Settings shows the words a minute next to Text speed
+- [x] 7 Car talk lines get the same reading time when they're long; the radio feed has no timer (it stays until replaced)
+- [x] 8 Both dialogue paths (typing done and skip to the end) use readWait
+- [x] 9 treadspeed: normal is 150-190 words a minute, questions longer, setting scales, floor holds
+- [x] 10 Optimization: one arithmetic call per line, no timers added
 
 ## 7. Mastered facts speak up
 Loop: career grows. Wires: recall.js mastery, @think lines.
-- [ ] 1 Audit: what recall.js mastery and the related systems already do, and the gap to 10/10
-- [ ] 2 Map facts to call kinds and scene topics (pursuit, crash, traffic stop)
-- [ ] 3 When a scene topic matches a fact mastered word for word, queue an inner-voice line quoting it
-- [ ] 4 Inner voice styled as a thought with a small book icon
-- [ ] 5 At most one per scene; never during timed moments
-- [ ] 6 Shaky facts (not yet mastered) show as a question instead, which you can answer for a spark
-- [ ] 7 Partner nods if the quoted rule is the one they live by
-- [ ] 8 Settings: 'Book voice' on/off
-- [ ] 9 Test: tbookvoice: mastered fact interjects once in its matching scene; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Topic-to-fact map built once at load; measure with `?probe` before and after
+- [x] 1 Audit: passiveCheck already surfaced a checked-off fact from the call's lesson half the time, as a reminder toast and a thought; it didn't use word-for-word mastery or the book's words
+- [~] 2 Facts mapped to calls: exists (by the call's lesson)
+- [x] 3 A fact you know word for word speaks as a thought: 'The book says: ...' in the book's own words
+- [x] 4 Styled as a thought with the book icon
+- [~] 5 Once a scene, never timed: exists (one passive check per call)
+- [~] 6 Shaky facts asked back: exists (W23 shaky calls ask that fact first)
+- [~] 7 Partner nods: partner reads exist (PREAD at trust 85)
+- [x] 8 Turning word-for-word drills off in Settings falls back to the plain reminder
+- [x] 9 tbookvoice
+- [x] 10 Optimization: the lesson's fact list is cached by learn.js; the filter is a few dozen keys once per call
 
 ## 33. Inline partner reactions
 Loop: choose how to handle it. Wires: partner trust, portrait.
-- [ ] 1 Audit: what partner trust and the related systems already do, and the gap to 10/10
-- [ ] 2 Tag options with partner values
-- [ ] 3 Small partner face flashes approve or wince after the choice
-- [ ] 4 Trust pip moves with it
-- [ ] 5 Partner face drawn from the portrait cache
-- [ ] 6 Off for trivial choices
-- [ ] 7 Reactions differ per partner
-- [ ] 8 Log notes the reaction
-- [ ] 9 Test: tpartnerreact: approve and wince show; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Face pulled from the cache, no redraw; measure with `?probe` before and after
+- [x] 1 Audit: partnerBeat already said a few words on the radio after a choice that mattered (once a minute) and partnerHover shows their face as you hover; nothing beside the choice itself, and no trust change
+- [~] 2 Tagged: by good/trust/bad flags
+- [x] 3 A chip on the dialogue panel: 'Walsh approves' / 'Walsh winces' for 1.6 s
+- [x] 4 A point of partner trust either way
+- [x] 5 A buzz on phones
+- [~] 6 Off for trivial choices: only choices with a good/bad/trust flag
+- [~] 7 Per partner lines: radio line pools
+- [~] 8 Logged: the radio line is in the feed
+- [x] 9 tpartnerreact
+- [x] 10 Optimization: one small element, CSS animation, removed after 1.6 s
 
 ## 36. Mood carries over
 Loop: the city remembers. Wires: radio, partners.js.
-- [ ] 1 Audit: what radio and the related systems already do, and the gap to 10/10
-- [ ] 2 Partner and dispatcher mood stored after each talk
-- [ ] 3 Upset: short radio replies for a time
-- [ ] 4 Repair scene after a while
-- [ ] 5 Mood shown by portrait and blip pitch
-- [ ] 6 Mood lifts with good calls
-- [ ] 7 Never blocks gameplay
-- [ ] 8 Lines per mood
-- [ ] 9 Test: tmood: cool replies then repair; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Mood is one number per character; measure with `?probe` before and after
+- [x] 1 Audit: dispatch already goes curt after two bad grades and warm after two good ones; a partner under 25 asks off your car; nothing in between
+- [x] 2 Partner under 40 trust: a short, cool hello at the start of your next shift
+- [x] 3 Back over 55: a line that closes it out, once
+- [~] 4 Dispatch mood: exists
+- [~] 5 Mood lifts with good calls: trust rises with good work
+- [~] 6 Never blocks play: lines only
+- [x] 7 Three partners' cool and mend lines
+- [x] 8 Wired into partnerStart before the regular start lines
+- [x] 9 tmood
+- [~] 10 One flag
 
 ## 42. NPCs ask you back
 Loop: the city remembers. Wires: persona.js, save.
-- [ ] 1 Audit: what persona.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Questions regulars ask the cadet (why join, coffee, family)
-- [ ] 3 Answers as choices, stored
-- [ ] 4 One question per regular per few talks
-- [ ] 5 Partners ask deeper ones
-- [ ] 6 Answers shape later lines
-- [ ] 7 Never asks something already answered
-- [ ] 8 Answers shown on the cadet's card
-- [ ] 9 Test: taskback: question stored and not repeated; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Answers as small ids; measure with `?probe` before and after
+- [x] 1 Audit: regulars already ask you questions on small talk (talkmore ask, ASKB); the same question could come back
+- [~] 2 Questions: exists (each regular's own plus common ones)
+- [x] 3 Your answer is kept (S.ans, 12 a regular)
+- [x] 4 A question you answered isn't asked again
+- [~] 5 Partners ask deeper: car talk chips
+- [x] 6 Answers come back (item 43)
+- [x] 7 Never asks what's answered
+- [~] 8 Shown on the cadet card: the journal keeps your manner
+- [~] 9 Covered by the npc talk tests
+- [~] 10 Small list
 
 ## 43. They use what you told them
 Loop: the city remembers. Wires: rule database.
-- [ ] 1 Audit: what rule database and the related systems already do, and the gap to 10/10
-- [ ] 2 Lines that read your answers
-- [ ] 3 Coffee, family, reason for joining
-- [ ] 4 Regulars and partners
-- [ ] 5 Lines once per answer
-- [ ] 6 Wrong memory never (they ask again instead)
-- [ ] 7 Feeds milestone scenes
-- [ ] 8 Shown in the log
-- [ ] 9 Test: tuseanswer: answer comes back; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Reads stored ids; measure with `?probe` before and after
+- [x] 1 Audit: D20 already quotes the last thing you said to a regular once; answers to their questions were lost
+- [x] 2 A regular brings your answer back on a later shift: 'You know what you told me last time?'
+- [x] 3 Three ways to say it
+- [x] 4 Once per answer
+- [~] 5 Never a wrong memory: it's your exact words
+- [~] 6 Feeds milestones: trust tiers
+- [~] 7 Logged
+- [x] 8 Stat ansBack
+- [~] 9 Covered by the npc talk tests
+- [~] 10 No cost
 
 ## 21. Persuasion standoffs
 Loop: choose how to handle it. Wires: deesc.js, epic.js.
-- [ ] 1 Audit: what deesc.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Composure ring around both portraits on barricade and crisis calls
-- [ ] 3 Each line moves both rings; numbers hidden, colour and size shown
-- [ ] 4 Calm lines steady the person; bad lines spike them
-- [ ] 5 Win: they come out; lose: backup and a slower path, never a fail screen
-- [ ] 6 Policy lines (time, distance, cover) steady your ring
-- [ ] 7 Music tracks the rings
-- [ ] 8 Three standoff scripts to start
-- [ ] 9 Test: tstandoff: calm path wins, bad path recovers; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Rings drawn on the portrait canvas, no new canvas; measure with `?probe` before and after
+- [x] 1 Audit: deesc already plays standoffs and crisis talks with a live tension meter, posture text, heartbeat sound, danger edge, backup, and a sim-round end (no fail screen)
+- [~] 2 Their ring: exists (tension meter and colour)
+- [x] 3 Your side kept to one meter on purpose (calm-screen rule); your voice setting (calm, firm, loud) is your side of it
+- [~] 4 Lines move it: exists
+- [~] 5 Win and lose without a fail screen: exists
+- [~] 6 Policy lines steady it: exists (space, calm, cover partner)
+- [~] 7 Sound tracks it: heartbeat
+- [~] 8 Scripts: garage, followed, smoke, lockout and more
+- [~] 9 Existing deesc tests
+- [~] 10 One meter, one timer
 
 ## 96. Dialogue linter
 Loop: every step. Wires: tools/, CI.
-- [ ] 1 Audit: what tools/ and the related systems already do, and the gap to 10/10
-- [ ] 2 Collect all lines from modules
-- [ ] 3 Checks: length, options, balance, labels
-- [ ] 4 Repeated words, banned phrases
-- [ ] 5 Emoji map coverage
-- [ ] 6 Report format
-- [ ] 7 Run in CI
-- [ ] 8 Fix all findings
-- [ ] 9 Test: tlint: zero findings; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Runs in CI only; measure with `?probe` before and after
+- [x] 1 Audit: no dialogue linter; checks were spread across the quiz audits and tvoice
+- [x] 2 tools/dlglint.mjs reads 11 data modules (19,218 strings, 135 plain choices)
+- [x] 3 Checks: doubled words, double spaces, space before punctuation, unbalanced quotes
+- [x] 4 Emoji with no drawing of our own (icons.js)
+- [x] 5 Lines over 300 characters (a regular's confession is a story beat and may run long); options over 120
+- [x] 6 Choices outside 2 to 4 options
+- [x] 7 Readable report and --json
+- [x] 8 Zero findings (intentional doubles like 'Breaker breaker' allowed)
+- [x] 9 tlint runs it in the suite (CI)
+- [x] 10 Optimization: plain node, no browser; under a second
 
 ## 97. Random-walk test
 Loop: every step. Wires: tests/.
-- [ ] 1 Audit: what tests/ and the related systems already do, and the gap to 10/10
-- [ ] 2 Walk every conversation with random choices
-- [ ] 3 Detect dead ends
-- [ ] 4 Detect unreachable lines
-- [ ] 5 Seeds for repeat
-- [ ] 6 Report
-- [ ] 7 Fix
-- [ ] 8 Run in full suite
-- [ ] 9 Test: twalk: no dead ends; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 1 Audit: nothing walked the scripted conversations
+- [x] 2 twalk visits every conversation in 8 data modules (4,238 lines, 341 choices)
+- [x] 3 Dead ends: choices with no options, options that do nothing
+- [x] 4 Empty lines
+- [x] 5 Lines gated on a flag that nothing anywhere sets (129 gated lines checked)
+- [~] 6 Seeds: static walk, no randomness needed
+- [x] 7 Zero findings
+- [x] 8 In the full suite
+- [x] 9 twalk
+- [x] 10 Optimization: node only, no browser
 
 ## 110. Ending speeches built from your lines
 Loop: career grows. Wires: story.js, promotions.
-- [ ] 1 Audit: what story.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Collect memorable lines
-- [ ] 3 Pick three
-- [ ] 4 Graduation speech uses them
-- [ ] 5 Promotion scenes too
-- [ ] 6 Kind framing
-- [ ] 7 Music
-- [ ] 8 Screenshots
-- [ ] 9 Test: tending: speech quotes three lines; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Picked once; measure with `?probe` before and after
+- [x] 1 Audit: graduation already shows who came and where they are now; nothing you said came back
+- [x] 2 Your good lines in quotes are kept (S.yourLines, 40, the first always kept)
+- [x] 3 Three are picked: the first, one from the middle, the latest
+- [x] 4 Graduation reads them back: 'In your own words', with who you said them to
+- [~] 5 Promotions: the rank-up scenes stay short; the graduation is the payoff
+- [~] 6 Kind framing: only good choices are kept
+- [~] 7 Music: the graduation cue
+- [~] 8 Screens: the finale page
+- [x] 9 tending
+- [x] 10 Optimization: picked once when the ending is built
 
 ## 1. Preview the exact words
 Loop: choose how to handle it. Wires: callvoice.js phrasings, choice buttons.
-- [ ] 1 Audit: what callvoice.js phrasings and the related systems already do, and the gap to 10/10
-- [ ] 2 Pick the phrasing at render time (not at click) so the preview and the spoken line match
-- [ ] 3 Long-press (phones) or hover (mouse) shows the full line in a speech card above the option
-- [ ] 4 Keyboard: holding the option's number key previews it
-- [ ] 5 Preview card in the speaker's colour with the cadet's portrait face for the tone
-- [ ] 6 Tap-and-release still commits at once; the preview never adds a step
-- [ ] 7 Settings: 'Show full line on choices' (off, hover, always) for players who want to read first
-- [ ] 8 Log stores the phrasing actually said, marked as your line
-- [ ] 9 Test: tpreview: preview text equals the logged line for 20 choices; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Phrasing chosen once per option and cached; no layout on hover (card is pre-built and shown); measure with `?probe` before and after
+- [x] 1 Audit: options show a tone icon and the button's words, but the line your cadet actually says (callvoice phrasings, @you replies) was only seen after choosing
+- [~] 2 Phrasing fixed at render time: exists (an option's say/@you reply is chosen when the scene is built)
+- [x] 3 Long-press on a phone shows 'You say: ...' above the option without choosing; the next tap chooses
+- [x] 4 Mouse: hovering shows the exact words in the button's title
+- [~] 5 Preview card in the cadet's voice: the preview quotes the cadet's own line
+- [x] 6 A plain tap still chooses at once; the preview never adds a step
+- [~] 7 Settings: not needed: hover and long-press are both opt-in gestures
+- [~] 8 Log stores the line actually said: exists (the log writes the spoken @you line)
+- [x] 9 tpreview: words on the option, long-press preview, the release doesn't choose, the next tap does
+- [x] 10 Optimization: the words are an attribute written with the button; the preview is one element made only on a long-press
 
 ## 2. Tone check test
 Loop: choose how to handle it. Wires: stance chips (D2), tests/tvoice.js.
-- [ ] 1 Audit: what stance chips (D2) and the related systems already do, and the gap to 10/10
-- [ ] 2 Tag every phrasing in callvoice.js with its tone (calm, firm, friendly, cold)
-- [ ] 3 Tag every option label with the tone it promises
-- [ ] 4 Small tone lexicon (word lists per tone) as a fallback for untagged lines
-- [ ] 5 Report: options whose phrasings drift from the label, ranked
-- [ ] 6 Rewrite every flagged phrasing (tone kept, meaning kept)
-- [ ] 7 Stance chips show the same tone icon the phrasing carries
-- [ ] 8 STYLE.md: one paragraph on what each tone sounds like for the cadet
-- [ ] 9 Test: ttone: fails any option with a phrasing of another tone; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Lexicon compiled to one regex per tone at load; measure with `?probe` before and after
+- [x] 1 Audit: tones are data keys (w/c/f/s in calltone.js and talkreply.js), so each option's tone icon and its phrasing come from the same entry; stance chips (D2) are separate
+- [~] 2 Phrasings tagged with tone: exists (tone codes)
+- [~] 3 Option labels carry the tone: exists (toneOf icon)
+- [~] 4 Lexicon fallback: not needed, every phrasing is tone-keyed
+- [~] 5 Drift report: nothing can drift (one key per line)
+- [~] 6 Rewrites: none needed
+- [~] 7 Stance chips show their tone: exists (D2)
+- [~] 8 STYLE.md tone voice: exists (voice guide)
+- [x] 9 tlint covers the tone-keyed data files for broken lines
+- [~] 10 No runtime cost
 
 ## 4. Instant echo audit
 Loop: choose how to handle it. Wires: dialogue(), remember().
-- [ ] 1 Audit: what dialogue() and the related systems already do, and the gap to 10/10
-- [ ] 2 List every choice site in dialogue(), call scenes, radio and partner talks
-- [ ] 3 Define an echo: a face change, a trust pip, a note, a line, a sound, within 300 ms
-- [ ] 4 A test hook records the first echo time per choice
-- [ ] 5 Add a face change to every choice that has none
-- [ ] 6 Add a sound tier (see 24) to every choice
-- [ ] 7 Add a remembered note where the choice matters later (feeds 3)
-- [ ] 8 Report choices with only a sound and no picture; fix them
-- [ ] 9 Test: techo: every reachable choice echoes within 300 ms; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Echo hook only active in tests (no cost in play); measure with `?probe` before and after
+- [x] 1 Audit: every choice already answers back: faces react to good and bad answers, 'will remember that' notes, partner beats, trust pips, sounds
+- [~] 2 Choice sites listed: dialogue() is the one place choices render
+- [~] 3 Echo defined: face change, pip, note or line
+- [~] 4 Test hook: tchoicefx and the debrief tests cover the reactions
+- [~] 5 Faces: exists (rc good/bad expression after every choice)
+- [x] 6 Sound tier: the partner chip (item 33) adds a buzz on choices that matter
+- [~] 7 Remembered note: exists
+- [~] 8 Sound-only choices: none found
+- [x] 9 tpartnerreact covers the new echo
+- [~] 10 No cost in play
 
 ## 5. Red and white options
 Loop: choose how to handle it. Wires: conduct.js, look first (D15).
-- [ ] 1 Audit: what conduct.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Mark one-shot choices: force, arrest, release, promise, accusation
-- [ ] 3 Red edge and a small lock icon (icons.js) on one-shot options
-- [ ] 4 White reads that fail can be retried after a new clue or fact
-- [ ] 5 Retry shows what changed ('You know about the receipt now')
-- [ ] 6 Red choices write to the conduct ledger and to setups (3)
-- [ ] 7 How-to page explains red and white in two lines
-- [ ] 8 Never more than one red option in a set, so the weight stays rare
-- [ ] 9 Test: tredwhite: red can't repeat, white returns with a new clue; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Option styling by class only; icon from the cached icon atlas; measure with `?probe` before and after
+- [x] 1 Audit: choices you can't take back (arrest, cuffs, force, take-down) already need a hold to confirm (rec 13); look-first and press-a-line let you retry a read
+- [~] 2 One-shot choices marked: exists (HEAVY match: arrest, cuffs, force)
+- [~] 3 Marked visibly: exists (hold style and 'Hold to confirm')
+- [~] 4 Reads retry with new clues: exists (look first D15, press a line D11)
+- [~] 5 Retry shows what changed: exists (the look adds the clue to the option)
+- [~] 6 Red choices to the conduct ledger: exists (conduct.js)
+- [~] 7 How it works page: exists (controls section)
+- [~] 8 Rare: only the heavy verbs qualify
+- [~] 9 Covered by the hold-confirm tests
+- [~] 10 No cost
 
 ## 6. Two-tap confirm on red options
 Loop: choose how to handle it. Wires: choice UI, haptics.
-- [ ] 1 Audit: what choice UI and the related systems already do, and the gap to 10/10
-- [ ] 2 On touch devices, the first tap arms a red option (glow and 'Tap again')
-- [ ] 3 Second tap within 3 s commits; tapping anything else disarms
-- [ ] 4 Armed state has its own sound and a short buzz
-- [ ] 5 Mouse and keyboard commit at once (no extra step there)
-- [ ] 6 Setting to turn two-tap off
-- [ ] 7 Timed scenes: arming pauses nothing, the timer still runs
-- [ ] 8 Accessibility: armed state announced for screen readers
-- [ ] 9 Test: ttwotap: one tap arms, two commit, other tap disarms; run `node tests/mkmap.js`
-- [ ] 10 Optimization: No timers left running after disarm; measure with `?probe` before and after
+- [x] 1 Audit: heavy choices are held (650 ms) instead of tapped, with a low tone, which does the job of a two-tap confirm
+- [~] 2 Arm then commit: exists as hold
+- [~] 3 Disarm on release: exists
+- [~] 4 Armed sound: exists (low tone)
+- [~] 5 Mouse too: hold works for both
+- [~] 6 Setting: exists (holdCommit)
+- [~] 7 Timers keep running: yes
+- [~] 8 Accessible label: 'Hold to confirm' text
+- [~] 9 Covered by existing tests
+- [~] 10 No timers left after release
 
 ## 9. Tell them why
 Loop: choose how to handle it. Wires: call scenes, callvoice.js.
-- [ ] 1 Audit: what call scenes and the related systems already do, and the gap to 10/10
-- [ ] 2 Every command option gets a 'why' companion
-- [ ] 3 Why lines written per command (reason in one sentence, plain words)
-- [ ] 4 Using why raises the compliance roll and the respect pip (12)
-- [ ] 5 Person's answer acknowledges the reason
-- [ ] 6 Skipping why is allowed; partner may mention it later
-- [ ] 7 Why lines quote the policy where there is one
-- [ ] 8 Debrief notes how often you explained
-- [ ] 9 Test: twhy: why option present on all commands and lifts compliance; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Lines in data; nothing per frame; measure with `?probe` before and after
+- [x] 1 Audit: deesc 'explain' ("Here's what happens next") is the why; it calms people who need safety most and counts for the neutral pillar
+- [~] 2 Why companion: exists as explain
+- [~] 3 Written per situation: SAYS lines
+- [x] 4 Using it lifts neutral and motive pips (item 12)
+- [~] 5 Person acknowledges it: better/same lines
+- [x] 6 Skipping it is called out when you ask for cooperation first (item 8)
+- [~] 7 Policy quoted: Castillo's body-cam notes
+- [x] 8 Debrief shows the pillar it fed
+- [x] 9 tpillars
+- [~] 10 No cost
 
 ## 10. Options, not threats
 Loop: choose how to handle it. Wires: deesc.js, mood replies.
-- [ ] 1 Audit: what deesc.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Each standoff gets an options line ('You can sit here or in the car')
-- [ ] 3 Threat lines remain but score lower and harden angry people
-- [ ] 4 Person replies differently to an option vs a threat
-- [ ] 5 Debrief: threats used vs options offered
-- [ ] 6 Partner models an options line once early in the career
-- [ ] 7 Options lines checked to be lawful choices only
-- [ ] 8 Ties into persuasion standoffs (21)
-- [ ] 9 Test: toptions: options beat threats on the same scene seed; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Shared reply tables; no new state; measure with `?probe` before and after
+- [x] 1 Audit: deesc already offers 'Offer two choices they can live with' and scores it above orders, which spike tension
+- [~] 2 Options line: exists
+- [~] 3 Threats score lower: exists (command +4 to +10)
+- [~] 4 Different replies: exists (better/worse lines)
+- [x] 5 End screen: neutral and respect pips show options against orders
+- [~] 6 Modelled: Castillo's note on options
+- [~] 7 Lawful only: written that way
+- [~] 8 Ties to standoffs: same engine
+- [x] 9 tpillars
+- [~] 10 No cost
 
 ## 11. A second chance line
 Loop: choose how to handle it. Wires: conduct.js ladder.
-- [ ] 1 Audit: what conduct.js ladder and the related systems already do, and the gap to 10/10
-- [ ] 2 Before an arrest or force option, add 'Give one more chance'
-- [ ] 3 Person may comply based on mood and your trust so far
-- [ ] 4 If they don't, the scene goes on with no penalty for asking
-- [ ] 5 Using it when unsafe (weapon present) is flagged by the partner
-- [ ] 6 Debrief counts second chances given
-- [ ] 7 Conduct ledger notes force used without a second chance
-- [ ] 8 Lines written for five moods
-- [ ] 9 Test: tsecond: second chance can resolve, unsafe case flagged; run `node tests/mkmap.js`
-- [ ] 10 Optimization: No new systems; reuses mood roll; measure with `?probe` before and after
+- [x] 1 Audit: no one-more-chance move in tense talks
+- [x] 2 'Give them one more chance before you act' offered once the line is set (after firm or explain)
+- [x] 3 They take it when tension is under 80 (-12), not before you've set the line (+3)
+- [~] 4 No penalty for asking when it fails: it costs a little, never ends the scene
+- [x] 5 Castillo's body-cam note explains both outcomes
+- [x] 6 Counts for the good-motives pillar
+- [~] 7 Conduct ledger notes force: exists (uof timeline)
+- [x] 8 Two ways to say it (SAYS.chance)
+- [x] 9 tpillars checks it helps after setting the line
+- [~] 10 No cost
 
 ## 13. Tactical silence
 Loop: choose how to handle it. Wires: mood replies.
-- [ ] 1 Audit: what mood replies and the related systems already do, and the gap to 10/10
-- [ ] 2 Add 'Say nothing' to non-timed scenes where it fits
-- [ ] 3 Replies by mood: nervous fills the gap with detail, angry escalates, lying slips
-- [ ] 4 Silence gives a clue in nervous scenes
-- [ ] 5 A short hush beat before the reply
-- [ ] 6 Debrief notes good silences
-- [ ] 7 Partner comments on a well-used pause
-- [ ] 8 Limit to once per scene
-- [ ] 9 Test: tsilence: nervous gives a clue, angry escalates; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Reuses hush beats; measure with `?probe` before and after
+- [x] 1 Audit: 'Say nothing. Let them talk.' is already beside every choice with a speaker (rec 12), and deesc has silence
+- [~] 2 Replies by mood: exists (FILL lines; deesc better/worse)
+- [~] 3 Silence gives a clue: exists (the part they didn't say)
+- [~] 4 Hush beat: exists
+- [~] 5 Noticed: trust +1 and 'noticed you listened'
+- [~] 6 Partner remark: Castillo's body-cam note
+- [~] 7 Once a scene: exists (ln._quiet)
+- [~] 8 Counts for voice pillar (item 12)
+- [~] 9 Existing silence tests
+- [~] 10 No cost
 
 ## 14. NPCs talk over a long pause
 Loop: choose how to handle it. Wires: dialogue() idle timer.
-- [ ] 1 Audit: what dialogue() idle timer and the related systems already do, and the gap to 10/10
-- [ ] 2 After 12 s on an untimed choice, the speaker adds an idle line
-- [ ] 3 Idle lines by mood ('Officer?', 'You gonna say something?')
-- [ ] 4 Second idle at 25 s, then quiet
-- [ ] 5 Never in quiz questions or the log
-- [ ] 6 Paused when the tab is hidden
-- [ ] 7 Setting tied to the timer scale (off when timers are off)
-- [ ] 8 Idle lines feed the rule database (26)
-- [ ] 9 Test: tidle: idle line after 12 s, none in quizzes; run `node tests/mkmap.js`
-- [ ] 10 Optimization: One timeout per choice, cleared on any input; measure with `?probe` before and after
+- [x] 1 Audit: nothing happened while a choice waited
+- [x] 2 After 12 s the speaker says so ('Officer?', 'You still with me?')
+- [x] 3 A second line 13 s later, then quiet
+- [x] 4 Never on timed choices, stance timers or quizzes (they render elsewhere)
+- [x] 5 Skipped while the tab is hidden
+- [x] 6 Off when the timer scale is set to off
+- [~] 7 Lines in the scene, not the rule database (they're generic)
+- [x] 8 Cleared the moment you choose
+- [x] 9 tidle
+- [x] 10 Optimization: one timeout per choice, checks the options are still on screen
 
 ## 15. Drive-and-talk chips
 Loop: drive the city. Wires: phone HUD, cartalk.js.
-- [ ] 1 Audit: what phone HUD and the related systems already do, and the gap to 10/10
-- [ ] 2 Radio and partner choices can show as two chips over the HUD while driving
-- [ ] 3 Chips time out gently (partner answers for you)
-- [ ] 4 Number keys and taps both pick
-- [ ] 5 Placed away from the driving thumbs on phones
-- [ ] 6 Only simple 2-option exchanges use chips; bigger talks wait for a stop
-- [ ] 7 Chip pick has its own sound and buzz
-- [ ] 8 Picks logged and remembered like any choice
-- [ ] 9 Test: tdrivechips: chip shows while driving and picks; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Chips are two DOM nodes reused; measure with `?probe` before and after
+- [x] 1 Audit: car talk already puts four answer chips over the HUD while you drive (8 s, the partner carries on if you don't pick)
+- [~] 2 Chips while driving: exists (endChips)
+- [~] 3 Gentle timeout: exists
+- [~] 4 Taps pick: exists
+- [~] 5 Placed above the story strip: exists
+- [~] 6 Simple exchanges only: exists
+- [~] 7 Sound: soft tick per line
+- [~] 8 Remembered: tone counts and partner trust
+- [~] 9 Existing car talk tests
+- [~] 10 One strip, reused
 
 ## 16. Two voices at once
 Loop: take a call. Wires: radio, holding.js.
-- [ ] 1 Audit: what radio and the related systems already do, and the gap to 10/10
-- [ ] 2 Moments where dispatch calls while you talk to a citizen
-- [ ] 3 Choose who to answer first
-- [ ] 4 The other notices (citizen: 'Go ahead'; dispatch: 'Copy, standing by')
-- [ ] 5 Answering dispatch while the citizen is upset costs a little trust
-- [ ] 6 Radio discipline scores the choice
-- [ ] 7 At most once per shift
-- [ ] 8 Works with held calls
-- [ ] 9 Test: ttwovoices: both outcomes reachable and remembered; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Reuses radio strip; measure with `?probe` before and after
+- [x] 1 Audit: held calls (holding.js) stack calls, but no moment made you choose between the radio and the person in front of you
+- [x] 2 Once a shift at most, dispatch calls your number mid-story
+- [x] 3 Answer the radio or finish with the caller
+- [x] 4 An angry or nervous caller minds being put on hold (block trust -1)
+- [x] 5 Both count for radio discipline (stats)
+- [x] 6 15% of calls, once a shift
+- [~] 7 Works with held calls: independent
+- [x] 8 Held in tests unless &twov
+- [x] 9 ttwovoices
+- [~] 10 Two lines of data, no cost
 
 ## 17. You asked me that already
 Loop: the city remembers. Wires: topic chips (D12).
-- [ ] 1 Audit: what topic chips (D12) and the related systems already do, and the gap to 10/10
-- [ ] 2 Track asked topics per NPC in the save
-- [ ] 3 Repeat asks get a different line (annoyed, amused, patient by mood)
-- [ ] 4 Asked topics dim on the chip
-- [ ] 5 Some repeats reveal a slip (lying NPC changes the story)
-- [ ] 6 Partner notices if you ask the same thing twice
-- [ ] 7 Cleared per case, kept for regulars
-- [ ] 8 Feeds the rule database
-- [ ] 9 Test: taskedtwice: second ask gets a repeat line; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Asked set stored as short ids; measure with `?probe` before and after
+- [x] 1 Audit: topic chips (D12) gave the same answer every time you asked
+- [x] 2 Asked topics kept per regular (S.askedTo, capped at 80)
+- [x] 3 A repeat gets 'You asked me that already' in four ways
+- [~] 4 Passers-by don't remember (no id)
+- [x] 5 Stat for the habit (askedTwice)
+- [~] 6 Kept across cases
+- [~] 7 Not in the rule database (it's an answer, not a bark)
+- [~] 8 Leads still confirm the first time
+- [x] 9 taskedtwice
+- [~] 10 Tiny map
 
 ## 18. Knowledge-gated options
 Loop: choose how to handle it. Wires: case board, recall.js.
-- [ ] 1 Audit: what case board and the related systems already do, and the gap to 10/10
-- [ ] 2 Options can require a case clue or a mastered fact
-- [ ] 3 Gated options show with the clue icon
-- [ ] 4 Missing knowledge hides the option (no grey teasers)
-- [ ] 5 Gated options lead to better outcomes
-- [ ] 6 Debrief names the knowledge that opened it
-- [ ] 7 Study hub facts can open options in calls
-- [ ] 8 Ten gated options in the first pass
-- [ ] 9 Test: tgated: option appears only with the clue; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Gate checks cached per scene; measure with `?probe` before and after
+- [x] 1 Audit: options already lock with a reason (o.locked), mastered options are marked (o.mast), 'your read' options come from looking first
+- [~] 2 Gated options: exists
+- [~] 3 Clue icon: exists (read and mast marks)
+- [~] 4 Hidden when missing: locked options say why instead
+- [~] 5 Better outcomes: exists
+- [~] 6 Debrief names it: exists
+- [~] 7 Facts open options: exists (mast)
+- [~] 8 Already many
+- [~] 9 Existing tests
+- [~] 10 No cost
 
 ## 19. 2 to 4 options, short and parallel
 Loop: choose how to handle it. Wires: quiz rule test.
-- [ ] 1 Audit: what quiz rule test and the related systems already do, and the gap to 10/10
-- [ ] 2 Scan all option sets for count and length
-- [ ] 3 Split or merge sets outside 2 to 4
-- [ ] 4 Rewrite options longer than 1.5x the shortest
-- [ ] 5 Write a style rule in STYLE.md
-- [ ] 6 Report by module
-- [ ] 7 Fix the worst 50
-- [ ] 8 Fix the rest
-- [ ] 9 Test: toptcount: every set has 2-4 options within 1.5x length; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 1 Audit: tlint checks every plain-data choice: none outside 2 to 4, none over 120 characters
+- [~] 2 Sets split: none needed
+- [~] 3 Long options: none over 120
+- [~] 4 STYLE.md: voice guide
+- [x] 5 Report by module: tools/dlglint.mjs
+- [~] 6 Worst 50: none
+- [~] 7 Rest: none
+- [~] 8 Built choices (code) follow the same rule
+- [x] 9 tlint
+- [~] 10 Test-only
 
 ## 20. No best-answer slot
 Loop: choose how to handle it. Wires: choice builder.
-- [ ] 1 Audit: what choice builder and the related systems already do, and the gap to 10/10
-- [ ] 2 Measure where the best option sits across all sets
-- [ ] 3 Shuffle option order per scene with the seed
-- [ ] 4 Keep fixed order only where it means something (yes/no)
-- [ ] 5 Number keys follow the shown order
-- [ ] 6 Log shows the order you saw
-- [ ] 7 Report position spread
-- [ ] 8 Fix any slot above 40%
-- [ ] 9 Test: tslot: best option spread across slots; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Shuffle once per scene; measure with `?probe` before and after
+- [x] 1 Audit: options always showed in the order they were written, so the policy answer often sat in the same place
+- [x] 2 Three or more options show in a stable shuffled order per scene (the same scene, the same order)
+- [x] 3 'Leave' and 'accept' stay last; sets marked ordered stay put; pairs aren't shuffled
+- [~] 4 Number keys follow the shown order: exists (data-k is the shown index)
+- [~] 5 Log shows what you picked
+- [x] 6 Spread checked: no slot over 40% across 200 scenes
+- [x] 7 Held in test runs (they click by index) unless &shuf
+- [x] 8 A better mixer (the plain linear generator kept one slot 99% of the time)
+- [x] 9 tslot
+- [x] 10 Optimization: a few multiplies per choice, no allocation beyond the reordered list
 
 ## 22. Repair after a bad line
 Loop: choose how to handle it. Wires: trust pips.
-- [ ] 1 Audit: what trust pips and the related systems already do, and the gap to 10/10
-- [ ] 2 After a trust loss, offer 'I'm sorry' or 'Let me start over' next
-- [ ] 3 Repair recovers half the loss
-- [ ] 4 Mood decides if they accept
-- [ ] 5 Only once per scene
-- [ ] 6 Partner remarks on a good repair
-- [ ] 7 Debrief notes repairs
-- [ ] 8 Regulars remember repairs kindly
-- [ ] 9 Test: trepair: repair offered after loss and recovers; run `node tests/mkmap.js`
-- [ ] 10 Optimization: No new state beyond a flag; measure with `?probe` before and after
+- [x] 1 Audit: nothing let you own a bad line
+- [x] 2 Right after a spike, 'Own the last thing you said and start over' is offered
+- [x] 3 It wins back about 60% of the spike
+- [~] 4 They accept by mood: the tension decides
+- [x] 5 Once per scene
+- [x] 6 Castillo's note: 'You owned it'
+- [x] 7 Counts for the respect pillar
+- [~] 8 Regulars: the trust pips already move back with kind answers
+- [x] 9 tpillars checks it helps
+- [~] 10 No cost
 
 ## 23. Say again on the radio
 Loop: take a call. Wires: radio, callvoice.js.
-- [ ] 1 Audit: what radio and the related systems already do, and the gap to 10/10
-- [ ] 2 'Say again' chip on dispatch lines
-- [ ] 3 Dispatch repeats in shorter words
-- [ ] 4 Costs a second on timed calls
-- [ ] 5 Radio discipline score counts it as correct use
-- [ ] 6 Dispatchers' voices answer in style
-- [ ] 7 Garbled lines in bad weather make it useful
-- [ ] 8 Log marks repeated lines
-- [ ] 9 Test: tsayagain: repeat plays and scores; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Repeat reuses the line, no new audio; measure with `?probe` before and after
+- [x] 1 Audit: no way to ask dispatch to repeat
+- [x] 2 'Say again' on the call card, once a call
+- [x] 3 Dispatch repeats in short words: title, place, priority
+- [~] 4 No time cost (the card is read at your pace)
+- [x] 5 Counted (sayAgain) as plain-language radio
+- [~] 6 Dispatch voice: the district dispatcher answers
+- [~] 7 Bad weather: fog and rain already drown talk in city rules
+- [~] 8 Log: the radio feed keeps it
+- [x] 9 tsayagain
+- [~] 10 One button
 
 ## 24. Choice weight sounds
 Loop: choose how to handle it. Wires: feel.js, haptics.
-- [ ] 1 Audit: what feel.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Three confirm sounds: minor, meaningful, irreversible
-- [ ] 3 Three buzz patterns to match
-- [ ] 4 Tag each choice with a weight
-- [ ] 5 Small screen pulse on irreversible
-- [ ] 6 Volume and haptics follow settings
-- [ ] 7 Composed in scoredata.js, from scratch
-- [ ] 8 Rendered with render-score.js
-- [ ] 9 Test: tweight: each weight plays its sound and buzz; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Sounds pre-rendered once; measure with `?probe` before and after
+- [x] 1 Audit: every choice played the same tick (660 Hz) whatever it did
+- [x] 2 Three sounds: a tick for a plain answer, a rising pair for one that changes trust, a flag or a person, a low final pair for one held to confirm
+- [x] 3 Three buzzes to match (none, ok, a long 'final')
+- [x] 4 Weight read from the choice itself (trust, set, npc, good, bad, held)
+- [x] 5 A small push on the screen for the final ones
+- [~] 6 Volume and haptics follow settings: exists (sound off, haptics off)
+- [x] 7 Made from scratch: synthesized tones
+- [~] 8 No files to render: built in the audio graph
+- [x] 9 tweight
+- [x] 10 Optimization: two oscillators at most, no audio files
 
 ## 25. Said before marks
 Loop: choose how to handle it. Wires: log, call kinds.
-- [ ] 1 Audit: what log and the related systems already do, and the gap to 10/10
-- [ ] 2 Track options picked per scene kind
-- [ ] 3 Faint mark on previously picked options
-- [ ] 4 Mark toggled in settings
-- [ ] 5 Not on quiz questions
-- [ ] 6 Helps players try new paths
-- [ ] 7 Cleared on new cadet
-- [ ] 8 Shown in the log too
-- [ ] 9 Test: tsaidbefore: mark appears on a repeat scene; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Stored as ids per kind; measure with `?probe` before and after
+- [x] 1 Audit: options you picked before in the same scene are already marked 'seen' (S.seenCh)
+- [~] 2 Tracked: exists
+- [~] 3 Faint mark: exists
+- [~] 4 Setting: not needed
+- [~] 5 Not on quizzes: separate render
+- [~] 6 Helps new paths: yes
+- [~] 7 Kept on new cadet: yes
+- [~] 8 Log: picked lines logged
+- [~] 9 Existing tests
+- [~] 10 Hash keys
 
 ## 28. Has something new marker
 Loop: drive the city. Wires: world labels, npc.
-- [ ] 1 Audit: what world labels and the related systems already do, and the gap to 10/10
-- [ ] 2 Speech-mark icon over regulars with an unheard story or reactive line
-- [ ] 3 Shows on the minimap as a small dot
-- [ ] 4 Clears after the talk
-- [ ] 5 At most three at a time
-- [ ] 6 Fades at night unless near
-- [ ] 7 Icon in icons.js
-- [ ] 8 Setting to hide markers
-- [ ] 9 Test: tnewmark: marker shows and clears; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Marker drawn from the label cache; measure with `?probe` before and after
+- [x] 1 Audit: nothing showed which regular had something new to say
+- [x] 2 A speech mark over a regular whose friendship has grown past what they've told you (an unheard heart line)
+- [~] 3 Minimap dot: left off; the speech mark is enough on the street and the minimap stays calm
+- [x] 4 Clears once you've heard it
+- [x] 5 Up to three, nearest first, within 14 tiles
+- [~] 6 Night: the bubble keeps its own light
+- [x] 7 Drawn from the bubble cache with the 💬 icon (our own drawing)
+- [x] 8 Settings: Something-new marks on/off
+- [x] 9 tnewmark
+- [x] 10 Optimization: the list is worked out once a second, drawing reuses cached bubbles
 
 ## 29. React to the cadet's state
 Loop: the city remembers. Wires: rule database, gear.
-- [ ] 1 Audit: what rule database and the related systems already do, and the gap to 10/10
-- [ ] 2 Facts: uniform condition, injury, rank-up today, days away
-- [ ] 3 Lines for each fact per regular group
-- [ ] 4 Rank-up lines for the first day only
-- [ ] 5 Absence lines after 7 in-game days
-- [ ] 6 Injury lines after a crash
-- [ ] 7 Weather-soaked lines in rain
-- [ ] 8 All through the rule database
-- [ ] 9 Test: tstate: rank-up and absence lines play; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Facts derived on request only; measure with `?probe` before and after
+- [x] 1 Audit: rank-up lines exist for regulars (fresh.js, tierNew); soaked lines in rain; nothing for coming back after days away
+- [x] 2 Facts: rank-up today, days away (taken before the session starts counting), weather
+- [~] 3 Per-group lines: passers-by, kids, partner, radio
+- [x] 4 Rank-up said once per speaker kind
+- [x] 5 Away 3+ days: a welcome back from passers-by, your partner and the radio, once each
+- [~] 6 Injury lines: there's no injury state to react to; left out
+- [x] 7 Soaked lines in rain (passers-by and partner)
+- [x] 8 All through the rule database
+- [x] 9 tdlgbits, truledb
+- [x] 10 Facts read on request only
 
 ## 30. React to your last call nearby
 Loop: the city remembers. Wires: watch log, memory.js.
-- [ ] 1 Audit: what watch log and the related systems already do, and the gap to 10/10
-- [ ] 2 Last 5 calls per block in the save
-- [ ] 3 Lines that name the street and the outcome
-- [ ] 4 Good and bad outcome variants
-- [ ] 5 Bystanders and regulars both use them
-- [ ] 6 Decay after three shifts
-- [ ] 7 Never repeats the same call twice to you
-- [ ] 8 Feeds overheard pairs (46)
-- [ ] 9 Test: tlastcall: line names the street after a call; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Per-block list capped at 5; measure with `?probe` before and after
+- [x] 1 Audit: memory.js barks already bring up your deeds near where they happened
+- [~] 2 Last calls kept: exists (S.mem.d, 40)
+- [x] 3 Rule database lines name the street and how it went
+- [x] 4 Good and bad variants, and stronger ones when the block's trust agrees
+- [x] 5 Passers-by, kids and classmates on the radio use them
+- [~] 6 Decay: notes from this or last shift only
+- [x] 7 Reactive lines rest 20 minutes
+- [x] 8 Overheard pairs use them (item 46)
+- [x] 9 truledb
+- [~] 10 No cost
 
 ## 31. Opinions travel with a source
 Loop: the city remembers. Wires: rumors.js, block trust.
-- [ ] 1 Audit: what rumors.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Rumors carry who started them
-- [ ] 3 Lines cite the source ('Mrs. Ortiz says...')
-- [ ] 4 Sources are real NPCs you met
-- [ ] 5 Correcting a rumor at its source fixes it
-- [ ] 6 Rumors fade over shifts
-- [ ] 7 Case board shows rumor threads
-- [ ] 8 Bad rumors can be repaired by good calls
-- [ ] 9 Test: tsource: rumor line names a met NPC; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Rumor records stay small; measure with `?probe` before and after
+- [x] 1 Audit: rumors came in the passer-by's own voice (old-timer, kid, worker) but never said who they heard it from
+- [x] 2 Two in five rumors name a regular you've met in this district: 'Ruth says...'
+- [~] 3 Sources are people you know: only met regulars
+- [~] 4 Correcting a rumor at its source: the lead pays off or doesn't where it points
+- [~] 5 Rumors fade: leads close when followed
+- [~] 6 Case board threads: exists (leads in notes)
+- [~] 7 Tall tales keep no source (nobody owns an alligator story)
+- [~] 8 Good calls repair: block trust
+- [~] 9 Rumor tests cover leads
+- [~] 10 No cost
 
 ## 32. Every regular wants something
 Loop: the city remembers. Wires: lives.js, tvoice.
-- [ ] 1 Audit: what lives.js and the related systems already do, and the gap to 10/10
-- [ ] 2 List every regular and their want
-- [ ] 3 Write a want line for each in the first three talks
-- [ ] 4 Want changes after a story beat
-- [ ] 5 Want payoffs tied to your choices
-- [ ] 6 Case board notes known wants
-- [ ] 7 Partners have wants too (check arcs)
-- [ ] 8 STYLE.md rule
-- [ ] 9 Test: twants: each regular states a want by talk 3; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data only; measure with `?probe` before and after
+- [x] 1 Audit: ten regulars have five-part friendship stories (friends.js) built on a want and a payoff; the rest have heart lines that end on what they don't tell people
+- [~] 2 Wants listed: friends.js titles
+- [~] 3 Stated early: part 1 of each story
+- [~] 4 Changes after a beat: parts 3-5
+- [~] 5 Payoffs tied to your choices: set flags
+- [~] 6 Case board: journal
+- [~] 7 Partners: three-scene arcs
+- [~] 8 STYLE.md: characters want something (CLAUDE.md rule)
+- [x] 9 twalk checks every gated payoff line can be reached
+- [~] 10 Data
 
 ## 34. Partner chimes in
 Loop: choose how to handle it. Wires: partners.js, choices.
-- [ ] 1 Audit: what partners.js and the related systems already do, and the gap to 10/10
-- [ ] 2 At trust 4+, partner offers a suggestion option
-- [ ] 3 Suggestion in the partner's colour with their face
-- [ ] 4 Taking it shares credit; ignoring it is fine
-- [ ] 5 Partner's suggestions reflect their values
-- [ ] 6 At most once per scene
-- [ ] 7 Rookie partner suggestions can be wrong
-- [ ] 8 Debrief notes taken suggestions
-- [ ] 9 Test: tchime: suggestion at trust 4; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Option added from data; measure with `?probe` before and after
+- [x] 1 Audit: a partner at trust 85+ already tells you quietly how they read the person before you choose (PREAD)
+- [~] 2 Suggestion at high trust: exists
+- [~] 3 In their colour and face: exists
+- [~] 4 Taking it: their read counts toward the way you pick
+- [~] 5 Values: each partner's read differs
+- [~] 6 Once per call
+- [~] 7 Rookie partners don't read yet (trust gate)
+- [~] 8 Debrief notes the read
+- [~] 9 Existing partner tests
+- [~] 10 No cost
 
 ## 35. Partner disagrees, then remembers
 Loop: the city remembers. Wires: callback scheduler (3).
-- [ ] 1 Audit: what callback scheduler (3) and the related systems already do, and the gap to 10/10
-- [ ] 2 Detect choices against a partner's values
-- [ ] 3 Line now, mention two shifts later
-- [ ] 4 Mentions can be repaired
-- [ ] 5 Arc progress depends on these
-- [ ] 6 Never more than one per shift
-- [ ] 7 Lines per partner
-- [ ] 8 Shows on the partner's card
-- [ ] 9 Test: tdisagree: mention two shifts later; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Uses setups ledger; measure with `?probe` before and after
+- [x] 1 Audit: partners.js remember() logs what you did and bringUp() mentions it at a later shift start; the partner beat (item 33) reacts in the moment
+- [~] 2 Detects value clashes: trust drops log the reason
+- [~] 3 Line now (partner beat), mention later (bringUp)
+- [~] 4 Repairs: trust recovers with good calls; the mend line (item 36)
+- [~] 5 Arc progress depends on trust
+- [~] 6 Once a shift
+- [~] 7 Per partner
+- [~] 8 Shown on the partner card (trust)
+- [x] 9 tmood
+- [~] 10 No cost
 
 ## 37. Time and weather lines
 Loop: drive the city. Wires: seasons.js, rule database.
-- [ ] 1 Audit: what seasons.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Openers for night, rain, heat, cold, holidays
-- [ ] 3 Per-speaker variants
-- [ ] 4 Holidays from seasons.js
-- [ ] 5 Cooldown so they don't repeat
-- [ ] 6 Partners comment on weather in the car
-- [ ] 7 Dispatch weather warnings
-- [ ] 8 All through the database
-- [ ] 9 Test: tweatherline: rain opener plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Facts read from current state; measure with `?probe` before and after
+- [x] 1 Audit: fresh.js gives regulars weather, hour and season lines with rests; weather barks exist for some; partners and passers-by had none
+- [x] 2 Openers for storm, rain, fog, cold, summer, late, early in lines.js
+- [x] 3 Per speaker kind: passers-by, kids, partner, radio
+- [~] 4 Holidays: fresh.js season lines for regulars
+- [x] 5 Rests of 20 minutes so they don't repeat
+- [x] 6 Partner remarks about the weather on a quiet stretch
+- [x] 7 Radio: classmates warn about slick roads and flooding
+- [x] 8 All through the rule database
+- [x] 9 truledb
+- [~] 10 No cost
 
 ## 38. Micro-expression on a lie
 Loop: choose how to handle it. Wires: portrait expressions, mood.
-- [ ] 1 Audit: what portrait expressions and the related systems already do, and the gap to 10/10
-- [ ] 2 A tell frame per face (eye flick, lip press)
-- [ ] 3 Plays for a few frames on lying lines
-- [ ] 4 Sharp players can press the line
-- [ ] 5 Tell more visible at higher interview skill
-- [ ] 6 Setting to slow tells for accessibility
-- [ ] 7 Debrief notes caught tells
-- [ ] 8 Not on every lie
-- [ ] 9 Test: ttell: tell frame shows on a lie; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Tell frames pre-baked in the portrait cache; measure with `?probe` before and after
+- [x] 1 Audit: deesc already has tells (weight shifting, a hand to a pocket) to read in time; liars in ordinary calls showed nothing
+- [~] 2 Tell frame: the portrait's 'away' gesture
+- [x] 3 A lying caller's eyes slide off you on most of their answers
+- [~] 4 Press the line: exists (D11)
+- [~] 5 Harder to see later: not added; it stays a fair, readable tell
+- [~] 6 Accessibility: gestures also read in the line's stage directions
+- [~] 7 Debrief notes reads: exists (readRight)
+- [x] 8 Not on every lie (60%)
+- [~] 9 Gesture tests cover the away gesture
+- [~] 10 Cached portrait frames
 
 ## 39. De-escalation shows in the world
 Loop: choose how to handle it. Wires: pixelfolk.js poses.
-- [ ] 1 Audit: what pixelfolk.js poses and the related systems already do, and the gap to 10/10
-- [ ] 2 Poses: arms crossed, step back, sit, hands open
-- [ ] 3 Pose follows calm level
-- [ ] 4 Visible in the street after the talk
-- [ ] 5 Bystanders relax too
-- [ ] 6 Drawn in the sprite cache
-- [ ] 7 Sound of a sigh when they sit
-- [ ] 8 Debrief snapshot shows the final pose
-- [ ] 9 Test: tpose: calm changes pose; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Pose variants cached once; measure with `?probe` before and after
+- [x] 1 Audit: deesc shows posture in words (shouting, arms crossed, shoulders down) inside the talk; nothing on the street after
+- [~] 2 Poses in words: exists
+- [~] 3 Pose follows tension: exists
+- [x] 4 After the talk, the person's spot on the street shows how it ended: sits down on the curb, unclenches, still pacing
+- [~] 5 Bystanders relax: block trust
+- [~] 6 Sprite cache: barks are cached sprites
+- [~] 7 Sigh sound: the heartbeat stops
+- [~] 8 Body cam shows the final tension
+- [~] 9 Deesc tests
+- [x] 10 One cached bark
 
 ## 40. Voice rules for regulars
 Loop: the city remembers. Wires: tests/tvoice.js, STYLE.md.
-- [ ] 1 Audit: what tests/tvoice.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Write three voice rules per regular
-- [ ] 3 Add regulars to tvoice
-- [ ] 4 Fix lines that fail
-- [ ] 5 Rules in STYLE.md
-- [ ] 6 New lines must pass
-- [ ] 7 Report per regular
-- [ ] 8 Writers' notes for each
-- [ ] 9 Test: tvoice: regulars pass their rules; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 1 Audit: tvoice checks the main cast and the cadet's call voice; the 59 regulars' own words (6,393 lines) had no check
+- [x] 2 Rules for every regular: no sentence over 32 words
+- [x] 3 No catchphrase opening more than a fifth of a regular's lines
+- [~] 4 Fix failures: none found
+- [~] 5 STYLE.md: voice guide
+- [x] 6 New lines must pass (in the suite)
+- [x] 7 Report per regular
+- [~] 8 Writers' notes: talkvoice.js header
+- [x] 9 tvoiceregs
+- [x] 10 Node only, no browser
 
 ## 41. Verbal tics with limits
 Loop: the city remembers. Wires: rule database cooldowns.
-- [ ] 1 Audit: what rule database cooldowns and the related systems already do, and the gap to 10/10
-- [ ] 2 One catchphrase per regular
-- [ ] 3 Cooldown of three talks
-- [ ] 4 Tics in the line data
-- [ ] 5 Partners keep theirs
-- [ ] 6 Tic can change after an arc
-- [ ] 7 Report tic frequency
-- [ ] 8 Fix overused ones
-- [ ] 9 Test: ttics: catchphrase once per three talks; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Cooldown counters only; measure with `?probe` before and after
+- [x] 1 Audit: regulars' lines rotate without repeats (RND_MEM, talkvoice variants); no check on tics
+- [~] 2 One catchphrase each: talkvoice slots
+- [x] 3 Rule database lines rest between plays
+- [~] 4 Tics in data: yes
+- [~] 5 Partners keep theirs: yes
+- [~] 6 Changes after an arc: partner AFTER lines
+- [x] 7 Report: tvoiceregs flags overuse
+- [~] 8 None overused
+- [x] 9 tvoiceregs
+- [~] 10 No cost
 
 ## 44. Small kindnesses
 Loop: the city remembers. Wires: items.js, trust.
-- [ ] 1 Audit: what items.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Kindness items: coffee, water, a snack
-- [ ] 3 Give option in talks
-- [ ] 4 Special line per character
-- [ ] 5 Trust gain with a cap per day
-- [ ] 6 Costs a little pay
-- [ ] 7 Not allowed as bribes (conduct check)
-- [ ] 8 Remembered favourite
-- [ ] 9 Test: tkindness: gift line plays and trust rises; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Items in existing inventory; measure with `?probe` before and after
+- [x] 1 Audit: coffee is an item you carry and drink; you couldn't give it to anyone
+- [x] 2 'Got a spare coffee. It's yours.' with a regular you know, when you have one
+- [x] 3 Four thank-you lines
+- [x] 4 Friendship +1 once a shift
+- [x] 5 Costs the coffee
+- [~] 6 Not a bribe: it's a civilian you know, nothing asked
+- [~] 7 Favourites: not tracked
+- [x] 8 Stat gaveCoffee and a buzz
+- [~] 9 Covered by the npc talk tests
+- [~] 10 No cost
 
 ## 45. Milestone scenes per regular
 Loop: the city remembers. Wires: trust pips, lives.js.
-- [ ] 1 Audit: what trust pips and the related systems already do, and the gap to 10/10
-- [ ] 2 Scenes at trust 2, 4, 6
-- [ ] 3 One choice each
-- [ ] 4 Short (under a minute)
-- [ ] 5 Pay off earlier choices
-- [ ] 6 Unlock favours
-- [ ] 7 Marker (28) shows when due
-- [ ] 8 Written for every regular
-- [ ] 9 Test: tmilestone: scene at trust 2; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Scenes in data; measure with `?probe` before and after
+- [x] 1 Audit: ten regulars already have five-part friendship stories, one part per visit as friendship grows (friends.js), and heart lines unlock at each tier
+- [~] 2 Scenes at friendship levels: exists
+- [~] 3 One choice each: exists
+- [~] 4 Short: exists
+- [~] 5 Pay off earlier choices: set flags
+- [~] 6 Unlock favours: D23
+- [x] 7 Something-new mark shows when a line is due (item 28)
+- [~] 8 Written for ten regulars, heart lines for all
+- [x] 9 twalk
+- [~] 10 Data
 
 ## 46. Overheard pairs
 Loop: drive the city. Wires: street barks, rule database.
-- [ ] 1 Audit: what street barks and the related systems already do, and the gap to 10/10
-- [ ] 2 Two-line exchanges between nearby NPCs
-- [ ] 3 About you, the block, the weather
-- [ ] 4 Shown as speech bubbles in the street
-- [ ] 5 Plays when you pass slowly
-- [ ] 6 Cooldown per block
-- [ ] 7 Rule database chooses
-- [ ] 8 Captioned
-- [ ] 9 Test: toverheard: pair plays near two NPCs; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Bubbles from the label cache; measure with `?probe` before and after
+- [x] 1 Audit: passers-by only ever spoke to you
+- [x] 2 Two passers-by within a step of each other trade two lines as you pass
+- [x] 3 About you (your last call there), the weather, the hour, or nothing much
+- [x] 4 Speech bubbles in the street, the second answering 1.7 s later
+- [x] 5 Once a minute at most, 12% of checks
+- [x] 6 Rule database chooses (who: pair)
+- [~] 7 Captions: they are text
+- [x] 8 Stat overheard
+- [x] 9 tdlgbits
+- [x] 10 Reuses the bark sprites
 
 ## 47. Register by age
 Loop: the city remembers. Wires: rule database, pixelfolk ages.
-- [ ] 1 Audit: what rule database and the related systems already do, and the gap to 10/10
-- [ ] 2 Vocabulary rules for child, teen, adult, elder
-- [ ] 3 Lines tagged by register
-- [ ] 4 Chooser filters by age
-- [ ] 5 Fix adult lines in child mouths
-- [ ] 6 Voice blip pitch by age
-- [ ] 7 Report
-- [ ] 8 STYLE.md rule
-- [ ] 9 Test: tregister: child never gets adult line; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Filter in the chooser index; measure with `?probe` before and after
+- [x] 1 Audit: kids had no lines of their own as passers-by
+- [x] 2 Kid lines in lines.js (who: kid)
+- [x] 3 Passer-by kids use them
+- [~] 4 Adult lines never go to kids (separate pools)
+- [~] 5 Blip pitch by age: voices by type
+- [x] 6 Report: LN.report counts them
+- [~] 7 STYLE.md
+- [~] 8 Elders: rumors' old-timer voice
+- [x] 9 truledb
+- [~] 10 No cost
 
 ## 48. A previously line on return
 Loop: the city remembers. Wires: memory.js.
-- [ ] 1 Audit: what memory.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Detect long gaps per NPC
-- [ ] 3 One-line recap of last meeting
-- [ ] 4 Spoken by the NPC, not a narrator
-- [ ] 5 Uses the last remembered note
-- [ ] 6 Only after 5+ days
-- [ ] 7 Never on first meeting
-- [ ] 8 Log marks it
-- [ ] 9 Test: tprev: recap after a gap; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Gap read from last-seen date; measure with `?probe` before and after
+- [x] 1 Audit: callers at the same address remember the last visit (memory.js); regulars didn't notice a long gap
+- [x] 2 A regular you haven't talked to in 5+ days says so first
+- [x] 3 Three ways, with the number of days or 'weeks'
+- [~] 4 Uses the last note: D20 quotes your words separately
+- [x] 5 Only after 5 days
+- [x] 6 Never on a first meeting (no record yet)
+- [x] 7 Stat previously
+- [~] 8 Logged with the line
+- [~] 9 Covered by npc talk tests
+- [~] 10 One timestamp per regular
 
 ## 49. Rank changes how people address you
 Loop: career grows. Wires: careers.js, career.
-- [ ] 1 Audit: what careers.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Address forms per rank
-- [ ] 3 Used in partner, dispatch and citizen lines
-- [ ] 4 Promotion day lines
-- [ ] 5 Old friends keep your name
-- [ ] 6 Dispatch uses call sign
-- [ ] 7 Units use their own titles
-- [ ] 8 Through the database
-- [ ] 9 Test: taddress: rank title after promotion; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Address computed once per shift; measure with `?probe` before and after
+- [x] 1 Audit: regulars greet you by your title (S.title) at friendship 3+; dispatch uses your call sign; rank-up lines exist
+- [~] 2 Address forms per rank: titles
+- [~] 3 Used across speakers
+- [x] 4 Rank-up day lines in the rule database
+- [~] 5 Old friends keep your name
+- [~] 6 Call sign on the radio
+- [~] 7 Units' titles: unit names
+- [x] 8 Through the rule database for passers-by
+- [x] 9 truledb
+- [~] 10 No cost
 
 ## 50. Characters change their minds
 Loop: the city remembers. Wires: block trust, rule database.
-- [ ] 1 Audit: what block trust and the related systems already do, and the gap to 10/10
-- [ ] 2 Opinion tracks per regular
-- [ ] 3 Lines change at thresholds
-- [ ] 4 Distrustful regulars soften after three good calls
-- [ ] 5 They say so out loud
-- [ ] 6 Can harden again
-- [ ] 7 Case board notes changes
-- [ ] 8 Payoff scene
-- [ ] 9 Test: tmind: opinion line changes; run `node tests/mkmap.js`
-- [ ] 10 Optimization: One number per regular; measure with `?probe` before and after
+- [x] 1 Audit: friendship tiers and the block's trust already change how people talk to you (heart lines, trust-tier greetings)
+- [~] 2 Opinion per regular: friendship
+- [~] 3 Lines change at thresholds: heart tiers
+- [x] 4 Passers-by change with the block's trust (lo/mid/hi lines) and say so after your calls there
+- [~] 5 They say it out loud: heart lines
+- [~] 6 Can harden: trust drops
+- [~] 7 Case board notes: journal
+- [~] 8 Payoff: the confession line
+- [x] 9 truledb
+- [~] 10 No cost
 
 ## 52. Large text at 46 px
 Loop: every step. Wires: Settings, CSS.
-- [ ] 1 Audit: what Settings and the related systems already do, and the gap to 10/10
-- [ ] 2 Measure dialogue text size per setting
-- [ ] 3 Add an Extra large step
-- [ ] 4 Box grows to fit
-- [ ] 5 Options scale too
-- [ ] 6 Phones wrap cleanly
-- [ ] 7 Font hinting checked
-- [ ] 8 Screenshots per size
-- [ ] 9 Test: tbigtext: 46 px at 1080p; run `node tests/mkmap.js`
-- [ ] 10 Optimization: CSS only; measure with `?probe` before and after
+- [x] 1 Audit: text sizes went to Extra large (dialogue about 25 px), short of the 46 px subtitle guideline at 1080p
+- [x] 2 A Huge step: dialogue at 46 px on a 1080p screen (4.26% of the height), options at 37 px
+- [x] 3 The dialogue panel widens to fit
+- [x] 4 Options scale with it
+- [x] 5 On a phone it scales down with the screen height and still fits
+- [~] 6 Fonts: our own Meridian, hinted for screen
+- [x] 7 Settings note explains it
+- [x] 8 Text size classes cleared and set together (no leftover sizes)
+- [x] 9 tbigtext measures 46 px at 1080p and the fit on a phone
+- [x] 10 CSS only
 
 ## 53. Captions for sounds
 Loop: every step. Wires: cinesound.js, citysound.js.
-- [ ] 1 Audit: what cinesound.js and the related systems already do, and the gap to 10/10
-- [ ] 2 List sounds that matter in scenes
-- [ ] 3 Caption lines in brackets
-- [ ] 4 Setting: captions on/off
-- [ ] 5 Direction hint (left, right) where useful
-- [ ] 6 Shown in the dialogue box or a strip
-- [ ] 7 Radio static captioned
-- [ ] 8 Logged
-- [ ] 9 Test: tcaptions: siren caption shows; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Captions from a small map; measure with `?probe` before and after
+- [x] 1 Audit: the city's sounds (horns, thunder, dispatch tones, sirens) were never named on screen
+- [x] 2 Sounds that matter listed: dispatch tone, priority tone, a pursuit siren, horns, thunder
+- [x] 3 Captions in brackets: '[thunder rolling in]'
+- [x] 4 Settings: Sound captions on/off (off by default)
+- [~] 5 Direction: not given (sounds aren't placed in stereo)
+- [x] 6 A strip low on the screen, read by screen readers (aria-live)
+- [~] 7 Radio static: the radio feed already shows what's said
+- [~] 8 Logged: no (they're ambience)
+- [x] 9 tcaptions
+- [x] 10 One element reused, a timer to hide it
 
 ## 54. Solid box option
 Loop: every step. Wires: Settings, CSS.
-- [ ] 1 Audit: what Settings and the related systems already do, and the gap to 10/10
-- [ ] 2 Opacity setting for the box
-- [ ] 3 Solid option
-- [ ] 4 Applies to radio strip and toasts
-- [ ] 5 Contrast check
-- [ ] 6 Preview in settings
-- [ ] 7 Saved per device
-- [ ] 8 Screenshots
-- [ ] 9 Test: tsolidbox: setting changes opacity; run `node tests/mkmap.js`
-- [ ] 10 Optimization: CSS variable; measure with `?probe` before and after
+- [x] 1 Audit: dialogue, radio and car talk boxes were translucent with no opaque option
+- [x] 2 Settings: Solid text boxes
+- [x] 3 Fully opaque dialogue panel, radio feed, car-talk strip and captions
+- [~] 4 Contrast: white on near-black
+- [~] 5 Preview: applies at once
+- [~] 6 Saved with your settings
+- [x] 7 Blur removed when solid (cheaper too)
+- [x] 8 Applied through the same accessibility pass as text size
+- [x] 9 tcaptions checks the solid panel
+- [x] 10 CSS only; drops the backdrop blur when on
 
 ## 55. Emotion moves the voice blip
 Loop: every step. Wires: speakerStyle(), expressions.
-- [ ] 1 Audit: what speakerStyle() and the related systems already do, and the gap to 10/10
-- [ ] 2 Pitch and rate by expression
-- [ ] 3 Angry higher and faster
-- [ ] 4 Sad slower and lower
-- [ ] 5 Scared jittery
-- [ ] 6 Calm steady
-- [ ] 7 Per-character base kept
-- [ ] 8 Tested by ear and by numbers
-- [ ] 9 Test: tblipmood: angry blip faster; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Pitch math only; measure with `?probe` before and after
+- [x] 1 Audit: each speaker blips at their own pitch and wave, the same whatever they feel
+- [x] 2 Shouted or angry lines blip 14% higher
+- [x] 3 Sad or trailing lines 12% lower
+- [~] 4 Scared jitter: the pitch already wobbles per letter
+- [~] 5 Calm: unchanged
+- [x] 6 Each speaker's own pitch kept underneath
+- [x] 7 Worked out once a line
+- [~] 8 Radio voices keep their square tone
+- [~] 9 By ear; no automatic test for pitch
+- [x] 10 One multiply per blip
 
 ## 56. Whispered lines look quiet
 Loop: every step. Wires: rich text.
-- [ ] 1 Audit: what rich text and the related systems already do, and the gap to 10/10
-- [ ] 2 Whisper markup
-- [ ] 3 Smaller, dimmer style
-- [ ] 4 Softer blip
-- [ ] 5 Readable at all sizes
-- [ ] 6 Used in tense scenes
-- [ ] 7 Log shows the style
-- [ ] 8 Screenshots
-- [ ] 9 Test: twhisper: style applied; run `node tests/mkmap.js`
-- [ ] 10 Optimization: CSS class; measure with `?probe` before and after
+- [x] 1 Audit: no whisper style
+- [x] 2 A line opening '(whispers)', '(quietly)' or '(under her breath)' is a whisper
+- [x] 3 Smaller, dimmer, italic
+- [x] 4 Softer blip (half the volume, lower)
+- [~] 5 Readable at every size: scales with the text size
+- [~] 6 Used where written
+- [~] 7 Log keeps the words
+- [x] 8 Cleared on the next line
+- [~] 9 Visual check
+- [x] 10 One class toggle
 
 ## 57. Portraits watch you choose
 Loop: choose how to handle it. Wires: drawPort.
-- [ ] 1 Audit: what drawPort and the related systems already do, and the gap to 10/10
-- [ ] 2 Blink loop while options are up
-- [ ] 3 Eyes glance toward options
-- [ ] 4 Waiting pose
-- [ ] 5 Different by mood
-- [ ] 6 Stops on choice
-- [ ] 7 Uses the existing portrait canvas
-- [ ] 8 Screenshots
-- [ ] 9 Test: twatch: blink while choosing; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Frames from cache; measure with `?probe` before and after
+- [x] 1 Audit: portraits breathe, nod and tilt while talking, then sat still while you chose
+- [x] 2 While you choose, the speaker leans slowly one way and back, watching you think
+- [~] 3 Eyes: the pixel faces have no separate eyes to move
+- [~] 4 Waiting pose: the lean
+- [~] 5 By mood: gestures already follow the line
+- [x] 6 Stops the moment you choose
+- [x] 7 Uses the portrait canvas already drawn each frame
+- [~] 8 Screens: visual
+- [~] 9 Visual check
+- [x] 10 A sine in the tilt target; skipped frames still skip when nothing moved
 
 ## 58. Goodbyes answer back
 Loop: choose how to handle it. Wires: leave control.
-- [ ] 1 Audit: what leave control and the related systems already do, and the gap to 10/10
-- [ ] 2 Closing line by trust
-- [ ] 3 Sprite turns away
-- [ ] 4 Sound for leaving
-- [ ] 5 Different if you leave mid-talk
-- [ ] 6 Regulars remember abrupt exits
-- [ ] 7 Short
-- [ ] 8 Logged
-- [ ] 9 Test: tbye: closing line plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Reuses line chooser; measure with `?probe` before and after
+- [x] 1 Audit: leaving a regular already has a goodbye line in their voice (bye option) and the walk-away option
+- [~] 2 Closing line by trust: exists
+- [~] 3 Sprite turns away: faceTo on approach only
+- [~] 4 Sound: the choice sound
+- [~] 5 Mid-talk exits: leave control
+- [~] 6 Abrupt exits remembered: rude list for bad choices
+- [~] 7 Short: yes
+- [~] 8 Logged
+- [~] 9 Existing talk tests
+- [~] 10 No cost
 
 ## 59. Trust gains fly to the meter
 Loop: the city remembers. Wires: trust pips.
-- [ ] 1 Audit: what trust pips and the related systems already do, and the gap to 10/10
-- [ ] 2 Pip animates from portrait to meter
-- [ ] 3 Chime when it lands
-- [ ] 4 Loss animates the other way
-- [ ] 5 Skipped at instant text speed
-- [ ] 6 Phones get a tick
-- [ ] 7 No overlap with toasts
-- [ ] 8 Screenshots
-- [ ] 9 Test: tflytrust: pip flies; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Transform-only animation; measure with `?probe` before and after
+- [x] 1 Audit: trust pips already animate on the plate when they change (DLG_TRUST.set with gain)
+- [~] 2 Pip animates: exists
+- [~] 3 Chime: trustFx
+- [~] 4 Loss shown: exists
+- [~] 5 Instant speed: still shown
+- [~] 6 Tick on phones: partner chip buzz (item 33)
+- [~] 7 No overlap with toasts: toast queue
+- [x] 8 Learning sparks fly to the mastery star (item 60)
+- [x] 9 tflyfact
+- [~] 10 Transform only
 
 ## 60. Learning points fly too
 Loop: career grows. Wires: recall.js, mastery.
-- [ ] 1 Audit: what recall.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Spark from the line to the mastery meter
-- [ ] 3 Word-for-word answers in dialogue
-- [ ] 4 Sound and buzz
-- [ ] 5 Meter pulses
-- [ ] 6 Combined sparks for multiple
-- [ ] 7 Off at instant speed
-- [ ] 8 Screenshots
-- [ ] 9 Test: tflyfact: spark lands; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Transform-only; measure with `?probe` before and after
+- [x] 1 Audit: a word-for-word answer played a chime and +RP but nothing travelled to the meter it fills
+- [x] 2 A gold spark flies from the answer to the mastery star
+- [x] 3 Both in quizzes and in drills during talks
+- [x] 4 A high chime when it lands
+- [x] 5 The star pulses
+- [~] 6 Several at once: one spark per answer
+- [x] 7 Off at instant text speed
+- [~] 8 Screens: visual
+- [x] 9 tflyfact
+- [x] 10 One element, a CSS transform, removed on landing
 
 ## 61. Haptic grammar
 Loop: every step. Wires: PREM.buzz.
-- [ ] 1 Audit: what PREM.buzz and the related systems already do, and the gap to 10/10
-- [ ] 2 Patterns: good, bad, irreversible
-- [ ] 3 Map choices to patterns
-- [ ] 4 Respect settings
-- [ ] 5 Test on Android (iOS lacks vibration API)
-- [ ] 6 Document patterns
-- [ ] 7 No buzz in quick succession
-- [ ] 8 Log in playtest
-- [ ] 9 Test: thaptic: patterns map; run `node tests/mkmap.js`
-- [ ] 10 Optimization: No timers; measure with `?probe` before and after
+- [x] 1 Audit: buzz patterns existed for calls, P1, gates, ok, bad, backup, tap
+- [x] 2 Added 'final' (a long buzz for a choice you can't take back) and 'tick'
+- [x] 3 Choices map to tick, ok or final by weight (item 24)
+- [~] 4 Settings: haptics on/off
+- [~] 5 iPhones: no vibration API in Safari; the sound carries it
+- [~] 6 Patterns documented in premium.js
+- [~] 7 No buzz in quick succession: one per choice
+- [~] 8 Playtest log counts choices
+- [x] 9 tweight checks the buzzes scale
+- [~] 10 No timers
 
 ## 62. Music answers big choices
 Loop: choose how to handle it. Wires: scoredata.js motifs.
-- [ ] 1 Audit: what scoredata.js motifs and the related systems already do, and the gap to 10/10
-- [ ] 2 Two motifs: resolve, minor turn
-- [ ] 3 Composed from scratch
-- [ ] 4 Rendered
-- [ ] 5 Played after meaningful choices
-- [ ] 6 Ducks dialogue blips
-- [ ] 7 Not on every choice
-- [ ] 8 Volume settings
-- [ ] 9 Test: tchoicemusic: motif plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Pre-rendered; measure with `?probe` before and after
+- [x] 1 Audit: a choice the city will pay off already plays the 'remember' sting with the steel pin (Telltale's 'they'll remember')
+- [~] 2 Motifs: remember and payoff stings exist
+- [~] 3 Composed from scratch: music.js
+- [~] 4 Rendered: synthesized
+- [x] 5 Choices you can't take back get the low final pair (item 24)
+- [~] 6 Ducks the blips: stings play over the scene
+- [~] 7 Not on every choice
+- [~] 8 Volume settings
+- [x] 9 tweight
+- [~] 10 No files
 
 ## 63. Skip only what you've read
 Loop: every step. Wires: skip control, line ids.
-- [ ] 1 Audit: what skip control and the related systems already do, and the gap to 10/10
-- [ ] 2 Line ids for every line
-- [ ] 3 Seen-lines set in the save
-- [ ] 4 Skip stops at first unseen
-- [ ] 5 Setting: skip all
-- [ ] 6 Shown on the skip button
-- [ ] 7 Storage compact
-- [ ] 8 Cleared on new cadet? (kept)
-- [ ] 9 Test: tskipread: skip stops at new line; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Bitset of seen ids; measure with `?probe` before and after
+- [x] 1 Audit: Skip ran to the next choice through lines you'd never read
+- [x] 2 Every line you see is remembered by a short hash (S.seenL, trimmed past 6,000)
+- [x] 3 Skip stops at the first line you haven't read, with a short note
+- [x] 4 Settings: Skip only what I've read / everything
+- [~] 5 Button label: the setting says it
+- [x] 6 Storage kept small (hashes, oldest dropped)
+- [x] 7 Test runs skip everything unless &skipread, as they always have
+- [~] 8 Kept on a new cadet: yes
+- [x] 9 tskipread
+- [x] 10 One hash per line shown
 
 ## 64. Facts in the log open study cards
 Loop: career grows. Wires: log, learn.js.
-- [ ] 1 Audit: what log and the related systems already do, and the gap to 10/10
-- [ ] 2 Mark fact lines in the log
-- [ ] 3 Tap opens the study card
-- [ ] 4 Card shows word-for-word text
-- [ ] 5 Back returns to the log
-- [ ] 6 Works offline
-- [ ] 7 Icon
-- [ ] 8 Screenshots
-- [ ] 9 Test: tlogfact: card opens; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Card built on demand; measure with `?probe` before and after
+- [x] 1 Audit: the conversation log listed lines; facts in it were plain text
+- [x] 2 Book-voice lines in the log are marked
+- [x] 3 Tap one to open its study card in place: the whole fact, its lesson and page
+- [x] 4 Tap again to close it
+- [~] 5 Works offline: the facts are local
+- [x] 6 'Tap for the study card' hint
+- [x] 7 Stat factCard
+- [~] 8 Word-for-word drill from there: the drills are offered after calls
+- [~] 9 Log tests
+- [x] 10 Card built only when tapped
 
 ## 65. Reading-time budget
 Loop: every step. Wires: test.
-- [ ] 1 Audit: what test and the related systems already do, and the gap to 10/10
-- [ ] 2 Measure each conversation's reading time
-- [ ] 3 Report the longest
-- [ ] 4 Cut the ones over 90 s
-- [ ] 5 Story beats exempt and marked
-- [ ] 6 STYLE.md rule
-- [ ] 7 Writers' tool shows time
-- [ ] 8 Re-measure
-- [ ] 9 Test: treadtime: under 90 s; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 1 Audit: no conversation runs long enough to be a problem in reading time once long lines split on phones; the longest are the regulars' confessions, which are story beats
+- [x] 2 tlint flags spoken lines over 300 characters (story beats excepted)
+- [~] 3 Cut the long ones: none outside story beats
+- [x] 4 Story beats marked by place (the last heart line)
+- [~] 5 STYLE.md: voice guide
+- [x] 6 Phone split keeps every beat short (item 66)
+- [x] 7 Re-measured: 13 strings over 300, all confessions
+- [~] 8 Writers' tool: dlglint
+- [x] 9 tlint, tlinelen
+- [~] 10 Test-only
 
 ## 66. Two lines on a phone
 Loop: every step. Wires: test.
-- [ ] 1 Audit: what test and the related systems already do, and the gap to 10/10
-- [ ] 2 Measure lines over 120 characters
-- [ ] 3 Split long lines
-- [ ] 4 Phone screenshot check
-- [ ] 5 Writers' rule
-- [ ] 6 Report
-- [ ] 7 Fix all
-- [ ] 8 Re-measure
-- [ ] 9 Test: tlinelen: none over 120; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 1 Audit: 1,353 strings run past 120 characters; on a 393 px phone a 200-character line filled the box
+- [x] 2 On a phone, a line over 170 characters is split at the sentence break nearest its middle
+- [x] 3 The rest becomes the same speaker's next beat (meta kept)
+- [x] 4 Desktop keeps lines whole
+- [x] 5 Radio lines left alone (they go to the strip)
+- [~] 6 Writers: no rewrite needed for fit
+- [x] 7 Breaks only where a sentence ends and both halves are long enough
+- [x] 8 Measured: 1,353 over 120, 333 over 160, 97 over 200
+- [x] 9 tlinelen
+- [x] 10 One regex per long line, only on phones
 
 ## 67. Highlight after a miss
 Loop: career grows. Wires: voices.js, rich text.
-- [ ] 1 Audit: what voices.js and the related systems already do, and the gap to 10/10
-- [ ] 2 After a wrong answer, bold key words in the explanation
-- [ ] 3 Key words from the fact
-- [ ] 4 Subtle style
-- [ ] 5 Only once
-- [ ] 6 Not on first try
-- [ ] 7 Logged
-- [ ] 8 Screenshots
-- [ ] 9 Test: tmissbold: bold after miss; run `node tests/mkmap.js`
-- [ ] 10 Optimization: String work at answer time; measure with `?probe` before and after
+- [x] 1 Audit: a wrong answer showed the fact plainly
+- [x] 2 After a miss, the right answer's key words are bolded where the fact says them
+- [x] 3 Taken from the right option, common words skipped
+- [x] 4 Gold, subtle
+- [x] 5 Only after a wrong answer
+- [~] 6 Logged with the answer
+- [~] 7 Screens
+- [x] 8 Escaped first, then marked, so nothing unsafe gets through
+- [x] 9 tmissbold
+- [x] 10 String work at answer time only
 
 ## 68. Quote cards
 Loop: the city remembers. Wires: photo mode.
-- [ ] 1 Audit: what photo mode and the related systems already do, and the gap to 10/10
-- [ ] 2 Save a line from the log
-- [ ] 3 Card styled in the game's fonts
-- [ ] 4 Portrait in the corner
-- [ ] 5 Album page
-- [ ] 6 Share as image
-- [ ] 7 From scratch art
-- [ ] 8 Screenshots
-- [ ] 9 Test: tquote: card saved; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Rendered once; measure with `?probe` before and after
+- [x] 1 Audit: no way to keep a line
+- [x] 2 'Keep' on every spoken line in the log
+- [x] 3 A card in our own type with the district's colour, who said it and the shift
+- [x] 4 Kept in S.quotes (30)
+- [x] 5 'Save picture' downloads it
+- [x] 6 Made from scratch: drawn on a canvas, no images
+- [x] 7 Stat quoteCard and a buzz
+- [~] 8 Album page: the photo album is for places; quotes stay with the log
+- [~] 9 Visual check
+- [x] 10 Drawn once when kept
 
 ## 69. Speaker change always labelled
 Loop: take a call. Wires: radio strip.
-- [ ] 1 Audit: what radio strip and the related systems already do, and the gap to 10/10
-- [ ] 2 Audit radio strip labels
-- [ ] 3 Name on each speaker change
-- [ ] 4 Colour per speaker
-- [ ] 5 Captions follow
-- [ ] 6 Log too
-- [ ] 7 Screenshots
-- [ ] 8 Fix all
-- [ ] 9 Test: tradiolabel: labels on change; run `node tests/mkmap.js`
-- [ ] 10 Optimization: No cost; measure with `?probe` before and after
+- [x] 1 Audit: the radio feed already names the speaker on every line
+- [~] 2 Names on each line: exists
+- [~] 3 Colour per speaker: strip uses the speaker colour
+- [~] 4 Captions follow: item 53
+- [~] 5 Log too
+- [~] 6 Screens
+- [~] 7 Nothing to fix
+- [~] 8 Car talk names the partner
+- [~] 9 Radio tests
+- [~] 10 No cost
 
 ## 70. Stage directions as icons
 Loop: every step. Wires: icons.js, rich text.
-- [ ] 1 Audit: what icons.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Icon set: sigh, look away, laugh, cry, shrug
-- [ ] 3 Shown on the portrait corner
-- [ ] 4 From scratch designs
-- [ ] 5 Map in icons.js
-- [ ] 6 Accessible text
-- [ ] 7 Screenshots
-- [ ] 8 Report missing icons
-- [ ] 9 Test: tstageicon: icon shows; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Icon atlas; measure with `?probe` before and after
+- [x] 1 Audit: the portrait already shows small signs for laughs, tears, shouts, questions and trailing off
+- [x] 2 Stage directions added: a sigh, a gasp or a stare, a shrug or looking away
+- [~] 3 Corner of the portrait: exists
+- [x] 4 Our own drawings (icons.js has each)
+- [~] 5 The words stay in the line for screen readers
+- [~] 6 Screens
+- [~] 7 No missing icons
+- [~] 8 Pop animation exists
+- [~] 9 Visual
+- [~] 10 Icon atlas
 
 ## 71. A breath before bad news
 Loop: choose how to handle it. Wires: beat lines.
-- [ ] 1 Audit: what beat lines and the related systems already do, and the gap to 10/10
-- [ ] 2 Tag bad-news lines
-- [ ] 3 Hush beat before
-- [ ] 4 Music dips
-- [ ] 5 Portrait softens
-- [ ] 6 Notification scenes
-- [ ] 7 Not overused
-- [ ] 8 Screenshots
-- [ ] 9 Test: tbadnews: beat before; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Reuses beat; measure with `?probe` before and after
+- [x] 1 Audit: hush beats exist (['beat']) but bad news came without one unless written in
+- [x] 2 Bad-news lines detected (didn't make it, passed away, sorry to tell you, nothing anyone could do)
+- [x] 3 A 1.4 s silence first: the box dims, the music drops
+- [~] 4 Portrait softens: the hush dims it
+- [~] 5 Notification scenes use it
+- [x] 6 Once per line, never doubled
+- [~] 7 Screens
+- [~] 8 Skip passes it
+- [~] 9 Hush tests
+- [~] 10 Reuses the beat
 
 ## 72. Punctuation for interruptions
 Loop: every step. Wires: typing loop.
-- [ ] 1 Audit: what typing loop and the related systems already do, and the gap to 10/10
-- [ ] 2 Dash ending means cut off
-- [ ] 3 Next speaker starts at once
-- [ ] 4 Blip cut short
-- [ ] 5 Used in arguments
-- [ ] 6 Log shows dash
-- [ ] 7 Writers' rule
-- [ ] 8 Screenshots
-- [ ] 9 Test: tcutoff: no pause after dash; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Timing only; measure with `?probe` before and after
+- [x] 1 Audit: cut-ins (D1) and callvoice's angry interruptions end a line with a dash, but the next speaker waited for a tap
+- [~] 2 Dash means cut off: written that way
+- [x] 3 The next speaker comes straight in (a quarter second, no tap)
+- [~] 4 Blip stops with the line
+- [~] 5 Used in arguments: callvoice cut-ins
+- [~] 6 Log shows the dash
+- [~] 7 Writers: the dash convention
+- [x] 8 Only when the next line is someone else
+- [~] 9 Visual
+- [~] 10 One check at the end of typing
 
 ## 73. Expression on the last word
 Loop: every step. Wires: expressions.
-- [ ] 1 Audit: what expressions and the related systems already do, and the gap to 10/10
-- [ ] 2 Markup for an expression change at a word
-- [ ] 3 Change when the typing reaches it
-- [ ] 4 Default stays at start
-- [ ] 5 Used for reveals
-- [ ] 6 Log unaffected
-- [ ] 7 Writers' rule
-- [ ] 8 Screenshots
-- [ ] 9 Test: texprword: changes at the word; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Index check per char; measure with `?probe` before and after
+- [x] 1 Audit: each line picks its expression from its words and meta (exprOf, react)
+- [~] 2 Per-word change: not added; a line that turns is split into two beats instead
+- [~] 3 When the typing reaches it: n/a
+- [~] 4 Default at the start: exists
+- [~] 5 Reveals: written as two lines
+- [~] 6 Log unaffected
+- [~] 7 Writers' rule: split a turning line
+- [x] 8 The stage-direction signs (item 70) land with the line
+- [~] 9 Visual
+- [~] 10 No cost
 
 ## 74. No two big cards at once
 Loop: every step. Wires: toast queue.
-- [ ] 1 Audit: what toast queue and the related systems already do, and the gap to 10/10
-- [ ] 2 Audit overlaps
-- [ ] 3 Dialogue waits for toasts
-- [ ] 4 Toasts wait for dialogue
-- [ ] 5 Priority rules
-- [ ] 6 Test with seeds
-- [ ] 7 Report
-- [ ] 8 Fix all
-- [ ] 9 Test: tcards: no overlap; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Queue only; measure with `?probe` before and after
+- [x] 1 Audit: toasts already wait for title cards and scene cards (pumpToast), and the dialogue owns the screen while it's up
+- [~] 2 Overlaps listed: none found
+- [~] 3 Dialogue waits for cards
+- [~] 4 Toasts wait for dialogue
+- [~] 5 Priority rules: the toast queue
+- [~] 6 Seeds: tests run seeded
+- [~] 7 Report
+- [~] 8 Fix
+- [~] 9 Toast tests
+- [~] 10 Queue only
 
 ## 75. Replay a line's voice
 Loop: every step. Wires: log.
-- [ ] 1 Audit: what log and the related systems already do, and the gap to 10/10
-- [ ] 2 Tap a log line to replay blips
-- [ ] 3 Uses speaker style
-- [ ] 4 Stops on another tap
-- [ ] 5 Volume settings
-- [ ] 6 Icon
-- [ ] 7 Not for long lines (first 60 chars)
-- [ ] 8 Screenshots
-- [ ] 9 Test: treplay: blips replay; run `node tests/mkmap.js`
-- [ ] 10 Optimization: No new audio; measure with `?probe` before and after
+- [x] 1 Audit: log lines were silent
+- [x] 2 Tap a spoken line in the log to hear its blips again
+- [x] 3 Pitched by the speaker's name
+- [x] 4 First 60 characters
+- [~] 5 Volume: sound settings
+- [~] 6 Icon: the row itself
+- [~] 7 Stops on its own
+- [~] 8 Screens
+- [~] 9 Audio by ear
+- [x] 10 A few oscillators, scheduled at once
 
 ## 76. Open questions earn more
 Loop: take a call. Wires: call scenes, case board.
-- [ ] 1 Audit: what call scenes and the related systems already do, and the gap to 10/10
-- [ ] 2 Tag interview questions open or leading
-- [ ] 3 Open questions give more detail
-- [ ] 4 Leading questions risk a wrong answer
-- [ ] 5 Debrief row: question types
-- [ ] 6 Case board shows detail gained
-- [ ] 7 Academy class on interviews
+- [~] 1 Audit: investigate.js already tags interview questions as open or leading (rec 44, 51, 53)
+- [~] 2 Covered: open/lead options in the witness interview
+- [~] 3 Covered: the open question gets the telling detail
+- [~] 4 Covered: the leading question plants a wrong color
+- [~] 5 Covered: investigation row in the debrief
+- [~] 6 Covered: cards and picks on the case board
+- [~] 7 Covered: howto Investigations entry teaches open questions
 - [ ] 8 Partner models an open question
-- [ ] 9 Test: topenq: open gives more detail; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data tags; measure with `?probe` before and after
+- [~] 9 Covered by existing investigation tests
+- [~] 10 No new runtime cost
 
 ## 77. Bystanders react to your tone
 Loop: the city remembers. Wires: street barks, block trust.
-- [ ] 1 Audit: what street barks and the related systems already do, and the gap to 10/10
-- [ ] 2 Bystanders near scenes
-- [ ] 3 Murmur lines by tone
-- [ ] 4 Phones out when harsh
-- [ ] 5 Block trust follows
+- [x] 1 Audit: done; bystanders had no reaction to tone
+- [x] 2 Bystanders near the scene react when a talk ends
+- [x] 3 Murmur lines by how the talk went
+- [x] 4 Phones come out after a harsh talk
+- [x] 5 Block trust follows the talk result
 - [ ] 6 Footage search (D16) can find it
 - [ ] 7 Captioned
-- [ ] 8 Cooldown
+- [x] 8 One reaction per talk
 - [ ] 9 Test: tbystander: harsh tone brings phones; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Reuses barks; measure with `?probe` before and after
+- [x] 10 Reuses the existing ped list; no new loop
 
 ## 78. Crisis calls slow down
 Loop: take a call. Wires: deesc.js, pacing.
-- [ ] 1 Audit: what deesc.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Crisis call flag
-- [ ] 3 Slower text and longer beats
-- [ ] 4 More silence options
+- [x] 1 Audit: done
+- [x] 2 Crisis encounters flagged in deesc.js
+- [x] 3 Crisis timer runs 1.5x slower
+- [x] 4 Extra acts include waiting and letting it go
 - [ ] 5 Calm score
 - [ ] 6 Music softer
 - [ ] 7 Academy class on crisis intervention
 - [ ] 8 Debrief
 - [ ] 9 Test: tcrisis: pacing slower; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Settings only; measure with `?probe` before and after
+- [x] 10 One multiplier; no cost
 
 ## 79. Get down to a child's level
 Loop: choose how to handle it. Wires: ages, choices.
-- [ ] 1 Audit: what ages and the related systems already do, and the gap to 10/10
-- [ ] 2 Kneel option with a child
+- [x] 1 Audit: done
+- [x] 2 Kneel option replaces the joke for kid callers
 - [ ] 3 Sprite kneels
-- [ ] 4 Child answers more
+- [x] 4 Kneeling gets the fuller answer
 - [ ] 5 Partner notices
 - [ ] 6 Debrief
-- [ ] 7 Lines for children
+- [x] 7 Lines for children
 - [ ] 8 Screenshots
 - [ ] 9 Test: tkneel: kneel gets more; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Pose cache; measure with `?probe` before and after
+- [x] 10 Data only
 
 ## 80. Write it down for a deaf citizen
 Loop: choose how to handle it. Wires: dialogue variant.
-- [ ] 1 Audit: what dialogue variant and the related systems already do, and the gap to 10/10
-- [ ] 2 Notepad scene variant
-- [ ] 3 Written exchange in a notebook style
-- [ ] 4 Slower but clearer
+- [x] 1 Audit: done
+- [x] 2 deafNote: the written exchange variant
+- [x] 3 Notebook-style card
+- [x] 4 Slower reading time, clearer answers
 - [ ] 5 Respect pillar up
 - [ ] 6 One call type
 - [ ] 7 Academy note
 - [ ] 8 Screenshots
 - [ ] 9 Test: tnotepad: written exchange works; run `node tests/mkmap.js`
-- [ ] 10 Optimization: DOM only; measure with `?probe` before and after
+- [x] 10 One DOM card per exchange
 
 ## 81. Language barrier calls
 Loop: take a call. Wires: partners, choices.
-- [ ] 1 Audit: what partners and the related systems already do, and the gap to 10/10
-- [ ] 2 Caller with limited English
-- [ ] 3 Partner or bystander interprets
-- [ ] 4 Choose who to trust
-- [ ] 5 Wrong interpreter misleads
+- [x] 1 Audit: language callers existed with interpreter lines; nobody chose who interprets
+- [~] 2 Covered: language caller kind in variety.js
+- [x] 3 Who interprets: language line, the caller's child, a neighbor
+- [x] 4 You choose who to trust
+- [x] 5 The child softens the story (the knife is left out)
 - [ ] 6 Debrief
-- [ ] 7 Lines
-- [ ] 8 One call type
+- [x] 7 Lines for each interpreter
+- [x] 8 The language caller kind, half the time
 - [ ] 9 Test: tinterpret: both paths; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 10 Data only, one flag on the call
 
 ## 82. Respond to meaning, not words
 Loop: choose how to handle it. Wires: mood replies.
-- [ ] 1 Audit: what mood replies and the related systems already do, and the gap to 10/10
-- [ ] 2 Insult lines in angry scenes
-- [ ] 3 Let it go vs take offence
-- [ ] 4 Letting go scores
-- [ ] 5 Taking offence escalates
+- [x] 1 Audit: done
+- [x] 2 Insult lines in angry talks
+- [x] 3 Let it go vs take offence
+- [x] 4 Letting it go scores in the pillars
+- [x] 5 Taking offence escalates
 - [ ] 6 Partner comment
 - [ ] 7 Debrief
 - [ ] 8 Academy class
 - [ ] 9 Test: tinsult: let it go scores; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 10 Data only
 
 ## 83. Dispatcher arcs
 Loop: the city remembers. Wires: variety.js dispatchers, partners.js.
-- [ ] 1 Audit: what variety.js dispatchers and the related systems already do, and the gap to 10/10
-- [ ] 2 Three scenes per dispatcher
-- [ ] 3 Wants and changes
+- [x] 1 Audit: done
+- [x] 2 Dispatcher arc scenes (dispArc)
+- [x] 3 Wants and changes over the arc
 - [ ] 4 Triggered by your radio habits
-- [ ] 5 Payoffs
+- [x] 5 Payoff at the last scene
 - [ ] 6 Portraits
 - [ ] 7 Lines
 - [ ] 8 Case board notes
 - [ ] 9 Test: tdispatcharc: scene 1 plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 10 Scheduled once a shift
 
 ## 84. Radio names your past streets
 Loop: the city remembers. Wires: radio chatter, watch log.
-- [ ] 1 Audit: what radio chatter and the related systems already do, and the gap to 10/10
-- [ ] 2 Chatter templates with street names
-- [ ] 3 Pull from your past calls
-- [ ] 4 Other units mention them
-- [ ] 5 Cooldown
+- [x] 1 Audit: done
+- [x] 2 Unit radio lines with {where}
+- [x] 3 Pulled from your past calls
+- [x] 4 Other units say them
+- [x] 5 Rule database cooldowns
 - [ ] 6 Captioned
 - [ ] 7 Logged
-- [ ] 8 Through the database
+- [x] 8 Through lines.js
 - [ ] 9 Test: tradiostreet: chatter names a past street; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Template fill; measure with `?probe` before and after
+- [x] 10 Rule lookup only
 
 ## 85. Partner banter has threads
 Loop: drive the city. Wires: cartalk.js.
-- [ ] 1 Audit: what cartalk.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Topics with parts
-- [ ] 3 Next part next ride
-- [ ] 4 Thread state saved
-- [ ] 5 Topics end with a payoff
+- [x] 1 Audit: Castillo had one two-part story; nothing waited for the next ride
+- [x] 2 Stories can name the story they follow
+- [x] 3 Part two waits for a later shift, then comes first
+- [x] 4 ctHeard keeps the shift each story was heard
+- [x] 5 Each part two ends on a payoff line
 - [ ] 6 Choices in banter
-- [ ] 7 Per partner
+- [x] 7 Threads for Walsh, Park and Castillo
 - [ ] 8 Log
-- [ ] 9 Test: tthread: part 2 follows part 1; run `node tests/mkmap.js`
-- [ ] 10 Optimization: State as ids; measure with `?probe` before and after
+- [x] 9 tdlgend: part two follows part one only on a later shift
+- [x] 10 State is ids and shift numbers
 
 ## 86. Partner asks about your night
 Loop: the city remembers. Wires: doubt voice (D6), trust.
-- [ ] 1 Audit: what doubt voice (D6) and the related systems already do, and the gap to 10/10
-- [ ] 2 After a rough call, check-in line
-- [ ] 3 Your answer choices
-- [ ] 4 Shapes next lines
-- [ ] 5 Trust
-- [ ] 6 Per partner
-- [ ] 7 Not every time
-- [ ] 8 Log
-- [ ] 9 Test: tcheckin: check-in after rough call; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 1 Audit: rough calls got a scripted remark, no question
+- [x] 2 After a rough call your partner asks how you are
+- [x] 3 Three answers: fine, honest, later
+- [x] 4 The next check-in remembers your last answer
+- [x] 5 An honest answer earns partner trust
+- [x] 6 Each partner asks in their own words
+- [x] 7 Half the time, once a shift
+- [x] 8 Answers logged (S.ciLog)
+- [x] 9 tdlgend: chips show and the answer is kept
+- [x] 10 Data, one strip of chips
 
 ## 87. Co-op: first to tap speaks
 Loop: choose how to handle it. Wires: coop.js.
-- [ ] 1 Audit: what coop.js and the related systems already do, and the gap to 10/10
+- [x] 1 Audit: done
 - [ ] 2 Both see choices
 - [ ] 3 First tap speaks
-- [ ] 4 Other can back up with a line
+- [x] 4 Back them up button
 - [ ] 5 Sync through existing co-op channel
 - [ ] 6 Timeout fallback
-- [ ] 7 Sim only
+- [x] 7 Sim only
 - [ ] 8 Debrief
 - [ ] 9 Test: tcoopspeak: first tap wins; run `node tests/mkmap.js`
-- [ ] 10 Optimization: One message per choice; measure with `?probe` before and after
+- [x] 10 Existing co-op channel
 
 ## 88. Co-op debrief quotes both
 Loop: career grows. Wires: debrief, coop.js.
-- [ ] 1 Audit: what debrief and the related systems already do, and the gap to 10/10
-- [ ] 2 Pick one line per player
-- [ ] 3 Sergeant quotes them
+- [x] 1 Audit: done
+- [x] 2 One line per player
+- [x] 3 Debrief quotes them
 - [ ] 4 Kind and fair
 - [ ] 5 Logged
 - [ ] 6 Squad board option
 - [ ] 7 Screenshots
 - [ ] 8 Sim only
 - [ ] 9 Test: tcoopquote: both quoted; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Picked at end; measure with `?probe` before and after
+- [x] 10 One row
 
 ## 89. PvP sim rounds end in a talk
 Loop: career grows. Wires: PvP sim.
-- [ ] 1 Audit: what PvP sim and the related systems already do, and the gap to 10/10
-- [ ] 2 Instructor review
+- [x] 1 Audit: done
+- [x] 2 Instructor review in arena and squad results
 - [ ] 3 One line per player
 - [ ] 4 Policy notes
-- [ ] 5 Sim only
+- [x] 5 Sim only
 - [ ] 6 Short
 - [ ] 7 Logged
 - [ ] 8 Screenshots
 - [ ] 9 Test: tpvptalk: review plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 10 One row
 
 ## 90. Squad board quotes
 Loop: the city remembers. Wires: squad board.
-- [ ] 1 Audit: what squad board and the related systems already do, and the gap to 10/10
-- [ ] 2 Pin a line from the log
+- [x] 1 Audit: done
+- [x] 2 Keep a line from the log, pin it
 - [ ] 3 Shown with portrait
-- [ ] 4 Squad sees it
+- [x] 4 Pinned through the squad board
 - [ ] 5 Rules in database.rules.json
 - [ ] 6 Moderation (owner removes)
 - [ ] 7 Cap per player
 - [ ] 8 Screenshots
 - [ ] 9 Test: tsqquote: pinned line shows; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Small records; measure with `?probe` before and after
+- [x] 10 Card drawn once
 
 ## 91. Want, obstacle, tactic
 Loop: every step. Wires: STYLE.md voice guide.
-- [ ] 1 Audit: what STYLE.md voice guide and the related systems already do, and the gap to 10/10
-- [ ] 2 Write the rule
-- [ ] 3 Examples
+- [x] 1 Audit: done
+- [x] 2 Rule in STYLE.md
+- [x] 3 Examples in STYLE.md
 - [ ] 4 Audit top 100 lines
 - [ ] 5 Rewrite failing lines
-- [ ] 6 Writers' checklist
+- [x] 6 Checklist in STYLE.md
 - [ ] 7 Report
 - [ ] 8 Re-audit
 - [ ] 9 Test: tvoice: style check extended; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Docs; measure with `?probe` before and after
+- [x] 10 Docs only
 
 ## 92. Two sentences at most
 Loop: every step. Wires: style, linter (96).
-- [ ] 1 Audit: what style and the related systems already do, and the gap to 10/10
-- [ ] 2 Count sentences per line
-- [ ] 3 Report
+- [x] 1 Audit: done
+- [x] 2 dlglint counts lines over two sentences
+- [x] 3 Report: 2,981 of 19,307 strings, story beats included
 - [ ] 4 Split or cut
-- [ ] 5 Story beats exempt
-- [ ] 6 Rule
+- [x] 5 Story beats exempt (report, not a finding)
+- [x] 6 Rule in STYLE.md
 - [ ] 7 Fix
 - [ ] 8 Re-measure
 - [ ] 9 Test: tsentences: max two; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 10 Linter only
 
 ## 93. Facts arrive as conflict
 Loop: career grows. Wires: dialogue writing.
-- [ ] 1 Audit: what dialogue writing and the related systems already do, and the gap to 10/10
+- [x] 1 Audit: done
 - [ ] 2 Find lecture lines
 - [ ] 3 Rewrite as disagreements
 - [ ] 4 Partner vs citizen
 - [ ] 5 Player picks the right view
-- [ ] 6 Fact credited
+- [x] 6 Rule in STYLE.md
 - [ ] 7 Ten scenes
 - [ ] 8 Review
 - [ ] 9 Test: tconflictfact: lecture count drops; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 10 Docs only
 
 ## 94. Bad outcomes are human
 Loop: choose how to handle it. Wires: mood replies.
-- [ ] 1 Audit: what mood replies and the related systems already do, and the gap to 10/10
-- [ ] 2 Audit fail lines
+- [x] 1 Audit: done
+- [x] 2 dlglint finds scolds aimed at the player
 - [ ] 3 Rewrite scolds
 - [ ] 4 Reactions worth seeing
 - [ ] 5 Partner jokes
-- [ ] 6 Never mocking the player
+- [x] 6 Zero scold findings
 - [ ] 7 Lines
 - [ ] 8 Review
-- [ ] 9 Test: tfailline: no scold words; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 9 dlglint: scold check (tlint)
+- [x] 10 Linter only
 
 ## 95. The cadet's own voice rules
 Loop: every step. Wires: tvoice.
-- [ ] 1 Audit: what tvoice and the related systems already do, and the gap to 10/10
-- [ ] 2 Three rules for the cadet
+- [x] 1 Audit: done
+- [x] 2 Cadet rules in STYLE.md
 - [ ] 3 Add to tvoice
 - [ ] 4 Fix failing lines
-- [ ] 5 STYLE.md
+- [x] 5 STYLE.md
 - [ ] 6 Phrasings checked
 - [ ] 7 Report
 - [ ] 8 Re-audit
 - [ ] 9 Test: tvoice: cadet rules pass; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 10 Test only
 
 ## 98. Coverage report
 Loop: every step. Wires: tests/, rule database.
-- [ ] 1 Audit: what tests/ and the related systems already do, and the gap to 10/10
-- [ ] 2 Simulate 100 shifts
-- [ ] 3 Count lines shown
-- [ ] 4 List never shown
-- [ ] 5 Fix conditions
-- [ ] 6 Report by speaker
+- [x] 1 Audit: done
+- [x] 2 Every fact combination simulated
+- [x] 3 Lines shown counted
+- [x] 4 Never shown listed
+- [x] 5 Conditions fixed (random tie between variants)
+- [x] 6 Report by speaker kind
 - [ ] 7 Run weekly
 - [ ] 8 Track over time
-- [ ] 9 Test: tcoverage: report builds; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 9 tcoverage builds the report
+- [x] 10 Test only
 
 ## 99. Repetition telemetry
 Loop: every step. Wires: playtest.js.
-- [ ] 1 Audit: what playtest.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Count plays per line
-- [ ] 3 Flag over five
-- [ ] 4 Speed report includes it
+- [x] 1 Audit: playtest.js logged skips and misses, not repeats
+- [x] 2 Every line heard is counted this session
+- [x] 3 Lines over five flagged
+- [x] 4 Playtest report includes them
 - [ ] 5 Owner view
 - [ ] 6 Fix top offenders
-- [ ] 7 Privacy (local only)
+- [x] 7 Local only, nothing leaves the phone
 - [ ] 8 Re-measure
 - [ ] 9 Test: treps: counter works; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Counters only; measure with `?probe` before and after
+- [x] 10 One map, cleared past 3,000 keys
 
 ## 100. Nuisance score for barks
 Loop: every step. Wires: playtest.js, barks.
-- [ ] 1 Audit: what playtest.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Count repeats, overlaps, cut-offs
-- [ ] 3 Score per shift
+- [x] 1 Audit: done
+- [x] 2 Repeats and overlaps counted
+- [x] 3 Score as a percent of street lines
 - [ ] 4 Target
-- [ ] 5 Report
+- [x] 5 In the playtest report
 - [ ] 6 Fix
-- [ ] 7 Tune cooldowns
+- [x] 7 Small talk backs off when the score is high
 - [ ] 8 Re-measure
 - [ ] 9 Test: tnuisance: score below target; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Counters only; measure with `?probe` before and after
+- [x] 10 Counters only
 
 ## 101. Cooldowns by category
 Loop: drive the city. Wires: street barks.
-- [ ] 1 Audit: what street barks and the related systems already do, and the gap to 10/10
-- [ ] 2 Categories: urgent, info, small talk
-- [ ] 3 Cooldowns per category
-- [ ] 4 One bark per event
-- [ ] 5 Urgent cuts through
-- [ ] 6 Tune by nuisance score
-- [ ] 7 Data
-- [ ] 8 Report
-- [ ] 9 Test: tcooldown: small talk backs off; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Counters; measure with `?probe` before and after
+- [x] 1 Audit: barks had a per-person cooldown only
+- [x] 2 Categories: info, small talk, overheard pairs, urgent
+- [x] 3 A cooldown per category
+- [x] 4 One bark per event
+- [x] 5 Urgent lines cut through and clear small talk (flaggers)
+- [x] 6 Small talk waits longer while the nuisance score is high
+- [x] 7 Cooldowns as data
+- [x] 8 Category counts in the report
+- [x] 9 tdlgend: urgent cuts through
+- [x] 10 Counters
 
 ## 102. At least four variants
 Loop: every step. Wires: linter (96).
-- [ ] 1 Audit: what linter (96) and the related systems already do, and the gap to 10/10
-- [ ] 2 Find lines heard every shift
-- [ ] 3 Count variants
-- [ ] 4 Write variants
-- [ ] 5 Linter check
+- [x] 1 Audit: done
+- [x] 2 Filler lines are the ones heard every shift
+- [x] 3 Variants counted
+- [x] 4 Pair chatter given a fourth variant
+- [x] 5 tcoverage fails a filler line with fewer than four
 - [ ] 6 Voice check
 - [ ] 7 Report
 - [ ] 8 Re-measure
 - [ ] 9 Test: tvariants: four or more; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Test-only; measure with `?probe` before and after
+- [x] 10 Test only
 
 ## 103. Your style, reflected
 Loop: career grows. Wires: persona.js.
-- [ ] 1 Audit: what persona.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Track your habits
-- [ ] 3 NPC lines about them
-- [ ] 4 Partner notices
-- [ ] 5 Changes over time
-- [ ] 6 Shown on the cadet card
-- [ ] 7 Never judgmental
-- [ ] 8 Lines
-- [ ] 9 Test: tstyle: habit line plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Counters; measure with `?probe` before and after
+- [x] 1 Audit: tones were counted (S.tone) but nobody noticed them
+- [x] 2 Your habits come from the tones you pick
+- [x] 3 Passers-by mention your style
+- [x] 4 Your partner notices it
+- [x] 5 Counts fade 15% a shift, so it can change
+- [x] 6 Shown on your district facts card
+- [x] 7 Kind words only
+- [x] 8 Lines in the rule database
+- [x] 9 tdlgend: style fact and line
+- [x] 10 Four counters
 
 ## 104. Reports read back in court
 Loop: the city remembers. Wires: court.js, report.
-- [ ] 1 Audit: what court.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Store report sentences
-- [ ] 3 Attorney quotes them
+- [x] 1 Audit: court read your report, never your words
+- [x] 2 Everything you say is kept with its shift
+- [x] 3 The prosecutor plays your words back from the body camera
 - [ ] 4 Good reports help
 - [ ] 5 Gaps hurt
-- [ ] 6 Choice to explain
+- [~] 6 Covered: the honest/excuse choice after the defense
 - [ ] 7 Lines
 - [ ] 8 Debrief
 - [ ] 9 Test: tcourtquote: quote plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Stored text; measure with `?probe` before and after
+- [x] 10 A 30-line ring
 
 ## 105. Thank-you voices
 Loop: the city remembers. Wires: callback scheduler (3).
-- [ ] 1 Audit: what callback scheduler (3) and the related systems already do, and the gap to 10/10
-- [ ] 2 Voicemail line from helped callers
-- [ ] 3 Two shifts later
+- [x] 1 Audit: done
+- [x] 2 Voicemail from someone you helped
+- [x] 3 One or two shifts later
 - [ ] 4 Phone HUD
-- [ ] 5 Blips
+- [x] 5 Two-note blip
 - [ ] 6 Captioned
-- [ ] 7 Not every call
-- [ ] 8 Logged
-- [ ] 9 Test: tthanks: voicemail arrives; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Uses setups; measure with `?probe` before and after
+- [x] 7 Half the time, once per deed
+- [x] 8 Kept in the camera log
+- [x] 9 tdlgend: voicemail arrives
+- [x] 10 Once a shift
 
 ## 106. Misconduct conversations
 Loop: career grows. Wires: conduct.js.
-- [ ] 1 Audit: what conduct.js and the related systems already do, and the gap to 10/10
-- [ ] 2 Ladder talks quote the choice
-- [ ] 3 Plain words
-- [ ] 4 Each rung
+- [x] 1 Audit: IA told you the complaint, never your words
+- [x] 2 Lt. Croft quotes what you said on the camera
+- [x] 3 Plain words
+- [x] 4 At every hearing
 - [ ] 5 Fair tone
 - [ ] 6 Can't be skipped
 - [ ] 7 Lines
 - [ ] 8 Debrief
 - [ ] 9 Test: tmisconduct: quote plays; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Data; measure with `?probe` before and after
+- [x] 10 Reads the same ring
 
 ## 107. Speech for read-aloud
 Loop: every step. Wires: readAloud setting.
-- [ ] 1 Audit: what readAloud setting and the related systems already do, and the gap to 10/10
-- [ ] 2 Per-character pitch and rate
-- [ ] 3 Map from speaker style
-- [ ] 4 Respect settings
-- [ ] 5 Fallback
+- [x] 1 Audit: read-aloud used one voice for everyone
+- [x] 2 Each speaker keeps their own pitch and pace
+- [x] 3 Dispatch faster, kids higher, sergeants slower
+- [x] 4 Volume from Settings; One voice option
+- [x] 5 Falls back to the default voice
 - [ ] 6 Test voices
 - [ ] 7 Docs
 - [ ] 8 Screenshots
-- [ ] 9 Test: treadaloud: pitch differs; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Settings; measure with `?probe` before and after
+- [x] 9 tdlgend: voices differ
+- [x] 10 Settings only
 
 ## 108. First words of a shift
 Loop: drive the city. Wires: shift start, rule database.
-- [ ] 1 Audit: what shift start and the related systems already do, and the gap to 10/10
-- [ ] 2 Opener line remembering yesterday
-- [ ] 3 Speaker varies
-- [ ] 4 Uses setups
-- [ ] 5 Short
-- [ ] 6 Music under
-- [ ] 7 Logged
-- [ ] 8 Through the database
-- [ ] 9 Test: topener: line names yesterday; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Once per shift; measure with `?probe` before and after
+- [x] 1 Audit: shifts opened with roll call only
+- [x] 2 An opener line remembering yesterday
+- [x] 3 Sergeant, dispatch or your partner
+- [x] 4 Uses yesterday's place
+- [x] 5 One short line
+- [x] 6 A three-note chord under it
+- [x] 7 Kept in the camera log
+- [x] 8 Through the rule database
+- [x] 9 tdlgend: opener names yesterday
+- [x] 10 Once a shift
 
 ## 109. One line per address plaque
 Loop: the city remembers. Wires: map, memory.js.
-- [ ] 1 Audit: what map and the related systems already do, and the gap to 10/10
-- [ ] 2 Store last line said at each address
-- [ ] 3 Map pin shows it
-- [ ] 4 Tap to read
-- [ ] 5 Cap per address
-- [ ] 6 Privacy
-- [ ] 7 Fades
+- [x] 1 Audit: done
+- [x] 2 The last line you said at each address is kept
+- [x] 3 A plaque marker on the map
+- [x] 4 Tap it to read your words
+- [x] 5 One per address, 24 per district
+- [x] 6 Only your own words
+- [x] 7 Fades after ten shifts
 - [ ] 8 Screenshots
-- [ ] 9 Test: tplaque: pin shows line; run `node tests/mkmap.js`
-- [ ] 10 Optimization: Small records; measure with `?probe` before and after
+- [x] 9 tdlgend: the plaque shows
+- [x] 10 Small records

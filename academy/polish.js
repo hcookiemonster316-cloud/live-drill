@@ -67,7 +67,7 @@ export function installPolish(H) {
   const whereNow = (n) => { const R4 = ROUTINE4[n.id]; if (R4) return R4[slotOf(H.hour())] || null; const R = ROUTINE[n.id]; if (!R) return null; const day = H.hour() >= 6 && H.hour() < 18; return (day ? R[0] : R[1]) || null; };
 
   // ================= 3. STREET GREETINGS =================
-  const BARKS = []; let bT = 3; const barkCool = new Map();
+  const BARKS = []; let bT = 3, pairT = 0; const barkCool = new Map();
   function barkLine(n) {
     const f = (S.npc || {})[n.id] || 0, tr = (S.trust || {})[H.W.did] == null ? 50 : S.trust[H.W.did], h = H.hour(), first = (n.name || '').replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Sgt\.|Judge|Father|Coach|Captain|Tía|Doña|Miss)\s+/, '').split(' ')[0];
     if (n.cat) return rnd(['Mrrp.', '(slow blink)', '(tail flick)']);
@@ -84,12 +84,27 @@ export function installPolish(H) {
     return rnd([tod + '.', 'Officer.', 'Hey.', '(nods)']);
   }
   const PED = { lo: ['…', '(crosses the street)', 'Not today, man.', '(avoids eye contact)', 'I didn\'t do anything.', '(looks down at their phone)'], mid: ['(nods)', 'Hey.', 'Officer.', 'Busy day?', 'Hot one, huh?', 'Morning. Or whatever it is.', '(half a wave)'], hi: ['Thanks for being out here!', 'Hey! Stay safe, okay?', '(waves big)', 'My kid wants to be a cop. Say hi!', 'You all doing okay? Need water?', 'Saw you last week. You were nice to my mom.'] };
+  // the nuisance score (dialogue plan item 100): how often street chatter repeats a line this session or talks over another
+  // bubble. Read by the playtest report; one counter each
+  const NZ = { said: 0, rep: 0, over: 0 }, NZT = new Map();
+  function nzTick() { for (const b of BARKS) { if (b._nz) continue; b._nz = 1; const t = String(b.text); NZ.said++; const c = (NZT.get(t) || 0) + 1; NZT.set(t, c); if (c > 1) NZ.rep++; if (BARKS.length > 1) NZ.over++; } if (NZT.size > 2000) NZT.clear(); }
+  const CATCOOL = { info: 20000, small: 25000, pair: 60000 }, CATT = {}, CATN = {};
+  // an urgent line cuts through: no cooldown, and it clears small talk off the screen (one bubble per event)
+  function urgentBark(e, text) { for (let i = BARKS.length - 1; i >= 0; i--) if (!BARKS[i].urgent) BARKS.splice(i, 1); BARKS.push({ e, text, t: 3.8, t0: 3.8, urgent: 1 }); CATN.urgent = (CATN.urgent || 0) + 1; }
   function barks(dt) {
-    for (let i = BARKS.length - 1; i >= 0; i--) { BARKS[i].t -= dt; if (BARKS[i].t <= 0) BARKS.splice(i, 1); }
+    for (let i = BARKS.length - 1; i >= 0; i--) { BARKS[i].t -= dt; if (BARKS[i].t <= 0) BARKS.splice(i, 1); } nzTick();
     bT -= dt; if (bT > 0 || H.cine() || H.paused()) return; bT = .5; const P = H.P, now = performance.now(); if (P.inCar && P.moving) return;
     if (BARKS.length >= 2) return;
-    for (const r of H.regs) { const d = Math.hypot(r.x - P.x, r.y - P.y); if (d > 3.2 || d < .6) continue; const id = r.n.id; if ((barkCool.get(id) || 0) > now) continue; barkCool.set(id, now + 90000); BARKS.push({ e: r, text: barkLine(r.n), t: 3.4, t0: 3.4 }); H.faceTo(r); if (((S.npc || {})[id] || 0) >= 1 || Math.random() < .3) r.waveT = now + 1600; return; }
-    if (Math.random() < .25) { const tr = (S.trust || {})[H.W.did] == null ? 50 : S.trust[H.W.did]; for (const p of H.peds) { const d = Math.hypot(p.x - P.x, p.y - P.y); if (d > 2.4) continue; if ((p.barkT || 0) > now) continue; p.barkT = now + 120000; const gs = tr >= 35 && Math.random() < .45 && H.gossip ? H.gossip() : null; BARKS.push({ e: p, text: gs || rnd(tr < 35 ? PED.lo : tr > 70 ? PED.hi : PED.mid), t: gs ? 4.6 : 2.8, t0: gs ? 4.6 : 2.8 }); return; } }
+    /* cooldowns by category (dialogue plan item 101): info (a regular you know, gossip), small talk (a passer-by), and
+       overheard pairs each wait their own time after one plays; small talk backs off further while the nuisance score
+       is high. Urgent lines (urgentBark) skip all of it */
+    const cool = (k) => now < (CATT[k] || 0), hold = (k) => { CATT[k] = now + CATCOOL[k] * (k === 'small' && NZ.said > 8 && (NZ.rep + NZ.over) / NZ.said > .3 ? 1.6 : 1); CATN[k] = (CATN[k] || 0) + 1; };
+    for (const r of H.regs) { const d = Math.hypot(r.x - P.x, r.y - P.y); if (d > 3.2 || d < .6) continue; const id = r.n.id; if ((barkCool.get(id) || 0) > now || cool('info')) continue; barkCool.set(id, now + 90000); hold('info'); BARKS.push({ e: r, text: barkLine(r.n), t: 3.4, t0: 3.4 }); H.faceTo(r); if (((S.npc || {})[id] || 0) >= 1 || Math.random() < .3) r.waveT = now + 1600; return; }
+    /* two passers-by talking to each other as you go by (dialogue plan item 46): a pair within a step of each other,
+       both close to you, one line each, the second answering the first; once a minute at most */
+    if (H.line && now > (pairT || 0) && !cool('pair') && Math.random() < .12) { for (const p of H.peds) { if (Math.hypot(p.x - P.x, p.y - P.y) > 3.2 || (p.barkT || 0) > now) continue; const q = H.peds.find((o) => o !== p && Math.hypot(o.x - p.x, o.y - p.y) < 1.3 && (o.barkT || 0) <= now); if (!q) continue;
+        const l = H.line(null, 'pair'); if (!l || l.indexOf('|') < 0) break; const [l1, l2] = l.split('|'); p.barkT = q.barkT = now + 120000; pairT = now + 60000; hold('pair'); BARKS.push({ e: p, text: l1, t: 3.2, t0: 3.2 }); setTimeout(() => BARKS.push({ e: q, text: l2, t: 3.4, t0: 3.4 }), 1700); if (H.stat) H.stat('overheard'); return; } }
+    if (!cool('small') && Math.random() < .25) { const tr = (S.trust || {})[H.W.did] == null ? 50 : S.trust[H.W.did]; for (const p of H.peds) { const d = Math.hypot(p.x - P.x, p.y - P.y); if (d > 2.4) continue; if ((p.barkT || 0) > now) continue; p.barkT = now + 120000; const gs = tr >= 35 && Math.random() < .45 && H.gossip ? H.gossip() : null; hold(gs ? 'info' : 'small'); BARKS.push({ e: p, text: gs || (H.line && H.line(p)) || rnd(tr < 35 ? PED.lo : tr > 70 ? PED.hi : PED.mid), t: gs ? 4.6 : 2.8, t0: gs ? 4.6 : 2.8 }); return; } }
   }
   // per frame this only stamps each bubble's cached sprite: no font parsing, no save/restore, one transform read for all
   function drawBarks(g) {
@@ -167,8 +182,8 @@ export function installPolish(H) {
   const ACTIONS = [['up', 'Move up', 'w'], ['down', 'Move down', 's'], ['left', 'Move left', 'a'], ['right', 'Move right', 'd'], ['use', 'Talk / interact', 'e'], ['journal', 'Field journal', 'j'], ['photo', 'Photo mode', 'p'], ['log', 'Conversation log', 'l']];
   const keyOf = (a) => ((S.cfg.keys || {})[a] || (ACTIONS.find((x) => x[0] === a) || [])[2] || '').toLowerCase();
   function applyA11y() {
-    const b = document.body; b.classList.remove('ts-l', 'ts-xl', 'cm-deut', 'cm-prot', 'cm-trit', 'cm-hc', 'fontA');
-    if (S.cfg.tsize === 'large') b.classList.add('ts-l'); if (S.cfg.tsize === 'xl') b.classList.add('ts-xl');
+    const b = document.body; b.classList.remove('ts-l', 'ts-xl', 'ts-xxl', 'cm-deut', 'cm-prot', 'cm-trit', 'cm-hc', 'fontA');
+    if (S.cfg.tsize === 'large') b.classList.add('ts-l'); if (S.cfg.tsize === 'xl') b.classList.add('ts-xl'); if (S.cfg.tsize === 'xxl') b.classList.add('ts-xl', 'ts-xxl'); b.classList.toggle('solidBox', !!S.cfg.solidBox); /* dialogue plan item 54 */
     if (S.cfg.cmode && S.cfg.cmode !== 'none') b.classList.add('cm-' + S.cfg.cmode);
     if (S.cfg.font === 'readable') { b.classList.add('fontA');  }
     // Reduced motion also stills the interface: pulses, slides and bouncing markers stop, and transitions are instant
@@ -293,5 +308,5 @@ export function installPolish(H) {
     else if (recapDone) chapterCards();
   }
   applyA11y();
-  return { get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
+  return { voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
 }

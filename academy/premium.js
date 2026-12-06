@@ -6,7 +6,7 @@ export function installPremium(H) {
   S.cfg = S.cfg || {}; S.helped = S.helped || {}; S.threads = S.threads || [];
 
   // ================= haptics =================
-  const PAT = { call: 28, p1: [70, 40, 70], gate: 14, ok: 18, bad: [30, 30, 30], backup: [40, 30, 40], tap: 8 };
+  const PAT = { call: 28, p1: [70, 40, 70], gate: 14, ok: 18, bad: [30, 30, 30], backup: [40, 30, 40], tap: 8, tick: 8, final: 90 }; /* final: a choice you can't take back (dialogue plan items 24, 61) */
   function buzz(k) { if (S.cfg.haptics === false || !navigator.vibrate) return; try { navigator.vibrate(PAT[k] || 15); } catch (e) {} }
 
   // ================= cinematic call opening =================

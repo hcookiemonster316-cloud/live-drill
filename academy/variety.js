@@ -242,6 +242,13 @@ export function installVariety(H) {
     wary: [["They're not sure about you.", "Keep your voice even and stick to their call", "Ask only what you need", "Ask if anyone else is willing to talk"], ["They keep their distance.", "Give them space and explain why you're asking", "Keep it to the basics", "See if a neighbor will vouch for what happened"], ["They're watching your hands.", "Keep your hands visible and talk calmly", "Short questions, no extras", "Look for other witnesses who'll talk"], ["They've had bad experiences with police.", "Don't argue it. Just do this one right", "Ask only about the call", "Find others who saw it"], ["They want to know what happens to the information.", "Tell them honestly how it's used", "Stick to what you need for the report", "Ask who else knows"]]
   };
   function midChoice(c, cid, onCanvass) {
+    // language-barrier calls (dialogue plan item 81): half the time the middle choice is who interprets. The language
+    // line is accurate; the caller's child softens what happened (children should not interpret on a call); a neighbor
+    // helps but the caller holds back in front of her. Each answer comes back in the reply
+    if (c.vc && c.vc.k === 'language' && (c.interp || Math.random() < .5)) { c.interp = 1; return ['choice', [
+      { t: 'Call the language line on speaker', eff2: 'calm', trust: 1, fx: () => { c.interpBy = 'line'; }, reply: [[cid, '(through the interpreter) Thank you. He pushed me, then he took the money from the register. All of it. He had a knife in his hand.'], ['narr', 'A trained interpreter, word for word. Now you have the whole story, knife included.']] },
+      { t: 'Let their twelve-year-old son translate', eff2: 'brief', fx: () => { c.interpBy = 'child'; c.misled = 1; }, reply: [['narr', 'The boy listens to his mother, then looks at the floor.'], [cid, '(the boy) She says a man was rude and took some money. That\'s all.'], ['narr', 'Later, on the camera, you see the knife. A child softens what scares him, and he shouldn\'t have to carry it. Use a qualified interpreter.']] },
+      { t: 'Ask the neighbor who speaks the language', eff2: 'canvass', fx: () => { c.interpBy = 'neighbor'; if (onCanvass) onCanvass(); }, reply: [[cid, '(through the neighbor) A man took the money. He pushed her.'], ['narr', 'The neighbor helps, and she knows everyone on the block. Some things the caller won\'t say in front of her.']] }], 'They keep looking for the words. Who interprets?']; }
     const M = (c.vc && MIDK[c.vc.k] ? pick('midk_' + c.vc.k, MIDK[c.vc.k]) : null) || pick('mid', MIDS), C = c.vc || DEF_CALLER;
     return ['choice', [
       { t: M[1], eff2: 'calm', trust: 1, reply: [[cid, rnd(C.calm || DEF_CALLER.calm)]] },

@@ -167,10 +167,15 @@ export function installCoop(H) {
   function coopStart(uid, role) { COOP = { uid, role }; }
   function coopEnd() { COOP = null; }
   function onChoice(o) { if (!COOP || !net() || !o || !o.t) return; try { net().cc(o.t.slice(0, 90), COOP.role); } catch (e) {} }
+  let lastCC = null;
   function partnerChoice(uid, v) {
-    if (!COOP || uid !== COOP.uid || !v.cc || !v.cc.t || ccSeen[uid] === v.cc.t) return; ccSeen[uid] = v.cc.t; const box = document.querySelector('#dlg .dlgPanel'); if (!box) return;
+    if (!COOP || uid !== COOP.uid || !v.cc || !v.cc.t || ccSeen[uid] === v.cc.t) return; ccSeen[uid] = v.cc.t; lastCC = { x: v.cc.x, who: v.c || 'Your partner', at: Date.now() }; const box = document.querySelector('#dlg .dlgPanel'); if (!box) return;
     let ch = box.querySelector('.coLive'); if (!ch) { ch = document.createElement('div'); ch.className = 'coLive'; box.appendChild(ch); }
     ch.innerHTML = '<small>' + (v.cc.r === 'cover' ? '👀 COVER' : '🗣️ CONTACT') + ' · ' + esc(v.c) + '</small>' + esc(v.cc.x); ch.classList.remove('in'); void ch.offsetWidth; ch.classList.add('in'); H.beep(990, .05, 'sine', .02);
+    /* first to tap speaks (dialogue plan item 87): if the same answer is on your screen, one tap backs them up with it,
+       and the scene goes on as if the unit spoke with one voice */
+    const nm = (t) => String(t || '').replace(/^[^A-Za-z"\u201c]+/, '').trim().slice(0, 50), same = [...box.querySelectorAll('.dlgOpts button')].find((b) => nm((b.querySelector('.ot') || b).textContent) === nm(v.cc.x));
+    if (same) { const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'coBack'; bk.textContent = 'Back them up'; bk.onclick = (e) => { e.stopPropagation(); if (H.stat) H.stat('coopBackup'); same.click(); }; ch.appendChild(bk); }
   }
 
   // ================= per presence update and per tick =================
@@ -178,5 +183,5 @@ export function installCoop(H) {
   let t = 0;
   function tick(dt, others, call) { rideTick(others); t -= dt; if (t > 0) return; t = 1; aidTick(call); if (!document.getElementById('ptCard') || document.getElementById('ptCard').hidden) ptShow(); if (aidQ.length) aidShow(); }
 
-  return { online, joinDistrict, squadWatch, commendPrompt, partnerAsk, partnerOf, ptAdd, board, dgAdd, dgLine, aidDone, get aid() { return S.aid; }, wantPicker, wantOk, wantLabel, pttInit, coopStart, coopEnd, onChoice, sawPlayer, tick, get riding() { return !!RIDE.host; }, rideEnd, isSup };
+  return { get lastCC() { return lastCC; }, online, joinDistrict, squadWatch, commendPrompt, partnerAsk, partnerOf, ptAdd, board, dgAdd, dgLine, aidDone, get aid() { return S.aid; }, wantPicker, wantOk, wantLabel, pttInit, coopStart, coopEnd, onChoice, sawPlayer, tick, get riding() { return !!RIDE.host; }, rideEnd, isSup };
 }

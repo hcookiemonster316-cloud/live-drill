@@ -68,6 +68,22 @@ boards, drawn in code.
 
 People talk like people. Short lines, real rhythm, no lectures. The fact is in the scene; nobody recites it.
 
+### Every line earns its place (dialogue plan items 91 to 95, 2026-12-06)
+
+- **Want, obstacle, tactic.** Each line someone says serves what they want, what's in their way, or how they're trying
+  to get past it. A line that does none of the three is cut. (Velvet wants a calm channel; the unit that won't answer
+  is the obstacle; "Sugar, say again" is the tactic.)
+- **Two sentences at most** outside story beats (a regular's confession, a partner's turning point). On a phone a long
+  line splits into two beats at its middle sentence break; write so that split reads naturally.
+- **Facts arrive as conflict.** A rule comes out because two people disagree about it (the partner and the caller,
+  two officers on scene), and the player picks the right view. Nobody lectures.
+- **Bad outcomes are human, never a scold.** A wrong choice gets a reaction worth seeing: an eye roll, a partner's dry
+  joke, a caller who goes quiet. Nobody tells the player they failed; the debrief says what would have worked.
+- **The cadet's own voice:** plain and polite, no exclamation marks, no sentence over 22 words (checked by tvoice).
+- **Checks:** `node tools/dlglint.mjs` (broken lines, emoji without our own icon, long options, choice sizes),
+  `node tests/tvoice.js` (the main cast and the cadet), `node tests/tvoiceregs.js` (every regular), `node tests/twalk.js`
+  (no dead ends, no line gated on a flag nothing sets).
+
 ### How people actually talk (research, 2026-11-28)
 
 What recorded conversation shows, and what it means for a line in this game:

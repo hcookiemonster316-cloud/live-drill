@@ -6,12 +6,12 @@
 const ACT = {
   space: 'Step back and give them some room', approach: 'Move in closer so you can talk quietly', calm: 'Slow down and lower your voice', firm: 'Set one clear, calm boundary',
   name: 'Introduce yourself and ask their name', open: 'Ask what happened, in their own words', reflect: 'Name the feeling you are hearing', options: 'Offer two choices they can live with',
-  explain: 'Explain exactly what happens next', silence: 'Say nothing for a moment and just listen', calmdown: 'Tell them they need to calm down', command: 'Order them to lower their voice now', joke: 'Try a little humor to ease things up',
+  explain: 'Explain exactly what happens next', confirm: 'Ask if anything would get them to cooperate', chance: 'Give them one more chance before you act', letgo: 'Let the insult go and stay on the problem', repair: 'Own the last thing you said and start over', silence: 'Say nothing for a moment and just listen', calmdown: 'Tell them they need to calm down', command: 'Order them to lower their voice now', joke: 'Try a little humor to ease things up',
   // crisis talk (natural-speech recs 66-71): only offered where the encounter lists them in acts
   check: 'Check that they are safe first', ask: 'Ask directly about suicide', audit: 'Name what they probably think of you', believe: 'Say you don\'t hear it, and stay',
   reassure: 'Promise you mean them no harm', relate: 'Tell them you know how they feel', notreal: 'Tell them it isn\'t real'
 };
-const EXTRA = ['check', 'ask', 'audit', 'believe', 'reassure', 'relate', 'notreal'], EXTRA_RISKY = ['reassure', 'relate', 'notreal'];
+const EXTRA = ['check', 'ask', 'audit', 'believe', 'reassure', 'relate', 'notreal', 'repair', 'chance', 'letgo'], EXTRA_RISKY = ['reassure', 'relate', 'notreal'];
 const RISKY = ['calmdown', 'command', 'joke', 'approach'];
 // what you actually say (natural-speech recs 10, 11, 68-70): the button is the words, the technique sits under it; the
 // lines every course warns against are written to sound reasonable in the moment
@@ -25,6 +25,10 @@ const SAYS = {
   reflect: ['"You sound worn out. What happened tonight?"', '"That sounds scary. What happened next?"'],
   options: ['"You can sit in the car or on the curb. Your call."', '"We can talk here, or over by the steps. You pick."'],
   explain: ['"Here\'s what happens next. No surprises."', '"I\'m going to tell you every step before I do it."'],
+  letgo: ['"Okay. That\'s fair, you\'re angry. Let\'s fix the thing you called about."', '(You let it go.) "I hear you. Now tell me what you need."'],
+  chance: ['"I\'m giving you one more chance here. Take it. Please."', '"I don\'t want to do this the hard way. One more chance. Your call."'],
+  repair: ['"I\'m sorry. That came out wrong. Let me start over."', '"That was on me. Let me try that again."'],
+  confirm: ['"Is there anything I can say to get you to work with me on this? I\'d like to think so."', '"Help me out here. Is there anything that would make this easier for you?"'],
   silence: ['[Wait. Let them talk.]', '[Say nothing. Nod.]'],
   calmdown: ['"Okay. Calm down and tell me what happened."', '"You need to calm down so we can sort this out."'],
   command: ['"Lower your voice. Now."', '"Stop. Hands down. Now."'],
@@ -50,6 +54,10 @@ const NOTE = {
   reflect: ['"You sound scared." Four words, and the temperature dropped.', 'Naming feelings at the boiling point can sound like a script. Bring it down first.'],
   options: ['Two real choices gave them back a little control. Watch them take it.', 'Choices at that heat felt like a trap. Lower it first, then offer.'],
   explain: ['No surprises. People calm down when they can see what\'s coming.', 'The explanation was fine. It just wasn\'t what they needed.'],
+  letgo: ['You didn\'t take the bait. You answered what they meant, not what they said.', 'Letting it go only works once they\'ve said something worth letting go.'],
+  chance: ['One more chance, said calmly, after you\'d set the line. People take the exit when you hold the door open.', 'A last chance before you\'d even explained anything isn\'t a chance. It\'s a threat with manners.'],
+  repair: ['You owned it. That\'s the fastest way back from a bad line.', 'Apologizing for something you hadn\'t done yet just confused them.'],
+  confirm: ['You asked before you acted. Ask, explain, offer, confirm, then act. That\'s the order.', 'Confirming before you\'ve explained anything just sounds like begging. Give them the why first.'],
   silence: ['You let the quiet do the work. Most people can\'t. You did.', 'Silence while they were that hot read like you weren\'t listening.'],
   calmdown: ['', 'Nobody in history has calmed down because they were told to. Look at the meter.'],
   command: ['', 'An order with no reason behind it. That was a spike, and you caused it.'],
@@ -71,6 +79,13 @@ export const ENCOUNTERS = [
     better: ['...Yeah. Okay. Yeah. Sorry. I\'ve been out here forty minutes.', 'They just keep telling me things. Okay. Okay, here\'s the thing.', 'Okay. Yeah. Sorry. It\'s been a day.'],
     same: ['I already told you. I already told her.', 'Uh huh.'], worse: ['Don\'t tell me to calm down! Would YOU be calm?', 'Here we go. You\'re on her side.', 'Back up, man. Seriously. Back up.'],
     win: 'The manager agrees to let him in with you standing by, for the insulin and his work clothes. The lockout goes to the civil court where it belongs. He shakes your hand on the way in.', lose: 'He walks off down the street, still shouting. Nobody is hurt, but nothing is solved, and his daughter still needs that insulin.' },
+  { id: 'citation', title: 'Driver refusing to sign a ticket', where: 'street', who: 'Curtis Bell', icon: '🧑', need: 'control', trigger: 'command', t0: 70,
+    setup: 'A traffic stop for a rolling stop. The driver has the citation on his clipboard and the pen in his fist, and he is not signing. Cars slow down to look.',
+    open: 'I\'m not signing that. You sign that, you\'re saying you did it. I know how this works.',
+    key: ['Explain what signing means and what his options are', 'Wait. So it\'s not saying I did it? I can still fight it? ...Then why didn\'t anybody just say that.', '"Signing it isn\'t saying you did it. It\'s your promise to answer it: pay it or see the judge. Your choice."'],
+    better: ['...Okay. Keep talking.', 'Fine. Say that part again.', 'All right. I\'m listening. I\'m late, that\'s all.'],
+    same: ['I\'m still not signing it.', 'Uh huh. And?'], worse: ['Don\'t order me around. I know my rights.', 'This is why nobody trusts you guys.', 'Write whatever you want. I\'m not signing.'],
+    win: 'He signs, tears off his copy and asks which court handles it. You tell him the date is on the back. He thanks you for explaining, which surprises you both.', lose: 'He won\'t sign. Your sergeant arrives and walks him through it again; it takes twenty minutes and a crowd. Nobody is hurt, but it went the long way.' },
   { id: 'fender', title: 'Fender bender turning into a shouting match', where: 'street', who: 'Monique Hale', icon: '👩', need: 'control', trigger: 'command', t0: 72, acts: ['check', 'audit', 'relate'], victim: 1,
     setup: 'Two cars nosed together at an intersection. One driver is gone; her passenger stayed. The other driver is standing in the lane, holding up traffic, phone camera on you.',
     open: 'He hit ME and his friend took off. And now I\'m the one standing here getting looked at like I did something.',
@@ -126,7 +141,7 @@ export function installDeesc(H) { S0 = H.S;
     const T = st.T, p = st.p, used = st.used[a] || 0, dim = a === 'key' ? 1 : used ? .4 : 1; let d = 0;
     if (a === 'space') d = T > 60 ? -10 : -4; else if (a === 'approach') d = T > 55 ? 10 : -3; else if (a === 'calm') d = -6; else if (a === 'firm') d = T > 75 ? 5 : p.need === 'control' ? 3 : -7;
     else if (a === 'name') d = used ? 1 : -8; else if (a === 'open') d = T > 88 ? -4 : p.need === 'heard' ? -13 : -8; else if (a === 'reflect') d = T > 90 ? -3 : p.need === 'heard' || p.need === 'respect' ? -14 : -9;
-    else if (a === 'options') d = p.need === 'control' ? -14 : T > 80 ? 3 : -6; else if (a === 'explain') d = p.need === 'safety' ? -12 : -5; else if (a === 'silence') d = p.need === 'time' ? -10 : T > 70 ? 4 : -4;
+    else if (a === 'options') d = p.need === 'control' ? -14 : T > 80 ? 3 : -6; else if (a === 'explain') d = p.need === 'safety' ? -12 : -5; else if (a === 'letgo') d = st.insulted ? -11 : 1; else if (a === 'chance') d = (st.used.firm || st.used.explain) && T < 80 ? -12 : 3; else if (a === 'repair') d = st.spike ? -Math.max(6, Math.round(st.spike * .6)) : 2; else if (a === 'confirm') d = st.used.explain && st.used.options ? -10 : st.used.explain ? -5 : 2; else if (a === 'silence') d = p.need === 'time' ? -10 : T > 70 ? 4 : -4;
     else if (a === 'calmdown') d = 12; else if (a === 'command') d = T > 60 ? 10 : 4; else if (a === 'joke') d = T < 35 ? -8 : 10; else if (a === 'key') d = -22;
     else if (a === 'check') d = p.victim && st.turn <= 1 ? -12 : -3; else if (a === 'ask') d = p.crisis ? (st.hinted ? -16 : -4) : 2; else if (a === 'audit') d = T > 90 ? 4 : p.need === 'respect' || p.need === 'control' || p.crisis ? -12 : -5;
     else if (a === 'believe') d = p.hears ? (T > 92 ? -4 : -14) : -3; else if (a === 'reassure') d = p.crisis || p.hears ? 9 : 3; else if (a === 'relate') d = 8; else if (a === 'notreal') d = 12;
@@ -144,6 +159,9 @@ export function installDeesc(H) { S0 = H.S;
     if (st.p.crisis && st.hinted && !st.used.ask) pick[0] = 'ask'; /* he hinted: the direct question is on the table, beside the two kind-sounding lines */
     if (st.p.crisis && st.hinted && !st.used.ask && !st.used.reassure) pick[2] = 'reassure';
     if (st.p.victim && st.turn === 0) pick[0] = 'check';
+    if (st.insulted && !st.used.letgo) pick[0] = 'letgo';
+    if (st.spike && !st.used.repair) pick[2] = 'repair'; /* right after a spike, the chance to own it */
+    else if ((st.used.firm || st.used.explain) && !st.used.chance && st.T < 80 && Math.random() < .5) pick[2] = 'chance'; /* one more chance, once the line is set (item 11) */
     return [...new Set(pick)].sort(() => Math.random() - .5);
   }
   const posture = (T) => T > 85 ? 'Shouting, pacing, fists clenched' : T > 65 ? 'Loud, arms crossed, won\'t sit' : T > 45 ? 'Talking fast, watching you closely' : T > 25 ? 'Shoulders down, listening' : 'Calm, nodding along';
@@ -159,7 +177,7 @@ export function installDeesc(H) { S0 = H.S;
   function render(line, delta) { if (!hbT) hbT = setTimeout(pulse, 400);
     const st = E, p = st.p; if (!st) return; clearInterval(timer);
     if (st.T <= 18) return end('win'); if (st.T >= 100) return end('lose'); if (st.turn >= 9) return end(st.T <= 40 ? 'win' : 'partial');
-    const opts = offer(st); st.opts = opts; const secs = 14 * (+(S.cfg && S.cfg.timeX) || 1); let left = secs; /* decision time assist */
+    const opts = offer(st); st.opts = opts; const secs = 14 * (p.crisis ? 1.5 : 1) * (+(S.cfg && S.cfg.timeX) || 1); /* a crisis talk is slower: more time to choose (dialogue plan item 78) */ let left = secs; /* decision time assist */
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">● REC</span><b>' + esc(p.title) + '</b><small>' + esc(st.c.where || '') + '</small></div>' +
       (st.turn === 0 ? '<p class="deSet">' + esc(p.setup) + '</p>' : '') +
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +
@@ -191,18 +209,28 @@ export function installDeesc(H) { S0 = H.S;
     if (a === 'ask' && p0.crisis) st.keyOpen = st.T < 80;
     const p = st.p, hint = p.crisis && !st.hinted && a !== 'key' && d < 4 && st.turn >= 1; if (hint) st.hinted = 1; /* rec 67: people hint before they say it */
     const line = a === 'key' ? p.key[1] : a === 'ask' && p.crisis && st.hinted ? pick(p.asked) : hint ? pick(p.hint) : a === 'wait' ? '...Hello? Are you going to say something?' : d <= -6 ? pick(p.better) : d >= 4 ? (a === p.trigger ? p.worse[0] : pick(p.worse.slice(1))) : pick(p.same);
-    st.log.push({ t: (performance.now() - st.t0) / 1000, a, T: st.T, before, d, line });
+    st.log.push({ t: (performance.now() - st.t0) / 1000, a, T: st.T, before, d, line }); st.spike = d >= 8 && a !== 'repair' ? d : a === 'repair' ? 0 : st.spike; st.insulted = a !== 'letgo' && d >= 4 && a !== 'key' && a !== 'wait'; /* their angry line is a chance to respond to the meaning, not the words (item 82) */ /* a bad line can be owned on the next turn (dialogue plan item 22) */
     if (d >= 8 && H.buzz) H.buzz('bad'); st.tell = st.T > 60 && !st.tellAt && Math.random() < .5 || st.T > 75 && st.turn - (st.tellAt || 0) >= 3 && Math.random() < .5 ? TELLS[(st.turn + (p.id || '').length) % TELLS.length] : null; if (st.tell) st.tellAt = st.turn; render(line, d);
   }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  // procedural justice (dialogue plan item 12): the four things people judge a police contact by. Each move you make
+  // counts for or against one; the end screen shows a pip row for each and the career keeps a running average
+  const PJ_UP = { voice: ['open', 'reflect', 'silence', 'believe', 'audit', 'key'], neutral: ['explain', 'options', 'confirm', 'firm'], respect: ['name', 'calm', 'space', 'check', 'repair', 'letgo'], motive: ['check', 'explain', 'ask', 'key', 'chance'] };
+  const PJ_DN = { voice: ['calmdown', 'notreal', 'wait'], neutral: ['command'], respect: ['calmdown', 'command', 'joke'], motive: ['relate', 'notreal', 'reassure'] };
+  function pillars(st) { const o = {}; Object.keys(PJ_UP).forEach((k) => { let v = 1; st.log.forEach((l) => { if (!l.a) return; if (PJ_UP[k].includes(l.a) && !(l.a === 'joke' && l.d > 0)) v += l.d <= 0 ? 1 : .5; if (PJ_DN[k].includes(l.a) || (k === 'respect' && l.a === 'approach' && l.d > 0)) v -= 1.5; }); o[k] = Math.max(0, Math.min(3, Math.round(v))); }); return o; }
+  const PJ_NAME = { voice: 'Voice', neutral: 'Neutral', respect: 'Respect', motive: 'Good motives' };
+  const PJ_WHY = { voice: 'They got to tell it their way', neutral: 'You explained your decisions', respect: 'You treated them with dignity', motive: 'They could see you were there to help' };
+  // Verbal Judo (item 8): ask, set context, give options, confirm, then act. The order you actually used, step by step
+  const VJ = [['ask', ['name', 'open']], ['context', ['explain']], ['options', ['options']], ['confirm', ['confirm']], ['act', ['firm']]];
+  function judo(st) { const seq = []; st.log.forEach((l) => { const k = VJ.findIndex(([, as]) => as.includes(l.a)); if (k >= 0 && seq.indexOf(k) < 0) seq.push(k); }); const inOrder = seq.every((k, i) => !i || k > seq[i - 1]); return { seq, inOrder, skippedContext: seq.indexOf(3) >= 0 && (seq.indexOf(1) < 0 || seq.indexOf(1) > seq.indexOf(3)) }; }
   function end(how) { document.body.classList.remove('dangerEdge'); clearTimeout(hbT); hbT = 0;
     const st = E; if (!st) return; clearInterval(timer); window.onkeydown = null; E = null; const p = st.p;
     const text = how === 'win' ? p.win : how === 'lose' ? p.lose + ' Your cover unit arrives and Sgt. Castillo takes over the conversation. Sim round over; nobody was hurt.' : how === 'walk' ? 'You step back and give it space. Sometimes time is the tool. ' + (st.T < 60 ? 'They watch you go, quieter than when you arrived. You\'ll check back in an hour.' : 'It isn\'t solved, but it didn\'t get worse.') : 'Not solved, not worse. You leave a card and a plan to follow up.';
     const xp = how === 'win' ? 110 + Math.max(0, 9 - st.turn) * 8 : how === 'walk' ? 35 : how === 'partial' ? 45 : 15, best = st.log.filter((l) => l.d <= -10).length;
-    S.de = S.de || { n: 0, win: 0 }; S.de.n++; if (how === 'win') S.de.win++; H.saveS();
+    S.de = S.de || { n: 0, win: 0 }; S.de.n++; if (how === 'win') S.de.win++; const pj = pillars(st), vj = judo(st); st.pj = pj; st.vj = vj; S.pj = S.pj || { n: 0 }; S.pj.n++; Object.keys(pj).forEach((k) => { S.pj[k] = (S.pj[k] || 0) + pj[k]; }); const pjSum = pj.voice + pj.neutral + pj.respect + pj.motive; { const top = Object.keys(pj).sort((x, y) => pj[y] - pj[x])[0]; if (pj[top] >= 3 && H.stat) H.stat('pj_' + top); } /* the sergeant's shift summary names your strongest pillar */ if (pjSum >= 10 && H.trustUp) H.trustUp(2); H.saveS();
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">■ STOP</span><b>' + (how === 'win' ? 'Everyone went home' : how === 'lose' ? 'It got away from you' : 'Left for another day') + '</b><small>' + esc(p.title) + '</small></div><p class="deSet">' + esc(text) + '</p>' +
       '<div class="deSum"><span>Turns <b>' + st.turn + '</b></span><span>Final tension <b>' + st.T + '</b></span><span>Strong moves <b>' + best + '</b></span>' + (st.tells || st.tellMiss ? '<span>Tells read <b>' + (st.tells || 0) + ' of ' + ((st.tells || 0) + (st.tellMiss || 0)) + '</b></span>' : '') + (st.watch ? '<span>Contact and cover <b>' + esc(st.watch) + ' watched, you talked</b></span>' : '') + '<span>+' + xp + ' RP</span></div>' +
-      '<div class="qAct">' + (how === 'lose' ? '<button type="button" id="deUof">Write the force timeline</button>' : '') + '<button type="button" id="deCam">▶ Review body cam</button><button type="button" class="ghost" id="mClose">Back in service</button></div></div>');
+      '<div class="pjRow" aria-label="Procedural justice">' + Object.keys(pj).map((k) => '<span title="' + esc(PJ_WHY[k]) + '"><b>' + PJ_NAME[k] + '</b><i>' + '●'.repeat(pj[k]) + '<s>' + '●'.repeat(3 - pj[k]) + '</s></i></span>').join('') + '</div>' + (vj.seq.length >= 2 || vj.skippedContext ? '<p class="vjLine">' + (vj.skippedContext ? (st.watch ? st.watch + ', after: "You asked him to work with you before you told him why. Why first."' : 'You asked for cooperation before you explained why. Context first.') : vj.inOrder ? 'Ask, explain, offer, confirm, act: you kept the order.' : vj.skippedContext ? 'You asked for cooperation before you explained why. Context first.' : 'Your steps were out of order: ' + vj.seq.map((k) => VJ[k][0]).join(', ') + '.') + '</p>' : '') + '<div class="qAct">' + (how === 'lose' ? '<button type="button" id="deUof">Write the force timeline</button>' : '') + '<button type="button" id="deCam">▶ Review body cam</button><button type="button" class="ghost" id="mClose">Back in service</button></div></div>');
     const fin = () => { H.closeModal(); H.setPaused(false); H.award(xp, 'de-escalation ' + how); if (st.done) st.done(how, st); };
     document.getElementById('mClose').onclick = fin; document.getElementById('deCam').onclick = () => bodycam(st, fin); { const u = document.getElementById('deUof'); if (u) u.onclick = () => uof(st, fin); }
   }
@@ -234,5 +262,5 @@ export function installDeesc(H) { S0 = H.S;
     document.getElementById('mClose').onclick = fin;
   }
   const isOpen = () => !!E;
-  return { start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = TELLS[0]; E.tellAt = E.turn; render('...', 0); } } };
+  return { choose: (a) => choose(a), end: (h) => end(h), pillars: (st) => pillars(st), judo: (st) => judo(st), start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = TELLS[0]; E.tellAt = E.turn; render('...', 0); } } };
 }
