@@ -6,7 +6,7 @@ Order: the top ten first (1, 6, 21, 24, 41, 45, 61, 64, 81, 95), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 134 passes done and live, 26 already covered by code that existed (named in each item), 840 still open.
+**Where it stands:** 189 passes done and live, 101 already covered by code that existed (named in each item), 710 still open.
 
 ---
 
@@ -142,16 +142,16 @@ Wires: sprw, districts, photo mode.
 
 ## 3. One light per district
 Wires: lighting, districts, STYLE.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: lighting reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, STYLE)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: game.js DNIGHT and DLIGHT already give each district its own night color, dusk, dawn and lamp tint
+- [~] 2 State: none needed (district data)
+- [~] 3 Core: the light changes with the district and the hour
+- [~] 4 Answer back: ambient by design: the light itself
+- [~] 5 Wire one: lighting (the grade and the lamp glow)
+- [~] 6 Wire two: the mood layer (MOOD reads the hour)
+- [x] 7 Content: How to Play "Every district its own"
+- [~] 8 Visible: always on screen
+- [x] 9 Test: tworld2 (five different lamp colors)
+- [~] 10 Optimization: the grade is cached per layer
 
 ## 4. Edges that mean something
 Wires: map, crossings, music.
@@ -168,42 +168,42 @@ Wires: map, crossings, music.
 
 ## 5. A center you return to
 Wires: HQ, plaza, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: HQ reads or feeds it
-- [ ] 6 Wire two: plaza reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: Patrol HQ is in Central and roll call starts every shift there
+- [~] 2 State: S.home
+- [~] 3 Core: shifts start at HQ; the next step and Your Path route back
+- [~] 4 Answer back: the "Discovered: Patrol HQ" toast and roll call
+- [~] 5 Wire one: path (Your Path and the next step)
+- [~] 6 Wire two: the calendar and roll call
+- [x] 7 Content: How to Play "Every district its own"
+- [~] 8 Visible: the minimap and full map
+- [x] 9 Test: tworld2 (HQ in Central)
+- [~] 10 Optimization: nothing per frame
 
 ## 7. The map draws itself as you learn it
 Wires: fullmap, explored, journal.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: fullmap reads or feeds it
-- [ ] 6 Wire two: explored reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, journal)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the explored fog on the minimap and full map, with a percentage explored
+- [~] 2 State: S.explored per district
+- [~] 3 Core: revealAround uncovers ground as you go
+- [~] 4 Answer back: the EXPLORED percentage climbs on the minimap
+- [~] 5 Wire one: full map (fog)
+- [x] 6 Wire two: vantage points (item 9) lift it from above
+- [~] 7 Content: How to Play "The full map"
+- [~] 8 Visible: the full map and the EXPLORED readout
+- [x] 9 Test: tworld (the fog lifts)
+- [~] 10 Optimization: scans only when you move; saved every three seconds
 
 ## 8. Named streets you remember
 Wires: streets, dispatch, Ledger.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: streets reads or feeds it
-- [ ] 6 Wire two: dispatch reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, Ledger)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: named lots and nearName give places names dispatch, calls and the Ledger use
+- [~] 2 State: lot names are built with the district
+- [~] 3 Core: every call names where it is
+- [~] 4 Answer back: dispatch says it on the radio
+- [~] 5 Wire one: dispatch and calls
+- [~] 6 Wire two: the Ledger and memory (where things happened)
+- [x] 7 Content: How to Play "Every district its own"
+- [~] 8 Visible: the full map labels places once you've passed them
+- [x] 9 Test: tworld2 (a place name near you)
+- [~] 10 Optimization: a lookup per call
 
 ## 9. Sightlines from high places
 Wires: cinema, interiors, fullmap.
@@ -233,68 +233,68 @@ Wires: chapters, storycine, landmarks.
 
 ## 11. The water is the spine
 Wires: water, marine, fullmap.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: water reads or feeds it
-- [ ] 6 Wire two: marine reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, fullmap)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: Riverside is built with the river; the marina, the Riverwalk and the marine unit use the water
+- [~] 2 State: none (district data)
+- [~] 3 Core: the river, the bay and the boat
+- [~] 4 Answer back: water sounds near the water (citysound.js)
+- [~] 5 Wire one: the marine unit (the boat)
+- [x] 6 Wire two: the Light and the overview (the bay)
+- [x] 7 Content: How to Play "The Light"
+- [~] 8 Visible: the minimap and the overview
+- [x] 9 Test: tworld2 (Riverside has its river)
+- [~] 10 Optimization: nothing per frame
 
 ## 12. Distinct ground per district
 Wires: ground, districts, sprw.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: ground reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, sprw)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: world.js GROUND paints each district's theme (downtown, commercial, residential, industrial, civic)
+- [~] 2 State: none (theme data)
+- [~] 3 Core: the ground under you changes with the district
+- [~] 4 Answer back: ambient by design
+- [~] 5 Wire one: ground (the painted buffer)
+- [~] 6 Wire two: buildings (sprw.js styles by theme)
+- [x] 7 Content: How to Play "Every district its own"
+- [~] 8 Visible: always on screen
+- [x] 9 Test: tworld2 (five themes)
+- [~] 10 Optimization: painted once into the ground buffer
 
 ## 13. Signature sounds per district
 Wires: citysound, districts, music.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: citysound reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, music)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the city's sound followed traffic, weather and water, but not which district you were in
+- [x] 2 State: none (a timer)
+- [x] 3 Core: a signature sound per district about once a minute
+- [x] 4 Answer back: the sound itself, with a caption for anyone using captions
+- [x] 5 Wire one: city sound (citysound.js)
+- [x] 6 Wire two: districts (the host passes which one you're in)
+- [x] 7 Content: five captions, and How to Play "Every district its own"
+- [x] 8 Visible: the captions log what you heard
+- [x] 9 Test: tworld2 (five sounds)
+- [x] 10 Optimization: synthesized when it plays; nothing cached or per frame
 
 ## 14. Scale steps up with stakes
 Wires: districts, drills, lessons.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: districts reads or feeds it
-- [ ] 6 Wire two: drills reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lessons)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: every district has the same road layout; only the daily rhythm changed traffic
+- [x] 2 State: none (TSCALE and TWORD, data)
+- [x] 3 Core: a base traffic scale per district: lighter downtown where you learn to look, heaviest on Justice Row where you drive Code 3
+- [x] 4 Answer back: the loading screen says how heavy the traffic is
+- [x] 5 Wire one: traffic (the rhythm's car count)
+- [x] 6 Wire two: the clockwork rhythms (clockwork.js) multiply on top
+- [x] 7 Content: the traffic word per district on the loading screen
+- [x] 8 Visible: the loading screen
+- [x] 9 Test: tworld2 (traffic climbs with the term)
+- [x] 10 Optimization: worked out twice an hour of game time, as before
 
 ## 15. Dead ends with purpose
 Wires: notes, rarefinds, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: notes reads or feeds it
-- [ ] 6 Wire two: rarefinds reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: world.js puts each district's secret spots on quiet tiles away from the roads, and readable notes sit where quests rarely go
+- [~] 2 State: S.found
+- [~] 3 Core: walking onto a secret spot finds it
+- [~] 4 Answer back: a banner with the spot's story and two tones
+- [~] 5 Wire one: the full map (found secrets are marked)
+- [~] 6 Wire two: tales.js notes (lore in the journal)
+- [x] 7 Content: How to Play "High places" and "Leads" point to exploring
+- [~] 8 Visible: the full map's secret marks and the journal
+- [~] 9 Test: t51 (secret spots), tinterior
+- [~] 10 Optimization: placed once with the district
 
 ## 16. One interior that matters per district
 Wires: interiors, regulars, chapters.
@@ -311,55 +311,55 @@ Wires: interiors, regulars, chapters.
 
 ## 17. A skyline that changes at night
 Wires: sprw, lighting, time.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: sprw reads or feeds it
-- [ ] 6 Wire two: lighting reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, time)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: world.js paints a night version of every building with lit windows
+- [~] 2 State: none (worked out from the hour)
+- [~] 3 Core: windows light at night
+- [~] 4 Answer back: ambient by design
+- [~] 5 Wire one: the building painter (sprw.js worker)
+- [~] 6 Wire two: district lighting (DNIGHT)
+- [x] 7 Content: How to Play "Every district its own"
+- [~] 8 Visible: always on screen at night
+- [x] 9 Test: tworld2 (each district's own light)
+- [~] 10 Optimization: each building is painted once per lighting state, off the main thread
 
 ## 18. A readable minimap language
 Wires: minimap, icons, fullmap.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: minimap reads or feeds it
-- [ ] 6 Wire two: icons reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, fullmap)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the minimap and full map share colors and shapes for calls, cases, people, leads and pins (rec 111)
+- [~] 2 State: S.cfg map filters
+- [~] 3 Core: one legend everywhere
+- [~] 4 Answer back: the map key lights the layer you switch
+- [~] 5 Wire one: minimap
+- [~] 6 Wire two: full map (the same marks and the landmark)
+- [~] 7 Content: How to Play "The full map" and "Route line and minimap"
+- [~] 8 Visible: the map key
+- [~] 9 Test: tcovered (legend), thudlayout
+- [~] 10 Optimization: stamps cached per color and size
 
 ## 19. An outside to the city
 Wires: map edges, highway, storycine.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: map edges reads or feeds it
-- [ ] 6 Wire two: highway reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, storycine)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the city had no outside on any map
+- [x] 2 State: none
+- [x] 3 Core: the overview draws the roads leaving town: west to the county line, north to I-4, the bay to the south
+- [x] 4 Answer back: seen on every overview, and the loading screen into a district
+- [x] 5 Wire one: the full map overview
+- [x] 6 Wire two: travel (the loading screen uses the same overview)
+- [x] 7 Content: the two road labels
+- [x] 8 Visible: the overview
+- [x] 9 Test: tworld2 (roads out of town)
+- [x] 10 Optimization: part of the one SVG string
 
 ## 20. A map you can hold in your head
 Wires: fullmap, help, playtest.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: fullmap reads or feeds it
-- [ ] 6 Wire two: help reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, playtest)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nothing gave a picture of the whole city to hold on to
+- [~] 2 State: S.unlocked
+- [x] 3 Core: the city overview, the Light, five landmarks and the roads out of town are one picture you see on the full map and every loading screen
+- [x] 4 Answer back: the overview lights a district as it opens
+- [x] 5 Wire one: the full map
+- [x] 6 Wire two: travel (loading screens)
+- [x] 7 Content: How to Play "Every district its own" and "The Light"
+- [x] 8 Visible: the overview
+- [x] 9 Test: tworld (five districts), tworld2 (roads out)
+- [x] 10 Optimization: one SVG string; owed: playtesters sketching the city from memory (REWRITE.md checklist)
 
 ## 22. One peak per shift
 Wires: vdir, calls, pacing.

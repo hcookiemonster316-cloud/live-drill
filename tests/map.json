@@ -202,7 +202,8 @@
   ],
   "fullmap.js": [
    "tcovered",
-   "tworld"
+   "tworld",
+   "tworld2"
   ],
   "game.js": [
    "tbudget",
@@ -601,7 +602,8 @@
    "tbudget",
    "tdrill",
    "tpass3",
-   "tworld"
+   "tworld",
+   "tworld2"
   ]
  }
 }

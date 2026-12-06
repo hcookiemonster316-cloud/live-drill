@@ -31,6 +31,16 @@ export function installCitySound(H) {
   function thunder(t) { const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = L.traffic.s.buffer; f.type = 'lowpass'; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(70, t + 3.4); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .5 + Math.random() * .4); g.gain.exponentialRampToValueAtTime(.0001, t + 4.2); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 2); s.stop(t + 4.4); }
   function staticBurst(t, len, v) { const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = L.rain.s.buffer; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .8; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0001, v), t + .008); g.gain.setValueAtTime(v, t + len); g.gain.exponentialRampToValueAtTime(.0001, t + len + .04); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 2); s.stop(t + len + .06);
     const o = a.createOscillator(), og = a.createGain(); o.type = 'square'; o.frequency.value = 1250; og.gain.setValueAtTime(.0001, t + len); og.gain.exponentialRampToValueAtTime(Math.max(.0001, v * .25), t + len + .005); og.gain.exponentialRampToValueAtTime(.0001, t + len + .05); o.connect(og); og.connect(bus); o.start(t + len); o.stop(t + len + .06); } // the squelch tail
+  // PLANWORLD 13: each district has a sound of its own, now and then under everything else, so you know where you are
+  // with your eyes shut: the plaza fountain in Central, a bus's air brakes on the Eastside, gulls over Riverside, a
+  // freight horn in the Industrial Park, the courthouse bell on Justice Row. Synthesized here; one every minute or so.
+  let sigT = 20; const SIG_CAP = ['[the fountain in the plaza]', '[a bus\'s air brakes hiss]', '[gulls over the water]', '[a freight horn, long and low]', '[the courthouse bell]'];
+  function sig(did, t) { const g = a.createGain(); g.connect(bus); const env = (v, at, len) => { g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(v, t + at + .04); g.gain.exponentialRampToValueAtTime(.0001, t + at + len); };
+    if (did === 0) { const s = a.createBufferSource(), f = a.createBiquadFilter(); s.buffer = L.rain.s.buffer; f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = .6; s.connect(f); f.connect(g); env(.03, 0, 2.6); s.start(t); s.stop(t + 2.8); }
+    else if (did === 1) { const s = a.createBufferSource(), f = a.createBiquadFilter(); s.buffer = L.rain.s.buffer; f.type = 'highpass'; f.frequency.value = 3000; s.connect(f); f.connect(g); env(.035, 0, .9); s.start(t); s.stop(t + 1); }
+    else if (did === 2) { [0, .5, 1.1].forEach((d0) => { const o = a.createOscillator(), og = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1500, t + d0); o.frequency.exponentialRampToValueAtTime(900, t + d0 + .35); og.gain.setValueAtTime(.0001, t + d0); og.gain.exponentialRampToValueAtTime(.012, t + d0 + .05); og.gain.exponentialRampToValueAtTime(.0001, t + d0 + .4); o.connect(og); og.connect(bus); o.start(t + d0); o.stop(t + d0 + .45); }); }
+    else if (did === 3) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; f.connect(g); [146.8, 185].forEach((hz) => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.connect(f); o.start(t); o.stop(t + 2.4); }); env(.02, 0, 2.3); }
+    else if (did === 4) { [330, 660, 990, 1320].forEach((hz, i) => { const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.value = hz; og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.016 / (i + 1), t + .01); og.gain.exponentialRampToValueAtTime(.0001, t + 3.5); o.connect(og); og.connect(bus); o.start(t); o.stop(t + 3.6); }); } }
   let lv = {};
   // about once a second: where you are decides what you hear
   function update(dt) { const vol = (S.sound ? (S.cfg.amb != null ? S.cfg.amb : .7) : 0) * (H.talking && H.talking() ? .45 : 1); /* the world quiets for talk (dialogue plan item 193); the siren layer is separate and stays */ if (!L) { if (!vol || !build()) return; } if (a.state !== 'running') return;
@@ -45,8 +55,9 @@ export function installCitySound(H) {
     if (passT <= 0 && st.near > 0) { passT = 1.2 + Math.random() * 2; swish(t + Math.random() * .4, Math.min(1, .45 + st.near * .2) * (st.rain ? 1.3 : 1)); }
     if (hornT <= 0 && day && st.cars >= 5) { hornT = 25 + Math.random() * 50; if (Math.random() < .6) (H.caption && H.caption('[a car horn, somewhere downtown]'), horn)(t + Math.random()); }
     if (st.storm && (thT -= dt) <= 0) { thT = 18 + Math.random() * 35; (H.caption && H.caption('[thunder rolling in]'), thunder)(t + Math.random() * 2); }
+    if ((sigT -= dt) <= 0) { sigT = 45 + Math.random() * 45; const d0 = st.did | 0, day0 = st.hour >= 6 && st.hour < 22; if (day0 || d0 === 3) { if (H.caption) H.caption(SIG_CAP[d0]); sig(d0, t + Math.random()); } }
     if (crackT <= 0 && st.inCar) { crackT = 20 + Math.random() * 25; staticBurst(t + Math.random(), .05 + Math.random() * .08, .012); } }
   // the radio keys up: a burst of static before dispatch talks and the squelch after
   function radio() { if (!L || !S.sound || a.state !== 'running') return; const t = a.currentTime; staticBurst(t, .14, .03); }
-  return { update, radio, get levels() { return lv; } };
+  return { update, radio, sigCaps: SIG_CAP, get levels() { return lv; } };
 }

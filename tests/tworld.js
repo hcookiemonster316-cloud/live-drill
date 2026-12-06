@@ -10,7 +10,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   await a.waitForTimeout(1800); await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); });
   // 1: the Light
   await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); }); await a.waitForTimeout(300);
-  const lmk = await a.waitForSelector('.lmk:not([hidden])', { timeout: 5000 }).then(() => true, () => false); if (lmk) await a.click('.lmk', { timeout: 5000, force: true }).catch((e) => errs.push('tap: ' + e.message.split('\n')[0]));
+  let lmk = false; for (let k = 0; k < 4 && !(await a.evaluate(() => (window.__pc.S.stat || {}).lighthouse)); k++) { await a.evaluate(() => { window.__pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); }); await a.waitForTimeout(400); lmk = await a.waitForSelector('.lmk:not([hidden])', { timeout: 3000 }).then(() => true, () => false); if (lmk) await a.click('.lmk', { timeout: 3000, force: true }).catch(() => {}); await a.waitForTimeout(150); } /* a talk or a card can come up between the look and the tap */
   await a.waitForTimeout(200); const cap = await a.evaluate(() => ((window.__pc.S.stat || {}).lighthouse ? 'Port Meridian Light' : ''));
   // 6: the city in the full map
   await a.evaluate(() => window.__pc.FMAP.open()); const city = await a.waitForSelector('.fmBox .fmCity polygon', { timeout: 5000 }).then(() => a.evaluate(() => document.querySelectorAll('.fmBox .fmCity polygon').length), () => 0); await a.evaluate(() => window.__pc.FMAP.close());
