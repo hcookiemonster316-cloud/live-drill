@@ -8,6 +8,7 @@ export function installPath(H) {
   // the single most useful next thing to do
   function nextStep() {
     const cl = S.cleared || [], here = H.did();
+    { const u = H.urgent && H.urgent(); if (u && u.w >= 6) return u; } /* what needs you most comes first: court, a promise, a call holding (PLANSYS 18) */
     if (S.xferOpen > 0) return { icon: '🚓', t: 'Choose your next district', s: 'Your transfer orders are signed. Pick any district on the City map, or cross a district line.' };
     const order = [here].concat(H.DISTRICTS.map((x, i) => i).filter((i) => i !== here)); // where you are first, then the rest
     for (const d of order) {
@@ -49,7 +50,7 @@ export function installPath(H) {
       (H.hint ? '<div class="pathHint"><button type="button" class="ghost" id="pathHint">Stuck on a case? Get a hint</button><p id="pathHintT" hidden></p></div>' : '') +
       '<div class="pathBars"><div><b>' + have + ' / ' + tot + '</b><small>Facts learned</small><span class="grpBar"><span style="width:' + Math.round(100 * have / Math.max(1, tot)) + '%"></span></span></div>' +
       '<div><b>' + (nx ? Math.max(0, nx[0] - S.xp) + ' RP' : 'Top rank') + '</b><small>' + (nx ? 'to ' + H.esc(nx[1]) : 'Graduate rank reached') + '</small><span class="grpBar"><span style="width:' + (nx ? Math.round(100 * Math.min(1, S.xp / nx[0])) : 100) + '%"></span></span></div></div>' +
-      readyHTML() +
+      readyHTML() + (H.ledger ? H.ledger() : '') + /* one ledger: where your RP came from (PLANSYS 1) */
       '<p class="finLbl">The road</p><ol class="pathStops">' + stops + '</ol>' +
       '<p class="finLbl">What feeds it</p><div class="pathSides">' + side + '</div>' +
       '<div class="qAct">' + (n.exam ? '<button type="button" id="pathExam">Start the final exam</button>' : '') + '<button type="button" class="' + (n.exam ? 'ghost' : '') + '" id="pathClose">Back to patrol</button></div>');

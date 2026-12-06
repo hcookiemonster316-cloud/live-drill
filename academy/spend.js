@@ -50,7 +50,7 @@ export function installSpend(H) {
   }
   function buy(key) {
     const [k, id] = key.split(':');
-    if (k === 'c') { const c = COURSES.find((x) => x.id === id); if (!c || S.courses[id] || !H.pay(price(c.base), c.name)) return; S.courses[id] = Date.now(); H.saveS(); H.perks(); H.stat('course'); H.sting('done');
+    if (k === 'c') { const c = COURSES.find((x) => x.id === id); if (!c || S.courses[id] || !H.pay(price(c.base), c.name)) return; S.courses[id] = Date.now(); S.courseEve = c.name; H.saveS(); H.toast && H.toast('🎓 Enrolled. ' + c.name + ' takes your next evening off.'); H.perks(); H.stat('course'); H.sting('done');
       H.banner('🎓', 'Certified: ' + c.name, c.blurb); }
     else { const c = CAUSES.find((x) => x.id === id); if (!c || S.causes[id] || !H.pay(price(c.base), c.name)) return; S.causes[id] = Date.now(); S.trust[c.d] = Math.min(100, (S.trust[c.d] == null ? 50 : S.trust[c.d]) + c.trust); H.saveS(); H.stat('cause'); H.sting('done');
       H.banner('🤝', 'Funded: ' + c.name, '+' + c.trust + ' community trust in ' + H.districts()[c.d].name); setTimeout(() => H.radio('Dispatch', c.thanks), 4000); }

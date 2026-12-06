@@ -13,6 +13,7 @@ export function installOffTime(H) {
   // the regular you know best who is still around this district
   function bestRegular() { const ids = Object.keys(S.npc || {}).filter((id) => S.npc[id] > 0).sort((a, b) => S.npc[b] - S.npc[a]); for (const id of ids) { const n = H.npc(id); if (n) return n; } return null; }
   function options() {
+    if (S.courseEve) return [{ k: 'course', icon: '🎓', t: 'Class tonight: ' + S.courseEve, sub: 'You signed up and paid. The evening is spoken for.' }]; /* one evening, one budget: a course you bought takes the next evening (PLANSYS 21) */
     const out = [], pt = H.partner();
     if (pt) out.push({ k: 'partner', icon: '🍽️', t: 'Late dinner with ' + pt.name, sub: 'They\'ll trust you more.', who: pt });
     const r = bestRegular(); if (r) out.push({ k: 'regular', icon: '☕', t: 'Coffee with ' + r.name, sub: 'The friendship grows.', who: r });
@@ -22,12 +23,13 @@ export function installOffTime(H) {
   }
   // the evening plays out, then the next shift starts
   function play(o, next) {
-    N()[o.k]++; (S.offLog = S.offLog || []).push({ sh: H.shiftNo(), k: o.k, who: o.who ? o.who.name : null }); if (S.offLog.length > 60) S.offLog.shift();
+    N()[o.k] = (N()[o.k] || 0) + 1; (S.offLog = S.offLog || []).push({ sh: H.shiftNo(), k: o.k, who: o.who ? o.who.name : null }); if (S.offLog.length > 60) S.offLog.shift();
     S.offNext = { k: o.k, who: o.who ? o.who.name : null, id: o.who ? o.who.id : null, pk: o.who ? o.who.k : null }; H.saveS();
     if (o.k === 'partner') { const m = H.pmem(o.who.k); m.t = Math.min(100, m.t + 4); H.dialogue([['narr', 'The diner on Bay Street, the booth by the window. Nobody talks about work for the first ten minutes.'], [o.who.id, o.who.line]], next); return; }
     if (o.k === 'regular') { S.npc[o.who.id] = Math.min(6, (S.npc[o.who.id] || 0) + 1); H.saveS(); H.dialogue([['narr', 'Coffee at the counter. ' + o.who.name + ' does most of the talking.'], [o.who.id, 'You\'re one of the good ones. I\'ll keep an eye out on my end of the block.']], next); return; }
     if (o.k === 'study') { const les = H.weakLesson(), qs = H.facts([les], 2); const L = [['navarro', 'Okay. Flash round. Your worst lesson, because Pike says you\'re dodging it.'], ['pike', 'I said that once.']];
       qs.forEach((q, i) => L.push(['q', q, i ? 'pike' : 'navarro'])); L.push(['navarro', 'Same time next week. Bring snacks this time.']); H.dialogue(L, next); return; }
+    if (o.k === 'course') { const nm = S.courseEve; S.courseEve = null; H.saveS(); H.dialogue([['narr', nm + '. A classroom that smells like coffee and dry-erase markers. You take more notes than anyone.'], ['narr', 'The certificate goes in your locker. It counts on the street from now on.']], next); return; }
     H.dialogue([['narr', 'Phone face down. Eight hours. You wake up before the alarm.']], next);
   }
   function choose(next) {

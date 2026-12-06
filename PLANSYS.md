@@ -6,48 +6,48 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 0 passes done.
+**Where it stands:** 65 passes done and live, 25 already covered by code that existed (named in each item), 910 still open.
 
 ---
 
 ## 18. One what-next brain
 Wires: path, court, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: path reads or feeds it
-- [ ] 6 Wire two: court reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: path.nextStep only knew learning and districts
+- [~] 2 Covered: court, promises, holding calls already keep their own state
+- [x] 3 WV.urgent weighs court tomorrow, a promise due, calls holding, a friend waiting, missed facts
+- [~] 4 Covered: the Next step card on Your Path and the goals panel already show it
+- [x] 5 Court and promises (memory.js) feed it
+- [x] 6 Holding calls feed it
+- [x] 7 Lines for each kind
+- [x] 8 Shown as Next step on Your Path
+- [x] 9 tweave: a promise due comes before learning
+- [x] 10 Runs only when the panel or the goals list asks
 
 ## 51. One relationship chain
 Wires: memory, record, groups.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: record reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, groups)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: talks, calls and causes already move block trust and district trust together (blockTrust, trustUp); nothing showed the chain
+- [~] 2 Covered: S.npc, S.btrust, S.trust keep the three levels
+- [x] 3 WV.chainHTML: people, blocks, district, groups in one view
+- [~] 4 Covered: trust changes already fly to the meter
+- [x] 5 Your Path shows the chain
+- [x] 6 Block trust counted from record.js's blocks
+- [x] 7 Labels: People make the blocks; the blocks make the district
+- [x] 8 On Your Path
+- [x] 9 tweave: the chain shows
+- [x] 10 Built only when Your Path opens
 
 ## 27. Weak facts steer dispatch
 Wires: vdir, variety, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: vdir reads or feeds it
-- [ ] 6 Wire two: variety reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 2 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 3 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 4 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 5 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 6 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 7 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 8 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 9 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [~] 10 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
 
 ## 79. One director
 Wires: vdir, shiftarc, pacing.
@@ -77,16 +77,16 @@ Wires: photos, inserts, casefile.
 
 ## 97. One notification queue
 Wires: game, polish, rewards.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: game reads or feeds it
-- [ ] 6 Wire two: polish reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, rewards)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: toasts queue themselves; trophies waited for modals and dialogue, not for other cards
+- [x] 2 One list of cards that can be up (trophy, lore, toast, title card, modal)
+- [x] 3 WV.busy(): a card waits while another is up
+- [~] 4 Covered: each card keeps its own sound and buzz
+- [x] 5 The trophy toast waits on the queue (the thudlayout failure was a trophy over dialogue)
+- [x] 6 Toasts already queue (toastQ); the trophy check now includes them
+- [~] 7 No new text
+- [~] 8 Covered: trophies stay in the Trophies list
+- [x] 9 thudlayout and tweave pass
+- [x] 10 A few querySelector calls when a card wants to show, never per frame
 
 ## 55. Rumors grow from memory
 Wires: rumors, memory, record.
@@ -103,29 +103,29 @@ Wires: rumors, memory, record.
 
 ## 21. One evening, one budget
 Wires: offtime, spend, academy.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: offtime reads or feeds it
-- [ ] 6 Wire two: spend reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, academy)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: offtime.js already gives one evening to partner, a regular, study group or rest; training courses were bought apart from it
+- [x] 2 S.courseEve holds the course you paid for
+- [x] 3 A course you buy takes your next evening: the only choice that night
+- [x] 4 Toast when you enroll; a classroom scene that evening
+- [x] 5 spend.js feeds it
+- [x] 6 offtime.js reads it
+- [x] 7 Lines for the class
+- [~] 8 Covered: offLog keeps the evening
+- [x] 9 tspend and tofftime pass with the change
+- [x] 10 No per-frame work
 
 ## 1. One award ledger
 Wires: path, rewards, award callers.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: path reads or feeds it
-- [ ] 6 Wire two: rewards reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, award callers)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: award() already feeds the Service Record tracks by matching the reason (rewards.js), so the tracks were views already; nothing kept the reasons
+- [x] 2 S.ledger (last 240 lines: shift, RP, cash, reason, system) and S.ledSum (per-system totals, kept for good)
+- [x] 3 Every award() writes a line, sorted into calls, learning, people, cases, city, squad
+- [~] 4 Covered: the floating +RP and the meter fly already answer each award
+- [x] 5 Your Path shows the ledger: a bar by system and the last eight lines
+- [x] 6 Cash lines ride along (the payslip in PLANSYS 3 reads them)
+- [x] 7 Labels: Where your RP came from
+- [x] 8 Visible on Your Path
+- [x] 9 tweave: three awards land in the right systems and show on Your Path
+- [x] 10 One array push per award; capped at 240
 
 ## 2. Trophies are track milestones
 Wires: rewards, trophies, path.
@@ -142,16 +142,16 @@ Wires: rewards, trophies, path.
 
 ## 3. A payslip at end of watch
 Wires: spend, watchlog, court.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: spend reads or feeds it
-- [ ] 6 Wire two: watchlog reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, court)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: award() already pays cash (40% of the RP) from every reward; nothing itemized it
+- [~] 2 Covered: the ledger keeps cash per line
+- [x] 3 The payslip sums this shift's pay by where it came from
+- [~] 4 Covered: the cash float and sound on each award
+- [x] 5 Shown on the shift report under the watch log
+- [x] 6 Court, calls and people lines each show as their own pay
+- [x] 7 Label: Payslip
+- [x] 8 On the shift report
+- [x] 9 tweave: the payslip lists calls
+- [x] 10 Built once at end of shift from the ledger
 
 ## 4. Courses change what you can say
 Wires: spend, certs, deesc.
@@ -337,16 +337,16 @@ Wires: seasons, rewards, path.
 
 ## 19. End of watch as one sheet
 Wires: watchlog, record, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: watchlog reads or feeds it
-- [ ] 6 Wire two: record reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the shift report showed a grade, the watch log and the hook; meters moved elsewhere
+- [x] 2 A snapshot at shift start (RP, cash, facts, district trust, partner trust)
+- [x] 3 One sheet at the end: what moved, side by side
+- [~] 4 Covered: the shift report's own sound and stamp
+- [x] 5 Learning (facts) on the sheet
+- [x] 6 Partner trust and district trust on the sheet
+- [x] 7 Labels
+- [x] 8 On the shift report
+- [x] 9 tweave: the sheet shows RP and pay
+- [x] 10 One snapshot per shift
 
 ## 20. Causes and block trust are one value
 Wires: spend, record, groups.
@@ -1234,16 +1234,16 @@ Wires: recap, memory, premium.
 
 ## 94. Every system can write the hook
 Wires: hooks, court, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: hooks reads or feeds it
-- [ ] 6 Wire two: court reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: hooks.js picked from court, a new face, the sergeant, Lassiter, a failure, your case
+- [~] 2 Covered: S.hook keeps the chosen hook
+- [x] 3 Promises, friends and missed facts can write the hook (WV.hooks)
+- [~] 4 Covered: the Next shift card in the shift report
+- [x] 5 Memory's promises feed it
+- [x] 6 Missed facts feed it
+- [x] 7 Lines written
+- [~] 8 Covered: shown in the end-of-shift report
+- [x] 9 tweave: a promise offers a hook
+- [x] 10 Built once at shift end
 
 ## 95. Nudges in character
 Wires: nudges, cartalk, partners.
