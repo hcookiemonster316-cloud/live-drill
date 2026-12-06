@@ -129,6 +129,7 @@ export function installMemory(H) {
     if (d) { d.said++; d.cool = now + 180000; const ped = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3) || { x: d.x, y: d.y }; barks.push({ e: ped, text: fill(rnd(ECHO[d.k].bark), d), t: 4.2, t0: 4.2 }); H.saveS(); }
   }
   function keep(p) {
+    if (p.grp && H.grpKeep) { H.grpKeep(p); note('kept', p); H.award(60, 'a group\'s concern'); return; } /* PLANSYS 74 */
     const id = H.sayAs('mem_' + (p.who || 'caller'), { name: p.who || 'The caller', icon: '🏠', role: p.where });
     H.dialogue([[id, rnd(["You came back. I honestly didn't think you would.", "Officer! You actually came back.", "Oh. You meant it. Come in for a second."])],
       ['choice', [{ t: 'Just checking that everything\'s still okay.', reply: [[id, rnd(["It is. Quieter than it's been in weeks. Thank you.", "Better. Knowing somebody would come by helped."])]] },
@@ -137,7 +138,7 @@ export function installMemory(H) {
   }
   // marks on the map for promises still open in this district
   function draw(now) {
-    M.pr.forEach((p) => { if (p.did !== did()) return; const [sx, sy] = H.iso(p.x, p.y); H.bubble(sx, sy - 70, '🏠', '#38bdf8', now); });
+    M.pr.forEach((p) => { if (p.did !== did()) return; const [sx, sy] = H.iso(p.x, p.y); H.bubble(sx, sy - 70, p.icon || '🏠', '#38bdf8', now); });
   }
   // plant: after a call is graded, one thing from it may come back a shift or two later
   function plant(c, r) {

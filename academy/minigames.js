@@ -152,7 +152,7 @@ export function createMiniGames(dep) {
   // host: start the game for everyone
   async function start() {
     const g = room.meta.g, seed = Math.floor(Math.random() * 1e9), m = { st: 'play', seed, t0: now() + LEAD };
-    if (g === 'bowl' || g === 'gauntlet') m.fq = dep.L.pickFactIds(dep.S, dep.lessons(), GAMES[g].rounds).map((x) => x.join(':')).join(',');
+    if (g === 'bowl' || g === 'gauntlet') { const pk = dep.L.pickFactIds(dep.S, dep.lessons(), GAMES[g].rounds), rw = dep.S.rwOn && dep.S.rwOn[3]; if (rw && !dep.S.rwOn[4] && !pk.some((x) => x[0] === rw)) { pk.unshift([rw, 0]); pk.length = Math.min(pk.length, GAMES[g].rounds); dep.S.rwOn[4] = 1; } m.fq = pk.map((x) => x.join(':')).join(','); } /* the decision you rewound in training leads the next sim (dialogue plan item 197) */
     Object.keys(room.players).forEach((id) => { const p = room.players[id]; delete p.a; delete p.x; delete p.f; });
     room.mine = {}; room.awarded = false; room.bot = {};
     if (room.local) { Object.assign(room.meta, m); return; }

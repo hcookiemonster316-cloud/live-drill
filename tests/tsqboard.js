@@ -22,6 +22,11 @@ const { chromium } = require('playwright');
       await B.evaluate(() => window.__pc.CASE.open('')); const bd = await B.waitForSelector('#modal .cfBoard .cfBp', { timeout: 5000 }).then(() => true, () => false); if (!bd) errs.push('the case file shows no squad board');
       await B.evaluate(() => window.__pc.CASE.open('the')); await B.waitForTimeout(300); const btn = await B.evaluate(() => !!document.querySelector('#modal [data-share], #modal .cfShared')); if (!btn) errs.push('no Share with squad on the hits');
       await B.screenshot({ path: 'tsqboard.png' });
+      // reactions (dialogue plan item 181): B salutes the pin, A hears about it
+      await B.evaluate(() => window.__pc.CASE.open('')); const rb = await B.waitForSelector('#modal .cfRxB[data-r=hat]', { timeout: 5000 }).then((h) => h.click().then(() => true), () => false); if (!rb) errs.push('no reaction buttons on a squadmate pin');
+      const rx = await A.waitForFunction(() => (window.__pc.S.rxGot || 0) >= 1, null, { timeout: 10000 }).then(() => true, () => false); if (!rx) errs.push('the pin owner never heard about the reaction');
+      await A.evaluate(() => window.__pc.CASE.open('')); const cnt = await A.waitForSelector('#modal .cfRxN', { timeout: 5000 }).then(() => true, () => false); if (!cnt) errs.push('the owner sees no reaction count');
+      await A.evaluate(() => window.__pc.closeModal());
       // A takes it down; B sees it go
       await A.evaluate((x) => { const k = Object.keys(window.__pc.CASE.BOARD)[0]; document.body.dataset.k = k; }, e);
       await A.evaluate(() => { window.__pc.CASE.open(''); }); await A.waitForSelector('#modal [data-unpin]', { timeout: 5000 }).then((h) => h.click(), () => errs.push('the owner has no Take it down'));

@@ -38,5 +38,12 @@ export function installCityLog(H) {
     H.toast(it[0] + ' You hand back ' + it[1] + (mine ? ' you logged yourself.' : ' that ' + r.c + ' logged as found.'));
     if (r.cls) { S.lfClass = S.lfClass || {}; S.lfClass[r.cls] = 1; } if (mine) mine.r = 1; H.saveS();
     const n = H.net(); if (n && !r.cls && !mine) { try { n.gupd(lfPath() + '/' + id, { r: (S.cs || 'Cadet').slice(0, 20) }); } catch (e) {} } }
-  return { count, push, fill, log, tick, refresh, get owner() { return owner; }, get list() { return list; } };
+  // PLANSYS 73: the city log reaches the street. Once a shift the season's totals are read (one net read, or your class
+  // when you're alone), and a regular may bring them up: the whole city's calls and the biggest night everyone remembers
+  let SEEN = null; async function streetCache() { season(); let rows = []; const n = H.net(); if (n) { try { const v = await n.gget('mmo/hs/' + S.histK); rows = Object.values(v || {}).filter((r) => r && r.c > 0); } catch (e) {} }
+    if (!rows.length) { const mine = S.histC || 0; rows = [{ c: mine, e: (S.histEv || []).slice(-1)[0] }].concat(CLASS.map((nm, i) => ({ c: Math.round(mine * (.6 + i * .15)) + 3 * i, e: '' }))); }
+    SEEN = { tot: rows.reduce((a, r) => a + (r.c || 0), 0), n: rows.length, ev: rows.map((r) => r.e).filter(Boolean)[0] || null }; return SEEN; }
+  function streetLine() { const c = SEEN; if (!c || c.tot < 20) return null; const t = c.tot >= 1000 ? Math.round(c.tot / 100) / 10 + ' thousand' : String(c.tot);
+    return c.ev && Math.random() < .5 ? 'Everybody\'s still talking about the ' + c.ev.replace(/^./, (x) => x.toLowerCase()) + '. You cadets were all over it.' : 'Paper says you cadets have answered ' + t + ' calls this season. Feels like it, too. In a good way.'; }
+  return { streetCache, streetLine, count, push, fill, log, tick, refresh, get owner() { return owner; }, get list() { return list; } };
 }

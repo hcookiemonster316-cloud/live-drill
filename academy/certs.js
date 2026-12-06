@@ -15,6 +15,7 @@ export const CERTS = [
   { id: 'pursuit', name: 'Pursuit Driving', icon: '🏁', need: ['pursuit'], what: 'Air One gets overhead sooner in your pursuits.' }
 ];
 
+import { medal, tierOf } from './medal.js';
 export function installCerts(H) {
   const S = H.S, esc = H.esc;
   const gold = (d) => !!(S.drills && S.drills[d] && S.drills[d].m === 3);
@@ -27,6 +28,6 @@ export function installCerts(H) {
   const names = { brake: 'Threshold Stop', corner: 'Cornering', skid: 'Wet Curve', back: 'Reverse Serpentine', night: 'Night Road', emerg: 'Code 3', pursuit: 'Pursuit' };
   function card() {
     return '<div class="ctCard"><small>CERTIFICATIONS</small>' + CERTS.map((c) => { const done = has(c.id), n = c.need.filter(gold).length;
-      return '<div class="ctRow' + (done ? ' on' : '') + '"><span class="ctI">' + c.icon + '</span><span class="ctT"><b>' + esc(c.name) + '</b><small>' + esc(done ? c.what : 'Gold on ' + c.need.map((d) => names[d] || d).join(', ') + (c.need.length > 1 ? ' (' + n + ' of ' + c.need.length + ')' : '')) + '</small></span></div>'; }).join('') + '</div>'; }
+      return '<div class="ctRow' + (done ? ' on' : '') + '"><span class="ctI">' + c.icon + '</span><span class="ctT"><b>' + esc(c.name) + medal(done ? 3 : Math.min(2, tierOf(n, c.need.length)), c.name) + '</b><small>' + esc(done ? c.what : 'Gold on ' + c.need.map((d) => names[d] || d).join(', ') + (c.need.length > 1 ? ' (' + n + ' of ' + c.need.length + ')' : '')) + '</small></span></div>'; }).join('') + '</div>'; }
   return { has, check, card, CERTS };
 }

@@ -88,6 +88,27 @@ export function installTalk2(H) {
     // 149: wary from the past: some people start guarded, and say why once
     (r, id, n) => { if (hash(n.id) % 7 !== 0 || B('wary')[n.id]) return null; B('wary')[n.id] = 1; return [[id, 'The last officer who came by here didn\'t listen to a word I said.'], ['choice', [{ t: '"That\'s on us. I\'m listening now."', trust: 1, fx: () => { S.npc[n.id] = Math.min(6, (S.npc[n.id] || 0) + 1); H.stat('waryHeard'); } }, { t: '"I\'m not them."' }], 'They\'ve been let down before.'], [id, 'We\'ll see. ...Okay. We\'ll see.']]; }
   ];
+  // 158: kids grow up. The young regulars move through their own life as the academy term runs (chapters, read from the
+  // calendar day) and past it (New Game+). Each step changes their look and what they tell you the first time you see
+  // them after it; the calendar keeps the step. Worked out from two numbers when they speak, never per frame.
+  const GROW = { dez: [
+    { d: 7, mile: 'Got his first job, at the skate shop', look: { cap: '#b91c1c' }, say: ['Got a job at the skate shop. Weekends. I fix bearings now.', 'My mom cried. Over a skate shop job. She keeps telling people.'] },
+    { d: 13, mile: 'Turned eighteen and started welding classes', look: { cap: null, shirt: '#475569' }, say: ['Turned eighteen Tuesday. I signed up for welding at the college. Night classes.', 'Skating\'s still for weekends. Weeknights I\'m learning to make things that don\'t break.'] },
+    { ng: 1, mile: 'Applied to the academy', look: { cap: null, shirt: '#1e3a8a', pants: '#111827' }, say: ['Guess who put in an application to the academy.', 'You talked to me like I mattered, back when I was trouble. Figured I could do that for somebody.'] }] };
+  const stageOf = (id) => { const G = GROW[id]; if (!G) return -1; const d = H.day(), ng = S.ng || 0; let k = -1; G.forEach((g, i) => { if (g.ng ? ng >= g.ng : d >= g.d || ng > 0) k = i; }); return k; };
+  function grownLook(n) { const k = stageOf(n.id); if (k < 0) return; const base = n._look0 || (n._look0 = Object.assign({}, n.look)); const lk = Object.assign({}, base); for (let i = 0; i <= k; i++) Object.assign(lk, GROW[n.id][i].look); n.look = lk; }
+  function grewLine(n, id) { const k = stageOf(n.id); if (k < 0) return null; const G = (S.grown = S.grown || {}); if ((G[n.id] == null ? -1 : G[n.id]) >= k) return null; G[n.id] = k; const g = GROW[n.id][k]; H.toast('🌱 ' + n.name + ': ' + g.mile + '.'); H.beep(523, .08, 'triangle', .03); H.beep(659, .08, 'triangle', .03, .09); H.beep(784, .14, 'triangle', .035, .18); H.buzz('good'); H.stat('grewUp'); H.saveS(); return g.say.map((t) => [id, t]); }
+  const grewRow = (n) => { const k = S.grown && S.grown[n.id]; return (k != null && GROW[n.id] && GROW[n.id][k] ? '<br><small class="t2Grew">🌱 ' + H.esc(GROW[n.id][k].mile) + '</small>' : '') + (S.faced && S.faced[n.id] && FACES[n.id] ? '<br><small class="t2Grew">✨ ' + H.esc(n.name + ' ' + FACES[n.id].d) + '</small>' : ''); };
+  // PLANSYS 71: faces change with stories. A regular whose friendship story is finished looks the part afterwards, and
+  // the first time you see them you notice; the calendar keeps it beside their name (with the growing-up steps above)
+  const FACES = { delgado: { look: { shirt: '#1f2937' }, d: 'wears the graduation tie on Tuesdays now' }, reyes: { look: { shirt: '#b91c1c' }, d: 'has a new scar over one eyebrow and an easier grin' },
+    kevin: { look: { cap: '#0f766e', shirt: '#65a30d' }, d: 'has a sunburn and a radio club cap' }, marcus: { look: { shirt: '#78350f' }, d: 'wears a repair apron that says MARCUS FIXES IT' },
+    dot: { look: { shirt: '#0e7490' }, d: 'wears a co-op owner\'s pin on her apron' }, hattie: { look: { shirt: '#7c3aed' }, d: 'wears her reading glasses on a chain now' } };
+  const arcDone = (id) => ((S.arcs || {})[id] || 0) >= 5;
+  function faceLook(n) { const F = FACES[n.id]; if (!F || !arcDone(n.id)) return; const base = n._look0 || (n._look0 = Object.assign({}, n.look)); n.look = Object.assign({}, base, F.look); }
+  WV.on('talk', (r) => { const n0 = r && r.n; if (!n0 || !FACES[n0.id] || Q() || !arcDone(n0.id)) return null; faceLook(n0); const F = (S.faced = S.faced || {}); if (F[n0.id]) return null; F[n0.id] = 1; H.toast('✨ ' + n0.name + ' ' + FACES[n0.id].d + '.'); H.beep(659, .07, 'triangle', .03); H.beep(988, .1, 'triangle', .03, .08); H.buzz('ok'); H.stat('faceChange'); H.saveS(); return null; });
+  const lookAll = () => (H.npcs ? H.npcs() : []).forEach((n) => { if (GROW[n.id]) grownLook(n); if (FACES[n.id]) faceLook(n); }); if (!Q()) lookAll(); WV.on('shift', () => { if (!Q()) lookAll(); });
+  WV.on('talk', (r, id) => { const n0 = r && r.n; if (n0 && GROW[n0.id] && !Q()) { grownLook(n0); const g = grewLine(n0, id); if (g) return g; } return null; });
   WV.on('talk', (r, id) => { const n = r && r.n; if (!n || !n.id || Q()) return null; const f = S.npc[n.id] || 0; const first = BEATS[0](r, id, n, f) || BEATS[1](r, id, n, f); if (first) { H.saveS(); return first; } if (!H.force && Math.random() > .4) return null;
     const order = BEATS.slice(2).sort(() => Math.random() - .5); for (const b of order) { const l = b(r, id, n, f); if (l) { H.saveS(); H.stat('beat'); return l; } } return null; });
   // 137: rumors that drift. A call you closed gets retold on the street, wrong in one detail. A passer-by says it, and
@@ -123,5 +144,7 @@ export function installTalk2(H) {
   // 128: the promise ledger, for the case file: every promise and whether you kept it
   function promisesHTML() { const open = H.promises() || [], kept = (H.deeds() || []).filter((d) => d.k === 'kept').slice(-5), broke = (H.deeds() || []).filter((d) => d.k === 'broke').slice(-5);
     return '<div class="t2Prom"><b>Promises</b>' + open.map((p) => '<p>🏠 ' + esc((p.who || 'Someone') + ' at ' + (p.where || 'your beat')) + ' <small>due this shift</small></p>').join('') + kept.map((d) => '<p>✅ ' + esc((d.who || 'Someone') + ', ' + (d.where || '')) + '</p>').join('') + broke.map((d) => '<p>✖ ' + esc((d.who || 'Someone') + ', ' + (d.where || '')) + ' <small>they remember</small></p>').join('') + (open.length + kept.length + broke.length ? '' : '<p><small>No promises yet. Telling someone you\'ll check back is one.</small></p>') + '</div>'; }
-  return { BEATS, text, driftHeard, nick, promisesHTML };
+  // 206: a conversation left open when the game closed comes back as a "previously" line, once, after the shift loads
+  if (S.midTalk && Date.now() - (S.midTalk.at || 0) < 3 * 864e5 && !Q()) { const m = S.midTalk; delete S.midTalk; H.later(() => { H.toast('📜 Where you left off' + (m.k ? ' (' + m.k.toLowerCase() + ')' : '') + ': ' + (m.n ? m.n + ' was saying, ' : '') + '"' + m.t + '"'); H.stat('previously'); H.saveS(); }, 5000); } else if (S.midTalk && !Q()) delete S.midTalk;
+  return { BEATS, text, driftHeard, nick, promisesHTML, grewRow, grownLook, stageOf, GROW, FACES, faceLook };
 }

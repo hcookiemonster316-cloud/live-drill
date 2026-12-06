@@ -149,6 +149,7 @@ export const UNIT_QUESTS = [
      { at: 'Eastside Middle School', who: 'sropak', goal: 'Meet Ofc. Pak after the threat team\'s visit', say: [['sropak', 'No weapon. Something to report, though: the bullying. That\'s being handled now too.'], ['sropak', 'Wesley said you were the first adult who asked him what was going on instead of what he did.']], quiz: { les: 6, n: 1 } }])
 ];
 
+import { medal } from './medal.js';
 export function installUnits(H) {
   const S = H.S, esc = H.esc, UNITS = H.UNITS;
   const own = () => { S.units = S.units || { patrol: 1 }; S.units.patrol = 1; return S.units; };
@@ -226,7 +227,7 @@ export function installUnits(H) {
     return '<div class="uList">' + UNITS.map((U) => { const st = stage(U.id), b = bar(U.id), R = UNIT_REQ[U.id];
       const status = st === 'in' ? (S.unit === U.id ? 'Your unit now' : 'Earned · tap to switch') : st === 'tryout' ? 'Ready for tryout' : st === 'bar' ? 'Quests done · meet the bar for the tryout' : st === 'quests' ? 'On ' + esc(H.who(R.lead).name) + '\'s quests' : st === 'noticed' ? esc(H.who(R.lead).name) + ' noticed you · find them in ' + esc(H.districtName(R.d)) : 'Not yet';
       const rows = st === 'in' || !b ? '' : '<div class="uReq">' + b.map((r) => '<div class="' + (r.ok ? 'ok' : '') + '"><span>' + esc(r.label) + '</span><b>' + (r.label.indexOf('District open') === 0 ? (r.ok ? 'Yes' : 'No') : r.label.indexOf('Rank') === 0 ? (r.ok ? 'Yes' : 'Now ' + H.rankName(r.v)) : Math.min(r.v, 9999) + ' / ' + r.t) + '</b><i class="rchBar"><i style="width:' + Math.max(4, Math.min(100, Math.round(r.v / Math.max(1, r.t) * 100))) + '%"></i></i></div>').join('') + '</div>';
-      return '<button type="button" class="uCard' + (st === 'in' ? ' have' : ' lock') + (U.id === sel ? ' on' : '') + '" data-u="' + U.id + '" data-st="' + st + '" style="--uc:' + U.color + '"><div class="uTop"><span class="uIco">' + U.icon + '</span><div><b>' + esc(U.name) + '</b><em>' + status + '</em></div></div>' +
+      return '<button type="button" class="uCard' + (st === 'in' ? ' have' : ' lock') + (U.id === sel ? ' on' : '') + '" data-u="' + U.id + '" data-st="' + st + '" style="--uc:' + U.color + '"><div class="uTop"><span class="uIco">' + U.icon + '</span><div><b>' + esc(U.name) + medal(st === 'in' ? 3 : st === 'tryout' ? 2 : st === 'quests' || st === 'bar' ? 1 : 0, U.name) + '</b><em>' + status + '</em></div></div>' +
         '<p class="uPerk"><b>' + esc(U.perk) + ':</b> ' + esc(U.perkText) + '</p>' + rows + (st === 'tryout' ? '<span class="uTry">Start the tryout ▸</span>' : st === 'noticed' || st === 'quests' ? '<span class="uTry">Show me ▸</span>' : '') + '</button>'; }).join('') + '</div>';
   }
   return { bar, stage, has, own, tryout, transfer, accept, questDone, boardHtml, noticed, barOk, tick, openQuest, lead: (u) => UNIT_REQ[u] && UNIT_REQ[u].lead };

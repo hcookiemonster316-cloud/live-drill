@@ -322,6 +322,9 @@
               },
               "$o": {
                 ".validate": false
+              },
+              "k": {
+                ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16"
               }
             }
           },
@@ -436,6 +439,16 @@
               },
               "$o": {
                 ".validate": false
+              }
+            }
+          },
+          "rx": {
+            "$k": {
+              ".validate": "$k.matches(/^[a-zA-Z0-9_-]{2,40}$/)",
+              ".write": "auth != null && !newData.exists() && (root.child('mmo/sq/' + $sid + '/i/l').val() === auth.uid || root.child('mmo/sq/' + $sid + '/b/' + $k + '/u').val() === auth.uid)",
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && root.child('mmo/sq/' + $sid + '/m/' + auth.uid).exists()",
+                ".validate": "newData.isString() && newData.val().matches(/^(hat|ha|eye|flex):[^:]{1,20}$/)"
               }
             }
           }

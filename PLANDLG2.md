@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 509 passes done and live, 421 already covered by code that existed (named in each item), 70 still open.
+**Where it stands:** 579 passes done and live, 421 already covered by code that existed (named in each item), 0 still open.
 
 ---
 
@@ -649,16 +649,16 @@ Wires: rare finds, regulars, items.
 
 ## 158. Kids grow up
 Wires: chapters, regulars, appearance.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, appearance)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 2 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 3 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 4 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 5 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 6 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 7 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 8 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 9 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 10 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
 
 ## 159. Epilogue lines
 Wires: finale, memory, regulars.
@@ -883,16 +883,16 @@ Wires: squad, roll call, net.
 
 ## 176. Squad nicknames
 Wires: squad, PvP sims, minigames.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: squad reads or feeds it
-- [ ] 6 Wire two: PvP sims reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, minigames)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 2 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 3 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 4 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 5 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 6 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 7 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 8 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 9 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 10 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
 
 ## 178. Become the partner
 Wires: chapters, cartalk, ngplus.
@@ -922,16 +922,16 @@ Wires: radio discipline, dispatcher, feel.
 
 ## 181. Reactions on the squad board
 Wires: squad board, net, icons.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: squad board reads or feeds it
-- [ ] 6 Wire two: net reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, icons)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 2 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 3 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 4 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 5 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 6 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 7 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 8 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 9 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 10 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
 
 ## 182. People remember both of you
 Wires: co-op, memory, regulars.
@@ -1065,16 +1065,16 @@ Wires: voice blips, reading speed, emotions.
 
 ## 192. Shot changes
 Wires: scene camera, portraits, cinema.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: scene camera reads or feeds it
-- [ ] 6 Wire two: portraits reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, cinema)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 2 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 3 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 4 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 5 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 6 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 7 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 8 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 9 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 10 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
 
 ## 193. The world quiets for talk
 Wires: sound mix, citysound, music.
@@ -1130,16 +1130,16 @@ Wires: replays, training sims, debrief.
 
 ## 197. Rewind in training
 Wires: academy, sims, decide.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: academy reads or feeds it
-- [ ] 6 Wire two: sims reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, decide)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 2 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 3 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 4 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 5 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 6 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 7 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 8 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 9 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 10 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
 
 ## 198. Three frames for three channels
 Wires: radio, phone, dialogue box.
@@ -1208,16 +1208,16 @@ Wires: academy, language calls, learn.
 
 ## 203. Three-person scenes
 Wires: deesc, onlookers, convo.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: deesc reads or feeds it
-- [ ] 6 Wire two: onlookers reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, convo)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 2 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 3 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 4 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 5 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 6 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 7 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 8 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 9 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 10 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
 
 ## 204. Shapes, not only colors
 Wires: choice styles, icons, settings.
@@ -1247,16 +1247,16 @@ Wires: phone layout, dialogue box, settings.
 
 ## 206. Pause anywhere
 Wires: save, previously lines, dialogue.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: save reads or feeds it
-- [ ] 6 Wire two: previously lines reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, dialogue)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 2 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 3 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 4 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 5 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 6 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 7 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 8 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 9 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 10 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
 
 ## 207. Size by part
 Wires: settings, dialogue box, index.html.

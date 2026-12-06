@@ -40,7 +40,7 @@ export function installWeave(H) {
     L.filter((r) => r[0] === o.sh && r[2]).forEach((r) => { pay[r[4]] = (pay[r[4]] || 0) + r[2]; });
     const cells = [['RP', d(S.xp || 0, o.xp)], ['Pay', '$' + Math.max(0, (S.cash || 0) - o.cash)], ['Facts', d(Object.keys(S.facts || {}).length, o.facts)], ['Trust here', d(H.trust(), o.trust)], ['Partner', d(H.ptTrust(), o.pt)]];
     const slip = Object.keys(pay).sort((a, b) => pay[b] - pay[a]).map((k) => esc(k) + ' $' + pay[k]).join(' · ');
-    return '<div class="wvSheet">' + cells.map(([k, v]) => '<div><b>' + esc(String(v)) + '</b><small>' + k + '</small></div>').join('') + (slip ? '<p class="wvSlip">Payslip: ' + slip + '</p>' : '') + '</div>'; }
+    return '<div class="wvSheet">' + cells.map(([k, v]) => '<div><b>' + esc(String(v)) + '</b><small>' + k + '</small></div>').join('') + (slip ? '<p class="wvSlip">Payslip: ' + slip + '</p>' : '') + (S.rwOn && S.rwOn[0] === o.sh ? '<p class="wvSlip wvRw">⏪ Rewound in training: ' + esc(S.rwOn[1]) + (S.rwOn[2] ? '. Got it the second time.' : '. Missed it twice; it\'s on your review list.') + '</p>' : '') + '</div>'; }
   // 51: one relationship chain, shown: the people who trust you most, the blocks, the district, the community groups
   function chainHTML() { const top = Object.keys(S.npc || {}).filter((id) => S.npc[id] > 0).sort((a, b) => S.npc[b] - S.npc[a]).slice(0, 3).map((id) => { const n = H.npc(id); return n ? esc(n.name) + ' ' + '●'.repeat(Math.min(6, S.npc[id])) : ''; }).filter(Boolean);
     const bt = Object.values((S.btrust || {})[H.did()] || {}), good = bt.filter((v) => v >= 3).length, bad = bt.filter((v) => v <= -3).length, g = H.groups ? H.groups() : '';

@@ -4,15 +4,28 @@
 // sets them off. Win by bringing them down far enough that everyone goes home. Everything is recorded on your body
 // camera, and afterwards you can review the footage with your sergeant's notes on every decision.
 const ACT = {
-  space: 'Step back and give them some room', approach: 'Move in closer so you can talk quietly', calm: 'Slow down and lower your voice', firm: 'Set one clear, calm boundary',
+  third: 'Deal with the person who cut in', space: 'Step back and give them some room', approach: 'Move in closer so you can talk quietly', calm: 'Slow down and lower your voice', firm: 'Set one clear, calm boundary',
   name: 'Introduce yourself and ask their name', open: 'Ask what happened, in their own words', reflect: 'Name the feeling you are hearing', options: 'Offer two choices they can live with',
   echo: 'Say back what you heard', face: 'Give them a way out in front of everyone', explain: 'Explain exactly what happens next', confirm: 'Ask if anything would get them to cooperate', chance: 'Give them one more chance before you act', letgo: 'Let the insult go and stay on the problem', repair: 'Own the last thing you said and start over', silence: 'Say nothing for a moment and just listen', calmdown: 'Tell them they need to calm down', command: 'Order them to lower their voice now', joke: 'Try a little humor to ease things up',
   // crisis talk (natural-speech recs 66-71): only offered where the encounter lists them in acts
   check: 'Check that they are safe first', ask: 'Ask directly about suicide', audit: 'Name what they probably think of you', believe: 'Say you don\'t hear it, and stay',
   reassure: 'Promise you mean them no harm', relate: 'Tell them you know how they feel', notreal: 'Tell them it isn\'t real'
 };
-const EXTRA = ['check', 'ask', 'audit', 'believe', 'reassure', 'relate', 'notreal', 'repair', 'chance', 'letgo'], EXTRA_RISKY = ['reassure', 'relate', 'notreal'];
+const EXTRA = ['third', 'check', 'ask', 'audit', 'believe', 'reassure', 'relate', 'notreal', 'repair', 'chance', 'letgo'], EXTRA_RISKY = ['reassure', 'relate', 'notreal'];
 const RISKY = ['calmdown', 'command', 'joke', 'approach'];
+// three-person scenes (dialogue plan item 203): on most calls someone else is there. On the second turn they cut in, either
+// stirring it up or trying to help, and for that one turn you can deal with them. Handle a stirrer and the room drops;
+// ignore one and they keep at it. Bring a helper in and they do half your work. Crisis calls stay one on one.
+// [name, icon, kind (stir | ally), what they say, your line to them, what they do after, ignored]
+export const THIRD = {
+  lockout: ['the landlord', '👵', 'stir', '"Three months late! Arrest him, that\'s what you\'re here for!"', '"Ma\'am, give me two minutes with him. Wait by the stairs for me."', 'She folds her arms but steps back to the stairs.', 'She keeps shouting over your shoulder.'],
+  citation: ['his wife, from the passenger seat', '💁', 'ally', '"Curtis. Sign it. It\'s not a confession, baby."', '"Ma\'am, you know him best. Help me explain what signing means."', 'She puts a hand on his arm. "It just says you got it."', 'She goes quiet and looks out the window.'],
+  fender: ['the other driver', '🧑', 'stir', '"She hit ME! Write that down, officer!"', '"Sir, stand by your car. I\'ll get your side next, I promise."', 'He walks back to his bumper, muttering.', 'He keeps yelling across the hood.'],
+  teen: ['the store guard', '🧑', 'stir', '"Kid\'s a thief. Cuff him and let\'s go."', '"Thanks. Let me talk to him on my own for a minute."', 'The guard shrugs and goes back to the door.', 'The guard keeps a hand on the kid\'s shoulder.'],
+  smoke: ['her grandson, on speakerphone', '📱', 'ally', '"Grandma, please. Listen to the officer."', '"Keep talking to her. She listens to you."', '"I\'ll meet you outside, Grandma. I\'m on my way."', 'The call drops. She stares at the phone.'],
+  followed: ['the shop owner', '🧔', 'stir', '"Get him off my sidewalk. He\'s scaring my customers."', '"Sir, give us a little space. I\'ve got him."', 'The owner goes inside and lets the door close.', 'The owner stays in the doorway, arms folded.'],
+  noise: ['a neighbor in a bathrobe', '🧑', 'stir', '"Twelve complaints! Twelve! Do something!"', '"I hear you. Go on inside and I\'ll knock when we\'re done."', 'The neighbor\'s door clicks shut.', 'The neighbor stays in the hall, counting complaints out loud.']
+};
 // what you actually say (natural-speech recs 10, 11, 68-70): the button is the words, the technique sits under it; the
 // lines every course warns against are written to sound reasonable in the moment
 const SAYS = {
@@ -138,6 +151,7 @@ export const ENCOUNTERS = [
     win: 'The neighbor turns out to be a college kid with no idea anyone sleeps days. They swap numbers. The bass goes off. Mr. Feld says it\'s the first time he\'s smiled this week.', lose: 'He slams his own door. The music keeps going. You\'ll be back here, and next time it will be worse.' }
 ];
 
+import { talkSceneHTML } from './board.js';
 export function installDeesc(H) { S0 = H.S;
   const S = H.S, esc = H.esc;
   let E = null, timer = 0, tick = 0;
@@ -146,6 +160,7 @@ export function installDeesc(H) { S0 = H.S;
     if (a === 'space') d = T > 60 ? -10 : -4; else if (a === 'approach') d = T > 55 ? 10 : -3; else if (a === 'calm') d = -6; else if (a === 'firm') d = T > 75 ? 5 : p.need === 'control' ? 3 : -7;
     else if (a === 'name') d = used ? 1 : -8; else if (a === 'open') d = T > 88 ? -4 : p.need === 'heard' ? -13 : -8; else if (a === 'reflect') d = T > 90 ? -3 : p.need === 'heard' || p.need === 'respect' ? -14 : -9;
     else if (a === 'options') d = p.need === 'control' ? -14 : T > 80 ? 3 : -6; else if (a === 'explain') d = p.need === 'safety' ? -12 : -5; else if (a === 'letgo') d = st.insulted ? -11 : 1; else if (a === 'echo') d = st.turn < 1 ? 1 : p.need === 'heard' ? -13 : T > 88 ? 2 : -7; else if (a === 'face') d = p.need === 'respect' || p.need === 'control' ? -13 : T > 85 ? -2 : -5; /* say it back, save face (dialogue plan items 116, 131) */ else if (a === 'chance') d = (st.used.firm || st.used.explain) && T < 80 ? -12 : 3; else if (a === 'repair') d = st.spike ? -Math.max(6, Math.round(st.spike * .6)) : 2; else if (a === 'confirm') d = st.used.explain && st.used.options ? -10 : st.used.explain ? -5 : 2; else if (a === 'silence') d = p.need === 'time' ? -10 : T > 70 ? 4 : -4;
+    else if (a === 'third') d = st.third && st.third[2] === 'ally' ? -11 : -9;
     else if (a === 'calmdown') d = 12; else if (a === 'command') d = T > 60 ? 10 : 4; else if (a === 'joke') d = T < 35 ? -8 : 10; else if (a === 'key') d = -22;
     else if (a === 'check') d = p.victim && st.turn <= 1 ? -12 : -3; else if (a === 'ask') d = p.crisis ? (st.hinted ? -16 : -4) : 2; else if (a === 'audit') d = T > 90 ? 4 : p.need === 'respect' || p.need === 'control' || p.crisis ? -12 : -5;
     else if (a === 'believe') d = p.hears ? (T > 92 ? -4 : -14) : -3; else if (a === 'reassure') d = p.crisis || p.hears ? 9 : 3; else if (a === 'relate') d = 8; else if (a === 'notreal') d = 12;
@@ -161,6 +176,7 @@ export function installDeesc(H) { S0 = H.S;
     const all = st.acts, risky = st.risky0.filter((a) => a !== st.last && !(st.used[a] && EXTRA_RISKY.includes(a))), good = all.filter((a) => !risky.includes(a) && !RISKY.includes(a) && !EXTRA_RISKY.includes(a)).sort((a, b) => eff(a, st) - eff(b, st));
     const pick = [good[Math.floor(Math.random() * 2)], good[2 + Math.floor(Math.random() * 4)], risky[Math.floor(Math.random() * risky.length)]];
     if (st.keyOpen && !st.used.key) pick[1] = 'key';
+    if (st.thirdNow) pick[2] = 'third'; /* the person who just cut in can be dealt with this turn (item 203) */
     if (st.p.crisis && st.hinted && !st.used.ask) pick[0] = 'ask'; /* he hinted: the direct question is on the table, beside the two kind-sounding lines */
     if (st.p.crisis && st.hinted && !st.used.ask && !st.used.reassure) pick[2] = 'reassure';
     if (st.p.victim && st.turn === 0) pick[0] = 'check';
@@ -188,11 +204,11 @@ export function installDeesc(H) { S0 = H.S;
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +
       (document.body.classList.toggle('dangerEdge', st.T > 75), '') +
       '<div class="deMeter"><span>Tension</span><em><u style="width:' + st.T + '%;background:' + col(st.T) + '"></u></em><strong style="color:' + col(st.T) + '">' + (delta == null ? '' : delta > 0 ? '▲' : delta < 0 ? '▼' : '·') + '</strong></div>' +
-      '<blockquote class="deLine">' + esc(line) + '</blockquote>' + (st.tell ? '<div class="deTell' + (st.watch ? ' watched' : '') + '" role="alert">' + (st.watch ? '<small>' + esc(st.watch) + ' is watching. Quietly: </small>' : '') + '<b>' + esc(st.tell[0]) + '</b><button type="button" id="deTellB">' + esc(st.tell[1]) + '</button><i><u></u></i></div>' : '') + '<div class="deTimer"><u id="deT"></u></div>' +
+      talkSceneHTML(st.c.where && /garage/i.test(st.c.where) ? 'garage' : p.where, opts, (a) => ACT[a] || a, esc, !!st.thirdNow) + '<blockquote class="deLine">' + esc(line) + '</blockquote>' + (st.thirdNow ? '<div class="deWho deThird ' + st.third[2] + '"><i class="deIco">' + st.third[1] + '</i><div><b>' + esc(st.third[0].replace(/^./, (ch) => ch.toUpperCase())) + '</b><small>' + (st.third[2] === 'ally' ? 'Trying to help' : 'Stirring it up') + '</small><p>' + esc(st.third[3]) + '</p></div></div>' : '') + (st.tell ? '<div class="deTell' + (st.watch ? ' watched' : '') + '" role="alert">' + (st.watch ? '<small>' + esc(st.watch) + ' is watching. Quietly: </small>' : '') + '<b>' + esc(st.tell[0]) + '</b><button type="button" id="deTellB">' + esc(st.tell[1]) + '</button><i><u></u></i></div>' : '') + '<div class="deTimer"><u id="deT"></u></div>' +
       '<div class="deVoice" role="radiogroup" aria-label="Your voice"><small>Your voice</small>' + [['calm', 'Calm'], ['firm', 'Firm'], ['loud', 'Loud']].map(([k, t]) => '<button type="button" role="radio" aria-checked="' + ((st.voice || 'calm') === k) + '" data-vo="' + k + '" class="' + ((st.voice || 'calm') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
-      '<div class="dlgOpts deOpts">' + opts.map((a, k) => { const sl = a === 'key' ? p.key[2] || null : sayFor(a); return '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(sl || (a === 'key' ? p.key[0] : ACT[a])) + (sl ? '<small class="wlv">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
+      '<div class="dlgOpts deOpts">' + opts.map((a, k) => { const sl = a === 'key' ? p.key[2] || null : a === 'third' ? st.third[4] : sayFor(a); return '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(sl || (a === 'key' ? p.key[0] : ACT[a])) + (sl ? '<small class="wlv">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
       '<div class="qAct deAlt"><button type="button" class="ghost" id="deBack">Call for a cover unit</button><button type="button" class="ghost" id="deLeave">Give it time and step away</button></div></div>');
-    document.querySelectorAll('.deOpts [data-k]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.k]));
+    document.querySelectorAll('.deOpts [data-k]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.k])); document.querySelectorAll('.deBoard [data-pk]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.pk])); /* the pinned scene, same as a decision (PLANSYS 76) */
     document.querySelectorAll('.deVoice [data-vo]').forEach((b) => b.onclick = () => { st.voice = b.dataset.vo; document.querySelectorAll('.deVoice [data-vo]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); if (H.beep) H.beep(st.voice === 'loud' ? 330 : st.voice === 'firm' ? 440 : 550, .05, 'triangle', .03); });
     // a readable tell (interaction rec 6, L.A. Noire, Sekiro): when they run hot, their body warns you first. Two and a half
     // seconds to act on it; act and it drops, miss it and it spikes. Reads their temperament; feeds the use-of-force side
@@ -209,18 +225,21 @@ export function installDeesc(H) { S0 = H.S;
   function tellMiss() { const st = E; if (!st || !st.tell) return; const tl = st.tell; st.tell = null; st.T = Math.min(100, st.T + 10); st.tellMiss = (st.tellMiss || 0) + 1; st.log.push({ t: (performance.now() - st.t0) / 1000, a: 'tellMiss', T: st.T, before: st.T - 10, d: 10, line: tl[3] }); if (H.buzz) H.buzz('bad'); render(tl[3], 10); }
   function choose(a) {
     const st = E; if (!st) return; clearInterval(timer); clearInterval(st.tellTk); window.onkeydown = null;
+    const wasThird = st.thirdNow; st.thirdNow = false; if (wasThird && a !== 'third' && st.third[2] === 'stir') { st.T = Math.min(100, st.T + 6); st.thirdIgnored = 1; st.log.push({ t: (performance.now() - st.t0) / 1000, a: null, T: st.T, line: '(' + st.third[0] + ') ' + st.third[6] }); }
     const p0 = st.p, before = st.T, d = a === 'wait' ? 5 : eff(a, st); st.T = Math.max(0, Math.min(100, st.T + d)); st.used[a] = (st.used[a] || 0) + 1; st.turn++; st.last = a;
     if (a === 'open' || a === 'reflect' || a === 'silence' || a === 'believe' || a === 'audit') st.keyOpen = st.T < 75 && (!p0.crisis || !!st.used.ask);
     if (a === 'ask' && p0.crisis) st.keyOpen = st.T < 80;
     const p = st.p, hint = p.crisis && !st.hinted && a !== 'key' && d < 4 && st.turn >= 1; if (hint) st.hinted = 1; /* rec 67: people hint before they say it */
-    const line = a === 'key' ? p.key[1] : a === 'ask' && p.crisis && st.hinted ? pick(p.asked) : hint ? pick(p.hint) : a === 'wait' ? '...Hello? Are you going to say something?' : d <= -6 ? pick(p.better) : d >= 4 ? (a === p.trigger ? p.worse[0] : pick(p.worse.slice(1))) : pick(p.same);
+    if (a === 'third') { st.thirdOk = 1; if (H.stat) H.stat('thirdHandled'); }
+    if (st.turn === 2 && !st.third && THIRD[p.id] && !p.crisis && (!H.third || H.third())) { st.third = THIRD[p.id]; st.thirdNow = true; if (H.buzz) H.buzz('tap'); if (H.beep) { H.beep(330, .07, 'square', .02); H.beep(392, .07, 'square', .02, .08); } st.log.push({ t: (performance.now() - st.t0) / 1000, a: null, T: st.T, line: '(' + st.third[0] + ') ' + st.third[3] }); }
+    const line = a === 'third' ? st.third[5] : a === 'key' ? p.key[1] : a === 'ask' && p.crisis && st.hinted ? pick(p.asked) : hint ? pick(p.hint) : a === 'wait' ? '...Hello? Are you going to say something?' : d <= -6 ? pick(p.better) : d >= 4 ? (a === p.trigger ? p.worse[0] : pick(p.worse.slice(1))) : pick(p.same);
     st.log.push({ t: (performance.now() - st.t0) / 1000, a, T: st.T, before, d, line }); st.spike = d >= 8 && a !== 'repair' ? d : a === 'repair' ? 0 : st.spike; st.insulted = a !== 'letgo' && d >= 4 && a !== 'key' && a !== 'wait'; /* their angry line is a chance to respond to the meaning, not the words (item 82) */ /* a bad line can be owned on the next turn (dialogue plan item 22) */
     if (d >= 8 && H.buzz) H.buzz('bad'); st.tell = st.T > 60 && !st.tellAt && Math.random() < .5 || st.T > 75 && st.turn - (st.tellAt || 0) >= 3 && Math.random() < .5 ? TELLS[(st.turn + (p.id || '').length) % TELLS.length] : null; if (st.tell) st.tellAt = st.turn; render(line, d);
   }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   // procedural justice (dialogue plan item 12): the four things people judge a police contact by. Each move you make
   // counts for or against one; the end screen shows a pip row for each and the career keeps a running average
-  const PJ_UP = { voice: ['open', 'echo', 'reflect', 'silence', 'believe', 'audit', 'key'], neutral: ['explain', 'options', 'confirm', 'firm'], respect: ['name', 'face', 'calm', 'space', 'check', 'repair', 'letgo'], motive: ['check', 'explain', 'ask', 'key', 'chance'] };
+  const PJ_UP = { voice: ['open', 'echo', 'reflect', 'silence', 'believe', 'audit', 'key'], neutral: ['explain', 'options', 'confirm', 'firm'], respect: ['name', 'face', 'calm', 'space', 'check', 'repair', 'letgo', 'third'], motive: ['check', 'explain', 'ask', 'key', 'chance'] };
   const PJ_DN = { voice: ['calmdown', 'notreal', 'wait'], neutral: ['command'], respect: ['calmdown', 'command', 'joke'], motive: ['relate', 'notreal', 'reassure'] };
   function pillars(st) { const o = {}; Object.keys(PJ_UP).forEach((k) => { let v = 1; st.log.forEach((l) => { if (!l.a) return; if (PJ_UP[k].includes(l.a) && !(l.a === 'joke' && l.d > 0)) v += l.d <= 0 ? 1 : .5; if (PJ_DN[k].includes(l.a) || (k === 'respect' && l.a === 'approach' && l.d > 0)) v -= 1.5; }); o[k] = Math.max(0, Math.min(3, Math.round(v))); }); return o; }
   const PJ_NAME = { voice: 'Voice', neutral: 'Neutral', respect: 'Respect', motive: 'Good motives' };

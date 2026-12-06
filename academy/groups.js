@@ -61,13 +61,24 @@ export function installGroups(H) {
       [b, 'With respect, ' + A.rep.replace(/^(Attorney|Mr\.|Mrs\.|Ms\.|Dr\.)\s+/, '').split(' ')[0] + ', that\'s not the whole district. The ' + B.name + ' wants ' + B.wants + '.'],
       [a, 'We both want it safe. We just don\'t agree on what that looks like.'],
       ['choice', [
-        { t: 'I hear the ' + A.name + '. That comes first this week.', reply: [[a, 'Thank you. We\'ll notice.'], [b, 'Of course you do.']], fx: move(4, -2) },
-        { t: 'The ' + B.name + ' has a point. I\'ll start there.', reply: [[b, 'Thank you. That means something here.'], [a, 'We\'ll see how that goes.']], fx: move(-2, 4) },
+        { t: 'I hear the ' + A.name + '. That comes first this week.', reply: [[a, 'Thank you. We\'ll notice.'], [b, 'Of course you do.']], fx: () => { move(4, -2)(); if (H.concern) H.concern(did, 0); } },
+        { t: 'The ' + B.name + ' has a point. I\'ll start there.', reply: [[b, 'Thank you. That means something here.'], [a, 'We\'ll see how that goes.']], fx: () => { move(-2, 4)(); if (H.concern) H.concern(did, 1); } },
         { t: 'Both. Let\'s meet at the station and work out a plan together.', reply: [[a, 'Fine. Together.'], [b, 'Together. I can live with that.']], fx: move(1, 1) },
         { t: 'Not now, I\'m sorry. Catch me another day.', reply: [[a, 'Another day, then.']], fx: () => { g.met = 0; mT = 600; H.saveS(); } }
       ], 'Whose concern comes first?']], () => { H.saveS(); });
   }
   // groups who think highly of you come to your graduation (finale.js)
   function backers() { const out = []; GROUPS.forEach((gs, did) => { const g = S.grp[did]; if (!g) return; gs.forEach((G, i) => { if (g.v[i] >= 70) out.push({ name: G.name, icon: G.icon, why: 'they trust you in ' + H.districtName(did) }); }); }); return out; }
-  return { onNote, section, tick, meeting, backers, lineFor, of, GROUPS };
+  // PLANSYS 74: a group's concern becomes a case. Put one first in the meeting and its representative waits at a marked
+  // spot this shift (the promise mark, memory.js); go and the concern plays out, and the outcome moves the group and goes
+  // in your record. Leave it and it counts as a broken promise, which the group hears about.
+  const ASK = [['Two shoplifts this week from the same three stores. We need people to see you here.', 'Walk the block at closing time. Be seen, learn the owners\' names.', 'Get me a list of the stores and I\'ll send a report up.'],
+    ['Somebody keeps moving the people who sleep under the overpass. Nobody tells them where to go.', 'Next time, I\'ll bring the outreach card and a place to go, not just a "move along."', 'If they\'re blocking the walkway, they have to move. I\'ll try to be decent about it.'],
+    ['The landlord keeps calling police on tenants who complain. People are scared to open the door.', 'I\'ll knock, explain why I\'m there and listen before I do anything else.', 'Tell them to open the door. We\'ll sort it out once we\'re inside.'],
+    ['Cars blow through the school zone every morning. A kid nearly got clipped.', 'I\'ll park where drivers can see me at drop-off this week.', 'I\'ll write a few tickets one morning. That sends a message.']];
+  function concernScene(p) { const [did, i] = p.grp, G = (GROUPS[did] || [])[i]; if (!G) return; const g = of(did), A = ASK[(did * 2 + i) % ASK.length], id = H.sayAs('grp' + did + (i ? 'b' : 'a'), { name: G.rep, icon: G.icon, role: G.name });
+    H.dialogue([[id, 'You came. Good. Here\'s what\'s been happening.'], [id, A[0]],
+      ['choice', [{ t: A[1], reply: [[id, 'That\'s all we ever wanted. Somebody who shows up.']], fx: () => { g.v[i] = clamp(g.v[i] + 8); g.v[1 - i] = clamp(g.v[1 - i] + 1); g.cases = (g.cases || 0) + 1; if (H.caseDone) H.caseDone(G, true); } },
+        { t: A[2], reply: [[id, 'Fine. That\'s something. It\'s not what I asked for.']], fx: () => { g.v[i] = clamp(g.v[i] + 2); if (H.caseDone) H.caseDone(G, false); } }], 'How do you answer the ' + G.short + '?']], () => H.saveS()); }
+  return { onNote, section, tick, meeting, backers, lineFor, of, GROUPS, concernScene };
 }

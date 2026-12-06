@@ -16,6 +16,7 @@
 //        { k: 'caption', text, d } · { k: 'stamp', text, tone, d } · { k: 'slow', d }
 export const MOODS = ['tension', 'heartbreak', 'triumph', 'mystery', 'danger', 'humor', 'dawn', 'aftermath', 'pursuit', 'hope', 'eerie', 'resolve'];
 
+import { thingIn, insert } from './inserts.js'; // PLANSYS 92: one camera language, the same insert shots as evidence and the story scenes
 export function installCinema(H) {
   const S = H.S, esc = H.esc;
   S.cfg = S.cfg || {}; S.cutSeen = S.cutSeen || {};
@@ -46,9 +47,11 @@ export function installCinema(H) {
     if (s.k === 'title') { const t = el.querySelector('.cnTitle'); t.innerHTML = '<small>' + esc(s.kicker || '') + '</small><b>' + esc(s.title || '') + '</b>' + (s.sub ? '<span>' + esc(s.sub) + '</span>' : ''); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); }
     if (s.k === 'caption') { const c = el.querySelector('.cnCap'); c.classList.add('on'); type(c, s.text || '', tok, 38); }
     if (s.k === 'stamp') { const c = el.querySelector('.cnStamp'); c.className = 'cnStamp ' + (s.tone || 'good'); c.textContent = s.text || ''; void c.offsetWidth; c.classList.add('on'); setTimeout(() => { if (!tok.dead) H.thud(s.tone); }, 260); } // the stinger lands with the stamp
+    if (s.k === 'insert' && s.pic) { let c = el.querySelector('.cnIns'); if (!c) { c = document.createElement('div'); c.className = 'cnIns'; c.innerHTML = '<canvas width="480" height="270"></canvas><small></small>'; el.appendChild(c); } const g = c.querySelector('canvas').getContext('2d'); g.drawImage(s.pic, 0, 0, 480, 270); c.querySelector('small').textContent = s.cap || ''; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); if (H.tick) H.tick(); }
     if (s.k === 'slow' && M) H.slow(s.d || .8);
     await wait(s.d || 2, tok);
     if (s.k === 'close') el.querySelector('.cnClose').classList.remove('on');
+    if (s.k === 'insert') { const c = el.querySelector('.cnIns'); if (c) c.classList.remove('on'); }
     if (s.k === 'title' && !s.keep) el.querySelector('.cnTitle').classList.remove('on');
   }
   // play a scene: resolves when it ends (or is skipped). opts: { mood, music: false, key, big }
@@ -75,6 +78,7 @@ export function installCinema(H) {
     if (!callWorth(c, 'arr')) { go(); return; }
     const P = H.me(), from = P ? [P.x - c.x, P.y - c.y] : [-4, 3], len = Math.hypot(from[0], from[1]) || 1, f = Math.min(1, 7 / len);
     const shots = [{ k: 'est', at: [c.x, c.y], from: [from[0] * f, from[1] * f], z0: 1.1, z1: 1.6, d: c.prio === 1 ? 2.6 : 3.2, card: { top: (c.prio === 1 ? 'PRIORITY 1' : c.prio === 2 ? 'PRIORITY 2' : 'ROUTINE') + ' · ' + hhmm(), title: c.title, sub: c.where } }];
+    { const k = thingIn((c.title || '') + ' ' + (c.desc || c.text || '')), pic = k ? insert(k, c.title) : null; if (pic) shots.push({ k: 'insert', pic, d: 1.5, cap: 'Dispatch notes: ' + String(c.title || '').toLowerCase() }); } /* the call's own thing, shot the way evidence is (PLANSYS 92) */
     if (c.prio === 1) shots.push({ k: 'slow', d: .9 });
     play(shots, { mood: callMood(c), key: 'arr:' + c.title, big: c.prio === 1 || !S.cutSeen['arr:' + c.title] }, () => go());
   }

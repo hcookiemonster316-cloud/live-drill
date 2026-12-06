@@ -71,6 +71,10 @@ export async function startNet(onPlayers) {
     sqBoardPath(code) { return 'mmo/sq/' + code + '/b'; },
     sqPin(code, k, rec) { return db.set('mmo/sq/' + code + '/b/' + k, Object.assign({}, rec, { u: db.uid, t: db.TS })); },
     sqUnpin(code, k) { return db.remove('mmo/sq/' + code + '/b/' + k); },
+    // reactions on squad board pins, one small string per squadmate per pin (dialogue plan item 181)
+    sqRxPath(code) { return 'mmo/sq/' + code + '/rx'; },
+    sqRxClear(code, k) { return db.remove('mmo/sq/' + code + '/rx/' + k); },
+    sqReact(code, k, v) { const p = 'mmo/sq/' + code + '/rx/' + k + '/' + db.uid; return v ? db.set(p, v) : db.remove(p); },
     // invites and direct messages
     invite(uid, d) { return db.set('mmo/inv/' + uid + '/' + db.uid, Object.assign({ t: db.TS }, d)); },
     invClear(from) { return db.remove('mmo/inv/' + db.uid + '/' + from); },

@@ -54,6 +54,9 @@
    "t93",
    "tthink"
   ],
+  "cinema.js": [
+   "tsys9"
+  ],
   "cinesound.js": [
    "tcinema"
   ],
@@ -110,9 +113,11 @@
   "deesc.js": [
    "t81",
    "tcrisis",
+   "tdlg3",
    "tdlgend",
    "tpillars",
    "tposts",
+   "tsys9",
    "ttalk2",
    "tuof",
    "tvoiceladder"
@@ -197,7 +202,8 @@
    "tgpucity"
   ],
   "groups.js": [
-   "t98"
+   "t98",
+   "tsys9"
   ],
   "handson.js": [
    "thands",
@@ -274,6 +280,7 @@
    "tquotes",
    "trecon",
    "treps",
+   "tsys9",
    "tweave",
    "tweb"
   ],
@@ -463,6 +470,8 @@
    "topus"
   ],
   "talk2.js": [
+   "tdlg3",
+   "tsys9",
    "ttalk2"
   ],
   "talkmore.js": [
@@ -495,6 +504,7 @@
    "ttrafficdir"
   ],
   "units.js": [
+   "tsys9",
    "tunitfind",
    "tunits"
   ],
@@ -507,6 +517,7 @@
    "tarc",
    "tcons",
    "tcourt",
+   "tdlg3",
    "tdlgend",
    "tfitcall",
    "tinvest",
@@ -545,6 +556,8 @@
    "tways"
   ],
   "weave.js": [
+   "tdlg3",
+   "tsys9",
    "ttalk2",
    "tweave"
   ],

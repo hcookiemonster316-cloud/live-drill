@@ -89,3 +89,19 @@ export function boardHTML(q, esc) {
       b.pins.map((p, i) => '<button type="button" class="bdPin" data-pk="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + esc(q.opts[i]) + '">' + (i + 1) + '</button>').join('') + '</div>',
     opt: (o, k) => '<span class="kk">' + (k + 1) + '</span><span class="ot">' + ICON[b.ks[k]] + ' ' + esc(o) + '</span>' };
 }
+
+// One scene frame (PLANSYS 76): a tense talk uses the same pinned scene as a decision. The person stands in the drawn
+// place; each move you can make sits on the part of the scene it's about (the gap between you for space and stance,
+// their face for what you say, the person who cut in for them), numbered like the move. Tap the pin or the move.
+const TALK_ART = (where) => { const inside = /apartments|store/.test(where || ''), high = where === 'garage';
+  const back = inside ? '<rect width="400" height="150" fill="#2a2f3d"/><rect x="0" y="108" width="400" height="42" fill="#3a3f4c"/><rect x="40" y="26" width="64" height="82" fill="#1c2130" stroke="#0c1428" stroke-width="2"/><rect x="300" y="30" width="70" height="40" fill="#5b6478" opacity=".5"/>'
+    : high ? '<rect width="400" height="150" fill="#1e293b"/><rect x="0" y="100" width="400" height="50" fill="#475569"/><rect x="0" y="92" width="400" height="8" fill="#94a3b8"/><circle cx="330" cy="30" r="10" fill="#fde68a" opacity=".85"/>'
+    : '<rect width="400" height="150" fill="#1f2a3c"/><rect x="0" y="104" width="400" height="46" fill="#3f4656"/><rect x="0" y="118" width="400" height="3" fill="#e2c044" opacity=".55"/><rect x="250" y="20" width="120" height="84" fill="#273349" stroke="#0c1428" stroke-width="2"/><rect x="268" y="36" width="30" height="24" fill="#fbbf24" opacity=".55"/>';
+  const person = (x, c) => '<ellipse cx="' + x + '" cy="128" rx="16" ry="4" fill="#000" opacity=".35"/><rect x="' + (x - 11) + '" y="82" width="22" height="44" rx="8" fill="' + c + '" stroke="#0c1428" stroke-width="2"/><circle cx="' + x + '" cy="68" r="12" fill="#c68a5e" stroke="#0c1428" stroke-width="2"/>';
+  return back + person(210, '#7f1d1d') + '<path d="M60 150 L95 120 L130 150Z" fill="#1e3a8a" stroke="#0c1428" stroke-width="2" opacity=".9"/>'; };
+const TALK_PIN = { space: [150, 124], approach: [150, 124], face: [175, 116], wait: [150, 124], letgo: [210, 50], silence: [210, 50], key: [210, 52], third: [300, 74] };
+export function talkSceneHTML(where, acts, label, esc, third) {
+  const used = {}; const at = (a, i) => { let p = TALK_PIN[a] || [210 + ((i % 2) ? 22 : -22), 50]; const k = p.join(','); if (used[k]) p = [p[0] + 26 * used[k], p[1]]; used[k] = (used[k] || 0) + 1; return p; };
+  return '<div class="dlgBoard deBoard"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + TALK_ART(where) + (third ? '<g opacity=".9"><rect x="289" y="88" width="20" height="38" rx="7" fill="#b45309" stroke="#0c1428" stroke-width="2"/><circle cx="299" cy="76" r="10" fill="#d6a274" stroke="#0c1428" stroke-width="2"/></g>' : '') + '</svg>' +
+    acts.map((a, i) => { const [x, y] = at(a, i); return '<button type="button" class="bdPin" data-pk="' + i + '" style="left:' + (x / 4) + '%;top:' + (y / 1.5) + '%" aria-label="' + esc(label(a)) + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
+}

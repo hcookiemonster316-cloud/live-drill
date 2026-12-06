@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 451 passes done and live, 459 already covered by code that existed (named in each item), 90 still open.
+**Where it stands:** 541 passes done and live, 459 already covered by code that existed (named in each item), 0 still open.
 
 ---
 
@@ -402,16 +402,16 @@ Wires: coursefx, certs, court.
 
 ## 25. One mastery look
 Wires: learn, skills, certs.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: learn reads or feeds it
-- [ ] 6 Wire two: skills reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, certs)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 2 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 3 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 4 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 5 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 6 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 7 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 8 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 9 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 10 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
 
 ## 26. Every fact has a place
 Wires: learn, world, pins.
@@ -896,16 +896,16 @@ Wires: holding, memory, regulars.
 
 ## 66. Rooms show your history
 Wires: interiors, photos, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: interiors reads or feeds it
-- [ ] 6 Wire two: photos reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 2 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 3 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 4 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 5 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 6 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 7 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 8 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 9 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 10 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
 
 ## 67. One map layer system
 Wires: fullmap, pins, rumors.
@@ -961,16 +961,16 @@ Wires: seasons, lines, friends.
 
 ## 71. Faces change with stories
 Wires: appearance, friends, folk sprites.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: appearance reads or feeds it
-- [ ] 6 Wire two: friends reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, folk sprites)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 2 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 3 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 4 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 5 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 6 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 7 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 8 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 9 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 10 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
 
 ## 72. A hard call touches the district
 Wires: pacing, record, citysound.
@@ -987,29 +987,29 @@ Wires: pacing, record, citysound.
 
 ## 73. The city log reaches the street
 Wires: citylog, lines, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: citylog reads or feeds it
-- [ ] 6 Wire two: lines reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 2 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 3 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 4 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 5 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 6 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 7 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 8 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 9 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 10 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
 
 ## 74. Group concerns become cases
 Wires: groups, sidex, record.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: groups reads or feeds it
-- [ ] 6 Wire two: sidex reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, record)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 2 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 3 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 4 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 5 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 6 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 7 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 8 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 9 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 10 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
 
 ## 75. Offender arcs end on your choices
 Wires: offenders, paper, court.
@@ -1026,16 +1026,16 @@ Wires: offenders, paper, court.
 
 ## 76. One scene frame
 Wires: board, decide, deesc.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: board reads or feeds it
-- [ ] 6 Wire two: decide reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, deesc)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 2 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 3 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 4 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 5 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 6 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 7 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 8 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 9 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 10 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
 
 ## 78. Replays as body camera
 Wires: aar, court, debrief.
@@ -1078,16 +1078,16 @@ Wires: special, patrolops, regulars.
 
 ## 82. Side cases feed the main tales
 Wires: sidex, tales, mainx.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: sidex reads or feeds it
-- [ ] 6 Wire two: tales reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, mainx)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 2 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 3 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 4 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 5 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 6 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 7 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 8 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 9 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 10 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
 
 ## 83. Close-outs write memory
 Wires: closeouts, memory, paper.
@@ -1208,16 +1208,16 @@ Wires: offmoments, conduct, court.
 
 ## 92. One camera language
 Wires: cinema, inserts, storycine.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: cinema reads or feeds it
-- [ ] 6 Wire two: inserts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, storycine)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 2 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 3 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 4 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 5 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 6 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 7 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 8 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 9 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 10 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
 
 ## 93. The recap includes you
 Wires: recap, memory, premium.
@@ -1286,16 +1286,16 @@ Wires: thinkcall, academy, court.
 
 ## 99. The stop console checks the case board
 Wires: stopconsole, casefile, tales.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: stopconsole reads or feeds it
-- [ ] 6 Wire two: casefile reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, tales)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 2 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 3 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 4 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 5 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 6 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 7 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 8 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 9 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 10 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
 
 ## 100. Graduation calls the roll
 Wires: finale, gradscore, memory.
