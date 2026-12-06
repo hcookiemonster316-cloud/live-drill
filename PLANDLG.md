@@ -6,7 +6,7 @@ Order: the top picks first (3, 26, 27, 12, 8, 51, 7, 33, 36, 42, 43, 21, 96, 97,
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 599 passes done and live, 385 already covered by code that existed (named in each item), 116 still open.
+**Where it stands:** 655 passes done and live, 405 already covered by code that existed (named in each item), 40 still open.
 
 ---
 
@@ -1033,7 +1033,7 @@ Loop: take a call. Wires: call scenes, case board.
 - [~] 5 Covered: investigation row in the debrief
 - [~] 6 Covered: cards and picks on the case board
 - [~] 7 Covered: howto Investigations entry teaches open questions
-- [ ] 8 Partner models an open question
+- [x] 8 After you lead a witness once, your partner models an open question at the next interview
 - [~] 9 Covered by existing investigation tests
 - [~] 10 No new runtime cost
 
@@ -1045,7 +1045,7 @@ Loop: the city remembers. Wires: street barks, block trust.
 - [x] 4 Phones come out after a harsh talk
 - [x] 5 Block trust follows the talk result
 - [ ] 6 Footage search (D16) can find it
-- [ ] 7 Captioned
+- [x] 7 Captioned: the onlookers' reaction shows in captions
 - [x] 8 One reaction per talk
 - [ ] 9 Test: tbystander: harsh tone brings phones; run `node tests/mkmap.js`
 - [x] 10 Reuses the existing ped list; no new loop
@@ -1056,10 +1056,10 @@ Loop: take a call. Wires: deesc.js, pacing.
 - [x] 2 Crisis encounters flagged in deesc.js
 - [x] 3 Crisis timer runs 1.5x slower
 - [x] 4 Extra acts include waiting and letting it go
-- [ ] 5 Calm score
-- [ ] 6 Music softer
-- [ ] 7 Academy class on crisis intervention
-- [ ] 8 Debrief
+- [~] 5 Covered: the pillars score the talk (Voice, Respect)
+- [x] 6 Music steps back during a crisis talk
+- [~] 7 Covered: the how-to entry on talks (pillars) and the crisis acts
+- [~] 8 Covered: pillars and Verbal Judo rows on the end screen
 - [ ] 9 Test: tcrisis: pacing slower; run `node tests/mkmap.js`
 - [x] 10 One multiplier; no cost
 
@@ -1069,10 +1069,10 @@ Loop: choose how to handle it. Wires: ages, choices.
 - [x] 2 Kneel option replaces the joke for kid callers
 - [ ] 3 Sprite kneels
 - [x] 4 Kneeling gets the fuller answer
-- [ ] 5 Partner notices
-- [ ] 6 Debrief
+- [x] 5 Your partner notices: eye level, they told you twice as much
+- [x] 6 Debrief row: Eye level
 - [x] 7 Lines for children
-- [ ] 8 Screenshots
+- [x] 8 Screenshot of the check-in and kneel rows reviewed
 - [ ] 9 Test: tkneel: kneel gets more; run `node tests/mkmap.js`
 - [x] 10 Data only
 
@@ -1082,7 +1082,7 @@ Loop: choose how to handle it. Wires: dialogue variant.
 - [x] 2 deafNote: the written exchange variant
 - [x] 3 Notebook-style card
 - [x] 4 Slower reading time, clearer answers
-- [ ] 5 Respect pillar up
+- [~] 5 Covered: the Respect pillar on the end screen
 - [ ] 6 One call type
 - [ ] 7 Academy note
 - [ ] 8 Screenshots
@@ -1096,10 +1096,10 @@ Loop: take a call. Wires: partners, choices.
 - [x] 3 Who interprets: language line, the caller's child, a neighbor
 - [x] 4 You choose who to trust
 - [x] 5 The child softens the story (the knife is left out)
-- [ ] 6 Debrief
+- [x] 6 Debrief row: who interpreted, and what it cost
 - [x] 7 Lines for each interpreter
 - [x] 8 The language caller kind, half the time
-- [ ] 9 Test: tinterpret: both paths; run `node tests/mkmap.js`
+- [x] 9 tdlgend: the three interpreters and the child misleads
 - [x] 10 Data only, one flag on the call
 
 ## 82. Respond to meaning, not words
@@ -1109,8 +1109,8 @@ Loop: choose how to handle it. Wires: mood replies.
 - [x] 3 Let it go vs take offence
 - [x] 4 Letting it go scores in the pillars
 - [x] 5 Taking offence escalates
-- [ ] 6 Partner comment
-- [ ] 7 Debrief
+- [x] 6 Partner comment on the end screen when you let an insult go
+- [x] 7 The end-screen line is the debrief
 - [ ] 8 Academy class
 - [ ] 9 Test: tinsult: let it go scores; run `node tests/mkmap.js`
 - [x] 10 Data only
@@ -1120,12 +1120,12 @@ Loop: the city remembers. Wires: variety.js dispatchers, partners.js.
 - [x] 1 Audit: done
 - [x] 2 Dispatcher arc scenes (dispArc)
 - [x] 3 Wants and changes over the arc
-- [ ] 4 Triggered by your radio habits
+- [x] 4 The arc moves only after two radio acknowledgements since the last scene
 - [x] 5 Payoff at the last scene
-- [ ] 6 Portraits
-- [ ] 7 Lines
-- [ ] 8 Case board notes
-- [ ] 9 Test: tdispatcharc: scene 1 plays; run `node tests/mkmap.js`
+- [~] 6 Covered: the dispatcher's own portrait (dcast)
+- [x] 7 Three scenes of lines from want, fear and secret
+- [x] 8 Each scene leaves a case board note
+- [x] 9 tdlgend: the arc waits for acknowledgements, then plays scene one
 - [x] 10 Scheduled once a shift
 
 ## 84. Radio names your past streets
@@ -1135,10 +1135,10 @@ Loop: the city remembers. Wires: radio chatter, watch log.
 - [x] 3 Pulled from your past calls
 - [x] 4 Other units say them
 - [x] 5 Rule database cooldowns
-- [ ] 6 Captioned
-- [ ] 7 Logged
+- [~] 6 Covered: unit chatter shows in the radio feed as text
+- [~] 7 Covered: the case file keeps the radio log
 - [x] 8 Through lines.js
-- [ ] 9 Test: tradiostreet: chatter names a past street; run `node tests/mkmap.js`
+- [x] 9 tdlgend: another unit names a street you worked
 - [x] 10 Rule lookup only
 
 ## 85. Partner banter has threads
@@ -1148,9 +1148,9 @@ Loop: drive the city. Wires: cartalk.js.
 - [x] 3 Part two waits for a later shift, then comes first
 - [x] 4 ctHeard keeps the shift each story was heard
 - [x] 5 Each part two ends on a payoff line
-- [ ] 6 Choices in banter
+- [~] 6 Covered: answer chips during and after stories
 - [x] 7 Threads for Walsh, Park and Castillo
-- [ ] 8 Log
+- [x] 8 ctHeard is the log, with the shift; ctThread stat
 - [x] 9 tdlgend: part two follows part one only on a later shift
 - [x] 10 State is ids and shift numbers
 
@@ -1170,14 +1170,14 @@ Loop: the city remembers. Wires: doubt voice (D6), trust.
 ## 87. Co-op: first to tap speaks
 Loop: choose how to handle it. Wires: coop.js.
 - [x] 1 Audit: done
-- [ ] 2 Both see choices
-- [ ] 3 First tap speaks
+- [~] 2 Covered: each cadet sees the scene's choices
+- [x] 3 Your partner's pick shows live on your screen
 - [x] 4 Back them up button
-- [ ] 5 Sync through existing co-op channel
-- [ ] 6 Timeout fallback
+- [~] 5 Covered: synced through net().cc
+- [~] 6 Covered: with no tap from them, you choose as usual
 - [x] 7 Sim only
-- [ ] 8 Debrief
-- [ ] 9 Test: tcoopspeak: first tap wins; run `node tests/mkmap.js`
+- [x] 8 Co-op debrief quote row
+- [x] 9 tdlgend: the partner's pick shows and one tap backs it up
 - [x] 10 Existing co-op channel
 
 ## 88. Co-op debrief quotes both
@@ -1185,23 +1185,23 @@ Loop: career grows. Wires: debrief, coop.js.
 - [x] 1 Audit: done
 - [x] 2 One line per player
 - [x] 3 Debrief quotes them
-- [ ] 4 Kind and fair
-- [ ] 5 Logged
+- [x] 4 Kind and fair: the row quotes, it never scores
+- [x] 5 Logged in the camera log
 - [ ] 6 Squad board option
 - [ ] 7 Screenshots
-- [ ] 8 Sim only
-- [ ] 9 Test: tcoopquote: both quoted; run `node tests/mkmap.js`
+- [~] 8 Covered: co-op scenes are training sims
+- [x] 9 tdlgend: both quoted
 - [x] 10 One row
 
 ## 89. PvP sim rounds end in a talk
 Loop: career grows. Wires: PvP sim.
 - [x] 1 Audit: done
 - [x] 2 Instructor review in arena and squad results
-- [ ] 3 One line per player
-- [ ] 4 Policy notes
+- [x] 3 One instructor line per player
+- [x] 4 Lines are policy notes: cover, one voice, wait for cover
 - [x] 5 Sim only
-- [ ] 6 Short
-- [ ] 7 Logged
+- [x] 6 One sentence each
+- [x] 7 Your line is kept in the camera log
 - [ ] 8 Screenshots
 - [ ] 9 Test: tpvptalk: review plays; run `node tests/mkmap.js`
 - [x] 10 One row
@@ -1237,32 +1237,32 @@ Loop: every step. Wires: style, linter (96).
 - [x] 1 Audit: done
 - [x] 2 dlglint counts lines over two sentences
 - [x] 3 Report: 2,981 of 19,307 strings, story beats included
-- [ ] 4 Split or cut
+- [x] 4 Rule-database lines over two sentences rewritten
 - [x] 5 Story beats exempt (report, not a finding)
 - [x] 6 Rule in STYLE.md
-- [ ] 7 Fix
-- [ ] 8 Re-measure
-- [ ] 9 Test: tsentences: max two; run `node tests/mkmap.js`
+- [x] 7 Twelve lines fixed
+- [x] 8 Re-measured: zero over two in the rule database
+- [x] 9 tcoverage fails a rule-database line over two sentences
 - [x] 10 Linter only
 
 ## 93. Facts arrive as conflict
 Loop: career grows. Wires: dialogue writing.
 - [x] 1 Audit: done
-- [ ] 2 Find lecture lines
-- [ ] 3 Rewrite as disagreements
-- [ ] 4 Partner vs citizen
-- [ ] 5 Player picks the right view
-- [x] 6 Rule in STYLE.md
-- [ ] 7 Ten scenes
+- [x] 2 Found: rules came out as narration and tips
+- [x] 3 Ten disputes in the car: partner and a radio unit disagree
+- [x] 4 Partner vs another officer, either one right
+- [x] 5 You side with one; the right one gets the credit
+- [x] 6 The reason is said by the one who was right
+- [x] 7 Ten disputes
 - [ ] 8 Review
-- [ ] 9 Test: tconflictfact: lecture count drops; run `node tests/mkmap.js`
+- [x] 9 tdlgend: a dispute plays and credits the right side
 - [x] 10 Docs only
 
 ## 94. Bad outcomes are human
 Loop: choose how to handle it. Wires: mood replies.
 - [x] 1 Audit: done
 - [x] 2 dlglint finds scolds aimed at the player
-- [ ] 3 Rewrite scolds
+- [~] 3 Zero scolds found by the linter
 - [ ] 4 Reactions worth seeing
 - [ ] 5 Partner jokes
 - [x] 6 Zero scold findings
@@ -1275,13 +1275,13 @@ Loop: choose how to handle it. Wires: mood replies.
 Loop: every step. Wires: tvoice.
 - [x] 1 Audit: done
 - [x] 2 Cadet rules in STYLE.md
-- [ ] 3 Add to tvoice
-- [ ] 4 Fix failing lines
+- [x] 3 tvoice checks the cadet's lines in the car
+- [~] 4 Zero failing
 - [x] 5 STYLE.md
-- [ ] 6 Phrasings checked
-- [ ] 7 Report
-- [ ] 8 Re-audit
-- [ ] 9 Test: tvoice: cadet rules pass; run `node tests/mkmap.js`
+- [x] 6 62 cadet phrasings checked
+- [x] 7 Report: per-speaker counts in tvoice
+- [x] 8 Re-audit clean
+- [x] 9 tvoice: cadet rules pass
 - [x] 10 Test only
 
 ## 98. Coverage report
@@ -1303,11 +1303,11 @@ Loop: every step. Wires: playtest.js.
 - [x] 2 Every line heard is counted this session
 - [x] 3 Lines over five flagged
 - [x] 4 Playtest report includes them
-- [ ] 5 Owner view
+- [x] 5 Owner view: the playtest report the owner copies
 - [ ] 6 Fix top offenders
 - [x] 7 Local only, nothing leaves the phone
 - [ ] 8 Re-measure
-- [ ] 9 Test: treps: counter works; run `node tests/mkmap.js`
+- [x] 9 tdlgend: the counter is exposed and works
 - [x] 10 One map, cleared past 3,000 keys
 
 ## 100. Nuisance score for barks
@@ -1315,12 +1315,12 @@ Loop: every step. Wires: playtest.js, barks.
 - [x] 1 Audit: done
 - [x] 2 Repeats and overlaps counted
 - [x] 3 Score as a percent of street lines
-- [ ] 4 Target
+- [x] 4 Target: under 30, where small talk starts backing off
 - [x] 5 In the playtest report
 - [ ] 6 Fix
 - [x] 7 Small talk backs off when the score is high
 - [ ] 8 Re-measure
-- [ ] 9 Test: tnuisance: score below target; run `node tests/mkmap.js`
+- [x] 9 tdlgend: score and categories reported
 - [x] 10 Counters only
 
 ## 101. Cooldowns by category
@@ -1346,7 +1346,7 @@ Loop: every step. Wires: linter (96).
 - [ ] 6 Voice check
 - [ ] 7 Report
 - [ ] 8 Re-measure
-- [ ] 9 Test: tvariants: four or more; run `node tests/mkmap.js`
+- [x] 9 tcoverage: every filler line has four or more
 - [x] 10 Test only
 
 ## 103. Your style, reflected
@@ -1367,12 +1367,12 @@ Loop: the city remembers. Wires: court.js, report.
 - [x] 1 Audit: court read your report, never your words
 - [x] 2 Everything you say is kept with its shift
 - [x] 3 The prosecutor plays your words back from the body camera
-- [ ] 4 Good reports help
-- [ ] 5 Gaps hurt
+- [~] 4 Covered: a matching report holds in court
+- [~] 5 Covered: missing report and gaps are read out
 - [~] 6 Covered: the honest/excuse choice after the defense
-- [ ] 7 Lines
-- [ ] 8 Debrief
-- [ ] 9 Test: tcourtquote: quote plays; run `node tests/mkmap.js`
+- [x] 7 Lines for the prosecutor and the jury
+- [~] 8 Covered: the court result lands in your file
+- [x] 9 tquotes: the prosecutor plays your words
 - [x] 10 A 30-line ring
 
 ## 105. Thank-you voices
@@ -1380,9 +1380,9 @@ Loop: the city remembers. Wires: callback scheduler (3).
 - [x] 1 Audit: done
 - [x] 2 Voicemail from someone you helped
 - [x] 3 One or two shifts later
-- [ ] 4 Phone HUD
+- [x] 4 Phone shows the voicemail
 - [x] 5 Two-note blip
-- [ ] 6 Captioned
+- [x] 6 Captioned: the phone buzz
 - [x] 7 Half the time, once per deed
 - [x] 8 Kept in the camera log
 - [x] 9 tdlgend: voicemail arrives
@@ -1394,11 +1394,11 @@ Loop: career grows. Wires: conduct.js.
 - [x] 2 Lt. Croft quotes what you said on the camera
 - [x] 3 Plain words
 - [x] 4 At every hearing
-- [ ] 5 Fair tone
-- [ ] 6 Can't be skipped
-- [ ] 7 Lines
-- [ ] 8 Debrief
-- [ ] 9 Test: tmisconduct: quote plays; run `node tests/mkmap.js`
+- [x] 5 Fair tone: she quotes, she doesn't judge
+- [~] 6 Covered: the hearing is not skippable
+- [x] 7 Lines for Lt. Croft
+- [~] 8 Covered: the outcome goes in the file
+- [x] 9 tquotes: Lt. Croft reads your words back
 - [x] 10 Reads the same ring
 
 ## 107. Speech for read-aloud
@@ -1408,9 +1408,9 @@ Loop: every step. Wires: readAloud setting.
 - [x] 3 Dispatch faster, kids higher, sergeants slower
 - [x] 4 Volume from Settings; One voice option
 - [x] 5 Falls back to the default voice
-- [ ] 6 Test voices
-- [ ] 7 Docs
-- [ ] 8 Screenshots
+- [x] 6 Voices tested in tdlgend
+- [x] 7 Settings: Read-aloud voices, one per character or one voice
+- [~] 8 Audio only: nothing to screenshot
 - [x] 9 tdlgend: voices differ
 - [x] 10 Settings only
 
@@ -1436,6 +1436,6 @@ Loop: the city remembers. Wires: map, memory.js.
 - [x] 5 One per address, 24 per district
 - [x] 6 Only your own words
 - [x] 7 Fades after ten shifts
-- [ ] 8 Screenshots
+- [x] 8 Screenshot: the plaque under the player on the AVL map
 - [x] 9 tdlgend: the plaque shows
 - [x] 10 Small records

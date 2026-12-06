@@ -34,13 +34,13 @@ export const LINES = [
   { who: 'ped', when: { style: 'straight' }, tier: 1, cool: 40, say: ['You\'re the one who doesn\'t waste words. I respect that.', 'Straight shooter, they say. Good.'] },
   { who: 'partner', when: { style: 'warm' }, tier: 1, cool: 60, say: ['You talk to people like they\'re people. Keep that.', 'You were kind back there. It shows.'] },
   { who: 'partner', when: { style: 'curious' }, tier: 1, cool: 60, say: ['You always ask one more question. Good habit.', 'You notice things. I\'ve been noticing that.'] },
-  { who: 'partner', when: { style: 'funny' }, tier: 1, cool: 60, say: ['You make people laugh on the worst day of their week. That\'s a gift.', 'Keep the jokes. Just read the room first. You usually do.'] },
+  { who: 'partner', when: { style: 'funny' }, tier: 1, cool: 60, say: ['You make people laugh on the worst day of their week. That\'s a gift.', 'Keep the jokes. Just read the room first, like you usually do.'] },
   { who: 'partner', when: { style: 'straight' }, tier: 1, cool: 60, say: ['Short and clear. People know where they stand with you.', 'You don\'t waste a word. Dispatch loves you.'] },
   // your rank, the day it changes
   { who: 'ped', when: { rankUp: true }, once: true, tier: 1, say: ['New stripe? Congratulations, {rank}.', 'Look at that. {rank} now, huh?'] },
   // you've been away a while (item 29): said once each, the first time they see you back
   { who: 'ped', when: { away: true }, once: true, say: ['Haven\'t seen your car in a while. Welcome back.', 'Thought they moved you to another district.'] },
-  { who: 'partner', when: { away: true }, once: true, say: ['Look who remembered where the station is.', 'You were gone a while. The coffee got worse. I\'m blaming you.'] },
+  { who: 'partner', when: { away: true }, once: true, say: ['Look who remembered where the station is.', 'You were gone a while, and the coffee got worse. I\'m blaming you.'] },
   { who: 'unit', when: { away: true }, once: true, say: ['Navarro|Navarro, is that ' + 'who I think it is back on the air? Welcome back.'] },
   // how the block feels about you (filler)
   { who: 'ped', when: { trust: 'lo' }, tier: 0, say: ['…', '(crosses the street)', 'Not today, man.', '(avoids eye contact)', 'I didn\'t do anything.', '(looks down at their phone)'] },
@@ -60,24 +60,24 @@ export const LINES = [
   { who: 'partner', when: { wx: 'rain' }, say: ['Wipers on high and I still can\'t see. Easy on the brakes.', 'Rain like this, everybody forgets how to drive.', 'Puddles hide potholes. Ask me how I know.'] },
   { who: 'partner', when: { wx: 'storm' }, say: ['If the lights go out downtown, we\'re on traffic all night. Just saying.', 'Storm like this, the calls come in bunches.'] },
   { who: 'partner', when: { wx: 'fog' }, say: ['Low beams. High beams just light up the fog.', 'I can\'t see the end of the hood.'] },
-  { who: 'partner', when: { hour: 'late' }, say: ['This hour, it\'s either dead quiet or the worst call of the week.', 'Coffee. Soon. I\'m not kidding.', 'You ever notice the city sounds different after midnight?'] },
+  { who: 'partner', when: { hour: 'late' }, say: ['This hour, it\'s either dead quiet or the worst call of the week.', 'Coffee soon. I\'m not kidding.', 'You ever notice the city sounds different after midnight?'] },
   { who: 'partner', when: { hour: 'early' }, say: ['Sun\'s not even up. Who decided shifts start now?', 'Early shift. The city\'s still yawning.'] },
-  { who: 'partner', when: { rankUp: true }, once: true, say: ['{rank}. I\'m going to have to call you that now, aren\'t I?', 'New stripe. Don\'t let it go to your head. Okay, a little.'] },
-  { who: 'partner', when: { trust: 'lo' }, say: ['This block doesn\'t like us much right now. We earn it back one call at a time.', 'Feel the looks? Yeah. We\'ve got work to do here.'] },
+  { who: 'partner', when: { rankUp: true }, once: true, say: ['{rank}. I\'m going to have to call you that now, aren\'t I?', 'New stripe. Let it go to your head a little, not a lot.'] },
+  { who: 'partner', when: { trust: 'lo' }, say: ['This block doesn\'t like us much right now. We earn it back one call at a time.', 'Feel the looks? We\'ve got work to do here.'] },
   { who: 'partner', when: { trust: 'hi' }, say: ['People wave at us here now. That didn\'t used to happen.', 'This block\'s on our side. Let\'s keep it that way.'] },
   // classmates on the radio (shared.js): they notice the weather and the places you've worked (item 84)
   { who: 'unit', when: { wx: 'rain' }, say: ['Pike|Pike, heads up, it\'s slick by the bridge. Two fender-benders already.', 'Navarro|Navarro, the underpass on Fourth is flooding. Go around.', 'Mbeki|Mbeki, careful out there, the rain\'s picking up.'] },
   { who: 'unit', when: { wx: 'fog' }, say: ['Tremblay|Tremblay, fog\'s thick by the water. Can\'t see the lights till you\'re on them.'] },
-  { who: 'unit', when: { last: 'good' }, say: ['Navarro|Navarro, drove past {where}. All quiet. Whoever had that one, nice work.', 'Mbeki|Mbeki, the folks on {where} flagged me down to say thanks. Not for me, I think.', 'Pike|Pike, I heard {where} went smooth. Show-off.'] },
+  { who: 'unit', when: { last: 'good' }, say: ['Navarro|Navarro, drove past {where} and it\'s all quiet. Whoever had that one, nice work.', 'Mbeki|Mbeki, the folks on {where} flagged me down to say thanks. Not for me, I think.', 'Pike|Pike, I heard {where} went smooth. Show-off.'] },
   { who: 'unit', when: { last: 'bad' }, say: ['Tremblay|Tremblay, I\'ll swing by {where} later. Folks there are still rattled.', 'Navarro|Navarro, going by {where}. People are still talking about it.'] },
   { who: 'unit', when: { hour: 'late' }, say: ['Pike|Pike, if anybody\'s near the diner, I will trade you a report for a coffee.', 'Mbeki|Mbeki, quiet night. Don\'t say it out loud.'] },
   // the first words of a shift (dialogue plan item 108): one short line at roll call, remembering yesterday
-  { who: 'opener', when: { last: 'good' }, cool: 0, say: ['Castillo|Morning. {where} called the desk to say thanks. Don\'t get used to it.', 'Dispatch|Good morning. Folks on {where} asked if you\'re working today.', 'Partner|Hey. Still thinking about {where}. That was good.'] },
-  { who: 'opener', when: { last: 'bad' }, cool: 0, say: ['Castillo|{where}. We\'ll talk about it. Today, clean start.', 'Partner|Hey. About {where}. New day. Let\'s get this one right.', 'Dispatch|Good morning. {where} is quiet today. Let\'s keep it that way.'] },
+  { who: 'opener', when: { last: 'good' }, cool: 0, say: ['Castillo|Morning. {where} called the desk to say thanks.', 'Dispatch|Good morning. Folks on {where} asked if you\'re working today.', 'Partner|Still thinking about {where}. That was good.'] },
+  { who: 'opener', when: { last: 'bad' }, cool: 0, say: ['Castillo|We\'ll talk about {where} later. Today, clean start.', 'Partner|About {where}: new day. Let\'s get this one right.', 'Dispatch|{where} is quiet this morning. Let\'s keep it that way.'] },
   { who: 'opener', when: { away: true }, cool: 0, say: ['Castillo|Look who\'s back. The city didn\'t wait for you.', 'Partner|You\'re back! I saved you the good seat.', 'Dispatch|Welcome back. Plenty waiting.'] },
   { who: 'opener', when: { rankUp: true }, once: true, say: ['Castillo|{rank}. Earn it again today.', 'Partner|Morning, {rank}. Yes, I\'m going to say it every time.'] },
   { who: 'opener', when: { wx: 'storm' }, cool: 0, say: ['Dispatch|Storm warning all day. Crashes first, everything else after.', 'Castillo|Storm today. Lights on, speed down.'] },
-  { who: 'opener', when: {}, tier: 0, say: ['Castillo|Roll call\'s done. Go be useful.', 'Dispatch|Good morning, all units. Let\'s have a quiet one.', 'Partner|Coffee\'s in the cup holder. Let\'s go.', 'Castillo|Eyes up, read everything back. Go.', 'Partner|Okay. New shift. I have a good feeling.'] },
+  { who: 'opener', when: {}, tier: 0, say: ['Castillo|Roll call\'s done. Go be useful.', 'Dispatch|Good morning, all units. Let\'s have a quiet one.', 'Partner|Coffee\'s in the cup holder. Let\'s go.', 'Castillo|Eyes up, read everything back. Go.', 'Partner|New shift. I have a good feeling.'] },
   { who: 'kid', when: {}, tier: 0, say: ['Hi police!', 'Can I see your car?', 'Do you have a dog?', '(waves with both hands)', 'Are you a real cop?', 'Whoa.'] },
 ];
 

@@ -34,6 +34,9 @@ for (const P of ['YOU_WAY', 'YOU_ARGUE', 'YOU_MID', 'YOU_WRAP', 'YOU_COVER']) { 
   for (const m of ps.matchAll(/\[(w|p|c), '((?:[^'\\]|\\.)*)'\]/g)) { const who = WHO[m[1]], t = m[2].replace(/\\'/g, '\''); if (!/\s/.test(t)) continue; chk(who, t, MAX[who], false);
     if (who === 'castillo' && /\b(gonna|wanna|gotta|dude|buddy|kiddo|sweetie|honey)\b/i.test(t)) errs.push('slang or a pet name: partners.js: ' + t.slice(0, 60)); }
   for (const m of ps.matchAll(/reply: \[\['((?:[^'\\]|\\.)*)'\]/g)) { const t = m[1].replace(/\\'/g, '\''); if (/\s/.test(t) && t.indexOf('!') >= 0) errs.push('exclamation mark in a partner ending: ' + t.slice(0, 60)); } }
+// the cadet in the car (dialogue plan item 95): your lines in your partner's stories ("> ...") and the check-in answers
+// keep the cadet's rules: no exclamation marks, no sentence over 22 words
+{ const cs = require('fs').readFileSync(__dirname + '/../academy/cartalk.js', 'utf8'); let k = 0; for (const m of cs.matchAll(/'> ((?:[^'\\]|\\.)*)'|\['(?:fine|real|later)', '[^']*', '((?:[^'\\]|\\.)*)'\]/g)) { const t = (m[1] != null ? m[1] : m[2]).replace(/\\'/g, '\''); k++; chk('cadet', t, 22); } if (k < 30) errs.push('cartalk.js: cadet lines not found (' + k + ')'); }
 // the regulars (PLAN100 item 39): the ten most-heard townspeople each keep a rule. Quiet ones never exclaim; each has
 // a longest sentence; and a pet name belongs to the one who says it (Ruth's "dear", Dot's "hon", Velvet's "sugar",
 // "honey", "hon" and "baby"), so a line that borrows another regular's word reads as written for the wrong person.

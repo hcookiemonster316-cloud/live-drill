@@ -1,12 +1,12 @@
-// dialogue plan items 85, 86, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
+// dialogue plan items 81, 83, 84, 85, 87, 88, 93 (disputes), 86, 99, 100, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
 // partner's check-in after a rough call, bark cooldowns with urgent lines cutting through, your style reflected,
 // per-character read-aloud voices, the shift opener naming yesterday, and your words kept on the map
 const { chromium } = require('playwright');
-const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=8&opener&vmail';
+const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=8&opener&vmail&darc';
 (async () => { const b = await chromium.launch(); const a = await b.newPage(); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 }, mem: { d: [], shift: 4, pr: [] } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
-  const r = await a.evaluate(() => { const pc = window.__pc, S = pc.S, sh = pc.MEM.shiftNo, o = {};
+    const r = await a.evaluate(() => { const pc = window.__pc, S = pc.S, sh = pc.MEM.shiftNo, o = {};
     // 85: part two waits for a later shift, then comes first
     S.ctHeard = { park4: sh }; o.same = (pc.late.CT.pick('park') || { s: {} }).s.hook;
     S.ctHeard = { park4: sh - 1 }; o.next = (pc.late.CT.pick('park') || { s: {} }).s.hook;
@@ -19,13 +19,29 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     // 107: voices
     const d = pc.raVoice('Dispatch'), w = pc.raVoice('Officer Walsh'), plain = pc.raVoice(''); o.voices = [d.rate, w.rate, plain.rate];
     // 108: opener
-    (S.mem.d = S.mem.d || []).push({ k: 'help', who: 'Ms. Ortiz', where: 'Palm Street', did: pc.W.did, sh: sh - 1, at: Date.now() }); o.open = pc.shiftOpener();
+    (S.mem.d = S.mem.d || []).push({ k: 'help', who: 'Ms. Ortiz', where: 'Palm Street', did: pc.W.did, sh: sh - 1, at: Date.now() }); o.open = pc.shiftOpener(); o.unit = ''; pc.FX.rain = pc.FX.storm = pc.FX.fog = pc.FX.cold = false; for (let i = 0; i < 30 && !/Palm Street/.test(o.unit); i++) { pc.S.lsaid = {}; o.unit = pc.lineFor('unit') || ''; } /* 84: other units name a street you worked */
     // 109: plaque
     pc.plaqueSay('I\'m here to help you, not to judge you.'); o.plaque = pc.late.mapMarks().filter((m) => m.k === 'plaque').map((m) => m.label);
     // 105: the thank-you voicemail (the same deed from yesterday)
     S.camLog = []; pc.thanksVoicemail(); o.vm = (S.camLog || []).filter((x) => x[1] === 'Voicemail').map((x) => x[2]);
+    // 99 and 100: the repetition counter and the nuisance score
+    o.reps = typeof pc.repeats === 'function'; o.nz = pc.POL.nuisance();
+    // 81: who interprets
+    const c = { vc: { k: 'language' }, interp: 1 }, ch = pc.VAR.midChoice(c, 'caller', () => {}); o.interp = ch[1].map((x) => x.t); ch[1][1].fx(); o.misled = c.misled;
+    // 83: the dispatcher arc waits for radio acknowledgements, then plays scene one
+    S.darc = {}; S.acks = 0; pc.dispArc(); pc.dispArc(); o.arc0 = !document.getElementById('dlg').hidden; S.acks = 2; S.darc = {}; pc.dispArc(); pc.dispArc(); o.arc1 = !document.getElementById('dlg').hidden && document.getElementById('dlg').textContent.slice(0, 200);
     return o; });
-  console.log(JSON.stringify(r)); const bad = [];
+  for (let i = 0; i < 12; i++) { if (await a.$('#dlg .dlgOpts button')) break; await a.click('#dlg .dlgBody').catch(() => {}); await a.waitForTimeout(500); }
+  Object.assign(r, await a.evaluate(() => { const pc = window.__pc, S = pc.S, o = {};
+    // 87: co-op, first to tap speaks: the partner's pick shows live and one tap backs them up
+    o.coop = 'no options'; const ob = document.querySelector('#dlg .dlgOpts button'); if (ob) { pc.COOP.coopStart('u1', 'cover'); try { pc.COOP.sawPlayer('u1', { c: 'Cadet Ray', cc: { t: 5, x: (ob.querySelector('.ot') || ob).textContent, r: 'contact' } }); } catch (e) { o.coop = 'err ' + e.message; } const bk = document.querySelector('#dlg .coBack'); o.coop = bk ? 'back' : o.coop === 'no options' ? 'no back button' : o.coop; if (bk) bk.click(); o.backed = (S.stat || {}).coopBackup || 0; o.cq = (pc.coopQuote()[0] || [])[4] || ''; pc.COOP.coopEnd && pc.COOP.coopEnd(); }
+    return o; }));
+  await a.evaluate(() => { const d = document.getElementById('dlg'); if (d) d.hidden = true; });
+  await a.evaluate(() => { const pc = window.__pc; document.querySelectorAll('.ctEnds').forEach((e) => e.remove()); pc.late.CT.force = 1; pc.late.CT.dispute({ k: 'park', short: 'Park' }); }); await a.waitForSelector('.ctDispute [data-side=right]', { timeout: 6000 }).catch(() => {}); const disp = await a.evaluate(() => { const b = document.querySelector('.ctDispute [data-side=right]'), n = document.querySelectorAll('.ctDispute button').length; if (b) b.click(); return { n, right: (window.__pc.S.stat || {}).dispRight || 0, heard: (window.__pc.S.dispHeard || []).length }; });
+  console.log(JSON.stringify(r), JSON.stringify(disp)); const bad = [];
+  if (r.coop !== 'back' || !r.backed) bad.push('co-op back-up failed: ' + r.coop);
+  if (!/^You: .* · Cadet Ray: /.test(r.cq || '')) bad.push('co-op debrief does not quote both: ' + r.cq);
+  if (disp.n !== 2 || !disp.right || disp.heard !== 1) bad.push('dispute did not play or credit the right side ' + JSON.stringify(disp));
   if (/Update on the dog list/.test(r.same || '')) bad.push('part two played on the same shift');
   if (!/Update on the dog list/.test(r.next || '')) bad.push('part two did not follow on a later shift: ' + r.next);
   if (r.chips !== 3 || r.ci !== 'real') bad.push('check-in chips ' + r.chips + ' answer ' + r.ci);
@@ -36,5 +52,10 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   if (!r.open || !/\|/.test(r.open)) bad.push('no shift opener');
   else if (!/Palm Street|thanks|good/i.test(r.open)) bad.push('opener does not remember yesterday: ' + r.open);
   if (!r.vm.length || !/Ortiz/.test(r.vm[0])) bad.push('no thank-you voicemail');
+  if (!r.reps || typeof r.nz.score !== 'number' || !r.nz.cats) bad.push('no repetition or nuisance telemetry');
+  if (r.interp.length !== 3 || !/language line/.test(r.interp[0]) || r.misled !== 1) bad.push('interpreter choice missing: ' + r.interp);
+  if (r.arc0) bad.push('dispatcher arc played without radio acknowledgements');
+  if (!r.arc1 || !/on the radio/.test(r.arc1)) bad.push('dispatcher arc scene one did not play: ' + r.arc1);
+  if (!/Palm Street/.test(r.unit)) bad.push('radio chatter did not name your street: ' + r.unit);
   if (!r.plaque.length || !/here to help you/.test(r.plaque[0])) bad.push('no plaque on the map');
   console.log(bad.length || errs.length ? 'ERRORS ' + bad.concat(errs).join(' | ') : 'no errors'); await b.close(); process.exit(bad.length || errs.length ? 1 : 0); })();

@@ -8,6 +8,7 @@
   for (let round = 0; round < 12; round++) { const L = makeLines({}, LINES); for (const f of combos) for (const w of whos) { t += 61 * 6e4; const x = L.pick(w, f, t); if (x) said.add(w + '|' + x); } }
   const all = []; LINES.forEach((l) => [].concat(l.who).forEach((w) => [].concat(l.say).forEach((s) => all.push(w + '|' + s.replace(/\{where\}/g, 'Oak St').replace(/\{rank\}/g, 'Corporal')))));
   LINES.filter((l) => l.tier === 0).forEach((l) => { if ([].concat(l.say).length < 4) all.push('FEW VARIANTS|' + [].concat(l.who).join() + ' filler has only ' + [].concat(l.say).length); }); /* item 102: a line heard every shift has at least four variants */
+  { const sen = (t) => (t.replace(/\b(Mr|Mrs|Ms|Dr|Sgt|Lt|St)\./g, '$1').match(/[^.!?]+[.!?]+(\s|$)/g) || []).length; LINES.forEach((l) => [].concat(l.say).forEach((t) => t.split('|').forEach((x) => { if (sen(x) > 2) all.push('OVER TWO SENTENCES|' + x); }))); } /* item 92: rule-database lines are heard often, so two sentences at most */
   const never = all.filter((x) => !said.has(x)); console.log(all.length + ' lines and variants, ' + combos.length + ' fact combinations, ' + whos.length + ' speaker kinds; never said: ' + never.length);
   never.slice(0, 15).forEach((x) => console.log(' - ' + x.slice(0, 120)));
   console.log(never.length ? 'ERRORS ' + never.length : 'no errors'); process.exit(never.length ? 1 : 0); })();

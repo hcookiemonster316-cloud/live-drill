@@ -35,7 +35,8 @@
   ],
   "cartalk.js": [
    "tconvo",
-   "tdlgend"
+   "tdlgend",
+   "tvoice"
   ],
   "casefile.js": [
    "tcourt",
@@ -77,6 +78,7 @@
    "tinvest",
    "tmend",
    "toffm",
+   "tquotes",
    "treplay"
   ],
   "convo.js": [
@@ -84,12 +86,14 @@
   ],
   "coop.js": [
    "t65",
+   "tdlgend",
    "tweekly"
   ],
   "court.js": [
    "tcontra",
    "tcourt",
-   "tkeane"
+   "tkeane",
+   "tquotes"
   ],
   "data.js": [
    "tconvo",
@@ -262,6 +266,7 @@
    "tfallout",
    "tfallwhy",
    "tphotos",
+   "tquotes",
    "trecon",
    "treps",
    "tweb"
@@ -489,6 +494,7 @@
    "tarc",
    "tcons",
    "tcourt",
+   "tdlgend",
    "tfitcall",
    "tinvest",
    "tlastfact",
