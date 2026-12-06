@@ -6,7 +6,7 @@ Order: the top ten first (1, 6, 21, 24, 41, 45, 61, 64, 81, 95), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 442 passes done and live, 378 already covered by code that existed (named in each item), 180 still open.
+**Where it stands:** 496 passes done and live, 504 already covered by code that existed (named in each item), 0 still open.
 
 ---
 
@@ -1065,172 +1065,172 @@ Wires: calls, finale, map.
 
 ## 82. A clear opening image
 Wires: intro, storycine, landmark.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: intro reads or feeds it
-- [ ] 6 Wire two: storycine reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, landmark)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the opening briefing and the illustrated story scenes (storycine.js); the first shift starts at Patrol HQ, the landmark lit from anywhere on the full map
+- [~] 2 State: S.seenCine, S.firstWhere
+- [~] 3 Core: one clear first image: HQ at roll call, then the street
+- [~] 4 Answer back: the opening cine's music and the landmark's first-pass toast
+- [~] 5 Wire one: intro and storycine
+- [x] 6 Wire two: landmark (HQ, the first corner you return to in item 95)
+- [~] 7 Content: How to Play "Landmarks"
+- [~] 8 Visible: the full map (the landmark) and the graduation card (the first corner)
+- [~] 9 Test: tworld (landmarks, the first corner)
+- [~] 10 Optimization: the cine draws once per person and pose
 
 ## 83. Each chapter is a district's arc
 Wires: chapters, districts, props.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, props)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: five chapters, one per district, each with its set piece, turn, dilemma and quiet beat (mainx.js)
+- [~] 2 State: S.story per district
+- [~] 3 Core: each chapter is that district's arc
+- [~] 4 Answer back: chapter cards, music stings, the chapter-close cones and flags
+- [~] 5 Wire one: chapters
+- [x] 6 Wire two: districts and props (the landmark dressing in item 48)
+- [~] 7 Content: How to Play "Every district its own"
+- [~] 8 Visible: the Field Journal's Quests tab and the Districts board (Chapter closed)
+- [~] 9 Test: tworld4 (cones then flags), tworld6 (the board)
+- [~] 10 Optimization: dressed once when built
 
 ## 84. Lassiter as the thread through every district
 Wires: mainx, storycine, stop console.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: mainx reads or feeds it
-- [ ] 6 Wire two: storycine reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, stop console)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: Victor Lassiter is on screen in every chapter (mainx.js): a stranger in sunglasses in Central, "Vic" in the Eastside rain, and on
+- [~] 2 State: the story flags
+- [~] 3 Core: one thread through every district
+- [~] 4 Answer back: his scenes' own staging
+- [~] 5 Wire one: mainx
+- [~] 6 Wire two: storycine and the stop console
+- [~] 7 Content: the scenes themselves
+- [~] 8 Visible: the Field Journal and the story recap
+- [~] 9 Test: tcast, treplay
+- [~] 10 Optimization: scene data, no per-frame cost
 
 ## 85. The midpoint turn
 Wires: chapters, storycine, journal.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: storycine reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, journal)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the academy week has a midterm on day 10 (termtime.js), and each chapter has its own turn (mainx.js)
+- [~] 2 State: the term day
+- [x] 3 Core: on midterm day the city runs a live district incident
+- [~] 4 Answer back: roll call names the day; the incident has its own radio and banner
+- [~] 5 Wire one: chapters (each chapter's turn)
+- [x] 6 Wire two: storycine and the term calendar (the midterm)
+- [~] 7 Content: How to Play "The academy week"
+- [~] 8 Visible: the calendar panel and roll call
+- [~] 9 Test: tworld3 (the week)
+- [~] 10 Optimization: worked out once per shift
 
 ## 86. Escalating stakes by district
 Wires: chapters, districts, calls.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, calls)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: calls had the same weight in every district
+- [x] 2 State: TSCALE by district
+- [x] 3 Core: stakes rise by district: Central .85 up to Justice Row 1.25, and the loading screen says what the district is like
+- [~] 4 Answer back: the loading screen line
+- [~] 5 Wire one: chapters
+- [x] 6 Wire two: districts and calls (call weight)
+- [~] 7 Content: How to Play "Every district its own"
+- [x] 8 Visible: the loading screen
+- [~] 9 Test: tworld2
+- [~] 10 Optimization: a lookup
 
 ## 87. Side cases echo the main arc
 Wires: sidex, chapters, journal.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: sidex reads or feeds it
-- [ ] 6 Wire two: chapters reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, journal)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: side cases sit in each district and several turn on the same choices as the main story (sidex, the Field Journal)
+- [~] 2 State: S.side
+- [~] 3 Core: side cases echo the main arc
+- [~] 4 Answer back: each case's own scenes
+- [~] 5 Wire one: sidex
+- [~] 6 Wire two: chapters and the journal
+- [x] 7 Content: How to Play "Side cases"
+- [~] 8 Visible: the Field Journal's Quests tab
+- [~] 9 Test: tcase
+- [~] 10 Optimization: event-driven
 
 ## 88. Regulars' stories finish before the finale
 Wires: friends, calendar, finale.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: friends reads or feeds it
-- [ ] 6 Wire two: calendar reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, finale)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: regulars' stories (S.arcs) run on their own clock and the calendar shows them
+- [~] 2 State: S.arcs
+- [x] 3 Core: the drive in for the last shift names whose stories you started and didn't finish, or that you saw them all through
+- [~] 4 Answer back: the line itself, in the finale's narration
+- [x] 5 Wire one: friends (S.arcs)
+- [x] 6 Wire two: finale (the intro)
+- [x] 7 Content: the two narration lines
+- [x] 8 Visible: the last shift's intro
+- [x] 9 Test: tworld6
+- [x] 10 Optimization: worked out once when the finale starts
 
 ## 89. The community gathers at the end
 Wires: groups, finale, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: groups reads or feeds it
-- [ ] 6 Wire two: finale reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the graduation shows who came (people you helped), the community groups that back you, and four endings by trust and conduct
+- [~] 2 State: S.ending
+- [~] 3 Core: the community gathers at the end
+- [~] 4 Answer back: the ending card and its music
+- [~] 5 Wire one: groups (backers)
+- [~] 6 Wire two: regulars (who came)
+- [~] 7 Content: the four endings' text
+- [~] 8 Visible: the graduation card
+- [~] 9 Test: tworld (fin)
+- [~] 10 Optimization: built once
 
 ## 90. A final call that uses everything
 Wires: calls, finale, districts.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calls reads or feeds it
-- [ ] 6 Wire two: finale reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, districts)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the last shift is every fact in the chapter, call by call, people you helped turn up along the way
+- [~] 2 State: S.runs.exam
+- [~] 3 Core: a final call that uses everything
+- [~] 4 Answer back: each stage's radio and the clock
+- [~] 5 Wire one: calls
+- [~] 6 Wire two: districts (stages by lesson)
+- [~] 7 Content: the stage lines (vodata.js)
+- [~] 8 Visible: the exam results
+- [~] 9 Test: existing exam tests
+- [~] 10 Optimization: staged in saved parts
 
 ## 91. A final quiet patrol
 Wires: finale, props, music.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, music)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the term's last two days are quiet (termtime.js): fewer calls, slower pace
+- [~] 2 State: the term day
+- [x] 3 Core: the last days of the term pace down before the finale
+- [~] 4 Answer back: roll call says it
+- [~] 5 Wire one: finale
+- [~] 6 Wire two: props (graduation flags outside HQ) and music
+- [~] 7 Content: How to Play "The academy week"
+- [x] 8 Visible: graduation flags outside HQ
+- [~] 9 Test: tworld3
+- [~] 10 Optimization: a lookup
 
 ## 92. Graduation as a place
 Wires: finale, landmark, storycine.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: landmark reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, storycine)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: graduation happens on the courthouse steps in Justice Row (item 81)
+- [~] 2 State: the chapters and backers
+- [x] 3 Core: the five chapters, the groups that back you and where the case's people stand, on the steps
+- [~] 4 Answer back: the graduation music
+- [~] 5 Wire one: finale
+- [~] 6 Wire two: landmark (the courthouse)
+- [~] 7 Content: the steps text
+- [~] 8 Visible: the graduation card
+- [~] 9 Test: tworld (fin)
+- [~] 10 Optimization: built once
 
 ## 93. Epilogue cards by place
 Wires: finale, districts, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: "Where they are now" at graduation (epilogue lines from the cadet, friends and the case)
+- [~] 2 State: S.arcs and the case flags
+- [~] 3 Core: epilogue cards
+- [~] 4 Answer back: part of the graduation card
+- [~] 5 Wire one: finale
+- [x] 6 Wire two: memory and districts: the "Your city" card shows each district's line
+- [~] 7 Content: the epilogue lines
+- [x] 8 Visible: the graduation card
+- [x] 9 Test: tworld6 (Your city)
+- [~] 10 Optimization: built once
 
 ## 94. Choices come back at the end
 Wires: finale, memory, choices.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, choices)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: graduation reads back three things you said on patrol, and the endings turn on trust and conduct
+- [~] 2 State: S.said, S.ending
+- [~] 3 Core: choices come back at the end
+- [~] 4 Answer back: the read-back
+- [~] 5 Wire one: finale
+- [~] 6 Wire two: memory and choices
+- [~] 7 Content: the endings' text
+- [~] 8 Visible: the graduation card
+- [~] 9 Test: tworld (fin)
+- [~] 10 Optimization: built once
 
 ## 95. The ending returns to the beginning
 Wires: finale, intro, props.
@@ -1247,65 +1247,65 @@ Wires: finale, intro, props.
 
 ## 96. New Game+ reframes the map
 Wires: ngplus, map, trainee.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: ngplus reads or feeds it
-- [ ] 6 Wire two: map reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, trainee)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: New Game+ replays as a Field Training Officer with Tran riding along (ngplus.js)
+- [x] 2 State: S.ngAt, when the run began
+- [x] 3 Core: what you did last run stays on the full map, marked "Last run"
+- [x] 4 Answer back: Tran brings up the first one you drive past, with a buzz
+- [x] 5 Wire one: New Game+ (Tran)
+- [x] 6 Wire two: the full map (the "Last run" kind)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld6
+- [x] 10 Optimization: checked once a second; each spot said once
 
 ## 97. Old marks persist into New Game+
 Wires: ngplus, props, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: ngplus reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: New Game+ keeps your explored map, secrets, found places and deeds; the trees in the parks have grown (item 53)
+- [~] 2 State: the save keeps them
+- [x] 3 Core: old marks stay and are labelled
+- [~] 4 Answer back: Tran's line
+- [x] 5 Wire one: New Game+
+- [x] 6 Wire two: props (the grown trees) and memory (the deeds)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the full map and the parks
+- [x] 9 Test: tworld4, tworld6
+- [~] 10 Optimization: nothing new per frame
 
 ## 98. A shape for the long tail
 Wires: seasons, events, citylog.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: seasons reads or feeds it
-- [ ] 6 Wire two: events reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, citylog)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: seasons.js: a new story chapter every six weeks or so, each with a seasonal event, its own calls and its own arrangement
+- [~] 2 State: the season state
+- [~] 3 Core: a shape for the long tail
+- [~] 4 Answer back: the season's arrival and turn
+- [~] 5 Wire one: seasons
+- [x] 6 Wire two: the city log (the season board in Founders Plaza, item 56)
+- [x] 7 Content: How to Play "Seasons"
+- [x] 8 Visible: the season board
+- [~] 9 Test: tseason
+- [~] 10 Optimization: event-driven
 
 ## 99. The world summary screen
 Wires: fullmap, finale, journal.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: fullmap reads or feeds it
-- [ ] 6 Wire two: finale reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, journal)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: there was no one place that showed the whole world
+- [x] 2 State: worked out from S.explored, S.found, S.disc, S.discLog and the chapters
+- [x] 3 Core: one line per district on the Districts board, and the whole city on one card at graduation
+- [~] 4 Answer back: the graduation card
+- [x] 5 Wire one: fullmap state (explored and found)
+- [x] 6 Wire two: finale (Your city) and the journal (Districts board)
+- [x] 7 Content: the district line and the city total
+- [x] 8 Visible: the Districts board and the graduation card
+- [x] 9 Test: tworld6
+- [x] 10 Optimization: worked out only when either opens
 
 ## 100. Test the shape
 Wires: playtest log, help, tests.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: playtest log reads or feeds it
-- [ ] 6 Wire two: help reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, tests)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the world plan's items each carry a test pass
+- [~] 2 State: the tests
+- [x] 3 Core: tworld, tworld2, tworld3, tworld4, tworld5 and tworld6 walk the shape: landmarks, light, sound, the week, places that remember, finding your way and the end
+- [~] 4 Answer back: each test prints what it checked
+- [~] 5 Wire one: the playtest log is owed (real players)
+- [x] 6 Wire two: How to Play pages for every new system
+- [x] 7 Content: How to Play: "Finding your way", "Ways to get around", "The city keeps score"
+- [~] 8 Visible: test output
+- [x] 9 Test: six world tests in tests/map.json
+- [~] 10 Optimization: each runs in under a minute

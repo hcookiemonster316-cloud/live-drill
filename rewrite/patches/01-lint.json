@@ -1,0 +1,98 @@
+[
+ {
+  "f": "story.js",
+  "old": "Learn Central. The final call's Thursday. Then we're going to Eastside to find out where that car came from.",
+  "new": "Learn Central. Your district final is Thursday. Then we're going to Eastside to find out where that car came from.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_fire.js",
+  "old": "Learn Central. The final call's Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.",
+  "new": "Learn Central. You sit the district final Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_fire.js",
+  "old": "Pass the District Final Call. Riverside next. Fire Station 3 will want to see what's left of that attic.",
+  "new": "Close out your district final first. Then Riverside. Fire Station 3 will want to see what's left of that attic.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_fire.js",
+  "old": "every night. Pass your District Final Call. Then we go look.",
+  "new": "every night. Get your district final behind you. Then we go look.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_fire.js",
+  "old": "Pass the District Final Call. Justice Row is where we find out what all of this is worth.",
+  "new": "One district final between you and Justice Row. That's where we find out what all of this is worth.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_hour.js",
+  "old": "Pass the District Final Call. Eastside next. The SUV was fixed somewhere.",
+  "new": "Finish your district final. Then Eastside. The SUV was fixed somewhere.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_hour.js",
+  "old": "Pass the District Final Call. Riverside next. Jojo is in rehab there. Go see him.",
+  "new": "Your final here first. Then Riverside. Jojo is in rehab there. Go see him.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_hour.js",
+  "old": "Pass the District Final Call. Industrial Park is where the bag lives.",
+  "new": "Get through this district's final. Industrial Park is where the bag lives.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_hour.js",
+  "old": "Pass the District Final Call. Justice Row is where the hour gets answered for.",
+  "new": "Last district final. Then Justice Row, where the hour gets answered for.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_staged.js",
+  "old": "Pass the District Final Call. Then Eastside. Big Earl fixed two of those four cars.",
+  "new": "Final first, then Eastside. Big Earl fixed two of those four cars.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_staged.js",
+  "old": "Pass the District Final Call. Riverside next. The next staged crash will be in the rain. They like rain.",
+  "new": "Get the district final done. Riverside next. The next staged crash will be in the rain. They like rain.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_staged.js",
+  "old": "Pass the District Final Call. Industrial Park is where Voss keeps the cars between crashes.",
+  "new": "Close out your final here. Industrial Park is where Voss keeps the cars between crashes.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "tale_staged.js",
+  "old": "Pass the District Final Call. Then Justice Row.",
+  "new": "Pass your final. Then Justice Row.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "friends2.js",
+  "old": "I heard Castillo had seconds. Now I'm scared.",
+  "new": "I heard Castillo had seconds. Somebody write down the date.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "story.js",
+  "old": "Velvet clear. ...And Dana? I'm proud of you too, sugar.",
+  "new": "Velvet clear. ...And Dana? That one's going on my fridge, sugar.",
+  "why": "layer 1/2 lint"
+ },
+ {
+  "f": "sidex.js",
+  "old": "\"I set it five minutes slow so I would never forget. The Moreland girl went into the river at 9:14 and I got there at 9:19. Five minutes. Whoever finds this key, the clock is yours to decide. I could never wind it back.\"",
+  "new": "\"I set it five minutes slow so I would never forget. The Moreland girl went into the river at 9:14. I got there at 9:19. Five minutes. Whoever finds this key, the clock is yours. I could never wind it back.\"",
+  "why": "layer 1/2 lint"
+ }
+]

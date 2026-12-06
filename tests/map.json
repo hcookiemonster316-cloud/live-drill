@@ -188,7 +188,8 @@
    "tfinal",
    "trecord",
    "treplay",
-   "tworld"
+   "tworld",
+   "tworld6"
   ],
   "flares.js": [
    "tflares",
@@ -316,7 +317,8 @@
    "tsys9",
    "tweave",
    "tweb",
-   "tworld4"
+   "tworld4",
+   "tworld6"
   ],
   "mood.js": [
    "tbudget",

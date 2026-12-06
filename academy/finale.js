@@ -39,6 +39,7 @@ export function installFinale(H) {
   const intro = (n, N) => [['narr', '1900 hours. Patrol HQ. Your last shift as a cadet, and the ' + CHAPTER.exam + ' rides along with it.'],
     ['castillo', 'Here\'s how tonight works. Every call is a stage, three questions each. That\'s every fact in the chapter, all ' + N + ', across ' + n + ' calls. You need eighty-five percent to graduate. You can step away between calls whenever you need to. Your spot and your score save.'],
     ['castillo', 'And cadet? The people out there know it\'s your last night. You\'ll see.'],
+    ...(H.looseEnds ? (() => { const L = H.looseEnds(); /* PLANWORLD 88: the regulars' stories you started, before the finale */ return L.open.length ? [['narr', 'On the drive in you think about who you didn\'t get back to. ' + L.open.slice(0, 3).join(', ') + '. Maybe tonight.']] : L.done ? [['narr', 'On the drive in you count them: everyone whose story you started, you saw through.']] : []; })() : []),
     ['choice', [{ t: 'Let\'s roll.', reply: [] }, { t: 'Give me a second.', reply: [['castillo', 'Take two. Then we roll.']] }], 'Last shift']];
   // how you worked: clean pursuit endings, talk-downs, by-the-book arrests and reports, good co-op calls against the
   // pursuits you kept going, the talk-downs that went wrong and the co-op calls you ran badly
@@ -82,7 +83,7 @@ export function installFinale(H) {
     return { pass, pct, tier, key, html: '<div class="sceneHead ' + (pass ? 'done' : 'p1') + '"><b>' + T[0] + '</b><h2>' + H.esc(T[1]) + '</h2><p>' + H.esc(T[2]) + '</p></div>' +
       '<div class="finRow"><div><b>' + r.right + ' of ' + r.n + '</b><small>What you learned</small></div><div><b>' + h.length + '</b><small>People you helped</small></div><div><b>' + cd.good + ' / ' + cd.bad + '</b><small>Calls by the book / to talk about</small></div></div>' +
       (who ? '<p class="finLbl">' + (pass ? 'Who came to your graduation' : 'Who came by anyway') + '</p><ul class="memList">' + who + '</ul>' : '<p class="finLbl">Nobody you helped on patrol is there yet. Calls, promises and friendships on your beat change that.</p>') +
-      steps() + firstCorner() + epi(H) + words() +
+      steps() + firstCorner() + (H.world ? H.world() : '') + epi(H) + words() +
       (pass ? '<p class="finLbl">Graduation endings found: ' + seen + ' of 4. Trust and how you work decide which one you get.</p>' : '') };
   }
   return { kick, beat, intro, ending, helpers, clock, conduct };

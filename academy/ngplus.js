@@ -29,7 +29,7 @@ export function installNGPlus(H) {
   }
   function begin() {
     H.snapshot(); const keep = { cs: S.cs };
-    S.ng = (S.ng || 0) + 1; S.fto = true; S.ftoCalls = 0; S.story = {}; S.side = {}; S.flags = {}; S.clues = {}; S.cards = {}; S.track = 'main'; S.endingNow = {}; S.graduatedOnce = S.graduated || S.graduatedOnce; S.graduated = null; S.cs = keep.cs; S.tale = ''; /* a new run rolls a story you haven't played (tale.js) */
+    S.ng = (S.ng || 0) + 1; S.ngAt = Date.now(); /* PLANWORLD 96: what came before this run is marked "Last run" on the map */ S.fto = true; S.ftoCalls = 0; S.story = {}; S.side = {}; S.flags = {}; S.clues = {}; S.cards = {}; S.track = 'main'; S.endingNow = {}; S.graduatedOnce = S.graduated || S.graduatedOnce; S.graduated = null; S.cs = keep.cs; S.tale = ''; /* a new run rolls a story you haven't played (tale.js) */
     H.saveS(); H.reload();
   }
   /* New Game+ carries your record (PLANSYS 16): half the time the trainee stumbles on a fact you used to miss, so you
