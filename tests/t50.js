@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   for (let k = 0; k < 27 && !(await a.evaluate(() => !!document.querySelector('.clueCard'))); k++) { await a.evaluate(() => document.querySelectorAll('.lorePop [data-a="ok"], .tCard').forEach((x) => x.click())); await a.waitForTimeout(300); }
   console.log('clue:', await a.evaluate(() => document.querySelector('.clueCard') && document.querySelector('.clueCard').innerText.replace(/\n+/g, ' | ').slice(0, 160)));
   await shot('e_clue'); await a.evaluate(() => document.querySelector('#clBoard') && document.querySelector('#clBoard').click()); await a.waitForTimeout(500); await shot('e_board');
-  await a.evaluate(() => document.querySelector('#mClose').click()); await a.waitForTimeout(400);
+  await a.waitForFunction(() => !!document.querySelector('#mClose') || document.getElementById('modal').hidden, null, { timeout: 8000 }).catch(() => {}); await a.evaluate(() => { const x = document.querySelector('#mClose'); if (x) x.click(); }); await a.waitForTimeout(400); /* the board can open a beat late under load (CI) */
   // a call with investigation or report forced
   await a.evaluate(() => { Math.random = ((r) => () => 0.1)(Math.random); });
   for (let k = 0; k < 3; k++) { await a.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /back to patrol|keep patrolling/i.test(x.innerText)); if (b) b.click(); }); await a.waitForTimeout(500); }

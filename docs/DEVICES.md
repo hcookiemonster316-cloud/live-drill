@@ -42,6 +42,13 @@ Ranges are two runs. The container's CPU is shared, so run-to-run spread is wide
 - **Battery saver (90.7).** Holds 30 fps or better on every profile.
 - **Stuck states (97.8).** `tblocked` and `tstuck` pass at a 393x851 touch viewport.
 
+## Low-end phone pass (after the first probe)
+
+- **Start lower.** A touch phone with 2 GB or at most 4 cores starts on Low, one with 4 GB on Medium; computers and bigger phones start on High. Only the first run: a tier the player or auto-adjust already chose is kept, and a smooth stretch still steps up (test `tstartq`).
+- **Drop faster when it's very slow.** Under 15 fps, auto-adjust drops a tier at once instead of first stepping the resolution down. Emulated low phone: High to Low in 2 s (it took 8 s, at 3 to 5 fps); the first 2 seconds now run at about 11 fps instead of 4.
+- **Minimap at 10 a second while frames are missed** (20 otherwise).
+- **Why the emulated low phone still sits near 28 fps.** A trace shows the main thread spends about 40% of each frame waiting on the compositor (`Commit`), even with no CPU slowdown. Here the GPU is SwiftShader, so canvas and compositing run in software and that wait is multiplied by the CPU slowdown. A real phone does that work on its GPU. The emulated floor is pessimistic; real speed reports decide whether Low needs to get cheaper.
+
 ## Driving feel (3.2, 3.8)
 
 Per-vehicle acceleration and braking (`ACCK` in `game.js`), measured by `tests/tdrivefeel.js` from rest to 90% of top speed: sedan 1.2 s, SUV 1.3 s, van 1.5 s, armored 1.7 s, motorcycle 0.8 s, bicycle 0.9 s, horse 1.4 s; stops in 0.4–0.7 s. Crossing a curb (road to off-road or back) at speed answers back with a nose dip, a low thump, a small shake and a phone buzz, at most once every 0.6 s (`curbHop`). Tuned by measurement, not by hand on a phone; the owner's playtest may still want them changed.

@@ -1114,13 +1114,13 @@ Loop: smoothness. Wires: gpu2d.js atlas.
 - [x] 1 Audit: Big: next GPU stage.
 - [x] 2 Characters are on the atlas: stage 7 packs small sprites (people, cars, props, tags) into shared 2048-square pages, so a street of them draws in a few batches.
 - [x] 3 Vehicles share the same atlas pages (stage 7); buildings got their own 4096 sheets in stage 9.
-- [~] 4 Light sheets are big canvases re-sent only in the box that changed (stage 3); drawing the glows themselves as GPU quads is the next step.
+- [x] 4 Glows and the dark layer draw as GPU quads (stage 4: the light layers are GL stand-ins read in place by the fused pass); measured at night: 0 fallbacks and 0 uploads on both layers (GPU.light / GPU.glow stats). Rain streaks became stamps too, so a rainy frame no longer falls back
 - [x] 5 Measured with tgpucity (SwiftShader, 2026-12-04): 1 fallback per frame by day (52 draws), 1 at night in the rain (59 draws), 2 in a room (10 draws).
 - [x] 6 tgpucity draws the same frame both ways (day street, night rain, a room) and checks the GPU picture matches the classic one; passing.
 - [x] 7 Phone (emulated): 0 fallback draws and 0 uploads per frame on the mid profile, at most 1 on the low
 - [x] 8 docs/DEVICES.md
 - [x] 9 Reviewed phone and desktop screenshots from devprobe
-- [x] 10 Uploads measured at 0-1 per frame; small atlas pages cut to 3 on low-memory devices
+- [x] 10 Uploads measured at 0-1 per frame; small atlas pages cut to 3 on low-memory devices; rain streaks as stamps cut a rainy frame's uploads from 583 Kpx to 62 Kpx (tgpucity night rain: 0 fallbacks)
 
 ## 84. Music to Opus — gap
 Owner's call (2026-12-05): Opus with MP3 fallback.
