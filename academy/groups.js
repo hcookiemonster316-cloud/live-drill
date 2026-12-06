@@ -33,7 +33,7 @@ export function installGroups(H) {
   const of = (did) => (S.grp[did] = S.grp[did] || { v: [50, 50], met: 0, last: [0, 0] });
   const clamp = (v) => Math.max(0, Math.min(100, v));
   // a deed is remembered: both groups in that district hear about it and weigh it their own way
-  function onNote(d) { const w = WEIGH[d.k]; if (!w || d.did == null || !GROUPS[d.did]) return; const g = of(d.did); g.v = g.v.map((v, i) => clamp(v + w[i])); g.last = w.slice(); }
+  function onNote(d) { const w = WEIGH[d.k]; if (!w || d.did == null || !GROUPS[d.did]) return; const g = of(d.did); g.v = g.v.map((v, i) => clamp(v + w[i])); g.last = w.slice(); if (H.react && g.rs !== H.shift()) { const i = Math.abs(w[0]) >= Math.abs(w[1]) ? 0 : 1; if (w[i]) { g.rs = H.shift(); H.react(GROUPS[d.did][i], lineFor(d.did, i)); } } } /* groups argue about your calls, out loud, once a shift (PLANSYS 53) */
   const tierOf = (v) => (v >= 65 ? 'hi' : v <= 35 ? 'lo' : 'mid');
   function lineFor(did, i) {
     const g = of(did), me = GROUPS[did][i].short, them = GROUPS[did][1 - i].short, v = g.v[i], o = g.v[1 - i];

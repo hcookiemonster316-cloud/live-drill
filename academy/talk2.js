@@ -21,6 +21,8 @@ export function installTalk2(H) {
     H.ackChip('Text back: "Glad you reached out."', () => { S.texts[id].reply = 'warm'; S.npc[id] = Math.min(6, (S.npc[id] || 0) + 1); H.toast('📱 You: "Glad you reached out. Anytime."'); H.stat('textWarm'); H.saveS(); });
     (S.camLog = S.camLog || []).push([sh(), n.name + ' (text)', t, '']); H.saveS(); return id; }
   WV.on('shift', () => { if (!Q()) text(); });
+  // PLANSYS 34: a strong practice exam changes roll call: the sergeant gives you the harder beat (more priority calls)
+  WV.on('shift', () => { const h = (S.pex && S.pex.hist) || [], l = h[h.length - 1]; S.hardBeat = !!(l && l.n && l.got / l.n >= .85); if (S.hardBeat && !Q()) H.later(() => H.toast('📋 Sgt. Castillo: "Your practice exam was strong. You get the harder beat tonight."'), 10000); });
   // PLANSYS 45: the walk-around before you roll. Skip it and a pursuit may come with a tire light
   WV.on('shift', () => { if (Q()) return; H.ackChip('Walk around the car before you roll', () => { S.walkSh = sh(); H.stat('walkaround'); H.award(5, 'walk-around'); H.toast('🚓 Tires, lights, fluids. Good to go.'); H.saveS(); }); });
   // beats on a talk (one at most per talk, never with a stranger): each returns dialogue lines or null
@@ -45,6 +47,8 @@ export function installTalk2(H) {
     (r, id, n) => { if (H.partnerNow() || !S.pmem || (S.npc[n.id] || 0) < 2 || B('wp')[n.id] === sh()) return null; const k = Object.keys(S.pmem).sort((a, b) => S.pmem[b].t - S.pmem[a].t)[0]; if (!k) return null; B('wp')[n.id] = sh(); const nm = { walsh: 'Walsh', park: 'Park', castillo: 'the sergeant' }[k] || 'your partner'; return [[id, 'Where\'s ' + nm + ' today? Tell them I said hi.']]; },
     // 155: they ask about you
     (r, id, n) => { if ((S.npc[n.id] || 0) < 4 || B('you')[n.id] === sh()) return null; B('you')[n.id] = sh(); return [[id, 'How\'s the academy going? You\'re on day ' + H.day() + ', right?'], ['choice', [{ t: '"Hard. But I\'m learning a lot."', fx: () => H.stat('shareYou') }, { t: '"Fine. How are you doing?"' }], 'They asked about you.'], [id, 'You\'ll do fine. You already listen better than most.']]; },
+    // PLANSYS 52: offenders turn up in friends' stories: a regular is related to one of the district's repeat offenders
+    (r, id, n) => { const o = H.offender ? H.offender(n) : null; if (!o || B('kin')[n.id] || (S.npc[n.id] || 0) < 2) return null; B('kin')[n.id] = o; return [[id, 'You\'ve met ' + o + ', haven\'t you. That\'s my ' + rnd(['nephew', 'cousin', 'neighbor\'s boy']) + '. He\'s not a bad person. He just keeps ending up in your notebook.'], ['choice', [{ t: '"I\'ll keep that in mind next time."', fx: () => H.stat('kin') }, { t: '"I treat everybody the same."' }], 'Someone you know is family.']]; },
     // 149: wary from the past: some people start guarded, and say why once
     (r, id, n) => { if (hash(n.id) % 7 !== 0 || B('wary')[n.id]) return null; B('wary')[n.id] = 1; return [[id, 'The last officer who came by here didn\'t listen to a word I said.'], ['choice', [{ t: '"That\'s on us. I\'m listening now."', trust: 1, fx: () => { S.npc[n.id] = Math.min(6, (S.npc[n.id] || 0) + 1); H.stat('waryHeard'); } }, { t: '"I\'m not them."' }], 'They\'ve been let down before.'], [id, 'We\'ll see. ...Okay. We\'ll see.']]; }
   ];

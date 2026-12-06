@@ -38,6 +38,7 @@ export function installPaper(H) {
     const head = pick(HEAD[kind], r).replace('{cs}', S.cs || 'Cadet').replace('{where}', where).replace('{what}', what.length > 48 ? what.slice(0, what.lastIndexOf(' ', 46)) + '...' : what);
     const items = []; const lf = (S.leads || []).filter((l) => l.done && !l.cold).length; if (lf) items.push(lf + ' tips from residents followed up by academy cadets this term, says the department.');
     const nick = nicknameOf(S); if (nick) items.push('On the street they have a name for one cadet: "' + nick + '." We asked who. Everybody knew.');
+    { const dd = H.deedItem ? H.deedItem() : null; if (dd) items.push(dd); } /* the Ledger reports what the city remembers (PLANSYS 54) */
     { const lf2 = H.learnedFact ? H.learnedFact() : null; if (lf2) items.push('From the department\'s safety desk this week: ' + lf2); } /* headlines echo what you learned (PLANSYS 29) */
     const tl = H.tale(); if (tl) items.push(tl);
     const fall = Object.keys(S.fallTold || {}).slice(-1)[0]; if (fall && H.fallText(fall)) items.push(H.fallText(fall));
