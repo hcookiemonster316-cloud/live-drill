@@ -26,10 +26,17 @@ export function installLandmark(H) {
   function draw(ctx, cv, now, night, hidden) {
     if (hidden) { if (el && shown) { el.hidden = true; shown = false; } return; }
     const d = dir(); if (!d) return; if (!el) make(); const sx = d[0] - d[1], sy = (d[0] + d[1]) / 2, L = Math.hypot(sx, sy) || 1, ux = sx / L, uy = sy / L;
-    const w = innerWidth, h = innerHeight, rx = w * (w < 600 ? .4 : .33), ry = h * .3, t = 1 / Math.hypot(ux / rx, uy / ry), x = Math.round(w / 2 + ux * t), y = Math.round(h / 2 - 10 + uy * t); /* on an ellipse inside the view, clear of the HUD at the edges */
+    const w = innerWidth, h = innerHeight, rx = w * (w < 600 ? .4 : .33), ry = h * .3, t = 1 / Math.hypot(ux / rx, uy / ry); let x = Math.round(w / 2 + ux * t), y = Math.round(h / 2 - 10 + uy * t); /* on an ellipse inside the view, clear of the HUD at the edges */
+    { const p = clear(x, y, w, h, ux, uy); if (!p) { if (shown) { el.hidden = true; shown = false; } return; } x = p[0]; y = p[1]; }
     const k = x + ',' + y; if (k !== last) { last = k; el.style.transform = 'translate(' + (x - 11) + 'px,' + (y - 30) + 'px)'; } if (!shown) { el.hidden = false; shown = true; }
     if (!night) return; const dpr = cv.width / w, a = (now / 8000) * Math.PI * 2, bx = x * dpr, by = (y - 22) * dpr; const b = beam || (beam = beamSprite());
     ctx.save(); ctx.setTransform(dpr * 1.4, 0, 0, dpr * 1.4, bx, by); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(b, 0, -40); ctx.restore(); }
+  // never on top of the HUD: the HUD's boxes are measured twice a second (not every frame), and the tower slides in
+  // toward the middle along its own line until it's clear; if nothing on that line is clear, it waits out of sight
+  const HUD = '#hTop > *, #hBot > *, #radio, #orders, #objBar, #qTrack, #carHud, #offHud, #hCombo, #abil, #mini, #hExp, #banner, #callCard, #bkCard, #purHud, #zIn, #zOut, #quick, #stopBtn, #invCard, #sqChip, #toast, #trToast, .objBar, .ntCard, #hChips';
+  let boxes = [], boxT = 0; function clear(x, y, w, h, ux, uy) { const now = performance.now(); if (now - boxT > 500) { boxT = now; boxes = [...document.querySelectorAll(HUD)].filter((e) => e.offsetParent && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height); }
+    const hit = (cx, cy) => boxes.some((r) => cx + 14 > r.left && cx - 14 < r.right && cy + 24 > r.top && cy - 32 < r.bottom);
+    for (let f = 1; f > .35; f -= .08) { const cx = Math.round(w / 2 + (x - w / 2) * f), cy = Math.round(h / 2 - 10 + (y - h / 2 + 10) * f); if (!hit(cx, cy)) return [cx, cy]; } return null; }
   // the minimap: a small gold mark on the rim, pointing the same way (the minimap is turned 45 degrees)
   function mini(g, w, h) { const d = dir(); if (!d) return; const r = Math.PI / 4, mx = d[0] * Math.cos(r) - d[1] * Math.sin(r), my = d[0] * Math.sin(r) + d[1] * Math.cos(r), L = Math.hypot(mx, my) || 1, R = Math.min(w, h) / 2 - 5, x = w / 2 + mx / L * R, y = h / 2 + my / L * R;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fde68a'; g.strokeStyle = '#0c1428'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 3.5, y + 4); g.lineTo(x - 3.5, y + 4); g.closePath(); g.fill(); g.stroke(); g.restore(); }

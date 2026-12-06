@@ -6,48 +6,48 @@ Order: the top ten first (1, 6, 21, 24, 41, 45, 61, 64, 81, 95), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 0 passes done.
+**Where it stands:** 93 passes done and live, 17 already covered by code that existed (named in each item), 890 still open.
 
 ---
 
 ## 6. Districts as rings
 Wires: unlocks, calendar, fullmap.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: unlocks reads or feeds it
-- [ ] 6 Wire two: calendar reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, fullmap)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: districts were a list; nothing showed the city as one place
+- [x] 2 State: reads S.unlocked; nothing new saved
+- [x] 3 Core: cityMini: five districts in their places, locked ones sketched, yours lit, the Light on the point
+- [x] 4 Answer back: the district you open fills in with a sting (item 62)
+- [x] 5 Wire one: full map (the overview beside the district map)
+- [x] 6 Wire two: unlocks (S.unlocked decides what is drawn)
+- [x] 7 Content: the PORT MERIDIAN label and each district's name on hover
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld (five districts drawn)
+- [x] 10 Optimization: one SVG string when the map opens
 
 ## 21. The shift as a three-act arc
 Wires: shiftarc, music, pacing.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: shiftarc reads or feeds it
-- [ ] 6 Wire two: music reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pacing)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: shiftarc.js already planned calm, rise, peak and cool, but the curve repeated
+- [~] 2 State: S.arc keeps the slot (existing)
+- [x] 3 Core: one three-act curve that stays settled after the peak
+- [~] 4 Answer back: dispatch says when the night turns (existing), and the arc dot pulses
+- [~] 5 Wire one: music: MOOD reads the phase (existing)
+- [x] 6 Wire two: HUD: the arc under the clock
+- [x] 7 Content: How to Play "The shape of a shift"
+- [x] 8 Visible: the arc under the clock
+- [x] 9 Test: tworld (one peak)
+- [x] 10 Optimization: the curve redraws only when a call goes out
 
 ## 24. Each academy day ends on a visible tick
 Wires: calendar, report, city.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calendar reads or feeds it
-- [ ] 6 Wire two: report reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, city)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the day advanced silently
+- [~] 2 State: S.cal.day
+- [x] 3 Core: a calendar page turns on screen with the days left to the exam
+- [x] 4 Answer back: a page sound and a buzz
+- [x] 5 Wire one: calendar (advance)
+- [x] 6 Wire two: the term countdown (exam day)
+- [x] 7 Content: How to Play "The shape of a shift"
+- [x] 8 Visible: the calendar panel
+- [x] 9 Test: tworld
+- [x] 10 Optimization: one element for two seconds
 
 ## 41. The city is the progress bar
 Wires: props, block trust, path.
@@ -90,42 +90,42 @@ Wires: unlocks, map, storycine.
 
 ## 64. Shortcuts pay back earlier trips
 Wires: pathing, side cases, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: pathing reads or feeds it
-- [ ] 6 Wire two: side cases reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: closed cases changed nothing on the map
+- [x] 2 State: S.shortcuts per district (at most six)
+- [x] 3 Core: the nearest fence between two open spaces near the person you helped opens as a path from the next shift; districts without fences (Central, Riverside) have nothing to open
+- [x] 4 Answer back: a toast in their words, two tones and a buzz
+- [x] 5 Wire one: side cases (the closed event)
+- [x] 6 Wire two: the map (walkable path, painted with the ground)
+- [x] 7 Content: How to Play "Shortcuts you earn"
+- [x] 8 Visible: a case file note, and the graduation morning line
+- [x] 9 Test: tworld (a gate opens in the Industrial Park)
+- [x] 10 Optimization: applied once when the district is built
 
 ## 81. Every thread converges on one place
 Wires: chapters, groups, finale.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: groups reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, finale)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the five threads ended separately
+- [~] 2 State: S.story, S.grp, S.flags
+- [x] 3 Core: on the courthouse steps: the five chapters and how they ended, the groups who back you, and where the case's people stand
+- [~] 4 Answer back: the finale's own scene and music
+- [x] 5 Wire one: chapters (CHAPTERS and S.story)
+- [x] 6 Wire two: groups (GRP.backers)
+- [x] 7 Content: the steps paragraph
+- [x] 8 Visible: the graduation screen
+- [x] 9 Test: tworld
+- [x] 10 Optimization: built once at graduation
 
 ## 1. One landmark visible from everywhere
 Wires: render, minimap, districts.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: render reads or feeds it
-- [ ] 6 Wire two: minimap reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, districts)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the city had no landmark seen from everywhere; the Lighthouse Window side case named the light but it was never on screen
+- [x] 2 State: DPOS and LIGHT in landmark.js place every district and the light on one map; nothing saved
+- [x] 3 Core: a small lighthouse rides a ring around the middle of the view, pointing the true way; its beam sweeps at night
+- [x] 4 Answer back: a tap answers with a toast, two tones and a buzz
+- [x] 5 Wire one: render: drawn after the sky, hidden in rooms, cutscenes, photo mode, talks and menus
+- [x] 6 Wire two: minimap: a gold mark on the rim pointing the same way; the Lighthouse Window side case changes what the tap says
+- [x] 7 Content: How to Play "The Light"
+- [x] 8 Visible: the minimap mark
+- [x] 9 Test: tworld
+- [x] 10 Optimization: the tower and beam are painted once; the element moves only when it moves a pixel
 
 ## 2. A signature silhouette per district
 Wires: sprw, districts, photo mode.
@@ -363,29 +363,29 @@ Wires: fullmap, help, playtest.
 
 ## 22. One peak per shift
 Wires: vdir, calls, pacing.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: vdir reads or feeds it
-- [ ] 6 Wire two: calls reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pacing)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the curve wrapped, so a long shift got two peaks
+- [~] 2 State: S.arc.slot
+- [x] 3 Core: ARC has one peak, and the last phase holds instead of wrapping
+- [~] 4 Answer back: dispatch's turn line
+- [~] 5 Wire one: the director's call weights (bias, pursuit chance)
+- [x] 6 Wire two: the arc HUD
+- [x] 7 Content: How to Play "The shape of a shift"
+- [x] 8 Visible: the arc HUD
+- [x] 9 Test: tworld
+- [x] 10 Optimization: a lookup per call
 
 ## 23. A quiet stretch after the peak
 Wires: pacing, regulars, music.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: pacing reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, music)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: shiftarc.js has a cool phase and pacing.js a light beat after heavy calls
+- [~] 2 State: S.arc, S.pace
+- [x] 3 Core: the curve stays cool after the peak, with one small rise, never a second peak
+- [~] 4 Answer back: dispatch: "Things are settling down"
+- [~] 5 Wire one: pacing (a light moment after a heavy call)
+- [~] 6 Wire two: regulars are out in the quiet stretch (pacing.js)
+- [x] 7 Content: How to Play "The shape of a shift"
+- [x] 8 Visible: the arc HUD
+- [x] 9 Test: tworld
+- [x] 10 Optimization: a lookup per call
 
 ## 25. A weekday and weekend feel
 Wires: calendar, peds, calls.
@@ -584,16 +584,16 @@ Wires: pacing, regulars, finale.
 
 ## 40. The rhythm can be read
 Wires: HUD, clock, calendar.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: HUD reads or feeds it
-- [ ] 6 Wire two: clock reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, calendar)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nothing showed where you were in the shift
+- [~] 2 State: S.arc.slot
+- [x] 3 Core: arcSVG draws the curve with a dot where you are
+- [x] 4 Answer back: the dot pulses when the phase moves
+- [x] 5 Wire one: shift arc (the curve)
+- [x] 6 Wire two: HUD (the clock card)
+- [x] 7 Content: the aria label names the phase; How to Play "The shape of a shift"
+- [x] 8 Visible: always under the clock
+- [x] 9 Test: tworld (the arc is drawn)
+- [x] 10 Optimization: redrawn only when a call goes out
 
 ## 42. Block trust shows in the block
 Wires: btrust, peds, lights.
@@ -831,16 +831,16 @@ Wires: fullmap, memory, journal.
 
 ## 62. Each gate opens with a moment
 Wires: unlocks, cinema, radio.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: unlocks reads or feeds it
-- [ ] 6 Wire two: cinema reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, radio)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: a district opening was a banner
+- [~] 2 State: S.unlocked
+- [x] 3 Core: cityOpens: the overview comes up and the new district fills in with its name and unit
+- [x] 4 Answer back: a sting and a buzz
+- [x] 5 Wire one: unlocks (xferTo)
+- [x] 6 Wire two: the full map overview (the same picture)
+- [x] 7 Content: the district's name and unit
+- [x] 8 Visible: the full map overview keeps it lit
+- [x] 9 Test: tworld
+- [x] 10 Optimization: one element for three seconds
 
 ## 63. Main roads as spine, side streets as ribs
 Wires: map gen, routes, minimap.
@@ -1234,16 +1234,16 @@ Wires: finale, memory, choices.
 
 ## 95. The ending returns to the beginning
 Wires: finale, intro, props.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: intro reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, props)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the ending never returned to the start
+- [x] 2 State: S.firstWhere, saved when you accept your first call
+- [x] 3 Core: graduation morning drives past that corner and lists what you changed there
+- [~] 4 Answer back: the finale's own scene and music
+- [x] 5 Wire one: memory and block trust (what changed)
+- [x] 6 Wire two: friends, shortcuts and photos (Delgado's cart, the gate, the diner)
+- [x] 7 Content: the corner paragraph
+- [x] 8 Visible: the graduation screen
+- [x] 9 Test: tworld
+- [x] 10 Optimization: built once at graduation
 
 ## 96. New Game+ reframes the map
 Wires: ngplus, map, trainee.

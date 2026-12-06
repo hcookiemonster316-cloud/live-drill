@@ -1,0 +1,35 @@
+// the world's shape, top ten (PLANWORLD 1, 6, 21, 24, 40, 62, 64, 81, 95): the Light rides the view and answers a tap;
+// the full map shows the whole city with the district you're in lit; the shift has one peak and a readable arc; the
+// academy day turns on screen; a district opening is a moment; a closed side case can earn a gate; the finale meets on
+// the courthouse steps and drives past the corner where you started
+const { chromium } = require('playwright');
+const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=17';
+(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 }, xferOpen: 1 })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
+  await a.waitForTimeout(1800); await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); });
+  // 1: the Light
+  await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); }); await a.waitForTimeout(300);
+  const lmk = await a.waitForSelector('.lmk:not([hidden])', { timeout: 5000 }).then(() => true, () => false); if (lmk) await a.click('.lmk', { timeout: 5000, force: true }).catch((e) => errs.push('tap: ' + e.message.split('\n')[0]));
+  await a.waitForTimeout(200); const cap = await a.evaluate(() => ((window.__pc.S.stat || {}).lighthouse ? 'Port Meridian Light' : ''));
+  // 6: the city in the full map
+  await a.evaluate(() => window.__pc.FMAP.open()); const city = await a.waitForSelector('.fmBox .fmCity polygon', { timeout: 5000 }).then(() => a.evaluate(() => document.querySelectorAll('.fmBox .fmCity polygon').length), () => 0); await a.evaluate(() => window.__pc.FMAP.close());
+  // 21, 40: one peak, and the arc on the HUD
+  const arc = await a.evaluate(async () => { const m = await import('/academy/shiftarc.js'); return { peaks: m.ARC.filter((p) => p === 'peak').length, svg: !!document.querySelector('#hArc circle') }; });
+  // 24: the day turns
+  await a.evaluate(() => window.__pc.CAL.advance()); const turn = await a.waitForSelector('.dayTurn', { timeout: 3000 }).then(() => true, () => false);
+  // 62: a district opens
+  await a.evaluate(() => window.__pc.cityOpens(1)); const open = await a.waitForSelector('.cityOpen.lit', { timeout: 3000 }).then(() => true, () => false); await a.screenshot({ path: 'tworld_open.png' });
+  // 64: a gate for a closed side case
+  const gate = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, m = await import('/academy/world.js'), W3 = m.buildDistrict(3); let f = null; for (let y = 1; y < m.N - 1 && !f; y++) for (let x = 1; x < m.N - 1 && !f; x++) if (W3.at(x, y) === m.T.FENCE) f = { x: x + 2, y }; const best = f && pc.shortcutFind(W3, f); if (!best) return 'no gate'; S.shortcuts = { 3: [best] }; pc.shortcutsApply(W3); return W3.at(best[0], best[1]) === m.T.WALK && W3.walkable(best[0], best[1]) ? 1 : 'not opened'; });
+  // 81, 95: the finale
+  const fin = await a.evaluate(() => { const pc = window.__pc; pc.S.firstWhere = 'Palm Street'; pc.S.lastPhoto = { where: 'Central', t: 1 }; const e = pc.FIN.ending({ right: 18, n: 20 }); return e.html; });
+  console.log(JSON.stringify({ lmk, cap, city, arc, turn, open, gate, fin: /courthouse steps/.test(fin) + ' ' + /Palm Street/.test(fin) }));
+  if (!lmk || !/Port Meridian Light/.test(cap)) errs.push('the Light is not on screen or says nothing');
+  if (city !== 5) errs.push('the city overview has ' + city + ' districts');
+  if (arc.peaks !== 1 || !arc.svg) errs.push('the shift arc: ' + JSON.stringify(arc));
+  if (!turn) errs.push('the academy day did not turn on screen');
+  if (!open) errs.push('no moment when a district opens');
+  if (typeof gate !== 'number' || gate < 1) errs.push('shortcut: ' + gate);
+  if (!/courthouse steps/.test(fin) || !/Palm Street/.test(fin)) errs.push('the finale does not meet on the steps or pass the first corner');
+  console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

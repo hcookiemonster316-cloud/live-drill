@@ -12,7 +12,7 @@ export function installCalendar(H) {
   // the syllabus: days 1 to 19 walk the chapter in order, day 20 is the exam
   const classOf = (d) => { if (d >= TERM) return []; const a = Math.floor((d - 1) * LESSONS / (TERM - 1)), b = Math.floor(d * LESSONS / (TERM - 1)); const out = []; for (let l = a; l < Math.max(a + 1, b); l++) out.push(l); return out; };
   const ready = () => (S.cleared || []).length >= 5;
-  function advance() { S.cal.day = day() + 1; H.saveS(); }
+  function advance() { const was = day(); S.cal.day = day() + 1; H.saveS(); if (H.dayTurn) H.dayTurn(was, S.cal.day, Math.max(0, TERM - S.cal.day)); } /* the page turns on screen (PLANWORLD 24) */
   // said over the radio when a shift starts
   function onShift() {
     const d = day(), cls = classOf(d).map((l) => H.lessonName(l)).filter(Boolean);

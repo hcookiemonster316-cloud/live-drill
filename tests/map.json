@@ -22,7 +22,8 @@
   ],
   "calendar.js": [
    "t97",
-   "tsquadwall"
+   "tsquadwall",
+   "tworld"
   ],
   "calltone.js": [
    "tcalltone"
@@ -180,7 +181,8 @@
    "tending",
    "tfinal",
    "trecord",
-   "treplay"
+   "treplay",
+   "tworld"
   ],
   "flares.js": [
    "tflares",
@@ -199,7 +201,8 @@
    "tfinal"
   ],
   "fullmap.js": [
-   "tcovered"
+   "tcovered",
+   "tworld"
   ],
   "game.js": [
    "tbudget",
@@ -454,7 +457,8 @@
    "tnotes"
   ],
   "shiftarc.js": [
-   "tarc"
+   "tarc",
+   "tworld"
   ],
   "sidequests.js": [
    "tquestrp",
@@ -593,7 +597,8 @@
    "tbike",
    "tbudget",
    "tdrill",
-   "tpass3"
+   "tpass3",
+   "tworld"
   ]
  }
 }

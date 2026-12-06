@@ -4,7 +4,9 @@
 // reads back to you, with one thing to work on.
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 // one shift's curve, slot by slot (a slot is one dispatched call)
-const ARC = ['calm', 'calm', 'rise', 'rise', 'peak', 'cool'];
+// PLANWORLD 21 to 23: three acts and one peak. Roll call sets it up, the peak lands in the middle third, then the night
+// settles and stays settled (a small aftershock, never a second peak) until end of watch
+export const ARC = ['calm', 'calm', 'rise', 'rise', 'peak', 'cool', 'cool', 'rise', 'cool'];
 // how strongly each phase leans toward each priority (1 = emergency, 3 = routine)
 const LEAN = { calm: { 1: .25, 2: .9, 3: 2.2 }, rise: { 1: .6, 2: 2, 3: 1 }, peak: { 1: 3.5, 2: 1.4, 3: .4 }, cool: { 1: .2, 2: .8, 3: 2.5 } };
 const PURSUIT = { calm: .3, rise: 1, peak: 2, cool: .2 };
@@ -19,7 +21,7 @@ const TURN = {
 export function installShiftArc(H) {
   const S = H.S; S.arc = S.arc || { slot: 0, snap: null, last: null };
   const A = S.arc;
-  const phase = () => ARC[A.slot % ARC.length];
+  const phase = () => ARC[Math.min(A.slot, ARC.length - 1)];
   const snapNow = () => ({ calls: S.calls || 0, xp: S.xp || 0, facts: H.factsDone(), trust: Object.assign({}, S.trust || {}), at: Date.now() });
 
   // a new shift: what the last one added up to, then a fresh curve
@@ -29,7 +31,7 @@ export function installShiftArc(H) {
       A.last = { calls: n.calls - A.snap.calls, xp: n.xp - A.snap.xp, facts: n.facts - A.snap.facts, trust: tr, peaks: A.peaks || 0 };
       if (!A.last.calls && !A.last.facts) A.last = null; // nothing happened; don't brief an empty shift
     }
-    A.snap = snapNow(); A.slot = 0; A.peaks = 0; A.said = ''; H.saveS();
+    A.snap = snapNow(); A.slot = 0; A.peaks = 0; A.said = ''; H.saveS(); if (H.onArc) H.onArc(0, phase());
   }
   // weight for a candidate call in the director's pick
   const bias = (c) => (LEAN[phase()] || {})[c[1]] || 1;
@@ -38,8 +40,12 @@ export function installShiftArc(H) {
   function onDispatch(c) {
     const ph = phase(); if (ph === 'peak' && c && c.prio === 1) A.peaks = (A.peaks || 0) + 1;
     if (A.said !== ph) { A.said = ph; if (A.slot > 0) setTimeout(() => H.radio('Dispatch', rnd(TURN[ph])), 2600); }
-    A.slot++; H.saveS();
+    A.slot++; H.saveS(); if (H.onArc) H.onArc(A.slot, phase());
   }
+  // PLANWORLD 40: the shape of the shift, readable at a glance: the curve, and a dot where you are on it
+  const HY = { calm: 13, rise: 8, peak: 2, cool: 11 };
+  function arcSVG() { const n = ARC.length, x = (i) => 2 + i * (44 / (n - 1)), pts = ARC.map((p, i) => x(i) + ',' + HY[p]).join(' '), k = Math.min(A.slot, n - 1);
+    return '<polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.4" stroke-linejoin="round"/><circle cx="' + x(k) + '" cy="' + HY[ARC[k]] + '" r="2.4" fill="' + (ARC[k] === 'peak' ? '#ff3b4e' : '#f5b800') + '"/>'; }
   // the top of the briefing: last shift in numbers, and one thing to work on
   function summaryHTML() {
     const l = A.last; if (!l) return '';
@@ -52,5 +58,5 @@ export function installShiftArc(H) {
   }
   // last shift is read back once; after that the briefing is only what people remember
   const takeSummary = () => { const h = summaryHTML(); if (h) { A.last = null; H.saveS(); } return h; };
-  return { onShift, bias, pursuitMult, onDispatch, takeSummary, get phase() { return phase(); }, get dbg() { return { slot: A.slot, phase: phase(), last: A.last, snap: A.snap }; } };
+  return { arcSVG, onShift, bias, pursuitMult, onDispatch, takeSummary, get phase() { return phase(); }, get dbg() { return { slot: A.slot, phase: phase(), last: A.last, snap: A.snap }; } };
 }

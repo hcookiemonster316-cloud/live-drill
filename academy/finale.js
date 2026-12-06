@@ -65,6 +65,14 @@ export function installFinale(H) {
   // most recent, read back at graduation
   const words = () => { const Y = H.S.yourLines || []; if (Y.length < 2) return ''; const pick = Y.length < 3 ? Y : [Y[0], Y[Math.floor(Y.length / 2)], Y[Y.length - 1]]; return '<p class="finLbl">In your own words</p><ul class="memList words">' + pick.map((y) => '<li class="memRow"><i>💬</i><span>\u201c' + H.esc(y.t) + '\u201d' + (y.who ? ' <small>to ' + H.esc(y.who) + '</small>' : '') + '</span></li>').join('') + '</ul>'; };
   const epi = (H) => { const L = H.epilogue ? H.epilogue() : []; return L.length ? '<p class="finLbl">Where they are now</p><ul class="memList epi">' + L.map((x) => '<li class="memRow"><i>' + x[0] + '</i><span><b>' + H.esc(x[1]) + '</b> · ' + H.esc(x[2]) + '</span></li>').join('') + '</ul>' : ''; };
+  // PLANWORLD 81: every thread converges on one place. On the courthouse steps in Justice Row: the five chapters and how
+  // they ended, the community groups that back you (or don't), and where the case's people stand. PLANWORLD 95: then the
+  // drive in for graduation goes past the corner where your first shift started, and everything on it you changed.
+  function steps() { if (!H.chapters) return ''; const ch = H.chapters(), bk = H.backers ? H.backers() : [], fl = S.flags || {};
+    const end = fl.kadeArrest ? 'Ashford Kade\'s arraignment is on Monday\'s docket. Somebody taped the notice to the door.' : fl.kadeWalked ? 'Ashford Kade walked out of this building a free man, and everybody on the steps remembers it.' : 'The case files from all five districts sit in one box under the clerk\'s desk.';
+    return '<div class="finSteps"><p class="finLbl">On the courthouse steps, Justice Row</p><ul class="memList">' + ch.map((c) => '<li class="memRow' + (c.done ? ' good' : '') + '"><i>' + (c.done ? '📁' : '📂') + '</i><span><b>' + H.esc(c.title) + '</b> · ' + H.esc(c.district) + (c.done ? ', closed' : ', still open') + '</span></li>').join('') + '</ul>' +
+      '<p class="finNote">' + H.esc(end) + (bk.length ? ' ' + H.esc(bk.map((b) => b.name).slice(0, 3).join(', ')) + (bk.length > 3 ? ' and others' : '') + ' came down to stand with you.' : ' None of the community groups came. That can change.') + '</p></div>'; }
+  function firstCorner() { if (!H.firstCorner) return ''; const f = H.firstCorner(); if (!f) return ''; return '<div class="finCorner"><p class="finLbl">The corner where you started</p><p class="finNote">' + H.esc('Graduation morning. On the way in you pass ' + f.where + ', where your first shift started.' + (f.changes.length ? ' ' + f.changes.join(' ') : ' It looks the same as it did. You don\'t, though.')) + '</p></div>'; }
   function ending(r) {
     const pct = Math.round(r.right / Math.max(1, r.n) * 100), pass = r.right / Math.max(1, r.n) >= .85, h = helpers(), tier = h.length >= 8 ? 'city' : h.length >= 3 ? 'block' : 'quiet', cd = conduct();
     const key = !pass ? null : tier !== 'quiet' ? (cd.clean ? 'asked' : 'liked') : (cd.clean ? 'book' : 'second');
@@ -74,7 +82,7 @@ export function installFinale(H) {
     return { pass, pct, tier, key, html: '<div class="sceneHead ' + (pass ? 'done' : 'p1') + '"><b>' + T[0] + '</b><h2>' + H.esc(T[1]) + '</h2><p>' + H.esc(T[2]) + '</p></div>' +
       '<div class="finRow"><div><b>' + r.right + ' of ' + r.n + '</b><small>What you learned</small></div><div><b>' + h.length + '</b><small>People you helped</small></div><div><b>' + cd.good + ' / ' + cd.bad + '</b><small>Calls by the book / to talk about</small></div></div>' +
       (who ? '<p class="finLbl">' + (pass ? 'Who came to your graduation' : 'Who came by anyway') + '</p><ul class="memList">' + who + '</ul>' : '<p class="finLbl">Nobody you helped on patrol is there yet. Calls, promises and friendships on your beat change that.</p>') +
-      epi(H) + words() +
+      steps() + firstCorner() + epi(H) + words() +
       (pass ? '<p class="finLbl">Graduation endings found: ' + seen + ' of 4. Trust and how you work decide which one you get.</p>' : '') };
   }
   return { kick, beat, intro, ending, helpers, clock, conduct };
