@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   // on a call, with three built to hold (a fourth is refused)
   const r = await a.evaluate(() => { const pc = window.__pc, HQ = pc.HQ(); pc.closeModal(); for (let k = 0; k < 6 && !pc.call; k++) pc.dispatchCall(); const c = pc.call; if (!c) return 'no call'; c.accepted = true;
     const built = []; for (let k = 0; k < 150 && built.length < 4; k++) { const h = pc.holdBuild(); if (h && h.title !== c.title && !built.some((x) => x.title === h.title)) built.push(h); }
-    if (built.length === 3) built.push(Object.assign({}, built[0], { title: 'Loud music next door' })); if (built.length < 4) return 'built only ' + built.length; built[0].prio = 3; built[1].prio = 2; built[2].prio = 1; built[3].prio = 3;
+    ['Loud music next door', 'Shopping cart in the road', 'Lost dog on the corner'].forEach((t) => { if (built.length && built.length < 4) built.push(Object.assign({}, built[0], { title: t })); }); /* the city can build fewer distinct calls on a given roll */ if (built.length < 4) return 'built only ' + built.length; built[0].prio = 3; built[1].prio = 2; built[2].prio = 1; built[3].prio = 3;
     const adds = built.map((h) => HQ.add(h)); const dup = HQ.add(Object.assign({}, built[0], { prio: 2 })); pc.callCard && pc.callCard(); const card = document.getElementById('callCard').innerText; window.__shot = 1;
     return { adds, dup, n: HQ.list().length, card: /HOLDING/.test(card), cur: pc.call === c, inc: built.map((h) => h.title) }; });
   console.log('hold', JSON.stringify(r)); if (typeof r === 'string') errs.push(r); else {
