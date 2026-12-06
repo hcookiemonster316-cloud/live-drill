@@ -43,5 +43,8 @@ export function installWeave(H) {
   function chainHTML() { const top = Object.keys(S.npc || {}).filter((id) => S.npc[id] > 0).sort((a, b) => S.npc[b] - S.npc[a]).slice(0, 3).map((id) => { const n = H.npc(id); return n ? esc(n.name) + ' ' + '●'.repeat(Math.min(6, S.npc[id])) : ''; }).filter(Boolean);
     const bt = Object.values((S.btrust || {})[H.did()] || {}), good = bt.filter((v) => v >= 3).length, bad = bt.filter((v) => v <= -3).length, g = H.groups ? H.groups() : '';
     return '<div class="wvChain"><b>Who trusts you here</b><p><span>People</span>' + (top.join(' · ') || 'Nobody yet: talk to the regulars') + '</p><p><span>Blocks</span>' + good + ' with you, ' + bad + ' against you</p><p><span>District</span>' + Math.round(H.trust()) + ' of 100</p>' + (g ? '<p><span>Groups</span>' + esc(g) + '</p>' : '') + '<small>People make the blocks; the blocks make the district.</small></div>'; }
-  return { shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy };
+  // the bus: systems announce what happened (a shift starts or ends, a call closes, a talk opens, a radio ack, a choice)
+  // and any system listens. emit returns what the listeners hand back (end-of-shift cards, extra lines)
+  const BUS = {}; function on(ev, fn) { (BUS[ev] = BUS[ev] || []).push(fn); } function emit(ev, ...a) { const out = []; (BUS[ev] || []).forEach((fn) => { try { const r = fn(...a); if (r != null && r !== '') out.push(r); } catch (e) { console.warn('weave', ev, e); } }); return out; }
+  return { on, emit, shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy };
 }

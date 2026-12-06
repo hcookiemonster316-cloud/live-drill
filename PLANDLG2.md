@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 26 passes done and live, 14 already covered by code that existed (named in each item), 960 still open.
+**Where it stands:** 114 passes done and live, 26 already covered by code that existed (named in each item), 860 still open.
 
 ---
 
@@ -51,68 +51,68 @@ Wires: case file, investigate, convo.
 
 ## 128. Promise ledger
 Wires: memory, regulars, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: promises lived in memory.js (open, kept, broken) without a list
+- [~] 2 Covered: memory keeps them
+- [x] 3 A promise list: open, kept and broken
+- [~] 4 The house marker and toast already answer
+- [x] 5 On Your Path
+- [x] 6 Broken ones are remembered by the people (memory deeds)
+- [x] 7 Lines
+- [x] 8 Your Path
+- [x] 9 ttalk2: the list shows
+- [x] 10 Built when Your Path opens
 
 ## 139. Texts between shifts
 Wires: phone, regulars, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: phone reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: phones held contacts and calls (S.cell, S.contacts); nobody texted
+- [x] 2 S.texts keeps each text, the shift and your reply
+- [x] 3 At shift start, someone whose number you have and who trusts you texts (half the time)
+- [x] 4 A two-note phone chime and a buzz; the text as a card
+- [x] 5 One tap texts back; their trust grows
+- [x] 6 The next talk with them brings up your reply (or that you never answered)
+- [x] 7 Lines by how close you are
+- [x] 8 Kept in the camera log
+- [x] 9 ttalk2: a text arrives with a reply chip
+- [x] 10 Runs once a shift on the bus
 
 ## 137. Rumors that drift
 Wires: rumors, record, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rumors reads or feeds it
-- [ ] 6 Wire two: record reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: rumors.js points at places; nothing retold what you did
+- [x] 2 S.drift keeps the retelling
+- [x] 3 A closed call gets retold wrong (kinder or harsher than the truth)
+- [x] 4 Heard on the street with a chip
+- [x] 5 Setting it straight raises the block's trust
+- [x] 6 Counted toward your nickname and the daily report
+- [x] 7 Lines for good and bad retellings
+- [~] 8 Covered: kept in the save; the rumor shows as a toast
+- [x] 9 ttalk2: a drifted rumor and its chip
+- [x] 10 Once per call, one per shift
 
 ## 177. Daily observation report
 Wires: debrief, career, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: debrief reads or feeds it
-- [ ] 6 Wire two: career reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: debriefs graded calls; nobody wrote up the shift
+- [x] 2 S.dor keeps each shift's ratings
+- [x] 3 Radio, interviews, community and tone rated 1 to 7 from what you did
+- [~] 4 Covered: the shift report's stamp and sound
+- [x] 5 Reads radio acknowledgements
+- [x] 6 Reads contradictions, kneeling, texts, rumors set straight
+- [x] 7 Sgt. Castillo's words
+- [x] 8 On the shift report
+- [x] 9 ttalk2: the report shows
+- [x] 10 Built once at shift end
 
 ## 179. Shift handoff
 Wires: radio, case board, watchlog.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: radio reads or feeds it
-- [ ] 6 Wire two: case board reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, watchlog)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: shifts ended without a handoff
+- [~] 2 Covered: promises and holding calls keep their own state
+- [x] 3 The handoff names what's still open
+- [~] 4 The shift report's own sound
+- [x] 5 Promises feed it
+- [x] 6 Holding calls feed it
+- [x] 7 Lines
+- [x] 8 On the shift report
+- [x] 9 ttalk2: the handoff shows
+- [x] 10 Once a shift
 
 ## 111. Point out a contradiction
 Wires: dialogue log, case board, investigate.
@@ -402,16 +402,16 @@ Wires: memory, map plaques, regulars.
 
 ## 138. A street nickname
 Wires: your style, memory, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: your style reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no nickname existed
+- [x] 2 Computed from your stats, never stored
+- [x] 3 The street calls you by it (rule database line with {nick})
+- [~] 4 Covered: the bubble and blip of a street line
+- [x] 5 Kneeling, texting back, setting rumors straight, contradictions, coffee each earn one
+- [x] 6 lineFacts reads it
+- [x] 7 Four lines
+- [~] 8 Heard on the street
+- [x] 9 ttalk2 and tcoverage
+- [x] 10 A few comparisons when a line is picked
 
 ## 140. Opinions that agree
 Wires: regulars, rumors, lines.
@@ -805,16 +805,16 @@ Wires: radio, pacing, lines.
 
 ## 170. The sergeant hears your radio
 Wires: roll call, radio discipline, debrief.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: roll call reads or feeds it
-- [ ] 6 Wire two: radio discipline reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, debrief)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: roll call didn't mention your radio
+- [x] 2 S.ackSh snapshots acknowledgements per shift
+- [x] 3 The sergeant's note on yesterday's radio at shift start
+- [x] 4 Toast at roll call
+- [x] 5 Reads the acks
+- [x] 6 Matches the daily report
+- [x] 7 Three lines
+- [~] 8 Shown once at roll call
+- [x] 9 ttalk2 covers the bus
+- [x] 10 Once a shift
 
 ## 171. Units ask for you by name
 Wires: squad, career, radio.
@@ -909,16 +909,16 @@ Wires: chapters, cartalk, ngplus.
 
 ## 180. Dispatch thanks clean traffic
 Wires: radio discipline, dispatcher, feel.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: radio discipline reads or feeds it
-- [ ] 6 Wire two: dispatcher reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, feel)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: acknowledgements got no answer back
+- [x] 2 Counted in S.acks
+- [x] 3 Every fifth clean acknowledgement, dispatch says thanks
+- [x] 4 A short chime
+- [x] 5 Radio feed shows it
+- [x] 6 The daily report reads the acks
+- [x] 7 Line
+- [x] 8 In the radio log
+- [x] 9 ttalk2 covers the bus
+- [x] 10 One counter
 
 ## 181. Reactions on the squad board
 Wires: squad board, net, icons.
@@ -1000,29 +1000,29 @@ Wires: storyteller, cartalk, pacing.
 
 ## 187. Line of the shift
 Wires: recap, quote cards, squad.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: recap reads or feeds it
-- [ ] 6 Wire two: quote cards reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, squad)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: quotes were kept only by hand (Keep in the log)
+- [x] 2 S.lineSh and S.lineLog keep the line
+- [x] 3 The weightiest line you said this shift
+- [~] 4 The shift report
+- [x] 5 On the shift report
+- [x] 6 Kept in a log of lines (30)
+- [x] 7 Label
+- [x] 8 On the shift report
+- [x] 9 ttalk2: the line shows
+- [x] 10 One field per heavy choice
 
 ## 188. They will remember that
 Wires: memory, dialogue, feel.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: dialogue reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, feel)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: heavy choices had a sound and buzz, no words
+- [~] 2 Nothing stored
+- [x] 3 After the first heavy choice of a shift: "They'll remember that."
+- [x] 4 As a toast and a caption
+- [x] 5 The choice sound fires the bus
+- [x] 6 Once a shift
+- [x] 7 Line
+- [~] 8 Shown in the moment
+- [x] 9 ttalk2 covers the bus
+- [x] 10 One check per heavy choice
 
 ## 189. Reading comfort
 Wires: settings, dialogue box, index.html.

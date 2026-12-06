@@ -27,6 +27,8 @@ export const LINES = [
   { who: 'ped', when: { last: 'bad' }, say: ['Rough one on {where}, huh?', 'Heard it got loud on {where}.', 'That call on {where} went sideways.', 'Everybody okay after {where}?'] },
   { who: 'ped', when: { last: 'good', trust: 'hi' }, say: ['You keep helping like you did on {where}, this block\'s going to adopt you.', 'My neighbor on {where} said you actually listened. Thank you.'] },
   { who: 'ped', when: { last: 'bad', trust: 'lo' }, say: ['After {where}? Keep walking.', 'Yeah, we heard about {where}.'] },
+  // a street nickname, earned (dialogue plan item 138)
+  { who: 'ped', when: { nick: true }, tier: 1, cool: 50, say: ['Hey, it\'s {nick}!', 'You\'re {nick}, right? My aunt told me about you.', 'Look, it\'s {nick}. Morning.', '{nick}! Keep it up.'] },
   // your style, as the street sees it (dialogue plan item 103): kind words only, and not often
   { who: 'ped', when: { style: 'warm' }, tier: 1, cool: 40, say: ['You\'re the nice one, right? My cousin said.', 'People say you actually listen.', 'You always say hi. I noticed.'] },
   { who: 'ped', when: { style: 'curious' }, tier: 1, cool: 40, say: ['You\'re the one who asks a lot of questions. In a good way.', 'My neighbor said you asked about her garden. She loved that.'] },
