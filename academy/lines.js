@@ -27,6 +27,11 @@ export const LINES = [
   { who: 'ped', when: { last: 'bad' }, say: ['Rough one on {where}, huh?', 'Heard it got loud on {where}.', 'That call on {where} went sideways.', 'Everybody okay after {where}?'] },
   { who: 'ped', when: { last: 'good', trust: 'hi' }, say: ['You keep helping like you did on {where}, this block\'s going to adopt you.', 'My neighbor on {where} said you actually listened. Thank you.'] },
   { who: 'ped', when: { last: 'bad', trust: 'lo' }, say: ['After {where}? Keep walking.', 'Yeah, we heard about {where}.'] },
+  // your build is talked about (PLANSYS 7): your partner notices the kind of officer you're becoming
+  { who: 'partner', when: { build: 'talker' }, tier: 1, cool: 90, say: ['You could talk a cat out of a tree. Literally, I watched you do it.', 'Every call, you find what they need first. That\'s rare.'] },
+  { who: 'partner', when: { build: 'observer' }, tier: 1, cool: 90, say: ['You saw that before I did. Again.', 'Nothing gets past you. It\'s a little scary.'] },
+  { who: 'partner', when: { build: 'driver' }, tier: 1, cool: 90, say: ['You drive this thing like it owes you money. Safely, mostly.', 'First on scene again. Smooth.'] },
+  { who: 'partner', when: { build: 'book' }, tier: 1, cool: 90, say: ['By the book, every time. Nobody argues with you twice.', 'Clean, every step. The sergeant noticed.'] },
   // a street nickname, earned (dialogue plan item 138)
   { who: 'ped', when: { nick: true }, tier: 1, cool: 50, say: ['Hey, it\'s {nick}!', 'You\'re {nick}, right? My aunt told me about you.', 'Look, it\'s {nick}. Morning.', '{nick}! Keep it up.'] },
   // your style, as the street sees it (dialogue plan item 103): kind words only, and not often

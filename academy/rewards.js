@@ -41,10 +41,14 @@ export function installRewards(H) {
     const step = [[3, 50, 'u', 'Well-rounded shift'], [5, 120, 'r', 'Jack of all trades'], [8, 300, 'e', 'The whole job']].find(([m]) => m === n && v.paid < m);
     if (step) { v.paid = n; setTimeout(() => { H.banner('🌈', step[3], n + ' different kinds of work today. +' + step[1] + ' RP and a supply drop.'); H.award(step[1], 'variety bonus'); H.queueLoot(step[3], 1, step[2]); }, 1200); }
   }
+  // trophies are milestones on the tracks (PLANSYS 2): each trophy sits on the track its name and goal match, earned
+  // ones lit, the rest dim, so there's one place to look
+  function trophiesOn(k) { const T = H.trophies ? H.trophies() : [], tr = TRACKS.find((t) => t[0] === k), have = S.trophies || {}; if (!tr) return ''; const on = T.filter((t) => tr[3].test(t[1] + ' ' + t[2])); if (!on.length) return '';
+    return '<p class="svcTr">' + on.slice(0, 8).map((t) => '<i class="' + (have[t[0]] ? 'got' : '') + '" title="' + H.esc(t[1] + ': ' + t[2]) + '">' + (have[t[0]] ? '🏅' : '·') + '</i>').join('') + ' <small>' + on.filter((t) => have[t[0]]).length + ' of ' + on.length + ' trophies</small></p>'; }
   function panel() {
     const v = S.vary && S.vary.d === today() ? Object.keys(S.vary.k) : [];
     H.openModal('<div class="sceneHead"><b>SERVICE RECORD</b><h2>Everything counts</h2><p>Every kind of work levels up its own track. Titles at levels 5, 10 and 20; a car skin at 10. Do three different kinds of work in a day for a variety bonus.</p></div><div class="svcList">' +
-      TRACKS.map(([k, ic, name]) => { const r = S.svc[k] || { l: 1, x: 0 }, pct = Math.round(r.x / need(r.l) * 100), nx = TIERS.find(([n]) => n > r.l); return '<div class="svcRow' + (v.indexOf(k) >= 0 ? ' today' : '') + '"><i>' + ic + '</i><div><b>' + name + '</b><small>Level ' + r.l + (nx ? ' · ' + nx[1] + ' title at ' + nx[0] : ' · max title') + '</small><span><em style="width:' + pct + '%"></em></span></div></div>'; }).join('') +
+      TRACKS.map(([k, ic, name]) => { const r = S.svc[k] || { l: 1, x: 0 }, pct = Math.round(r.x / need(r.l) * 100), nx = TIERS.find(([n]) => n > r.l); return '<div class="svcRow' + (v.indexOf(k) >= 0 ? ' today' : '') + '"><i>' + ic + '</i><div><b>' + name + '</b><small>Level ' + r.l + (nx ? ' · ' + nx[1] + ' title at ' + nx[0] : ' · max title') + '</small><span><em style="width:' + pct + '%"></em></span>' + trophiesOn(k) + '</div></div>'; }).join('') +
       '</div><div class="qAct" style="margin-top:0"><button type="button" class="ghost" id="svcShare">🖼️ Share my record card</button></div><p class="lkSum">Today: ' + (v.length ? v.length + ' kind' + (v.length > 1 ? 's' : '') + ' of work (' + v.map((k) => TRACKS.find((t) => t[0] === k)[1]).join(' ') + ')' : 'nothing yet') + '</p><div class="qAct"><button type="button" id="mClose">Back</button></div>');
     const x = document.getElementById('mClose'); if (x) x.onclick = H.closeModal; const sh = document.getElementById('svcShare'); if (sh) sh.onclick = () => H.share();
   }

@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 96 passes done and live, 34 already covered by code that existed (named in each item), 870 still open.
+**Where it stands:** 172 passes done and live, 78 already covered by code that existed (named in each item), 750 still open.
 
 ---
 
@@ -129,16 +129,16 @@ Wires: path, rewards, award callers.
 
 ## 2. Trophies are track milestones
 Wires: rewards, trophies, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rewards reads or feeds it
-- [ ] 6 Wire two: trophies reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: trophies had their own list, apart from the ten Service Record tracks
+- [~] 2 Covered: S.trophies and S.svc
+- [x] 3 Each trophy sits on the track its name and goal match
+- [~] 4 Trophies keep their own toast
+- [x] 5 The Service Record shows each track's trophies, earned ones lit
+- [x] 6 Counts earned of total per track
+- [x] 7 Labels
+- [x] 8 On the Service Record
+- [x] 9 tweave and the trophy tests pass
+- [x] 10 Matched only when the panel opens
 
 ## 3. A payslip at end of watch
 Wires: spend, watchlog, court.
@@ -155,81 +155,81 @@ Wires: spend, watchlog, court.
 
 ## 4. Courses change what you can say
 Wires: spend, certs, deesc.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: spend reads or feeds it
-- [ ] 6 Wire two: certs reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, deesc)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: courses gave perks (rpCit, drive, study, spot) but never new things to say
+- [~] 2 Covered: S.courses
+- [x] 3 Crisis Intervention adds the safety check and staying with a person in crisis to every talk
+- [~] 4 The talk's own sound
+- [x] 5 Spanish for Law Enforcement lets you ask in Spanish on a language call (best result)
+- [x] 6 The Report Writing Workshop counts in court
+- [x] 7 Lines for each
+- [~] 8 The course list says what each does
+- [x] 9 tspend, tcourt and ttalk2 pass
+- [x] 10 One lookup when a talk or call builds
 
 ## 5. Skill points from mastery
 Wires: skills, learn, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: skills reads or feeds it
-- [ ] 6 Wire two: learn reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: skill points came from rank, chapters, friendship stories and case sets
+- [~] 2 Covered: worked out from the save
+- [x] 3 One more point per 40 facts learned
+- [~] 4 The skill tree's own new-point notice
+- [x] 5 Learning feeds it
+- [x] 6 Your Path's facts count is the same number
+- [x] 7 Comment and rule text
+- [~] 8 Skill tree shows points
+- [x] 9 tskills passes
+- [x] 10 One division
 
 ## 6. Gear changes procedure
 Wires: items, investigate, flashlight.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: items reads or feeds it
-- [ ] 6 Wire two: investigate reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, flashlight)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: gear changed stats (spot, light, drive) that scenes read only in some places
+- [~] 2 Covered: gear stats (gp)
+- [x] 3 Sharp-eye gear catches a detail a rushed witness leaves out
+- [x] 4 Said in the witness's line
+- [x] 5 Investigations read your gear
+- [x] 6 The note goes on your BOLO picks
+- [x] 7 Line
+- [x] 8 In the notes
+- [x] 9 tinvest passes
+- [x] 10 One lookup per answer
 
 ## 7. Your build is talked about
 Wires: builds, cartalk, debrief.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: builds reads or feeds it
-- [ ] 6 Wire two: cartalk reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, debrief)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: builds.js named your style with a banner; nobody mentioned it again
+- [~] 2 Covered: S.build
+- [x] 3 Your partner talks about the officer you're becoming
+- [~] 4 A car line
+- [x] 5 lineFacts reads the build
+- [x] 6 Rule database lines per build
+- [x] 7 Eight lines
+- [~] 8 Heard in the car
+- [x] 9 tcoverage covers every build line
+- [x] 10 One field per pick
 
 ## 8. Unit tryouts use the main engine
 Wires: units, decide, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: units reads or feeds it
-- [ ] 6 Wire two: decide reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 2 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 3 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 4 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 5 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 6 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 7 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 8 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 9 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 10 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
 
 ## 9. Career rungs need standing
 Wires: careers, record, conduct.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: careers reads or feeds it
-- [ ] 6 Wire two: record reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, conduct)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: career rungs counted calls only
+- [~] 2 Covered: calls per unit
+- [x] 3 The second and third rungs also need standing 60+ and district trust 50+
+- [~] 4 The rung's banner
+- [x] 5 Conduct standing feeds it
+- [x] 6 District trust feeds it
+- [x] 7 The career card says what each rung needs
+- [x] 8 Career card
+- [x] 9 tcareer passes
+- [x] 10 Two lookups per check
 
 ## 10. Rank changes what people accept
 Wires: path, convo, deesc.
@@ -246,16 +246,16 @@ Wires: path, convo, deesc.
 
 ## 11. Discipline shows everywhere
 Wires: conduct, items, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: conduct reads or feeds it
-- [ ] 6 Wire two: items reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 2 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 3 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 4 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 5 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 6 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 7 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 8 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 9 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [~] 10 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
 
 ## 12. The daily bonus points at neglect
 Wires: rewards, vdir, path.
@@ -350,55 +350,55 @@ Wires: watchlog, record, learn.
 
 ## 20. Causes and block trust are one value
 Wires: spend, record, groups.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: spend reads or feeds it
-- [ ] 6 Wire two: record reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, groups)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: a district cause raised district trust only
+- [~] 2 Covered: S.causes, S.btrust
+- [x] 3 A cause warms every block you know in that district by one
+- [~] 4 The cause's own sting
+- [x] 5 Block trust (record.js flowers and benches) reads it
+- [x] 6 District trust as before
+- [~] 7 No new text
+- [x] 8 Visible as flowers on the blocks
+- [x] 9 tspend passes
+- [x] 10 One pass over a small object
 
 ## 22. PT counts on the street
 Wires: academy, footchase, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: academy reads or feeds it
-- [ ] 6 Wire two: footchase reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: PT kept your best run; the foot chase never read it
+- [~] 2 Covered: S.pt.run
+- [x] 3 A faster 1.5-mile run adds pace in a foot chase
+- [~] 4 Felt in the chase
+- [x] 5 Academy PT feeds it
+- [x] 6 The foot chase reads it
+- [~] 7 No new text
+- [~] 8 Felt
+- [x] 9 tfoot passes
+- [x] 10 One lookup per chase
 
 ## 23. Inspection reads your shift
 Wires: academy, footchase, items.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: academy reads or feeds it
-- [ ] 6 Wire two: footchase reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, items)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: inspection didn't know about your shift
+- [x] 2 S.scuff marks the day of a foot chase
+- [x] 3 Boots scuffed in a chase need a shine for inspection
+- [~] 4 The inspection list
+- [x] 5 The foot chase writes it
+- [x] 6 Inspection reads it
+- [x] 7 Line
+- [x] 8 On the inspection list
+- [x] 9 tfoot passes
+- [x] 10 One field
 
 ## 24. Course medals in pursuits and court
 Wires: coursefx, certs, court.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: coursefx reads or feeds it
-- [ ] 6 Wire two: certs reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, court)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: driving certifications didn't reach court
+- [~] 2 Covered: S.certs
+- [x] 3 In a pursuit case the ADA cites your certifications and they count toward the verdict
+- [~] 4 Court's own sound
+- [x] 5 Certs feed it
+- [x] 6 Court reads it
+- [x] 7 Line
+- [x] 8 Court transcript
+- [x] 9 tcourt passes
+- [x] 10 One lookup
 
 ## 25. One mastery look
 Wires: learn, skills, certs.

@@ -21,7 +21,7 @@ export function installFootChase(H) {
     const cuts = []; for (let k = 0; k < 7; k++) { const c = 1 + Math.floor(Math.random() * (COLS - 2)), r = Math.floor(Math.random() * (ROWS - 1)), a = id(c, r), b = id(c + (Math.random() < .5 ? 1 : -1), r + 1); if (!cuts.some((x) => (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a))) { cuts.push([a, b]); add(a, b, 'cut'); } }
     // the suspect: at every corner they take the street that gets them farthest from you (mostly), never straight back
     const sus = { at: id(3, 1), to: id(4, 1), f: 0, prev: id(2, 1) };
-    const SP = 96, MY = 112, wet = !!o.wet;
+    const SP = 96, MY = 112 + (H.fit ? H.fit() : 0), wet = !!o.wet; if (H.scuff) H.scuff(); /* PT counts on the street (PLANSYS 22): your best run time adds pace */
     let me = { at: id(0, 1), to: null, f: 0, dir: [1, 0], hop: 0 }, want = null, look = false, t = 0, cueT = 5, need = 0, calls = 0, cues = 0, live = true, raf = 0, last = performance.now(), over = false, lookUsed = 0, cutsTaken = 0;
     const pos = (i) => { const [c, r] = cr(i); return [NX(c), NY(r)]; };
     // the block, painted once: rooftops with vents and AC units, wet or dry alleys, bins, and one streetlight

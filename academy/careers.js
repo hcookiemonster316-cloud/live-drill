@@ -22,7 +22,11 @@ const RUNGS = [5, 15, 30];
 export function installCareers(H) {
   const S = H.S, esc = H.esc;
   const n = (u) => ((S.ucalls || {})[u] || 0);
-  const rung = (u) => RUNGS.filter((r) => n(u) >= r).length;
+  /* career rungs need standing (PLANSYS 9): the second and third rungs also ask for a clean file (standing 60+) and a
+     district that trusts you (50+); the calls still count while you earn it back */
+  const STAND = [0, 60, 60], TRUST = [0, 50, 50];
+  const okAt = (i) => !H.standing || (H.standing() >= STAND[i] && (H.trust ? H.trust() : 100) >= TRUST[i]);
+  const rung = (u) => { let r = 0; for (let i = 0; i < RUNGS.length; i++) { if (n(u) >= RUNGS[i] && okAt(i)) r = i + 1; else break; } return r; };
   const title = (u) => { const r = rung(u), L = LADDERS[u]; return r && L ? L.t[r - 1] : null; };
   // after every cleared call: count it for the unit you're in, and hand out what a new rung brings
   function onCall() { const u = S.unit; if (!LADDERS[u]) return; const r0 = rung(u); S.ucalls = S.ucalls || {}; S.ucalls[u] = n(u) + 1; const r1 = rung(u); if (r1 === r0) return; H.saveS();
@@ -34,6 +38,6 @@ export function installCareers(H) {
   // dispatch asks: does this one come in as the unit's signature call?
   function sigCall() { const u = S.unit, L = LADDERS[u]; if (!L || rung(u) < 2 || Math.random() > .2) return null; const c = L.sig.slice(0, 2).concat(['any', L.sig[2]]); c.sig = u; return c; }
   function card() { const u = S.unit, L = LADDERS[u]; if (!L) return ''; const r = rung(u), c = n(u), next = RUNGS[r];
-    return '<div class="ctCard"><small>' + esc(H.unitName(u).toUpperCase()) + ' CAREER</small>' + L.t.map((t, i) => '<div class="ctRow' + (i < r ? ' on' : '') + '"><span class="ctI">' + ['🎖️', '📻', '🎒'][i] + '</span><span class="ctT"><b>' + esc(t) + '</b><small>' + esc(['A unit title', 'Signature calls: "' + L.sig[0] + '"', 'The unit\'s own gear'][i] + (i >= r ? ' · ' + RUNGS[i] + ' calls' : '')) + '</small></span></div>').join('') + (next ? '<p class="lkSum">' + c + ' of ' + next + ' calls in ' + esc(H.unitName(u)) + ' for the next rung.</p>' : '') + '</div>'; }
+    return '<div class="ctCard"><small>' + esc(H.unitName(u).toUpperCase()) + ' CAREER</small>' + L.t.map((t, i) => '<div class="ctRow' + (i < r ? ' on' : '') + '"><span class="ctI">' + ['🎖️', '📻', '🎒'][i] + '</span><span class="ctT"><b>' + esc(t) + '</b><small>' + esc(['A unit title', 'Signature calls: "' + L.sig[0] + '"', 'The unit\'s own gear'][i] + (i >= r ? ' · ' + RUNGS[i] + ' calls' + (i ? ', a clean file and a district that trusts you' : '') : '')) + '</small></span></div>').join('') + (next ? '<p class="lkSum">' + c + ' of ' + next + ' calls in ' + esc(H.unitName(u)) + ' for the next rung.</p>' : '') + '</div>'; }
   return { onCall, sigCall, card, title, rung, LADDERS };
 }

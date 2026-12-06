@@ -52,7 +52,7 @@ export function installSpend(H) {
     const [k, id] = key.split(':');
     if (k === 'c') { const c = COURSES.find((x) => x.id === id); if (!c || S.courses[id] || !H.pay(price(c.base), c.name)) return; S.courses[id] = Date.now(); S.courseEve = c.name; H.saveS(); H.toast && H.toast('🎓 Enrolled. ' + c.name + ' takes your next evening off.'); H.perks(); H.stat('course'); H.sting('done');
       H.banner('🎓', 'Certified: ' + c.name, c.blurb); }
-    else { const c = CAUSES.find((x) => x.id === id); if (!c || S.causes[id] || !H.pay(price(c.base), c.name)) return; S.causes[id] = Date.now(); S.trust[c.d] = Math.min(100, (S.trust[c.d] == null ? 50 : S.trust[c.d]) + c.trust); H.saveS(); H.stat('cause'); H.sting('done');
+    else { const c = CAUSES.find((x) => x.id === id); if (!c || S.causes[id] || !H.pay(price(c.base), c.name)) return; S.causes[id] = Date.now(); S.trust[c.d] = Math.min(100, (S.trust[c.d] == null ? 50 : S.trust[c.d]) + c.trust); { const B = ((S.btrust = S.btrust || {})[c.d] = S.btrust[c.d] || {}); Object.keys(B).forEach((k) => { B[k] = Math.min(10, B[k] + 1); }); } /* a cause and the blocks are one value: every block you know in the district warms by one (PLANSYS 20) */ H.saveS(); H.stat('cause'); H.sting('done');
       H.banner('🤝', 'Funded: ' + c.name, '+' + c.trust + ' community trust in ' + H.districts()[c.d].name); setTimeout(() => H.radio('Dispatch', c.thanks), 4000); }
     panel();
   }

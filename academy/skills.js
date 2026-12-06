@@ -26,6 +26,7 @@ export const SKILLS = [
   { id: 'inv4', b: 'inv', tier: 4, name: 'Follow the Evidence', text: '+1 Perception, +1 Tactics. Secret spots and lost & found items roll one rank higher.', perk: { per: 1, tac: 1 }, lootUp: true }
 ];
 export const skillById = (id) => SKILLS.find((x) => x.id === id);
-// points: one per rank above Cadet, one per finished chapter, one per finished friendship story and case file set
-export function skillPoints(S, rankLvl, chaptersDone) { const spent = Object.keys(S.skills || {}).length, bonus = Object.keys(S.arcs || {}).filter((k) => S.arcs[k] >= 5).length + Object.keys(S.caseSets || {}).length + (S.graduated ? 1 : 0); return Math.max(0, (rankLvl - 1) + chaptersDone + bonus - spent); }
+// points: one per rank above Cadet, one per finished chapter, one per finished friendship story and case file set, one
+// per 40 facts learned
+export function skillPoints(S, rankLvl, chaptersDone) { const spent = Object.keys(S.skills || {}).length, bonus = Object.keys(S.arcs || {}).filter((k) => S.arcs[k] >= 5).length + Object.keys(S.caseSets || {}).length + (S.graduated ? 1 : 0) + Math.floor(Object.keys(S.facts || {}).length / 40); /* skill points from mastery too: one per 40 facts learned (PLANSYS 5) */ return Math.max(0, (rankLvl - 1) + chaptersDone + bonus - spent); }
 export function canLearn(S, sk) { if ((S.skills || {})[sk.id]) return false; if (sk.tier === 1) return true; return !!(S.skills || {})[sk.b + (sk.tier - 1)]; }

@@ -69,7 +69,7 @@ export function installAcademy(H) {
     return [
       ['Haircut', S.prep.cut === dayKey(), 'Get an academy cut at a barbershop today (💈).'],
       ['Uniform pressed', S.prep.press === dayKey(), 'Wash and press it at a laundromat today (👔).'],
-      ['Boots shined', boots || S.prep.shine === dayKey(), 'Wear shined boots, or shine yours below.'],
+      ['Boots shined', (boots && S.scuff !== dayKey()) || S.prep.shine === dayKey(), S.scuff === dayKey() ? 'Scuffed in today\'s foot chase. Shine them below.' : 'Wear shined boots, or shine yours below.'], /* inspection reads your shift (PLANSYS 23) */
       ['Pants bloused', bands, 'Own boot bands, or blouse them below.'],
       ['Name tag aligned', S.prep.tag === dayKey(), 'Line it up below.'],
       ['Wearing the class uniform', !S.offDuty && (S.outfit || 'std') === 'std', 'Switch to the Academy Standard uniform in your Locker.']

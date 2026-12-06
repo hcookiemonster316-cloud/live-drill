@@ -156,7 +156,7 @@ export function installDeesc(H) { S0 = H.S;
     return Math.round(d);
   }
   function offer(st) {
-    if (!st.acts) { const ex = st.p.acts || []; st.acts = Object.keys(ACT).filter((a) => !EXTRA.includes(a) || ex.includes(a)); st.risky0 = RISKY.concat(EXTRA_RISKY.filter((a) => ex.includes(a))); } /* the encounter's move set, worked out once per talk */
+    if (!st.acts) { const ex = (st.p.acts || []).concat(S.courses && S.courses.cit ? ['check', 'believe'] : []); /* the CIT course changes what you can say (PLANSYS 4) */ st.acts = Object.keys(ACT).filter((a) => !EXTRA.includes(a) || ex.includes(a)); st.risky0 = RISKY.concat(EXTRA_RISKY.filter((a) => ex.includes(a))); } /* the encounter's move set, worked out once per talk */
     const all = st.acts, risky = st.risky0.filter((a) => a !== st.last && !(st.used[a] && EXTRA_RISKY.includes(a))), good = all.filter((a) => !risky.includes(a) && !RISKY.includes(a) && !EXTRA_RISKY.includes(a)).sort((a, b) => eff(a, st) - eff(b, st));
     const pick = [good[Math.floor(Math.random() * 2)], good[2 + Math.floor(Math.random() * 4)], risky[Math.floor(Math.random() * risky.length)]];
     if (st.keyOpen && !st.used.key) pick[1] = 'key';
