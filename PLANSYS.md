@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 415 passes done and live, 415 already covered by code that existed (named in each item), 170 still open.
+**Where it stands:** 437 passes done and live, 443 already covered by code that existed (named in each item), 120 still open.
 
 ---
 
@@ -766,29 +766,29 @@ Wires: paper, memory, rumors.
 
 ## 56. Other Lives show your calls
 Wires: lives, memory, paper.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: lives reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, paper)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: Other Lives chapters stood apart from your calls
+- [~] 2 Covered: memory deeds
+- [x] 3 The chapter ends on your own call, the one you remember
+- [~] 4 The chapter's flashback look
+- [x] 5 Memory feeds it
+- [x] 6 Other Lives reads it
+- [x] 7 Line
+- [~] 8 In the chapter
+- [x] 9 t82 and tlife pass
+- [x] 10 One search per chapter
 
 ## 57. Partners lives meet regulars
 Wires: lifeday, partners, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: lifeday reads or feeds it
-- [ ] 6 Wire two: partners reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: partners' days off never met the regulars
+- [x] 2 S.beats.ptmet once per regular
+- [x] 3 A regular met your partner off duty and tells you about it
+- [~] 4 The talk
+- [x] 5 Partners feed it
+- [x] 6 Regulars read it
+- [x] 7 Lines per partner
+- [~] 8 In the talk
+- [x] 9 ttalk2 runs the beats
+- [x] 10 Talk-time only
 
 ## 58. Tips come from trust
 Wires: echoes, memory, record.
@@ -818,16 +818,16 @@ Wires: record, court, friends.
 
 ## 60. Citizens ask about the news
 Wires: citizens, seasons, special.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: citizens reads or feeds it
-- [ ] 6 Wire two: seasons reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, special)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: residents' questions opened the same way whatever was happening
+- [~] 2 Covered: the special shift
+- [x] 3 During a special shift, residents open on it
+- [~] 4 The question scene
+- [x] 5 Special shifts feed it
+- [x] 6 Citizen contacts read it
+- [x] 7 Four openings
+- [~] 8 In the talk
+- [x] 9 Citizen tests pass
+- [x] 10 One lookup
 
 ## 61. The notebook lists routines
 Wires: schedbook, clockwork, friends.
@@ -922,29 +922,29 @@ Wires: fullmap, pins, rumors.
 
 ## 68. The cast book updates
 Wires: castbook, memory, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: castbook reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 2 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 3 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 4 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 5 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 6 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 7 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 8 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 9 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [~] 10 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
 
 ## 69. Street scenes star people you know
 Wires: vignettes, friends, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: vignettes reads or feeds it
-- [ ] 6 Wire two: friends reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 2 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 3 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 4 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 5 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 6 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 7 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 8 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 9 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [~] 10 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
 
 ## 70. Seasons change people
 Wires: seasons, lines, friends.

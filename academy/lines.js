@@ -27,6 +27,9 @@ export const LINES = [
   { who: 'ped', when: { last: 'bad' }, say: ['Rough one on {where}, huh?', 'Heard it got loud on {where}.', 'That call on {where} went sideways.', 'Everybody okay after {where}?'] },
   { who: 'ped', when: { last: 'good', trust: 'hi' }, say: ['You keep helping like you did on {where}, this block\'s going to adopt you.', 'My neighbor on {where} said you actually listened. Thank you.'] },
   { who: 'ped', when: { last: 'bad', trust: 'lo' }, say: ['After {where}? Keep walking.', 'Yeah, we heard about {where}.'] },
+  // your radio sign-off (dialogue plan item 209): your partner and other units pick it up
+  { who: 'partner', when: { signoff: true }, tier: 1, cool: 120, say: ['"{signoff}" Every time. I\'m starting to say it in my sleep.', 'You know half the district says "{signoff}" now? That\'s on you.'] },
+  { who: 'unit', when: { signoff: true }, tier: 1, cool: 150, say: ['Navarro|Copy, {signoff} Huh, I said it too.', 'Pike|Ten-four, and, uh, {signoff} Sorry. It\'s catchy.'] },
   // squadmates leave marks (PLANSYS 62): people mention someone from your squad who worked this block
   { who: 'ped', when: { mate: true }, tier: 1, cool: 120, say: ['Your squadmate {mate} came by yesterday. Helped my uncle with his tire.', '{mate} from your squad? Tell them thanks.', 'Another one of yours was here, {mate}. Polite.', '{mate} said you\'d be by. You took your time.'] },
   // special shifts touch everyone (PLANSYS 81): the street and your partner talk about tonight

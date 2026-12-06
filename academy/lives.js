@@ -91,7 +91,8 @@ export function installLives(H) {
     luis: H.sayAs('luis', { name: 'Pvt. Luis Ocampo', icon: '🪖', role: 'Magnolia Terrace' }), vic: H.sayAs('vic03', { name: 'Vic Lassiter, cadet', icon: '🎓', role: 'Week nine, 2003' }) }; }
   function play(id) {
     const L = LIVES.find((x) => x.id === id); if (!L || !L.open(S, done)) return; H.closeModal(); if (L.flash) document.body.classList.add('flashback');
-    H.dialogue(L.lines(cast()), () => { document.body.classList.remove('flashback'); const first = !S.lives[id]; S.lives[id] = Date.now(); H.saveS(); if (first) { H.award(80, 'other lives story'); H.stat('lives'); if (LIVES.every((x) => S.lives[x.id])) { H.banner('👣', 'Walked a Mile', 'You\'ve seen the city from every side. Title unlocked.'); S.titles = S.titles || {}; S.titles['Walked a Mile'] = 1; } } },
+    const yours = H.lastDeed ? H.lastDeed() : null; /* Other Lives meet your own calls (PLANSYS 56): the chapter ends on the one you worked */
+    H.dialogue(L.lines(cast()).concat(yours ? [['@think', '(You think of ' + yours + '. Somebody there had a side of it you never saw, too.)']] : []), () => { document.body.classList.remove('flashback'); const first = !S.lives[id]; S.lives[id] = Date.now(); H.saveS(); if (first) { H.award(80, 'other lives story'); H.stat('lives'); if (LIVES.every((x) => S.lives[x.id])) { H.banner('👣', 'Walked a Mile', 'You\'ve seen the city from every side. Title unlocked.'); S.titles = S.titles || {}; S.titles['Walked a Mile'] = 1; } } },
       { kicker: (L.flash ? 'FLASHBACK · ' : 'OTHER LIVES · ') + L.year.toUpperCase(), noFollow: true, onLeave: () => document.body.classList.remove('flashback') });
   }
   function panel() {

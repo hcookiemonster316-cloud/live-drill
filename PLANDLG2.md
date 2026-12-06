@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 220 passes done and live, 130 already covered by code that existed (named in each item), 650 still open.
+**Where it stands:** 306 passes done and live, 164 already covered by code that existed (named in each item), 530 still open.
 
 ---
 
@@ -1026,16 +1026,16 @@ Wires: memory, dialogue, feel.
 
 ## 189. Reading comfort
 Wires: settings, dialogue box, index.html.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: settings reads or feeds it
-- [ ] 6 Wire two: dialogue box reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, index.html)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: Settings had text size, solid boxes and read-aloud; nothing for spacing or the city behind a talk
+- [x] 2 S.cfg.lineAir, wideFont, dimBack
+- [x] 3 Airy line spacing, wide letter spacing, and the street dimmed behind a conversation
+- [~] 4 Applied at once
+- [x] 5 Settings feeds it
+- [x] 6 The dialogue box reads it
+- [x] 7 Labels and help lines
+- [x] 8 In Settings
+- [x] 9 tanim, tassist and the settings tests pass
+- [x] 10 CSS classes; the dim is a CSS filter only while a talk is open
 
 ## 190. Weight on one word
 Wires: dialogue box, lines, STYLE.
@@ -1078,29 +1078,29 @@ Wires: scene camera, portraits, cinema.
 
 ## 193. The world quiets for talk
 Wires: sound mix, citysound, music.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: sound mix reads or feeds it
-- [ ] 6 Wire two: citysound reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, music)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: street ambience played at the same level under a conversation
+- [~] 2 No new state
+- [x] 3 City ambience ducks to 45% while a dialogue is open; the siren layer is separate and stays
+- [~] 4 Heard
+- [x] 5 The sound mix reads the dialogue box
+- [x] 6 Settings' ambience volume still sets the level
+- [~] 7 No text
+- [~] 8 Heard
+- [x] 9 Dialogue tests pass
+- [x] 10 One multiply per sound update (0.8 seconds)
 
 ## 194. Timers only when it is urgent
 Wires: deesc, settings, pacing.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: deesc reads or feeds it
-- [ ] 6 Wire two: settings reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pacing)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 2 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 3 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 4 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 5 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 6 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 7 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 8 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 9 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [~] 10 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
 
 ## 195. Things you do, not say
 Wires: deesc, sprites, pillars.
@@ -1143,16 +1143,16 @@ Wires: academy, sims, decide.
 
 ## 198. Three frames for three channels
 Wires: radio, phone, dialogue box.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: radio reads or feeds it
-- [ ] 6 Wire two: phone reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, dialogue box)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: radio, phone and face-to-face lines looked the same in the box
+- [~] 2 No new state
+- [x] 3 Radio lines get a green rule and tint, phone lines blue, face to face stays plain
+- [~] 4 Seen
+- [x] 5 Dialogue lines feed it ("(over the radio)", dispatch speakers)
+- [x] 6 Phone and voicemail lines too
+- [~] 7 No text
+- [~] 8 Seen
+- [x] 9 tdlgbits, tdlgend, tcaptions pass
+- [x] 10 Two regex tests per line shown
 
 ## 199. One light per scene
 Wires: art guide, portraits, mood.
@@ -1169,16 +1169,16 @@ Wires: art guide, portraits, mood.
 
 ## 200. A theme per regular
 Wires: score, regulars, music.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: score reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, music)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 2 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 3 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 4 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 5 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 6 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 7 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 8 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 9 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [~] 10 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
 
 ## 201. Names said the same way
 Wires: voice blips, polish, regulars.
@@ -1195,16 +1195,16 @@ Wires: voice blips, polish, regulars.
 
 ## 202. Basic Spanish phrases
 Wires: academy, language calls, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: academy reads or feeds it
-- [ ] 6 Wire two: language calls reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: Spanish was a paid course with a perk; it never showed up in a conversation
+- [~] 2 Covered: S.courses.spanish
+- [x] 3 With the course, a language call lets you ask in Spanish yourself, the best outcome
+- [x] 4 Reply in Spanish, relief, the full story
+- [x] 5 The course feeds it
+- [x] 6 The interpreter choice reads it
+- [x] 7 Lines
+- [x] 8 The interpreter row on the debrief
+- [x] 9 tdlgend runs the interpreter choice
+- [x] 10 One check per language call
 
 ## 203. Three-person scenes
 Wires: deesc, onlookers, convo.
@@ -1221,29 +1221,29 @@ Wires: deesc, onlookers, convo.
 
 ## 204. Shapes, not only colors
 Wires: choice styles, icons, settings.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: choice styles reads or feeds it
-- [ ] 6 Wire two: icons reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, settings)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: risky and careful choices differed by color only
+- [x] 2 S.cfg.shapeTone (on by default)
+- [x] 3 A triangle marks risky choices and a dot careful ones, drawn in CSS
+- [~] 4 Seen on the button
+- [x] 5 The choice styles feed it
+- [x] 6 Settings can turn it off
+- [x] 7 Label
+- [x] 8 In Settings
+- [x] 9 Settings tests pass
+- [x] 10 CSS only
 
 ## 205. Thumb reach
 Wires: phone layout, dialogue box, settings.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: phone layout reads or feeds it
-- [ ] 6 Wire two: dialogue box reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, settings)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: choices sat inside the dialogue box wherever it was
+- [x] 2 S.cfg.thumb
+- [x] 3 On phones, choices pin to the bottom of the screen
+- [~] 4 Seen
+- [x] 5 Phone layout reads it
+- [x] 6 The dialogue box reads it
+- [x] 7 Label
+- [x] 8 In Settings
+- [x] 9 Settings tests pass
+- [x] 10 CSS only
 
 ## 206. Pause anywhere
 Wires: save, previously lines, dialogue.
@@ -1260,52 +1260,52 @@ Wires: save, previously lines, dialogue.
 
 ## 207. Size by part
 Wires: settings, dialogue box, index.html.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: settings reads or feeds it
-- [ ] 6 Wire two: dialogue box reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, index.html)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: one text size for names and words
+- [x] 2 S.cfg.nameBig
+- [x] 3 Speaker names can be larger apart from the words
+- [~] 4 Seen
+- [x] 5 Text size settings combine with it
+- [x] 6 The dialogue plate reads it
+- [x] 7 Label
+- [x] 8 In Settings
+- [x] 9 Settings tests pass
+- [x] 10 CSS only
 
 ## 208. Heads-up for heavy calls
 Wires: settings, calls, pacing.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: settings reads or feeds it
-- [ ] 6 Wire two: calls reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pacing)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: hard calls opened without warning
+- [x] 2 S.cfg.heavyWarn (off by default)
+- [x] 3 One line of warning before a death notice, crisis, weapon or child call
+- [x] 4 A toast
+- [x] 5 Calls feed it (title and text)
+- [x] 6 Settings reads it
+- [x] 7 Line
+- [x] 8 In Settings
+- [x] 9 Settings tests pass
+- [x] 10 One regex per call opened
 
 ## 209. Your radio sign-off
 Wires: radio, your style, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: radio reads or feeds it
-- [ ] 6 Wire two: your style reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: your radio lines were fixed
+- [x] 2 S.cfg.signoff
+- [x] 3 Pick a sign-off; it ends what you say on the radio
+- [~] 4 Radio feed
+- [x] 5 Your partner and other units pick it up (rule database)
+- [x] 6 lineFacts reads it
+- [x] 7 Four lines
+- [x] 8 In Settings
+- [x] 9 tcoverage (now 150,000 sampled combinations) and tvoice
+- [x] 10 One regex per radio line
 
 ## 210. One-tap scene feedback
 Wires: playtest log, debrief, settings.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: playtest log reads or feeds it
-- [ ] 6 Wire two: debrief reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, settings)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the playtest log kept speed and stops, not how scenes felt
+- [x] 2 S.sceneFb keeps the last 60 answers
+- [x] 3 After a call, two buttons: felt good, felt off
+- [x] 4 A small strip that leaves on its own
+- [x] 5 The bus's call event feeds it
+- [x] 6 The playtest log reads it
+- [x] 7 Labels
+- [x] 8 In the playtest report
+- [x] 9 ttalk2: the strip shows and records
+- [x] 10 One strip per call when turned on

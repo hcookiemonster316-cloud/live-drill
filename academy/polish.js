@@ -184,7 +184,7 @@ export function installPolish(H) {
   const keyOf = (a) => ((S.cfg.keys || {})[a] || (ACTIONS.find((x) => x[0] === a) || [])[2] || '').toLowerCase();
   function applyA11y() {
     const b = document.body; b.classList.remove('ts-l', 'ts-xl', 'ts-xxl', 'cm-deut', 'cm-prot', 'cm-trit', 'cm-hc', 'fontA');
-    if (S.cfg.tsize === 'large') b.classList.add('ts-l'); if (S.cfg.tsize === 'xl') b.classList.add('ts-xl'); if (S.cfg.tsize === 'xxl') b.classList.add('ts-xl', 'ts-xxl'); b.classList.toggle('solidBox', !!S.cfg.solidBox); /* dialogue plan item 54 */
+    if (S.cfg.tsize === 'large') b.classList.add('ts-l'); if (S.cfg.tsize === 'xl') b.classList.add('ts-xl'); if (S.cfg.tsize === 'xxl') b.classList.add('ts-xl', 'ts-xxl'); b.classList.toggle('solidBox', !!S.cfg.solidBox); /* dialogue plan item 54 */ b.classList.toggle('lineAir', !!S.cfg.lineAir); b.classList.toggle('wideFont', !!S.cfg.wideFont); b.classList.toggle('dimBack', !!S.cfg.dimBack); b.classList.toggle('nameBig', !!S.cfg.nameBig); b.classList.toggle('shapeTone', S.cfg.shapeTone !== false); b.classList.toggle('thumbOpts', !!S.cfg.thumb); /* reading comfort, size by part, shapes not only colors, thumb reach (dialogue plan items 189, 204, 205, 207) */
     if (S.cfg.cmode && S.cfg.cmode !== 'none') b.classList.add('cm-' + S.cfg.cmode);
     if (S.cfg.font === 'readable') { b.classList.add('fontA');  }
     // Reduced motion also stills the interface: pulses, slides and bouncing markers stop, and transitions are instant

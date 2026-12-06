@@ -33,7 +33,7 @@ export function installCitySound(H) {
     const o = a.createOscillator(), og = a.createGain(); o.type = 'square'; o.frequency.value = 1250; og.gain.setValueAtTime(.0001, t + len); og.gain.exponentialRampToValueAtTime(Math.max(.0001, v * .25), t + len + .005); og.gain.exponentialRampToValueAtTime(.0001, t + len + .05); o.connect(og); og.connect(bus); o.start(t + len); o.stop(t + len + .06); } // the squelch tail
   let lv = {};
   // about once a second: where you are decides what you hear
-  function update(dt) { const vol = S.sound ? (S.cfg.amb != null ? S.cfg.amb : .7) : 0; if (!L) { if (!vol || !build()) return; } if (a.state !== 'running') return;
+  function update(dt) { const vol = (S.sound ? (S.cfg.amb != null ? S.cfg.amb : .7) : 0) * (H.talking && H.talking() ? .45 : 1); /* the world quiets for talk (dialogue plan item 193); the siren layer is separate and stays */ if (!L) { if (!vol || !build()) return; } if (a.state !== 'running') return;
     const st = H.state(), t = a.currentTime, day = st.hour >= 6.5 && st.hour < 19.5, dawn = st.hour >= 5.3 && st.hour < 8.6, inn = st.inside;
     set(bus.gain, vol);
     lv = { traffic: inn ? .02 : (.035 + .11 * Math.min(1, st.cars / 7)) * (day ? 1 : .55), rain: st.rain ? (st.storm ? .2 : .1) * (inn ? .25 : st.inCar ? 1.6 : 1) : 0, /* rain on the car roof is louder and closer */ wind: inn ? 0 : st.storm ? .12 : .018 * (day ? 1 : .7),
