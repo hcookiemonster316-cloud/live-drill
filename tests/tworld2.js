@@ -8,7 +8,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
   await a.waitForTimeout(1200);
   const r = await a.evaluate(async () => { const pc = window.__pc, sh = pc.shape(), m = await import('/academy/world.js'); const themes = [0, 1, 2, 3, 4].map((d) => m.buildDistrict(d).D.theme); const river = m.buildDistrict(2).river;
-    pc.FMAP.open(); await new Promise((r) => setTimeout(r, 400)); const out = /county line/.test((document.querySelector('.fmCity') || {}).innerHTML || ''); pc.FMAP.close(); return Object.assign(sh, { themes, river, out }); });
+    pc.FMAP.open(); await new Promise((r) => setTimeout(r, 400)); const fc = document.querySelector('.fmCity'), out = !!fc && fc.querySelectorAll('g[stroke-dasharray="3 3"] path').length === 2; pc.FMAP.close(); return Object.assign(sh, { themes, river, out }); });
   console.log(JSON.stringify(r));
   if (new Set(r.lamps).size !== 5) errs.push('the districts don\'t each have their own light');
   if (new Set(r.themes).size !== 5) errs.push('the districts don\'t each have their own ground: ' + r.themes);

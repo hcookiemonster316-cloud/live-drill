@@ -118,6 +118,7 @@
    "tquotes"
   ],
   "data.js": [
+   "tcitymap",
    "tconvo",
    "tofftime",
    "tpromo",
@@ -222,6 +223,7 @@
    "trewrite"
   ],
   "fullmap.js": [
+   "tcitymap",
    "tcovered",
    "tworld",
    "tworld2",
