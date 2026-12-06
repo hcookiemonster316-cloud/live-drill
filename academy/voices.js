@@ -43,7 +43,7 @@ export const VOICES = {
   johnson: { p: ['That\'s right, baby!', 'Correct! I\'d give you a sticker if I had one.'], r: ['There you go. Everybody gets a second try at my crosswalk.'],
     a: ['Not one kid\'s been hurt at this crosswalk. Not one. I count them.', 'The bell rings at three, and then it\'s go time.', 'You be careful out there, you hear me?'] },
   miguel: { p: ['That\'s right. Well said.', 'Yes, exactly.'], r: ['There it is. Be patient with yourself too.'],
-    a: ['The side door\'s always open, for anybody. That includes you.', 'People remember who was gentle with them. Don\'t forget that.', 'Take care of yourself. This job asks a lot of you.'] },
+    a: ['The side door\'s always open, for anybody. That includes you.', 'People remember who was gentle with them. Years later, they do.', 'Take care of yourself. This job asks a lot of you.'] },
   sam: { p: ['Yep, that\'s right.', 'That\'s correct. Good call.'], r: ['Second look got it. That\'s why you do a walk-around.'],
     a: ['We have chili at Station 3 on Thursdays. Cops are welcome. Bring a side.', 'I\'m sure we\'ll see each other on a scene soon.', 'Go home and check your smoke detectors. Seriously, everybody forgets.'] },
   gus: { p: ['Heh. That\'s right, son.', 'Yep. You\'re a smart one.'], r: ['There it is. The fish don\'t bite on the first cast either.'],

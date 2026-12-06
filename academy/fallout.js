@@ -9,7 +9,7 @@
 export const FALLOUT = {
   "p2polite": [null, null, "Mr. Vane's office sent a thank-you card to HQ for your \"courtesy.\" Castillo pinned it to the board, upside down."],
   "p3copy": ["toby", "Ms. Odom keeps the original in a bread box now. Your certified copy is what the lawyers fight over.", null],
-  "p3news": ["toby", "Ms. Odom says you're the first person who asked why she went quiet. She's telling people that.", null],
+  "p3news": ["toby", "Ms. Odom says you asked why she went quiet. She's telling people that.", null],
   "p5choice": [null, null, "Tamsin Reyes testified. She asked the clerk to note that she chose to."],
   "p5threat": [null, null, "Tamsin Reyes testified anyway. Her lawyer asked who told her she'd face charges. Your name is in the transcript."],
   "vargasSecret": [null, null, "Sgt. Vargas told roll call your question about \"the secret.\" Now three cadets have asked him. He loves it."],

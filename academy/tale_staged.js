@@ -219,7 +219,7 @@ const MEET = [
     say: [['narr', 'Red light. Her wrecker rolls up beside your car. The window comes down.'],
       ['voss', 'Courthouse tomorrow? I\'ll be early. I\'m always first.']],
     ch: [{ t: '"I know."', set: 'vsKnow', reply: [['voss', 'Ha. Yeah. You do.']], note: 'Voss at {at}, at a light: "I\'m always first."', cas: ['Fine. Don\'t give her anything else.', 1] },
-      { t: 'Say nothing and wait for the light', set: 'vsQuiet', good: 1, reply: [['narr', 'You give her nothing. The light turns. She waits for you to go first.']], note: 'Voss at {at}, at a light. Did not engage.', cas: ['Good. She let you go first. Think about that.', 3] }],
+      { t: 'Say nothing and wait for the light', set: 'vsQuiet', good: 1, reply: [['narr', 'You give her nothing. The light turns. She waits for you to go first.']], note: 'Voss at {at}, at a light. Did not engage.', cas: ['Good. She let you go first. Ask yourself why.', 3] }],
     bye: [['narr', 'She turns toward the river. No signal.']] }];
 const LETTER = (f) => f.yardWarrant ? [['narr', 'Roll call. An envelope in your box. County Jail. Block letters.'],
   ['voss', 'Officer. They don\'t let us have scanners in here. I keep listening for one anyway.'],

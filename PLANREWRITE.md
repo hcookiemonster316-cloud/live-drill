@@ -160,7 +160,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoice
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -208,7 +208,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoice
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -220,7 +220,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the heads-up setting
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -232,7 +232,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the debrief tests
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -244,7 +244,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tnatural (fact seams)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -268,7 +268,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoice, the co-op tests
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -292,7 +292,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tcaptions, trewrite (box length)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -328,7 +328,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tnatural
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -400,7 +400,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tcoverage, t94
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -436,7 +436,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tnatural
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -448,7 +448,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoice
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -460,7 +460,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -484,7 +484,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -496,7 +496,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tcast
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -532,7 +532,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (lecture tail)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -544,7 +544,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tnatural
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -556,7 +556,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -568,7 +568,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -580,7 +580,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -604,7 +604,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -616,7 +616,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -628,7 +628,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -640,7 +640,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -652,7 +652,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -664,7 +664,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -676,7 +676,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -688,7 +688,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -700,7 +700,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -712,7 +712,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -736,7 +736,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -748,7 +748,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -760,7 +760,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -784,7 +784,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tvoiceregs, the lint (borrowed pet names)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -796,7 +796,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -808,7 +808,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -820,7 +820,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -832,7 +832,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -844,7 +844,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -856,7 +856,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -868,7 +868,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -880,7 +880,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -892,7 +892,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -904,7 +904,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -916,7 +916,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -928,7 +928,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -952,7 +952,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -976,7 +976,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: t94
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -988,7 +988,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -1000,7 +1000,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: the lint (@you, @opt, @think), tools/dlglint.mjs (option counts)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -1012,7 +1012,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tworld (fin)
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -1024,7 +1024,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: t58, tworld6
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log
@@ -1180,7 +1180,7 @@ Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ 
 - [~] 3 Tool: tools/rewrite-apply.js, trewrite
 - [~] 4 Layer 1: a 70-line read of Castillo, no fails beyond the batches; a full read is owed
 - [~] 5 Layer 2: a 40-line read, no fails; a full read is owed
-- [~] 6 Layer 3: 54 scene lines read; the option banks are owed
+- [~] 6 Layer 3: 54 scene lines read; the option banks (every format, 23,968 strings) linted for tics, lecture tails and stock praise, 32 rewritten; a full read is owed
 - [~] 7 Layer 4: a 40-line read, no fails; a full read is owed
 - [x] 8 Voice check: tvoice, tvoiceregs and tnatural pass after the batches
 - [x] 9 Visible: REWRITE.md §12 and the change log, rewrite/applied.log

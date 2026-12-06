@@ -16,7 +16,7 @@ export const DCAST = [
       again: ['{w} again, hon. You know the way.', 'Your {n} trip to {w}. I\'m starting to think they call just to see you.'],
       pair: ['{cs}, two calls holding, hon, and I\'ve only got you. Which one do you want? {other} can take the other.'] },
     sgt: { id: 'castillo', name: 'Sgt. Dana Castillo', short: 'Castillo', icon: '🎖️', role: 'Central sergeant, your training officer',
-      rollcall: ['Coffee\'s in the back. It\'s terrible. Drink it anyway, you\'ll need it.', 'Nobody does anything heroic today. We do it right. That\'s harder.', 'Write it down while it\'s fresh. Your memory is not as good as you think it is.', 'If you\'re not sure, slow down. Nobody ever got hurt slowing down.', 'Questions? Good. Ask them now, not on the radio.'] },
+      rollcall: ['Coffee\'s in the back. It\'s terrible. Drink it anyway, you\'ll need it.', 'Nobody does anything heroic today. We do it right. That\'s harder.', 'Write it down while it\'s fresh. Your memory is not as good as you think it is.', 'If you\'re not sure, slow down. Slowing down never hurt anybody.', 'Questions? Good. Ask them now, not on the radio.'] },
     ofc: [] },
   { // ---------- 1 Eastside ----------
     disp: { id: 'disp_drummond', name: 'Winnie Drummond', short: 'Drummond', icon: '🎧', role: 'Eastside dispatch',

@@ -42,7 +42,7 @@ MORE.pruitt = {
     ["Thank you. Sit down.", "Appreciate it, cadet.", "Hm. Thanks. That's decent of you.", "Well. Thank you."],
     ["Bench. Birds. Donut. Maybe two.", "My daughter calls at noon. Then the birds.", "Nothing. And that's fine.", "Same as always. That's the gift."]],
   today: [["Morning's for the birds. Literally.", "Up at five. Old habit. Can't shake it.", "Coffee and the paper. Then the birds.", "Mornings I walk the old beat. Slow."],
-    ["Afternoon I watch the street. Can't help it.", "Napping, if I'm honest.", "Doctor's appointments. All of them.", "I sit. I watch. That's the job now."],
+    ["Afternoon I watch the street. Can't help it.", "Napping, if I'm honest.", "Doctor's appointments. All of them.", "I sit. I watch. That's my whole shift now."],
     ["Dark soon. Going home.", "Evening I empty my pockets on the porch. Old habit.", "Night I listen to the scanner. Don't tell anybody.", "TV and a sandwich."]],
   story: ["I chased a guy through four backyards once and lost him to a poodle. Poodle got him. I took the credit.", "First arrest I ever made, I forgot my cuffs. Walked him in holding his elbow. He was polite about it."],
   wx: [["Rain. Get under the awning.", "Wet out. Birds hate it.", "Rain. You'll learn to love it. You won't.", "Under here. Now."],
@@ -143,7 +143,7 @@ MORE.kevin = {
     ["I'm not really supposed to talk to people I don't know. Policy. My policy.", "Sorry, I don't know you. Hi, though.", "Maybe once you've filed a ticket. Kidding. Sort of.", "I don't know you yet. No offense."]],
   bday: [["My birthday's {when}. Thirty-four. Don't tell Velvet, she'll get a cake.", "{when}'s my birthday. I'll be in the server room. Celebrating.", "Fun fact: {when}, my birthday. Okay. That's the fact.", "I turn thirty-four {when}. Like a ticket number."],
     ["It's my birthday! Nobody knows. Well, you know.", "Birthday today. Someone put a sticky note on my monitor. It says 'happy birthday.' I'm emotional.", "Thirty-four today. My mom called twice.", "Today's my birthday. I brought my own cake. Is that sad? It's a little sad."],
-    ["Oh! Thanks! Wow. Thank you.", "That's, thanks. That's nice.", "Aw. Okay. I'm going to the server room to have a feeling.", "Thank you! Nobody ever says it first."],
+    ["Oh! Thanks! Wow. Thank you.", "That's, thanks. That's nice.", "Aw. Okay. I'm going to the server room to have a feeling.", "Thank you! People hardly ever say it first."],
     ["Pizza. Game. Bed at two.", "My mom's taking me to dinner. She'll ask about girlfriends.", "Build a computer. For fun. For me.", "Watch a movie I've seen eleven times."]],
   today: [["Morning's password resets. All of them.", "Morning I'm updating things. Everyone hates updates.", "Coffee, then forty tickets.", "Mornings are triage."],
     ["Afternoon's meetings. I don't talk in them.", "Afternoon I'm fixing the dispatch console.", "Afternoon I hide in the server room.", "Afternoon's printer time. The printer and me."],
@@ -646,7 +646,7 @@ MORE.hal = {
     ["Fog later.", "Cold one. Fog by morning.", "Cold. River smokes.", "Brr. Water's warmer than air."],
     ["Late. River's black.", "Night. Stay off it.", "Late. Gate's locked.", "Night. I'm listening."]],
   ask: [["You swim in current?", [["\"Pool only.\"", "Different animal."], ["\"Yes.\"", "Good."]]],
-    ["Know what a rip current looks like?", [["\"Kind of.\"", "Calm water between waves. Remember it."], ["\"No.\"", "Calm water between waves. Remember that."]]],
+    ["Know what a rip current looks like?", [["\"Kind of.\"", "Calm water between waves. Remember it."], ["\"No.\"", "Calm water between waves. You wait for it."]]],
     ["You respect the water?", [["\"Yes.\"", "Good."], ["\"I try.\"", "Try harder."]]],
     ["Ever been on a boat at night?", [["\"No.\"", "Don't. Not without me."], ["\"Once.\"", "Then you know what it'll do to you."]]],
     ["You wear a life jacket on the boat unit?", [["\"Always.\"", "Good."], ["\"Not on the unit.\"", "Then don't get on it."]]]]
@@ -940,7 +940,7 @@ MORE.toby = {
     ["Get mail?", [["\"Bills.\"", "Sorry."], ["\"Not much.\"", "I'll write you."]]],
     ["You walk or drive?", [["\"Drive.\"", "Walk once."], ["\"Both.\"", "Good."]]],
     ["Dogs like you?", [["\"Mostly.\"", "Biscuits help."], ["\"No.\"", "Biscuits."]]],
-    ["You knock on doors you don't have to?", [["\"Sometimes.\"", "That's the job."], ["\"Not yet.\"", "You will."]]]]
+    ["You knock on doors you don't have to?", [["\"Sometimes.\"", "Good. Somebody behind one of them is waiting."], ["\"Not yet.\"", "You will."]]]]
 };
 
 MORE.gerald = {

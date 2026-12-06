@@ -1,0 +1,7 @@
+[
+{"f":"convo.js","old":"'It\\'s not so bad. Fewer cars.', 'That\\'s the job.'],","new":"'It\\'s not so bad. Fewer cars.', 'Coffee helps. Mostly.'],","why":"tic"},
+{"f":"talkmore.js","old":"[[\"\\\"Sometimes.\\\"\", \"That's the job.\"]","new":"[[\"\\\"Sometimes.\\\"\", \"Good. Somebody behind one of them is waiting.\"]","why":"tic"},
+{"f":"fallout.js","old":"Ms. Odom says you're the first person who asked why she went quiet. She's telling people that.","new":"Ms. Odom says you asked why she went quiet. She's telling people that.","why":"fan-club praise"},
+{"f":"game.js","old":"I'm fine. Thanks for asking. Nobody asks.","new":"I'm fine. Thanks for asking. People don't, much.","why":"tic"},
+{"f":"calltone.js","old":"Nice job. You'd make a good officer.","new":"You kept me calm. You'd make a good officer.","why":"stock praise"}
+]

@@ -63,7 +63,7 @@ const ENDYOU = {
 const ENDBACK = {
   walsh: { likes: ['straight', 'funny'],
     warm: ['Don\'t get mushy on me. Watch the road.', 'Ha. Okay. You\'re all right, kid.', 'Appreciate it. My wife\'s heard it forty times.', 'Hm. Thanks. Signal your turn.', 'You\'re a good audience. Rare.'],
-    curious: ['After? I bought the sergeant a coffee every Friday for a year.', 'Sometimes. Mostly when I\'m parked.', 'Same way. Faster.', 'Then nothing. That\'s the job. Most of it\'s then nothing.', 'Made me slow down. Not driving. Everything else.'],
+    curious: ['After? I bought the sergeant a coffee every Friday for a year.', 'Sometimes. Mostly when I\'m parked.', 'Same way. Faster.', 'Then nothing. Most of this work is then nothing.', 'Made me slow down. Not driving. Everything else.'],
     funny: ['Ha! Use my good side.', 'Tell \'em I was taller.', 'Ha. I\'ve got forty more like it.', 'Ha. Don\'t tell Sloane.', 'Kid, I was doing stand-up before you were born. In the back of a squad car.'],
     straight: ['Good. That\'s why I told it.', 'Yep.', 'That\'s the whole point.', 'Good. Write it on your hand.', 'Right.'] },
   park: { likes: ['warm', 'funny'],

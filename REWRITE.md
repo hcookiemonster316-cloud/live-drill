@@ -150,7 +150,7 @@ names the rule's home and what checks it.
 | --- | --- | --- | --- | --- |
 | 1, the main cast | 2,344 | 0 | 10.24 (10.3) | Castillo's thirteen "Pass the District Final Call" lines, Velvet's "proud of you", three lecture tails, one lecture line |
 | 2, chapters and side cases | 2,171 | 0 | 16.79 (16.9) | Okafor's clock note trimmed to budget, two lecture tails |
-| 3, calls, decisions and talks | 54 in scene format (more as option banks) | 0 | 16.11 (16.2) | two lines heard elsewhere word for word |
+| 3, calls, decisions and talks | 54 in scene format, plus the option banks | 0 (15 kept in all formats, see below) | 16.11 (16.2) | two lines heard elsewhere word for word; 32 tics across the banks ("That's the job.", "Nobody ever...", "Remember that.") |
 | 4, the long tail | 1,609 | 0 | 18.13 (18.2) | Sam's bare "Now I'm scared.", one banned phrase |
 
 `node tests/trewrite.js` holds every layer at zero findings and at or under its baseline box length. A layer's
@@ -164,4 +164,10 @@ baseline only goes down.
   stock praise, lecture tails, tnatural's banned phrases; pet names checked only for the main cast and only when said to
   someone). Batches 01 to 06: 27 lines in 10 files. Lint across all four layers: 35 findings, then 63 with the new
   rules, now 0. Average box length unchanged (14.27 words). tvoice, tvoiceregs and tnatural pass.
+- 2026-12-06: batches 07 and 08: the lint run over every string in every format (23,968, outside help screens and quiz
+  data). "That's the job" was in 14 lines in 9 files and "Nobody ever / Nobody asks" in about 20; 32 lines rewritten in
+  17 files, each to something the speaker would say instead. 15 are kept as natural speech (a caller's "Nobody ever
+  finds anything. Why do I even call?", Hattie's "nobody ever came to claim", the narration in lives.js and
+  rarefinds.js); trewrite holds that at a ceiling of 15. The duplicate scan of the banks found 66 strings said twice;
+  most are by design (radio codes, the decision bank's question stems, the reply banks' shared reactions) and stay.
 

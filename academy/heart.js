@@ -236,7 +236,7 @@ export const HEART = {
     'I caught that forged deed because the woman who supposedly signed it had died the year before. I knew because I\'d notarized her will. You remember the people who sit in that chair.',
     'One of the widows from that fraud ring got her house back, and she came in and asked me to notarize a thank-you card. It wasn\'t a legal document or anything, just a card. I stamped it anyway. Best thing I\'ve ever put my seal on.'],
   ada: ['Records Annex. If it happened in this county, it\'s in a box down here somewhere. Maybe even the right box.',
-    'You search like a detective. Bottom shelves first. Nobody ever checks the bottom shelves.',
+    'You search like a detective. Bottom shelves first. Most people skip the bottom shelves.',
     'I found the city\'s founding charter while I was looking for a parking ticket. That\'s how archives work. You never find what you\'re looking for, but you find what\'s been waiting for you.',
     'I keep a box for people nobody ever came to claim. Unclaimed estates, old photos, letters. I index them anyway. Their name, their dates, and one line about who they were if I can figure it out. Somebody should be able to find them someday. Even if nobody ever does.'],
   booker: ['Take your hat off near the wall, please.',

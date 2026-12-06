@@ -1,0 +1,164 @@
+[
+ {
+  "f": "cadet.js",
+  "old": "That's the job I signed up for. It shows up sometimes.",
+  "new": "That's what I signed up for. It shows up sometimes.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "calltone.js",
+  "old": "Nobody ever sees anything but me.",
+  "new": "I'm the only one on this street who ever sees anything.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "cartalk.js",
+  "old": "Then nothing. That's the job. Most of it's then nothing.",
+  "new": "Then nothing. Most of this work is then nothing.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "closings.js",
+  "old": "Game day doesn't forgive slow. Remember that.",
+  "new": "Game day doesn't forgive slow.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "closings.js",
+  "old": "If something happens to that family, I've got the footage. Remember that.",
+  "new": "If something happens to that family, I've got the footage, and so will you.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "closings.js",
+  "old": "Guests come and go. That's the job.",
+  "new": "Guests come and go. Mostly they go.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "closings.js",
+  "old": "It's documented. That's the job.",
+  "new": "It's documented. Now it exists.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "closings.js",
+  "old": "That's the job. The truth, all of it, every time.",
+  "new": "The truth. All of it, every time.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "closings.js",
+  "old": "You found out what he actually needed. That's the job.",
+  "new": "You found out what he actually needed. Most people never ask.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "closings.js",
+  "old": "because nobody ever listened. You pushed her.",
+  "new": "because no one had listened. You pushed her.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "convo.js",
+  "old": "That's the job. Knowing who's supposed to be where.",
+  "new": "Knowing who's supposed to be where. That's most of it.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "convo.js",
+  "old": "That's the job. Careful every time, or someone gets hurt one time.",
+  "new": "Careful every time, or someone gets hurt one time.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "convo.js",
+  "old": "Nobody ever noticed her either. I noticed.",
+  "new": "No one noticed her either. I noticed.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "convo.js",
+  "old": "That's the job. You can't rush a hive.",
+  "new": "That's beekeeping. You can't rush a hive.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "dilemmas.js",
+  "old": "You did it by the book and you checked the house. That's the job.",
+  "new": "You did it by the book and you checked the house. Both halves.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "districts.js",
+  "old": "Nobody ever got hurt slowing down.",
+  "new": "Slowing down never hurt anybody.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "game.js",
+  "old": "Somebody on your beat asked for you by name. That's the job.",
+  "new": "Somebody on your beat asked for you by name. Go see what they need.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "game.js",
+  "old": "Huh. Nobody ever comes back to say that.",
+  "new": "Huh. People don't usually come back to say that.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "heart.js",
+  "old": "Bottom shelves first. Nobody ever checks the bottom shelves.",
+  "new": "Bottom shelves first. Most people skip the bottom shelves.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "talkmore.js",
+  "old": "I sit. I watch. That's the job now.",
+  "new": "I sit. I watch. That's my whole shift now.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "talkmore.js",
+  "old": "Thank you! Nobody ever says it first.",
+  "new": "Thank you! People hardly ever say it first.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "talkmore.js",
+  "old": "Calm water between waves. Remember that.",
+  "new": "Calm water between waves. You wait for it.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "talkreply.js",
+  "old": "That's the job, cadet.",
+  "new": "Comes with the uniform, cadet.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "talkvoice.js",
+  "old": "Just carrying some things for other people. That's the job.",
+  "new": "Just carrying some things for other people. Somebody has to.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "tale_staged.js",
+  "old": "Good. She let you go first. Think about that.",
+  "new": "Good. She let you go first. Ask yourself why.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "units.js",
+  "old": "Every unit in this building still answers the radio. Remember that.",
+  "new": "Every unit in this building still answers the radio. Even mine.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ },
+ {
+  "f": "voices.js",
+  "old": "People remember who was gentle with them. Don't forget that.",
+  "new": "People remember who was gentle with them. Years later, they do.",
+  "why": "tic: That's the job / Nobody ever / lecture tail, all formats"
+ }
+]

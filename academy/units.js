@@ -214,7 +214,7 @@ export function installUnits(H) {
     const lines = [['narr', (moved ? 'After the envelope, ' : 'At the next roll call, ') + 'Castillo calls your name and the room goes quiet. ' + lead + ' walks up with a ' + U.name + ' patch in hand and pins it on your sleeve.'],
       [R.lead, FIRSTDAY[u]]];
     if (pt) lines.push([pt.id, H.pick('patchPt_' + pt.k, PARTNER_PATCH[pt.k] || PARTNER_PATCH.walsh)]);
-    lines.push(['castillo', H.pick('patchC', ['Patrol taught you to see the street. Don\'t stop seeing it now.', 'You earned that the slow way. That\'s the only way that lasts.', 'Every unit in this building still answers the radio. Remember that.'])]);
+    lines.push(['castillo', H.pick('patchC', ['Patrol taught you to see the street. Don\'t stop seeing it now.', 'You earned that the slow way. That\'s the only way that lasts.', 'Every unit in this building still answers the radio. Even mine.'])]);
     H.dialogue(lines, () => card(U, moved), { noLeave: true, kicker: 'ROLL CALL · ' + U.name.toUpperCase() });
   }
   function card(U, moved) {

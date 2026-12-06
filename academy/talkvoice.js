@@ -297,7 +297,7 @@ A.johnson = {
 };
 A.miguel = {
   joke: ["(laughs) That's good. I'll steal it for Sunday.", "Ah. The Lord loves you. The Lord also has a better sense of humor."],
-  deflect: "I'm well, my friend. Just carrying some things for other people. That's the job.",
+  deflect: "I'm well, my friend. Just carrying some things for other people. Somebody has to.",
   help: "Can I ask you something? A parishioner asked me, and I'd rather send them the truth than my best guess.",
   tip: ["Someone's been sleeping in the alcove by {place}. I don't want him moved. I want him helped. But I thought you should know before somebody else calls.", "Something feels heavy over there today. I don't know how else to say it.", "I don't know you yet, my friend. Stop in for coffee. The door's open."],
   bday: ["My birthday's {when}. The ladies of the church will make far too much food. I'll pretend I don't know.", "Today's my birthday. The ladies made four casseroles. It's eleven in the morning.", "Thank you. I'll put you in my prayers. You can't stop me.", "Eat too much at the church. Then a nap I'll call prayer."],

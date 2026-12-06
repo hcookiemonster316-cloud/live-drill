@@ -49,7 +49,7 @@ export const FIRST = {
     fit: { warm: 1, curious: 0, funny: 0, straight: 0 },
     warm: ['You did really good calling. I\'m here now.', 'Hey. You\'re brave. Is your mom on her way?', 'You\'re not in trouble. You did the right thing.', 'Hi. I\'m a police officer. You can talk to me.', 'Good job calling. Let\'s make sure you\'re safe.'],
     curious: ['Can you tell me what happened?', 'Who\'s home with you right now?', 'What did you hear?', 'Where were you when it happened?', 'Is there a grown-up I can call?'],
-    funny: ['Nice job. You\'d make a good officer.', 'That was a smart call. Want a sticker? I\'ll find one.', 'You\'re handling this better than most grown-ups.', 'High five for calling. Gentle one.', 'You\'re the boss of this house tonight, huh?'],
+    funny: ['You kept me calm. You\'d make a good officer.', 'That was a smart call. Want a sticker? I\'ll find one.', 'You\'re handling this better than most grown-ups.', 'High five for calling. Gentle one.', 'You\'re the boss of this house tonight, huh?'],
     straight: ['Are you hurt?', 'Is anybody else inside?', 'Where\'s your mom or dad?', 'Is the door locked right now?', 'Are you safe right now?'],
     re: { warm: ['Okay. Mom\'s at work. She said call you.', 'I was really scared.', 'Okay. Thank you.', 'Am I really not in trouble?', 'Okay. Can you stay a minute?'],
       curious: ['I heard something. Then it was quiet.', 'Just me and my little brother.', 'A bang. Then it got quiet.', 'In my room. I hid.', 'My mom\'s phone number is on the fridge.'],
@@ -72,7 +72,7 @@ export const FIRST = {
     funny: ['You and me, we\'ve got to stop meeting like this.', 'At this point I should get your coffee order.', 'You\'re my most loyal customer.', 'Back again? I\'m starting to think you like me.', 'Frequent caller card, one more punch.'],
     straight: ['Okay. What\'s the problem tonight?', 'Go ahead. I\'m listening.', 'What happened, start to finish?', 'Tell me exactly what you saw.', 'What do you need from me?'],
     re: { warm: ['Oh, thank you. I know I call a lot.', 'You\'re kind. Okay. So.', 'Thank you. I always feel bad.', 'Okay. You\'re nice. So listen.', 'That\'s sweet. Okay.'],
-      curious: ['Different! This time it\'s real.', 'It\'s new. Totally new.', 'Ten minutes ago. I timed it.', 'This time there were two of them.', 'Nobody ever sees anything but me.'],
+      curious: ['Different! This time it\'s real.', 'It\'s new. Totally new.', 'Ten minutes ago. I timed it.', 'This time there were two of them.', 'I\'m the only one on this street who ever sees anything.'],
       funny: ['(laughs) I know, I know.', 'Ha! Black, two sugars.', 'Ha. You\'re my favorite one.', '(laughs) Okay, okay.', 'Ha! I\'ll earn the free one.'],
       straight: ['Right. Okay. So.', 'Okay. Here.', 'Fine. Listen.', 'Okay. Sorry.', 'Right.'] } },
   pro: {

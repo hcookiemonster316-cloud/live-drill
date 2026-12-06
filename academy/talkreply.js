@@ -65,7 +65,7 @@ REACT.delgado = { warm: ['Aw, look at you. Come here, take a soda.', 'You\'re a 
   straight: ['Okay, okay. All business. I respect that.', 'Sure, sure. Go do your cop thing.', 'Right. You\'re working. I get it.', 'Okay, officer. Serious face. Got it.', 'Fine. But you\'re still eating.'] };
 REACT.pruitt = { warm: ['Hm. Don\'t get soft on me, cadet.', 'Appreciate it. Don\'t make a habit of it.', 'Mm. Thanks.', 'You\'re a decent one.', 'Hm. Gerald likes you. The gray pigeon.'],
   funny: ['Heh. Smart mouth. Good.', 'Hm. Keep your day job.', 'My old squad had a guy like you. Funny. Dead now. Not from jokes.', 'Heh.', 'Watch the hands, not the jokes.'],
-  straight: ['Good. That\'s how you answer.', 'Right.', 'Good. Short and true.', 'That\'s the job, cadet.', 'Good. Now go.'] };
+  straight: ['Good. That\'s how you answer.', 'Right.', 'Good. Short and true.', 'Comes with the uniform, cadet.', 'Good. Now go.'] };
 REACT.dot = { warm: ['Aw, hon. Come here.', 'You\'re sweet. Pie\'s on me.', 'Hon, you\'ll make me ruin my mascara.', 'That\'s the nicest thing anybody\'s said tonight.', 'Sit down before I hug you.'],
   funny: ['Ha! Hon, you\'re trouble.', '(laughs) You\'re wasted on police work.', 'Stop, I\'ll spill the pot.', 'Ha! Telling the cook that one.', 'Mm-hm. Cute. Sit.'],
   straight: ['Okay, hon. Business.', 'Mm-hm. Copy that, officer.', 'All right. Pot\'ll be here.', 'You sound like the sergeant.', 'Okay, sugar. Go.'] };
