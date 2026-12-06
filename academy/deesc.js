@@ -6,7 +6,7 @@
 const ACT = {
   space: 'Step back and give them some room', approach: 'Move in closer so you can talk quietly', calm: 'Slow down and lower your voice', firm: 'Set one clear, calm boundary',
   name: 'Introduce yourself and ask their name', open: 'Ask what happened, in their own words', reflect: 'Name the feeling you are hearing', options: 'Offer two choices they can live with',
-  explain: 'Explain exactly what happens next', confirm: 'Ask if anything would get them to cooperate', chance: 'Give them one more chance before you act', letgo: 'Let the insult go and stay on the problem', repair: 'Own the last thing you said and start over', silence: 'Say nothing for a moment and just listen', calmdown: 'Tell them they need to calm down', command: 'Order them to lower their voice now', joke: 'Try a little humor to ease things up',
+  echo: 'Say back what you heard', face: 'Give them a way out in front of everyone', explain: 'Explain exactly what happens next', confirm: 'Ask if anything would get them to cooperate', chance: 'Give them one more chance before you act', letgo: 'Let the insult go and stay on the problem', repair: 'Own the last thing you said and start over', silence: 'Say nothing for a moment and just listen', calmdown: 'Tell them they need to calm down', command: 'Order them to lower their voice now', joke: 'Try a little humor to ease things up',
   // crisis talk (natural-speech recs 66-71): only offered where the encounter lists them in acts
   check: 'Check that they are safe first', ask: 'Ask directly about suicide', audit: 'Name what they probably think of you', believe: 'Say you don\'t hear it, and stay',
   reassure: 'Promise you mean them no harm', relate: 'Tell them you know how they feel', notreal: 'Tell them it isn\'t real'
@@ -25,6 +25,8 @@ const SAYS = {
   reflect: ['"You sound worn out. What happened tonight?"', '"That sounds scary. What happened next?"'],
   options: ['"You can sit in the car or on the curb. Your call."', '"We can talk here, or over by the steps. You pick."'],
   explain: ['"Here\'s what happens next. No surprises."', '"I\'m going to tell you every step before I do it."'],
+  echo: ['"So what I\'m hearing is, nobody\'s listened to you all day. Did I get that right?"', '"Let me make sure I have it. You called twice and nobody came. Is that it?"'],
+  face: ['"Let\'s step over here, just us. Nobody needs to watch this."', '(You lower your voice.) "Walk with me a second. Away from the crowd."'],
   letgo: ['"Okay. That\'s fair, you\'re angry. Let\'s fix the thing you called about."', '(You let it go.) "I hear you. Now tell me what you need."'],
   chance: ['"I\'m giving you one more chance here. Take it. Please."', '"I don\'t want to do this the hard way. One more chance. Your call."'],
   repair: ['"I\'m sorry. That came out wrong. Let me start over."', '"That was on me. Let me try that again."'],
@@ -54,6 +56,8 @@ const NOTE = {
   reflect: ['"You sound scared." Four words, and the temperature dropped.', 'Naming feelings at the boiling point can sound like a script. Bring it down first.'],
   options: ['Two real choices gave them back a little control. Watch them take it.', 'Choices at that heat felt like a trap. Lower it first, then offer.'],
   explain: ['No surprises. People calm down when they can see what\'s coming.', 'The explanation was fine. It just wasn\'t what they needed.'],
+  echo: ['You said it back, and they got to correct you. That\'s what being heard feels like.', 'Saying it back before you understood it made it sound like a script.'],
+  face: ['With nobody watching, they didn\'t have to win anymore.', 'A way out only helps someone who\'s worried about who\'s watching.'],
   letgo: ['You didn\'t take the bait. You answered what they meant, not what they said.', 'Letting it go only works once they\'ve said something worth letting go.'],
   chance: ['One more chance, said calmly, after you\'d set the line. People take the exit when you hold the door open.', 'A last chance before you\'d even explained anything isn\'t a chance. It\'s a threat with manners.'],
   repair: ['You owned it. That\'s the fastest way back from a bad line.', 'Apologizing for something you hadn\'t done yet just confused them.'],
@@ -141,7 +145,7 @@ export function installDeesc(H) { S0 = H.S;
     const T = st.T, p = st.p, used = st.used[a] || 0, dim = a === 'key' ? 1 : used ? .4 : 1; let d = 0;
     if (a === 'space') d = T > 60 ? -10 : -4; else if (a === 'approach') d = T > 55 ? 10 : -3; else if (a === 'calm') d = -6; else if (a === 'firm') d = T > 75 ? 5 : p.need === 'control' ? 3 : -7;
     else if (a === 'name') d = used ? 1 : -8; else if (a === 'open') d = T > 88 ? -4 : p.need === 'heard' ? -13 : -8; else if (a === 'reflect') d = T > 90 ? -3 : p.need === 'heard' || p.need === 'respect' ? -14 : -9;
-    else if (a === 'options') d = p.need === 'control' ? -14 : T > 80 ? 3 : -6; else if (a === 'explain') d = p.need === 'safety' ? -12 : -5; else if (a === 'letgo') d = st.insulted ? -11 : 1; else if (a === 'chance') d = (st.used.firm || st.used.explain) && T < 80 ? -12 : 3; else if (a === 'repair') d = st.spike ? -Math.max(6, Math.round(st.spike * .6)) : 2; else if (a === 'confirm') d = st.used.explain && st.used.options ? -10 : st.used.explain ? -5 : 2; else if (a === 'silence') d = p.need === 'time' ? -10 : T > 70 ? 4 : -4;
+    else if (a === 'options') d = p.need === 'control' ? -14 : T > 80 ? 3 : -6; else if (a === 'explain') d = p.need === 'safety' ? -12 : -5; else if (a === 'letgo') d = st.insulted ? -11 : 1; else if (a === 'echo') d = st.turn < 1 ? 1 : p.need === 'heard' ? -13 : T > 88 ? 2 : -7; else if (a === 'face') d = p.need === 'respect' || p.need === 'control' ? -13 : T > 85 ? -2 : -5; /* say it back, save face (dialogue plan items 116, 131) */ else if (a === 'chance') d = (st.used.firm || st.used.explain) && T < 80 ? -12 : 3; else if (a === 'repair') d = st.spike ? -Math.max(6, Math.round(st.spike * .6)) : 2; else if (a === 'confirm') d = st.used.explain && st.used.options ? -10 : st.used.explain ? -5 : 2; else if (a === 'silence') d = p.need === 'time' ? -10 : T > 70 ? 4 : -4;
     else if (a === 'calmdown') d = 12; else if (a === 'command') d = T > 60 ? 10 : 4; else if (a === 'joke') d = T < 35 ? -8 : 10; else if (a === 'key') d = -22;
     else if (a === 'check') d = p.victim && st.turn <= 1 ? -12 : -3; else if (a === 'ask') d = p.crisis ? (st.hinted ? -16 : -4) : 2; else if (a === 'audit') d = T > 90 ? 4 : p.need === 'respect' || p.need === 'control' || p.crisis ? -12 : -5;
     else if (a === 'believe') d = p.hears ? (T > 92 ? -4 : -14) : -3; else if (a === 'reassure') d = p.crisis || p.hears ? 9 : 3; else if (a === 'relate') d = 8; else if (a === 'notreal') d = 12;
@@ -215,7 +219,7 @@ export function installDeesc(H) { S0 = H.S;
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   // procedural justice (dialogue plan item 12): the four things people judge a police contact by. Each move you make
   // counts for or against one; the end screen shows a pip row for each and the career keeps a running average
-  const PJ_UP = { voice: ['open', 'reflect', 'silence', 'believe', 'audit', 'key'], neutral: ['explain', 'options', 'confirm', 'firm'], respect: ['name', 'calm', 'space', 'check', 'repair', 'letgo'], motive: ['check', 'explain', 'ask', 'key', 'chance'] };
+  const PJ_UP = { voice: ['open', 'echo', 'reflect', 'silence', 'believe', 'audit', 'key'], neutral: ['explain', 'options', 'confirm', 'firm'], respect: ['name', 'face', 'calm', 'space', 'check', 'repair', 'letgo'], motive: ['check', 'explain', 'ask', 'key', 'chance'] };
   const PJ_DN = { voice: ['calmdown', 'notreal', 'wait'], neutral: ['command'], respect: ['calmdown', 'command', 'joke'], motive: ['relate', 'notreal', 'reassure'] };
   function pillars(st) { const o = {}; Object.keys(PJ_UP).forEach((k) => { let v = 1; st.log.forEach((l) => { if (!l.a) return; if (PJ_UP[k].includes(l.a) && !(l.a === 'joke' && l.d > 0)) v += l.d <= 0 ? 1 : .5; if (PJ_DN[k].includes(l.a) || (k === 'respect' && l.a === 'approach' && l.d > 0)) v -= 1.5; }); o[k] = Math.max(0, Math.min(3, Math.round(v))); }); return o; }
   const PJ_NAME = { voice: 'Voice', neutral: 'Neutral', respect: 'Respect', motive: 'Good motives' };

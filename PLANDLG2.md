@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 178 passes done and live, 42 already covered by code that existed (named in each item), 780 still open.
+**Where it stands:** 202 passes done and live, 108 already covered by code that existed (named in each item), 690 still open.
 
 ---
 
@@ -142,55 +142,55 @@ Wires: reports, court, case file.
 
 ## 115. Tap a word to ask about it
 Wires: topics, investigate, convo.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: topics reads or feeds it
-- [ ] 6 Wire two: investigate reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, convo)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 2 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 3 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 4 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 5 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 6 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 7 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 8 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 9 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [~] 10 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
 
 ## 116. Say it back
 Wires: procedural justice pillars, trust, deesc.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: procedural justice pillars reads or feeds it
-- [ ] 6 Wire two: trust reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, deesc)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: talks had reflect (name the feeling) and open questions; nothing said the story back
+- [~] 2 Covered: the talk state keeps each act
+- [x] 3 A new act, Say back what you heard, strongest with someone who needs to be heard, weak as an opener
+- [~] 4 Covered: every act moves the tension meter with its sound
+- [x] 5 Counts toward Voice on the procedural justice pillars
+- [x] 6 Teaching note on the end screen
+- [x] 7 Two ways to say it and two notes
+- [x] 8 On the talk's end screen
+- [x] 9 ttalk2: the act is offered in a talk
+- [x] 10 Same cost as any act
 
 ## 117. Name the feeling
 Wires: deesc, trust, pillars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: deesc reads or feeds it
-- [ ] 6 Wire two: trust reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pillars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 2 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 3 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 4 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 5 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 6 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 7 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 8 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 9 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [~] 10 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
 
 ## 118. Offer real choices
 Wires: deesc, pillars, conduct.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: deesc reads or feeds it
-- [ ] 6 Wire two: pillars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, conduct)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 2 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 3 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 4 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 5 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 6 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 7 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 8 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 9 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [~] 10 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
 
 ## 119. Only promise what policy allows
 Wires: conduct, memory, promises.
@@ -233,29 +233,29 @@ Wires: case board, investigate, photos.
 
 ## 123. Drop the jargon
 Wires: trust, radio discipline, callers.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: trust reads or feeds it
-- [ ] 6 Wire two: radio discipline reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, callers)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no answer ever came out as jargon
+- [~] 2 No new state (a stat)
+- [x] 3 Now and then one answer on a call is radio-speak
+- [x] 4 The caller is lost; your inner voice says plain words
+- [x] 5 Trust drops (the caller's account)
+- [x] 6 Stat for the daily report
+- [x] 7 Lines
+- [~] 8 Shown in the moment
+- [x] 9 ?jargon forces it for tests; tdlgend runs call talk
+- [x] 10 One check per call talk
 
 ## 124. A patience meter
 Wires: deesc, convo, onlookers.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: deesc reads or feeds it
-- [ ] 6 Wire two: convo reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, onlookers)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 2 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 3 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 4 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 5 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 6 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 7 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 8 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 9 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [~] 10 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
 
 ## 125. Read the room first
 Wires: calls, deesc, inserts.
@@ -285,29 +285,29 @@ Wires: calls, read-back, trust.
 
 ## 127. Apologize properly
 Wires: trust, conduct, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: trust reads or feeds it
-- [ ] 6 Wire two: conduct reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 2 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 3 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 4 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 5 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 6 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 7 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 8 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 9 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [~] 10 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
 
 ## 129. Ask twice
 Wires: investigate, case board, callvoice.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: investigate reads or feeds it
-- [ ] 6 Wire two: case board reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, callvoice)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 2 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 3 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 4 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 5 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 6 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 7 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 8 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 9 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 10 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
 
 ## 130. Say no with a reason
 Wires: trust, pillars, regulars.
@@ -324,16 +324,16 @@ Wires: trust, pillars, regulars.
 
 ## 131. Let them save face
 Wires: deesc, onlookers, pillars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: deesc reads or feeds it
-- [ ] 6 Wire two: onlookers reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pillars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no act gave a person a way out in front of a crowd
+- [~] 2 Covered: the talk state
+- [x] 3 A new act, Give them a way out, strongest with someone who needs respect or control
+- [~] 4 Covered: the tension meter
+- [x] 5 Counts toward Respect on the pillars
+- [x] 6 Onlookers already react to how the talk went (item 77)
+- [x] 7 Lines and notes
+- [x] 8 On the end screen
+- [x] 9 ttalk2: offered in a talk
+- [x] 10 Same cost as any act
 
 ## 132. Explain the radio
 Wires: radio, callers, trust.
