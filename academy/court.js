@@ -52,6 +52,7 @@ export function installCourt(H) {
     else if (p.mir === 1) MIR.push([ada, 'Officer, did you ask the defendant any questions in the car?'], ['narr', '"No. He talked on his own. I wrote down what he said, word for word." The statement comes in.']);
     else if (p.mir === 2) MIR.push([ada, 'And before any questions, officer?'], ['narr', '"I read him his rights. He asked for a lawyer, so I stopped." The defense has nothing to suppress.']);
     if (MIR.length) lines.splice(1, 0, ...MIR);
+    { const rp = (S.evid || []).filter((e) => e.k === 'Replay' && e.at === p.where).pop(); if (rp && p.how !== 'arrest') lines.splice(1, 0, [ada, 'The State plays the dash camera replay for the jury.'], ['narr', rp.text]); } /* replays are the body camera in court (PLANSYS 78) */
     const wit = H.friendAt ? H.friendAt(p.did) : null; if (wit) lines.splice(1, 0, ['narr', wit + ' is in the second row. They saw it happen from their window, and they tell the jury what they saw. It matches your report.']); /* a friend on the block testifies (PLANSYS 59) */
     const certN = Object.keys(S.certs || {}).length; if (p.how !== 'arrest' && certN) lines.splice(1, 0, [ada, 'For the record, the officer holds ' + (certN === 1 ? 'a department driving certification' : certN + ' department driving certifications') + ', earned on the course with gold medals.']); /* course medals in court (PLANSYS 24) */ /* right after the opening, before the questions */
     H.dialogue(lines, (res) => {

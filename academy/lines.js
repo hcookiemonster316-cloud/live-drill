@@ -27,6 +27,13 @@ export const LINES = [
   { who: 'ped', when: { last: 'bad' }, say: ['Rough one on {where}, huh?', 'Heard it got loud on {where}.', 'That call on {where} went sideways.', 'Everybody okay after {where}?'] },
   { who: 'ped', when: { last: 'good', trust: 'hi' }, say: ['You keep helping like you did on {where}, this block\'s going to adopt you.', 'My neighbor on {where} said you actually listened. Thank you.'] },
   { who: 'ped', when: { last: 'bad', trust: 'lo' }, say: ['After {where}? Keep walking.', 'Yeah, we heard about {where}.'] },
+  // special shifts touch everyone (PLANSYS 81): the street and your partner talk about tonight
+  { who: 'ped', when: { special: 'hurricane' }, tier: 2, cool: 30, say: ['Is the shelter still open? My neighbor won\'t leave.', 'They boarded up the bakery. First time in twenty years.'] },
+  { who: 'ped', when: { special: 'festival' }, tier: 2, cool: 30, say: ['Have you tried the conch fritters? Go, I\'ll watch your car.', 'My kid lost a shoe somewhere on the parade route. Just one.'] },
+  { who: 'ped', when: { special: 'blackout' }, tier: 2, cool: 30, say: ['Whole block\'s dark. Kind of nice, honestly, you can see stars.', 'Do you know when the power\'s coming back? My freezer has opinions.'] },
+  { who: 'ped', when: { special: 'parade' }, tier: 2, cool: 30, say: ['Best spot is by the bank steps. Don\'t tell anyone.', 'My cousin\'s on the float with the giant pelican. Wave if you see him.'] },
+  { who: 'partner', when: { special: ['hurricane', 'blackout'] }, tier: 2, cool: 60, say: ['Nights like this, people remember who showed up.', 'Check on the old folks first. They won\'t call.'] },
+  { who: 'partner', when: { special: ['festival', 'parade'] }, tier: 2, cool: 60, say: ['Big crowd. Eyes on the kids and the exits.', 'Smile. Half the job tonight is being seen.'] },
   // your build is talked about (PLANSYS 7): your partner notices the kind of officer you're becoming
   { who: 'partner', when: { build: 'talker' }, tier: 1, cool: 90, say: ['You could talk a cat out of a tree. Literally, I watched you do it.', 'Every call, you find what they need first. That\'s rare.'] },
   { who: 'partner', when: { build: 'observer' }, tier: 1, cool: 90, say: ['You saw that before I did. Again.', 'Nothing gets past you. It\'s a little scary.'] },

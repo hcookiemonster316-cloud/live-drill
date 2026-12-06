@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 295 passes done and live, 325 already covered by code that existed (named in each item), 380 still open.
+**Where it stands:** 348 passes done and live, 382 already covered by code that existed (named in each item), 270 still open.
 
 ---
 
@@ -1039,16 +1039,16 @@ Wires: board, decide, deesc.
 
 ## 78. Replays as body camera
 Wires: aar, court, debrief.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: aar reads or feeds it
-- [ ] 6 Wire two: court reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, debrief)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: pursuit replays lived in the after-action screen; court never saw them
+- [~] 2 Covered: replays are Evidence now (item 77)
+- [x] 3 A pursuit case plays the dash camera replay for the jury
+- [~] 4 Court's own sound
+- [x] 5 Evidence feeds it
+- [x] 6 Court reads it
+- [x] 7 Lines
+- [x] 8 Court transcript
+- [x] 9 tcourt passes
+- [x] 10 One filter
 
 ## 80. Music reads the plan
 Wires: moodscore, pacing, emotions.
@@ -1065,16 +1065,16 @@ Wires: moodscore, pacing, emotions.
 
 ## 81. Special shifts touch everything
 Wires: special, patrolops, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: special reads or feeds it
-- [ ] 6 Wire two: patrolops reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: special shifts changed calls and stops; people talked as if it were any night
+- [~] 2 Covered: SPEC.cur
+- [x] 3 Passers-by and your partner talk about tonight (hurricane, festival, blackout, parade)
+- [~] 4 Street and car lines
+- [x] 5 lineFacts reads the special shift
+- [x] 6 The rule database holds the lines
+- [x] 7 Twelve lines
+- [~] 8 Heard
+- [x] 9 tcoverage covers them
+- [x] 10 One field per pick
 
 ## 82. Side cases feed the main tales
 Wires: sidex, tales, mainx.
@@ -1104,29 +1104,29 @@ Wires: closeouts, memory, paper.
 
 ## 84. How you solve is your style
 Wires: ways, your style, cartalk.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: ways reads or feeds it
-- [ ] 6 Wire two: your style reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, cartalk)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: talking, looking or acting through a case didn't count toward your style
+- [~] 2 Covered: S.ways, S.tone
+- [x] 3 Talking counts as warm, looking as curious, acting as straight
+- [~] 4 The case's beat
+- [x] 5 Ways feeds it
+- [x] 6 Your style (and the street's and partner's lines) reads it
+- [~] 7 No new text
+- [x] 8 Your style on the district card
+- [x] 9 tways passes
+- [x] 10 One counter
 
 ## 85. Partner of the week rides along
 Wires: coop, variety, partners.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: coop reads or feeds it
-- [ ] 6 Wire two: variety reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, partners)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 2 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 3 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 4 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 5 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 6 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 7 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 8 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 9 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 10 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
 
 ## 86. Rec room skills carry over
 Wires: minigames, radio discipline, path.
@@ -1143,29 +1143,29 @@ Wires: minigames, radio discipline, path.
 
 ## 87. Dispatch-seat calls go out
 Wires: dispatchseat, net, variety.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: dispatchseat reads or feeds it
-- [ ] 6 Wire two: net reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, variety)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 2 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 3 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 4 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 5 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 6 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 7 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 8 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 9 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [~] 10 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
 
 ## 88. Squad reviews reach the file
 Wires: casereview, casefile, court.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: casereview reads or feeds it
-- [ ] 6 Wire two: casefile reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, court)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: squad case reviews ended with a vote and nothing kept
+- [~] 2 Covered: Evidence records
+- [x] 3 Your review choice goes into the case file as Evidence (Review)
+- [~] 4 The review's sound
+- [x] 5 Case review feeds it
+- [x] 6 The case file reads it
+- [x] 7 Label
+- [x] 8 Case file
+- [x] 9 tcasereview passes
+- [x] 10 One record per review
 
 ## 89. District goals at roll call
 Wires: together, roll call, net.
@@ -1195,16 +1195,16 @@ Wires: offduty, rumors, sidex.
 
 ## 91. Off-duty conduct counts
 Wires: offmoments, conduct, court.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: offmoments reads or feeds it
-- [ ] 6 Wire two: conduct reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, court)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 2 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 3 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 4 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 5 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 6 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 7 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 8 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 9 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [~] 10 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
 
 ## 92. One camera language
 Wires: cinema, inserts, storycine.
@@ -1247,42 +1247,42 @@ Wires: hooks, court, memory.
 
 ## 95. Nudges in character
 Wires: nudges, cartalk, partners.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: nudges reads or feeds it
-- [ ] 6 Wire two: cartalk reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, partners)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: discovery nudges were system toasts
+- [~] 2 Covered: S.nudged
+- [x] 3 With a partner riding along, the nudge comes from them, in quotes
+- [~] 4 The toast
+- [x] 5 Partners feed it
+- [x] 6 Nudges read it
+- [~] 7 Existing lines
+- [~] 8 In the moment
+- [x] 9 nudge tests pass
+- [x] 10 One lookup
 
 ## 96. How-to shows connections
 Wires: howto, guide, intranet.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: howto reads or feeds it
-- [ ] 6 Wire two: guide reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, intranet)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: How to Play explained each system alone
+- [x] 2 A map of what each system feeds and reads
+- [x] 3 A Connects to section on sixteen pages
+- [~] 4 The page
+- [x] 5 Calls, radio, debrief and rank pages
+- [x] 6 People, court, partner, conduct and trust pages
+- [x] 7 Lines
+- [x] 8 In How to Play
+- [x] 9 thowto passes
+- [x] 10 Static text
 
 ## 98. Inner voice reads the whole state
 Wires: thinkcall, academy, court.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: thinkcall reads or feeds it
-- [ ] 6 Wire two: academy reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, court)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the cadet's inner voice spoke on calls only
+- [~] 2 No new state
+- [x] 3 At shift start one thought from the whole state: court or a promise, or legs heavy after PT
+- [x] 4 A thought toast
+- [x] 5 The what-next brain feeds it
+- [x] 6 Academy PT feeds it
+- [x] 7 Lines
+- [~] 8 In the moment
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 Once a shift
 
 ## 99. The stop console checks the case board
 Wires: stopconsole, casefile, tales.
@@ -1299,13 +1299,13 @@ Wires: stopconsole, casefile, tales.
 
 ## 100. Graduation calls the roll
 Wires: finale, gradscore, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: gradscore reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 2 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 3 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 4 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 5 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 6 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 7 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 8 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 9 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [~] 10 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them

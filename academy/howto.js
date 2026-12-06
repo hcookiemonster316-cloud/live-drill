@@ -60,10 +60,29 @@ export const HOWTO = [
     ['goals', '🎯', 'Next goals', 'Under your shift orders, a small panel shows your three closest goals: a case near its end, a chapter, your next rank. Bars fill as you play.', 'Tap a goal to make it this shift\'s focus; it becomes a shift order. On a phone it\'s the GOALS chip. Turn it off in Settings.', 'Knowing what\'s close keeps a shift pointed somewhere. It hides on a call so the street has your full attention.'],
     ['settings', '⚙️', 'Settings that help', 'Text speed, captions, one-handed controls, high-contrast markers, color-blind friendly colors (blue and orange for good and bad), slower timers, spoken directions, and Challenge: Story, Standard or Veteran.', 'Menu › Settings. Challenge sets decision time, steering help and hints in one tap; the facts are the same in every mode. Slower timers apply to every timed choice. On a keyboard, Tab moves between choices and Enter takes one; a brass ring shows where you are. If the game ever seems stuck with nothing on screen, it frees itself in a few seconds.', 'Everyone should be able to play it their way.'],
     ['battery', '🔋', 'Battery saver and speed report', 'Battery saver holds a steady 30 frames a second (always, or only on battery under 30%). The speed report tests your device on both renderers and can send the numbers to the developer.', 'Menu › Settings › Battery saver. Menu › Settings › Speed report › Run speed test, then Copy or Send. Sending shares your device\'s model and the numbers, nothing else.', 'The game should run smoothly on the phone you have. Real numbers from real phones are how it gets there.']]]];
+// how-to shows connections (PLANSYS 96): what each system feeds and what it reads, so the game reads as one system
+const LINKS = {
+  calls: 'Feeds your trust on the block, your RP, the case file and what people remember. Reads the facts you study and the shift\'s arc.',
+  radio: 'Feeds the sergeant\'s note at roll call, your daily observation report and dispatch\'s thanks.',
+  debrief: 'Feeds the award ledger on Your Path and the shift report\'s one sheet.',
+  rank: 'Reads the award ledger. Rank changes how people address you and what they accept.',
+  ways: 'Feeds your style, which your partner and the street notice.',
+  regulars: 'Feeds the people in your relationship chain, texts between shifts, and who comes to graduation.',
+  ledger: 'Reads what people remember, the facts you\'ve learned and your style.',
+  deesc: 'Feeds the procedural justice pillars, the onlookers and your daily report.',
+  court: 'Reads your report, your words on camera, Miranda timing, your certifications and friends who saw it.',
+  partner: 'Reads your style, your build and the facts you missed. Feeds partner trust.',
+  conduct: 'Feeds your standing, which gates career rungs and specialty units.',
+  leads: 'Grows from what you did: a lead can take you back for a follow-up visit.',
+  trust: 'People make the blocks, the blocks make the district. A cause you fund warms every block.',
+  quiz: 'Missed facts come back in your partner\'s talk, your own thoughts and review calls.',
+  photos: 'Feeds Evidence in the case file.',
+  inv: 'Feeds Evidence in the case file. Gear and courses change what you notice.'
+};
 export function installHowTo(H) {
   const S = H.S, esc = H.esc;
   const all = () => HOWTO.flatMap(([sec, list]) => list.map((e) => ({ sec, k: e[0], ico: e[1], name: e[2], what: e[3], how: e[4], why: e[5], vid: e[6] || null })));
-  function card(e, open) { return '<article class="htE' + (open ? ' open' : '') + '" data-k="' + e.k + '"><button type="button" class="htH" aria-expanded="' + !!open + '"><span class="htI">' + esc(e.ico) + '</span><b>' + esc(e.name) + '</b>' + (e.vid ? '<i class="htV">▶ Video</i>' : '') + '</button><div class="htB"><p>' + esc(e.what) + '</p><h4>How</h4><p>' + esc(e.how) + '</p><h4>Why</h4><p>' + esc(e.why) + '</p>' +
+  function card(e, open) { return '<article class="htE' + (open ? ' open' : '') + '" data-k="' + e.k + '"><button type="button" class="htH" aria-expanded="' + !!open + '"><span class="htI">' + esc(e.ico) + '</span><b>' + esc(e.name) + '</b>' + (e.vid ? '<i class="htV">▶ Video</i>' : '') + '</button><div class="htB"><p>' + esc(e.what) + '</p><h4>How</h4><p>' + esc(e.how) + '</p><h4>Why</h4><p>' + esc(e.why) + '</p>' + (LINKS[e.k] ? '<h4>Connects to</h4><p class="htLink">' + esc(LINKS[e.k]) + '</p>' : '') +
       (e.vid ? '<div class="htVid"><video preload="none" playsinline controls muted poster="howto/' + e.vid + '.jpg"><source src="howto/' + e.vid + '.mp4" type="video/mp4"><track kind="captions" src="howto/' + e.vid + '.vtt" srclang="en" label="English" default></video></div>' : '') + (H.tryIt && H.tryIt(e.k, true) ? '<button type="button" class="htTry" data-try="' + e.k + '">Try it</button>' : '') + '</div></article>'; }
   function open(start, key) { const list = all(); let sec = start || HOWTO[0][0]; const pick = key ? list.find((e) => e.k === key) : null; if (pick) sec = pick.sec;
     const paint = (q) => { const body = document.querySelector('.htList'); if (!body) return; const qq = (q || '').trim().toLowerCase(); const shown = qq ? list.filter((e) => (e.name + ' ' + e.what + ' ' + e.how + ' ' + e.why).toLowerCase().indexOf(qq) >= 0) : list.filter((e) => e.sec === sec);

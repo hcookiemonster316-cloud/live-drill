@@ -2,7 +2,7 @@
 // combination of the facts it reads (weather, hour, the block's trust, your last call, rank-up, days away, season)
 // for every kind of speaker, many times over, and fails if any line or variant never comes up
 (async () => { const { LINES, makeLines } = await import('../academy/lines.js');
-  const V = { wx: ['clear', 'rain', 'storm', 'fog', 'cold'], hour: ['day', 'late', 'early'], trust: ['lo', 'mid', 'hi'], last: [null, 'good', 'bad'], rankUp: [false, true], away: [false, true], season: [null, 'summer', 'holiday'], style: [null, 'warm', 'curious', 'funny', 'straight'], nick: [null, 'the coffee cop'], build: [null, 'talker', 'observer', 'driver', 'book'] };
+  const V = { wx: ['clear', 'rain', 'storm', 'fog', 'cold'], hour: ['day', 'late', 'early'], trust: ['lo', 'mid', 'hi'], last: [null, 'good', 'bad'], rankUp: [false, true], away: [false, true], season: [null, 'summer', 'holiday'], style: [null, 'warm', 'curious', 'funny', 'straight'], nick: [null, 'the coffee cop'], build: [null, 'talker', 'observer', 'driver', 'book'], special: [null, 'hurricane', 'festival', 'blackout', 'parade'] };
   const keys = Object.keys(V), combos = []; const rec = (k, f) => { if (k === keys.length) return combos.push(Object.assign({ where: 'Oak St', rank: 'Corporal' }, f)); V[keys[k]].forEach((v) => rec(k + 1, Object.assign({}, f, { [keys[k]]: v }))); }; rec(0, {});
   const said = new Set(), whos = [...new Set(LINES.flatMap((l) => [].concat(l.who)))]; let t = 1e9;
   for (let round = 0; round < 12; round++) { const L = makeLines({}, LINES); for (const f of combos) for (const w of whos) { t += 61 * 6e4; const x = L.pick(w, f, t); if (x) said.add(w + '|' + x); } }

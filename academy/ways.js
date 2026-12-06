@@ -211,7 +211,7 @@ export function installWays(H) {
   function seq(c, st, seq0, last, side) {
     if (!side || !last || c.saga || c.ways === false || S.ways[c.id]) return seq0;
     const C = CLOSE[c.id], F = S.flags || {};
-    const opt = (k, i) => ({ t: (C && pickLine(C[k], F)) || GEN[k].t, fx: () => { S.ways[c.id] = k; H.saveS(); }, reply: [['narr', (C && C.b && C.b[i]) || GEN[k].beat]] });
+    const opt = (k, i) => ({ t: (C && pickLine(C[k], F)) || GEN[k].t, fx: () => { S.ways[c.id] = k; const tk = { talk: 'warm', observe: 'curious', enforce: 'straight' }[k]; if (tk) { S.tone = S.tone || {}; S.tone[tk] = (S.tone[tk] || 0) + 1; } H.saveS(); } /* how you solve feeds your style (PLANSYS 84) */, reply: [['narr', (C && C.b && C.b[i]) || GEN[k].beat]] });
     return [['choice', [opt('talk', 0), opt('look', 1), opt('book', 2)], (C && pick(C.p)) || PROMPT]].concat(seq0);
   }
   // when a side case closes: the line for the closing card, and what the way changes

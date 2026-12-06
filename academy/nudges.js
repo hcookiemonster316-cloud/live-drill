@@ -13,6 +13,6 @@ const NUDGE = [
 export function installNudges(H) {
   const S = H.S; let t = 10, last = -1e9;
   function tick(dt) { t -= dt; if (t > 0) return; t = 10; if (!H.ready()) return; const now = performance.now(); if (now - last < 240000) return; S.nudged = S.nudged || {};
-    for (const [k, ok, msg] of NUDGE) { if (S.nudged[k]) continue; let go = false; try { go = ok(H, S); } catch (e) {} if (!go) continue; S.nudged[k] = 1; last = now; H.toast(msg); H.saveS(); H.stat('nudge_' + k); return; } }
+    for (const [k, ok, msg] of NUDGE) { if (S.nudged[k]) continue; let go = false; try { go = ok(H, S); } catch (e) {} if (!go) continue; S.nudged[k] = 1; last = now; { const pn = H.partnerName ? H.partnerName() : null; H.toast(pn ? '💬 ' + pn + ': "' + msg.replace(/^\S+\s/, '') + '"' : msg); } /* nudges in character: your partner suggests it when you have one (PLANSYS 95) */ H.saveS(); H.stat('nudge_' + k); return; } }
   return { tick, NUDGE };
 }

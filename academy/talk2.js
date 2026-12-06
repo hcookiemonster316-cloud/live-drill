@@ -23,6 +23,9 @@ export function installTalk2(H) {
   WV.on('shift', () => { if (!Q()) text(); });
   // PLANSYS 34: a strong practice exam changes roll call: the sergeant gives you the harder beat (more priority calls)
   WV.on('shift', () => { const h = (S.pex && S.pex.hist) || [], l = h[h.length - 1]; S.hardBeat = !!(l && l.n && l.got / l.n >= .85); if (S.hardBeat && !Q()) H.later(() => H.toast('📋 Sgt. Castillo: "Your practice exam was strong. You get the harder beat tonight."'), 10000); });
+  // PLANSYS 98: the inner voice reads the whole state at the start of a shift: court tomorrow, a promise due, a hard
+  // PT test today, a partner who's been distant. One thought, the one that matters most
+  WV.on('shift', () => { if (Q()) return; const u = WV.urgent ? WV.urgent() : null, tired = S.pt && S.pt.day === new Date().toISOString().slice(0, 10); const t = u && u.w >= 8 ? '(' + u.t + '. Don\'t forget.)' : tired ? '(Legs still heavy from PT this morning. Pace yourself.)' : null; if (t) H.later(() => H.toast('💭 ' + t), 16000); });
   // PLANSYS 45: the walk-around before you roll. Skip it and a pursuit may come with a tire light
   WV.on('shift', () => { if (Q()) return; H.ackChip('Walk around the car before you roll', () => { S.walkSh = sh(); H.stat('walkaround'); H.award(5, 'walk-around'); H.toast('🚓 Tires, lights, fluids. Good to go.'); H.saveS(); }); });
   // beats on a talk (one at most per talk, never with a stranger): each returns dialogue lines or null
