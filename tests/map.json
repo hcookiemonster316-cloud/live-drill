@@ -314,7 +314,8 @@
    "treps",
    "tsys9",
    "tweave",
-   "tweb"
+   "tweb",
+   "tworld4"
   ],
   "mood.js": [
    "tbudget",
@@ -511,7 +512,8 @@
   "talk2.js": [
    "tdlg3",
    "tsys9",
-   "ttalk2"
+   "ttalk2",
+   "tworld4"
   ],
   "talkmore.js": [
    "ttalkvoice"
@@ -613,7 +615,8 @@
    "tdrill",
    "tpass3",
    "tworld",
-   "tworld2"
+   "tworld2",
+   "tworld4"
   ]
  }
 }

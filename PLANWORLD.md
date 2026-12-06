@@ -6,7 +6,7 @@ Order: the top ten first (1, 6, 21, 24, 41, 45, 61, 64, 81, 95), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 263 passes done and live, 177 already covered by code that existed (named in each item), 560 still open.
+**Where it stands:** 350 passes done and live, 290 already covered by code that existed (named in each item), 360 still open.
 
 ---
 
@@ -51,29 +51,29 @@ Wires: calendar, report, city.
 
 ## 41. The city is the progress bar
 Wires: props, block trust, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: props reads or feeds it
-- [ ] 6 Wire two: block trust reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: record.js already puts block trust on the street (flowers, benches, chalk, boarded windows, block parties)
+- [~] 2 State: S.btrust
+- [x] 3 Core: the street now also carries stories, groups, chapters, gates and graduation flags (items 43 to 58)
+- [~] 4 Answer back: waves and turned backs as you pass; the new marks have their own toasts
+- [~] 5 Wire one: record (block trust)
+- [x] 6 Wire two: memory, friends, groups and chapters (worldDress)
+- [x] 7 Content: How to Play "The city keeps score"
+- [~] 8 Visible: the street itself and the full map
+- [~] 9 Test: trecord, x tworld4
+- [~] 10 Optimization: dressed once when a district is built
 
 ## 45. Return visits show the change
 Wires: memory, props, captions.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, captions)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: memory.js: people near a place where you made a mark bring it up when you pass; regulars greet you with how long it's been
+- [~] 2 State: MEM.deeds, S.talkAt
+- [~] 3 Core: coming back is recognized
+- [~] 4 Answer back: the bark or greeting
+- [~] 5 Wire one: memory (barks near past deeds)
+- [~] 6 Wire two: regulars (the greeting after time away), x rooms (item 66 of the systems plan)
+- [x] 7 Content: How to Play "The city keeps score"
+- [~] 8 Visible: the barks and the full map
+- [x] 9 Test: tworld4 (a regular notices you were away)
+- [~] 10 Optimization: checked twice a second, capped
 
 ## 61. Unlocks open the map from the center
 Wires: unlocks, map, storycine.
@@ -597,237 +597,237 @@ Wires: HUD, clock, calendar.
 
 ## 42. Block trust shows in the block
 Wires: btrust, peds, lights.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: btrust reads or feeds it
-- [ ] 6 Wire two: peds reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lights)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: record.js: trusting blocks put out flowers and benches and wave; burned blocks board up and turn away
+- [~] 2 State: S.btrust
+- [~] 3 Core: the block changes as trust moves
+- [~] 4 Answer back: people wave or turn away as you pass
+- [~] 5 Wire one: record
+- [~] 6 Wire two: memory (the deeds that move it)
+- [~] 7 Content: How to Play "Block trust"
+- [~] 8 Visible: the street and the block trust map layer
+- [~] 9 Test: trecord
+- [~] 10 Optimization: dressed when built; reactions checked on a timer
 
 ## 43. Every closed case leaves a mark
 Wires: memory, plaques, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: plaques reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: good deeds left nothing on the map (rough calls did)
+- [~] 2 State: MEM.deeds keeps where and who
+- [x] 3 Core: the full map marks the last dozen places things went right, with who and what
+- [~] 4 Answer back: the deed's own answer back when it happens
+- [x] 5 Wire one: memory (deeds)
+- [x] 6 Wire two: full map (the new "Went right here" kind)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: built when the map draws its marks
 
 ## 44. Bad calls leave marks too
 Wires: memory, props, block trust.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, block trust)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: rough calls leave a mark on the full map (fall marks), and burned blocks board up (record.js)
+- [~] 2 State: the fall list and S.btrust
+- [~] 3 Core: marks where it went wrong
+- [~] 4 Answer back: the mark and the block's reaction
+- [~] 5 Wire one: memory (falls)
+- [~] 6 Wire two: record (boarded windows)
+- [~] 7 Content: How to Play "Block trust"
+- [~] 8 Visible: the full map
+- [~] 9 Test: trecord, tworld4 (marks)
+- [~] 10 Optimization: capped lists
 
 ## 46. Regulars' places change with their stories
 Wires: friends, interiors, props.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: friends reads or feeds it
-- [ ] 6 Wire two: interiors reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, props)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: regulars' places didn't change when their stories ended
+- [~] 2 State: S.arcs
+- [x] 3 Core: flowers outside a regular's place once their story is finished
+- [~] 4 Answer back: their changed look (systems item 71) answers back first
+- [x] 5 Wire one: friends (finished stories)
+- [x] 6 Wire two: the street (props)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the street
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: dressed once when built
 
 ## 47. Group trust reshapes districts
 Wires: groups, props, shops.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: groups reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, shops)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: a group's trust only showed as a number
+- [~] 2 State: S.grp
+- [x] 3 Core: a group that trusts you (70 or more) sets up its table on the plaza: blue for the businesses, green for the outreach workers
+- [~] 4 Answer back: the group's reaction lines
+- [x] 5 Wire one: groups
+- [x] 6 Wire two: the street (props on the plaza)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the plaza
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: dressed once when built
 
 ## 48. Chapter endings transform a landmark
 Wires: chapters, props, storycine.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, storycine)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: closing a chapter changed nothing on its landmark
+- [x] 2 State: S.chDoneSh, the shift it closed
+- [x] 3 Core: flags go up at the district's landmark after the chapter
+- [~] 4 Answer back: the chapter's finale scene
+- [x] 5 Wire one: chapters
+- [x] 6 Wire two: landmarks
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the landmark
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: dressed once when built
 
 ## 49. Graffiti that answers you
 Wires: props, groups, Ledger.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: props reads or feeds it
-- [ ] 6 Wire two: groups reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, Ledger)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: record.js chalks kids' drawings on blocks that trust you and boards up windows on blocks that don't, so the street answers you
+- [~] 2 State: S.btrust
+- [~] 3 Core: chalk or boards by trust
+- [~] 4 Answer back: the drawings themselves
+- [~] 5 Wire one: record
+- [~] 6 Wire two: memory (what moved the trust)
+- [~] 7 Content: How to Play "Block trust"
+- [~] 8 Visible: the street
+- [~] 9 Test: trecord
+- [~] 10 Optimization: dressed once
 
 ## 50. Lost and found has a shelf
 Wires: lost, props, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: lost reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: talk2.js lost and found: you return a regular's lost thing
+- [x] 2 State: S.lostBack
+- [x] 3 Core: the calendar notes it beside their name
+- [~] 4 Answer back: the toast in their words
+- [x] 5 Wire one: lost and found (talk2.js)
+- [x] 6 Wire two: the calendar (their row)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the calendar panel
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: a string per row
 
 ## 51. Your desk at HQ fills up
 Wires: HQ interior, trophies, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: HQ interior reads or feeds it
-- [ ] 6 Wire two: trophies reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: rewards.js puts your trophies and decor in your space at HQ (trophiesOn)
+- [~] 2 State: S.trophies, S.decor
+- [~] 3 Core: the HQ room shows what you've earned
+- [~] 4 Answer back: the trophy toast when earned
+- [~] 5 Wire one: rewards
+- [~] 6 Wire two: interiors (the room)
+- [x] 7 Content: How to Play "The city keeps score" (your space at HQ)
+- [~] 8 Visible: the room itself
+- [~] 9 Test: tdecor
+- [~] 10 Optimization: drawn with the interior
 
 ## 52. The squad room wall
 Wires: squad board, squadroom, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: squad board reads or feeds it
-- [ ] 6 Wire two: squadroom reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: squadroom.js has the squad room wall and shelf with your squad's pins and milestones
+- [~] 2 State: the squad record
+- [~] 3 Core: the wall and the shelf
+- [~] 4 Answer back: toasts when something goes up
+- [~] 5 Wire one: squad room
+- [~] 6 Wire two: the squad board (casefile.js)
+- [~] 7 Content: How to Play "Your squad's shelf"
+- [~] 8 Visible: the squad room
+- [~] 9 Test: tsquadwall
+- [~] 10 Optimization: built when you walk in
 
 ## 53. Seasons of wear
 Wires: props, ngplus, time.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: props reads or feeds it
-- [ ] 6 Wire two: ngplus reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, time)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nothing grew between runs
+- [~] 2 State: S.ng
+- [x] 3 Core: each New Game+ run, the trees planted in the parks have grown in (up to four more per park)
+- [~] 4 Answer back: ambient by design
+- [x] 5 Wire one: New Game+
+- [x] 6 Wire two: the street (props in the parks)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the parks
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: dressed once when built
 
 ## 54. The Ledger's front page in shop windows
 Wires: paper, props, interiors.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: paper reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, interiors)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the Ledger never showed up anywhere you walked
+- [~] 2 State: the journal the Ledger is written from
+- [x] 3 Core: shops tape the Ledger's front page in the window: the telling detail in a shop reads it
+- [~] 4 Answer back: the room detail's chime the first time
+- [x] 5 Wire one: paper (the front page)
+- [x] 6 Wire two: interiors (the telling detail)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: inside shops, cafes and the barber
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: worked out when the detail is noticed
 
 ## 55. Rumors mark their street
 Wires: rumors, map, barks.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rumors reads or feeds it
-- [ ] 6 Wire two: map reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, barks)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: rumors.js leads put a question mark on the map at their street; drifting rumors are told on the street they're about
+- [~] 2 State: S.leads, S.drift
+- [~] 3 Core: talk has a place
+- [~] 4 Answer back: the toast and the map pin
+- [~] 5 Wire one: rumors
+- [~] 6 Wire two: the full map (lead marks)
+- [~] 7 Content: How to Play "Leads"
+- [~] 8 Visible: the full map
+- [~] 9 Test: trumors, ttalk2
+- [~] 10 Optimization: event-driven
 
 ## 56. The city log as a monument
 Wires: citylog, plaza, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: citylog reads or feeds it
-- [ ] 6 Wire two: plaza reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the season's count only lived in the Field Journal
+- [x] 2 State: S.boardSh, once a shift
+- [x] 3 Core: the board in Founders Plaza: walk past and read the season's calls by every cadet
+- [x] 4 Answer back: a toast, two tones and a buzz
+- [x] 5 Wire one: the city log (one read per shift)
+- [x] 6 Wire two: the plaza in Central
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the toast and the Field Journal page
+- [x] 9 Test: tworld4
+- [x] 10 Optimization: checked once a second
 
 ## 57. Places remember your absence
 Wires: regulars, props, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: regulars reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: a regular you haven't seen for five days or more says so: "There you are. N days. I counted."
+- [~] 2 State: S.talkAt
+- [~] 3 Core: the greeting
+- [~] 4 Answer back: the line itself
+- [~] 5 Wire one: regulars
+- [~] 6 Wire two: memory (the "previously" stat)
+- [~] 7 Content: How to Play "Regulars and trust"
+- [~] 8 Visible: the conversation log
+- [x] 9 Test: tworld4 (the greeting after a week away)
+- [~] 10 Optimization: worked out when they talk
 
 ## 58. Repairs take time
 Wires: props, calendar, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: props reads or feeds it
-- [ ] 6 Wire two: calendar reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: everything changed the moment it happened
+- [x] 2 State: S.chDoneSh
+- [x] 3 Core: a chapter's landmark has work cones the shift it closes and flags from the next; gates you earn open from the next shift (item 64)
+- [~] 4 Answer back: the cones themselves
+- [x] 5 Wire one: chapters
+- [x] 6 Wire two: shortcuts (open next shift)
+- [x] 7 Content: How to Play "The city keeps score"
+- [x] 8 Visible: the landmark
+- [x] 9 Test: tworld4 (cones, then flags)
+- [x] 10 Optimization: dressed once when built
 
 ## 59. Undo is possible but costly
 Wires: block trust, memory, props.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: block trust reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, props)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: record.js: a block that used to be trouble and now trusts you throws a block party and asks you to stop by
+- [~] 2 State: S.btrust, S.bparty
+- [~] 3 Core: recovery through a chain of small fixes
+- [~] 4 Answer back: the block party invitation
+- [~] 5 Wire one: record
+- [~] 6 Wire two: memory (the deeds that turned it)
+- [~] 7 Content: How to Play "Block trust"
+- [~] 8 Visible: the street
+- [~] 9 Test: trecord
+- [~] 10 Optimization: event-driven
 
 ## 60. A city memory view
 Wires: fullmap, memory, journal.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: fullmap reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, journal)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the Field Journal keeps "What changed because of you" with the choice that caused it
+- [~] 2 State: S.fallTold, S.flagWhy
+- [x] 3 Core: the full map now also shows where things went right and wrong
+- [~] 4 Answer back: roll call tells you when it lands
+- [~] 5 Wire one: fallout (the journal)
+- [x] 6 Wire two: full map (deed and fall marks)
+- [x] 7 Content: How to Play "The city keeps score"
+- [~] 8 Visible: the journal and the full map
+- [~] 9 Test: tfallwhy, x tworld4
+- [~] 10 Optimization: capped lists
 
 ## 62. Each gate opens with a moment
 Wires: unlocks, cinema, radio.
