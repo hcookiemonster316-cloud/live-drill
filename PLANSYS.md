@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 205 passes done and live, 95 already covered by code that existed (named in each item), 700 still open.
+**Where it stands:** 254 passes done and live, 146 already covered by code that existed (named in each item), 600 still open.
 
 ---
 
@@ -441,16 +441,16 @@ Wires: rumors, learn, map.
 
 ## 29. Headlines echo what you learned
 Wires: paper, learn, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: paper reads or feeds it
-- [ ] 6 Wire two: learn reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the Ledger wrote about your calls, never what you'd learned
+- [~] 2 Covered: S.facts
+- [x] 3 The paper carries one fact you've learned, from the department's safety desk
+- [~] 4 The paper's own page turn
+- [x] 5 Learning feeds it
+- [x] 6 The paper's items list holds it
+- [x] 7 Line
+- [x] 8 On the front page
+- [x] 9 tletter passes
+- [x] 10 One pick per paper
 
 ## 30. Court asks the call facts
 Wires: court, learn, case file.
@@ -467,16 +467,16 @@ Wires: court, learn, case file.
 
 ## 31. Partner talk targets your misses
 Wires: cartalk, learn, partners.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: cartalk reads or feeds it
-- [ ] 6 Wire two: learn reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, partners)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: car talk never touched what you'd missed
+- [x] 2 S.missSh keeps it to once a shift
+- [x] 3 On a quiet stretch your partner tells you how they remember a fact you just missed
+- [~] 4 The car strip and blip
+- [x] 5 Missed facts feed it
+- [x] 6 A stat for the report
+- [x] 7 Line
+- [~] 8 Heard in the car
+- [x] 9 tdlgE passes
+- [x] 10 One check per quiet stretch
 
 ## 32. People act on your answer
 Wires: heart, convo, memory.
@@ -519,29 +519,29 @@ Wires: practice, roll call, variety.
 
 ## 35. Teach back with your mistakes
 Wires: teach, learn, recall.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: teach reads or feeds it
-- [ ] 6 Wire two: learn reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, recall)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: Mia's questions were fixed
+- [x] 2 S.fmissEver keeps every fact you ever missed
+- [x] 3 Mia mentions a fact you used to get wrong
+- [~] 4 The scene
+- [x] 5 Learning feeds it
+- [x] 6 Teach-back reads it
+- [x] 7 Line
+- [~] 8 In the scene
+- [x] 9 tstage passes
+- [x] 10 One lookup
 
 ## 36. Failure scenes go in the case file
 Wires: failure, casefile, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: failure reads or feeds it
-- [ ] 6 Wire two: casefile reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 2 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 3 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 4 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 5 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 6 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 7 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 8 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 9 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [~] 10 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
 
 ## 37. Subject voices in every scene
 Wires: subjects, deesc, investigate.
@@ -584,16 +584,16 @@ Wires: coursefx, drills, pursuit.
 
 ## 40. Split clues in co-op
 Wires: coop, investigate, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: coop reads or feeds it
-- [ ] 6 Wire two: investigate reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 2 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 3 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 4 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 5 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 6 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 7 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 8 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 9 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [~] 10 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
 
 ## 41. New people teach next facts
 Wires: learnflow, people2, learn.
@@ -623,16 +623,16 @@ Wires: fullmap, learn, districts.
 
 ## 43. The observation report rates facts in use
 Wires: debrief, decide, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: debrief reads or feeds it
-- [ ] 6 Wire two: decide reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the daily report had no knowledge row
+- [x] 2 S.dorFacts snapshots facts per shift
+- [x] 3 Knowledge row: facts you applied this shift
+- [~] 4 The report
+- [x] 5 Learning feeds it
+- [x] 6 The daily report reads it
+- [x] 7 Lines
+- [x] 8 On the shift report
+- [x] 9 ttalk2 passes
+- [x] 10 One count
 
 ## 44. The rules follow you off duty
 Wires: offduty, coursefx, conduct.
@@ -649,16 +649,16 @@ Wires: offduty, coursefx, conduct.
 
 ## 45. Skipped inspections bite
 Wires: handson, pursuit, items.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: handson reads or feeds it
-- [ ] 6 Wire two: pursuit reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, items)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the walk-around was its own call type; skipping it cost nothing
+- [x] 2 S.walkSh marks the shift you walked around
+- [x] 3 A chip at shift start; skip it and a pursuit can bring a tire light
+- [x] 4 Toast and dash chime caption
+- [x] 5 Hands-on procedure feeds it
+- [x] 6 Pursuits read it
+- [x] 7 Lines
+- [~] 8 In the moment
+- [x] 9 ttalk2 passes (held in tests)
+- [x] 10 One check per pursuit
 
 ## 46. Photos graded on the right detail
 Wires: photos, learn, case board.
@@ -688,42 +688,42 @@ Wires: dispatchseat, radio discipline, learn.
 
 ## 48. Misses become thoughts
 Wires: recall, thinkcall, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: recall reads or feeds it
-- [ ] 6 Wire two: thinkcall reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: missed facts came back as review calls, never as your own thought
+- [~] 2 Covered: S.fmiss
+- [x] 3 On a call from that lesson, half the time, your inner voice reminds you of the fact you missed
+- [~] 4 The think line
+- [x] 5 Learning feeds it
+- [x] 6 Call talk reads it
+- [x] 7 Line
+- [~] 8 In the log
+- [x] 9 tdlgE passes
+- [x] 10 One lookup per call talk
 
 ## 49. The exam casts your career
 Wires: finale, memory, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 2 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 3 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 4 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 5 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 6 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 7 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 8 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 9 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [~] 10 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
 
 ## 50. Learning sets the pace
 Wires: learnflow, calendar, story.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: learnflow reads or feeds it
-- [ ] 6 Wire two: calendar reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, story)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 2 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 3 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 4 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 5 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 6 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 7 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 8 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 9 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [~] 10 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
 
 ## 52. Offenders in friends stories
 Wires: offenders, friends, memory.

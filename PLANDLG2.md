@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 220 passes done and live, 110 already covered by code that existed (named in each item), 670 still open.
+**Where it stands:** 220 passes done and live, 130 already covered by code that existed (named in each item), 650 still open.
 
 ---
 
@@ -558,16 +558,16 @@ Wires: case board, phone, memory.
 
 ## 151. Faces at graduation
 Wires: finale, memory, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 2 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 3 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 4 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 5 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 6 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 7 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 8 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 9 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 10 Covered: finale.js brings people you helped and friends to the graduation, with why each came
 
 ## 152. Where is your partner
 Wires: partners, regulars, lines.
@@ -766,16 +766,16 @@ Wires: music, cartalk, pacing.
 
 ## 167. Cover for me
 Wires: conduct, reports, partners.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: conduct reads or feeds it
-- [ ] 6 Wire two: reports reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, partners)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 2 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 3 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 4 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 5 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 6 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 7 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 8 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 9 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 10 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
 
 ## 168. Dispatchers with styles
 Wires: dispatcher arcs, radio, districts.

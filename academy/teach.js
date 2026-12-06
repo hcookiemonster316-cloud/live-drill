@@ -41,7 +41,7 @@ export function installTeach(H) {
     const t = force ? TECH.find((x) => x.id === force) : next(); if (!t) return false; const rv = H.sayAs('rookie', { name: 'Mia Rivera', icon: '🔰', role: 'Newer cadet' });
     // the pieces, shuffled: every right idea and every mistake, worded the way a cadet would say it
     const chips = t.key.map((k) => ({ t: k[0], ok: 1 })).concat(t.bad.map((b) => ({ t: b[0], why: b[1] }))).sort(() => Math.random() - .5);
-    H.dialogue([['narr', 'The driving course, between runs. A cadet from the newer class is waiting by your car with her helmet still on.'], [rv, 'Hey, you\'re ' + (S.cs || 'the one everyone says to ask') + ', right? Can I ask you something?'], [rv, t.ask],
+    H.dialogue([['narr', 'The driving course, between runs. A cadet from the newer class is waiting by your car with her helmet still on.'], [rv, 'Hey, you\'re ' + (S.cs || 'the one everyone says to ask') + ', right? Can I ask you something?'], ...(H.oldMiss && H.oldMiss() ? [[rv, 'Pike says you used to get one wrong too: ' + H.oldMiss() + ' So you know what it\'s like.']] : []), [rv, t.ask], /* teach back with your mistakes (PLANSYS 35) */
       ['fx', () => {}]], () => build(t, chips, rv), { kicker: 'TEACH IT BACK' });
     return true;
   }

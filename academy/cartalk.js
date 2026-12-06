@@ -170,6 +170,7 @@ export function installCarTalk(H) {
     if (quietT > 7 && quietT <= 7.5 && !chip && H.line && Math.random() < .6) { const l = H.line('partner'); if (l) { say(p.short, l); setTimeout(hide, 3800); } }
     // a quiet stretch earns the chip; never more than one offer at a time
     if (quietT > 12 && !chip) showChip(p);
+    if (quietT > 45 && quietT <= 45.5 && !cur && !ends && H.missedFact && S.missSh !== (H.shift ? H.shift() : 0)) { const f = H.missedFact(); if (f) { S.missSh = H.shift ? H.shift() : 0; say(p.short, 'That one you missed earlier. Here\'s how I remember it: ' + f); H.stat && H.stat('ptTeach'); setTimeout(hide, 6500); return; } } /* partner talk targets your misses (PLANSYS 31) */
     if (quietT > 30 && quietT <= 30.5 && !cur && !ends && (H.force || Math.random() < .4) && S.dispSh !== (H.shift ? H.shift() : 0)) { dispute(p); return; }
     // parked by a place: one line about it, once a shift
     if (H.stopped()) { parkT += .5; if (parkT > 3) { const l = H.nearLot(); if (l && l.name && !saidPlace[l.name]) { const m = PLACE.find(([re]) => re.test(l.name + ' ' + (l.kind || ''))); if (m) { saidPlace[l.name] = 1; say(p.short, m[1][Math.floor(Math.random() * m[1].length)]); H.stat && H.stat('ctPlace'); setTimeout(() => { if (!cur) hide(); }, 4500); } } parkT = -999; } } else parkT = 0;
