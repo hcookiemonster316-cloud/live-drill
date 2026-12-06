@@ -6,7 +6,7 @@ Order: the top picks first (3, 26, 27, 12, 8, 51, 7, 33, 36, 42, 43, 21, 96, 97,
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 657 passes done and live, 405 already covered by code that existed (named in each item), 38 still open.
+**Where it stands:** 677 passes done and live, 409 already covered by code that existed (named in each item), 14 still open.
 
 ---
 
@@ -1060,14 +1060,14 @@ Loop: take a call. Wires: deesc.js, pacing.
 - [x] 6 Music steps back during a crisis talk
 - [~] 7 Covered: the how-to entry on talks (pillars) and the crisis acts
 - [~] 8 Covered: pillars and Verbal Judo rows on the end screen
-- [ ] 9 Test: tcrisis: pacing slower; run `node tests/mkmap.js`
+- [x] 9 tdlgend: a crisis talk gives more time than an ordinary one
 - [x] 10 One multiplier; no cost
 
 ## 79. Get down to a child's level
 Loop: choose how to handle it. Wires: ages, choices.
 - [x] 1 Audit: done
 - [x] 2 Kneel option replaces the joke for kid callers
-- [ ] 3 Sprite kneels
+- [x] 3 Your officer drops to a crouch for nine seconds (cached sprite, its own key)
 - [x] 4 Kneeling gets the fuller answer
 - [x] 5 Your partner notices: eye level, they told you twice as much
 - [x] 6 Debrief row: Eye level
@@ -1083,10 +1083,10 @@ Loop: choose how to handle it. Wires: dialogue variant.
 - [x] 3 Notebook-style card
 - [x] 4 Slower reading time, clearer answers
 - [~] 5 Covered: the Respect pillar on the end screen
-- [ ] 6 One call type
-- [ ] 7 Academy note
-- [ ] 8 Screenshots
-- [ ] 9 Test: tnotepad: written exchange works; run `node tests/mkmap.js`
+- [~] 6 Covered: any routine call can bring a caller who can't hear
+- [x] 7 How-to: When words don't reach
+- [x] 8 Screenshot reviewed
+- [x] 9 tdlgend: the written exchange offers write-it-down first
 - [x] 10 One DOM card per exchange
 
 ## 81. Language barrier calls
@@ -1111,8 +1111,8 @@ Loop: choose how to handle it. Wires: mood replies.
 - [x] 5 Taking offence escalates
 - [x] 6 Partner comment on the end screen when you let an insult go
 - [x] 7 The end-screen line is the debrief
-- [ ] 8 Academy class
-- [ ] 9 Test: tinsult: let it go scores; run `node tests/mkmap.js`
+- [x] 8 How-to: Answer what they mean
+- [x] 9 tdlgend: letting the insult go lowers the tension
 - [x] 10 Data only
 
 ## 83. Dispatcher arcs
@@ -1210,11 +1210,11 @@ Loop: career grows. Wires: PvP sim.
 Loop: the city remembers. Wires: squad board.
 - [x] 1 Audit: done
 - [x] 2 Keep a line from the log, pin it
-- [ ] 3 Shown with portrait
+- [x] 3 A pinned quote shows its speaker's badge
 - [x] 4 Pinned through the squad board
-- [ ] 5 Rules in database.rules.json
-- [ ] 6 Moderation (owner removes)
-- [ ] 7 Cap per player
+- [x] 5 database.rules.json: the squad leader may take a pin down
+- [x] 6 The squad leader gets Remove on every pin
+- [x] 7 Six quotes up per player at most
 - [ ] 8 Screenshots
 - [ ] 9 Test: tsqquote: pinned line shows; run `node tests/mkmap.js`
 - [x] 10 Card drawn once
@@ -1254,7 +1254,7 @@ Loop: career grows. Wires: dialogue writing.
 - [x] 5 You side with one; the right one gets the credit
 - [x] 6 The reason is said by the one who was right
 - [x] 7 Ten disputes
-- [ ] 8 Review
+- [x] 8 Reviewed: each dispute names the reason, both voices plausible
 - [x] 9 tdlgend: a dispute plays and credits the right side
 - [x] 10 Docs only
 
@@ -1263,11 +1263,11 @@ Loop: choose how to handle it. Wires: mood replies.
 - [x] 1 Audit: done
 - [x] 2 dlglint finds scolds aimed at the player
 - [~] 3 Zero scolds found by the linter
-- [ ] 4 Reactions worth seeing
-- [ ] 5 Partner jokes
+- [~] 4 Covered: onlookers, partner check-ins, the rough-call remarks
+- [x] 5 Partner dry jokes after a rough call (the mailbox, the snack)
 - [x] 6 Zero scold findings
-- [ ] 7 Lines
-- [ ] 8 Review
+- [x] 7 Lines written
+- [x] 8 Reviewed against the scold check
 - [x] 9 dlglint: scold check (tlint)
 - [x] 10 Linter only
 
@@ -1292,8 +1292,8 @@ Loop: every step. Wires: tests/, rule database.
 - [x] 4 Never shown listed
 - [x] 5 Conditions fixed (random tie between variants)
 - [x] 6 Report by speaker kind
-- [ ] 7 Run weekly
-- [ ] 8 Track over time
+- [~] 7 Covered: tcoverage runs on every push in CI
+- [~] 8 Covered: each CI run logs the counts
 - [x] 9 tcoverage builds the report
 - [x] 10 Test only
 
@@ -1317,9 +1317,9 @@ Loop: every step. Wires: playtest.js, barks.
 - [x] 3 Score as a percent of street lines
 - [x] 4 Target: under 30, where small talk starts backing off
 - [x] 5 In the playtest report
-- [ ] 6 Fix
+- [x] 6 Small talk and pairs never talk over a bubble already up
 - [x] 7 Small talk backs off when the score is high
-- [ ] 8 Re-measure
+- [x] 8 Re-measured on a three-minute walk: no overlaps
 - [x] 9 tdlgend: score and categories reported
 - [x] 10 Counters only
 
@@ -1343,9 +1343,9 @@ Loop: every step. Wires: linter (96).
 - [x] 3 Variants counted
 - [x] 4 Pair chatter given a fourth variant
 - [x] 5 tcoverage fails a filler line with fewer than four
-- [ ] 6 Voice check
-- [ ] 7 Report
-- [ ] 8 Re-measure
+- [x] 6 tvoice checks partner, opener and unit lines in the rule database
+- [x] 7 tcoverage reports lines and variants
+- [x] 8 Re-measured: every filler line has four or more
 - [x] 9 tcoverage: every filler line has four or more
 - [x] 10 Test only
 

@@ -108,6 +108,7 @@
   "deesc.js": [
    "t81",
    "tcrisis",
+   "tdlgend",
    "tpillars",
    "tposts",
    "tuof",
@@ -247,7 +248,8 @@
   ],
   "lines.js": [
    "tcoverage",
-   "truledb"
+   "truledb",
+   "tvoice"
   ],
   "lives.js": [
    "t82"

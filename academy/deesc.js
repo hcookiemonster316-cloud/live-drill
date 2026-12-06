@@ -177,7 +177,7 @@ export function installDeesc(H) { S0 = H.S;
   function render(line, delta) { if (!hbT) hbT = setTimeout(pulse, 400);
     const st = E, p = st.p; if (!st) return; clearInterval(timer);
     if (st.T <= 18) return end('win'); if (st.T >= 100) return end('lose'); if (st.turn >= 9) return end(st.T <= 40 ? 'win' : 'partial');
-    const opts = offer(st); st.opts = opts; const secs = 14 * (p.crisis ? 1.5 : 1) * (+(S.cfg && S.cfg.timeX) || 1); /* a crisis talk is slower: more time to choose (dialogue plan item 78) */ let left = secs; /* decision time assist */
+    const opts = offer(st); st.opts = opts; const secs = 14 * (p.crisis ? 1.5 : 1) * (+(S.cfg && S.cfg.timeX) || 1); st.secs = secs; /* a crisis talk is slower: more time to choose (dialogue plan item 78) */ let left = secs; /* decision time assist */
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">● REC</span><b>' + esc(p.title) + '</b><small>' + esc(st.c.where || '') + '</small></div>' +
       (st.turn === 0 ? '<p class="deSet">' + esc(p.setup) + '</p>' : '') +
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +

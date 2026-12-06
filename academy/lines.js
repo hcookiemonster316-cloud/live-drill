@@ -74,7 +74,7 @@ export const LINES = [
   // the first words of a shift (dialogue plan item 108): one short line at roll call, remembering yesterday
   { who: 'opener', when: { last: 'good' }, cool: 0, say: ['Castillo|Morning. {where} called the desk to say thanks.', 'Dispatch|Good morning. Folks on {where} asked if you\'re working today.', 'Partner|Still thinking about {where}. That was good.'] },
   { who: 'opener', when: { last: 'bad' }, cool: 0, say: ['Castillo|We\'ll talk about {where} later. Today, clean start.', 'Partner|About {where}: new day. Let\'s get this one right.', 'Dispatch|{where} is quiet this morning. Let\'s keep it that way.'] },
-  { who: 'opener', when: { away: true }, cool: 0, say: ['Castillo|Look who\'s back. The city didn\'t wait for you.', 'Partner|You\'re back! I saved you the good seat.', 'Dispatch|Welcome back. Plenty waiting.'] },
+  { who: 'opener', when: { away: true }, cool: 0, say: ['Castillo|Look who\'s back. The city didn\'t wait for you.', 'Partner|You\'re back. I saved you the good seat.', 'Dispatch|Welcome back. Plenty waiting.'] },
   { who: 'opener', when: { rankUp: true }, once: true, say: ['Castillo|{rank}. Earn it again today.', 'Partner|Morning, {rank}. Yes, I\'m going to say it every time.'] },
   { who: 'opener', when: { wx: 'storm' }, cool: 0, say: ['Dispatch|Storm warning all day. Crashes first, everything else after.', 'Castillo|Storm today. Lights on, speed down.'] },
   { who: 'opener', when: {}, tier: 0, say: ['Castillo|Roll call\'s done. Go be useful.', 'Dispatch|Good morning, all units. Let\'s have a quiet one.', 'Partner|Coffee\'s in the cup holder. Let\'s go.', 'Castillo|Eyes up, read everything back. Go.', 'Partner|New shift. I have a good feeling.'] },

@@ -417,7 +417,7 @@
           },
           "b": {
             "$k": {
-              ".write": "auth != null && root.child('mmo/sq/' + $sid + '/m/' + auth.uid).exists() && (!data.exists() || data.child('u').val() === auth.uid)",
+              ".write": "auth != null && ((root.child('mmo/sq/' + $sid + '/m/' + auth.uid).exists() && (!data.exists() || data.child('u').val() === auth.uid)) || (!newData.exists() && root.child('mmo/sq/' + $sid + '/i/l').val() === auth.uid))",
               ".validate": "$k.matches(/^[a-zA-Z0-9_-]{2,40}$/) && newData.hasChildren(['u','c','e','t']) && newData.child('u').val() === auth.uid",
               "u": {
                 ".validate": "newData.isString()"

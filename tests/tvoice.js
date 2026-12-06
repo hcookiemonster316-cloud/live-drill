@@ -52,4 +52,7 @@ for (const P of ['YOU_WAY', 'YOU_ARGUE', 'YOU_MID', 'YOU_WRAP', 'YOU_COVER']) { 
       for (const [w, own] of Object.entries(PET)) if (!own.includes(who) && new RegExp('\\b' + w + '\\b', 'i').test(t)) errs.push('"' + w + '" belongs to ' + own.join(' and ') + ': ' + where); } }
   per.regulars = rn; if (rn < 400) errs.push('found only ' + rn + ' regulars\' lines'); }
 console.log('checked', n, 'lines', JSON.stringify(per)); if (n < 200) errs.push('found only ' + n + ' lines; the pattern may have broken');
-console.log(errs.length ? 'ERRORS ' + errs.slice(0, 12).join(' / ') + (errs.length > 12 ? ' / and ' + (errs.length - 12) + ' more' : '') : 'no errors'); process.exit(errs.length ? 1 : 0);
+// the rule database (dialogue plan item 102): partner, opener and unit lines keep the officers' rules too (no
+// exclamation marks, no sentence over 24 words); passers-by and kids may exclaim
+import('../academy/lines.js').then((m) => { for (const l of m.LINES) { const w = [].concat(l.who); if (!w.some((x) => /^(partner|opener|unit)$/.test(x))) continue; for (const t of [].concat(l.say)) chk('lines', t.split('|').pop().replace(/\{\w+\}/g, 'Palm Street'), 24); }
+console.log(errs.length ? 'ERRORS ' + errs.slice(0, 12).join(' / ') + (errs.length > 12 ? ' / and ' + (errs.length - 12) + ' more' : '') : 'no errors'); process.exit(errs.length ? 1 : 0); });

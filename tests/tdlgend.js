@@ -1,8 +1,8 @@
-// dialogue plan items 77, 81, 83, 84, 85, 87, 88, 93 (disputes), 86, 99, 100, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
+// dialogue plan items 77, 78, 80, 81, 82, 83, 84, 85, 87, 88, 93 (disputes), 86, 99, 100, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
 // partner's check-in after a rough call, bark cooldowns with urgent lines cutting through, your style reflected,
 // per-character read-aloud voices, the shift opener naming yesterday, and your words kept on the map
 const { chromium } = require('playwright');
-const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=8&opener&vmail&darc';
+const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=8&opener&vmail&darc&deaf';
 (async () => { const b = await chromium.launch(); const a = await b.newPage(); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 }, mem: { d: [], shift: 4, pr: [] } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
@@ -14,6 +14,12 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     S.ciSh = -1; pc.late.CT.checkIn('park', 'Park'); o.chips = document.querySelectorAll('.ctCheck [data-ci]').length; const real = document.querySelector('.ctCheck [data-ci="real"]'); if (real) real.click(); o.ci = (S.ciLast || {}).park;
     // 77: onlookers react to a harsh talk, and the body cam log (footage search) keeps it
     S.camLog = []; pc.deReact({ x: pc.P.x, y: pc.P.y, title: 'Noise complaint' }, { pj: { respect: 0, voice: 1 } }); o.onlook = (S.camLog || []).filter((x) => x[1] === 'Onlooker').map((x) => x[2]);
+    // 80: the written exchange for a deaf caller
+    const dn = pc.deafNote({ prio: 2, title: 'Car prowl' }, 'caller') || []; o.deaf = dn.length && dn[1][0] === 'choice' ? dn[1][1].map((x) => x.t) : [];
+    // 82: an insult let go lowers the tension (after a jab that raised it)
+    { const D = pc.DE; D.start({ deesc: 'lockout' }, () => {}); const st = D.state; D.choose('command'); const ins = !!st.insulted; D.choose('letgo'); const lg = st.log.find((l) => l.a === 'letgo'); o.letgo = [ins, lg ? lg.d : null]; if (D.state) D.end('win'); pc.closeModal && pc.closeModal(); }
+    // 78: a crisis talk gives more time to choose than an ordinary one
+    { const D = pc.DE; D.start({ deesc: 'lockout' }, () => {}); const a1 = D.state.secs; D.end('win'); D.start({ deesc: 'garage' }, () => {}); const a2 = D.state.secs; D.end('win'); pc.closeModal && pc.closeModal(); o.crisis = [a1, a2]; }
     // 101: an urgent line clears small talk and skips the cooldown
     const ped = pc.peds && pc.peds[0]; pc.POL.barks.push({ e: ped, text: 'Nice day.', t: 3, t0: 3 }); pc.POL.urgentBark(ped, 'Officer! Over here!'); o.barks = pc.POL.barks.map((x) => x.text); o.cats = Object.keys(pc.POL.catCool);
     // 103: style
@@ -48,6 +54,9 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   if (!/Update on the dog list/.test(r.next || '')) bad.push('part two did not follow on a later shift: ' + r.next);
   if (r.chips !== 3 || r.ci !== 'real') bad.push('check-in chips ' + r.chips + ' answer ' + r.ci);
   if (!r.onlook.length) bad.push('onlookers did not react or the body cam log missed it');
+  if (r.deaf.length !== 2 || !/Write it down/.test(r.deaf[0])) bad.push('no written exchange for a deaf caller: ' + r.deaf);
+  if (!r.letgo[0] || !(r.letgo[1] < 0)) bad.push('letting the insult go did not lower the tension: ' + r.letgo);
+  if (!(r.crisis[1] > r.crisis[0])) bad.push('a crisis talk is not slower: ' + r.crisis);
   if (r.barks.length !== 1 || r.barks[0] !== 'Officer! Over here!') bad.push('urgent bark did not cut through: ' + r.barks);
   if (r.cats.join() !== 'info,small,pair') bad.push('bark categories ' + r.cats);
   if (r.style !== 'warm' || r.fact !== 'warm' || !/kindness/.test(r.styleLine)) bad.push('style not reflected');
