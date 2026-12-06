@@ -120,6 +120,48 @@ A layer is done when: every line in it passes the lint and the voice tests; no l
 unless it's a catchphrase listed in STYLE.md; the script export reads as one voice per character; the average box is no
 longer than before; and the changes are logged below. The rewrite is done when all four layers are.
 
+## 11. Where each consideration's rule lives (considerations 15 to 80)
+
+STYLE.md's Voice section (the voice bible) holds the character and line rules; this file holds the process. Each row
+names the rule's home and what checks it.
+
+| Considerations | Rule | Home | Checked by |
+| --- | --- | --- | --- |
+| 15 Saves, 82 ids, 83 one source | Words change, ids never do; one line lives in one place | §3 here | trewrite (the patch tool changes only text inside strings and refuses anything that doesn't match exactly once) |
+| 16 Multiplayer, 77 co-op voices | Co-op and squad lines follow the same voices; PvP is sim only | STYLE.md Voice | tvoice, the co-op tests |
+| 17 Localization later | Lines stay data in strings, no text glued from fragments mid-sentence | §7 here | the script export reads every line whole |
+| 18, 98 Accessibility | Captions, reading time follows length, no meaning carried by color alone | STYLE.md Before it ships | trewrite (average box per layer), tcaptions |
+| 19 Time and order, 28 callbacks | A line may only name what has already happened (flags, `if`/`unless`) | STYLE.md Voice | tcoverage, the story tests |
+| 21, 92 Voice bible | STYLE.md Voice; versioned by dated headings and this change log | STYLE.md | tvoice, tvoiceregs |
+| 22, 31, 37 Narrator, silence, formatting | One narrator voice, present tense, second person; "..." for a beat | STYLE.md Voice | the lint (box budget), tnatural |
+| 23, 24, 26, 27, 39 Subtext, wants, conflict, late and early, endings | No feelings said outright, no lecture openers or tails; scenes open on the problem | STYLE.md "Every line earns its place" | the lint: on the nose, lecture, lecture tail, banned phrase |
+| 25, 59 Barks | Two sentences at most | §6 here | the lint (box budget), tnatural (long) |
+| 29, 30 Running jokes, variants | Anything heard twice gets variants; no stock line in three files | STYLE.md Voice | the lint (repeated stock line); the duplicate scan in the change log |
+| 32, 33, 34, 35, 36 Humor, bad news, police language, dialect, names | Humor from character; plain words then the term; dialect by rhythm, never spelling | STYLE.md "How people actually talk" | tnatural, tvoiceregs |
+| 38, 61 to 64, 75 The cadet | The cadet's own voice: short, no exclamation, under 22 words a sentence | STYLE.md Voice and §6 here | the lint (long sentence, exclamation for @you, @opt, @think) |
+| 41 to 60 The cast | Each regular has one want and one change; dispatchers and instructors are characters | STYLE.md Voice and the cast book | tvoiceregs, the lint (borrowed pet names in the main cast) |
+| 65 to 74 Choices | 2 to 4 options of similar length, no obvious best answer, wrong choices never pay off, you can always walk away | CLAUDE.md, STYLE.md | the dialogue mechanics lint (tools/dlglint.mjs), the quiz tests |
+| 76, 79, 80 The player's history | Others repeat what you did; graduation reads back your words; New Game+ changes how people talk to you | STYLE.md Voice | t94, tworld6, t58 |
+| game talk | No XP, quests, unlocks, buttons or "Final Call" in a character's mouth; the district final is the in-world name | this file | the lint (game talk) |
+
+## 12. Layer status (2026-12-06)
+
+| Layer | Lines | Lint findings | Average words a box (baseline) | Rewrites so far |
+| --- | --- | --- | --- | --- |
+| 1, the main cast | 2,344 | 0 | 10.24 (10.3) | Castillo's thirteen "Pass the District Final Call" lines, Velvet's "proud of you", three lecture tails, one lecture line |
+| 2, chapters and side cases | 2,171 | 0 | 16.79 (16.9) | Okafor's clock note trimmed to budget, two lecture tails |
+| 3, calls, decisions and talks | 54 in scene format (more as option banks) | 0 | 16.11 (16.2) | two lines heard elsewhere word for word |
+| 4, the long tail | 1,609 | 0 | 18.13 (18.2) | Sam's bare "Now I'm scared.", one banned phrase |
+
+`node tests/trewrite.js` holds every layer at zero findings and at or under its baseline box length. A layer's
+baseline only goes down.
+
 ## Change log
 
 - 2026-12-06: inventory, script export and this file. No game text changed yet.
+- 2026-12-06: the rewrite tools: `tools/rewrite-apply.js` (patch batches in rewrite/patches/, exact match once or the
+  batch is refused, the result must parse, every batch logged in rewrite/applied.log) and new lint rules (game talk,
+  stock praise, lecture tails, tnatural's banned phrases; pet names checked only for the main cast and only when said to
+  someone). Batches 01 to 06: 27 lines in 10 files. Lint across all four layers: 35 findings, then 63 with the new
+  rules, now 0. Average box length unchanged (14.27 words). tvoice, tvoiceregs and tnatural pass.
+

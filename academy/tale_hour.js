@@ -60,7 +60,7 @@ export const CHAPTERS = [
       ['castillo', 'You told Marcus you\'d look honestly. That\'s the only promise this job lets you make.', { if: 'honestMarcus' }],
       ['castillo', 'You waited for the formal request. Eight days. That printout will survive a defense attorney.', { if: 'kevinProper' }],
       ['castillo', 'Kevin looked without a request. We know a name now, and we can\'t use how we learned it.', { if: 'kevinPeek' }],
-      ['castillo', 'Pass the District Final Call. Eastside next. The SUV was fixed somewhere.']], reward: { rp: 150, loot: 'u' } }
+      ['castillo', 'Finish your district final. Then Eastside. The SUV was fixed somewhere.']], reward: { rp: 150, loot: 'u' } }
   ] },
   { d: 1, title: 'Graphite', sub: 'Eastside · Unit 2 · Roads, Weather and Crash Avoidance', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
@@ -85,7 +85,7 @@ export const CHAPTERS = [
       ['castillo', 'Orange paint dust in a bag at Earl\'s. A work order with a name on it. That\'s evidence nobody\'s touched for an hour.'],
       ['castillo', 'You kept your hands off that SUV. Good. That car is going to be in court.', { if: 'suvPlain' }],
       ['castillo', 'You opened the SUV. Kade\'s card is now something we can\'t mention. He\'ll know we can\'t.', { if: 'suvOpen' }],
-      ['castillo', 'Pass the District Final Call. Riverside next. Jojo is in rehab there. Go see him.']], reward: { rp: 200, loot: 'u' } }
+      ['castillo', 'Your final here first. Then Riverside. Jojo is in rehab there. Go see him.']], reward: { rp: 200, loot: 'u' } }
   ] },
   { d: 2, title: 'Parallel Bars', sub: 'Riverside · Unit 3 · Handling and Steering', steps: [
     { at: 'Riverside Park', goal: 'Visit Jojo at Riverside Park', who: 'jojo', say: [
@@ -106,7 +106,7 @@ export const CHAPTERS = [
       ['castillo', 'Ten thousand dollars and lilies. Kade buys silence the polite way first.'],
       ['castillo', 'You told Jojo the truth. He\'s going to be the most important witness we have. He needs to trust us.', { if: 'jojoTruth' }],
       ['castillo', 'You told Jojo it\'s reopened. It isn\'t. When he finds out, he\'ll find out from someone else.', { if: 'jojoLie' }],
-      ['castillo', 'Pass the District Final Call. Industrial Park is where the bag lives.']], reward: { rp: 250, loot: 'r' } }
+      ['castillo', 'Get through this district\'s final. Industrial Park is where the bag lives.']], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'The Missing Hour', sub: 'Industrial Park · Unit 3 · Braking, Cornering and Backing', steps: [
     { at: 'County Evidence Storage', inside: true, goal: 'Find Nora Bramley at County Evidence Storage', who: 'nora', say: [
@@ -128,7 +128,7 @@ export const CHAPTERS = [
       ['castillo', 'Nora lawyered up. She was the only one who heard Kade\'s voice. We\'ll get him a harder way.', { if: 'noraCuff' }],
       ['castillo', 'The bag and Earl\'s dust are sealed and logged. If the dust is orange, the case lives.', { if: 'bagChain' }],
       ['castillo', 'You opened the bag. The defense will say we did the swap. Write the truth in the report and let them say it.', { if: 'bagOpen' }],
-      ['castillo', 'Pass the District Final Call. Justice Row is where the hour gets answered for.']], reward: { rp: 300, loot: 'r' } }
+      ['castillo', 'Last district final. Then Justice Row, where the hour gets answered for.']], reward: { rp: 300, loot: 'r' } }
   ] },
   { d: 4, title: 'Chain of Custody', sub: 'Justice Row · Unit 4 · Lights and Sirens', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
@@ -165,7 +165,7 @@ export const CHAPTERS = [
       ['castillo', 'You made him an offer he wasn\'t expecting: nothing. That bribe count is the one the jury understood.', { if: 'kadeHeard' }],
       ['castillo', 'Clean arrest. He asked if the handcuffs were new. They were.', { if: 'kadeArrest' }],
       ['castillo', 'You watched him walk out the door. That\'s what an hour costs when nobody tells the truth about it.', { if: 'kadeWalked' }],
-      ['castillo', 'You told him what we knew. He knew more by dinner. Remember that.', { if: 'kadeWarned' }],
+      ['castillo', 'You told him what we knew. He knew more by dinner.', { if: 'kadeWarned' }],
       ['castillo', 'You kept your hands off that SUV. That\'s why the car could be Exhibit 1.', { if: 'suvPlain' }],
       ['castillo', 'Evidence is only as good as the last hand that held it. Make sure yours is the hand nobody can question.'],
       ['@think', '0200 OUT. 0300 IN. One blank line, and a kid learning to walk.']], reward: { rp: 500, loot: 'l' } }

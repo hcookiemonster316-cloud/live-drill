@@ -1,6 +1,6 @@
 # tale_fire.js
 
-291 lines · 3905 words
+291 lines · 3910 words
 
 
 ---
@@ -56,7 +56,7 @@
 **SGT. DANA CASTILLO:** And Dot's coffee. Free things come with a memory attached. Somebody always remembers who took what.
 **SGT. DANA CASTILLO:** Dot told the whole block you paid for a coffee she gave you. Cheapest reputation you'll ever buy.
 **SGT. DANA CASTILLO:** Dot says you pushed her coffee back across the counter. She's offended. She also likes you now. Both can be true.
-**SGT. DANA CASTILLO:** Learn Central. The final call's Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.
+**SGT. DANA CASTILLO:** Learn Central. You sit the district final Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.
 **SGT. DANA CASTILLO:** Vacant unit on Maple Court burned at three this morning. Fire got into the attic of the unit next door.
 **SGT. DANA CASTILLO:** Next door is Ruth's.
 > She doesn't say anything else. She's already got her keys out.
@@ -99,7 +99,7 @@
 **SGT. DANA CASTILLO:** Earl's scared. You promised him something you can't control. Courts subpoena who they want.
 **SGT. DANA CASTILLO:** You told Earl the truth when a lie was easier. He'll remember that when it counts.
 *Ruth's porch rail. She kept touching it.*  — YOU, thinking
-**SGT. DANA CASTILLO:** Pass the District Final Call. Riverside next. Fire Station 3 will want to see what's left of that attic.
+**SGT. DANA CASTILLO:** Close out your district final first. Then Riverside. Fire Station 3 will want to see what's left of that attic.
 **FIREFIGHTER SAM:** Fire talks if you let it. Look here.
 > He lays a charred floorboard from Maple Court on the bay floor. The burn is deepest at the bottom, in a long puddle shape.
 **FIREFIGHTER SAM:** Fire climbs. It burns up and out. When the floor burns worst, something was poured on the floor.
@@ -144,7 +144,7 @@
 **FIREFIGHTER SAM:** And the kid you booked? His clothes came back clean. No gas on him. Not a drop.
 > Dez is released at four in the afternoon. Nobody claps. He lost his job at the skate shop while he sat in a cell.
 **FIREFIGHTER SAM:** Good thing you didn't lock that skater kid up. His clothes are clean. He was telling the truth.
-**SGT. DANA CASTILLO:** (over the radio) Boone's truck pings at a storage place in Industrial Park every night. Pass your District Final Call. Then we go look.
+**SGT. DANA CASTILLO:** (over the radio) Boone's truck pings at a storage place in Industrial Park every night. Get your district final behind you. Then we go look.
 **SGT. DANA CASTILLO:** Lock-It Storage. Boone rents unit thirty-one under a company name. He's there every night around one.
 **SGT. DANA CASTILLO:** We go look. We don't touch anything we don't have a right to touch.
 *She said that like she's said it before. Like somebody didn't listen once.*  — YOU, thinking
@@ -185,7 +185,7 @@
 **SGT. DANA CASTILLO:** Shaw's union lawyer called. He won't say a word without a deal. You pushed him into a corner, and he stayed there.
 **SGT. DANA CASTILLO:** You told a man to admit a felony on his own boat. Nobody does that. People talk when they're given somewhere to go.
 **SGT. DANA CASTILLO:** You threatened him with his chief. His chief signed the same reports. Never threaten with something you don't control.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Justice Row is where we find out what all of this is worth.
+**SGT. DANA CASTILLO:** One district final between you and Justice Row. That's where we find out what all of this is worth.
 **SGT. DANA CASTILLO:** The State Attorney read everything last night. Every statement, every receipt, the lab, the unit.
 **SGT. DANA CASTILLO:** There's a warrant for Celeste Varga. Conspiracy, arson, insurance fraud. She's at the courthouse filing her rezoning appeal.
 **SGT. DANA CASTILLO:** There's no warrant for Varga. The unit was opened without one, so everything inside it is gone. We have Boone, and Boone isn't talking.

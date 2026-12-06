@@ -1,0 +1,4 @@
+[
+{"f":"variety.js","old":"calm: [\"Okay. Good. I really didn't want to waste your time.\"","new":"calm: [\"Okay. That's a relief. I almost didn't call.\"","why":"same line as callvoice.js"},
+{"f":"talkvoice.js","old":"\"Never.\\\"\", \"Come to a game. I'll get you on the field before the first pitch.\"","new":"\"Never.\\\"\", \"Come to a game sometime. I'll walk you down to the dugout before the first pitch.\"","why":"same line as people2.js"}
+]

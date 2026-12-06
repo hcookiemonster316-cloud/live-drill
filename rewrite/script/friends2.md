@@ -1,6 +1,6 @@
 # friends2.js
 
-408 lines · 5223 words
+408 lines · 5225 words
 
 
 ---
@@ -242,7 +242,7 @@
 - ▸ *you can say:* "Dot, what kind of chili do you like?"
 **DOT:** Hon, I like chili that tastes like somebody cared about it.
 > Test batch in the substation kitchen. Castillo tastes it, says nothing, and then gets a second bowl.
-**FIREFIGHTER SAM:** (over the radio) I heard Castillo had seconds. Now I'm scared.
+**FIREFIGHTER SAM:** (over the radio) I heard Castillo had seconds. Somebody write down the date.
 > Cook-off day. Twelve pots. Dot tastes every one with a tiny plastic spoon and a face like a judge.
 - ▸ *you can say:* Help Sam carry his pot to the table
 **FIREFIGHTER SAM:** Good sportsmanship? From a cop? Who are you?

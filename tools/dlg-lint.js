@@ -10,6 +10,8 @@ const CALM = new Set(['castillo', 'walsh', 'park', 'lassiter', 'vance', 'okafor'
 const PET = [[/\bdear\b/i, ['ruth']], [/\bhon\b/i, ['dot', 'velvet']], [/\b(sugar|honey|baby)\b/i, ['velvet']]];
 const NOSE = /\bI(?:'m| am| feel)(?: so| really| just)? (?:sad|angry|happy|scared|afraid|hurt|upset|lonely|grateful|proud of you)(?: too)?(?:, [a-z]+)?[.!]/i; /* a bare feeling; "scared it'll sink" names the thing and passes */
 const GAMEY = /\b(?:XP|[Qq]uests?|[Ll]evel(?:ed)? up|[Tt]utorial|[Tt]ap (?:the|a|on)|[Cc]lick (?:the|on)|HUD|[Mm]inimap|[Aa]chievements?|[Ll]oot|Final Call|final call)\b/;
+const TAIL = /(?:^|[.!?] )(?:Just keep that in mind|Keep that in mind|Think about that|Remember that|Don't forget (?:it|that)|Never forget (?:it|that)|Learn from (?:it|this)|Let that be a lesson[^.]*)\.\s*$/i; /* the line ends by telling you to take the lesson */
+const BANNED = [/Something from class/i, /The book in my head/i, /Lesson kicks in/i, /From class:/, /does the course say/i, /\bLesson:/, /That's the job\b/i, /\bNobody ever\b/i, /first person (who|to)\b/i, /Nobody asks/i, /nobody'?s ever/i, /Remember this:/]; /* tests/tnatural.js's list, caught while writing */
 const PRAISE = /^(?:Good|Great|Nice) (?:job|work)[.!]|^Well done[.!]/i;
 const LECTURE = /^(Remember(,| this| that)|Lesson:|The (rule|law) (is|says)|As you know|Always remember|Never forget)/i;
 const LAYER = { 1: /^(castillo|walsh|park|velvet|vance|drummond|coleman|sloane|benavides|lassiter|pike|navarro|@you|@opt|@think)$/, 2: null, 3: null, 4: null };
@@ -25,6 +27,8 @@ function lint(rows) {
     if (sp !== 'narr' && NOSE.test(t)) F.push(['on the nose', x, t.match(NOSE)[0]]);
     if (sp !== 'narr' && LECTURE.test(t)) F.push(['lecture', x, t.slice(0, 30)]);
     if (sp !== 'narr' && !sp.startsWith('@') && GAMEY.test(t)) F.push(['game talk', x, t.match(GAMEY)[0]]);
+    if (sp !== 'narr' && !sp.startsWith('@') && TAIL.test(t)) F.push(['lecture tail', x, t.slice(-30)]);
+    if (sp !== 'narr') { const b = BANNED.find((re) => re.test(t)); if (b) F.push(['banned phrase', x, t.match(b)[0]]); }
     if (sp !== 'narr' && PRAISE.test(t)) F.push(['stock praise', x, t.match(PRAISE)[0]]);
     if (sp !== 'narr' && w(t) > 40) F.push(['box over budget', x, w(t) + ' words in one box']);
     const k = t.toLowerCase().replace(/[^a-z ]/g, ''); if (w(t) >= 5 && sp !== '@opt') /* the same choice in alternate tales is one beat */ (seen[k] = seen[k] || []).push(x); });

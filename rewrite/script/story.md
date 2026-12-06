@@ -1,6 +1,6 @@
 # story.js
 
-328 lines · 4875 words
+328 lines · 4870 words
 
 
 ---
@@ -45,10 +45,10 @@
 **SGT. DANA CASTILLO:** A stolen car with a swapped plate, circling the plaza at night, watching people instead of stores. That's not a joyride. Somebody's shopping.
 > She reads the plate off Navarro's printout twice. Then she folds the paper up and puts it in her own pocket instead of the case file.
 **SGT. DANA CASTILLO:** Good first shift. You talked to people, you listened, and you followed it all the way to a printout. That's most of patrol right there.
-**SGT. DANA CASTILLO:** And about the hot dog. Free stuff always comes with strings, even little ones. Somebody always remembers who took what. Just keep that in mind.
+**SGT. DANA CASTILLO:** And about the hot dog. Free stuff always comes with strings, even little ones. Somebody always remembers who took what.
 **SGT. DANA CASTILLO:** Delgado's told the whole plaza you paid for that hot dog. Two dollars. Don't laugh. That's the cheapest good reputation you'll ever buy.
 **SGT. DANA CASTILLO:** Delgado says you turned down a free hot dog, and he's been talking about it for an hour. You confused him. That's good.
-**SGT. DANA CASTILLO:** Learn Central. The final call's Thursday. Then we're going to Eastside to find out where that car came from.
+**SGT. DANA CASTILLO:** Learn Central. Your district final is Thursday. Then we're going to Eastside to find out where that car came from.
 **SGT. DANA CASTILLO:** Eastside's louder than downtown and closer to the highway, and everybody out here knows everybody else's car.
 **SGT. DANA CASTILLO:** The sedan was stolen out of the Eastside Plaza lot two weeks ago.
 **SGT. DANA CASTILLO:** Cadet Pike's riding with us today. Try not to let him narrate everything.
@@ -178,13 +178,13 @@
 **SGT. DANA CASTILLO:** For twenty-three years I've wondered if I could have said something different. Something that might have kept him.
 **SGT. DANA CASTILLO:** Today I watched a cadet turn down a free hot dog, and I finally stopped wondering.
 **SGT. DANA CASTILLO:** For twenty-three years I've wondered if I could have said something different. Something that might have kept him.
-**SGT. DANA CASTILLO:** Today you showed me it's not about the right speech. It's about habits. So start building yours.
+**SGT. DANA CASTILLO:** Today you showed me it was never the speech. It's the habits. Yours start now.
 **CADET JORDAN PIKE:** I'd like it on the record that I helped. And also that I ran a 5K.
 **CADET RILEY NAVARRO:** I'm highlighting this moment. In my head. In yellow.
 **MR. DELGADO:** (on your work cell) This is Delgado! I heard it on the scanner. The honest cadet!
 **MR. DELGADO:** You still have to pay for your next hot dog. But I'm going to be very proud while you do it.
 **MARJORIE "VELVET" HALE:** (over the radio) All units, be advised, Port Meridian's got a new officer in training who did good work today.
-**MARJORIE "VELVET" HALE:** Velvet clear. ...And Dana? I'm proud of you too, sugar.
+**MARJORIE "VELVET" HALE:** Velvet clear. ...And Dana? That one's going on my fridge, sugar.
 **SGT. DANA CASTILLO:** Graduation's at Founders Park, under the old depot clock. You earned every minute of it, cadet.
 
 ---

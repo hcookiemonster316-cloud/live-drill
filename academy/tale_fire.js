@@ -81,7 +81,7 @@ export const CHAPTERS = [
       ['castillo', 'And Dot\'s coffee. Free things come with a memory attached. Somebody always remembers who took what.', { if: 'freeCoffee' }],
       ['castillo', 'Dot told the whole block you paid for a coffee she gave you. Cheapest reputation you\'ll ever buy.', { if: 'paidDot' }],
       ['castillo', 'Dot says you pushed her coffee back across the counter. She\'s offended. She also likes you now. Both can be true.', { if: 'declinedCoffee' }],
-      ['castillo', 'Learn Central. The final call\'s Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.']], reward: { rp: 150, loot: 'u' } }
+      ['castillo', 'Learn Central. You sit the district final Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.']], reward: { rp: 150, loot: 'u' } }
   ] },
   { d: 1, title: 'Maple Court', sub: 'Eastside · Unit 2 · Roads, Weather and Crash Avoidance', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
@@ -126,7 +126,7 @@ export const CHAPTERS = [
       ['castillo', 'Earl\'s scared. You promised him something you can\'t control. Courts subpoena who they want.', { if: 'earlPromise' }],
       ['castillo', 'You told Earl the truth when a lie was easier. He\'ll remember that when it counts.', { if: 'earlHonest' }],
       ['@think', 'Ruth\'s porch rail. She kept touching it.'],
-      ['castillo', 'Pass the District Final Call. Riverside next. Fire Station 3 will want to see what\'s left of that attic.']], reward: { rp: 200, loot: 'u' } }
+      ['castillo', 'Close out your district final first. Then Riverside. Fire Station 3 will want to see what\'s left of that attic.']], reward: { rp: 200, loot: 'u' } }
   ] },
   { d: 2, title: 'What the Fire Said', sub: 'Riverside · Unit 3 · Handling and Steering', steps: [
     { at: 'Fire Station 3', inside: true, goal: 'See Firefighter Sam at Fire Station 3', who: 'sam', npc: 'sam', say: [
@@ -168,7 +168,7 @@ export const CHAPTERS = [
       ['sam', 'And the kid you booked? His clothes came back clean. No gas on him. Not a drop.', { if: 'dezArrested' }],
       ['narr', 'Dez is released at four in the afternoon. Nobody claps. He lost his job at the skate shop while he sat in a cell.', { if: 'dezArrested' }],
       ['sam', 'Good thing you didn\'t lock that skater kid up. His clothes are clean. He was telling the truth.', { if: 'dezHeard' }],
-      ['castillo', '(over the radio) Boone\'s truck pings at a storage place in Industrial Park every night. Pass your District Final Call. Then we go look.']], reward: { rp: 250, loot: 'r' } }
+      ['castillo', '(over the radio) Boone\'s truck pings at a storage place in Industrial Park every night. Get your district final behind you. Then we go look.']], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'The Unit at the End of the Row', sub: 'Industrial Park · Unit 3 · Braking, Cornering and Backing', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Industrial Park Substation', who: 'castillo', say: [
@@ -204,7 +204,7 @@ export const CHAPTERS = [
       ['castillo', 'Shaw\'s union lawyer called. He won\'t say a word without a deal. You pushed him into a corner, and he stayed there.', { unless: 'shawRoom' }],
       ['castillo', 'You told a man to admit a felony on his own boat. Nobody does that. People talk when they\'re given somewhere to go.', { if: 'shawPushed' }],
       ['castillo', 'You threatened him with his chief. His chief signed the same reports. Never threaten with something you don\'t control.', { if: 'shawThreat' }],
-      ['castillo', 'Pass the District Final Call. Justice Row is where we find out what all of this is worth.']], reward: { rp: 300, loot: 'r' } }
+      ['castillo', 'One district final between you and Justice Row. That\'s where we find out what all of this is worth.']], reward: { rp: 300, loot: 'r' } }
   ] },
   { d: 4, title: 'The Whole Truth', sub: 'Justice Row · Unit 4 · Lights and Sirens', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [

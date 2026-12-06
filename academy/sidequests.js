@@ -373,7 +373,7 @@ export const SIDE2 = [
       { at: 'Sunrise Bottling', inside: true, who: 'castillo', goal: 'Search the bottling plant with Castillo', say: [['castillo', 'Announce yourselves. Search. Cover each other. Go slow.'],
         ['choice', [
           { t: 'Announce loudly, then search room by room', set: 'fizzAnnounce', reply: [['narr', 'Behind the syrup tanks you find a raccoon, very sticky and very guilty. And a door latch that was never fixed.'], ['castillo', 'A raccoon. Logged it. Bad latch, logged it. It was still the right way to do it.']] },
-          { t: 'Go in quietly to catch anyone inside', reply: [['castillo', 'Announcing protects you, and it protects anybody inside who\'s supposed to be there. Think about that.']] }]]], quiz: { les: 17, n: 2 } }
+          { t: 'Go in quietly to catch anyone inside', reply: [['castillo', 'Announcing protects you, and it protects anybody inside who\'s supposed to be there. Most alarms have a key holder.']] }]]], quiz: { les: 17, n: 2 } }
     ], reward: { rp: 130, loot: 'u' } },
 
   // ================= Justice Row =================
@@ -384,7 +384,7 @@ export const SIDE2 = [
       { at: 'Sally Port', npc: 'ramos', who: 'ramos', goal: 'Bring him to Officer Ramos at the Sally Port', say: [['ramos', 'Search, property, paperwork. He\'ll see a judge in the morning.'],
         ['choice', [
           { t: 'Note that he turned himself in', set: 'walkinNoted', trust: 1, reply: [['ramos', 'That\'s going to matter to the judge. Good on you for writing it down.']] },
-          { t: 'Keep the report short and factual', reply: [['ramos', 'Fine. But details like that help people. Remember that.']] }]]], quiz: { les: 19, n: 1 } }
+          { t: 'Keep the report short and factual', reply: [['ramos', 'Fine. But details like that are how people get found.']] }]]], quiz: { les: 19, n: 1 } }
     ], reward: { rp: 130, loot: 'u' } },
   { id: 'propbag', d: 4, title: 'The Property Bag', giver: 'pd', giverAt: 'Public Defender', req: [4, 1], blurb: 'A defendant says money is missing from his property bag.',
     offer: [['pd', 'My client says he came in with three hundred dollars. The property sheet says two hundred.'], ['pd', 'Somebody\'s wrong, and I\'d like to know who. Sergeant Ibarra keeps the property records at the County Records Annex.']],

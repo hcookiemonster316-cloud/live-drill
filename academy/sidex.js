@@ -45,7 +45,7 @@ export const EXPAND = {
     { at: 'Central Library', who: 'okafor', goal: 'Read the letter in the clock with Ms. Okafor', say: [
       ['okafor', 'Cadet, wait. When the clockmaker opened the case to wind it, this was folded behind the pendulum.'],
       ['narr', 'It\'s a letter on department paper, the ink gone brown. Dated October 9, 1932. Signed by Officer Walter Pruitt.'],
-      ['okafor', '"I set it five minutes slow so I would never forget. The Moreland girl went into the river at 9:14 and I got there at 9:19. Five minutes. Whoever finds this key, the clock is yours to decide. I could never wind it back."'],
+      ['okafor', '"I set it five minutes slow so I would never forget. The Moreland girl went into the river at 9:14. I got there at 9:19. Whoever finds this key, the clock is yours. I could never wind it back."'],
       ['okafor', 'Walter Pruitt. That\'s Sgt. Pruitt\'s grandfather. The one who shoveled the stable.'],
       ['choice', [{ t: 'Bring the letter to Pruitt yourself', set: 'clockLetterPruitt', npc: { pruitt: 2 }, reply: [['okafor', 'Yes. He should hear it from a person, not read it in the paper.']] },
         { t: 'Give it to the library\'s archive first', set: 'clockLetterArchive', reply: [['okafor', 'Archived, scanned and safe. I\'ll call him tonight and read it to him over the phone.']] }], 'A letter from 1932']] },

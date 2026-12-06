@@ -1,6 +1,6 @@
 # sidex.js
 
-994 lines · 16492 words
+994 lines · 16487 words
 
 
 ---
@@ -27,7 +27,7 @@
 > She pins the napkin to the wall behind the register, next to a 1998 check for three dollars and forty cents.
 **MS. OKAFOR:** Cadet, wait. When the clockmaker opened the case to wind it, this was folded behind the pendulum.
 > It's a letter on department paper, the ink gone brown. Dated October 9, 1932. Signed by Officer Walter Pruitt.
-**MS. OKAFOR:** "I set it five minutes slow so I would never forget. The Moreland girl went into the river at 9:14 and I got there at 9:19. Five minutes. Whoever finds this key, the clock is yours to decide. I could never wind it back."
+**MS. OKAFOR:** "I set it five minutes slow so I would never forget. The Moreland girl went into the river at 9:14. I got there at 9:19. Whoever finds this key, the clock is yours. I could never wind it back."
 **MS. OKAFOR:** Walter Pruitt. That's Sgt. Pruitt's grandfather. The one who shoveled the stable.
 - ▸ *you can say:* Bring the letter to Pruitt yourself
 **MS. OKAFOR:** Yes. He should hear it from a person, not read it in the paper.

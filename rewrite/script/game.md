@@ -1,22 +1,22 @@
 # game.js
 
-443 lines · 3063 words
+460 lines · 3096 words
 
 
 ---
-*line 1587*
+*line 1603*
 
 - ▸ *you can say:* cone
 - ▸ *you can say:* boxcar
 
 ---
-*line 1916*
+*line 1932*
 
 - ▸ *you can say:* Take the case
 - ▸ *you can say:* Not right now
 
 ---
-*line 2225*
+*line 2241*
 
 - ▸ *you can say:* 📻 "That was dispatch. Rescue is four minutes out. I'm staying right here."
 - ▸ *you can say:* 👀 (Say nothing yet. Look around first.)
@@ -31,42 +31,42 @@
 *(They got it. Now you know they did.)*  — YOU, thinking
 
 ---
-*line 2342*
+*line 2358*
 
 *That's not right. *  — YOU, thinking
 *Wait. "*  — YOU, thinking
 > You let it go for now. It goes in your notes anyway.
 
 ---
-*line 2374*
+*line 2390*
 
 > (You wait. You let the quiet do the work.)
 
 ---
-*line 2431*
+*line 2447*
 
 > That's the one. In the field you only get it once; in here you get to feel the difference.
 > ⏪ Training rewind. Back to the moment before you chose. One run-back a shift, while you're in the academy.
 
 ---
-*line 2480*
+*line 2496*
 
 **YOU:** What do you mean by that?
 
 ---
-*line 2649*
+*line 2665*
 
 > You make a note: 
 
 ---
-*line 3192*
+*line 3208*
 
 - ▸ *you can say:* Anything I should know about this place?
 - ▸ *you can say:* Mind if I take a look around?
 - ▸ *you can say:* Thanks. Have a good shift.
 
 ---
-*line 3311*
+*line 3327*
 
 **SGT. DANA CASTILLO:** Twenty-five. Quarter of the way. Half the class is still asking where the radio button is.
 **SGT. DANA CASTILLO:** You're not. Keep it that way.
@@ -79,7 +79,7 @@
 *It does sound heavy.*  — YOU, thinking
 
 ---
-*line 3345*
+*line 3361*
 
 > Patrol HQ, the briefing room. Somebody found a sheet cake. The frosting says 
 **CADET RILEY NAVARRO:** Pike owes me five dollars. I said you'd get there first.
@@ -89,7 +89,7 @@
 **SGT. DANA CASTILLO:** Earned it. Back on the street tomorrow.
 
 ---
-*line 3355*
+*line 3371*
 
 **EN ROUTE:** Clear 3 calls
 **PRI1:** Clear a priority 1 call
@@ -104,7 +104,7 @@
 **THE GRAY SEDAN:** Finish a story scene
 
 ---
-*line 3400*
+*line 3416*
 
 - ▸ *you can say:* "You'll get it."
 - ▸ *you can say:* "What would it take?"
@@ -114,7 +114,7 @@
 - ▸ *you can say:* "It stays with me."
 
 ---
-*line 3442*
+*line 3458*
 
 *Quiet for a second. How am I, actually?*  — YOU, thinking
 - ▸ *you can say:* Tired. It's been a long one.
@@ -132,7 +132,7 @@
 *Pulling in behind them. Where do I put the car?*  — YOU, thinking
 
 ---
-*line 3491*
+*line 3507*
 
 - ▸ *you can say:* Near 
 **MARJORIE "VELVET" HALE:** (over the radio) Copy, 
@@ -142,7 +142,7 @@
 **MARJORIE "VELVET" HALE:** (over the radio) 
 
 ---
-*line 3529*
+*line 3545*
 
 - ▸ *you can say:* Lights and siren, slowing at every intersection
 - ▸ *you can say:* Lights and siren, holding your speed through lights
@@ -156,7 +156,7 @@
 **SGT. DANA CASTILLO:** (over the radio) Okay. Leave yourself room, and tell dispatch where you are.
 
 ---
-*line 3549*
+*line 3565*
 
 **PJ_VOICE:** You let people tell it their way before you decided anything.
 **PJ_RESPECT:** You talked to an angry man like he was a person. He noticed.
@@ -183,18 +183,18 @@
 *Breathe. Same steps as always. That's what they're for.*  — YOU, thinking
 
 ---
-*line 3586*
+*line 3602*
 
 > Academy training room. The tape rolls back to shift 
 **SGT. DANA CASTILLO:** Same people, same words. Did you hear it differently this time? That's the point.
 
 ---
-*line 3601*
+*line 3617*
 
 - ▸ *you can say:* Castillo: "
 
 ---
-*line 3636*
+*line 3652*
 
 - ▸ *you can say:* "Want some water? I've got some in the car."
 > You hand it over and wait while they drink.
@@ -205,7 +205,7 @@
 - ▸ *you can say:* Go straight to the questions
 
 ---
-*line 3650*
+*line 3666*
 
 - ▸ *you can say:* "Cover the back for me."
 > Nobody leaves out the back. The neighbors on that side see a uniform and relax.
@@ -214,13 +214,13 @@
 - ▸ *you can say:* "Stay with me."
 
 ---
-*line 3661*
+*line 3677*
 
 *Right. Write that down.*  — YOU, thinking
 *...No. Look again. *  — YOU, thinking
 
 ---
-*line 3682*
+*line 3698*
 
 > You take your time. Names first, then what happened, in their words.
 > You stand back for a minute and take it all in: hands, exits, the car, who keeps looking where.
@@ -230,31 +230,31 @@
 > It works, but nobody on the block will forget how it sounded.
 
 ---
-*line 3738*
+*line 3754*
 
 *A *  — YOU, thinking
 - ▸ *you can say:* Hand over a 
 - ▸ *you can say:* Just saying hi today
 
 ---
-*line 3794*
+*line 3810*
 
 **YOU:** (Wait. That's not how you said it last time.)
 
 ---
-*line 3836*
+*line 3852*
 
 - ▸ *you can say:* "You okay?"
 - ▸ *you can say:* "I'll let you be. I'll come back."
 
 ---
-*line 3853*
+*line 3869*
 
 - ▸ *you can say:* "Happy birthday."
 - ▸ *you can say:* "Doing anything for it?"
 
 ---
-*line 3900*
+*line 3916*
 
 > The caller touches their ear and shakes their head, then points at the notebook in your pocket.
 - ▸ *you can say:* 📝 Write it down: "
@@ -271,7 +271,7 @@
 *📖 The book says: "*  — YOU, thinking
 
 ---
-*line 3927*
+*line 3943*
 
 - ▸ *you can say:* Stage a block away and wait for a second unit
 **MARJORIE "VELVET" HALE:** (over the radio) Copy. Second unit is two minutes out. Hold at the corner.
@@ -306,12 +306,12 @@
 > The shove lands. Nobody falls, but now there are two complaints and a crowd.
 
 ---
-*line 3946*
+*line 3962*
 
 **SGT. DANA CASTILLO:** (over the radio) Walk around it like you mean it. Tires, under the hood, under the car, inside, the trunk.
 
 ---
-*line 3955*
+*line 3971*
 
 *A friend on the block is worth a whole squad.*  — YOU, thinking
 - ▸ *you can say:* "Take a breath. You're not in trouble."
@@ -320,12 +320,12 @@
 - ▸ *you can say:* "I'll keep this quick."
 
 ---
-*line 3985*
+*line 4001*
 
 > It is a very good taco. Somewhere, Sgt. Castillo frowns and does not know why.
 
 ---
-*line 4003*
+*line 4019*
 
 - ▸ *you can say:* "Hi there. Just checking in. Everything okay out here?"
 - ▸ *you can say:* "I need you to move along, okay?"
@@ -334,7 +334,7 @@
 - ▸ *you can say:* Never mind. Have a good one.
 
 ---
-*line 4023*
+*line 4039*
 
 > Something's off. 
 - ▸ *you can say:* Hang back and watch a little longer
@@ -345,13 +345,13 @@
 **MARJORIE "VELVET" HALE:** (over the radio) Copy, 
 
 ---
-*line 4034*
+*line 4050*
 
 - ▸ *you can say:* Copy it into your notebook and move on
 > You write it down. Neatly. Navarro would be proud.
 
 ---
-*line 4041*
+*line 4057*
 
 - ▸ *you can say:* Leave a real gap behind them and stay on the air
 - ▸ *you can say:* Tuck in right on their bumper to clear traffic
@@ -361,13 +361,13 @@
 > Two units on one call: leave a real gap behind the lead car and stay on the radio the whole way. Training call, sim rules.
 
 ---
-*line 4132*
+*line 4148*
 
 - ▸ *you can say:* Keep going: stage 
 - ▸ *you can say:* Step away for now (progress is saved)
 
 ---
-*line 4138*
+*line 4154*
 
 - ▸ *you can say:* Resume at stage 
 - ▸ *you can say:* Start over from stage 1
@@ -378,7 +378,7 @@
 > Wrap-up. Command wants it by the book before anyone clears.
 
 ---
-*line 4153*
+*line 4175*
 
 > Major incident. 
 **LT. FEMI OKONKWO:** (over the radio) 
@@ -388,7 +388,7 @@
 **CADET RILEY NAVARRO:** (over the radio) You know this. You studied every single fact. Go.
 
 ---
-*line 4450*
+*line 4472*
 
 **D:** 📻 District
 **STANDARD ISSUE:** 🏙️ City
@@ -397,13 +397,13 @@
 **P:** 👥 People
 
 ---
-*line 4612*
+*line 4634*
 
 **SGT. DANA CASTILLO:** (over the radio) Good. Now the part that keeps it all legal.
 **SGT. DANA CASTILLO:** One more thing. Pursuits get written up. Today.
 
 ---
-*line 4643*
+*line 4665*
 
 - ▸ *you can say:* Stand beside the frame, knock hard: "Police, we have a warrant!"
 > A pause. Footsteps. The door opens on the chain, and a face looks out at where you aren't standing.
@@ -433,7 +433,7 @@
 - ▸ *you can say:* Take it one step at a time
 
 ---
-*line 4788*
+*line 4810*
 
 - ▸ *you can say:* Runs as 
 *Plate *  — YOU, thinking
@@ -450,10 +450,39 @@
 ---
 *line 5006*
 
+- ▸ *you can say:* flag
+
+---
+*line 5012*
+
+- ▸ *you can say:* flowers
+- ▸ *you can say:* stall
+- ▸ *you can say:* stall
+- ▸ *you can say:* cone
+- ▸ *you can say:* cone
+- ▸ *you can say:* flag
+- ▸ *you can say:* flag
+- ▸ *you can say:* tree
+
+---
+*line 5069*
+
+**WAREHOUSE:** SWAT staging warehouse
+**OFC. THEO PARK:** K9 training field
+**OFFICE:** Crisis negotiation office
+**MARINA:** Marine Unit dock
+**CLINIC:** Behavioral Resource office
+**COMMUNITY CENTER:** Homeless Initiative outreach desk
+**RECORDS:** Detective bureau
+**RIVERSIDE SCHOOL:** School Resource office
+
+---
+*line 5121*
+
 **SGT. DANA CASTILLO:** (over the radio) 
 
 ---
-*line 5056*
+*line 5171*
 
 **CADET JORDAN PIKE:** Got a second? Off the record.
 **CADET JORDAN PIKE:** Call this morning, a guy dropped two twenties running from the bus. Nobody saw. They're in my pocket.
@@ -472,7 +501,7 @@
 *She didn't look like she believed me.*  — YOU, thinking
 
 ---
-*line 5078*
+*line 5193*
 
 > Six months later.
 *I was there for all of it. Huh.*  — YOU, thinking
@@ -481,7 +510,7 @@
 *Weird. I've never been here. ...Have I?*  — YOU, thinking
 
 ---
-*line 5090*
+*line 5205*
 
 > The door at 
 - ▸ *you can say:* Knock. Say you handled it badly, and you're sorry
@@ -490,12 +519,12 @@
 *Another time. Maybe.*  — YOU, thinking
 
 ---
-*line 5105*
+*line 5220*
 
 **ULTRA:** Ultra 4K
 
 ---
-*line 5110*
+*line 5225*
 
 **FULL:** Full (16 min)
 **SHORT:** Short (8 min)
@@ -506,7 +535,7 @@
 **OFF:** No time limit
 
 ---
-*line 5145*
+*line 5260*
 
 **SHORT:** Continue on their own
 **TAP:** Wait for a tap
@@ -515,13 +544,13 @@
 **AUTO:** Auto: test both
 
 ---
-*line 5185*
+*line 5300*
 
 **FIRST:** First Call
 **CALLS25:** Working the Beat
 
 ---
-*line 5191*
+*line 5306*
 
 **CH0:** First Watch
 **CH1:** Where the Car Came From
@@ -546,7 +575,7 @@
 **CITYWIDE:** City Wide
 
 ---
-*line 5216*
+*line 5331*
 
 **P1:** Hot Call
 **P1X10:** Lights and Sirens

@@ -1,6 +1,6 @@
 # sidequests.js
 
-386 lines · 5268 words
+386 lines · 5272 words
 
 
 ---
@@ -312,7 +312,7 @@
 > Behind the syrup tanks you find a raccoon, very sticky and very guilty. And a door latch that was never fixed.
 **SGT. DANA CASTILLO:** A raccoon. Logged it. Bad latch, logged it. It was still the right way to do it.
 - ▸ *you can say:* Go in quietly to catch anyone inside
-**SGT. DANA CASTILLO:** Announcing protects you, and it protects anybody inside who's supposed to be there. Think about that.
+**SGT. DANA CASTILLO:** Announcing protects you, and it protects anybody inside who's supposed to be there. Most alarms have a key holder.
 
 ---
 *line 381*
@@ -325,7 +325,7 @@
 - ▸ *you can say:* Note that he turned himself in
 **OFFICER RAMOS:** That's going to matter to the judge. Good on you for writing it down.
 - ▸ *you can say:* Keep the report short and factual
-**OFFICER RAMOS:** Fine. But details like that help people. Remember that.
+**OFFICER RAMOS:** Fine. But details like that are how people get found.
 **ASSISTANT PUBLIC DEFENDER CHO:** My client says he came in with three hundred dollars. The property sheet says two hundred.
 **ASSISTANT PUBLIC DEFENDER CHO:** Somebody's wrong, and I'd like to know who. Sergeant Ibarra keeps the property records at the County Records Annex.
 **SGT. IBARRA:** Two officers counted it in front of him, and the body camera has the count on video. Two hundred, in twenties.

@@ -1,6 +1,6 @@
 # tale_staged.js
 
-214 lines · 2858 words
+214 lines · 2857 words
 
 
 ---
@@ -44,7 +44,7 @@
 **SGT. DANA CASTILLO:** Fix it with a supplement. Today.
 **SGT. DANA CASTILLO:** You asked Voss who called her. She didn't like that. Good.
 **SGT. DANA CASTILLO:** You let a tow nobody called take the evidence away. The sedan is in her yard now, not ours.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Then Eastside. Big Earl fixed two of those four cars.
+**SGT. DANA CASTILLO:** Final first, then Eastside. Big Earl fixed two of those four cars.
 **SGT. DANA CASTILLO:** Insurance fraud needs a body shop that writes big numbers. Earl's shop wrote two of them.
 **SGT. DANA CASTILLO:** I've known Earl fifteen years. Go anyway. Especially because I know him.
 > Earl is under a pickup. He slides out when he sees the uniform and doesn't get up right away.
@@ -74,7 +74,7 @@
 **SGT. DANA CASTILLO:** You told a witness to keep committing fraud to keep his business. If that's ever read in court, Earl goes down with them.
 **SGT. DANA CASTILLO:** The kid didn't talk, but he didn't run. That door wasn't shut all the way.
 **SGT. DANA CASTILLO:** The kid's gone. Scared people run. You made him scared of the wrong person.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Riverside next. The next staged crash will be in the rain. They like rain.
+**SGT. DANA CASTILLO:** Get the district final done. Riverside next. The next staged crash will be in the rain. They like rain.
 > Rain on the windshield. A delivery van has rear-ended a black SUV on Willow. Three passengers out of the SUV, all holding their necks. The van driver is crying.
 > An orange tow truck is already parked half a block up, lights off, waiting.
 *They didn't even wait for the rain to stop. They waited for it to start.*  — YOU, thinking
@@ -95,7 +95,7 @@
 **SGT. DANA CASTILLO:** A list of corners on a tow truck dash, seen from a public dock. That's plain view. That's ours.
 **SGT. DANA CASTILLO:** Sam's records came the slow way. Stamped, logged, clean.
 **SGT. DANA CASTILLO:** Sam's records came in a grocery bag. Any lawyer will ask how. And Sam could lose his job.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Industrial Park is where Voss keeps the cars between crashes.
+**SGT. DANA CASTILLO:** Close out your final here. Industrial Park is where Voss keeps the cars between crashes.
 **RUSTY:** Voss rents the back lot from me. I don't ask. She pays in cash and on time.
 **RUSTY:** Funny thing. She buys bumpers with the dents already in them. Who buys a dented bumper?
 > From Rusty's side of the fence you can see a row of sedans, all silver, all with crumpled trunks.
@@ -123,7 +123,7 @@
 > He sets a phone on the table. Texts from LENA: corners, times, how hard to brake. Forty of them.
 **TITO MARSH:** I'll say it. In court. If somebody gets me a lawyer.
 **TITO MARSH:** Here's the phone. I'm not saying anything. I want a lawyer.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Then Justice Row.
+**SGT. DANA CASTILLO:** Pass your final. Then Justice Row.
 **SGT. DANA CASTILLO:** Warrants for Voss and Haller. Fraud, conspiracy, and the SUV driver for aggravated assault.
 **SGT. DANA CASTILLO:** A warrant for Haller and the SUV driver. Not Voss. The yard was searched without one, and the ledger is gone.
 *A crate on Rusty's side of the fence. That was the case.*  — YOU, thinking
@@ -154,7 +154,7 @@
 **WALT:** (on your work cell) Route 9 still has me on it. Thirty-two years next month. Your report did that.
 **WALT:** (on your work cell) They cleared the points, finally. Took a supplement and a lot of paperwork. Thanks for fixing it.
 **BIG EARL:** (on your work cell) My log put Kip in a cell next to Haller. I sleep fine now.
-**BIG EARL:** (on your work cell) My name was in the indictment. As a co-conspirator. I took your advice. Remember that.
+**BIG EARL:** (on your work cell) My name was in the indictment. As a co-conspirator. I took your advice, and that's where it got me.
 **SGT. DANA CASTILLO:** You ended that chase in the rain. Nobody remembers the chases we didn't have. I do.
 **SGT. DANA CASTILLO:** You chased two cars through a wet curve at sixty. We got lucky. Luck isn't a plan.
 **SGT. DANA CASTILLO:** You let her make her offer in front of two officers. That bribe was the count her lawyer couldn't argue with.

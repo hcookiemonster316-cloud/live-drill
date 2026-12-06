@@ -1,6 +1,6 @@
 # tale_hour.js
 
-190 lines · 2581 words
+190 lines · 2575 words
 
 
 ---
@@ -37,7 +37,7 @@
 **SGT. DANA CASTILLO:** You told Marcus you'd look honestly. That's the only promise this job lets you make.
 **SGT. DANA CASTILLO:** You waited for the formal request. Eight days. That printout will survive a defense attorney.
 **SGT. DANA CASTILLO:** Kevin looked without a request. We know a name now, and we can't use how we learned it.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Eastside next. The SUV was fixed somewhere.
+**SGT. DANA CASTILLO:** Finish your district final. Then Eastside. The SUV was fixed somewhere.
 **SGT. DANA CASTILLO:** The SUV belongs to Preston Lyle. His father owns half the Riverwalk. Somebody fixed that front bumper fast.
 **SGT. DANA CASTILLO:** Every body shop on this side of town knows Earl. Start there.
 **BIG EARL:** Graphite Calder, front bumper and a headlight. Week of the crash. Man in a nice suit paid cash and said the kid hit a deer.
@@ -58,7 +58,7 @@
 **SGT. DANA CASTILLO:** Orange paint dust in a bag at Earl's. A work order with a name on it. That's evidence nobody's touched for an hour.
 **SGT. DANA CASTILLO:** You kept your hands off that SUV. Good. That car is going to be in court.
 **SGT. DANA CASTILLO:** You opened the SUV. Kade's card is now something we can't mention. He'll know we can't.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Riverside next. Jojo is in rehab there. Go see him.
+**SGT. DANA CASTILLO:** Your final here first. Then Riverside. Jojo is in rehab there. Go see him.
 > Jojo is walking the path with a cane and a physical therapist. Eleven steps, then he rests. He doesn't like you watching him rest.
 **JOJO REYES-PARK:** Marcus says there's a new cop on my case. Is it open again? Just tell me if it's open.
 - ▸ *you can say:* "Truth is, it's not open yet. I'm working it."
@@ -77,7 +77,7 @@
 **SGT. DANA CASTILLO:** Ten thousand dollars and lilies. Kade buys silence the polite way first.
 **SGT. DANA CASTILLO:** You told Jojo the truth. He's going to be the most important witness we have. He needs to trust us.
 **SGT. DANA CASTILLO:** You told Jojo it's reopened. It isn't. When he finds out, he'll find out from someone else.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Industrial Park is where the bag lives.
+**SGT. DANA CASTILLO:** Get through this district's final. Industrial Park is where the bag lives.
 > Rows of steel shelves and brown bags. Nora Bramley is at the intake window, labeling a bag with hands that won't stay still.
 **NORA BRAMLEY:** You're here about the paint chips. I knew somebody would come. I didn't think it would take three months.
 **NORA BRAMLEY:** A man called. He knew about my daughter's bills.
@@ -101,7 +101,7 @@
 **SGT. DANA CASTILLO:** Nora lawyered up. She was the only one who heard Kade's voice. We'll get him a harder way.
 **SGT. DANA CASTILLO:** The bag and Earl's dust are sealed and logged. If the dust is orange, the case lives.
 **SGT. DANA CASTILLO:** You opened the bag. The defense will say we did the swap. Write the truth in the report and let them say it.
-**SGT. DANA CASTILLO:** Pass the District Final Call. Justice Row is where the hour gets answered for.
+**SGT. DANA CASTILLO:** Last district final. Then Justice Row, where the hour gets answered for.
 **SGT. DANA CASTILLO:** Earl's dust came back orange. Same paint as Jojo's bike. The State Attorney is reopening the case.
 **SGT. DANA CASTILLO:** Earl's dust came back orange. But the defense is already calling the chain broken. It'll be a fight.
 **SGT. DANA CASTILLO:** There's a warrant for Kade. Evidence tampering, bribery of a public servant.
@@ -136,7 +136,7 @@
 **SGT. DANA CASTILLO:** You made him an offer he wasn't expecting: nothing. That bribe count is the one the jury understood.
 **SGT. DANA CASTILLO:** Clean arrest. He asked if the handcuffs were new. They were.
 **SGT. DANA CASTILLO:** You watched him walk out the door. That's what an hour costs when nobody tells the truth about it.
-**SGT. DANA CASTILLO:** You told him what we knew. He knew more by dinner. Remember that.
+**SGT. DANA CASTILLO:** You told him what we knew. He knew more by dinner.
 **SGT. DANA CASTILLO:** You kept your hands off that SUV. That's why the car could be Exhibit 1.
 **SGT. DANA CASTILLO:** Evidence is only as good as the last hand that held it. Make sure yours is the hand nobody can question.
 *0200 OUT. 0300 IN. One blank line, and a kid learning to walk.*  — YOU, thinking

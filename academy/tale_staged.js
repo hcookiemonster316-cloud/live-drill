@@ -67,7 +67,7 @@ export const CHAPTERS = [
       ['castillo', 'You wrote it as a rear-end. Walt gets the points, and the clinic gets a clean report to bill against.', { if: 'tookWord' }], ['castillo', 'Fix it with a supplement. Today.', { if: 'tookWord' }],
       ['castillo', 'You asked Voss who called her. She didn\'t like that. Good.', { if: 'askedVoss' }],
       ['castillo', 'You let a tow nobody called take the evidence away. The sedan is in her yard now, not ours.', { if: 'letVoss' }],
-      ['castillo', 'Pass the District Final Call. Then Eastside. Big Earl fixed two of those four cars.']], reward: { rp: 150, loot: 'u' } }
+      ['castillo', 'Final first, then Eastside. Big Earl fixed two of those four cars.']], reward: { rp: 150, loot: 'u' } }
   ] },
   { d: 1, title: 'Round Up', sub: 'Eastside · Unit 2 · Roads, Weather and Crash Avoidance', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
@@ -99,7 +99,7 @@ export const CHAPTERS = [
       ['castillo', 'You told a witness to keep committing fraud to keep his business. If that\'s ever read in court, Earl goes down with them.', { if: 'earlRound' }],
       ['castillo', 'The kid didn\'t talk, but he didn\'t run. That door wasn\'t shut all the way.', { if: 'titoTalk' }],
       ['castillo', 'The kid\'s gone. Scared people run. You made him scared of the wrong person.', { if: 'titoPress' }],
-      ['castillo', 'Pass the District Final Call. Riverside next. The next staged crash will be in the rain. They like rain.']], reward: { rp: 200, loot: 'u' } }
+      ['castillo', 'Get the district final done. Riverside next. The next staged crash will be in the rain. They like rain.']], reward: { rp: 200, loot: 'u' } }
   ] },
   { d: 2, title: 'Same Three Injuries', sub: 'Riverside · Unit 3 · Handling and Steering', steps: [
     { at: 'Willow Street', goal: 'Respond to the crash on Willow Street in the rain', who: 'castillo', say: [
@@ -122,7 +122,7 @@ export const CHAPTERS = [
       ['castillo', 'A list of corners on a tow truck dash, seen from a public dock. That\'s plain view. That\'s ours.'],
       ['castillo', 'Sam\'s records came the slow way. Stamped, logged, clean.', { if: 'samProper' }],
       ['castillo', 'Sam\'s records came in a grocery bag. Any lawyer will ask how. And Sam could lose his job.', { if: 'samFavor' }],
-      ['castillo', 'Pass the District Final Call. Industrial Park is where Voss keeps the cars between crashes.']], reward: { rp: 250, loot: 'r' } }
+      ['castillo', 'Close out your final here. Industrial Park is where Voss keeps the cars between crashes.']], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'The Yard', sub: 'Industrial Park · Unit 3 · Braking, Cornering and Backing', steps: [
     { at: 'Rusty\'s Scrap & Salvage', goal: 'Ask Rusty about the yard next door', who: 'rusty', npc: 'rusty', say: [
@@ -148,7 +148,7 @@ export const CHAPTERS = [
       ['narr', 'He sets a phone on the table. Texts from LENA: corners, times, how hard to brake. Forty of them.'],
       ['tito', 'I\'ll say it. In court. If somebody gets me a lawyer.', { if: 'titoTalk' }],
       ['tito', 'Here\'s the phone. I\'m not saying anything. I want a lawyer.', { if: 'titoPress' }],
-      ['castillo', 'Pass the District Final Call. Then Justice Row.']], reward: { rp: 300, loot: 'r' } }
+      ['castillo', 'Pass your final. Then Justice Row.']], reward: { rp: 300, loot: 'r' } }
   ] },
   { d: 4, title: 'Totaled', sub: 'Justice Row · Unit 4 · Lights and Sirens', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
@@ -181,7 +181,7 @@ export const CHAPTERS = [
       ['walt', '(on your work cell) Route 9 still has me on it. Thirty-two years next month. Your report did that.', { if: 'sawSwoop' }],
       ['walt', '(on your work cell) They cleared the points, finally. Took a supplement and a lot of paperwork. Thanks for fixing it.', { if: 'tookWord' }],
       ['earl', '(on your work cell) My log put Kip in a cell next to Haller. I sleep fine now.', { if: 'earlLog' }],
-      ['earl', '(on your work cell) My name was in the indictment. As a co-conspirator. I took your advice. Remember that.', { if: 'earlRound' }],
+      ['earl', '(on your work cell) My name was in the indictment. As a co-conspirator. I took your advice, and that\'s where it got me.', { if: 'earlRound' }],
       ['castillo', 'You ended that chase in the rain. Nobody remembers the chases we didn\'t have. I do.', { if: 'endChase' }],
       ['castillo', 'You chased two cars through a wet curve at sixty. We got lucky. Luck isn\'t a plan.', { if: 'chaseRain' }],
       ['castillo', 'You let her make her offer in front of two officers. That bribe was the count her lawyer couldn\'t argue with.', { if: 'vossHeard' }],

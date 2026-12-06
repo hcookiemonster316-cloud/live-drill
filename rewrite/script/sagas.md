@@ -117,7 +117,7 @@
 **SUNNY:** Mr. Lewis, my grandfather made this for your family. I'm seventy years late.
 **LEWIS:** (holding the key) My grandmother would've liked you. She liked anybody who kept a promise, even a late one.
 > There's a gate there now, and it doesn't lock. The twelve stones have names painted on them in white.
-**SGT. DANA CASTILLO:** (over the radio) That fence call could have ended with a trespass report and a court date. You turned it into something else. Remember that.
+**SGT. DANA CASTILLO:** (over the radio) That fence call could have ended with a trespass report and a court date. You turned it into a neighbor who waves.
 
 ---
 *line 76*

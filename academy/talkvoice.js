@@ -351,7 +351,7 @@ A.nash = {
   help: "Hey, question for you. Fans argue about this every home game and I'd like to settle it.",
   tip: ["Couple of guys hanging around the gate by {place} after games. Not leaving. Just waiting. For what, I don't know.", "Something's off around the stadium tonight. Too many cars, no game.", "I don't really know you yet. Come to a game."],
   bday: ["Birthday's {when}. I'll be striping the outfield. Best present there is.", "It's my birthday. I'm striping the outfield. Couldn't ask for more.", "Thanks. I'll stripe a little extra for you.", "Stripe the field, then a beer in the dugout. Alone. Perfect."],
-  ask: [["You ever play ball?", [["\"Little League.\"", "That counts. That's where all of us peaked, some of us just kept going."], ["\"Never.\"", "Come to a game. I'll get you on the field before the first pitch."]]]],
+  ask: [["You ever play ball?", [["\"Little League.\"", "That counts. That's where all of us peaked, some of us just kept going."], ["\"Never.\"", "Come to a game sometime. I'll walk you down to the dugout before the first pitch."]]]],
   today: ["Morning I mow. Three hours. Checkerboard.", "Afternoon I drag the infield. It's like raking a zen garden. For a thousand people.", "Night games, I watch from the tunnel. Best seat."],
   story: ["My one at-bat in Double-A, I hit a ball off the wall. Ran so hard I passed the runner in front of me. Called out. Best mistake I ever made.", "A kid fell out of the stands once, right onto the field. I caught him. Not on purpose. He was just there. They gave me a plaque. It's in my truck."]
 };

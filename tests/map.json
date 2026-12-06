@@ -7,6 +7,9 @@
   "academy.js": [
    "tweekly"
   ],
+  "act2.js": [
+   "trewrite"
+  ],
   "brief.js": [
    "tbrief",
    "topus"
@@ -29,7 +32,8 @@
    "tcalltone"
   ],
   "callvoice.js": [
-   "tcallvoice"
+   "tcallvoice",
+   "trewrite"
   ],
   "callx.js": [
    "tcallx"
@@ -205,7 +209,17 @@
    "tfresh"
   ],
   "friends.js": [
-   "tfinal"
+   "tfinal",
+   "trewrite"
+  ],
+  "friends2.js": [
+   "trewrite"
+  ],
+  "friends3.js": [
+   "trewrite"
+  ],
+  "friendsx.js": [
+   "trewrite"
   ],
   "fullmap.js": [
    "tcovered",
@@ -269,6 +283,7 @@
   ],
   "lassiter.js": [
    "tlassiter",
+   "trewrite",
    "ttale"
   ],
   "learn.js": [
@@ -296,6 +311,9 @@
   ],
   "lives.js": [
    "t82"
+  ],
+  "mainx.js": [
+   "trewrite"
   ],
   "memory.js": [
    "t94",
@@ -448,7 +466,8 @@
    "tweb"
   ],
   "sagas.js": [
-   "tfinal"
+   "tfinal",
+   "trewrite"
   ],
   "schedbook.js": [
    "tschedbook"
@@ -476,7 +495,11 @@
   ],
   "sidequests.js": [
    "tquestrp",
+   "trewrite",
    "tways"
+  ],
+  "sidex.js": [
+   "trewrite"
   ],
   "special.js": [
    "tposts",
@@ -494,7 +517,8 @@
    "tstage"
   ],
   "story.js": [
-   "tquestrp"
+   "tquestrp",
+   "trewrite"
   ],
   "storycine.js": [
    "tbudget",
@@ -512,6 +536,15 @@
   "sw.js": [
    "topus"
   ],
+  "tale_fire.js": [
+   "trewrite"
+  ],
+  "tale_hour.js": [
+   "trewrite"
+  ],
+  "tale_staged.js": [
+   "trewrite"
+  ],
   "talk2.js": [
    "tdlg3",
    "tsys9",
@@ -526,6 +559,7 @@
   ],
   "talkvoice.js": [
    "tconvo",
+   "trewrite",
    "ttalkvoice",
    "tvoiceregs"
   ],
@@ -572,6 +606,7 @@
    "tpart",
    "tpartnercmd",
    "treps",
+   "trewrite",
    "trules",
    "tvo",
    "tways"
