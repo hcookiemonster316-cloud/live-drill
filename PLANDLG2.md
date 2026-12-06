@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 211 passes done and live, 109 already covered by code that existed (named in each item), 680 still open.
+**Where it stands:** 220 passes done and live, 110 already covered by code that existed (named in each item), 670 still open.
 
 ---
 
@@ -636,16 +636,16 @@ Wires: gear, loot, lines.
 
 ## 157. Lost and found
 Wires: rare finds, regulars, items.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rare finds reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, items)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no lost-and-found
+- [x] 2 S.lost
+- [x] 3 A call turns up a lost item with an owner
+- [x] 4 Toast and chip
+- [x] 5 Trust grows when you return it
+- [x] 6 Stat
+- [x] 7 Lines
+- [~] 8 In the moment
+- [x] 9 ttalk2
+- [x] 10 One check per call
 
 ## 158. Kids grow up
 Wires: chapters, regulars, appearance.

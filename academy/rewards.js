@@ -38,6 +38,7 @@ export function installRewards(H) {
   // doing different kinds of things in one day pays: three kinds, five kinds, eight kinds
   function variety(kind) {
     const v = S.vary && S.vary.d === today() ? S.vary : (S.vary = { d: today(), k: {}, paid: 0 }); if (v.k[kind]) return; v.k[kind] = 1; const n = Object.keys(v.k).length;
+    if (kind === neglected() && !v.neg) { v.neg = 1; setTimeout(() => { H.banner('🧭', 'Something you\'d been skipping', 'Your least-worked track today. +40 RP.'); H.award(40, 'variety: the track you skip'); }, 1600); } /* the daily bonus points at what you neglect (PLANSYS 12) */
     const step = [[3, 50, 'u', 'Well-rounded shift'], [5, 120, 'r', 'Jack of all trades'], [8, 300, 'e', 'The whole job']].find(([m]) => m === n && v.paid < m);
     if (step) { v.paid = n; setTimeout(() => { H.banner('🌈', step[3], n + ' different kinds of work today. +' + step[1] + ' RP and a supply drop.'); H.award(step[1], 'variety bonus'); H.queueLoot(step[3], 1, step[2]); }, 1200); }
   }
@@ -45,11 +46,13 @@ export function installRewards(H) {
   // ones lit, the rest dim, so there's one place to look
   function trophiesOn(k) { const T = H.trophies ? H.trophies() : [], tr = TRACKS.find((t) => t[0] === k), have = S.trophies || {}; if (!tr) return ''; const on = T.filter((t) => tr[3].test(t[1] + ' ' + t[2])); if (!on.length) return '';
     return '<p class="svcTr">' + on.slice(0, 8).map((t) => '<i class="' + (have[t[0]] ? 'got' : '') + '" title="' + H.esc(t[1] + ': ' + t[2]) + '">' + (have[t[0]] ? '🏅' : '·') + '</i>').join('') + ' <small>' + on.filter((t) => have[t[0]]).length + ' of ' + on.length + ' trophies</small></p>'; }
+  // the track you've worked least (lowest level, then least progress): the daily bonus pays extra for it
+  function neglected() { S.svc = S.svc || {}; return TRACKS.map(([k]) => [k, S.svc[k] || { l: 1, x: 0 }]).sort((a, b) => a[1].l - b[1].l || a[1].x - b[1].x)[0][0]; }
   function panel() {
     const v = S.vary && S.vary.d === today() ? Object.keys(S.vary.k) : [];
     H.openModal('<div class="sceneHead"><b>SERVICE RECORD</b><h2>Everything counts</h2><p>Every kind of work levels up its own track. Titles at levels 5, 10 and 20; a car skin at 10. Do three different kinds of work in a day for a variety bonus.</p></div><div class="svcList">' +
       TRACKS.map(([k, ic, name]) => { const r = S.svc[k] || { l: 1, x: 0 }, pct = Math.round(r.x / need(r.l) * 100), nx = TIERS.find(([n]) => n > r.l); return '<div class="svcRow' + (v.indexOf(k) >= 0 ? ' today' : '') + '"><i>' + ic + '</i><div><b>' + name + '</b><small>Level ' + r.l + (nx ? ' · ' + nx[1] + ' title at ' + nx[0] : ' · max title') + '</small><span><em style="width:' + pct + '%"></em></span>' + trophiesOn(k) + '</div></div>'; }).join('') +
-      '</div><div class="qAct" style="margin-top:0"><button type="button" class="ghost" id="svcShare">🖼️ Share my record card</button></div><p class="lkSum">Today: ' + (v.length ? v.length + ' kind' + (v.length > 1 ? 's' : '') + ' of work (' + v.map((k) => TRACKS.find((t) => t[0] === k)[1]).join(' ') + ')' : 'nothing yet') + '</p><div class="qAct"><button type="button" id="mClose">Back</button></div>');
+      '</div><p class="lkSum">🧭 Extra today for the track you skip most: <b>' + H.esc(TRACKS.find((t) => t[0] === neglected())[2]) + '</b></p><div class="qAct" style="margin-top:0"><button type="button" class="ghost" id="svcShare">🖼️ Share my record card</button></div><p class="lkSum">Today: ' + (v.length ? v.length + ' kind' + (v.length > 1 ? 's' : '') + ' of work (' + v.map((k) => TRACKS.find((t) => t[0] === k)[1]).join(' ') + ')' : 'nothing yet') + '</p><div class="qAct"><button type="button" id="mClose">Back</button></div>');
     const x = document.getElementById('mClose'); if (x) x.onclick = H.closeModal; const sh = document.getElementById('svcShare'); if (sh) sh.onclick = () => H.share();
   }
 
@@ -144,5 +147,5 @@ export function installRewards(H) {
   function tick(dt) { t -= dt; if (t > 0) return; t = .25; overlookTick(); noteTick(); cacheTick(); }
 
   const trackName = (k) => (TRACKS.find((t) => t[0] === k) || [0, 0, k])[2];
-  return { onAward, add, panel, rumor, draw, miniDots, tick, readNote, notes, caches, marks, overlooks, trackOf, trackName, trackIds: () => TRACKS.map((t) => t[0]) };
+  return { neglected, onAward, add, panel, rumor, draw, miniDots, tick, readNote, notes, caches, marks, overlooks, trackOf, trackName, trackIds: () => TRACKS.map((t) => t[0]) };
 }

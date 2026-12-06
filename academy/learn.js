@@ -175,7 +175,7 @@ export function record(S, q, ok) {
   S.seen[q.id] = Date.now(); if (ok) delete S.miss[q.id]; else S.miss[q.id] = 1; if (!ok && globalThis.__ptLog) globalThis.__ptLog('miss', String(q.fact || q.fid || q.q || q.id).slice(0, 90));
   let review = false;
   if (q.fid) { S.fseen = S.fseen || {}; S.fseen[q.fid] = Date.now(); S.fmiss = S.fmiss || {}; S.fdue = S.fdue || {}; S.frev = S.frev || {}; const id = q.fid, now = Date.now();
-    if (!ok) { S.fmiss[id] = now; delete S.fdue[id]; S.frev[id] = 0; }
+    if (!ok) { S.fmiss[id] = now; delete S.fdue[id]; S.frev[id] = 0; S.fmissEver = S.fmissEver || {}; S.fmissEver[id] = 1; } /* kept for good: New Game+ and teach-back read the facts you once missed */
     else if (S.fmiss[id] || (S.fdue[id] && now >= S.fdue[id])) { // a review that came back right: the next one waits longer
       review = true; delete S.fmiss[id]; const n = (S.frev[id] || 0) + 1; S.frev[id] = n; if (n <= SPACING.length) S.fdue[id] = now + SPACING[n - 1]; else delete S.fdue[id]; S.rvfix = (S.rvfix || 0) + 1; }
     else delete S.fmiss[id]; }

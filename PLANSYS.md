@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 172 passes done and live, 78 already covered by code that existed (named in each item), 750 still open.
+**Where it stands:** 205 passes done and live, 95 already covered by code that existed (named in each item), 700 still open.
 
 ---
 
@@ -259,68 +259,68 @@ Wires: conduct, items, path.
 
 ## 12. The daily bonus points at neglect
 Wires: rewards, vdir, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rewards reads or feeds it
-- [ ] 6 Wire two: vdir reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the daily variety bonus paid for three, five and eight kinds of work, whatever they were
+- [~] 2 Covered: S.svc levels per track
+- [x] 3 The track you've worked least today pays an extra 40 RP the first time
+- [x] 4 A banner when it lands
+- [x] 5 The Service Record names it
+- [x] 6 The award ledger records it
+- [x] 7 Lines
+- [x] 8 On the Service Record
+- [x] 9 tweave reads it
+- [x] 10 One sort of ten tracks
 
 ## 13. Every collectible has an owner
 Wires: items, rarefinds, friends.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: items reads or feeds it
-- [ ] 6 Wire two: rarefinds reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, friends)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: collections were things; nobody owned them
+- [x] 2 S.lost holds the item and its owner
+- [x] 3 A call can turn up something a regular lost
+- [x] 4 Found on the curb (toast), returned with a chip
+- [x] 5 Returning it raises their trust
+- [x] 6 A stat for the nickname and report
+- [x] 7 Three items, each with its owner's line
+- [~] 8 In the moment
+- [x] 9 ttalk2: an item turns up after a call
+- [x] 10 One check per call
 
 ## 14. Rare finds pay three ways
 Wires: rarefinds, learn, rumors.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rarefinds reads or feeds it
-- [ ] 6 Wire two: learn reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, rumors)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: a rare find paid RP and a radio echo next shift
+- [~] 2 Covered: S.rare, S.rareEcho
+- [x] 3 A right call on a rare find also brings a supply drop
+- [~] 4 The supply drop's own reveal
+- [x] 5 Loot feeds it
+- [x] 6 The radio echo (rumors) feeds it
+- [~] 7 No new text
+- [x] 8 Field Journal
+- [x] 9 trare passes
+- [x] 10 One call
 
 ## 15. The squad shelf counts your milestones
 Wires: squadroom, rewards, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: squadroom reads or feeds it
-- [ ] 6 Wire two: rewards reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 2 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 3 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 4 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 5 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 6 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 7 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 8 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 9 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [~] 10 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
 
 ## 16. New Game+ carries your record
 Wires: ngplus, learn, rewards.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: ngplus reads or feeds it
-- [ ] 6 Wire two: learn reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, rewards)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the trainee's radio lines were fixed
+- [x] 2 S.fmissEver keeps every fact you ever missed
+- [x] 3 Half the time the trainee stumbles on a fact you once missed
+- [~] 4 The trainee's radio line
+- [x] 5 Learning feeds it
+- [x] 6 New Game+ reads it
+- [x] 7 Line
+- [~] 8 Radio feed
+- [x] 9 tngplus passes
+- [x] 10 One lookup per cameo
 
 ## 17. Season tracks from the ledger
 Wires: seasons, rewards, path.

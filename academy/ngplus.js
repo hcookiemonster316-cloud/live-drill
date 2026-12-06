@@ -32,7 +32,9 @@ export function installNGPlus(H) {
     S.ng = (S.ng || 0) + 1; S.fto = true; S.ftoCalls = 0; S.story = {}; S.side = {}; S.flags = {}; S.clues = {}; S.cards = {}; S.track = 'main'; S.endingNow = {}; S.graduatedOnce = S.graduated || S.graduatedOnce; S.graduated = null; S.cs = keep.cs; S.tale = ''; /* a new run rolls a story you haven't played (tale.js) */
     H.saveS(); H.reload();
   }
-  function cameo() { if (!on() || Math.random() > .45) return null; return ['trainee', TRAINEE[Math.floor(Math.random() * TRAINEE.length)]]; }
+  /* New Game+ carries your record (PLANSYS 16): half the time the trainee stumbles on a fact you used to miss, so you
+     teach the thing you once got wrong */
+  function cameo() { if (!on() || Math.random() > .45) return null; const f = H.oldMiss && Math.random() < .5 ? H.oldMiss() : null; if (f) return ['trainee', '(over the radio) Tran here. Quick one. I always mix this up: ' + f + ' ...You used to mix it up too? Okay. That helps, actually.']; return ['trainee', TRAINEE[Math.floor(Math.random() * TRAINEE.length)]]; }
   function callCleared() {
     if (!on()) return; S.ftoCalls = (S.ftoCalls || 0) + 1;
     TRACK.forEach(([n, title, skin]) => { if (S.ftoCalls === n) { S.titles = S.titles || {}; S.titles[title] = 1; if (skin) { S.carSkins = S.carSkins || {}; S.carSkins['fto' + n] = skin; } H.banner('🎖️', title, 'FTO title unlocked' + (skin ? ' · car skin: ' + skin.text : '') + '.'); H.stat('fto' + n); } });

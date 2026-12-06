@@ -15,6 +15,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     if (n) { S.npc[n.id] = 4; o.beats = T2.BEATS.map((bt) => { try { const l = bt({ n }, n.id, n, 4); return l ? (Array.isArray(l) ? 1 : 'bad') : 0; } catch (e) { return 'E ' + e.message; } }); }
     { const D = pc.DE; D.start({ deesc: 'lockout' }, () => {}); o.acts = (D.state.acts || []).filter((x) => x === 'echo' || x === 'face'); D.end('win'); pc.closeModal(); }
     pc.PATH.panel(); o.prom = !!document.querySelector('#modal .t2Prom'); pc.closeModal(); return o; });
+  await a.waitForTimeout(3000);
   const chips = await a.evaluate(() => [...document.querySelectorAll('.ackChip')].map((x) => x.textContent));
   console.log(JSON.stringify(Object.assign({}, r, { end: r.end.replace(/<[^>]+>/g, ' ').slice(0, 300) }), null, 0), JSON.stringify(chips));
   if (!r.text || r.text !== r.who) errs.push('no text from someone who trusts you');
@@ -24,6 +25,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   if (!/DAILY OBSERVATION REPORT/.test(r.end) || !/HANDOFF/.test(r.end)) errs.push('no observation report or handoff');
   if (!r.beats || r.beats.some((x) => typeof x === 'string') || r.beats.filter((x) => x === 1).length < 4) errs.push('talk beats failed: ' + JSON.stringify(r.beats));
   if ((r.acts || []).length !== 2) errs.push('say it back / save face missing from talks: ' + r.acts);
+  if (!chips.some((c) => /Return it to/.test(c)) && !(await a.evaluate(() => !!window.__pc.S.lost))) errs.push('no lost-and-found item after a call');
   if (!r.prom) errs.push('no promise list on Your Path');
   if (!chips.some((c) => /Text back/.test(c)) && !chips.some((c) => /Set it straight/.test(c))) errs.push('no reply chips');
   console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

@@ -108,7 +108,7 @@ export function installRareFinds(H) {
     const go = () => {
       const opts = r.opts.map(([t, ok, reply]) => ({ t, fx: () => { r._ok = !!ok; }, reply })).sort(() => Math.random() - .5);
       H.dialogue(r.say.concat([['choice', opts, r.ask]]), () => {
-        S.rare[r.id] = Date.now(); S.rareEcho = { id: r.id, sh: H.shiftNo() || 0 }; H.save(); H.stat('rare'); H.award(r._ok ? 150 : 60, 'rare find'); H.sting(r._ok ? 'done' : 'set');
+        S.rare[r.id] = Date.now(); S.rareEcho = { id: r.id, sh: H.shiftNo() || 0 }; H.save(); H.stat('rare'); H.award(r._ok ? 150 : 60, 'rare find'); H.sting(r._ok ? 'done' : 'set'); if (r._ok && H.loot) H.loot('Rare find: ' + r.title, 1, 'r'); /* a rare find pays three ways: RP, a supply drop, and the radio gossip about it next shift (PLANSYS 14) */
         H.banner(r.icon, 'Rare find: ' + r.title, Object.keys(S.rare).length + ' of ' + RARE.length + ' found · in your Field Journal'); busy = false;
       }, { kicker: 'RARE FIND · ' + r.title.toUpperCase(), focus: at });
     };
