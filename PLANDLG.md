@@ -6,7 +6,7 @@ Order: the top picks first (3, 26, 27, 12, 8, 51, 7, 33, 36, 42, 43, 21, 96, 97,
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 655 passes done and live, 405 already covered by code that existed (named in each item), 40 still open.
+**Where it stands:** 657 passes done and live, 405 already covered by code that existed (named in each item), 38 still open.
 
 ---
 
@@ -1044,10 +1044,10 @@ Loop: the city remembers. Wires: street barks, block trust.
 - [x] 3 Murmur lines by how the talk went
 - [x] 4 Phones come out after a harsh talk
 - [x] 5 Block trust follows the talk result
-- [ ] 6 Footage search (D16) can find it
+- [x] 6 The onlookers' reaction goes in the body cam log, so footage search finds it
 - [x] 7 Captioned: the onlookers' reaction shows in captions
 - [x] 8 One reaction per talk
-- [ ] 9 Test: tbystander: harsh tone brings phones; run `node tests/mkmap.js`
+- [x] 9 tdlgend: a harsh talk brings the phones out and the log keeps it
 - [x] 10 Reuses the existing ped list; no new loop
 
 ## 78. Crisis calls slow down

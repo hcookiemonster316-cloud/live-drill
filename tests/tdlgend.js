@@ -1,4 +1,4 @@
-// dialogue plan items 81, 83, 84, 85, 87, 88, 93 (disputes), 86, 99, 100, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
+// dialogue plan items 77, 81, 83, 84, 85, 87, 88, 93 (disputes), 86, 99, 100, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
 // partner's check-in after a rough call, bark cooldowns with urgent lines cutting through, your style reflected,
 // per-character read-aloud voices, the shift opener naming yesterday, and your words kept on the map
 const { chromium } = require('playwright');
@@ -12,6 +12,8 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     S.ctHeard = { park4: sh - 1 }; o.next = (pc.late.CT.pick('park') || { s: {} }).s.hook;
     // 86: the check-in
     S.ciSh = -1; pc.late.CT.checkIn('park', 'Park'); o.chips = document.querySelectorAll('.ctCheck [data-ci]').length; const real = document.querySelector('.ctCheck [data-ci="real"]'); if (real) real.click(); o.ci = (S.ciLast || {}).park;
+    // 77: onlookers react to a harsh talk, and the body cam log (footage search) keeps it
+    S.camLog = []; pc.deReact({ x: pc.P.x, y: pc.P.y, title: 'Noise complaint' }, { pj: { respect: 0, voice: 1 } }); o.onlook = (S.camLog || []).filter((x) => x[1] === 'Onlooker').map((x) => x[2]);
     // 101: an urgent line clears small talk and skips the cooldown
     const ped = pc.peds && pc.peds[0]; pc.POL.barks.push({ e: ped, text: 'Nice day.', t: 3, t0: 3 }); pc.POL.urgentBark(ped, 'Officer! Over here!'); o.barks = pc.POL.barks.map((x) => x.text); o.cats = Object.keys(pc.POL.catCool);
     // 103: style
@@ -45,6 +47,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   if (/Update on the dog list/.test(r.same || '')) bad.push('part two played on the same shift');
   if (!/Update on the dog list/.test(r.next || '')) bad.push('part two did not follow on a later shift: ' + r.next);
   if (r.chips !== 3 || r.ci !== 'real') bad.push('check-in chips ' + r.chips + ' answer ' + r.ci);
+  if (!r.onlook.length) bad.push('onlookers did not react or the body cam log missed it');
   if (r.barks.length !== 1 || r.barks[0] !== 'Officer! Over here!') bad.push('urgent bark did not cut through: ' + r.barks);
   if (r.cats.join() !== 'info,small,pair') bad.push('bark categories ' + r.cats);
   if (r.style !== 'warm' || r.fact !== 'warm' || !/kindness/.test(r.styleLine)) bad.push('style not reflected');
