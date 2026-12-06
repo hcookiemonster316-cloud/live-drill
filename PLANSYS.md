@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 437 passes done and live, 443 already covered by code that existed (named in each item), 120 still open.
+**Where it stands:** 451 passes done and live, 459 already covered by code that existed (named in each item), 90 still open.
 
 ---
 
@@ -870,16 +870,16 @@ Wires: conduct, rumors, record.
 
 ## 64. Off duty with people you know
 Wires: offmoments, regulars, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: offmoments reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: off-duty moments met strangers only
+- [~] 2 No state
+- [x] 3 Sometimes a regular you know spots you out of uniform first
+- [~] 4 The moment's own scene
+- [x] 5 Friendships feed it
+- [x] 6 Off-duty moments read it
+- [x] 7 Line
+- [~] 8 In the scene
+- [x] 9 toffm passes
+- [x] 10 One search per moment
 
 ## 65. Regulars call for you
 Wires: holding, memory, regulars.
@@ -974,16 +974,16 @@ Wires: appearance, friends, folk sprites.
 
 ## 72. A hard call touches the district
 Wires: pacing, record, citysound.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: pacing reads or feeds it
-- [ ] 6 Wire two: record reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, citysound)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: after a heavy call the street went on as normal
+- [~] 2 Covered: pacing's heavy cooldown
+- [x] 3 For a while after, passers-by and your partner are gentler with you
+- [~] 4 Street and car lines
+- [x] 5 Pacing feeds lineFacts (hush)
+- [x] 6 The rule database holds the lines
+- [x] 7 Four lines
+- [~] 8 Heard
+- [x] 9 tcoverage covers them
+- [x] 10 One lookup per pick
 
 ## 73. The city log reaches the street
 Wires: citylog, lines, net.
@@ -1221,16 +1221,16 @@ Wires: cinema, inserts, storycine.
 
 ## 93. The recap includes you
 Wires: recap, memory, premium.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: recap reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, premium)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 2 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 3 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 4 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 5 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 6 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 7 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 8 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 9 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [~] 10 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
 
 ## 94. Every system can write the hook
 Wires: hooks, court, memory.

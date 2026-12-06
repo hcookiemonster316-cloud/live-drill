@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 429 passes done and live, 351 already covered by code that existed (named in each item), 220 still open.
+**Where it stands:** 509 passes done and live, 421 already covered by code that existed (named in each item), 70 still open.
 
 ---
 
@@ -220,16 +220,16 @@ Wires: kids, callers, trust.
 
 ## 122. Build the sketch
 Wires: case board, investigate, photos.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: case board reads or feeds it
-- [ ] 6 Wire two: investigate reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, photos)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 2 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 3 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 4 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 5 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 6 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 7 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 8 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 9 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [~] 10 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
 
 ## 123. Drop the jargon
 Wires: trust, radio discipline, callers.
@@ -272,16 +272,16 @@ Wires: calls, deesc, inserts.
 
 ## 126. Clear up a mix-up
 Wires: calls, read-back, trust.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calls reads or feeds it
-- [ ] 6 Wire two: read-back reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, trust)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no mix-ups
+- [x] 2 S.beats.mix
+- [x] 3 A new acquaintance thinks you're another officer; clearing it up and asking earns trust
+- [~] 4 The talk
+- [x] 5 Trust reads it
+- [x] 6 Stats
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 127. Apologize properly
 Wires: trust, conduct, memory.
@@ -311,16 +311,16 @@ Wires: investigate, case board, callvoice.
 
 ## 130. Say no with a reason
 Wires: trust, pillars, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: trust reads or feeds it
-- [ ] 6 Wire two: pillars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no one asked a favor you had to refuse
+- [x] 2 S.beats.favor
+- [x] 3 A regular asks you to fix a ticket; no with a reason keeps them, a curt no costs trust
+- [~] 4 The talk
+- [x] 5 Trust reads it
+- [x] 6 Stats
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 131. Let them save face
 Wires: deesc, onlookers, pillars.
@@ -350,42 +350,42 @@ Wires: radio, callers, trust.
 
 ## 133. Held-back details
 Wires: regulars, investigate, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: regulars reads or feeds it
-- [ ] 6 Wire two: investigate reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: regulars told everything at once or nothing
+- [x] 2 S.beats.held
+- [x] 3 A regular who finally trusts you tells you what they kept back
+- [~] 4 The talk
+- [x] 5 Trust gates it
+- [x] 6 Your thought notes it
+- [x] 7 Three secrets
+- [~] 8 In the talk
+- [x] 9 ttalk2 runs the beats
+- [x] 10 Talk-time only
 
 ## 134. Ask for consent the right way
 Wires: court, policy spine, patrolops.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: court reads or feeds it
-- [ ] 6 Wire two: policy spine reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, patrolops)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 2 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 3 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 4 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 5 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 6 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 7 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 8 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 9 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [~] 10 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
 
 ## 135. Weigh who is talking
 Wires: rumors, investigate, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rumors reads or feeds it
-- [ ] 6 Wire two: investigate reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 2 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 3 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 4 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 5 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 6 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 7 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 8 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 9 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [~] 10 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
 
 ## 136. Follow-up visits
 Wires: memory, map plaques, regulars.
@@ -519,16 +519,16 @@ Wires: regulars, seasons, lines.
 
 ## 148. Gentle corrections
 Wires: investigate, trust, witnesses.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: investigate reads or feeds it
-- [ ] 6 Wire two: trust reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, witnesses)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nobody misremembered
+- [x] 2 S.beats.corr
+- [x] 3 An older regular gets a date wrong; correct gently or let it go
+- [~] 4 The talk
+- [x] 5 Trust gates it
+- [x] 6 Stats
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 149. Wary from the past
 Wires: trust, pillars, regulars.
@@ -584,29 +584,29 @@ Wires: partners, regulars, lines.
 
 ## 153. Witnesses remember how they were treated
 Wires: investigate, memory, trust.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: investigate reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, trust)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: witnesses started the same however the last ones were treated
+- [x] 2 S.ivRude counts rushed interviews, open questions work it back down
+- [x] 3 After two rushed interviews, the next witness says the last officer cut her neighbor off
+- [~] 4 The interview
+- [x] 5 Investigations feed it
+- [x] 6 Investigations read it
+- [x] 7 Line
+- [~] 8 In the interview
+- [x] 9 tinvest passes
+- [x] 10 One counter
 
 ## 154. Chapter callbacks
 Wires: storyteller, chapters, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: storyteller reads or feeds it
-- [ ] 6 Wire two: chapters reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 2 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 3 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 4 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 5 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 6 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 7 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 8 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 9 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [~] 10 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
 
 ## 155. They ask about you
 Wires: academy days, regulars, lines.
@@ -688,42 +688,42 @@ Wires: memory, conduct, regulars.
 
 ## 161. What would you do
 Wires: partners, calls, cartalk.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: partners reads or feeds it
-- [ ] 6 Wire two: calls reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, cartalk)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: your partner never asked your plan
+- [x] 2 c.plan
+- [x] 3 On the way to a call your partner asks; one tap gives your plan and they back it
+- [x] 4 Toast and chip
+- [x] 5 Accepting a call (the bus's accept event) feeds it
+- [x] 6 Partners read it
+- [x] 7 Lines per partner
+- [~] 8 In the moment
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 One roll per call
 
 ## 162. Your partner has a dilemma
 Wires: partners, chapters, cartalk.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: partners reads or feeds it
-- [ ] 6 Wire two: chapters reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, cartalk)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: partners had stories, no decisions of their own
+- [~] 2 Covered: ctHeard keeps stories heard
+- [x] 3 Walsh weighs a desk job, Park the detective exam, Castillo a use-of-force sign-off
+- [~] 4 The car strip
+- [x] 5 Car talk feeds it
+- [x] 6 Your answer chips (STORYRE) shape what they say
+- [x] 7 Stories and three answers each
+- [~] 8 Heard
+- [x] 9 tconvo, tnatural, tvoice, tdlgE pass
+- [x] 10 Data only
 
 ## 163. Partners talk about each other
 Wires: partners, cartalk, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: partners reads or feeds it
-- [ ] 6 Wire two: cartalk reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: partners never talked about each other
+- [~] 2 Covered: ctHeard
+- [x] 3 Walsh tells you about Park and the ducks; Park tells you about Walsh's granola drawer
+- [~] 4 The car strip
+- [x] 5 Car talk
+- [x] 6 Answer chips
+- [x] 7 Stories and answers
+- [~] 8 Heard
+- [x] 9 tconvo passes
+- [x] 10 Data only
 
 ## 164. Your partner borrows your phrase
 Wires: your style, partners, cartalk.
@@ -844,16 +844,16 @@ Wires: co-op, PvP sims, net.
 
 ## 173. Roles talk differently
 Wires: co-op, debrief, deesc.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: co-op reads or feeds it
-- [ ] 6 Wire two: debrief reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, deesc)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 2 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 3 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 4 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 5 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 6 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 7 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 8 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 9 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [~] 10 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
 
 ## 174. When co-op partners split
 Wires: co-op, deesc, debrief.
@@ -1117,16 +1117,16 @@ Wires: deesc, sprites, pillars.
 
 ## 196. Paths not taken
 Wires: replays, training sims, debrief.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: replays reads or feeds it
-- [ ] 6 Wire two: training sims reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, debrief)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: you never knew how many other ways a call could go
+- [x] 2 res.offered counts the choices you didn't take; S.paths keeps the count by call
+- [x] 3 After a call, a caption: how many other ways it could have gone
+- [x] 4 Caption
+- [x] 5 Dialogue choices feed it
+- [x] 6 The bus's call event reads it
+- [x] 7 Line
+- [x] 8 Captions
+- [x] 9 tdlgend and tdlgbits pass
+- [x] 10 One add per choice
 
 ## 197. Rewind in training
 Wires: academy, sims, decide.
@@ -1156,16 +1156,16 @@ Wires: radio, phone, dialogue box.
 
 ## 199. One light per scene
 Wires: art guide, portraits, mood.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: art guide reads or feeds it
-- [ ] 6 Wire two: portraits reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, mood)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: portraits looked the same whatever the line
+- [~] 2 No state
+- [x] 3 Warm words warm the portrait's light; hard news cools it
+- [x] 4 A half-second fade
+- [x] 5 The line's words feed it
+- [x] 6 The art guide's one light, carried into the box
+- [~] 7 No text
+- [~] 8 Seen
+- [x] 9 tdlgbits and tdlgend pass
+- [x] 10 A CSS filter on one small element
 
 ## 200. A theme per regular
 Wires: score, regulars, music.

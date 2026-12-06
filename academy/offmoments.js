@@ -118,7 +118,8 @@ export function installOffMoments(H) {
     if (!m) return; const M = S.offm; M.seen[m.id] = Date.now(); H.saveS(); H.buzz('call'); H.toast('👀 Something\'s happening nearby');
     const spk = H.sayAs('offm', { name: m.who[0], icon: m.who[1] }), d = H.did();
     const opts = m.opts.map((o, i) => ({ o, i })).sort(() => Math.random() - .5); // the right answer isn't always first
-    setTimeout(() => H.dialogue([['narr', m.set], [spk, m.ask], ['choice', opts.map(({ o, i }) => ({ t: o.t, reply: [['narr', o.out], ['fx', () => settle(m, i, d)]] }))]]), 900);
+    const kn = H.knownFace ? H.knownFace() : null; /* off duty with people you know (PLANSYS 64): a regular spots you out of uniform first */
+    setTimeout(() => H.dialogue((kn ? [['narr', 'Out of uniform, you almost walk right past ' + kn + '. They wave you over: "Day off? Good for you." Then something across the street catches both your eyes.']] : []).concat([['narr', m.set], [spk, m.ask], ['choice', opts.map(({ o, i }) => ({ t: o.t, reply: [['narr', o.out], ['fx', () => settle(m, i, d)]] }))]])), 900);
   }
   function settle(m, i, d) {
     const o = m.opts[i], M = S.offm; H.stat('offm');

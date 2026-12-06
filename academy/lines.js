@@ -86,6 +86,9 @@ export const LINES = [
   { who: 'partner', when: { trust: 'hi' }, say: ['People wave at us here now. That didn\'t used to happen.', 'This block\'s on our side. Let\'s keep it that way.'] },
   // classmates on the radio (shared.js): they notice the weather and the places you've worked (item 84)
   { who: 'unit', when: { wx: 'rain' }, say: ['Pike|Pike, heads up, it\'s slick by the bridge. Two fender-benders already.', 'Navarro|Navarro, the underpass on Fourth is flooding. Go around.', 'Mbeki|Mbeki, careful out there, the rain\'s picking up.'] },
+  // a hard call touches the district (PLANSYS 72): for a while after, the street is gentler with you
+  { who: 'ped', when: { hush: true }, tier: 2, cool: 60, say: ['Heard what happened earlier. You doing okay?', 'Rough one today, huh. Take care of yourself.'] },
+  { who: 'partner', when: { hush: true }, tier: 2, cool: 120, say: ['We can just drive for a bit. No talking required.', 'Get some water. That one stays with you.'] },
   // radio downtime humor (dialogue plan item 169): the quiet stretches between calls
   { who: 'unit', when: { hour: 'late' }, tier: 1, cool: 240, say: ['Pike|All units, the coffee machine at the station is fixed. Repeat, fixed, not a drill.', 'Navarro|Navarro to whoever parked in front of the donut place: it\'s a fire lane. You know who you are.', 'Mbeki|Mbeki, quiet night. Somebody say something so I know the radio works.', 'Tremblay|Tremblay, a raccoon just looked me dead in the eye. I lost.'] },
   { who: 'unit', when: { wx: 'fog' }, say: ['Tremblay|Tremblay, fog\'s thick by the water. Can\'t see the lights till you\'re on them.'] },
