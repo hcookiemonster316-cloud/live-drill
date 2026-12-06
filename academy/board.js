@@ -105,3 +105,17 @@ export function talkSceneHTML(where, acts, label, esc, third) {
   return '<div class="dlgBoard deBoard"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + TALK_ART(where) + (third ? '<g opacity=".9"><rect x="289" y="88" width="20" height="38" rx="7" fill="#b45309" stroke="#0c1428" stroke-width="2"/><circle cx="299" cy="76" r="10" fill="#d6a274" stroke="#0c1428" stroke-width="2"/></g>' : '') + '</svg>' +
     acts.map((a, i) => { const [x, y] = at(a, i); return '<button type="button" class="bdPin" data-pk="' + i + '" style="left:' + (x / 4) + '%;top:' + (y / 1.5) + '%" aria-label="' + esc(label(a)) + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
 }
+
+// The same frame for an investigation (PLANSYS 76): the scene of the break-in, and each thing you can work (the
+// witnesses, the doors across the street, your partner's radio, the camera over the door, the point of entry, the clock)
+// pinned where it is in the scene, numbered like its tab. Tap a pin to open it; the one you're on is lit.
+const WORK_PIN = { wit: [120, 96], door: [330, 70], radio: [44, 112], cam: [214, 30], photo: [196, 92], time: [262, 46] };
+export function workSceneHTML(tabs, cur, esc) {
+  const art = '<rect width="400" height="150" fill="#1f2a3c"/><rect x="0" y="112" width="400" height="38" fill="#3f4656"/><rect x="150" y="20" width="140" height="92" fill="#2b364c" stroke="#0c1428" stroke-width="2"/>' +
+    '<rect x="182" y="58" width="30" height="54" fill="#141b2b" stroke="#0c1428" stroke-width="2"/><path d="M198 70 l8 6 -6 4 8 6" stroke="#fbbf24" stroke-width="2" fill="none"/><rect x="206" y="24" width="16" height="9" rx="2" fill="#94a3b8" stroke="#0c1428" stroke-width="1.5"/><circle cx="262" cy="46" r="10" fill="#e8e4da" stroke="#0c1428" stroke-width="2"/><path d="M262 46 v-6 M262 46 h5" stroke="#0c1428" stroke-width="1.6"/>' +
+    '<rect x="306" y="40" width="70" height="72" fill="#273349" stroke="#0c1428" stroke-width="2"/><rect x="330" y="72" width="20" height="40" fill="#141b2b"/><rect x="10" y="100" width="70" height="22" rx="6" fill="#e5e7eb" stroke="#0c1428" stroke-width="2"/><rect x="34" y="94" width="20" height="8" fill="#1d4ed8"/>' +
+    '<g><rect x="110" y="86" width="12" height="26" rx="4" fill="#7c3aed" stroke="#0c1428" stroke-width="1.5"/><circle cx="116" cy="80" r="6" fill="#c68a5e" stroke="#0c1428" stroke-width="1.5"/><rect x="128" y="88" width="12" height="24" rx="4" fill="#0e7490" stroke="#0c1428" stroke-width="1.5"/><circle cx="134" cy="82" r="6" fill="#8d5a3b" stroke="#0c1428" stroke-width="1.5"/></g>';
+  return '<div class="dlgBoard ivBoard"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + art + '</svg>' +
+    tabs.map(([k, t, off], i) => { const p = WORK_PIN[k] || [60 + i * 50, 60]; return '<button type="button" class="bdPin' + (k === cur ? ' on' : '') + '" data-wt="' + k + '"' + (off ? ' disabled' : '') + ' style="left:' + (p[0] / 4) + '%;top:' + (p[1] / 1.5) + '%" aria-label="' + esc(t) + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
+}
+

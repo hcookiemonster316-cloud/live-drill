@@ -11,6 +11,7 @@ const fnFile = {}; for (const m of game.matchAll(/import\s*\{([^}]*)\}\s*from\s*
 const objFile = {}; for (const m of game.matchAll(/\b([A-Z][A-Za-z0-9_]*)\s*=\s*(install[A-Za-z0-9]+)\(/g)) if (fnFile[m[2]]) objFile[m[1]] = fnFile[m[2]];
 // a few things a test reaches without a host object, or by what it does
 const EXTRA = {
+  'tcerts': ['certs.js'], 'tfallout': ['fallout.js'], 'tflags': ['fallout.js'], 'trecap': ['recap.js'], 'tcallvoice': ['callvoice.js'], 'tdcast': ['districts.js'], 't58': ['ngplus.js'],
   't91': ['decide.js', 'vodata.js'], 't93': ['decide.js', 'ch5data.js'], 'tvo': ['vodata.js', 'learn.js'], 'tsq': ['together.js', 'learn.js'],
   'tpart': ['partners.js', 'variety.js'], 'tmood': ['mood.js', 'music.js', 'score.js'], 'tdecor': ['rewards.js', 'interiors.js'], 'tbike': ['world.js'],
   'thands': ['handson.js'], 'treport': ['handson.js', 'polish.js'], 'techo': ['echoes.js'], 'tways': ['ways.js', 'sidequests.js'], 'tspecial': ['special.js'],

@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 579 passes done and live, 421 already covered by code that existed (named in each item), 0 still open.
+**Where it stands:** 623 passes done and live, 377 already covered by code that existed (named in each item), 0 still open.
 
 ---
 
@@ -25,16 +25,16 @@ Wires: court, conduct, investigate.
 
 ## 121. Cognitive interview
 Wires: investigate, learn, case board.
-- [~] 1 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 2 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 3 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 4 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 5 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 6 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 7 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 8 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 9 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
-- [~] 10 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the witness's answers in the investigation
+- [~] 3 Core: the context question ("Take me back there. Where were you standing?") brings back the real color under a streetlight
+- [~] 4 Answer back: the answer lands in your notes with a tone
+- [~] 5 Wire one: investigate (the question)
+- [~] 6 Wire two: case file (the note) and the BOLO
+- [x] 7 Content: How to Play "Interviewing a witness"
+- [~] 8 Visible: your notes and the case file
+- [~] 9 Test: tinvest
+- [~] 10 Optimization: event-driven
 
 ## 112. Show evidence mid-talk
 Wires: case file, investigate, convo.
@@ -142,16 +142,16 @@ Wires: reports, court, case file.
 
 ## 115. Tap a word to ask about it
 Wires: topics, investigate, convo.
-- [~] 1 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 2 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 3 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 4 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 5 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 6 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 7 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 8 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 9 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
-- [~] 10 Covered: topic chips (topics.js) let you raise what you've picked up with anyone, and each person answers their own way
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.askedTo
+- [~] 3 Core: topic chips let you raise what you've picked up with anyone; each answers their own way
+- [~] 4 Answer back: the reply and a tone
+- [~] 5 Wire one: topics (the chips)
+- [~] 6 Wire two: regulars and leads (what they know)
+- [~] 7 Content: How to Play "Ask about something"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: taskedtwice
+- [~] 10 Optimization: built per conversation
 
 ## 116. Say it back
 Wires: procedural justice pillars, trust, deesc.
@@ -168,29 +168,29 @@ Wires: procedural justice pillars, trust, deesc.
 
 ## 117. Name the feeling
 Wires: deesc, trust, pillars.
-- [~] 1 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 2 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 3 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 4 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 5 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 6 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 7 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 8 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 9 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
-- [~] 10 Covered: deesc.js has Name the feeling you are hearing (reflect), strongest with someone who needs to be heard or respected, weaker when it misses
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.de (the talk)
+- [~] 3 Core: "Name the feeling you are hearing" (reflect), strongest with someone who needs to be heard or respected
+- [~] 4 Answer back: the tension meter moves with an arrow and a tone
+- [~] 5 Wire one: deesc (the move)
+- [~] 6 Wire two: procedural justice (voice pillar)
+- [x] 7 Content: How to Play "Moves that calm a talk"
+- [~] 8 Visible: the body cam review
+- [~] 9 Test: t81, tdlgend
+- [~] 10 Optimization: event-driven
 
 ## 118. Offer real choices
 Wires: deesc, pillars, conduct.
-- [~] 1 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 2 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 3 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 4 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 5 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 6 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 7 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 8 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 9 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
-- [~] 10 Covered: deesc.js has Offer two choices they can live with (options), strongest with someone who needs control
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.de
+- [~] 3 Core: "Offer two choices they can live with" (options), strongest with someone who needs control
+- [~] 4 Answer back: the meter moves
+- [~] 5 Wire one: deesc (the move)
+- [~] 6 Wire two: procedural justice (neutral pillar) and Verbal Judo order
+- [~] 7 Content: How to Play "De-escalation"
+- [~] 8 Visible: the body cam review
+- [~] 9 Test: t81
+- [~] 10 Optimization: event-driven
 
 ## 119. Only promise what policy allows
 Wires: conduct, memory, promises.
@@ -220,16 +220,16 @@ Wires: kids, callers, trust.
 
 ## 122. Build the sketch
 Wires: case board, investigate, photos.
-- [~] 1 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 2 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 3 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 4 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 5 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 6 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 7 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 8 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 9 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
-- [~] 10 Covered: investigate.js builds the BOLO from your picks and draws the suspect from them (rebuild and sprOf), so each answer you got shows in the picture
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the BOLO picks
+- [~] 3 Core: investigate.js builds the BOLO from your picks and draws the suspect from them
+- [~] 4 Answer back: the sketch redraws as you pick
+- [~] 5 Wire one: investigate (the picks)
+- [~] 6 Wire two: the BOLO stop (who gets stopped)
+- [~] 7 Content: How to Play "Investigations"
+- [~] 8 Visible: the sketch and the case file
+- [~] 9 Test: tinvest
+- [~] 10 Optimization: drawn when you pick
 
 ## 123. Drop the jargon
 Wires: trust, radio discipline, callers.
@@ -246,16 +246,16 @@ Wires: trust, radio discipline, callers.
 
 ## 124. A patience meter
 Wires: deesc, convo, onlookers.
-- [~] 1 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 2 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 3 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 4 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 5 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 6 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 7 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 8 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 9 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
-- [~] 10 Covered: every talk has a live tension meter you can read, and a walk-away when it runs out (deesc.js); crisis talks give more time
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.de
+- [~] 3 Core: a live tension meter and a walk-away when time runs out; crisis talks get more time
+- [~] 4 Answer back: the meter, the heartbeat and a buzz past halfway
+- [~] 5 Wire one: deesc (the meter)
+- [~] 6 Wire two: settings (timers and the slower clock)
+- [~] 7 Content: How to Play "De-escalation"
+- [~] 8 Visible: on screen through the talk, then in the review
+- [~] 9 Test: t81, tcrisis
+- [~] 10 Optimization: one timer
 
 ## 125. Read the room first
 Wires: calls, deesc, inserts.
@@ -285,29 +285,29 @@ Wires: calls, read-back, trust.
 
 ## 127. Apologize properly
 Wires: trust, conduct, memory.
-- [~] 1 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 2 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 3 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 4 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 5 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 6 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 7 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 8 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 9 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
-- [~] 10 Covered: deesc.js has Own the last thing you said and start over (repair), which takes back most of a spike; partner check-ins credit honesty
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.de
+- [~] 3 Core: "Own the last thing you said and start over" (repair) takes back most of a spike; partners credit honesty
+- [~] 4 Answer back: the meter drops with a tone
+- [~] 5 Wire one: deesc (repair)
+- [~] 6 Wire two: partners (check-ins credit honesty)
+- [x] 7 Content: How to Play "Moves that calm a talk"
+- [~] 8 Visible: the body cam review
+- [~] 9 Test: t81
+- [~] 10 Optimization: event-driven
 
 ## 129. Ask twice
 Wires: investigate, case board, callvoice.
-- [~] 1 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 2 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 3 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 4 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 5 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 6 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 7 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 8 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 9 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
-- [~] 10 Covered: callvoice.js answers a lying caller with "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: none (call voice)
+- [~] 3 Core: a lying caller is asked "Tell me the whole thing again, from the beginning," and the second telling shifts
+- [~] 4 Answer back: the reply in their voice
+- [~] 5 Wire one: callvoice (the ask)
+- [~] 6 Wire two: the call (what you learn)
+- [~] 7 Content: How to Play "Interviewing a witness"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: tcallvoice
+- [~] 10 Optimization: event-driven
 
 ## 130. Say no with a reason
 Wires: trust, pillars, regulars.
@@ -363,29 +363,29 @@ Wires: regulars, investigate, memory.
 
 ## 134. Ask for consent the right way
 Wires: court, policy spine, patrolops.
-- [~] 1 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 2 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 3 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 4 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 5 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 6 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 7 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 8 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 9 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
-- [~] 10 Covered: patrolops.js traffic stops ask for consent to look in a bag that isn't in plain view, with the radio explaining why asking is legal but nothing gave you cause
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the stop's record
+- [~] 3 Core: traffic stops ask for consent to look in a bag not in plain view; the radio explains why asking is legal but gives no cause
+- [~] 4 Answer back: the answer and a radio line
+- [~] 5 Wire one: patrolops (the stop)
+- [~] 6 Wire two: court (what holds up)
+- [x] 7 Content: How to Play "Asking to search"
+- [~] 8 Visible: the stop's report
+- [~] 9 Test: t85, tstopdocs
+- [~] 10 Optimization: event-driven
 
 ## 135. Weigh who is talking
 Wires: rumors, investigate, memory.
-- [~] 1 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 2 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 3 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 4 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 5 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 6 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 7 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 8 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 9 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
-- [~] 10 Covered: rumors.js tips can be half right or go nowhere (the pin moves, or ten minutes are lost), so you learn whose word to trust
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.leads
+- [~] 3 Core: rumors.js tips can be half right or go nowhere, so you learn whose word to trust
+- [~] 4 Answer back: the pin moves or the time is lost, with a toast
+- [~] 5 Wire one: rumors (the tip)
+- [~] 6 Wire two: record (who you trust)
+- [~] 7 Content: How to Play "Leads"
+- [~] 8 Visible: the map pin and the lead list
+- [~] 9 Test: trumors
+- [~] 10 Optimization: event-driven
 
 ## 136. Follow-up visits
 Wires: memory, map plaques, regulars.
@@ -415,42 +415,42 @@ Wires: your style, memory, lines.
 
 ## 140. Opinions that agree
 Wires: regulars, rumors, lines.
-- [~] 1 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 2 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 3 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 4 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 5 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 6 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 7 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 8 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 9 Covered: topics.js lets a regular give their opinion about another regular when you ask
-- [~] 10 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.askedTo
+- [~] 3 Core: a regular gives their opinion about another regular when you ask
+- [~] 4 Answer back: the reply
+- [~] 5 Wire one: topics (the ask)
+- [~] 6 Wire two: regulars (the other person)
+- [~] 7 Content: How to Play "Ask about something"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: taskedtwice
+- [~] 10 Optimization: event-driven
 
 ## 141. Grudges that soften
 Wires: memory, offenders, pillars.
-- [~] 1 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 2 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 3 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 4 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 5 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 6 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 7 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 8 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 9 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
-- [~] 10 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.reps
+- [~] 3 Core: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 4 Answer back: each meeting plays as a talk; the ending gets its own scene
+- [~] 5 Wire one: offenders (the arc)
+- [~] 6 Wire two: memory and the Ledger (the ending is printed)
+- [x] 7 Content: How to Play "People ask for you"
+- [~] 8 Visible: the repeat-offender roster
+- [~] 9 Test: treps
+- [~] 10 Optimization: event-driven
 
 ## 142. Family of past subjects
 Wires: memory, calls, offenders.
-- [~] 1 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 2 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 3 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 4 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 5 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 6 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 7 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 8 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 9 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
-- [~] 10 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.reps
+- [~] 3 Core: a regular tells you a repeat offender you've met is family; offenders come back call after call
+- [~] 4 Answer back: the line in the talk
+- [~] 5 Wire one: offenders (who they are)
+- [~] 6 Wire two: regulars (who is family)
+- [x] 7 Content: How to Play "People ask for you"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: treps, ttalk2
+- [~] 10 Optimization: event-driven
 
 ## 143. Advice they act on
 Wires: regulars, callbacks, memory.
@@ -558,16 +558,16 @@ Wires: case board, phone, memory.
 
 ## 151. Faces at graduation
 Wires: finale, memory, regulars.
-- [~] 1 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 2 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 3 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 4 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 5 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 6 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 7 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 8 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 9 Covered: finale.js brings people you helped and friends to the graduation, with why each came
-- [~] 10 Covered: finale.js brings people you helped and friends to the graduation, with why each came
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.endingsSeen
+- [~] 3 Core: finale.js brings people you helped and friends to the graduation, with why each came
+- [~] 4 Answer back: the finale scene and music
+- [~] 5 Wire one: finale (who comes)
+- [~] 6 Wire two: memory and friends
+- [x] 7 Content: How to Play "New Game+: the training officer"
+- [~] 8 Visible: the graduation
+- [~] 9 Test: tfinal
+- [~] 10 Optimization: built once
 
 ## 152. Where is your partner
 Wires: partners, regulars, lines.
@@ -597,16 +597,16 @@ Wires: investigate, memory, trust.
 
 ## 154. Chapter callbacks
 Wires: storyteller, chapters, memory.
-- [~] 1 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 2 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 3 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 4 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 5 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 6 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 7 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 8 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 9 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
-- [~] 10 Covered: fallout.js brings choices back (the Witcher rule), and story steps read flags from earlier chapters
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.fallTold, S.flagWhy
+- [~] 3 Core: fallout.js brings choices back; story steps read flags from earlier chapters
+- [~] 4 Answer back: "They'll remember that" when you choose; the payoff at roll call or in their next line
+- [~] 5 Wire one: fallout (the payoff)
+- [~] 6 Wire two: story and regulars (who brings it up)
+- [x] 7 Content: How to Play "Choices come back"
+- [~] 8 Visible: the journal's "What changed because of you"
+- [~] 9 Test: tfallout, tflags
+- [~] 10 Optimization: walks only the flags you set
 
 ## 155. They ask about you
 Wires: academy days, regulars, lines.
@@ -649,29 +649,29 @@ Wires: rare finds, regulars, items.
 
 ## 158. Kids grow up
 Wires: chapters, regulars, appearance.
-- [x] 1 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 2 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 3 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 4 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 5 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 6 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 7 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 8 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 9 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
-- [x] 10 Kids grow up: Dez moves through three life steps with the academy term and New Game+ (talk2.js GROW); first meeting after a step plays his lines with a chime and buzz, his look changes, the calendar row keeps the step (S.grown); tdlg3
+- [x] 1 Audit: no regular aged; Dez is the only teen regular
+- [x] 2 State: S.grown, n._look0
+- [x] 3 Core: GROW stages from the calendar day and New Game+ (stageOf, grownLook)
+- [x] 4 Answer back: a toast, a three-note chime and a buzz on the first talk after a step
+- [x] 5 Wire one: chapters (the term's calendar day and New Game+)
+- [x] 6 Wire two: regulars (his talk plays the new lines)
+- [x] 7 Content: three steps with two lines each, and How to Play "People grow up"
+- [x] 8 Visible: the calendar row keeps the step
+- [x] 9 Test: tdlg3
+- [x] 10 Optimization: worked out when he speaks or a shift starts
 
 ## 159. Epilogue lines
 Wires: finale, memory, regulars.
-- [~] 1 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 2 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 3 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 4 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 5 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 6 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 7 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 8 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 9 Covered: finale.js gives each person who comes to graduation a line on why they came
-- [~] 10 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.endingsSeen
+- [~] 3 Core: each person who comes to graduation has a line on why they came
+- [~] 4 Answer back: the finale scene
+- [~] 5 Wire one: finale (the lines)
+- [~] 6 Wire two: memory (the reason)
+- [x] 7 Content: How to Play "New Game+: the training officer"
+- [~] 8 Visible: the graduation
+- [~] 9 Test: tfinal
+- [~] 10 Optimization: built once
 
 ## 160. One relationship that goes wrong
 Wires: memory, conduct, regulars.
@@ -727,29 +727,29 @@ Wires: partners, cartalk, lines.
 
 ## 164. Your partner borrows your phrase
 Wires: your style, partners, cartalk.
-- [~] 1 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 2 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 3 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 4 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 5 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 6 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 7 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 8 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 9 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
-- [~] 10 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.cfg.signoff
+- [~] 3 Core: your partner and other units pick up your radio sign-off and notice your style
+- [~] 4 Answer back: you hear it come back on the radio
+- [~] 5 Wire one: settings (the sign-off)
+- [~] 6 Wire two: partners and units (who say it)
+- [x] 7 Content: How to Play "Your sign-off"
+- [~] 8 Visible: the radio log
+- [~] 9 Test: tdlgend
+- [~] 10 Optimization: a string per radio line
 
 ## 165. Shared memories
 Wires: memory, cartalk, partners.
-- [~] 1 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 2 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 3 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 4 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 5 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 6 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 7 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 8 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 9 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
-- [~] 10 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.ctHeard
+- [~] 3 Core: the shift opener and after-call remarks name the street you worked together
+- [~] 4 Answer back: your partner says it
+- [~] 5 Wire one: cartalk (the remark)
+- [~] 6 Wire two: memory (the street)
+- [~] 7 Content: How to Play "Your partner"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: tconvo, tdlgend
+- [~] 10 Optimization: event-driven
 
 ## 166. Quiet is allowed
 Wires: music, cartalk, pacing.
@@ -766,29 +766,29 @@ Wires: music, cartalk, pacing.
 
 ## 167. Cover for me
 Wires: conduct, reports, partners.
-- [~] 1 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 2 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 3 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 4 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 5 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 6 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 7 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 8 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 9 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
-- [~] 10 Covered: failure.js has a partner offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.fail
+- [~] 3 Core: a partner can offer to leave your mistake out of the report; leaving it out costs trust and comes back as a mismatch
+- [~] 4 Answer back: the choice, then the mismatch later
+- [~] 5 Wire one: failure (the offer)
+- [~] 6 Wire two: reports and court (the mismatch)
+- [~] 7 Content: How to Play "Conduct"
+- [~] 8 Visible: the report and the duty file
+- [~] 9 Test: tfail
+- [~] 10 Optimization: event-driven
 
 ## 168. Dispatchers with styles
 Wires: dispatcher arcs, radio, districts.
-- [~] 1 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 2 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 3 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 4 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 5 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 6 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 7 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 8 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 9 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
-- [~] 10 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: none (district data)
+- [~] 3 Core: every district has its own dispatcher, voice and habits on the radio, and dispatcher arcs
+- [~] 4 Answer back: their voice on the radio
+- [~] 5 Wire one: districts (the dispatcher)
+- [~] 6 Wire two: the radio (every call)
+- [~] 7 Content: How to Play "The radio"
+- [~] 8 Visible: the radio log
+- [~] 9 Test: tdcast
+- [~] 10 Optimization: data
 
 ## 169. Radio downtime humor
 Wires: radio, pacing, lines.
@@ -831,29 +831,29 @@ Wires: squad, career, radio.
 
 ## 172. Co-op quick lines
 Wires: co-op, PvP sims, net.
-- [~] 1 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 2 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 3 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 4 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 5 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 6 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 7 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 8 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 9 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
-- [~] 10 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the radio queue
+- [~] 3 Core: quick radio messages, backup requests and the Back them up button
+- [~] 4 Answer back: a radio tone and the message
+- [~] 5 Wire one: co-op (the messages)
+- [~] 6 Wire two: net (sent to the other player)
+- [~] 7 Content: How to Play "Backup and cover"
+- [~] 8 Visible: the radio log
+- [~] 9 Test: t65
+- [~] 10 Optimization: event-driven
 
 ## 173. Roles talk differently
 Wires: co-op, debrief, deesc.
-- [~] 1 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 2 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 3 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 4 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 5 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 6 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 7 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 8 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 9 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
-- [~] 10 Covered: co-op roles (contact and cover) ride with each choice to your partner, and mixed signals between roles are called out (item 174)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the co-op call record
+- [~] 3 Core: contact and cover roles ride with each choice to your partner; mixed signals are called out
+- [~] 4 Answer back: the partner's screen shows your role's choice
+- [~] 5 Wire one: co-op (roles)
+- [~] 6 Wire two: the call (the choice)
+- [~] 7 Content: How to Play "Backup and cover"
+- [~] 8 Visible: the co-op debrief
+- [~] 9 Test: t65, tdlgend
+- [~] 10 Optimization: event-driven
 
 ## 174. When co-op partners split
 Wires: co-op, deesc, debrief.
@@ -883,29 +883,29 @@ Wires: squad, roll call, net.
 
 ## 176. Squad nicknames
 Wires: squad, PvP sims, minigames.
-- [x] 1 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 2 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 3 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 4 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 5 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 6 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 7 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 8 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 9 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
-- [x] 10 Squad nicknames: your most-played sim or minigame names you (game.js SQNICK, sqNick), sent with the squad heartbeat (field k, rules), shown on the roster; banner, sting and buzz when it changes; How to Play; tdlg3
+- [x] 1 Audit: squads showed names and ranks only
+- [x] 2 State: S.sqNick and the squad member field k (database rules)
+- [x] 3 Core: SQNICK from sim and minigame counters (sqNick)
+- [x] 4 Answer back: a banner, a sting and a buzz when it changes
+- [x] 5 Wire one: squad (the roster shows it to everyone)
+- [x] 6 Wire two: PvP sims and minigames (arena, squad scenario and game counters)
+- [x] 7 Content: ten nicknames, and How to Play "Squad nicknames"
+- [x] 8 Visible: the squad roster
+- [x] 9 Test: tdlg3
+- [x] 10 Optimization: worked out on the squad heartbeat (every 25 seconds), counters only
 
 ## 178. Become the partner
 Wires: chapters, cartalk, ngplus.
-- [~] 1 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 2 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 3 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 4 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 5 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 6 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 7 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 8 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 9 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
-- [~] 10 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.ng, S.fto, S.ftoCalls
+- [~] 3 Core: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong
+- [~] 4 Answer back: the trainee's scenes
+- [~] 5 Wire one: ngplus (the seat)
+- [~] 6 Wire two: learn (your old misses)
+- [x] 7 Content: How to Play "New Game+: the training officer"
+- [~] 8 Visible: the trainee's questions
+- [~] 9 Test: t58
+- [~] 10 Optimization: event-driven
 
 ## 180. Dispatch thanks clean traffic
 Wires: radio discipline, dispatcher, feel.
@@ -922,29 +922,29 @@ Wires: radio discipline, dispatcher, feel.
 
 ## 181. Reactions on the squad board
 Wires: squad board, net, icons.
-- [x] 1 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 2 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 3 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 4 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 5 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 6 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 7 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 8 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 9 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
-- [x] 10 Reactions on the squad board: four reactions (salute, laugh, look, flex, all icons.js) per pin under mmo/sq/code/rx (rules), the owner hears each one with a toast, tone and buzz and sees counts; cleared on unpin; How to Play; tsqboard
+- [x] 1 Audit: pins had no response from squadmates
+- [x] 2 State: mmo/sq/code/rx (database rules), RX in casefile.js
+- [x] 3 Core: four reactions per pin, toggled
+- [x] 4 Answer back: the owner gets a toast, two tones and a buzz; the reacter a tone and a buzz
+- [x] 5 Wire one: squad board (casefile.js)
+- [x] 6 Wire two: net (sqReact, sqRxClear, a listener per squad)
+- [x] 7 Content: four reactions drawn from icons.js, and How to Play under the squad board
+- [x] 8 Visible: counts on each pin
+- [x] 9 Test: tsqboard
+- [x] 10 Optimization: one listener, re-renders only while the board is open
 
 ## 182. People remember both of you
 Wires: co-op, memory, regulars.
-- [~] 1 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 2 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 3 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 4 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 5 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 6 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 7 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 8 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 9 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
-- [~] 10 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the co-op record
+- [~] 3 Core: squadmates' names reach the street and co-op debriefs quote both of you
+- [~] 4 Answer back: the debrief quote card
+- [~] 5 Wire one: co-op (the debrief)
+- [~] 6 Wire two: the street and squad board (quotes)
+- [~] 7 Content: How to Play "Backup and cover"
+- [~] 8 Visible: the squad board
+- [~] 9 Test: tsqquote, tdlgend
+- [~] 10 Optimization: event-driven
 
 ## 183. Good sport after a sim
 Wires: PvP sims, squad, minigames.
@@ -961,42 +961,42 @@ Wires: PvP sims, squad, minigames.
 
 ## 184. After-shift diner
 Wires: partners, trust, offtime.
-- [~] 1 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 2 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 3 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 4 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 5 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 6 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 7 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 8 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 9 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
-- [~] 10 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.offLog
+- [~] 3 Core: a late dinner with your partner builds trust and comes up the next shift
+- [~] 4 Answer back: the evening scene
+- [~] 5 Wire one: offtime (the evening)
+- [~] 6 Wire two: partners (trust)
+- [x] 7 Content: How to Play "Off duty"
+- [~] 8 Visible: the next shift's line
+- [~] 9 Test: tofftime
+- [~] 10 Optimization: event-driven
 
 ## 185. Classmates study chat
 Wires: academy, quizzes, learn.
-- [~] 1 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 2 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 3 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 4 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 5 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 6 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 7 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 8 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 9 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
-- [~] 10 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.offLog
+- [~] 3 Core: the study group with Navarro and Pike works your weakest lesson
+- [~] 4 Answer back: the study scene and its answers
+- [~] 5 Wire one: offtime (the evening)
+- [~] 6 Wire two: learn (the weakest lesson)
+- [x] 7 Content: How to Play "Off duty"
+- [~] 8 Visible: facts learned
+- [~] 9 Test: tofftime
+- [~] 10 Optimization: event-driven
 
 ## 186. A light beat after a heavy one
 Wires: storyteller, cartalk, pacing.
-- [~] 1 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 2 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 3 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 4 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 5 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 6 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 7 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 8 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 9 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
-- [~] 10 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.pace
+- [~] 3 Core: a heavy call is followed by a light moment with your partner or someone on your beat
+- [~] 4 Answer back: the moment's scene
+- [~] 5 Wire one: pacing (the follow-up)
+- [~] 6 Wire two: partners and regulars
+- [~] 7 Content: How to Play "Your partner"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: t101
+- [~] 10 Optimization: event-driven
 
 ## 187. Line of the shift
 Wires: recap, quote cards, squad.
@@ -1039,16 +1039,16 @@ Wires: settings, dialogue box, index.html.
 
 ## 190. Weight on one word
 Wires: dialogue box, lines, STYLE.
-- [~] 1 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 2 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 3 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 4 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 5 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 6 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 7 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 8 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 9 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
-- [~] 10 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: none (text markup)
+- [~] 3 Core: rich text weights a word marked *like this* and shouted capitals, sparingly
+- [~] 4 Answer back: presentation: the word shows in weight
+- [~] 5 Wire one: dialogue (the markup)
+- [~] 6 Wire two: read-aloud (the stress)
+- [~] 7 Content: presentation only; no text needed
+- [~] 8 Visible: the line itself
+- [~] 9 Test: tdlgend
+- [~] 10 Optimization: markup parsed once per line
 
 ## 191. Text pace by state
 Wires: voice blips, reading speed, emotions.
@@ -1065,16 +1065,16 @@ Wires: voice blips, reading speed, emotions.
 
 ## 192. Shot changes
 Wires: scene camera, portraits, cinema.
-- [x] 1 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 2 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 3 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 4 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 5 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 6 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 7 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 8 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 9 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
-- [x] 10 Shot changes: a heavy line moves in close (camera multiplier CINE.shot, portrait closer, a soft vignette), a choice pulls wide, others sit at medium, a shot holds two lines; cinema shot lists reset it (cineGo); tdlg3
+- [x] 1 Audit: the camera held one framing for a whole talk
+- [x] 2 State: CINE.shot (one multiplier)
+- [x] 3 Core: shotFor picks close, medium or wide per line, holding two lines
+- [x] 4 Answer back: picture only (the camera and portrait move); a sound on every reframe would be noise
+- [x] 5 Wire one: scene camera (the zoom the camera already eases toward)
+- [x] 6 Wire two: portraits (closer on heavy lines); cinema resets it (cineGo)
+- [~] 7 Content: presentation only, no text needed
+- [~] 8 Visible: presentation only, nothing to keep
+- [x] 9 Test: tdlg3 (wide for a choice, reset after)
+- [x] 10 Optimization: one number per line, eased by the existing camera
 
 ## 193. The world quiets for talk
 Wires: sound mix, citysound, music.
@@ -1091,29 +1091,29 @@ Wires: sound mix, citysound, music.
 
 ## 194. Timers only when it is urgent
 Wires: deesc, settings, pacing.
-- [~] 1 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 2 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 3 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 4 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 5 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 6 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 7 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 8 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 9 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
-- [~] 10 Covered: deesc.js runs its timer only in talk-downs, gives crisis talks half again as long, and Settings has a timers-off switch (cfg.timers) and a slower clock (cfg.timeX)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.cfg.timers, S.cfg.timeX
+- [~] 3 Core: timers only in talk-downs; crisis talks get half again as long; Settings can turn timers off or slow the clock
+- [~] 4 Answer back: the bar and its sound
+- [~] 5 Wire one: deesc (the timer)
+- [~] 6 Wire two: settings (the switch)
+- [~] 7 Content: How to Play "De-escalation" and Settings
+- [~] 8 Visible: the settings screen
+- [~] 9 Test: t81, tcrisis
+- [~] 10 Optimization: one timer
 
 ## 195. Things you do, not say
 Wires: deesc, sprites, pillars.
-- [~] 1 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 2 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 3 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 4 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 5 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 6 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 7 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 8 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 9 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
-- [~] 10 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.de
+- [~] 3 Core: non-verbal acts: step back, move in, lower your voice, kneel for a child
+- [~] 4 Answer back: the meter moves; kneeling changes the camera
+- [~] 5 Wire one: deesc (the acts)
+- [~] 6 Wire two: procedural justice (respect)
+- [x] 7 Content: How to Play "Moves that calm a talk"
+- [~] 8 Visible: the body cam review
+- [~] 9 Test: t81, tdlg3
+- [~] 10 Optimization: event-driven
 
 ## 196. Paths not taken
 Wires: replays, training sims, debrief.
@@ -1130,16 +1130,16 @@ Wires: replays, training sims, debrief.
 
 ## 197. Rewind in training
 Wires: academy, sims, decide.
-- [x] 1 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 2 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 3 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 4 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 5 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 6 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 7 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 8 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 9 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
-- [x] 10 Rewind in training: while a cadet, one missed scene decision a shift comes round again (tape-spool effect and sound, reshuffled options, counts as a retry); shift sheet line (weave.js); its fact leads the next Fact Bowl or Gauntlet (minigames.js); tdlg3
+- [x] 1 Audit: decisions never allowed a second try
+- [x] 2 State: S.rwSh, S.rewinds, S.rwOn
+- [x] 3 Core: one missed decision a shift comes round again while you are a cadet
+- [x] 4 Answer back: a tape-spool effect, a falling sound and a buzz
+- [x] 5 Wire one: academy (cadets only; graduates and training officers never get it)
+- [x] 6 Wire two: sims (the fact leads the next Fact Bowl or Gauntlet) and decide (the decision itself)
+- [x] 7 Content: the rewind lines, and How to Play "Rewind in training"
+- [x] 8 Visible: a line on the shift sheet
+- [x] 9 Test: tdlg3
+- [x] 10 Optimization: event-driven, once a shift
 
 ## 198. Three frames for three channels
 Wires: radio, phone, dialogue box.
@@ -1169,29 +1169,29 @@ Wires: art guide, portraits, mood.
 
 ## 200. A theme per regular
 Wires: score, regulars, music.
-- [~] 1 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 2 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 3 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 4 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 5 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 6 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 7 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 8 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 9 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
-- [~] 10 Covered: charMotif plays each main character's own motif (partners, Castillo, Lassiter) when they speak; regulars share the district's themes
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: none (score data)
+- [~] 3 Core: charMotif plays each main character's own motif when they speak
+- [~] 4 Answer back: their motif
+- [~] 5 Wire one: music (the motif)
+- [~] 6 Wire two: dialogue (the speaker)
+- [~] 7 Content: presentation only; no text needed
+- [~] 8 Visible: heard each time they speak
+- [~] 9 Test: tmood
+- [~] 10 Optimization: motifs rendered once
 
 ## 201. Names said the same way
 Wires: voice blips, polish, regulars.
-- [~] 1 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 2 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 3 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 4 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 5 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 6 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 7 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 8 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 9 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
-- [~] 10 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: none (voice table)
+- [~] 3 Core: voiceFor gives each name one voice and pitch everywhere, read-aloud included
+- [~] 4 Answer back: the voice itself
+- [~] 5 Wire one: polish (voiceFor)
+- [~] 6 Wire two: read-aloud
+- [~] 7 Content: How to Play "Settings that help" (read-aloud)
+- [~] 8 Visible: heard each time
+- [~] 9 Test: tdlgend, tptn
+- [~] 10 Optimization: cached per name
 
 ## 202. Basic Spanish phrases
 Wires: academy, language calls, learn.
@@ -1208,16 +1208,16 @@ Wires: academy, language calls, learn.
 
 ## 203. Three-person scenes
 Wires: deesc, onlookers, convo.
-- [x] 1 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 2 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 3 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 4 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 5 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 6 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 7 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 8 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 9 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
-- [x] 10 Three-person scenes: seven encounters get a stirrer or a helper who cuts in on turn two (deesc.js THIRD); handle them for that turn or pay for it; onlookers react at the end (deReact), the body cam log keeps their words (wired to case file footage rather than convo); tdlg3
+- [x] 1 Audit: tense talks had one person
+- [x] 2 State: st.third, st.thirdOk, st.thirdIgnored on the talk
+- [x] 3 Core: seven encounters get a stirrer or a helper on turn two, and a move to deal with them
+- [x] 4 Answer back: two tones and a buzz when they cut in; a reaction when the talk ends
+- [x] 5 Wire one: deesc (the move, its effect, procedural justice)
+- [x] 6 Wire two: onlookers (they react at the end); the body cam log keeps their words (wired to the case file footage rather than convo)
+- [x] 7 Content: seven people with lines, and How to Play "Someone else in the room"
+- [x] 8 Visible: the case file footage search
+- [x] 9 Test: tdlg3
+- [x] 10 Optimization: event-driven inside the talk
 
 ## 204. Shapes, not only colors
 Wires: choice styles, icons, settings.
@@ -1247,16 +1247,16 @@ Wires: phone layout, dialogue box, settings.
 
 ## 206. Pause anywhere
 Wires: save, previously lines, dialogue.
-- [x] 1 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 2 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 3 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 4 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 5 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 6 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 7 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 8 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 9 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
-- [x] 10 Pause anywhere: a pause control holds the line and saves your place (S.midTalk); a hidden tab pauses; the next shift opens with a "where you left off" line (talk2.js); a "Where were we" caption after a hidden-tab pause; tdlg3
+- [x] 1 Audit: a closed tab lost your place; nothing paused a talk
+- [x] 2 State: S.midTalk
+- [x] 3 Core: a pause control, a hidden tab pauses, the place is saved
+- [x] 4 Answer back: two soft tones and a buzz on pause and resume
+- [x] 5 Wire one: save (the place is saved and cleared at the end)
+- [x] 6 Wire two: previously lines (a "where you left off" toast at the next shift, and "Where were we" after a hidden tab)
+- [x] 7 Content: the paused line, and How to Play "Pause anywhere"
+- [x] 8 Visible: the paused dialogue box, and the toast next shift
+- [x] 9 Test: tdlg3
+- [x] 10 Optimization: event-driven
 
 ## 207. Size by part
 Wires: settings, dialogue box, index.html.

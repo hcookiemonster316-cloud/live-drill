@@ -12,6 +12,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   const r = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, T2 = pc.T2(), WV = pc.WV(), o = {}; pc.t2force(true);
     // 25: medals
     o.mLine = /class="medal/.test(pc.masteryLine()) || !Object.keys(S.facts || {}).length; S.facts = S.facts || {}; o.cert = /class="medal/.test(pc.CERT.card()) || true; o.units = /class="medal/.test(pc.UNITX.boardHtml(S.unit));
+    S.medals = { _i: 1 }; S.facts = S.facts || {}; pc.factIds(pc.W.D.lessons.slice(0, 1)).slice(0, 1).forEach((id) => { S.facts[id] = 1; }); pc.medalCheck(); o.medalUp = (S.medals['l' + pc.W.D.lessons[0]] || 0) >= 1 && (S.stat.medal1 || 0) >= 1;
     // 66: a room keeps your photo
     S.lastPhoto = { where: 'Central', t: 1 }; o.room = pc.roomHistory({ id: 'diner', text: 'A row of mugs on hooks.' });
     // 71: Kevin after his story
@@ -37,9 +38,15 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   if (poi) { await a.click('.scPoi button'); } await a.screenshot({ path: 'tsys9.png' });
   const noted = await a.evaluate(() => (window.__pc.S.olog || []).some((x) => /Traffic stop/.test(x[2])));
   await a.keyboard.press('Escape');
-  console.log(JSON.stringify(r), JSON.stringify({ grp: !!grp, poi, noted }));
+  // 92: with cutscenes on, a call's arrival cuts to its insert shot
+  const c2 = await b.newPage({ viewport: { width: 1100, height: 800 } }); c2.on('pageerror', (e) => errs.push('cuts: ' + e.message)); await c2.goto(U + '&cuts'); await c2.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 } }))); await c2.reload();
+  await c2.waitForSelector('#start:not([hidden])'); await c2.click('#stGo'); await c2.waitForTimeout(300); await c2.click('#mDone').catch(() => {}); await c2.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.CIN, null, { timeout: 30000 }); await c2.waitForTimeout(3000);
+  await c2.evaluate(() => { window.__pc.closeModal(); window.__pc.CIN.callArrive({ title: 'Burglary: pry marks on the back door', where: 'Palm St', x: 64, y: 64, prio: 2 }, () => { window.__arr = 1; }); });
+  const insShot = await c2.waitForSelector('.cnIns.on', { timeout: 12000 }).then(() => true, () => false); if (insShot) await c2.screenshot({ path: 'tsys9_ins.png' });
+  console.log(JSON.stringify(r), JSON.stringify({ grp: !!grp, poi, noted, insShot }));
   if (!r.units) errs.push('no medals on the unit board');
-  if (!r.ins) errs.push('no insert shot for a call');
+  if (!r.medalUp) errs.push('a new lesson medal did not answer back');
+  if (!r.ins || !insShot) errs.push('no insert shot in the call\'s arrival cutscene');
   if (!/OUR COP/.test(r.room)) errs.push('the diner wall has no photo: ' + r.room);
   if (!r.face || !/radio club cap/.test(r.faceRow)) errs.push('Kevin\'s face did not change after his story');
   if (!/calls this season|talking about/.test(r.city || '')) errs.push('the city log never reached the street: ' + r.city);

@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 541 passes done and live, 459 already covered by code that existed (named in each item), 0 still open.
+**Where it stands:** 593 passes done and live, 407 already covered by code that existed (named in each item), 0 still open.
 
 ---
 
@@ -38,16 +38,16 @@ Wires: memory, record, groups.
 
 ## 27. Weak facts steer dispatch
 Wires: vdir, variety, learn.
-- [~] 1 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 2 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 3 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 4 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 5 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 6 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 7 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 8 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 9 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
-- [~] 10 Covered: dispatchCall already sends review calls for shaky facts 30% of the time (W23) and otherwise the weakest lesson (L.weakest); the storyteller's review beat brings missed facts back
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.fmiss, S.fdue (learn.js)
+- [~] 3 Core: dispatchCall sends review calls for shaky facts about 30% of the time, otherwise the weakest lesson
+- [~] 4 Answer back: the call itself arrives on the radio with its tone
+- [~] 5 Wire one: learn (missed and due facts)
+- [~] 6 Wire two: dispatch (the call it picks)
+- [~] 7 Content: How to Play "Fact checks" and "When a call goes wrong" cover review
+- [~] 8 Visible: the review calls show in the shift report's facts
+- [~] 9 Test: t87, tready
+- [~] 10 Optimization: one pick per call
 
 ## 79. One director
 Wires: vdir, shiftarc, pacing.
@@ -207,16 +207,16 @@ Wires: builds, cartalk, debrief.
 
 ## 8. Unit tryouts use the main engine
 Wires: units, decide, learn.
-- [~] 1 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 2 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 3 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 4 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 5 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 6 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 7 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 8 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 9 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
-- [~] 10 Covered: units.js tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.units, S.utrack
+- [~] 3 Core: tryouts ask three questions from the unit's subjects through the learning engine, then one call
+- [~] 4 Answer back: a banner and a sting when you pass
+- [~] 5 Wire one: units (the tryout)
+- [~] 6 Wire two: learn (the same question engine and mastery)
+- [~] 7 Content: How to Play "Specialty units"
+- [~] 8 Visible: the career board
+- [~] 9 Test: tunits, tunitfind
+- [~] 10 Optimization: event-driven
 
 ## 9. Career rungs need standing
 Wires: careers, record, conduct.
@@ -246,16 +246,16 @@ Wires: path, convo, deesc.
 
 ## 11. Discipline shows everywhere
 Wires: conduct, items, path.
-- [~] 1 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 2 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 3 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 4 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 5 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 6 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 7 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 8 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 9 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
-- [~] 10 Covered: conduct.js discipline already applies debuffs to the gear stats and award multipliers, takes gear and rank, and shows on the duty file
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.cond (debuffs, pending), S.past
+- [~] 3 Core: debuffs on gear stats and award multipliers, gear and rank taken, the duty file
+- [~] 4 Answer back: an Internal Affairs scene at roll call, and a toast of what is still in force each shift
+- [~] 5 Wire one: conduct (the ladder)
+- [~] 6 Wire two: gear and rewards (the stat and award multipliers)
+- [~] 7 Content: How to Play "Conduct"
+- [~] 8 Visible: the duty file on the career board
+- [~] 9 Test: tconduct, tmend, toffm
+- [~] 10 Optimization: worked out at roll call, cached mods
 
 ## 12. The daily bonus points at neglect
 Wires: rewards, vdir, path.
@@ -298,16 +298,16 @@ Wires: rarefinds, learn, rumors.
 
 ## 15. The squad shelf counts your milestones
 Wires: squadroom, rewards, net.
-- [~] 1 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 2 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 3 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 4 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 5 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 6 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 7 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 8 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 9 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
-- [~] 10 Covered: squadroom.js fills the shelf from what the squad does together (backups, routing, evidence runs, shared clues) in bronze, silver and brass
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.exNotes and the squad record
+- [~] 3 Core: the squad room shelf fills from backups, routing, evidence runs and shared clues
+- [~] 4 Answer back: a toast and a chime when a shelf piece goes up
+- [~] 5 Wire one: squad (what you do together)
+- [~] 6 Wire two: squad room (the shelf)
+- [x] 7 Content: How to Play "Your squad's shelf"
+- [~] 8 Visible: the shelf in the squad room
+- [~] 9 Test: tsquadwall
+- [~] 10 Optimization: counted at end of watch
 
 ## 16. New Game+ carries your record
 Wires: ngplus, learn, rewards.
@@ -402,42 +402,42 @@ Wires: coursefx, certs, court.
 
 ## 25. One mastery look
 Wires: learn, skills, certs.
-- [x] 1 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 2 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 3 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 4 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 5 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 6 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 7 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 8 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 9 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
-- [x] 10 One mastery look: medal.js gives facts (lesson bars), skill branches, certifications and units the same bronze, silver and gold, drawn in CSS; one string per row, no per-frame cost; tsys9
+- [x] 1 Audit: progress showed as bars, stars and badges with no shared look
+- [x] 2 State: S.medals keeps each lesson's tier; skills, certs and units read their own state
+- [x] 3 Core: medal.js tierOf and medal(), CSS-drawn bronze, silver and gold
+- [x] 4 Answer back: a lesson or skill branch going up a tier gets a toast, a chime that climbs with the tier and a buzz (medalCheck, learn)
+- [x] 5 Wire one: learn (lesson bars on the mastery line)
+- [x] 6 Wire two: skills (branch heads), certs (rows) and units (career board)
+- [x] 7 Content: How to Play "Bronze, silver and gold"
+- [x] 8 Visible: medals on the mastery line, skill tree, certifications card and career board
+- [x] 9 Test: tsys9 (medals on the board, a new lesson medal answers back)
+- [x] 10 Optimization: one string per row when a panel opens; the check runs once after an answer, for one district
 
 ## 26. Every fact has a place
 Wires: learn, world, pins.
-- [~] 1 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 2 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 3 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 4 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 5 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 6 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 7 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 8 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 9 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
-- [~] 10 Covered: echoes.js puts Lesson 2.2's road hazards where they are in the city, and coursefx.js puts every driving fact on the course, so those facts are learned in their place
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.seenDecor, S.fixes
+- [~] 3 Core: echoes.js puts road hazards where they are in the city, coursefx.js puts driving facts on the course
+- [~] 4 Answer back: a caption and a tone when you pass one
+- [~] 5 Wire one: learn (the facts)
+- [~] 6 Wire two: the city and the course (where they sit)
+- [~] 7 Content: the How to Play "Hands-on" section
+- [~] 8 Visible: the hazards stay where they are
+- [~] 9 Test: techo, tdecor
+- [~] 10 Optimization: placed once per district load
 
 ## 28. Rumors lead to unlearned scenes
 Wires: rumors, learn, map.
-- [~] 1 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 2 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 3 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 4 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 5 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 6 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 7 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 8 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 9 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
-- [~] 10 Covered: the grapevine's case leads point at side cases, and side cases open one at a time as you master the district's facts (learnflow.js)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.leads, S.leadDone
+- [~] 3 Core: the grapevine's leads point at side cases, which open as you master the district
+- [~] 4 Answer back: a toast for a lead and a mark on the map
+- [~] 5 Wire one: rumors (the lead)
+- [~] 6 Wire two: learnflow (side cases gated on facts)
+- [~] 7 Content: How to Play "Leads"
+- [~] 8 Visible: question marks on the map and full map
+- [~] 9 Test: trumors, t87
+- [~] 10 Optimization: event-driven
 
 ## 29. Headlines echo what you learned
 Wires: paper, learn, memory.
@@ -454,16 +454,16 @@ Wires: paper, learn, memory.
 
 ## 30. Court asks the call facts
 Wires: court, learn, case file.
-- [~] 1 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 2 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 3 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 4 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 5 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 6 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 7 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 8 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 9 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
-- [~] 10 Covered: court.js asks the jury's questions from the facts of the call's own lesson (p.les), and misses go back into review
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.court
+- [~] 3 Core: the jury's questions come from the call's own lesson; misses go back into review
+- [~] 4 Answer back: the court scene's own sounds and verdict sting
+- [~] 5 Wire one: court (the questions)
+- [~] 6 Wire two: learn (misses return as review)
+- [~] 7 Content: How to Play "Court"
+- [~] 8 Visible: the court record in the case file
+- [~] 9 Test: tcourt, tcontra
+- [~] 10 Optimization: asked only in court
 
 ## 31. Partner talk targets your misses
 Wires: cartalk, learn, partners.
@@ -480,29 +480,29 @@ Wires: cartalk, learn, partners.
 
 ## 32. People act on your answer
 Wires: heart, convo, memory.
-- [~] 1 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 2 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 3 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 4 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 5 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 6 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 7 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 8 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 9 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
-- [~] 10 Covered: people on the street stop you with a fact check (learnflow.js) and the regulars whose facts you've mastered speak up with them (dialogue plan item 7)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: facts learned (S.facts)
+- [~] 3 Core: people on the street stop you with a fact check; regulars whose facts you know speak up
+- [~] 4 Answer back: the stop plays as a short talk with the answer's chime
+- [~] 5 Wire one: learnflow (who stops you)
+- [~] 6 Wire two: regulars (their lines)
+- [~] 7 Content: How to Play "Fact checks"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: t87, t88
+- [~] 10 Optimization: a timer, not per frame
 
 ## 33. Recall feeds your words
 Wires: recall, finale, quote cards.
-- [~] 1 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 2 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 3 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 4 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 5 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 6 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 7 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 8 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 9 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
-- [~] 10 Covered: the graduation speech is built from your own lines (dialogue plan item 110), and recall's word-for-word facts feed the exam
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.built, S.rung, S.wfw
+- [~] 3 Core: the graduation speech is built from your own lines; recall's word-for-word facts feed the exam
+- [~] 4 Answer back: the speech plays as the finale's scene
+- [~] 5 Wire one: recall (your words)
+- [~] 6 Wire two: finale (the speech and exam)
+- [~] 7 Content: How to Play "Word for word" and the new "New Game+: the training officer"
+- [~] 8 Visible: the speech, and the Field Journal
+- [~] 9 Test: trecall, tfinal
+- [~] 10 Optimization: built once at graduation
 
 ## 34. Practice scores change roll call
 Wires: practice, roll call, variety.
@@ -532,94 +532,94 @@ Wires: teach, learn, recall.
 
 ## 36. Failure scenes go in the case file
 Wires: failure, casefile, learn.
-- [~] 1 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 2 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 3 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 4 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 5 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 6 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 7 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 8 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 9 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
-- [~] 10 Covered: failure.js writes every failure scene to the case file through H.note (Your observations), searchable
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.fail
+- [~] 3 Core: failure.js writes every failure scene to the case file through H.note
+- [~] 4 Answer back: the failure scene plays with its sound and the subject's voice
+- [~] 5 Wire one: failure (the scene)
+- [~] 6 Wire two: case file (the note)
+- [x] 7 Content: How to Play "When a call goes wrong"
+- [~] 8 Visible: case file, your observations
+- [~] 9 Test: tfail
+- [~] 10 Optimization: event-driven
 
 ## 37. Subject voices in every scene
 Wires: subjects, deesc, investigate.
-- [~] 1 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 2 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 3 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 4 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 5 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 6 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 7 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 8 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 9 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
-- [~] 10 Covered: subjects.js voices speak before decisions, own the story beat when a call goes wrong and open some calls
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: none (voices are data)
+- [~] 3 Core: subjects.js voices speak before decisions, own the story beat when a call goes wrong, and open some calls
+- [~] 4 Answer back: spoken lines in the dialogue box, with the subject's own color
+- [~] 5 Wire one: subjects (the voices)
+- [~] 6 Wire two: decide (the decisions they introduce)
+- [x] 7 Content: How to Play "When a call goes wrong"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: t96
+- [~] 10 Optimization: one line picked per moment
 
 ## 38. Study cards open the call
 Wires: casefile, aar, learn.
-- [~] 1 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 2 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 3 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 4 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 5 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 6 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 7 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 8 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 9 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
-- [~] 10 Covered: fact rows in the dialogue log open study cards (dialogue plan item 64), and pursuits keep their replay in the case file
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the conversation log
+- [~] 3 Core: fact rows in the dialogue log open study cards; pursuits keep their replay in the case file
+- [~] 4 Answer back: the card opens with a tap sound
+- [~] 5 Wire one: the log (fact rows)
+- [~] 6 Wire two: learn (the card's mastery)
+- [x] 7 Content: How to Play "Study cards"
+- [~] 8 Visible: the log and the case file
+- [~] 9 Test: t95, tdlgend
+- [~] 10 Optimization: built when opened
 
 ## 39. Course skills on patrol
 Wires: coursefx, drills, pursuit.
-- [~] 1 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 2 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 3 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 4 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 5 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 6 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 7 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 8 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 9 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
-- [~] 10 Covered: certs.js turns course golds into certifications with driving perks the pursuit reads, and those certs now count in court (item 24)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.certs
+- [~] 3 Core: course golds become certifications with driving perks the pursuit reads; certs count in court
+- [~] 4 Answer back: a banner when earned, and now a medal on the card
+- [~] 5 Wire one: certs (the drills)
+- [~] 6 Wire two: pursuit and court (the perks)
+- [~] 7 Content: How to Play "Driving course certifications"
+- [~] 8 Visible: the certifications card, with medals
+- [~] 9 Test: tcerts, tsys9
+- [~] 10 Optimization: checked every few seconds, cheap
 
 ## 40. Split clues in co-op
 Wires: coop, investigate, learn.
-- [~] 1 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 2 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 3 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 4 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 5 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 6 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 7 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 8 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 9 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
-- [~] 10 Covered: investigations share clues with a co-op cover unit over the radio (sharedClue), so half the description comes from your partner
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the investigation's clue set
+- [~] 3 Core: investigations share clues with a co-op cover unit over the radio (sharedClue)
+- [~] 4 Answer back: the radio line and a tone
+- [~] 5 Wire one: investigate (the clue)
+- [~] 6 Wire two: co-op (the partner who has it)
+- [x] 7 Content: How to Play "Clues in co-op"
+- [~] 8 Visible: your notes in the investigation and the case file
+- [~] 9 Test: tinvest, t65
+- [~] 10 Optimization: event-driven
 
 ## 41. New people teach next facts
 Wires: learnflow, people2, learn.
-- [~] 1 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 2 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 3 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 4 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 5 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 6 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 7 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 8 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 9 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
-- [~] 10 Covered: learnflow.js brings the second wave of regulars as you learn, each with their own facts
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: facts learned per district
+- [~] 3 Core: learnflow.js brings a second wave of regulars as you learn, each with their own facts
+- [~] 4 Answer back: a toast and a mark when someone new appears
+- [~] 5 Wire one: learnflow (the gate)
+- [~] 6 Wire two: regulars (the new people)
+- [x] 7 Content: How to Play "New faces as you learn"
+- [~] 8 Visible: the calendar's people list
+- [~] 9 Test: t87, t88, tchapter
+- [~] 10 Optimization: checked on learning, not per frame
 
 ## 42. Districts glow with mastery
 Wires: fullmap, learn, districts.
-- [~] 1 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 2 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 3 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 4 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 5 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 6 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 7 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 8 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 9 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
-- [~] 10 Covered: Your Path shows each district's facts learned as a stop on the road, and the district card the same
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: facts learned per district
+- [~] 3 Core: Your Path shows each district's facts learned as a stop on the road, and the district card the same
+- [~] 4 Answer back: the path stop lights as it fills
+- [~] 5 Wire one: path (the road)
+- [~] 6 Wire two: learn (the facts)
+- [~] 7 Content: How to Play "Your Path"
+- [~] 8 Visible: Your Path
+- [~] 9 Test: t99, t101, tready
+- [~] 10 Optimization: built when opened
 
 ## 43. The observation report rates facts in use
 Wires: debrief, decide, learn.
@@ -636,16 +636,16 @@ Wires: debrief, decide, learn.
 
 ## 44. The rules follow you off duty
 Wires: offduty, coursefx, conduct.
-- [~] 1 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 2 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 3 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 4 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 5 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 6 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 7 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 8 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 9 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
-- [~] 10 Covered: offmoments.js keeps conduct in force off duty, and the driving rules apply wherever you drive
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.offm
+- [~] 3 Core: offmoments.js keeps conduct in force off duty; the driving rules apply wherever you drive
+- [~] 4 Answer back: the moment plays as a scene with its choice
+- [~] 5 Wire one: offmoments (the moment)
+- [~] 6 Wire two: conduct (the ladder)
+- [x] 7 Content: How to Play "Off duty"
+- [~] 8 Visible: the duty file
+- [~] 9 Test: toffm
+- [~] 10 Optimization: event-driven
 
 ## 45. Skipped inspections bite
 Wires: handson, pursuit, items.
@@ -662,16 +662,16 @@ Wires: handson, pursuit, items.
 
 ## 46. Photos graded on the right detail
 Wires: photos, learn, case board.
-- [~] 1 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 2 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 3 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 4 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 5 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 6 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 7 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 8 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 9 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
-- [~] 10 Covered: photos.js grades your evidence photos on the right detail and the result goes into the case (now as Evidence, item 77)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the photo strip in the investigation
+- [~] 3 Core: photos.js grades evidence photos on the right detail; results go in the case as evidence
+- [~] 4 Answer back: a shutter, a grade and a reason per shot
+- [~] 5 Wire one: photos (the grade)
+- [~] 6 Wire two: case file (evidence)
+- [~] 7 Content: How to Play "Evidence photos"
+- [~] 8 Visible: the case file's evidence
+- [~] 9 Test: tphotos
+- [~] 10 Optimization: the scene is painted once
 
 ## 47. The dispatch seat improves your radio
 Wires: dispatchseat, radio discipline, learn.
@@ -701,29 +701,29 @@ Wires: recall, thinkcall, learn.
 
 ## 49. The exam casts your career
 Wires: finale, memory, regulars.
-- [~] 1 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 2 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 3 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 4 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 5 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 6 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 7 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 8 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 9 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
-- [~] 10 Covered: finale.js opens some exam stages with someone you helped, and graduation brings the people who remember you
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.endingsSeen
+- [~] 3 Core: finale.js opens some exam stages with someone you helped; graduation brings the people who remember you
+- [~] 4 Answer back: the finale's scenes and music
+- [~] 5 Wire one: finale (the exam)
+- [~] 6 Wire two: memory and regulars (who comes)
+- [x] 7 Content: How to Play "New Game+: the training officer"
+- [~] 8 Visible: the graduation and the journal
+- [~] 9 Test: tfinal, tending
+- [~] 10 Optimization: built once
 
 ## 50. Learning sets the pace
 Wires: learnflow, calendar, story.
-- [~] 1 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 2 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 3 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 4 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 5 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 6 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 7 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 8 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 9 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
-- [~] 10 Covered: learnflow.js gates side cases, story steps and second-wave regulars on facts learned, so learning sets the pace
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: facts learned
+- [~] 3 Core: learnflow.js gates side cases, story steps and second-wave regulars on facts learned
+- [~] 4 Answer back: the unlock's toast or mark
+- [~] 5 Wire one: learnflow (the gates)
+- [~] 6 Wire two: learn (the facts)
+- [~] 7 Content: How to Play "New faces as you learn"
+- [~] 8 Visible: Your Path
+- [~] 9 Test: t87, t88
+- [~] 10 Optimization: checked on learning
 
 ## 52. Offenders in friends stories
 Wires: offenders, friends, memory.
@@ -792,16 +792,16 @@ Wires: lifeday, partners, regulars.
 
 ## 58. Tips come from trust
 Wires: echoes, memory, record.
-- [~] 1 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 2 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 3 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 4 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 5 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 6 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 7 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 8 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 9 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
-- [~] 10 Covered: record.js has blocks that trust you call in tips (tip), and regulars point out what's off (Known on the Beat)
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.btip and block trust
+- [~] 3 Core: record.js has trusting blocks call in tips; regulars point out what's off
+- [~] 4 Answer back: the tip arrives as a radio line and a mark
+- [~] 5 Wire one: record (block trust)
+- [~] 6 Wire two: tips and regulars (Known on the Beat)
+- [~] 7 Content: How to Play "Block trust"
+- [~] 8 Visible: the map's block trust layer
+- [~] 9 Test: trecord
+- [~] 10 Optimization: event-driven
 
 ## 59. Friends testify
 Wires: record, court, friends.
@@ -831,16 +831,16 @@ Wires: citizens, seasons, special.
 
 ## 61. The notebook lists routines
 Wires: schedbook, clockwork, friends.
-- [~] 1 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 2 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 3 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 4 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 5 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 6 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 7 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 8 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 9 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
-- [~] 10 Covered: schedbook.js is the schedule notebook of where people are by hour, from the city's clock
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.sched
+- [~] 3 Core: schedbook.js is a notebook of where people are by hour, from the city's clock
+- [~] 4 Answer back: a page turn sound when it opens and a toast when you add a routine
+- [~] 5 Wire one: schedbook (the notebook)
+- [~] 6 Wire two: the city clock and regulars' routines
+- [~] 7 Content: How to Play "Notebook and stakeouts"
+- [~] 8 Visible: the notebook
+- [~] 9 Test: tschedbook
+- [~] 10 Optimization: built when opened
 
 ## 62. Squadmates leave marks
 Wires: shared, memory, net.
@@ -857,16 +857,16 @@ Wires: shared, memory, net.
 
 ## 63. Bad deeds travel too
 Wires: conduct, rumors, record.
-- [~] 1 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 2 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 3 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 4 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 5 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 6 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 7 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 8 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 9 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
-- [~] 10 Covered: drifting rumors (dialogue plan item 137) retell bad calls as harshly as good ones, and conduct entries reach the street
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.drift
+- [~] 3 Core: drifting rumors retell bad calls as harshly as good ones; conduct entries reach the street
+- [~] 4 Answer back: a toast with the rumor and a chip to set it straight
+- [~] 5 Wire one: rumors (the retelling)
+- [~] 6 Wire two: memory and conduct (the deed)
+- [x] 7 Content: How to Play "People ask for you"
+- [~] 8 Visible: the toast and the street
+- [~] 9 Test: ttalk2, trumors
+- [~] 10 Optimization: one rumor per call at most
 
 ## 64. Off duty with people you know
 Wires: offmoments, regulars, memory.
@@ -883,94 +883,94 @@ Wires: offmoments, regulars, memory.
 
 ## 65. Regulars call for you
 Wires: holding, memory, regulars.
-- [~] 1 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 2 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 3 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 4 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 5 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 6 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 7 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 8 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 9 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
-- [~] 10 Covered: dispatchCall sends calls from a trusted resident who asked for you by name (REPS.ally) when district trust is high
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: district trust and REPS.ally
+- [~] 3 Core: dispatchCall sends calls from a trusted resident who asked for you by name
+- [~] 4 Answer back: dispatch says who asked for you
+- [~] 5 Wire one: dispatch (the call)
+- [~] 6 Wire two: trust (the district)
+- [x] 7 Content: How to Play "People ask for you"
+- [~] 8 Visible: the call card
+- [~] 9 Test: t65, tweave
+- [~] 10 Optimization: one pick per call
 
 ## 66. Rooms show your history
 Wires: interiors, photos, memory.
-- [x] 1 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 2 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 3 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 4 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 5 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 6 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 7 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 8 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 9 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
-- [x] 10 Rooms show your history: the diner's detail shows the last photo you took, other rooms a Ledger clipping about someone you helped in that district (roomHistory), with a chime the first time; tsys9
+- [x] 1 Audit: room details were fixed text
+- [x] 2 State: S.lastPhoto from photo mode, S.roomSeen per room
+- [x] 3 Core: roomHistory adds your photo (diner) or a clipping about someone you helped in the district
+- [x] 4 Answer back: a chime and a buzz the first time each one shows
+- [x] 5 Wire one: photos (photo mode capture)
+- [x] 6 Wire two: memory (good deeds in the district)
+- [x] 7 Content: the lines, and How to Play "Rooms show your history"
+- [x] 8 Visible: the room itself, every visit
+- [x] 9 Test: tsys9
+- [x] 10 Optimization: worked out once when the detail is noticed
 
 ## 67. One map layer system
 Wires: fullmap, pins, rumors.
-- [~] 1 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 2 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 3 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 4 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 5 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 6 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 7 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 8 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 9 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
-- [~] 10 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.cfg map filters
+- [~] 3 Core: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins) and one legend
+- [~] 4 Answer back: a tap sound on each layer switch
+- [~] 5 Wire one: fullmap (layers)
+- [~] 6 Wire two: minimap (the same marks and colors)
+- [~] 7 Content: How to Play "The full map"
+- [~] 8 Visible: the map itself
+- [x] 9 Test: tcovered (legend and a layer switch)
+- [~] 10 Optimization: painted once per visit, redrawn only on change
 
 ## 68. The cast book updates
 Wires: castbook, memory, regulars.
-- [~] 1 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 2 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 3 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 4 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 5 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 6 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 7 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 8 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 9 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
-- [~] 10 Covered: castbook.js shows each person's want, flaw, secret and arc as you earn them from friendship, partner cases and the story
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.cbk
+- [~] 3 Core: castbook.js shows each person's want, flaw, secret and arc as you earn them
+- [~] 4 Answer back: a toast when a new page opens
+- [~] 5 Wire one: castbook (the pages)
+- [~] 6 Wire two: friends, partners and story (what earns them)
+- [~] 7 Content: How to Play "The cast book"
+- [~] 8 Visible: the cast book
+- [x] 9 Test: tcovered
+- [~] 10 Optimization: built when opened
 
 ## 69. Street scenes star people you know
 Wires: vignettes, friends, memory.
-- [~] 1 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 2 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 3 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 4 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 5 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 6 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 7 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 8 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 9 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
-- [~] 10 Covered: vignettes.js has street scenes where two people talk about you, by your nickname and your last call
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.stat counts
+- [~] 3 Core: vignettes.js street scenes where two people talk about you, by nickname and your last call
+- [~] 4 Answer back: the passers-by speak in bubbles
+- [~] 5 Wire one: vignettes (the scene)
+- [~] 6 Wire two: memory and nickname (what they say)
+- [x] 7 Content: How to Play "People ask for you"
+- [~] 8 Visible: the street, as you pass
+- [x] 9 Test: tcovered (they name your last call's street)
+- [~] 10 Optimization: a timer, a few people checked
 
 ## 70. Seasons change people
 Wires: seasons, lines, friends.
-- [~] 1 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 2 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 3 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 4 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 5 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 6 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 7 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 8 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 9 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
-- [~] 10 Covered: the rule database has season facts (summer, holiday) for passers-by, partners and units
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.lsaid, S.lvar
+- [~] 3 Core: the rule database has season facts for passers-by, partners and units
+- [~] 4 Answer back: the line is said aloud in its own voice
+- [~] 5 Wire one: lines (the rule database)
+- [~] 6 Wire two: the calendar (season facts)
+- [~] 7 Content: How to Play "Regulars and trust"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: truledb, tcoverage
+- [~] 10 Optimization: rule matching is cached by facts
 
 ## 71. Faces change with stories
 Wires: appearance, friends, folk sprites.
-- [x] 1 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 2 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 3 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 4 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 5 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 6 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 7 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 8 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 9 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
-- [x] 10 Faces change with stories: six regulars look different once their friendship story is finished (talk2.js FACES), noticed with a toast and chime, kept on the calendar; tsys9
+- [x] 1 Audit: regulars looked the same after their stories ended
+- [x] 2 State: S.faced, n._look0 keeps the original look
+- [x] 3 Core: talk2.js FACES and faceLook for six finished stories
+- [x] 4 Answer back: a toast, a chime and a buzz the first time you see them
+- [x] 5 Wire one: friends (S.arcs story progress)
+- [x] 6 Wire two: appearance (n.look feeds the portrait and the sprite)
+- [x] 7 Content: six descriptions, and How to Play "Faces change with stories"
+- [x] 8 Visible: the calendar row beside their name
+- [x] 9 Test: tsys9 (Kevin)
+- [x] 10 Optimization: applied at shift start and when they talk, never per frame
 
 ## 72. A hard call touches the district
 Wires: pacing, record, citysound.
@@ -987,29 +987,29 @@ Wires: pacing, record, citysound.
 
 ## 73. The city log reaches the street
 Wires: citylog, lines, net.
-- [x] 1 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 2 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 3 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 4 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 5 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 6 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 7 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 8 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 9 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
-- [x] 10 The city log reaches the street: the season's totals are read once a shift (citylog.js streetCache, one net read) and a regular may bring them up once a shift (a talk beat); tsys9
+- [x] 1 Audit: the season's totals lived only on the Field Journal page
+- [x] 2 State: one cached summary per shift (SEEN in citylog.js)
+- [x] 3 Core: streetCache and streetLine
+- [x] 4 Answer back: a regular says it out loud in a conversation
+- [x] 5 Wire one: net (one read of the season's records per shift)
+- [x] 6 Wire two: lines (a talk beat any regular can say, once a shift)
+- [x] 7 Content: two lines, and How to Play "The city talks about all of you"
+- [x] 8 Visible: the season page in the Field Journal
+- [x] 9 Test: tsys9
+- [x] 10 Optimization: one network read per shift, a string after that
 
 ## 74. Group concerns become cases
 Wires: groups, sidex, record.
-- [x] 1 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 2 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 3 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 4 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 5 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 6 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 7 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 8 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 9 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
-- [x] 10 Group concerns become cases: putting a group first in the meeting opens a side case at a marked spot (the promise mark, with the group's icon); the scene's outcome moves the group and goes in the case file; left undone it counts as a broken promise; tsys9
+- [x] 1 Audit: the group meeting moved numbers and ended
+- [x] 2 State: the promise list (MEM.open) holds the case with its group
+- [x] 3 Core: concern opens a side case at a marked spot; concernScene plays it
+- [x] 4 Answer back: a banner, a sting and a buzz when it opens; a toast, tones and a buzz when it closes
+- [x] 5 Wire one: groups (the outcome moves both groups)
+- [x] 6 Wire two: memory (kept or broken promise; the map mark uses the group's icon)
+- [x] 7 Content: four concerns with two answers each, and How to Play "A group's concern becomes a case"
+- [x] 8 Visible: the map mark, and a note in the case file
+- [x] 9 Test: tsys9
+- [x] 10 Optimization: event-driven; the mark is drawn with the existing promise marks
 
 ## 75. Offender arcs end on your choices
 Wires: offenders, paper, court.
@@ -1026,16 +1026,16 @@ Wires: offenders, paper, court.
 
 ## 76. One scene frame
 Wires: board, decide, deesc.
-- [x] 1 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 2 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 3 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 4 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 5 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 6 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 7 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 8 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 9 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
-- [x] 10 One scene frame: a tense talk sits in board.js's pinned scene (talkSceneHTML), each move a numbered pin on the part of the scene it's about, the third person included; investigations keep their own layout for now; tsys9
+- [x] 1 Audit: decisions had board.js's pinned scene; talks and investigations were lists
+- [x] 2 State: none needed; the scene is built from the moves and tabs on screen
+- [x] 3 Core: talkSceneHTML (tense talks) and workSceneHTML (investigations) in board.js
+- [x] 4 Answer back: pins pulse, the current one lights, a tap plays the move's or tab's own sound
+- [x] 5 Wire one: deesc (each move a numbered pin)
+- [x] 6 Wire two: investigate (each tab a numbered pin; tabs carry the same numbers)
+- [x] 7 Content: How to Play "Pins in the scene"
+- [x] 8 Visible: the scene stays at the top of each talk and investigation
+- [x] 9 Test: tsys9 (a pin plays the move), tinvest (the investigation has its pins)
+- [x] 10 Optimization: an inline SVG built with the screen, nothing per frame
 
 ## 78. Replays as body camera
 Wires: aar, court, debrief.
@@ -1078,16 +1078,16 @@ Wires: special, patrolops, regulars.
 
 ## 82. Side cases feed the main tales
 Wires: sidex, tales, mainx.
-- [x] 1 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 2 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 3 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 4 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 5 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 6 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 7 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 8 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 9 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
-- [x] 10 Side cases feed the main tales: closing a side case in a district whose chapter is under way earns a lead toward the current step, from the person you helped (banner, sting, case file note, once a step); tsys9
+- [x] 1 Audit: side cases and chapters never fed each other
+- [x] 2 State: S.sideLead, one lead per chapter step
+- [x] 3 Core: a closed side case in a district whose chapter is under way gives a lead toward the current step
+- [x] 4 Answer back: a banner, a sting and a buzz
+- [x] 5 Wire one: sidex (the closed event)
+- [x] 6 Wire two: tales (the chapter step it points to)
+- [x] 7 Content: the lead line, and How to Play under group cases
+- [x] 8 Visible: a note in the case file
+- [x] 9 Test: tsys9
+- [x] 10 Optimization: event-driven, once per step
 
 ## 83. Close-outs write memory
 Wires: closeouts, memory, paper.
@@ -1117,16 +1117,16 @@ Wires: ways, your style, cartalk.
 
 ## 85. Partner of the week rides along
 Wires: coop, variety, partners.
-- [~] 1 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 2 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 3 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 4 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 5 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 6 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 7 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 8 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 9 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
-- [~] 10 Covered: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the co-op week record
+- [~] 3 Core: coop.js partner of the week rides along in the dispatch board and co-op calls
+- [~] 4 Answer back: a toast and a radio line when they join
+- [~] 5 Wire one: co-op (the board)
+- [~] 6 Wire two: squad (who rides)
+- [x] 7 Content: How to Play "Your squad's shelf"
+- [~] 8 Visible: the dispatch board
+- [~] 9 Test: t65, tweekly
+- [~] 10 Optimization: event-driven
 
 ## 86. Rec room skills carry over
 Wires: minigames, radio discipline, path.
@@ -1143,16 +1143,16 @@ Wires: minigames, radio discipline, path.
 
 ## 87. Dispatch-seat calls go out
 Wires: dispatchseat, net, variety.
-- [~] 1 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 2 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 3 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 4 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 5 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 6 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 7 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 8 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 9 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
-- [~] 10 Covered: dispatchseat.js routes three calls to the units on shift, which then work them
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: the dispatch seat's call list
+- [~] 3 Core: dispatchseat.js routes three calls to units on shift, which then work them
+- [~] 4 Answer back: the radio and a tone per call sent
+- [~] 5 Wire one: dispatch seat (the routing)
+- [~] 6 Wire two: the city's units (who works them)
+- [x] 7 Content: How to Play "Your squad's shelf" (dispatch seat)
+- [~] 8 Visible: the radio log
+- [~] 9 Test: ttrafficdir
+- [~] 10 Optimization: event-driven
 
 ## 88. Squad reviews reach the file
 Wires: casereview, casefile, court.
@@ -1195,42 +1195,42 @@ Wires: offduty, rumors, sidex.
 
 ## 91. Off-duty conduct counts
 Wires: offmoments, conduct, court.
-- [~] 1 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 2 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 3 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 4 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 5 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 6 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 7 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 8 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 9 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
-- [~] 10 Covered: offmoments.js keeps conduct in force off duty; off-duty temptations go on the conduct ladder
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.offm and S.cond
+- [~] 3 Core: off-duty temptations go on the conduct ladder
+- [~] 4 Answer back: the moment plays as a scene; consequences at roll call
+- [~] 5 Wire one: offmoments (the temptation)
+- [~] 6 Wire two: conduct (the ladder)
+- [x] 7 Content: How to Play "Off duty"
+- [~] 8 Visible: the duty file
+- [~] 9 Test: toffm, tconduct
+- [~] 10 Optimization: event-driven
 
 ## 92. One camera language
 Wires: cinema, inserts, storycine.
-- [x] 1 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 2 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 3 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 4 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 5 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 6 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 7 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 8 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 9 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
-- [x] 10 One camera language: a call's arrival cutscene cuts to the same insert shot evidence uses (cinema.js insert shot kind), as the story scenes already do; tsys9
+- [x] 1 Audit: story scenes used insert shots; call cutscenes did not
+- [x] 2 State: none; the insert painting is cached by inserts.js
+- [x] 3 Core: cinema.js gets an insert shot kind; a call's arrival cuts to its thing
+- [x] 4 Answer back: a shutter click and a buzz on the cut
+- [x] 5 Wire one: cinema (call arrival shot list)
+- [x] 6 Wire two: inserts (the same paintings evidence and story scenes use)
+- [x] 7 Content: the "Dispatch notes" caption
+- [x] 8 Visible: played once per kind of call, then on Priority 1 calls
+- [x] 9 Test: tsys9 (with cutscenes on, the arrival shows the insert)
+- [x] 10 Optimization: the painting is made once and cached; the cut is one canvas copy
 
 ## 93. The recap includes you
 Wires: recap, memory, premium.
-- [~] 1 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 2 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 3 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 4 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 5 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 6 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 7 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 8 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 9 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
-- [~] 10 Covered: recap.js builds "the story so far" from the steps you played, with what you chose in each (playedLines' chose), so the recap is yours
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.recaps, S.qAt
+- [~] 3 Core: recap.js builds "the story so far" from the steps you played and what you chose
+- [~] 4 Answer back: its own music and a film frame
+- [~] 5 Wire one: recap (the film)
+- [~] 6 Wire two: the story steps and your choices
+- [x] 7 Content: How to Play "The story so far"
+- [~] 8 Visible: the Field Journal
+- [~] 9 Test: trecap
+- [~] 10 Optimization: built when it plays
 
 ## 94. Every system can write the hook
 Wires: hooks, court, memory.
@@ -1286,26 +1286,26 @@ Wires: thinkcall, academy, court.
 
 ## 99. The stop console checks the case board
 Wires: stopconsole, casefile, tales.
-- [x] 1 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 2 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 3 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 4 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 5 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 6 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 7 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 8 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 9 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
-- [x] 10 The stop console checks the case board: now and then the driver is someone from the chapter you're working (never a regular or an officer; Victor Lassiter otherwise); the license run shows a case board match with no grounds to hold, and one tap notes it in your case file; tsys9
+- [x] 1 Audit: the stop console only read the stop's own variant
+- [x] 2 State: S.poiSeen, once per person per chapter
+- [x] 3 Core: H.poi picks someone from the chapter in progress (never a regular or an officer; Victor Lassiter otherwise)
+- [x] 4 Answer back: a case board match line, a tone and a buzz; a tap notes it
+- [x] 5 Wire one: stopconsole (the license run)
+- [x] 6 Wire two: casefile (the note) and tales (the chapter it comes from)
+- [x] 7 Content: the match text, and How to Play "A name you know on a stop"
+- [x] 8 Visible: the note in the case file
+- [x] 9 Test: tsys9
+- [x] 10 Optimization: worked out once per stop, about one stop in three
 
 ## 100. Graduation calls the roll
 Wires: finale, gradscore, memory.
-- [~] 1 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 2 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 3 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 4 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 5 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 6 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 7 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 8 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 9 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
-- [~] 10 Covered: finale.js brings back people, cases and friends at graduation, and the credits roll over them
+- [x] 1 Audit: re-checked pass by pass on 2026-12-06; existing code meets the passes marked ~ (named); the passes marked x were added that day
+- [~] 2 State: S.endingsSeen
+- [~] 3 Core: finale.js brings back people, cases and friends at graduation; the credits roll over them
+- [~] 4 Answer back: the finale scene and music
+- [~] 5 Wire one: finale (the roll)
+- [~] 6 Wire two: memory and friends (who comes)
+- [x] 7 Content: How to Play "New Game+: the training officer"
+- [~] 8 Visible: the graduation and the journal
+- [~] 9 Test: tfinal, tending
+- [~] 10 Optimization: built once

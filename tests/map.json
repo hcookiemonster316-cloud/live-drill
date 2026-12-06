@@ -27,6 +27,9 @@
   "calltone.js": [
    "tcalltone"
   ],
+  "callvoice.js": [
+   "tcallvoice"
+  ],
   "callx.js": [
    "tcallx"
   ],
@@ -49,6 +52,12 @@
   ],
   "casereview.js": [
    "tcasereview"
+  ],
+  "castbook.js": [
+   "tcovered"
+  ],
+  "certs.js": [
+   "tcerts"
   ],
   "ch5data.js": [
    "t93",
@@ -128,6 +137,9 @@
   "dispatchseat.js": [
    "ttrafficdir"
   ],
+  "districts.js": [
+   "tdcast"
+  ],
   "drills.js": [
    "tdrill"
   ],
@@ -152,6 +164,10 @@
   ],
   "failure.js": [
    "tfail"
+  ],
+  "fallout.js": [
+   "tfallout",
+   "tflags"
   ],
   "feel.js": [
    "tdrill",
@@ -181,6 +197,9 @@
   ],
   "friends.js": [
    "tfinal"
+  ],
+  "fullmap.js": [
+   "tcovered"
   ],
   "game.js": [
    "tbudget",
@@ -291,6 +310,9 @@
   "music.js": [
    "tmood"
   ],
+  "ngplus.js": [
+   "t58"
+  ],
   "nightlayers.js": [
    "tnightlayers"
   ],
@@ -382,6 +404,9 @@
   ],
   "recall.js": [
    "trecall"
+  ],
+  "recap.js": [
+   "trecap"
   ],
   "record.js": [
    "trecord"
@@ -531,6 +556,9 @@
   ],
   "vdir.js": [
    "tbalance"
+  ],
+  "vignettes.js": [
+   "tcovered"
   ],
   "vodata.js": [
    "t91",
