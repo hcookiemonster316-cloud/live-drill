@@ -1,4 +1,4 @@
-// dialogue plan items 77, 78, 80, 81, 82, 83, 84, 85, 87, 88, 93 (disputes), 86, 99, 100, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
+// dialogue plan items 77, 78, 79, 80, 81, 82, 83, 84, 85, 87, 88, 93 (disputes), 86, 99, 100, 101, 103, 105, 107, 108, 109: banter threads (part two follows part one on a later ride), the
 // partner's check-in after a rough call, bark cooldowns with urgent lines cutting through, your style reflected,
 // per-character read-aloud voices, the shift opener naming yesterday, and your words kept on the map
 const { chromium } = require('playwright');
@@ -44,11 +44,14 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     // 87: co-op, first to tap speaks: the partner's pick shows live and one tap backs them up
     o.coop = 'no options'; const ob = document.querySelector('#dlg .dlgOpts button'); if (ob) { pc.COOP.coopStart('u1', 'cover'); try { pc.COOP.sawPlayer('u1', { c: 'Cadet Ray', cc: { t: 5, x: (ob.querySelector('.ot') || ob).textContent, r: 'contact' } }); } catch (e) { o.coop = 'err ' + e.message; } const bk = document.querySelector('#dlg .coBack'); o.coop = bk ? 'back' : o.coop === 'no options' ? 'no back button' : o.coop; if (bk) bk.click(); o.backed = (S.stat || {}).coopBackup || 0; o.cq = (pc.coopQuote()[0] || [])[4] || ''; pc.COOP.coopEnd && pc.COOP.coopEnd(); }
     return o; }));
+  // 79: a kid caller gets the kneel option, and taking it adds the eye-level debrief row and the crouch
+  r.kneel = await a.evaluate(async () => { const pc = window.__pc; await pc.loadTalk(); const c = { prio: 2, vc: { k: 'kid' }, title: 'Lost dog' }, L = pc.firstWords(c, 'caller') || [], ch = L[0] === 'choice' ? L : L.find((x) => x[0] === 'choice'); const k = ch && ch[1].find((o) => /level/.test(o.t)); if (!k) return 'no kneel option'; k.fx(); return c.kneel === 1 ? 'ok' : 'not marked'; });
   await a.evaluate(() => { const d = document.getElementById('dlg'); if (d) d.hidden = true; });
   r.keepChip = await a.waitForFunction(() => [...document.querySelectorAll('.ackChip')].some((x) => /Keep your unit/.test(x.textContent)), null, { timeout: 6000 }).then(() => true).catch(() => false);
   await a.evaluate(() => { const pc = window.__pc; document.querySelectorAll('.ctEnds').forEach((e) => e.remove()); pc.late.CT.force = 1; pc.late.CT.dispute({ k: 'park', short: 'Park' }); }); await a.waitForSelector('.ctDispute [data-side=right]', { timeout: 6000 }).catch(() => {}); const disp = await a.evaluate(() => { const b = document.querySelector('.ctDispute [data-side=right]'), n = document.querySelectorAll('.ctDispute button').length; if (b) b.click(); return { n, right: (window.__pc.S.stat || {}).dispRight || 0, heard: (window.__pc.S.dispHeard || []).length }; });
   console.log(JSON.stringify(r), JSON.stringify(disp)); const bad = [];
   if (r.coop !== 'back' || !r.backed) bad.push('co-op back-up failed: ' + r.coop);
+  if (r.kneel !== 'ok') bad.push('kneel: ' + r.kneel);
   if (!r.keepChip) bad.push('no chip to keep the unit\'s words');
   if (!/^You: .* · Cadet Ray: /.test(r.cq || '')) bad.push('co-op debrief does not quote both: ' + r.cq);
   if (disp.n !== 2 || !disp.right || disp.heard !== 1) bad.push('dispute did not play or credit the right side ' + JSON.stringify(disp));

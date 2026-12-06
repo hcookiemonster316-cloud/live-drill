@@ -6,7 +6,7 @@ Order: the top picks first (3, 26, 27, 12, 8, 51, 7, 33, 36, 42, 43, 21, 96, 97,
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 687 passes done and live, 410 already covered by code that existed (named in each item), 3 still open.
+**Where it stands:** 688 passes done and live, 410 already covered by code that existed (named in each item), 2 still open.
 
 ---
 
@@ -1073,7 +1073,7 @@ Loop: choose how to handle it. Wires: ages, choices.
 - [x] 6 Debrief row: Eye level
 - [x] 7 Lines for children
 - [x] 8 Screenshot of the check-in and kneel rows reviewed
-- [ ] 9 Test: tkneel: kneel gets more; run `node tests/mkmap.js`
+- [x] 9 tdlgend: a kid caller gets the kneel option and it marks the call
 - [x] 10 Data only
 
 ## 80. Write it down for a deaf citizen
