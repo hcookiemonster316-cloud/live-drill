@@ -10,7 +10,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   const r = await a.evaluate(() => { const pc = window.__pc, S = pc.S, T2 = pc.T2(), WV = pc.WV(), o = {}; pc.t2force(true);
     const n = pc.NPCS.find((x) => x.name && !x.cat); if (n) { S.npc[n.id] = 4; S.cell = S.cell || {}; S.cell[n.id] = 1; } o.text = T2.text(); o.who = n && n.id;
     WV.emit('call', { where: 'Palm Street', title: 'Noise' }, { choices: [{ t: 'x' }] }); o.drift = S.drift && S.drift.t; T2.driftHeard();
-    S.stats = S.stats || {}; S.stats.kneelKid = 3; o.nick = T2.nick(); o.fact = pc.lineFacts().nick;
+    S.stat = S.stat || {}; S.stat.kneelKid = 3; o.nick = T2.nick(); o.fact = pc.lineFacts().nick;
     WV.emit('choice', { t: '🤝 "I believe you. Let\'s get you home."' }, true); o.end = WV.emit('end').join('');
     if (n) { S.npc[n.id] = 4; o.beats = T2.BEATS.map((bt) => { try { const l = bt({ n }, n.id, n, 4); return l ? (Array.isArray(l) ? 1 : 'bad') : 0; } catch (e) { return 'E ' + e.message; } }); }
     { const D = pc.DE; D.start({ deesc: 'lockout' }, () => {}); o.acts = (D.state.acts || []).filter((x) => x === 'echo' || x === 'face'); D.end('win'); pc.closeModal(); }

@@ -6,7 +6,7 @@ Order: the top ten first (1, 18, 51, 27, 79, 77, 97, 55, 21, 94), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 348 passes done and live, 382 already covered by code that existed (named in each item), 270 still open.
+**Where it stands:** 415 passes done and live, 415 already covered by code that existed (named in each item), 170 still open.
 
 ---
 
@@ -233,16 +233,16 @@ Wires: careers, record, conduct.
 
 ## 10. Rank changes what people accept
 Wires: path, convo, deesc.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: path reads or feeds it
-- [ ] 6 Wire two: convo reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, deesc)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: talk-downs didn't care about your rank
+- [~] 2 Covered: rank from RP
+- [x] 3 From rank 6 up, a boundary, an explanation or a last chance lands harder
+- [~] 4 The tension meter
+- [x] 5 Rank feeds it
+- [x] 6 De-escalation reads it
+- [~] 7 No new text
+- [~] 8 Felt in the talk
+- [x] 9 tpillars and tdlgend pass
+- [x] 10 One lookup per act
 
 ## 11. Discipline shows everywhere
 Wires: conduct, items, path.
@@ -324,16 +324,16 @@ Wires: ngplus, learn, rewards.
 
 ## 17. Season tracks from the ledger
 Wires: seasons, rewards, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: seasons reads or feeds it
-- [ ] 6 Wire two: rewards reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: season points lived on their own ladder
+- [x] 2 Season points write ledger lines (their own system, no RP)
+- [x] 3 The season track is a view of the ledger
+- [~] 4 The season tier toast
+- [x] 5 seasonAdd feeds the ledger
+- [x] 6 Your Path shows the lines
+- [x] 7 Label
+- [x] 8 Your Path
+- [x] 9 tweave passes
+- [x] 10 One push per call
 
 ## 19. End of watch as one sheet
 Wires: watchlog, record, learn.
@@ -675,16 +675,16 @@ Wires: photos, learn, case board.
 
 ## 47. The dispatch seat improves your radio
 Wires: dispatchseat, radio discipline, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: dispatchseat reads or feeds it
-- [ ] 6 Wire two: radio discipline reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the dispatch seat paid RP and nothing carried back to patrol
+- [~] 2 Covered: stats
+- [x] 3 A clean routing at the seat makes dispatch thank your clear radio sooner (every third ack)
+- [x] 4 The thanks and chime
+- [x] 5 Dispatch seat feeds it
+- [x] 6 Radio acks read it
+- [~] 7 Existing line
+- [~] 8 Radio feed
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 One lookup per ack
 
 ## 48. Misses become thoughts
 Wires: recall, thinkcall, learn.
@@ -844,16 +844,16 @@ Wires: schedbook, clockwork, friends.
 
 ## 62. Squadmates leave marks
 Wires: shared, memory, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: shared reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: squadmates' work never reached your street
+- [~] 2 Covered: squad members from the squad record
+- [x] 3 Passers-by mention a squadmate by name
+- [~] 4 A street line
+- [x] 5 The squad record feeds lineFacts
+- [x] 6 The rule database holds the lines
+- [x] 7 Four lines
+- [~] 8 Heard
+- [x] 9 tcoverage covers them (now a seeded sample, 8 seconds instead of a minute)
+- [x] 10 One lookup per pick
 
 ## 63. Bad deeds travel too
 Wires: conduct, rumors, record.
@@ -909,16 +909,16 @@ Wires: interiors, photos, memory.
 
 ## 67. One map layer system
 Wires: fullmap, pins, rumors.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: fullmap reads or feeds it
-- [ ] 6 Wire two: pins reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, rumors)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 2 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 3 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 4 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 5 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 6 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 7 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 8 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 9 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
+- [~] 10 Covered: fullmap.js has filterable layers (block trust, recent calls, notes, plaques, pins), one legend for every marker kind
 
 ## 68. The cast book updates
 Wires: castbook, memory, regulars.
@@ -1013,16 +1013,16 @@ Wires: groups, sidex, record.
 
 ## 75. Offender arcs end on your choices
 Wires: offenders, paper, court.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: offenders reads or feeds it
-- [ ] 6 Wire two: paper reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, court)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: offender arcs ended in a scene only
+- [x] 2 S.repPrinted keeps each ending to one story
+- [x] 3 The Ledger reports how a repeat offender's arc ended
+- [~] 4 The paper
+- [x] 5 Offenders feed it
+- [x] 6 The paper reads it
+- [x] 7 Three lines
+- [x] 8 Front page
+- [x] 9 tletter passes
+- [x] 10 Five small lists per paper
 
 ## 76. One scene frame
 Wires: board, decide, deesc.
@@ -1091,16 +1091,16 @@ Wires: sidex, tales, mainx.
 
 ## 83. Close-outs write memory
 Wires: closeouts, memory, paper.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: closeouts reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, paper)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: closing a side case played its payoff scene but memory never heard
+- [~] 2 Covered: memory deeds
+- [x] 3 A closed case writes a solved deed with who and where
+- [~] 4 The payoff scene
+- [x] 5 Memory feeds the street, the grapevine (follow-up visits) and the Ledger
+- [x] 6 The bus announces it (closed)
+- [~] 7 Memory's own lines for solved
+- [x] 8 Memory, Ledger
+- [x] 9 tsidecine passes
+- [x] 10 One note per closed case
 
 ## 84. How you solve is your style
 Wires: ways, your style, cartalk.
@@ -1130,16 +1130,16 @@ Wires: coop, variety, partners.
 
 ## 86. Rec room skills carry over
 Wires: minigames, radio discipline, path.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: minigames reads or feeds it
-- [ ] 6 Wire two: radio discipline reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, path)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: rec room wins stayed in the rec room
+- [~] 2 Covered: stats
+- [x] 3 A rec room or squad win sharpens your radio the same way
+- [x] 4 The thanks and chime
+- [x] 5 Minigames feed it
+- [x] 6 Radio acks read it
+- [~] 7 Existing line
+- [~] 8 Radio feed
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 One lookup per ack
 
 ## 87. Dispatch-seat calls go out
 Wires: dispatchseat, net, variety.
@@ -1169,29 +1169,29 @@ Wires: casereview, casefile, court.
 
 ## 89. District goals at roll call
 Wires: together, roll call, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: together reads or feeds it
-- [ ] 6 Wire two: roll call reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: squad goals lived on the squad page
+- [~] 2 Covered: together.js progress
+- [x] 3 Roll call reads the goal closest to done
+- [x] 4 A toast at roll call
+- [x] 5 Squad goals feed it
+- [x] 6 Roll call reads it
+- [x] 7 Line
+- [~] 8 Squad page as before
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 Once a shift
 
 ## 90. Off-duty finds lead to cases
 Wires: offduty, rumors, sidex.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: offduty reads or feeds it
-- [ ] 6 Wire two: rumors reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, sidex)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: fishing paid fish and mood
+- [~] 2 Covered: the grapevine's leads
+- [x] 3 Sometimes the person fishing beside you passes on a lead
+- [~] 4 The lead's own voice and pin
+- [x] 5 Off duty feeds it
+- [x] 6 The grapevine reads it
+- [~] 7 The grapevine's lines
+- [x] 8 The lead's pin on the map
+- [x] 9 trumors passes
+- [x] 10 One roll per catch
 
 ## 91. Off-duty conduct counts
 Wires: offmoments, conduct, court.

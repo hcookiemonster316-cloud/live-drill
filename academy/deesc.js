@@ -149,6 +149,7 @@ export function installDeesc(H) { S0 = H.S;
     else if (a === 'calmdown') d = 12; else if (a === 'command') d = T > 60 ? 10 : 4; else if (a === 'joke') d = T < 35 ? -8 : 10; else if (a === 'key') d = -22;
     else if (a === 'check') d = p.victim && st.turn <= 1 ? -12 : -3; else if (a === 'ask') d = p.crisis ? (st.hinted ? -16 : -4) : 2; else if (a === 'audit') d = T > 90 ? 4 : p.need === 'respect' || p.need === 'control' || p.crisis ? -12 : -5;
     else if (a === 'believe') d = p.hears ? (T > 92 ? -4 : -14) : -3; else if (a === 'reassure') d = p.crisis || p.hears ? 9 : 3; else if (a === 'relate') d = 8; else if (a === 'notreal') d = 12;
+    if ((a === 'firm' || a === 'explain' || a === 'chance') && H.rankLvl && H.rankLvl() >= 6) d -= 3; /* rank changes what people accept: a boundary from someone with stripes lands harder (PLANSYS 10) */
     if (a === p.trigger) d += 8; if (d < 0) d *= dim;
     // your voice (interaction rec 7, SWAT 4's escalating commands): calm softens what you say, firm backs a boundary, and
     // loud only works once they're already listening; shouting at someone who's hot puts them over the edge

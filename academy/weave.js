@@ -12,9 +12,11 @@ export function installWeave(H) {
   const SYS = [['calls', /call|stop|pursuit|arrest|report|s-rank|backup|dispatch/i], ['learning', /fact|lesson|quiz|drill|study|exam|recall|course|review/i], ['people', /friend|regular|talk|kept|promise|thank|help|story|visit/i], ['cases', /case|side|clue|evidence|tale|saga|closed/i], ['city', /district|block|cause|event|find|lore|overlook|place/i], ['squad', /squad|co-op|coop|backup|together|sim|arena/i]];
   const sysOf = (why) => { for (const [k, re] of SYS) if (re.test(why || '')) return k; return 'other'; };
   function award(xp, why, cash) { if (!xp) return; const L = (S.ledger = S.ledger || []), k = sysOf(why); L.push([H.shiftNo(), xp, cash || 0, String(why || '').slice(0, 60), k]); if (L.length > 240) L.splice(0, L.length - 240); const T = (S.ledSum = S.ledSum || {}); T[k] = (T[k] || 0) + xp; }
+  // 17: season points go on the same ledger (no RP, their own system), so the season track is a view of it too
+  function season(p, why) { if (!p) return; const L = (S.ledger = S.ledger || []); L.push([H.shiftNo(), 0, 0, '+' + p + ' season: ' + (why || 'by the book'), 'season']); if (L.length > 240) L.splice(0, L.length - 240); }
   function ledgerHTML(n) { const L = (S.ledger || []).slice(-(n || 8)).reverse(), T = S.ledSum || {}, tot = Object.values(T).reduce((a, b) => a + b, 0) || 1;
     const bars = Object.keys(T).sort((a, b) => T[b] - T[a]).map((k) => '<span class="lgB" style="flex:' + T[k] + '" title="' + esc(k) + ': ' + T[k] + ' RP"><i>' + esc(k) + '</i></span>').join('');
-    return '<div class="lgBox"><b>Where your RP came from</b><div class="lgBar">' + bars + '</div><ul class="lgL">' + L.map((r) => '<li><em>+' + r[1] + '</em> ' + esc(r[3] || 'Work') + (r[2] ? ' <small>$' + r[2] + '</small>' : '') + '</li>').join('') + '</ul><small>' + Math.round(tot) + ' RP in all</small></div>'; }
+    return '<div class="lgBox"><b>Where your RP came from</b><div class="lgBar">' + bars + '</div><ul class="lgL">' + L.map((r) => '<li><em>' + (r[1] ? '+' + r[1] : '★') + '</em> ' + esc(r[3] || 'Work') + (r[2] ? ' <small>$' + r[2] + '</small>' : '') + '</li>').join('') + '</ul><small>' + Math.round(tot) + ' RP in all</small></div>'; }
   // 18: what needs you most, across systems. Returns the same shape as path.nextStep, or null when nothing outranks
   // learning. Weights: a court date tomorrow beats a promise due this shift beats a friend waiting beats a call holding
   function urgent() { const out = [], next = H.shiftNo() + 1;
@@ -50,5 +52,5 @@ export function installWeave(H) {
   // storyteller's mood make one plan; the variety director scales its chance by it, and the music reads the same plan
   const ARCM = { calm: .7, rise: 1, peak: 1.3, cool: .5 };
   function plan() { const ph = H.arc ? H.arc() : 'rise', heavy = H.paceCool ? H.paceCool() : false; let m = (ARCM[ph] || 1) * (heavy ? .5 : 1) * (S.hardBeat ? 1.2 : 1); /* the harder beat after a strong practice exam (PLANSYS 34) */ return { phase: ph, heavy, mood: heavy ? 'somber' : ph === 'peak' ? 'tense' : ph === 'cool' || ph === 'calm' ? 'calm' : 'drive', mult: Math.round(m * 100) / 100 }; }
-  return { plan, on, emit, shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy };
+  return { season, plan, on, emit, shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy };
 }

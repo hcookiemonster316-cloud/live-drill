@@ -27,6 +27,8 @@ export const LINES = [
   { who: 'ped', when: { last: 'bad' }, say: ['Rough one on {where}, huh?', 'Heard it got loud on {where}.', 'That call on {where} went sideways.', 'Everybody okay after {where}?'] },
   { who: 'ped', when: { last: 'good', trust: 'hi' }, say: ['You keep helping like you did on {where}, this block\'s going to adopt you.', 'My neighbor on {where} said you actually listened. Thank you.'] },
   { who: 'ped', when: { last: 'bad', trust: 'lo' }, say: ['After {where}? Keep walking.', 'Yeah, we heard about {where}.'] },
+  // squadmates leave marks (PLANSYS 62): people mention someone from your squad who worked this block
+  { who: 'ped', when: { mate: true }, tier: 1, cool: 120, say: ['Your squadmate {mate} came by yesterday. Helped my uncle with his tire.', '{mate} from your squad? Tell them thanks.', 'Another one of yours was here, {mate}. Polite.', '{mate} said you\'d be by. You took your time.'] },
   // special shifts touch everyone (PLANSYS 81): the street and your partner talk about tonight
   { who: 'ped', when: { special: 'hurricane' }, tier: 2, cool: 30, say: ['Is the shelter still open? My neighbor won\'t leave.', 'They boarded up the bakery. First time in twenty years.'] },
   { who: 'ped', when: { special: 'festival' }, tier: 2, cool: 30, say: ['Have you tried the conch fritters? Go, I\'ll watch your car.', 'My kid lost a shoe somewhere on the parade route. Just one.'] },
