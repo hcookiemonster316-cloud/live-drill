@@ -16,7 +16,7 @@ export function installCalendar(H) {
   // said over the radio when a shift starts
   function onShift() {
     const d = day(), cls = classOf(d).map((l) => H.lessonName(l)).filter(Boolean);
-    if (d < TERM) H.radio('Academy', 'Academy day ' + d + ' of ' + TERM + '. ' + left() + (left() === 1 ? ' day' : ' days') + ' to the final exam.' + (cls.length ? ' Today\'s class: ' + cls.join(' and ') + '.' : ''));
+    if (d < TERM) H.radio('Academy', (H.wd ? H.wd(d) + ', academy day ' : 'Academy day ') + d + ' of ' + TERM + '. ' + left() + (left() === 1 ? ' day' : ' days') + ' to the final exam.' + (cls.length ? ' Today\'s class: ' + cls.join(' and ') + '.' : ''));
     else if (!S.cal.examDay) { S.cal.examDay = 1; H.saveS(); H.radio('Academy', ready() ? 'Exam day. Your last shift is ready when you are. Open the calendar or your unit card to start it.' : 'Exam day is here. Clear the remaining districts and the exam opens. It waits for you; there\'s no penalty for taking longer.'); }
   }
   // where a regular is right now: their routine at this hour, or their usual spot

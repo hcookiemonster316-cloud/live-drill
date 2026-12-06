@@ -6,7 +6,7 @@ Order: the top ten first (1, 6, 21, 24, 41, 45, 61, 64, 81, 95), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 189 passes done and live, 101 already covered by code that existed (named in each item), 710 still open.
+**Where it stands:** 263 passes done and live, 177 already covered by code that existed (named in each item), 560 still open.
 
 ---
 
@@ -389,198 +389,198 @@ Wires: pacing, regulars, music.
 
 ## 25. A weekday and weekend feel
 Wires: calendar, peds, calls.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calendar reads or feeds it
-- [ ] 6 Wire two: peds reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, calls)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: academy days had no weekday; the street ran the same every day
+- [x] 2 State: none: the weekday is worked out from the academy day (termtime.js)
+- [x] 3 Core: weekdays get the rush, school buses and the motor pool; weekends get the Saturday market and fewer commuters, more people out
+- [x] 4 Answer back: roll call names the day; the market has its own radio line
+- [x] 5 Wire one: the clockwork rhythms (clockwork.js asks which rhythms a day allows)
+- [x] 6 Wire two: the street counts (cars and people in rhythmTick)
+- [x] 7 Content: the market rhythm and its call, and How to Play "The academy week"
+- [x] 8 Visible: the day turn and roll call name the weekday
+- [x] 9 Test: tworld3 (weekday rush, weekend market)
+- [x] 10 Optimization: worked out from one number twice an hour of game time
 
 ## 26. The term counts down in the world
 Wires: calendar, props, finale.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calendar reads or feeds it
-- [ ] 6 Wire two: props reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, finale)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the countdown lived only in the calendar panel
+- [~] 2 State: S.cal.day
+- [x] 3 Core: in the last five days, graduation flags go up outside Patrol HQ, one more pair each day; the day turn shows the days left
+- [x] 4 Answer back: the day turn's page and sound
+- [x] 5 Wire one: the calendar (days left)
+- [x] 6 Wire two: the world (props outside HQ, added when Central is built)
+- [x] 7 Content: How to Play "The academy week"
+- [x] 8 Visible: the flags outside HQ
+- [x] 9 Test: tworld3 (flags in the last days)
+- [x] 10 Optimization: added once when the district is built
 
 ## 27. Lessons map to the term in order
 Wires: calendar, districts, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calendar reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: calendar.js walks the chapter in order across days 1 to 19 (the syllabus), and districts open in unit order
+- [~] 2 State: S.cal.day, S.unlocked
+- [~] 3 Core: each day has its class; each district has its unit's lessons
+- [~] 4 Answer back: roll call says today's class
+- [~] 5 Wire one: calendar (the syllabus)
+- [~] 6 Wire two: districts and learn (lessons by district)
+- [~] 7 Content: How to Play "Your Path"
+- [~] 8 Visible: the calendar panel
+- [~] 9 Test: t97, tworld (the calendar)
+- [~] 10 Optimization: data
 
 ## 28. A midterm moment
 Wires: events, calendar, special.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: events reads or feeds it
-- [ ] 6 Wire two: calendar reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, special)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: day 10 was an ordinary day
+- [x] 2 State: S.midDone (once a term)
+- [x] 3 Core: the midterm: roll call says so, and a citywide incident starts (city.js live incidents with roles)
+- [x] 4 Answer back: the incident's banner and roles, and the roll call line
+- [x] 5 Wire one: the calendar (day 10)
+- [x] 6 Wire two: city.js (startLive)
+- [x] 7 Content: the midterm roll call line, and How to Play "The academy week"
+- [x] 8 Visible: the incident card and its tally
+- [x] 9 Test: tworld3 (the midterm line)
+- [x] 10 Optimization: one event a term
 
 ## 29. Seasons across New Game+
 Wires: ngplus, weather, decor.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: ngplus reads or feeds it
-- [ ] 6 Wire two: weather reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, decor)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: seasons.js and events.js follow the real calendar: a run started in another month gets another season, its event and weather
+- [~] 2 State: S.season records (seasons.js)
+- [~] 3 Core: seasonal chapters, events and weather
+- [~] 4 Answer back: the season's arrival beat and banner
+- [~] 5 Wire one: seasons (story chapters)
+- [~] 6 Wire two: events (weather and the event of the week)
+- [x] 7 Content: How to Play "The academy week" covers the calendar; seasons and events introduce themselves in game (their arrival beats and cards)
+- [~] 8 Visible: the journal
+- [~] 9 Test: tseason, tworld3 (event of the week)
+- [~] 10 Optimization: worked out once a shift
 
 ## 30. Night shifts feel like another city
 Wires: time, regulars, lighting.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: time reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lighting)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: nights have their own light (DNIGHT), lit windows, night rhythms (bar closing) and night regulars (Dot at the Night Owl)
+- [~] 2 State: S.shift
+- [~] 3 Core: the night shift changes the light, calls and people
+- [~] 4 Answer back: ambient by design, plus dispatch's night lines
+- [~] 5 Wire one: lighting
+- [~] 6 Wire two: clockwork (night rhythms) and regulars' schedules
+- [x] 7 Content: How to Play "Every district its own"
+- [~] 8 Visible: always on screen at night
+- [x] 9 Test: tworld2 (night light per district), tworld3 (rhythms)
+- [~] 10 Optimization: cached per lighting state
 
 ## 31. Dawn and dusk as transitions
 Wires: time, radio, sky.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: time reads or feeds it
-- [ ] 6 Wire two: radio reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, sky)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: each district has its own dawn and dusk light (DLIGHT); the motor pool rhythm marks shift change on the radio
+- [~] 2 State: none
+- [~] 3 Core: the light shifts through dawn and dusk
+- [~] 4 Answer back: the radio line at shift change
+- [~] 5 Wire one: lighting
+- [~] 6 Wire two: clockwork (the motor pool rhythm)
+- [~] 7 Content: the rhythm lines
+- [~] 8 Visible: on screen
+- [x] 9 Test: tworld3 (rhythms by hour)
+- [~] 10 Optimization: cached grade layers
 
 ## 32. Regulars keep schedules
 Wires: routines, calendar, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: routines reads or feeds it
-- [ ] 6 Wire two: calendar reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: regulars keep routines (polish.js and act2.js), and the calendar shows where each one is right now
+- [~] 2 State: none (routines are data)
+- [~] 3 Core: regulars move with the clock
+- [~] 4 Answer back: seeing them where the calendar said
+- [~] 5 Wire one: calendar (where they are now)
+- [~] 6 Wire two: regulars (their routines)
+- [~] 7 Content: How to Play "Regulars and trust"
+- [~] 8 Visible: the calendar panel
+- [~] 9 Test: t97
+- [~] 10 Optimization: a lookup when the calendar opens
 
 ## 33. Calls follow the clock
 Wires: calls, time, dispatch.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calls reads or feeds it
-- [ ] 6 Wire two: time reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, dispatch)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: clockwork.js gives each district rhythms by hour, each with its own calls
+- [~] 2 State: none
+- [~] 3 Core: calls fit the hour (rush-hour bumps, school buses, bar closing)
+- [~] 4 Answer back: dispatch says when a rhythm starts
+- [~] 5 Wire one: clockwork (rhythms)
+- [~] 6 Wire two: dispatch (the calls)
+- [~] 7 Content: the rhythm lines
+- [~] 8 Visible: the radio log
+- [x] 9 Test: tworld3 (rush on a weekday morning)
+- [~] 10 Optimization: worked out twice an hour of game time
 
 ## 34. Weather has fronts
 Wires: weather, districts, radio.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: weather reads or feeds it
-- [ ] 6 Wire two: districts reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, radio)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the shift's weather was set once and lasted all shift
+- [x] 2 State: FRONT (this shift only)
+- [x] 3 Core: rain comes in as a front partway through the shift and clears an hour or two later
+- [x] 4 Answer back: dispatch calls it in and out, with a toast each way
+- [x] 5 Wire one: weather (FX.rain, the rain, sound and lighting follow it)
+- [x] 6 Wire two: events (the weather label updates)
+- [x] 7 Content: the radio lines, and How to Play "The shape of a shift"
+- [x] 8 Visible: the weather label in the shift card
+- [x] 9 Test: tworld3 (rain in, rain out)
+- [x] 10 Optimization: checked once a second
 
 ## 35. Paydays and rent days
 Wires: calendar, calls, moods.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calendar reads or feeds it
-- [ ] 6 Wire two: calls reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, moods)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: paydays and rent days didn't exist
+- [x] 2 State: none: the 1st and the 15th
+- [x] 3 Core: more cars and people out on payday and rent day
+- [x] 4 Answer back: roll call says so
+- [x] 5 Wire one: the street counts
+- [x] 6 Wire two: roll call (the calendar's day)
+- [x] 7 Content: the payday lines, and How to Play "The academy week"
+- [x] 8 Visible: roll call
+- [x] 9 Test: tworld3
+- [x] 10 Optimization: worked out from one number
 
 ## 36. Holidays on the calendar
 Wires: calendar, decor, calls.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calendar reads or feeds it
-- [ ] 6 Wire two: decor reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, calls)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: events.js has holidays and events by the real calendar (New Year on the Bayfront and others), and seasons.js its seasonal chapters
+- [~] 2 State: the event of the week
+- [~] 3 Core: the event brings its tasks and calls
+- [~] 4 Answer back: the event card and banner
+- [~] 5 Wire one: events
+- [~] 6 Wire two: seasons
+- [x] 7 Content: How to Play "The academy week" covers holidays and the event of the week in passing; the event card explains itself
+- [~] 8 Visible: the event card
+- [x] 9 Test: tworld3 (event of the week)
+- [~] 10 Optimization: once a week
 
 ## 37. End-of-week review
 Wires: roll call, memory, report.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: roll call reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, report)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nothing looked back at a week
+- [x] 2 State: none: read from memory and the ledger
+- [x] 3 Core: Fridays and Sundays the shift report adds the week: people helped, promises kept and broken, cases closed, RP
+- [x] 4 Answer back: part of the shift report's close
+- [x] 5 Wire one: memory (deeds)
+- [x] 6 Wire two: the ledger (RP)
+- [x] 7 Content: How to Play "The academy week"
+- [x] 8 Visible: the shift report
+- [x] 9 Test: tworld3 (the week on a Friday)
+- [x] 10 Optimization: built once at end of watch
 
 ## 38. Pacing respects session length
 Wires: shift length, pause, settings.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: shift length reads or feeds it
-- [ ] 6 Wire two: pause reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, settings)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: a shift fits in 15 to 25 minutes, the clock can be slowed (cfg.timeX), and a conversation can be paused anywhere
+- [~] 2 State: S.cfg
+- [~] 3 Core: the shift length and pause
+- [~] 4 Answer back: the pause sounds
+- [~] 5 Wire one: settings
+- [~] 6 Wire two: dialogue (pause anywhere)
+- [~] 7 Content: How to Play "Pause anywhere"
+- [~] 8 Visible: the paused dialogue
+- [~] 9 Test: tdlg3 (pause)
+- [~] 10 Optimization: nothing per frame
 
 ## 39. A long silence before the finale
 Wires: pacing, regulars, finale.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: pacing reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, finale)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the last days before the exam played like any other
+- [x] 2 State: none: the calendar day
+- [x] 3 Core: on the last two days calls come about 40% less often (the countdown runs 1.6 times slower), and roll call says go say your goodbyes
+- [x] 4 Answer back: roll call
+- [x] 5 Wire one: dispatch (the call countdown)
+- [x] 6 Wire two: the calendar
+- [x] 7 Content: How to Play "The academy week"
+- [x] 8 Visible: roll call
+- [x] 9 Test: tworld3 (the last days are quieter)
+- [x] 10 Optimization: one division per frame
 
 ## 40. The rhythm can be read
 Wires: HUD, clock, calendar.

@@ -33,8 +33,8 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   let grp = null; for (let k = 0; k < 60 && !grp; k++) { await a.waitForTimeout(150); grp = await a.evaluate(() => { const d = document.getElementById('dlg'); if (window.__pc.MEM.open.some((p) => p.grp)) return window.__pc.MEM.open.find((p) => p.grp); if (d.hidden) return null; const c = d.querySelector('.dlgOpts [data-i="0"], .dlgOpts button'); if (c) c.click(); else d.click(); return null; }); }
   for (let k = 0; k < 30; k++) { await a.waitForTimeout(120); const done = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return true; d.click(); return false; }); if (done) break; }
   // 99: the stop console with a person of interest
-  await a.evaluate(() => { window.__pc.STOPC2().open({ tag: 'Florida tag ABC 123', who: 'Pat Doe' }, 'clean', (res) => { window.__stop = res; }); });
-  await a.waitForTimeout(300); await a.click('[data-run="lic"]'); const poi = await a.waitForSelector('.scPoi', { timeout: 4000 }).then(() => true, () => false);
+  await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); window.__pc.STOPC2().open({ tag: 'Florida tag ABC 123', who: 'Pat Doe' }, 'clean', (res) => { window.__stop = res; }); });
+  await a.waitForTimeout(300); await a.evaluate(() => document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove())); await a.click('[data-run="lic"]'); const poi = await a.waitForSelector('.scPoi', { timeout: 4000 }).then(() => true, () => false);
   if (poi) { await a.click('.scPoi button'); } await a.screenshot({ path: 'tsys9.png' });
   const noted = await a.evaluate(() => (window.__pc.S.olog || []).some((x) => /Traffic stop/.test(x[2])));
   await a.keyboard.press('Escape');

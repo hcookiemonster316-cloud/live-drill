@@ -80,6 +80,9 @@
   "citysound.js": [
    "tsound"
   ],
+  "clockwork.js": [
+   "tworld3"
+  ],
   "closeouts.js": [
    "tclose",
    "tways"
@@ -162,6 +165,9 @@
   ],
   "epicdata.js": [
    "tthink"
+  ],
+  "events.js": [
+   "tworld3"
   ],
   "failure.js": [
    "tfail"
@@ -521,6 +527,9 @@
   "teach.js": [
    "tstage"
   ],
+  "termtime.js": [
+   "tworld3"
+  ],
   "thinkcall.js": [
    "tthink"
   ],
@@ -595,7 +604,8 @@
    "tdlg3",
    "tsys9",
    "ttalk2",
-   "tweave"
+   "tweave",
+   "tworld3"
   ],
   "world.js": [
    "tbike",

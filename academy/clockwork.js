@@ -6,7 +6,8 @@
 // [from hour, to hour (may wrap past midnight), id, what dispatch says when it starts, traffic x, people x, calls]
 // a call: [title, priority, place kind, what dispatch says, lesson]
 const R = {
-  0: [[6, 9, 'rush', 'Morning rush is building downtown. Main Street is bumper to bumper.', 1.6, 1.2, [['Fender bender blocking Main at rush hour', 2, 'any', 'Two cars touched bumpers in the right lane and neither driver will move.', 1]]],
+  0: [[8, 13, 'market', 'The Saturday market is up on Founders Plaza. Expect foot traffic.', .9, 1.6, [['Vendor and customer arguing over change at the market', 3, 'plaza', 'A vendor at the Saturday market says a customer shorted him. They\'re both still standing at the table.', 0]]],
+    [6, 9, 'rush', 'Morning rush is building downtown. Main Street is bumper to bumper.', 1.6, 1.2, [['Fender bender blocking Main at rush hour', 2, 'any', 'Two cars touched bumpers in the right lane and neither driver will move.', 1]]],
     [6, 7, 'motor', 'Day shift is rolling out of the motor pool.', 1, 1, [['Cruiser flagged before roll-out', 3, 'any', 'Motor pool says a patrol car has a slow leak and a cracked mirror. Check it before it goes out.', 0]]],
     [11.5, 13.5, 'lunch', 'Lunch crowd at Founders Plaza. Food trucks are out.', 1.1, 1.7, [['Food truck line spilling into the street', 3, 'any', 'The lunch line at Founders Plaza is standing in the travel lane.', 1]]],
     [22, 2.5, 'close', 'Bars downtown are getting toward last call.', .8, 1.4, [['Bar closing, crowd walking between cars', 2, 'any', 'Last call let out and people are crossing mid-block between moving cars.', 1]]]],
@@ -28,7 +29,7 @@ const inSpan = (h, a, b) => (a <= b ? h >= a && h < b : h >= a || h < b);
 export function installClock(H) {
   let lastKey = null;
   // the rhythms running in this district at this hour (more than one can overlap)
-  function now(did, h) { return (R[did] || []).filter((r) => inSpan(h, r[0], r[1])); }
+  function now(did, h) { return (R[did] || []).filter((r) => inSpan(h, r[0], r[1]) && (!H.allow || H.allow(r[2]))); } /* weekday and weekend rhythms (termtime.js) */
   function traffic(did, h) { return now(did, h).reduce((m, r) => m * r[4], 1); }
   function people(did, h) { return now(did, h).reduce((m, r) => m * r[5], 1); }
   // a call that fits this hour, now and then (the regular calls still come)
