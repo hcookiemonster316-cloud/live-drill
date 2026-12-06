@@ -12,6 +12,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     WV.emit('call', { where: 'Palm Street', title: 'Noise' }, { choices: [{ t: 'x' }] }); o.drift = S.drift && S.drift.t; T2.driftHeard();
     S.stats = S.stats || {}; S.stats.kneelKid = 3; o.nick = T2.nick(); o.fact = pc.lineFacts().nick;
     WV.emit('choice', { t: '🤝 "I believe you. Let\'s get you home."' }, true); o.end = WV.emit('end').join('');
+    if (n) { S.npc[n.id] = 4; o.beats = T2.BEATS.map((bt) => { try { const l = bt({ n }, n.id, n, 4); return l ? (Array.isArray(l) ? 1 : 'bad') : 0; } catch (e) { return 'E ' + e.message; } }); }
     pc.PATH.panel(); o.prom = !!document.querySelector('#modal .t2Prom'); pc.closeModal(); return o; });
   const chips = await a.evaluate(() => [...document.querySelectorAll('.ackChip')].map((x) => x.textContent));
   console.log(JSON.stringify(Object.assign({}, r, { end: r.end.replace(/<[^>]+>/g, ' ').slice(0, 300) }), null, 0), JSON.stringify(chips));
@@ -20,6 +21,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   if (r.nick !== 'the one who kneels' || r.fact !== r.nick) errs.push('no nickname: ' + r.nick);
   if (!/LINE OF THE SHIFT/.test(r.end) || !/believe you/.test(r.end)) errs.push('no line of the shift');
   if (!/DAILY OBSERVATION REPORT/.test(r.end) || !/HANDOFF/.test(r.end)) errs.push('no observation report or handoff');
+  if (!r.beats || r.beats.some((x) => typeof x === 'string') || r.beats.filter((x) => x === 1).length < 4) errs.push('talk beats failed: ' + JSON.stringify(r.beats));
   if (!r.prom) errs.push('no promise list on Your Path');
   if (!chips.some((c) => /Text back/.test(c)) && !chips.some((c) => /Set it straight/.test(c))) errs.push('no reply chips');
   console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

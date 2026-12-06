@@ -10,6 +10,7 @@ const rnd = (a) => a[(Math.random() * a.length) | 0];
 export function installTalk2(H) {
   const S = H.S, esc = H.esc, WV = H.WV;
   const sh = () => H.shiftNo();
+  const Q = () => !H.force && H.quiet(); /* tests hold these unless they ask (?talk2) */
   // 139: texts between shifts. Someone whose number you have and who trusts you texts at the start of a shift; you
   // answer with one of two replies, and the next time you talk they bring it up
   const TX = [['Saw your car go by this morning. Made me feel safer. That\'s all.', 'Thank you for the other day. It still means a lot.', 'Are you working tonight? The streetlight on my corner is out again.', 'My grandson asked if you\'re a real police officer. I said the best kind.'],
@@ -19,20 +20,46 @@ export function installTalk2(H) {
     H.beep(988, .05, 'sine', .03); H.beep(1319, .07, 'sine', .03, .08); H.buzz('tap'); H.toast('📱 ' + n.name + ': "' + t + '"'); H.stat('textIn');
     H.ackChip('Text back: "Glad you reached out."', () => { S.texts[id].reply = 'warm'; S.npc[id] = Math.min(6, (S.npc[id] || 0) + 1); H.toast('📱 You: "Glad you reached out. Anytime."'); H.stat('textWarm'); H.saveS(); });
     (S.camLog = S.camLog || []).push([sh(), n.name + ' (text)', t, '']); H.saveS(); return id; }
-  WV.on('shift', () => { text(); });
-  WV.on('talk', (r) => { const id = r && r.n && r.n.id, x = id && (S.texts || {})[id]; if (!x || x.said) return; x.said = 1; H.later(() => H.toast(x.reply ? '💬 ' + r.n.name + ': "Thanks for texting back. I mean it."' : '💬 ' + r.n.name + ': "You never answered my text. It\'s fine. You\'re busy."'), 1600); });
+  WV.on('shift', () => { if (!Q()) text(); });
+  // beats on a talk (one at most per talk, never with a stranger): each returns dialogue lines or null
+  const hash = (t) => { let h = 7; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const B = (k) => ((S.beats = S.beats || {})[k] = S.beats[k] || {});
+  const BEATS = [
+    // 139: the text comes back up
+    (r, id, n) => { const x = (S.texts || {})[n.id]; if (!x || x.said) return null; x.said = 1; return [[id, x.reply ? 'Thanks for texting back the other night. I mean it.' : 'You never answered my text. It\'s fine. You\'re busy.']]; },
+    // 160: one relationship that goes wrong: a broken promise, said once, and they stay cool
+    (r, id, n) => { const b = (H.deeds() || []).find((d) => d.k === 'broke' && d.who === n.name); if (!b || B('cool')[n.id]) return null; B('cool')[n.id] = sh(); S.npc[n.id] = Math.min(S.npc[n.id] || 0, 1); return [[id, 'You said you\'d come back. I waited.'], ['narr', 'They don\'t say it angrily. That\'s worse.']]; },
+    // 143: advice they act on: asked once, answered on a later shift
+    (r, id, n, f) => { const A = B('adv'), a = A[n.id]; if (a && a.pick && !a.done && sh() > a.sh) { a.done = 1; return [[id, a.pick === 'go' ? 'I took the night job. Like you said. We\'re eating better. I\'m tired, but we\'re okay.' : 'I stayed. You were right. Things are better on this block than they were.'], ['narr', 'They took your advice. It\'s their life; you just got to be part of it.']]; }
+      if (a || f < 3) return null; A[n.id] = { sh: sh() }; return [[id, 'Can I ask you something? I got offered a night job across town. More money. Less time at home.'], ['choice', [{ t: '"Take it. You can always come back."', fx: () => { A[n.id].pick = 'go'; H.saveS(); } }, { t: '"Stay. This block is getting better."', fx: () => { A[n.id].pick = 'stay'; H.saveS(); } }], 'They want your advice.']]; },
+    // 144: dates that matter: a birthday, on its day in the term
+    (r, id, n) => { if (hash(n.id) % H.term() !== H.day() % H.term() || B('bday')[n.id] === H.day()) return null; B('bday')[n.id] = H.day(); return [[id, 'Today\'s my birthday. Nobody at work remembered.'], ['choice', [{ t: '"Happy birthday. Anything good planned?"', trust: 1, fx: () => { S.npc[n.id] = Math.min(6, (S.npc[n.id] || 0) + 1); H.stat('bday'); } }, { t: '"Well, happy birthday from the police."', fx: () => H.stat('bday') }], 'It\'s their birthday.'], [id, 'Ha. Thank you. That made it.']]; },
+    // 145: inside jokes: the third talk makes one, later talks bring it back
+    (r, id, n) => { const J = B('joke'), j = J[n.id]; const T = ['the parking meter thing', 'the pigeon', 'the umbrella incident', 'the wrong coffee order']; if (!j) { if ((S.npc[n.id] || 0) < 3) return null; J[n.id] = { t: T[hash(n.id) % T.length], n: 0 }; return [[id, 'Still thinking about ' + J[n.id].t + '. You had to be there.'], ['@you', '(You were there. It was funny.)']]; }
+      if (j.n >= 3 || Math.random() < .5) return null; j.n++; return [[id, rnd(['Any more trouble like ' + j.t + '?', 'I told my sister about ' + j.t + '. She didn\'t get it.', 'Not a word about ' + j.t + ' today. Not one.'])]]; },
+    // 147: lives off screen
+    (r, id, n) => { if ((S.npc[n.id] || 0) < 2 || sh() - (B('news')[n.id] || -9) < 3) return null; B('news')[n.id] = sh(); return [[id, rnd(['Big news: I\'m moving in with my sister in the spring. I\'ll still be around.', 'Started a new job at the hardware store. Ask me about hinges. Actually don\'t.', 'My daughter had the baby! Eight pounds. Everyone\'s fine.', 'I finally fixed that porch step. Only took me two years.'])]]; },
+    // 152: where's your partner (when you're riding alone and they know your partner)
+    (r, id, n) => { if (H.partnerNow() || !S.pmem || (S.npc[n.id] || 0) < 2 || B('wp')[n.id] === sh()) return null; const k = Object.keys(S.pmem).sort((a, b) => S.pmem[b].t - S.pmem[a].t)[0]; if (!k) return null; B('wp')[n.id] = sh(); const nm = { walsh: 'Walsh', park: 'Park', castillo: 'the sergeant' }[k] || 'your partner'; return [[id, 'Where\'s ' + nm + ' today? Tell them I said hi.']]; },
+    // 155: they ask about you
+    (r, id, n) => { if ((S.npc[n.id] || 0) < 4 || B('you')[n.id] === sh()) return null; B('you')[n.id] = sh(); return [[id, 'How\'s the academy going? You\'re on day ' + H.day() + ', right?'], ['choice', [{ t: '"Hard. But I\'m learning a lot."', fx: () => H.stat('shareYou') }, { t: '"Fine. How are you doing?"' }], 'They asked about you.'], [id, 'You\'ll do fine. You already listen better than most.']]; },
+    // 149: wary from the past: some people start guarded, and say why once
+    (r, id, n) => { if (hash(n.id) % 7 !== 0 || B('wary')[n.id]) return null; B('wary')[n.id] = 1; return [[id, 'The last officer who came by here didn\'t listen to a word I said.'], ['choice', [{ t: '"That\'s on us. I\'m listening now."', trust: 1, fx: () => { S.npc[n.id] = Math.min(6, (S.npc[n.id] || 0) + 1); H.stat('waryHeard'); } }, { t: '"I\'m not them."' }], 'They\'ve been let down before.'], [id, 'We\'ll see. ...Okay. We\'ll see.']]; }
+  ];
+  WV.on('talk', (r, id) => { const n = r && r.n; if (!n || !n.id || Q()) return null; const f = S.npc[n.id] || 0; const first = BEATS[0](r, id, n, f) || BEATS[1](r, id, n, f); if (first) { H.saveS(); return first; } if (!H.force && Math.random() > .4) return null;
+    const order = BEATS.slice(2).sort(() => Math.random() - .5); for (const b of order) { const l = b(r, id, n, f); if (l) { H.saveS(); H.stat('beat'); return l; } } return null; });
   // 137: rumors that drift. A call you closed gets retold on the street, wrong in one detail. A passer-by says it, and
   // you can set it straight: the block trusts you more for it
   const DRIFT = { good: ['I heard the new one carried a lady out of a fire on {where}.', 'Somebody said you talked a guy down with a joke on {where}. A whole joke.'], bad: ['Heard you tackled somebody on {where} for no reason.', 'People say you yelled at a kid on {where}. True?'] };
-  WV.on('call', (c, res) => { if (!c || !c.where || Math.random() > (H.force ? 1 : .35)) return; const good = !(res && res.choices || []).some((o) => o.bad || o.trust < 0); S.drift = { sh: sh(), where: c.where, good, t: rnd(DRIFT[good ? 'good' : 'bad']).replace('{where}', c.where), fixed: 0 }; H.saveS(); });
+  WV.on('call', (c, res) => { if (Q() || !c || !c.where || Math.random() > (H.force ? 1 : .35)) return; const good = !(res && res.choices || []).some((o) => o.bad || o.trust < 0); S.drift = { sh: sh(), where: c.where, good, t: rnd(DRIFT[good ? 'good' : 'bad']).replace('{where}', c.where), fixed: 0 }; H.saveS(); });
   function driftHeard() { const d = S.drift; if (!d || d.fixed || d.heard) return null; d.heard = 1; H.saveS(); H.toast('🗣 On the street: "' + d.t + '"'); H.ackChip('Set it straight', () => { d.fixed = 1; H.blockTrust(1); H.stat('rumorFixed'); H.beep(660, .06, 'triangle', .03); H.toast('🗣 You: "That\'s not what happened. Here\'s what did." They listen.'); if (H.rumorNote) H.rumorNote(d); H.saveS(); }); return d; }
-  WV.on('shift', () => { if (S.drift && S.drift.sh < sh()) H.later(driftHeard, 30000); });
+  WV.on('shift', () => { if (!Q() && S.drift && S.drift.sh < sh()) H.later(driftHeard, 30000); });
   // 138: a street nickname, earned from what you keep doing (never chosen, never mean)
   const NICK = [['kneelKid', 3, 'the one who kneels'], ['textWarm', 3, 'the one who texts back'], ['rumorFixed', 2, 'the straight-talk cop'], ['contradiction', 3, 'the one who listens twice'], ['coffee', 4, 'the coffee cop']];
   function nick() { const st = S.stats || {}; for (const [k, n, name] of NICK) if ((st[k] || 0) >= n) return name; return null; }
   // 187: the line of the shift. The weightiest thing you said this shift, kept on the shift report and as a quote card
   // 188: after a heavy choice, at most once a shift: "They'll remember that."
-  let heavySh = -1; WV.on('choice', (o, heavy) => { if (!heavy || !o || typeof o.t !== 'string') return; const w = o.t.replace(/^[^"]*"/, '').replace(/"[^"]*$/, ''); if (w.length > 6) S.lineSh = { sh: sh(), t: w.slice(0, 120) };
+  let heavySh = -1; WV.on('choice', (o, heavy) => { if (Q() || !heavy || !o || typeof o.t !== 'string') return; const w = o.t.replace(/^[^"]*"/, '').replace(/"[^"]*$/, ''); if (w.length > 6) S.lineSh = { sh: sh(), t: w.slice(0, 120) };
     if (heavySh !== sh()) { heavySh = sh(); H.later(() => H.caption('They\'ll remember that.'), 1400); H.later(() => H.toast('They\'ll remember that.'), 1400); } });
   WV.on('end', () => { const l = S.lineSh; if (!l || l.sh !== sh()) return ''; (S.lineLog = S.lineLog || []).push(l); if (S.lineLog.length > 30) S.lineLog.shift(); return '<div class="t2Line"><small>LINE OF THE SHIFT</small><p>“' + esc(l.t) + '”</p></div>'; });
   // 177: the daily observation report. Your training officer rates how you talked this shift, 1 to 7, in her own words
@@ -43,11 +70,11 @@ export function installTalk2(H) {
   // 179: the shift handoff. At the end, brief the next unit in one choice; the one that names what's still open is right
   WV.on('end', () => { const open = (H.promises() || []).length + (H.holding() || []).length; return '<div class="t2Hand"><small>HANDOFF TO THE NEXT UNIT</small><p>' + (open ? 'You tell 2-Bravo-7 what\'s still open: ' + open + ' item' + (open === 1 ? '' : 's') + '. They write it down.' : 'Nothing open. "Quiet one. Coffee\'s fresh."') + '</p></div>'; });
   // 180: dispatch thanks clean traffic (every fifth ack, with a short chime)
-  WV.on('ack', () => { const n = S.acks || 0; if (n % 5 === 0) H.later(() => { H.radio('Dispatch', 'Thanks, clear copy.'); H.beep(880, .05, 'sine', .02); }, 900); });
+  WV.on('ack', () => { if (Q()) return; const n = S.acks || 0; if (n % 5 === 0) H.later(() => { H.radio('Dispatch', 'Thanks, clear copy.'); H.beep(880, .05, 'sine', .02); }, 900); });
   // 170: the sergeant heard your radio: one note at roll call on yesterday's traffic
-  WV.on('shift', () => { const a = (S.acks || 0) - (S.ackSh || 0); S.ackSh = S.acks || 0; if (sh() < 2) return; H.later(() => H.toast('📻 Sgt. Castillo: ' + (a >= 3 ? '"Good radio yesterday. Short and clear."' : a > 0 ? '"Your radio was fine. Acknowledge every time."' : '"I didn\'t hear you on the radio yesterday. Acknowledge dispatch."')), 12000); });
+  WV.on('shift', () => { const a = (S.acks || 0) - (S.ackSh || 0); S.ackSh = S.acks || 0; if (sh() < 2 || Q()) return; H.later(() => H.toast('📻 Sgt. Castillo: ' + (a >= 3 ? '"Good radio yesterday. Short and clear."' : a > 0 ? '"Your radio was fine. Acknowledge every time."' : '"I didn\'t hear you on the radio yesterday. Acknowledge dispatch."')), 12000); });
   // 128: the promise ledger, for the case file: every promise and whether you kept it
   function promisesHTML() { const open = H.promises() || [], kept = (H.deeds() || []).filter((d) => d.k === 'kept').slice(-5), broke = (H.deeds() || []).filter((d) => d.k === 'broke').slice(-5);
     return '<div class="t2Prom"><b>Promises</b>' + open.map((p) => '<p>🏠 ' + esc((p.who || 'Someone') + ' at ' + (p.where || 'your beat')) + ' <small>due this shift</small></p>').join('') + kept.map((d) => '<p>✅ ' + esc((d.who || 'Someone') + ', ' + (d.where || '')) + '</p>').join('') + broke.map((d) => '<p>✖ ' + esc((d.who || 'Someone') + ', ' + (d.where || '')) + ' <small>they remember</small></p>').join('') + (open.length + kept.length + broke.length ? '' : '<p><small>No promises yet. Telling someone you\'ll check back is one.</small></p>') + '</div>'; }
-  return { text, driftHeard, nick, promisesHTML };
+  return { BEATS, text, driftHeard, nick, promisesHTML };
 }

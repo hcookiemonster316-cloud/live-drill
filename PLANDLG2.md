@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 114 passes done and live, 26 already covered by code that existed (named in each item), 860 still open.
+**Where it stands:** 178 passes done and live, 42 already covered by code that existed (named in each item), 780 still open.
 
 ---
 
@@ -454,42 +454,42 @@ Wires: memory, calls, offenders.
 
 ## 143. Advice they act on
 Wires: regulars, callbacks, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: regulars reads or feeds it
-- [ ] 6 Wire two: callbacks reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: regulars told their stories; none asked what you'd do
+- [x] 2 S.beats.adv keeps the question and your answer
+- [x] 3 A regular who trusts you asks for advice, and on a later shift tells you how it went
+- [~] 4 Covered: the talk's own blip and choice sound
+- [x] 5 The weave bus brings it into a talk
+- [x] 6 Their trust and story read it
+- [x] 7 Lines for both outcomes
+- [~] 8 Kept in the save; told in the talk
+- [x] 9 ttalk2: the beat builds
+- [x] 10 Runs only when a talk opens
 
 ## 144. Dates that matter to people
 Wires: calendar, regulars, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calendar reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no dates belonged to people
+- [x] 2 A birthday per person, worked out from their id, on a day of the academy term
+- [x] 3 On the day, they mention it; you can wish them well
+- [~] 4 The talk answers back
+- [x] 5 The calendar decides the day
+- [x] 6 Trust grows
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 One hash per talk
 
 ## 145. Inside jokes
 Wires: regulars, banter, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: regulars reads or feeds it
-- [ ] 6 Wire two: banter reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: no running jokes
+- [x] 2 S.beats.joke keeps the joke and how often it came back
+- [x] 3 The third friendly talk makes one; later talks bring it back, three times at most
+- [~] 4 The talk
+- [x] 5 Trust gates it
+- [x] 6 Each person gets their own joke
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 146. Introductions
 Wires: district trust, regulars, record.
@@ -506,16 +506,16 @@ Wires: district trust, regulars, record.
 
 ## 147. Lives off screen
 Wires: regulars, seasons, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: regulars reads or feeds it
-- [ ] 6 Wire two: seasons reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: regulars' lives didn't move between visits
+- [x] 2 S.beats.news keeps when they last had news
+- [x] 3 Every few shifts, a bit of news from their life
+- [~] 4 The talk
+- [x] 5 Trust gates it
+- [x] 6 Lines vary
+- [x] 7 Four lives
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 148. Gentle corrections
 Wires: investigate, trust, witnesses.
@@ -532,16 +532,16 @@ Wires: investigate, trust, witnesses.
 
 ## 149. Wary from the past
 Wires: trust, pillars, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: trust reads or feeds it
-- [ ] 6 Wire two: pillars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: everyone started neutral
+- [x] 2 Some people start wary (one in seven), worked out from their id
+- [x] 3 They say why once; owning it earns trust
+- [~] 4 The talk
+- [x] 5 Trust reads it
+- [x] 6 Stat for the daily report
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Once per person
 
 ## 150. Update the victim
 Wires: case board, phone, memory.
@@ -571,16 +571,16 @@ Wires: finale, memory, regulars.
 
 ## 152. Where is your partner
 Wires: partners, regulars, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: partners reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nobody asked after your partner
+- [~] 2 S.pmem knows your partners
+- [x] 3 Riding alone, people who know you ask after the partner you're closest to
+- [~] 4 The talk
+- [x] 5 Partners feed it
+- [x] 6 Once a shift per person
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 153. Witnesses remember how they were treated
 Wires: investigate, memory, trust.
@@ -610,16 +610,16 @@ Wires: storyteller, chapters, memory.
 
 ## 155. They ask about you
 Wires: academy days, regulars, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: academy days reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: talks were all about them
+- [x] 2 Once a shift per person
+- [x] 3 Close friends ask how the academy is going, with your day of the term
+- [~] 4 The talk
+- [x] 5 The calendar feeds it
+- [x] 6 A stat for sharing
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 156. They notice your gear
 Wires: gear, loot, lines.
@@ -675,16 +675,16 @@ Wires: finale, memory, regulars.
 
 ## 160. One relationship that goes wrong
 Wires: memory, conduct, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: conduct reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: broken promises were noted (memory) but the person didn't say so
+- [x] 2 S.beats.cool marks them
+- [x] 3 The next talk, they say it once, and their trust drops and stays low
+- [~] 4 The talk
+- [x] 5 Memory's broken promises feed it
+- [x] 6 Trust reads it
+- [x] 7 Lines
+- [x] 8 Promise list on Your Path shows it
+- [x] 9 ttalk2
+- [x] 10 Talk-time only
 
 ## 161. What would you do
 Wires: partners, calls, cartalk.
