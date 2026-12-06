@@ -6,7 +6,7 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 306 passes done and live, 164 already covered by code that existed (named in each item), 530 still open.
+**Where it stands:** 429 passes done and live, 351 already covered by code that existed (named in each item), 220 still open.
 
 ---
 
@@ -38,16 +38,16 @@ Wires: investigate, learn, case board.
 
 ## 112. Show evidence mid-talk
 Wires: case file, investigate, convo.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: case file reads or feeds it
-- [ ] 6 Wire two: investigate reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, convo)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: camera stills went into the BOLO; witnesses never saw them
+- [x] 2 chose.still per investigation
+- [x] 3 After the interviews, you can show the first witness the camera still you clipped
+- [x] 4 Their line changes on the spot; a chime and a buzz
+- [x] 5 The camera tab feeds it
+- [x] 6 The notes and Evidence read it
+- [x] 7 Lines
+- [x] 8 Evidence in the case file
+- [x] 9 tinvest passes
+- [x] 10 One button per investigation
 
 ## 128. Promise ledger
 Wires: memory, regulars, path.
@@ -194,29 +194,29 @@ Wires: deesc, pillars, conduct.
 
 ## 119. Only promise what policy allows
 Wires: conduct, memory, promises.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: conduct reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, promises)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: callers never heard a promise you couldn't keep
+- [x] 2 S.badPromise
+- [x] 3 On theft, threat or neighbor calls, one answer can promise jail
+- [x] 4 The caller is happy now; the next shift they call the desk
+- [x] 5 Call talk feeds it
+- [x] 6 The block's trust pays for it
+- [x] 7 Lines
+- [~] 8 In the moment
+- [x] 9 Checked with a call-talk probe (?extras) and ttalk2
+- [x] 10 One check per shift
 
 ## 120. Check they understood
 Wires: kids, callers, trust.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: kids reads or feeds it
-- [ ] 6 Wire two: callers reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, trust)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: kids got kneeling, never a check that they understood
+- [~] 2 No state
+- [x] 3 A kid caller can be asked to say the plan back
+- [x] 4 Their answer and your thought
+- [x] 5 First words feed it
+- [x] 6 Trust
+- [x] 7 Lines
+- [~] 8 In the moment
+- [x] 9 tdlgend runs the kid caller
+- [x] 10 One option
 
 ## 122. Build the sketch
 Wires: case board, investigate, photos.
@@ -259,16 +259,16 @@ Wires: deesc, convo, onlookers.
 
 ## 125. Read the room first
 Wires: calls, deesc, inserts.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calls reads or feeds it
-- [ ] 6 Wire two: deesc reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, inserts)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: you always spoke first
+- [x] 2 c.readRoom
+- [x] 3 One answer is to look around first, which turns up a detail
+- [x] 4 Your thought shows what you saw
+- [x] 5 Call talk feeds it
+- [x] 6 A stat
+- [x] 7 Lines
+- [~] 8 In the log
+- [x] 9 Call-talk probe (?extras)
+- [x] 10 One option at most
 
 ## 126. Clear up a mix-up
 Wires: calls, read-back, trust.
@@ -337,16 +337,16 @@ Wires: deesc, onlookers, pillars.
 
 ## 132. Explain the radio
 Wires: radio, callers, trust.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: radio reads or feeds it
-- [ ] 6 Wire two: callers reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, trust)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: callers heard the radio but nobody explained it
+- [~] 2 No state
+- [x] 3 On injury calls you can tell them what dispatch just said
+- [x] 4 Their relief
+- [x] 5 Call talk feeds it
+- [x] 6 Trust
+- [x] 7 Lines
+- [~] 8 In the moment
+- [x] 9 Call-talk probe (?extras)
+- [x] 10 One option at most
 
 ## 133. Held-back details
 Wires: regulars, investigate, memory.
@@ -415,42 +415,42 @@ Wires: your style, memory, lines.
 
 ## 140. Opinions that agree
 Wires: regulars, rumors, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: regulars reads or feeds it
-- [ ] 6 Wire two: rumors reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 2 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 3 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 4 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 5 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 6 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 7 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 8 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 9 Covered: topics.js lets a regular give their opinion about another regular when you ask
+- [~] 10 Covered: topics.js lets a regular give their opinion about another regular when you ask
 
 ## 141. Grudges that soften
 Wires: memory, offenders, pillars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: offenders reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pillars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 2 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 3 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 4 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 5 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 6 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 7 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 8 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 9 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
+- [~] 10 Covered: offenders.js arcs run four meetings that warm or harden with how you treated them, and end in a new life, charges or leaving
 
 ## 142. Family of past subjects
 Wires: memory, calls, offenders.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: calls reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, offenders)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 2 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 3 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 4 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 5 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 6 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 7 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 8 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 9 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
+- [~] 10 Covered: a regular tells you a repeat offender you've met is family (PLANSYS 52), and offenders.js brings the same people back call after call
 
 ## 143. Advice they act on
 Wires: regulars, callbacks, memory.
@@ -493,16 +493,16 @@ Wires: regulars, banter, memory.
 
 ## 146. Introductions
 Wires: district trust, regulars, record.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: district trust reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, record)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: each regular's trust started from zero, whoever knew you
+- [x] 2 S.beats.intro remembers who introduced whom
+- [x] 3 A close friend vouches for you to a neighbor, who starts out trusting you a little
+- [~] 4 The talk
+- [x] 5 Friendships feed it
+- [x] 6 The neighbor's trust reads it
+- [x] 7 Lines
+- [~] 8 In the talk
+- [x] 9 ttalk2 runs the beats
+- [x] 10 Talk-time only
 
 ## 147. Lives off screen
 Wires: regulars, seasons, lines.
@@ -545,16 +545,16 @@ Wires: trust, pillars, regulars.
 
 ## 150. Update the victim
 Wires: case board, phone, memory.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: case board reads or feeds it
-- [ ] 6 Wire two: phone reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, memory)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: closing a case never brought a call back to the person it happened to
+- [x] 2 S.victimCall
+- [x] 3 The next shift, a chip to call them with an update
+- [x] 4 Their thanks over the phone
+- [x] 5 Closed cases (the bus's closed event) feed it
+- [x] 6 RP and a stat
+- [x] 7 Lines
+- [~] 8 In the moment
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 Once per closed case
 
 ## 151. Faces at graduation
 Wires: finale, memory, regulars.
@@ -623,16 +623,16 @@ Wires: academy days, regulars, lines.
 
 ## 156. They notice your gear
 Wires: gear, loot, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: gear reads or feeds it
-- [ ] 6 Wire two: loot reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: new gear got a reveal, never a comment from anyone
+- [x] 2 S.beats.gear remembers what each regular last saw you wearing
+- [x] 3 A regular notices when your gear changed
+- [~] 4 The talk
+- [x] 5 Gear feeds it
+- [x] 6 Regulars read it
+- [x] 7 Three lines
+- [~] 8 In the talk
+- [x] 9 ttalk2 runs the beats
+- [x] 10 One string compare per talk
 
 ## 157. Lost and found
 Wires: rare finds, regulars, items.
@@ -662,16 +662,16 @@ Wires: chapters, regulars, appearance.
 
 ## 159. Epilogue lines
 Wires: finale, memory, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: finale reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 2 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 3 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 4 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 5 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 6 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 7 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 8 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 9 Covered: finale.js gives each person who comes to graduation a line on why they came
+- [~] 10 Covered: finale.js gives each person who comes to graduation a line on why they came
 
 ## 160. One relationship that goes wrong
 Wires: memory, conduct, regulars.
@@ -727,42 +727,42 @@ Wires: partners, cartalk, lines.
 
 ## 164. Your partner borrows your phrase
 Wires: your style, partners, cartalk.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: your style reads or feeds it
-- [ ] 6 Wire two: partners reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, cartalk)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 2 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 3 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 4 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 5 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 6 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 7 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 8 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 9 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
+- [~] 10 Covered: your partner and other units pick up your radio sign-off (item 209) and notice your style (PLANDLG 103)
 
 ## 165. Shared memories
 Wires: memory, cartalk, partners.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: memory reads or feeds it
-- [ ] 6 Wire two: cartalk reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, partners)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 2 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 3 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 4 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 5 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 6 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 7 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 8 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 9 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
+- [~] 10 Covered: the shift opener and after-call remarks name the street you worked together (PLANDLG 108, cartalk AFTER)
 
 ## 166. Quiet is allowed
 Wires: music, cartalk, pacing.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: music reads or feeds it
-- [ ] 6 Wire two: cartalk reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pacing)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: after a rough call your partner always said something
+- [~] 2 No state
+- [x] 3 Sometimes Walsh says nothing, and the radio hums
+- [~] 4 The car strip
+- [x] 5 The after-call remarks read it
+- [x] 6 Pacing's heavy cooldown keeps the music soft too
+- [x] 7 Line
+- [~] 8 Heard
+- [x] 9 tconvo and tdlgE pass
+- [x] 10 Data only
 
 ## 167. Cover for me
 Wires: conduct, reports, partners.
@@ -779,29 +779,29 @@ Wires: conduct, reports, partners.
 
 ## 168. Dispatchers with styles
 Wires: dispatcher arcs, radio, districts.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: dispatcher arcs reads or feeds it
-- [ ] 6 Wire two: radio reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, districts)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 2 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 3 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 4 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 5 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 6 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 7 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 8 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 9 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
+- [~] 10 Covered: districts.js gives every district its own dispatcher, voice and habits on the radio, and the dispatcher arcs (PLANDLG 83) give them a story
 
 ## 169. Radio downtime humor
 Wires: radio, pacing, lines.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: radio reads or feeds it
-- [ ] 6 Wire two: pacing reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, lines)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the radio was all calls and weather
+- [~] 2 Rule database
+- [x] 3 Late at night, the other units joke on the air
+- [~] 4 The radio feed
+- [x] 5 lineFacts' hour feeds it
+- [x] 6 Rule database
+- [x] 7 Four lines
+- [x] 8 Radio log
+- [x] 9 tcoverage covers them
+- [x] 10 One rule
 
 ## 170. The sergeant hears your radio
 Wires: roll call, radio discipline, debrief.
@@ -818,29 +818,29 @@ Wires: roll call, radio discipline, debrief.
 
 ## 171. Units ask for you by name
 Wires: squad, career, radio.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: squad reads or feeds it
-- [ ] 6 Wire two: career reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, radio)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: other units never asked for you
+- [~] 2 District trust
+- [x] 3 With high trust, another unit asks dispatch for you by name
+- [x] 4 Radio line and a chip to answer
+- [x] 5 District trust feeds it
+- [x] 6 RP and a stat
+- [x] 7 Line
+- [x] 8 Radio log
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 Once a shift at most
 
 ## 172. Co-op quick lines
 Wires: co-op, PvP sims, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: co-op reads or feeds it
-- [ ] 6 Wire two: PvP sims reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 2 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 3 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 4 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 5 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 6 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 7 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 8 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 9 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
+- [~] 10 Covered: net.js and the co-op layer have quick radio messages and backup requests, and the Back them up button (PLANDLG 87)
 
 ## 173. Roles talk differently
 Wires: co-op, debrief, deesc.
@@ -857,29 +857,29 @@ Wires: co-op, debrief, deesc.
 
 ## 174. When co-op partners split
 Wires: co-op, deesc, debrief.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: co-op reads or feeds it
-- [ ] 6 Wire two: deesc reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, debrief)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: in co-op each cadet chose alone; nothing noticed two different answers
+- [~] 2 Covered: the partner's last pick (lastCC)
+- [x] 3 Picking a different line from your partner on the same moment brings a mixed-signals note
+- [x] 4 Toast
+- [x] 5 Co-op feeds it
+- [x] 6 A stat for the debrief
+- [x] 7 Line
+- [~] 8 In the moment
+- [x] 9 tdlgend runs the co-op pick
+- [x] 10 One compare per choice
 
 ## 175. Shout-outs at roll call
 Wires: squad, roll call, net.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: squad reads or feeds it
-- [ ] 6 Wire two: roll call reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, net)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: roll call never named a squadmate
+- [~] 2 Squad record
+- [x] 3 Now and then roll call names a squadmate's good work
+- [x] 4 Toast
+- [x] 5 The squad record feeds it
+- [x] 6 Roll call reads it
+- [x] 7 Line
+- [~] 8 In the moment
+- [x] 9 ttalk2 holds it in tests
+- [x] 10 Once a shift
 
 ## 176. Squad nicknames
 Wires: squad, PvP sims, minigames.
@@ -896,16 +896,16 @@ Wires: squad, PvP sims, minigames.
 
 ## 178. Become the partner
 Wires: chapters, cartalk, ngplus.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: cartalk reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, ngplus)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 2 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 3 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 4 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 5 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 6 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 7 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 8 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 9 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
+- [~] 10 Covered: New Game+ puts you in the training officer's seat with a trainee who asks what you once got wrong (PLANSYS 16)
 
 ## 180. Dispatch thanks clean traffic
 Wires: radio discipline, dispatcher, feel.
@@ -935,68 +935,68 @@ Wires: squad board, net, icons.
 
 ## 182. People remember both of you
 Wires: co-op, memory, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: co-op reads or feeds it
-- [ ] 6 Wire two: memory reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 2 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 3 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 4 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 5 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 6 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 7 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 8 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 9 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
+- [~] 10 Covered: squadmates' names reach the street (PLANSYS 62) and co-op debriefs quote both of you (PLANDLG 88)
 
 ## 183. Good sport after a sim
 Wires: PvP sims, squad, minigames.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: PvP sims reads or feeds it
-- [ ] 6 Wire two: squad reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, minigames)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: sim rounds ended with the instructor only
+- [~] 2 No state
+- [x] 3 The other cadet says a sporting word after the round
+- [~] 4 On the results card
+- [x] 5 The round's results feed it
+- [x] 6 The squad's rec room
+- [x] 7 Three lines
+- [x] 8 Results card
+- [x] 9 t64 and t67 pass
+- [x] 10 One line per results card
 
 ## 184. After-shift diner
 Wires: partners, trust, offtime.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: partners reads or feeds it
-- [ ] 6 Wire two: trust reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, offtime)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 2 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 3 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 4 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 5 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 6 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 7 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 8 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 9 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
+- [~] 10 Covered: offtime.js gives your evening to a late dinner with your partner, which builds trust and comes up the next shift
 
 ## 185. Classmates study chat
 Wires: academy, quizzes, learn.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: academy reads or feeds it
-- [ ] 6 Wire two: quizzes reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, learn)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 2 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 3 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 4 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 5 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 6 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 7 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 8 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 9 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
+- [~] 10 Covered: offtime.js has the study group with Navarro and Pike on your weakest lesson
 
 ## 186. A light beat after a heavy one
 Wires: storyteller, cartalk, pacing.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: storyteller reads or feeds it
-- [ ] 6 Wire two: cartalk reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pacing)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 2 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 3 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 4 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 5 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 6 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 7 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 8 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 9 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
+- [~] 10 Covered: pacing.js follows a heavy call with a light moment with your partner or someone on your beat
 
 ## 187. Line of the shift
 Wires: recap, quote cards, squad.
@@ -1039,29 +1039,29 @@ Wires: settings, dialogue box, index.html.
 
 ## 190. Weight on one word
 Wires: dialogue box, lines, STYLE.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: dialogue box reads or feeds it
-- [ ] 6 Wire two: lines reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, STYLE)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 2 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 3 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 4 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 5 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 6 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 7 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 8 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 9 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
+- [~] 10 Covered: the dialogue's rich text already weights a word marked *like this* (em) and shouted capitals, sparingly
 
 ## 191. Text pace by state
 Wires: voice blips, reading speed, emotions.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: voice blips reads or feeds it
-- [ ] 6 Wire two: reading speed reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, emotions)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: typing pace followed each character's voice, not the moment
+- [~] 2 No state
+- [x] 3 Panicked lines type faster, tired or grieving ones slower
+- [~] 4 Seen and heard (the blips follow the pace)
+- [x] 5 The line's words feed it
+- [x] 6 Each voice's own pace still applies
+- [~] 7 No text
+- [~] 8 Seen
+- [x] 9 treadspeed and tdlgbits pass
+- [x] 10 Two regex tests per line
 
 ## 192. Shot changes
 Wires: scene camera, portraits, cinema.
@@ -1104,16 +1104,16 @@ Wires: deesc, settings, pacing.
 
 ## 195. Things you do, not say
 Wires: deesc, sprites, pillars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: deesc reads or feeds it
-- [ ] 6 Wire two: sprites reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, pillars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 2 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 3 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 4 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 5 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 6 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 7 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 8 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 9 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
+- [~] 10 Covered: talks have non-verbal acts: step back and give room, move in close, lower your voice, kneel for a child (PLANDLG 79)
 
 ## 196. Paths not taken
 Wires: replays, training sims, debrief.
@@ -1182,16 +1182,16 @@ Wires: score, regulars, music.
 
 ## 201. Names said the same way
 Wires: voice blips, polish, regulars.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: voice blips reads or feeds it
-- [ ] 6 Wire two: polish reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, regulars)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 2 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 3 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 4 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 5 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 6 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 7 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 8 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 9 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
+- [~] 10 Covered: polish.js voiceFor gives each name one voice and pitch everywhere, read-aloud included (PLANDLG 107)
 
 ## 202. Basic Spanish phrases
 Wires: academy, language calls, learn.

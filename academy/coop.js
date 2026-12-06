@@ -166,7 +166,10 @@ export function installCoop(H) {
   let COOP = null, ccSeen = {};
   function coopStart(uid, role) { COOP = { uid, role }; }
   function coopEnd() { COOP = null; }
-  function onChoice(o) { if (!COOP || !net() || !o || !o.t) return; try { net().cc(o.t.slice(0, 90), COOP.role); } catch (e) {} }
+  // when co-op partners split (dialogue plan item 174): if your partner just picked a different line on the same moment,
+  // the person hears two officers saying two things. One voice: contact talks, cover backs it up
+  function onChoice(o) { if (!COOP || !o || !o.t) return; const cc = lastCC; if (cc && cc.x && Date.now() - (cc.at || 0) < 20000 && cc.x.slice(0, 40) !== o.t.slice(0, 40) && !o.backup) { H.stat && H.stat('coopSplit'); H.toast && H.toast('🔀 Mixed signals: you and ' + (cc.who || 'your partner') + ' just said two different things. One voice: contact talks, cover backs it up.'); }
+    if (!net()) return; try { net().cc(o.t.slice(0, 90), COOP.role); } catch (e) {} }
   let lastCC = null;
   function partnerChoice(uid, v) {
     if (!COOP || uid !== COOP.uid || !v.cc || !v.cc.t || ccSeen[uid] === v.cc.t) return; ccSeen[uid] = v.cc.t; lastCC = { x: v.cc.x, who: v.c || 'Your partner', at: Date.now() }; const box = document.querySelector('#dlg .dlgPanel'); if (!box) return;
