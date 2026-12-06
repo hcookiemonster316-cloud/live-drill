@@ -24,7 +24,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   const gate = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, m = await import('/academy/world.js'), W3 = m.buildDistrict(3); let f = null; for (let y = 1; y < m.N - 1 && !f; y++) for (let x = 1; x < m.N - 1 && !f; x++) if (W3.at(x, y) === m.T.FENCE) f = { x: x + 2, y }; const best = f && pc.shortcutFind(W3, f); if (!best) return 'no gate'; S.shortcuts = { 3: [best] }; pc.shortcutsApply(W3); return W3.at(best[0], best[1]) === m.T.WALK && W3.walkable(best[0], best[1]) ? 1 : 'not opened'; });
   // 2, 10, 16: the district's landmark on the full map; 9: a vantage point lifts the fog
   await a.evaluate(() => window.__pc.FMAP.open()); await a.waitForSelector('.fmBox', { timeout: 5000 }); const lmk2 = await a.evaluate(async () => { const m = await import('/academy/landmark.js'); return !!m.landmarkOf(window.__pc.W); }); await a.evaluate(() => window.__pc.FMAP.close());
-  const vant = await a.evaluate(() => { const pc = window.__pc, l = pc.W.lots.find((x) => ['garage', 'tower', 'stadium', 'railyard'].includes(x.kind) && x.door); if (!l) return 'no tall place'; pc.t2force(true); pc.closeModal(); pc.P.x = l.door[0] + .5; pc.P.y = l.door[1] + .5; const p0 = pc.exPct(); pc.vantageTick(); const chip = [...document.querySelectorAll('.ackChip')].find((c) => /Look out/.test(c.textContent)); if (!chip) return 'no chip'; (chip.querySelector('button') || chip).click(); return [p0, pc.exPct()]; });
+  const vant = await a.evaluate(() => { const pc = window.__pc, l = pc.W.lots.find((x) => ['garage', 'tower', 'stadium', 'railyard'].includes(x.kind) && x.door); if (!l) return 'no tall place'; pc.t2force(true); pc.closeModal(); pc.P.x = l.door[0] + .5; pc.P.y = l.door[1] + .5; const s0 = pc.W.secrets[0]; delete pc.S.found[s0.id]; s0.x = l.door[0] + 5; s0.y = l.door[1] + 5; const v0 = (pc.S.stat || {}).vantSecret || 0; const p0 = pc.exPct(); pc.vantageTick(); const chip = [...document.querySelectorAll('.ackChip')].find((c) => /Look out/.test(c.textContent)); if (!chip) return 'no chip'; (chip.querySelector('button') || chip).click(); return [p0, pc.exPct(), ((pc.S.stat || {}).vantSecret || 0) - v0]; });
   // 81, 95: the finale
   const fin = await a.evaluate(() => { const pc = window.__pc; pc.S.firstWhere = 'Palm Street'; pc.S.lastPhoto = { where: 'Central', t: 1 }; const e = pc.FIN.ending({ right: 18, n: 20 }); return e.html; });
   console.log(JSON.stringify({ lmk2, vant, lmk, cap, city, arc, turn, open, gate, fin: /courthouse steps/.test(fin) + ' ' + /Palm Street/.test(fin) }));
@@ -33,6 +33,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   if (arc.peaks !== 1 || !arc.svg) errs.push('the shift arc: ' + JSON.stringify(arc));
   if (!lmk2) errs.push('no landmark in this district');
   if (!Array.isArray(vant) || !(vant[1] > vant[0])) errs.push('the vantage point did not lift the fog: ' + JSON.stringify(vant));
+  if (Array.isArray(vant) && vant[2] !== 1) errs.push('the high place did not point at the secret below it');
   if (!turn) errs.push('the academy day did not turn on screen');
   if (!open) errs.push('no moment when a district opens');
   if (typeof gate !== 'number' || gate < 1) errs.push('shortcut: ' + gate);

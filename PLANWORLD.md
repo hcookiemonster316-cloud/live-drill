@@ -6,7 +6,7 @@ Order: the top ten first (1, 6, 21, 24, 41, 45, 61, 64, 81, 95), then 1 to 100
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 350 passes done and live, 290 already covered by code that existed (named in each item), 360 still open.
+**Where it stands:** 442 passes done and live, 378 already covered by code that existed (named in each item), 180 still open.
 
 ---
 
@@ -77,16 +77,16 @@ Wires: memory, props, captions.
 
 ## 61. Unlocks open the map from the center
 Wires: unlocks, map, storycine.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: unlocks reads or feeds it
-- [ ] 6 Wire two: map reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, storycine)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: Central sits at the center of the district ring (landmark.js DPOS); the east and west roads lead to the next districts round the ring
+- [~] 2 State: S.unlocked, S.xferOpen
+- [~] 3 Core: a transfer opens the district you pick; the ring means each new one sits next to what you know
+- [x] 4 Answer back: cityOpens: the overview with the new district lit, a sting and a buzz
+- [~] 5 Wire one: unlocks (xferTo)
+- [x] 6 Wire two: map (cityMini on the overview and the loading screen)
+- [~] 7 Content: How to Play "Every district its own"
+- [x] 8 Visible: the loading screen and the full map's overview
+- [x] 9 Test: tworld (open)
+- [~] 10 Optimization: drawn once per unlock
 
 ## 64. Shortcuts pay back earlier trips
 Wires: pathing, side cases, map.
@@ -844,224 +844,224 @@ Wires: unlocks, cinema, radio.
 
 ## 63. Main roads as spine, side streets as ribs
 Wires: map gen, routes, minimap.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: map gen reads or feeds it
-- [ ] 6 Wire two: routes reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, minimap)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the road grid had no main road; every street was the same
+- [~] 2 State: S.disc (the road found), the road row from map gen
+- [x] 3 Core: the middle east-west road of each district is its main road, with a name of its own: Founders Avenue, Market Avenue, River Road, Freight Avenue, Justice Avenue
+- [x] 4 Answer back: a banner with a line about the road, and a buzz
+- [x] 5 Wire one: map gen (road row 66)
+- [x] 6 Wire two: routes and the full map (a "Main road" label)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the full map and the Field Journal's Found list
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: checked once a second; nothing per frame
 
 ## 65. Patrol routes are loops
 Wires: routes, regulars, minimap.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: routes reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, minimap)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: city.js: your beat is a quarter of a district with visible-patrol, talk and calls meters
+- [x] 2 State: S.beat.loop: the shift and the corners touched
+- [x] 3 Core: four corners of your beat make a loop; touch all four in one shift and you've walked it
+- [x] 4 Answer back: a chime per corner, a count toast, then a banner and a buzz
+- [x] 5 Wire one: routes (the corners sit on the road grid)
+- [x] 6 Wire two: regulars (one on your beat says something about it) and the beat meter (visible patrol fills)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the full map (the four corners, walked or not) and the Found list
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: checked once a second, only with a beat in this district
 
 ## 66. Secrets in layers
 Wires: notes, rarefinds, journal.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: notes reads or feeds it
-- [ ] 6 Wire two: rarefinds reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, journal)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: three secret spots per district, found by wandering close (world.js)
+- [x] 2 State: S.secAll per district
+- [x] 3 Core: all three found opens the last layer: what the three have in common
+- [x] 4 Answer back: a banner, a rare find, XP and a buzz
+- [x] 5 Wire one: rare finds (the reward)
+- [x] 6 Wire two: the Field Journal (Found) and the full map (secret marks)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the Found list
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: worked out only when a secret is found
 
 ## 67. Discovery is logged
 Wires: journal, notes, fullmap.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: journal reads or feeds it
-- [ ] 6 Wire two: notes reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, fullmap)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: places, secrets and the promenade were marked found (S.disc) but never listed
+- [x] 2 State: S.discLog, capped at 80
+- [x] 3 Core: every place, secret, main road, beat loop and unit place you find is logged with its district and shift
+- [~] 4 Answer back: each find's own banner
+- [x] 5 Wire one: the Field Journal (lore page)
+- [x] 6 Wire two: the full map (the same finds are marked there)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the Field Journal's Found list, newest first
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: written only when something is found; drawn when the page opens
 
 ## 68. Vantage points reveal secrets
 Wires: vantage, notes, cinema.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: vantage reads or feeds it
-- [ ] 6 Wire two: notes reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, cinema)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: high places (garage, radio tower, stadium, rail yard) lift the fog for 26 tiles
+- [~] 2 State: S.vantSh, once per place per shift
+- [x] 3 Core: and now point at a secret spot below, if one is in view
+- [x] 4 Answer back: a ping on the map, a toast and the three-note chime
+- [~] 5 Wire one: vantage
+- [x] 6 Wire two: secrets (the ping) and the camera (cineGo)
+- [~] 7 Content: How to Play "High places"
+- [~] 8 Visible: the map
+- [x] 9 Test: tworld (the secret below)
+- [~] 10 Optimization: checked once a second
 
 ## 69. The rail line connects ends
 Wires: rail, chapters, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rail reads or feeds it
-- [ ] 6 Wire two: chapters reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: Industrial Park has a rail line and a freight train that runs across it (FX.train); the rail yard is a lot kind
+- [~] 2 State: W.railY from map gen
+- [~] 3 Core: the train crosses on a timer with sound
+- [~] 4 Answer back: the train's horn
+- [~] 5 Wire one: rail
+- [~] 6 Wire two: the rail yard as a high place (vantage)
+- [~] 7 Content: How to Play "High places"
+- [~] 8 Visible: the street
+- [~] 9 Test: tworld (vantage at the rail yard)
+- [~] 10 Optimization: the train is drawn only while on screen
 
 ## 70. The water as a second map
 Wires: marine, boat, notes.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: marine reads or feeds it
-- [ ] 6 Wire two: boat reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, notes)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the patrol boat (enterBoat), the marina landmark, the Marine Unit, Riverside's pier and waterfront
+- [~] 2 State: P.boat
+- [~] 3 Core: the water is a second map you can drive
+- [~] 4 Answer back: "Patrol boat launched" and the trophy "Sea Legs"
+- [~] 5 Wire one: marine (the unit)
+- [x] 6 Wire two: the marina is the Marine Unit's dock on the full map (item 77)
+- [x] 7 Content: How to Play "Ways to get around"
+- [~] 8 Visible: the full map
+- [~] 9 Test: tpersona and tcase (the boat)
+- [~] 10 Optimization: drawn like any vehicle
 
 ## 71. On foot, by car, by boat, by horse
 Wires: rides, camera, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: rides reads or feeds it
-- [ ] 6 Wire two: camera reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the marked car, motorcycle, patrol bicycle, the mounted unit's horse and the boat, each with its own handling
+- [~] 2 State: the ride setting
+- [~] 3 Core: each ride moves differently (acceleration and stopping per ride)
+- [~] 4 Answer back: each ride's look and sound
+- [~] 5 Wire one: rides
+- [~] 6 Wire two: the camera follows per ride
+- [x] 7 Content: How to Play "Ways to get around"
+- [~] 8 Visible: the street
+- [~] 9 Test: tdrivefeel
+- [~] 10 Optimization: cached ride sprites
 
 ## 72. Breadcrumbs, not arrows
 Wires: leads, HUD, settings.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: leads reads or feeds it
-- [ ] 6 Wire two: HUD reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, settings)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the route line (a faint line on the road, fading as you arrive) and leads that put a question mark on their street
+- [x] 2 State: the 90% mark (S.mile)
+- [x] 3 Core: at 90% explored, the biggest patch you haven't walked is marked "Not walked yet", a place to wander to rather than an arrow
+- [x] 4 Answer back: the milestone banner says where to look
+- [~] 5 Wire one: leads (question marks on the map)
+- [~] 6 Wire two: settings (the route line can be turned off)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: worked out once, at the milestone
 
 ## 73. Getting lost is short and safe
 Wires: navigation, regulars, landmarks.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: navigation reads or feeds it
-- [ ] 6 Wire two: regulars reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, landmarks)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: nothing noticed when you drove the wrong way to a call
+- [x] 2 State: LOST: the call, the distance and whether you've been told
+- [x] 3 Core: heading away from the call for about ten seconds gets one line from dispatch naming the street, and a ping
+- [x] 4 Answer back: the radio line, the ping and a buzz
+- [x] 5 Wire one: navigation (the call's distance)
+- [~] 6 Wire two: landmarks and regulars (the landmark shows from anywhere on the full map)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the ping on the map
+- [x] 9 Test: tworld5 (once per call)
+- [x] 10 Optimization: checked once a second
 
 ## 74. A district's last street opens last
 Wires: chapters, map, unlocks.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: chapters reads or feeds it
-- [ ] 6 Wire two: map reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, unlocks)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the explore meter and milestones (10% to 100%) per district
+- [~] 2 State: S.mile
+- [x] 3 Core: each milestone says something of its own; the last streets are the quiet ones and the full map shows where
+- [x] 4 Answer back: the banner
+- [~] 5 Wire one: chapters (the district's story)
+- [x] 6 Wire two: map (the "Not walked yet" mark)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: once per milestone
 
 ## 75. Travel time is story time
 Wires: cartalk, radio, routes.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: cartalk reads or feeds it
-- [ ] 6 Wire two: radio reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, routes)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: cartalk.js: on a quiet stretch in the car your partner offers a story, and a call cuts it off in their own way
+- [~] 2 State: the story state
+- [~] 3 Core: drives are where stories happen
+- [~] 4 Answer back: the chip, the story, the partner's cut-off line
+- [~] 5 Wire one: cartalk
+- [~] 6 Wire two: radio (a call interrupts)
+- [~] 7 Content: How to Play "Your partner"
+- [~] 8 Visible: the conversation log
+- [~] 9 Test: tnatural and tconvo (talk in the car)
+- [~] 10 Optimization: event-driven
 
 ## 76. Fast travel is earned and diegetic
 Wires: dispatch, district mastery, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: dispatch reads or feeds it
-- [ ] 6 Wire two: district mastery reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: district travel happens through the road gates and the overview (travel(), xferTo)
+- [~] 2 State: S.unlocked
+- [~] 3 Core: you travel only to districts you have earned
+- [x] 4 Answer back: the loading screen shows the city overview, the landmark and the district's line
+- [~] 5 Wire one: dispatch (transfers)
+- [~] 6 Wire two: district mastery and the map
+- [~] 7 Content: How to Play "Every district its own"
+- [x] 8 Visible: the loading screen
+- [~] 9 Test: tworld (open)
+- [~] 10 Optimization: the loading screen fills in 0.6 s
 
 ## 77. Unit areas are places
 Wires: units, map, leads.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: units reads or feeds it
-- [ ] 6 Wire two: map reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, leads)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: eight specialty units, each with a lead in one district (units.js)
+- [x] 2 State: S.units (earned) and S.disc for the first visit
+- [x] 3 Core: each unit works out of a real place in its lead's district: SWAT staging, the K9 field, the Marine dock and so on
+- [x] 4 Answer back: a banner with a line about the place and a buzz, the first time you pull up
+- [x] 5 Wire one: units
+- [x] 6 Wire two: map (a "Your unit" mark)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the full map and the Found list
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: worked out once per district and units list (cached)
 
 ## 78. Interiors connect outdoors
 Wires: interiors, doors, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: interiors reads or feeds it
-- [ ] 6 Wire two: doors reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: interiors open from their doors; the room you walk into belongs to the lot outside
+- [~] 2 State: S.disc for rooms seen
+- [~] 3 Core: inside and outside are one place
+- [~] 4 Answer back: the door sound and the room's first-visit XP
+- [~] 5 Wire one: interiors
+- [x] 6 Wire two: the Ledger in shop windows (item 54) and the telling detail
+- [~] 7 Content: How to Play "Rooms show your history"
+- [~] 8 Visible: the room itself
+- [~] 9 Test: tinterior tests
+- [~] 10 Optimization: interiors are built on entry
 
 ## 79. The map rewards a second look
 Wires: notes, chapters, captions.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: notes reads or feeds it
-- [ ] 6 Wire two: chapters reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, captions)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: the full map only shows what you've seen or been told about; new marks appear as the city changes (deeds, falls, leads)
+- [~] 2 State: the marks are worked out from the save
+- [x] 3 Core: more to find on a second look: the main road, the beat loop, the unit's place, the "Not walked yet" patch
+- [~] 4 Answer back: the marks themselves
+- [~] 5 Wire one: notes and leads
+- [~] 6 Wire two: chapters (landmark cones and flags)
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld5
+- [~] 10 Optimization: the marks are built when the map opens
 
 ## 80. A full-map moment
 Wires: calls, finale, map.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: calls reads or feeds it
-- [ ] 6 Wire two: finale reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, map)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Audit: exploration milestones ended at a banner and a reward
+- [~] 2 State: S.mile
+- [x] 3 Core: at 100% the full map opens on the whole district, waiting for the reward card to close first
+- [x] 4 Answer back: a chime and a buzz as it opens
+- [x] 5 Wire one: calls (it waits until no call is in hand)
+- [x] 6 Wire two: map
+- [x] 7 Content: How to Play "Finding your way"
+- [x] 8 Visible: the full map
+- [x] 9 Test: tworld5
+- [x] 10 Optimization: a one-second retry for at most 40 seconds, once
 
 ## 82. A clear opening image
 Wires: intro, storycine, landmark.
