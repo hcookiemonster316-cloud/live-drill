@@ -221,7 +221,7 @@ export function installOps(H) {
     return (arr) => arr.map((s) => {
       if (typeof s[1] === 'string' || !Array.isArray(s[1])) return s; // a spoken or narrated line
       const [label, opts] = s; sc.max += 2;
-      return ['choice', sh(opts).map(([t, pts, reply]) => ({ t, fx: () => { sc.pts += pts; sc.log.push([label, pts]); if (H.note) H.note(pts); }, reply })), label]; /* procedure as music (rec 67): each step plays its note */
+      return ['choice', sh(opts).map(([t, pts, reply]) => ({ t, fx: () => { sc.pts += pts; sc.log.push([label, pts]); if (/tell you his side/.test(label)) sc.mir = pts; /* Miranda timing goes to court (dialogue plan item 113) */ if (H.note) H.note(pts); }, reply })), label]; /* procedure as music (rec 67): each step plays its note */
     });
   }
   // arrest steps, reused for every arrest an activity ends in
@@ -278,6 +278,7 @@ export function installOps(H) {
       if (H.note) H.note(-1, sc.pts === sc.max); /* the phrase resolves on a clean run */
       H.debrief({ extra: rows, title: op.title, where: c.where, prio: op.prio, right: res.right || 0, n: res.n || 0, fast: true, resp: 0, wrap: 'case', calm: safety === 0, qs: res.qs || [], xp, role: 'Primary unit' }, () => {
         H.closeModal(); H.award(xp, op.title.toLowerCase()); busy = false;
+        if (arrest && c.ops === 'warrant' && H.file) H.file({ how: 'arrest', mir: sc.mir, filed: true, procOk: proc >= 16 ? 3 : 1, where: c.where, x: c.x, y: c.y, title: 'the warrant arrest', miss: [] });
         // every arrest ends with a ride to the jail
         if (arrest && c.ops !== 'transport') { H.radio(H.cs(), 'One in custody. Transporting to county.'); setTimeout(() => start(Object.assign({}, c, { ops: 'transport', opsV: 'std', title: 'Transport ' + who }), done), 600); return; }
         if (done) done('ok');

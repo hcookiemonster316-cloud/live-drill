@@ -12,7 +12,7 @@ const AGO = ['this morning', 'last shift', 'two shifts ago', 'three shifts ago']
 export function installCourt(H) {
   const S = H.S, C = () => (S.court = S.court || { pend: [], hist: [] });
   // a pursuit arrest files a case: what the report got wrong comes with it
-  function file(o) { const c = C(); c.pend.push({ how: LAW[o.how] || o.how === 'arrest' ? o.how : 'sticks', les: o.les, miss: o.miss || [], x: o.x, y: o.y, did: o.did, title: o.title || '', ordered: !!o.ordered, wrong: o.wrong | 0, filed: !!o.filed, proc: o.procOk | 0, bwc: o.bwc !== false, where: o.where || 'the east side', sh: H.shift(), due: H.shift() + 2, t: Date.now() }); while (c.pend.length > 3) c.pend.shift(); H.saveS(); }
+  function file(o) { const c = C(); c.pend.push({ how: LAW[o.how] || o.how === 'arrest' ? o.how : 'sticks', les: o.les, miss: o.miss || [], x: o.x, y: o.y, did: o.did, title: o.title || '', ordered: !!o.ordered, wrong: o.wrong | 0, filed: !!o.filed, proc: o.procOk | 0, bwc: o.bwc !== false, where: o.where || 'the east side', mir: o.mir, sh: H.shift(), due: H.shift() + 2, t: Date.now() }); while (c.pend.length > 3) c.pend.shift(); H.saveS(); }
   let wait = -1;
   function onShift() { if (C().pend.some((p) => p.due <= H.shift())) wait = 16; } /* after the shift briefing settles */
   let kq = null; // the defense attorney, waiting on the steps after court
@@ -46,9 +46,15 @@ export function installCourt(H) {
     ids.forEach((id) => { const q = H.factQ(id); if (q) lines.push(['q', q, ada]); });
     // case law in the book's words (W10): the defense will cite it, so the jury hears each holding right or the law point is lost
     if (H.caseQ && ids.length < 3 && (p.how !== 'arrest' || Math.random() < .35)) { const cq = H.caseQ(); if (cq) lines.push([ada, 'The defense is going to cite case law, officer. Make sure the jury hears each holding the way the court wrote it.'], ['q', cq, ada]); }
+    // Miranda timing (dialogue plan items 113 and 114): questions in custody before the warning lose the statement;
+    // words he volunteered, and that you wrote down, come in
+    const MIR = []; if (p.mir === 0) MIR.push([def, 'Your Honor, my client was in custody in the back of a patrol car and the officer asked him what happened. No warnings. We move to suppress every word.'], ['narr', 'The judge grants it. Everything he told you in the car is out. The case has to stand on the rest.']);
+    else if (p.mir === 1) MIR.push([ada, 'Officer, did you ask the defendant any questions in the car?'], ['narr', '"No. He talked on his own. I wrote down what he said, word for word." The statement comes in.']);
+    else if (p.mir === 2) MIR.push([ada, 'And before any questions, officer?'], ['narr', '"I read him his rights. He asked for a lawyer, so I stopped." The defense has nothing to suppress.']);
+    if (MIR.length) lines.splice(1, 0, ...MIR); /* right after the opening, before the questions */
     H.dialogue(lines, (res) => {
       const paper = p.how === 'arrest' ? Math.max(0, (m0 ? (st.honest ? 1 : 0) : 2) - (p.wrong > 1 ? 1 : 0)) : !p.filed ? 0 : !p.wrong ? 2 : st.honest ? 1 : 0, law = res.right || 0, score = paper + law + (p.proc >= 3 ? 1 : 0);
-      const v = score >= 4 ? 'held' : score >= 2 ? 'plea' : 'lost';
+      const v = (score - (p.mir === 0 ? 2 : 0)) >= 4 ? 'held' : (score - (p.mir === 0 ? 2 : 0)) >= 2 ? 'plea' : 'lost';
       const words = { held: p.how === 'arrest' ? 'The case held. Guilty as charged.' : 'The case held. Guilty on the fleeing charge.', plea: 'He took a plea to a lesser charge. Not a loss, not a win.', lost: p.how === 'arrest' && (p.miss || []).length ? 'Case dismissed. The arrest didn\'t hold up.' : 'Case dismissed. The paperwork didn\'t hold up.' }[v];
       const why = p.how === 'arrest' ? (m0 ? (st.honest ? 'You ' + MISS[m0][1] + ' and owned it on the stand.' : 'You ' + MISS[m0][1] + ' and denied it on the stand.') : 'Every step of the arrest was by the book.') : !p.filed ? 'There was no report.' : p.wrong ? (st.honest ? 'Your report had a mistake and you owned it on the stand.' : 'Your report had a mistake and you stood behind it.') : 'Your report matched the log.';
       C().pend = C().pend.filter((x) => x !== p); C().hist.push({ v, how: p.how, x: p.x, y: p.y, did: p.did, where: p.where, sh: H.shift(), paper, law, n: res.n || 0, honest: st.honest, words: words + ' ' + why + (st.contra === 1 ? ' You broke a false statement with your own record.' : ''), contra: st.contra, t: Date.now() }); if (C().hist.length > 20) C().hist.shift(); H.saveS(); if (H.watch) H.watch(words + ' ' + why); if (H.partnerNote) H.partnerNote({ v, honest: st.honest }); /* your partner heard how you testified */

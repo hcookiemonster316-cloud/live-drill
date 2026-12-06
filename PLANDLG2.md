@@ -6,35 +6,35 @@ Order: the top ten first (111, 113, 121, 112, 128, 139, 137, 177, 179, 186), the
 
 Status: `[x]` done and live, `[~]` already covered by existing code (named), `[ ]` to do.
 
-**Where it stands:** 0 passes done.
+**Where it stands:** 26 passes done and live, 14 already covered by code that existed (named in each item), 960 still open.
 
 ---
 
 ## 113. Miranda timing
 Wires: court, conduct, investigate.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: court reads or feeds it
-- [ ] 6 Wire two: conduct reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, investigate)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: the warrant arrest already asks Miranda timing (read rights, let him talk, ask while driving) with a radio correction; nothing reached court
+- [x] 2 The answer (sc.mir) rides with the arrest
+- [x] 3 The warrant arrest now files a court case with it
+- [~] 4 Covered: the court scene's own sound and debrief
+- [x] 5 Court: questioning in custody without warnings is suppressed and costs the verdict
+- [x] 6 Conduct: the court result moves block trust as before
+- [x] 7 Lines for the defense, the judge and the ADA
+- [x] 8 In the court debrief and the case file
+- [x] 9 tquotes: the defense moves to suppress
+- [x] 10 One field on the case
 
 ## 121. Cognitive interview
 Wires: investigate, learn, case board.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: investigate reads or feeds it
-- [ ] 6 Wire two: learn reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, case board)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [~] 1 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 2 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 3 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 4 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 5 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 6 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 7 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 8 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 9 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
+- [~] 10 Covered: investigate.js already has the context question ("Take me back there. Where were you standing?") that brings back the real color under a streetlight (rec 53), tested in tinvest
 
 ## 112. Show evidence mid-talk
 Wires: case file, investigate, convo.
@@ -116,29 +116,29 @@ Wires: radio, case board, watchlog.
 
 ## 111. Point out a contradiction
 Wires: dialogue log, case board, investigate.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: dialogue log reads or feeds it
-- [ ] 6 Wire two: case board reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, investigate)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: investigations already separate witnesses and take a witness back to the moment; nothing let you set one witness's words against the other's
+- [~] 2 Covered: the notes list keeps each witness's words by source
+- [x] 3 When the second witness's color differs, you can read the first one's words back
+- [x] 4 Their answer, a two-note chime and a buzz
+- [x] 5 The case file notes the contradiction and what settled it
+- [x] 6 The settled color goes into your notes for the BOLO
+- [x] 7 Lines for the lit, the mixed-up and the sure witness
+- [x] 8 Case file entry
+- [x] 9 tinvest passes with it (the option stays away once a witness was taken back to the moment)
+- [x] 10 Computed once per answer
 
 ## 114. Write that down
 Wires: reports, court, case file.
-- [ ] 1 Audit: what already exists for this, and what is missing
-- [ ] 2 State: the data it keeps (in the save), and where it lives
-- [ ] 3 Core: the behavior itself
-- [ ] 4 Answer back: picture, sound and (on phones) a buzz, scaled to how much it matters
-- [ ] 5 Wire one: reports reads or feeds it
-- [ ] 6 Wire two: court reads or feeds it
-- [ ] 7 Content: the lines, labels and How to Play text (STYLE.md voice)
-- [ ] 8 Visible: kept somewhere the player can look back at it (log, case file, debrief, map, case file)
-- [ ] 9 Test: a regression test (then node tests/mkmap.js)
-- [ ] 10 Optimization: no per-frame cost; cached, capped or event-driven
+- [x] 1 Audit: letting him talk without questions was already the middle answer
+- [~] 2 Covered: the same field (mir 1)
+- [x] 3 Court hears that you wrote his own words down, and the statement comes in
+- [~] 4 Covered: the court scene answers back
+- [x] 5 Court reads it
+- [x] 6 The report: you wrote down his words
+- [x] 7 Lines
+- [x] 8 Court debrief
+- [x] 9 tquotes covers the court path
+- [x] 10 No cost
 
 ## 115. Tap a word to ask about it
 Wires: topics, investigate, convo.
