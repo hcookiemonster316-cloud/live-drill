@@ -246,7 +246,7 @@ MORE.carmen = {
     ["Ay, I don't know you yet. Eat first.", "Come up a few times. Then we talk.", "I don't tell strangers my business. Or the building's.", "Eat something first. Then maybe."]],
   bday: [["My birthday's {when}. The whole building's coming. I'm cooking.", "{when}, I'm seventy-two. I'm making pernil.", "Birthday's {when}, nene. You're coming. Six o'clock.", "{when}'s my birthday. Forty people. One pot."],
     ["It's my birthday, nene. I've been cooking since five.", "Seventy-two today. Everybody's bringing flan. I'll have six flans.", "Today's my birthday. My grandson called from Orlando. He cried. I cried.", "Birthday. The whole fourth floor sang in the hall."],
-    ["Ay, gracias. Come here. Hug.", "Thank you, nene. Come eat.", "Ay, you remembered. Sit, sit.", "Gracias, mijo. You're a good boy."],
+    ["Ay, gracias. Come here. Hug.", "Thank you, nene. Come eat.", "Ay, you remembered. Sit, sit.", "Gracias, {mijo|mija}. You're a good boy."],
     ["Cooking for forty. Then sleep.", "Everybody comes up. We eat. We dance a little.", "Pernil, arroz, flan. Too much. Perfect.", "My daughter's taking me to church. Then I cook."]],
   today: [["Morning the beans soak. Everything good takes all day.", "Morning I go to the market. I fight with the butcher.", "Morning I water the plants. Forty plants.", "Coffee first. Then the stove."],
     ["Afternoon the kids come up. Homework first.", "Afternoon I watch my novela. Don't call.", "Afternoon I cook for whoever's sick.", "Siesta. Twenty minutes. Don't tell."],
@@ -314,28 +314,28 @@ MORE.hollis = {
 };
 
 MORE.rosa = {
-  joke: [["¡Ay, mijo! (laughs) Stop.", "Ha! You're bad. Take a pastelito.", "(laughs) My husband would like you.", "¡Eso! That's funny."],
-    ["Ay, mijo. No.", "Mm. Eat something. Then try again.", "That's not funny, that's sad.", "Ay. Bendito."]],
-  deflect: ["Ay, I'm fine. The cat's sick.", "I'm okay, mijo. The register's short. I'll find it.", "Fine. My sister called. It's always something.", "Nothing. Take a pastelito."],
-  help: ["Mijo, a question. My nephew won't stop arguing.", "You'll know. Tell me. Then I tell my sister she's wrong.", "A customer said something about the law. Is it true?", "Mijo, settle this for me."],
-  tip: [["Man buys one soda every hour and walks to {place}. Every hour, mijo.", "Kids are hanging by {place} who don't go to school here. I know every kid.", "A car with no plates parks by {place} at night. I see it from the register.", "Look at {place}, mijo. Mrs. Paredes is scared to walk past."],
+  joke: [["¡Ay, {mijo|mija}! (laughs) Stop.", "Ha! You're bad. Take a pastelito.", "(laughs) My husband would like you.", "¡Eso! That's funny."],
+    ["Ay, {mijo|mija}. No.", "Mm. Eat something. Then try again.", "That's not funny, that's sad.", "Ay. Bendito."]],
+  deflect: ["Ay, I'm fine. The cat's sick.", "I'm okay, {mijo|mija}. The register's short. I'll find it.", "Fine. My sister called. It's always something.", "Nothing. Take a pastelito."],
+  help: ["{Mijo|Mija}, a question. My nephew won't stop arguing.", "You'll know. Tell me. Then I tell my sister she's wrong.", "A customer said something about the law. Is it true?", "{Mijo|Mija}, settle this for me."],
+  tip: [["Man buys one soda every hour and walks to {place}. Every hour, {mijo|mija}.", "Kids are hanging by {place} who don't go to school here. I know every kid.", "A car with no plates parks by {place} at night. I see it from the register.", "Look at {place}, {mijo|mija}. Mrs. Paredes is scared to walk past."],
     ["The cat's hiding. Something's wrong.", "Ay, I don't know. The block feels wrong.", "My regulars are quiet. That's never good.", "Something. I can feel it."],
-    ["Buy something first, mijo.", "I don't know you yet. Come back.", "Ay, maybe next time.", "Come a few times. Then we talk."]],
-  bday: [["My birthday's {when}, mijo.", "{when}, the whole block comes to the store.", "I'm sixty-three {when}. Don't tell anybody. Tell everybody.", "Birthday's {when}. I close early. One night a year."],
-    ["It's my birthday, mijo. Flan already. It's ten a.m.", "Birthday today. Sixty-three.", "Today the block brings me things. It's my birthday.", "Ay, it's my birthday. The cat got me nothing."],
-    ["Ay, gracias. Come here.", "Mijo! Gracias. Take two.", "Thank you, mijo. You're sweet.", "Ay, you remembered. Come."],
+    ["Buy something first, {mijo|mija}.", "I don't know you yet. Come back.", "Ay, maybe next time.", "Come a few times. Then we talk."]],
+  bday: [["My birthday's {when}, {mijo|mija}.", "{when}, the whole block comes to the store.", "I'm sixty-three {when}. Don't tell anybody. Tell everybody.", "Birthday's {when}. I close early. One night a year."],
+    ["It's my birthday, {mijo|mija}. Flan already. It's ten a.m.", "Birthday today. Sixty-three.", "Today the block brings me things. It's my birthday.", "Ay, it's my birthday. The cat got me nothing."],
+    ["Ay, gracias. Come here.", "{Mijo|Mija}! Gracias. Take two.", "Thank you, {mijo|mija}. You're sweet.", "Ay, you remembered. Come."],
     ["Everybody comes to the store. We eat.", "I close at six. Then dancing.", "My daughter's coming from Tampa.", "Cake and the novela."]],
   today: [["Morning's café con leche. Forty of them.", "Morning, the coffee crowd.", "I open at six. Every day.", "Morning I bake the pastelitos."],
     ["Afternoon the kids come. Chips and gossip.", "Afternoon I do the books. Ugh.", "After school, chaos.", "Afternoon's slow. The cat sleeps on the counter."],
     ["Night I count the register. The cat helps.", "Night's the workers coming home.", "Evening's busy. Everybody needs milk.", "Night I lock up and sit outside a minute."]],
   story: ["My father hid twenty dollars in the register every day for emergencies. I still do. I've never used it.", "A boy stole a candy bar when he was eight. I made him sweep for a week. He's a teacher now. He still sweeps when he visits.", "During the blackout in '05, I gave away everything in the freezers before it spoiled. Whole block ate ice cream by candlelight."],
-  wx: [["¡Ay, mijo! Get in! Wet!", "Rain! Come in, café.", "You're soaked, mijo.", "Ay, this rain. Inside."],
-    ["Cold! Take a café.", "Mijo, where's your jacket?", "Cold. Stand by the coffee.", "Ay, cold. Sit."],
-    ["Mijo, it's late. Eat.", "Late, huh? Take something for later.", "Night shift, mijo? Take a sandwich.", "So late. Be careful."]],
-  ask: [["You have a girlfriend, mijo?", [["\"Not right now.\"", "Ay. My niece is very nice."], ["\"Yes.\"", "Bring her. I want to see."]]],
+  wx: [["¡Ay, {mijo|mija}! Get in! Wet!", "Rain! Come in, café.", "You're soaked, {mijo|mija}.", "Ay, this rain. Inside."],
+    ["Cold! Take a café.", "{Mijo|Mija}, where's your jacket?", "Cold. Stand by the coffee.", "Ay, cold. Sit."],
+    ["{Mijo|Mija}, it's late. Eat.", "Late, huh? Take something for later.", "Night shift, {mijo|mija}? Take a sandwich.", "So late. Be careful."]],
+  ask: [["You have a girlfriend, {mijo|mija}?", [["\"Not right now.\"", "Ay. My niece is very nice."], ["\"Yes.\"", "Bring her. I want to see."]]],
     ["Your mother knows you do this job?", [["\"She does.\"", "She worries. Call her."], ["\"She's not happy.\"", "Of course not. She's a mother."]]],
     ["You like pastelitos? Guava or meat?", [["\"Guava.\"", "Good. Correct."], ["\"Meat.\"", "Okay. Also correct."]]],
-    ["You sleep enough, mijo?", [["\"No.\"", "Ay. Café isn't sleep."], ["\"Sometimes.\"", "Sometimes. Mm."]]]]
+    ["You sleep enough, {mijo|mija}?", [["\"No.\"", "Ay. Café isn't sleep."], ["\"Sometimes.\"", "Sometimes. Mm."]]]]
 };
 MORE.earl = {
   joke: [["Heh. Good one.", "Ha. Tell that one to the guys in the bay.", "Okay. That's funny.", "(laughs) Alright."],
@@ -362,7 +362,7 @@ MORE.earl = {
     ["Know what that light on your dash means?", [["\"Which one?\"", "Exactly. Come in."], ["\"Yes.\"", "Then fix it."]]]]
 };
 
-MORE.rosa.hi = ["Mijo! Hungry?", "There you are. Sit."];
+MORE.rosa.hi = ["{Mijo|Mija}! Hungry?", "There you are. Sit."];
 MORE.earl.hi = ["Hey. Car okay?", "There he is."];
 
 MORE.reyes = {
@@ -420,10 +420,10 @@ MORE.ruth = {
   joke: [["(cackles) Oh, that's a good one, sweetie.", "Ha! My husband told that one in 1962.", "Oh, you're a card.", "(laughs) Sit down, you comedian."],
     ["Mm. Try harder.", "Sweetie, no.", "That's a porch joke. Old porch.", "I've heard better from the mailman."]],
   deflect: ["Oh, I'm just old, sweetie.", "Hip's acting up. Weather's turning.", "I'm fine. Missing my husband today.", "Nothing a sweater won't fix."],
-  help: ["Sweetie, the scanner said something. What's it mean?", "Let me ask you. I'll know if you're guessing.", "My neighbor says one thing. I say another. You decide.", "Question for you, young man."],
+  help: ["Sweetie, the scanner said something. What's it mean?", "Let me ask you. I'll know if you're guessing.", "My neighbor says one thing. I say another. You decide.", "Question for you, {young man|young lady}."],
   tip: [["Blue car goes by {place} every night at nine-forty. It's in my notebook.", "Somebody's been checking mailboxes near {place}. Not the mailman.", "A man walked his dog past {place} six times. Same dog. Same man. No poop bag.", "Go look at {place}, sweetie. I wrote down the plate."],
     ["Something's off. I can feel it on this porch.", "The skate boys went home early. They never go home early.", "Eighty-one years of feelings. This is a bad one.", "Watch yourself tonight."],
-    ["I don't know you, young man. Come by more.", "Sit with me a few times. Then I'll talk.", "I don't gossip with strangers.", "Not yet, sweetie."]],
+    ["I don't know you, {young man|young lady}. Come by more.", "Sit with me a few times. Then I'll talk.", "I don't gossip with strangers.", "Not yet, sweetie."]],
   bday: [["My birthday's {when}. Eighty-two.", "{when}, sweetie. The boys are planning something. Loudly.", "Eighty-two {when}. Lord.", "Birthday's {when}. Bring me a sweater."],
     ["Eighty-two today, sweetie.", "It's my birthday. The boys made a lopsided cake.", "Birthday today. The scanner sang. Kidding.", "Today's my birthday. A deputy called. Like old times."],
     ["Oh, thank you, sweetie.", "Aren't you sweet.", "Thank you. Come here.", "Well, bless you."],
@@ -440,7 +440,7 @@ MORE.ruth = {
     ["You eat a vegetable this week?", [["\"Yes.\"", "Mm. We'll see."], ["\"No.\"", "Tomatoes. Take some."]]],
     ["You got a sweater in that car?", [["\"No.\"", "I'll knit one."], ["\"Yes.\"", "Wear it."]]]]
 };
-MORE.ruth.hi = ["Sweetie. Sit.", "There you are, young man."];
+MORE.ruth.hi = ["Sweetie. Sit.", "There you are, {young man|young lady}."];
 MORE.dez = {
   joke: [["Ha! Okay okay. That was good.", "Bro! (laughs) Okay.", "That's actually funny. Lowkey.", "Ha. Okay you're cool."],
     ["Bro.", "That's so bad.", "Dad joke alert.", "No. Just no."]],
@@ -741,7 +741,7 @@ MORE.sam = {
     ["Come by for chili first.", "Don't know you yet. Thursday.", "Later, man.", "Chili first. Then secrets."]],
   bday: [["My birthday's {when}. The guys'll hose me down.", "{when}, thirty-three. Hose tradition.", "Birthday's {when}. Chili, obviously.", "{when}'s my birthday. Frank's bringing his terrible stuffing."],
     ["Birthday. Still damp from the hose.", "It's my birthday, man. Thirty-three.", "Birthday today. The captain smiled. Once.", "Today's my birthday. Got a call at six a.m. Kitchen fire. Happy birthday to me."],
-    ["Thanks, man. Seriously.", "Ha! Thanks. You're on the chili list.", "Appreciate it, brother.", "Thanks. That's real."],
+    ["Thanks, man. Seriously.", "Ha! Thanks. You're on the chili list.", "Appreciate it, {brother|sister}.", "Thanks. That's real."],
     ["Chili at the station.", "Frank's coming over.", "Sleep. If the tones let me.", "Bowling with the B shift."]],
   today: [["Truck check. Every piece.", "Morning drills.", "Coffee, then counting hose. Riveting.", "Morning we wash the truck. Again."],
     ["Ladder training. Shoulders hate me.", "Afternoon inspections.", "Afternoon we visit a school.", "Cooking for the crew."],
@@ -750,7 +750,7 @@ MORE.sam = {
   wx: [["Rain! Slow down on Bay Street.", "Wet roads. We'll be busy.", "Rain. Watch the puddles. Downed lines hide in them.", "Soaked? Come in the bay."],
     ["Cold. Space heaters. We'll be busy.", "Cold one. Check your heater.", "Brr. Fireplace season. Pray for us.", "Cold. Chili weather."],
     ["Out late? So are we.", "Night crew! Chili's warm.", "Late, huh. Tones'll go any minute.", "Night shift solidarity."]],
-  hi: ["Hey! Smoke detectors?", "There's my favorite cop.", "Yo. Chili Thursday.", "Hey, brother.", "Look who's here."],
+  hi: ["Hey! Smoke detectors?", "There's my favorite cop.", "Yo. Chili Thursday.", "Hey, {brother|sister}.", "Look who's here."],
   ask: [["Smoke detectors checked?", [["\"Yes.\"", "The only one."], ["\"No.\"", "Tonight."]]],
     ["You ever been on a fire scene?", [["\"Not yet.\"", "Stay back. Let us work."], ["\"Once.\"", "Then you know how fast it moves."]]],
     ["You eat with your squad?", [["\"Sometimes.\"", "Do it more. It's the whole thing."], ["\"Not really.\"", "Start. Trust comes from the table."]]],
@@ -758,25 +758,25 @@ MORE.sam = {
     ["You scared of fire?", [["\"A little.\"", "Good. Keep that."], ["\"No.\"", "You should be."]]]]
 };
 MORE.gus = {
-  joke: [["Heh. My wife told that one. Better.", "(laughs) Okay, son. Sit.", "Ha. Fish didn't laugh. I did.", "That's a pier joke. Good."],
-    ["Hm.", "Fish don't laugh either.", "Son. No.", "I'm old. I've heard it."]],
-  deflect: ["Old heart doing old heart things.", "Fine, son. Missing her today.", "Doctor called. Never mind.", "Just sitting. That's all."],
-  help: ["Fella said a fishing rule. Is he lying?", "Question, son.", "Settle it for an old man.", "Tell me straight."],
-  tip: [["Boys toss something heavy off the pier near {place} at night.", "Somebody's been sleeping under the pier by {place}.", "A boat drops something off {place} at two a.m.", "Look at {place}, son."],
-    ["Birds won't settle.", "Something's wrong on the water.", "Feels off, son.", "Fish left."],
-    ["Sit with me a few times.", "I don't know you yet, son.", "Later.", "Bring a pole first."]],
-  bday: [["Birthday's {when}. Eighty-four.", "{when}, son. Eighty-four.", "Eighty-four, {when}. Lord.", "My birthday's {when}. Kids want a restaurant."],
-    ["Eighty-four today.", "It's my birthday, son.", "Birthday. Brought my pole.", "Birthday. Caught a catfish. Finally."],
-    ["Thank you, son.", "That's good of you, son. Real good.", "Well. Thanks.", "Thank you. Sit."],
+  joke: [["Heh. My wife told that one. Better.", "(laughs) Okay, {son|miss}. Sit.", "Ha. Fish didn't laugh. I did.", "That's a pier joke. Good."],
+    ["Hm.", "Fish don't laugh either.", "{Son|Miss}. No.", "I'm old. I've heard it."]],
+  deflect: ["Old heart doing old heart things.", "Fine, {son|miss}. Missing her today.", "Doctor called. Never mind.", "Just sitting. That's all."],
+  help: ["Fella said a fishing rule. Is he lying?", "Question, {son|miss}.", "Settle it for an old man.", "Tell me straight."],
+  tip: [["Boys toss something heavy off the pier near {place} at night.", "Somebody's been sleeping under the pier by {place}.", "A boat drops something off {place} at two a.m.", "Look at {place}, {son|miss}."],
+    ["Birds won't settle.", "Something's wrong on the water.", "Feels off, {son|miss}.", "Fish left."],
+    ["Sit with me a few times.", "I don't know you yet, {son|miss}.", "Later.", "Bring a pole first."]],
+  bday: [["Birthday's {when}. Eighty-four.", "{when}, {son|miss}. Eighty-four.", "Eighty-four, {when}. Lord.", "My birthday's {when}. Kids want a restaurant."],
+    ["Eighty-four today.", "It's my birthday, {son|miss}.", "Birthday. Brought my pole.", "Birthday. Caught a catfish. Finally."],
+    ["Thank you, {son|miss}.", "That's good of you, {son|miss}. Real good.", "Well. Thanks.", "Thank you. Sit."],
     ["Fish. Then the kids.", "Restaurant. Ugh.", "Read to the river.", "Sit right here."]],
   today: [["Best fishing.", "Morning, bait.", "Sunrise.", "Coffee on the pier."],
     ["Reading to the river.", "Afternoon nap. On the bench.", "Mysteries.", "Talking to pelicans."],
     ["Sunset.", "Going home soon.", "Evening, last cast.", "Night. Home."]],
   story: ["My wife caught a bigger fish than me on our honeymoon. Never let me forget it. Fifty-one years.", "A pelican stole my sandwich in 1977. Same pelican, I swear, still comes around.", "My son proposed on this pier. Dropped the ring through the slats. Like his father. Like his grandfather."],
-  wx: [["Rain. Fish like it.", "Wet. Sit under the roof.", "Rain, son. Good fishing.", "Rain. I'm staying."],
-    ["Cold, son. Sit close.", "Brr. Old bones.", "Cold. Fish are slow.", "Cold one. Thermos?"],
-    ["Late, son. Going home.", "Sun's down.", "Night. Pier's quiet.", "Late. Careful walking."]],
-  hi: ["Son. Sit.", "Nothing's biting.", "There you are, son.", "Water's flat.", "Hey, son."],
+  wx: [["Rain. Fish like it.", "Wet. Sit under the roof.", "Rain, {son|miss}. Good fishing.", "Rain. I'm staying."],
+    ["Cold, {son|miss}. Sit close.", "Brr. Old bones.", "Cold. Fish are slow.", "Cold one. Thermos?"],
+    ["Late, {son|miss}. Going home.", "Sun's down.", "Night. Pier's quiet.", "Late. Careful walking."]],
+  hi: ["{Son|Miss}. Sit.", "Nothing's biting.", "There you are, {son|miss}.", "Water's flat.", "Hey, {son|miss}."],
   ask: [["You fish?", [["\"No.\"", "Learn. Bring a pole."], ["\"Some.\"", "Good."]]],
     ["You got somebody to sit with?", [["\"Hope so.\"", "Show up for them."], ["\"Not yet.\"", "You will."]]],
     ["You read?", [["\"Some.\"", "Read to somebody. Different thing."], ["\"No.\"", "Start with a mystery."]]],
@@ -1076,31 +1076,31 @@ MORE.shonda = {
     ["What part of you keeps working when you're tired?", [["\"The job part.\"", "Yeah. Me too."], ["\"Don't know.\"", "You'll find out."]]]]
 };
 MORE.lupe = {
-  joke: [["(laughs) Ay, extra rice for that one.", "Ha! Grandmother would've laughed.", "Okay, mijo, that's good.", "(laughs) Drivers would steal that."],
-    ["Ay. Same joke since '74.", "Mm. Eat instead.", "Mijo. No.", "That's a stale tortilla joke."]],
-  deflect: ["Kitchen's quiet. I'm fine.", "Tired, mijo.", "Thinking about who runs this after me.", "Fine. Big pot's heavy today."],
-  help: ["Drivers are arguing at the counter. Settle it, mijo.", "Question.", "One of the drivers asked. Help me.", "You'd know, mijo."],
-  tip: [["Somebody's offering cash for loads by {place}. No paperwork.", "Drivers say a car follows them from {place}.", "A man sells stolen tools out of a trunk near {place}.", "Look at {place}, mijo. Everybody tells Lupe."],
-    ["Drivers are quiet. Never quiet.", "Something's off. The flan didn't set. Bad sign.", "Kitchen feels wrong today.", "Bad day, mijo."],
-    ["Eat here three times first.", "I don't know you yet, mijo.", "Later. Eat.", "Come for lunch first."]],
-  bday: [["Birthday's {when}. Gas station flowers from the drivers.", "{when}, mijo.", "Sixty-five {when}.", "My birthday's {when}. My own flan."],
-    ["Birthday. Gas station flowers.", "Sixty-five today.", "It's my birthday, mijo. Drivers sang.", "Birthday. I scratched another line on the big pot."],
-    ["Gracias, mijo. Sit.", "Ay, gracias. Take a tamale.", "You're sweet. Eat.", "Thank you, mijo."],
+  joke: [["(laughs) Ay, extra rice for that one.", "Ha! Grandmother would've laughed.", "Okay, {mijo|mija}, that's good.", "(laughs) Drivers would steal that."],
+    ["Ay. Same joke since '74.", "Mm. Eat instead.", "{Mijo|Mija}. No.", "That's a stale tortilla joke."]],
+  deflect: ["Kitchen's quiet. I'm fine.", "Tired, {mijo|mija}.", "Thinking about who runs this after me.", "Fine. Big pot's heavy today."],
+  help: ["Drivers are arguing at the counter. Settle it, {mijo|mija}.", "Question.", "One of the drivers asked. Help me.", "You'd know, {mijo|mija}."],
+  tip: [["Somebody's offering cash for loads by {place}. No paperwork.", "Drivers say a car follows them from {place}.", "A man sells stolen tools out of a trunk near {place}.", "Look at {place}, {mijo|mija}. Everybody tells Lupe."],
+    ["Drivers are quiet. Never quiet.", "Something's off. The flan didn't set. Bad sign.", "Kitchen feels wrong today.", "Bad day, {mijo|mija}."],
+    ["Eat here three times first.", "I don't know you yet, {mijo|mija}.", "Later. Eat.", "Come for lunch first."]],
+  bday: [["Birthday's {when}. Gas station flowers from the drivers.", "{when}, {mijo|mija}.", "Sixty-five {when}.", "My birthday's {when}. My own flan."],
+    ["Birthday. Gas station flowers.", "Sixty-five today.", "It's my birthday, {mijo|mija}. Drivers sang.", "Birthday. I scratched another line on the big pot."],
+    ["Gracias, {mijo|mija}. Sit.", "Ay, gracias. Take a tamale.", "You're sweet. Eat.", "Thank you, {mijo|mija}."],
     ["Close at two. Flan in grandmother's chair.", "Church, then the kitchen.", "Cook for the drivers.", "Sleep."]],
   today: [["Burritos by five-thirty.", "Morning, the drivers.", "Tortillas at four.", "Coffee and the grill."],
     ["Lunch crowd.", "Same orders since '74.", "Afternoon, the big pot.", "Rice. Always rice."],
     ["Scrub the pots.", "Evening, quiet kitchen.", "Close up.", "Night, I sit."]],
   story: ["A driver once ate here every day for thirty years. When he retired, he asked for the recipe. I gave him the wrong one. He knew. He laughed.", "My grandmother hid money in the flour sack. I found it in 1990. Forty dollars. I left it.", "A health inspector came once and ordered seconds."],
-  wx: [["Come in, mijo!", "Rain. Soup's on.", "Wet. Sit.", "Rain! Inside."],
-    ["Cold, mijo. Soup.", "Brr. Sit by the stove.", "Cold one. Coffee.", "Cold. Eat."],
-    ["Late. Kitchen's closed. For you, open.", "Night, mijo.", "Late. Eat.", "Out late?"]],
+  wx: [["Come in, {mijo|mija}!", "Rain. Soup's on.", "Wet. Sit.", "Rain! Inside."],
+    ["Cold, {mijo|mija}. Soup.", "Brr. Sit by the stove.", "Cold one. Coffee.", "Cold. Eat."],
+    ["Late. Kitchen's closed. For you, open.", "Night, {mijo|mija}.", "Late. Eat.", "Out late?"]],
   ask: [["Breakfast?", [["\"Coffee.\"", "Doesn't count."], ["\"Sometimes.\"", "Every day."]]],
     ["Who cooks for you?", [["\"Nobody.\"", "Lupe does."], ["\"My mom.\"", "Good."]]],
     ["You cook?", [["\"No.\"", "Learn rice."], ["\"A little.\"", "Good."]]],
     ["Number four?", [["\"Sure.\"", "Extra rice."], ["\"What's that?\"", "Ay. Sit."]]],
     ["Who'd you leave your kitchen to?", [["\"Don't have one.\"", "Get one. Fill it."], ["\"My kids, maybe.\"", "Good."]]]]
 };
-MORE.lupe.hi = ["Mijo! Corner table.", "Ay, look who came to eat."];
+MORE.lupe.hi = ["{Mijo|Mija}! Corner table.", "Ay, look who came to eat."];
 
 MORE.tess = {
   joke: [["Ha! The yard crew'll pretend to get that.", "(laughs) Okay, that coupled.", "Ha! That's a caboose of a joke. Good.", "Okay, that's funny. Signal's green."],
@@ -1129,7 +1129,7 @@ MORE.tess = {
     ["Pray for strangers?", [["\"Sometimes.\"", "Grandma did. For every car."], ["\"No.\"", "That's okay."]]]]
 };
 MORE.hector = {
-  joke: [["(laughs) That's a good bead.", "Ha! Telling the garage kids.", "Okay, that's welded tight.", "(laughs) Good one, mijo."],
+  joke: [["(laughs) That's a good bead.", "Ha! Telling the garage kids.", "Okay, that's welded tight.", "(laughs) Good one, {mijo|mija}."],
     ["Cold weld. Holes in it.", "Needs more heat.", "Grind it out. Try again.", "Mm. Porous."]],
   deflect: ["Thinking about my son.", "Fine. Hands shake today.", "Garage was empty Saturday.", "Long week."],
   help: ["A student asked. Straight answer, please.", "Question.", "Settle it for the garage.", "You'd know."],
@@ -1138,7 +1138,7 @@ MORE.hector = {
     ["Saturday, come strike an arc first.", "Don't know your hands yet.", "Later.", "Mask on, then we talk."]],
   bday: [["Birthday's {when}. Seventy.", "{when}, my granddaughter welds me something.", "Seventy {when}.", "My birthday's {when}. Lunch with the welders. Old ones."],
     ["Seventy today.", "Birthday. Crooked steel heart.", "It's my birthday. A student brought his first weld. Ugly. Beautiful.", "Birthday. Drove past the flagpole twice."],
-    ["Thank you. My son used to say it like that.", "That's good of you, mijo.", "Thanks.", "Appreciate you, mijo."],
+    ["Thank you. My son used to say it like that.", "That's good of you, {mijo|mija}.", "Thanks.", "Appreciate you, {mijo|mija}."],
     ["Teach Saturday.", "Lunch at the Lunch Pail.", "Granddaughter's visit.", "Drive past the flagpole."]],
   today: [["Sweeping the garage.", "Morning, coffee and sparks.", "Fixing the welder.", "Morning, I sharpen tools."],
     ["Shipyard museum.", "Afternoon, lies about the old days.", "Volunteer.", "Afternoon, a nap."],
@@ -1526,28 +1526,28 @@ MORE.ada = {
     ["Ever been in an archive?", [["\"No.\"", "Smells like time."], ["\"Yes.\"", "Good."]]]]
 };
 MORE.booker = {
-  joke: [["(chuckles) Good one, son.", "Ha. The guys on this wall would laugh.", "Okay, son. Stand easy.", "(chuckles) That's a barracks joke."],
-    ["As you were.", "Hm. Try again.", "Negative, son.", "That's a dud."]],
-  deflect: ["Polished a name I knew.", "Fine, son. Knees.", "Sundays are hard.", "Just remembering."],
-  help: ["Veteran asked about the law. No wrong answers to soldiers.", "Question for you, son. Straight from the wall.", "Settle it.", "Give it to me straight, son. Like the Army would."],
-  tip: [["Somebody's sleeping behind the memorial by {place}. Vet, I think.", "Flags stolen from graves near {place}.", "Kids spray-painted near {place}. Not the wall. Yet.", "Go see about {place}, son. Respectfully."],
+  joke: [["(chuckles) Good one, {son|miss}.", "Ha. The guys on this wall would laugh.", "Okay, {son|miss}. Stand easy.", "(chuckles) That's a barracks joke."],
+    ["As you were.", "Hm. Try again.", "Negative, {son|miss}.", "That's a dud."]],
+  deflect: ["Polished a name I knew.", "Fine, {son|miss}. Knees.", "Sundays are hard.", "Just remembering."],
+  help: ["Veteran asked about the law. No wrong answers to soldiers.", "Question for you, {son|miss}. Straight from the wall.", "Settle it.", "Give it to me straight, {son|miss}. Like the Army would."],
+  tip: [["Somebody's sleeping behind the memorial by {place}. Vet, I think.", "Flags stolen from graves near {place}.", "Kids spray-painted near {place}. Not the wall. Yet.", "Go see about {place}, {son|miss}. Respectfully."],
     ["Flowers on a name with no family.", "Something's off at the wall.", "Memorial feels wrong.", "Watch."],
-    ["Come by on a Sunday.", "Don't know you yet, son.", "Later.", "Not yet."]],
-  bday: [["Birthday's {when}. Seventy-nine.", "{when}, son.", "Seventy-nine {when}.", "My birthday's {when}. Polishing."],
+    ["Come by on a Sunday.", "Don't know you yet, {son|miss}.", "Later.", "Not yet."]],
+  bday: [["Birthday's {when}. Seventy-nine.", "{when}, {son|miss}.", "Seventy-nine {when}.", "My birthday's {when}. Polishing."],
     ["Birthday. Polishing.", "Seventy-nine today.", "It's my birthday. A kid saluted me. Gift.", "Birthday. Wall's clean."],
-    ["Thank you, son. At ease.", "Appreciated, son.", "Thanks. Stand easy.", "Kind of you, son."],
+    ["Thank you, {son|miss}. At ease.", "Appreciated, {son|miss}.", "Thanks. Stand easy.", "Kind of you, {son|miss}."],
     ["Polish, then lunch.", "Old men complaining.", "Flag at sunset.", "Quiet."]],
   today: [["Polish.", "Four hundred twelve.", "Morning, the wall.", "Coffee, rag."],
     ["Telling people who they were.", "Afternoon, visitors.", "Afternoon, flowers.", "Sit with the names."],
     ["Flag down.", "Salute.", "Night watch.", "Home."]],
   story: ["A widow brought me her husband's dog tags. Asked me to polish his name. Then she polished it herself.", "A boy asked if I was scared in the war. I said every day. He looked relieved.", "I found a name spelled wrong on the wall. Took me two years to fix it."],
-  wx: [["Rain. Names stay polished.", "Wet, son.", "Rain.", "Rain on the wall."],
-    ["Cold, son.", "Brr.", "Cold.", "Cold wall."],
-    ["Late. Flag's down.", "Night, son.", "Late.", "Night watch."]],
-  hi: ["Son.", "Stand easy."],
-  ask: [["Served?", [["\"No, sir.\"", "This is service too."], ["\"I did.\"", "Welcome home, son. I mean that."]]],
+  wx: [["Rain. Names stay polished.", "Wet, {son|miss}.", "Rain.", "Rain on the wall."],
+    ["Cold, {son|miss}.", "Brr.", "Cold.", "Cold wall."],
+    ["Late. Flag's down.", "Night, {son|miss}.", "Late.", "Night watch."]],
+  hi: ["{Son|Miss}.", "Stand easy."],
+  ask: [["Served?", [["\"No, sir.\"", "This is service too."], ["\"I did.\"", "Welcome home, {son|miss}. I mean that."]]],
     ["Know anybody on a wall?", [["\"No.\"", "Good."], ["\"Yes.\"", "Visit them."]]],
     ["Polish your boots?", [["\"Sometimes.\"", "Every day."], ["\"Every day.\"", "Good."]]],
-    ["Salute the flag?", [["\"Always.\"", "Good."], ["\"Sometimes.\"", "Always, son."]]],
+    ["Salute the flag?", [["\"Always.\"", "Good."], ["\"Sometimes.\"", "Always, {son|miss}."]]],
     ["Who'd remember you?", [["\"My family.\"", "Good."], ["\"Don't know.\"", "Make sure somebody does."]]]]
 };

@@ -1,6 +1,6 @@
 # friends3.js
 
-662 lines · 9868 words
+662 lines · 9869 words
 
 
 ---
@@ -64,7 +64,7 @@
 - ▸ *you can say:* "I can help you find them. They're grown now."
 **LEON:** I know every name. I just don't know where any of them went.
 **LEON:** I wrote the name on the back of every one. Every one. Even the ones that were just a scribble.
-> He hands you a drawing: a stick-figure police officer with arms down to the ground. On the back: "Danny R., grade 2, 2011."
+> He hands you a drawing: a stick-figure police officer with arms down to the ground. On the back: "Elliot R., grade 2, 2011."
 - ▸ *you can say:* "Want to go through the old class lists together?"
 **LEON:** The office lets me in at night. I have the keys to everything. That stays here.
 - ▸ *you can say:* "Put a note up at Founders Plaza. Everybody walks through."
@@ -79,7 +79,7 @@
 > Saturday. The school gym is wall-to-wall crayon. Grown men in work boots are finding their own names and going quiet.
 > A woman in scrubs stops at a drawing of a sun with a face. She reads the back and starts crying.
 **LEON:** Keisha. Grade one. Good morning, Keisha.
-**LEON:** Danny came. Danny R., the long arms. He's a firefighter now. He said he drew a cop because one walked him home once.
+**LEON:** Elliot came. Elliot R., the long arms. He's a firefighter now. He said he drew a cop because one walked him home once.
 **LEON:** I kept one back for you. One of the kids drew it last week.
 > It's a stick figure in a dark blue uniform with very long arms, standing next to a man with a mop. The back says: "Officer and Mr. Leon. They know my name."
 **CARMEN:** Come, taste. Something is missing. I make this every day and today something is missing.
@@ -130,26 +130,26 @@
 **PRIYA:** Then he said he was proud of me. First time. Seventy years old and he finally said it.
 > She hands you a little card from the truck. It's laminated. It says: LEVEL FIVE. EARNED.
 **PRIYA:** You're the only one who has one. Don't order a five as a dare. Please.
-**HOLLIS:** See the kid in the red hoodie? Darnell. Sixteen. Best natural player I've seen in twenty years.
+**HOLLIS:** See the kid in the red hoodie? Dorian. Sixteen. Best natural player I've seen in twenty years.
 **HOLLIS:** He's been hustling games for money. And the boys he walks home with aren't chess players.
 - ▸ *you can say:* "Hollis, what do you want to do about it?"
 **HOLLIS:** I want him to think before he moves. Took me nine years to learn that. I'd like him to learn it cheaper.
-- ▸ *you can say:* "Want me to talk to Darnell?"
+- ▸ *you can say:* "Want me to talk to Dorian?"
 **HOLLIS:** In uniform? He'll walk away. Sit down and lose to him first. Then talk.
-> You sit across from Darnell. He beats you in eleven moves and doesn't look up.
+> You sit across from Dorian. He beats you in eleven moves and doesn't look up.
 > "You going to arrest me for playing chess?" he says.
 - ▸ *you can say:* "No. I just wanted a game."
 > He resets the board. "Again, then. You're bad. You're not boring, though."
 - ▸ *you can say:* "I'd rather see you in a tournament than a cell."
 > He laughs, but he doesn't walk away. "A tournament. Okay, officer."
-**HOLLIS:** (on your work cell) Darnell's friends are talking about a car at the transit garage tonight.
+**HOLLIS:** (on your work cell) Dorian's friends are talking about a car at the transit garage tonight.
 **HOLLIS:** He's with them. He doesn't want to be. I can see it on him.
 - ▸ *you can say:* Drive by the garage and be seen, calm and visible
-> You park under the light with your window down and say good evening. The group drifts apart. Darnell walks to the plaza instead.
+> You park under the light with your window down and say good evening. The group drifts apart. Dorian walks to the plaza instead.
 - ▸ *you can say:* Call it in as suspicious and wait for backup
-> You call it in. By the time units arrive the group has scattered. Nothing happened. Darnell isn't at the plaza the next day.
-> Darnell sits across from Hollis. A real game, slow. Forty minutes. Nobody else at the plaza is talking.
-> It ends in a draw. Hollis offers his hand. Darnell takes it.
+> You call it in. By the time units arrive the group has scattered. Nothing happened. Dorian isn't at the plaza the next day.
+> Dorian sits across from Hollis. A real game, slow. Forty minutes. Nobody else at the plaza is talking.
+> It ends in a draw. Hollis offers his hand. Dorian takes it.
 **HOLLIS:** You thought before every move. Every one. You know what that cost me to learn?
 **HOLLIS:** He signed up for the state scholastic tournament. In Orlando.
 **HOLLIS:** He says if he wins he's buying me a new board. This one's held together with tape.
@@ -199,7 +199,7 @@
 **BEA:** I'm teaching it. The whole recipe, my mother's way. Next year I sit on a stool and supervise.
 **BEA:** Marisa is going to do the December batch with me every year. She says she'll do it when I'm gone, too.
 **BEA:** Daniel is coming back next year. He made a spreadsheet of my mother's recipe. I let him keep it.
-> She hands you a warm donut with too many sprinkles. "For your kids," she says, and winks.
+> She hands you a warm donut with too many sprinkles. "For the night shift," she says, and winks.
 **BEA:** Now there's two of us who know it. My mother would have made two.
 **LEWIS:** You see the yellow house on Birch Lane? Three days of newspapers on the porch. Curtains haven't moved.
 **LEWIS:** I know the order. Mail, then curtains. I don't like this one.
@@ -332,7 +332,7 @@
 **PEARL:** Bricks don't argue. I like that.
 > Dawn, the lowest tide of the year. Eli paddles. Pearl sits in the front in an orange life jacket, giving directions.
 > Dawn, the lowest tide of the year. You walk Pearl to the end of the Riverwalk with a copy of the 1949 survey.
-> A chimney of old red brick stands out of the mud, right where she said. Carved low on one brick: P.L. 1938.
+> A chimney of old red brick stands out of the mud, right where she said. Carved low on one brick: P.J. 1943.
 **PEARL:** I did that with my daddy's screwdriver. I was eight. I got a whipping for it. Worth it.
 **PEARL:** The Gazette did a story. "Riverside Woman Was Right." That's the headline. I'm framing it.
 **PEARL:** The city is putting a little plaque on the Riverwalk.
@@ -346,19 +346,19 @@
 **NASH:** Open the gates. Teach them right. Then they don't have to climb. ...The front office is going to hate this.
 - ▸ *you can say:* "Let me talk to the kids about the fence first."
 **NASH:** Talk to them. Then I'll talk to the front office. One thing at a time.
-**NASH:** There's one kid, Luis. Eleven. Swings like he's mad at the ball. Plays in sneakers with holes. No glove. Uses his hat.
+**NASH:** There's one kid, Hugo. Eleven. Swings like he's mad at the ball. Plays in sneakers with holes. No glove. Uses his hat.
 - ▸ *you can say:* "Give him your old glove."
 **NASH:** My glove from Double-A. I haven't touched it in twenty years. ...Yeah. It should be on a hand.
 - ▸ *you can say:* "The stadium has a closet full of gear. Ask."
 **NASH:** The team has a whole closet of stuff. I'll just "borrow" it. For the kids.
-**NASH:** Luis tried out for the travel team. He didn't make it. He threw his helmet. Now he says he's done with baseball.
+**NASH:** Hugo tried out for the travel team. He didn't make it. He threw his helmet. Now he says he's done with baseball.
 - ▸ *you can say:* "Tell him what your dad told you."
 **NASH:** "You were good. That's not nothing." ...Yeah. I can say that. I've been practicing on this field for ten years.
-- ▸ *you can say:* "Make Luis a coach for the little ones."
+- ▸ *you can say:* "Make Hugo a coach for the little ones."
 **NASH:** Make him a coach. He has to be good in front of the eight-year-olds. That'll fix his attitude.
-> The Saturday clinic game. Luis at the plate. Two strikes. He waits on a slow one, doesn't try to kill it, and puts it over the left field fence.
+> The Saturday clinic game. Hugo at the plate. Two strikes. He waits on a slow one, doesn't try to kill it, and puts it over the left field fence.
 > Nash, by the dugout, doesn't cheer. He just nods, slow, like his father would have.
-**NASH:** Luis made the travel team this spring. Starting catcher.
+**NASH:** Hugo made the travel team this spring. Starting catcher.
 > Nash hands you a baseball. The seams are worn soft. Written on it in pen: THAT'S NOT NOTHING.
 **NASH:** Last ball I hit in pro ball. A single. Nobody remembers it. I do. Now you do.
 **CORA:** The Riverwalk Festival is in two weeks. Twenty thousand people. Every year at least one little one gets lost.
@@ -445,17 +445,17 @@
 > A note at HQ in block capitals, with a small brass switch key on a ring.
 > "THE LAST KEY TO THE NORTH SPUR TOWER. GRANDMA WOULD WANT A COP TO HAVE IT. SHE SAID YOU PEOPLE ARE ALWAYS STANDING NEAR THE TRACKS. — TESS"
 **TESS:** One of the boys from the north end starts as a trainee next month. I'm going to teach him to count.
-**HECTOR:** Got a new kid in the garage. Marcus. Seventeen. His probation officer sent him. He hasn't said ten words.
+**HECTOR:** Got a new kid in the garage. Rafael. Seventeen. His probation officer sent him. He hasn't said ten words.
 **HECTOR:** He holds a torch like he's afraid of it. That's actually the right way to start.
 - ▸ *you can say:* "I could stop by during a lesson."
 **HECTOR:** A cop in the garage. He'll think it's a setup. ...Come anyway. Wear regular clothes.
-- ▸ *you can say:* "What's Marcus good at?"
+- ▸ *you can say:* "What's Rafael good at?"
 **HECTOR:** Patience. Kid can hold a bead steady for a full minute. You can't teach that. Somebody taught him how to wait. Probably the hard way.
-**HECTOR:** Marcus missed two days. His probation officer called. If he misses one more, he's violated.
+**HECTOR:** Rafael missed two days. His probation officer called. If he misses one more, he's violated.
 - ▸ *you can say:* Go find out why with Hector, before you assume the worst
-> His little sister was sick and nobody else could watch her. Hector brings soup. You help Marcus call his probation officer to explain. It counts as an excused absence.
+> His little sister was sick and nobody else could watch her. Hector brings soup. You help Rafael call his probation officer to explain. It counts as an excused absence.
 - ▸ *you can say:* "The probation rules are the rules, Hector."
-> Hector is quiet a long time. "Rules are the rules. The kid is still the kid." He goes to Marcus's house alone.
+> Hector is quiet a long time. "Rules are the rules. The kid is still the kid." He goes to Rafael's house alone.
 **HECTOR:** I got a letter. Return address is Tampa. It's from my son.
 **HECTOR:** He's working. Roofing. He has a little boy. He wants to know if I want to meet him.
 - ▸ *you can say:* "Yes. And I'll drive."
@@ -465,8 +465,8 @@
 > A diner off the interstate in Tampa. Hector's son looks exactly like him, thirty years younger. A little boy hides behind his leg.
 > Hector takes the bus to Tampa alone. He calls you from a diner off the interstate. You can hear a little boy laughing in the background.
 > Nobody knows what to say. So Hector talks about welding. His son says he still remembers how to hold a torch.
-**HECTOR:** Marcus finished his probation. He passed his welding certification. First try.
-**HECTOR:** Marcus's first paid job is building the railing at the new bus stop on Coastline.
+**HECTOR:** Rafael finished his probation. He passed his welding certification. First try.
+**HECTOR:** Rafael's first paid job is building the railing at the new bus stop on Coastline.
 **HECTOR:** I'm going to take the long way past that one too.
 > Hector hands you a small steel star, cut and polished by hand. Stamped on the back: TEACH THEM LIKE THEY'RE YOURS.
 **IVY:** Somebody's been spraying pesticide on the sod farm next door. Wrong kind, wrong time. I lost two hives this week. Forty thousand bees each.
@@ -538,16 +538,16 @@
 **LOU:** The state? I've complained to the state before. ...They'll listen to a cop. Here. I made copies of everything. I always make copies.
 - ▸ *you can say:* "That truck doesn't go back on the road."
 **LOU:** He's not the problem. He's just the guy who has to drive it. The problem is whoever signed that paper.
-**LOU:** The driver from Gulf Haul. His name's Danny. He came back. He said they'll fire him if he talks.
+**LOU:** The driver from Gulf Haul. His name's Cyrus. He came back. He said they'll fire him if he talks.
 **LOU:** He's twenty. That's how old I was. When my brother...
-- ▸ *you can say:* "Danny, there are laws that protect you for this."
-> You go over the protections with him. Danny reads every word twice. Then he picks up a pen.
+- ▸ *you can say:* "Cyrus, there are laws that protect you for this."
+> You go over the protections with him. Cyrus reads every word twice. Then he picks up a pen.
 - ▸ *you can say:* "Lou. Tell him about your brother."
-> Lou talks for ten minutes. Danny doesn't say anything. At the end, he nods once.
+> Lou talks for ten minutes. Cyrus doesn't say anything. At the end, he nods once.
 > The state inspectors do a surprise check of Gulf Haul's yard. Twenty-two trucks. Fourteen are pulled off the road.
 **LOU:** Fourteen. That's fourteen guys who aren't going to have a blowout on I-4 this month.
 **LOU:** Somebody's going to lose their license over those papers. Good.
-**LOU:** Danny got a job here. With me. He's good with brakes. Better than I was at his age.
+**LOU:** Cyrus got a job here. With me. He's good with brakes. Better than I was at his age.
 **LOU:** He signs his own name on every truck now. I didn't even teach him that. He just started doing it.
 > A coffee can at HQ with your name on the lid. Inside, a single shiny lug nut and a note.
 > "The last bolt in the bad jar. The jar's full. I'm starting a new one. — Lou. P.S. My brother's name was Ray. Thought you should know it."

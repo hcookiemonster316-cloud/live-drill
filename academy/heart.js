@@ -43,7 +43,7 @@ export const HEART = {
     'You fold your clothes really neat. My wife used to say you can trust people who fold neat.',
     'The big dryer at the end, I named her Min-ji, after my wife. Twelve years and she\'s never broken down once. My son says that\'s just a coincidence.',
     'I sold my wife\'s piano to buy this place. She used to play every night. Now when I close up, I sit next to Min-ji until the last load finishes. I don\'t know. It\'s just nice to sit with her a while.'],
-  ruth: ['Slow down, young man, you\'re walking past my porch. I\'ve been watching this street since before you were born.',
+  ruth: ['Slow down, {young man|young lady}, you\'re walking past my porch. I\'ve been watching this street since before you were born.',
     'You went back in service without telling dispatch the other night. I heard it. I\'ve got a scanner and nothing but time.',
     'I worked the sheriff\'s switchboard at night for twenty-eight years. I talked a lot of deputies home through things they never told their wives about. The good ones still call me on my birthday.',
     'One night in 1974 a deputy keyed up his radio and didn\'t say anything. He was just breathing. So I kept talking to him. The weather, baseball, my tomatoes, anything. Forty minutes. Then he said, "Thank you, Ruthie," and got back in his car. I never told anybody that. I\'m telling you because one of these days you\'ll be on one end of that or the other.'],

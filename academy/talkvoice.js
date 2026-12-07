@@ -144,12 +144,12 @@ A.hollis = {
 
 // ---------- Eastside ----------
 A.rosa = {
-  joke: ["¡Ay! (laughs) You're lucky you're cute, mijo.", "Mm. Mijo. No. Take a pastelito instead."],
+  joke: ["¡Ay! (laughs) You're lucky you're cute, {mijo|mija}.", "Mm. {Mijo|Mija}. No. Take a pastelito instead."],
   deflect: "Ay, I'm fine, I'm fine. Take a pastelito.",
-  help: "Mijo, a question. My nephew says one thing, my sister says another, and they're both loud. Who's right?",
-  tip: ["Mijo, listen. A man keeps buying one soda, every hour, and walks back toward {place}. One soda. Every hour. Who does that?", "Something's not right today. My cat won't come out from under the counter. She knows things.", "Ay, I don't know you yet, mijo. Buy something first. Then we talk."],
-  bday: ["My birthday's {when}, mijo. Everybody on the block brings me something. I pretend I'm surprised.", "Today's my birthday, mijo. Mrs. Paredes already brought a flan. It's ten in the morning.", "¡Ay! Gracias, mijo. Come here. Take two pastelitos. It's my birthday, I make the rules.", "The whole block comes to the store tonight. I close early. One night a year."],
-  ask: [["You call your mother this week?", [["\"Yeah.\"", "Good boy. She worries. All mothers worry. It's our job."], ["\"Not yet.\"", "Mijo! Call her today. Tell her Rosa said."]]]],
+  help: "{Mijo|Mija}, a question. My nephew says one thing, my sister says another, and they're both loud. Who's right?",
+  tip: ["{Mijo|Mija}, listen. A man keeps buying one soda, every hour, and walks back toward {place}. One soda. Every hour. Who does that?", "Something's not right today. My cat won't come out from under the counter. She knows things.", "Ay, I don't know you yet, {mijo|mija}. Buy something first. Then we talk."],
+  bday: ["My birthday's {when}, {mijo|mija}. Everybody on the block brings me something. I pretend I'm surprised.", "Today's my birthday, {mijo|mija}. Mrs. Paredes already brought a flan. It's ten in the morning.", "¡Ay! Gracias, {mijo|mija}. Come here. Take two pastelitos. It's my birthday, I make the rules.", "The whole block comes to the store tonight. I close early. One night a year."],
+  ask: [["You call your mother this week?", [["\"Yeah.\"", "Good boy. She worries. All mothers worry. It's our job."], ["\"Not yet.\"", "{Mijo|Mija}! Call her today. Tell her Rosa said."]]]],
   today: ["Morning is the coffee crowd. Café con leche, forty of them, before seven.", "Afternoon the school kids come. Chips and gossip. I hear everything.", "Night I count the register and the cat sits on the money. Every night."],
   story: ["My father had a bodega in Hialeah. He said, Rosa, the store is the living room of the block. I never forgot that.", "A man robbed me in 2004. Gun and everything. Two weeks later his mother brought him back to apologize. He stocks my shelves now. Don't tell the insurance."]
 };
@@ -187,7 +187,7 @@ A.ruth = {
   joke: ["(cackles) Oh, sweetie. My husband used to say that. Every single day.", "Mm. You need better material, sweetie."],
   deflect: "Oh, I'm just old, sweetie. Old is a full-time job.",
   help: "Let me ask you something, since you're standing there. The scanner said something and I want to know what it meant.",
-  tip: ["A blue car goes by {place} every night at nine-forty. I have it in my notebook. I have everything in my notebook.", "Something's off on the street. I can't see it from here but I can feel it. Eighty-one years of feeling.", "I don't know you, young man. You come by more often and I'll tell you all kinds of things."],
+  tip: ["A blue car goes by {place} every night at nine-forty. I have it in my notebook. I have everything in my notebook.", "Something's off on the street. I can't see it from here but I can feel it. Eighty-one years of feeling.", "I don't know you, {young man|young lady}. You come by more often and I'll tell you all kinds of things."],
   bday: ["My birthday's {when}. Eighty-two. The skateboard boys are planning something. I hear them. They're loud planners.", "The boys made me a cake. It's my birthday. It's lopsided and I love it.", "Oh, thank you, sweetie. Come here. Let me look at you.", "The boys are bringing cake. I'm bringing the forks. That's the deal."],
   ask: [["You have a scanner at home?", [["\"No.\"", "Get one. Best company there is. Never boring."], ["\"I listen at work.\"", "Ha. Well, of course you do. Silly question."]]]],
   today: ["Mornings I water the tomatoes and listen to the scanner.", "Afternoon I sit right here and keep an eye on things.", "Night the boys skate. I count them. Every one of them gets home."],
@@ -317,10 +317,10 @@ A.sam = {
 };
 A.gus = {
   joke: ["Heh. My wife used to say that. Every time it did anything.", "Hm. Fish didn't laugh either."],
-  deflect: "I'm alright, son. Just an old heart doing what old hearts do.",
-  help: "Let me ask you something, son. Fella on the pier said a thing about fishing rules and I want to know if he's lying.",
-  tip: ["Some boys been tossing something off the end of the pier near {place} at night. Heavy. Splash like a bag, not a line.", "Something's off on the water. Birds won't settle.", "Don't know you yet, son. Sit with me a few times."],
-  bday: ["Birthday's {when}. Eighty-four. My kids are coming. They'll want me to go to a restaurant. I'll want to fish.", "Eighty-four today. My kids want a restaurant. I brought my pole.", "Thank you, son. That's good of you.", "Fish. Then whatever the kids decide. They always decide."],
+  deflect: "I'm alright, {son|miss}. Just an old heart doing what old hearts do.",
+  help: "Let me ask you something, {son|miss}. Fella on the pier said a thing about fishing rules and I want to know if he's lying.",
+  tip: ["Some boys been tossing something off the end of the pier near {place} at night. Heavy. Splash like a bag, not a line.", "Something's off on the water. Birds won't settle.", "Don't know you yet, {son|miss}. Sit with me a few times."],
+  bday: ["Birthday's {when}. Eighty-four. My kids are coming. They'll want me to go to a restaurant. I'll want to fish.", "Eighty-four today. My kids want a restaurant. I brought my pole.", "Thank you, {son|miss}. That's good of you.", "Fish. Then whatever the kids decide. They always decide."],
   ask: [["You got somebody to sit with when you're old?", [["\"I hope so.\"", "Hope's a start. Then you've got to show up for them now."], ["\"Haven't thought about it.\"", "Think about it a little. It sneaks up on you."]]]],
   today: ["Morning's the best fishing. Not that I catch anything.", "Afternoon I read to the river. Mysteries. Her favorite.", "Evening I watch the sun go down and then I go home."],
   story: ["Met my wife on this pier. She hooked my hat with her line. Said it was an accident. Fifty-one years later she admitted it wasn't.", "I caught a catfish once so big I let it go out of respect. Nobody believes me. That's alright. I know."]
@@ -439,10 +439,10 @@ A.shonda = {
 };
 A.lupe = {
   joke: ["(laughs) Ay, that was good. You get extra rice for that.", "Mm. The menu hasn't changed since '74. Neither has that joke."],
-  deflect: "I'm fine, mijo. Just tired. The kitchen's hot and quiet today.",
-  help: "Mijo, a question. One of the drivers said something about the law and now the whole counter's arguing.",
-  tip: ["The drivers say somebody's been offering cash for loads by {place}. No paperwork. Cash only. They told me 'cause they eat here. Everybody tells Lupe.", "Something's off in the park today. Drivers are quiet. Drivers are never quiet.", "I don't know you yet, mijo. Eat here three times. Then I know you."],
-  bday: ["My birthday's {when}. The drivers bring me flowers from the gas station. Every year. I keep every one till it dies.", "It's my birthday, mijo. The drivers brought gas station flowers. I love them.", "Gracias, mijo. Come. Sit. You're eating.", "Close the kitchen at two. Then I sit in my grandmother's chair and eat my own flan."],
+  deflect: "I'm fine, {mijo|mija}. Just tired. The kitchen's hot and quiet today.",
+  help: "{Mijo|Mija}, a question. One of the drivers said something about the law and now the whole counter's arguing.",
+  tip: ["The drivers say somebody's been offering cash for loads by {place}. No paperwork. Cash only. They told me 'cause they eat here. Everybody tells Lupe.", "Something's off in the park today. Drivers are quiet. Drivers are never quiet.", "I don't know you yet, {mijo|mija}. Eat here three times. Then I know you."],
+  bday: ["My birthday's {when}. The drivers bring me flowers from the gas station. Every year. I keep every one till it dies.", "It's my birthday, {mijo|mija}. The drivers brought gas station flowers. I love them.", "Gracias, {mijo|mija}. Come. Sit. You're eating.", "Close the kitchen at two. Then I sit in my grandmother's chair and eat my own flan."],
   ask: [["You eat breakfast? A real one?", [["\"Coffee counts.\"", "Coffee doesn't count. Sit. Burrito."], ["\"Sometimes.\"", "Sometimes. Mm. Every day. I'm not asking."]]]],
   today: ["Morning's the drivers. Burritos by five-thirty.", "Afternoon's the lunch crowd. Same orders. Since '74.", "Evening I scrub the pots. Same pots my grandmother scrubbed."],
   story: ["My grandmother fed a whole rail crew during the strike of '52 on credit. Most of them paid her back. One paid her back in 1990. He was eighty.", "The big pot has three sets of initials scratched on it. My grandmother's, my mother's, mine. There's room for one more."]
@@ -610,12 +610,12 @@ A.ada = {
   story: ["I found a marriage license from 1902 for a couple whose great-grandchildren were getting married. Same courthouse. I framed a copy for them.", "Every record down here is somebody's whole life. Birth, marriage, arrest, death. I try to treat every one like it matters. Because it does."]
 };
 A.booker = {
-  joke: ["(chuckles) Good one, son. The guys on this wall would've liked it.", "Hm. Stand easy. Try again later."],
+  joke: ["(chuckles) Good one, {son|miss}. The guys on this wall would've liked it.", "Hm. Stand easy. Try again later."],
   deflect: "I'm alright. Just polished a name I knew. Some Sundays are like that.",
-  help: "Let me ask you something, son. Veteran asked me about the law, and I don't send a soldier off with a wrong answer.",
-  tip: ["Somebody's been sleeping behind the memorial by {place}. Vet, I think. Boots look right. I don't want him moved. I want him found by the right people.", "Something's off around the memorial tonight. Somebody left flowers on a name with no family left.", "I don't know you yet, son. Come by on a Sunday."],
-  bday: ["Birthday's {when}. Seventy-nine. I'll polish names, same as any Sunday.", "It's my birthday, son. I'm polishing. Same as any day.", "Thank you, son. Appreciate it.", "Polish the wall. Then lunch with the other old men. We complain."],
-  ask: [["You serve, son? Before the academy?", [["\"No, sir.\"", "That's alright. This is service too."], ["\"I did.\"", "Then you know. Welcome home."]]]],
+  help: "Let me ask you something, {son|miss}. Veteran asked me about the law, and I don't send a soldier off with a wrong answer.",
+  tip: ["Somebody's been sleeping behind the memorial by {place}. Vet, I think. Boots look right. I don't want him moved. I want him found by the right people.", "Something's off around the memorial tonight. Somebody left flowers on a name with no family left.", "I don't know you yet, {son|miss}. Come by on a Sunday."],
+  bday: ["Birthday's {when}. Seventy-nine. I'll polish names, same as any Sunday.", "It's my birthday, {son|miss}. I'm polishing. Same as any day.", "Thank you, {son|miss}. Appreciate it.", "Polish the wall. Then lunch with the other old men. We complain."],
+  ask: [["You serve, {son|miss}? Before the academy?", [["\"No, sir.\"", "That's alright. This is service too."], ["\"I did.\"", "Then you know. Welcome home."]]]],
   today: ["Morning I polish. Four hundred twelve names.", "Afternoon I sit and tell people who they were. If they ask.", "Evening I salute the flag down. Every night."],
   story: ["My squad leader in '68 taught me to polish my boots till I could see my face. I polish these names the same way. Till I can see my face in them.", "A little girl asked me once which name was mine. I told her mine's not on there. She said 'good.' That's the best thing anybody's said to me here."]
 };
@@ -629,7 +629,7 @@ const W = {
   marcus: ["Rain! My brakes don't work in rain. Okay, they work. Kind of.", "Cold, man. My hands don't feel the bars.", "You're out late too? Downtown's mine at night. Ours. Fine, ours."],
   okafor: ["You're dripping, officer. The rug was donated.", "It's cold. The heat in here is set by a committee.", "We're closing, officer. Even for you. Especially for you."],
   kevin: ["You're soaked. Come stand by the door. I'll pretend it's a server room thing.", "Cold, huh? The server room's ninety. I can lend you ninety degrees.", "You're up late. I'm patching. We're the night people. Nice."],
-  rosa: ["¡Ay, mijo! You're soaked. Get in here. Café, now.", "Cold! Take a café. It's on me. Don't argue.", "Mijo, it's late. Eat something before you fall over."],
+  rosa: ["¡Ay, {mijo|mija}! You're soaked. Get in here. Café, now.", "Cold! Take a café. It's on me. Don't argue.", "{Mijo|Mija}, it's late. Eat something before you fall over."],
   earl: ["Pull it in the bay, you're soaking. I don't mind.", "Cold one. Check your tire pressure. Cold drops it.", "Late, huh? I'm closing up. You need anything, say now."],
   reyes: ["Rain? Great running weather. I'm serious. Builds character.", "Cold! Get moving, you'll warm up. That's the trick.", "Out late? Kids just left. Quiet now."],
   kim: ["Wet, wet. Come in. Dryer's warm. Stand by it.", "Cold. Stand by dryer four. Warmest one.", "Late. Students are asleep in the chairs. Don't wake them."],
@@ -652,7 +652,7 @@ const W = {
   johnson: ["Baby, you're wet. Stand under my umbrella.", "It's cold, baby. Where's your hat?", "Out this late? Mm. You be careful."],
   miguel: ["You're soaked, my friend. Come in. Coffee.", "Cold out. Come in, the radiator works. Barely.", "Late. The door's still open. It's always open."],
   sam: ["Rain! Slow down on Bay Street. We just pulled two cars out.", "Cold one. Watch the space heaters tonight. We'll be busy.", "Out late? So are we. Chili's still warm."],
-  gus: ["Rain. Fish like it. I like it fine.", "Cold, son. Sit close. Old men give off heat.", "Late. Sun's down. I'm going home soon."],
+  gus: ["Rain. Fish like it. I like it fine.", "Cold, {son|miss}. Sit close. Old men give off heat.", "Late. Sun's down. I'm going home soon."],
   ines: ["You're soaked! Come stand in the lobby. The dogs won't mind.", "Cold! Put a coat on that K-9 if you have one.", "Out late? I'm on call. A beagle ate a sock."],
   pearl: ["Honey, you'll catch your death. Come in the door.", "Cold, honey. I'll knit you something. What color?", "Out late, honey? I'm up. Old people don't sleep."],
   nash: ["Rain. Tarp's on the infield. Come under the overhang.", "Cold one. Grass hates it.", "Late? Lights are off. Field looks like a ghost."],
@@ -664,7 +664,7 @@ const W = {
   dee: ["Rain, honey. Roads are slick. Slow down.", "Cold one. Diesel's under the blanket.", "Out late, honey? Me too. Road's quieter."],
   carl: ["Rain. Doors don't latch right in rain. I'll check them twice.", "Cold. Coffee's terrible but it's hot.", "Nice to see a face this late. Raccoons don't talk."],
   shonda: ["Rain, baby. Cans don't care. I care.", "Cold! The crusher's slow in the cold. Me too.", "Out late? I'm closing. One more load."],
-  lupe: ["Rain! Come in, mijo. Soup's on.", "Cold, mijo. Soup. Now.", "Late. Kitchen's closed. For you, it's open."],
+  lupe: ["Rain! Come in, {mijo|mija}. Soup's on.", "Cold, {mijo|mija}. Soup. Now.", "Late. Kitchen's closed. For you, it's open."],
   tess: ["Rain. Rails get slick. Trains don't care.", "Cold. Switches freeze. I'll be out all night.", "Late. Just me and the signals."],
   hector: ["Rain. No welding outside today. Come in the garage.", "Cold. Garage heater works. Sit.", "Late? I'm still out here. Can't sleep."],
   ivy: ["Rain. Bees are home. Good.", "Cold. Bees are clustered. Keeping each other warm.", "Late. Hives are quiet. I like quiet."],
@@ -681,7 +681,7 @@ const W = {
   greer: ["Rain. My hands hurt in the rain.", "Cold. Fingers slow down. Two hundred a minute instead of two-twenty-five.", "Late? I'm proofreading. Every um."],
   felix: ["Rain. Ink smears. I hate rain.", "Cold. Stamps stick. Everything sticks.", "Closing. I check the lock twice."],
   ada: ["Rain. The vault gets damp. I check every hour.", "Cold. Paper likes cold. I don't.", "Late? Vault's locked. Twice."],
-  booker: ["Rain. Names stay polished in the rain.", "Cold, son. Stand easy.", "Late. Flag's down. Night watch."]
+  booker: ["Rain. Names stay polished in the rain.", "Cold, {son|miss}. Stand easy.", "Late. Flag's down. Night watch."]
 };
 const HI = {
   walt: ["Hop on. Kidding. Hey.", "There's my favorite non-paying rider.", "Officer. Route's on time today. First time this week."],
@@ -713,7 +713,7 @@ const HI = {
   greer: ["Hello. Speak slowly.", "There you are. Testifying?", "Hi. Fingers are tired."],
   felix: ["ID, please. Kidding.", "Hello. Need a stamp?", "Hi. Signed anything lately?"],
   ada: ["Hello. Need a record?", "There you are. 1887 says hi.", "Hi. Quietly."],
-  booker: ["Son.", "There you are. Stand easy.", "Hey, son. Polishing."],
+  booker: ["{Son|Miss}.", "There you are. Stand easy.", "Hey, {son|miss}. Polishing."],
   rusty: ["Hey. ID? Kidding.", "There you are. Got any copper? Kidding.", "Hey. Snitch pile's open."],
   shonda: ["Hey, baby. Cans?", "There you are. Bins are coming.", "Hey. Crusher's listening."]
 };

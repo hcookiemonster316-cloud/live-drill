@@ -31,7 +31,7 @@
 - ▸ *you can say:* Let her tow it; it clears the plaza
 **LENA VOSS:** That's what I like. Somebody who keeps traffic moving.
 *Five minutes after a crash nobody called in. That's a good scanner.*  — YOU, thinking
-**TASHA:** I was at the stop when it happened. Twenty-two years in an ER. Let me tell you what I saw.
+**TASHA:** I was at the stop when it happened. Thirty years in an ER. Let me tell you what I saw.
 **TASHA:** He grabbed his neck before he looked at the bus. People in pain look at what hit them first.
 **TASHA:** And the card he handed the paramedic? Meridian Wellness Clinic. I've seen that card in three other pockets this month.
 > She hands you a copy she made with her phone. A white card, a blue cross, an address over a dentist.
@@ -39,7 +39,7 @@
 **CADET RILEY NAVARRO:** Every one was towed by Voss. Every passenger was treated at Meridian Wellness.
 **CADET RILEY NAVARRO:** I made a chart. Sorry. I like charts.
 **SGT. DANA CASTILLO:** Four crashes, one car, one clinic, one tow company. That isn't bad luck.
-**SGT. DANA CASTILLO:** You wrote what you saw. That report just kept a thirty-year bus driver on his route.
+**SGT. DANA CASTILLO:** You wrote what you saw. That report just kept a fourteen-year bus driver on his route.
 **SGT. DANA CASTILLO:** You wrote it as a rear-end. Walt gets the points, and the clinic gets a clean report to bill against.
 **SGT. DANA CASTILLO:** Fix it with a supplement. Today.
 **SGT. DANA CASTILLO:** You asked Voss who called her. She didn't like that. Good.
@@ -115,7 +115,7 @@
 > Wet asphalt, a sixty-mile curve. The SUV spins out. Tito's sedan clips a guardrail. You come within a car length of the same rail.
 **SGT. DANA CASTILLO:** Everybody lived. That's luck, not policy. We terminate in this.
 - ▸ *you can say:* Terminate, broadcast both plates and directions
-> You back off and call it. Ramos boxes the SUV at the bridge. Tito pulls into the substation lot himself, shaking.
+> You back off and call it. Saito boxes the SUV at the bridge. Tito pulls into the substation lot himself, shaking.
 **TITO MARSH:** I didn't know where else to go.
 **TITO MARSH:** You were nice to me at the motel. I remembered that.
 **TITO MARSH:** You yelled at me at the motel. ...I'm here anyway. I don't have anywhere else.
@@ -151,7 +151,7 @@
 **SGT. DANA CASTILLO:** Without the yard, Voss walked. Haller lost his license. The ring just found a new clinic.
 **SGT. DANA CASTILLO:** Tito kept quiet and took a plea. Without him, Voss got eighteen months.
 **SGT. DANA CASTILLO:** Sam's run reports were thrown out. How you got them mattered more than what they said.
-**WALT:** (on your work cell) Route 9 still has me on it. Thirty-two years next month. Your report did that.
+**WALT:** (on your work cell) Route 9 still has me on it. Fourteen years next month. Your report did that.
 **WALT:** (on your work cell) They cleared the points, finally. Took a supplement and a lot of paperwork. Thanks for fixing it.
 **BIG EARL:** (on your work cell) My log put Kip in a cell next to Haller. I sleep fine now.
 **BIG EARL:** (on your work cell) My name was in the indictment. As a co-conspirator. I took your advice, and that's where it got me.

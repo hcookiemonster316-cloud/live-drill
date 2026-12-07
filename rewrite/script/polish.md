@@ -4,7 +4,7 @@
 
 
 ---
-*line 183*
+*line 186*
 
 **UP:** Move up
 **DOWN:** Move down
@@ -16,7 +16,7 @@
 **LOG:** Conversation log
 
 ---
-*line 268*
+*line 271*
 
 **PORT MERIDIAN:** Season Rookie
 **PORT MERIDIAN:** Steady Hands

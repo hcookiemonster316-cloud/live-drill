@@ -187,8 +187,9 @@ export const CASE_ENDS = ENDS;
 const pick = (a) => a && a.length ? a[Math.floor(Math.random() * a.length)] : null;
 // 'flag|text', '!flag|text' and 'a&b|text' hold only when their flags do; the lines that use the most of what you
 // learned win, and a random one of those is shown
-export const lineConds = (v) => { const i = v.indexOf('|'); return i < 0 ? [] : v.slice(0, i).split('&'); };
-export const lineText = (v) => v.slice(v.indexOf('|') + 1);
+const LCR = /^([!\w&.:-]+)\|/;
+export const lineConds = (v) => { const m = LCR.exec(v); return m ? m[1].split('&') : []; };
+export const lineText = (v) => { const m = LCR.exec(v); return m ? v.slice(m[0].length) : v; };
 export function pickLine(list, F) {
   if (!list || !list.length) return null;
   let best = -1, pool = [];

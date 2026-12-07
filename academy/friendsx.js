@@ -6,6 +6,7 @@
 
 export const ARC_CAST = {
   otis: { name: 'Otis', icon: '💈', role: 'Sharp Edges Barbershop' },
+  tomas: { name: 'Tomás', icon: '🌮', role: 'Cook at The Lunch Pail, learning fast' },
   tre: { name: 'Tre', icon: '🥊', role: 'Iron Will Boxing, nineteen' },
   raymond: { name: 'Raymond', icon: '⚓', role: 'Navy veteran, twenty years in' },
   linda: { name: 'Linda', icon: '🏠', role: 'Gerald\'s wife of thirty-four years' },
@@ -54,7 +55,7 @@ export const ARCX = {
     { pre: [['narr', 'Rosa has the store radio turned off for the first time in your memory. The candle by the register is Saint Michael. She keeps turning it so it faces the door.']],
       add: [['narr', 'Adrián walks in twenty minutes later still holding the score sheet, and Rosa grabs his face in both hands and kisses his forehead in front of four customers.'], ['narr', '"Read it twice, then answer," he tells Rosa. "It works on everything. I read your text twice before I answered it."', { if: 'mateoStudy' }]] },
     { pre: [['narr', 'Rosa has rearranged the bodega so a framed photo of Adrián in his academy polo sits next to the lotto machine. It\'s the most visible spot in the store.']],
-      add: [['rosa', 'His mother came in yesterday. She bought nothing. She just stood by the photo for ten minutes.'], ['rosa', 'She\'s still scared. So am I. But now we\'re scared and proud. That\'s better, mijo. That\'s much better.'],
+      add: [['rosa', 'His mother came in yesterday. She bought nothing. She just stood by the photo for ten minutes.'], ['rosa', 'She\'s still scared. So am I. But now we\'re scared and proud. That\'s better, {mijo|mija}. That\'s much better.'],
       ['narr', 'Adrián wrote one more line on the napkin, smaller: "Every week. - A."', { if: 'mateoScared' }]] }
   ],
   reyes: [
@@ -79,7 +80,7 @@ export const ARCX = {
       add: [['narr', 'Hal takes off his glasses and cleans them on his shirt, longer than they need cleaning.'], ['hal', 'My son never wanted the log. Went to Atlanta. Good job. Good man. Never wanted the river.'], ['hal', 'This one wants it. You can\'t teach wanting it.']] },
     { pre: [['narr', 'The sky to the south is the color of a bruise. The marina is all motion: lines doubled, boats hauled, Bobby taping the bait shop windows.'], ['hal', 'Last big one, \'04, the river came up nine feet in a night.'], ['hal', 'My readings told the county when to close the bridge. That\'s what this log is for. It\'s not a diary.']],
       add: [['narr', 'Two a.m., by flashlight in the rain, Junie reads the gauge and radios it in. Her voice doesn\'t shake. Hal stands behind her and doesn\'t say a word.', { if: 'halShifts' }],
-      ['disp_coleman', '(on the radio) Riverside units, the county closed the bridge at three-ten on the marina\'s readings. Nobody was on it. Good work at the marina.']] },
+      ['disp_coleman', '(over the radio) Riverside units, the county closed the bridge at three-ten on the marina\'s readings. Nobody was on it. Good work at the marina.']] },
     { pre: [['narr', 'The storm is gone. The river is brown and high and calm. Hal and Junie sit side by side on the dock with the logbook between them.']],
       add: [['junie', 'He still checks my numbers. Every one. He thinks I don\'t see.'], ['hal', 'I check everybody\'s numbers. I checked God\'s numbers once. He was off by a quarter inch.']] }
   ],
@@ -101,8 +102,8 @@ export const ARCX = {
       add: [['lupe', 'So yes, I want a second truck. With a permit. Framed. Over the window. Where everybody can see it.']] },
     { pre: [['narr', 'Lupe has the permit packet open on the serving counter, weighed down with a hot sauce bottle. Forty pages. She has highlighted all forty pages.']],
       add: [['narr', 'She reads the fire-suppression page out loud to the grill, as if the grill might have opinions.'], ['lupe', 'Two weeks. If I fail, the deposit on the second truck is gone. Eleven thousand dollars. Every taco since 2019.']] },
-    { pre: [['narr', 'Behind the truck, Nico, twenty-two, in a hairnet, is practicing flipping tortillas into a pan. Most of them land in the pan. Some land on Nico.'], ['lupe', 'Nico got out of the county jail in March. Ray from the bonds office sent him to me. Nobody else would hire him.']],
-      add: [['nico', 'She\'s the one who trusted me with a knife before anybody else did. I\'m not going to mess this up.'], ['narr', 'He goes back to the tortillas. He gets the next six in a row.']] },
+    { pre: [['narr', 'Behind the truck, Tomás, twenty-two, in a hairnet, is practicing flipping tortillas into a pan. Most of them land in the pan. Some land on Tomás.'], ['lupe', 'Tomás got out of the county jail in March. Ray from the bonds office sent him to me. Nobody else would hire him.']],
+      add: [['tomas', 'She\'s the one who trusted me with a knife before anybody else did. I\'m not going to mess this up.'], ['narr', 'He goes back to the tortillas. He gets the next six in a row.']] },
     { pre: [['narr', 'Six a.m. The truck smells like cumin and nerves. Eighty tacos are lined up in foil on every flat surface, including the dashboard.']],
       add: [['sam', '(over the radio) Told you. Propane line was the only thing I\'d worry about. Save me a burrito.', { if: 'lupeSam' }], ['narr', 'Lupe gives away all eighty tacos on the sidewalk to anybody walking by. She can\'t stop shaking. She\'s laughing the whole time.']] },
     { pre: [['narr', 'Justice Row, noon. The new truck is painted the same orange as the old one, with a second line under the name: THE LUNCH PAIL, TOO.']],
@@ -291,7 +292,7 @@ export const ARCX = {
       add: [['sam', 'The fire on Willow? Family of four, all out.'], ['sam', 'Officer on scene had the street blocked before we got there, so we went right in. Thanks for that. Chili\'s just chili.']] }
   ],
   gerald: [
-    { pre: [['narr', 'Gulf Packaging, loading dock four. An old yellow forklift with GERALD stenciled on the counterweight. Next to it, Gerald, sixty, stenciled on nothing, patting it like a horse.'], ['gerald', 'We started the same week in \'06. I was forty-one. He was used. We grew up together, sort of.']],
+    { pre: [['narr', 'Gulf Packaging, loading dock four. An old yellow forklift with GERALD stenciled on the counterweight. Next to it, Gerald, sixty, stenciled on nothing, patting it like a horse.'], ['gerald', 'We started the same week in \'07. I was forty-one. He was used. We grew up together, sort of.']],
       add: [['narr', 'The new forklift sits under a tarp in the corner. It has a screen, a camera and no name. Gerald walks around it in a wide circle like it might bite.']] },
     { pre: [['narr', 'Gerald\'s kitchen table. His wife Linda, in reading glasses, is doing the bills and not looking up. A drawing of a forklift in the backyard, done in crayon by a grandkid, is taped to the fridge.'], ['linda', 'I\'ve listened to stories about that forklift my whole career. Thirty-four years. Gerald, honey, I love you, and it\'s not coming in my yard.']],
       add: [['narr', 'When Gerald gets up for coffee, Linda leans over to you. "He was there for the 2011 thing," she whispers. "Somebody almost got crushed. Gerald dropped the pallet on purpose to stop it. He\'ll never tell you that part."']] },
@@ -306,8 +307,8 @@ export const ARCX = {
     { pre: [['narr', 'The Industrial Park truck stop, 5 a.m. Dee\'s rig idles in the lot, cab light on. Diesel, a gray-muzzled shepherd mix, sits in the passenger seat wearing a bandana like he has somewhere to be.'], ['dee', 'I\'ve slept in this cab more nights than I\'ve slept in a bed.'], ['dee', 'My sister says I\'m running from something. I say I\'m running toward Albuquerque.']],
       add: [['narr', 'Diesel stands up, turns around three times, and lies back down with a groan that sounds exactly like Dee getting out of the cab.']] },
     { pre: [['narr', 'The truck stop diner. Dee has the community college flyer flattened under her coffee cup. She\'s circled "Must have CDL-A and 10 years safe driving" twice.'], ['dee', 'I watched a kid jackknife on I-10 in 2009. He was nineteen.'], ['dee', 'Nobody taught him to brake on a downgrade. I think about him a lot.']],
-      add: [['dee', 'Maybe that\'s why. Maybe I\'ve been driving past that kid for fifteen years.']] },
-    { pre: [['narr', 'The Lunch Pail, a booth made of two milk crates and a cable spool. A laptop, a stack of logbooks going back to 2002, and Lupe leaning out of the truck window to read over your shoulder.']],
+      add: [['dee', 'Maybe that\'s why. Maybe I\'ve been driving past that kid for seventeen years.']] },
+    { pre: [['narr', 'The Lunch Pail, a booth made of two milk crates and a cable spool. A laptop, a stack of logbooks going back to 2004, and Lupe leaning out of the truck window to read over your shoulder.']],
       add: [['lupe', 'Put down the time you drove a load of insulin through a hurricane to Pensacola. She did that. She doesn\'t think it counts.'], ['dee', 'It doesn\'t count. It was just a load. ...Okay. Put it down.']] },
     { pre: [['narr', 'The truck stop parking lot. Dee in a blazer with one short sleeve, standing in front of her rig, practicing answers to Diesel, who is not impressed.']],
       add: [['dee', 'What if they ask why I want to stop driving? What do I say?'], ['dee', 'That I\'m tired? That I\'m scared one day I\'ll be the one on the news?'], ['dee', '...Yeah. Maybe I say that. Maybe that\'s the honest answer and that\'s why they\'ll hire me.']] },
@@ -318,13 +319,13 @@ export const ARCX = {
     { pre: [['narr', 'Lock-It Storage, 3 a.m. Carl\'s guard shack: a space heater, a portable TV with the ballgame on mute, a clipboard with every door check initialed on the hour.'], ['carl', 'That\'s Bandit. That\'s Mrs. Bandit. That one\'s Lieutenant. He\'s in charge. I don\'t know how I know that. You just know.']],
       add: [['narr', 'On the shack wall, a yellowed newspaper clipping from 1998: "Port Meridian Academy Welcomes New Class." A pencil circle around a face in the back row.']] },
     { pre: [['narr', 'Carl in the Lock-It office in daylight, blinking like a man who just came out of a movie. He\'s holding the citizens\' academy application with both hands.']],
-      add: [['carl', 'I told myself it was the knee. For twenty-six years. It wasn\'t only the knee.'], ['carl', 'I was scared I\'d wash out. So I let the knee wash me out first.'], ['narr', 'He signs the application. Then he looks at his signature like he doesn\'t recognize the handwriting.']] },
+      add: [['carl', 'I told myself it was the knee. For twenty-eight years. It wasn\'t only the knee.'], ['carl', 'I was scared I\'d wash out. So I let the knee wash me out first.'], ['narr', 'He signs the application. Then he looks at his signature like he doesn\'t recognize the handwriting.']] },
     { pre: [['narr', 'The academy classroom on a Tuesday night. Twenty citizens: a dentist, three retirees, a pastor, a college kid, and Carl in the front row with a notebook already half full.']],
       add: [['narr', 'During the building-search scenario, Carl clears the room slowly, by the book, every corner. The instructor stops the drill to point at him. "That. Everybody watch what he just did."']] },
     { pre: [['narr', 'The patrol car, 9 p.m. Carl in the passenger seat in a citizens\' academy polo, seat belt on, hands folded in his lap like he\'s in church.', { if: 'carlRide' }]],
       add: [['narr', 'You stop at Lock-It on the way back. Carl looks at his own guard shack from the passenger seat of a patrol car. He doesn\'t say anything for a while.'], ['carl', 'Funny. It looks smaller from here.']] },
     { pre: [['narr', 'The academy auditorium. Carl in a suit that fit him in 1998. His sister in the second row with a camera. Three raccoons, presumably, at home.']],
-      add: [['narr', 'Pinned to his lapel is the 1998 newspaper clipping, folded small. Only you know what it is.'], ['okonkwo', 'Mr. Doyle, the instructors told me you were the best student in the class. Twenty-six years late. Better late.']] }
+      add: [['narr', 'Pinned to his lapel is the 1998 newspaper clipping, folded small. Only you know what it is.'], ['okonkwo', 'Mr. Doyle, the instructors told me you were the best student in the class. Twenty-eight years late. Better late.']] }
   ],
   moore: [
     { pre: [['narr', 'Courtroom 2A during a recess. The judge has stepped out. Moore stands at the rail with his hands clasped behind his back, perfectly still, looking at nothing.'], ['moore', 'People think the bailiff is the muscle. Mostly the bailiff is the person who notices who\'s about to cry and moves the tissues closer.']],

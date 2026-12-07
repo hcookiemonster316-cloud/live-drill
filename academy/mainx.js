@@ -54,7 +54,7 @@ export const MAIN_PRE = {
   ],
   '1|Report back to Castillo at the Substation': [
     { at: "Rosa's Bodega", who: 'rosa', npc: 'rosa', goal: 'Rosa needs you back at the bodega', say: [
-      ['rosa', 'Mijo. I didn\'t want to say in front of everybody. Danny hasn\'t been home in five days.'], ['rosa', 'He\'s nineteen. He\'s a grown man, they keep telling me.'],
+      ['rosa', '{Mijo|Mija}. I didn\'t want to say in front of everybody. Danny hasn\'t been home in five days.'], ['rosa', 'He\'s nineteen. He\'s a grown man, they keep telling me.'],
       ['rosa', 'If I report him, they look for him, and maybe they find him in that car. If I don\'t, maybe nobody finds him at all.'],
       ['narr', 'Behind the counter, a school photo taped to the register. A boy of twelve with a missing front tooth, holding a trophy taller than he is.'],
       ['choice', [
@@ -92,10 +92,10 @@ export const MAIN_PRE = {
       ['danny', 'My grandma filed a report on me. My face was on a flyer at the laundromat. Vic saw it. That\'s when he started watching me.', { if: 'dannyReport' }],
       ['danny', 'Marco said a cop left a card and said you\'d be fair. That\'s the only reason I stopped running.', { if: 'dannyQuiet' }],
       ['danny', 'If I don\'t answer in like ten minutes, he\'ll know something\'s wrong. He always knows.'],
-      ['castillo', '(on the radio) That phone is a box we can\'t open without permission or a warrant. Your call how we open it.'],
+      ['castillo', '(over the radio) That phone is a box we can\'t open without permission or a warrant. Your call how we open it.'],
       ['choice', [
         { t: '"Danny, I need your written consent. Take your time."', set: 'phoneConsent', reply: [['danny', 'You\'re asking me? Okay. Yes. Give me the paper.'], ['narr', 'He signs, then types with his thumbs while you watch: "ok. 9." Vic answers with a thumbs-up. Danny exhales like he\'s been underwater.'], ['danny', 'That\'s the first thing I ever did for him that was for me.']] },
-        { t: 'Hold the phone unanswered and get a warrant first', set: 'phoneWarrant', reply: [['narr', 'You seal the phone in a bag and write the time on it. The judge on call signs the warrant at 5:50 a.m.'], ['castillo', '(on the radio) Slower. Cleaner. If he\'s spooked, he\'s spooked. He was always going to be at that window at nine.']] }], 'Danny\'s phone'],
+        { t: 'Hold the phone unanswered and get a warrant first', set: 'phoneWarrant', reply: [['narr', 'You seal the phone in a bag and write the time on it. The judge on call signs the warrant at 5:50 a.m.'], ['castillo', '(over the radio) Slower. Cleaner. If he\'s spooked, he\'s spooked. He was always going to be at that window at nine.']] }], 'Danny\'s phone'],
       ['narr', 'In the substation lot, a gray sedan rolls past the gate. It slows. It signals. It doesn\'t stop.'],
       ['danny', '(sliding down in the seat) That\'s him. He drives by places. He likes you to know he can.']] }
   ],
@@ -143,7 +143,7 @@ export const MAIN_PRE = {
       ['castillo', 'Thank you for this morning. For the thirty seconds.', { if: 'walkTalk' }],
       ['castillo', 'You kept him moving. You were right to. I\'m not sure I wanted you to be right.', { if: 'walkOn' }],
       ['castillo', 'Theresa called. She wants to visit him. She asked me to drive her. I said yes before I thought about it.', { if: 'theresaStatement' }],
-      ['castillo', 'Theresa called. She said you told her the truth to her face. She said nobody in this has done that in twenty years.', { if: 'theresaHonest' }],
+      ['castillo', 'Theresa called. She said you told her the truth to her face. She said it\'s been twenty years since anybody did.', { if: 'theresaHonest' }],
       ['castillo', 'Rosa saw Danny for one minute before his statement. She told me it was the minute that kept her standing.', { if: 'rosaSee' }],
       ['castillo', 'Rosa sat on that lobby bench until two with a tray of pastelitos.', { if: 'rosaWait' }], ['castillo', 'She brought them to roll call this morning. Nobody had the heart to say they were cold.', { if: 'rosaWait' }],
       ['castillo', 'Pruitt finally told me what Vic said on his way out in 2003. "Tell her I don\'t blame her." Twenty-three years. He said you asked.', { if: 'pruittWhy' }],
@@ -169,7 +169,7 @@ export const MAIN_MORE = {
       ['earl', 'Found it. Four tires, cash, the fourteenth of last month.'], ['earl', 'He wrote a phone number on the warranty card. Who writes a real number on a warranty card?'],
       ['narr', 'The number is written in neat, careful block capitals. Every seven crossed. The way they teach you at the academy so nobody misreads a report.'],
       ['choice', [{ t: '"Earl, I need the original card. I\'ll write you a receipt."', set: 'earlCard', reply: [['earl', 'A receipt for my receipt. Pop would\'ve loved you.'], ['narr', 'You bag the card, write the time and Earl\'s name on it, and give him a copy. Earl tapes his copy to the wall above the register like a diploma.']] },
-        { t: 'Photograph it and leave the card with Earl', set: 'earlPhoto', reply: [['earl', 'Keep it here? Sure. It\'s safe. I\'ve got a dog. Well, I\'ve got a dog\'s bowl. The dog\'s been gone a while.'], ['castillo', '(on the radio) A photo of a card is a picture of evidence. The card is the evidence. Go back tomorrow and get it.']] }], 'Earl'],
+        { t: 'Photograph it and leave the card with Earl', set: 'earlPhoto', reply: [['earl', 'Keep it here? Sure. It\'s safe. I\'ve got a dog. Well, I\'ve got a dog\'s bowl. The dog\'s been gone a while.'], ['castillo', '(over the radio) A photo of a card is a picture of evidence. The card is the evidence. Go back tomorrow and get it.']] }], 'Earl'],
       ['earl', 'Sevens with a line through them. My dad did that. He learned it in the Army. Where\'d a car thief learn it?']] } ] },
   '2|Ask Captain Hal about the river#2': { pos: 'end', scenes: [
     { at: 'River Pawn', who: 'navarro', goal: 'Take the pawnbroker\'s statement at River Pawn', say: [
@@ -205,7 +205,7 @@ export const MAIN_MORE = {
       ['bramlett', 'Okay, real stuff. Whitfield wants you to know three things. One, the river\'s up.'], ['bramlett', 'Two, Mrs. Benoit on Willow didn\'t wave at the crossing guard this morning.'], ['bramlett', 'Three, there\'s a gray sedan at the marina at night. That last one\'s from me. He doesn\'t know I noticed.'],
       ['choice', [{ t: '"What did you notice about the sedan?"', set: 'bramSedan', reply: [['bramlett', 'Parks under the one broken light. Every time. Lights off, engine on.'], ['bramlett', 'A guy who knows exactly where the camera doesn\'t reach. That\'s not a tourist.']] },
         { t: '"Why does nothing happen until it does?"', set: 'bramRiver', reply: [['bramlett', 'The river. It\'s calm for eleven months. Then one night it comes up nine feet and you learn who your neighbors are. Same with people.']] }], 'Ofc. Bramlett'],
-      ['whitfield', '(on the radio) Bramlett. Inside voice.']] } ] },
+      ['whitfield', '(over the radio) Bramlett. Inside voice.']] } ] },
   '2|Ask Captain Hal about the river': { pos: 'start', scenes: [
     { at: 'Riverside School', who: 'johnson', goal: 'Stop by Ms. Johnson\'s crossing at Riverside School', say: [
       ['narr', 'Riverside School, 7:45. Ms. Johnson in her orange vest, stop sign up, a river of kids flowing across in front of her.'],
@@ -213,7 +213,7 @@ export const MAIN_MORE = {
       ['johnson', 'You know how many people walk past a house with three newspapers on the porch?'], ['johnson', 'I\'ve thought about that all week. You don\'t walk past. Neither does Toby. That\'s the whole city, right there.'],
       ['narr', 'A boy runs up and hugs her around the vest without stopping. She doesn\'t miss a car.'],
       ['johnson', 'You go find who\'s selling stolen TVs. I\'ll be right here, watching the cars. Somebody has to watch the cars.'],
-      ['johnson', 'She asked about you. The officer who went in. She said, "Tell him the bathroom door\'s still broken and I don\'t care."', { if: 'benoitForce' }],
+      ['johnson', 'She asked about you. The officer who went in. She said, "Tell my rescuer the bathroom door\'s still broken and I don\'t care."', { if: 'benoitForce' }],
       ['johnson', 'She asked about you. She said the four minutes felt like an hour, but she knows you were scared too.', { if: 'benoitWait' }]] } ] },
   '3|Meet Castillo at the Industrial Park Substation': { pos: 'start', scenes: [
     { at: 'The Lunch Pail', who: 'castillo', goal: 'Breakfast with Castillo at The Lunch Pail', say: [
@@ -250,7 +250,7 @@ export const MAIN_MORE = {
       ['dot', 'Funny you\'d come tonight. A man was in here an hour ago.'], ['dot', 'White shirt, dark tie, sunglasses. At midnight. Ordered black coffee and left a fifty.'],
       ['dot', 'He asked me what time the last bus leaves Founders Plaza. Then he asked if Mr.'], ['dot', 'Delgado still walks home the same way. Why would a stranger know Mr. Delgado walks home?'],
       ['choice', [{ t: 'Write down everything she remembers, word for word', set: 'dotNotes', reply: [['dot', 'Word for word? Nobody wants it word for word. Okay.'], ['dot', '"Does the hot dog man still walk home past the bank." That\'s exactly how he said it.'], ['narr', 'You write it down. Your hand is steadier than you feel.']] },
-        { t: '"Call me if he comes back."', set: 'dotCall', reply: [['dot', 'Call you? Hon, I\'ll call Velvet and Velvet will call everybody. That\'s how the night shift works.'], ['velvet', '(on the radio) Already noted, sugar. Night Owl, gray sedan, sunglasses. Every car in Central will know by two.']] }], 'Dot'],
+        { t: '"Call me if he comes back."', set: 'dotCall', reply: [['dot', 'Call you? Hon, I\'ll call Velvet and Velvet will call everybody. That\'s how the night shift works.'], ['velvet', '(over the radio) Already noted, sugar. Night Owl, gray sedan, sunglasses. Every car in Central will know by two.']] }], 'Dot'],
       ['narr', 'Mr. Abernathy looks up from his crossword. "Fourteen down," he says to nobody. "Eight letters. Watching." He writes it in pen.']] } ] },
 
   // ---------- Chapter 2, Where the Car Came From: Vargas's roll call; a canvass with Duarte ----------
@@ -262,7 +262,7 @@ export const MAIN_MORE = {
       ['vargas', 'Castillo tells me you\'re hunting a gray sedan. Eastside knows cars. Earl knows them better.'], ['vargas', 'Go see Earl. Bring him a coffee or he\'ll talk for an hour. He\'ll talk for an hour anyway.'],
       ['choice', [{ t: '"What was the forty-first win?"', set: 'vargasWin', reply: [['vargas', 'Duarte. Last week. Old man lost his wife\'s ashes on the bus.'], ['vargas', 'She rode the route twice and found them under a seat. He hugged her for a full minute. A WIN.']] },
         { t: '"What does it take to get a mark on the board?"', set: 'vargasBoard', reply: [['vargas', 'Easy. Do the job right when nobody\'s grading you. That\'s the whole trick. Most people only do it right when somebody\'s grading.']] }], 'Sgt. Vargas'],
-      ['duarte', '(on the radio) Duarte. If he\'s telling the ashes story again, tell him it was a cookie tin. The ashes were in a cookie tin.']] } ] },
+      ['duarte', '(over the radio) Duarte. If he\'s telling the ashes story again, tell him it was a cookie tin. The ashes were in a cookie tin.']] } ] },
   '1|Report back to Castillo at the Substation': { pos: 'start', scenes: [
     { at: 'Birch Lane', who: 'duarte', goal: 'Canvass Birch Lane with Cpl. Duarte', say: [
       ['narr', 'Dusk on Birch Lane. Porch lights coming on one by one. Cpl. Ana Duarte walks the street the way some people read: slowly, every line.'],
@@ -272,8 +272,8 @@ export const MAIN_MORE = {
       ['choice', [{ t: 'Say what the facts show, and nothing more', set: 'duarteFacts', reply: [['duarte', 'Good. The car stopped at his grandma\'s house. That\'s a fact. Why it stopped is a question. Keep them in separate boxes.']] },
         { t: 'Say it looks like Danny is working for Vic', set: 'duarteGuess', reply: [['duarte', 'Maybe. Or Vic is watching the family because Danny ran from him. Same facts. Two stories. Write the facts, carry the questions.']] }], 'Cpl. Duarte'],
       ['duarte', 'Mr. Lewis gave you a full description and his porch light stays on tonight. That goes on Vargas\'s board.'],
-      ['vargas', '(on the radio) Vargas. Forty-two. That one\'s yours. Don\'t let it go to your head. Let it go to your heart.', { if: 'vargasWin' }],
-      ['vargas', '(on the radio) Vargas. Nobody was grading you on Birch Lane, and you did it right. Forty-two. That\'s how you get on the board.', { if: 'vargasBoard' }],
+      ['vargas', '(over the radio) Vargas. Forty-two. That one\'s yours. Don\'t let it go to your head. Let it go to your heart.', { if: 'vargasWin' }],
+      ['vargas', '(over the radio) Vargas. Nobody was grading you on Birch Lane, and you did it right. Forty-two. That\'s how you get on the board.', { if: 'vargasBoard' }],
       ['narr', 'Half a block down, a gray sedan turns the corner slowly, signals, and is gone before either of you can read the plate.']] } ] },
 
   // ---------- Chapter 3, Everything Has a Serial Number: the welfare check; the river with Whitfield ----------
@@ -282,9 +282,9 @@ export const MAIN_MORE = {
       ['narr', 'Willow Street, mid-morning. Three newspapers on the porch, still in their sleeves. The mailbox is full. Toby the mail carrier is waiting on the sidewalk with his bag clutched to his chest.'],
       ['toby', 'I knocked. Nothing. She always waves from the window at 10:40. Always. Ten years.'],
       ['narr', 'You knock, announce yourself, and wait. Then you hear it: from somewhere inside, very faint, a voice. "...Hello? ...Help."'],
-      ['castillo', '(on the radio) What do you have, cadet? Tell me what you know and what you\'re going to do.'],
-      ['choice', [{ t: 'Force entry now. Someone inside is calling for help', set: 'benoitForce', reply: [['narr', 'You radio it in, put your shoulder into the back door, and it gives on the second try. Mrs. Benoit is on the bathroom floor where she slipped getting out of the tub on Saturday, dry-lipped and furious about it.'], ['castillo', '(on the radio) Someone calling for help is all the reason you need. Rescue is two minutes out. Stay with her.']] },
-        { t: 'Wait for Toby to find the neighbor with a key', set: 'benoitWait', reply: [['narr', 'Toby runs. Four minutes. The neighbor has a key. Mrs. Benoit is on the bathroom floor where she slipped getting out of the tub on Saturday. Four minutes is a long time on a bathroom floor.'], ['castillo', '(on the radio) A voice calling for help inside is an emergency. You don\'t need a key for that. Next time, you go in.']] }], 'Willow Street'],
+      ['castillo', '(over the radio) What do you have, cadet? Tell me what you know and what you\'re going to do.'],
+      ['choice', [{ t: 'Force entry now. Someone inside is calling for help', set: 'benoitForce', reply: [['narr', 'You radio it in, put your shoulder into the back door, and it gives on the second try. Mrs. Benoit is on the bathroom floor where she slipped getting out of the tub on Saturday, dry-lipped and furious about it.'], ['castillo', '(over the radio) Someone calling for help is all the reason you need. Rescue is two minutes out. Stay with her.']] },
+        { t: 'Wait for Toby to find the neighbor with a key', set: 'benoitWait', reply: [['narr', 'Toby runs. Four minutes. The neighbor has a key. Mrs. Benoit is on the bathroom floor where she slipped getting out of the tub on Saturday. Four minutes is a long time on a bathroom floor.'], ['castillo', '(over the radio) A voice calling for help inside is an emergency. You don\'t need a key for that. Next time, you go in.']] }], 'Willow Street'],
       ['benoit', 'Two days. I counted the ceiling tiles. Forty-one. Somebody painted one of them blue in 1974. That was my husband. He thought it was funny.'],
       ['benoit', 'Young man with the mail. You came back. You knocked. That\'s why I\'m alive. Write that down somewhere.'],
       ['johnson', '(on your work cell) She slipped in the tub? Since Saturday? Oh, Lord. ...Thank you for going in. Most people knock once and leave.']] } ] },
@@ -314,19 +314,19 @@ export const MAIN_MORE = {
       ['saito', 'Where do you want me?'],
       ['choice', [{ t: 'On the fence line facing the rail yard', set: 'saitoFence', reply: [['saito', 'Good. That\'s where I\'d run. I\'ll be there.']] },
         { t: 'At the front gate with Carl', set: 'saitoGate', reply: [['saito', 'Fine. Then nobody covers the fence. Remember you chose that.']] }], 'Sgt. Saito'],
-      ['carrasco', '(on the radio) Carrasco. I\'m on the rail side either way. I\'ve chased people through that yard. The yard always wins.']] } ] },
+      ['carrasco', '(over the radio) Carrasco. I\'m on the rail side either way. I\'ve chased people through that yard. The yard always wins.']] } ] },
   '3|Report back to Castillo': { pos: 'end', scenes: [
     { at: 'Substation', who: 'rosa', goal: 'Rosa is waiting at the Industrial Park Substation', say: [
       ['narr', 'Rosa is in the lobby of the substation in her bodega apron, holding a foil tray of pastelitos with both hands like a shield. She drove across the city at midnight.'],
-      ['rosa', 'Where is he? Is he hurt? Mijo, tell me he isn\'t hurt.'],
+      ['rosa', 'Where is he? Is he hurt? {Mijo|Mija}, tell me he isn\'t hurt.'],
       ['narr', 'Danny is in the interview room, with the door open. He hears her voice and stands up so fast the chair falls over.'],
       ['choice', [{ t: 'Let her see him for a minute before the interview', set: 'rosaSee', reply: [['narr', 'She doesn\'t say anything. She holds his face in both hands, the way you hold something you thought was broken.'], ['danny', 'I\'m sorry, Abuela. I\'m so sorry.'], ['rosa', 'You\'re here. Sorry is for later. Eat a pastelito.']] },
         { t: '"You can see him after his statement."', set: 'rosaWait', reply: [['rosa', 'After. Okay. I\'ve waited a month. I can wait an hour.'], ['narr', 'She sits on the lobby bench with the tray on her knees. She doesn\'t eat. When the interview ends at two, she\'s still holding it.']] }], 'Rosa'],
       ['saito', 'He came over the fence exactly where I stood. Good call.', { if: 'saitoFence' }],
       ['saito', 'He went over the fence. Nobody there. Pike caught him. Luck, not plan.', { if: 'saitoGate' }],
       ['saito', 'Duarte called. Says you keep facts and questions apart. Keep doing it.', { if: 'duarteFacts' }],
-      ['carrasco', '(on the radio) He tried the culvert. You wrote it down. He came out right into Pike.', { if: 'carrascoExits' }],
-      ['carrasco', '(on the radio) Nobody got hurt on the spur tonight. Okay, cadet. You listen.', { if: 'carrascoWhy' }],
+      ['carrasco', '(over the radio) He tried the culvert. You wrote it down. He came out right into Pike.', { if: 'carrascoExits' }],
+      ['carrasco', '(over the radio) Nobody got hurt on the spur tonight. Okay, cadet. You listen.', { if: 'carrascoWhy' }],
       ['saito', 'Duarte called. Says you guessed Danny worked for Vic. He did. He also ran from him. Both true.', { if: 'duarteGuess' }],
       ['saito', 'Family in the lobby. Kid in the room. Do it gently. Do it right.']] },
     { at: 'Substation', who: 'danny', inside: true, goal: 'Sit in on Danny\'s statement at the Substation', say: [

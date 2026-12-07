@@ -64,7 +64,7 @@
 > "Read it twice, then answer," he tells Rosa. "It works on everything. I read your text twice before I answered it."
 > Rosa has rearranged the bodega so a framed photo of Adrián in his academy polo sits next to the lotto machine. It's the most visible spot in the store.
 **ROSA:** His mother came in yesterday. She bought nothing. She just stood by the photo for ten minutes.
-**ROSA:** She's still scared. So am I. But now we're scared and proud. That's better, mijo. That's much better.
+**ROSA:** She's still scared. So am I. But now we're scared and proud. That's better, {mijo|mija}. That's much better.
 > Adrián wrote one more line on the napkin, smaller: "Every week. - A."
 > Iron Will Boxing. Buckets under the ceiling catching drips, plinking out of time. Two kids are jumping rope between the buckets like it's part of the workout.
 **COACH REYES:** This gym kept kids off that corner for a long time. Now the corner's drier than my ring.
@@ -97,7 +97,7 @@
 **CAPTAIN HAL:** Last big one, '04, the river came up nine feet in a night.
 **CAPTAIN HAL:** My readings told the county when to close the bridge. That's what this log is for. It's not a diary.
 > Two a.m., by flashlight in the rain, Junie reads the gauge and radios it in. Her voice doesn't shake. Hal stands behind her and doesn't say a word.
-**NADIA COLEMAN:** (on the radio) Riverside units, the county closed the bridge at three-ten on the marina's readings. Nobody was on it. Good work at the marina.
+**NADIA COLEMAN:** (over the radio) Riverside units, the county closed the bridge at three-ten on the marina's readings. Nobody was on it. Good work at the marina.
 > The storm is gone. The river is brown and high and calm. Hal and Junie sit side by side on the dock with the logbook between them.
 **JUNIE:** He still checks my numbers. Every one. He thinks I don't see.
 **CAPTAIN HAL:** I check everybody's numbers. I checked God's numbers once. He was off by a quarter inch.
@@ -386,7 +386,7 @@
 **FIREFIGHTER SAM:** The fire on Willow? Family of four, all out.
 **FIREFIGHTER SAM:** Officer on scene had the street blocked before we got there, so we went right in. Thanks for that. Chili's just chili.
 > Gulf Packaging, loading dock four. An old yellow forklift with GERALD stenciled on the counterweight. Next to it, Gerald, sixty, stenciled on nothing, patting it like a horse.
-**GERALD:** We started the same week in '06. I was forty-one. He was used. We grew up together, sort of.
+**GERALD:** We started the same week in '07. I was forty-one. He was used. We grew up together, sort of.
 > The new forklift sits under a tarp in the corner. It has a screen, a camera and no name. Gerald walks around it in a wide circle like it might bite.
 > Gerald's kitchen table. His wife Linda, in reading glasses, is doing the bills and not looking up. A drawing of a forklift in the backyard, done in crayon by a grandkid, is taped to the fridge.
 **LINDA:** I've listened to stories about that forklift my whole career. Thirty-four years. Gerald, honey, I love you, and it's not coming in my yard.
@@ -409,8 +409,8 @@
 > The truck stop diner. Dee has the community college flyer flattened under her coffee cup. She's circled "Must have CDL-A and 10 years safe driving" twice.
 **TRUCKER DEE:** I watched a kid jackknife on I-10 in 2009. He was nineteen.
 **TRUCKER DEE:** Nobody taught him to brake on a downgrade. I think about him a lot.
-**TRUCKER DEE:** Maybe that's why. Maybe I've been driving past that kid for fifteen years.
-> The Lunch Pail, a booth made of two milk crates and a cable spool. A laptop, a stack of logbooks going back to 2002, and Lupe leaning out of the truck window to read over your shoulder.
+**TRUCKER DEE:** Maybe that's why. Maybe I've been driving past that kid for seventeen years.
+> The Lunch Pail, a booth made of two milk crates and a cable spool. A laptop, a stack of logbooks going back to 2004, and Lupe leaning out of the truck window to read over your shoulder.
 **LUPE:** Put down the time you drove a load of insulin through a hurricane to Pensacola. She did that. She doesn't think it counts.
 **TRUCKER DEE:** It doesn't count. It was just a load. ...Okay. Put it down.
 > The truck stop parking lot. Dee in a blazer with one short sleeve, standing in front of her rig, practicing answers to Diesel, who is not impressed.
@@ -425,7 +425,7 @@
 **NIGHT GUARD CARL:** That's Bandit. That's Mrs. Bandit. That one's Lieutenant. He's in charge. I don't know how I know that. You just know.
 > On the shack wall, a yellowed newspaper clipping from 1998: "Port Meridian Academy Welcomes New Class." A pencil circle around a face in the back row.
 > Carl in the Lock-It office in daylight, blinking like a man who just came out of a movie. He's holding the citizens' academy application with both hands.
-**NIGHT GUARD CARL:** I told myself it was the knee. For twenty-six years. It wasn't only the knee.
+**NIGHT GUARD CARL:** I told myself it was the knee. For twenty-eight years. It wasn't only the knee.
 **NIGHT GUARD CARL:** I was scared I'd wash out. So I let the knee wash me out first.
 > He signs the application. Then he looks at his signature like he doesn't recognize the handwriting.
 > The academy classroom on a Tuesday night. Twenty citizens: a dentist, three retirees, a pastor, a college kid, and Carl in the front row with a notebook already half full.
@@ -435,7 +435,7 @@
 **NIGHT GUARD CARL:** Funny. It looks smaller from here.
 > The academy auditorium. Carl in a suit that fit him in 1998. His sister in the second row with a camera. Three raccoons, presumably, at home.
 > Pinned to his lapel is the 1998 newspaper clipping, folded small. Only you know what it is.
-**LT. FEMI OKONKWO:** Mr. Doyle, the instructors told me you were the best student in the class. Twenty-six years late. Better late.
+**LT. FEMI OKONKWO:** Mr. Doyle, the instructors told me you were the best student in the class. Twenty-eight years late. Better late.
 > Courtroom 2A during a recess. The judge has stepped out. Moore stands at the rail with his hands clasped behind his back, perfectly still, looking at nothing.
 **BAILIFF MOORE:** People think the bailiff is the muscle. Mostly the bailiff is the person who notices who's about to cry and moves the tissues closer.
 > He pulls a tiny notebook out of his breast pocket, glances at the door, and writes something down very fast.

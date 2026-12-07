@@ -16,7 +16,7 @@
 **CAPT. LUIS ARCENEAUX (RET.):** The outlet was clean. Burn started low, by the door. Electrical doesn't start by doors.
 > You write down his name. Captain Arceneaux, retired. That's a witness nobody interviewed.
 > He nods and keeps polishing. Later you find out nobody ever asked him anything. You go back.
-**CAPT. LUIS ARCENEAUX (RET.):** Son, I've put out four hundred fires. I never started one.
+**CAPT. LUIS ARCENEAUX (RET.):** {Son|Miss}, I've put out four hundred fires. I never started one.
 > He tells you anyway, eventually. You were lucky he's patient.
 > The street sweeper idles beside two black stripes on the road. They start nowhere and stop nowhere.
 **BENNY QUIST:** Third time this month. Same corner. Real panic stops look like a comma. These look like somebody practiced.

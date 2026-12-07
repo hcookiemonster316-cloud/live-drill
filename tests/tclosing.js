@@ -14,8 +14,8 @@
     const F = sets(q.steps, new Set()); if (q.sig) ['talk', 'look', 'book'].forEach((k) => F.add('sg' + 'ABCDE'['sigCentral sigEast sigRiver sigInd sigJustice'.split(' ').indexOf(q.id)] + '_' + k));
     const ppl = new Set([q.giver].concat(q.steps.map((s) => s.who)).filter(Boolean)); if (e.w && !ppl.has(e.w)) errs.push(q.id + ': ' + e.w + ' is not in this case');
     ['P', 'U', 'N'].forEach((k) => (e[k] || '').split(' ').filter(Boolean).forEach((f) => { if (!F.has(f.replace(/^!/, ''))) errs.push(q.id + '.' + k + ': no choice sets ' + f); }));
-    for (const feel of ['pos', 'neu', 'neg']) { const L = e[feel] || []; if (L.filter((v) => v.indexOf('|') < 0).length < 2 || L.length < 3) errs.push(q.id + '.' + feel + ': needs 3 lines, 2 of them plain');
-      L.forEach((v) => { lines++; const i = v.indexOf('|'), t = v.slice(i + 1); if (i > 0) v.slice(0, i).split('&').forEach((f) => { if (!F.has(f.replace(/^!/, ''))) errs.push(q.id + ': line needs ' + f + ', which nothing sets'); });
+    for (const feel of ['pos', 'neu', 'neg']) { const L = e[feel] || []; if (L.filter((v) => !/^[!\w&.:-]+\|/.test(v)).length < 2 || L.length < 3) errs.push(q.id + '.' + feel + ': needs 3 lines, 2 of them plain');
+      L.forEach((v) => { lines++; const cm = /^([!\w&.:-]+)\|/.exec(v), i = cm ? cm[0].length - 1 : -1, t = v.slice(i + 1); if (i > 0) cm[1].split('&').forEach((f) => { if (!F.has(f.replace(/^!/, ''))) errs.push(q.id + ': line needs ' + f + ', which nothing sets'); });
         if (english.test(t)) errs.push(q.id + ': not plain English: ' + t); if (t.length > 120) errs.push(q.id + ': too long: ' + t); if (seen.has(t)) errs.push('said twice: ' + t + ' (' + seen.get(t) + ', ' + q.id + ')'); seen.set(t, q.id); }); }
     // a feeling always gives a line, and a flagged line never shows without its flag
     for (const way of ['talk', 'look', 'book', undefined]) { const c = closingFor(q.id, {}, way); if (!c || !c.line) errs.push(q.id + ': no line with nothing set (' + way + ')'); else if ((e[c.feel] || []).some((v) => v.indexOf('|') > 0 && v.slice(v.indexOf('|') + 1) === c.line)) errs.push(q.id + ': flagged line shown without its flag'); }

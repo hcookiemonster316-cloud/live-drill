@@ -194,7 +194,7 @@ export const ARCX3 = {
 "add": [
 [
 "leon",
-"Found sixty-one of them on social media so far. Danny's not one. There are a lot of Danny R.'s in Florida."
+"Found sixty-one of them on social media so far. Elliot's not one. There are a lot of Elliot R.'s in Florida."
 ]
 ]
 },
@@ -424,7 +424,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Darnell sets up the pieces faster than you can count them. He doesn't say hello."
+"Dorian sets up the pieces faster than you can count them. He doesn't say hello."
 ]
 ],
 "add": [
@@ -434,7 +434,7 @@ export const ARCX3 = {
 ],
 [
 "narr",
-"Darnell gets up and leaves. He leaves his board set up, a new game waiting."
+"Dorian gets up and leaves. He leaves his board set up, a new game waiting."
 ]
 ]
 },
@@ -456,13 +456,13 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"A crowd has gathered around the table, phones out but quiet. Some of them are Darnell's friends from the garage."
+"A crowd has gathered around the table, phones out but quiet. Some of them are Dorian's friends from the garage."
 ]
 ],
 "add": [
 [
 "narr",
-"Darnell looks at Hollis like he's seeing him for the first time."
+"Dorian looks at Hollis like he's seeing him for the first time."
 ],
 [
 "hollis",
@@ -1158,7 +1158,7 @@ export const ARCX3 = {
 "add": [
 [
 "narr",
-"Luis catches his first ball in a real glove and stares at it like it might bite him."
+"Hugo catches his first ball in a real glove and stares at it like it might bite him."
 ],
 [
 "nash",
@@ -1170,7 +1170,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Luis is sitting in the empty dugout with his helmet upside down in his lap. Nash is standing outside, unsure whether to go in."
+"Hugo is sitting in the empty dugout with his helmet upside down in his lap. Nash is standing outside, unsure whether to go in."
 ]
 ],
 "add": [
@@ -1194,7 +1194,7 @@ export const ARCX3 = {
 ],
 [
 "narr",
-"Luis rounds the bases slowly, not showing off, just making sure he touches every one."
+"Hugo rounds the bases slowly, not showing off, just making sure he touches every one."
 ]
 ]
 },
@@ -1202,7 +1202,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Nash's groundskeeper shed. A wall of old team photos. In a new frame at the end: a dozen kids on the outfield grass, Luis in front with a worn glove."
+"Nash's groundskeeper shed. A wall of old team photos. In a new frame at the end: a dozen kids on the outfield grass, Hugo in front with a worn glove."
 ]
 ],
 "add": [
@@ -1548,7 +1548,7 @@ export const ARCX3 = {
 "add": [
 [
 "hector",
-"Marcus picked the mask with no name on it. I asked him if he wanted me to write his. He said not yet. That's okay. Not yet means maybe."
+"Rafael picked the mask with no name on it. I asked him if he wanted me to write his. He said not yet. That's okay. Not yet means maybe."
 ]
 ]
 },
@@ -1556,7 +1556,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The garage is quiet. Marcus's mask is still on the hook, the name space still empty."
+"The garage is quiet. Rafael's mask is still on the hook, the name space still empty."
 ]
 ],
 "add": [
@@ -1602,7 +1602,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Hector's garage. Marcus's mask on the hook now has a name on it, in Marcus's own handwriting."
+"Hector's garage. Rafael's mask on the hook now has a name on it, in Rafael's own handwriting."
 ]
 ],
 "add": [
@@ -1880,7 +1880,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Danny is standing in the bay doorway in a Gulf Haul jacket, holding his cap in both hands, looking over his shoulder at the parking lot."
+"Cyrus is standing in the bay doorway in a Gulf Haul jacket, holding his cap in both hands, looking over his shoulder at the parking lot."
 ]
 ],
 "add": [
@@ -1900,7 +1900,7 @@ export const ARCX3 = {
 "add": [
 [
 "narr",
-"Danny watches from across the road, sitting on Lou's tailgate. He doesn't smile, but he doesn't look away either."
+"Cyrus watches from across the road, sitting on Lou's tailgate. He doesn't smile, but he doesn't look away either."
 ]
 ]
 },
@@ -1908,17 +1908,17 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The service bay, a new morning. There are two names on the shift board now: LOU and DANNY. Danny's is written smaller, like he's not sure it should be there."
+"The service bay, a new morning. There are two names on the shift board now: LOU and DANNY. Cyrus's is written smaller, like he's not sure it should be there."
 ]
 ],
 "add": [
 [
 "lou",
-"He asked me what my brother was like. Nobody's asked me that in thirty years. I told him Ray laughed at his own jokes before he finished them. Danny laughed."
+"He asked me what my brother was like. Nobody's asked me that in thirty years. I told him Ray laughed at his own jokes before he finished them. Cyrus laughed."
 ],
 [
 "narr",
-"Lou erases Danny's name on the board and writes it again, the same size as his own."
+"Lou erases Cyrus's name on the board and writes it again, the same size as his own."
 ]
 ]
 },
@@ -1932,7 +1932,7 @@ export const ARCX3 = {
 "add": [
 [
 "lou",
-"Danny started his own bad jar. He's got two bolts in it already. Kid's going to fill it faster than I did."
+"Cyrus started his own bad jar. He's got two bolts in it already. Kid's going to fill it faster than I did."
 ]
 ]
 }

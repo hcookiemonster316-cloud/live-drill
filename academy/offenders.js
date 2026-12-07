@@ -31,11 +31,11 @@ const P = {
       ['Same van, loose load on the bridge', 'Ortega\'s van again. Boxes falling off on the bridge.', 4, 'I strapped it this time. Most of it. The boss wants twelve stops.', 'You cost me a day\'s pay last time.', 'You looked at the load for a long time. Yeah. I know.'],
       ['Van cutting the river path corner', 'Ortega\'s van cut the corner by the river path and clipped a sign.', 5, 'My boss changed the route. I\'m out of time. Every day.', 'Write it up. I\'m done caring.', 'You saw the tire marks. I know you did.'],
       ['Gus Ortega outside the depot', 'Gus Ortega asked dispatch for you.', 5, null, null, null]] },
-    { id: 'lena', k: 'shaken', name: 'Lena Fay', icon: '🚗', role: 'Brand new driver, very nervous', stages: [
+    { id: 'lena', k: 'shaken', name: 'Greta Fay', icon: '🚗', role: 'Brand new driver, very nervous', stages: [
       ['New driver frozen in the turn lane', 'A new driver stopped dead in the turn lane, crying.', 5, null, null, null],
       ['New driver overcorrected into the grass', 'Same new driver, overcorrected onto the stadium lawn.', 5, 'Oh thank God, it\'s you. You were nice last time.', 'Please don\'t yell. Please.', 'You watched me park last time. I practiced.'],
-      ['New driver stalled at the stadium exit', 'Lena Fay stalled in the stadium exit lane during a game.', 4, 'I did the hand position thing you said. Then everyone honked.', 'I know, I know, I\'m a hazard.', 'Go ahead, tell me what I did. You always see it.'],
-      ['Lena Fay at the curb with a big smile', 'Lena Fay is asking for you by name.', 5, null, null, null]] }],
+      ['New driver stalled at the stadium exit', 'Greta Fay stalled in the stadium exit lane during a game.', 4, 'I did the hand position thing you said. Then everyone honked.', 'I know, I know, I\'m a hazard.', 'Go ahead, tell me what I did. You always see it.'],
+      ['Greta Fay at the curb with a big smile', 'Greta Fay is asking for you by name.', 5, null, null, null]] }],
   3: [{ id: 'earl', k: 'annoyed', name: 'Earl Tibbs', icon: '🚛', role: 'Yard truck driver, thirty years', stages: [
       ['Truck backing blind across the road', 'A yard truck backing across the road with no spotter.', 8, null, null, null],
       ['Truck backing out of the yard again', 'Earl Tibbs, backing out blind again.', 8, 'Got a kid to spot for me now. He\'s on break.', 'Thirty years I\'ve backed this truck. Thirty.', 'You stood behind my truck and watched last time. Smart.'],

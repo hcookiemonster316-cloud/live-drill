@@ -117,7 +117,7 @@
 **MR. KIM:** The medal. It's a Purple Heart. There's a name engraved on it: Sgt. William Whitaker, 1968.
 - ▸ *you can say:* "I'll call Reverend Whitaker. Maybe they're family."
 > You call First Light Chapel on your work cell and ask for Reverend Whitaker.
-**REVEREND WHITAKER:** William Whitaker was my father. He lost that medal in 1994. He looked for it until the day he died.
+**REVEREND WHITAKER:** William Whitaker was my father. He lost that medal in 2004. He looked for it until the day he died.
 - ▸ *you can say:* Check with the veterans office
 **MR. KIM:** The veterans office will know. They know everybody.
 > You and Mr. Kim bring the medal to First Light Chapel. Reverend Whitaker holds it for a long time without saying a word.

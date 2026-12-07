@@ -9,15 +9,15 @@
 // date; feeds the Field Journal (a lore entry each), the secret trophies and the Service Record (Exploration).
 
 export const RARE_CAST = {
-  rare_lotman: { name: 'Lonnie Ferro', role: 'Night lot attendant', look: { shirt: '#3f3f46', pants: '#27272a', hair: '#9ca3af', skin: '#c68e63' } },
+  rare_lotman: { name: 'Ernesto Ferro', role: 'Night lot attendant', look: { shirt: '#3f3f46', pants: '#27272a', hair: '#9ca3af', skin: '#c68e63' } },
   rare_bellman: { name: 'Capt. Luis Arceneaux (ret.)', role: 'Station 3, thirty years', look: { shirt: '#7f1d1d', pants: '#1f2937', hair: '#e5e7eb', skin: '#a26a42' } },
   rare_sweeper: { name: 'Benny Quist', role: 'Street sweeper, Route 9', look: { shirt: '#ea580c', pants: '#374151', hair: '#1a1a1a', skin: '#e0b48f' } },
   rare_florist: { name: 'Mateo Ruelas', role: 'Florist\'s driver', look: { shirt: '#14532d', pants: '#1f2937', hair: '#1a1a1a', skin: '#e0b48f' } },
   rare_organ: { name: 'Mr. Abernathy', role: 'Retired church organist', look: { shirt: '#3f4a5c', pants: '#374151', hair: '#e5e7eb', skin: '#e0ac69' } },
   rare_gator: { name: 'Wanda Pruett', role: 'Neighbor in a bathrobe', look: { shirt: '#f9a8d4', pants: '#94a3b8', hair: '#5a3825', skin: '#c68642' } },
   rare_turtle: { name: 'Dr. Imani Cole', role: 'Sea turtle volunteer', look: { shirt: '#0f766e', pants: '#1f2937', hair: '#1a1a1a', skin: '#8d5524' } },
-  rare_ghost: { name: 'Ray Quintero', role: 'Retired sergeant, Badge 77', look: { shirt: '#1e3a5f', pants: '#1f2937', hair: '#d1d5db', skin: '#c68642' } },
-  rare_dog: { name: 'Mrs. Holloway', role: 'Neighbor, 84', look: { shirt: '#a78bfa', pants: '#64748b', hair: '#f1f5f9', skin: '#ffdbac' } }
+  rare_ghost: { name: 'Arturo Quintero', role: 'Retired sergeant, Badge 77', look: { shirt: '#1e3a5f', pants: '#1f2937', hair: '#d1d5db', skin: '#c68642' } },
+  rare_dog: { name: 'Mrs. Dupree', role: 'Neighbor, 84', look: { shirt: '#a78bfa', pants: '#64748b', hair: '#f1f5f9', skin: '#ffdbac' } }
 };
 
 // kinds: lot kinds to be near · hours: [from, to) in game hours (may wrap) · need(): extra conditions · mood: the cue
@@ -30,7 +30,7 @@ export const RARE = [
   { id: 'firebell', tale: 'fire', icon: '🔔', title: 'The Bell at Station 3', kinds: ['firestation'], hours: [2, 5], mood: 'heartbreak', who: 'rare_bellman',
     card: 'Someone is polishing the old fire bell outside Station 3 at three in the morning.', hint: 'The old bell at Station 3 gets polished in the middle of the night. Nobody admits to it.',
     say: [['narr', 'An old firefighter in a station T-shirt is polishing the brass bell by hand, slow circles.'], ['rare_bellman', 'Maple Court\'s first fire, I was on the hose. We had it out in twenty minutes. Called it electrical. I signed it.']],
-    ask: 'He keeps polishing.', opts: [['Ask him, gently, what made him doubt it', 1, [['rare_bellman', 'The outlet was clean. Burn started low, by the door. Electrical doesn\'t start by doors.'], ['narr', 'You write down his name. Captain Arceneaux, retired. That\'s a witness nobody interviewed.']]], ['Tell him the case is closed and he should go home', 0, [['narr', 'He nods and keeps polishing. Later you find out nobody ever asked him anything. You go back.']]], ['Ask if he started it', 0, [['rare_bellman', 'Son, I\'ve put out four hundred fires. I never started one.'], ['narr', 'He tells you anyway, eventually. You were lucky he\'s patient.']]]],
+    ask: 'He keeps polishing.', opts: [['Ask him, gently, what made him doubt it', 1, [['rare_bellman', 'The outlet was clean. Burn started low, by the door. Electrical doesn\'t start by doors.'], ['narr', 'You write down his name. Captain Arceneaux, retired. That\'s a witness nobody interviewed.']]], ['Tell him the case is closed and he should go home', 0, [['narr', 'He nods and keeps polishing. Later you find out nobody ever asked him anything. You go back.']]], ['Ask if he started it', 0, [['rare_bellman', '{Son|Miss}, I\'ve put out four hundred fires. I never started one.'], ['narr', 'He tells you anyway, eventually. You were lucky he\'s patient.']]]],
     lore: 'Captain Arceneaux signed the first Maple Court report as electrical. He has polished the station bell every night since he retired.' },
   { id: 'tiretrack', tale: 'staged', icon: '🛞', title: 'Skid Marks at Dawn', kinds: ['truckstop', 'gas', 'parking'], hours: [5, 7.5], mood: 'eerie', who: 'rare_sweeper',
     card: 'A street sweeper has stopped next to a fresh set of skid marks.', hint: 'The morning sweeper keeps stopping at the same skid marks on Route 9.',
@@ -70,10 +70,10 @@ export const RARE = [
     card: 'An old cruiser idles in the lot with its dome light off.', hint: 'Records says an old Port Meridian cruiser has been seen out before dawn. Nobody can find it in the fleet.',
     say: [['narr', 'A 1979 Port Meridian cruiser, chrome bumpers, the old gold stripe. The engine is running. A gray-haired man sits behind the wheel, looking at the building.'], ['rare_ghost', 'I signed out of this lot for my first shift forty years ago tonight. Took me nine years to find her and fix her up.']],
     ask: 'He hasn\'t turned to look at you yet.',
-    opts: [['Park behind it, call it in, and walk up to talk with the driver', 1, [['narr', 'The plate comes back to Ray Quintero, retired sergeant. He shows you the logbook from his first shift, still in the glovebox.'], ['rare_ghost', 'Here\'s all I learned in thirty years. Be the same officer at four in the morning that you are at noon.']]],
+    opts: [['Park behind it, call it in, and walk up to talk with the driver', 1, [['narr', 'The plate comes back to Arturo Quintero, retired sergeant. He shows you the logbook from his first shift, still in the glovebox.'], ['rare_ghost', 'Here\'s all I learned in thirty years. Be the same officer at four in the morning that you are at noon.']]],
       ['Pull right alongside him and light him up with your spotlight', 0, [['narr', 'He flinches and puts both hands on the wheel. It\'s a retired sergeant, harmless, and you just treated a sad man like a felony stop. Call it in and talk first.']]],
       ['Drive on past, since an idling car at night is not your concern', 0, [['narr', 'You stop at the corner and come back. An occupied car at four in the morning outside a police building is worth a calm conversation. Call it in and talk first.']]]],
-    lore: 'Sgt. Ray Quintero, Badge 77, restored his first patrol car by hand. Once a year, on the night of his first shift, he parks it outside the old building until the sun comes up.' },
+    lore: 'Sgt. Arturo Quintero, Badge 77, restored his first patrol car by hand. Once a year, on the night of his first shift, he parks it outside the old building until the sun comes up.' },
   { id: 'dog', icon: '🐕', title: 'Lassie Rules', kinds: ['houses', 'apartments'], hours: [7, 19], mood: 'tension', who: 'rare_dog',
     card: 'A wet dog with a trailing leash runs up, barks, and runs off. Then back.', hint: 'Somebody on the radio says there\'s a dog on that street that knows exactly who to bring when something\'s wrong.',
     say: [['narr', 'You follow the dog around the side of a house. An elderly woman is on the ground by the garden hose, one leg bent under her.'], ['rare_dog', 'Oh thank goodness. Biscuit, you good boy. I can\'t get up, officer. My hip.']],
@@ -81,7 +81,7 @@ export const RARE = [
     opts: [['Keep her still, check on her, and call rescue for a possible hip injury', 1, [['narr', 'You kneel, keep her still and warm, and call for rescue. The medics say a broken hip moved the wrong way could have made things much worse.'], ['rare_dog', 'Biscuit gets a whole hot dog tonight. And you get my peach pie, Sunday.']]],
       ['Take both her hands and help her up onto the garden bench to rest a bit', 0, [['narr', 'She cries out as you start to lift. You stop, set her down gently and call rescue. With a possible hip injury, you keep her still and let the medics move her.']]],
       ['Hand her your phone to call her family while you get back on patrol', 0, [['narr', 'You can\'t leave someone hurt on the ground. You stay, keep her still and call rescue for a possible hip injury.']]]],
-    lore: 'Biscuit, a mutt with a chewed leash, ran three blocks to find an officer when Mrs. Holloway fell in her garden. The street gave him a medal made from a jar lid. He wears it to the dog park.' }
+    lore: 'Biscuit, a mutt with a chewed leash, ran three blocks to find an officer when Mrs. Dupree fell in her garden. The street gave him a medal made from a jar lid. He wears it to the dog park.' }
 ];
 
 export function installRareFinds(H) {

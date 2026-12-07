@@ -82,7 +82,7 @@ export const CHAPTERS = [
       ['rosa', 'The man with the flowers? He bought every white lily I had, the day after that boy got hurt. For "a family," he said.'],
       ['rosa', 'Who buys flowers for a family he doesn\'t know? Somebody who knows exactly who they are.']], quiz: { les: 7, n: 2 } },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', say: [
-      ['castillo', 'Orange paint dust in a bag at Earl\'s. A work order with a name on it. That\'s evidence nobody\'s touched for an hour.'],
+      ['castillo', 'Orange paint dust in a bag at Earl\'s. A work order with a name on it. That\'s evidence nobody\'s had an hour alone with.'],
       ['castillo', 'You kept your hands off that SUV. Good. That car is going to be in court.', { if: 'suvPlain' }],
       ['castillo', 'You opened the SUV. Kade\'s card is now something we can\'t mention. He\'ll know we can\'t.', { if: 'suvOpen' }],
       ['castillo', 'Your final here first. Then Riverside. Jojo is in rehab there. Go see him.']], reward: { rp: 200, loot: 'u' } }

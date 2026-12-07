@@ -1188,7 +1188,7 @@ Loop: career grows. Wires: debrief, coop.js.
 - [x] 4 Kind and fair: the row quotes, it never scores
 - [x] 5 Logged in the camera log
 - [x] 6 A chip after the debrief keeps your unit's words as a card you can pin
-- [ ] 7 Screenshots
+- [x] 7 Screenshots: the co-op row in the debrief, looked at 2026-12-06. It showed a 0/0 score and an empty bar under the quotes; rows with no score now show only the words (polish.js rowHTML)
 - [~] 8 Covered: co-op scenes are training sims
 - [x] 9 tdlgend: both quoted
 - [x] 10 One row
@@ -1306,7 +1306,7 @@ Loop: every step. Wires: playtest.js.
 - [x] 5 Owner view: the playtest report the owner copies
 - [~] 6 Covered: the most-repeated lines in simulation got a fourth variant (item 102)
 - [x] 7 Local only, nothing leaves the phone
-- [ ] 8 Re-measure
+- [x] 8 Re-measure: a five-minute session (seed 41, calls dispatched back to back, 2026-12-06): no line heard more than three times
 - [x] 9 tdlgend: the counter is exposed and works
 - [x] 10 One map, cleared past 3,000 keys
 

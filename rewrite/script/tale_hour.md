@@ -1,6 +1,6 @@
 # tale_hour.js
 
-190 lines · 2575 words
+190 lines · 2576 words
 
 
 ---
@@ -55,7 +55,7 @@
 **SGT. DANA CASTILLO:** No warrant, no consent, no emergency. Close it. You just read something no court will let you say you read.
 **ROSA:** The man with the flowers? He bought every white lily I had, the day after that boy got hurt. For "a family," he said.
 **ROSA:** Who buys flowers for a family he doesn't know? Somebody who knows exactly who they are.
-**SGT. DANA CASTILLO:** Orange paint dust in a bag at Earl's. A work order with a name on it. That's evidence nobody's touched for an hour.
+**SGT. DANA CASTILLO:** Orange paint dust in a bag at Earl's. A work order with a name on it. That's evidence nobody's had an hour alone with.
 **SGT. DANA CASTILLO:** You kept your hands off that SUV. Good. That car is going to be in court.
 **SGT. DANA CASTILLO:** You opened the SUV. Kade's card is now something we can't mention. He'll know we can't.
 **SGT. DANA CASTILLO:** Your final here first. Then Riverside. Jojo is in rehab there. Go see him.

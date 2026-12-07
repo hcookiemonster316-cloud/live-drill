@@ -57,7 +57,7 @@
 **DOT:** He said yes. To us! The Night Owl stays open all night, and the regulars own a piece of it.
 **DOT:** There's a stool with your name on it now. Not six. Six is Mr. Abernathy's. Seven.
 > There's a little brass plate on stool seven. It just says "Cadet."
-**ROSA:** Mijo, my nephew Adrián is nineteen and he wants to be a police officer. His mother is terrified. I am… also a little terrified.
+**ROSA:** {Mijo|Mija}, my nephew Adrián is nineteen and he wants to be a police officer. His mother is terrified. I am… also a little terrified.
 - ▸ *you can say:* "Want me to talk with him?"
 **ROSA:** Would you? He talks about you. "The cadet who helped at the bodega." He thinks you're famous.
 - ▸ *you can say:* "It's a good job for somebody with a good heart."

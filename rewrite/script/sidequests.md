@@ -1,6 +1,6 @@
 # sidequests.js
 
-386 lines · 5272 words
+386 lines · 5271 words
 
 
 ---
@@ -114,7 +114,7 @@
 **MR. KIM:** (on your work cell) A hundred and twelve socks. Lost and found. Happy ending.
 - ▸ *you can say:* Call animal control to check on Gary
 **BEV:** I'll meet them here. Thank you for finding him.
-**ROSA:** Mijo, Dr. Whitfield at the pharmacy is worried. Somebody keeps bringing in fake prescriptions. She asked me to find a police officer I trust.
+**ROSA:** {Mijo|Mija}, Dr. Whitfield at the pharmacy is worried. Somebody keeps bringing in fake prescriptions. She asked me to find a police officer I trust.
 **DR. WHITFIELD:** Same doctor's name, wrong license number, three times this month. He's coming back tonight to pick up.
 **SGT. DANA CASTILLO:** Okay, talk me through it. Pharmacy, staff, customers inside. Who's contact, who's cover, and where does he go if he runs?
 - ▸ *you can say:* Contact him outside, after he leaves
@@ -152,11 +152,11 @@
 **FELIPE:** I'm proposing at seven. It's four.
 **MR. OYELARAN:** A teenager came in about an hour ago asking what a ring like that is worth.
 **MR. OYELARAN:** I didn't buy it. He seemed scared, not like a thief. He headed toward the Sunrise Café.
-**DANNY, AGE 15:** I found it on the sidewalk! I swear! I didn't know whose it was and I panicked.
+**OMAR, AGE 15:** I found it on the sidewalk! I swear! I didn't know whose it was and I panicked.
 - ▸ *you can say:* Log it as found property and return it
 **FELIPE:** (on your work cell) You found it?! And the kid who found it? He's invited to the wedding. I'm serious.
 - ▸ *you can say:* Warn him about keeping found property
-**DANNY, AGE 15:** I was going to turn it in. I just didn't know how.
+**OMAR, AGE 15:** I was going to turn it in. I just didn't know how.
 **TONY:** Pry marks on my back door, two nights in a row.
 **TONY:** Your buddy Pike says he's "on it." He's been sitting in The Donut Stop for three hours.
 **CADET JORDAN PIKE:** Before you say anything, the donuts are my cover. Also they're really good. The guy comes around midnight. He walks over from the motel side.
@@ -402,7 +402,7 @@
 **SGT. DANA CASTILLO:** So he's right about one thing, and wrong about why the other one happens. That's most complaints, cadet. Listen for the part that's true.
 **SGT. DANA CASTILLO:** (over the radio) Tell him both. The part where we dropped it, and the part that's on his sensor.
 **FRANK ODELL:** Well? Go ahead. Tell me I'm imagining it.
-- ▸ *you can say:* "You were right. It was the sensor."
+- ▸ *you can say:* "Both: the reports and the sensor."
 **FRANK ODELL:** ...Nobody followed up. I knew it. And the sensor? Six times? I thought those were raccoons.
 **FRANK ODELL:** Fine. I'll get the sensor fixed. And you call me when there's news on the cases. You, personally.
 > He writes your name on the card, under the case numbers, and underlines it twice.

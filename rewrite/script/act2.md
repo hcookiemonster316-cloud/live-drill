@@ -134,11 +134,11 @@
 **WALT:** He figured he just got lucky and didn't want to find out for sure.
 **WALT:** Funny. I know a lot about being scared of what you'll find out.
 **TREMAINE "ROOK" ELLIS:** Mr. Hollis. I... I was eleven. I thought you let me win. I thought if I came back, you'd show me you let me win.
-**HOLLIS:** Son, I've never let anybody win. Not in prison, and not on this plaza. Sit down. Five minutes. Nobody beats me in five minutes.
+**HOLLIS:** {Son|Miss}, I've never let anybody win. Not in prison, and not on this plaza. Sit down. Five minutes. Nobody beats me in five minutes.
 > Tremaine wins in twelve moves. Hollis laughs so hard the pigeons fly off.
 **HOLLIS:** Seventeen years I've been telling kids, "Some of them beat me, and I let them think it's luck." It was never luck.
 **HOLLIS:** Come back Thursday. Bring that little board.
-**BEA:** Mijo, it's been three nights and nobody's picked up. Lyle from the shelter comes at nine every night for the day-olds.
+**BEA:** {Mijo|Mija}, it's been three nights and nobody's picked up. Lyle from the shelter comes at nine every night for the day-olds.
 **BEA:** Rain, hurricanes, his own birthday. He's never missed once.
 **BEA:** I called the shelter, and they haven't seen him either. My donuts are going stale, and so are my nerves.
 > Three newspapers on the step. The car hasn't moved, and there's pollen all over the windshield. There's a TV on inside. Nobody answers.
@@ -153,7 +153,7 @@
 **BEA:** I never once met her, and I knew how she took her sugar.
 **BEA:** Okay. Tonight I'm driving the donuts over myself. And I'm bringing him a box first.
 **BEA:** And tomorrow. And the night after. You don't leave a man alone with a table set for two.
-**BEA:** He came to my door every week since the nineties, and I never once asked him to sit down. That changes tonight.
+**BEA:** He came to my door every night since the nineties, and I never once asked him to sit down. That changes tonight.
 **NASH:** Last Saturday the lightning horn went off, and a Little League coach kept his kids out on the field.
 **NASH:** "Two more outs." Lightning hit the light tower nine minutes later.
 **NASH:** Nobody got hurt. This time. I don't want him punished. I want him to understand. Those aren't the same thing.

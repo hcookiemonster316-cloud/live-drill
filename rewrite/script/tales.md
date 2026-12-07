@@ -1,6 +1,6 @@
 # tales.js
 
-378 lines · 6073 words
+378 lines · 6075 words
 
 
 ---
@@ -17,7 +17,7 @@
 **LEON:** Keys? Me, the principal, and the day custodian. The latch? Every fifth grader knows about it.
 **LEON:** They've been sneaking back in for lost lunchboxes since 2009.
 - ▸ *you can say:* "Let's sit on it tonight and see who comes in."
-**LEON:** And jump a ten-year-old in the dark? No, sir. Let's figure out who before we worry about when.
+**LEON:** And jump a ten-year-old in the dark? {No, sir|No, ma'am}. Let's figure out who before we worry about when.
 **WREN:** Number seven on the frame? That's my rental tag. I sold off all the old rentals last spring for twenty dollars each.
 **WREN:** A little guy bought number seven. Paid in quarters. Stood there counting them out on the counter for ten minutes.
 **WREN:** His name was... Amir. He said he needed a bike because the bus stopped running late.
@@ -268,7 +268,7 @@
 **TESS:** I want that car opened before they cut it up.
 **TESS:** I pulled this out of the archive boxes. Car 4471: forty crates of art glass, fragile, headed for Old Stone Church over on Justice Row.
 **TESS:** There are initials in the corner. P.M., night desk. That's Pat. Pat was just a kid on the radio back then.
-- ▸ *you can say:* Get the railroad's permission and officer
+- ▸ *you can say:* Get the railroad police to authorize it
 **TESS:** Banks, the railroad cop, can authorize it. He does everything by the book. You two will get along.
 - ▸ *you can say:* Cut the seal yourself tonight and look
 **TESS:** It's the railroad's car, officer. If you cut that seal, anything inside turns into a mess in court. Go get Banks.

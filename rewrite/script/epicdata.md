@@ -54,7 +54,7 @@
 ---
 *line 62*
 
-**MARSH:** You've been finding pages. Don't look so surprised, everybody at the library talks. I'm Lena Marsh, from the Ledger. The newspaper.
+**MARSH:** You've been finding pages. Don't look so surprised, everybody at the library talks. I'm Della Marsh, from the Ledger. The newspaper.
 **MARSH:** In 1987, two million dollars in hurricane relief money disappeared. The city blamed the accountant, Walter Marsh. My father.
 **MARSH:** Dad's initials are on your pages. W.M. And Account 4417 at First Meridian Savings. That bank used to be in this building.
 **MARSH:** He died before anybody would listen. I just want the truth, whatever it turns out to be.

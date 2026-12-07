@@ -1,0 +1,11 @@
+[
+{"f":"sagas.js","old":"Lowest it's been since they built the dam in 1961 and moved us all out.","new":"Lowest it's been since 1949, when the Army Corps moved the channel and moved us all out.","why":"full read: Pearl's house flooded in 1949 (people2.js, friends3.js)"},
+{"f":"sagas.js","old":"I was twenty-six years old and I cried like I was six","new":"I was fourteen years old and I cried like I was six","why":"full read: Pearl is ninety-one; 1949"},
+{"f":"sagas.js","old":"waiting sixty-five years for somebody","new":"waiting seventy-seven years for somebody","why":"full read: 1949 to 2026"},
+{"f":"sagas.js","old":"The depot fire. I was a student here that summer. We all remember the smoke.","new":"The depot fire. I'd just started here that summer. We all remember the smoke.","why":"full read: Okafor volunteered as a student in 1987; the fire was 1993"},
+{"f":"sagas.js","old":"The old depot burned when you were still in diapers.","new":"The old depot burned before you were born.","why":"full read: 1993, ten years before Walt pawned the badge in 2003"},
+{"f":"tale_staged.js","old":"kept a thirty-year bus driver on his route","new":"kept a twenty-two-year bus driver on his route","why":"full read: Walt was eight at the 1993 fire"},
+{"f":"tale_staged.js","old":"Route 9 still has me on it. Thirty-two years next month. Your report did that.","new":"Route 9 still has me on it. Twenty-two years next month. Your report did that.","why":"full read: Walt was eight at the 1993 fire"},
+{"f":"friends3.js","old":"Carved low on one brick: P.L. 1938.","new":"Carved low on one brick: P.J. 1943.","why":"full read: Pearl Jackson, ninety-one, was eight in 1943"},
+{"f":"sidex.js","old":"And I carried mine twenty-three.","new":"And I carried mine thirty-three.","why":"full read: Pruitt froze at the depot fire in 1993"}
+]

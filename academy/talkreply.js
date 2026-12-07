@@ -98,9 +98,9 @@ REACT.hollis = { warm: ['Hm. Thank you.', 'I appreciate that. Means more than yo
   straight: ['Good. Think, then speak. You did.', 'Right.', 'Good move.', 'That\'s the answer.', 'Sit. Play.'] };
 
 // ---------- Eastside ----------
-REACT.rosa = { warm: ['¡Ay, mijo! Come here.', 'You\'re a good boy. Take two pastelitos.', 'Ay, you remind me of my nephew. The good one.', 'Mijo, you\'re going to make me cry at the register.', 'Ay, gracias. Your mother raised you right.'],
-  funny: ['¡Ay! (laughs) Mijo, stop.', 'You\'re bad. I like you.', '(laughs) The cat thinks you\'re funny too.', '¡Eso! Okay, okay.', 'Ay, bendito. Funny boy.'],
-  straight: ['Okay, mijo. Serious. I see you.', 'Bueno. Go do your work.', 'Okay, okay, policeman.', 'Sí. Fine. Be careful.', 'Okay. But eat first.'] };
+REACT.rosa = { warm: ['¡Ay, {mijo|mija}! Come here.', 'You\'re a good boy. Take two pastelitos.', 'Ay, you remind me of my nephew. The good one.', '{Mijo|Mija}, you\'re going to make me cry at the register.', 'Ay, gracias. Your mother raised you right.'],
+  funny: ['¡Ay! (laughs) {Mijo|Mija}, stop.', 'You\'re bad. I like you.', '(laughs) The cat thinks you\'re funny too.', '¡Eso! Okay, okay.', 'Ay, bendito. Funny boy.'],
+  straight: ['Okay, {mijo|mija}. Serious. I see you.', 'Bueno. Go do your work.', 'Okay, okay, policeman.', 'Sí. Fine. Be careful.', 'Okay. But eat first.'] };
 REACT.earl = { warm: ['Appreciate that. I\'ll check your tires free.', 'You\'re all right.', 'Hey. That\'s nice of you to say.', 'Thanks. My dad would\'ve liked you.', 'That\'s decent. Like a good alignment.'],
   funny: ['Heh. Good one.', 'Ha. Telling the guys in the bay.', '(laughs) Okay, okay.', 'Heh. You\'re a card.', 'Ha. Not bad.'],
   straight: ['Good. That\'s how you say it.', 'Right.', 'Fair.', 'Good. Simple.', 'Yep.'] };
@@ -110,7 +110,7 @@ REACT.reyes = { warm: ['Hey, thanks, champ.', 'Appreciate that. Means something.
 REACT.kim = { warm: ['Ah. Thank you. Very kind.', 'You are a good listener.', 'Thank you. My wife would like you.', 'Ah. That is nice.', 'Kind words. Thank you.'],
   funny: ['(laughs) Ah. Okay.', 'Funny. Okay.', 'Ha. My wife would laugh.', '(smiles) Okay, okay.', 'Ah! Good.'],
   straight: ['Yes. Okay.', 'Good. Simple.', 'Okay, officer.', 'Yes, yes.', 'Understood.'] };
-REACT.ruth = { warm: ['Oh, sweetie. Come here.', 'Aren\'t you a dear. Sweater, though.', 'Bless you, young man.', 'My husband would have liked you.', 'That\'s sweet. Sit with me.'],
+REACT.ruth = { warm: ['Oh, sweetie. Come here.', 'Aren\'t you a dear. Sweater, though.', 'Bless you, {young man|young lady}.', 'My husband would have liked you.', 'That\'s sweet. Sit with me.'],
   funny: ['(cackles) Oh, you\'re a card.', 'Ha! My husband said that.', 'You\'re trouble, sweetie.', 'Oh, stop.', '(laughs) Sit down, comedian.'],
   straight: ['Mm. All business.', 'Fine, fine.', 'Okay, sweetie. Go.', 'Good. Don\'t dawdle.', 'Very well.'] };
 REACT.dez = { warm: ['Oh. Thanks, man. That\'s cool.', 'For real? Bro. Thanks.', 'Bro. That\'s nice.', 'Okay, you\'re cool. Mostly.', 'Appreciate it, officer.'],
@@ -148,12 +148,12 @@ REACT.johnson = { warm: ['Aw, baby. You\'re sweet.', 'Mm-hmm. That\'s my officer
 REACT.miguel = { warm: ['Bless you, my friend.', 'That\'s kind. Come in for coffee sometime.', 'Thank you. That\'s grace, you know.', 'You have a good heart. Guard it.', 'I\'ll pray for you. You can\'t stop me.'],
   funny: ['(laughs) I\'ll use that on Sunday.', 'Ha! The Lord laughs too.', 'Good one, my friend.', '(laughs) That\'s a sin. Kidding.', 'Ha! The choir would like you.'],
   straight: ['Of course, my friend.', 'Good. Go with God.', 'Understood.', 'Be safe out there.', 'Peace, officer.'] };
-REACT.sam = { warm: ['Thanks, brother. Seriously.', 'That\'s real. Chili\'s on me Thursday.', 'Appreciate you, man.', 'You\'re good people. Cops and firefighters, right?', 'Aw. Don\'t tell the captain I got soft.'],
+REACT.sam = { warm: ['Thanks, {brother|sister}. Seriously.', 'That\'s real. Chili\'s on me Thursday.', 'Appreciate you, man.', 'You\'re good people. Cops and firefighters, right?', 'Aw. Don\'t tell the captain I got soft.'],
   funny: ['Ha! Firehouse humor. You\'re in.', '(laughs) Chili and comedy.', 'Ha! The B shift would steal that.', 'Okay, that\'s good.', 'Ha! Captain wouldn\'t laugh. I did.'],
-  straight: ['Copy that.', 'Ten-four, brother.', 'Got it. Stay staged.', 'Right. See you on scene.', 'Understood.'] };
-REACT.gus = { warm: ['Thank you, son. Real good.', 'That\'s kind. Sit a while.', 'My wife would\'ve liked you, son.', 'Hm. Good of you, son.', 'Thank you. Old men don\'t hear that much.'],
-  funny: ['Heh. My wife told it better.', '(laughs) Okay, son.', 'Ha. Fish didn\'t laugh. I did.', 'Heh. Pier joke. Good.', 'Ha. Sit down, funny man.'],
-  straight: ['All right, son.', 'Fair.', 'Go on, then.', 'Right, son.', 'Good.'] };
+  straight: ['Copy that.', 'Ten-four, {brother|sister}.', 'Got it. Stay staged.', 'Right. See you on scene.', 'Understood.'] };
+REACT.gus = { warm: ['Thank you, {son|miss}. Real good.', 'That\'s kind. Sit a while.', 'My wife would\'ve liked you, {son|miss}.', 'Hm. Good of you, {son|miss}.', 'Thank you. Old men don\'t hear that much.'],
+  funny: ['Heh. My wife told it better.', '(laughs) Okay, {son|miss}.', 'Ha. Fish didn\'t laugh. I did.', 'Heh. Pier joke. Good.', 'Ha. Sit down, funny man.'],
+  straight: ['All right, {son|miss}.', 'Fair.', 'Go on, then.', 'Right, {son|miss}.', 'Good.'] };
 REACT.ines = { warm: ['Gracias. You\'re sweet.', 'That\'s lovely. The dogs agree.', 'Thank you. I needed that today.', 'Aw. Bring the K-9 by.', 'You\'re kind. Animals can tell.'],
   funny: ['(laughs) Better than the sock-eating lab.', 'Ha! The techs will love that.', 'Ha! Gracias.', 'Okay, that\'s funny. Vet-school funny.', '(laughs) The beagle howled. Approval.'],
   straight: ['Okay. Clinic\'s open.', 'Understood.', 'Good. Call if you find strays.', 'Copy.', 'Right. Back to the beagle.'] };
@@ -189,14 +189,14 @@ REACT.carl = { warm: ['Thanks. Nights get long.', 'Appreciate that. Real nice.',
 REACT.shonda = { warm: ['Thank you, baby. Mama\'s smiling.', 'Aw, sugar.', 'You\'re a sweet one.', 'That goes in the good bin, baby.', 'Thank you. Means more than nickels.'],
   funny: ['(laughs) Recyclable!', 'Ha! Mama would\'ve laughed.', 'Ha! Crusher liked it.', 'Baby, that\'s good.', '(laughs) Nickel joke.'],
   straight: ['Okay, baby.', 'Understood, sugar.', 'Right. ID and thumbprint.', 'Fair.', 'All right.'] };
-REACT.lupe = { warm: ['Ay, gracias, mijo. Eat.', 'You\'re a good one. Extra rice.', 'Ay, mijo. My grandmother would like you.', 'Thank you. Sit, sit.', 'Ay. That\'s sweet. Tamale?'],
-  funny: ['(laughs) Ay, mijo.', 'Ha! The drivers would steal that.', 'Ay, you\'re bad. Extra rice.', '(laughs) Okay, mijo, okay. Sit.', 'Ha! Since \'74, best joke.'],
-  straight: ['Bueno. Eat first.', 'Okay, mijo.', 'Sí. Go.', 'Fine. Corner table\'s yours.', 'Okay. Number four?'] };
+REACT.lupe = { warm: ['Ay, gracias, {mijo|mija}. Eat.', 'You\'re a good one. Extra rice.', 'Ay, {mijo|mija}. My grandmother would like you.', 'Thank you. Sit, sit.', 'Ay. That\'s sweet. Tamale?'],
+  funny: ['(laughs) Ay, {mijo|mija}.', 'Ha! The drivers would steal that.', 'Ay, you\'re bad. Extra rice.', '(laughs) Okay, {mijo|mija}, okay. Sit.', 'Ha! Since \'74, best joke.'],
+  straight: ['Bueno. Eat first.', 'Okay, {mijo|mija}.', 'Sí. Go.', 'Fine. Corner table\'s yours.', 'Okay. Number four?'] };
 REACT.tess = { warm: ['Thanks. Grandma would\'ve liked you.', 'That\'s kind. Stay off the tracks.', 'Appreciate it. Three short blasts for you.', 'Thanks. That coupled.', 'Thank you. Means something.'],
   funny: ['Ha! Yard crew\'ll pretend to get it.', '(laughs) Okay, that coupled.', 'Ha! Signal\'s green.', 'Good one.', 'Ha! Caboose of a joke.'],
   straight: ['Copy. Behind the line.', 'Right.', 'Good. Clear.', 'Understood.', 'Signal received.'] };
-REACT.hector = { warm: ['Thank you, mijo. Mask down next time.', 'That\'s kind. Come Saturday.', 'You\'re a good one. Steady hands.', 'Thank you. My son used to say that.', 'Appreciate you, mijo.'],
-  funny: ['(laughs) Good bead.', 'Ha! Telling the garage kids.', 'Ha. Welded tight.', '(laughs) Okay, mijo.', 'Ha! Sparks.'],
+REACT.hector = { warm: ['Thank you, {mijo|mija}. Mask down next time.', 'That\'s kind. Come Saturday.', 'You\'re a good one. Steady hands.', 'Thank you. My son used to say that.', 'Appreciate you, {mijo|mija}.'],
+  funny: ['(laughs) Good bead.', 'Ha! Telling the garage kids.', 'Ha. Welded tight.', '(laughs) Okay, {mijo|mija}.', 'Ha! Sparks.'],
   straight: ['Good. Straight weld.', 'Right.', 'Good. Clean.', 'Understood.', 'Fair.'] };
 REACT.ivy = { warm: ['Thank you. Sweeter than clover.', 'That\'s kind. Have some honey.', 'Thank you. The bees thank you too.', 'That\'s lovely.', 'Aw. You\'d be calm with bees.'],
   funny: ['(laughs) Honey of a joke.', 'Ha! Queen bee approves.', 'Ha! The hive buzzed.', '(laughs) Okay.', 'Ha! Sticky funny.'],
@@ -242,6 +242,6 @@ REACT.felix = { warm: ['Thank you. I\'d notarize it.', 'That\'s thoughtful.', 'K
 REACT.ada = { warm: ['Thank you. Filed under kind.', 'That\'s lovely. Good file.', 'Thank you. Noted in the margin.', 'You\'d do well in an archive.', 'Kind words. Rare down here.'],
   funny: ['(laughs) Filed under H.', 'Ha! Archival quality.', 'Ha! Cross-referenced as funny.', '(laughs) 1887 never heard that.', 'Ha. Indexed.'],
   straight: ['Correct.', 'Good. Precise.', 'Noted.', 'Filed.', 'In order.'] };
-REACT.booker = { warm: ['Thank you, son. At ease.', 'Appreciated, son.', 'Kind of you, son.', 'Good man.', 'Thank you. The wall thanks you.'],
-  funny: ['(chuckles) Good one, son.', 'Ha. Barracks joke.', 'Ha. The guys on the wall would laugh.', 'Heh. Stand easy.', '(chuckles) As you were.'],
-  straight: ['Good. Like a soldier.', 'Roger.', 'Yes, sir. I mean, son.', 'Squared away.', 'Good.'] };
+REACT.booker = { warm: ['Thank you, {son|miss}. At ease.', 'Appreciated, {son|miss}.', 'Kind of you, {son|miss}.', 'Good man.', 'Thank you. The wall thanks you.'],
+  funny: ['(chuckles) Good one, {son|miss}.', 'Ha. Barracks joke.', 'Ha. The guys on the wall would laugh.', 'Heh. Stand easy.', '(chuckles) As you were.'],
+  straight: ['Good. Like a soldier.', 'Roger.', '{Yes, sir. I mean, son|Yes, ma\'am. I mean, miss}.', 'Squared away.', 'Good.'] };

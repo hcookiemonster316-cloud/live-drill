@@ -171,3 +171,21 @@ baseline only goes down.
   rarefinds.js); trewrite holds that at a ceiling of 15. The duplicate scan of the banks found 66 strings said twice;
   most are by design (radio codes, the decision bank's question stems, the reply banks' shared reactions) and stay.
 
+- 2026-12-06: the full read in context, first pass. Batches 10 to 26 plus direct edits.
+  - Gender: `{male|female}` tokens resolved by `sexed()` in game.js (dialogue, bubbles, toasts, captions, modals, talk
+    fill). Address forms changed to tokens in about 22 files, including Rosa, Lupe and Tía Bea's "mijo", and the
+    firefighters' "brother". Lines with a `flags|text` prefix (closings, ways) now read the prefix only when it is a flag
+    list, so a token never turns into a condition. tsexed covers it.
+  - Flag conditions take arrays (`if` = every flag, `unless` = any flag) in condOk, recap.js and casefile.js.
+  - Name collisions: two people sharing a first name in one town. Fixes include Lupe's cook (now Tomás, who
+    had used the lawyer Nico's portrait), the five unit leads (Celia Vale, Neil Ashby, Maren Drake, Nell Rourke,
+    Esther Pak), and three rare finds (Ernesto Ferro, Arturo Quintero, Mrs. Dupree). There were earlier renames in
+    sidex, offenders, variety, sidequests, friends3 and fallout.
+  - Timeline, checked against the 1998 depot fire: Tasha is forty that night (sixty-eight now). Walt has driven
+    Route 9 for fourteen years. Pearl was fourteen in the 1949 flood, seventy-seven years ago. Cypress Landing drowned
+    in 1949 everywhere. Delgado has been on the corner for twenty-two years. Dot has been at the Night Owl for
+    twenty-six years. Plus the badge, ledger and pawn dates in sagas, tale_staged, sidex, friendsx and friends2.
+  - A dialogue scene that is entirely on the radio stays in the box. The strip is only for radio traffic while
+    someone is with you, because the dispatcher's confession scenes were flashing past in the strip.
+  - Trophy titles reworded. Castillo's finale rules line. Debrief rows with no maximum show no score.
+  - PLANDLG 88.7 and 99.8 closed. Lint 0 findings, trewrite clean.

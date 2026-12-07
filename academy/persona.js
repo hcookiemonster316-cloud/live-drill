@@ -37,7 +37,7 @@ function firstName(name) {
 }
 // sex: 'f' or 'm'. Titles first, then the role, then the first name; a name we don't know gets a steady guess
 // people the story itself calls he or she, where the name alone doesn't say
-const SAID = { 'Cadet Riley Navarro': 'f', 'Lt. Femi Okonkwo': 'm', 'Lt. Rhonda Keel': 'f', 'Sgt. Abel Fontaine': 'm', 'Lt. Simone Vale': 'f', 'Sgt. Dale Ashby': 'm', 'Tamsin Drake': 'f', 'Ofc. Calvin Reddick': 'm', 'Det. Sgt. Ivy Rourke': 'f', 'Ofc. Lorraine Pak': 'f', 'Lt. Adele Croft': 'f', 'Chaplain Ortiz': 'm', 'Cookie': 'm', 'Big Mo': 'm', 'Farmer Ellis': 'm', 'Coach Haskins': 'm', 'Junie': 'f', 'Shift lead Ruby': 'f', 'Lise Fontenot': 'f' };
+const SAID = { 'Cadet Riley Navarro': 'f', 'Lt. Femi Okonkwo': 'm', 'Lt. Rhonda Keel': 'f', 'Sgt. Abel Fontaine': 'm', 'Lt. Celia Vale': 'f', 'Sgt. Neil Ashby': 'm', 'Maren Drake': 'f', 'Ofc. Calvin Reddick': 'm', 'Det. Sgt. Nell Rourke': 'f', 'Ofc. Esther Pak': 'f', 'Lt. Adele Croft': 'f', 'Chaplain Ortiz': 'm', 'Cookie': 'm', 'Big Mo': 'm', 'Farmer Ellis': 'm', 'Coach Haskins': 'm', 'Junie': 'f', 'Shift lead Ruby': 'f', 'Lise Fontenot': 'f' };
 export const isAnimal = (name, role) => /'s (dog|cat|ferret|parrot|horse)\b/i.test(role || '') || /^the courthouse cat$/i.test(role || '');
 export function sexOf(name, role, id) {
   const n = String(name || '').trim(), r = String(role || ''); if (SAID[n]) return SAID[n];

@@ -1,6 +1,6 @@
 # sidex.js
 
-994 lines · 16487 words
+994 lines · 16484 words
 
 
 ---
@@ -287,16 +287,16 @@
 **SGT. TEODORO "TEDDY" VARGAS:** (over the radio) Vargas. Vandalism report's filed. The posts kept going, though. I'm sending it to the threat team anyway. Next time, look at the whole picture.
 **MR. TRAN:** She closed alone last night. She called me after. "Dad, I locked up. I'm fine." Three sentences. Best three sentences of my year.
 **LINH TRAN:** I put the case number in my phone. I still have it on my hand, too. I'm not washing it.
-**DANNY, AGE 15:** My name's Omar. I found it right outside the nail place. I looked it up on my phone.
-**DANNY, AGE 15:** It's gold. It's old. It's worth like a month of my mom's rent.
-**DANNY, AGE 15:** I didn't sell it. I went to the jeweler to find out how much I was supposed to feel bad about it.
-**DANNY, AGE 15:** Then I just sat here for an hour.
+**OMAR, AGE 15:** My name's Omar. I found it right outside the nail place. I looked it up on my phone.
+**OMAR, AGE 15:** It's gold. It's old. It's worth like a month of my mom's rent.
+**OMAR, AGE 15:** I didn't sell it. I went to the jeweler to find out how much I was supposed to feel bad about it.
+**OMAR, AGE 15:** Then I just sat here for an hour.
 - ▸ *you can say:* Have Omar hand it back to the groom himself
-**DANNY, AGE 15:** Me? In person? He's going to think I took it. ...Okay. Yeah. Yeah. I should.
+**OMAR, AGE 15:** Me? In person? He's going to think I took it. ...Okay. Yeah. Yeah. I should.
 - ▸ *you can say:* Take the ring and log it yourself
-**DANNY, AGE 15:** Cool. Okay. Can I go? I've been here so long the waitress started charging me rent.
+**OMAR, AGE 15:** Cool. Okay. Can I go? I've been here so long the waitress started charging me rent.
 **FELIPE:** Is that it? That's it. That's Grandma Lucia's ring. Oh, I could kiss you. I won't. I'm engaged. Almost engaged.
-**DANNY, AGE 15:** I found it. I didn't take it. I mean, I had it. But I didn't take it.
+**OMAR, AGE 15:** I found it. I didn't take it. I mean, I had it. But I didn't take it.
 **FELIPE:** You held onto a ring worth that much for an hour and you brought it back?
 **FELIPE:** Kid, you have no idea what you just did for my family.
 > At 6:58 he leaves for the Sunrise Café, where his girlfriend is waiting by the window, with a ring in his pocket and a fifteen-year-old named Omar trailing three steps behind as a witness.
@@ -482,14 +482,14 @@
 - ▸ *you can say:* Check the door sensor and call it a false alarm
 **SGT. JUNE SAITO:** And the stairwell door propped with a brick? Go look. Never assume.
 > Under the stairs, a sleeping bag and a school backpack.
-**JOJO:** Please don't call my stepdad. Please.
+**RUBEN:** Please don't call my stepdad. Please.
 > He's sixteen. His mom works the overnight shift on the Palmetto Paper floor. He's been sleeping under the stairs so he's close to her, and so he's not at home.
-**JOJO:** The alarm's me. I prop the door so I can get back in after I use the bathroom.
-**JOJO:** I didn't know it rang. I'm sorry. I'm sorry I made everybody come.
+**RUBEN:** The alarm's me. I prop the door so I can get back in after I use the bathroom.
+**RUBEN:** I didn't know it rang. I'm sorry. I'm sorry I made everybody come.
 - ▸ *you can say:* Call the youth crisis line and get his mom off the floor
 **SGT. JUNE SAITO:** Good. Crisis counselor's on the way. Mom first, then the counselor. No stepdad tonight.
 - ▸ *you can say:* Write a trespass warning and take him home
-**SGT. JUNE SAITO:** Home is where he's scared of. Think about that before you drive him there.
+**SGT. JUNE SAITO:** Home is the thing he's scared of. You'd be driving him to it.
 > You stop. You call his mom instead.
 **NIGHT MANAGER DOYLE:** His mom is Denise. Twelve years on my floor. I had no idea. None of us did.
 **NIGHT MANAGER DOYLE:** The counselor got them into family housing. Two bedrooms. He's back in school.
@@ -639,7 +639,7 @@
 **ASSISTANT PUBLIC DEFENDER CHO:** I showed him. The young guy is his nephew. He'd given him rent money and forgot.
 **ASSISTANT PUBLIC DEFENDER CHO:** He put his head in his hands and said, "I told everybody in here the cops robbed me."
 **ASSISTANT PUBLIC DEFENDER CHO:** How often does an officer hand me the thing that makes the department look right and also makes my client feel less robbed? Almost never. Thank you.
-**SGT. CELESTE MOREAU:** (over the radio) Moreau. Two videos, both shared. That's what "complete" looks like. Remember it.
+**SGT. CELESTE MOREAU:** (over the radio) Moreau. Two videos, both shared. That's what "complete" looks like.
 **ASSISTANT PUBLIC DEFENDER CHO:** He still tells everyone in here somebody stole his hundred. That's how stories about cops get started. Sometimes the whole truth is the kinder one.
 **MRS. WHITLOCK:** He called back. Twice. The second time he knew my late husband's name. Harold. How does a stranger know Harold?
 **MRS. WHITLOCK:** I'm seventy-nine. I have never been scared in my own kitchen. I'm scared in my own kitchen.
@@ -647,7 +647,7 @@
 > Harold's obituary, two years old, with her address in the guest book. You show her, and you watch the fear turn into something more like anger.
 **MRS. WHITLOCK:** They read Harold's obituary to rob me. Well. Now I'm not scared. Now I'm mad.
 - ▸ *you can say:* Have Dispatch flag her address for a fast callback
-**LOURDES BENAVIDES:** (on the radio) For the record: Mrs. Whitlock's address is flagged. Any call from her goes to the top. Any call about her, too.
+**LOURDES BENAVIDES:** (over the radio) For the record: Mrs. Whitlock's address is flagged. Any call from her goes to the top. Any call about her, too.
 **MRS. WHITLOCK:** For the record. I like her. Tell her I said so.
 **CLERK FERNANDEZ:** Your warning at the newsstand? Three people called the clerk this week instead of buying gift cards. Three.
 **CLERK FERNANDEZ:** And here's a funny one. Mrs. Whitlock's name came up in the real jury pool. Next month. Courtroom 2A.
@@ -740,7 +740,7 @@
 **MR. KIM:** Birch Lane roofs, 1987. I remember. My shop was here, the roof was gone.
 **MR. KIM:** A man in a city car brought shingles himself. Wouldn't take money. Wouldn't give his name.
 **MR. KIM:** He said, "Somebody already paid for it." I thought he meant God. I put up a cross on the dryer for a year.
-> Lena writes it all down. Her hand is shaking so much she switches to her phone.
+> Della writes it all down. Her hand is shaking so much she switches to her phone.
 - ▸ *you can say:* "Mr. Kim, would you sign a statement about the shingles?"
 **MR. KIM:** I've waited most of my life to thank that man. A statement is a kind of thank you. Yes.
 - ▸ *you can say:* "Anything else about the car?"
@@ -753,7 +753,7 @@
 **GRANDMA RUTH:** I wrote it down, you know. In my first notebook, 1987. "Walter called again. Birch Lane still flooded. Said thank you." Every night, the same.
 **GRANDMA RUTH:** If you need a statement, I'll give it. I've been waiting thirty-nine years for somebody to ask me who that polite man was.
 > She hands you a page from the 1987 notebook. Under the last entry, in her handwriting: "Nice man. Hope he's all right."
-> Lena is sitting on an overturned crate behind River Pawn with a file folder open on her knees. She doesn't look up.
+> Della is sitting on an overturned crate behind River Pawn with a file folder open on her knees. She doesn't look up.
 **MARSH:** County archives found the First Meridian box. Account 4417. October 9, 1987. A cash withdrawal. Two million dollars. Signed by my father. Alone.
 **MARSH:** Not a transfer. Cash. In a bag. Who takes two million dollars in cash if they're not stealing it?
 - ▸ *you can say:* "Here's what the record shows. And what it doesn't, yet."
@@ -778,7 +778,7 @@
 - ▸ *you can say:* Photograph everything in place before anyone touches it
 > You photograph the unit, the ledger, the letter and the bag where they lie, log the time, and seal it all in evidence bags. Carl signs as a witness, very carefully.
 **NIGHT GUARD CARL:** First time I ever signed for anything but a delivery.
-- ▸ *you can say:* Let Lena take the ledger to read it tonight
+- ▸ *you can say:* Let Della take the ledger to read it tonight
 **MARSH:** Thank you. I'll bring it back tomorrow. I just need to read his handwriting tonight.
 > She hugs it to her chest the way people hold babies. It will be the first question any lawyer asks: who had it, and when?
 **SGT. JUNE SAITO:** The withdrawal was the day after that letter. He pulled the cash so it couldn't be transferred.
@@ -797,9 +797,9 @@
 - ▸ *you can say:* "I'm here for the truth. Not to punish you."
 **HARLAN COBB:** That's what he would have said. Exactly that. ...Tell his daughter I'm sorry. She won't believe me. She shouldn't.
 **ATTORNEY BARNES:** And a sworn statement from the former mayor admitting he invented the theft. I didn't think I'd live to read one of those.
-**ATTORNEY BARNES:** The statute of limitations ran out decades ago on anything Cobb did. This can only fix a name, not punish anyone. Lena knows that.
+**ATTORNEY BARNES:** The statute of limitations ran out decades ago on anything Cobb did. This can only fix a name, not punish anyone. Della knows that.
 **MARSH:** I don't want him punished. I wanted it written down. That's all a reporter ever wants.
-> In the crowd, an old man in a wheelchair with an oxygen line, near the back, alone. Lena sees him. She walks over and stands next to him for the whole ceremony. She doesn't say anything to him. She doesn't leave.
+> In the crowd, an old man in a wheelchair with an oxygen line, near the back, alone. Della sees him. She walks over and stands next to him for the whole ceremony. She doesn't say anything to him. She doesn't leave.
 **MARSH:** Front page, tomorrow. "CORRECTION, 1987." Twenty-eight words. I've been writing them since I was nine.
 
 ---
@@ -895,7 +895,7 @@
 **MRS. FAIRLEY:** The vault. So if they come for it, it's not here. ...Seven years it never left my kitchen. Take it. Bring me a receipt.
 > She watches the ledger go into an evidence bag like she's watching someone she loves get into an ambulance.
 - ▸ *you can say:* "Keep the ledger. I'll get extra patrols on your building."
-**NADIA COLEMAN:** (on the radio) Bayou Senior is on extra patrol, every two hours, nights. For as long as it takes.
+**NADIA COLEMAN:** (over the radio) Bayou Senior is on extra patrol, every two hours, nights. For as long as it takes.
 **MRS. FAIRLEY:** It stays here. With me. It's the only thing I have left that I did right.
 > In the parking lot on your way out: a dark sedan, engine off, nobody inside. The hood is still warm.
 **TOBY:** (on your work cell) Somebody went through Mrs. Fairley's car last night. Glove box, trunk, under the seats. They didn't find anything. It's in your vault.
@@ -903,9 +903,9 @@
 > Two in the morning. A moving truck pulls into Lock-It with no lights. Three men in gloves get out with dollies and bolt cutters. They see your car and stop.
 **NIGHT GUARD CARL:** (at the gate, low) They tried to come in at midnight. I said the computer was down. It wasn't down. I'm a bad liar. It worked.
 > The driver says they were hired to "relocate client property." He has a work order signed by Royce Vane, dated today. Somebody told Vane the warrant was coming.
-**SGT. JUNE SAITO:** (on the radio) The unit is sealed under warrant. Nobody touches it.
+**SGT. JUNE SAITO:** (over the radio) The unit is sealed under warrant. Nobody touches it.
 **SGT. JUNE SAITO:** Get their names, the work order, and the truck's plate. Then let them go. They're the movers. They're not the case.
-**SGT. JUNE SAITO:** (on the radio) Forty minutes. That's how long you wanted to skip. Look who almost beat us to it anyway.
+**SGT. JUNE SAITO:** (over the radio) Forty minutes. That's how long you wanted to skip. Look who almost beat us to it anyway.
 > The movers leave. Carl makes coffee in his shack at three in the morning and brings you a cup without being asked.
 > Her apartment is half packed. Not moving, she says. Just putting things in boxes because it's the only thing that calms her down.
 **TAMSIN:** He left me a voicemail. Thirty-one seconds. He didn't yell.
@@ -915,22 +915,22 @@
 - ▸ *you can say:* "Doing the right thing can still cost you something real."
 **TAMSIN:** Thank you for not telling me it'll be fine. Everybody keeps telling me it'll be fine.
 - ▸ *you can say:* "Duarte can drive you to the courthouse in the morning."
-**CPL. ANA DUARTE:** (on the radio) Seven-thirty. I'll bring coffee and I won't talk unless she does. Nobody should walk into that alone.
+**CPL. ANA DUARTE:** (over the radio) Seven-thirty. I'll bring coffee and I won't talk unless she does. Nobody should walk into that alone.
 > She hangs the blue jacket on the back of the door before you leave.
 > Tamsin isn't at the tables. She's outside on the curb with her bike, in the blue jacket, watching people walk out holding their files like they're made of glass.
 **TAMSIN:** He asked if I was okay. ...I'm going to visit him Sunday. Is that allowed? I don't know what you're supposed to do after.
 **CPL. ANA DUARTE:** She talked the whole way to the courthouse. About her mom. About bikes. Not one word about him until we parked.
 **PEARL:** And the man with the detector? He came to Bayou Senior on Sunday with a box of spoons and a buckle.
 **PEARL:** He said he didn't know. I said, "Now you do. Sit down. I'll tell you who they belonged to."
-**CADET RILEY NAVARRO:** (on the radio) The hold paid off. The pawn shop had four more pieces from the same seller, all from Cypress Landing. All going home.
-**CADET RILEY NAVARRO:** (on the radio) The music box is home, but the seller sold six more pieces at a flea market before anyone caught on. We're still finding them.
+**CADET RILEY NAVARRO:** (over the radio) The hold paid off. The pawn shop had four more pieces from the same seller, all from Cypress Landing. All going home.
+**CADET RILEY NAVARRO:** (over the radio) The music box is home, but the seller sold six more pieces at a flea market before anyone caught on. We're still finding them.
 **KEISHA:** Mr. Pratt drives the car wash money to the bank now with two of us in the car.
 **KEISHA:** Counting it out loud. He asked for that.
 **KEISHA:** Ms. Hill told me somebody was looking into it fairly. That's the first night I slept all week.
 **KEISHA:** You know they pulled me out of class? In front of everybody? People still think it was me. Some of them.
-**TOBY:** The seal was never broken. Fifty years and nobody read it but her. That's how it should be.
+**TOBY:** The seal was never broken. Thirty years and nobody read it but her. That's how it should be.
 **MRS. HOA:** Somebody held it up to the light once, Toby says. I can tell. There's a thumbprint on the back.
-> Hoa still has the name tag from 1976 pinned inside her apron. "LISE." She doesn't take it off when she hugs her.
+> Hoa still has the name tag from 1975 pinned inside her apron. "LISE." She doesn't take it off when she hugs her.
 **SIMONE:** You said it straight. I've been told bad news a lot of ways in my life. Straight was the only way I could stand.
 **SIMONE:** You said "might have." For one second I thought he was alive. I'm not mad. I just want you to know that second cost something.
 > Dr. Inés adds a line to Gumbo's chart, in red: NEXT OF KIN FOUND. She underlines it twice.
@@ -948,7 +948,7 @@
 **HOLLIS:** I said I'd shake his hand twice. I shook it three times. Once for 2009, once for today, and once because I couldn't stop.
 **TREMAINE "ROOK" ELLIS:** He asked why I never came back. I told him the truth. Bus fare.
 **TREMAINE "ROOK" ELLIS:** That's all it was. Two dollars. He looked like it hurt him.
-**MR. KESSLER:** Do you want to know what that one word was? Sixteen years I've wanted somebody to ask.
+**MR. KESSLER:** Do you want to know what that one word was? Seventeen years I've wanted somebody to ask.
 - ▸ *you can say:* "What was the word?"
 **MR. KESSLER:** "Didn't." She typed "did." The witness said he didn't see a gun.
 **MR. KESSLER:** The transcript said he did. She caught it overnight and filed the correction at seven a.m.

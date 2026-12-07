@@ -1,0 +1,5 @@
+[
+{"f":"story.js","old":"She's thrilled. But the evidence log is going to be a little thin. Somebody's going to notice that someday. Just something to think about.","new":"She's thrilled. But the evidence log is going to be a little thin, and defense lawyers read logs for fun.","why":"full read: lecture tail; sets up Ramos's payoff"},
+{"f":"story.js","old":"It's a sim round, but we're searching it like it's real. Slow is smooth, and smooth is fast.","new":"We search it like somebody's still inside. Slow is smooth, and smooth is fast.","why":"full read: 'sim round' broke the story"},
+{"f":"story.js","old":"Graduation's at Founders Park, under the old depot clock. You earned every minute of it, cadet.","new":"Graduation's Friday, right here on the courthouse steps. You earned every minute of it, cadet.","why":"full read: graduation is on the courthouse steps (finale.js)"}
+]

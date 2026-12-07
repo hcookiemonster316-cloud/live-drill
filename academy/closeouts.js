@@ -360,7 +360,7 @@ export const CLOSE = {
     book: ["Hand them off to EMS with your report", "Get names and boat info for the report", "Follow the water-rescue checklist at the dock"],
     b: ["You sit with them. One of them keeps saying thank you.", "You check them both. Cold, shaking, breathing fine.", "You get names, the boat's info and hand them to EMS."] },
   unit_brt1: {
-    p: ["Ms. Okafor runs the library's resource desk. How do you close it out?", "Central Library, with Tamsin Drake on the radio. How do you finish?", "The woman on bench four needs help. How do you wrap it up?"],
+    p: ["Ms. Okafor runs the library's resource desk. How do you close it out?", "Central Library, with Maren Drake on the radio. How do you finish?", "The woman on bench four needs help. How do you wrap it up?"],
     talk: ["Ask Ms. Okafor who comes to the resource desk", "Tell her about the woman on bench four", "Ask Ms. Okafor what helps most"],
     look: ["Ask what services the library connects to", "Check the resource desk's hours and list", "Find out which days a counselor comes"],
     book: ["Get the referral list for the report", "Ask for the official referral contacts", "Write down the resources by the book"],

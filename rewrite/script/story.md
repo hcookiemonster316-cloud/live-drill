@@ -1,6 +1,6 @@
 # story.js
 
-328 lines · 4870 words
+330 lines · 4921 words
 
 
 ---
@@ -74,7 +74,7 @@
 **SGT. DANA CASTILLO:** The one who ran took the car with him.
 **CADET JORDAN PIKE:** Okay. That was actually pretty cool. I take back half of what I said about planning. Maybe a third.
 **CADET JORDAN PIKE:** That one's on me. I know it is. I owe you one, and I don't forget when I owe somebody.
-**ROSA:** Mijo! Sit down, sit down. The man with the sunglasses? He buys cigarettes here.
+**ROSA:** {Mijo|Mija}! Sit down, sit down. The man with the sunglasses? He buys cigarettes here.
 **ROSA:** Always pays cash, and he always parks around back where my camera can't see.
 **ROSA:** Last week he said something weird to me.
 **ROSA:** "After this week, I won't need this neighborhood anymore." He said it like he was taking off a coat.
@@ -82,7 +82,7 @@
 - ▸ *you can say:* Write it down and report it
 **ROSA:** You're writing it down? Good. Write the date too. Nobody writes the date.
 - ▸ *you can say:* "Don't worry about it, Rosa."
-**ROSA:** ...Okay, mijo. If you say so.
+**ROSA:** ...Okay, {mijo|mija}. If you say so.
 **SGT. DANA CASTILLO:** (over the radio) Hm. Noted.
 **SGT. DANA CASTILLO:** So we've got a first name, a bunch of stolen cars, and cash for anything nobody's looking for.
 **SGT. DANA CASTILLO:** Cars like that either end up in pieces, or they end up carrying something.
@@ -103,7 +103,7 @@
 **SGT. DANA CASTILLO:** Okay, it's photographed and logged, and she's leaving with a receipt and a case number.
 **SGT. DANA CASTILLO:** She's mad today. She'll get it back when it's released, and it'll still be good evidence.
 - ▸ *you can say:* Hand it back to her right now
-**SGT. DANA CASTILLO:** She's thrilled. But the evidence log is going to be a little thin. Somebody's going to notice that someday. Just something to think about.
+**SGT. DANA CASTILLO:** She's thrilled. But the evidence log is going to be a little thin, and defense lawyers read logs for fun.
 **SGT. DANA CASTILLO:** So. Now our sedan has a full name.
 **CAPTAIN HAL:** Lassiter? He keeps a boat in slip nine under his sister's name.
 **CAPTAIN HAL:** Hasn't taken it out since spring, but he still pays the slip fee. Cash, always early.
@@ -116,7 +116,7 @@
 **SGT. DANA CASTILLO:** Industrial Park. Bring your flashlight, Pike. And bring your patience. Mostly the patience.
 **SGT. DANA CASTILLO:** Lock-It Storage. Somebody pried the door on unit 14 last night.
 **SGT. DANA CASTILLO:** The night guard called it in and waited outside instead of trying to be a hero. That's smart. Not many people do that.
-**SGT. DANA CASTILLO:** It's a sim round, but we're searching it like it's real. Slow is smooth, and smooth is fast.
+**SGT. DANA CASTILLO:** We search it like somebody's still inside. Slow is smooth, and smooth is fast.
 **SGT. DANA CASTILLO:** And Grandma Ruth's notebook says the sedan's plate started with a 7.
 **SGT. DANA CASTILLO:** So does the swapped one. Never ignore the people sitting on their porches, cadet.
 **NIGHT GUARD CARL:** Unit 14. Pried at the top corner, like somebody who's done it before.
@@ -173,6 +173,8 @@
 **OFFICER RAMOS:** And that threat you wrote down at Rosa's? It's in the file.
 **OFFICER RAMOS:** "After this week, I won't need this neighborhood." It shows he was planning to run. Good instinct.
 **SGT. DANA CASTILLO:** Five districts. You listened to people, you wrote things down, you followed the evidence, and you didn't cut a single corner. Not one.
+**SGT. DANA CASTILLO:** Five districts. You listened, you wrote things down, and you followed it all the way here. You took a hot dog on day one. Vic remembered. So will you.
+**SGT. DANA CASTILLO:** Five districts. You listened, you wrote things down, you followed it to a warrant. That TV went home without a photo, and his lawyer noticed. You'll check twice next time.
 **SGT. DANA CASTILLO:** I owe you the rest of the story. Week nine of the academy, 2003. Vic got his hands on the exam answers.
 **SGT. DANA CASTILLO:** He offered me a copy for free. I said no, and I reported him. He washed out that Friday.
 **SGT. DANA CASTILLO:** For twenty-three years I've wondered if I could have said something different. Something that might have kept him.
@@ -185,7 +187,7 @@
 **MR. DELGADO:** You still have to pay for your next hot dog. But I'm going to be very proud while you do it.
 **MARJORIE "VELVET" HALE:** (over the radio) All units, be advised, Port Meridian's got a new officer in training who did good work today.
 **MARJORIE "VELVET" HALE:** Velvet clear. ...And Dana? That one's going on my fridge, sugar.
-**SGT. DANA CASTILLO:** Graduation's at Founders Park, under the old depot clock. You earned every minute of it, cadet.
+**SGT. DANA CASTILLO:** Graduation's Friday, right here on the courthouse steps. You earned every minute of it, cadet.
 
 ---
 *line 137*
@@ -243,7 +245,7 @@
 **BIG EARL:** A sixteen-year-old and a parallel parking test. That's scarier than any ghost.
 **BIG EARL:** Daylight practice? I'll bring my good cones. The orange ones. Those are serious cones.
 **BIG EARL:** A ticket, huh. Well, she won't do it again. I guess that's the point.
-**GRANDMA RUTH:** Young man, I keep a notebook. Everything that happens on Maple Court gets written down.
+**GRANDMA RUTH:** {Young man|Young lady}, I keep a notebook. Everything that happens on Maple Court gets written down.
 **GRANDMA RUTH:** Most of it's about the mailman. Would you take a look? It's only four pages.
 **GRANDMA RUTH:** Entry one: the mailman whistles. Entry two: the mailman whistles a different song. You see the pattern.
 - ▸ *you can say:* Go through every entry with her

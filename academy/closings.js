@@ -18,7 +18,7 @@ export const CLOSING = {
     neu: ["Well, the ghost's gone. That's what I asked for.", "Can't argue with it. She won't be in my lot at midnight again.", "tashaCite|A ticket's a ticket. Hope she still passes on Friday."],
     neg: ["I called about a ghost, not to get some kid in trouble.", "You could've just talked to her mom, you know.", "My lot's quiet now. Doesn't feel as good as I thought it would."] },
   ruth: { w: 'ruth', P: 'ruthListened ruthWatch', U: 'ruthSkimmed',
-    pos: ["You read every page. Nobody reads every page. I like you, young man.", "ruthWatch|A real neighborhood watch. My notebook is going to need a bigger notebook.", "Useful and nosy. I'll put that on my headstone."],
+    pos: ["You read every page. Nobody reads every page. I like you, {young man|young lady}.", "ruthWatch|A real neighborhood watch. My notebook is going to need a bigger notebook.", "Useful and nosy. I'll put that on my headstone."],
     neu: ["Well, I'm glad something in there helped.", "I'll keep writing. Somebody might read it someday.", "Thank you, officer. Come by if you ever want the mailman updates."],
     neg: ["You skimmed it, didn't you. I can always tell.", "Four pages, and you couldn't sit still for four pages.", "Fine. Call the non-emergency line. I know the number. I've had it since 1971."] },
   gameday: { w: 'sam',
@@ -328,7 +328,7 @@ export const CLOSING = {
     neu: ["Well. That's that. One word.", "I'll have to think about this for a while.", "Thank you, officer. I suppose."],
     neg: ["I didn't need to know that a month before I retire.", "I wish someone had told me years ago.", "It's done. Let it rest."] },
   badge214: { w: 'pruitt', P: 'waltOk vanceTab b214right', N: 'b214shortcut waltCold', sad: 1,
-    pos: ["You brought Henry home. I thought I'd die before anyone did.", "Nine-fourteen. Right on time. Thank you, son.", "You did it right, every step. Henry would've liked you."],
+    pos: ["You brought Henry home. I thought I'd die before anyone did.", "Nine-fourteen. Right on time. Thank you, {son|miss}.", "You did it right, every step. Henry would've liked you."],
     neu: ["Thank you. It's done. I can rest now, I suppose.", "That's the badge. That's Henry.", "Twenty-eight years. It's done."],
     neg: ["b214shortcut|You cut corners. Henry never did.", "waltCold|Walt deserved better from you.", "Henry came home. I wish the road there had been kinder.", "Thank you for the badge. I wish it had been done more gently."] },
   blossomgate: { w: 'sunny', P: 'bgSoft bgKey', N: 'bgHard',
@@ -479,7 +479,7 @@ export function feelOf(e, F, way) {
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 // a line built on something you did wins; a line for a different choice never shows
 export function pickSaid(list, F) {
-  const ok = (list || []).map((v) => { const i = v.indexOf('|'); const cs = i < 0 ? [] : v.slice(0, i).split('&'); return [cs, v.slice(i + 1)]; }).filter(([cs]) => cs.every((f) => has(F, f)));
+  const ok = (list || []).map((v) => { const m = /^([!\w&.:-]+)\|/.exec(v); return [m ? m[1].split('&') : [], m ? v.slice(m[0].length) : v]; }).filter(([cs]) => cs.every((f) => has(F, f)));
   if (!ok.length) return null; const top = Math.max(...ok.map(([cs]) => cs.length)); return rnd(ok.filter(([cs]) => cs.length === top))[1];
 }
 export function closingFor(id, F, way) {

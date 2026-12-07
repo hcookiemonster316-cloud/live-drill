@@ -49,7 +49,7 @@ export const NPCS = [
     lines: ["\"Did you try turning it off and back on? That works on radios too, I promise.\"", "\"The records terminal's slow because nobody ever restarts it. Ever.\"", "\"I'm not supposed to say what's in the server room. It's mostly snacks.\""] },
   // Eastside
   { id: 'rosa', d: 1, name: 'Rosa', role: "Owns Rosa's Bodega", home: 'shop', icon: '🛒', look: { shirt: '#f97316', pants: '#1f2937', hair: '#2b1d14', skin: '#c68e63', apron: '#16a34a' }, help: 5,
-    lines: ["\"Did you eat today, mijo? Here, take a pastelito. No, take two.\"", "\"That man is back by the pumps, asking everybody for money. Keep an eye on his hands, okay?\"", "\"My cat really runs this store. I just work the register.\""] },
+    lines: ["\"Did you eat today, {mijo|mija}? Here, take a pastelito. No, take two.\"", "\"That man is back by the pumps, asking everybody for money. Keep an eye on his hands, okay?\"", "\"My cat really runs this store. I just work the register.\""] },
   { id: 'earl', d: 1, name: 'Big Earl', role: 'Mechanic', home: 'autoshop', icon: '🔧', look: { shirt: '#3b5b7a', pants: '#2a3a4a', hair: '#1a1a1a', skin: '#a26a42', cap: '#d22d3d' }, help: 6,
     lines: ["\"Your car's making a noise? They all make noises. Most of them are fine.\"", "\"I had to let a guy go last month. Honestly, some of what he's been posting online has me a little worried.\"", "\"Check your tire pressure. I'm not going to tell you again. Okay, I probably will.\""] },
   { id: 'reyes', d: 1, name: 'Coach Reyes', role: 'Boxing coach', home: 'gym', icon: '🥊', look: { shirt: '#111827', pants: '#d22d3d', hair: '#1a1a1a', skin: '#a26a42' }, help: 6,

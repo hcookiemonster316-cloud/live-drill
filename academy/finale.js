@@ -37,7 +37,7 @@ export function installFinale(H) {
     return lines;
   }
   const intro = (n, N) => [['narr', '1900 hours. Patrol HQ. Your last shift as a cadet, and the ' + CHAPTER.exam + ' rides along with it.'],
-    ['castillo', 'Here\'s how tonight works. Every call is a stage, three questions each. That\'s every fact in the chapter, all ' + N + ', across ' + n + ' calls. You need eighty-five percent to graduate. You can step away between calls whenever you need to. Your spot and your score save.'],
+    ['castillo', 'Here\'s tonight. ' + n + ' calls, three questions each, and between them every one of the ' + N + ' things this chapter taught you. Eighty-five percent and you graduate.'], ['castillo', 'Need air between calls? Take it. Nothing you\'ve done tonight goes anywhere.'],
     ['castillo', 'And cadet? The people out there know it\'s your last night. You\'ll see.'],
     ...(H.looseEnds ? (() => { const L = H.looseEnds(); /* PLANWORLD 88: the regulars' stories you started, before the finale */ return L.open.length ? [['narr', 'On the drive in you think about who you didn\'t get back to. ' + L.open.slice(0, 3).join(', ') + '. Maybe tonight.']] : L.done ? [['narr', 'On the drive in you count them: everyone whose story you started, you saw through.']] : []; })() : []),
     ['choice', [{ t: 'Let\'s roll.', reply: [] }, { t: 'Give me a second.', reply: [['castillo', 'Take two. Then we roll.']] }], 'Last shift']];

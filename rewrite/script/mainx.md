@@ -1,6 +1,6 @@
 # mainx.js
 
-378 lines · 6365 words
+378 lines · 6364 words
 
 
 ---
@@ -53,7 +53,7 @@
 **SGT. DANA CASTILLO:** (over the radio) Nobody chases in this. Not for a fender bender. Pike, come back slow. We talk later.
 > In the gas station camera, through the rain: a white shirt, a dark tie, a face turned toward the minivan for one second. Then the sedan is gone.
 **BIG EARL:** (on your work cell) That's Vic's car. I'd know those tires anywhere. I put them on.
-**ROSA:** Mijo. I didn't want to say in front of everybody. Danny hasn't been home in five days.
+**ROSA:** {Mijo|Mija}. I didn't want to say in front of everybody. Danny hasn't been home in five days.
 **ROSA:** He's nineteen. He's a grown man, they keep telling me.
 **ROSA:** If I report him, they look for him, and maybe they find him in that car. If I don't, maybe nobody finds him at all.
 > Behind the counter, a school photo taped to the register. A boy of twelve with a missing front tooth, holding a trophy taller than he is.
@@ -100,14 +100,14 @@
 **DANNY ORTEGA:** My grandma filed a report on me. My face was on a flyer at the laundromat. Vic saw it. That's when he started watching me.
 **DANNY ORTEGA:** Marco said a cop left a card and said you'd be fair. That's the only reason I stopped running.
 **DANNY ORTEGA:** If I don't answer in like ten minutes, he'll know something's wrong. He always knows.
-**SGT. DANA CASTILLO:** (on the radio) That phone is a box we can't open without permission or a warrant. Your call how we open it.
+**SGT. DANA CASTILLO:** (over the radio) That phone is a box we can't open without permission or a warrant. Your call how we open it.
 - ▸ *you can say:* "Danny, I need your written consent. Take your time."
 **DANNY ORTEGA:** You're asking me? Okay. Yes. Give me the paper.
 > He signs, then types with his thumbs while you watch: "ok. 9." Vic answers with a thumbs-up. Danny exhales like he's been underwater.
 **DANNY ORTEGA:** That's the first thing I ever did for him that was for me.
 - ▸ *you can say:* Hold the phone unanswered and get a warrant first
 > You seal the phone in a bag and write the time on it. The judge on call signs the warrant at 5:50 a.m.
-**SGT. DANA CASTILLO:** (on the radio) Slower. Cleaner. If he's spooked, he's spooked. He was always going to be at that window at nine.
+**SGT. DANA CASTILLO:** (over the radio) Slower. Cleaner. If he's spooked, he's spooked. He was always going to be at that window at nine.
 > In the substation lot, a gray sedan rolls past the gate. It slows. It signals. It doesn't stop.
 **DANNY ORTEGA:** (sliding down in the seat) That's him. He drives by places. He likes you to know he can.
 
@@ -155,7 +155,7 @@
 **SGT. DANA CASTILLO:** Thank you for this morning. For the thirty seconds.
 **SGT. DANA CASTILLO:** You kept him moving. You were right to. I'm not sure I wanted you to be right.
 **SGT. DANA CASTILLO:** Theresa called. She wants to visit him. She asked me to drive her. I said yes before I thought about it.
-**SGT. DANA CASTILLO:** Theresa called. She said you told her the truth to her face. She said nobody in this has done that in twenty years.
+**SGT. DANA CASTILLO:** Theresa called. She said you told her the truth to her face. She said it's been twenty years since anybody did.
 **SGT. DANA CASTILLO:** Rosa saw Danny for one minute before his statement. She told me it was the minute that kept her standing.
 **SGT. DANA CASTILLO:** Rosa sat on that lobby bench until two with a tray of pastelitos.
 **SGT. DANA CASTILLO:** She brought them to roll call this morning. Nobody had the heart to say they were cold.
@@ -183,7 +183,7 @@
 > You bag the card, write the time and Earl's name on it, and give him a copy. Earl tapes his copy to the wall above the register like a diploma.
 - ▸ *you can say:* Photograph it and leave the card with Earl
 **BIG EARL:** Keep it here? Sure. It's safe. I've got a dog. Well, I've got a dog's bowl. The dog's been gone a while.
-**SGT. DANA CASTILLO:** (on the radio) A photo of a card is a picture of evidence. The card is the evidence. Go back tomorrow and get it.
+**SGT. DANA CASTILLO:** (over the radio) A photo of a card is a picture of evidence. The card is the evidence. Go back tomorrow and get it.
 **BIG EARL:** Sevens with a line through them. My dad did that. He learned it in the Army. Where'd a car thief learn it?
 > River Pawn after hours. The owner, Leonard Faircloth, sixty, cardigan, reading glasses on a chain, has been crying, or is about to.
 > He keeps straightening a row of pawned fishing rods that don't need straightening.
@@ -229,7 +229,7 @@
 **OFC. PETE BRAMLETT:** A guy who knows exactly where the camera doesn't reach. That's not a tourist.
 - ▸ *you can say:* "Why does nothing happen until it does?"
 **OFC. PETE BRAMLETT:** The river. It's calm for eleven months. Then one night it comes up nine feet and you learn who your neighbors are. Same with people.
-**SGT. RAY WHITFIELD:** (on the radio) Bramlett. Inside voice.
+**SGT. RAY WHITFIELD:** (over the radio) Bramlett. Inside voice.
 > Riverside School, 7:45. Ms. Johnson in her orange vest, stop sign up, a river of kids flowing across in front of her.
 **MS. JOHNSON:** Mrs. Benoit called me from the hospital. On the hospital phone.
 **MS. JOHNSON:** She wanted me to know she's going to be "back on her porch by Thanksgiving, waving like a fool."
@@ -237,7 +237,7 @@
 **MS. JOHNSON:** I've thought about that all week. You don't walk past. Neither does Toby. That's the whole city, right there.
 > A boy runs up and hugs her around the vest without stopping. She doesn't miss a car.
 **MS. JOHNSON:** You go find who's selling stolen TVs. I'll be right here, watching the cars. Somebody has to watch the cars.
-**MS. JOHNSON:** She asked about you. The officer who went in. She said, "Tell him the bathroom door's still broken and I don't care."
+**MS. JOHNSON:** She asked about you. The officer who went in. She said, "Tell my rescuer the bathroom door's still broken and I don't care."
 **MS. JOHNSON:** She asked about you. She said the four minutes felt like an hour, but she knows you were scared too.
 > Five a.m., Industrial Park. The Lunch Pail truck is the only light on the block. Castillo orders two breakfast tacos without asking what you want. She's right about what you want.
 **SGT. DANA CASTILLO:** My training officer was a woman named Gwen Pardo. Twenty-six years on. She never raised her voice.
@@ -288,7 +288,7 @@
 > You write it down. Your hand is steadier than you feel.
 - ▸ *you can say:* "Call me if he comes back."
 **DOT:** Call you? Hon, I'll call Velvet and Velvet will call everybody. That's how the night shift works.
-**MARJORIE "VELVET" HALE:** (on the radio) Already noted, sugar. Night Owl, gray sedan, sunglasses. Every car in Central will know by two.
+**MARJORIE "VELVET" HALE:** (over the radio) Already noted, sugar. Night Owl, gray sedan, sunglasses. Every car in Central will know by two.
 > Mr. Abernathy looks up from his crossword. "Fourteen down," he says to nobody. "Eight letters. Watching." He writes it in pen.
 
 ---
@@ -305,7 +305,7 @@
 **SGT. TEODORO "TEDDY" VARGAS:** She rode the route twice and found them under a seat. He hugged her for a full minute. A WIN.
 - ▸ *you can say:* "What does it take to get a mark on the board?"
 **SGT. TEODORO "TEDDY" VARGAS:** Easy. Do the job right when nobody's grading you. That's the whole trick. Most people only do it right when somebody's grading.
-**CPL. ANA DUARTE:** (on the radio) Duarte. If he's telling the ashes story again, tell him it was a cookie tin. The ashes were in a cookie tin.
+**CPL. ANA DUARTE:** (over the radio) Duarte. If he's telling the ashes story again, tell him it was a cookie tin. The ashes were in a cookie tin.
 > Dusk on Birch Lane. Porch lights coming on one by one. Cpl. Ana Duarte walks the street the way some people read: slowly, every line.
 **CPL. ANA DUARTE:** Knock, step back, hands where they can see them. Say your name first. Then say why you're there. People open up to a name.
 > Third house. An old man in a cardigan, Mr. Lewis, holding a dish towel. He saw the gray sedan twice last week. Both times it stopped in front of the Ortega house on Maple. Rosa's house.
@@ -315,8 +315,8 @@
 - ▸ *you can say:* Say it looks like Danny is working for Vic
 **CPL. ANA DUARTE:** Maybe. Or Vic is watching the family because Danny ran from him. Same facts. Two stories. Write the facts, carry the questions.
 **CPL. ANA DUARTE:** Mr. Lewis gave you a full description and his porch light stays on tonight. That goes on Vargas's board.
-**SGT. TEODORO "TEDDY" VARGAS:** (on the radio) Vargas. Forty-two. That one's yours. Don't let it go to your head. Let it go to your heart.
-**SGT. TEODORO "TEDDY" VARGAS:** (on the radio) Vargas. Nobody was grading you on Birch Lane, and you did it right. Forty-two. That's how you get on the board.
+**SGT. TEODORO "TEDDY" VARGAS:** (over the radio) Vargas. Forty-two. That one's yours. Don't let it go to your head. Let it go to your heart.
+**SGT. TEODORO "TEDDY" VARGAS:** (over the radio) Vargas. Nobody was grading you on Birch Lane, and you did it right. Forty-two. That's how you get on the board.
 > Half a block down, a gray sedan turns the corner slowly, signals, and is gone before either of you can read the plate.
 
 ---
@@ -325,13 +325,13 @@
 > Willow Street, mid-morning. Three newspapers on the porch, still in their sleeves. The mailbox is full. Toby the mail carrier is waiting on the sidewalk with his bag clutched to his chest.
 **TOBY:** I knocked. Nothing. She always waves from the window at 10:40. Always. Ten years.
 > You knock, announce yourself, and wait. Then you hear it: from somewhere inside, very faint, a voice. "...Hello? ...Help."
-**SGT. DANA CASTILLO:** (on the radio) What do you have, cadet? Tell me what you know and what you're going to do.
+**SGT. DANA CASTILLO:** (over the radio) What do you have, cadet? Tell me what you know and what you're going to do.
 - ▸ *you can say:* Force entry now. Someone inside is calling for help
 > You radio it in, put your shoulder into the back door, and it gives on the second try. Mrs. Benoit is on the bathroom floor where she slipped getting out of the tub on Saturday, dry-lipped and furious about it.
-**SGT. DANA CASTILLO:** (on the radio) Someone calling for help is all the reason you need. Rescue is two minutes out. Stay with her.
+**SGT. DANA CASTILLO:** (over the radio) Someone calling for help is all the reason you need. Rescue is two minutes out. Stay with her.
 - ▸ *you can say:* Wait for Toby to find the neighbor with a key
 > Toby runs. Four minutes. The neighbor has a key. Mrs. Benoit is on the bathroom floor where she slipped getting out of the tub on Saturday. Four minutes is a long time on a bathroom floor.
-**SGT. DANA CASTILLO:** (on the radio) A voice calling for help inside is an emergency. You don't need a key for that. Next time, you go in.
+**SGT. DANA CASTILLO:** (over the radio) A voice calling for help inside is an emergency. You don't need a key for that. Next time, you go in.
 **MRS. BENOIT:** Two days. I counted the ceiling tiles. Forty-one. Somebody painted one of them blue in 1974. That was my husband. He thought it was funny.
 **MRS. BENOIT:** Young man with the mail. You came back. You knocked. That's why I'm alive. Write that down somewhere.
 **MS. JOHNSON:** (on your work cell) She slipped in the tub? Since Saturday? Oh, Lord. ...Thank you for going in. Most people knock once and leave.
@@ -364,9 +364,9 @@
 **SGT. JUNE SAITO:** Good. That's where I'd run. I'll be there.
 - ▸ *you can say:* At the front gate with Carl
 **SGT. JUNE SAITO:** Fine. Then nobody covers the fence. Remember you chose that.
-**OFC. LUZ CARRASCO:** (on the radio) Carrasco. I'm on the rail side either way. I've chased people through that yard. The yard always wins.
+**OFC. LUZ CARRASCO:** (over the radio) Carrasco. I'm on the rail side either way. I've chased people through that yard. The yard always wins.
 > Rosa is in the lobby of the substation in her bodega apron, holding a foil tray of pastelitos with both hands like a shield. She drove across the city at midnight.
-**ROSA:** Where is he? Is he hurt? Mijo, tell me he isn't hurt.
+**ROSA:** Where is he? Is he hurt? {Mijo|Mija}, tell me he isn't hurt.
 > Danny is in the interview room, with the door open. He hears her voice and stands up so fast the chair falls over.
 - ▸ *you can say:* Let her see him for a minute before the interview
 > She doesn't say anything. She holds his face in both hands, the way you hold something you thought was broken.
@@ -378,8 +378,8 @@
 **SGT. JUNE SAITO:** He came over the fence exactly where I stood. Good call.
 **SGT. JUNE SAITO:** He went over the fence. Nobody there. Pike caught him. Luck, not plan.
 **SGT. JUNE SAITO:** Duarte called. Says you keep facts and questions apart. Keep doing it.
-**OFC. LUZ CARRASCO:** (on the radio) He tried the culvert. You wrote it down. He came out right into Pike.
-**OFC. LUZ CARRASCO:** (on the radio) Nobody got hurt on the spur tonight. Okay, cadet. You listen.
+**OFC. LUZ CARRASCO:** (over the radio) He tried the culvert. You wrote it down. He came out right into Pike.
+**OFC. LUZ CARRASCO:** (over the radio) Nobody got hurt on the spur tonight. Okay, cadet. You listen.
 **SGT. JUNE SAITO:** Duarte called. Says you guessed Danny worked for Vic. He did. He also ran from him. Both true.
 **SGT. JUNE SAITO:** Family in the lobby. Kid in the room. Do it gently. Do it right.
 > The interview room. A table, three chairs, a box of tissues nobody touches. Danny with his hands flat on the table to keep them still.

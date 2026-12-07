@@ -56,7 +56,7 @@ export function installCasefile(H) {
   function call(c, r, grade) { if (!c || !c.title) return; log('clog', [Date.now(), S.mem ? S.mem.shift : 0, c.title, c.where || '', r ? r.right + ' of ' + r.n : '', c.way || '', grade == null ? '' : grade]); }
   // what you noticed on calls (The Observer writes these): searchable with everything else
   function note(text) { if (text) log('olog', [Date.now(), S.mem ? S.mem.shift : 0, String(text).slice(0, 240)]); }
-  const ok = (w) => !w || (w.if ? !!S.flags[w.if] : true) && (w.unless ? !S.flags[w.unless] : true);
+  const ok = (w) => !w || [].concat(w.if || []).every((f) => S.flags[f]) && ![].concat(w.unless || []).some((f) => S.flags[f]);
   // the archive, built from what this player has actually seen; rebuilt only when it might have changed
   let memo = null, memoKey = '';
   function entries() {

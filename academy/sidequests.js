@@ -34,7 +34,7 @@ export const SIDE_CAST = {
   mallsec: { name: 'Guard Okoye', icon: '🛡️', role: 'Eastside Plaza security' },
   groom: { name: 'Felipe', icon: '💍', role: 'Proposing tonight, hopefully' },
   jeweler: { name: 'Mr. Oyelaran', icon: '💎', role: 'Eastside Jewelers' },
-  finder: { name: 'Danny, age 15', icon: '🧑', role: 'Found something shiny' },
+  finder: { name: 'Omar, age 15', icon: '🧑', role: 'Found something shiny' },
   tony: { name: 'Tony', icon: '🍕', role: 'Tony\'s Pizza' },
   nightclerk: { name: 'Night clerk', icon: '🛎️', role: 'Eastgate Motel' },
   // Riverside
@@ -180,7 +180,7 @@ export const SIDE2 = [
           { t: 'Call animal control to check on Gary', reply: [['ferretowner', 'I\'ll meet them here. Thank you for finding him.']] }]]] }
     ], reward: { rp: 110, loot: 'u' } },
   { id: 'forgery', d: 1, title: 'Prescription for Trouble', giver: 'rosa', req: [1, 2], blurb: 'Someone is passing forged prescriptions on Eastside.',
-    offer: [['rosa', 'Mijo, Dr. Whitfield at the pharmacy is worried. Somebody keeps bringing in fake prescriptions. She asked me to find a police officer I trust.']],
+    offer: [['rosa', '{Mijo|Mija}, Dr. Whitfield at the pharmacy is worried. Somebody keeps bringing in fake prescriptions. She asked me to find a police officer I trust.']],
     steps: [
       { at: 'Eastside Pharmacy', who: 'pharmacist', goal: 'Talk to Dr. Whitfield at Eastside Pharmacy', say: [['pharmacist', 'Same doctor\'s name, wrong license number, three times this month. He\'s coming back tonight to pick up.']], quiz: { les: 4, n: 1 } },
       { at: 'Fuel Depot', who: 'castillo', goal: 'Plan it with Sgt. Castillo at the Fuel Depot', say: [['castillo', 'Okay, talk me through it. Pharmacy, staff, customers inside. Who\'s contact, who\'s cover, and where does he go if he runs?'],
@@ -496,6 +496,6 @@ SIDE2.push({ id: 'odell', d: 1, title: 'The Man Who Complains', giver: 'odell', 
       after: [['castillo', '(over the radio) Tell him both. The part where we dropped it, and the part that\'s on his sensor.']], set: 'odellChecked' },
     { at: 'Manatee Lumber', npc: 'odell', who: 'odell', goal: 'Bring Frank Odell what you found', say: [
       ['odell', 'Well? Go ahead. Tell me I\'m imagining it.'],
-      ['choice', [{ t: '"You were right. It was the sensor."', set: 'odellBoth', npc: { odell: 2 }, trust: 1, reply: [['odell', '...Nobody followed up. I knew it. And the sensor? Six times? I thought those were raccoons.'], ['odell', 'Fine. I\'ll get the sensor fixed. And you call me when there\'s news on the cases. You, personally.'], ['narr', 'He writes your name on the card, under the case numbers, and underlines it twice.']] },
+      ['choice', [{ t: '"Both: the reports and the sensor."', set: 'odellBoth', npc: { odell: 2 }, trust: 1, reply: [['odell', '...Nobody followed up. I knew it. And the sensor? Six times? I thought those were raccoons.'], ['odell', 'Fine. I\'ll get the sensor fixed. And you call me when there\'s news on the cases. You, personally.'], ['narr', 'He writes your name on the card, under the case numbers, and underlines it twice.']] },
         { t: '"The reports were dropped."', set: 'odellHalf', npc: { odell: 1 }, reply: [['odell', 'I knew it. I knew it! Wait till the paper hears about this.'], ['narr', 'Two weeks later his alarm goes off at 3 a.m. for the seventh time. It\'s the sensor again.']] },
         { t: '"It was the false alarms."', set: 'odellSensor', reply: [['odell', 'So it\'s my fault. Of course it is. And the two break-ins nobody called me back about?'], ['narr', 'He doesn\'t wait for an answer.']] }]]] }] });

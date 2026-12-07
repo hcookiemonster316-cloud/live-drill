@@ -1,6 +1,6 @@
 # tale_fire.js
 
-291 lines · 3910 words
+291 lines · 3909 words
 
 
 ---
@@ -207,7 +207,7 @@
 **SGT. DANA CASTILLO:** That's a bribe offered to two officers. Write down the time, cadet.
 - ▸ *you can say:* Watch her walk out of the building
 > She gathers her papers, nods to you like a neighbor, and walks out into the sun. Her driver is already at the curb.
-**SGT. DANA CASTILLO:** This is what an hour costs. Remember it.
+**SGT. DANA CASTILLO:** This is what an hour costs.
 - ▸ *you can say:* "This isn't over."
 **CELESTE VARGA:** Nothing ever is, cadet. That's what makes it interesting.
 **SGT. DANA CASTILLO:** Don't give her lines. She collects them.
@@ -238,7 +238,7 @@
 
 > The back window rolls down. She's on the phone, and she finishes the call before she looks at you.
 **CELESTE VARGA:** The cadet from Maple Court. I hear you're thorough. I like thorough. I hire thorough.
-**CELESTE VARGA:** Have lunch with me. Objection! Espresso, my treat. Bring your sergeant if she'll come.
+**CELESTE VARGA:** Have lunch with me at Objection! Espresso. My treat. Bring your sergeant if she'll come.
 - ▸ *you can say:* "Got a minute to talk?"
 **CELESTE VARGA:** Here? On the street? How charming.
 **CELESTE VARGA:** I have every minute you want. Ask about anything but Maple Court. My lawyer gets jealous.

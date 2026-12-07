@@ -9,10 +9,10 @@
 // Format: { k, o: your opener, a: their answer (a string, or several lines), r: [[you, them, [[you, them], ...]], ...] }
 export const THREADS = {
   delgado: [
-    { k: 'see', o: 'That cart looks like it\'s been through a lot.', a: 'This cart? Nineteen years. New wheels four times, new umbrella six times. The grill is the original. You don\'t replace the grill. The grill knows things.',
+    { k: 'see', o: 'That cart looks like it\'s been through a lot.', a: 'This cart? Twenty-two years. New wheels four times, new umbrella six times. The grill is the original. You don\'t replace the grill. The grill knows things.',
       r: [['c:What does the grill know?', 'How long for the onions. How hot is too hot. My hands forget, the grill remembers.', [['w:Sounds like a good partner.', 'Better than my cousin. The grill showed up for work.'], ['s:So you\'ll keep it till it quits.', 'Till I quit. It goes when I go.']]],
         ['f:Six umbrellas? What happens to umbrellas out here?', 'Wind, mostly. One a kid borrowed for a school play. He brought it back. It had glitter. I kept the glitter.', [['w:You kept it?', 'Every time it opens, a little sparkle comes down. The customers think it\'s on purpose. Now it is.'], ['c:What was the play?', 'Something with a king. He was the king. With my umbrella. Best day of the cart\'s life.']]],
-        ['s:Nineteen years in one spot is a long time.', 'Same corner, same hours. People set their watch by me. I don\'t move, the block knows where it is.']] },
+        ['s:Twenty-two years in one spot is a long time.', 'Same corner, same hours. People set their watch by me. I don\'t move, the block knows where it is.']] },
     { k: 'know', o: 'You said you came here with forty dollars. What did the cart cost?', a: 'Three hundred. Used. I didn\'t have it. A lady at the church lent it to me. No paper, no interest. She said, pay me in hot dogs.',
       r: [['c:Did you pay her back?', 'Every Sunday for two years, two hot dogs. Then she said, enough, I\'m tired of hot dogs. I kept bringing them. She kept eating them.', [['w:She must have been proud of you.', 'She came to the corner once, stood there, said nothing. Ate her hot dog. That was proud. That was her proud.'], ['c:Is she still around?', 'No. Six years now. I still save her a spot on Sundays. Nobody sits there. People know.']]],
         ['w:That was a lot of trust.', 'From a stranger. That\'s why I give the kids from the school a discount. Somebody trusted me. I pass it down.'],
@@ -69,7 +69,7 @@ export const THREADS = {
         ['s:Do you still want to be a dispatcher?', 'Some days. Then I hear what comes over that radio, and I go back to my printer.']] }
   ],
   rosa: [
-    { k: 'see', o: 'There\'s a list taped by the register with a lot of names on it.', a: 'That\'s the fiado. Credit, mijo. People on the block who\'re short this week. They pay when they can.',
+    { k: 'see', o: 'There\'s a list taped by the register with a lot of names on it.', a: 'That\'s the fiado. Credit, {mijo|mija}. People on the block who\'re short this week. They pay when they can.',
       r: [['c:Do they always pay?', 'Almost always. Some take a year. One man paid me back with a whole roast pig at Christmas. I said, this is more than you owe. He said, then I owe you less next year.', [['w:That\'s a good system.', 'It\'s my father\'s system. A store that only takes money is just a store.'], ['s:And the ones who don\'t pay?', 'Two in eleven years. One of them died. The other one, I see him at church. He knows. That\'s enough.']]],
         ['w:That\'s a lot of trust.', 'The block is family. You don\'t charge family interest. You charge them a visit.'],
         ['s:Does it hurt the store?', 'Some months. Then the block remembers who carried them. They shop here, not the chain. It comes back.']] },
@@ -239,7 +239,7 @@ export const THREADS = {
         ['s:You did it the hard way.', 'Only way I knew. Nickel at a time.']] }
   ],
   lupe: [
-    { k: 'see', o: 'You know everybody\'s order before they get to the window.', a: 'Most of them, mijo. The drivers come at five-thirty, the warehouse at noon, the yard crew at two. Same orders, same complaints. I start the burrito when I see the truck.',
+    { k: 'see', o: 'You know everybody\'s order before they get to the window.', a: 'Most of them, {mijo|mija}. The drivers come at five-thirty, the warehouse at noon, the yard crew at two. Same orders, same complaints. I start the burrito when I see the truck.',
       r: [['c:What happens if somebody orders something different?', 'Then I know something happened. A man ordered soup instead of a burrito once. His wife had left. I gave him the soup and an extra tortilla.', [['w:You notice a lot.', 'A lunch counter is a doctor\'s office with better food. You listen, you feed, they come back.'], ['s:Did he come back?', 'Next week he ordered a burrito. That\'s when I knew he was going to be okay.']]],
         ['f:You could run dispatch.', 'I already do. I know where every truck on this side of town is going to be at noon.'],
         ['s:That\'s good service.', 'That\'s remembering. Good service is just remembering.']] },

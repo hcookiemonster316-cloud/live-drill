@@ -181,7 +181,7 @@ export function installEpic(H) {
     if (H.gradCine) H.gradCine('Officer ' + H.S.cs + '. Twenty-two years, and you are on my short list. Go keep them safe.', (shown) => (shown ? credits() : talk())); else talk();
   }
   function credits() {
-    H.setMood('title'); const stopCue = H.creditsMusic ? H.creditsMusic() : null; /* "Last Watch", the credits' own score */ const st = H.S.stats || {}, cast = ['Sgt. Dana Castillo', 'Lt. Okonkwo', 'Velvet (Dispatch)', 'Officer Pike', 'Det. Navarro', 'Lena Marsh', 'Cadet Devin Vance'];
+    H.setMood('title'); const stopCue = H.creditsMusic ? H.creditsMusic() : null; /* "Last Watch", the credits' own score */ const st = H.S.stats || {}, cast = ['Sgt. Dana Castillo', 'Lt. Okonkwo', 'Velvet (Dispatch)', 'Officer Pike', 'Det. Navarro', 'Della Marsh', 'Cadet Devin Vance'];
     const nums = [['Calls cleared', H.S.calls || st.calls || 0], ['S-rank calls', st.callS || 0], ['Friends made', Object.keys(H.S.npc || {}).filter((k) => H.S.npc[k] >= 3).length], ['Field journal pages', Object.keys(H.S.lore || {}).length], ['Ledger pages', Object.keys(S.clues).length + ' / ' + CLUES.length], ['Endings seen', Object.values(S.endings).reduce((a, e) => a + Object.keys(e).length, 0) + ' / 15']];
     const el = document.createElement('div'); el.className = 'gradCred';
     el.innerHTML = '<div class="gcRoll"><h1>PATROL CITY</h1><p class="gcSub">' + esc(H.studio || 'Meridian Forge') + '</p><h3>Your watch</h3>' + nums.map((n) => '<div class="gcRow"><span>' + esc(n[0]) + '</span><b>' + esc(String(n[1])) + '</b></div>').join('') +

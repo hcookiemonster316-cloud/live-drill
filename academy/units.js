@@ -13,12 +13,12 @@
 export const UNIT_CAST = {
   swatkeel: { name: 'Lt. Rhonda Keel', icon: '🛡️', role: 'SWAT team leader' },
   k9font: { name: 'Sgt. Abel Fontaine', icon: '🐕', role: 'K9 unit supervisor' },
-  negvale: { name: 'Lt. Simone Vale', icon: '📞', role: 'Crisis negotiation team' },
-  marmercer: { name: 'Sgt. Dale Ashby', icon: '⚓', role: 'Marine unit' },
-  brtdrake: { name: 'Tamsin Drake', icon: '🤝', role: 'Behavioral resource coordinator' },
+  negvale: { name: 'Lt. Celia Vale', icon: '📞', role: 'Crisis negotiation team' },
+  marmercer: { name: 'Sgt. Neil Ashby', icon: '⚓', role: 'Marine unit' },
+  brtdrake: { name: 'Maren Drake', icon: '🤝', role: 'Behavioral resource coordinator' },
   hoimoss: { name: 'Ofc. Calvin Reddick', icon: '🏠', role: 'Homeless outreach' },
-  detrourke: { name: 'Det. Sgt. Ivy Rourke', icon: '🔎', role: 'Detective bureau' },
-  sropak: { name: 'Ofc. Lorraine Pak', icon: '🎓', role: 'School resource officers' },
+  detrourke: { name: 'Det. Sgt. Nell Rourke', icon: '🔎', role: 'Detective bureau' },
+  sropak: { name: 'Ofc. Esther Pak', icon: '🎓', role: 'School resource officers' },
   iacroft: { name: 'Lt. Adele Croft', icon: '🗂️', role: 'Internal Affairs' },
   unionrep: { name: 'Sgt. Ruth Ann Lacombe', icon: '🤝', role: 'Union representative' }
 };
@@ -96,7 +96,7 @@ export const UNIT_QUESTS = [
         { t: 'Jump in after the swimmer', reply: [['marmercer', 'Now I\'ve got three people in the water. Never go in first.']] }], 'The swimmer is slowing down.']], quiz: { les: 9, n: 1 } },
      { at: 'Riverside Marina', who: 'marmercer', goal: 'Bring them in to the marina', say: [['narr', 'Both men sit wrapped in blankets on the dock, shaking and alive.'], ['marmercer', 'Neither one wore a jacket. Both of them will for the rest of their lives.']], quiz: { les: 4, n: 1 } }]),
 
-  Q('brt', 1, 0, 'Same Bench', 'Downtown Transit Center', 'Tamsin Drake wants to see what you do when nobody\'s committed a crime.',
+  Q('brt', 1, 0, 'Same Bench', 'Downtown Transit Center', 'Maren Drake wants to see what you do when nobody\'s committed a crime.',
     [['brtdrake', 'Half our calls aren\'t crimes. They\'re people having the worst day of their life in public.'], ['brtdrake', 'There\'s a woman on bench four who\'s been talking to someone who isn\'t there. Come with me.']],
     [{ at: 'Downtown Transit Center', who: 'brtdrake', goal: 'Sit with the woman on bench four', say: [['narr', 'She\'s calm, mostly, and keeps glancing at the empty seat beside her.'],
       ['choice', [best('Sit down, introduce yourself, and ask how she\'s doing', 'brt', 1, [['narr', 'She tells you her name is Joanne, and that she missed her bus to the clinic.'], ['brtdrake', 'And now we know what she needs. A ride to the clinic.']]),

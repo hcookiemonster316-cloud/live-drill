@@ -7,7 +7,7 @@
 *line 37*
 
 **SGT. PRUITT (RET.):** Cadet, sit down a minute. The pigeons won't mind.
-**SGT. PRUITT (RET.):** The old depot burned when you were still in diapers. My partner, Henry Vance, went back in for a little boy.
+**SGT. PRUITT (RET.):** The old depot burned before you were born. My partner, Henry Vance, went back in for a little boy.
 **SGT. PRUITT (RET.):** He carried the boy out. Henry didn't make it out.
 **SGT. PRUITT (RET.):** They never found his badge. Number 214.
 **SGT. PRUITT (RET.):** I'm seventy-one years old, and I'd like to put it in the memorial case before I go. Would you look for it?
@@ -19,7 +19,7 @@
 **SGT. PRUITT (RET.):** Henry looked at me for one second, and then he went in. I've never told anybody that, cadet. Not my wife. Nobody.
 - ▸ *you can say:* "Holding the perimeter was your post."
 **SGT. PRUITT (RET.):** That's what the report says. Reports say a lot of things.
-**MS. OKAFOR:** The depot fire. I was a student here that summer. We all remember the smoke.
+**MS. OKAFOR:** The depot fire. I'd just started here that summer. We all remember the smoke.
 **MS. OKAFOR:** Microfilm, reel 44. "Officer dies rescuing boy, 8." They didn't name the boy. They didn't name minors, even back then.
 - ▸ *you can say:* "I'd like the boy's name from the hospital records."
 **MS. OKAFOR:** Medical records? Without a legal reason? No, officer. You know better than that.
@@ -27,15 +27,15 @@
 - ▸ *you can say:* Look for the old pawn and property records instead
 **MS. OKAFOR:** Now that's police work. If anything was found after the fire, it would've been logged.
 **MS. OKAFOR:** Try the pawn shop downtown. They've got ledgers going back to 1985.
-**CADET RILEY NAVARRO:** Castillo said you might need a records nerd. Okay, the 2003 ledger... here. "Police badge, number 214."
+**CADET RILEY NAVARRO:** Castillo said you might need a records nerd. Okay, the 2013 ledger... here. "Police badge, number 214."
 **CADET RILEY NAVARRO:** Seller was a W. Hayes. And three weeks later, somebody named "M. Vance" bought it. Vance. Like Henry Vance.
 **CADET RILEY NAVARRO:** Wait a second. Walter Hayes. Walt. The bus driver?
 **WALT:** Route 9 leaves in four minutes, officer, so whatever this is...
 > You show him the receipt. He sits down on the bench like his legs just gave out.
 **WALT:** I was eight. He carried me out under his coat.
 **WALT:** When they finally let me go back to the lot, I found it in the ashes.
-**WALT:** His badge. I kept it under my pillow for ten years.
-**WALT:** Then in 2003 I lost my job, and my daughter needed medicine. So I pawned it.
+**WALT:** His badge. I kept it under my pillow for fifteen years.
+**WALT:** Then in 2013 I lost my job, and my daughter needed medicine. So I pawned it.
 **WALT:** I went back with the money a month later and it was gone. I've been sick about it ever since.
 - ▸ *you can say:* "It isn't too late to make it right."
 **WALT:** You think they'd want to hear it from me? ...Alright. Okay. If it helps bring it home.
@@ -61,11 +61,11 @@
 **WALT:** You have his face. I remember his face. I was so scared, and he just kept saying, "I got you, buddy. I got you."
 **CADET DEVIN VANCE:** He said that? ...Nobody told me he said anything.
 **WALT:** I'm sorry. I'm so sorry I sold it.
-**CADET DEVIN VANCE:** You didn't sell it. You kept it safe for ten years so my mom could find it. That's how I'm going to tell it.
+**CADET DEVIN VANCE:** You didn't sell it. You kept it safe for fifteen years so my mom could find it. That's how I'm going to tell it.
 > The old depot clock in Founders Park. Pruitt's already there. So is Vance. And Walt came too, still in his uniform.
 > The old depot clock in Founders Park. Pruitt's already there. So is Vance.
-**SGT. PRUITT (RET.):** Henry's grandson. Lord. You stand just like him.
-**SGT. PRUITT (RET.):** Son, I need to tell you something I've only ever told one other person. I froze that night. He went in because I didn't.
+**SGT. PRUITT (RET.):** Henry's {grandson|granddaughter}. Lord. You stand just like him.
+**SGT. PRUITT (RET.):** {Son|Miss}, I need to tell you something I've only ever told one other person. I froze that night. He went in because I didn't.
 **CADET DEVIN VANCE:** Then I'm glad you froze, sir. Or Mr. Hayes wouldn't be standing here.
 **CADET DEVIN VANCE:** I want it in the memorial case at HQ, with his name. And the receipt for the pie.
 **SGT. PRUITT (RET.):** (quietly) Nine-fourteen. Right on time, Henry.
@@ -123,7 +123,7 @@
 *line 76*
 
 **PEARL:** Come here, young officer. Come closer. My ears are ninety-one years old.
-**PEARL:** The river's low. Lowest it's been since they built the dam in 1961 and moved us all out.
+**PEARL:** The river's low. Lowest it's been since 1949, when the Army Corps moved the channel and moved us all out.
 **PEARL:** They say you can see the old chimneys at Heron Point.
 **PEARL:** My mama's house had a blue glass doorknob. I'd just like to know if it's still out there. That's all. I'm a silly old woman.
 > Cracked mud, stumps of old fence posts, and the brick stub of a chimney. In the mud next to a fallen door frame, there's a piece of dark blue glass.
@@ -155,9 +155,9 @@
 > Pearl's apartment smells like lemon furniture polish. Eli came with you, holding his logbook.
 **PEARL:** The doorknob. Oh. Mama painted that door blue every spring, and every spring she'd get paint on the knob by accident.
 > You set the music box on her table. She winds it with shaking fingers. It plays four notes and sticks.
-**PEARL:** (humming the rest) That's the song she sang the night we had to leave. I was twenty-six years old and I cried like I was six.
+**PEARL:** (humming the rest) That's the song she sang the night we had to leave. I was fourteen years old and I cried like I was six.
 **ELI:** Miss Pearl, I have a list. Forty-one families from Cypress Landing. I've found nine. Would you help me remember the rest?
-**PEARL:** Young man, I've been waiting sixty-five years for somebody to ask me that.
+**PEARL:** {Young man|Young lady}, I've been waiting seventy-seven years for somebody to ask me that.
 **SGT. DANA CASTILLO:** (over the radio) A pawn hold, a logbook and a kid with a canoe. That's how a town comes home. Nice work, cadet.
 
 ---
@@ -256,7 +256,7 @@
 
 > You show Rosa the bracelet from the motel. Her hands go still.
 **ROSA:** ...Danny. My grandson. He was in the hospital last month after a car accident, and then he stopped answering when I call.
-**ROSA:** If he's mixed up with this man, mijo, please. He's a good boy who got scared. Bring him home. Don't throw him away.
+**ROSA:** If he's mixed up with this man, {mijo|mija}, please. He's a good boy who got scared. Bring him home. Don't throw him away.
 **CAPTAIN HAL:** One more thing. One of those boxes split open when he loaded it, and these fell out.
 **CAPTAIN HAL:** Little white tags with numbers on them. I figured you'd want them.
 > Evidence tags. Port Meridian PD property room tags, the old kind.
@@ -277,6 +277,6 @@
 **CADET RILEY NAVARRO:** Pike was across town. It was the sticky note.
 **VICTOR LASSITER:** Tell Dana I said hello. She always did follow the rules. Even when it cost her a friend.
 > Rosa's there, holding Danny's hand like he might run off again. He testified this morning. He starts community college in the fall.
-**ROSA:** You brought him home, mijo. Not to a jail cell. Home.
+**ROSA:** You brought him home, {mijo|mija}. Not to a jail cell. Home.
 **DANNY ORTEGA:** You didn't go easy on me. I needed somebody not to. ...Thanks.
 **CADET JORDAN PIKE:** I'd also like it on the record that somebody stood up for me when those logins came back. I'm not going to forget that.

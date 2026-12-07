@@ -30,13 +30,13 @@ export const ARCS3 = {
   leon: { title: 'Nineteen Years of Hallways', parts: [
     [['leon', 'My wife says the drawings have to go. Two thousand. I can\'t throw out a single one.'], ['leon', 'But what if I gave them back? To the kids. Most of them are grown now.'],
       ['choice', [{ t: '"What about a show at the Central Library?"', set: 'leonLibrary', reply: [['leon', 'A show. Like a museum. For crayon drawings. ...You know, Ms. Okafor would love that.']] }, { t: '"I can help you find them. They\'re grown now."', reply: [['leon', 'I know every name. I just don\'t know where any of them went.']] }]]],
-    [['leon', 'I wrote the name on the back of every one. Every one. Even the ones that were just a scribble.'], ['narr', 'He hands you a drawing: a stick-figure police officer with arms down to the ground. On the back: "Danny R., grade 2, 2011."'],
+    [['leon', 'I wrote the name on the back of every one. Every one. Even the ones that were just a scribble.'], ['narr', 'He hands you a drawing: a stick-figure police officer with arms down to the ground. On the back: "Elliot R., grade 2, 2011."'],
       ['choice', [{ t: '"Want to go through the old class lists together?"', reply: [['leon', 'The office lets me in at night. I have the keys to everything. That stays here.']] }, { t: '"Put a note up at Founders Plaza. Everybody walks through."', reply: [['leon', 'A note at the plaza. Everybody walks through there eventually.']] }]]],
     [['leon', 'We\'re hanging them Saturday. I\'m nervous. It\'s just crayons. What if nobody comes?'], ['leon', 'What if they come and they don\'t remember me?'],
       ['choice', [{ t: '"They\'ll remember you. You knew their names."', reply: [['leon', 'Good morning, Leon. That\'s all it took for me. ...Alright. Okay. Saturday.']] }, { t: 'Promise to come yourself', set: 'leonCome', reply: [['leon', 'In uniform? The little ones still think you\'re a superhero. The arms are long, though.']] }]]],
     [['narr', 'Saturday. The library\'s back room is wall-to-wall crayon. Grown men in work boots are finding their own names and going quiet.', { if: 'leonLibrary' }], ['narr', 'Saturday. The school gym is wall-to-wall crayon. Grown men in work boots are finding their own names and going quiet.', { unless: 'leonLibrary' }],
       ['narr', 'A woman in scrubs stops at a drawing of a sun with a face. She reads the back and starts crying.'], ['leon', 'Keisha. Grade one. Good morning, Keisha.']],
-    [['leon', 'Danny came. Danny R., the long arms. He\'s a firefighter now. He said he drew a cop because one walked him home once.'], ['leon', 'I kept one back for you. One of the kids drew it last week.'],
+    [['leon', 'Elliot came. Elliot R., the long arms. He\'s a firefighter now. He said he drew a cop because one walked him home once.'], ['leon', 'I kept one back for you. One of the kids drew it last week.'],
       ['narr', 'It\'s a stick figure in a dark blue uniform with very long arms, standing next to a man with a mop. The back says: "Officer and Mr. Leon. They know my name."']]
   ] },
   carmen: { title: 'The Kitchen in Utuado', parts: [
@@ -62,13 +62,13 @@ export const ARCS3 = {
       ['narr', 'She hands you a little card from the truck. It\'s laminated. It says: LEVEL FIVE. EARNED.'], ['priya', 'You\'re the only one who has one. Don\'t order a five as a dare. Please.']]
   ] },
   hollis: { title: 'Think Before You Move', parts: [
-    [['hollis', 'See the kid in the red hoodie? Darnell. Sixteen. Best natural player I\'ve seen in twenty years.'], ['hollis', 'He\'s been hustling games for money. And the boys he walks home with aren\'t chess players.'],
-      ['choice', [{ t: '"Hollis, what do you want to do about it?"', reply: [['hollis', 'I want him to think before he moves. Took me nine years to learn that. I\'d like him to learn it cheaper.']] }, { t: '"Want me to talk to Darnell?"', reply: [['hollis', 'In uniform? He\'ll walk away. Sit down and lose to him first. Then talk.']] }]]],
-    [['narr', 'You sit across from Darnell. He beats you in eleven moves and doesn\'t look up.'], ['narr', '"You going to arrest me for playing chess?" he says.'],
+    [['hollis', 'See the kid in the red hoodie? Dorian. Sixteen. Best natural player I\'ve seen in twenty years.'], ['hollis', 'He\'s been hustling games for money. And the boys he walks home with aren\'t chess players.'],
+      ['choice', [{ t: '"Hollis, what do you want to do about it?"', reply: [['hollis', 'I want him to think before he moves. Took me nine years to learn that. I\'d like him to learn it cheaper.']] }, { t: '"Want me to talk to Dorian?"', reply: [['hollis', 'In uniform? He\'ll walk away. Sit down and lose to him first. Then talk.']] }]]],
+    [['narr', 'You sit across from Dorian. He beats you in eleven moves and doesn\'t look up.'], ['narr', '"You going to arrest me for playing chess?" he says.'],
       ['choice', [{ t: '"No. I just wanted a game."', set: 'darnellGame', reply: [['narr', 'He resets the board. "Again, then. You\'re bad. You\'re not boring, though."']] }, { t: '"I\'d rather see you in a tournament than a cell."', reply: [['narr', 'He laughs, but he doesn\'t walk away. "A tournament. Okay, officer."']] }]]],
-    [['hollis', '(on your work cell) Darnell\'s friends are talking about a car at the transit garage tonight.'], ['hollis', 'He\'s with them. He doesn\'t want to be. I can see it on him.'],
-      ['choice', [{ t: 'Drive by the garage and be seen, calm and visible', set: 'darnellPresence', reply: [['narr', 'You park under the light with your window down and say good evening. The group drifts apart. Darnell walks to the plaza instead.']] }, { t: 'Call it in as suspicious and wait for backup', reply: [['narr', 'You call it in. By the time units arrive the group has scattered. Nothing happened. Darnell isn\'t at the plaza the next day.']] }]]],
-    [['narr', 'Darnell sits across from Hollis. A real game, slow. Forty minutes. Nobody else at the plaza is talking.'], ['narr', 'It ends in a draw. Hollis offers his hand. Darnell takes it.'], ['hollis', 'You thought before every move. Every one. You know what that cost me to learn?']],
+    [['hollis', '(on your work cell) Dorian\'s friends are talking about a car at the transit garage tonight.'], ['hollis', 'He\'s with them. He doesn\'t want to be. I can see it on him.'],
+      ['choice', [{ t: 'Drive by the garage and be seen, calm and visible', set: 'darnellPresence', reply: [['narr', 'You park under the light with your window down and say good evening. The group drifts apart. Dorian walks to the plaza instead.']] }, { t: 'Call it in as suspicious and wait for backup', reply: [['narr', 'You call it in. By the time units arrive the group has scattered. Nothing happened. Dorian isn\'t at the plaza the next day.']] }]]],
+    [['narr', 'Dorian sits across from Hollis. A real game, slow. Forty minutes. Nobody else at the plaza is talking.'], ['narr', 'It ends in a draw. Hollis offers his hand. Dorian takes it.'], ['hollis', 'You thought before every move. Every one. You know what that cost me to learn?']],
     [['hollis', 'He signed up for the state scholastic tournament. In Orlando.'], ['hollis', 'He says if he wins he\'s buying me a new board. This one\'s held together with tape.'],
       ['hollis', 'He told me you sat down and lost to him without being weird about it. Said that\'s when he figured you were okay.', { if: 'darnellGame' }],
       ['narr', 'Hollis hands you a small travel chess set, the magnetic kind, worn smooth. Inside the lid, in marker: THINK BEFORE YOU MOVE.'], ['hollis', 'I carried that one inside for nine years. Somebody should carry it outside.']]
@@ -94,7 +94,7 @@ export const ARCS3 = {
       ['bea', 'Not like that. Like this. Feel it. The dough tells you when.']],
     [['narr', 'Nine in the morning. The batch goes to the shelter like every year, in boxes stacked to the ceiling of Bea\'s car.'], ['bea', 'All night, and I didn\'t have to go sit in the car once. My knees say thank you. Me too.']],
     [['bea', 'I\'m teaching it. The whole recipe, my mother\'s way. Next year I sit on a stool and supervise.'], ['bea', 'Marisa is going to do the December batch with me every year. She says she\'ll do it when I\'m gone, too.', { if: 'beaShelter' }], ['bea', 'Daniel is coming back next year. He made a spreadsheet of my mother\'s recipe. I let him keep it.', { if: 'beaDaniel' }],
-      ['narr', 'She hands you a warm donut with too many sprinkles. "For your kids," she says, and winks.'], ['bea', 'Now there\'s two of us who know it. My mother would have made two.']]
+      ['narr', 'She hands you a warm donut with too many sprinkles. "For the night shift," she says, and winks.'], ['bea', 'Now there\'s two of us who know it. My mother would have made two.']]
   ] },
   lewis: { title: 'A Friend from the Route', parts: [
     [['lewis', 'You see the yellow house on Birch Lane? Three days of newspapers on the porch. Curtains haven\'t moved.'], ['lewis', 'I know the order. Mail, then curtains. I don\'t like this one.'],
@@ -157,7 +157,7 @@ export const ARCS3 = {
     [['pearl', 'The historical society man came by. He told me, very politely, that I\'m confused. "Ma\'am, there were no houses on that bend."'],
       ['choice', [{ t: '"I believe you."', reply: [['pearl', 'Of course you do. You\'re not an idiot. He is. Politely.']] }, { t: '"Wait for low tide. The bricks will settle it."', reply: [['pearl', 'Bricks don\'t argue. I like that.']] }]]],
     [['narr', 'Dawn, the lowest tide of the year. Eli paddles. Pearl sits in the front in an orange life jacket, giving directions.', { if: 'pearlEli' }], ['narr', 'Dawn, the lowest tide of the year. You walk Pearl to the end of the Riverwalk with a copy of the 1949 survey.', { unless: 'pearlEli' }],
-      ['narr', 'A chimney of old red brick stands out of the mud, right where she said. Carved low on one brick: P.L. 1938.'], ['pearl', 'I did that with my daddy\'s screwdriver. I was eight. I got a whipping for it. Worth it.']],
+      ['narr', 'A chimney of old red brick stands out of the mud, right where she said. Carved low on one brick: P.J. 1943.'], ['pearl', 'I did that with my daddy\'s screwdriver. I was eight. I got a whipping for it. Worth it.']],
     [['pearl', 'The Gazette did a story. "Riverside Woman Was Right." That\'s the headline. I\'m framing it.'], ['pearl', 'The city is putting a little plaque on the Riverwalk.'], ['pearl', 'The historical society man has to give a speech. I\'m going to sit in the front row and smile at him.']],
     [['pearl', 'This is for you. I don\'t need it anymore, I remember it fine.'], ['narr', 'A small black-and-white photo: a yellow house on a riverbank, a girl on the porch with a screwdriver.'],
       ['pearl', 'You keep showing up for whoever\'s left. That\'s the whole secret. I told you there wasn\'t one. I lied a little.']]
@@ -165,12 +165,12 @@ export const ARCS3 = {
   nash: { title: 'That\'s Not Nothing', parts: [
     [['nash', 'Neighborhood kids keep climbing the fence to play on my field. Security wants me to call it in.'], ['nash', 'I was those kids. I don\'t want to call anything in.'],
       ['choice', [{ t: '"Open the gates on Saturdays. A real clinic. Free."', set: 'nashClinic', reply: [['nash', 'Open the gates. Teach them right. Then they don\'t have to climb. ...The front office is going to hate this.']] }, { t: '"Let me talk to the kids about the fence first."', reply: [['nash', 'Talk to them. Then I\'ll talk to the front office. One thing at a time.']] }]]],
-    [['nash', 'There\'s one kid, Luis. Eleven. Swings like he\'s mad at the ball. Plays in sneakers with holes. No glove. Uses his hat.'],
+    [['nash', 'There\'s one kid, Hugo. Eleven. Swings like he\'s mad at the ball. Plays in sneakers with holes. No glove. Uses his hat.'],
       ['choice', [{ t: '"Give him your old glove."', set: 'nashGlove', reply: [['nash', 'My glove from Double-A. I haven\'t touched it in twenty years. ...Yeah. It should be on a hand.']] }, { t: '"The stadium has a closet full of gear. Ask."', reply: [['nash', 'The team has a whole closet of stuff. I\'ll just "borrow" it. For the kids.']] }]]],
-    [['nash', 'Luis tried out for the travel team. He didn\'t make it. He threw his helmet. Now he says he\'s done with baseball.'],
-      ['choice', [{ t: '"Tell him what your dad told you."', set: 'nashDad', reply: [['nash', '"You were good. That\'s not nothing." ...Yeah. I can say that. I\'ve been practicing on this field for ten years.']] }, { t: '"Make Luis a coach for the little ones."', reply: [['nash', 'Make him a coach. He has to be good in front of the eight-year-olds. That\'ll fix his attitude.']] }]]],
-    [['narr', 'The Saturday clinic game. Luis at the plate. Two strikes. He waits on a slow one, doesn\'t try to kill it, and puts it over the left field fence.'], ['narr', 'Nash, by the dugout, doesn\'t cheer. He just nods, slow, like his father would have.']],
-    [['nash', 'Luis made the travel team this spring. Starting catcher.'], ['narr', 'Nash hands you a baseball. The seams are worn soft. Written on it in pen: THAT\'S NOT NOTHING.'], ['nash', 'Last ball I hit in pro ball. A single. Nobody remembers it. I do. Now you do.']]
+    [['nash', 'Hugo tried out for the travel team. He didn\'t make it. He threw his helmet. Now he says he\'s done with baseball.'],
+      ['choice', [{ t: '"Tell him what your dad told you."', set: 'nashDad', reply: [['nash', '"You were good. That\'s not nothing." ...Yeah. I can say that. I\'ve been practicing on this field for ten years.']] }, { t: '"Make Hugo a coach for the little ones."', reply: [['nash', 'Make him a coach. He has to be good in front of the eight-year-olds. That\'ll fix his attitude.']] }]]],
+    [['narr', 'The Saturday clinic game. Hugo at the plate. Two strikes. He waits on a slow one, doesn\'t try to kill it, and puts it over the left field fence.'], ['narr', 'Nash, by the dugout, doesn\'t cheer. He just nods, slow, like his father would have.']],
+    [['nash', 'Hugo made the travel team this spring. Starting catcher.'], ['narr', 'Nash hands you a baseball. The seams are worn soft. Written on it in pen: THAT\'S NOT NOTHING.'], ['nash', 'Last ball I hit in pro ball. A single. Nobody remembers it. I do. Now you do.']]
   ] },
   cora: { title: 'The Forty-Second Star', parts: [
     [['cora', 'The Riverwalk Festival is in two weeks. Twenty thousand people. Every year at least one little one gets lost.'],
@@ -216,15 +216,15 @@ export const ARCS3 = {
       ['tess', 'One of the boys from the north end starts as a trainee next month. I\'m going to teach him to count.', { if: 'tessKids' }]]
   ] },
   hector: { title: 'The Flagpole on the Long Way', parts: [
-    [['hector', 'Got a new kid in the garage. Marcus. Seventeen. His probation officer sent him. He hasn\'t said ten words.'], ['hector', 'He holds a torch like he\'s afraid of it. That\'s actually the right way to start.'],
-      ['choice', [{ t: '"I could stop by during a lesson."', set: 'hectorVisit', reply: [['hector', 'A cop in the garage. He\'ll think it\'s a setup. ...Come anyway. Wear regular clothes.']] }, { t: '"What\'s Marcus good at?"', reply: [['hector', 'Patience. Kid can hold a bead steady for a full minute. You can\'t teach that. Somebody taught him how to wait. Probably the hard way.']] }]]],
-    [['hector', 'Marcus missed two days. His probation officer called. If he misses one more, he\'s violated.'],
-      ['choice', [{ t: 'Go find out why with Hector, before you assume the worst', set: 'hectorWhy', reply: [['narr', 'His little sister was sick and nobody else could watch her. Hector brings soup. You help Marcus call his probation officer to explain. It counts as an excused absence.']] }, { t: '"The probation rules are the rules, Hector."', reply: [['narr', 'Hector is quiet a long time. "Rules are the rules. The kid is still the kid." He goes to Marcus\'s house alone.']] }]]],
+    [['hector', 'Got a new kid in the garage. Rafael. Seventeen. His probation officer sent him. He hasn\'t said ten words.'], ['hector', 'He holds a torch like he\'s afraid of it. That\'s actually the right way to start.'],
+      ['choice', [{ t: '"I could stop by during a lesson."', set: 'hectorVisit', reply: [['hector', 'A cop in the garage. He\'ll think it\'s a setup. ...Come anyway. Wear regular clothes.']] }, { t: '"What\'s Rafael good at?"', reply: [['hector', 'Patience. Kid can hold a bead steady for a full minute. You can\'t teach that. Somebody taught him how to wait. Probably the hard way.']] }]]],
+    [['hector', 'Rafael missed two days. His probation officer called. If he misses one more, he\'s violated.'],
+      ['choice', [{ t: 'Go find out why with Hector, before you assume the worst', set: 'hectorWhy', reply: [['narr', 'His little sister was sick and nobody else could watch her. Hector brings soup. You help Rafael call his probation officer to explain. It counts as an excused absence.']] }, { t: '"The probation rules are the rules, Hector."', reply: [['narr', 'Hector is quiet a long time. "Rules are the rules. The kid is still the kid." He goes to Rafael\'s house alone.']] }]]],
     [['hector', 'I got a letter. Return address is Tampa. It\'s from my son.'], ['hector', 'He\'s working. Roofing. He has a little boy. He wants to know if I want to meet him.'],
       ['choice', [{ t: '"Yes. And I\'ll drive."', set: 'hectorSon', reply: [['hector', 'I\'d probably drive into a ditch on my own. Yeah. Okay. Yeah.']] }, { t: '"What do you want to say to your son?"', reply: [['hector', 'That I\'m sorry. That I tried with a hundred kids because I couldn\'t try with him. That it wasn\'t fair. To either of us.']] }]]],
     [['narr', 'A diner off the interstate in Tampa. Hector\'s son looks exactly like him, thirty years younger. A little boy hides behind his leg.', { if: 'hectorSon' }], ['narr', 'Hector takes the bus to Tampa alone. He calls you from a diner off the interstate. You can hear a little boy laughing in the background.', { unless: 'hectorSon' }],
       ['narr', 'Nobody knows what to say. So Hector talks about welding. His son says he still remembers how to hold a torch.']],
-    [['hector', 'Marcus finished his probation. He passed his welding certification. First try.', { if: 'hectorWhy' }], ['hector', 'Marcus\'s first paid job is building the railing at the new bus stop on Coastline.'], ['hector', 'I\'m going to take the long way past that one too.'],
+    [['hector', 'Rafael finished his probation. He passed his welding certification. First try.', { if: 'hectorWhy' }], ['hector', 'Rafael\'s first paid job is building the railing at the new bus stop on Coastline.'], ['hector', 'I\'m going to take the long way past that one too.'],
       ['narr', 'Hector hands you a small steel star, cut and polished by hand. Stamped on the back: TEACH THEM LIKE THEY\'RE YOURS.']]
   ] },
   ivy: { title: 'They Always Come Home', parts: [
@@ -264,11 +264,11 @@ export const ARCS3 = {
   lou: { title: 'Signed in My Own Name', parts: [
     [['lou', 'Truck came in today, a company called Gulf Haul. Brakes were shot, tires were bald.'], ['lou', 'The driver had a paper saying it passed inspection last week.'], ['lou', 'It didn\'t pass anything. Somebody signed that paper without looking.'],
       ['choice', [{ t: '"Give me copies. I\'ll take it to the state inspectors."', set: 'louReport', reply: [['lou', 'The state? I\'ve complained to the state before. ...They\'ll listen to a cop. Here. I made copies of everything. I always make copies.']] }, { t: '"That truck doesn\'t go back on the road."', reply: [['lou', 'He\'s not the problem. He\'s just the guy who has to drive it. The problem is whoever signed that paper.']] }]]],
-    [['lou', 'The driver from Gulf Haul. His name\'s Danny. He came back. He said they\'ll fire him if he talks.'], ['lou', 'He\'s twenty. That\'s how old I was. When my brother...'],
-      ['choice', [{ t: '"Danny, there are laws that protect you for this."', set: 'louDanny', reply: [['narr', 'You go over the protections with him. Danny reads every word twice. Then he picks up a pen.']] }, { t: '"Lou. Tell him about your brother."', reply: [['narr', 'Lou talks for ten minutes. Danny doesn\'t say anything. At the end, he nods once.']] }]]],
+    [['lou', 'The driver from Gulf Haul. His name\'s Cyrus. He came back. He said they\'ll fire him if he talks.'], ['lou', 'He\'s twenty. That\'s how old I was. When my brother...'],
+      ['choice', [{ t: '"Cyrus, there are laws that protect you for this."', set: 'louDanny', reply: [['narr', 'You go over the protections with him. Cyrus reads every word twice. Then he picks up a pen.']] }, { t: '"Lou. Tell him about your brother."', reply: [['narr', 'Lou talks for ten minutes. Cyrus doesn\'t say anything. At the end, he nods once.']] }]]],
     [['narr', 'The state inspectors do a surprise check of Gulf Haul\'s yard. Twenty-two trucks. Fourteen are pulled off the road.'], ['lou', 'Fourteen. That\'s fourteen guys who aren\'t going to have a blowout on I-4 this month.'],
       ['lou', 'Somebody\'s going to lose their license over those papers. Good.']],
-    [['lou', 'Danny got a job here. With me. He\'s good with brakes. Better than I was at his age.'], ['lou', 'He signs his own name on every truck now. I didn\'t even teach him that. He just started doing it.']],
+    [['lou', 'Cyrus got a job here. With me. He\'s good with brakes. Better than I was at his age.'], ['lou', 'He signs his own name on every truck now. I didn\'t even teach him that. He just started doing it.']],
     [['narr', 'A coffee can at HQ with your name on the lid. Inside, a single shiny lug nut and a note.'], ['narr', '"The last bolt in the bad jar. The jar\'s full. I\'m starting a new one. — Lou. P.S. My brother\'s name was Ray. Thought you should know it."'],
       ['lou', 'You put your name on what you did too. I noticed.']]
   ] },
@@ -345,10 +345,10 @@ export const ARCS3 = {
 export const MEMORY3 = {
   walt: [['arc:walt', 'Mrs. Abernathy rode Route 9 to dialysis this morning. On time. She says hi. She says you owe her a visit.'], ['flag:route9Count', 'I still have the clicker. Some mornings I click it for every rider anyway. Habit. Good habit.']],
   tasha: [['arc:tasha', 'Kayla has nights now. She sat with three people this month. She texts me after. Every time, just one word: "Stayed."'], ['flag:tashaOkonkwo', 'Lt. Okonkwo brought flowers to the hospice room again. He apologized to the flowers for being late.']],
-  leon: [['arc:leon', 'Danny the firefighter came by the school to read to the second graders. He brought his helmet. They drew him. The arms are very long.']],
+  leon: [['arc:leon', 'Elliot the firefighter came by the school to read to the second graders. He brought his helmet. They drew him. The arms are very long.']],
   carmen: [['arc:carmen', 'Look up. Over the stove. Yellow, with a little blue flower. I touch it every morning before I light the burner.'], ['flag:carmenSundays', 'Mateo burned the rice on Sunday. Everybody ate it. That\'s how you know it\'s a family.']],
   priya: [['arc:priya', 'Papa came Thursday. He ordered a five to show off. He cried. He says it was the chilies. It was not the chilies.']],
-  hollis: [['arc:hollis', 'Darnell beat me in thirty-one moves yesterday. He shook my hand and said "think before you move." To me. The nerve.']],
+  hollis: [['arc:hollis', 'Dorian beat me in thirty-one moves yesterday. He shook my hand and said "think before you move." To me. The nerve.']],
   mo: [['arc:mo', 'Every morning, five o\'clock: "Baba, we\'re open." The nurses say it with me now. Some of them don\'t even know why.']],
   bea: [['arc:bea', 'Marisa\'s glaze is better than mine now. Don\'t tell her. Don\'t tell anyone. I\'ll deny it.'], ['flag:beaDaniel', 'Daniel came in with a spreadsheet of next December. Color-coded. I let him. My mother is laughing somewhere.']],
   lewis: [['arc:lewis', 'Forty-two names on the route now. Every one gets a knock or a letter every week. Mr. Ferris is the pickiest reader.']],
@@ -357,7 +357,7 @@ export const MEMORY3 = {
   jamal: [['arc:jamal', 'Block party last Saturday, no fights. The aunties request "your" song now. I tell them it belongs to a cop. They think I\'m joking.']],
   ines: [['arc:ines', 'Echo, Delacruz\'s new dog, came in for shots. She sat right under Duke\'s photo and wouldn\'t move. Dogs know.']],
   pearl: [['arc:pearl', 'The historical society man brought me a copy of the 1949 survey. He wrote "Pearl was right" in the margin. In pen.'], ['flag:pearlEli', 'Eli comes by every low tide to take me out to the chimney. He still makes me wear that life jacket. I look like a marshmallow, and I don\'t mind.']],
-  nash: [['arc:nash', 'Luis threw out a runner at second last night. From his knees. I didn\'t say anything. I just nodded. He knew.']],
+  nash: [['arc:nash', 'Hugo threw out a runner at second last night. From his knees. I didn\'t say anything. I just nodded. He knew.']],
   cora: [['arc:cora', 'Forty-two stars. Ms. Hart\'s class sent me a card with a blue flag on it. Twenty-six signatures. One is just a drawing of ice cream.']],
   eli: [['arc:eli', 'Mrs. Ortiz counted a hundred life jackets off the rack this summer. A hundred. Kenny would have hated the attention. I hope he\'s watching anyway.'], ['flag:pearlEli', 'Took Miss Pearl out to her chimney again. She gave me directions the whole way. I\'ve been paddling this river for thirty years.']],
   toby: [['arc:toby', 'Jasmine still drinks Mr. Baptiste\'s coffee every morning. She says it\'s not that bad. She\'s lying. That\'s how I know she cares.']],
@@ -366,7 +366,7 @@ export const MEMORY3 = {
   ivy: [['arc:ivy', 'Rosie called me last night to tell me the bees in Ohio are lazy. She\'s nine. She\'s already a snob about bees. I\'m so proud.']],
   wanda: [['arc:wanda', 'Harold and Mrs. Harold had three chicks this spring. I put them on the list. I put you on there too, you know. Favorite sighting.'], ['arc:hector', 'Hector\'s grandson came up. He made the boy sit still for a scrub jay. The boy lasted four minutes. Hector says that\'s a record.']],
   pat: [['arc:pat', 'Velvet came over for coffee on Sunday. In person. We still did worst calls first. Then she beat me at cards. Legends don\'t lose gracefully.']],
-  lou: [['arc:lou', 'Danny caught a bad brake line today that I missed. First time anyone\'s ever caught one I missed. I signed it with both our names.']],
+  lou: [['arc:lou', 'Cyrus caught a bad brake line today that I missed. First time anyone\'s ever caught one I missed. I signed it with both our names.']],
   alvarez: [['arc:alvarez', 'Mr. Webb sent me a picture. His whole group from the center, at their graduation. He wrote on the back: "For what came after."']],
   nico: [['arc:nico', 'I won my first motion today. Suppression hearing. Bad search. I thought of you. In a good way. Keep your searches clean, okay?']],
   greer: [['arc:greer', 'My husband and I finally read a transcript together. One of the funny ones. A man tried to sue his own parrot. We laughed for an hour.']],

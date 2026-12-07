@@ -1,0 +1,4 @@
+[
+{"f":"tale_fire.js","old":"Have lunch with me. Objection! Espresso, my treat. Bring your sergeant if she'll come.","new":"Have lunch with me at Objection! Espresso. My treat. Bring your sergeant if she'll come.","why":"full read: the cafe name read as a shout"},
+{"f":"tale_fire.js","old":"This is what an hour costs. Remember it.","new":"This is what an hour costs.","why":"full read: lecture tail"}
+]

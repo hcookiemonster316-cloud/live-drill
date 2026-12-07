@@ -14,6 +14,9 @@ export function installPolish(H) {
   // ================= 1. CALL DEBRIEF =================
   function grade(score) { return score >= 92 ? 'S' : score >= 80 ? 'A' : score >= 65 ? 'B' : score >= 45 ? 'C' : 'D'; }
   const GCOL = { S: '#f5b800', A: '#22c55e', B: '#38bdf8', C: '#a78bfa', D: '#94a3b8' };
+  // a debrief row: icon, label, score out of max, note. A row with no max is words, not a score (the co-op quote,
+  // PLANDLG 88: "it quotes, it never scores"), so it shows no number and no bar.
+  function rowHTML(r, st, cls) { const q = !r[3]; return '<div class="dbfRow' + cls + (q ? ' dbfQuote' : '') + '"' + st + '><i>' + r[0] + '</i><div><b>' + r[1] + (q ? '' : '<span>' + r[2] + '/' + r[3] + '</span>') + '</b>' + (q ? '' : '<u><s style="--w:' + Math.round(r[2] / r[3] * 100) + '%"></s></u>') + '<small>' + esc(r[4]) + '</small></div></div>'; }
   function debrief(d, onDone) {
     const acc = d.n ? d.right / d.n : 1, rows = [
       ['🧠', 'By the book', Math.round(acc * 55), 55, d.right + ' of ' + d.n + ' right'],
@@ -28,14 +31,14 @@ export function installPolish(H) {
     H.setMood('debrief');
     // balancing pass 5: a call with many parts doesn't bury the debrief. The core rows stay; of the rest, the three most
     // worth reading (the weakest first) show, and everything else folds under "more"
-    const core = rows.slice(0, rows.length - (d.extra || []).length - (d.coop ? 1 : 0)), extra = rows.slice(core.length), keep = extra.length > 3 ? extra.slice().sort((a, b) => a[2] / a[3] - b[2] / b[3]).slice(0, 3) : extra, rowsShown = core.concat(extra.filter((r) => keep.indexOf(r) >= 0)), folded = extra.filter((r) => keep.indexOf(r) < 0);
+    const core = rows.slice(0, rows.length - (d.extra || []).length - (d.coop ? 1 : 0)), extra = rows.slice(core.length), keep = extra.length > 3 ? extra.slice().sort((a, b) => (a[3] ? a[2] / a[3] : -1) - (b[3] ? b[2] / b[3] : -1)).slice(0, 3) : extra, rowsShown = core.concat(extra.filter((r) => keep.indexOf(r) >= 0)), folded = extra.filter((r) => keep.indexOf(r) < 0);
     // build-up, then payoff: the rows fill one by one while the score counts up, and the grade lands last with the sting
     const reduce = S.cfg.motion === false || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches), slam = reduce ? 0 : 300 + rows.length * 120 + 850;
     if (!slam) H.sting(g === 'S' || g === 'A' ? 'gradeS' : 'grade');
     H.openModal('<div class="dbf"><div class="dbfHead"><small>' + esc(d.prio === 1 ? 'PRIORITY 1' : d.prio === 2 ? 'PRIORITY 2' : 'ROUTINE') + ' · CALL CLEARED</small><h2>' + esc(d.title) + '</h2><p>' + esc(d.where) + (d.role ? ' · ' + esc(d.role) : '') + '</p></div>' +
       '<div class="dbfGrade dg' + g + (slam ? ' wait' : '') + '" style="--g:' + GCOL[g] + ';--slam:' + slam + 'ms"><b>' + g + '</b><span><n>' + (slam ? 0 : score) + '</n><i>/100</i></span>' + (better && best ? '<em>New best (was ' + best + ')</em>' : best && !better ? '<em>Best: ' + best + '</em>' : '<em>First time on this call</em>') + '</div>' +
       (d.loop ? '<div class="dbfLoop"><div><i>🎯</i><span><b>You chose</b>' + esc(d.loop.chose) + '</span></div><div><i>🏙</i><span><b>The city remembers</b>' + esc(d.loop.keep) + '</span></div><div><i>⭐</i><span><b>Your career</b>' + esc(d.loop.rank) + (d.loop.next ? ' · ' + d.loop.pct + '% of the way to ' + esc(d.loop.next) : '') + '<u><s style="--w:' + d.loop.pct + '%"></s></u></span></div></div>' : '') +
-      '<div class="dbfRows">' + rowsShown.map((r, k) => '<div class="dbfRow" style="--d:' + (k * 120 + 300) + 'ms"><i>' + r[0] + '</i><div><b>' + r[1] + '<span>' + r[2] + '/' + r[3] + '</span></b><u><s style="--w:' + Math.round(r[2] / r[3] * 100) + '%"></s></u><small>' + esc(r[4]) + '</small></div></div>').join('') + (folded.length ? '<details class="dbfMore"><summary>' + folded.length + ' more</summary>' + folded.map((r) => '<div class="dbfRow in"><i>' + r[0] + '</i><div><b>' + r[1] + '<span>' + r[2] + '/' + r[3] + '</span></b><u><s style="--w:' + Math.round(r[2] / r[3] * 100) + '%"></s></u><small>' + esc(r[4]) + '</small></div></div>').join('') + '</details>' : '') + '</div>' +
+      '<div class="dbfRows">' + rowsShown.map((r, k) => rowHTML(r, ' style="--d:' + (k * 120 + 300) + 'ms"', '')).join('') + (folded.length ? '<details class="dbfMore"><summary>' + folded.length + ' more</summary>' + folded.map((r) => rowHTML(r, '', ' in')).join('') + '</details>' : '') + '</div>' +
       ((d.qs || []).length ? '<div class="dbfQs"><b>What came up</b>' + d.qs.map((q) => '<div class="' + (q.ok ? 'ok' : 'no') + '"><i>' + (q.ok ? '✓' : '✗') + '</i><p>' + esc(q.stem) + (!q.ok && q.fact ? '<small>' + esc(q.fact) + '</small>' : '') + '</p></div>').join('') + '</div>' : '') +
       '<div class="dbfXp">+' + d.xp + ' RP' + (g === 'S' ? ' <b>+25 S-rank bonus</b>' : '') + '</div><div class="qAct"><button type="button" id="mDone">Back in service</button></div></div>');
     H.$('mDone').onclick = () => { H.setMood(null); if (g === 'S') H.award(25, 'S-rank call'); onDone && onDone(g); };

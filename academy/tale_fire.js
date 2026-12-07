@@ -228,7 +228,7 @@ export const CHAPTERS = [
         { t: '"Celeste Varga, you\'re under arrest."', set: 'firmArrest', reply: [['castillo', 'Ms. Varga, there\'s a warrant. The cadet will explain what happens next. Hands where we can see them.']] },
         { t: '"Go ahead. Say what you came to say."', set: 'heardOffer', reply: [['varga', 'Everybody has a number. Your academy loans, your mother\'s house. Write it on the back of the card.'], ['castillo', 'That\'s a bribe offered to two officers. Write down the time, cadet.']] }], { if: 'warrantFire' }],
       ['choice', [
-        { t: 'Watch her walk out of the building', set: 'vargaWalked', reply: [['narr', 'She gathers her papers, nods to you like a neighbor, and walks out into the sun. Her driver is already at the curb.'], ['castillo', 'This is what an hour costs. Remember it.']] },
+        { t: 'Watch her walk out of the building', set: 'vargaWalked', reply: [['narr', 'She gathers her papers, nods to you like a neighbor, and walks out into the sun. Her driver is already at the curb.'], ['castillo', 'This is what an hour costs.']] },
         { t: '"This isn\'t over."', set: 'vargaWarned', reply: [['varga', 'Nothing ever is, cadet. That\'s what makes it interesting.'], ['castillo', 'Don\'t give her lines. She collects them.']] }], { unless: 'warrantFire' }]], quiz: { les: 19, n: 3 },
       after: [['varga', '...I want my lawyer.', { if: 'warrantFire' }]] },
     { at: 'County Jail', inside: true, goal: 'Finish the booking at the County Jail', who: 'ramos', npc: 'ramos', say: [
@@ -263,7 +263,7 @@ const MEET = [
     radio: 'A silver sedan with a driver is idling at {at}. Castillo says it\'s Varga. Keep it civil. No stop.',
     say: [['narr', 'The back window rolls down. She\'s on the phone, and she finishes the call before she looks at you.'],
       ['varga', 'The cadet from Maple Court. I hear you\'re thorough. I like thorough. I hire thorough.'],
-      ['varga', 'Have lunch with me. Objection! Espresso, my treat. Bring your sergeant if she\'ll come.']],
+      ['varga', 'Have lunch with me at Objection! Espresso. My treat. Bring your sergeant if she\'ll come.']],
     ch: [{ t: '"Got a minute to talk?"', set: 'vgAsk', good: 1, reply: [['varga', 'Here? On the street? How charming.'], ['varga', 'I have every minute you want. Ask about anything but Maple Court. My lawyer gets jealous.']],
         note: 'Talked with Celeste Varga at {at}, consensual. She offered lunch. Declined. Will not discuss Maple Court without counsel.', cas: ['Good. You asked, she stayed, you wrote it down.', 4] },
       { t: '"Step out of the car, please."', set: 'vgOrder', reply: [['varga', 'On what grounds, officer? I\'m parked. I\'m on the phone. I\'m a taxpayer.'], ['narr', 'The window goes up. The car pulls away, signaling.']],

@@ -10,7 +10,7 @@ const WORDS = 34; // a caption is one breath: long lines are cut at a sentence, 
 // the lines a step actually played for you: conditions checked against your flags, choices resolved to the one you made
 export function playedLines(say, flags) {
   const out = []; let chose = null;
-  const ok = (l) => !l[2] || ((!l[2].if || flags[l[2].if]) && (!l[2].unless || !flags[l[2].unless]));
+  const ok = (l) => !l[2] || ([].concat(l[2].if || []).every((f) => flags[f]) && ![].concat(l[2].unless || []).some((f) => flags[f])); /* a list: every flag (if), any flag (unless) */
   (say || []).forEach((l) => {
     if (!Array.isArray(l)) return;
     if (l[0] === 'choice') { const o = (l[1] || []).find((x) => x.set && flags[x.set]); if (o) { chose = o.t; out.push(['@you', o.t, 'choice']); (o.reply || []).forEach((r) => { if (typeof r[1] === 'string' && ok(r)) out.push([r[0], r[1]]); }); } return; }
