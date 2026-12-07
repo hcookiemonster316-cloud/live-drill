@@ -1,6 +1,6 @@
 # game.js
 
-460 lines · 3096 words
+460 lines · 3094 words
 
 
 ---
@@ -494,7 +494,7 @@
 *That felt wrong the second I said it.*  — YOU, thinking
 **CADET RILEY NAVARRO:** Can I tell you something? I froze last night. Domestic. Guy came at the door and I just... stood there.
 **CADET RILEY NAVARRO:** Walsh had to step in. I keep thinking maybe I'm not built for this.
-- ▸ *you can say:* "Sarge, I froze. I want more scenario time."
+- ▸ *you can say:* "Tell Sarge yourself. Ask for more scenario time."
 **CADET RILEY NAVARRO:** She'll know anyway. Better from me. ...Okay.
 - ▸ *you can say:* Everybody freezes once. Don't tell anyone
 **CADET RILEY NAVARRO:** Yeah. Maybe.
@@ -636,7 +636,7 @@
 **COOP1:** Contact and Cover
 **CASESET:** Case Closed
 **SEASON10:** Halfway There
-**FRIENDS10:** Everybody Knows Your Name
+**FRIENDS10:** Ten Friends Deep
 **LORE1:** Local History
 **LORE20:** Town Historian
 **LOREALL:** Keeper of Port Meridian
@@ -648,7 +648,7 @@
 **MG10:** Reigning Champ
 **OPS1:** Out There
 **STOP5:** Eyes on the Road
-**OPSCLEAN:** By the Book
+**OPSCLEAN:** Clean Patrol
 **OPSALL:** A Little of Everything
 **DE1:** Talked Down
 **DE10:** Voice of Calm
@@ -664,10 +664,10 @@
 **RIDE3:** Seen It From Every Seat
 **HOME1:** Keys in Hand
 **ARC1:** Real Friends
-**ARC10:** Everybody Knows Your Name
+**ARC10:** Ten Stories Seen Through
 **GATORS:** Believe in the Gators
 **PTEX:** Excellent Across the Board
-**INSP1:** Squared Away
+**INSP1:** Inspection Ready
 **LB1:** Know Where You Stand
 **SQUAD1:** Sim Round Squad
 **SQUADWIN:** Mission Success

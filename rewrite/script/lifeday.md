@@ -1,6 +1,6 @@
 # lifeday.js
 
-55 lines · 596 words
+55 lines · 598 words
 
 
 ---
@@ -55,8 +55,8 @@
 ---
 *line 50*
 
-**RECITAL:** My daughter's piano recital is tonight and I'm wearing my good shirt under the apron. Don't tell her I cried at the rehearsal.
-**WHEEL:** Cart wheel cracked on the curb this morning. Twenty years, first time. I'm holding it up with a brick and a prayer.
+**RECITAL:** Marisol's nursing pinning is tonight and I'm wearing my good shirt under the apron. Don't tell her I cried when she showed me the pin.
+**WHEEL:** Cart wheel cracked on the curb this morning. Twenty-two years, first time. I'm holding it up with a brick and a prayer.
 **NEPHEW:** My nephew graduates today, first in the family. I'm closing at four and I don't care who needs milk.
 **INVENTORY:** Inventory day. Every can, every candy bar. If you see me counting out loud, keep walking.
 **NIGHTS:** I stock shelves overnight at the grocery now. Crossing guard by day, cereal by night. I'm fine. I'm very fine.

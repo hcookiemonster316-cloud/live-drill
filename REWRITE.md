@@ -189,3 +189,17 @@ baseline only goes down.
     someone is with you, because the dispatcher's confession scenes were flashing past in the strip.
   - Trophy titles reworded. Castillo's finale rules line. Debrief rows with no maximum show no score.
   - PLANDLG 88.7 and 99.8 closed. Lint 0 findings, trewrite clean.
+- 2026-12-06: the full read, batch 2. Everything left was read: the remaining scene scripts, the small exports and
+  game.md. The talk, convo, closing, fallout and friend-story banks were read in full or sampled, and every bank got
+  cross-checks of names, family facts and years per person.
+  - More people who shared a name are now split. Cora's lost boy is Rafi, Carmen's grandson is Benji, the radio's lost
+    child is Andrés and the florist's driver is Joaquín. The patrol photo couple is now Gene and Lorraine, so they no
+    longer echo Walt and Sgt. June Saito.
+  - Walt's dialysis rider is Mrs. Ochoa everywhere. Mrs. Abernathy had been riding the bus while Mr. Abernathy
+    mourned his Loretta. Tamsin is Tamsin Vane in fallout, as act2 has her (Royce Vane's daughter). Dot's fallout line
+    says Devin Vance, not "Mr. Vance". The chess sign reads DORIAN.
+  - Facts that disagreed: the pigeon show is third out of two hundred. Bea has made donuts for forty-one years.
+    Lewis carried mail for thirty-four years. Moore has been at the court for nineteen years. Delgado's cart wheel
+    dates to twenty-two years. Reyes's mother has died (he has dinner at his sister's). Tasha folded hospital blankets
+    for thirty years. Pearl's flood is told the same way everywhere: fourteen, in a canoe, 1949.
+  - Delgado's daily line is now Marisol's nursing pinning, not a piano recital (she is an adult nursing student).

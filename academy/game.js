@@ -2284,7 +2284,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
   // scene froze); one paused on a mini-game is left alone, since that game may open a conversation and then resume it
   if (DLG_LIVE && !DLG_LIVE.waiting()) DLG_LIVE.kill(); const me = { waiting: () => waiting, kill: () => { alive = false; clearTimeout(typing); clearTimeout(autoT); } }; DLG_LIVE = me;
   const res = { right: 0, n: 0, choices: [] }; let said = '', lastC = null;
-  const flow = !S.cfg || S.cfg.dlgFlow !== false; // smart flow: merge short lines, radio in a strip, captions, beats
+  const flow = !S.cfg || S.cfg.dlgFlow !== false; let allR = null; const allRadio = () => { if (allR === null) { const sp = seq.filter((x) => x && typeof x[1] === 'string' && !['narr', 'fx', 'beat', 'choice', 'q', 'you', 'think'].includes(x[0])); allR = sp.length >= 2 && sp.every((x) => /^\(over the radio\)/.test(x[1])); } return allR; }; // smart flow: merge short lines, radio in a strip, captions, beats
   const who = (id) => id === '@you' ? { name: 'You', icon: '', role: S.cs || '' } : TEMP[id] || CAST[id] || NPCS.find((n) => n.id === id) || { name: id, icon: '💬', role: '' };
   const kick = opts.kicker ? '<div class="dlgKick">' + esc(opts.kicker) + '</div>' : '';
   // the frame is built once; each line swaps the body so the portrait and controls can animate between speakers
@@ -2469,7 +2469,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
     const radio = !narr && /^\(over the radio\)/.test(text);
     if (flow && !skipping) {
       // radio traffic doesn't stop the scene: it plays in a strip at the top while the conversation keeps going
-      if (radio && !mood && seq.slice(i + 1).some((x) => x && x[0] !== 'fx' && x[0] !== 'choice' && x[0] !== 'beat' && !(typeof x[1] === 'string' && /^\(over the radio\)/.test(x[1])))) { /* only when somebody's in the box with you: a scene that is all radio stays in the box, where you can read it */ radioStrip(c.name, text.replace(/^\(over the radio\)\s*/, ''), speakerStyle(id, portraitLook(id)).col); log(c.name, text.replace(/^\(over the radio\)\s*/, ''), speakerStyle(id, portraitLook(id)).col); chirp(); clearTimeout(autoT); const at = i; autoT = setTimeout(() => alive && i === at && next(), 120); return; }
+      if (radio && !mood && seq.slice(i + 1).some((x) => x && x[0] !== 'fx') && !allRadio()) { /* a whole conversation on the radio (two lines or more, nobody in person) stays in the box, where you can read it */ radioStrip(c.name, text.replace(/^\(over the radio\)\s*/, ''), speakerStyle(id, portraitLook(id)).col); log(c.name, text.replace(/^\(over the radio\)\s*/, ''), speakerStyle(id, portraitLook(id)).col); chirp(); clearTimeout(autoT); const at = i; autoT = setTimeout(() => alive && i === at && next(), 120); return; }
       // an opening line of narration sets the scene as a caption over the map instead of a box you have to tap
       if (narr && i === 0 && text.length < 170 && seq.length > 2 && !opts.noCaption) { sceneCaption(text); log('', text, '#94a3b8'); return next(); }
       // short lines in a row from the same person read as one breath

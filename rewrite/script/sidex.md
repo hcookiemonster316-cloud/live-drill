@@ -20,7 +20,7 @@
 **CADET RILEY NAVARRO:** The gray sedan was in that lot every night this week. It hasn't been back since the post went up.
 **DOT:** Kevin was in here an hour ago. Paid for his coffee, left a twenty on a three-dollar check.
 **DOT:** Wrote "for the honest lady" on the napkin.
-**DOT:** Hon, I've found nine wallets in that booth in eleven years.
+**DOT:** Hon, I've found nine wallets in that booth in twenty-six years.
 **DOT:** Not one of them came back to say thank you. I didn't know I wanted that.
 **DOT:** You know what I'm doing with it? Pie fund.
 **DOT:** Next time somebody in here looks like they're having the worst day of their life, the pie's on Kevin.

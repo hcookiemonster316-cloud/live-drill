@@ -1,6 +1,6 @@
 # friends.js
 
-221 lines · 2621 words
+221 lines · 2626 words
 
 
 ---
@@ -153,8 +153,8 @@
 **FIREFIGHTER SAM:** (over the radio) Happy to. Bring the inspection checklist and a breakfast burrito. In that order.
 - ▸ *you can say:* Help her make a checklist
 **LUPE:** A checklist! Like a cop. I love it.
-**LUPE:** I found my cook. My cousin Nico. He can't cook. He's learning. Fast.
-> Nico hands you a test taco. It is… actually very good.
+**LUPE:** I found my cook. Tomás. Ray from the bonds office sent him. He can't cook. He's learning. Fast.
+> Tomás hands you a test taco. It is… actually very good.
 **LUPE:** Don't tell him. He'll get a big head.
 **LUPE:** Inspection day. I'm so nervous I made eighty tacos at six a.m.
 > The inspector checks the fire suppression, the propane line and the hand sink. Then she eats three tacos.

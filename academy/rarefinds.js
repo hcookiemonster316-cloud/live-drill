@@ -12,7 +12,7 @@ export const RARE_CAST = {
   rare_lotman: { name: 'Ernesto Ferro', role: 'Night lot attendant', look: { shirt: '#3f3f46', pants: '#27272a', hair: '#9ca3af', skin: '#c68e63' } },
   rare_bellman: { name: 'Capt. Luis Arceneaux (ret.)', role: 'Station 3, thirty years', look: { shirt: '#7f1d1d', pants: '#1f2937', hair: '#e5e7eb', skin: '#a26a42' } },
   rare_sweeper: { name: 'Benny Quist', role: 'Street sweeper, Route 9', look: { shirt: '#ea580c', pants: '#374151', hair: '#1a1a1a', skin: '#e0b48f' } },
-  rare_florist: { name: 'Mateo Ruelas', role: 'Florist\'s driver', look: { shirt: '#14532d', pants: '#1f2937', hair: '#1a1a1a', skin: '#e0b48f' } },
+  rare_florist: { name: 'Joaquín Ruelas', role: 'Florist\'s driver', look: { shirt: '#14532d', pants: '#1f2937', hair: '#1a1a1a', skin: '#e0b48f' } },
   rare_organ: { name: 'Mr. Abernathy', role: 'Retired church organist', look: { shirt: '#3f4a5c', pants: '#374151', hair: '#e5e7eb', skin: '#e0ac69' } },
   rare_gator: { name: 'Wanda Pruett', role: 'Neighbor in a bathrobe', look: { shirt: '#f9a8d4', pants: '#94a3b8', hair: '#5a3825', skin: '#c68642' } },
   rare_turtle: { name: 'Dr. Imani Cole', role: 'Sea turtle volunteer', look: { shirt: '#0f766e', pants: '#1f2937', hair: '#1a1a1a', skin: '#8d5524' } },

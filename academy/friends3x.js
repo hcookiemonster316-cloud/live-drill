@@ -12,7 +12,7 @@ export const ARCX3 = {
 "add": [
 [
 "walt",
-"Mrs. Abernathy rides at 7:10 to dialysis. Three times a week. I asked her what she'd do. She said she'd walk. It's four miles."
+"Mrs. Ochoa rides at 7:10 to dialysis. Three times a week. I asked her what she'd do. She said she'd walk. It's four miles."
 ]
 ]
 },
@@ -52,7 +52,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"The council room smells like burnt coffee. Twelve riders fill the back row in their church clothes, and Mrs. Abernathy came on a borrowed cane."
+"The council room smells like burnt coffee. Twelve riders fill the back row in their church clothes, and Mrs. Ochoa came on a borrowed cane."
 ]
 ],
 "add": [
@@ -62,7 +62,7 @@ export const ARCX3 = {
 ],
 [
 "narr",
-"Afterward, Mrs. Abernathy rides the last bus home. She sits right behind the driver's seat, like always, and tells Walt he talked too fast."
+"Afterward, Mrs. Ochoa rides the last bus home. She sits right behind the driver's seat, like always, and tells Walt he talked too fast."
 ]
 ]
 },
@@ -76,7 +76,7 @@ export const ARCX3 = {
 "add": [
 [
 "walt",
-"Mrs. Abernathy says the new bus rides softer. She brought me a pound cake. If you ride Route 9, there's a slice in the glovebox for you."
+"Mrs. Ochoa says the new bus rides softer. She brought me a pound cake. If you ride Route 9, there's a slice in the glovebox for you."
 ]
 ]
 }
@@ -86,7 +86,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Tasha is folding hospital blankets at her kitchen table, the way she folded them for forty years. She doesn't need to. Her hands just like the work."
+"Tasha is folding hospital blankets at her kitchen table, the way she folded them for thirty years. She doesn't need to. Her hands just like the work."
 ]
 ],
 "add": [
@@ -260,7 +260,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Carmen's grandson Mateo is at the counter eating, phone in one hand. He asks for more rice without looking up."
+"Carmen's grandson Benji is at the counter eating, phone in one hand. He asks for more rice without looking up."
 ]
 ],
 "add": [
@@ -270,7 +270,7 @@ export const ARCX3 = {
 ],
 [
 "narr",
-"She watches Mateo for a moment, then hands him a measuring cup. He looks at it like it's a foreign object."
+"She watches Benji for a moment, then hands him a measuring cup. He looks at it like it's a foreign object."
 ]
 ]
 },
@@ -316,7 +316,7 @@ export const ARCX3 = {
 "add": [
 [
 "carmen",
-"Mateo asked for the tile when I'm gone. I told him he can have it when he makes the sofrito without asking me. He has some years to go."
+"Benji asked for the tile when I'm gone. I told him he can have it when he makes the sofrito without asking me. He has some years to go."
 ]
 ]
 }
@@ -474,7 +474,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"Founders Plaza, a Saturday. A hand-lettered sign is taped to the chess table: DARNELL VS. ANYONE · $0 · YOU WILL LOSE."
+"Founders Plaza, a Saturday. A hand-lettered sign is taped to the chess table: DORIAN VS. ANYONE · $0 · YOU WILL LOSE."
 ]
 ],
 "add": [
@@ -490,7 +490,7 @@ export const ARCX3 = {
 "pre": [
 [
 "narr",
-"the Fuel Depot, five a.m. The coffee is fresh and the egg salad is in wax paper. Across the street, a crew is putting up a giant sign that says FUEL KING."
+"The Fuel Depot, five a.m. The coffee is fresh and the egg salad is in wax paper. Across the street, a crew is putting up a giant sign that says FUEL KING."
 ]
 ],
 "add": [
@@ -1060,7 +1060,7 @@ export const ARCX3 = {
 "add": [
 [
 "pearl",
-"I watched the water come up through the floorboards in 1949. My daddy carried me out on his shoulders. I remember the yellow paint peeling in the rain."
+"I watched the water come up through the floorboards in 1949. I was fourteen. Daddy put me in a canoe with the Batiste baby and told me not to look back. I remember the yellow paint peeling in the rain."
 ]
 ]
 },
@@ -1270,7 +1270,7 @@ export const ARCX3 = {
 "add": [
 [
 "narr",
-"Mateo's mother holds him so tightly he complains. Then she holds Cora too. Cora pats her back the way you burp a baby."
+"Rafi's mother holds him so tightly he complains. Then she holds Cora too. Cora pats her back the way you burp a baby."
 ],
 [
 "cora",

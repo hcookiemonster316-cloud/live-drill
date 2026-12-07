@@ -51,7 +51,7 @@
 > You get a blanket from the couch and keep talking to her until the paramedics come. You hold her hand. She doesn't let go.
 > He's in his chair by the window. The TV's still on. He's been gone for a couple of days. It looks peaceful.
 **MARJORIE "VELVET" HALE:** (over the radio) Copy. Medical examiner and a supervisor are on the way. You okay out there?
-> While you wait, you notice a framed photo on the table. A young man in a Navy uniform, and a woman laughing. On the back it says "Walt and June, 1961."
+> While you wait, you notice a framed photo on the table. A young man in a Navy uniform, and a woman laughing. On the back it says "Gene and Lorraine, 1961."
 
 ---
 *line 127*

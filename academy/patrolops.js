@@ -111,7 +111,7 @@ export const OPS = {
         S2('Step back out, secure the scene, call it in', [['velvet', '(over the radio) Copy. Medical examiner and a supervisor are on the way. You okay out there?']]),
         S1('Check the house for medications and notes first', [[C, '(over the radio) Don\'t go through things. It\'s a scene until the medical examiner says it isn\'t. Step back out.']]),
         S0('Cover him and call his family yourself', [[C, '(over the radio) Don\'t disturb anything, and the notification gets done in person, the right way. Not by phone from his kitchen.']])]],
-      ['narr', 'While you wait, you notice a framed photo on the table. A young man in a Navy uniform, and a woman laughing. On the back it says "Walt and June, 1961."'],
+      ['narr', 'While you wait, you notice a framed photo on the table. A young man in a Navy uniform, and a woman laughing. On the back it says "Gene and Lorraine, 1961."'],
       [C, '(over the radio) Take a minute if you need it. These stay with you. That\'s normal.']],
     arrest: () => false
   },

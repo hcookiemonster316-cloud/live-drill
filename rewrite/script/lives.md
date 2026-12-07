@@ -19,7 +19,7 @@
 > The prowler turns out to be a neighbor with a flashlight looking for his dog. The car alarm's just a car alarm. And the baby's fine.
 **MARJORIE "VELVET" HALE:** (to nobody) Clear.
 > Thirty-one years. Nobody's ever going to know her face. But every officer in this city knows her voice, and so do a few hundred people who were having the worst night of their lives.
-> You're Tasha. You're twenty-nine, and you're eleven hours into a twelve-hour shift at Port Meridian General. The radio at the nurses' station says the old depot's on fire.
+> You're Tasha. You're forty, and you're eleven hours into a twelve-hour shift at Port Meridian General. The radio at the nurses' station says the old depot's on fire.
 > The doors bang open. A firefighter carries in a little boy, eight years old, with soot on his face. He's coughing.
 - ▸ *you can say:* Get the boy on oxygen and ask him his name
 > You don't know. You put the mask over his face and tell him you'll find out, because that's what you say.
@@ -37,11 +37,11 @@
 > Somebody knocks. "Police." Through the curtain you see two cadets and a sergeant who looks like she's seen this exact night a hundred times.
 > Your hospital bracelet from the accident is still in your pocket. You don't know why you kept it. You shove it under the mattress, like that's going to hide anything.
 > Later, out of breath behind a boxcar, a cadet's going to tell you your grandmother asked them to bring you home. That's when you'll stop running. You just don't know it yet.
-> You're Pearl. You're twenty-three, and you're in a borrowed canoe. Cypress Landing is under three feet of water, and it's rising an inch an hour. The dam gates closed last night. Nobody thought they really would.
+> You're Pearl. You're fourteen, and you're in a borrowed canoe. Cypress Landing is under three feet of water, and it's rising an inch an hour. The dam gates closed last night. Nobody thought they really would.
 > Six kids in four canoes. This morning you all started calling yourselves the River Rats as a joke. Around noon it stopped being a joke.
 - ▸ *you can say:* Paddle to the Batistes first
 > Mrs. Batiste hands down her grandbaby, then a quilt, then a Bible with a pressed rose in Psalms. "Take the book. I can't take everything. Take the book."
-> You take it. Somewhere between the roof and the ridge, it goes over the side. You'll think about that rose for the next sixty-eight years.
+> You take it. Somewhere between the roof and the ridge, it goes over the side. You'll think about that rose for the next seventy-seven years.
 - ▸ *you can say:* Send the faster canoes ahead and stay with the youngest
 > You keep little Eli's father's canoe in sight the whole way. Never leave a paddler behind. Later, somebody carves that into the railing. You never find out who.
 > By dark, forty-one families are up on the ridge. Nobody drowned. But the town did.
@@ -66,13 +66,13 @@
 > You drive. At the light on Bay Street you hear the sirens behind you, going the other way. You turn the radio up until you can't.
 > Months later a cadet will sit across a table from you and ask why a man who drives for a living was parked with his lights off. You'll have an answer ready. It won't be the true one, at first.
 > The true one is that you saw the light, and you've been seeing it every night since.
-> You're Walt. You've driven Route 9 for twenty-two years. You know every pothole and every regular, and you know that the gray car in front of you just braked for nothing.
+> You're Walt. You've driven Route 9 for fourteen years. You know every pothole and every regular, and you know that the gray car in front of you just braked for nothing.
 > The bump is soft. Barely a tap. The man in the gray car gets out holding his neck before he's even looked at his bumper.
 - ▸ *you can say:* Write down everything: the time, the plate, how he got out
 > You fill the back of a transfer slip in tiny letters. 7:42. Braked hard, no light, no dog. Holding his neck before he turned around.
 - ▸ *you can say:* Apologize and let the company sort it out
 > You say you're sorry. You are, sort of. The company lawyer tells you later that sorry is the most expensive word in English.
-> The company puts you on light duty pending review. Twenty-two years, and a man with a sore neck he didn't have is about to take your route.
+> The company puts you on light duty pending review. Fourteen years, and a man with a sore neck he didn't have is about to take your route.
 > If a cadet ever asks you about that morning, you'll tell them. Somebody should.
 > You're Nora Bramley. You're sixty-one, you walk the river path every night at ten, and tonight you saw a car hit a man on a bicycle and keep going.
 > You saw the plate. Most of it. You also saw who was driving, and you've known his mother for thirty years.

@@ -4,7 +4,7 @@
 
 
 ---
-*line 17*
+*line 18*
 
 > Late morning. Delgado is wiping down a cart that is already clean, a textbook propped against the mustard: Fundamentals of Nursing, third edition, held together with tape.
 **MR. DELGADO:** Don't look at the book. It's hers. She left it here in 2023 and I read it on slow days.
@@ -127,9 +127,9 @@
 > Lupe has the permit packet open on the serving counter, weighed down with a hot sauce bottle. Forty pages. She has highlighted all forty pages.
 > She reads the fire-suppression page out loud to the grill, as if the grill might have opinions.
 **LUPE:** Two weeks. If I fail, the deposit on the second truck is gone. Eleven thousand dollars. Every taco since 2019.
-> Behind the truck, Nico, twenty-two, in a hairnet, is practicing flipping tortillas into a pan. Most of them land in the pan. Some land on Nico.
-**LUPE:** Nico got out of the county jail in March. Ray from the bonds office sent him to me. Nobody else would hire him.
-**NICO:** She's the one who trusted me with a knife before anybody else did. I'm not going to mess this up.
+> Behind the truck, Tomás, twenty-two, in a hairnet, is practicing flipping tortillas into a pan. Most of them land in the pan. Some land on Tomás.
+**LUPE:** Tomás got out of the county jail in March. Ray from the bonds office sent him to me. Nobody else would hire him.
+**TOMÁS:** She's the one who trusted me with a knife before anybody else did. I'm not going to mess this up.
 > He goes back to the tortillas. He gets the next six in a row.
 > Six a.m. The truck smells like cumin and nerves. Eighty tacos are lined up in foil on every flat surface, including the dashboard.
 **FIREFIGHTER SAM:** (over the radio) Told you. Propane line was the only thing I'd worry about. Save me a burrito.

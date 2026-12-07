@@ -76,7 +76,7 @@
 **LUPE:** The money orders? My mother bought them every month from 1988 until she passed. Now I do.
 **LUPE:** Walter Marsh ate lunch here every day for ten years.
 **LUPE:** Before he died, he asked Mama to keep paying for that unit and never to open it unless somebody came around asking the right questions.
-**LUPE:** You're asking the right questions, mija. The key's in the register. It's been there for thirty years.
+**LUPE:** You're asking the right questions, {mijo|mija}. The key's in the register. It's been there for thirty years.
 **MARSH:** Every dollar, every house, every signature. Sixty-one deeds paid for by the Relief Fund.
 **MARSH:** Dad kept that money out of the mayor's hands and built homes with it instead.
 **MARSH:** He took the blame so nobody would go looking. Well, I want to go looking now. Out loud. Will you stand next to me?

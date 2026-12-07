@@ -1,6 +1,6 @@
 # sagas.js
 
-254 lines · 3973 words
+254 lines · 3975 words
 
 
 ---
@@ -261,7 +261,7 @@
 **CAPTAIN HAL:** Little white tags with numbers on them. I figured you'd want them.
 > Evidence tags. Port Meridian PD property room tags, the old kind.
 > In the back of unit 14, under a tarp, there's a framed photo. Police academy class, 2003. Two cadets in the front row with their arms around each other.
-**SGT. DANA CASTILLO:** (very quietly) That's me. And that's Vic. He washed out in week nine. I was his roommate.
+**SGT. DANA CASTILLO:** (very quietly) That's me. And that's Vic. He washed out in week nine. We sat together at every lunch.
 **SGT. DANA CASTILLO:** He was my friend once. I need you to know that before we go any further.
 **CADET RILEY NAVARRO:** (over the radio) Cadet, I traced the property room logins. Every box that walked out was checked out under the same account.
 **CADET RILEY NAVARRO:** (over the radio) Cadet Jordan Pike's.

@@ -343,7 +343,7 @@ A.pearl = {
   bday: ["My birthday's {when}. Ninety-two. Eli from the canoe rental says he's bringing cake. That boy can't bake.", "Ninety-two today, honey. Eli from the canoe rental brought a cake. He can't bake. I ate two pieces.", "Oh, thank you, honey. Come sit with me.", "Eli from the canoe place is coming with his terrible cake. Then I'm going to call a scammer for fun."],
   ask: [["What color scarf do you want? I'm not asking twice.", [["\"Blue.\"", "Blue. Good. Navy or sky? Never mind, I'll decide."], ["\"Whatever you want.\"", "Honey, that's how you end up in orange. Pick next time."]]]],
   today: ["Morning I do the crossword. In pen. I'm ninety-one, I've earned pen.", "Afternoon I knit and listen to my stories.", "Evening I sit on the porch and wave at everybody. Most wave back."],
-  story: ["I danced with a sailor in 1953 who said he'd write. He didn't. I married a better man. But I still remember the sailor's shoes. Very shiny.", "During the '49 flood my mother put me in a washtub and floated me to the neighbor's. I was fourteen and furious. Ruined my good dress."]
+  story: ["I danced with a sailor in 1953 who said he'd write. He didn't. I married a better man. But I still remember the sailor's shoes. Very shiny.", "During the '49 flood I paddled a borrowed canoe all day with five other kids. I was fourteen. Ruined my good dress and never missed it."]
 };
 A.nash = {
   joke: ["Ha! Okay. That's a dugout joke. That's good.", "Mm. Swing and a miss."],
@@ -637,7 +637,7 @@ const W = {
   dez: ["Bro, you're soaked. That's tough.", "It's freezing, bro. My hands. Look at my hands.", "Oh, you're out late too? We're leaving. Nine. We know."],
   mo: ["Come in, come in. Rain's bad for the pumps and bad for you.", "Cold. Coffee's free. You know.", "Three a.m. crowd, welcome. You're in good company. Mostly."],
   bea: ["¡Ay! Get inside, corazón. Donuts don't like rain either.", "Cold morning, corazón. Here. Warm one, right out of the fryer.", "You're up before me? Nobody's up before me."],
-  lewis: ["Rain's nothing. Thirty-three years, I carried mail in a hurricane. Twice. Come under the porch, though.", "Cold one. Mail carriers know cold. Wear two socks.", "Out late, young officer. Streets tell you different things at night."],
+  lewis: ["Rain's nothing. Thirty-four years, I carried mail in a hurricane. Twice. Come under the porch, though.", "Cold one. Mail carriers know cold. Wear two socks.", "Out late, young officer. Streets tell you different things at night."],
   andy: ["Rain. Fine. Come in. I've got the heater on.", "Cold. Knee hurts. Means rain tomorrow.", "Late. I don't sleep much either. Want a game?"],
   sunny: ["Rain! Finally. Trees needed it. Come under the stand.", "Cold. I'll be up all night watching the trees.", "Late? I'm listening for frost. It's how farmers worry."],
   jamal: ["Rain. Saturday show's in trouble. Pray for me.", "Cold one. Speakers hate cold. I hate cold.", "Out late! You want to hear what I'm working on?"],

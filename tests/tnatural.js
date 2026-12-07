@@ -19,7 +19,7 @@ const add = (f, k, t) => { tot[k] = (tot[k] || 0) + 1; (perF[f] = perF[f] || {})
 function judge(f, who, t) { if (!/\s/.test(t)) return; add(f, 'speech', t);
   if (BAN.some((r) => r.test(t))) add(f, 'banned', t);
   if (/over the radio/i.test(t) && who && !POLICE.test(who)) add(f, 'radioCiv', t);
-  if (t.replace(/^\([^)]*\)\s*/, '').split(/\s+/).filter(Boolean).length > 25) add(f, 'long', t);
+  if (t.replace(/^\([^)]*\)\s*/, '').split(/\s+/).filter(Boolean).length > 25) { add(f, 'long', t); if (process.env.SHOWLONG) console.log('LONG', f, t); }
   if (/\{f\}/.test(t)) add(f, 'factSeam', t);
   if (YEARS.test(t)) add(f, 'years', t);
   if (/\b(Mostly|Barely|Probably|Twice)\.\s*$/.test(t)) add(f, 'tag', t);

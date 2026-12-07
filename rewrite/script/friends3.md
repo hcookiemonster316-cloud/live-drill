@@ -377,7 +377,7 @@
 > Officers sweep the seawall while the description goes out. He isn't near the water. He's at a blue flag, eating vanilla.
 - ▸ *you can say:* Walk the crowd calling his name
 > It takes twenty minutes. He's at the cart with the blue flag. Next time, the water first and the radio first. Every minute counts near water.
-> His name is Mateo. He told Cora his mom's full name, the way Ms. Hart's class practiced.
+> His name is Rafi. He told Cora his mom's full name, the way Ms. Hart's class practiced.
 > His mother runs the last fifty feet. Cora holds out the boy and a napkin at the same time.
 > Cora opens the lid of the cart. Forty-two stars now. Next to the newest one, in small letters: "w/ the cadet."
 > She peels a star sticker off the roll and presses it onto the back of your hand.

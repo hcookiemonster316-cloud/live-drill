@@ -376,7 +376,7 @@ MORE.reyes = {
   bday: [["Birthday's {when}. Fifty-two.", "{when}'s my birthday. Kids are planning something.", "Fifty-two {when}. Still got a jab.", "My birthday's {when}. Sparring night."],
     ["Fifty-two today. Kids taped streamers to the ring.", "It's my birthday. Kids made a card shaped like a glove.", "Birthday today. Still ran four miles.", "Today's my birthday. Hands up anyway."],
     ["Thanks! Now ten pushups. Kidding.", "Hey! Thanks, champ.", "Thanks, cadet. Means something.", "Ha! Thank you."],
-    ["Sparring, then cake.", "Kids are cooking. Pray for me.", "Run in the morning. Gym at night.", "Dinner with my mom. She still thinks I should've been a dentist."]],
+    ["Sparring, then cake.", "Kids are cooking. Pray for me.", "Run in the morning. Gym at night.", "Dinner at my sister's. She still thinks I should've been a dentist."]],
   today: [["Run. Four miles.", "Morning I clean the mats.", "Up at five. Roadwork.", "Morning's the adults' class. Lawyers who want to hit something."],
     ["Fixing the bags.", "Afternoon I'm on the phone with parents.", "Lunch and paperwork. Ugh.", "Afternoon I check report cards. No grades, no gloves."],
     ["Kids come in. Best part.", "Night's sparring.", "Evening I drive kids home.", "Night I lock up and sit in the ring a minute."]],

@@ -179,7 +179,7 @@ export const ARCS3 = {
       ['choice', [{ t: 'Go, and teach them to find a mom with kids or a worker in a uniform', set: 'coraClass', reply: [['narr', 'Twenty-six second graders practice saying their parents\' full names. One boy knows his mom\'s phone number in a song.']] }, { t: 'Bring Cora along to tell her own story', set: 'coraStory', reply: [['narr', 'Cora tells them about the Ferris wheel in 1971. Ms. Hart tells them about 1998. The kids are very quiet.']] }]]],
     [['narr', 'Festival night. Dispatch: four-year-old boy, red shirt, missing ten minutes near the water.'],
       ['choice', [{ t: 'Broadcast his description and check the water\'s edge first', set: 'coraWater', reply: [['narr', 'Officers sweep the seawall while the description goes out. He isn\'t near the water. He\'s at a blue flag, eating vanilla.']] }, { t: 'Walk the crowd calling his name', reply: [['narr', 'It takes twenty minutes. He\'s at the cart with the blue flag. Next time, the water first and the radio first. Every minute counts near water.']] }]]],
-    [['narr', 'His name is Mateo. He told Cora his mom\'s full name, the way Ms. Hart\'s class practiced.'], ['narr', 'His mother runs the last fifty feet. Cora holds out the boy and a napkin at the same time.'], ['cora', 'Forty-two.']],
+    [['narr', 'His name is Rafi. He told Cora his mom\'s full name, the way Ms. Hart\'s class practiced.'], ['narr', 'His mother runs the last fifty feet. Cora holds out the boy and a napkin at the same time.'], ['cora', 'Forty-two.']],
     [['narr', 'Cora opens the lid of the cart. Forty-two stars now. Next to the newest one, in small letters: "w/ the cadet."'], ['narr', 'She peels a star sticker off the roll and presses it onto the back of your hand.'],
       ['cora', 'I\'m standing where a lost kid would look. So are you now. That\'s what this job is, isn\'t it.']]
   ] },
@@ -343,10 +343,10 @@ export const ARCS3 = {
 // Choices come back: once a story (or a choice in it) is behind you, the regular's everyday lines remember it, and some
 // of them talk about each other. 'arc:id' = that friend's story is finished; 'flag:x' = a choice you made in it.
 export const MEMORY3 = {
-  walt: [['arc:walt', 'Mrs. Abernathy rode Route 9 to dialysis this morning. On time. She says hi. She says you owe her a visit.'], ['flag:route9Count', 'I still have the clicker. Some mornings I click it for every rider anyway. Habit. Good habit.']],
+  walt: [['arc:walt', 'Mrs. Ochoa rode Route 9 to dialysis this morning. On time. She says hi. She says you owe her a visit.'], ['flag:route9Count', 'I still have the clicker. Some mornings I click it for every rider anyway. Habit. Good habit.']],
   tasha: [['arc:tasha', 'Kayla has nights now. She sat with three people this month. She texts me after. Every time, just one word: "Stayed."'], ['flag:tashaOkonkwo', 'Lt. Okonkwo brought flowers to the hospice room again. He apologized to the flowers for being late.']],
   leon: [['arc:leon', 'Elliot the firefighter came by the school to read to the second graders. He brought his helmet. They drew him. The arms are very long.']],
-  carmen: [['arc:carmen', 'Look up. Over the stove. Yellow, with a little blue flower. I touch it every morning before I light the burner.'], ['flag:carmenSundays', 'Mateo burned the rice on Sunday. Everybody ate it. That\'s how you know it\'s a family.']],
+  carmen: [['arc:carmen', 'Look up. Over the stove. Yellow, with a little blue flower. I touch it every morning before I light the burner.'], ['flag:carmenSundays', 'Benji burned the rice on Sunday. Everybody ate it. That\'s how you know it\'s a family.']],
   priya: [['arc:priya', 'Papa came Thursday. He ordered a five to show off. He cried. He says it was the chilies. It was not the chilies.']],
   hollis: [['arc:hollis', 'Dorian beat me in thirty-one moves yesterday. He shook my hand and said "think before you move." To me. The nerve.']],
   mo: [['arc:mo', 'Every morning, five o\'clock: "Baba, we\'re open." The nurses say it with me now. Some of them don\'t even know why.']],

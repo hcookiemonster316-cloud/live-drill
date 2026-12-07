@@ -249,7 +249,7 @@ export const THREADS = {
         ['s:Good man.', 'Slow man. Good man.']] }
   ],
   moore: [
-    { k: 'see', o: 'You stand by the courtroom door like nothing gets past you.', a: 'Nothing does. Twenty-three years. I\'ve seen every kind of person walk through that door, and every kind of person walk out of it. Different people, usually.',
+    { k: 'see', o: 'You stand by the courtroom door like nothing gets past you.', a: 'Nothing does. Nineteen years. I\'ve seen every kind of person walk through that door, and every kind of person walk out of it. Different people, usually.',
       r: [['c:What\'s the hardest part?', 'Families. The mother in the second row. I keep tissues in my pocket. Not for anybody. Just in my pocket.', [['w:That\'s kind of you.', 'It\'s a heavy room. Somebody should make it a little lighter. I can\'t change the verdict. I can hand you a tissue.'], ['s:You see a lot of hard days.', 'Every day is somebody\'s hardest day. You learn to keep your face still and your pocket full.']]],
         ['f:Do you ever get to sit down?', 'Lunch, eleven minutes. I time it. Judge Alvarez used to bring me a sandwich when he was on the bench.'],
         ['s:Important job.', 'Quiet job. The important ones usually are.']] },
@@ -302,7 +302,7 @@ export const THREADS = {
     { k: 'see', o: 'You know everyone who gets on your bus by name.', a: 'Not names. Stops. That\'s Mrs. Garcia from Fourth and Elm, that\'s the twins from the library, that\'s the guy who\'s always one minute late at the hospital stop. I wait for him.',
       r: [['c:You wait for him?', 'Thirty seconds. Every day. He\'s a night nurse going home. Thirty seconds is nothing to me and the whole world to him at six in the morning.', [['w:That\'s a decent thing to do.', 'He brought me a coffee once and didn\'t say why. We both knew why.'], ['s:Doesn\'t that throw off your schedule?', 'I make it up on the bridge. Every driver has a place to make up time. Mine\'s the bridge.']]],
         ['f:Do you have a favorite?', 'The kid who sings in the back seat every morning. Terrible voice. Never stops. Best part of my day.'],
-        ['s:You pay attention.', 'Same route, same people, eleven years. You\'d have to try not to notice.']] },
+        ['s:You pay attention.', 'Same route, same people, fourteen years. You\'d have to try not to notice.']] },
     { k: 'know', o: 'The kid who never said a word, then came back in a suit. What job did he get?', a: 'Engineer at the water plant. He said he used to look out my window and wonder where the pipes went. Now he knows. He said he figured it out on my bus.',
       r: [['w:You were part of that.', 'I just drove the bus. But he remembered. That\'s all I need, somebody remembering.', [['c:Does he still ride?', 'He drives now. Honks when he passes me. Two short ones. That\'s our thing.'], ['s:Good reason to keep driving.', 'Every route has a kid like that. I don\'t always find out which one. That\'s why I keep driving it.']]],
         ['c:Did you know he was listening all those years?', 'No idea. He never said a word. Turns out quiet kids are listening the whole time.'],
