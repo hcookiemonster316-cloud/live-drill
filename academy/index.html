@@ -940,7 +940,7 @@ body.phHud .crCard{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}bo
 
 /* the full map: the cruiser's AVL screen (owner's call, 2026-11-29) */
 .fmap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:calc(10px + var(--safe-t)) 10px calc(10px + var(--safe-b));background:rgba(3,6,12,.72);opacity:0;transition:opacity .2s}.fmap.in{opacity:1}
-.fmBox{width:min(1100px,100%);height:min(760px,100%);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0b0f16;border:2px solid #2a313c;border-radius:6px;box-shadow:0 0 0 6px #151a22,0 0 0 7px #39414d,0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+.fmBox{width:min(1100px,100%);height:min(760px,100%);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:#0b0f16;border:2px solid #2a313c;border-radius:6px;box-shadow:0 0 0 6px #151a22,0 0 0 7px #39414d,0 24px 60px rgba(0,0,0,.6);overflow:hidden}
 .fmTop{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(180deg,#1a2029,#121720);border-bottom:1px solid #2a313c;font-family:'Meridian Text',system-ui}
 .fmTop>div{flex:1;min-width:0}.fmTop b{display:block;font:800 .92rem 'Meridian',system-ui;letter-spacing:.14em;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fmTop small{display:block;font:700 .64rem 'Meridian Text',system-ui;letter-spacing:.14em;color:#4ade80;font-variant-numeric:tabular-nums}
 .fmTag{padding:3px 7px;border:1px solid #4ade80;border-radius:3px;font:800 .7rem 'Meridian',system-ui;letter-spacing:.16em;color:#4ade80;text-shadow:0 0 6px rgba(74,222,128,.5)}
@@ -1042,7 +1042,7 @@ body.hiMark .dlgOpts button:focus{outline:3px solid #fde047;outline-offset:2px}
 .fmCard small{display:block;font:800 .62rem 'Meridian Text',system-ui;letter-spacing:.18em;text-transform:uppercase}.fmCard b{display:block;margin:3px 0 2px;font:700 .95rem 'Meridian',system-ui;color:#f1f5f9}.fmCard span{display:block;font-size:.74rem;color:#94a3b8;font-variant-numeric:tabular-nums}
 .fmCard div{display:flex;gap:8px;margin-top:9px}.fmCard button{min-height:36px;padding:0 14px;border-radius:4px;border:1px solid #39414d;background:#1c222c;color:#e5e7eb;font:700 .78rem 'Meridian Text',system-ui;cursor:pointer}.fmCard .fmGo{background:#14532d;border-color:#4ade80;color:#dcfce7}
 .fmKey{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#121720;border-top:1px solid #2a313c}.fmKey button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid #2a313c;border-radius:4px;background:transparent;color:#64748b;font:700 .7rem 'Meridian Text',system-ui;letter-spacing:.06em;cursor:pointer}.fmKey button.on{color:#e2e8f0;border-color:#39414d;background:#1a2029}.fmKey i{width:9px;height:9px;border-radius:2px;opacity:.35}.fmKey button.on i{opacity:1}
-@media (max-width:640px){.fmap{padding:var(--safe-t) 0 0}.fmBox{height:100%;border-radius:0;box-shadow:none;border:0}.fmTop [data-a="board"]{display:none}.fmKey{overflow-x:auto;flex-wrap:nowrap;padding-bottom:calc(8px + var(--safe-b))}.fmKey button{flex:none}}
+@media (max-width:640px){.fmTop{gap:6px;padding:8px}.fmTop .fmCity{width:clamp(80px,26vw,140px);height:auto;aspect-ratio:320/190;margin:0}.fmTop .fmTag{display:none}.fmap{padding:var(--safe-t) 0 0}.fmBox{height:100%;border-radius:0;box-shadow:none;border:0}.fmTop [data-a="board"]{display:none}.fmKey{overflow-x:auto;flex-wrap:nowrap;padding-bottom:calc(8px + var(--safe-b))}.fmKey button{flex:none}}
 
 /* ===== the gameplay HUD as a mobile data terminal (owner's call, 2026-11-29) =====
    The in-car MDT: hard-edged gunmetal panels with a bezel, the system's status in phosphor green (CAD online, GPS,
@@ -1117,6 +1117,7 @@ body.hiMark .dlgOpts button:focus{outline:3px solid #fde047;outline-offset:2px}
 .ixPanel .feHead span{color:#93c5fd}
 @media (max-width:760px){
   .ix{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}
+  .fe:has(>.ix){padding:0}.fe>.ix.ixPanel{width:100vw;padding:var(--safe-t,0px) 0 var(--safe-b,0px)} /* on a phone the panel is the whole screen: no 16px frame pushing its footer and Back button off the bottom */
   .ixTop{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:calc(8px + var(--safe-t)) 12px 8px}.ixBrand small{display:none}.ixCrumb{grid-column:1/-1;justify-self:start;order:4;font-size:.72rem}
   .ixUser small{max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ixHome .ixBody{grid-template-columns:minmax(0,1fr);display:flex;flex-direction:column}.ixHome .ixMain{order:1;padding:14px 14px 6px}.ixNav{order:2;border-right:0;border-top:1px solid rgba(148,163,184,.16);padding:12px 14px}.ixBull,.ixPitch{display:none}
@@ -1480,7 +1481,7 @@ body.oneHand .bkCard{animation:none}
 .pttW{position:fixed;right:calc(12px + var(--safe-x, 0px));bottom:calc(292px + var(--safe-b, 0px));z-index:9;display:grid;gap:6px;justify-items:end}
 .pttW button{padding:9px 14px;border-radius:12px;border:1px solid rgba(201,210,220,.45);background:rgba(18,20,24,.95);color:#f8fafc;font:700 .84rem system-ui;text-align:left;cursor:pointer;opacity:0;transform:translateY(8px)}
 .pttW.on button{animation:pttIn .25s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(var(--i) * 40ms)}@keyframes pttIn{to{opacity:1;transform:none}}.pttW button:hover{background:var(--steel);color:var(--deep)}
-body.attract .ptt,body.cine .ptt,body.attract .pttW,body.cine .pttW{display:none}
+body.attract .ptt,body.cine .ptt,body.attract .pttW,body.cine .pttW{display:none}body:has(#quick:not([hidden])) .ptt,body:has(#quick:not([hidden])) .pttW,body:has(.fmap) .ptt,body:has(.fmap) .pttW{display:none}@media (max-width:640px),(max-height:560px){.pmSecs{max-height:none;overflow:visible}}
 .coLive{position:absolute;right:12px;bottom:calc(100% + 8px);max-width:min(320px,80vw);padding:7px 10px;border-radius:12px;background:rgba(18,20,24,.95);border:1px solid rgba(96,165,250,.55);color:var(--g1);font-size:.8rem;box-shadow:0 10px 24px -10px var(--deep)}
 .coLive small{display:block;font:800 .64rem 'Meridian',system-ui;letter-spacing:.16em;color:#93c5fd}.coLive.in{animation:bkIn .3s ease-out both}
 .sdCalls,.sdMem{display:grid;gap:6px;margin:10px 0}.sdCalls button,.sdMem button{text-align:left;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--g1);cursor:pointer}.sdCalls button.on{border-color:var(--steel);background:rgba(201,210,220,.15)}.sdMem small{display:block;color:var(--g3);font-size:.74rem}
