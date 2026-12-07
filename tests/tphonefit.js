@@ -48,6 +48,9 @@ const W = +(process.env.W || 360), H = +(process.env.H || 740); const fail = [];
   await a.evaluate(() => document.getElementById('bMap').click()); await a.waitForSelector('.fmap .fmClose', { timeout: 8000 }).catch(() => {}); await a.waitForTimeout(600);
   const fm = await a.evaluate((W) => [...document.querySelectorAll('.fmap .fmClose, .fmap .fmZoom button')].map((e) => { const r = e.getBoundingClientRect(); return [e.getAttribute('aria-label') || e.innerText, Math.round(r.right)]; }).filter(([, r]) => r > W + 1), W);
   console.log('full map controls past the right edge', JSON.stringify(fm)); if (!await a.$('.fmap .fmClose')) fail.push('full map did not open'); else if (fm.length) fail.push('full map controls off screen: ' + JSON.stringify(fm));
+  { const kc = await a.evaluate(() => { const e = document.querySelector('.fmap .fmKClose'); if (!e) return 'none'; const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width && r.bottom <= innerHeight && (h === e || e.contains(h)) ? 'ok' : 'hidden'; }); console.log('bottom close', kc); if (kc !== 'ok') fail.push('the full map has no reachable Close at the bottom: ' + kc); }
+  await a.goBack().catch(() => {}); await a.waitForTimeout(600);
+  { const open = await a.evaluate(() => !!document.querySelector('.fmap')); console.log('back closes map', !open); if (open) fail.push('Back did not close the full map'); }
   await a.evaluate(() => { const x = document.querySelector('.fmap .fmClose'); x && x.click(); }); await a.waitForTimeout(500); await shut(); await settle();
   // comms: the radio shortcut button stays off the Send button
   await a.evaluate(() => document.getElementById('bRadio').click()); await a.waitForTimeout(800);
