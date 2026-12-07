@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   if (ia.n !== 1 || ia.good) fail.push('wrong choice did not reach IA: ' + JSON.stringify(ia));
   // graduation: the epilogue shows the thread and finished friendship stories
   const fin = await a.evaluate(() => { const pc = window.__pc, h = pc.FIN.ending({ right: 9, n: 10 }).html; document.getElementById('modal').hidden = false; pc.openModal(h); return h; });
-  if (!/Where they are now/.test(fin) || !/Copper Ring/.test(fin) || !/Abernathy/.test(fin)) fail.push('graduation epilogue incomplete');
+  if (!/Where they are now/.test(fin) || !/Copper Ring/.test(fin) || !/Ochoa/.test(fin)) fail.push('graduation epilogue incomplete');
   await a.waitForTimeout(400); await a.screenshot({ path: (process.env.SHOTS || require('os').tmpdir()) + '/replay-fin.png' });
   // a regular remembers their finished story
   const mem = await a.evaluate(() => { const pc = window.__pc; return pc.S.arcs.walt; }); if (mem !== 5) fail.push('arc save lost');
