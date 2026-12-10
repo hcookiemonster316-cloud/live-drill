@@ -1,6 +1,6 @@
 // speed A/B (optimization rule: measure before and after). Serves two built sites gzipped and measures each on the
 // same emulated devices, alternating A and B so shared-CPU noise hits both alike.
-//   node tests/speedab.js <dirA> <dirB> [profiles: desktop,phone-mid,phone-low] [runs, default 2]
+//   node tests/speedab.js <dirA> <dirB> [profiles: desktop,phone-mid,phone-low] [runs, default 2]   (HOUR=19.5 or 23: dusk or night)
 // tools/speedab.sh builds HEAD and the working tree and runs this. Prints a table and writes /tmp/speedab.json.
 // Measures: cold load to the start screen, time to first input answered, frame pacing in the first 6 s of a shift and
 // after 10 s more, long tasks, JS heap, canvas memory, and the ?probe pass breakdown.
@@ -27,6 +27,8 @@ async function one(b, port, pid) {
   const t1 = Date.now(); await page.goto(base + '?mock&skiptitle&calm&seed=3'); await page.waitForSelector('#start:not([hidden])', { timeout: 180000 }); r.start = Date.now() - t1;
   await page.click('#stGo'); await page.waitForTimeout(300); await page.click('#mDone').catch(() => {});
   const t2 = Date.now(); await page.waitForFunction(() => window.__pc && window.__pc.W && (!document.getElementById('ld') || document.getElementById('ld').hidden), null, { timeout: 120000 }).catch(() => {}); r.inShift = Date.now() - t2;
+  // F4: HOUR=19.5 (dusk, headlights) or HOUR=23 (night, the light layers): the two dearest scenes; clear weather so A and B match
+  if (process.env.HOUR) await page.evaluate((hour) => { const pc = window.__pc; const h0 = pc.hourNow(), c0 = pc.clock; let d = (hour - h0) * 60; if (d < 0) d += 1440; pc.setClock(c0 + d); const fx = pc.FX; if (fx) { fx.rain = false; fx.storm = false; fx.fog = 0; fx.drops = []; } }, +process.env.HOUR);
   await page.evaluate(() => { window.__LT = []; try { window.__pc.closeModal(); } catch (e) {} });
   r.first = await frames(page, 6000); await page.waitForTimeout(4000); r.settled = await frames(page, 6000);
   r.lt = await page.evaluate(() => ({ n: window.__LT.length, max: Math.max(0, ...window.__LT) }));

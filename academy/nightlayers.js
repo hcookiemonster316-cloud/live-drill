@@ -19,11 +19,11 @@ export function makeLightTiles(T) {
   const runs = (g, M, lit) => { g.beginPath(); rects(M, lit).forEach(([c, r, w, h]) => g.rect(c * T, r * T, w * T, h * T)); };
   // lay layer L over the screen (g at identity, its blend already set); fill: the layer's flat color where no light reached
   o.blit = (g, L, M, fill, full) => { const W = g.canvas.width, H = g.canvas.height; let n = 0; for (let i = 0; i < M.length; i++) n += M[i];
-    if (full || n > M.length * .7) { g.drawImage(L, 0, 0, W, H); return; } // lights nearly everywhere: one stretch beats the bookkeeping
+    if (full || n > M.length * .7) { g.drawImage(L, 0, 0, W, H); return W * H; } // lights nearly everywhere: one stretch beats the bookkeeping
     if (n && L.width === W && L.height === H) { // a full-size layer: the lit runs go down as plain 1:1 copies, nothing to blend across an edge
       rects(M, true).forEach(([c, r, cw, rh]) => { const x = c * T, y = r * T, w = Math.min(W, (c + cw) * T) - x, h = Math.min(H, (r + rh) * T) - y; if (w > 0 && h > 0) g.drawImage(L, x, y, w, h, x, y, w, h); }); }
     else if (n) { g.save(); runs(g, M, true); g.clip(); g.drawImage(L, 0, 0, W, H); g.restore(); }
-    if (fill && n < M.length) { g.fillStyle = fill; runs(g, M, false); g.fill(); } };
+    if (fill && n < M.length) { g.fillStyle = fill; runs(g, M, false); g.fill(); } return Math.min(W * H, n * T * T); }; // returns the pixels copied, for the Speed readout (F2)
   // clear a layer where the last frame drew on it (its lit tiles) instead of all of it (pass 7): what's drawn always
   // lands inside its marks. prev keeps last frame's marks; the first frame, or a new size, clears it all
   o.clearDrawn = (g, M, prev) => { const W = g.canvas.width, H = g.canvas.height; if (!prev || prev.length !== M.length || prev.w !== W) { g.clearRect(0, 0, W, H); return; } rects(prev, true).forEach(([c, r, cw, rh]) => g.clearRect(c * T, r * T, cw * T, rh * T)); };
