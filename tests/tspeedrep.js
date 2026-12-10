@@ -1,6 +1,6 @@
 // speed reports from real devices (PLAN100 item 81): Settings > Speed report runs a twelve-second test (six seconds on
-// each renderer when the GPU city can run), says what it found in plain words, copies a report and sends it to the
-// cloud (the mock database here); the report carries the device, the settings, Auto's picks and both renderers' frames
+// each renderer when the GPU city can run), says what it found in plain words, copies a report, and with the player's
+// opt-in sends it to the cloud on its own (the mock database here); the report carries the device, the settings, Auto's picks and both renderers' frames
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=4';
@@ -16,8 +16,9 @@ const { chromium } = require('playwright');
   if (!rep.canvas || !rep.q) errs.push('the report is missing the canvas or quality');
   if (await a.evaluate(() => window.__pc.GPU && window.__pc.GPU.on === undefined)) errs.push('GPU getter missing');
   await a.click('#spCopy'); await a.waitForTimeout(400);
-  await a.click('#spSend'); await a.waitForFunction(() => /Sent\.|Couldn/.test((document.getElementById('spNote') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
-  const sent = await a.evaluate(() => (document.getElementById('spNote') || {}).textContent || ''); console.log('send:', sent);
-  if (!/^Sent\./.test(sent)) errs.push('the report did not send: ' + sent);
+  // sending is the player's opt-in now (tshare covers the question): with sharing on, a sample goes out with no button
+  await a.evaluate(() => { window.__pc.S.cfg.share = true; window.__pc.closeModal(); }); await a.evaluate(() => window.__pc.shareTick(true)); await a.waitForTimeout(500);
+  const sent = await a.evaluate(() => { const d = JSON.parse(localStorage.getItem('liveMockDB') || '{}'); return Object.values(d.perf || {}).reduce((n, u) => n + Object.keys(u || {}).length, 0); }); console.log('samples sent:', sent);
+  if (sent !== 1) errs.push('the report did not send with sharing on');
   await a.screenshot({ path: 'tspeedrep.png' });
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
