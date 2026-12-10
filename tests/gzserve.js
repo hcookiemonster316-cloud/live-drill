@@ -1,0 +1,6 @@
+// gzip static server for speed tests: node tests/gzserve.js <root> <port> (GitHub Pages serves gzip, so tests measure the same)
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'); const root = process.argv[2], port = +process.argv[3]; const cache = {};
+const T = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.woff': 'font/woff', '.png': 'image/png', '.mp3': 'audio/mpeg', '.opus': 'audio/ogg', '.webm': 'video/webm', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p);
+  fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } const ext = path.extname(f), ty = T[ext] || 'application/octet-stream'; const gz = /js|html|css|json|svg/.test(ext) && /gzip/.test(q.headers['accept-encoding'] || '');
+    if (gz) { const z = cache[f] || (cache[f] = zlib.gzipSync(b, { level: 9 })); r.writeHead(200, { 'content-type': ty, 'content-encoding': 'gzip', 'cache-control': 'no-cache' }); r.end(z); } else { r.writeHead(200, { 'content-type': ty, 'cache-control': 'no-cache' }); r.end(b); } }); }).listen(port);

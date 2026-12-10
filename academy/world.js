@@ -530,7 +530,9 @@ let RDC = null;
 function readCanvas(w, h, k) { if (!RDC) { const c = document.createElement('canvas'); RDC = [c, c.getContext('2d', { willReadFrequently: true })]; }
   const [c, g] = RDC, W2 = Math.ceil(w * k), H2 = Math.ceil(h * k); if (c.width !== W2) c.width = W2; c.height = H2; /* setting the size clears it and resets every drawing state */
   g.noShadow = false; g.imageSmoothingEnabled = true; c.lw = W2 / k; c.lh = H2 / k; g.scale(k, k); return [c, g]; }
-export function hiCanvas(w, h, k) { k = k || 1; const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); c.lw = c.width / k; c.lh = c.height / k; let g = c.getContext('2d');
+// sprite builds a second, for the Speed readout (X37: a cache that rebuilds every frame shows up as a high count)
+export const SPRSTAT = { builds: 0 };
+export function hiCanvas(w, h, k) { k = k || 1; SPRSTAT.builds++; const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); c.lw = c.width / k; c.lh = c.height / k; let g = c.getContext('2d');
   // rec 92: at the iPhone's total canvas-memory cap a new canvas gets no context; the sprite caches let go of everything
   // (rebuilt as they are needed) and it tries once more, so the game keeps drawing instead of throwing
   if (!g) { freeSprites(); g = c.getContext('2d'); if (!g) { c.width = c.height = 1; g = c.getContext('2d') || FAKE2D; } } if (g.scale) g.scale(k, k); return [c, g]; }
