@@ -20,7 +20,7 @@ async function one(b, port, pid) {
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message.slice(0, 120)));
   const c = await ctx.newCDPSession(page); if (p.cpu > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: p.cpu }); if (p.net) await c.send('Network.emulateNetworkConditions', { offline: false, latency: p.net.latency, downloadThroughput: p.net.down / 8, uploadThroughput: p.net.down / 16 });
   // cold first load to the title screen and to the start screen
-  const t0 = Date.now(); await page.goto(base + '?mock'); 
+  const t0 = Date.now(); await page.goto(base + '?mock', { waitUntil: 'commit' }); 
   await page.waitForFunction(() => [...document.querySelectorAll('.bgGo, #title, #start')].some((e) => !e.hidden && e.offsetParent), null, { timeout: 180000 }).catch(() => {}); r.title = Date.now() - t0;
   // a returning cadet: saved career, start screen, then into a shift
   await page.evaluate((s) => localStorage.setItem('patrolcity:v1', JSON.stringify(s)), SAVE);

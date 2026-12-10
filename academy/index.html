@@ -486,7 +486,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:1ms!import
 .bootGate{display:grid;justify-items:center;gap:18px;text-align:center;animation:tiFade 1.2s both}
 .bgMark{font:900 clamp(2.4rem,9vw,4rem)/1 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.32em;color:#fff;opacity:.92;padding-left:.32em}
 .bgGo{min-height:48px;padding:0 30px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:700 .95rem system-ui;letter-spacing:.24em;text-transform:uppercase;animation:pulseOp 2.2s ease-in-out infinite}
-.bootGate small{color:var(--g3);letter-spacing:.14em;font-size:.72rem;text-transform:uppercase}
+.bootGate small{color:var(--g3);letter-spacing:.14em;font-size:.72rem;text-transform:uppercase}.fe.boot:not([hidden])~#loading{display:none}.bgGo.bgWait{opacity:.7;cursor:progress;animation:bgPulse 1.4s ease-in-out infinite}@keyframes bgPulse{50%{opacity:.4}}
 @keyframes pulseOp{50%{opacity:.45}}
 .bootSlide{display:grid;place-items:center;animation:slideIn 3.2s ease both}
 @keyframes slideIn{0%{opacity:0;transform:scale(.96)}15%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0;transform:scale(1.02)}}
@@ -1742,7 +1742,16 @@ body.wasted #view{filter:grayscale(1) contrast(1.1) brightness(.75);transition:f
 <div id="trToast" class="trToast" hidden></div>
 <div id="saving" class="saving" hidden><span class="saveIco"></span>Saving</div>
 <div id="ld" class="ld" hidden></div>
-<div id="fe" class="fe" hidden></div>
+<div id="fe" class="fe boot"><div class="bootGate" id="preGate"><div class="bgMark">PATROL CITY</div><button type="button" class="bgGo">Press to start</button><small>Best with sound</small></div></div>
+<script>
+// G1: the title is plain markup, on screen as soon as the page arrives, while the game's code downloads behind it (on a
+// slow phone the code takes about 13 s; the title used to wait for all of it). A tap before the code is ready is kept:
+// the button says it's getting ready, sound is unlocked by that same tap, and the game carries on from it when it loads.
+(function () { var fe = document.getElementById('fe'), g = document.getElementById('preGate'); if (!fe || !g) return;
+  if (/[?&]skiptitle\b/.test(location.search)) { fe.hidden = true; fe.className = 'fe'; fe.innerHTML = ''; return; }
+  function tap() { if (window.__booted || window.__preTap) return; window.__preTap = 1; try { var A = window.AudioContext || window.webkitAudioContext; if (A && !window.__preAC) { window.__preAC = new A(); if (window.__preAC.resume) window.__preAC.resume(); } } catch (e) {} var b = g.querySelector('.bgGo'); if (b) { b.textContent = 'Getting ready\u2026'; b.disabled = true; b.classList.add('bgWait'); } }
+  fe.addEventListener('click', tap); addEventListener('keydown', function k(e) { if (window.__booted) return removeEventListener('keydown', k); if (e.key === 'Enter' || e.key === ' ') tap(); }); })();
+</script>
 <div id="loading">Loading…</div>
 <script src="../config.js"></script>
 <script>
