@@ -242,6 +242,7 @@
    "tunitfind"
   ],
   "glpost.js": [
+   "tglloss",
    "tglpost",
    "tgpucity"
   ],
@@ -265,9 +266,6 @@
    "thooks",
    "tlassiter",
    "tonemore"
-  ],
-  "howto.js": [
-   "thowto"
   ],
   "index.html": [
    "tbudget"
@@ -413,6 +411,7 @@
   ],
   "playtest.js": [
    "tfirst",
+   "tglloss",
    "tspeedcard",
    "tspeedrep"
   ],

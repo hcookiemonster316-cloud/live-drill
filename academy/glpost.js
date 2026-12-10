@@ -27,10 +27,11 @@ void main() {
   if (vk > 0.) { vec4 v = texture(VG, uv) * vk; c = v.rgb + c * (1. - v.a); } // the vignette
   o = vec4(c, 1.);
 }`;
+let LOST = 0; export const glLost = () => LOST;
 export function installGLPost() {
   let cv = null, gl = null, prog = null, U = {}, T = {}, ok = false; const LAYER = new WeakMap();
   try {
-    cv = document.createElement('canvas'); gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    cv = document.createElement('canvas'); /* X66: phones drop GPU contexts (backgrounding, memory pressure). When this one is lost, ok goes false and the game falls back to the classic renderer on the next frame, for the rest of the session */ cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ok = false; LOST++; }); gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     if (gl) {
       const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
       prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
