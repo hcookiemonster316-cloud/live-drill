@@ -34066,7 +34066,7 @@ li.l31PreLi{list-style:none;padding:0 10px}
 /* added games */
 .l31Match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:10px}
 .l31Col{display:flex;flex-direction:column;gap:8px}
-button.l31Tile{min-height:48px;text-align:left;background:var(--surface);color:var(--ink);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;font-size:.88rem;line-height:1.3;font-weight:500;cursor:pointer}
+button.l31Tile{white-space:normal;overflow-wrap:anywhere;min-width:0;width:100%;min-height:48px;text-align:left;background:var(--surface);color:var(--ink);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;font-size:.88rem;line-height:1.3;font-weight:500;cursor:pointer}
 button.l31Tile.l31Num{font-weight:800;font-size:1rem;text-align:center;font-variant-numeric:tabular-nums}
 button.l31Tile.sel{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
 button.l31Tile.done{border-color:#2e9d5b;background:color-mix(in srgb,#2e9d5b 14%,var(--surface));opacity:.7}
@@ -34077,7 +34077,7 @@ button.l31Tile.nudge{animation:l31Nudge .35s}
 .l31Caller span{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:800;opacity:.8}
 .l31Caller b{display:block;font-size:1.02rem;line-height:1.35;margin-top:4px}
 .l31Bingo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-button.l31Sq{min-height:72px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-weight:700;font-size:.84rem;line-height:1.25;padding:6px;cursor:pointer;position:relative}
+button.l31Sq{white-space:normal;overflow-wrap:anywhere;min-width:0;min-height:72px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-weight:700;font-size:.84rem;line-height:1.25;padding:6px;cursor:pointer;position:relative}
 button.l31Sq.on{background:#e0b21a;border-color:#a8830f;color:#1d1a10}
 button.l31Sq.on::after{content:"";position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#1d1a10}
 button.l31Sq.line{box-shadow:0 0 0 3px #2e9d5b inset}
@@ -34207,10 +34207,11 @@ body.l31HlMode #rcStage .rcSayText li,body.l31HlMode #rcStage .rcSayText p:not(.
 /* progress (352, 356, 361) */
 .l31ChHead b{font-size:1.02rem}
 .l31Segs{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px;width:100%}
-button.l31Seg{flex:1 0 14px;min-width:14px;max-width:26px;height:26px;padding:0;border-radius:5px;border:1.5px solid var(--border);background:transparent;cursor:pointer;position:relative}
-button.l31Seg::before{content:"";position:absolute;inset:-9px -2px}
-button.l31Seg.part{background:color-mix(in srgb,var(--lc,var(--primary)) 25%,transparent)}
-button.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(--primary))}
+button.l31SegBtn{display:block;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);min-height:44px}
+.l31SegGo{display:inline-flex;align-items:center;min-height:44px;font-size:.86rem;font-weight:700;color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+i.l31Seg{flex:1 0 12px;min-width:12px;max-width:26px;height:22px;border-radius:5px;border:1.5px solid var(--border);background:transparent}
+i.l31Seg.part{background:color-mix(in srgb,var(--lc,var(--primary)) 25%,transparent)}
+i.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(--primary))}
 .l31Segs b.gap{flex:0 0 6px}
 .l31Chapter.l31Pop{animation:l31Pop .5s}
 @keyframes l31Pop{40%{transform:scale(1.02)}}
@@ -34246,6 +34247,7 @@ button.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(-
 @media (prefers-reduced-motion: reduce){.l31Card.inR,.l31Card.inL,.l31Chapter.l31Pop,.l31Steps li.new,button.l31Tile.nudge,button.l31Sq.bad{animation:none}}
 @media (max-width:480px){.l31Match{grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr)}button.l31Sq{min-height:64px;font-size:.76rem}}
 .l16Ov .l31AudGoal{color:rgba(255,255,255,.88);text-align:center;margin:8px 0 0}
+#rcStage .rcTools .rcTool{min-height:44px}
 </style><script>// =====================================================================
 // Completion module 31 (worker K2)
 // Games: lessons open games (309, 196), number match (292), statute bingo (293), range commands (294),
@@ -34568,8 +34570,8 @@ button.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(-
           const set = take(); if (set.length < 2) return A.end();
           S.extra.round++; let sel = null, left = set.length, t0 = Date.now();
           const L = shuffle(set), R = shuffle(set);
-          $('gkStage').innerHTML = '<div class="gkQLabel">Round ' + S.extra.round + ' of 3: tap a number, then what it measures</div><div class="l31Match"><div class="l31Col">' +
-            L.map(function (x) { return '<button type="button" class="l31Tile l31Num" data-k="' + esc(x[0]) + '">' + esc(x[0]) + '</button>'; }).join('') + '</div><div class="l31Col">' +
+          $('gkStage').innerHTML = '<div class="gkQLabel">Round ' + S.extra.round + ' of 3: tap a number, then what it measures</div><div class="l31Match" data-d21g="0"><div class="l31Col" data-d21g="0">' +
+            L.map(function (x) { return '<button type="button" class="l31Tile l31Num" data-k="' + esc(x[0]) + '">' + esc(x[0]) + '</button>'; }).join('') + '</div><div class="l31Col" data-d21g="0">' +
             R.map(function (x) { return '<button type="button" class="l31Tile" data-m="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div><div class="gkFeedback" id="gkFb" aria-live="polite"></div>';
           const st = $('gkStage');
           st.querySelectorAll('.l31Tile').forEach(function (b) {
@@ -34613,7 +34615,7 @@ button.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(-
         const per = { E: 15, N: 10, H: 7 }[S.diff], pen = S.diff === 'E' ? 0 : 50;
         const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
         const done = new Set();
-        $('gkStage').innerHTML = '<div class="l31Caller" aria-live="polite"><span>The caller</span><b id="l31Call"></b></div><div class="l31Bingo" role="grid">' +
+        $('gkStage').innerHTML = '<div class="l31Caller" aria-live="polite"><span>The caller</span><b id="l31Call"></b></div><div class="l31Bingo" data-d21g="0">' +
           card.map(function (x, i) { return '<button type="button" class="l31Sq" data-i="' + i + '">' + esc(x[0]) + '</button>'; }).join('') + '</div><button type="button" class="secondary l31NotOn" id="l31NotOn">Not on my card</button><div class="gkFeedback" id="gkFb" aria-live="polite"></div>';
         let cur = null, t0 = 0, busy = false;
         const st = $('gkStage');
@@ -35186,7 +35188,7 @@ button.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(-
     LS.forEach(function (L, li) {
       const mine = items.filter(function (x) { return x.li === li; }); if (!mine.length) return;
       const lk = mine.filter(isLocked).length;
-      h += '<div class="l31WallL" style="--lc:var(--lc' + (li + 1) + ')"><b>' + esc(LNUM(li) + ' ' + L.short) + '</b><small>' + lk + ' of ' + mine.length + '</small><div class="l31Wall">' + mine.map(function (x) { const on = isLocked(x); return '<button type="button" class="l31Brick' + (on ? ' on' : '') + (on && t - (first[x.k + x.id] || 0) < 7 ? ' fresh' : '') + '" data-l31="brick" data-d="' + esc(on ? x.d : 'Not locked in yet. Keep reviewing it in the Memory Lab.') + '" data-t="' + esc(x.t) + '" aria-label="' + esc(x.t + (on ? ', locked in' : ', not yet')) + '">' + (on ? esc(x.t) : '') + '</button>'; }).join('') + '</div></div>';
+      h += '<div class="l31WallL" style="--lc:var(--lc' + (li + 1) + ')"><b>' + esc(LNUM(li) + ' ' + L.short) + '</b><small>' + lk + ' of ' + mine.length + '</small><div class="l31Wall" data-d21g="0">' + mine.map(function (x) { const on = isLocked(x); return '<button type="button" class="l31Brick' + (on ? ' on' : '') + (on && t - (first[x.k + x.id] || 0) < 7 ? ' fresh' : '') + '" data-l31="brick" data-d="' + esc(on ? x.d : 'Not locked in yet. Keep reviewing it in the Memory Lab.') + '" data-t="' + esc(x.t) + '" aria-label="' + esc(x.t + (on ? ', locked in' : ', not yet')) + '">' + (on ? esc(x.t) : '') + '</button>'; }).join('') + '</div></div>';
     });
     D7.sheet(h);
   }
@@ -35356,8 +35358,8 @@ button.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(-
     if (!el) { el = document.createElement('section'); el.className = 'l31Chapter l31HomeCard'; }
     el.dataset.k = key;
     let segs = ''; let lastU = '';
-    codes.forEach(function (c) { const li = CODE_LI[c], u = LS[li] ? LS[li].unit : ''; if (u !== lastU && lastU) segs += '<b class="gap"></b>'; lastU = u; const st = mastered(c) ? 'on' : OS()[c] && OS()[c].a ? 'part' : ''; segs += '<button type="button" class="l31Seg ' + st + '" style="--lc:var(--lc' + (li + 1) + ')" data-l31="seg" data-code="' + c + '" aria-label="' + esc(c + ': ' + (OBJ[c] ? OBJ[c].objective : '') + (st === 'on' ? ', mastered' : st ? ', started' : ', not started')) + '"></button>'; });
-    el.innerHTML = '<div class="l31ChHead"><span class="l31Kick">Chapter mastery</span><b>' + m + ' of ' + codes.length + ' objectives at 80%</b><small>Each square is an objective. It fills when you have answered it 3 or more times with 80% right. Tap one to practice it.</small></div><div class="l31Segs">' + segs + '</div>';
+    codes.forEach(function (c) { const li = CODE_LI[c], u = LS[li] ? LS[li].unit : ''; if (u !== lastU && lastU) segs += '<b class="gap"></b>'; lastU = u; const st = mastered(c) ? 'on' : OS()[c] && OS()[c].a ? 'part' : ''; segs += '<i class="l31Seg ' + st + '" style="--lc:var(--lc' + (li + 1) + ')"></i>'; });
+    el.innerHTML = '<div class="l31ChHead"><span class="l31Kick">Chapter mastery</span><b>' + m + ' of ' + codes.length + ' objectives at 80%</b><small>Each square is an objective. It fills when you have answered it 3 or more times with 80% right.</small></div><button type="button" class="l31SegBtn" data-l31="objlist" aria-label="' + m + ' of ' + codes.length + ' objectives mastered. Open the list of objectives"><span class="l31Segs" aria-hidden="true">' + segs + '</span><span class="l31SegGo">See every objective</span></button>';
     if (prev != null && m > prev && !calm()) { el.classList.remove('l31Pop'); void el.offsetWidth; el.classList.add('l31Pop'); }
     return el;
   }
@@ -35509,6 +35511,11 @@ button.l31Seg.on{background:var(--lc,var(--primary));border-color:var(--lc,var(-
     if (k === 'fightobj') { fightObj(b.dataset.code); return; }
     if (k === 'objrun') { const c = b.dataset.code; runSet(pickQs(byCode(c), 8), 'Objective ' + c); return; }
     if (k === 'lesrun') { if (li >= 0) runSet(pickQs(byLesson(li), 8), llabel(li)); return; }
+    if (k === 'objlist') {
+      let h = '<h3>Objectives at 80%</h3><p class="l31Note">Answered 3 or more times with 80% right fills a square. Practice any objective from here.</p>';
+      LS.forEach(function (L, li) { h += '<h4>' + esc(llabel(li)) + '</h4>' + L.codes.map(function (c) { const s2 = OS()[c]; const st = mastered(c) ? 'Mastered' : s2 && s2.a ? Math.round(100 * s2.c / s2.a) + '% of ' + s2.a : 'Not started'; return '<button type="button" class="l31ObjRow2" data-l31="objrun" data-code="' + c + '" style="--lc:var(--lc' + (li + 1) + ')"><span><b>' + esc(c.replace(/^HL/, '') + ' ' + (OBJ[c] ? OBJ[c].objective : '')) + '</b>' + bar(s2 && s2.a ? 100 * s2.c / s2.a : 0, mastered(c) ? 'good' : 'mid') + '</span><em>' + esc(st) + '</em></button>'; }).join(''); });
+      D7.sheet(h); snd('tap'); return;
+    }
     if (k === 'seg') { const c = b.dataset.code, s2 = OS()[c]; D7.sheet('<h3>' + esc(c) + '</h3><p>' + esc(OBJ[c] ? OBJ[c].objective : '') + '</p><p class="l31Note">' + (s2 && s2.a ? s2.c + ' of ' + s2.a + ' right so far (' + Math.round(100 * s2.c / s2.a) + '%). ' + (mastered(c) ? 'Mastered.' : s2.a < 3 ? 'Answer it ' + (3 - s2.a) + ' more time' + (3 - s2.a === 1 ? '' : 's') + ' to count.' : 'Bring it to 80% to fill the square.') : 'Not answered yet.') + '</p><div class="l31Btns"><button type="button" data-l31="objrun" data-code="' + c + '">Practice this objective</button></div>'); return; }
     if (k === 'submit') { D7.close(); R.reviewed = true; finishTest(); return; }
     if (k === 'goq') { goQuestion(+b.dataset.i); return; }
@@ -36481,11 +36488,12 @@ body.inFC #fcScreen .fcBack .l32Ex { font-size: .98rem !important; }
   function buddyPush() {
     const code = get('pair', ''); if (!PAGES || !optIn() || !CODE.test(code)) return Promise.resolve();
     const s = myStreak(); const last = get('pairSent', {}); if (last.d === ymd() && last.s === s) return Promise.resolve();
-    return db().then(function (d) { if (!d) throw 0; const o = {}; o[P('pair/' + code + '/' + d.uid)] = { s: Math.min(3650, s), d: dayNo(), t: TS }; return d.update(o); }).then(function () { put('pairSent', { d: ymd(), s: s }); });
+    const slot = get('pairSlot', 'p1');
+    return db().then(function (d) { if (!d) throw 0; const o = {}; o[P('pair/' + code + '/' + slot)] = { u: d.uid, s: Math.min(3650, s), d: dayNo(), t: TS }; return d.update(o); }).then(function () { put('pairSent', { d: ymd(), s: s }); });
   }
   function buddyRead() {
     const code = get('pair', ''); if (!CODE.test(code)) return Promise.resolve(null);
-    return db().then(function (d) { if (!d) throw 0; return d.get(P('pair/' + code)).then(function (v) { v = v || {}; const other = Object.keys(v).filter(function (k) { return k !== d.uid; })[0]; const r = other ? { s: v[other].s, d: v[other].d, t: v[other].t } : { none: true }; put('buddy', Object.assign({ at: Date.now() }, r)); return r; }); }).catch(function () { const c = get('buddy', null); return c ? Object.assign({ cached: true }, c) : null; });
+    return db().then(function (d) { if (!d) throw 0; return d.get(P('pair/' + code)).then(function (v) { v = v || {}; const other = ['p1', 'p2'].map(function (k) { return v[k]; }).filter(function (x) { return x && x.u !== d.uid; })[0]; const r = other ? { s: other.s, d: other.d, t: other.t } : { none: true }; put('buddy', Object.assign({ at: Date.now() }, r)); return r; }); }).catch(function () { const c = get('buddy', null); return c ? Object.assign({ cached: true }, c) : null; });
   }
   function buddyLine(b) {
     if (!b) return 'Your buddy’s streak could not be loaded. It updates next time you have signal.';
@@ -36493,17 +36501,21 @@ body.inFC #fcScreen .fcBack .l32Ex { font-size: .98rem !important; }
     const live = b.d >= dayNo() - 1 ? b.s : 0;
     return 'Your buddy: ' + live + '-day streak' + (b.d === dayNo() && live > 0 ? ', studied today' : '') + (b.cached ? ' (as of ' + ago(b.at) + ')' : '') + '.';
   }
-  async function joinPair(code) {
+  async function joinPair(code, mine) {
     code = String(code || '').trim().toLowerCase();
     if (!CODE.test(code)) { toast('Check the code', 'A pair code has 8 letters and numbers.'); return false; }
     const d = await db(); if (!d) { toast('No connection', 'Try again when you have signal.'); return false; }
-    try { const o = {}; o[P('pair/' + code + '/' + d.uid)] = { s: Math.min(3650, myStreak()), d: dayNo(), t: TS }; await d.update(o); put('pair', code); put('pairSent', { d: ymd(), s: myStreak() }); return true; }
-    catch (e) { toast('That pair is full', 'A pair code works for two cadets. Ask your buddy for a new one.'); return false; }
+    // two slots per code: the maker takes p1, the buddy p2 (or p1 if the maker left); the rules refuse a taken slot
+    const slots = mine ? ['p1'] : ['p2', 'p1'];
+    for (let k = 0; k < slots.length; k++) {
+      try { const o = {}; o[P('pair/' + code + '/' + slots[k])] = { u: d.uid, s: Math.min(3650, myStreak()), d: dayNo(), t: TS }; await d.update(o); put('pair', code); put('pairSlot', slots[k]); put('pairSent', { d: ymd(), s: myStreak() }); return true; } catch (e) {}
+    }
+    toast('That pair is full', 'A pair code works for two cadets. Ask your buddy for a new one.'); return false;
   }
   async function leavePair() {
     const code = get('pair', ''); const d = await db();
-    if (d && CODE.test(code)) { try { const o = {}; o[P('pair/' + code + '/' + d.uid)] = null; await d.update(o); } catch (e) {} }
-    put('pair', ''); put('buddy', null); put('pairSent', {});
+    if (d && CODE.test(code)) { try { const o = {}; o[P('pair/' + code + '/' + get('pairSlot', 'p1'))] = null; await d.update(o); } catch (e) {} }
+    put('pair', ''); put('pairSlot', ''); put('buddy', null); put('pairSent', {});
   }
 
   // ---------------- 477, 484: class pulse and class milestone ----------------
@@ -36662,7 +36674,7 @@ body.inFC #fcScreen .fcBack .l32Ex { font-size: .98rem !important; }
     box.onchange = function (e) { if (e.target.dataset.c === 'share') { put('share', e.target.checked); if (e.target.checked) classPush(true); drawClass(box); refreshSet(); } };
     box.onclick = async function (e) {
       const b = e.target.closest('button[data-c]'); if (!b) return; const k = b.dataset.c; b.disabled = true;
-      if (k === 'mkpair') { const code = randCode(8); if (await joinPair(code)) toast('Pair code ' + code, 'Send it to your buddy. They enter it under Class features.'); }
+      if (k === 'mkpair') { const code = randCode(8); if (await joinPair(code, true)) toast('Pair code ' + code, 'Send it to your buddy. They enter it under Class features.'); }
       if (k === 'join') { const v = box.querySelector('[data-c=pin]').value; if (await joinPair(v)) toast('Paired', 'You now see each other’s streak.'); }
       if (k === 'leave') await leavePair();
       if (k === 'jcls') { const v = String(box.querySelector('[data-c=cin]').value || '').trim().toLowerCase(); if (!CODE.test(v)) toast('Check the code', 'A class code has 8 letters and numbers.'); else { put('cls', v); await classPush(true); toast('Joined class ' + v, 'Your instructor now sees this week’s misses, with no name.'); } }
@@ -37808,7 +37820,7 @@ html body .l12Key { font-size: 13px; color: var(--text-secondary); }
 })();
 </script><style>/* design styles 21 — layout, spacing and grids (151-200), navigation and course (201-250). Worker G2.
    Uses the G1 tokens from design20.css. New tokens below are aliases of G1 values (no new colors).
-   Prefix: d21. Structural overrides use body:not(#d21x) so they outrank older id selectors without !important. */
+   Prefix: d21. Structural overrides use body:not(#d21x):not(#d21y) so they outrank older id selectors without !important. */
 
 /* ======================= tokens (151, 153, 157, 158) ======================= */
 :root:not(#d21x) {
@@ -37832,49 +37844,49 @@ html body .l12Key { font-size: 13px; color: var(--text-secondary); }
 @media (min-width: 1024px) { :root:not(#d21x) { --gutter: 32px; --rail-w: 240px; --tabbar-h: 0px; --header-h: 64px; } }
 
 /* ======================= 153, 155, 191, 192: gutters, content box, room above the tab bar, safe areas ======================= */
-body:not(#d21x) #app {
+body:not(#d21x):not(#d21y) #app {
   box-sizing: border-box; max-width: calc(var(--content-max) + 2 * var(--gutter)); margin-inline: auto;
   padding-left: calc(var(--gutter) + env(safe-area-inset-left, 0px)); padding-right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-5));
 }
-body:not(#d21x) .appHeader { padding-left: calc(12px + env(safe-area-inset-left, 0px)); padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-top: env(safe-area-inset-top, 0px); }
-body:not(#d21x) #tabBar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-body.d21Focus:not(#d21x) #app { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-5)); }
+body:not(#d21x):not(#d21y) .appHeader { padding-left: calc(12px + env(safe-area-inset-left, 0px)); padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+body:not(#d21x):not(#d21y) #tabBar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+body.d21Focus:not(#d21x):not(#d21y) #app { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-5)); }
 
 /* the screen wrapper card is a section, not a card holding cards (159, 161): on list screens its edge is the gutter */
-body:not(#d21x) :is(#progScreen, #reviewScreen, #learnScreen, #startScreen, #doneScreen, #lessonScreen, #mapScreen) > .card {
+body:not(#d21x):not(#d21y) :is(#progScreen, #reviewScreen, #learnScreen, #startScreen, #doneScreen, #lessonScreen, #mapScreen) > .card {
   background: transparent; border: 0; box-shadow: none; padding-left: 0; padding-right: 0; border-radius: 0;
 }
-body:not(#d21x) :is(#progScreen, #reviewScreen, #learnScreen, #startScreen, #doneScreen, #lessonScreen, #mapScreen) > .card::before { display: none; }
+body:not(#d21x):not(#d21y) :is(#progScreen, #reviewScreen, #learnScreen, #startScreen, #doneScreen, #lessonScreen, #mapScreen) > .card::before { display: none; }
 
 /* ======================= 205, 154, 155: desktop rail and 12-column content ======================= */
 @media (min-width: 1024px) {
-  body:not(#d21x) { padding-left: var(--rail-w); }
-  body:not(#d21x) .appHeader {
+  body:not(#d21x):not(#d21y) { padding-left: var(--rail-w); }
+  body:not(#d21x):not(#d21y) .appHeader {
     margin-left: calc(-1 * var(--rail-w));
     padding-left: max(var(--space-4), calc((100vw - var(--content-max)) / 2 - var(--rail-w) / 2 + var(--rail-w) / 2 - 0px));
     padding-right: max(var(--gutter), calc((100vw - var(--rail-w) - var(--content-max)) / 2));
     min-height: var(--header-h); box-sizing: border-box;
   }
   /* the header's contents line up with the content box (rail + centered 1180 px box) */
-  body:not(#d21x) .appHeader { padding-left: calc(var(--rail-w) + max(var(--gutter), (100vw - var(--rail-w) - var(--content-max)) / 2)); }
-  body:not(#d21x) .appHeader > .homeBtn { position: absolute; left: var(--space-5); top: 50%; transform: translateY(-50%); margin: 0; }
-  body:not(#d21x) #tabBar {
+  body:not(#d21x):not(#d21y) .appHeader { padding-left: calc(var(--rail-w) + max(var(--gutter), (100vw - var(--rail-w) - var(--content-max)) / 2)); }
+  body:not(#d21x):not(#d21y) .appHeader > .homeBtn { position: absolute; left: var(--space-5); top: 50%; transform: translateY(-50%); margin: 0; }
+  body:not(#d21x):not(#d21y) #tabBar {
     width: var(--rail-w); background: var(--surface); border-right: 1px solid var(--border); box-shadow: none;
     padding-top: calc(var(--header-h) + var(--space-4)); box-sizing: border-box; align-items: stretch;
   }
-  body:not(#d21x) #tabBar .tbIn { width: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 0 var(--space-3); box-sizing: border-box; position: relative; }
-  body:not(#d21x) #tabBar .tbIn > button {
+  body:not(#d21x):not(#d21y) #tabBar .tbIn { width: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 0 var(--space-3); box-sizing: border-box; position: relative; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button {
     flex-direction: row; justify-content: flex-start; gap: var(--space-3); height: 44px; min-height: 44px; width: 100%; margin: 0 0 var(--space-1);
     padding: 0 var(--space-3) 0 var(--space-4); border-radius: var(--radius-md); font: 600 15px/1.2 var(--font-ui); color: var(--text-secondary);
     background: transparent; position: relative; text-align: left;
   }
-  body:not(#d21x) #tabBar .tbIn > button > svg.ico { width: 20px; height: 20px; flex: none; margin: 0; }
-  body:not(#d21x) #tabBar .tbIn > button:hover { background: var(--row-hover); color: var(--text); }
-  body:not(#d21x) #tabBar .tbIn > button.on { background: var(--spruce-50); color: var(--spruce-800); }
-  [data-theme="dark"] body:not(#d21x) #tabBar .tbIn > button.on { background: var(--row-hover); color: var(--spruce-200); }
-  body:not(#d21x) #tabBar .tbIn > button::before, body:not(#d21x) #tabBar .tbIn > button::after { display: none; }
-  body:not(#d21x) #tabBar .tbIn > button.on::before { content: none; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button > svg.ico { width: 20px; height: 20px; flex: none; margin: 0; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button:hover { background: var(--row-hover); color: var(--text); }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button.on { background: var(--spruce-50); color: var(--spruce-800); }
+  [data-theme="dark"] body:not(#d21x):not(#d21y) #tabBar .tbIn > button.on { background: var(--row-hover); color: var(--spruce-200); }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button::before, body:not(#d21x):not(#d21y) #tabBar .tbIn > button::after { display: none; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button.on::before { content: none; }
   .d21RailLbl { display: block; font: 600 12px/1 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); padding: var(--space-3) var(--space-4) var(--space-2); }
   .d21RailSep { display: block; height: 1px; background: var(--border); margin: var(--space-4) var(--space-4); }
 }
@@ -37885,14 +37897,14 @@ body:not(#d21x) :is(#progScreen, #reviewScreen, #learnScreen, #startScreen, #don
   transition: transform var(--speed-base) cubic-bezier(.2, 0, 0, 1), width var(--speed-base) cubic-bezier(.2, 0, 0, 1), height var(--speed-base) cubic-bezier(.2, 0, 0, 1); }
 @media (min-width: 1024px) { .d21Marker { width: 3px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; } }
 @media (prefers-reduced-motion: reduce) { .d21Marker { transition: none; } }
-body.d21HasMarker:not(#d21x) #tabBar .tbIn > button.on::before, body.d21HasMarker:not(#d21x) #tabBar .tbIn > button.on::after { display: none; }
+body.d21HasMarker:not(#d21x):not(#d21y) #tabBar .tbIn > button.on::before, body.d21HasMarker:not(#d21x):not(#d21y) #tabBar .tbIn > button.on::after { display: none; }
 html.d21Calm .d21Marker { transition: none; }
 
 /* ======================= 203: six readable tabs on phones ======================= */
 @media (max-width: 1023.98px) {
-  body:not(#d21x) #tabBar .tbIn { position: relative; }
-  body:not(#d21x) #tabBar .tbIn > button { flex: 1 1 0; min-width: 0; min-height: 48px; gap: var(--space-1); padding: var(--space-2) 0 var(--space-1); font: 600 12px/1.1 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
-  body:not(#d21x) #tabBar .tbIn > button > svg.ico { width: 24px; height: 24px; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn { position: relative; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button { flex: 1 1 0; min-width: 0; min-height: 48px; gap: var(--space-1); padding: var(--space-2) 0 var(--space-1); font: 600 12px/1.1 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button > svg.ico { width: 24px; height: 24px; }
 }
 
 /* ======================= 201, 202: Course tab, filled when active, with a progress ring ======================= */
@@ -37927,17 +37939,17 @@ html.d21Calm .d21Marker { transition: none; }
 @media (min-width: 1024px) { .d21Badge { position: static; margin-left: auto; } }
 
 /* ======================= 196: one-line context bar ======================= */
-body:not(#d21x) .ctxBar { flex-wrap: nowrap; min-height: 44px; height: 44px; align-items: center; gap: var(--space-2); overflow: hidden; border-bottom: 1px solid var(--border); background: var(--surface); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); box-sizing: content-box; }
-body:not(#d21x) .ctxBar:empty { display: none; }
-body:not(#d21x) .ctxBar .ctxBack { flex: none; min-width: 44px; height: 44px; border: 0; background: transparent; box-shadow: none; padding: 0 var(--space-2) 0 0; }
-body:not(#d21x) .ctxBar .ctxCrumb { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-1); overflow: hidden; white-space: nowrap; }
-body:not(#d21x) .ctxBar .ctxCrumb > * { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body:not(#d21x) .ctxBar .ctxCrumb > *:not(:last-child) { flex-shrink: 4; }
-body:not(#d21x) .ctxBar .ctxCrumb > b:last-child, body:not(#d21x) .ctxBar .ctxCrumb > :last-child { flex: 0 0 auto; max-width: 70%; }
-body:not(#d21x) .ctxBar .ctxCrumb > span[aria-hidden] { flex: none; }
-body:not(#d21x) .ctxBar .ctxCrumb button, body:not(#d21x) .ctxBar .ctxCrumb a { min-height: 44px; padding: 0 var(--space-1); }
-body:not(#d21x) .ctxBar > .l18Pin { flex: none; }
-@media (min-width: 1024px) { body:not(#d21x) .ctxBar { margin-inline: 0; padding-inline: 0; background: transparent; } }
+body:not(#d21x):not(#d21y) .ctxBar { flex-wrap: nowrap; min-height: 44px; height: 44px; align-items: center; gap: var(--space-2); overflow: hidden; border-bottom: 1px solid var(--border); background: var(--surface); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); box-sizing: content-box; }
+body:not(#d21x):not(#d21y) .ctxBar:empty { display: none; }
+body:not(#d21x):not(#d21y) .ctxBar .ctxBack { flex: none; min-width: 44px; height: 44px; border: 0; background: transparent; box-shadow: none; padding: 0 var(--space-2) 0 0; }
+body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-1); overflow: hidden; white-space: nowrap; }
+body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb > * { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb > *:not(:last-child) { flex-shrink: 4; }
+body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb > b:last-child, body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb > :last-child { flex: 0 0 auto; max-width: 70%; }
+body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb > span[aria-hidden] { flex: none; }
+body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb button, body:not(#d21x):not(#d21y) .ctxBar .ctxCrumb a { min-height: 44px; padding: 0 var(--space-1); }
+body:not(#d21x):not(#d21y) .ctxBar > .l18Pin { flex: none; }
+@media (min-width: 1024px) { body:not(#d21x):not(#d21y) .ctxBar { margin-inline: 0; padding-inline: 0; background: transparent; } }
 
 /* 231: You're in the course chip */
 .d21Chip { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); border: 0;
@@ -37947,26 +37959,26 @@ body:not(#d21x) .ctxBar > .l18Pin { flex: none; }
 [data-theme="dark"] .d21Chip { background: var(--row-hover); color: var(--spruce-200); }
 
 /* ======================= 156: reading column ======================= */
-.d21Reading, body:not(#d21x) #rcStage, body:not(#d21x) .lmSyl, body:not(#d21x) #scnScreen .csStory, body:not(#d21x) #quizScreen .explain, body:not(#d21x) #quizScreen #feedback { max-width: 720px; margin-inline: auto; width: 100%; box-sizing: border-box; }
+.d21Reading, body:not(#d21x):not(#d21y) #rcStage, body:not(#d21x):not(#d21y) .lmSyl, body:not(#d21x):not(#d21y) #scnScreen .csStory, body:not(#d21x):not(#d21y) #quizScreen .explain, body:not(#d21x):not(#d21y) #quizScreen #feedback { max-width: 720px; margin-inline: auto; width: 100%; box-sizing: border-box; }
 
 /* ======================= 157: one card padding ======================= */
-body:not(#d21x) :is(.l13Card, .l12Card, .d21Today, .lmPanel, .d21Card, #reviewScreen .l31HomeCard, .l31Chapter) { padding: var(--card-pad); }
-body:not(#d21x) :is(.lmList > li > button, .lmList > li) { padding: var(--row-pad); }
+body:not(#d21x):not(#d21y) :is(.l13Card, .l12Card, .d21Today, .lmPanel, .d21Card, #reviewScreen .l31HomeCard, .l31Chapter) { padding: var(--card-pad); }
+body:not(#d21x):not(#d21y) :is(.lmList > li > button, .lmList > li) { padding: var(--row-pad); }
 
 /* ======================= 158: one radius family ======================= */
-body:not(#d21x) :is(.l13Card, .l12Card, .d21Today, .lmPanel, .lmMod, .d21Card, .l31Chapter, .fhFinder, .homeHero, .lmHead) { border-radius: var(--radius-card); }
-body:not(#d21x) .fh7Sheet { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+body:not(#d21x):not(#d21y) :is(.l13Card, .l12Card, .d21Today, .lmPanel, .lmMod, .d21Card, .l31Chapter, .fhFinder, .homeHero, .lmHead) { border-radius: var(--radius-card); }
+body:not(#d21x):not(#d21y) .fh7Sheet { border-radius: var(--radius-card) var(--radius-card) 0 0; }
 
 /* ======================= 163-167, 159, 197: Home ======================= */
-body.d21Home:not(#d21x) #homeScreen #coHome { display: flex; flex-direction: column; gap: var(--space-4); background: none; border: 0; box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
-body.d21Home:not(#d21x) #homeScreen #coHome::before, body.d21Home:not(#d21x) #homeScreen #coHome::after { display: none; }
+body.d21Home:not(#d21x):not(#d21y) #homeScreen #coHome { display: flex; flex-direction: column; gap: var(--space-4); background: none; border: 0; box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
+body.d21Home:not(#d21x):not(#d21y) #homeScreen #coHome::before, body.d21Home:not(#d21x):not(#d21y) #homeScreen #coHome::after { display: none; }
 .d21L, .d21R { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-body:not(#d21x) #homeScreen.d21Grid { display: flex; flex-direction: column; gap: var(--space-4); }
-body:not(#d21x) #homeScreen.d21Grid > * { margin-top: 0; margin-bottom: 0; }
-body:not(#d21x) .d21Today, body:not(#d21x) #homeScreen .l12Card, body:not(#d21x) #homeScreen .l31Chapter, body:not(#d21x) #homeScreen #fhFinder, body:not(#d21x) .d21Skel {
+body:not(#d21x):not(#d21y) #homeScreen.d21Grid { display: flex; flex-direction: column; gap: var(--space-4); }
+body:not(#d21x):not(#d21y) #homeScreen.d21Grid > * { margin-top: 0; margin-bottom: 0; }
+body:not(#d21x):not(#d21y) .d21Today, body:not(#d21x):not(#d21y) #homeScreen .l12Card, body:not(#d21x):not(#d21y) #homeScreen .l31Chapter, body:not(#d21x):not(#d21y) #homeScreen #fhFinder, body:not(#d21x):not(#d21y) .d21Skel {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-1); margin: 0; box-sizing: border-box;
 }
-body:not(#d21x) #homeScreen .l12Card, body:not(#d21x) .d21Today { padding: var(--card-pad); }
+body:not(#d21x):not(#d21y) #homeScreen .l12Card, body:not(#d21x):not(#d21y) .d21Today { padding: var(--card-pad); }
 .d21Today > .engShiftHead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; }
 .d21Today > .engShiftHead h3 { margin: 0; font: 700 var(--text-heading)/1.2 var(--font-display); }
 .d21Today > .engShiftHead .engKicker { order: 2; margin-left: auto; font: 600 12px/1 var(--font-ui); color: var(--text-muted); text-transform: none; letter-spacing: 0; }
@@ -37982,61 +37994,64 @@ body:not(#d21x) #homeScreen .l12Card, body:not(#d21x) .d21Today { padding: var(-
 .d21TextBtn[aria-expanded="true"] svg { transform: rotate(180deg); }
 
 /* course card is the spruce hero with Continue (163); the hero greeting sits on top of it as one block */
-body:not(#d21x) #homeScreen .l13Card {
+body:not(#d21x):not(#d21y) #homeScreen .l13Card {
   background: var(--brand-header); color: var(--on-brand); border: 0; border-bottom: 2px solid var(--gold-500); box-shadow: var(--shadow-2); margin: 0; container-type: inline-size; container-name: course;
 }
-body:not(#d21x) #homeScreen .l13Card :is(h3, b, .l13Lbl, .l13Sub, .l13Sub span) { color: var(--on-brand); }
-body:not(#d21x) #homeScreen .l13Card :is(.l13Pct, .l13Sub) { color: var(--on-brand-muted); }
-body:not(#d21x) #homeScreen .l13Card .l13Lbl { color: var(--on-brand-code); font: 600 12px/1.2 var(--font-ui); letter-spacing: .04em; }
-body:not(#d21x) #homeScreen .l13Card h3 { font: 700 var(--text-heading)/1.2 var(--font-display); margin: var(--space-2) 0 var(--space-1); }
-body:not(#d21x) #homeScreen .l13Card .l13Acts button:not(.secondary) { background: var(--gold-500); color: var(--spruce-800); border-color: var(--gold-500); }
-body:not(#d21x) #homeScreen .l13Card .l13Acts button:not(.secondary):hover { background: var(--gold-hover); }
-body:not(#d21x) #homeScreen .l13Card .l13Acts button.secondary { background: transparent; color: var(--on-brand); border-color: var(--on-brand-muted); }
-body:not(#d21x) #homeScreen .l13Card .l13Dots i { background: var(--spruce-600); border-color: var(--spruce-400); }
-body:not(#d21x) #homeScreen .l13Card .l13Dots i.done { background: var(--success-600); }
-body:not(#d21x) #homeScreen .l13Card .l13Dots i.cur { background: var(--gold-500); }
-body:not(#d21x) #homeScreen .l13Card::before { display: none; }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card :is(h3, b, .l13Lbl, .l13Sub, .l13Sub span) { color: var(--on-brand); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card :is(.l13Pct, .l13Sub) { color: var(--on-brand-muted); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Lbl { color: var(--on-brand-code); font: 600 12px/1.2 var(--font-ui); letter-spacing: .04em; }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card h3 { font: 700 var(--text-heading)/1.2 var(--font-display); margin: var(--space-2) 0 var(--space-1); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Acts button:not(.secondary) { background: var(--gold-500); color: var(--spruce-800); border-color: var(--gold-500); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Acts button:not(.secondary):hover { background: var(--gold-hover); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Acts button.secondary { background: transparent !important; color: var(--on-brand) !important; border-color: var(--on-brand-muted) !important; }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Dots i { background: var(--spruce-600); border-color: var(--spruce-400); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Dots i.done { background: var(--success-600); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Dots i.cur { background: var(--gold-500); }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card::before { display: none; }
 
 /* 247: one progress bar component (Home card and course banner) */
 .d21Prog { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--spruce-600); overflow: hidden; }
 .d21Prog > i { display: block; height: 100%; background: var(--gold-500); border-radius: inherit; transition: width var(--speed-earn) var(--ease-out); }
-body:not(#d21x) :is(.l13Card .l13Prog, .lmHead .lmBar) { height: 6px; background: var(--spruce-600); border-radius: var(--radius-pill); }
-body:not(#d21x) :is(.l13Card .l13Prog, .lmHead .lmBar) > i { background: var(--gold-500); }
+body:not(#d21x):not(#d21y) :is(.l13Card .l13Prog, .lmHead .lmBar) { height: 6px; background: var(--spruce-600); border-radius: var(--radius-pill); }
+body:not(#d21x):not(#d21y) :is(.l13Card .l13Prog, .lmHead .lmBar) > i { background: var(--gold-500); }
 
 /* phone Home: compact hero joined to the course card (164, 200) */
 @media (max-width: 1023.98px) {
-  body.d21Home:not(#d21x) #homeScreen .homeHero { padding: var(--space-3) var(--card-pad); min-height: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; margin: 0; box-shadow: none; }
-  body.d21Home:not(#d21x) #homeScreen .homeHero :is(.heroStats, .hsChips, .heroChips, .heroBar, .homeHeroBar, .hhStats, .heroProg, h2, .heroTitle, .heroSub, .d20HeroArt, .heroArt) { display: none !important; }
-  body.d21Home:not(#d21x) #homeScreen .homeHero + .d21L > .l13Card, body.d21Home:not(#d21x) #homeScreen.d21Joined .l13Card { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: calc(-1 * var(--space-4)); box-shadow: var(--shadow-2); }
-  body.d21Home:not(#d21x) #homeScreen .l13Card .l13Sub > span:not(.l13Dots) { display: block; }
-  body.d21Home:not(#d21x) #homeScreen .l12Card .l12Pace { display: none; }
-  body.d21Home:not(#d21x) #homeScreen .l12Card .l12Key { margin: var(--space-2) 0; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .homeHero { padding: var(--space-3) var(--card-pad); min-height: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; margin: 0; box-shadow: none; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .homeHero :is(.heroStats, .hsChips, .heroChips, .heroBar, .homeHeroBar, .hhStats, .heroProg, h2, .heroTitle, .heroSub, .d20HeroArt, .heroArt, .hhReady, .heroReady, [class*=Ready], [class*=ready], [class*=Stat], [class*=Chip]) { display: none !important; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .homeHero ~ #coHome .d21L > .l13Card:first-child { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: calc(-1 * var(--space-4)); box-shadow: var(--shadow-2); }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Sub > span:not(.l13Dots) { display: block; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Card .l12Pace { display: none; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Card .l12Key { margin: var(--space-2) 0; }
 }
 /* 166, 167, 154: two-column Home on desktop on the 12-column grid */
 @media (min-width: 1024px) {
-  body:not(#d21x) #homeScreen.d21Grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); row-gap: var(--space-5); align-items: start; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto; }
-  body:not(#d21x) #homeScreen.d21Grid > * { grid-column: 1 / -1; }
-  body:not(#d21x) #homeScreen.d21Grid > .homeHero { grid-row: 1; }
-  body.d21Home:not(#d21x) #homeScreen.d21Grid > #coHome { display: grid; grid-column: 1 / -1; grid-row: 2 / span 4; grid-template-columns: subgrid; grid-template-rows: subgrid; gap: inherit; align-items: start; pointer-events: none; }
-  body.d21Home:not(#d21x) #homeScreen.d21Grid > #coHome > * { pointer-events: auto; }
-  body:not(#d21x) #homeScreen.d21Grid .d21L { grid-column: 1 / span 7; grid-row: 1 / span 4; }
-  body:not(#d21x) #homeScreen.d21Grid #coHome > .l12Card, body:not(#d21x) #homeScreen.d21Grid > .l31Chapter, body:not(#d21x) #homeScreen.d21Grid > .d21R { grid-column: 8 / span 5; }
-  body:not(#d21x) #homeScreen.d21Grid #coHome > .l12Card { grid-row: 1; }
-  body:not(#d21x) #homeScreen.d21Grid > .l31Chapter { grid-row: 3; }
-  body:not(#d21x) #homeScreen.d21Grid > .d21R { grid-row: 4 / span 2; }
-  body:not(#d21x) #homeScreen.d21Grid.d21Swap > .d21R { grid-column: 1 / span 7; grid-row: 6; }
-  body:not(#d21x) #homeScreen.d21Grid > .homeFoot { grid-row: 7; }
-  body:not(#d21x) #homeScreen.d21Grid > .legalWrap { grid-row: 8; }
-  body:not(#d21x) #homeScreen.d21Grid > .legalWrap { justify-self: center; }
-  body:not(#d21x) #homeScreen .l31Chapter .l31Segs { flex-wrap: wrap; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); row-gap: var(--space-5); align-items: start; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid > * { grid-column: 1 / -1; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .homeHero { grid-row: 1; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen.d21Grid > #coHome { display: grid; grid-column: 1 / -1; grid-row: 2 / span 4; grid-template-columns: subgrid; grid-template-rows: subgrid; gap: inherit; align-items: start; pointer-events: none; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen.d21Grid > #coHome > * { pointer-events: auto; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid .d21L { grid-column: 1 / span 7; grid-row: 1 / span 4; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid #coHome > .l12Card, body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .l31Chapter, body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .d21R { grid-column: 8 / span 5; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid #coHome > .l12Card { grid-row: 1; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .l31Chapter { grid-row: 3; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .d21R { grid-row: 4 / span 2; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid.d21Swap > .d21R { grid-column: 1 / span 7; grid-row: 6; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid.d21SwapP > .d21R { grid-row: 3 / span 3; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid.d21SwapP #coHome > .d21L { grid-row: 1 / span 2; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid.d21SwapP > .l31Chapter { grid-column: 1 / span 7; grid-row: 4 / span 2; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .homeFoot { grid-row: 7; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .legalWrap { grid-row: 8; }
+  body:not(#d21x):not(#d21y) #homeScreen.d21Grid > .legalWrap { justify-self: center; }
+  body:not(#d21x):not(#d21y) #homeScreen .l31Chapter .l31Segs { flex-wrap: wrap; }
 }
 .d21R { gap: var(--space-5); }
 @media (max-width: 1023.98px) { .d21R { gap: var(--space-4); } }
 
 /* 165: shortcuts fold to four tiles */
-body:not(#d21x) #fhFinder.d21Fold :is(.fhGoals > :nth-child(n+5), .fhGoals ~ *:not(.d21ShowAll):not(.fhRowHead)) { display: none; }
-body:not(#d21x) #fhFinder .d21ShowAll { margin-top: var(--space-3); }
-body:not(#d21x) #fhFinder .d21Grow { overflow: hidden; transition: height var(--speed-base) var(--ease-out); }
+body:not(#d21x):not(#d21y) #fhFinder.d21Fold :is(.fhGoals > :nth-child(n+5), .fhGoals ~ *:not(.d21ShowAll):not(.fhRowHead)) { display: none; }
+body:not(#d21x):not(#d21y) #fhFinder .d21ShowAll { margin-top: var(--space-3); }
+body:not(#d21x):not(#d21y) #fhFinder .d21Grow { overflow: hidden; transition: height var(--speed-base) var(--ease-out); }
 
 /* 197: skeletons with fixed heights */
 .d21Skel { position: relative; overflow: hidden; background: var(--skeleton) !important; border-color: transparent !important; box-shadow: none !important; }
@@ -38044,8 +38059,8 @@ body:not(#d21x) #fhFinder .d21Grow { overflow: hidden; transition: height var(--
 .d21Skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 60%, transparent), transparent); animation: d21Shim 1200ms linear infinite; }
 @keyframes d21Shim { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .d21Skel::after { animation: none; display: none; } }
-body:not(#d21x) #homeScreen .l13Card { min-height: 168px; box-sizing: border-box; }
-body:not(#d21x) #homeScreen .l12Card { min-height: 120px; }
+body:not(#d21x):not(#d21y) #homeScreen .l13Card { min-height: 168px; box-sizing: border-box; }
+body:not(#d21x):not(#d21y) #homeScreen .l12Card { min-height: 120px; }
 
 /* 198: empty states keep the size of a filled card */
 .d21EmptyCard { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--space-2); min-height: var(--d21-fill, 120px); box-sizing: border-box; }
@@ -38059,43 +38074,43 @@ body:not(#d21x) #homeScreen .l12Card { min-height: 120px; }
 .d21Rows > li > button:hover, .d21Rows > .d21RowItem:hover { background: var(--row-hover) !important; }
 .d21Rows > li > button:active, .d21Rows > .d21RowItem:active { background: var(--row-press) !important; }
 .d21RowsBox { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; padding: 0 !important; }
-body:not(#d21x) #reviewScreen .d21RowsBox > .d21RowItem { padding: var(--row-pad); }
+body:not(#d21x):not(#d21y) #reviewScreen .d21RowsBox > .d21RowItem { padding: var(--row-pad); }
 
 /* ======================= 168, 169, 194: course menu ======================= */
 @media (min-width: 768px) {
-  body:not(#d21x) #courseScreen .lmBody { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
-  body:not(#d21x) #courseScreen .lmNav {
+  body:not(#d21x):not(#d21y) #courseScreen .lmBody { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav {
     position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; width: 200px; display: flex; flex-direction: column; gap: var(--space-1);
     border: 0; padding: 0; margin: 0; background: transparent; flex-wrap: nowrap; overscroll-behavior: contain;
   }
-  body:not(#d21x) #courseScreen .lmNav > button {
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav > button {
     display: flex; align-items: center; gap: var(--space-2); width: 100%; height: 44px; min-height: 44px; padding: 0 var(--space-3) 0 var(--space-4); border: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0;
     background: transparent; font: 600 15px/1.2 var(--font-ui); color: var(--ink-700); text-align: left; position: relative; box-shadow: none; margin: 0;
   }
-  [data-theme="dark"] body:not(#d21x) #courseScreen .lmNav > button { color: var(--text-secondary); }
-  body:not(#d21x) #courseScreen .lmNav > button:hover { background: var(--row-hover); }
-  body:not(#d21x) #courseScreen .lmNav > button.on { background: var(--spruce-50); color: var(--spruce-800); box-shadow: inset 3px 0 0 var(--gold-500); }
-  [data-theme="dark"] body:not(#d21x) #courseScreen .lmNav > button.on { background: var(--row-hover); color: var(--spruce-300); }
-  body:not(#d21x) #courseScreen .lmNav > button.on::after, body:not(#d21x) #courseScreen .lmNav > button.on::before { display: none; }
-  body:not(#d21x) #courseScreen .lmNav svg { width: 18px; height: 18px; flex: none; }
-  body:not(#d21x) #courseScreen .lmNavSep { display: block; height: 1px; background: var(--border); margin: var(--space-2) var(--space-4); }
+  [data-theme="dark"] body:not(#d21x):not(#d21y) #courseScreen .lmNav > button { color: var(--text-secondary); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav > button:hover { background: var(--row-hover); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav > button.on { background: var(--spruce-50); color: var(--spruce-800); box-shadow: inset 3px 0 0 var(--gold-500); }
+  [data-theme="dark"] body:not(#d21x):not(#d21y) #courseScreen .lmNav > button.on { background: var(--row-hover); color: var(--spruce-300); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav > button.on::after, body:not(#d21x):not(#d21y) #courseScreen .lmNav > button.on::before { display: none; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav svg { width: 18px; height: 18px; flex: none; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNavSep { display: block; height: 1px; background: var(--border); margin: var(--space-2) var(--space-4); }
 }
 @media (max-width: 767.98px) {
-  body:not(#d21x) #courseScreen .lmNav { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
-  body:not(#d21x) #courseScreen .lmNav > button { flex: none; min-height: 44px; }
-  body:not(#d21x) #courseScreen .lmNav svg { display: none; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav > button { flex: none; min-height: 44px; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmNav svg { display: none; }
 }
 
 /* ======================= 206, 207, 208, 209: course banner ======================= */
-body:not(#d21x) #courseScreen .lmHead { background: var(--spruce-800); color: var(--paper-50); border-bottom: 2px solid var(--gold-500); padding: var(--card-pad); position: relative; overflow: hidden; box-sizing: border-box; }
-[data-theme="dark"] body:not(#d21x) #courseScreen .lmHead { background: var(--brand-header); color: var(--on-brand); }
-body:not(#d21x) #courseScreen .lmHead .lmCode { color: var(--spruce-200); font: 600 12px/1.2 var(--font-ui); letter-spacing: .04em; position: relative; }
-body:not(#d21x) #courseScreen .lmHead .lmTitle { font-family: var(--font-display); font-weight: 700; color: var(--paper-50); position: relative; }
-[data-theme="dark"] body:not(#d21x) #courseScreen .lmHead .lmTitle { color: var(--on-brand); }
-body:not(#d21x) #courseScreen .lmHead .lmHeadRow, body:not(#d21x) #courseScreen .lmHead .lmProg { position: relative; }
-body:not(#d21x) #courseScreen .lmHead .lmProg span { color: var(--spruce-100); }
-body:not(#d21x) #courseScreen .lmHead .lmCont { background: var(--gold-500); color: var(--spruce-800); border: 0; min-height: 44px; border-radius: var(--radius-md); font-weight: 700; }
-body:not(#d21x) #courseScreen .lmHead .lmCont:hover { background: var(--gold-hover); }
+body:not(#d21x):not(#d21y) #courseScreen .lmHead { background: var(--spruce-800); color: var(--paper-50); border-bottom: 2px solid var(--gold-500); padding: var(--card-pad); position: relative; overflow: hidden; box-sizing: border-box; }
+[data-theme="dark"] body:not(#d21x):not(#d21y) #courseScreen .lmHead { background: var(--brand-header); color: var(--on-brand); }
+body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmCode { color: var(--spruce-200); font: 600 12px/1.2 var(--font-ui); letter-spacing: .04em; position: relative; }
+body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmTitle { font-family: var(--font-display); font-weight: 700; color: var(--paper-50); position: relative; }
+[data-theme="dark"] body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmTitle { color: var(--on-brand); }
+body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmHeadRow, body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmProg { position: relative; }
+body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmProg span { color: var(--spruce-100); }
+body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmCont { background: var(--gold-500); color: var(--spruce-800); border: 0; min-height: 44px; border-radius: var(--radius-md); font-weight: 700; }
+body:not(#d21x):not(#d21y) #courseScreen .lmHead .lmCont:hover { background: var(--gold-hover); }
 .d21Where { display: block; margin: var(--space-1) 0 var(--space-3); font: 600 14px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--spruce-100); position: relative; }
 .d21ContName { display: none; }
 @media (max-width: 359.98px) {
@@ -38104,49 +38119,49 @@ body:not(#d21x) #courseScreen .lmHead .lmCont:hover { background: var(--gold-hov
 }
 /* 207: the cover becomes a 96 px strip above the banner text on desktop */
 @media (min-width: 1024px) {
-  body:not(#d21x) #courseScreen .lmHead { padding-top: calc(96px + var(--space-4)); }
-  body:not(#d21x) #courseScreen .lmHead .d20Cover { position: absolute; left: 0; right: 0; top: 0; height: 96px; inset-inline: 0; width: auto; opacity: 1; border-bottom: 1px solid var(--spruce-600); }
-  body:not(#d21x) #courseScreen .lmHead .d20Cover svg { width: 100%; height: 96px; display: block; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmHead { padding-top: calc(96px + var(--space-4)); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmHead .d20Cover { position: absolute; left: 0; right: 0; top: 0; height: 96px; inset-inline: 0; width: auto; opacity: 1; border-bottom: 1px solid var(--spruce-600); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmHead .d20Cover svg { width: 100%; height: 96px; display: block; }
 }
 
 /* ======================= 170-172, 210-215: modules ======================= */
-body:not(#d21x) #courseScreen .lmMod { border: 1px solid var(--border); background: var(--surface); margin: 0 0 var(--space-3); overflow: hidden; box-shadow: none; padding: 0; container-type: inline-size; }
-body:not(#d21x) #courseScreen .lmMod > summary {
+body:not(#d21x):not(#d21y) #courseScreen .lmMod { border: 1px solid var(--border); background: var(--surface); margin: 0 0 var(--space-3); overflow: hidden; box-shadow: none; padding: 0; container-type: inline-size; }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary {
   min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--surface-sunk); cursor: pointer; list-style: none; position: relative; flex-wrap: nowrap;
 }
-body:not(#d21x) #courseScreen .lmMod > summary::-webkit-details-marker { display: none; }
-body:not(#d21x) #courseScreen .lmMod > summary .lmChev { order: 9; margin-left: auto; color: var(--silver-500); transition: transform var(--speed-base) var(--ease-out); flex: none; display: inline-flex; }
-body:not(#d21x) #courseScreen .lmMod > summary .lmChev svg { width: 20px; height: 20px; transform: rotate(90deg); }
-body:not(#d21x) #courseScreen .lmMod[open] > summary .lmChev { transform: rotate(180deg); }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary::-webkit-details-marker { display: none; }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary .lmChev { order: 9; margin-left: auto; color: var(--silver-500); transition: transform var(--speed-base) var(--ease-out); flex: none; display: inline-flex; }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary .lmChev svg { width: 20px; height: 20px; transform: rotate(90deg); }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod[open] > summary .lmChev { transform: rotate(180deg); }
 .d21Tile { flex: none; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--lc, var(--spruce-600)); display: inline-grid; place-items: center; color: var(--paper-50); font: 700 11px/1 var(--font-ui); }
-body:not(#d21x) #courseScreen .lmMod > summary .lmMT { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-body:not(#d21x) #courseScreen .lmMod > summary .lmMT b { font: 600 16px/1.35 var(--font-ui); white-space: normal; overflow: visible; text-overflow: clip; -webkit-line-clamp: unset; display: block; }
-body:not(#d21x) #courseScreen .lmMod > summary .lmMT em { display: none; }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary .lmMT { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary .lmMT b { font: 600 16px/1.35 var(--font-ui); white-space: normal; overflow: visible; text-overflow: clip; -webkit-line-clamp: unset; display: block; }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary .lmMT em { display: none; }
 .d21Count { flex: none; font: 600 13px/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-muted); }
-body:not(#d21x) #courseScreen .lmMod > summary .lmDue { flex: none; }
+body:not(#d21x):not(#d21y) #courseScreen .lmMod > summary .lmDue { flex: none; }
 .d21Strip { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--border); }
 .d21Strip > i { display: block; height: 100%; background: var(--success-600); width: 0; transition: width 300ms var(--ease-out); }
 [data-theme="dark"] .d21Strip > i { background: var(--success); }
-body:not(#d21x) #courseScreen .lmItems { list-style: none; margin: 0; padding: 0; }
-body:not(#d21x) #courseScreen .lmItems > .lmItem { margin: 0; border: 0; border-radius: 0; background: transparent; position: relative; }
-body:not(#d21x) #courseScreen .lmItems > .lmItem:not(:last-child)::after { content: ""; position: absolute; left: var(--space-4); right: 0; bottom: 0; height: 1px; background: var(--border); }
-body:not(#d21x) #courseScreen .lmItems > .lmItem > button {
+body:not(#d21x):not(#d21y) #courseScreen .lmItems { list-style: none; margin: 0; padding: 0; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem { margin: 0; border: 0; border-radius: 0; background: transparent; position: relative; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem:not(:last-child)::after { content: ""; position: absolute; left: var(--space-4); right: 0; bottom: 0; height: 1px; background: var(--border); }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem > button {
   display: grid; grid-template-columns: 24px minmax(0, 1fr) 96px 88px 24px; column-gap: var(--space-3); align-items: center; width: 100%; min-height: 56px; box-sizing: border-box;
   padding: var(--space-3) var(--space-4); border: 0; border-radius: 0; background: transparent; text-align: left; box-shadow: none; color: var(--text);
 }
-body:not(#d21x) #courseScreen .lmItems > .lmItem > button:hover { background: var(--row-hover); }
-body:not(#d21x) #courseScreen .lmItems > .lmItem > button:active { background: var(--row-press); }
-body:not(#d21x) #courseScreen .lmItem .lmType { grid-column: 1; width: 24px; height: 24px; display: inline-grid; place-items: center; background: none; border: 0; color: var(--ink-700); }
-[data-theme="dark"] body:not(#d21x) #courseScreen .lmItem .lmType { color: var(--text-muted); }
-body:not(#d21x) #courseScreen .lmItem .lmType svg { width: 20px; height: 20px; stroke-width: 2; }
-body:not(#d21x) #courseScreen .lmItem .lmIT { grid-column: 2; min-width: 0; }
-body:not(#d21x) #courseScreen .lmItem .lmIT b { font: 500 16px/1.35 var(--font-ui); white-space: normal; }
-body:not(#d21x) #courseScreen .lmItem .lmIT em { font-style: normal; font-size: 13px; color: var(--text-muted); }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem > button:hover { background: var(--row-hover); }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem > button:active { background: var(--row-press); }
+body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmType { grid-column: 1; width: 24px; height: 24px; display: inline-grid; place-items: center; background: none; border: 0; color: var(--ink-700); }
+[data-theme="dark"] body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmType { color: var(--text-muted); }
+body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmType svg { width: 20px; height: 20px; stroke-width: 2; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmIT { grid-column: 2; min-width: 0; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmIT b { font: 500 16px/1.35 var(--font-ui); white-space: normal; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmIT em { font-style: normal; font-size: 13px; color: var(--text-muted); }
 .d21Meta { grid-column: 3; font: 400 13px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--progress-500); text-align: right; }
 [data-theme="dark"] .d21Meta { color: var(--progress); }
 .d21DueCol { grid-column: 4; justify-self: end; }
-body:not(#d21x) #courseScreen .lmItem > button > .lmDue { grid-column: 4; justify-self: end; }
-body:not(#d21x) #courseScreen .lmItem .lmSt { grid-column: 5; width: 24px; height: 24px; display: inline-grid; place-items: center; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItem > button > .lmDue { grid-column: 4; justify-self: end; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmSt { grid-column: 5; width: 24px; height: 24px; display: inline-grid; place-items: center; }
 .d21St { width: 20px; height: 20px; display: block; }
 .d21St .ring { fill: none; stroke: var(--silver-500); stroke-width: 1.5; }
 .d21St .dot { fill: var(--success-600); }
@@ -38154,37 +38169,37 @@ body:not(#d21x) #courseScreen .lmItem .lmSt { grid-column: 5; width: 24px; heigh
 .d21St .tick { fill: none; stroke: var(--paper-0); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .d21St .lock { fill: none; stroke: var(--silver-500); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* 214: one current item */
-body:not(#d21x) #courseScreen .lmItems > .lmItem.cur > button { background: var(--gold-100); box-shadow: inset 4px 0 0 var(--gold-500); }
-body:not(#d21x) #courseScreen .lmItems > .lmItem.cur > button:hover { background: var(--gold-100); box-shadow: inset 4px 0 0 var(--gold-700); }
-[data-theme="dark"] body:not(#d21x) #courseScreen .lmItems > .lmItem.cur > button:hover { box-shadow: inset 4px 0 0 var(--gold-500); }
-body:not(#d21x) #courseScreen .lmItems > .lmItem.cur .lmIT b { font-weight: 600; }
-body:not(#d21x) #courseScreen .lmItems > .lmItem.cur::before { display: none; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem.cur > button { background: var(--gold-100); box-shadow: inset 4px 0 0 var(--gold-500); }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem.cur > button:hover { background: var(--gold-100); box-shadow: inset 4px 0 0 var(--gold-700); }
+[data-theme="dark"] body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem.cur > button:hover { box-shadow: inset 4px 0 0 var(--gold-500); }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem.cur .lmIT b { font-weight: 600; }
+body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem.cur::before { display: none; }
 /* 171: under 600 px the meta moves under the title */
 @container (max-width: 560px) {
-  body:not(#d21x) #courseScreen .lmItems > .lmItem > button { grid-template-columns: 24px minmax(0, 1fr) auto 24px; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmItems > .lmItem > button { grid-template-columns: 24px minmax(0, 1fr) auto 24px; }
   .d21Meta { grid-column: 2; grid-row: 2; text-align: left; }
-  body:not(#d21x) #courseScreen .lmItem > button > :is(.lmDue, .d21DueCol) { grid-column: 3; grid-row: 1 / span 2; }
-  body:not(#d21x) #courseScreen .lmItem .lmSt { grid-column: 4; grid-row: 1 / span 2; }
-  body:not(#d21x) #courseScreen .lmItem .lmType { grid-row: 1 / span 2; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmItem > button > :is(.lmDue, .d21DueCol) { grid-column: 3; grid-row: 1 / span 2; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmSt { grid-column: 4; grid-row: 1 / span 2; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmItem .lmType { grid-row: 1 / span 2; }
 }
 /* 236: unit headers as course sections */
-body:not(#d21x) #courseScreen .lmUnit { margin: var(--space-5) 0 0; border: 0; padding: 0; background: none; }
-body:not(#d21x) #courseScreen .lmUnit > h3 {
+body:not(#d21x):not(#d21y) #courseScreen .lmUnit { margin: var(--space-5) 0 0; border: 0; padding: 0; background: none; }
+body:not(#d21x):not(#d21y) #courseScreen .lmUnit > h3 {
   display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; grid-template-areas: "e n l" "e t l" "p p p"; column-gap: var(--space-3); row-gap: 2px; align-items: center;
   min-height: 72px; box-sizing: border-box; margin: 0 0 var(--space-3); padding: var(--space-3) 0 var(--space-2); border-top: 6px solid var(--u, var(--unit-1)); border-bottom: 0; background: none;
 }
-body:not(#d21x) #courseScreen .lmUnit > h3 > .d20Emb { grid-area: e; width: 32px; height: 32px; color: var(--u, var(--spruce-600)); }
+body:not(#d21x):not(#d21y) #courseScreen .lmUnit > h3 > .d20Emb { grid-area: e; width: 32px; height: 32px; color: var(--u, var(--spruce-600)); }
 .d21UNum { grid-area: n; font: 600 13px/1.2 var(--font-ui); color: var(--progress-500); }
 [data-theme="dark"] .d21UNum { color: var(--progress); }
 .d21UName { grid-area: t; font: 700 22px/1.15 var(--font-display); color: var(--text); }
-body:not(#d21x) #courseScreen .lmUnit > h3 > :is(a, button):not(.d21x) { grid-area: l; font-size: 13px; }
+body:not(#d21x):not(#d21y) #courseScreen .lmUnit > h3 > :is(a, button):not(.d21x) { grid-area: l; font-size: 13px; }
 .d21UProg { grid-area: p; display: flex; align-items: center; gap: var(--space-2); font: 400 13px/1.2 var(--font-ui); color: var(--text-muted); margin-top: var(--space-1); }
 .d21UProg .d21Prog { flex: 1; height: 4px; max-width: 200px; background: var(--border); }
 /* 237: unit reviews are gates */
-body:not(#d21x) #courseScreen .lmUR { margin: var(--space-4) 0 0; border-top: 2px dashed var(--spruce-300); border-bottom: 2px dashed var(--spruce-300); border-radius: 0; background: transparent; }
-body:not(#d21x) #courseScreen .lmUR > .lmItem > button { min-height: 64px; }
-body:not(#d21x) #courseScreen .lmUR .lmType { color: var(--silver-500); }
-body:not(#d21x) #courseScreen .lmUR .lmItem.done .lmType { color: var(--gold-500); }
+body:not(#d21x):not(#d21y) #courseScreen .lmUR { margin: var(--space-4) 0 0; border-top: 2px dashed var(--spruce-300); border-bottom: 2px dashed var(--spruce-300); border-radius: 0; background: transparent; }
+body:not(#d21x):not(#d21y) #courseScreen .lmUR > .lmItem > button { min-height: 64px; }
+body:not(#d21x):not(#d21y) #courseScreen .lmUR .lmType { color: var(--silver-500); }
+body:not(#d21x):not(#d21y) #courseScreen .lmUR .lmItem.done .lmType { color: var(--gold-500); }
 .d21Pill { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font: 600 12px/1 var(--font-ui); white-space: nowrap; background: var(--surface-sunk); color: var(--text-secondary); }
 .d21Pill.ok { background: var(--success-tint); color: var(--success-ink); }
 .d21Pill.no { background: var(--danger-tint); color: var(--danger-ink); }
@@ -38207,24 +38222,24 @@ mark.d21Hit { background: var(--gold-100); color: inherit; border-radius: 2px; }
 .d21FilterNone { color: var(--text-muted); }
 
 /* ======================= 217, 218: module item bar ======================= */
-body:not(#d21x) .lmItemBar {
+body:not(#d21x):not(#d21y) .lmItemBar {
   position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; min-height: 48px; height: auto; box-sizing: border-box;
   padding: 0 var(--space-1); background: var(--surface); border: 0; border-bottom: 1px solid var(--border); border-radius: 0; margin: 0 0 var(--space-3); box-shadow: none;
 }
-body:not(#d21x) .lmItemBar .lmIB { width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; background: transparent; display: inline-grid; place-items: center; color: var(--spruce-800); border-radius: var(--radius-md); box-shadow: none; }
-[data-theme="dark"] body:not(#d21x) .lmItemBar .lmIB { color: var(--spruce-200); }
-body:not(#d21x) .lmItemBar .lmIB > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-body:not(#d21x) .lmItemBar .lmIB:disabled { color: var(--silver-200); }
-body:not(#d21x) .lmItemBar .lmIB:hover:not(:disabled) { background: var(--row-hover); }
-body:not(#d21x) .lmItemBar .lmIBMid { min-width: 0; border: 0; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--space-1) 0; min-height: 44px; }
-body:not(#d21x) .lmItemBar .lmIBMid .lmCode { font: 600 12px/1.2 var(--font-ui); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-body:not(#d21x) .lmItemBar .lmIBMid b { font: 600 15px/1.2 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--text); }
+body:not(#d21x):not(#d21y) .lmItemBar .lmIB { width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; background: transparent; display: inline-grid; place-items: center; color: var(--spruce-800); border-radius: var(--radius-md); box-shadow: none; }
+[data-theme="dark"] body:not(#d21x):not(#d21y) .lmItemBar .lmIB { color: var(--spruce-200); }
+body:not(#d21x):not(#d21y) .lmItemBar .lmIB > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body:not(#d21x):not(#d21y) .lmItemBar .lmIB:disabled { color: var(--silver-200); }
+body:not(#d21x):not(#d21y) .lmItemBar .lmIB:hover:not(:disabled) { background: var(--row-hover); }
+body:not(#d21x):not(#d21y) .lmItemBar .lmIBMid { min-width: 0; border: 0; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--space-1) 0; min-height: 44px; }
+body:not(#d21x):not(#d21y) .lmItemBar .lmIBMid .lmCode { font: 600 12px/1.2 var(--font-ui); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+body:not(#d21x):not(#d21y) .lmItemBar .lmIBMid b { font: 600 15px/1.2 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--text); }
 .d21Dots { display: flex; gap: 6px; justify-content: center; align-items: center; height: 10px; }
 .d21Dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border); flex: none; }
 .d21Dots i.done { background: var(--success-600); }
 .d21Dots i.cur { background: var(--gold-500); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold-500); }
-body.d21Course:not(#d21x) .ctxBar { position: sticky; top: 0; z-index: 31; }
-body.d21Course:not(#d21x) .lmItemBar { top: 44px; }
+body.d21Course:not(#d21x):not(#d21y) .ctxBar { position: sticky; top: 0; z-index: 31; }
+body.d21Course:not(#d21x):not(#d21y) .lmItemBar { top: 44px; }
 
 /* 216: Next item at the end of a step */
 .d21NextItem { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; height: 52px; margin: var(--space-5) 0 0; border: 0; border-radius: var(--radius-md); background: var(--spruce-800); color: var(--paper-50); font: 600 16px/1 var(--font-ui); cursor: pointer; }
@@ -38286,11 +38301,11 @@ body.d21Course:not(#d21x) .lmItemBar { top: 44px; }
 .d21CalKey i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--space-1); }
 
 /* ======================= 222-224, 183, 184: gradebook ======================= */
-body:not(#d21x) #courseScreen .lmTable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-body:not(#d21x) #courseScreen .lmTable.d21GB { table-layout: fixed; }
-body:not(#d21x) #courseScreen .lmTable.d21GB th { font: 600 13px/1.2 var(--font-ui); color: var(--ink-700); text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); }
-[data-theme="dark"] body:not(#d21x) #courseScreen .lmTable.d21GB th { color: var(--text-secondary); }
-body:not(#d21x) #courseScreen .lmTable.d21GB td { padding: var(--space-3); border-bottom: 1px solid var(--border); vertical-align: middle; }
+body:not(#d21x):not(#d21y) #courseScreen .lmTable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB { table-layout: fixed; }
+body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB th { font: 600 13px/1.2 var(--font-ui); color: var(--ink-700); text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); }
+[data-theme="dark"] body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB th { color: var(--text-secondary); }
+body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td { padding: var(--space-3); border-bottom: 1px solid var(--border); vertical-align: middle; }
 .d21GB col.ty, .d21GB col.du { width: 96px; } .d21GB col.sc { width: 72px; } .d21GB col.st { width: 104px; } .d21GB col.tr { width: 64px; }
 .d21GB td.sc, .d21GB th.sc { text-align: right; }
 .d21GB tr.d21Total td { font-weight: 700; border-top: 2px solid var(--spruce-800); border-bottom: 0; }
@@ -38308,24 +38323,24 @@ body:not(#d21x) #courseScreen .lmTable.d21GB td { padding: var(--space-3); borde
 [data-theme="dark"] .d21If { color: var(--progress); }
 .d21IfBox { display: inline-block; padding: var(--space-1) var(--space-2); border: 2px dashed var(--gold-500); border-radius: var(--radius-sm); }
 @media (max-width: 559.98px) {
-  body:not(#d21x) #courseScreen .lmTableWrap { overflow: visible; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB, body:not(#d21x) #courseScreen .lmTable.d21GB tbody { display: block; width: 100%; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB colgroup, body:not(#d21x) #courseScreen .lmTable.d21GB thead { display: none; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "i s" "m p"; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--border); }
-  body:not(#d21x) #courseScreen .lmTable.d21GB td { display: block; padding: 0; border: 0; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB td.it { grid-area: i; font-weight: 600; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB td.sc { grid-area: s; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB td.du { grid-area: m; font-size: 13px; color: var(--text-muted); }
-  body:not(#d21x) #courseScreen .lmTable.d21GB td.du::before { content: attr(data-ty) " · Due "; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB td.st { grid-area: p; justify-self: end; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB td.ty, body:not(#d21x) #courseScreen .lmTable.d21GB td.tr { display: none; }
-  body:not(#d21x) #courseScreen .lmTable.d21GB tr.d21Total { grid-template-areas: "i s"; border-top: 2px solid var(--spruce-800); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTableWrap { overflow: visible; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB, body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB tbody { display: block; width: 100%; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB colgroup, body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB thead { display: none; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "i s" "m p"; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--border); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td { display: block; padding: 0; border: 0; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td.it { grid-area: i; font-weight: 600; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td.sc { grid-area: s; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td.du { grid-area: m; font-size: 13px; color: var(--text-muted); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td.du::before { content: attr(data-ty) " · Due "; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td.st { grid-area: p; justify-self: end; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td.ty, body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB td.tr { display: none; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmTable.d21GB tr.d21Total { grid-template-areas: "i s"; border-top: 2px solid var(--spruce-800); }
   /* 184: the syllabus schedule table stacks too */
-  body:not(#d21x) #courseScreen .lmSyl .lmTable { display: block; } body:not(#d21x) #courseScreen .lmSyl .lmTable :is(tbody, tr) { display: block; }
-  body:not(#d21x) #courseScreen .lmSyl .lmTable thead { display: none; }
-  body:not(#d21x) #courseScreen .lmSyl .lmTable td { display: inline; border: 0; padding: 0; }
-  body:not(#d21x) #courseScreen .lmSyl .lmTable tr { padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
-  body:not(#d21x) #courseScreen .lmSyl .lmTable td:first-child { font-weight: 600; margin-right: var(--space-2); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmSyl .lmTable { display: block; } body:not(#d21x):not(#d21y) #courseScreen .lmSyl .lmTable :is(tbody, tr) { display: block; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmSyl .lmTable thead { display: none; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmSyl .lmTable td { display: inline; border: 0; padding: 0; }
+  body:not(#d21x):not(#d21y) #courseScreen .lmSyl .lmTable tr { padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+  body:not(#d21x):not(#d21y) #courseScreen .lmSyl .lmTable td:first-child { font-weight: 600; margin-right: var(--space-2); }
 }
 .d21Scroll { position: relative; overflow-x: auto; }
 .d21Scroll::after { content: ""; position: sticky; right: 0; top: 0; float: right; width: 24px; height: 100%; margin-top: -100%; background: linear-gradient(90deg, transparent, var(--surface)); pointer-events: none; }
@@ -38350,27 +38365,27 @@ body:not(#d21x) #courseScreen .lmTable.d21GB td { padding: var(--space-3); borde
 
 /* ======================= 162, 175, 176: one place for the main action in flows ======================= */
 @media (max-width: 1023.98px) {
-  body:not(#d21x) #quizScreen #btnRow, body:not(#d21x) .d21Sticky {
+  body:not(#d21x):not(#d21y) #quizScreen #btnRow, body:not(#d21x):not(#d21y) .d21Sticky {
     position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px)); z-index: 20; min-height: 72px; box-sizing: border-box; padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
     margin-inline: calc(-1 * var(--card-pad)); margin-bottom: calc(-1 * var(--card-pad)); background: var(--paper-50); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--space-2);
   }
-  [data-theme="dark"] body:not(#d21x) #quizScreen #btnRow, [data-theme="dark"] body:not(#d21x) .d21Sticky { background: var(--surface); }
-  body:not(#d21x) :is(#quizScreen #btnRow, .d21Sticky) > button { width: 100%; min-height: 52px; margin: 0; border-radius: var(--radius-md); }
-  body:not(#d21x) #quizScreen #btnRow > button:not(.secondary):not(.hidden) { background: var(--spruce-800); color: var(--paper-50); border-color: var(--spruce-800); }
-  [data-theme="dark"] body:not(#d21x) #quizScreen #btnRow > button:not(.secondary) { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-  body:not(#d21x) #quizScreen #btnRow > button:disabled { background: var(--silver-200) !important; color: var(--ink-500) !important; border-color: var(--silver-200) !important; opacity: 1; }
-  [data-theme="dark"] body:not(#d21x) #quizScreen #btnRow > button:disabled { color: var(--text-muted) !important; }
-  body:not(#d21x) #quizScreen #btnRow > button.secondary { min-height: 44px; background: transparent; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
-  body:not(#d21x) #quizScreen .qfBar { height: 4px; background: var(--border); }
-  body:not(#d21x) #quizScreen .qfBar > * { background: var(--gold-500); }
-  body:not(#d21x) #quizScreen .qfCount { font-size: 13px; }
+  [data-theme="dark"] body:not(#d21x):not(#d21y) #quizScreen #btnRow, [data-theme="dark"] body:not(#d21x):not(#d21y) .d21Sticky { background: var(--surface); }
+  body:not(#d21x):not(#d21y) :is(#quizScreen #btnRow, .d21Sticky) > button { width: 100%; min-height: 52px; margin: 0; border-radius: var(--radius-md); }
+  body:not(#d21x):not(#d21y) #quizScreen #btnRow > button:not(.secondary):not(.hidden) { background: var(--spruce-800); color: var(--paper-50); border-color: var(--spruce-800); }
+  [data-theme="dark"] body:not(#d21x):not(#d21y) #quizScreen #btnRow > button:not(.secondary) { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  body:not(#d21x):not(#d21y) #quizScreen #btnRow > button:disabled { background: var(--silver-200) !important; color: var(--ink-500) !important; border-color: var(--silver-200) !important; opacity: 1; }
+  [data-theme="dark"] body:not(#d21x):not(#d21y) #quizScreen #btnRow > button:disabled { color: var(--text-muted) !important; }
+  body:not(#d21x):not(#d21y) #quizScreen #btnRow > button.secondary { min-height: 44px; background: transparent; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+  body:not(#d21x):not(#d21y) #quizScreen .qfBar { height: 4px; background: var(--border); }
+  body:not(#d21x):not(#d21y) #quizScreen .qfBar > * { background: var(--gold-500); }
+  body:not(#d21x):not(#d21y) #quizScreen .qfCount { font-size: 13px; }
 }
 
 /* ======================= 174: test side panel with dots ======================= */
 @media (min-width: 1024px) {
-  body:not(#d21x) #quizScreen > .card { display: grid; grid-template-columns: minmax(0, 720px) 280px; column-gap: var(--space-6); align-items: start; justify-content: center; max-width: none; }
-  body:not(#d21x) #quizScreen > .card > *:not(#qSide) { grid-column: 1; }
-  body:not(#d21x) #quizScreen #qSide { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: var(--space-4); width: 280px; box-sizing: border-box; }
+  body:not(#d21x):not(#d21y) #quizScreen > .card { display: grid; grid-template-columns: minmax(0, 720px) 280px; column-gap: var(--space-6); align-items: start; justify-content: center; max-width: none; }
+  body:not(#d21x):not(#d21y) #quizScreen > .card > *:not(#qSide) { grid-column: 1; }
+  body:not(#d21x):not(#d21y) #quizScreen #qSide { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: var(--space-4); width: 280px; box-sizing: border-box; }
 }
 .d21QDots { display: grid; grid-template-columns: repeat(auto-fill, 12px); gap: var(--space-2); margin: var(--space-3) 0; }
 .d21QDots i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--border); position: relative; }
@@ -38383,9 +38398,9 @@ body:not(#d21x) #courseScreen .lmTable.d21GB td { padding: var(--space-3); borde
 .d21QDotsLbl { font: 600 12px/1 var(--font-ui); color: var(--text-muted); }
 
 /* ======================= 177, 178: sheets ======================= */
-body:not(#d21x) .fh7Sheet { max-height: 90dvh; display: flex; flex-direction: column; padding-top: 0; overscroll-behavior: contain; }
-body:not(#d21x) .fh7Sheet > .grab { width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--silver-500); margin: var(--space-2) auto var(--space-1); flex: none; }
-body:not(#d21x) .fh7Back2.on { background: var(--scrim); }
+body:not(#d21x):not(#d21y) .fh7Sheet { max-height: 90dvh; display: flex; flex-direction: column; padding-top: 0; overscroll-behavior: contain; }
+body:not(#d21x):not(#d21y) .fh7Sheet > .grab { width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--silver-500); margin: var(--space-2) auto var(--space-1); flex: none; }
+body:not(#d21x):not(#d21y) .fh7Back2.on { background: var(--scrim); }
 .d21SheetHead { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: var(--space-2); min-height: 56px; margin: 0 calc(-1 * var(--card-pad)) var(--space-2); padding: 0 var(--space-2) 0 var(--card-pad); background: var(--surface); border-bottom: 1px solid transparent; transition: border-color var(--speed-fast) linear; box-sizing: border-box; }
 .d21SheetHead.scrolled { border-bottom-color: var(--border); }
 .d21SheetHead > :first-child:not(.d21Close) { flex: 1; min-width: 0; margin: 0 !important; font: 600 17px/1.3 var(--font-ui); }
@@ -38393,26 +38408,26 @@ body:not(#d21x) .fh7Back2.on { background: var(--scrim); }
 .d21Close:hover { background: var(--row-hover); color: var(--text); }
 .d21Close svg { width: 20px; height: 20px; }
 .d21Sheet--dialog { }
-@media (min-width: 1024px) { body:not(#d21x) .fh7Sheet { max-height: 90dvh; } }
+@media (min-width: 1024px) { body:not(#d21x):not(#d21y) .fh7Sheet { max-height: 90dvh; } }
 
 /* ======================= 179: focus modes ======================= */
-body.d21Focus:not(#d21x) #tabBar, body.d21Focus:not(#d21x) .appHeader, body.d21Focus:not(#d21x) .ctxBar { display: none !important; }
-body.d21Focus:not(#d21x) { padding-left: 0 !important; }
+body.d21Focus:not(#d21x):not(#d21y) #tabBar, body.d21Focus:not(#d21x):not(#d21y) .appHeader, body.d21Focus:not(#d21x):not(#d21y) .ctxBar { display: none !important; }
+body.d21Focus:not(#d21x):not(#d21y) { padding-left: 0 !important; }
 .d21Exit { position: fixed; top: calc(var(--space-2) + env(safe-area-inset-top, 0px)); left: calc(var(--space-2) + env(safe-area-inset-left, 0px)); z-index: 60; width: 44px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-grid; place-items: center; box-shadow: var(--shadow-1); }
 .d21Exit svg { width: 20px; height: 20px; }
 
 /* ======================= 180-182: results ======================= */
-body:not(#d21x) #doneScreen > .card.doneHead { display: flex; flex-direction: column; }
-body:not(#d21x) #doneScreen #doneHeading { order: 0; }
-body:not(#d21x) #doneScreen #resGfx { order: 1; }
-body:not(#d21x) #doneScreen .d21Mean { order: 2; }
-body:not(#d21x) #doneScreen .statRow { order: 3; }
-body:not(#d21x) #doneScreen :is(.l13Res, .lmResBan, .d21CourseBan) { order: 4; }
-body:not(#d21x) #doneScreen #dsNext { order: 5; }
-body:not(#d21x) #doneScreen #nsBox { order: 6; }
-body:not(#d21x) #doneScreen #missedList { order: 7; }
-body:not(#d21x) #doneScreen > .card.doneHead > :not(#doneHeading):not(#resGfx):not(.d21Mean):not(.statRow):not(.l13Res):not(.lmResBan):not(.d21CourseBan):not(#dsNext):not(#nsBox):not(#missedList) { order: 8; }
-body:not(#d21x) #doneScreen #resGfx .resBig, body:not(#d21x) #doneScreen #resGfx .d21Score { font: 700 var(--text-big-number-xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+body:not(#d21x):not(#d21y) #doneScreen > .card.doneHead { display: flex; flex-direction: column; }
+body:not(#d21x):not(#d21y) #doneScreen #doneHeading { order: 0; }
+body:not(#d21x):not(#d21y) #doneScreen #resGfx { order: 1; }
+body:not(#d21x):not(#d21y) #doneScreen .d21Mean { order: 2; }
+body:not(#d21x):not(#d21y) #doneScreen .statRow { order: 3; }
+body:not(#d21x):not(#d21y) #doneScreen :is(.l13Res, .lmResBan, .d21CourseBan) { order: 4; }
+body:not(#d21x):not(#d21y) #doneScreen #dsNext { order: 5; }
+body:not(#d21x):not(#d21y) #doneScreen #nsBox { order: 6; }
+body:not(#d21x):not(#d21y) #doneScreen #missedList { order: 7; }
+body:not(#d21x):not(#d21y) #doneScreen > .card.doneHead > :not(#doneHeading):not(#resGfx):not(.d21Mean):not(.statRow):not(.l13Res):not(.lmResBan):not(.d21CourseBan):not(#dsNext):not(#nsBox):not(#missedList) { order: 8; }
+body:not(#d21x):not(#d21y) #doneScreen #resGfx .resBig, body:not(#d21x):not(#d21y) #doneScreen #resGfx .d21Score { font: 700 var(--text-big-number-xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .d21Mean { margin: var(--space-2) 0 var(--space-4); font: 600 17px/1.4 var(--font-ui); color: var(--text); }
 .d21CourseBan { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--card-pad); border-radius: var(--radius-card); background: var(--spruce-800); color: var(--paper-50); border-bottom: 2px solid var(--gold-500); margin: 0 0 var(--space-4); }
 [data-theme="dark"] .d21CourseBan { background: var(--brand-header); }
@@ -38427,19 +38442,19 @@ body:not(#d21x) #doneScreen #resGfx .resBig, body:not(#d21x) #doneScreen #resGfx
 .d21Rev li { padding: var(--space-3) 0 var(--space-3) var(--space-6); border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.45; }
 .d21Rev li:last-child { border-bottom: 0; }
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  body:not(#d21x) #doneScreen > .card.doneHead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
-  body:not(#d21x) #doneScreen > .card.doneHead > * { grid-column: 1; }
-  body:not(#d21x) #doneScreen > .card.doneHead > #missedList { grid-column: 2; grid-row: 1 / span 10; }
+  body:not(#d21x):not(#d21y) #doneScreen > .card.doneHead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
+  body:not(#d21x):not(#d21y) #doneScreen > .card.doneHead > * { grid-column: 1; }
+  body:not(#d21x):not(#d21y) #doneScreen > .card.doneHead > #missedList { grid-column: 2; grid-row: 1 / span 10; }
 }
 
 /* ======================= 186-188, 249: lesson pages ======================= */
-body:not(#d21x) #lessonBody { display: flex; flex-direction: column; gap: var(--space-4); }
-body:not(#d21x) #lessonBody > * { margin-top: 0; margin-bottom: 0; }
-body:not(#d21x) #lessonBody > .lpHero { background: var(--spruce-800); color: var(--paper-50); border: 0; border-radius: var(--radius-card); padding: var(--card-pad); box-shadow: var(--shadow-1); container-type: inline-size; }
-[data-theme="dark"] body:not(#d21x) #lessonBody > .lpHero { background: var(--brand-header); color: var(--on-brand); }
-body:not(#d21x) #lessonBody > .lpHero :is(h2, h3, b, .lpTitle) { color: inherit; }
-body:not(#d21x) #lessonBody > .lpHero :is(.lpKick, .lpMeta, small, .lpSub) { color: var(--spruce-100); }
-body:not(#d21x) #lessonBody > .lpHero .lpTitleRow { display: flex; align-items: center; gap: var(--space-3); }
+body:not(#d21x):not(#d21y) #lessonBody { display: flex; flex-direction: column; gap: var(--space-4); }
+body:not(#d21x):not(#d21y) #lessonBody > * { margin-top: 0; margin-bottom: 0; }
+body:not(#d21x):not(#d21y) #lessonBody > .lpHero { background: var(--spruce-800); color: var(--paper-50); border: 0; border-radius: var(--radius-card); padding: var(--card-pad); box-shadow: var(--shadow-1); container-type: inline-size; }
+[data-theme="dark"] body:not(#d21x):not(#d21y) #lessonBody > .lpHero { background: var(--brand-header); color: var(--on-brand); }
+body:not(#d21x):not(#d21y) #lessonBody > .lpHero :is(h2, h3, b, .lpTitle) { color: inherit; }
+body:not(#d21x):not(#d21y) #lessonBody > .lpHero :is(.lpKick, .lpMeta, small, .lpSub) { color: var(--spruce-100); }
+body:not(#d21x):not(#d21y) #lessonBody > .lpHero .lpTitleRow { display: flex; align-items: center; gap: var(--space-3); }
 .d21LTile { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--lc, var(--spruce-600)); flex: none; display: inline-grid; place-items: center; color: var(--paper-50); font: 700 12px/1 var(--font-ui); }
 .d21LHero { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-1) var(--space-3); align-items: center; }
 .d21LHero h2 { margin: 0; font: 700 26px/1.1 var(--font-display); color: var(--paper-50); }
@@ -38450,19 +38465,19 @@ body:not(#d21x) #lessonBody > .lpHero .lpTitleRow { display: flex; align-items: 
 [data-theme="dark"] .d21LStats > div { background: color-mix(in srgb, var(--brand-header) 70%, var(--spruce-400)); }
 .d21LStats b { display: block; font: 700 20px/1.1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--paper-50); }
 .d21LStats span { font: 400 12px/1.2 var(--font-ui); color: var(--spruce-100); }
-body.d21LHeroOn:not(#d21x) #lessonBody > .lpHero > :not(.d21LHero):not(.d21Stepper) { display: none; }
+body.d21LHeroOn:not(#d21x):not(#d21y) #lessonBody > .lpHero > :not(.d21LHero):not(.d21Stepper) { display: none; }
 .d21LActs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .d21LActs > * { margin: 0 !important; }
 /* 188: one section header component */
-body:not(#d21x) #lessonBody > details.lpSec { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); padding: 0; overflow: hidden; }
-body:not(#d21x) #lessonBody > details.lpSec > summary { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 0 var(--space-4); font: 600 17px/1.3 var(--font-ui); cursor: pointer; list-style: none; box-sizing: border-box; }
-body:not(#d21x) #lessonBody > details.lpSec > summary::-webkit-details-marker { display: none; }
-body:not(#d21x) #lessonBody > details.lpSec > summary > svg:first-child { width: 20px; height: 20px; color: var(--spruce-800); flex: none; }
-[data-theme="dark"] body:not(#d21x) #lessonBody > details.lpSec > summary > svg:first-child { color: var(--spruce-300); }
+body:not(#d21x):not(#d21y) #lessonBody > details.lpSec { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); padding: 0; overflow: hidden; }
+body:not(#d21x):not(#d21y) #lessonBody > details.lpSec > summary { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 0 var(--space-4); font: 600 17px/1.3 var(--font-ui); cursor: pointer; list-style: none; box-sizing: border-box; }
+body:not(#d21x):not(#d21y) #lessonBody > details.lpSec > summary::-webkit-details-marker { display: none; }
+body:not(#d21x):not(#d21y) #lessonBody > details.lpSec > summary > svg:first-child { width: 20px; height: 20px; color: var(--spruce-800); flex: none; }
+[data-theme="dark"] body:not(#d21x):not(#d21y) #lessonBody > details.lpSec > summary > svg:first-child { color: var(--spruce-300); }
 .d21Chev { margin-left: auto; width: 20px; height: 20px; color: var(--silver-500); flex: none; transition: transform var(--speed-base) var(--ease-out); }
 details[open] > summary > .d21Chev { transform: rotate(180deg); }
-body:not(#d21x) #lessonBody > details.lpSec > summary > svg:not(:first-child):not(.d21Chev), body:not(#d21x) #lessonBody > details.lpSec > summary::after { display: none; }
-body:not(#d21x) #lessonBody > details.lpSec > :not(summary) { padding-inline: var(--space-4); }
+body:not(#d21x):not(#d21y) #lessonBody > details.lpSec > summary > svg:not(:first-child):not(.d21Chev), body:not(#d21x):not(#d21y) #lessonBody > details.lpSec > summary::after { display: none; }
+body:not(#d21x):not(#d21y) #lessonBody > details.lpSec > :not(summary) { padding-inline: var(--space-4); }
 /* 249: lesson stepper on desktop */
 .d21Stepper { display: none; }
 @media (min-width: 1024px) {
@@ -38480,18 +38495,18 @@ body:not(#d21x) #lessonBody > details.lpSec > :not(summary) { padding-inline: va
 
 /* ======================= 173, 194: study guide panes ======================= */
 @media (min-width: 1024px) {
-  body:not(#d21x) #studyScreen > .card.sgDesk { display: grid; grid-template-columns: 240px minmax(0, 720px) 200px; column-gap: var(--space-5); justify-content: center; align-items: start; max-width: none; margin-inline: 0; padding: var(--card-pad); }
-  body:not(#d21x) #studyScreen > .card.sgDesk > * { grid-column: 2; min-width: 0; }
-  body:not(#d21x) #studyScreen > .card.sgDesk > .screenTitle { grid-column: 1 / -1; }
-  body:not(#d21x) #studyScreen > .card.sgDesk > .sgNav { grid-column: 1; grid-row: 2 / span 30; position: sticky; top: var(--space-4); max-height: calc(100vh - 96px); overflow-y: auto; width: 240px; box-sizing: border-box; }
-  body:not(#d21x) #studyScreen > .card.sgDesk > .d21Toc { grid-column: 3; grid-row: 2 / span 30; position: sticky; top: var(--space-4); }
-  body:not(#d21x) #studyScreen > .card.sgDesk > #sgContent .sgRefGrid { grid-template-columns: 1fr; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk { display: grid; grid-template-columns: 240px minmax(0, 720px) 200px; column-gap: var(--space-5); justify-content: center; align-items: start; max-width: none; margin-inline: 0; padding: var(--card-pad); }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > * { grid-column: 2; min-width: 0; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > .screenTitle { grid-column: 1 / -1; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > .sgNav { grid-column: 1; grid-row: 2 / span 30; position: sticky; top: var(--space-4); max-height: calc(100vh - 96px); overflow-y: auto; width: 240px; box-sizing: border-box; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > .d21Toc { grid-column: 3; grid-row: 2 / span 30; position: sticky; top: var(--space-4); }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > #sgContent .sgRefGrid { grid-template-columns: 1fr; }
 }
 @media (min-width: 1024px) and (max-width: 1599.98px) {
-  body:not(#d21x) #studyScreen > .card.sgDesk { grid-template-columns: 240px minmax(0, 1fr) 0; column-gap: var(--space-5); }
-  body:not(#d21x) #studyScreen > .card.sgDesk > .d21Toc { display: none; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk { grid-template-columns: 240px minmax(0, 1fr) 0; column-gap: var(--space-5); }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > .d21Toc { display: none; }
 }
-@media (min-width: 1600px) { body:not(#d21x) #studyScreen > .card.sgDesk { grid-template-columns: 240px minmax(0, 720px) 200px; } }
+@media (min-width: 1600px) { body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk { grid-template-columns: 240px minmax(0, 720px) 200px; } }
 .d21Toc { font: 400 14px/1.35 var(--font-ui); }
 .d21Toc h4 { margin: 0 0 var(--space-2); font: 600 12px/1 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .d21Toc ol { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 140px); overflow: auto; }
@@ -38499,26 +38514,26 @@ body:not(#d21x) #lessonBody > details.lpSec > :not(summary) { padding-inline: va
 .d21Toc a.on { color: var(--spruce-800); border-left-color: var(--gold-500); font-weight: 600; }
 [data-theme="dark"] .d21Toc a.on { color: var(--spruce-200); }
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  body:not(#d21x) #studyScreen > .card.sgDesk { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
-  body:not(#d21x) #studyScreen > .card.sgDesk > * { grid-column: 2; }
-  body:not(#d21x) #studyScreen > .card.sgDesk > .screenTitle { grid-column: 1 / -1; }
-  body:not(#d21x) #studyScreen > .card.sgDesk > .sgNav { grid-column: 1; grid-row: 2 / span 30; width: 240px; position: sticky; top: var(--space-4); }
-  body.d21NavShut:not(#d21x) #studyScreen > .card.sgDesk > .sgNav { width: 0; overflow: hidden; padding: 0; border: 0; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > * { grid-column: 2; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > .screenTitle { grid-column: 1 / -1; }
+  body:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > .sgNav { grid-column: 1; grid-row: 2 / span 30; width: 240px; position: sticky; top: var(--space-4); }
+  body.d21NavShut:not(#d21x):not(#d21y) #studyScreen > .card.sgDesk > .sgNav { width: 0; overflow: hidden; padding: 0; border: 0; }
 }
 .d21NavTog { display: none; }
 @media (min-width: 768px) and (max-width: 1023.98px) { .d21NavTog { display: inline-flex; } }
 
 /* ======================= 185: chapter picture ======================= */
-@media (min-width: 1024px) { body:not(#d21x) .l15Pic .l15Cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); } }
-body:not(#d21x) .l15Pic .l15Col > h4 { border-top: 4px solid var(--u, var(--unit-1)); padding-top: var(--space-2); }
-body:not(#d21x) .l15Pic .l15Col:nth-child(1) { --u: var(--unit-1); } body:not(#d21x) .l15Pic .l15Col:nth-child(2) { --u: var(--unit-2); }
-body:not(#d21x) .l15Pic .l15Col:nth-child(3) { --u: var(--unit-3); } body:not(#d21x) .l15Pic .l15Col:nth-child(4) { --u: var(--unit-4); }
+@media (min-width: 1024px) { body:not(#d21x):not(#d21y) .l15Pic .l15Cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); } }
+body:not(#d21x):not(#d21y) .l15Pic .l15Col > h4 { border-top: 4px solid var(--u, var(--unit-1)); padding-top: var(--space-2); }
+body:not(#d21x):not(#d21y) .l15Pic .l15Col:nth-child(1) { --u: var(--unit-1); } body:not(#d21x):not(#d21y) .l15Pic .l15Col:nth-child(2) { --u: var(--unit-2); }
+body:not(#d21x):not(#d21y) .l15Pic .l15Col:nth-child(3) { --u: var(--unit-3); } body:not(#d21x):not(#d21y) .l15Pic .l15Col:nth-child(4) { --u: var(--unit-4); }
 @media (max-width: 767.98px) {
-  body:not(#d21x) .l15Pic .l15Cols { display: flex; flex-direction: column; gap: var(--space-4); }
-  body:not(#d21x) .l15Pic .l15Col { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--space-2); }
-  body:not(#d21x) .l15Pic .l15Col > h4 { grid-column: 1 / -1; margin: 0; }
-  body:not(#d21x) .l15Pic .l15Les { min-width: 88px; }
-  body:not(#d21x) .l15Pic .l15Les em { display: none; }
+  body:not(#d21x):not(#d21y) .l15Pic .l15Cols { display: flex; flex-direction: column; gap: var(--space-4); }
+  body:not(#d21x):not(#d21y) .l15Pic .l15Col { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--space-2); }
+  body:not(#d21x):not(#d21y) .l15Pic .l15Col > h4 { grid-column: 1 / -1; margin: 0; }
+  body:not(#d21x):not(#d21y) .l15Pic .l15Les { min-width: 88px; }
+  body:not(#d21x):not(#d21y) .l15Pic .l15Les em { display: none; }
 }
 
 /* ======================= 189, 190: button groups ======================= */
@@ -38535,27 +38550,27 @@ body:not(#d21x) .l15Pic .l15Col:nth-child(3) { --u: var(--unit-3); } body:not(#d
 /* ======================= 193: landscape phones ======================= */
 @media (orientation: landscape) and (max-height: 500px) {
   :root:not(#d21x) { --header-h: 44px; --tabbar-h: 0px; }
-  body:not(#d21x) .appHeader { min-height: 44px; height: 44px; padding-bottom: 0; }
-  body:not(#d21x) .appHeader .headerTitles p, body:not(#d21x) .appHeader .d20ChBadge { display: none; }
-  body:not(#d21x) #tabBar { top: 0; bottom: 0; left: 0; right: auto; width: 64px; height: 100%; border-top: 0; border-right: 1px solid var(--border); padding-top: 44px; background: var(--surface); }
-  body:not(#d21x) #tabBar .tbIn { flex-direction: column; height: 100%; justify-content: flex-start; }
-  body:not(#d21x) #tabBar .tbIn > button { flex: 0 0 auto; min-height: 48px; width: 64px; font-size: 11px; }
-  body:not(#d21x) { padding-left: 64px; }
-  body:not(#d21x) .appHeader { margin-left: -64px; padding-left: calc(64px + var(--space-2)); }
+  body:not(#d21x):not(#d21y) .appHeader { min-height: 44px; height: 44px; padding-bottom: 0; }
+  body:not(#d21x):not(#d21y) .appHeader .headerTitles p, body:not(#d21x):not(#d21y) .appHeader .d20ChBadge { display: none; }
+  body:not(#d21x):not(#d21y) #tabBar { top: 0; bottom: 0; left: 0; right: auto; width: 64px; height: 100%; border-top: 0; border-right: 1px solid var(--border); padding-top: 44px; background: var(--surface); }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn { flex-direction: column; height: 100%; justify-content: flex-start; }
+  body:not(#d21x):not(#d21y) #tabBar .tbIn > button { flex: 0 0 auto; min-height: 48px; width: 64px; font-size: 11px; }
+  body:not(#d21x):not(#d21y) { padding-left: 64px; }
+  body:not(#d21x):not(#d21y) .appHeader { margin-left: -64px; padding-left: calc(64px + var(--space-2)); }
   .d21Marker { display: none; }
-  body:not(#d21x) #quizScreen > .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
-  body:not(#d21x) #quizScreen > .card > * { grid-column: 1; }
-  body:not(#d21x) #quizScreen > .card > :is(#optionsWrap, #btnRow, #confRow, #feedback) { grid-column: 2; }
-  body:not(#d21x) #quizScreen > .card > #optionsWrap { grid-row: 1 / span 6; }
-  body:not(#d21x) #quizScreen #btnRow { position: static; margin: 0; border: 0; padding: var(--space-2) 0; min-height: 0; }
-  body:not(#d21x) #quizScreen #btnRow > button { min-height: 44px; }
-  body:not(#d21x) #quizScreen .opt { min-height: 44px; padding-block: var(--space-2); }
-  body:not(#d21x) #quizScreen :is(#tagsRow, #l31Flag) { display: none; }
-  body:not(#d21x) #fcScreen :is(.fcCard, .flashcard, .fcStage) { max-height: 80vh; }
+  body:not(#d21x):not(#d21y) #quizScreen > .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
+  body:not(#d21x):not(#d21y) #quizScreen > .card > * { grid-column: 1; }
+  body:not(#d21x):not(#d21y) #quizScreen > .card > :is(#optionsWrap, #btnRow, #confRow, #feedback) { grid-column: 2; }
+  body:not(#d21x):not(#d21y) #quizScreen > .card > #optionsWrap { grid-row: 1 / span 6; }
+  body:not(#d21x):not(#d21y) #quizScreen #btnRow { position: static; margin: 0; border: 0; padding: var(--space-2) 0; min-height: 0; }
+  body:not(#d21x):not(#d21y) #quizScreen #btnRow > button { min-height: 44px; }
+  body:not(#d21x):not(#d21y) #quizScreen .opt { min-height: 44px; padding-block: var(--space-2); }
+  body:not(#d21x):not(#d21y) #quizScreen :is(#tagsRow, #l31Flag) { display: none; }
+  body:not(#d21x):not(#d21y) #fcScreen :is(.fcCard, .flashcard, .fcStage) { max-height: 80vh; }
 }
 
 /* ======================= 195: container queries for cards ======================= */
-body:not(#d21x) :is(#homeScreen .l13Card, #courseScreen .lmMod, .d21Todo, #reviewScreen .d21RowsBox) { container-type: inline-size; }
+body:not(#d21x):not(#d21y) :is(#homeScreen .l13Card, #courseScreen .lmMod, .d21Todo, #reviewScreen .d21RowsBox) { container-type: inline-size; }
 @container course (max-width: 359.98px) {
   .l13Acts { flex-direction: column; align-items: stretch; }
   .l13Acts > button { width: 100%; }
@@ -38589,10 +38604,10 @@ body:not(#d21x) :is(#homeScreen .l13Card, #courseScreen .lmMod, .d21Todo, #revie
 
 /* ======================= 241, 242, 246: search and switcher ======================= */
 @media (min-width: 1024px) {
-  body:not(#d21x) #srOverlay .srPanel { width: 640px; max-width: calc(100vw - 64px); margin-inline: auto; border-radius: var(--radius-card); }
+  body:not(#d21x):not(#d21y) #srOverlay .srPanel { width: 640px; max-width: calc(100vw - 64px); margin-inline: auto; border-radius: var(--radius-card); }
 }
 @media (max-width: 1023.98px) {
-  body:not(#d21x) #srOverlay .srPanel { width: 100%; height: 100dvh; max-height: none; border-radius: 0; margin: 0; }
+  body:not(#d21x):not(#d21y) #srOverlay .srPanel { width: 100%; height: 100dvh; max-height: none; border-radius: 0; margin: 0; }
 }
 .d21SrCourse .srItem { display: grid !important; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; }
 .d21SrCourse .d21Tile { grid-row: 1 / span 2; }
@@ -38615,11 +38630,11 @@ body:not(#d21x) :is(#homeScreen .l13Card, #courseScreen .lmMod, .d21Todo, #revie
 [data-theme="dark"] .d21Toast button { color: var(--gold-700); }
 
 /* ======================= 248: Learn banner ======================= */
-body:not(#d21x) .lmLearnBan { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; box-sizing: border-box; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); margin: 0 0 var(--space-4);
+body:not(#d21x):not(#d21y) .lmLearnBan { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; box-sizing: border-box; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); margin: 0 0 var(--space-4);
   background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--lc, var(--spruce-600)); border-radius: var(--radius-md); font: 400 15px/1.35 var(--font-ui); box-shadow: none; flex-wrap: nowrap; }
-body:not(#d21x) .lmLearnBan > .lmType { display: none; }
-body:not(#d21x) .lmLearnBan > span:not(.lmType) { flex: 1; min-width: 0; }
-body:not(#d21x) .lmLearnBan > button.secondary { background: none; border: 0; box-shadow: none; color: var(--link); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 var(--space-2); font-weight: 600; width: auto; flex: none; }
+body:not(#d21x):not(#d21y) .lmLearnBan > .lmType { display: none; }
+body:not(#d21x):not(#d21y) .lmLearnBan > span:not(.lmType) { flex: 1; min-width: 0; }
+body:not(#d21x):not(#d21y) .lmLearnBan > button.secondary { background: none; border: 0; box-shadow: none; color: var(--link); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 var(--space-2); font-weight: 600; width: auto; flex: none; }
 .d21BanX { width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: var(--text-muted); display: inline-grid; place-items: center; border-radius: var(--radius-md); }
 .d21BanX svg { width: 18px; height: 18px; }
 
@@ -38628,6 +38643,42 @@ body:not(#d21x) .lmLearnBan > button.secondary { background: none; border: 0; bo
 .d21GridOv i { background: color-mix(in srgb, var(--danger-600) 12%, transparent); border-inline: 1px solid color-mix(in srgb, var(--danger-600) 40%, transparent); }
 .d21GridOv.edge { grid-template-columns: 1px; }
 .d21GridOv.edge i { background: var(--danger-600); }
+
+/* ======================= 164: phone Home fits four blocks above the tab bar ======================= */
+.d21CSub { display: none; }
+@media (max-width: 599.98px) {
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .homeHero .fh7HeroBar { display: none !important; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l13Card [data-c="outline"] { display: none !important; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Sub { display: none; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l13Card .d21CSub { display: block; margin: var(--space-1) 0 var(--space-4); font: 400 14px/1.35 var(--font-ui); color: var(--on-brand-muted); font-variant-numeric: tabular-nums; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l13Card .l13Acts > button { width: 100%; min-height: 52px; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l13Card h3 { font-size: 20px; }
+  .d21Today { position: relative; }
+  .d21Today > .engShiftHead .engKicker { display: none; }
+  .d21Today > .d21MoreBtn { position: absolute; top: var(--space-3); right: var(--card-pad); margin: 0 !important; }
+  .d21Today:not(.open) .coToday > li:nth-child(n+2), .d21Today:not(.open) > .l17Card { display: none !important; }
+  .d21Today:not(.open) .coDueLine > span:nth-child(n+2) { display: none; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Card :is(.l12Key, .l12Pace) { display: none; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Card .l12Acts > [data-m="les"], body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Card .l12Acts > [data-m="date"] { display: none !important; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Card .l12Acts > [data-m="go"] { width: 100%; min-height: 52px; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Card .l12Big { margin: var(--space-2) 0; }
+}
+.d21ByLes { display: none; }
+@media (max-width: 599.98px) { body.d21Home:not(#d21x):not(#d21y) #homeScreen .l12Head .d21ByLes { display: inline-flex; margin-left: auto; margin-right: var(--space-2); } }
+@media (max-width: 599.98px) {
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen > .homeHero { display: none !important; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen .homeHero ~ #coHome .d21L > .l13Card:first-child { margin-top: 0; border-radius: var(--radius-card); }
+  .d21Today > .engShiftHead { margin-bottom: var(--space-2); }
+}
+
+/* 163: phone order: course, Today, memorize, shortcuts, then the chapter summary */
+@media (max-width: 1023.98px) {
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen.d21Grid > * { order: 5; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen.d21Grid > .homeHero { order: 1; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen.d21Grid > #coHome { order: 2; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen.d21Grid > .d21R { order: 3; }
+  body.d21Home:not(#d21x):not(#d21y) #homeScreen.d21Grid > .l31Chapter { order: 4; }
+}
 </style><script>// =====================================================================
 // DESIGN 21 (G2): layout, spacing and grids (151-200), navigation and course (201-250).
 // Works on top of the G1 foundation (design20.css tokens, window.HubD20).
@@ -38823,7 +38874,7 @@ body:not(#d21x) .lmLearnBan > button.secondary { background: none; border: 0; bo
       // the Today panel: due reviews and the next step stay; the rest folds (200)
       let M = T.querySelector(':scope > .d21More');
       [...co.children].forEach(function (x) { if (x === L || x.classList.contains('l12Card')) return; T.appendChild(x); moved = true; });
-      const keep = function (x) { return x.matches('.engShiftHead, .coToday, .coDueLine, .d21MoreBtn, .d21More, .l17Card'); };
+      const keep = function (x) { return x.matches('.engShiftHead, .coToday, .coDueLine, .d21MoreBtn, .d21More'); };
       if (!M) { M = document.createElement('div'); M.className = 'd21More'; M.id = 'd21TodayMore'; }
       [...T.children].forEach(function (x) { if (!keep(x)) { M.appendChild(x); note('Home Today: ' + (String(x.className).split(' ')[0] || x.tagName), 'Extra Today tools fold behind "More for today" so Home shows four blocks'); } });
       const btnNeeded = M.children.length > 0;
@@ -38848,6 +38899,7 @@ body:not(#d21x) .lmLearnBan > button.secondary { background: none; border: 0; bo
       if (R.parentNode !== home || R.previousElementSibling !== (ch || co)) (ch || co).after(R);
       if (ch) cls(ch, 'd21InR', 1);
       finder(fd);
+      if (innerWidth < 600) note('Home greeting hero on phones', 'Decorative; the course card is the hero on phones so four blocks fit above the tab bar (164, 200)');
       if (moved || !home.dataset.d21Diff) balance(home);
     } finally { arranging = false; }
   }
@@ -38871,15 +38923,16 @@ body:not(#d21x) .lmLearnBan > button.secondary { background: none; border: 0; bo
   }
   // 167: balance column bottoms on desktop
   function balance(home) {
-    if (!desk()) { cls(home, 'd21Swap', 0); return; }
-    const L = home.querySelector('.d21L'), mem = home.querySelector(':scope > #coHome > .l12Card') || home.querySelector('.l12Card'), R = home.querySelector(':scope > .d21R'), ch = home.querySelector(':scope > .l31Chapter');
-    if (!L || !R) return;
+    const modes = ['', 'd21Swap', 'd21SwapP'];
+    if (!desk()) { modes.forEach(function (m) { if (m) cls(home, m, 0); }); return; }
+    const L = home.querySelector('.d21L'), R = home.querySelector(':scope > .d21R'); if (!L || !R) return;
     requestAnimationFrame(function () {
-      const was = home.classList.contains('d21Swap'); if (was) cls(home, 'd21Swap', 0);
-      const lb = L.getBoundingClientRect().bottom, rb = Math.max(R.getBoundingClientRect().bottom, mem ? mem.getBoundingClientRect().bottom : 0, ch ? ch.getBoundingClientRect().bottom : 0);
-      if (rb - lb > 160) cls(home, 'd21Swap', 1); if (was !== home.classList.contains('d21Swap')) {}
-      const lb2 = L.getBoundingClientRect().bottom, rb2 = Math.max(R.getBoundingClientRect().bottom, mem ? mem.getBoundingClientRect().bottom : 0, ch ? ch.getBoundingClientRect().bottom : 0);
-      home.dataset.d21Diff = Math.round(Math.abs(lb2 - rb2));
+      const bottoms = function () { const els = [...home.querySelectorAll(':scope > #coHome > .d21L, :scope > #coHome > .l12Card, :scope > .l31Chapter, :scope > .d21R')].filter(function (x) { return x.offsetParent; });
+        let l = 0, r = 0; els.forEach(function (x) { const b = x.getBoundingClientRect(); if (b.left < L.getBoundingClientRect().right - 4) l = Math.max(l, b.bottom); else r = Math.max(r, b.bottom); }); return Math.abs(l - r); };
+      let best = '', bd = 1e9;
+      modes.forEach(function (m) { modes.forEach(function (x) { if (x) cls(home, x, x === m); }); const d = bottoms(); if (d < bd - 1) { bd = d; best = m; } });
+      modes.forEach(function (x) { if (x) cls(home, x, x === best); });
+      home.dataset.d21Diff = Math.round(bd); home.dataset.d21Mode = best || 'base';
     });
   }
 
@@ -38900,6 +38953,8 @@ body:not(#d21x) .lmLearnBan > button.secondary { background: none; border: 0; bo
       const pc = card.querySelector('.l13Pct'); if (pc && pc.textContent !== st.label) pc.textContent = st.label;
       const bar = card.querySelector('.l13Prog > i'); if (bar) bar.style.width = st.pct + '%';
       const b = card.querySelector('[data-c="next"]'); if (b && st.btn) { contLabel(b, st); }
+      let cs = card.querySelector('.d21CSub'); const line = st.where && !st.done_all ? st.where + (st.step && st.li != null ? ' · ' + st.step : '') : st.label; if (!cs) { cs = document.createElement('p'); cs.className = 'd21CSub'; const h = card.querySelector('h3'); if (h) h.after(cs); } if (cs && cs.textContent !== line) cs.textContent = line;
+      const mh = document.querySelector('#homeScreen .l12Card .l12Head'); if (mh && !mh.querySelector('.d21ByLes')) { const l = document.createElement('button'); l.type = 'button'; l.className = 'd21TextBtn d21ByLes'; l.textContent = 'By lesson'; l.onclick = function () { const x = document.querySelector('#homeScreen .l12Card [data-m="les"]'); if (x) x.click(); }; const i = mh.querySelector('.l12How'); if (i) i.before(l); else mh.appendChild(l); note('Home memorize card on phones: key, pace line, Set exam date', 'Folded so four blocks fit above the tab bar; By lesson moved to a link in the card head; exam date stays in settings and the course (164)'); }
     }
     const head = $('lmHead');
     if (head) {
@@ -40207,7 +40262,8 @@ html body #quizScreen.d22Q #optionsWrap > .opt:is(.selectedPick, [aria-checked="
 html body #quizScreen.d22Q .optMulti .letter { display: none !important; }
 html body #quizScreen.d22Q .optMulti .checkboxBox { display: grid !important; place-items: center; flex: none; width: 20px !important; height: 20px !important; min-width: 20px; border-radius: 5px !important; border: 1.5px solid var(--silver) !important; background: var(--surface) !important; box-sizing: border-box; margin: 4px 4px 0 !important; position: relative; }
 html body #quizScreen.d22Q .optMulti:is([aria-checked="true"], .checkedPick):not(.locked) .checkboxBox { background: var(--brand-active) !important; border-color: var(--brand-active) !important; }
-html body #quizScreen.d22Q .optMulti:is([aria-checked="true"], .checkedPick) .checkboxBox::after, html body #quizScreen.d22Q .optMulti.locked.checkedPick .checkboxBox::after { content: ""; width: 14px; height: 14px; background: var(--d22-sel-ink); -webkit-mask: var(--d22-check) center / 14px no-repeat; mask: var(--d22-check) center / 14px no-repeat; }
+html body #quizScreen.d22Q .optMulti .checkboxBox::after, html body #quizScreen.d22Q .optMulti .checkboxBox::before { content: none !important; }
+html body #quizScreen.d22Q .optMulti:is([aria-checked="true"], .checkedPick) .checkboxBox::after, html body #quizScreen.d22Q .optMulti.locked.checkedPick .checkboxBox::after { content: "" !important; border: 0 !important; transform: none !important; position: static !important; display: block !important; width: 14px; height: 14px; background: var(--d22-sel-ink); -webkit-mask: var(--d22-check) center / 14px no-repeat; mask: var(--d22-check) center / 14px no-repeat; }
 html body #quizScreen.d22Q .optMulti.locked.checkedPick .checkboxBox { background: transparent !important; }
 html body #quizScreen.d22Q .optMulti.locked.checkedPick .checkboxBox::after { background: var(--text-secondary); }
 /* 312: reveal, 200 ms; check or cross replaces the letter */
@@ -40221,7 +40277,7 @@ html body #quizScreen.d22Q .opt:is(.correctPick, .revealCorrect, .wrongPick) .le
 html body #quizScreen.d22Q .opt.wrongPick .letter::before { -webkit-mask-image: var(--d22-x); mask-image: var(--d22-x); }
 html body #quizScreen.d22Q .optMulti:is(.correctPick, .revealCorrect) .checkboxBox { background: var(--success) !important; border-color: var(--success) !important; }
 html body #quizScreen.d22Q .optMulti.wrongPick .checkboxBox { background: var(--danger) !important; border-color: var(--danger) !important; }
-html body #quizScreen.d22Q .optMulti:is(.correctPick, .revealCorrect, .wrongPick) .checkboxBox::after { content: ""; width: 14px; height: 14px; background: var(--paper-0); -webkit-mask: var(--d22-check) center / 14px no-repeat; mask: var(--d22-check) center / 14px no-repeat; }
+html body #quizScreen.d22Q .optMulti:is(.correctPick, .revealCorrect, .wrongPick) .checkboxBox::after { content: "" !important; border: 0 !important; transform: none !important; position: static !important; display: block !important; width: 14px; height: 14px; background: var(--paper-0); -webkit-mask: var(--d22-check) center / 14px no-repeat; mask: var(--d22-check) center / 14px no-repeat; }
 html body #quizScreen.d22Q .optMulti.wrongPick .checkboxBox::after { -webkit-mask-image: var(--d22-x); mask-image: var(--d22-x); }
 html body #quizScreen.d22Q #optionsWrap > .opt.locked:not(.correctPick):not(.revealCorrect):not(.wrongPick) { opacity: .72; }
 @keyframes d22Rev { from { background-color: var(--surface); border-color: var(--border); } }
@@ -40266,11 +40322,11 @@ html body #quizScreen.d22Q .feedback .cite.d22Dup { display: none !important; }
 html body #quizScreen.d22Q .feedback .psLink { display: inline-flex !important; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px !important; margin: 4px 0 0 -4px; background: none !important; border: 0 !important; color: var(--link) !important; font: 400 13px/1.3 var(--font-ui) !important; text-decoration: underline; text-underline-offset: 2px; box-shadow: none !important; }
 html body #quizScreen.d22Q .coFbBtns.d22Moved, html body #quizScreen.d22Q details.coReport.d22Moved { display: none !important; }
 html body #quizScreen.d22Q .coNote { font: 400 13px/1.45 var(--font-ui) !important; color: var(--text-secondary) !important; margin: 8px 0 0 !important; background: none !important; padding: 0 !important; border: 0 !important; }
-.d22FbAct { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 8px 0 0; }
-.d22FbAct button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--link); font: 600 13px/1.2 var(--font-ui); cursor: pointer; text-decoration: none; }
+.d22FbAct { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 8px 0 0; }
+.d22FbAct button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; white-space: nowrap; border: 0; background: none; color: var(--link); font: 600 13px/1.2 var(--font-ui); cursor: pointer; text-decoration: none; }
 .d22FbAct button:hover { text-decoration: underline; text-underline-offset: 2px; }
 .d22FbAct button svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.d22Back { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font: 400 13px/1.3 var(--font-ui); color: var(--d22-slate); font-variant-numeric: tabular-nums; }
+.d22Back { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font: 400 13px/1.3 var(--font-ui); color: var(--progress-ink); font-variant-numeric: tabular-nums; }
 .d22Back svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 /* 318: fact memorized stamp */
 .d22Mem { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; font: 600 13px/1.3 var(--font-ui); color: var(--success-ink); }
@@ -40308,7 +40364,7 @@ html body #quizScreen.d22Q .mtBankTitle { font: 600 13px/1.3 var(--font-ui); col
 html body #quizScreen.d22Q .mtBankItem { display: flex; gap: 8px; font: 400 15px/1.45 var(--font-ui); padding: 3px 0; }
 html body #quizScreen.d22Q .mtRow.d22Paired .d22Pn { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font: 600 12px/1 var(--font-ui); }
 html body #quizScreen.d22Q .d22Ord .mtRow { cursor: grab; touch-action: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 12px 6px 8px; margin: 0 0 8px; transition: box-shadow 120ms, transform 120ms; user-select: none; }
-html body #quizScreen.d22Q .d22Ord .mtRow .d22Grip { flex: none; width: 28px; height: 44px; display: grid; place-items: center; color: var(--text-muted); border: 0; background: transparent; cursor: grab; padding: 0; }
+html body #quizScreen.d22Q .d22Ord .mtRow .d22Grip { flex: none; width: 44px; height: 44px; margin: 0 -8px 0 -6px; display: grid; place-items: center; color: var(--text-muted); border: 0; background: transparent; cursor: grab; padding: 0; }
 html body #quizScreen.d22Q .d22Ord .mtRow .d22Grip svg { width: 20px; height: 20px; fill: currentColor; }
 html body #quizScreen.d22Q .d22Ord .mtRow.d22Lift { box-shadow: var(--shadow-2); transform: scale(1.02); position: relative; z-index: 3; border-color: var(--accent); }
 html body #quizScreen.d22Q .d22Ord .mtRow.d22DropB { box-shadow: 0 2px 0 0 var(--accent); }
@@ -40534,6 +40590,8 @@ html body .fh7Sheet.d22CeleSheet { text-align: center; }
 /* the memorize bar ticks when a fact crosses the line (318) */
 html body .l12Bar.d22Tick { animation: d22BarTick 400ms var(--ease-out); }
 @keyframes d22BarTick { 50% { box-shadow: 0 0 0 3px var(--accent); } }
+html body #quizScreen.d22Q .wwSent:has(.d22WwBad) .wwFix { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html body #quizScreen.d22Q .wwTok.sel.bad:not(.d22WwBad) { background: transparent !important; border: 1.5px dashed var(--danger) !important; }
 </style><script>// design module 22 — G3: components, buttons, cards, forms, sheets (251-300) and questions, tests, feedback (301-350).
 // One kit (window.HubD22.K) renders every component; behaviours (tooltips, menus, sheets, toasts, fields) attach once;
 // the pass restyles the question, results and tool screens. Tokens come from design20.css (G1).
@@ -41024,7 +41082,7 @@ html body .l12Bar.d22Tick { animation: d22BarTick 400ms var(--ease-out); }
     const sel0 = rows[0].querySelector('select'); const letterVal = {}; [...sel0.options].forEach(function (o) { if (o.value !== '') letterVal[o.textContent.trim()] = o.value; });
     const rights = bank.map(function (b) { const L = b.querySelector('b').textContent.replace('.', '').trim(); return { L: L, v: letterVal[L], t: b.querySelector('span').textContent }; });
     const box = document.createElement('div'); box.className = 'd22Mt';
-    box.innerHTML = '<p class="d22OrdHint">Tap an item, then tap its meaning. Tap a pair again to undo.</p><div class="d22MtCols"><div class="d22MtL">' + rows.map(function (r, k) { return '<button type="button" class="d22MtI" data-r="' + k + '"><span class="d22Pn" hidden></span><span>' + esc(r.querySelector('.mtLeft').textContent) + '</span></button>'; }).join('') + '</div><div class="d22MtR">' + rights.map(function (x, k) { return '<button type="button" class="d22MtI" data-b="' + k + '"><span class="d22Pn" hidden></span><span>' + esc(x.t) + '</span></button>'; }).join('') + '</div><svg class="d22MtSvg" aria-hidden="true"></svg></div>';
+    box.innerHTML = (document.querySelector('#quizScreen .d22Tip') ? '' : '<p class="d22OrdHint">Tap an item, then tap its meaning. Tap a pair again to undo.</p>') + '<div class="d22MtCols"><div class="d22MtL">' + rows.map(function (r, k) { return '<button type="button" class="d22MtI" data-r="' + k + '"><span class="d22Pn" hidden></span><span>' + esc(r.querySelector('.mtLeft').textContent) + '</span></button>'; }).join('') + '</div><div class="d22MtR">' + rights.map(function (x, k) { return '<button type="button" class="d22MtI" data-b="' + k + '"><span class="d22Pn" hidden></span><span>' + esc(x.t) + '</span></button>'; }).join('') + '</div><svg class="d22MtSvg" aria-hidden="true"></svg></div>';
     ow.appendChild(box); ow.classList.add('d22MtOn');
     let pickL = null; const pair = {}; // row index -> bank index
     const sync = function () {
@@ -41054,7 +41112,7 @@ html body .l12Bar.d22Tick { animation: d22BarTick 400ms var(--ease-out); }
     if (ow.classList.contains('d22Ord') || !ow.querySelector('.mtRow select')) return;
     ow.classList.add('d22Ord'); const hint = ow.querySelector('.fibHint'); if (hint) hint.hidden = true;
     const rows = [...ow.querySelectorAll('.mtRow')];
-    ow.insertAdjacentHTML('afterbegin', '<p class="d22OrdHint" id="d22OrdHint">Drag the grip, or focus it and press Space, then the arrow keys, then Space to drop. First step at the top.</p>');
+    ow.insertAdjacentHTML('afterbegin', '<p class="d22OrdHint" id="d22OrdHint"' + (document.querySelector('#quizScreen .d22Tip') ? ' style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"' : '') + '>Drag the grip, or focus it and press Space, then the arrow keys, then Space to drop. First step at the top.</p>');
     rows.forEach(function (r) { const g = document.createElement('button'); g.type = 'button'; g.className = 'd22Grip'; g.setAttribute('aria-label', 'Move: ' + r.querySelector('.mtLeft').textContent); g.setAttribute('aria-describedby', 'd22OrdHint'); g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC.grip + '</svg>'; r.insertBefore(g, r.firstChild); const n = document.createElement('span'); n.className = 'd22OrdN'; r.insertBefore(n, g.nextSibling); });
     const live = document.createElement('span'); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)'; ow.appendChild(live);
     const order = function () { return [...ow.querySelectorAll('.mtRow')]; };
@@ -41114,7 +41172,7 @@ html body .l12Bar.d22Tick { animation: d22BarTick 400ms var(--ease-out); }
     const sc = $('quizScreen'); if (!sc || sc.classList.contains('hidden')) return; sc.classList.add('d22Q');
     const card = sc.querySelector(':scope > .card'); const bar = $('qFocusBar'); if (!card || !bar) return;
     const i = curIdx(); const kind = kindOf(i);
-    if (i !== Q.i) { Q.i = i; Q.kind = kind; Q.fbDone = null; Q.ohDone = -1; try { Q.memBefore = window.HubL12 ? HubL12.counts().done : null; } catch (e) { Q.memBefore = null; } card.querySelectorAll('.d22QTag, .d22Tip, .d22Back, .d22Mem, .d22FbAct, .d22QNote, .d22FibAns').forEach(function (x) { x.remove(); }); }
+    if (i !== Q.i) { Q.i = i; Q.kind = kind; Q.fbDone = null; Q.ohDone = -1; try { Q.memBefore = window.HubL12 ? HubL12.counts().done : null; } catch (e) { Q.memBefore = null; } card.querySelectorAll('.d22QTag, .d22Tip, .d22Back, .d22Mem, .d22FbAct, .d22QNote, .d22FibAns, .d22Mt, .d22OrdHint').forEach(function (x) { x.remove(); }); const ow0 = $('optionsWrap'); if (ow0) { ow0.classList.remove('d22MtOn', 'd22Ord'); ow0.style.removeProperty('--d22-oh'); } }
     // 301, 294: the overflow menu holds flag, note, report, settings and exit
     if (!bar.querySelector('.d22QMore')) { bar.insertAdjacentHTML('beforeend', K.btn('More actions', { variant: 'icon', icon: 'more', cls: 'd22QMore' })); const mb = bar.querySelector('.d22QMore'); mb.setAttribute('aria-haspopup', 'menu'); mb.setAttribute('aria-expanded', 'false'); mb.addEventListener('click', function () { quizMenu(mb); }); }
     // 303: thin bar with an accessible value
@@ -41161,6 +41219,7 @@ html body .l12Bar.d22Tick { animation: d22BarTick 400ms var(--ease-out); }
     const loose = [...fb.childNodes].filter(function (n) { return (n.nodeType === 3 && n.nodeValue.trim()) || (n.nodeType === 1 && /^(STRONG|B|EM|SPAN)$/.test(n.tagName) && !n.classList.contains('d22Verdict') && !n.classList.contains('cite')); });
     if (loose.length) { const p = document.createElement('p'); p.className = 'd22Expl'; loose[0].parentNode.insertBefore(p, loose[0]); loose.forEach(function (n) { p.appendChild(n); });
       if (p.children.length === 0) { const t = p.textContent.trim(); const m = /^(.{12,220}?[.!?])(\s+)([\s\S]*)$/.exec(t); if (m) p.innerHTML = '<span class="d20Lead">' + esc(m[1]) + '</span>' + m[2] + esc(m[3]); } }
+    const dr = fb.querySelector('.dsRight'); if (dr && !dr.textContent.replace(/Right answer:?/i, '').trim()) dr.hidden = true;
     // 314: at most three key words in bold
     const keys = [...fb.querySelectorAll('.dsRight .coKey, .d22Expl strong, .d22Expl b')]; keys.forEach(function (k, n) { if (n >= 3) k.classList.add('d22Plain'); else k.classList.add('d22Key'); });
     // 315: one page reference link
@@ -41563,6 +41622,7 @@ html body :is(.sgEmpty, .mlEmpty, .nbEmpty, .l18Empty, .fbEmpty, .dsEmpty)::befo
 #scStage .scLbl { font-family: var(--font-ui); font-weight: 600; }
 .d23Leader path { fill: none; stroke: var(--leader); }
 .d23Leader circle { fill: var(--leader); }
+#scStage .sceneSvg .hs, .scStage .sceneSvg .hs { animation: none !important; }
 .d23Pulse { fill: none; stroke: var(--spruce-800); stroke-width: 2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: d23Ping 800ms var(--ease-out) both; }
 :root[data-theme="dark"] .d23Pulse { stroke: var(--spruce-300); }
 @keyframes d23Ping { from { transform: scale(1); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
@@ -41646,10 +41706,10 @@ html body :is(.sgEmpty, .mlEmpty, .nbEmpty, .l18Empty, .fbEmpty, .dsEmpty)::befo
 .d23Spark { flex: none; }
 @media (max-width: 360px) { .d23Mini { grid-template-columns: 1fr; } }
 /* 388: today's mix: one 8 px bar, minutes under it */
-html body .l17Mix.d23Mix { height: 8px !important; border-radius: 4px !important; display: flex !important; gap: 2px; overflow: hidden; background: var(--surface-sunk) !important; }
-html body .l17Mix.d23Mix i { display: block; height: 100%; border-radius: 0; }
-html body .l17Mix.d23Mix i.fresh { background: var(--spruce-600) !important; } html body .l17Mix.d23Mix i.review { background: var(--progress-500) !important; } html body .l17Mix.d23Mix i.test { background: var(--gold-500) !important; }
-:root[data-theme="dark"] body .l17Mix.d23Mix i.fresh { background: var(--spruce-300) !important; } :root[data-theme="dark"] body .l17Mix.d23Mix i.review { background: #8FA3B3 !important; }
+html body .l17Card .l17Mix { height: 8px !important; border-radius: 4px !important; display: flex !important; gap: 2px; overflow: hidden; background: var(--surface-sunk) !important; }
+html body .l17Card .l17Mix i { display: block; height: 100% !important; border-radius: 0 !important; }
+html body .l17Card .l17Mix i.fresh { background: var(--spruce-600) !important; } html body .l17Card .l17Mix i.review { background: var(--progress-500) !important; } html body .l17Card .l17Mix i.test { background: var(--gold-500) !important; }
+:root[data-theme="dark"] body .l17Card .l17Mix i.fresh { background: var(--spruce-300) !important; } :root[data-theme="dark"] body .l17Card .l17Mix i.review { background: #8FA3B3 !important; }
 .d23MixLbl { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font: 400 13px/1.4 var(--font-ui); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .d23MixLbl span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 1px; }
 .d23MixLbl .fresh::before { background: var(--spruce-600); } .d23MixLbl .review::before { background: var(--progress-500); } .d23MixLbl .test::before { background: var(--gold-500); }
@@ -41788,20 +41848,16 @@ html body .fh7Back2.on { transition: opacity 260ms var(--ease-out) !important; }
 /* 407: count-up */
 .d23Counting { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
 .d23Count { font-variant-numeric: tabular-nums; }
-/* 408: the Course tab ring */
-#tabBar button.d23HasRing { position: relative; }
-.d23TabRing { position: absolute; left: 50%; top: 4px; margin-left: -16px; width: 32px; height: 32px; pointer-events: none; overflow: visible; }
-.d23TabRing .t { fill: none; stroke: transparent; stroke-width: 2; }
-.d23TabRing .a { fill: none; stroke: var(--gold-500); stroke-width: 2; stroke-linecap: round; }
-.d23TabRing.pop { animation: d23Pop 300ms var(--ease-out); }
-@media (min-width: 1024px) { .d23TabRing { top: 50%; margin-top: -16px; left: 16px; margin-left: 0; } }
+/* 408: G2's 32 px Course tab ring grows by each step's share over 400 ms, then pops once */
+html body #tabBar .d21Ring .v { transition: stroke-dashoffset 400ms var(--ease-out); }
+html body #tabBar .d21Ring.d23Pop { animation: d23Pop 300ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
 @keyframes d23Pop { 50% { transform: scale(1.1); } }
 /* 409: the stamp presses in with a slight turn, once */
 @keyframes d20Stamp { from { transform: rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: .85; } }
 html body .d20Stamp.anim { animation-duration: 240ms !important; animation-timing-function: var(--ease-out) !important; }
 .d23FactStamp { top: auto !important; bottom: 8px; right: 8px; width: 44px !important; height: 44px !important; font-size: 7px !important; z-index: 3; }
 /* 410: checkbox tick: G3's checkbox draws the tick in 150 ms; unchecking fades in 100 ms */
-html body input[type="checkbox"]:not([role="switch"]):not(.d22Raw):not(:checked) { transition: background-color 100ms linear, border-color 100ms linear; }
+html body input[type="checkbox"]:not([role="switch"]):not(.d22Raw):not(:checked) { transition: background-color 120ms linear, border-color 120ms linear; }
 /* 411: one soft green pulse on the right option after a reveal */
 .d23Reveal { animation: d23Ok 400ms var(--ease-out) 1; }
 @keyframes d23Ok { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-600) 30%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--success-600) 30%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
@@ -42082,7 +42138,8 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
     document.querySelectorAll('#tabBar button[data-t]').forEach(function (b) {
       const k = TABK[b.dataset.t]; const s = b.querySelector('svg'); if (!k || !s || s.getAttribute('data-d23i') === k) return; swapIcon(s, k);
     });
-    (rootEl || document).querySelectorAll('svg:not([data-d23i]):not(.d20Keep):not(.d23Keep)').forEach(function (s) {
+    const list = [...(rootEl || document).querySelectorAll('svg:not([data-d23i]):not(.d20Keep):not(.d23Keep)')]; if (rootEl && rootEl.tagName === 'svg' && !rootEl.hasAttribute('data-d23i')) list.push(rootEl);
+    list.forEach(function (s) {
       const vb = s.getAttribute('viewBox'); if (vb !== '0 0 24 24') { s.setAttribute('data-d23i', '-'); return; }
       const h = s.innerHTML; let k = null;
       for (let i = 0; i < SIG.length; i++) if (h.indexOf(SIG[i][0]) >= 0) { k = SIG[i][1]; break; }
@@ -42506,7 +42563,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   function watchCharts(rootEl) { if (!io) return; rootEl.querySelectorAll('.d23Chart:not([data-io])').forEach(function (f) { f.dataset.io = '1'; io.observe(f); }); }
 
   function progressCharts() {
-    const scr = $('progressScreen2'); if (!scr || !vis(scr)) return;
+    const scr = $('progressScreen2'); if (!scr || scr.classList.contains('hidden')) return;
     const card = scr.querySelector('.card') || scr; let box = scr.querySelector('.d23Charts');
     const W = Math.round(Math.min((card.clientWidth || 360) - 40, 760));
     const sig = [W, localStorage.getItem('famastery:dailyAcc'), localStorage.getItem('famastery:objStats'), memCounts().m, memCounts().l, localStorage.getItem('famastery:examDate'), dark()].join('|');
@@ -42521,21 +42578,24 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
     watchCharts(box);
   }
   function homeCharts() {
-    const scr = $('homeScreen'); if (!scr || !vis(scr)) return;
-    // 388: today's plan mix as one 8 px three-part bar with minutes under each part
-    const mix = scr.querySelector('.l17Mix');
-    if (mix && !mix.__d23) {
+    const scr = $('homeScreen'); if (!scr) return;
+    // 388: today's plan mix as one 8 px three-part bar (styled in CSS) with minutes under it
+    const mix = scr.querySelector('.l17Card .l17Mix');
+    if (mix && !(mix.nextElementSibling && mix.nextElementSibling.classList.contains('d23MixLbl'))) {
       const m = /(\d+)\s*minutes? new,\s*(\d+)\s*review,\s*(\d+)\s*test/i.exec(mix.getAttribute('aria-label') || '');
-      const n = m ? [+m[1], +m[2], +m[3]] : [0, 0, 0]; const tot = n[0] + n[1] + n[2];
-      mix.__d23 = 1; mix.classList.add('d23Mix');
-      mix.innerHTML = [['fresh', n[0]], ['review', n[1]], ['test', n[2]]].map(function (p) { return p[1] ? '<i class="' + p[0] + '" style="width:' + (p[1] / Math.max(1, tot) * 100).toFixed(1) + '%"></i>' : ''; }).join('');
+      const n = m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
       const lab = document.createElement('div'); lab.className = 'd23MixLbl'; lab.setAttribute('aria-hidden', 'true');
       lab.innerHTML = '<span class="fresh">New ' + n[0] + ' min</span><span class="review">Review ' + n[1] + ' min</span><span class="test">Test ' + n[2] + ' min</span>';
       mix.after(lab);
     }
-    // 394: one small accuracy and memorize summary, with a link to the full charts
-    const anchor = scr.querySelector('.l12Card');
-    if (anchor) { let mini = scr.querySelector('.d23Mini'); const html = sparkHtml(); if (!mini) { anchor.insertAdjacentHTML('afterend', html); watchCharts(scr); } else if (mini.__h !== html) { mini.outerHTML = html; } mini = scr.querySelector('.d23Mini'); if (mini) mini.__h = html; }
+    // 394: one small accuracy and memorize summary under the Today card, with a link to the full charts
+    const anchor = scr.querySelector('.l17Card') || scr.querySelector('.l13Card') || scr.querySelector('.homeHero');
+    if (anchor) {
+      const html = sparkHtml(); let mini = scr.querySelector('.d23Mini');
+      if (mini && mini.previousElementSibling !== anchor) { mini.remove(); mini = null; }
+      if (!mini) { anchor.insertAdjacentHTML('afterend', html); mini = scr.querySelector('.d23Mini'); mini.__h = html; watchCharts(scr); }
+      else if (mini.__h !== html) { mini.outerHTML = html; mini = scr.querySelector('.d23Mini'); mini.__h = html; }
+    }
   }
   // 395: the chapter picture fills bottom-up in gold as each lesson's facts are memorized
   function mapFill() {
@@ -42674,7 +42734,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
     });
   }
   function learnCard() {
-    const scr = $('learnScreen'); if (!scr || !vis(scr) || scr.querySelector('.d23DiagCard')) return;
+    const scr = $('learnScreen'); if (!scr || scr.classList.contains('hidden') || scr.querySelector('.d23DiagCard')) return;
     const card = scr.querySelector('.card') || scr; const c = document.createElement('section'); c.className = 'd23DiagCard';
     c.innerHTML = '<div class="d20Label">Diagrams</div><div class="d23DiagBtns">' + [['tree', 'Decision trees', 'Walk a decision one question at a time', 'tree'], ['time', 'Timelines', 'Every procedure as steps on a line', 'timeline'], ['map', 'Concept maps', 'Each unit\'s lessons and key terms', 'map']].map(function (t) { return '<button type="button" data-dg="' + t[0] + '"><span class="d23Tile">' + icon(t[3], 20) + '</span><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></button>'; }).join('') + '</div>';
     const anchor = [...card.querySelectorAll('h2, h3, .d20Label')].find(function (e) { return /Tools|More|Study tools|Practice tools/i.test(e.textContent); });
@@ -42686,9 +42746,11 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   // 9. MOTION (401-419)
   // =====================================================================================
   // 401, 402: every transition uses a token speed (120, 200, 300 ms; documented exceptions) and one of two easings
-  const DUR_OK = [0, 120, 150, 200, 240, 260, 300, 400, 500, 600];
+  const DUR_OK = [0, 120, 150, 200, 240, 260, 300, 400, 500, 600];   // 150, 240, 260, 400, 500: the documented exceptions (crossfade, stamp, sheet, ring, line draw)
   const EASE_OUT = 'cubic-bezier(0.2, 0, 0, 1)', EASE_IN = 'cubic-bezier(0.4, 0, 1, 1)';
-  const ALLOWED_LOOP = /l16|Ring|ring|spin|Spin|skel|Skel|shimmer|Shimmer|d23Skel|count/;
+  // allowed loops: the hands-free countdown, spinners and skeletons (the spec's three), plus functional loops (the breathing
+  // guide, K1's drill player with its pause control) and game or mascot sprites, which never sit on a study screen
+  const loopOk = function (sel, nm) { return /l16|[Rr]ing\b|[Ss]pin|[Ss]kel|[Ss]him|[Cc]ount|l9Breath|l30/.test(sel + ' ' + nm) || /(^|[\s.#,])(gk|cg|arc|bs|pc)[A-Z]/.test(sel); };
   function toMs(v) { v = String(v).trim(); return /ms$/.test(v) ? parseFloat(v) : parseFloat(v) * 1000; }
   function snapMs(ms) { if (ms <= 0) return 0; if (ms <= 160) return 120; if (ms <= 250) return 200; if (ms <= 450) return 300; return ms; }
   const lintDone = new WeakSet();
@@ -42706,7 +42768,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
           const tf = st.getPropertyValue('transition-timing-function');
           if (tf) { const nv = tf.split(/,(?![^(]*\))/).map(function (p) { p = p.trim(); if (p === 'linear' || /steps/.test(p)) return p; if (/ease-in$|0\.4, ?0, ?1, ?1|\.4, ?0, ?1, ?1/.test(p)) return EASE_IN; return EASE_OUT; }).join(', '); if (nv !== tf) { st.setProperty('transition-timing-function', nv, st.getPropertyPriority('transition-timing-function')); L.eased++; } }
           const ic = st.getPropertyValue('animation-iteration-count');
-          if (/infinite/.test(ic)) { const sel = r.selectorText || ''; const nm = st.getPropertyValue('animation-name'); if (ALLOWED_LOOP.test(sel + ' ' + nm)) L.loops.push(['kept', sel.slice(0, 60), nm]); else { st.setProperty('animation-iteration-count', '1', st.getPropertyPriority('animation-iteration-count')); L.loops.push(['once', sel.slice(0, 60), nm]); L.loopsFixed++; } }
+          if (/infinite/.test(ic)) { const sel = r.selectorText || ''; const nm = st.getPropertyValue('animation-name'); if (loopOk(sel, nm)) L.loops.push(['kept', sel.slice(0, 60), nm]); else { st.setProperty('animation-iteration-count', '1', st.getPropertyPriority('animation-iteration-count')); L.loops.push(['once', sel.slice(0, 60), nm]); L.loopsFixed++; } }
         }
       })(rules);
     }
@@ -42714,7 +42776,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   }
   function motionLint() {   // what is left after the pass: non-token durations and infinite loops outside the allowed three
     const out = { odd: [], loops: [] };
-    for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } (function walk(rs) { for (let i = 0; i < rs.length; i++) { const r = rs[i]; if (r.cssRules && !r.style) { walk(r.cssRules); continue; } const st = r.style; if (!st) continue; const td = st.getPropertyValue('transition-duration'); if (td) td.split(',').forEach(function (p) { const m = toMs(p); if (DUR_OK.indexOf(Math.round(m)) < 0 && m < 600) out.odd.push([r.selectorText, p]); }); if (/infinite/.test(st.getPropertyValue('animation-iteration-count')) && !ALLOWED_LOOP.test((r.selectorText || '') + st.getPropertyValue('animation-name'))) out.loops.push(r.selectorText); } })(rules); }
+    for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } (function walk(rs) { for (let i = 0; i < rs.length; i++) { const r = rs[i]; if (r.cssRules && !r.style) { walk(r.cssRules); continue; } const st = r.style; if (!st) continue; const td = st.getPropertyValue('transition-duration'); if (td) td.split(',').forEach(function (p) { const m = toMs(p); if (DUR_OK.indexOf(Math.round(m)) < 0 && m < 600) out.odd.push([r.selectorText, p]); }); if (/infinite/.test(st.getPropertyValue('animation-iteration-count')) && !loopOk(r.selectorText || '', st.getPropertyValue('animation-name'))) out.loops.push(r.selectorText); } })(rules); }
     return out;
   }
   // 404: forward slides in from the right, back from the left, tab switches crossfade
@@ -42739,8 +42801,8 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   function barKey(el, i) { const host = el.closest('[id]'); return (host ? host.id : '') + '>' + (el.parentElement ? el.parentElement.className : '') + '>' + el.className + '#' + i; }
   function barsPass() {
     const prev = get('bars', {}); let changed = false;
-    document.querySelectorAll(BARSEL).forEach(function (el, i) {
-      if (!vis(el) && !vis(el.parentElement)) return;
+    const scr = document.querySelector('.screen:not(.hidden)'); if (!scr) return;
+    scr.querySelectorAll(BARSEL).forEach(function (el, i) {
       const k = barKey(el, i), cur = el.style.width; if (!cur) return;
       if (el.__d23w === cur) return; const was = el.__d23w || prev[k]; el.__d23w = cur;
       if (prev[k] !== cur) { prev[k] = cur; changed = true; }
@@ -42762,8 +42824,8 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   }
   // 407: scores count up from zero in 600 ms; the real number stays in place for screen readers and other modules
   function countUp(el) {
-    if (!el || el.__d23c === el.textContent || calm()) { if (el) el.__d23c = el.textContent; return; }
-    const txt = el.textContent.trim(); const m = /^(\D*)(\d+)(\D*)$/.exec(txt); el.__d23c = txt; if (!m || +m[2] === 0) return;
+    if (!el || el.__d23c === el.textContent || el.classList.contains('d23Counting') || calm()) { if (el && !el.classList.contains('d23Counting')) el.__d23c = el.textContent; return; }
+    const txt = el.textContent.trim(); const m = /^([^\d-]*)(\d+)(\D*)$/.exec(txt); el.__d23c = el.textContent; if (!m || +m[2] === 0) return;
     const shown = document.createElement('span'); shown.className = 'd23Count'; shown.setAttribute('aria-hidden', 'true'); shown.textContent = m[1] + '0' + m[3];
     el.classList.add('d23Counting'); el.parentElement.insertBefore(shown, el);
     const t0 = performance.now(), to = +m[2];
@@ -42774,16 +42836,10 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   function courseRing() {
     const b = document.querySelector('#tabBar button[data-t="course"]'); if (!b) return;
     let pct = 0; try { pct = Math.round(HubCourse.overall().pct || 0); } catch (e) { return; }
-    let r = b.querySelector('.d23TabRing');
-    const C = 2 * Math.PI * 14;
-    if (!r) { b.insertAdjacentHTML('afterbegin', '<svg class="d23TabRing" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="t" cx="16" cy="16" r="14"/><circle class="a" cx="16" cy="16" r="14" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(2) + '" transform="rotate(-90 16 16)"/></svg>'); r = b.querySelector('.d23TabRing'); b.classList.add('d23HasRing'); }
-    const prev = get('ring', null); if (prev === pct) return; put('ring', pct);
-    const a = r.querySelector('.a'); const lab = b.getAttribute('aria-label') || '';
-    b.setAttribute('aria-label', 'Course, ' + pct + '% complete');
-    if (prev == null || pct < prev || calm()) { a.style.transition = 'none'; a.setAttribute('stroke-dashoffset', (C * (1 - pct / 100)).toFixed(2)); return; }
-    a.style.transition = 'stroke-dashoffset 400ms ' + EASE_OUT; a.setAttribute('stroke-dashoffset', (C * (1 - pct / 100)).toFixed(2));
-    setTimeout(function () { r.classList.remove('pop'); void r.getBoundingClientRect(); r.classList.add('pop'); }, 400);
-    void lab;
+    const ring = b.querySelector('.d21Ring'); const prev = get('ring', null); if (prev === pct) return; put('ring', pct);
+    if (!ring || prev == null || pct < prev || calm()) return;
+    // G2's ring takes the new value with a 400 ms transition (CSS); then it pops once
+    setTimeout(function () { ring.classList.remove('d23Pop'); void ring.getBoundingClientRect(); ring.classList.add('d23Pop'); }, 400);
   }
   // 415: the module stepper: arriving fills the new current ring, checks the previous step and fills the connector
   function stepperPass() {
@@ -42867,7 +42923,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   function timerTick() {
     if (!get('ticks', false)) return;
     document.querySelectorAll('#coTimer, [role="timer"], .l16Count').forEach(function (t) {
-      if (!vis(t)) return; const m = /(\d+):(\d{2})/.exec(t.textContent) || /(^|\D)(\d{1,2})(\.\d)?\s*s\b/.exec(t.textContent); if (!m) return;
+      if (t.closest('.hidden')) return; const m = /(\d+):(\d{2})/.exec(t.textContent) || /(^|\D)(\d{1,2})(\.\d)?\s*s\b/.exec(t.textContent); if (!m) return;
       const left = m[0].indexOf(':') >= 0 ? +m[1] * 60 + +m[2] : +m[2];
       const key = t.id + left; if (left >= 1 && left <= 3 && key !== tickLast) { tickLast = key; play('tick'); }
     });
@@ -42919,7 +42975,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   function rewardsFly() {
     const scr = $('doneScreen'); if (!scr || !vis(scr) || calm()) return;
     const from = $('doneFirstTry') || scr.querySelector('.num'); const to = $('xpChip') || document.querySelector('.appHeader .xpChip'); if (!from || !to) return;
-    const n = Math.min(5, parseInt(from.textContent, 10) || 0); if (!n) return;
+    const n = Math.min(5, parseInt(from.textContent, 10) || 0); if (!n) return; flown = true;
     const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
     for (let i = 0; i < n; i++) {
       const tk = document.createElement('i'); tk.className = 'd23Token'; tk.setAttribute('aria-hidden', 'true');
@@ -43007,7 +43063,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
     });
   }
   function settingsPass() {
-    const rd = $('rdBody'); if (!rd || !vis(rd) || rd.querySelector('.d23Set')) return;
+    const rd = $('rdBody'); if (!rd || !rd.children.length || rd.querySelector('.d23Set')) return;
     const s = document.createElement('section'); s.className = 'd23Set';
     const on = get('ticks', false);
     s.innerHTML = '<div class="d20Label">Sound, motion and drawings</div><div class="d23SetRow"><span><b>Timer ticks</b><em>A soft click in the last 3 seconds of a timer</em></span><button type="button" class="d23Sw" role="switch" aria-checked="' + on + '" data-s="ticks"><i></i><span class="d23Sr">Timer ticks</span></button></div>' +
@@ -43029,7 +43085,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   }
   // 396: the lesson hero shows its own drawing at the right, hidden under 340 px
   function heroPass() {
-    const hero = document.querySelector('#lessonScreen .lpHero'); if (!hero || !vis(hero)) return;
+    const hero = document.querySelector('#lessonScreen .lpHero'); if (!hero) return;
     const sel = $('lpSel'); let li = sel ? +sel.value : NaN; if (isNaN(li)) { const m = /Lesson (\d+\.\d+)/.exec(hero.textContent); if (m) li = LS.findIndex(function (_, i) { return LNUM(i) === m[1]; }); }
     if (!(li >= 0)) return;
     const have = hero.querySelector('.d23Hero'); if (have && have.dataset.li === String(li)) return; if (have) have.remove();
@@ -43040,18 +43096,23 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   // =====================================================================================
   // 12. THE PASS
   // =====================================================================================
-  let raf = 0, lastId = '', pend = [];
+  let raf = 0, lastId = '', pend = [], doneAt = 0, flown = false;
   function flush() {
     raf = 0; const t0 = performance.now();
     const id = curScreen();
-    try { motionPass(); } catch (e) {}
-    try { iconPass(); } catch (e) {}
-    pend.forEach(function (n) { try { errorCopyPass(n); sealPass(n); } catch (e) {} }); pend = [];
-    if (id !== lastId) { const prevId = lastId; lastId = id; screenIn(id); stillPass(id); skeletonWatch(id); if (id === 'doneScreen') { setTimeout(function () { document.querySelectorAll('#doneScreen .num').forEach(countUp); rewardsFly(); }, 40); } if (prevId) { try { courseRing(); progressWatch(); } catch (e) {} } }
-    try { barsPass(); revealPass(); stampHaptics(); racePass(); phasePass(); emptyPass(); stepperPass(); } catch (e) {}
-    try { if (id === 'sceneScreen') scenePass(); } catch (e) { log.events.push(['sceneErr', String(e && e.message)]); }
-    try { if (id === 'progressScreen2') progressCharts(); if (id === 'homeScreen') { homeCharts(); goalPass(); streakPass(); welcomeBack(); } if (id === 'mapScreen') mapFill(); if (id === 'learnScreen') learnCard(); if (id === 'lessonScreen') heroPass(); } catch (e) { log.events.push(['passErr', String(e && e.message)]); }
-    try { settingsPass(); careerPass(); timerTick(); } catch (e) {}
+    const T0 = log.t || (log.t = {}); let a0 = performance.now(); try { motionPass(); } catch (e) {} T0.motion = (T0.motion || 0) + performance.now() - a0;
+    const fresh = pend; pend = []; const changed = id !== lastId;
+    a0 = performance.now(); try { if (changed || fresh.length > 30) iconPass(); else { iconPass(document.createElement('i')); fresh.forEach(function (n) { if (n.isConnected) iconPass(n); }); } } catch (e) {} T0.icons = (T0.icons || 0) + performance.now() - a0;
+    fresh.forEach(function (n) { try { if (n.isConnected) { errorCopyPass(n); sealPass(n); } } catch (e) {} });
+    if (id === 'doneScreen' && performance.now() - doneAt < 1500) { document.querySelectorAll('#doneScreen .num').forEach(countUp); if (!flown) rewardsFly(); }
+    if (id !== lastId) { const prevId = lastId; lastId = id; if (id === 'doneScreen') { doneAt = performance.now(); flown = false; } screenIn(id); stillPass(id); skeletonWatch(id); if (id === 'doneScreen') { setTimeout(function () { document.querySelectorAll('#doneScreen .num').forEach(countUp); rewardsFly(); }, 40); } if (prevId) { try { courseRing(); progressWatch(); } catch (e) {} } }
+    const T = log.t || (log.t = {}); const tm = function (k, f) { const a = performance.now(); try { f(); } catch (e) { log.events.push([k + 'Err', String(e && e.message)]); } T[k] = (T[k] || 0) + performance.now() - a; };
+    tm('bars', barsPass); tm('reveal', revealPass); tm('stamp', stampHaptics); tm('race', function () { racePass(); phasePass(); }); if (changed || fresh.length) tm('empty', emptyPass); tm('stepper', stepperPass);
+    if (id === 'sceneScreen') tm('scene', scenePass);
+    if (id === 'progressScreen2') tm('charts', progressCharts);
+    if (id === 'homeScreen') tm('home', function () { homeCharts(); goalPass(); streakPass(); welcomeBack(); });
+    if (id === 'mapScreen') tm('map', mapFill); if (id === 'learnScreen') tm('learn', learnCard); if (id === 'lessonScreen') tm('hero', heroPass);
+    tm('misc', function () { settingsPass(); careerPass(); timerTick(); });
     log.pass = (log.pass || 0) + 1; log.passMs = (log.passMs || 0) + performance.now() - t0;
   }
   const sched = function () { if (!raf) raf = requestAnimationFrame(flush); };
@@ -43099,6 +43160,7 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   --caption-bg: var(--spruce-900); --caption-ink: var(--paper-0);
   --d24-hatch: color-mix(in srgb, var(--text-muted) 35%, transparent);
   --scrim-solid: rgb(0 0 0 / .6);
+  --caption-size: 20px; --rail-width: 64px;
 }
 :root:not(#d24x)[data-theme="dark"] {
   /* the spec's #3A5248 reaches only 1.9:1 on the #132620 card; 65% spruce-300 over the surface reaches 3.3:1 */
@@ -43108,27 +43170,35 @@ html body .gkTile { transition: transform var(--dur-state) var(--ease-out), opac
   --caption-bg: var(--spruce-900); --caption-ink: var(--text);
 }
 :root:not(#d24x).l18Warm[data-theme="dark"] {
+  /* 459: warm olive primary (about #5C5A2E) with soft gold-white text, no green or blue */
+  --brand: color-mix(in srgb, var(--accent) 35%, var(--surface)); --brand-hover: color-mix(in srgb, var(--accent) 45%, var(--surface)); --brand-pressed: color-mix(in srgb, var(--accent) 25%, var(--surface));
+  --on-brand: var(--text);
   --border-control: color-mix(in srgb, var(--text-muted) 55%, var(--surface));
   --caption-bg: var(--surface-sunk); --caption-ink: var(--text);
 }
-:root:not(#d24x)[data-contrast="high"] { --border-control: var(--ink-900); --art-line: var(--ink-900); --d24-hatch: var(--ink-900); }
-:root:not(#d24x)[data-contrast="high"][data-theme="dark"] { --border-control: var(--border); --art-line: var(--text); --d24-hatch: var(--text); }
+:root:not(#d24x)[data-contrast="high"] {
+  --border-control: var(--ink-900); --art-line: var(--ink-900); --d24-hatch: var(--ink-900);
+  /* 469: tints become white with status borders; small status text uses the full ink for 7:1; focus is ink, gold stays a line */
+  --success-tint: var(--surface); --danger-tint: var(--surface); --progress-tint: var(--surface); --accent-tint: var(--surface);
+  --success-ink: var(--text); --danger-ink: var(--text); --progress-ink: var(--text); --focus: var(--ink-900);
+}
+:root:not(#d24x)[data-contrast="high"][data-theme="dark"] { --border-control: var(--border); --art-line: var(--text); --d24-hatch: var(--text); --focus: var(--text); }
 
 /* ======================= 452, 455: dark surfaces and primary buttons ======================= */
 /* the "Open the app" link and other --primary fills carried white text on spruce-300 (2.7:1) */
 html:root[data-theme="dark"] .l33Btn { background: var(--brand); color: var(--on-brand); }
 html:root[data-theme="dark"] .l33Btn:hover { background: var(--brand-hover); }
 html:root[data-theme="dark"] .l33Btn:active { background: var(--brand-pressed); }
-html:root[data-theme="dark"].l18Warm .l33Btn, html:root[data-theme="dark"].l18Warm .d20Primary, html:root[data-theme="dark"].l18Warm button.primary { background: color-mix(in srgb, var(--primary) 40%, var(--surface)) !important; color: var(--text) !important; border-color: transparent !important; }
-html:root[data-theme="dark"] button.primary:disabled, html:root[data-theme="dark"] .d20Primary:disabled { background: var(--border) !important; color: color-mix(in srgb, var(--text-muted) 70%, var(--border)) !important; }
-html:root[data-theme="dark"] button.primary:not(:disabled):hover, html:root[data-theme="dark"] .d20Primary:not(:disabled):hover { background: var(--brand-hover) !important; }
-html:root[data-theme="dark"] button.primary:not(:disabled):active, html:root[data-theme="dark"] .d20Primary:not(:disabled):active { background: var(--brand-pressed) !important; }
+html:root[data-theme="dark"] :is(button.primary, .d20Primary):not(:disabled):hover { box-shadow: inset 0 0 0 100vmax var(--brand-hover); }
+html:root[data-theme="dark"] :is(button.primary, .d20Primary):not(:disabled):active { box-shadow: inset 0 0 0 100vmax var(--brand-pressed); }
+/* disabled: the fill and text color are set with !important upstream, so paint over them instead of stacking another !important */
+html:root[data-theme="dark"] :is(button.primary, .d20Primary):disabled { box-shadow: inset 0 0 0 100vmax var(--border); -webkit-text-fill-color: color-mix(in srgb, var(--text-muted) 70%, var(--border)); }
 
 /* 454: interactive edges at 3:1 in dark and Night */
 html:root[data-theme="dark"] select, html:root[data-theme="dark"] textarea,
 html:root[data-theme="dark"] input:is([type="text"], [type="search"], [type="number"], [type="date"], [type="email"], [type="time"], :not([type])),
-html:root[data-theme="dark"] #sgSearchInput, html:root[data-theme="dark"] #lpSel { border-color: var(--border-control) !important; }
-html:root[data-theme="dark"] #quizScreen .opt:not(.selectedPick):not(.selected):not(.correctPick):not(.wrongPick):not(.revealCorrect):not([aria-checked="true"]) { border-color: var(--border-control) !important; }
+html:root[data-theme="dark"] #sgSearchInput, html:root[data-theme="dark"] #lpSel { border-color: var(--border-control); }
+html:root[data-theme="dark"] #quizScreen .opt:not(.selectedPick):not(.selected):not(.correctPick):not(.wrongPick):not(.revealCorrect):not([aria-checked="true"]) { border-color: var(--border-control); }
 html:root[data-theme="dark"] #quizScreen .opt { border-width: 1.5px; border-style: solid; }
 
 /* 453: scene and lesson markers already swap to --lesson-n-dark (design20); scene picker count */
@@ -43151,16 +43221,16 @@ html:root .opsHero .opsTag { color: var(--gold-on-brand); }
 html:root .opsChip.gold b { color: var(--gold-on-brand); }
 /* high contrast: gold only as lines; text is white on spruce and ink on paper; no faded text */
 html:root[data-contrast="high"] .homeHero #hfxHello, html:root[data-contrast="high"] .homeHero .heroChips b,
-html:root[data-contrast="high"] .opsHero *, html:root[data-contrast="high"] .cgCareer *, html:root[data-contrast="high"] .cgRS small { color: var(--on-brand) !important; opacity: 1; }
+html:root[data-contrast="high"] .opsHero *, html:root[data-contrast="high"] .cgCareer *, html:root[data-contrast="high"] .cgRS small { color: var(--on-brand); opacity: 1; }
 html:root[data-contrast="high"] .opsChip.gold b { color: var(--on-brand); }
 html:root[data-contrast="high"] .opsHero .opsDate, html:root[data-contrast="high"] .opsHero .opsLine { opacity: 1; }
-html:root[data-contrast="high"] .fhNew, html:root[data-contrast="high"] .d20ChBadge, html:root[data-contrast="high"] .d20Pill,
-html:root[data-contrast="high"] #tagsRow .tierTag, html:root[data-contrast="high"] .cgMission em, html:root[data-contrast="high"] .d20Stamp { color: var(--text) !important; background: var(--surface) !important; border: 2px solid var(--text) !important; }
-html:root[data-contrast="high"] .d20ChBadge { border-color: var(--accent) !important; }
-html:root[data-contrast="high"] .vsH { color: var(--text) !important; }
+html:root[data-contrast="high"] .fhNew, html:root[data-contrast="high"] .d20Pill,
+html:root[data-contrast="high"] #tagsRow .tierTag, html:root[data-contrast="high"] .cgMission em, html:root[data-contrast="high"] .d20Stamp { color: var(--text); background: var(--surface); border: 2px solid var(--text); }
+html:root[data-contrast="high"] .d20ChBadge { color: var(--text); background: var(--surface); border: 2px solid var(--accent); }
+html:root[data-contrast="high"] .vsH { color: var(--text); }
 html:root[data-contrast="high"] #pracSeg button.on, html:root[data-contrast="high"] .pbChip.on, html:root[data-contrast="high"] .pbSeg button.on,
-html:root[data-contrast="high"] .pbSeg button.on small { color: var(--on-brand) !important; background: var(--brand) !important; box-shadow: inset 0 -3px 0 var(--accent) !important; }
-html:root[data-contrast="high"] .qsGo em { color: inherit !important; opacity: 1 !important; }
+html:root[data-contrast="high"] .pbSeg button.on small { color: var(--on-brand); background: var(--brand); box-shadow: inset 0 -3px 0 var(--accent); }
+html:root[data-contrast="high"] .qsGo em { color: inherit; opacity: 1; }
 
 /* ======================= 461: never color alone ======================= */
 /* untested heat-map cells carry a hatch so they read apart from low scores in grayscale */
@@ -43171,6 +43241,12 @@ html:root[data-contrast="high"] .qsGo em { color: inherit !important; opacity: 1
 .sceneSvg .hs:focus-visible > :first-child { stroke: var(--focus); stroke-width: 3; paint-order: stroke; }
 .d24Ring { fill: none; stroke: var(--focus); stroke-width: 3; pointer-events: none; }
 
+/* gold-500 alone is 2.3:1 on paper: in light themes the ring gets a spruce inner edge, so the pair reads at 3:1 or better */
+html:root:not([data-theme="dark"]):not([data-contrast="high"]) :focus-visible { box-shadow: 0 0 0 2px var(--brand); }
+html:root[data-contrast="high"] :is(.feedback, .d20Pill, .fhStatus) { border-width: 2px; border-style: solid; }
+/* the date picker icon follows color-scheme: dark; no invert filter needed */
+html:root[data-theme="dark"] body input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+
 /* ======================= 463: 44 px targets, 8 px apart ======================= */
 html:root .xpChip { min-height: 44px !important; height: 44px; }
 html:root .dsX { min-width: 44px; min-height: 44px; }
@@ -43180,8 +43256,8 @@ html:root #fcScreen .fcCard > .fcNoteBtn { width: 44px !important; height: 44px;
 html:root .srClose { width: 44px; height: 44px; }
 html:root .qfExit, html:root .qfToggle { min-height: 44px; min-width: 44px; justify-content: center; }
 html:root #tagsRow .fhHelpMe, html:root #tagsRow #fhTopicChip { min-height: 44px; }
-html:root #studyScreen #sgSearchInput, html:root #studyScreen .sgIconBtn { min-height: 44px !important; height: 44px; }
-html:root #studyScreen .sgIconBtn { width: 46px; }
+html:root #studyScreen #sgSearchInput { min-height: 44px !important; height: 44px; }
+html:root #studyScreen .sgIconBtn { min-height: 44px !important; height: 44px; width: 46px; }
 html:root .sgKnownBtn, html:root .sgTabBtn { min-height: 44px; }
 html:root .opsChip { min-height: 44px !important; }
 html:root .l9Cap select, html:root .l9Calm select { min-height: 44px; }
@@ -43204,7 +43280,7 @@ html:root.d24Solid *, html:root.d24Solid *::before, html:root.d24Solid *::after 
 html:root.d24Solid .fh7Back2, html:root.d24Solid .modalOverlay { background: var(--scrim-solid) !important; }
 
 /* ======================= 471: captions for spoken lines ======================= */
-.d24Cap { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--caption-bg); color: var(--caption-ink); font: 600 20px/1.35 var(--font-ui); min-height: 1.35em; }
+.d24Cap { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--caption-bg); color: var(--caption-ink); font: 600 var(--caption-size)/1.35 var(--font-ui); min-height: 1.35em; }
 .d24Cap:empty { display: none; }
 .d24CapBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 9300; width: min(680px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; box-shadow: var(--shadow-2); }
 .d24CapBar[hidden] { display: none; }
@@ -43217,13 +43293,13 @@ html:root.d24Solid .fh7Back2, html:root.d24Solid .modalOverlay { background: var
   html:root #quizScreen > .card { padding-top: var(--space-2); padding-bottom: var(--space-2); }
   html:root #quizScreen #tagsRow { margin-bottom: 0; }
   html:root #quizScreen .qFlagRow, html:root #quizScreen .l15Flag, html:root #quizScreen [data-flag-row] { margin: 0; }
-  html:root #quizScreen .options, html:root #quizScreen #optionsWrap { gap: 6px; }
-  html:root #quizScreen .opt { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+  html:root #quizScreen .options, html:root #quizScreen #optionsWrap { gap: var(--space-1); }
+  html:root #quizScreen .opt { min-height: 44px; padding-top: var(--space-1); padding-bottom: var(--space-1); }
   html:root #fcScreen .fcCard { min-height: 0; height: 80vh; max-height: 80vh; }
-  html:root #tabBar { position: fixed; top: 0; bottom: 0; left: 0; right: auto; width: 64px; height: auto; flex-direction: column; justify-content: center; border-top: 0 !important; border-right: 1px solid var(--border); }
+  html:root #tabBar { position: fixed; top: 0; bottom: 0; left: 0; right: auto; width: var(--rail-width); height: auto; flex-direction: column; justify-content: center; border-top: 0 !important; border-right: 1px solid var(--border); }
   html:root #tabBar button { min-height: 44px; flex: 0 0 auto; }
-  html:root #tabBar button.on::before { top: 50%; left: 2px; width: 3px; height: 24px; margin: -12px 0 0; }
-  html:root body { padding-left: 64px; padding-bottom: 0; }
+  html:root #tabBar button.on::before { top: 50%; left: 2px; width: 3px; height: 24px; margin: calc(var(--space-3) * -1) 0 0; }
+  html:root body { padding-left: var(--rail-width); padding-bottom: 0; }
   html:root .d24CapBar { bottom: var(--space-3); }
 }
 
@@ -43254,7 +43330,7 @@ html:root.d24Solid .fh7Back2, html:root.d24Solid .modalOverlay { background: var
 
 /* the desktop Study Guide: the "About this tool" row pushed the lesson nav, and the content, below the fold */
 @media (min-width: 1100px) {
-  html:root #studyScreen > .card.sgDesk > .fhIntro { grid-column: 1 / -1 !important; padding: 0 28px; }
+  html:root #studyScreen > .card.sgDesk > .fhIntro { grid-column: 1 / -1 !important; padding: 0 calc(var(--space-5) + var(--space-1)); }
   html:root #studyScreen > .card.sgDesk > .sgNav { grid-row: 4 / span 30; }
 }
 
@@ -43314,14 +43390,13 @@ html:root .d24Look .d24Rate button[aria-checked="true"] { background: var(--bran
 .d24Row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .d24Res { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--text-small); }
 .d24Res li { display: grid; grid-template-columns: 56px 1fr; gap: var(--space-2); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
-.d24Res li b { font: 600 var(--text-micro)/1.3 var(--font-ui); border-radius: var(--radius-pill); padding: 2px var(--space-2); text-align: center; }
+.d24Res li b { font: 600 var(--text-micro)/1.3 var(--font-ui); border-radius: var(--radius-pill); padding: var(--space-1) var(--space-2); text-align: center; }
 .d24Res li b.ok { background: var(--success-tint); color: var(--success-ink); }
 .d24Res li b.no { background: var(--danger-tint); color: var(--danger-ink); }
 .d24Res li b.info { background: var(--progress-tint); color: var(--progress-ink); }
 .d24Res code { font-size: var(--text-micro); word-break: break-all; }
 .d24Panel label { display: grid; gap: var(--space-1); font: 600 var(--text-small)/1.3 var(--font-ui); }
-.d24Panel input, .d24Panel select, .d24Panel textarea { min-height: 44px; padding: 0 var(--space-3); border: 1.5px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 400 var(--text-body)/1.4 var(--font-ui); box-sizing: border-box; width: 100%; }
-.d24Panel textarea { padding: var(--space-2) var(--space-3); min-height: 88px; }
+.d24Panel input, .d24Panel select, .d24Panel textarea { min-height: 44px; padding: var(--space-2) var(--space-3); border: 1.5px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 400 var(--text-body)/1.4 var(--font-ui); box-sizing: border-box; width: 100%; }
 .d24Bar { height: 8px; border-radius: var(--radius-pill); background: var(--surface-sunk); overflow: hidden; }
 .d24Bar i { display: block; height: 100%; background: var(--progress); }
 .d24Tbl { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
@@ -43448,12 +43523,14 @@ html:root.d24Sim-t body { filter: url(#d24-tritan); } html:root.d24Sim-g body { 
   // =====================================================================================
   // 469: high contrast follows prefers-contrast: more until the cadet picks a setting
   // =====================================================================================
+  // the base settings store contrast "std" on first load, so an explicit choice is tracked here
+  document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('#rdBody [data-k=contrast]'); if (b) put('contrastPicked', true); }, true);
   function followContrast() {
-    let rp = null; try { rp = JSON.parse(localStorage.getItem('famastery:readPrefs') || 'null'); } catch (e) {}
-    if (rp && rp.contrast) { if (rp.contrast === 'high') root.setAttribute('data-contrast', 'high'); return; }
+    if (get('contrastPicked', false)) return;
     const more = window.matchMedia && matchMedia('(prefers-contrast: more)').matches;
-    if (more) root.setAttribute('data-contrast', 'high'); else if (root.getAttribute('data-contrast') === 'high' && !(rp && rp.contrast === 'high')) root.removeAttribute('data-contrast');
+    if (more && root.getAttribute('data-contrast') !== 'high') root.setAttribute('data-contrast', 'high');
   }
+  new MutationObserver(function () { if (!get('contrastPicked', false) && window.matchMedia && matchMedia('(prefers-contrast: more)').matches && root.getAttribute('data-contrast') !== 'high') followContrast(); }).observe(root, { attributes: true, attributeFilter: ['data-contrast'] });
   try { matchMedia('(prefers-contrast: more)').addEventListener('change', followContrast); } catch (e) {}
   // 470: reduced transparency follows the device; a class covers browsers without the media query
   function followTransparency() { let on = false; try { on = matchMedia('(prefers-reduced-transparency: reduce)').matches; } catch (e) {} root.classList.toggle('d24Solid', on || root.getAttribute('data-contrast') === 'high'); }
@@ -43613,7 +43690,7 @@ html:root.d24Sim-t body { filter: url(#d24-tritan); } html:root.d24Sim-g body { 
   }
   document.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('button, a'); if (!b) return;
-    const isBack = b.matches('.backBtn, #homeBtn, .crumbBack, [data-back], .fhBack') || /^(Back|Home|‹|<)\b/.test((b.innerText || b.getAttribute('aria-label') || '').trim()) && !!b.closest('.fhCrumbs, .crumbs, .crumbBar, .backRow, nav, header, .fhBar');
+    const isBack = b.matches('.backBtn, .ctxBack, #ctxBack, .crumbBack, [data-back], .fhBack') || /^(Back|Home|‹|<)\b/.test((b.innerText || b.getAttribute('aria-label') || '').trim()) && !!b.closest('.fhCrumbs, .crumbs, .crumbBar, .backRow, nav, header, .fhBar');
     if (!isBack) return; const now = Date.now(), s = scr();
     FR.backs = FR.backs.filter(function (x) { return now - x.t < 10000; }); FR.backs.push({ t: now, s: s });
     if (FR.backs.length >= 3) { bump('loop', FR.backs[0].s); FR.backs = []; }
@@ -43683,7 +43760,8 @@ html:root.d24Sim-t body { filter: url(#d24-tritan); } html:root.d24Sim-g body { 
     s.querySelectorAll('*').forEach(function (el) {
       if (!vis(el) || el.closest('svg,[aria-hidden="true"]')) return; const cs = getComputedStyle(el);
       const txt = [...el.childNodes].some(function (x) { return x.nodeType === 3 && x.nodeValue.trim().length > 1; });
-      if (txt && cs.backgroundImage === 'none') { const f = parse(cs.color), b = bg(el); const fl = Lu(f) * f[3] + Lu(b) * (1 - f[3]); const cr = (Math.max(fl, Lu(b)) + 0.05) / (Math.min(fl, Lu(b)) + 0.05); const big = parseFloat(cs.fontSize) >= 24 || (+cs.fontWeight >= 600 && parseFloat(cs.fontSize) >= 18.66); n++; if (cr < (big ? 3 : 4.5) - 0.02) { low++; if (sample.length < 3) sample.push(el.textContent.trim().slice(0, 24) + ' ' + cr.toFixed(1) + ':1'); } }
+      let grad = false; for (let e2 = el; e2 && e2 !== document.body; e2 = e2.parentElement) { const c2 = getComputedStyle(e2); if (c2.backgroundImage !== 'none') { grad = true; break; } if (parse(c2.backgroundColor)[3] > 0.95) break; }
+      if (txt && !grad) { const f = parse(cs.color), b = bg(el); const fl = Lu(f) * f[3] + Lu(b) * (1 - f[3]); const cr = (Math.max(fl, Lu(b)) + 0.05) / (Math.min(fl, Lu(b)) + 0.05); const big = parseFloat(cs.fontSize) >= 24 || (+cs.fontWeight >= 600 && parseFloat(cs.fontSize) >= 18.66); n++; if (cr < (big ? 3 : 4.5) - 0.02) { low++; if (sample.length < 3) sample.push(el.textContent.trim().slice(0, 24) + ' ' + cr.toFixed(1) + ':1'); } }
       if (el.matches('button, a[href], input, select, [role=button], .opt')) { const r = el.getBoundingClientRect(); if ((r.width < 43.5 || r.height < 43.5) && !(el.tagName === 'A' && cs.display === 'inline') && !el.matches('input[type=checkbox],input[type=radio],input[type=range],.l31Seg')) small++;
         if (!((el.getAttribute('aria-label') || '').trim() || (el.innerText || '').trim() || el.title || (el.labels && el.labels.length && el.labels[0].innerText.trim()))) noname++; }
     });
@@ -43736,11 +43814,11 @@ html:root.d24Sim-t body { filter: url(#d24-tritan); } html:root.d24Sim-g body { 
   function processHtml() {
     const S = get('sessions_ux', []); const R = get('review', {});
     return '<div class="d24Panel"><h4>Cadet test session (monthly)</h4><p>Five cadets, five tasks. Note the time, errors and where they hesitated.</p>' +
-      '<label>Task<select data-f="task">' + TASKS.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></label><label>Seconds<input type="number" inputmode="numeric" min="0" data-f="sec"></label><label>Errors<input type="number" inputmode="numeric" min="0" data-f="err"></label><label>Where they hesitated<textarea data-f="note"></textarea></label><div class="d24Row"><button type="button" class="d20Btn d20Primary" data-k="addses">Add to the log</button></div>' +
+      '<label>Task<select data-f="task">' + TASKS.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></label><label>Seconds<input type="number" inputmode="numeric" min="0" data-f="sec"></label><label>Errors<input type="number" inputmode="numeric" min="0" data-f="err"></label><label>Where they hesitated<textarea rows="3" data-f="note"></textarea></label><div class="d24Row"><button type="button" class="d20Btn d20Primary" data-k="addses">Add to the log</button></div>' +
       (S.length ? '<table class="d24Tbl"><tr><th>Date</th><th>Task</th><th>Time</th><th>Errors</th><th>Hesitation</th></tr>' + S.slice(-10).reverse().map(function (x) { return '<tr><td>' + esc(x.d) + '</td><td>' + esc(x.task) + '</td><td>' + esc(x.sec) + ' s</td><td>' + esc(x.err) + '</td><td>' + esc(x.note) + '</td></tr>'; }).join('') + '</table>' : '') +
       '<h4>Quarterly review</h4><p>Rate each screen keep, fix or remove using the health data and the screenshot grid.</p><table class="d24Tbl"><tr><th>Screen</th><th>Decision</th></tr>' + QREVIEW_SCREENS.map(function (s) { return '<tr><td>' + esc(s) + '</td><td><select data-rev="' + esc(s) + '" aria-label="Decision for ' + esc(s) + '"><option value="">Not rated</option>' + ['Keep', 'Fix', 'Remove'].map(function (o) { return '<option' + (R[s] === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></td></tr>'; }).join('') + '</table>' +
       '<h4>Before any new screen</h4><p>List the five daily-use screens and their open design issues; new work starts when those are closed or scheduled. Every proposal answers one question: how does it help a cadet remember more before the exam?</p>' +
-      '<label>Proposal<input type="text" data-f="pname" placeholder="Name of the change"></label><label>How it helps recall, focus or review timing (one sentence)<textarea data-f="pwhy"></textarea></label><div class="d24Row"><button type="button" class="d20Btn d20Primary" data-k="addprop">Record the proposal</button></div>' +
+      '<label>Proposal<input type="text" data-f="pname" placeholder="Name of the change"></label><label>How it helps recall, focus or review timing (one sentence)<textarea rows="3" data-f="pwhy"></textarea></label><div class="d24Row"><button type="button" class="d20Btn d20Primary" data-k="addprop">Record the proposal</button></div>' +
       (get('proposals', []).length ? '<ul class="d24Res">' + get('proposals', []).slice(-6).reverse().map(function (x) { return '<li><b class="' + (x.why ? 'ok' : 'no') + '">' + (x.why ? 'Ready' : 'Paused') + '</b><span>' + esc(x.d + ' · ' + x.name + (x.why ? ': ' + x.why : ': no answer, paused')) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
   }
   let styleFrom = 'homeScreen';
