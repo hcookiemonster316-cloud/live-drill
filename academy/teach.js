@@ -63,6 +63,6 @@ export function installTeach(H) {
     H.dialogue(lines, () => { if (ok) { st.done[t.id] = Date.now(); st.n++; H.stat('taught'); H.award(60, 'taught a newer cadet'); H.creditFacts(t.fact); } H.saveS(); if (!ok) setTimeout(() => build(t, [...t.key.map((k) => ({ t: k[0], ok: 1 })), ...t.bad.map((b) => ({ t: b[0], why: b[1] }))].sort(() => Math.random() - .5), rv), 600); }, { kicker: 'TEACH IT BACK' });
   }
   // now and then on the street, once you're late in the game: Rivera finds you
-  function tick(force) { const st = T(); if (!H.free() || !next() || (!force && (!ready() || H.onStreetFor() < 60000 || Date.now() - (st.last || 0) < 12 * 60000))) return false; st.last = Date.now(); H.saveS(); return play(); }
+  function tick(force) { const st = T(); if (!H.free() || !next() || (!force && (!ready() || H.onStreetFor() < 60000 || Date.now() - (st.last || 0) < 12 * 60000 || (H.quizRest && H.quizRest())))) return false; st.last = Date.now(); H.saveS(); return play(); }
   return { tick, play, judge, ready, TECH };
 }

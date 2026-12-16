@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   for (const skip of [false, true]) {
     const a = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); a.on('pageerror', (e) => fail.push(e.message));
     await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + (process.env.ROOT_PATH || '') + 'academy/?mock');
-    await a.evaluate(() => { sessionStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], sound: true, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1 })); });
+    await a.evaluate(() => { sessionStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], sound: true, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1 })); });
     await a.reload(); await a.waitForSelector('.bgGo', { timeout: 15000 }); await a.click('.bgGo');
     await a.waitForSelector('.spName.forge', { timeout: 3000 }).catch(() => fail.push('no studio card'));
     if (skip) { await a.waitForTimeout(600); await a.click('.bootSkip'); await a.waitForSelector('.advis', { timeout: 3000 }).catch(() => fail.push('skip did not jump to the advisories')); }

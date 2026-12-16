@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=5';
-  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2, 3, 4], shift: 'day', unit: 'patrol', xp: 6200, calls: 300, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99, 1: 99, 2: 99, 3: 99, 4: 99 }, sgt: { runs: 3, good: 2, bad: 1, caught: 0, last: -1 }, stat: { invCold: 1 } })));
+  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2, 3, 4], shift: 'day', unit: 'patrol', xp: 6200, calls: 300, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99, 1: 99, 2: 99, 3: 99, 4: 99 }, sgt: { runs: 3, good: 2, bad: 1, caught: 0, last: -1 }, stat: { invCold: 1 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.REACH, null, { timeout: 30000 });
   const r = await a.evaluate(() => { const R = window.__pc.REACH; const c = R.candidates().filter((g) => g.late).map((g) => g.k + ' ' + g.sub); const top = R.top(3).map((g) => g.k); const h = R.reportHtml(); return { c, top, head: (/<h4>([^<]*)<\/h4>/.exec(h) || [])[1] || '' }; });
   console.log(JSON.stringify(r));

@@ -3,7 +3,7 @@
 // rumors, nudges, rare finds, street flaggers) from popping up while a test works. __pc.calm() turns it on and off.
 const { chromium } = require('playwright');
 const URL0 = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle';
-const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2, 3, 4], shift: 'day', unit: 'patrol', xp: 1300, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } };
+const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2, 3, 4], shift: 'day', unit: 'patrol', xp: 1300, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } };
 async function run(b, q) { const a = await b.newPage({ viewport: { width: 1000, height: 700 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   await a.goto(URL0); await a.evaluate((s) => localStorage.setItem('patrolcity:v1', JSON.stringify(s)), SAVE);
   await a.goto(URL0 + q); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});

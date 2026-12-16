@@ -66,7 +66,8 @@ function carSVG() {
 export function installHandsOn(H) {
   const S = H.S;
   // calls that are a walk-around: inspecting a car back from the shop, a unit with a tire problem, the car after a transport
-  const fits = (c) => c && c.les === 0 && /inspect|low tire|transport just ended|back from the shop/i.test(c.title || '');
+  // only while the chapter has the walk-around's facts (Vehicle Operations): the car check is not taught on other chapters
+  const fits = (c) => c && c.les === 0 && /inspect|low tire|transport just ended|back from the shop/i.test(c.title || '') && !!factFor(PROBLEMS[0][4]);
   function factFor(re) { const f = H.factList([0]).find((x) => re.test(x.text)); return f ? f.id : null; }
 
   // the walk-around itself; res is the scene's tally, done() hands the scene back
@@ -98,7 +99,7 @@ export function installHandsOn(H) {
         ask.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         ask.querySelectorAll('.woOpt').forEach((b) => { b.onclick = () => {
           const pick = opts[+b.dataset.k], ok = pick === p[2], q = { id: 'wo:' + PROBLEMS.indexOf(p), les: 0, fid, stem: p[1] + ' What do you do?' };
-          H.record(q, ok); res.n++; if (ok) res.right++; res.qs = res.qs || []; res.qs.push({ stem: q.stem, ok, fact: H.factText(fid) });
+          if (fid) H.record(q, ok); res.n++; if (ok) res.right++; res.qs = res.qs || []; res.qs.push({ stem: q.stem, ok, fact: H.factText(fid) });
           ask.querySelectorAll('.woOpt').forEach((x) => { x.disabled = true; if (opts[+x.dataset.k] === p[2]) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
           const why = H.factText(fid); ask.insertAdjacentHTML('beforeend', '<p class="woWhy ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ ' : '📋 ') + H.esc(ok ? 'By the book.' : 'Not quite.') + (why ? ' ' + H.esc(why) : '') + '</p><button type="button" id="woNext">' + (found >= total ? 'Finish the walk-around' : 'Keep looking') + '</button>');
           line(ok ? 'woFix' : 'woMiss', ZONES[z][0] + ': ' + (ok ? 'handled' : 'needs another look'));
@@ -133,8 +134,9 @@ export function installHandsOn(H) {
       const sent = msg.map((i) => tiles[i]), said = sent.map((x) => x.t).join(', ');
       const told = sent.some((x) => x.k === 'start'), bad = sent.filter((x) => x.k === 'bad'), has = (k) => sent.some((x) => x.k === k);
       // the fact checks: telling dispatch you've started (always), and any bad tactic you keyed in
-      H.record({ id: 'rb:start', les: 11, fid: factFor11(/tell dispatch when you start or stop it/i), stem: 'Starting a pursuit: what do you tell dispatch?' }, told && !bad.some((x) => /quiet/.test(x.t)));
-      bad.slice(0, 2).forEach((x) => H.record({ id: 'rb:' + x.t.slice(0, 12), les: 11, fid: factFor11(x.fact), stem: 'Pursuit radio: ' + x.t }, false));
+      // a pursuit fact counts only on a chapter that has it (the pursuit radio stays policy either way)
+      if (factFor11(/tell dispatch when you start or stop it/i)) H.record({ id: 'rb:start', les: 11, fid: factFor11(/tell dispatch when you start or stop it/i), stem: 'Starting a pursuit: what do you tell dispatch?' }, told && !bad.some((x) => /quiet/.test(x.t)));
+      bad.slice(0, 2).forEach((x) => factFor11(x.fact) && H.record({ id: 'rb:' + x.t.slice(0, 12), les: 11, fid: factFor11(x.fact), stem: 'Pursuit radio: ' + x.t }, false));
       const notes = [];
       if (!told) notes.push('You never said you\'re in pursuit. Tell dispatch when you start it and when you stop it.');
       bad.forEach((x) => notes.push(x.fix));
@@ -164,7 +166,7 @@ export function installHandsOn(H) {
     document.getElementById('prLater').onclick = finish;
     send.onclick = () => {
       const wrong = fields.filter(([k, , , truth]) => pickOf[k] !== truth), prompt = pickOf.when === fields[3][3];
-      H.record({ id: 'pr:when', les: 11, fid: factFor11(/Report pursuit details to your agency promptly/i), stem: 'When do you file a pursuit report?' }, prompt);
+      if (factFor11(/Report pursuit details to your agency promptly/i)) H.record({ id: 'pr:when', les: 11, fid: factFor11(/Report pursuit details to your agency promptly/i), stem: 'When do you file a pursuit report?' }, prompt);
       res.n++; if (prompt) res.right++; res.qs = res.qs || []; res.qs.push({ stem: 'When do you file a pursuit report?', ok: prompt, fact: H.factText(factFor11(/Report pursuit details to your agency promptly/i)) });
       res.report = { wrong: wrong.length };
       const say = { start: 'The radio log has why it started. Your report has to match it.', end: 'The video shows how it ended. Write what happened, not what you wish happened.', told: 'The radio log shows what you said when it started.', when: 'Report a pursuit promptly. Every agency requires it.' };

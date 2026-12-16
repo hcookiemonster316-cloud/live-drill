@@ -7,7 +7,7 @@ const { PNG } = (() => { try { return require('pngjs'); } catch (e) { return {};
   for (const [shift, scene] of [['day', ''], ['night', 'rain'], ['day', 'room']]) {
     const a = await b.newPage({ viewport: { width: 960, height: 600 } }); a.on('pageerror', (e) => errs.push(shift + scene + ': ' + e.message));
     await a.goto('http://localhost:8765/academy/?mock&skiptitle');
-    await a.evaluate((sh) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: sh, unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 }, cfg: { quality: 'high', drs: false, autoQ: false, glpost: true } })), shift);
+    await a.evaluate((sh) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: sh, unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 2 }, cfg: { quality: 'high', drs: false, autoQ: false, glpost: true } })), shift);
     await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
     const okGL = await a.evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } }); if (!okGL) { console.log('no WebGL2 here: skipped'); await a.close(); continue; }
     await a.waitForTimeout(2500); await a.evaluate(() => { try { window.__pc.closeModal(); window.__pc.dropCall(); } catch (e) {} });

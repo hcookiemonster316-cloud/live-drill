@@ -173,6 +173,9 @@
   "events.js": [
    "tworld3"
   ],
+  "fadata.js": [
+   "tthink"
+  ],
   "failure.js": [
    "tfail"
   ],
@@ -514,6 +517,7 @@
    "tsquadwall"
   ],
   "stage.js": [
+   "tnear",
    "tstage"
   ],
   "story.js": [
@@ -619,7 +623,6 @@
   ],
   "vodata.js": [
    "t91",
-   "tthink",
    "tunlock",
    "tvo"
   ],

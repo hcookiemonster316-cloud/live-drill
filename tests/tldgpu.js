@@ -1,7 +1,7 @@
 // The district loading card comes down with the GPU city on (it read the renderer's stats as a function and froze on
 // the card, 2026-12-10), and with the classic renderer; and it never outlasts its cap.
 const { chromium } = require('playwright');
-const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } };
+const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } };
 (async () => { const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }); const errs = [];
   for (const gpu of [true, false]) { const a = await b.newPage({ viewport: { width: 1100, height: 720 } }); a.on('pageerror', (e) => errs.push(e.message));
     await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=3&cards' + (gpu ? '&gpu' : ''));

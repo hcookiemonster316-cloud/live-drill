@@ -28,10 +28,10 @@ const EVENTS = [
   { id: 'turkeytrot', d: 0, name: 'Turkey Trot & Food Drive', icon: '🦃', at: 'Founders Park', win: [[11, 14], [11, 30]], blurb: 'A 5K through downtown and a food drive at the finish line. Road closures, runners and a lot of canned goods.' },
   { id: 'toydrive', d: 4, name: 'Blue Holiday Toy Drive', icon: '🎁', at: 'Justice Plaza', win: [[12, 1], [12, 24]], blurb: 'Officers collect and deliver toys for families across the county. Wrapping tables on Justice Plaza.' },
   { id: 'newyear', d: 0, name: 'New Year on the Bayfront', icon: '🎆', at: 'Bayfront Tower', win: [[12, 26], [1, 2]], blurb: 'Fireworks off the bay at midnight. Big crowds, safe rides home and a sober-driver tent.' },
-  { id: 'fogwatch', d: -1, name: 'Causeway Fog Watch', icon: '🌫', at: null, win: [[1, 10], [2, 14]], blurb: 'Fog off the bay most mornings. Low beams, longer gaps and flares at the bridge approaches, in every district.' },
-  { id: 'springbreak', d: 2, name: 'Spring Break on the Beach', icon: '🏖', at: 'Riverside Park', win: [[3, 1], [4, 10]], blurb: 'Out-of-state plates, crowded crosswalks and a beach lot that fills by nine. Pedestrian safety and traffic posts needed.' },
-  { id: 'gradnight', d: 0, name: 'Project Graduation', icon: '🎓', at: 'Founders Plaza', win: [[5, 15], [6, 5]], blurb: 'Graduation week. Escorted cruises, buckle-up checks and a sober ride home for every senior.' },
-  { id: 'backtoschool', d: -1, name: 'Back to School Week', icon: '🏫', at: null, win: [[8, 5], [8, 25]], blurb: 'School zones are live again. Crossing guards, bus stops and the pickup line, in every district.' },
+  { id: 'fogwatch', d: -1, name: 'Causeway Fog Watch', icon: '🌫', at: null, win: [[1, 10], [2, 14]], blurb: 'Fog off the bay most mornings. Shapes on the bridge, lights in the mist: identify before anything else, in every district.' },
+  { id: 'springbreak', d: 2, name: 'Spring Break on the Beach', icon: '🏖', at: 'Riverside Park', win: [[3, 1], [4, 10]], blurb: 'Out-of-state plates, crowded boardwalks and a beach lot that fills by nine. Beach bags, rental cars and the guns people forget in them.' },
+  { id: 'gradnight', d: 0, name: 'Project Graduation', icon: '🎓', at: 'Founders Plaza', win: [[5, 15], [6, 5]], blurb: 'Graduation week. Party season, gun locks at the gym door and a safe night home for every senior.' },
+  { id: 'backtoschool', d: -1, name: 'Back to School Week', icon: '🏫', at: null, win: [[8, 5], [8, 25]], blurb: 'School is back. Lockdown drills, crossing guards and an officer who knows every hallway, in every district.' },
   { id: 'july4', d: 2, name: 'Fourth of July on the River', icon: '🎆', at: 'Riverside Park', date: [7, 4], blurb: 'Fireworks over the river. The busiest night of the year.' }
 ];
 export function eventOfWeek(d) {

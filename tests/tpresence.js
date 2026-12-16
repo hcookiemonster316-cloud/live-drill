@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 900, height: 600 } }); const errs = [];
   const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=7';
   const open = async (cs) => { const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(cs + ': ' + e.message)); await a.goto(U);
-    await a.evaluate((cs) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs, home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } })), cs);
+    await a.evaluate((cs) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs, home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })), cs);
     await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.myUid, null, { timeout: 30000 }); return a; };
   const A = await open('1-Alpha-12'), B = await open('2-Bravo-7');
   const ub = await B.evaluate(() => window.__pc.myUid), ua = await A.evaluate(() => window.__pc.myUid);

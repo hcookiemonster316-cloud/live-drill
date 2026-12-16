@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=3';
 (async () => { const b = await chromium.launch(); const a = await b.newPage(); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
-  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } })));
+  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })));
   await a.reload(); await a.waitForFunction(() => window.__pc && window.__pc.passiveCheck && window.__pc.W, null, { timeout: 30000 });
   const r = await a.evaluate(() => { const pc = window.__pc, S = pc.S, les = pc.W.D.lessons[0], ids = []; for (let i = 0; i < 400 && ids.length < 3; i++) { const id = 'F' + i; ids.push(id); } S.facts = {}; S.wfw = {}; ids.forEach((id) => { S.facts[id] = 1; S.wfw[id] = 1; });
     // find a lesson that owns F0

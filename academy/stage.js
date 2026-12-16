@@ -61,7 +61,7 @@ export function installStage(H) {
     return { kind, kicker: 'IN THE CAR', lines: [['narr', 'A slow stretch between calls. The radio is quiet for once.'], [sp, o[1]]].concat(qs.map((q) => ['q', q, sp]), [[sp, 'Anyway. That\'s the story. Don\'t make me tell it twice.']]) };
   }
   // every few seconds on the street: a staged scene now and then, never in the middle of anything
-  function tick(force) { const st = ST(); if (!H.free() || (!force && (H.onStreetFor() < 45000 || Date.now() - (st.last || 0) < 5 * 60000))) return false;
+  function tick(force) { const st = ST(); if (!H.free() || (!force && (H.onStreetFor() < 45000 || Date.now() - (st.last || 0) < 5 * 60000 || (L.quizRest && L.quizRest())))) return false; /* never right after a quiz */
     const f = next(); if (!f) return false; const sc = lines(f); st.last = Date.now(); st.n++; [f].forEach((x) => { st.seen[x.id] = Date.now(); }); H.saveS();
     H.dialogue(sc.lines, () => H.stat('staged'), { kicker: sc.kicker }); return sc.kind; }
   return { tick, next, kindOf, lines, set };

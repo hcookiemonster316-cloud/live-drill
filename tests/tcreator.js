@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage(); const fail = []; a.on('pageerror', (e) => fail.push(e.message));
   await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + (process.env.ROOT_PATH || '') + 'academy/?mock&skiptitle&creator');
-  await a.evaluate(() => { localStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', unitsV: 1, units: { patrol: 1 }, xp: 900, sound: false, seenIntro: 1, seenCine: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } })); });
+  await a.evaluate(() => { localStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', unitsV: 1, units: { patrol: 1 }, xp: 900, sound: false, seenIntro: 1, seenCine: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })); });
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo');
   await a.waitForSelector('.cc', { timeout: 8000 }).catch(() => fail.push('no creator for a save without a cadet look'));
   const male = await a.evaluate(() => [...document.querySelectorAll('.cc [data-k="hst"]')].map((x) => x.textContent).join(','));

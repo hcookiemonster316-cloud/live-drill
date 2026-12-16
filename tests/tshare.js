@@ -2,7 +2,7 @@
 // what is sent, what never is and what it is for spelled out; changeable in Settings; when on, samples go out on their own
 // while a shift runs (no button), never when off; and a player can delete what this device shared.
 const { chromium } = require('playwright');
-const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } };
+const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } };
 const perfIn = (a) => a.evaluate(() => { const d = JSON.parse(localStorage.getItem('liveMockDB') || '{}'); const p = d.perf || {}; let n = 0; Object.values(p).forEach((u) => { n += Object.keys(u || {}).length; }); return { n, sample: Object.values(Object.values(p)[0] || {})[0] || null }; });
 (async () => { const b = await chromium.launch(); const errs = []; const ok = (c, m) => { if (!c) errs.push(m); console.log((c ? 'ok   ' : 'FAIL ') + m); };
   const a = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); a.on('pageerror', (e) => errs.push(e.message));

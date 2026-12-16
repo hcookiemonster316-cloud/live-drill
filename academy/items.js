@@ -88,7 +88,7 @@ export const ITEMS = [
   { id: 'energy', r: 'r', icon: '⚡', name: 'Suspicious Energy Drink', kind: 'use', effect: 'energy', text: 'The can just says "ENERGY" in a font that is yelling at you.', useText: 'Your heart is now a drum solo. 40% faster for the next two hours.' },
   { id: 'pot', r: 'l', icon: '🫖', name: 'The Coffee Pot That Never Empties', kind: 'use', effect: 'pot', reuse: true, text: 'Passed down from class to class. Nobody has ever seen it get refilled. Nobody asks.', useText: 'Bottomless: your next calls wait an extra hour, again, forever.' },
   // ---- keepsakes ----
-  { id: 'highlighter', r: 'c', icon: '🖍️', name: 'Half-Dead Highlighter', kind: 'keep', text: 'Every line of the Vehicle Operations chapter is now yellow. Every. Single. Line. Highlighting has lost all meaning.' },
+  { id: 'highlighter', r: 'c', icon: '🖍️', name: 'Half-Dead Highlighter', kind: 'keep', text: 'Every line of the Firearms chapter is now yellow. Every. Single. Line. Highlighting has lost all meaning.' },
   { id: 'lint', r: 'c', icon: '🧻', name: 'Emergency Lint Roller', kind: 'keep', text: 'For the 0559 realization that your uniform is 40% dog hair.' },
   { id: 'seeds', r: 'c', icon: '🌻', name: 'Sunflower Seeds', kind: 'keep', text: 'Official fuel of long patrols. The shells in the cupholder are now evidence.' },
   { id: 'socks', r: 'c', icon: '🧦', name: 'All-Black Crew Socks', kind: 'keep', text: 'Not navy. Not charcoal. Black. The instructor carries a flashlight for this exact reason.' },

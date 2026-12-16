@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1100, height: 800 } }); const errs = [];
   const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=9';
   const open = async (cs) => { const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(cs + ': ' + e.message)); await a.goto(U);
-    await a.evaluate((cs) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs, home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 4 }, squad: { code: 'TST234', name: 'Test Squad', tag: 'TS' } })), cs);
+    await a.evaluate((cs) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs, home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 4 }, squad: { code: 'TST234', name: 'Test Squad', tag: 'TS' } })), cs);
     await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.myUid, null, { timeout: 30000 });
     await a.evaluate(() => { window.__pc.closeModal(); window.__pc.S.squad = { code: 'TST234', name: 'Test Squad', tag: 'TS' }; window.__pc.CASE.boardSync(); }); await a.waitForFunction(() => window.__pc.CASE.boardCode === 'TST234', null, { timeout: 8000 }); return a; };
   const A = await open('1-Alpha-12'), B = await open('2-Bravo-7');

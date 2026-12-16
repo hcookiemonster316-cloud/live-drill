@@ -9,7 +9,7 @@ const [A, B] = [process.argv[2], process.argv[3]]; const WANT = (process.argv[4]
 const PROFILES = { desktop: { vp: { width: 1920, height: 1080 }, dpr: 1, mobile: false, cpu: 1, net: null, mem: 8 },
   'phone-mid': { vp: { width: 393, height: 851 }, dpr: 2.75, mobile: true, cpu: 4, net: { latency: 150, down: 9e6 }, mem: 4 },
   'phone-low': { vp: { width: 360, height: 740 }, dpr: 2, mobile: true, cpu: 6, net: { latency: 300, down: 1.6e6 }, mem: 2 } };
-const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } };
+const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } };
 try { cp.execSync('pkill -f gzserve.js'); } catch (e) {}
 const srv = [cp.spawn('node', [__dirname + '/gzserve.js', A, '8791']), cp.spawn('node', [__dirname + '/gzserve.js', B, '8792'])];
 const frames = (page, ms) => page.evaluate((ms) => new Promise((ok) => { const cm = setInterval(() => { const pc = window.__pc; if (pc && !document.getElementById('modal').hidden) pc.closeModal(); }, 250); setTimeout(() => clearInterval(cm), ms + 100); const t = []; let last = performance.now(); const end = last + ms; const f = (now) => { t.push(now - last); last = now; if (now < end) requestAnimationFrame(f); else { t.shift(); const s = t.slice().sort((a, b) => a - b), mean = t.reduce((a, b) => a + b, 0) / t.length; ok({ fps: +(1000 / mean).toFixed(1), p95: +s[Math.floor(s.length * .95)].toFixed(1), jank: +(t.filter((x) => x > 34).length / t.length * 100).toFixed(1) }); } }; requestAnimationFrame(f); }), ms);

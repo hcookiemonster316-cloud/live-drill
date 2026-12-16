@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const fail = []; a.on('pageerror', (e) => fail.push(e.message));
   let cue = false; a.on('requestfinished', (r) => { if (/credits_cue\.(mp3|opus)/.test(r.url())) cue = true; });
   await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + (process.env.ROOT_PATH || '') + 'academy/?mock');
-  await a.evaluate(() => { sessionStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], sound: true, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1 })); });
+  await a.evaluate(() => { sessionStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], sound: true, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1 })); });
   await a.reload(); await a.waitForSelector('.bgGo', { timeout: 15000 }); await a.click('.bgGo'); await a.waitForSelector('.bootSkip'); await a.click('.bootSkip');
   await a.waitForSelector('#title:not([hidden]) .tiMenu button', { timeout: 20000 });
   await a.evaluate(() => [...document.querySelectorAll('.tiMenu button')].find((x) => /credits/i.test(x.innerText)).click());

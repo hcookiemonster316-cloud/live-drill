@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const errs = [];
   async function run(cvd) { const a = await b.newPage({ viewport: { width: 420, height: 860 } }); a.on('pageerror', (e) => errs.push(e.message)); const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=30';
-    await a.goto(U); await a.evaluate((cvd) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 }, cfg: { cvd } })), cvd);
+    await a.goto(U); await a.evaluate((cvd) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 }, cfg: { cvd } })), cvd);
     await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
     await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.S.btrust = { 0: {} }; for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) pc.S.btrust[0][x + ',' + y] = 8; document.getElementById('bMap').click(); });
     await a.waitForSelector('[data-f="trust"]', { timeout: 8000 }); await a.click('[data-f="trust"]'); await a.waitForTimeout(700);

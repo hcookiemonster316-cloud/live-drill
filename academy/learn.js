@@ -1,5 +1,6 @@
 // Learning engine: question pools by lesson, picking (missed and unseen first), mastery and district unlocks.
 import { DISTRICTS, RANKS, PROCS } from './data.js';
+import * as HUB from './hublink.js'; // the study hub link: answers go to its inbox, its memorize record orders the facts
 const KEY = 'patrolcity:v1', CHAPTER_ID = 'fa';
 
 export function loadState() {
@@ -36,9 +37,9 @@ async function early(url) { const p = window.__pre && window.__pre[url]; if (!p)
 export async function loadBank(url) {
   const d = await early(url) || await (await fetch(url, { cache: 'no-cache' })).json();
   const by = { q: {}, jq: {}, tq: {} };
-  d.q.forEach((r, i) => { (by.q[r[3]] = by.q[r[3]] || []).push({ id: 'q' + i, kind: 'q', stem: r[0], opts: r[1], c: r[2], les: r[3], ex: r[4], pg: r[5] }); });
-  (d.jq || []).forEach((r, i) => { (by.jq[r[3]] = by.jq[r[3]] || []).push({ id: 'j' + i, kind: 'jq', stem: r[0].replace(/\bTHIS\b/g, '______'), opts: r[1], c: r[2], les: r[3], ex: r[4], pg: r[5] }); });
-  (d.tq || []).forEach((r, i) => { (by.tq[r[2]] = by.tq[r[2]] || []).push({ id: 't' + i, kind: 'tq', truth: r[0], lies: r[1], les: r[2], ex: r[3], pg: r[4] }); });
+  d.q.forEach((r, i) => { (by.q[r[3]] = by.q[r[3]] || []).push({ id: 'q' + i, kind: 'q', stem: r[0], opts: r[1], c: r[2], les: r[3], ex: r[4], pg: r[5], hi: r[6], hfid: r[7] }); });
+  (d.jq || []).forEach((r, i) => { (by.jq[r[3]] = by.jq[r[3]] || []).push({ id: 'j' + i, kind: 'jq', stem: r[0].replace(/\bTHIS\b/g, '______'), opts: r[1], c: r[2], les: r[3], ex: r[4], pg: r[5], hi: r[6], hfid: r[7] }); });
+  (d.tq || []).forEach((r, i) => { (by.tq[r[2]] = by.tq[r[2]] || []).push({ id: 't' + i, kind: 'tq', truth: r[0], lies: r[1], les: r[2], ex: r[3], pg: r[4], hi: r[5], hfid: r[6] }); });
   BANK = { lessons: d.lessons, by };
   return BANK;
 }
@@ -58,10 +59,10 @@ export function pick(S, lessons, kind, n) {
 function prepare(q) {
   if (q.kind === 'tq') {
     const lie = Math.random() < .5 && q.lies.length ? q.lies[Math.floor(Math.random() * q.lies.length)] : null;
-    return { id: q.id, kind: 'tf', les: q.les, stem: lie || q.truth, opts: ['True', 'False'], c: lie ? 1 : 0, ex: q.ex, pg: q.pg, fact: q.truth };
+    return { id: q.id, kind: 'tf', les: q.les, stem: lie || q.truth, opts: ['True', 'False'], c: lie ? 1 : 0, ex: q.ex, pg: q.pg, fact: q.truth, hi: q.hi, hfid: q.hfid };
   }
   const order = shuffle(q.opts.map((_, i) => i)), multi = Array.isArray(q.c);
-  return { id: q.id, kind: q.kind, les: q.les, stem: q.stem, opts: order.map((i) => q.opts[i]), c: multi ? q.c.map((k) => order.indexOf(k)) : order.indexOf(q.c), multi, ex: q.ex, pg: q.pg };
+  return { id: q.id, kind: q.kind, les: q.les, stem: q.stem, opts: order.map((i) => q.opts[i]), c: multi ? q.c.map((k) => order.indexOf(k)) : order.indexOf(q.c), multi, ex: q.ex, pg: q.pg, hi: q.hi, hfid: q.hfid };
 }
 // facts: the facts of the study hub's Full Chapter Exam (facts_fa.json for Criminal Justice Firearms). Each fact has the questions that test it.
 // A fact is complete once you answer one of its questions correctly.
@@ -71,7 +72,7 @@ export async function loadFacts(url) {
   const d = await early(url) || await (await fetch(url, { cache: 'no-cache' })).json(); POOL = d.q;
   // two-statement questions ("Statement A: ... Statement B: ...") are left out everywhere; every fact has other questions
   const two = (k) => POOL[k] && /^\s*Statement A\b/i.test(POOL[k][0]);
-  IDF = null; FACTS = d.f.map((f, i) => ({ id: 'F' + i, les: f[0], text: f[1], pg: f[2], qs: f[3].filter((k) => !two(k)).length ? f[3].filter((k) => !two(k)) : f[3] }));
+  IDF = null; FACTS = d.f.map((f, i) => ({ id: 'F' + i, les: f[0], text: f[1], pg: f[2], hid: f[4] || '', shi: f[5] != null ? f[5] : -1, qs: f[3].filter((k) => !two(k)).length ? f[3].filter((k) => !two(k)) : f[3] }));
   FACT_BY_ID = new Map(FACTS.map((f) => [f.id, f])); FACT_LISTS = new Map();
   return FACTS.length;
 }
@@ -136,8 +137,10 @@ export function pickFacts(S, lessons, n, opts) {
   const nearW = opts.near ? new Set(words(opts.near)) : null, rel = (f) => { if (!nearW) return 0; const W = wordIdf(); let k = 0; for (const w of new Set(words(f.text))) if (nearW.has(w)) k += W.get(w) || 0; return k; };
   // a fact you've never been asked always comes before one you have (every fact gets its turn before any repeats);
   // the call's words only decide the order inside each group
-  const byRel = (list) => (nearW ? list.map((f, i) => [f, rel(f), i, seen[f.id] ? 1 : 0]).sort((x, y) => x[3] - y[3] || (y[1] > 0) - (x[1] > 0) || y[1] - x[1] || x[2] - y[2]).map((x) => x[0]) : list);
-  const fresh = (list) => byRel(shuffle(list.filter((f) => !done[f.id] && !(STAGED && !opts.exam && STAGED.has(f.id) && !seen[f.id]))).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)));
+  const byRel = (list) => (nearW ? list.map((f, i) => [f, rel(f), i, (seen[f.id] ? 3 : 0) + HUB.memo(f.hid)]).sort((x, y) => x[3] - y[3] || (y[1] > 0) - (x[1] > 0) || y[1] - x[1] || x[2] - y[2]).map((x) => x[0]) : list);
+  // the hub's memorize record (LINK_CONTRACT.md): facts you missed there come first, ones you have memorized there last
+  const hr = (f) => HUB.memo(f.hid);
+  const fresh = (list) => byRel(shuffle(list.filter((f) => !done[f.id] && !(STAGED && !opts.exam && STAGED.has(f.id) && !seen[f.id]))).sort((a, b) => hr(a) - hr(b) || (seen[a.id] || 0) - (seen[b.id] || 0)));
   // owner's call (2026-11-28): a new fact every time, until every fact has been asked once. Facts you've never been
   // asked come first; a missed fact's review comes after them, then anything else not yet mastered
   const list = factList(lessons);
@@ -170,6 +173,16 @@ export function readiness(S) {
   const fd = S.fdue || {}, now = Date.now();
   return { pct: total ? Math.round(100 * solid / total) : 0, solid, total, review: Object.keys(fm).length, spaced: Object.keys(fd).length, dueNow: Object.keys(fd).filter((k) => now >= fd[k]).length, fixed: S.rvfix || 0, weak };
 }
+// the hub's inbox (LINK_CONTRACT.md): every answer to a chapter question goes back to the hub with its hub question index
+// and hub fact id. Credits for things done (a teach-back, a briefing heard) are not answers and stay in the game.
+const ANSWER = /^(P|q|j|t|V|MG:|GAP:|SEQ:|drill:)/;
+function toHub(q, ok) { if (!q || !ANSWER.test(String(q.id || ''))) return; const f = q.fid ? FACT_BY_ID.get(q.fid) : null; let hi = q.hi;
+  if (hi == null && /^P\d/.test(q.id)) { const r = POOL[+q.id.slice(1)]; hi = r ? r[6] : -1; } if (hi == null && /^V/.test(q.id) && f) hi = f.shi; /* a scene decision asks its fact's scenario question */
+  HUB.answered(hi != null ? hi : -1, (f && f.hid) || q.hfid || '', ok, q.src || (q.exam ? 'quiz' : 'call')); }
+export const hubFid = (id) => { const f = FACT_BY_ID.get(id); return f ? f.hid : ''; };
+// when the cadet last answered a chapter question: the unprompted learning beats (staged scenes, teach-back) wait two
+// minutes after any quiz, so they never land on top of a call's questions (balance pass, 2026-12-16)
+let LAST_ANS = 0; export const lastAnswer = () => LAST_ANS; export const quizRest = () => Date.now() - LAST_ANS < 120000;
 const OUT_NOW = []; // facts handed out recently, so two scenes in a row don't ask the same one
 export function record(S, q, ok) {
   S.seen[q.id] = Date.now(); if (ok) delete S.miss[q.id]; else S.miss[q.id] = 1; if (!ok && globalThis.__ptLog) globalThis.__ptLog('miss', String(q.fact || q.fid || q.q || q.id).slice(0, 90));
@@ -182,6 +195,7 @@ export function record(S, q, ok) {
   if (ok && q.fid) { S.facts = S.facts || {}; if (!S.facts[q.fid]) { S.facts[q.fid] = 1; S.newFact = (S.newFact || 0) + 1; } }
   const L = (S.log[q.les] = S.log[q.les] || []); L.push(ok ? 1 : 0); while (L.length > 10) L.shift();
   S.answered++; if (ok) S.right++;
+  toHub(q, ok); LAST_ANS = Date.now();
   return review;
 }
 // a lesson is mastered at 80% or better over its last ten answers, with at least eight answered
@@ -189,7 +203,12 @@ export function mastery(S, les) { const L = S.log[les] || []; const pct = L.leng
 export function districtMastery(S, did) { const ls = DISTRICTS[did].lessons, m = ls.map((l) => Object.assign(mastery(S, l), { facts: factProgress(S, [l]) })), fp = factProgress(S, ls); return { lessons: m, done: m.filter((x) => x.done).length, total: ls.length, facts: fp, ready: fp.total > 0 && fp.done >= fp.total, pct: fp.total ? fp.done / fp.total : 0 }; }
 // lesson the next call should teach: the weakest one in the district
 // a lesson with a missed fact due for review comes first, so review arrives as the next call over the radio
-export function weakest(S, did) { const ls = DISTRICTS[did].lessons.slice(), due = (l) => (dueReviews(S, [l]).length ? 0 : 1), open = (l) => { const p = factProgress(S, [l]); return p.done < p.total ? 0 : 1; }; return shuffle(ls).sort((a, b) => { const A = mastery(S, a), B = mastery(S, b); return (open(a) - open(b)) || (due(a) - due(b)) || (A.done - B.done) || (A.n - B.n) || (A.pct - B.pct); })[0]; }
+// the lesson the cadet is studying in the hub, or opened the game for (?lesson=): about two calls in three teach it while
+// it is in this district and has facts left; the rest stay the usual mix, so the shift never turns into one lesson's drill
+let FOCUS = null; export function setFocus(li) { FOCUS = li == null ? null : +li; } export const focus = () => FOCUS;
+export function weakest(S, did) { if (FOCUS != null && DISTRICTS[did].lessons.indexOf(FOCUS) >= 0 && Math.random() < .65) { const p = factProgress(S, [FOCUS]); if (p.done < p.total && !DISTRICTS[did].lessons.some((l) => dueReviews(S, [l]).length)) return FOCUS; }
+  return weakest0(S, did); }
+function weakest0(S, did) { const ls = DISTRICTS[did].lessons.slice(), due = (l) => (dueReviews(S, [l]).length ? 0 : 1), open = (l) => { const p = factProgress(S, [l]); return p.done < p.total ? 0 : 1; }; return shuffle(ls).sort((a, b) => { const A = mastery(S, a), B = mastery(S, b); return (open(a) - open(b)) || (due(a) - due(b)) || (A.done - B.done) || (A.n - B.n) || (A.pct - B.pct); })[0]; }
 export function isRight(q, ans) { return q.multi ? (Array.isArray(ans) && ans.length === q.c.length && ans.every((k) => q.c.indexOf(k) >= 0)) : ans === q.c; }
 // procedures in order, rebuilt from the hub's own step questions ("To X, you have just done this: A. What comes next?"
 // with B right): each procedure becomes its list of steps, for the put-in-order and what-did-they-skip drills

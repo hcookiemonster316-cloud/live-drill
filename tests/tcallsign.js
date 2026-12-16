@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); const fail = []; a.on('pageerror', (e) => fail.push(e.message));
   const url = 'http://localhost:' + (process.env.PORT || 8765) + '/' + (process.env.ROOT_PATH || '') + 'academy/?mock&skiptitle';
   await a.goto(url);
-  await a.evaluate(() => { localStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Adam-12', home: 0, unlocked: [0, 1], lastD: 1, shift: 'day', unit: 'patrol', unitsV: 1, units: { patrol: 1 }, xp: 2400, sound: false, seenIntro: 1, seenCine: 1, ch: 'vo', tutDone: 1, story: { 0: 99, 1: 99 } })); });
+  await a.evaluate(() => { localStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Adam-12', home: 0, unlocked: [0, 1], lastD: 1, shift: 'day', unit: 'patrol', unitsV: 1, units: { patrol: 1 }, xp: 2400, sound: false, seenIntro: 1, seenCine: 1, ch: 'fa', tutDone: 1, story: { 0: 99, 1: 99 } })); });
   await a.reload(); await a.waitForSelector('#start:not([hidden])');
   const shown = await a.evaluate(() => ({ cs: document.getElementById('stCsNow').textContent, opts: [...document.querySelectorAll('#stPhon option')].slice(0, 4).map((o) => o.textContent).join(',') }));
   console.log('start screen', JSON.stringify(shown));

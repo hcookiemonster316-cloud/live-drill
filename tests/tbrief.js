@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const fail = []; a.on('pageerror', (e) => fail.push(e.message));
   let cue = false; a.on('requestfinished', (r) => { if (/brief_cue\.(mp3|opus)/.test(r.url())) cue = true; });
   await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + (process.env.ROOT_PATH || '') + 'academy/?mock&skiptitle');
-  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', lname: 'Rivera', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, sound: true, seenIntro: 1, seenCine: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } })));
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', lname: 'Rivera', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, sound: true, seenIntro: 1, seenCine: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 20000 });
   await a.evaluate(() => { window.__t0 = performance.now(); window.__pc.BRIEF.play(() => { window.__done = (performance.now() - window.__t0) / 1000; }); });
   await a.waitForSelector('.brief .bfCv', { timeout: 6000 }).catch(() => fail.push('the briefing never opened'));

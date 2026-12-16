@@ -12,7 +12,7 @@ const PROFILES = [
   { id: 'phone-mid', label: 'Mid-range phone (393x851 @2.75, CPU 4x slower, 4G)', vp: { width: 393, height: 851 }, dpr: 2.75, mobile: true, cpu: 4, net: { latency: 150, down: 9e6 }, mem: 4 },
   { id: 'phone-low', label: 'Low-end phone (360x740 @2, CPU 6x slower, slow 4G, 2 GB)', vp: { width: 360, height: 740 }, dpr: 2, mobile: true, cpu: 6, net: { latency: 300, down: 1.6e6 }, mem: 2 }
 ];
-const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 99 } };
+const SAVE = { cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } };
 async function ctxFor(b, p) { const ctx = await b.newContext({ viewport: p.vp, deviceScaleFactor: p.dpr, isMobile: p.mobile, hasTouch: p.mobile, userAgent: p.ua });
   await ctx.addInitScript((m) => { try { Object.defineProperty(navigator, 'deviceMemory', { get: () => m }); } catch (e) {} }, p.mem); return ctx; }
 async function throttle(page, p) { const c = await page.context().newCDPSession(page); if (p.cpu > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: p.cpu }); if (p.net) await c.send('Network.emulateNetworkConditions', { offline: false, latency: p.net.latency, downloadThroughput: p.net.down / 8, uploadThroughput: 1e6 / 8 }); return c; }

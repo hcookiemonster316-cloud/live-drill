@@ -3,7 +3,7 @@
 const { chromium, devices } = require('playwright');
 (async () => { const b = await chromium.launch(); const c = await b.newContext({ ...devices['iPhone 13'] }); const a = await c.newPage(); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   await a.goto('http://localhost:8765/academy/?mock&skiptitle');
-  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ ch: 'vo', home: 0, unlocked: [0], sound: false, seenIntro: 1, seenCine: 1 })));
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ ch: 'fa', home: 0, unlocked: [0], sound: false, seenIntro: 1, seenCine: 1 })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])');
   const form = await a.evaluate(() => { const g = document.getElementById('stGo'); return { disabled: g.disabled, label: g.textContent, cs: document.getElementById('stCsNow').textContent }; });
   console.log('form', JSON.stringify(form)); if (form.disabled || !/^\d-[A-Za-z]+-\d{1,3}$/.test(form.cs)) errs.push('a new cadet cannot start without typing: ' + JSON.stringify(form));

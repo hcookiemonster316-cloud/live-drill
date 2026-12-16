@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=11';
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 800 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
-  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 } })));
+  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 2 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
   await a.waitForTimeout(1500); await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); });
   const r = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, T2 = pc.T2(), WV = pc.WV(), o = {}; pc.t2force(true);
@@ -39,7 +39,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   const noted = await a.evaluate(() => (window.__pc.S.olog || []).some((x) => /Traffic stop/.test(x[2])));
   await a.keyboard.press('Escape');
   // 92: with cutscenes on, a call's arrival cuts to its insert shot
-  const c2 = await b.newPage({ viewport: { width: 1100, height: 800 } }); c2.on('pageerror', (e) => errs.push('cuts: ' + e.message)); await c2.goto(U + '&cuts'); await c2.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'vo', tutDone: 1, story: { 0: 2 } }))); await c2.reload();
+  const c2 = await b.newPage({ viewport: { width: 1100, height: 800 } }); c2.on('pageerror', (e) => errs.push('cuts: ' + e.message)); await c2.goto(U + '&cuts'); await c2.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 2 } }))); await c2.reload();
   await c2.waitForSelector('#start:not([hidden])'); await c2.click('#stGo'); await c2.waitForTimeout(300); await c2.click('#mDone').catch(() => {}); await c2.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.CIN, null, { timeout: 30000 }); await c2.waitForTimeout(3000);
   await c2.evaluate(() => { window.__pc.closeModal(); window.__pc.CIN.callArrive({ title: 'Burglary: pry marks on the back door', where: 'Palm St', x: 64, y: 64, prio: 2 }, () => { window.__arr = 1; }); });
   const insShot = await c2.waitForSelector('.cnIns.on', { timeout: 12000 }).then(() => true, () => false); if (insShot) await c2.screenshot({ path: 'tsys9_ins.png' });

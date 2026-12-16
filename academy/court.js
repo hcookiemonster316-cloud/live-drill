@@ -43,7 +43,7 @@ export function installCourt(H) {
     // the law that fits what you did: two questions at most, from the prosecutor's redirect
     const ids = p.how === 'arrest' ? lawFor(p) : (LAW[p.how] || LAW.sticks).filter((id) => H.factQ(id)).sort(() => Math.random() - .5).slice(0, 2);
     lines.push([ada, 'Redirect, Your Honor. Officer, the defense is going to argue you shouldn\'t have been out there at all. Help the jury with the law.']);
-    ids.forEach((id) => { const q = H.factQ(id); if (q) lines.push(['q', q, ada]); });
+    ids.forEach((id) => { const q = H.factQ(id); if (q) { q.src = 'court'; lines.push(['q', q, ada]); } }); /* src: the hub's inbox says where it was asked */
     // case law in the book's words (W10): the defense will cite it, so the jury hears each holding right or the law point is lost
     if (H.caseQ && ids.length < 3 && (p.how !== 'arrest' || Math.random() < .35)) { const cq = H.caseQ(); if (cq) lines.push([ada, 'The defense is going to quote the law, officer. Make sure the jury hears each part of it the way it was written.'], ['q', cq, ada]); }
     // Miranda timing (dialogue plan items 113 and 114): questions in custody before the warning lose the statement;
