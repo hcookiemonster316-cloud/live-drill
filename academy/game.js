@@ -6,7 +6,7 @@ import { installLives } from './lives.js'; // first, so every canvas draws the g
 installIcons();
 import { folkWarm, SPRSTAT } from './world.js';
 import { setMotion, N, TW, TH, T, CH, iso, unIso, buildDistrict, drawGround, setRes, setGroundRes, frameStart, setSun, RES, GRES, drawBuilding, drawProp, car, person, personFast, PIXELFOLK, dog, dogFast, vehicle, bikeFast, rideArt, CAR_COLORS, shade, drawPropFast, hiCanvas, recycleGround, spriteBytes, trimSpriteBytes } from './world.js';
-import { CHAPTER } from './vodata.js';
+import { CHAPTER } from './fadata.js';
 import { installShiftArc } from './shiftarc.js';
 import { installHandsOn } from './handson.js';
 import { installEchoes } from './echoes.js';
@@ -201,7 +201,7 @@ import { installSeasons } from './seasons.js';
 import { installCitySound } from './citysound.js';
 import { installNightRun } from './nightrun.js';
 import { pickFresh, LAST_FRESH } from './fresh.js';
-import { CALLS as VO_CALLS } from './vodata.js';
+import { CALLS as VO_CALLS } from './fadata.js';
 import { ITEMS, RARITY, SLOTS, OUTFITS, itemById, slotOf, roll, reveal, holdReveals, collectionHTML, equipHTML, itemCardHTML, gearTotals, looks } from './items.js';
 import { installGLPost } from './glpost.js';
 import { makeGL2D } from './gpu2d.js';
@@ -4192,7 +4192,7 @@ function finalCall() {
       xferWire(() => { award(300, 'district cleared'); queueLoot('District cleared: ' + W.D.name, 1, 'r'); });
     } });
 }
-// after all five districts: the Vehicle Operations Final Exam, facts from the whole chapter, 85% to pass, in stages of three
+// after all five districts: the chapter's final exam (CHAPTER.exam), facts from the whole chapter, 85% to pass, in stages of three
 function chapterExam() {
   const all = [0, 1, 2, 3, 4].flatMap((d) => DISTRICTS[d].lessons); music.start('story');
   const N = L.factCount();

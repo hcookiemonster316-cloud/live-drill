@@ -1,4 +1,4 @@
-// Vehicle Operations switch: the bank, districts, calls, decisions, subjects and the save carry-over
+// Chapter switch (now Criminal Justice Firearms): the bank, districts, calls, decisions, subjects and the save carry-over
 const { chromium, devices } = require('playwright');
 (async () => { const b = await chromium.launch(); const c = await b.newContext({ ...devices['iPhone 13'] }); const a = await c.newPage(); const errs = []; a.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
   await a.goto('http://localhost:8765/academy/?mock&skiptitle');
@@ -7,15 +7,15 @@ const { chromium, devices } = require('playwright');
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 20000 }); await a.waitForTimeout(1500);
   const mig = await a.evaluate(() => { const S = window.__pc.S; return { ch: S.ch, xp: S.xp, unlocked: S.unlocked, cleared: S.cleared, log: S.log, facts: Object.keys(S.facts || {}), grad: S.graduated, kept: S.ch5 && Object.keys(S.ch5) }; });
   console.log('migration:', JSON.stringify(mig));
-  const chk = await a.evaluate(async () => { const pc = window.__pc, L = pc.L, out = {}; const D = await import('./data.js'), V = await import('./vodata.js'), SB = await import('./subjects.js');
-    out.lessons = L.lessonCount(); out.facts = L.factCount(); out.first = L.lessonName(0); out.last = L.lessonName(11);
+  const chk = await a.evaluate(async () => { const pc = window.__pc, L = pc.L, out = {}; const D = await import('./data.js'), V = await import('./fadata.js'), SB = await import('./subjects.js');
+    out.lessons = L.lessonCount(); out.facts = L.factCount(); out.first = L.lessonName(0); out.last = L.lessonName(12);
     const kinds = (d) => { const k = new Set(['any']); const add = (l) => { if (typeof l === 'string') k.add(l); else if (Array.isArray(l)) k.add(l[0]); else if (l.strip) l.strip.forEach(add); }; d.lots.forEach(add); return k; };
     out.problems = [];
-    D.DISTRICTS.forEach((d) => { const k = kinds(d); d.lessons.forEach((l) => { if (l > 11) out.problems.push('district ' + d.id + ' lesson ' + l); if (!L.factList([l]).length) out.problems.push('no facts ' + l); (D.CALLS[l] || []).forEach((c) => { if (!k.has(c[2])) out.problems.push('place ' + c[2] + ' not in district ' + d.id); }); if (!D.CALLS[l]) out.problems.push('no calls ' + l); if (!SB.SUBJECTS || !Object.values(SB.SUBJECTS).some((s) => s.les.includes(l))) out.problems.push('no voice ' + l); }); });
-    Object.keys(D.CALLS).forEach((l) => { if (+l > 11) out.problems.push('call lesson ' + l); });
-    for (let l = 0; l < 12; l++) { const q = pc.VAR.decisionQ(l); if (!q) out.problems.push('no decision ' + l); else if (!q.fid) out.problems.push('decision without fact ' + l + ' ' + q.stem); }
+    D.DISTRICTS.forEach((d) => { const k = kinds(d); d.lessons.forEach((l) => { if (l > 12) out.problems.push('district ' + d.id + ' lesson ' + l); if (!L.factList([l]).length) out.problems.push('no facts ' + l); (D.CALLS[l] || []).forEach((c) => { if (!k.has(c[2])) out.problems.push('place ' + c[2] + ' not in district ' + d.id); }); if (!D.CALLS[l]) out.problems.push('no calls ' + l); if (!SB.SUBJECTS || !Object.values(SB.SUBJECTS).some((s) => s.les.includes(l))) out.problems.push('no voice ' + l); }); });
+    Object.keys(D.CALLS).forEach((l) => { if (+l > 12) out.problems.push('call lesson ' + l); });
+    for (let l = 0; l < 13; l++) { const q = pc.VAR.decisionQ(l); if (!q) out.problems.push('no decision ' + l); else if (!q.fid) out.problems.push('decision without fact ' + l + ' ' + q.stem); }
     out.fidsMatch = V.ACTS.every((x) => L.factList([x[0]]).some((f) => x[4].test(f.text)));
-    const qs = L.pickFacts(pc.S, [0, 1], 6); out.sample = qs.map((q) => q.les + ': ' + q.stem.slice(0, 70)); out.allVO = qs.every((q) => q.les >= 0 && q.les < 12);
+    const qs = L.pickFacts(pc.S, [0, 1], 6); out.sample = qs.map((q) => q.les + ': ' + q.stem.slice(0, 70)); out.allVO = qs.every((q) => q.les >= 0 && q.les < 13);
     const m = pc.VAR.mixQs(10, L.pickFacts(pc.S, [10], 3)); out.mixed = m.map((q) => (q.act ? 'ACT ' : '') + q.stem.slice(0, 60));
     return out; });
   console.log(JSON.stringify(chk, null, 1));

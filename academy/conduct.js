@@ -160,7 +160,7 @@ export const EPILOGUE = {
   standing: { why: 'Your file had too many entries. Each one was small, but together they said you couldn\'t be trusted with the job.', life: ['Terminated. Your certification is under review by the state commission.', 'You land somewhere else eventually. You think about the academy more than you\'d like to.'] }
 };
 
-const KEEP = ['log', 'seen', 'miss', 'facts', 'fmiss', 'fseen', 'fdue', 'frev', 'rvfix', 'answered', 'right', 'ch', 'ch5', 'cfg', 'sound', 'zoom', 'seenIntro', 'seenCine', 'tutDone', 'past']; // what a new cadet keeps: the learning
+const KEEP = ['log', 'seen', 'miss', 'facts', 'fmiss', 'fseen', 'fdue', 'frev', 'rvfix', 'answered', 'right', 'ch', 'ch5', 'old_vo', 'cfg', 'sound', 'zoom', 'seenIntro', 'seenCine', 'tutDone', 'past']; // what a new cadet keeps: the learning
 export const LEARNING = KEEP;
 const CKPT = 'patrolcity:ckpt';
 

@@ -10,7 +10,7 @@
   for (const k in LINES.close) if (LINES.close[k].length < 5) errs.push('case close ' + k + ' has fewer than 5');
   // a checklist is not a thought: no bare orders to yourself in the call thoughts
   for (const [l, w] of all) if (/^(identify|document|create distance|lower your|match the|short sentences|hazard first|scene safety|watch first|policy is clear\.$)/i.test(l)) errs.push(w + ' reads like a checklist: "' + l + '"');
-  const { CALLS } = await import('../academy/vodata.js'), { CALLS_CH5 } = await import('../academy/ch5data.js'), { WX_CALLS } = await import('../academy/epicdata.js');
+  const { CALLS } = await import('../academy/fadata.js'), { CALLS_CH5 } = await import('../academy/ch5data.js'), { WX_CALLS } = await import('../academy/epicdata.js');
   const calls = []; const walk = (x) => { if (Array.isArray(x)) { if (typeof x[0] === 'string' && typeof x[1] === 'number') calls.push({ title: x[0], text: x[3] }); else x.forEach(walk); } else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
   walk(CALLS); walk(CALLS_CH5); walk(WX_CALLS); let hit = 0; const miss = []; for (const c of calls) { if (thinkGroup(c)) hit++; else miss.push(c.title); }
   if (miss.length > 4) errs.push('calls with no thoughts of their own: ' + miss.join(', '));

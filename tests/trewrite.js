@@ -11,7 +11,7 @@ Object.entries(L).forEach(([l, rs]) => { const F = lint(rs); out[l] = { lines: r
 { const tmp = path.join(os.tmpdir(), 'rw-bad.json'); fs.writeFileSync(tmp, JSON.stringify([{ f: 'story.js', old: 'a line that is nowhere in the game at all', new: 'x' }])); const log = console.log; console.log = () => {}; const ok = apply(tmp, true); console.log = log; if (ok) errs.push('the patch tool accepted a patch that matches nothing'); }
 { /* every string in every format, outside help screens and quiz data: banned phrases, lecture tails and stock praise
      stay at or under a ceiling (the ones left are natural speech, read and kept; lower it as lines get rewritten) */
-  const { readAll } = require('../tools/dlg-inventory.js'), UI = /^(howto|onboard|guide|minigames|path|flashlight|learn|vodata|ch5data|decide|voacts|touch)\.js$/;
+  const { readAll } = require('../tools/dlg-inventory.js'), UI = /^(howto|onboard|guide|minigames|path|flashlight|learn|vodata|fadata|ch5data|decide|voacts|touch)\.js$/;
   const F = lint(readAll().filter((x) => !UI.test(x.f)).map((x) => ({ ...x, sp: x.sp || '?' }))).filter((f) => ['banned phrase', 'lecture tail', 'stock praise'].includes(f[0]));
   out.allFormats = F.length; if (F.length > 15) errs.push('all formats: ' + F.length + ' banned phrases, lecture tails or stock praise (ceiling 15), e.g. ' + F[0][1].f + ': ' + F[0][1].t.slice(0, 60)); }
 console.log(JSON.stringify(out));

@@ -3,8 +3,8 @@
 // what you learned (the exam score, unchanged) and who you helped (who comes to your graduation).
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 
-// what comes over the radio for a stage, by the lesson of its first question (vodata.js)
-import { CALLFOR, CHAPTER } from './vodata.js';
+// what comes over the radio for a stage, by the lesson of its first question (fadata.js)
+import { CALLFOR, CHAPTER } from './fadata.js';
 
 export function installFinale(H) {
   const S = H.S;

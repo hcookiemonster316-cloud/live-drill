@@ -129,7 +129,7 @@ for dp, _, fs in os.walk(out):
         except Exception: continue
         json.dump(d, open(p, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False); n += 1; saved += b - os.path.getsize(p)
 h = os.path.join(out, 'academy', 'index.html'); s = open(h, encoding='utf-8').read(); V = {}
-for u in ('../vo.json', 'facts_vo.json'):
+for u in ('../fa.json', 'facts_fa.json'):
     p = os.path.normpath(os.path.join(out, 'academy', u))
     if os.path.exists(p): V[u] = '?v=' + hashlib.sha1(open(p, 'rb').read()).hexdigest()[:10]
 s2 = s.replace("window.__pre[u] = fetch(u, {", "window.__pre[u] = fetch(u + (" + json.dumps(V, separators=(',', ':')) + "[u] || ''), {", 1)

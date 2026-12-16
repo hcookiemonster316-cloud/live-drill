@@ -9,6 +9,7 @@ on:
       - 'academy/**'
       - 'tests/**'
       - 'vo.json'
+      - 'fa.json'
       - '.github/workflows/regression.yml'
   workflow_dispatch:
 

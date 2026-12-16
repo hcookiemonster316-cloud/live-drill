@@ -17,6 +17,7 @@ window.LIVE_CONFIG = {
   // One entry per chapter question bank in the chapters folder.
   chapters: [
     { id: 'ch5', title: 'Chapter 5', file: 'ch5.json', hub: 'https://claude.ai/artifact/FCt8dGZe3PWnASYvu2u6iF' },
-    { id: 'vo', title: 'Vehicle Operations', file: 'vo.json', hub: 'https://claude.ai/artifact/QLBEHsVdKGoq3YkSSxsU21' }
+    { id: 'vo', title: 'Vehicle Operations', file: 'vo.json', hub: 'https://claude.ai/artifact/QLBEHsVdKGoq3YkSSxsU21' },
+    { id: 'fa', title: 'Criminal Justice Firearms', file: 'fa.json', hub: 'https://claude.ai/artifact/T6Y8sMpd9JzDRxj7wyVa2a' }
   ]
 };

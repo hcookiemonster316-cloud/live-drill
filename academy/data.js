@@ -1,30 +1,30 @@
 // Patrol City content: districts, landmarks, dispatch calls and "something's off" moments.
-// The game teaches Vehicle Operations (vodata.js): lesson numbers are positions in vo.json's lessons list (0 = Lesson 1.1 ... 11 = Lesson 4.3).
-// Calls and "something's off" moments live in vodata.js; the Chapter 5 versions are kept in ch5data.js.
+// The game teaches Criminal Justice Firearms (fadata.js): lesson numbers are positions in fa.json's lessons list (0 = Lesson 1.1 ... 12 = Lesson 4.3).
+// Calls and "something's off" moments live in fadata.js; the Vehicle Operations versions are kept in vodata.js, Chapter 5's in ch5data.js.
 // Each lot is a kind, or [kind, name, sign], or { strip: [...] } for a block of four storefronts.
 export const DISTRICTS = [
-  { id: 0, name: 'Central District', unit: 'Unit 1–2 · Inspection and Observation', lessons: [0, 1], color: '#f5b800', theme: 'downtown',
+  { id: 0, name: 'Central District', unit: 'Unit 1 · Range Safety and Deadly Force', lessons: [0, 1], color: '#f5b800', theme: 'downtown',
     blurb: 'Downtown. Headquarters, roll call, the dispatch center and the radio tower.',
     lots: ['hq', ['houses', 'Palmetto Row'], ['apartments', 'Harbor View Apartments'], ['church', 'First Light Chapel'], ['park', 'Bayfront Dog Run'], ['school', 'Founders Elementary'], ['shop', 'Spokes & Spares'], ['pawn', 'Downtown Pawn & Loan'], 'dispatch', 'radio', 'bank', 'records', ['tower', 'Bayfront Tower', ''], ['diner', 'Night Owl Diner', 'DINER'], 'parking',
       { strip: [['cafe', 'Grind & Badge Coffee', 'COFFEE'], ['barber', 'Sharp Edges Barbershop', 'BARBER'], ['books', 'Dog-Eared Books', 'BOOKS'], ['pizza', 'Slice of Justice', 'PIZZA']] },
       ['plaza', 'Founders Plaza'], ['tower', 'Meridian Office Tower', ''], ['library', 'Central Library', 'LIBRARY'], 'garage', ['transit', 'Downtown Transit Center', 'TRANSIT'], ['clinic', 'Downtown Urgent Care', 'URGENT CARE'], ['park', 'Founders Park']] },
-  { id: 1, name: 'Eastside', unit: 'Unit 2 · Roads, Weather and Crash Avoidance', lessons: [2, 3], color: '#3b82f6', theme: 'commercial',
+  { id: 1, name: 'Eastside', unit: 'Unit 2–3 · Ammunition and the Pistol', lessons: [2, 3], color: '#3b82f6', theme: 'commercial',
     blurb: 'Gas stations, a strip mall and busy corners. Wet roads, intersections and crash avoidance.',
     lots: ['substation', ['farm', 'Old Grove Farm'], ['woods', 'Eastgate Pines'], ['church', 'Eastside Baptist Church'], ['school', 'Eastside Middle School'], ['shop', 'Eastside Jewelers'], ['diner', 'Sunrise Café'], ['gas', 'Gas & Go', 'GAS'], ['mall', 'Eastside Plaza', 'PLAZA'], ['motel', 'Eastgate Motel', 'MOTEL'], ['autoshop', "Big Earl's Auto", 'AUTO'], ['carwash', 'Bubbles Car Wash', 'WASH'],
       { strip: [['laundromat', 'Spin City Laundromat', 'LAUNDRY'], ['shop', "Rosa's Bodega", 'BODEGA'], ['pharmacy', 'Eastside Pharmacy', 'Rx'], ['nails', 'Glam Nails', 'NAILS']] },
       ['houses', 'Maple Court'], ['gym', 'Iron Will Boxing Gym', 'BOXING'], ['apartments', 'Eastgate Apartments', ''],
       { strip: [['pizza', "Tony's Pizza", 'PIZZA'], ['cafe', 'The Donut Stop', 'DONUTS'], ['shop', 'Corner Cell Repair', 'PHONES'], ['barber', 'Fade Factory', 'BARBER']] },
       'parking', ['gas', 'Fuel Depot', 'FUEL'], ['houses', 'Birch Lane'], ['center', 'Eastside Community Center', 'COMMUNITY'], ['park', 'Eastside Dog Park']] },
-  { id: 2, name: 'Riverside', unit: 'Unit 3 · Handling and Steering', lessons: [4, 5], color: '#16a34a', theme: 'residential',
+  { id: 2, name: 'Riverside', unit: 'Unit 3 · Draw, Load and Clear', lessons: [4, 5, 6], color: '#16a34a', theme: 'residential',
     blurb: 'Homes, apartments, the park, a pawn shop and the stadium on the river.', river: true,
     lots: ['substation', ['farm', 'Willow Creek Farm'], ['woods', 'Cypress Hammock'], ['houses', 'Heron Point'], ['park', 'Riverwalk'], ['shop', 'Riverside Feed & Seed'], ['houses', 'Cypress Lane'], ['diner', 'Pelican Diner'], ['apartments', 'Bayou Senior Apartments'], ['houses', 'Willow Street'], ['apartments', 'River Bend Apartments', ''], ['pawn', 'River Pawn', 'PAWN'], ['park', 'Riverside Park'], 'firestation', ['stadium', 'River Stadium'], ['church', 'Community Church'],
       ['school', 'Riverside School', 'SCHOOL'], ['school', 'Little Paddlers Daycare', 'DAYCARE'], ['marina', 'Riverside Marina', 'MARINA'],
       { strip: [['bait', 'Hook, Line & Sinker', 'BAIT'], ['cafe', 'The Rowboat Café', 'CAFE'], ['clinic', 'Riverside Vet Clinic', 'VET'], ['shop', 'River Market', 'MARKET']] }] },
-  { id: 3, name: 'Industrial Park', unit: 'Unit 3 · Braking, Cornering and Backing', lessons: [6, 7, 8], color: '#f97316', theme: 'industrial',
+  { id: 3, name: 'Industrial Park', unit: 'Unit 3 · Marksmanship, Light and Cleaning', lessons: [7, 8, 9], color: '#f97316', theme: 'industrial',
     blurb: 'Warehouses, fenced lots, a rail yard and tight lanes where you brake, turn and back up.',
     lots: ['substation', ['woods', 'North Spur Pines'], ['farm', 'Sandhill Sod Farm'], ['apartments', 'Railside Apartments'], ['houses', 'Millworker Row'], ['warehouse', 'Coastline Freight', 'FREIGHT'], ['warehouse', 'Palmetto Paper Co.', 'PAPER'], ['storage', 'Lock-It Storage', 'STORAGE'], ['railyard', 'Eastline Rail Yard'], ['warehouse', 'Gulf Packaging', 'GULF'], ['lumber', 'Sawdust Lumber Yard', 'LUMBER'], 'parking',
       ['scrapyard', "Rusty's Scrap & Salvage", 'SCRAP'], ['truckstop', 'Big Rig Truck Stop', 'TRUCK STOP'], ['warehouse', 'Sunrise Bottling', 'BOTTLING'], ['lot', 'Vacant Lot'], ['warehouse', 'County Evidence Storage', 'EVIDENCE'], ['railyard', 'North Spur Yard'], ['scrapyard', 'Green Bin Recycling', 'RECYCLE'], ['diner', 'The Lunch Pail', 'LUNCH']] },
-  { id: 4, name: 'Justice Row', unit: 'Unit 4 · Lights and Sirens', lessons: [9, 10, 11], color: '#a855f7', theme: 'civic',
+  { id: 4, name: 'Justice Row', unit: 'Unit 4 · Survival Shooting', lessons: [10, 11, 12], color: '#a855f7', theme: 'civic',
     blurb: 'The county courthouse, the jail and long dark roads for night and emergency driving.',
     lots: ['substation', ['houses', 'Magnolia Terrace'], ['apartments', 'Courtside Lofts'], ['church', 'Old Stone Church'], ['park', 'Gavel Green'], ['records', 'County Records Annex'], 'courthouse', 'jail', 'sallyport', ['bonds', 'Freedom Bail Bonds', 'BONDS'], ['plaza', 'Justice Plaza'], ['tower', 'County Administration', ''], 'parking',
       ['defender', 'Public Defender', 'LAW'], { strip: [['office', 'Barnes & Ruiz, Attorneys', 'LAW'], ['cafe', 'Objection! Espresso', 'ESPRESSO'], ['shop', 'Quick Copy & Notary', 'COPY'], ['office', 'Probation & Parole', 'PROBATION']] },
@@ -44,7 +44,7 @@ export const NPCS = [
   { id: 'marcus', d: 0, name: 'Marcus', role: 'Bike messenger', home: 'tower', icon: '🚲', look: { shirt: '#22c55e', pants: '#111827', hair: '#1a1a1a', skin: '#7a4b2a', cap: '#f97316' }, help: 3,
     lines: ["\"I deliver to every building downtown, so I know which elevators to stay out of.\"", "\"That gray sedan in the garage? I've seen that same plate on three different cars this month. Just saying.\"", "\"If you need to get to the courthouse fast, don't go the way your GPS tells you.\""] },
   { id: 'okafor', d: 0, name: 'Ms. Okafor', role: 'Head librarian', home: 'library', icon: '📚', look: { shirt: '#7c3aed', pants: '#374151', hair: '#1a1a1a', skin: '#5a3620', glasses: true }, help: 2,
-    lines: ["\"We have three copies of the Vehicle Operations chapter, and every one of them is highlighted from front to back.\"", "\"Inside voices, please. And yes, that means your radio too.\"", "\"By the way, you still have two books out. They were due Tuesday.\""] },
+    lines: ["\"We have three copies of the Firearms chapter, and every one of them is highlighted from front to back.\"", "\"Inside voices, please. And yes, that means your radio too.\"", "\"By the way, you still have two books out. They were due Tuesday.\""] },
   { id: 'kevin', d: 0, name: 'Kevin from IT', role: 'Tower tech support', home: 'tower', icon: '💻', look: { shirt: '#93c5fd', pants: '#475569', hair: '#8a5a2b', skin: '#f1c9a5', glasses: true }, help: 3,
     lines: ["\"Did you try turning it off and back on? That works on radios too, I promise.\"", "\"The records terminal's slow because nobody ever restarts it. Ever.\"", "\"I'm not supposed to say what's in the server room. It's mostly snacks.\""] },
   // Eastside
@@ -142,7 +142,7 @@ export const LANDMARKS = {
 };
 
 // Dispatch calls per lesson: [title, priority, where (landmark kind or 'any'), radio line].
-export { CALLS, OBSERVE } from './vodata.js';
+export { CALLS, OBSERVE } from './fadata.js';
 
 export const SHIFTS = [
   { id: 'day', name: 'Day shift', hours: '0600–1800', start: 6, note: 'Daylight patrol' },

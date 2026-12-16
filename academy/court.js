@@ -1,10 +1,10 @@
 // Your reports go to court. A pursuit that ends in an arrest files a case; a couple of shifts later you are called to
 // testify. The defense reads your pursuit report against the radio log: a report that matches holds, a report that
 // doesn't gets picked apart, and how you answer for it matters. The prosecutor then needs the case law from the chapter
-// that fits what you did out there (Pinellas Park, Lewis, Brower, Scott). The verdict comes from all three: the paper,
+// that fits what you did out there (chapter 776's use-of-force rules). The verdict comes from all three: the paper,
 // your honesty on the stand and the law. It lands in your case file and the courthouse remembers.
-// facts in facts_vo.json, by what happened at the end of the pursuit
-const LAW = { term: ['F239', 'F240', 'F258', 'F241'], air: ['F253', 'F255', 'F254'], lost: ['F253', 'F255', 'F239'], sticks: ['F266', 'F247', 'F250'] };
+// facts in facts_fa.json (the use-of-force statutes, Lesson 1.2), by what happened at the end of the pursuit
+const LAW = { term: ['F40', 'F41', 'F42'], air: ['F46', 'F47', 'F48'], lost: ['F43', 'F44', 'F45'], sticks: ['F51', 'F52', 'F53'] };
 const MISS = { cover: ['You walked up to that car without cover. Before you knew who was inside.', 'walked up without cover'], cuffs: ['The cuffs weren\'t double-locked. My client\'s wrist was bruised by the time he got to the jail.', 'didn\'t double-lock the cuffs'], search: ['You didn\'t search my client at the scene. So how do we know what was on him and what wasn\'t?', 'skipped the search'] };
 const HOW = { arrest: 'you made the arrest', term: 'you terminated the pursuit', air: 'you handed the pursuit to Air One', lost: 'you lost sight and broadcast the description', sticks: 'it ended on stop sticks' };
 const AGO = ['this morning', 'last shift', 'two shifts ago', 'three shifts ago'];

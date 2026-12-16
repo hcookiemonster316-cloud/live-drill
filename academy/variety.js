@@ -1,5 +1,5 @@
 import { dcast } from './districts.js';
-import { ACTS } from './vodata.js'; // the chapter's scene decisions (Chapter 5's are kept in decide.js)
+import { ACTS } from './fadata.js'; // the chapter's scene decisions (Chapter 5's are kept in decide.js)
 // Variety: keeps patrol from feeling the same twice.
 // - a pacing director: quiet after something intense, something spicy after a slow stretch, no repeats too soon
 // - calls built from parts: who's calling, what complicates it, what dispatch updates on the way, and what it turns out to be

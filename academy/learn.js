@@ -1,18 +1,18 @@
 // Learning engine: question pools by lesson, picking (missed and unseen first), mastery and district unlocks.
 import { DISTRICTS, RANKS } from './data.js';
-const KEY = 'patrolcity:v1', CHAPTER_ID = 'vo';
+const KEY = 'patrolcity:v1', CHAPTER_ID = 'fa';
 
 export function loadState() {
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
   // a damaged or missing save falls back to the newest hourly backup
   if (!s || typeof s !== 'object') { try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('patrolcity:bak:') === 0) ks.push(k); } ks.sort().reverse(); for (const k of ks) { const b = JSON.parse(localStorage.getItem(k)); if (b && b.cs) { s = b; break; } } } catch (e) {} }
   s = s || {};
-  // the game switched chapters (Chapter 5 to Vehicle Operations): progress tied to the old chapter's lessons and facts is
-  // set aside in ch5 (not deleted), and the new chapter starts fresh. Rank, RP, gear, people and places all carry over.
+  // the game switched chapters (Chapter 5, then Vehicle Operations, now Criminal Justice Firearms): progress tied to the old
+  // chapter's lessons and facts is set aside under its chapter id (ch5 for a save from before chapters had ids; not deleted), and the new chapter starts fresh. Rank, RP, gear, people and places all carry over.
   if (s.ch !== CHAPTER_ID) {
     if (s.log || s.facts || (s.cleared && s.cleared.length) || s.graduated) {
       const keep = {}; ['log', 'seen', 'miss', 'facts', 'fmiss', 'fseen', 'cleared', 'graduated', 'runs', 'newFact'].forEach((k) => { if (s[k] != null) keep[k] = s[k]; });
-      s.ch5 = s.ch5 || keep; s.log = {}; s.seen = {}; s.miss = {}; s.facts = {}; s.fmiss = {}; s.fseen = {}; s.cleared = []; s.runs = {}; delete s.graduated; delete s.newFact;
+      { const slot = !s.ch || s.ch === 'ch5' ? 'ch5' : 'old_' + s.ch; s[slot] = s[slot] || keep; } s.log = {}; s.seen = {}; s.miss = {}; s.facts = {}; s.fmiss = {}; s.fseen = {}; s.cleared = []; s.runs = {}; delete s.graduated; delete s.newFact;
     }
     s.ch = CHAPTER_ID;
   }
@@ -63,7 +63,7 @@ function prepare(q) {
   const order = shuffle(q.opts.map((_, i) => i)), multi = Array.isArray(q.c);
   return { id: q.id, kind: q.kind, les: q.les, stem: q.stem, opts: order.map((i) => q.opts[i]), c: multi ? q.c.map((k) => order.indexOf(k)) : order.indexOf(q.c), multi, ex: q.ex, pg: q.pg };
 }
-// facts: the facts of the study hub's Full Chapter Exam (facts_vo.json for Vehicle Operations). Each fact has the questions that test it.
+// facts: the facts of the study hub's Full Chapter Exam (facts_fa.json for Criminal Justice Firearms). Each fact has the questions that test it.
 // A fact is complete once you answer one of its questions correctly.
 // FACT_BY_ID and FACT_LISTS are built once at load, so lookups by id or lesson don't scan every fact each time
 let FACTS = [], POOL = [], FACT_BY_ID = new Map(), FACT_LISTS = new Map();
