@@ -1,5 +1,5 @@
 // Learning engine: question pools by lesson, picking (missed and unseen first), mastery and district unlocks.
-import { DISTRICTS, RANKS } from './data.js';
+import { DISTRICTS, RANKS, PROCS } from './data.js';
 const KEY = 'patrolcity:v1', CHAPTER_ID = 'fa';
 
 export function loadState() {
@@ -198,4 +198,6 @@ export function stepSeqs() { if (SEQS) return SEQS; const by = new Map();
   POOL.forEach((r, qi) => { if (!r || Array.isArray(r[2])) return; const m = /^(To .+?), you have just done this: (.+?)\.? What comes next\?$/.exec(r[0]); if (!m) return; const t = m[1], a = m[2].replace(/\.$/, ''), b = String(r[1][r[2]]).replace(/\.$/, '');
     const g = by.get(t) || by.set(t, { next: new Map(), into: new Set(), les: null }).get(t); g.next.set(a, b); g.into.add(b); if (g.les == null) { const f = FACTS.find((x) => x.qs.indexOf(qi) >= 0); if (f) g.les = f.les; } });
   SEQS = []; for (const [title, g] of by) { const starts = [...g.next.keys()].filter((a) => !g.into.has(a)); for (const s0 of starts.slice(0, 1)) { const steps = [s0]; let cur = s0; while (g.next.has(cur) && steps.length < 9) { cur = g.next.get(cur); if (steps.indexOf(cur) >= 0) break; steps.push(cur); } if (steps.length >= 3) SEQS.push({ title: title.replace(/^To /, 'To ') , steps, les: g.les }); } }
+  // the chapter's own written procedures (fadata.js PROCS), for a chapter whose hub has no step questions
+  (PROCS || []).forEach(([title, les, steps]) => { if (!SEQS.some((q) => q.title === title)) SEQS.push({ title, steps: steps.slice(), les }); });
   return SEQS; }

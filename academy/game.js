@@ -3766,7 +3766,7 @@ function coffeeTalk(n, id, f) { S.coffee = S.coffee || {}; const k = (S.coffee[n
 // After you've heard it twice, one day they get one word wrong; catching it (tap the word, pick the right one) earns
 // their respect. Hearing the same words in the same voice ties the wording to a person. Reads the fact bank and the
 // recall engine; feeds the regular's trust and the spaced review.
-function caseQ() { if (S.cfg.recall === false || (/[?&]mock\b/.test(location.search) && !/[?&]recall\b/.test(location.search))) return null; const it = RC.match(3); if (!it) return null; return { id: 'CASE:' + it.fids.join(','), fid: null, les: 11, kind: 'rc', rc: it, stem: 'Match each case to its holding.', opts: ['', ''], c: 0, fact: 'Every holding, the way the court wrote it, is in Lesson 11.', pg: '' }; }
+function caseQ() { if (S.cfg.recall === false || (/[?&]mock\b/.test(location.search) && !/[?&]recall\b/.test(location.search))) return null; const it = RC.match(3); if (!it) return null; const st = it.law === 'statute'; return { id: 'CASE:' + it.fids.join(','), fid: null, les: it.les != null ? it.les : 11, kind: 'rc', rc: it, stem: st ? 'Match each statute to what it says.' : 'Match each case to its holding.', opts: ['', ''], c: 0, fact: st ? 'Every statute, the way the law is written, is in ' + (L.lessonName(it.les) || 'the chapter') + '.' : 'Every holding, the way the court wrote it, is in Lesson 11.', pg: '' }; }
 // shaky facts come back as calls (W23): a fact missed twice sits on rung 1; now and then dispatch sends a call in that
 // fact's lesson and the fact leads the scene's questions, so review is a scene, not a quiz
 // the report narrative (W21, W22): after the fill-in report, the sergeant reads one line of the narrative, a fact of

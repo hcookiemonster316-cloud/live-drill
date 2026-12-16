@@ -142,7 +142,7 @@ export const LANDMARKS = {
 };
 
 // Dispatch calls per lesson: [title, priority, where (landmark kind or 'any'), radio line].
-export { CALLS, OBSERVE } from './fadata.js';
+export { CALLS, OBSERVE, PROCS } from './fadata.js';
 
 export const SHIFTS = [
   { id: 'day', name: 'Day shift', hours: '0600–1800', start: 6, note: 'Daylight patrol' },

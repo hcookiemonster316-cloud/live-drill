@@ -77,15 +77,21 @@ export function installRecall(H) {
   function order(seq) { if (!seq || seq.steps.length < 3) return null; const steps = window5(seq.steps); return { kind: 'order', title: seq.title + (steps.length < seq.steps.length ? ' (part of it)' : ''), steps, tray: shuf(steps.map((_, i) => i)) }; }
   // what did they skip: someone runs a procedure and leaves one step out; tap the gap, then pick the missing step
   function skip(seq, others) { if (!seq || seq.steps.length < 4) return null; const steps = window5(seq.steps), gap = 1 + Math.floor(Math.random() * (steps.length - 1)), miss = steps[gap], shown = steps.filter((_, i) => i !== gap);
-    const decoys = shuf((others || []).filter((o) => o !== seq).flatMap((o) => o.steps)).filter((x) => steps.indexOf(x) < 0).slice(0, 2); if (decoys.length < 2) return null;
+    // a decoy that says nearly the same thing as the missing step (two procedures that both rack the slide) would be a second right answer: left out
+    const cw = (t) => new Set((String(t).toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !/^(with|your|that|this|from|into|them|then)$/.test(w))), mw = cw(miss), close = (x) => [...cw(x)].filter((w) => mw.has(w)).length >= 2;
+    const decoys = shuf((others || []).filter((o) => o !== seq).flatMap((o) => o.steps)).filter((x) => steps.indexOf(x) < 0 && !close(x)).slice(0, 2); if (decoys.length < 2) return null;
     return { kind: 'skip', title: seq.title, shown, gap, miss, fix: shuf([miss].concat(decoys)) }; }
   // match each case to its holding (W10, W11): the case names on one side, the holdings in the book's words on the
   // other, plus one holding with a word changed as the trap. Tap a case, then its holding.
   const CASE_RX = /^(?:In )?((?:City of |County of )?[A-Z][A-Za-z.']+(?: [A-Z][A-Za-z.']+)*? v\. (?:[A-Z][A-Za-z.']+(?: (?:of )?[A-Z][A-Za-z.']+)*))(?: \((?:Fla\. )?\d{4}\))?,? /;
-  function cases() { prep(); return facts().map((f) => { const m = CASE_RX.exec(f.text); if (!m) return null; let h = f.text.slice(m[0].length).replace(/^(the U\.S\. Supreme Court )?(held|holds) that /, ''); h = h.charAt(0).toUpperCase() + h.slice(1); return { f, name: m[1].replace(/ Department of Social Services$/, ''), held: h }; }).filter((c) => c && c.held.length > 20 && c.held.length < 200); }
-  function match(n) { const cs = shuf(cases()).slice(0, n || 3); if (cs.length < 3) return null; const t = cs[Math.floor(Math.random() * cs.length)], ks = keys({ id: t.f.id, les: t.f.les, text: t.held }); if (!ks.length) return null; const m = misses(ks[0].w, { les: t.f.les, text: t.held }, 1); if (!m.length) return null;
+  // a chapter whose law is statutes, not cases (Criminal Justice Firearms: s. 776.05, 776.06, 776.07(2), 790.174): each
+  // statute is matched to what it says, the same way
+  const STAT_RX = /^(?:Under |Section )(?:s\. )?(\d{3}\.\d{2,3}(?:\(\d\))?)(?:, F\.S\.)?,? /;
+  function statutes() { prep(); return facts().map((f) => { const m = STAT_RX.exec(f.text); if (!m) return null; const h = f.text.slice(m[0].length); return { f, name: 's. ' + m[1], held: h.charAt(0).toUpperCase() + h.slice(1), law: 'statute' }; }).filter((c) => c && c.held.length > 20 && c.held.length < 200); }
+  function cases() { const st = statutes(); if (st.length) return st; prep(); return facts().map((f) => { const m = CASE_RX.exec(f.text); if (!m) return null; let h = f.text.slice(m[0].length).replace(/^(the U\.S\. Supreme Court )?(held|holds) that /, ''); h = h.charAt(0).toUpperCase() + h.slice(1); return { f, name: m[1].replace(/ Department of Social Services$/, ''), held: h }; }).filter((c) => c && c.held.length > 20 && c.held.length < 200); }
+  function match(n) { const cs = []; for (const c of shuf(cases())) if (cs.length < (n || 3) && !cs.some((x) => x.name === c.name)) cs.push(c); /* one card per name: two facts of the same statute would make two right answers */ if (cs.length < 3) return null; const t = cs[Math.floor(Math.random() * cs.length)], ks = keys({ id: t.f.id, les: t.f.les, text: t.held }); if (!ks.length) return null; const m = misses(ks[0].w, { les: t.f.les, text: t.held }, 1); if (!m.length) return null;
     const toks = t.held.split(/\s+/), c0 = core(toks[ks[0].i]); toks[ks[0].i] = c0.pre + m[0] + c0.post; const right = cs.map((c, i) => ({ t: c.held, i })).concat([{ t: toks.join(' '), i: -1 }]);
-    return { kind: 'match', left: cs.map((c) => c.name), right: shuf(right), fids: cs.map((c) => c.f.id) }; }
+    return { kind: 'match', left: cs.map((c) => c.name), right: shuf(right), fids: cs.map((c) => c.f.id), les: t.f.les, law: cs[0].law || 'case', kick: cs[0].law === 'statute' ? 'Match each statute to what it says' : null }; }
   // a book term and what it means (W14, W15): the term on one line, its meaning in the book's words among two other
   // terms' meanings from the chapter and one copy of the real one with a word changed
   const TERM_RX = /^([A-Z][A-Za-z()-]*(?: [a-z(][A-Za-z()-]*){0,2}) (is|means) ((?!not |also |clearly |driven |the most )[a-z].{14,170})$/;
@@ -98,7 +104,7 @@ export function installRecall(H) {
     const r = rung(q.fid), p = r >= 2 ? .75 : .5; if (Math.random() > p) return q; const it = make(f); if (!it) return q; return Object.assign({}, q, { rc: it, kind: 'rc' }); }
   // ---- rendering: everything is a tap -------------------------------------------------------------------------------
   const KICK = { term: 'What does it mean, word for word?', match: 'Match each case to its holding', skip: 'What did they skip?', pair: 'Which one is word for word?', order: 'Put the steps in order', spot: 'Spot the changed word', off: 'Word for word, or one word off?', words: 'Build it word for word', num: 'Set the number', list: 'Complete the list' };
-  function html(q, esc) { const it = q.rc, k = it.kind === 'tiles' ? KICK[it.sub] : KICK[it.kind];
+  function html(q, esc) { const it = q.rc, k = it.kind === 'tiles' ? KICK[it.sub] : it.kick || KICK[it.kind];
     let body = '';
     if (it.kind === 'tiles' && it.sub === 'list') body = '<p class="rcS">' + it.parts.map((p, i) => (i % 2 ? '<button type="button" class="rcB" data-b="' + p + '"></button>' : esc(p))).join('') + '</p>';
     else if (it.kind === 'tiles') body = '<p class="rcS">' + it.toks.map((t, i) => { const j = it.blanks.indexOf(i); if (j < 0) return esc(t); const c = core(t); return esc(c.pre) + '<button type="button" class="rcB" data-b="' + j + '"></button>' + esc(c.post); }).join(' ') + '</p>';

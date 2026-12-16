@@ -45,7 +45,7 @@ export function installCourt(H) {
     lines.push([ada, 'Redirect, Your Honor. Officer, the defense is going to argue you shouldn\'t have been out there at all. Help the jury with the law.']);
     ids.forEach((id) => { const q = H.factQ(id); if (q) lines.push(['q', q, ada]); });
     // case law in the book's words (W10): the defense will cite it, so the jury hears each holding right or the law point is lost
-    if (H.caseQ && ids.length < 3 && (p.how !== 'arrest' || Math.random() < .35)) { const cq = H.caseQ(); if (cq) lines.push([ada, 'The defense is going to cite case law, officer. Make sure the jury hears each holding the way the court wrote it.'], ['q', cq, ada]); }
+    if (H.caseQ && ids.length < 3 && (p.how !== 'arrest' || Math.random() < .35)) { const cq = H.caseQ(); if (cq) lines.push([ada, 'The defense is going to quote the law, officer. Make sure the jury hears each part of it the way it was written.'], ['q', cq, ada]); }
     // Miranda timing (dialogue plan items 113 and 114): questions in custody before the warning lose the statement;
     // words he volunteered, and that you wrote down, come in
     const MIR = []; if (p.mir === 0) MIR.push([def, 'Your Honor, my client was in custody in the back of a patrol car and the officer asked him what happened. No warnings. We move to suppress every word.'], ['narr', 'The judge grants it. Everything he told you in the car is out. The case has to stand on the rest.']);

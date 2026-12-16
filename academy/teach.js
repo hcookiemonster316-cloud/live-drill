@@ -1,36 +1,36 @@
 // Teach it back (Action plan, Step F: Learning). Late in the game a newer cadet, Mia Rivera, catches you at the
-// driving course and asks how you do something. You explain it in your own choice of words: three pieces, in the order
+// academy range and asks how you do something. You explain it in your own choice of words: three pieces, in the order
 // you'd say them, picked from things a cadet might say (some right, some the mistakes everybody makes). The game checks
 // the idea, not the wording: your explanation needs the key ideas and none of the mistakes. Then she tries it on the
-// course, and what happens shows whether your explanation was any good.
+// range, and what happens shows whether your explanation was any good.
 // Loop: your career grows -> you teach -> what you taught is tested on someone else. It reads the fact record (the
 // technique's facts) and feeds it (a clean explanation counts as getting those facts right), and the mentor tally.
 
-export const TECH = [
-  { id: 'abs', ask: 'The car ahead stops short and I panic. How do you stop fast in a car with ABS?', fact: /ABS slows and stops|steady downward pressure on the pedal/i,
-    key: [['Push the brake hard and keep it down', 'k'], ['Let the ABS do the pumping for you', 'k'], ['Keep steering where you want to go', 'k']],
-    bad: [['Pump the pedal so the wheels don\'t lock', 'Pumping fights the ABS. It\'s already pumping for you.'], ['Ease off when the pedal buzzes', 'That buzz is the ABS working. Letting up is how you hit the car ahead.'], ['Pull the parking brake to help', 'The parking brake only grabs the rear wheels. The back end comes around.']],
-    good: 'She stomps the pedal and holds it. The pedal chatters, the car stops straight, a car length short of the cones.', badOut: 'She does exactly what you said. The car stops late, and a cone goes under the bumper.' },
-  { id: 'shuffle', ask: 'Batista keeps yelling about my hands on the wheel. What am I supposed to do in a turn?', fact: /shuffling the wheel|slide the right hand up to 12/i,
-    key: [['Feed the wheel hand to hand, push then pull', 'k'], ['Keep both hands on the wheel the whole time', 'k'], ['Don\'t cross your arms over the wheel', 'k']],
-    bad: [['Spin it with one palm, it\'s faster', 'One palm means one hand on the wheel when the car does something you didn\'t expect.'], ['Let it slide through your hands coming out', 'Letting it spin back on its own is how the car overshoots the lane.'], ['Hold at ten and two and cross over', 'Crossing your arms locks you up, and the airbag puts your arms in your face.']],
-    good: 'She shuffles it around, hands never leaving the wheel. Batista doesn\'t yell. That\'s the highest praise he gives.', badOut: 'She tries it your way and loses the wheel halfway through. Batista yells. At you, this time.' },
-  { id: 'apex', ask: 'The curve on the back half of the course keeps pushing me wide. How do you take it?', fact: /late apexing|drive deep into the curve before turning/i,
-    key: [['Slow down before the curve, not in it', 'k'], ['Turn in late, then hit the inside past the middle', 'k'], ['Look through the curve to where you\'re going', 'k']],
-    bad: [['Turn in early and cut the corner tight', 'Turn in early and the curve runs out before your car does. That\'s the push wide.'], ['Brake hard halfway through the turn', 'Braking hard mid-curve takes the grip off the front tires. That\'s understeer.'], ['Keep your eyes on the cone right in front', 'You go where you look. Look at the cone and that\'s where the car goes.']],
-    good: 'She sets her speed early, turns in late and clips the inside past the middle. She comes out of the curve on the line.', badOut: 'She does it your way. The car pushes wide again, two wheels over the paint.' },
-  { id: 'back', ask: 'Backing is the thing I hate. What\'s the trick?', fact: /drive slowly in reverse|Many crashes happen while backing/i,
-    key: [['Walk around the car before you back up', 'k'], ['Turn your body and look out the back', 'k'], ['Go slow, slower than feels right', 'k']],
-    bad: [['Trust the backup camera and go', 'The camera can\'t see what\'s beside the bumper. The cutout behind the car is the lesson.'], ['Back up quick so you\'re not in the way', 'Fast in reverse is how the cardboard kid gets flattened.'], ['Use the side mirrors and nothing else', 'Mirrors alone leave a blind spot the size of a person.']],
-    good: 'She walks the car, turns all the way around in the seat and creeps back. The cardboard kid survives.', badOut: 'She backs the way you said. There\'s a soft crunch. The cardboard kid did not survive.' },
-  { id: 'night', ask: 'Night drill is tomorrow. Anything I should know?', fact: /darkness lengthens the time|peripheral vision decreases/i,
-    key: [['Slow down so you can stop inside your headlights', 'k'], ['Look a little away from oncoming lights', 'k'], ['Give yourself more distance than in daylight', 'k']],
-    bad: [['Leave your high beams on so you see more', 'High beams in someone\'s eyes and now two people can\'t see.'], ['Drive like daytime, your reactions are the same', 'Your reactions are the same. What you can see in time is not.'], ['Stare right at the oncoming headlights', 'Look into the lights and you\'re blind for seconds after they pass.']],
-    good: 'On the night drill she keeps it inside her lights and spots the dark-clothed dummy at the edge of the beam.', badOut: 'On the night drill she\'s going too fast for her lights. The dummy comes out of the dark too late.' },
-  { id: 'pursuit', ask: 'Everybody wants to be in a pursuit. When do you call it off?', fact: /terminat|decision to start or continue|duty of protection/i,
-    key: [['When the danger is bigger than catching him', 'k'], ['Follow your agency\'s policy, not the adrenaline', 'k'], ['A traffic offense isn\'t worth someone\'s life', 'k']],
-    bad: [['Never, once you start you finish it', 'Pinellas Park says otherwise. Your choice to keep going is the one the court looks at.'], ['When your supervisor yells at you, not before', 'It\'s your call too, and it starts before anyone yells.'], ['Only if you lose sight of him', 'By then the danger was already bigger than the catch.']],
-    good: 'In the sim she calls off the chase at the school zone. The helicopter picks him up two miles later.', badOut: 'In the sim she stays on him through the school zone. The sim ends early. The instructor doesn\'t say anything.' }
+export const TECH = [ // Criminal Justice Firearms: the techniques a newer cadet gets wrong on the range
+  { id: 'draw', ask: 'Batista says I fix my grip on the way out of the holster. How are you supposed to draw?', fact: /Draw step 2|set the grip before the draw|head and eyes up/i,
+    key: [['Get your full grip while it\'s still in the holster', 'k'], ['Keep your finger straight along the frame', 'k'], ['Keep your eyes on the threat, not your hip', 'k']],
+    bad: [['Grab it fast and fix the grip once it\'s out', 'The grip is set before the gun moves. Fixing it in the air is how it ends up on the ground.'], ['Finger on the trigger as soon as it clears', 'The finger stays indexed until you decide to shoot. Clearing the holster is not that decision.'], ['Look down so you find the holster every time', 'Your hands find the holster by feel. Your eyes stay where the danger is.']],
+    good: 'She sets her grip in the holster, clears it with her finger along the frame, eyes downrange the whole time. Batista writes something on his clipboard.', badOut: 'She does it your way. The pistol bobbles on the way out and Batista calls cease fire.' },
+  { id: 'tap', ask: 'Mine went click instead of bang on the line today, and I just froze. What do you do?', fact: /Phase I clearance fixes|Phase I, tap|Phase I, rack/i,
+    key: [['Tap the bottom of the magazine to seat it', 'k'], ['Rack the slide all the way back and let it go', 'k'], ['Look at the threat again before you fire', 'k']],
+    bad: [['Look in the ejection port to see what\'s stuck', 'You clear it in your workspace with your eyes on the threat, not with your face over the gun.'], ['Ride the slide forward so nothing else jams', 'Easing it forward is how you get a second malfunction. All the way back, then let it go.'], ['Press the trigger again and see if it fires', 'A second press on a dead round wastes the time you don\'t have. Tap, rack, then assess.']],
+    good: 'Batista slips a dummy round into her magazine. Click. Tap, rack, eyes up, then the shot. Under two seconds.', badOut: 'Batista slips a dummy round into her magazine. Click. She does what you said and is still working the gun when the timer buzzes.' },
+  { id: 'squib', ask: 'The guy next to me had a shot that went pop, with almost no kick. He kept shooting. Was that wrong?', fact: /Squib load in training|sounds like a pop/i,
+    key: [['Stop firing the second it sounds like a pop', 'k'], ['Keep the muzzle pointed downrange', 'k'], ['Raise your support hand and wait for the instructor', 'k']],
+    bad: [['Tap, rack and keep shooting', 'The bullet may still be sitting in the barrel. The next one goes in right behind it.'], ['Clear it yourself so you don\'t hold up the line', 'Instructors clear squib loads. Your job is to stop, point it downrange and wait.'], ['Look down the barrel to check for the bullet', 'You never put your face in front of a muzzle. Not for any reason.']],
+    good: 'On the next relay her own shot goes pop. She stops, muzzle downrange, hand up. Batista takes the pistol and finds the bullet still in the barrel.', badOut: 'On the next relay her own shot goes pop, and she does what you said. Batista gets there first and takes the pistol out of her hands.' },
+  { id: 'cover', ask: 'In the shoot house I keep hiding behind the drywall, and Batista keeps telling me I\'m dead. Why?', fact: /Concealment is anything|bullet-stopping capability|Cover can be concealment/i,
+    key: [['Pick what will stop a bullet, not what hides you', 'k'], ['Keep your body and muzzle behind it', 'k'], ['Change where you shoot from when you can', 'k']],
+    bad: [['Anything big enough to hide behind works', 'Hiding you is concealment. Drywall stops a look, not a round.'], ['Stick the muzzle past the edge so you\'re ready', 'The muzzle stays behind cover. Past the edge, it shows them exactly where you are.'], ['Keep popping up from the same spot', 'Your muzzle flash already told them where you were. Move when you can.']],
+    good: 'Next run she skips the drywall and takes the engine block of the junk car. Batista walks past her without a word. In the shoot house that means alive.', badOut: 'Next run she does it your way. Batista taps her on the shoulder. "Dead again."' },
+  { id: 'light', ask: 'Low-light qualification is tomorrow. What am I supposed to do with the flashlight?', fact: /gives away your position|positively identify a threat|silhouette you/i,
+    key: [['Identify the threat before you ever fire', 'k'], ['Remember the light gives away where you are', 'k'], ['Don\'t step from the dark into a lit doorway', 'k']],
+    bad: [['Fire at movement, it has to be him', 'You never fire at something you haven\'t identified. Movement is not a threat.'], ['Stand in the lit hallway so you can see', 'Dark into light puts your outline on display. You made yourself the target.'], ['Leave the light on so nobody can hide', 'The light is always telling them where you are. Use it, then move.']],
+    good: 'On the night range a target turns: a man holding a phone. She lights it, holds fire, and waits for the one with the gun.', badOut: 'On the night range a target turns and she fires. Batista turns the lights up. The target was holding a phone.' },
+  { id: 'reload', ask: 'When am I supposed to swap a half-empty magazine in a fight?', fact: /Tactical reload/i,
+    key: [['Only in a lull, and only from behind cover', 'k'], ['Catch the partial in the same hand', 'k'], ['Pocket the partial, not the pouch', 'k']],
+    bad: [['As soon as you\'ve fired a few rounds', 'In the middle of the fight you shoot. The swap waits for a lull and cover.'], ['Drop the partial on the ground, it\'s faster', 'Those rounds are yours. In a tactical reload you keep the partial.'], ['Put the partial back in your pouch', 'Then in the next fight you grab it thinking it\'s full.']],
+    good: 'In the sim she waits for the lull, slides behind the barricade and swaps clean. The partial goes in her pocket.', badOut: 'In the sim she swaps in the open. The instructor freezes the scenario and points at her pouch.' }
 ];
 
 export function installTeach(H) {
@@ -41,7 +41,7 @@ export function installTeach(H) {
     const t = force ? TECH.find((x) => x.id === force) : next(); if (!t) return false; const rv = H.sayAs('rookie', { name: 'Mia Rivera', icon: '🔰', role: 'Newer cadet' });
     // the pieces, shuffled: every right idea and every mistake, worded the way a cadet would say it
     const chips = t.key.map((k) => ({ t: k[0], ok: 1 })).concat(t.bad.map((b) => ({ t: b[0], why: b[1] }))).sort(() => Math.random() - .5);
-    H.dialogue([['narr', 'The driving course, between runs. A cadet from the newer class is waiting by your car with her helmet still on.'], [rv, 'Hey, you\'re ' + (S.cs || 'the one everyone says to ask') + ', right? Can I ask you something?'], ...(H.oldMiss && H.oldMiss() ? [[rv, 'Pike says you used to get one wrong too: ' + H.oldMiss() + ' So you know what it\'s like.']] : []), [rv, t.ask], /* teach back with your mistakes (PLANSYS 35) */
+    H.dialogue([['narr', 'The academy range, between relays. A cadet from the newer class is waiting at the bench, ear protection around her neck.'], [rv, 'Hey, you\'re ' + (S.cs || 'the one everyone says to ask') + ', right? Can I ask you something?'], ...(H.oldMiss && H.oldMiss() ? [[rv, 'Pike says you used to get one wrong too: ' + H.oldMiss() + ' So you know what it\'s like.']] : []), [rv, t.ask], /* teach back with your mistakes (PLANSYS 35) */
       ['fx', () => {}]], () => build(t, chips, rv), { kicker: 'TEACH IT BACK' });
     return true;
   }
@@ -58,7 +58,7 @@ export function installTeach(H) {
   function judge(t, said, rv) {
     const keys = said.filter((c) => c.ok).length, bad = said.find((c) => c.why), ok = keys >= 2 && !bad, st = T();
     const lines = [['narr', 'You tell her: "' + said.map((c) => c.t).join('. ') + '."'], ['narr', ok ? t.good : t.badOut]];
-    if (ok) lines.push([rv, 'Okay. That actually makes sense. Thank you.'], ['narr', 'Batista, across the lot, gives you a small nod. Teaching it is how you know you know it.']);
+    if (ok) lines.push([rv, 'Okay. That actually makes sense. Thank you.'], ['narr', 'Batista, down the line, gives you a small nod. Teaching it is how you know you know it.']);
     else lines.push(['castillo', '(walking over) ' + (bad ? bad.why : 'You left out the part that matters most.') + ' Try it again with her.']);
     H.dialogue(lines, () => { if (ok) { st.done[t.id] = Date.now(); st.n++; H.stat('taught'); H.award(60, 'taught a newer cadet'); H.creditFacts(t.fact); } H.saveS(); if (!ok) setTimeout(() => build(t, [...t.key.map((k) => ({ t: k[0], ok: 1 })), ...t.bad.map((b) => ({ t: b[0], why: b[1] }))].sort(() => Math.random() - .5), rv), 600); }, { kicker: 'TEACH IT BACK' });
   }
