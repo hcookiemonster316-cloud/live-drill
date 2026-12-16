@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html><html><head><script>
 // agency change: reset progress before the hub reads anything (settings, notes and saved items stay)
 (function () { try {
@@ -1446,7 +1446,7 @@ try {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>(function(){try{if(localStorage.getItem("famastery:l18:low")==="true")return;}catch(e){}var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500&display=swap";document.head.appendChild(l);})();</script><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<script>(function(){try{if(localStorage.getItem("famastery:l18:low")==="true")return;}catch(e){}var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Serif:wght@400;500&display=swap";document.head.appendChild(l);})();</script><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <style>
   :root {
     --primary: #1d3f78;
@@ -44362,10 +44362,1765 @@ html:root.d24Sim-t body { filter: url(#d24-tritan); } html:root.d24Sim-g body { 
     caption: showCap, guideNav: guideNav, followContrast: followContrast, netPill: netPill
   };
 })();
-</script><style>/* design styles 25 */
-</style><script>// design module 25
-</script><style>/* design styles 26 */
-</style><script>// design module 26
+</script><style>/* design styles 25 — worker PA: finishes partial design items 1-250 on the older screens.
+   Selector prefix html.d25 body:not(#d25a):not(#d25b) outranks the earlier design files without new !important wars. */
+
+/* ===== 5. wordmark: Barlow Condensed 700, .02em, sentence case; 22 px phone, 28 px desktop ===== */
+html.d25 body:not(#d25a):not(#d25b) .appHeader h1.d25Word { font-family: var(--font-display) !important; font-weight: 700 !important; letter-spacing: .02em !important; text-transform: none !important; color: var(--paper-50) !important; line-height: 1.1 !important; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .appHeader h1.d25Word { color: #E9EDEA !important; }
+@media (min-width: 1024px) { html.d25 body:not(#d25a):not(#d25b) .appHeader h1.d25Word { font-size: 28px !important; } }
+@media (min-width: 600px) and (max-width: 1023px) { html.d25 body:not(#d25a):not(#d25b) .appHeader h1.d25Word { font-size: 24px !important; } }
+@media (max-width: 599px) {
+  html.d25 body:not(#d25a):not(#d25b) .appHeader { gap: 6px !important; }
+  html.d25 body:not(#d25a):not(#d25b) .appHeader .headerTitles { display: flex !important; align-items: center; flex: 1 1 auto; min-width: 0; margin-left: 10px !important; /* 6 + 10 = 16 px = half the 32 px mark */ }
+  html.d25 body:not(#d25a):not(#d25b) .appHeader h1.d25Word { display: inline-flex !important; font-size: 22px !important; width: auto !important; max-width: none !important; flex: none !important; min-width: max-content !important; overflow: visible !important; margin: 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) .appHeader h1.d25Word .dsLong { display: none !important; }
+  html.d25 body:not(#d25a):not(#d25b) .appHeader h1.d25Word .dsShort { display: inline !important; white-space: nowrap; font: inherit !important; letter-spacing: inherit !important; }
+  html.d25 body:not(#d25a):not(#d25b) .appHeader :is(#l17Hdr, #coHelpBtn) { display: none !important; }
+  html.d25 body:not(#d25a):not(#d25b) .appHeader :is(#hdrRead, #hdrSearch, #d21Where) { width: 44px !important; min-width: 44px !important; height: 44px !important; margin-left: 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) .appHeader #xpChip { margin-left: 0 !important; min-width: 44px; height: 44px; }
+}
+/* under 390 px the rank chip joins the settings rows too, so the 22 px wordmark still fits */
+@media (max-width: 389px) { html.d25 body:not(#d25a):not(#d25b) .appHeader #xpChip { display: none !important; } .d25Row[data-d25h="xpChip"] { display: flex !important; } }
+.d25Row[data-d25h="xpChip"] { display: none !important; }
+@media (max-width: 389px) { html.d25 body .d25Row[data-d25h="xpChip"] { display: flex !important; } }
+.d25HdrMore { display: none; margin: 0 0 16px; padding: 0 0 16px; border-bottom: 1px solid var(--border); }
+@media (max-width: 599px) { .d25HdrMore { display: block; } }
+.d25HdrMoreL { font: 600 13px/1.4 var(--font-ui); color: var(--text-label); margin: 0 0 8px; }
+.d25HdrMoreR { display: grid; gap: 8px; }
+.d25Row { display: flex !important; align-items: center; gap: 8px; min-height: 44px; width: 100%; padding: 0 16px !important; border: 1px solid var(--border) !important; border-radius: var(--radius-md) !important; background: var(--surface) !important; color: var(--text) !important; font: 600 15px/1 var(--font-ui) !important; text-align: left; }
+.d25Row svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--brand-active); }
+
+/* ===== 9. one hero: the course card leads Home; the older greeting hero folds on every width ===== */
+html.d25 body:not(#d25a):not(#d25b) #homeScreen > .homeHero { display: none !important; }
+html.d25 body:not(#d25a):not(#d25b) #homeScreen .d21L .d25Link { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--on-brand) !important; text-decoration: underline; text-underline-offset: 3px; padding: 0 8px !important; min-height: 44px; font: 600 15px/1 var(--font-ui) !important; }
+
+/* ===== 11. course header: same template on all four tabs, compact on phones ===== */
+@media (min-width: 600px) {
+  html.d25 body:not(#d25a):not(#d25b) #lmHead > :not(.d20Cover) { margin-left: 24px; margin-right: 24px; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead { padding-top: 0 !important; padding-bottom: 16px !important; padding-left: 0 !important; padding-right: 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead > .lmCode { margin-top: 16px !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmTitle { font: 700 26px/1.15 var(--font-display) !important; margin: 4px 24px 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .d21Where { font: 600 14px/1.3 var(--font-ui) !important; margin-top: 2px !important; margin-bottom: 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmHeadRow { margin-top: 8px !important; }
+}
+@media (max-width: 599px) {
+  html.d25 body:not(#d25a):not(#d25b) #lmHead { padding: 12px 16px !important; gap: 4px !important; min-height: 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmCode { font: 600 12px/1.2 var(--font-ui) !important; min-height: 24px; margin: 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmTitle { font: 700 24px/1.1 var(--font-display) !important; margin: 2px 0 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmTitle .d20ChBadge { display: none !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .d21Where { font: 600 13px/1.3 var(--font-ui) !important; margin: 0 !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmHeadRow { margin: 4px 0 0 !important; gap: 4px !important; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmProg { display: grid !important; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmProg > span { font: 400 12px/1.2 var(--font-ui) !important; margin: 0 !important; white-space: nowrap; }
+  html.d25 body:not(#d25a):not(#d25b) #lmHead .lmBar { margin: 0 !important; }
+}
+
+/* ===== 12. emblems on the chapter picture's unit headers ===== */
+.l15Col > h4.d25UnitH { display: grid !important; grid-template-columns: 20px 1fr; column-gap: 8px; align-items: center; }
+.l15Col > h4.d25UnitH > .d20Emb { grid-row: 1 / span 2; color: var(--brand-active); }
+.l15Col > h4.d25UnitH > span { grid-column: 2; }
+
+/* ===== 16-19. figure style on every drawing: spruce uniforms, ink outline, silver firearms, no flash ===== */
+html.d25 .l30Art { --a-line: #141A17; --a-u: #154B38; --a-u2: #0F3A2B; --a-t: #0B3B2C; --a-t2: #072A20; --a-sl: #8C9590; --a-fr: #6F7873; --a-mg: #6F7873; --a-mg2: #555E59; --a-ctl: #3A433E; }
+html.d25[data-theme="dark"] .l30Art { --a-line: #E9EDEA; --a-u: #2E6E55; --a-u2: #1E5A44; --a-t: #1E5A44; --a-t2: #154B38; --a-sl: #A3ACA7; --a-fr: #8C9590; --a-mg: #8C9590; --a-mg2: #6F7873; --a-ctl: #555E59; }
+html.d25 .l30Art path.l30Flash, html.d25 .sceneSvg path.l30Flash { display: none; }
+html.d25 .l30Art .d25Hair { fill: #2B211B; stroke: var(--a-line); stroke-width: 2; }
+html.d25 .l30Art :is(.l30Cap, .l30CapB) { stroke: var(--a-line); }
+
+/* ===== 25. empty states: 15 px secondary ink, 64 px silver drawing ===== */
+.d25Empty { font: 400 15px/1.5 var(--font-ui) !important; color: var(--text-secondary) !important; text-align: center; }
+:is(.readinessEmpty, .revEmpty, .rcMapEmpty).d25Empty:not(:has(svg))::before { content: ""; display: block; width: 64px; height: 64px; margin: 4px auto 8px; background: var(--silver-500);
+  -webkit-mask: center / 64px 64px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Ccircle cx='32' cy='32' r='11'/%3E%3Ccircle cx='32' cy='32' r='2'/%3E%3Cpath d='M32 6v8M32 50v8M6 32h8M50 32h8'/%3E%3C/svg%3E");
+  mask: center / 64px 64px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Ccircle cx='32' cy='32' r='11'/%3E%3Ccircle cx='32' cy='32' r='2'/%3E%3Cpath d='M32 6v8M32 50v8M6 32h8M50 32h8'/%3E%3C/svg%3E"); }
+.d25Empty svg { color: var(--silver-500); }
+
+/* ===== 26. the stamp replaces game-results confetti ===== */
+html.d25 #gkDoneScreen canvas.fxCanvas { display: none !important; }
+.d25GStamp { display: flex; justify-content: center; margin: 8px 0 12px; }
+
+/* ===== 31. design page states row ===== */
+.d25States .d20Row { flex-wrap: wrap; }
+.d25St.is-hover { background: var(--brand-hover) !important; }
+.d25St.is-pressed { background: var(--brand-pressed) !important; transform: translateY(1px); }
+.d25St.is-focus { outline: 3px solid var(--focus) !important; outline-offset: 2px; }
+.d25StNote { margin: 8px 0 0; font: 400 13px/1.5 var(--font-ui); color: var(--text-secondary); }
+
+/* ===== 36, 37. one screen-title class ===== */
+html.d25 body:not(#d25a):not(#d25b) .screen-title:not(.lmTitle) { font-family: var(--font-display) !important; font-weight: 700 !important; font-size: var(--text-title) !important; line-height: 1.15 !important; color: var(--text) !important; letter-spacing: -.01em !important; margin-top: 24px; margin-bottom: 16px; text-transform: none !important; }
+html.d25 body:not(#d25a):not(#d25b) .card > .screen-title:first-child, html.d25 body:not(#d25a):not(#d25b) .gkTitleRow > .screen-title { margin-top: 0; }
+html.d25 body:not(#d25a):not(#d25b) .gkTitleRow > .screen-title { margin-bottom: 0; }
+html.d25 body:not(#d25a):not(#d25b) .screen-title.lmTitle { font-family: var(--font-display) !important; font-weight: 700 !important; line-height: 1.15 !important; color: var(--paper-50) !important; letter-spacing: -.01em !important; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .screen-title.lmTitle { color: #FFFFFF !important; }
+html.d25 body:not(#d25a):not(#d25b) #doneHeading.screen-title { text-align: left; }
+
+/* ===== 41, 79. lesson colors as markers: big fills become a 12% tint with a 4 px bar ===== */
+html.d25 body:not(#d25a):not(#d25b) .d25LcBig { background: color-mix(in srgb, var(--d25lc) 12%, var(--surface)) !important; box-shadow: inset 4px 0 0 var(--d25lc) !important; color: var(--text) !important; }
+html.d25 body:not(#d25a):not(#d25b) .d25LcBig :is(b, span, small, em, i:not([class])) { color: inherit; }
+
+/* ===== 58. two surface levels: a card inside a card is a section with a hairline ===== */
+html.d25 body:not(#d25a):not(#d25b) .d25Flat { background: transparent !important; box-shadow: none !important; border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; padding-top: 16px !important; }
+html.d25 body:not(#d25a):not(#d25b) :is(.card, .lmPanel) > .d25Flat:first-child { border-top: 0 !important; padding-top: 0 !important; }
+
+/* ===== 72. due pills (Review rows, course rows): 22 px, radius 11, 12 px 600, four states ===== */
+html.d25 body:not(#d25a):not(#d25b) #reviewScreen .l9Due .d25Pill { display: inline-flex !important; height: 22px !important; min-height: 0 !important; line-height: 1 !important; padding: 0 9px !important; margin: 8px 0 0 !important; border-radius: 11px !important; width: auto !important; align-self: flex-start; font: 600 12px/1 var(--font-ui) !important; }
+html.d25 body:not(#d25a):not(#d25b) #reviewScreen .l9Due li { display: flex; flex-direction: column; align-items: flex-start; }
+.d20Pill { background: #EEF1EF; color: var(--ink-700); }
+html[data-theme="dark"] .d20Pill:not(.soon):not(.over):not(.done) { background: #1C2E27; color: #B9C2BD; }
+.d25NextPill { margin: 8px 0 0; }
+html.d25 body:not(#d25a):not(#d25b) .d22-due { height: 22px; border-radius: 11px; padding: 0 9px; font: 600 12px/22px var(--font-ui); font-variant-numeric: tabular-nums; }
+
+/* ===== 86. timed case clock: 48 px ring, 4 px stroke; spruce, gold at 5 s, red at 3 s ===== */
+html.d25 body:not(#d25a):not(#d25b) .l15Clock.d25Clock { --c: var(--spruce-600); width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 12px; overflow: visible; position: relative;
+  background: conic-gradient(var(--c) calc(var(--d25p) * 1%), var(--border) 0); }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .l15Clock.d25Clock { --c: var(--spruce-300); }
+html.d25 body:not(#d25a):not(#d25b) .l15Clock.d25Clock::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); }
+html.d25 body:not(#d25a):not(#d25b) .l15Clock.d25Clock i { display: none !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Clock.d25Clock span { position: absolute; inset: 0; display: grid; place-items: center; font: 400 15px/1 var(--font-ui) !important; color: var(--text) !important; font-variant-numeric: tabular-nums; }
+html.d25 body:not(#d25a):not(#d25b) .l15Clock.d25Clock.d25Warn { --c: var(--gold-500); }
+html.d25 body:not(#d25a):not(#d25b) .l15Clock.d25Clock:is(.d25Warn, .d25Late) span { font-weight: 700 !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Clock.d25Clock.d25Late { --c: var(--danger-600); animation: d25Pulse 1s ease-in-out infinite; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .l15Clock.d25Clock.d25Late { --c: #D77A66; }
+@keyframes d25Pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { html.d25 body .l15Clock.d25Clock.d25Late { animation: none; } }
+html.rmOn body .l15Clock.d25Clock.d25Late { animation: none !important; }
+
+/* the case clock in use is D22's timer (343) inside .d22CaseTimer: the same 48 px ring */
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock { --c: var(--spruce-600); width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 12px; position: relative; background: conic-gradient(var(--c) calc(var(--d25p) * 1%), var(--border) 0); }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock { --c: var(--spruce-300); }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock .d22-timer { position: absolute; inset: 0; display: grid; place-items: center; }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock .d22-timer__b { position: absolute; width: 1px; height: 1px; opacity: 0; }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock .d22-timer__s { position: relative; min-width: 0; text-align: center; font: 400 15px/1 var(--font-ui); color: var(--text); }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock.d25Warn { --c: var(--gold-500); }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock:is(.d25Warn, .d25Late) .d22-timer__s { font-weight: 700; }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock.d25Late { --c: var(--danger-600); animation: d25Pulse 1s ease-in-out infinite; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock.d25Late { --c: #D77A66; }
+html.d25 body:not(#d25a):not(#d25b) .d22CaseTimer.d25Clock.d25Late .d22-timer__s { color: var(--danger-ink); }
+@media (prefers-reduced-motion: reduce) { html.d25 body .d22CaseTimer.d25Clock.d25Late { animation: none; } }
+html.rmOn body .d22CaseTimer.d25Clock.d25Late { animation: none !important; }
+
+/* ===== 87. charts: neutral silver, spruce highlight, gold only for the goal, 2 px dashed 4/4 ===== */
+html.d25 body:not(#d25a):not(#d25b) .d23Goal { stroke: var(--gold-500) !important; stroke-width: 2 !important; stroke-dasharray: 4 4 !important; }
+
+/* ===== 88. chapter picture as a memory heat map ===== */
+html.d25 body:not(#d25a):not(#d25b) .l15Les.d25M { background: var(--gold-100) !important; border: 2px solid var(--gold-500) !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les.d25L { background: var(--progress-50) !important; border: 2px solid var(--progress-500) !important; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .l15Les.d25L { background: #1E2A31 !important; border-color: #8FA3B3 !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les.d25N { background: var(--surface) !important; border: 1px solid var(--border) !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les :is(b, em, small) { overflow-wrap: anywhere; hyphens: auto; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les .l15LN { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 6px; background: var(--lc); color: #FFFFFF; font: 600 13px/1 var(--font-ui); }
+html.d25 body:not(#d25a):not(#d25b) .l15Les .l15LBar .a { background: var(--gold-500) !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les .l15LBar .b { background: var(--progress-500) !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les .d23Fill .m { background: color-mix(in srgb, var(--gold-500) 22%, transparent) !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les .d23Fill .l { background: color-mix(in srgb, var(--progress-500) 16%, transparent) !important; }
+html.d25 body:not(#d25a):not(#d25b) .d25Leg i.a { background: var(--gold-500) !important; }
+html.d25 body:not(#d25a):not(#d25b) .d25Leg i.b { background: var(--progress-500) !important; }
+html.d25 body:not(#d25a):not(#d25b) .d25Leg i.c { background: var(--surface) !important; box-shadow: inset 0 0 0 1px var(--silver-500); }
+@media (max-width: 767px) { html.d25 body:not(#d25a):not(#d25b) .l15Les { min-width: 88px; } }
+
+/* ===== 98. grayscale print: spruce to dark gray, gold to mid gray with a black outline ===== */
+@media print {
+  :root:not(#d20x):not(#d25x) { --spruce-800: #333333; --spruce-700: #333333; --spruce-600: #444444; --brand: #333333; --brand-header: #333333; --primary: #333333;
+    --gold-500: #888888; --accent: #888888; --earn: #888888; --gold-100: #FFFFFF; --accent-tint: #FFFFFF; --success-50: #FFFFFF; --danger-50: #FFFFFF; --progress-50: #FFFFFF; --success-tint: #FFFFFF; --danger-tint: #FFFFFF; --progress-tint: #FFFFFF; }
+  .d20Pill, .d22-due, .d20Stamp, .l15Les { border: .5pt solid #000 !important; }
+  .d20Pill.over::after { content: " (overdue)"; } .d20Pill.done::after { content: " (done)"; } .d20Pill.soon::after { content: " (due soon)"; }
+  .l15Les.d25M::after { content: "Memorized"; font: 600 9pt var(--font-ui); } .l15Les.d25L::after { content: "Learning"; font: 600 9pt var(--font-ui); }
+  [style*="#C9A227"], .d20Stamp { outline: 1pt solid #000; }
+  :is(.d22-toast, .d22-toasts, [class*="Toast"], [class*="toast"]):not(body):not(html) { display: none !important; }
+  .d20Pill, .d22-due, .l15Les, .lmBar, .lmBar i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ===== 101. one display face for the arcade too (no fourth family) ===== */
+html.d25 :is(.arcFont, [class*="arc"], #gkPlayScreen, #gkDoneScreen) { --arc-font: var(--font-display); }
+html.d25 body:not(#d25a):not(#d25b) :is(#gkPlayScreen, #gkDoneScreen, .gkHud) :is(*) { font-family: var(--font-ui); }
+html.d25 body:not(#d25a):not(#d25b) :is(#gkPlayScreen, #gkDoneScreen) :is(h1, h2, h3, .arcGO, .gkScore, .gkHudN, b) { font-family: var(--font-display); }
+
+/* ===== 106, 108. type scale on older text: sentences never under 13 px; 14 px becomes 13 or 16 ===== */
+html.d25 body:not(#d25a):not(#d25b) .screen :is(.gkSub, .leadText, .l12Pace, .nsHead span, .dsSaved, .l9Clear, .fhIntroBody p) { font-size: var(--text-small) !important; line-height: 1.5; }
+html.d25 body:not(#d25a):not(#d25b) .screen :is(.l15Les small, .l15Les em, .l31Chapter small, .d21Today small, .lmPanel small, .l12Key span) { font-size: var(--text-small) !important; }
+html.d25 body:not(#d25a):not(#d25b) #studyScreen :is(p, li, dd) { font-size: var(--text-body); }
+
+/* ===== 110, 111, 140. reading face: guide body and syllabus in Plex Serif 17 px, 1.6, 68ch ===== */
+html.d25 body:not(#d25a):not(#d25b) #studyScreen :is(.sgObjective li, .mgItems li, .mgPts li, .mgcItem dd, .sgBody p, .sgLesson p) { font: 400 17px/1.6 var(--font-read) !important; max-width: 68ch; }
+html.d25 body:not(#d25a):not(#d25b) #readScreen :is(.rcText p, .rcPts li, .rcPass p, .rcBody p) { font: 400 17px/1.6 var(--font-read) !important; max-width: 68ch; }
+html.d25 body:not(#d25a):not(#d25b) .lmSyl :is(p, li) { font-family: var(--font-read) !important; font-size: 17px !important; line-height: 1.6 !important; max-width: 68ch; }
+html.d25 body:not(#d25a):not(#d25b) .lmSyl :is(h3) { font: 600 19px/1.3 var(--font-ui) !important; }
+html.d25 body:not(#d25a):not(#d25b) .lmSyl :is(table, th, td, .d20Code, .lmType) { font-family: var(--font-ui) !important; font-variant-numeric: tabular-nums; }
+html.d25 body:not(#d25a):not(#d25b) .lmSyl :is(li b) { font-family: var(--font-ui); font-weight: 600; }
+
+/* ===== 117, 118. big numbers ===== */
+html.d25 body:not(#d25a):not(#d25b) .d25Big { font-family: var(--font-display) !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
+html.d25 body:not(#d25a):not(#d25b) .d25Big :is(.unit, small) { font-size: .6em !important; margin-left: 1px; vertical-align: baseline; }
+html.d25 body:not(#d25a):not(#d25b) .d22Res__s { font-size: 56px !important; line-height: 1 !important; }
+html.d25 body:not(#d25a):not(#d25b) .d22-ring text, html.d25 body:not(#d25a):not(#d25b) .d22-ring__t { font-family: var(--font-display) !important; font-weight: 700; }
+html.d25 body:not(#d25a):not(#d25b) :is(.l16Count, .hfCount) { font-size: 72px !important; line-height: 1; }
+
+/* ===== 121, 122. weights: 400 body, 600 labels, 700 display only ===== */
+html.d25 body:not(#d25a):not(#d25b) .screen :is(b, strong, th, summary, label, button):not(.d25Big):not(.screen-title):not([class*="Big"]) { font-weight: 600; }
+html.d25 body:not(#d25a):not(#d25b) .screen :is(h3, h4, .l12Head h3, .d21Today h3, .nsHead b) { font-weight: 600; }
+html.d25 body:not(#d25a):not(#d25b) .screen :is(.l15Les em, .l15Les small, .l12Key span, .lmProg span) { font-weight: 400 !important; }
+html.d25 body:not(#d25a):not(#d25b) .screen .l15Les b { font-weight: 600 !important; }
+html.d25 body:not(#d25a):not(#d25b) .screen .l15Les .d23Pct { font-weight: 400 !important; color: var(--text-muted) !important; }
+html.d25 body:not(#d25a):not(#d25b) .screen .l15Les .l15LN { font-weight: 600 !important; }
+
+/* ===== 124. glossary terms in passages (Read and Check and the guide): one style ===== */
+html.d25 body:not(#d25a):not(#d25b) .l10Term.d20Term { display: inline !important; min-height: 0 !important; height: auto !important; padding: 0 1px !important; margin: 0 !important; border: 0 !important; background: none; box-shadow: none !important; color: inherit !important; font: inherit !important; font-weight: 600 !important; text-decoration: underline dotted var(--spruce-600) !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px !important; border-radius: 2px !important; cursor: pointer; width: auto !important; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) .l10Term.d20Term { text-decoration-color: var(--spruce-300) !important; }
+html.d25 body:not(#d25a):not(#d25b) .l10Term.d20Term:hover { background: var(--accent-tint) !important; }
+html.d25 body:not(#d25a):not(#d25b) .l10Term.d20Term:focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px; }
+html.d25 body:not(#d25a):not(#d25b) #studyScreen .d20Term { font-family: inherit; font-weight: 600; color: inherit; border-bottom: 0 !important; text-decoration: underline dotted var(--spruce-600) !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px; border-radius: 2px; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) #studyScreen .d20Term { text-decoration-color: var(--spruce-300) !important; }
+html.d25 body:not(#d25a):not(#d25b) .d20Term:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ===== 127. objective codes in an aligned column ===== */
+html.d25 body:not(#d25a):not(#d25b) .d20Code { min-width: 64px; margin-right: 8px; font: 600 13px/1.4 var(--font-ui) !important; color: var(--text-label) !important; font-variant-numeric: tabular-nums; }
+
+/* ===== 128. one circled step number in procedures, recall checks and races ===== */
+html.d25 body:not(#d25a):not(#d25b) :is(.prSteps > li, .fh7Steps li, .fhSteps button)::before { width: 24px !important; height: 24px !important; border-radius: 50% !important; box-sizing: border-box; background: transparent !important; border: 1.5px solid var(--brand-active) !important; color: var(--brand-active) !important; font: 600 13px/1 var(--font-ui) !important; font-variant-numeric: tabular-nums; display: grid !important; place-items: center; }
+html.d25 body:not(#d25a):not(#d25b) :is(.prSteps > li.done, .prSteps > li.l15Done, .prSteps > li[data-done="1"], .fh7Steps li.done)::before { background: var(--brand) !important; border-color: var(--brand) !important; color: var(--on-brand) !important; }
+html.d25 body:not(#d25a):not(#d25b) .prSteps > li { grid-template-columns: 24px minmax(0, 1fr) !important; }
+
+/* ===== 164. Home above the fold at 390 x 844: four blocks; the mini chart lives on Progress ===== */
+@media (max-width: 599px) { html.d25 body:not(#d25a):not(#d25b) #homeScreen .d23Mini { display: none !important; } }
+
+/* ===== 179. desktop: an ordinary quiz keeps the header and rail; only focus modes go full screen ===== */
+@media (min-width: 1024px) {
+  html.d25 body.d25QuizChrome:not(.d21Focus):not(#d25a) .appHeader { display: flex !important; }
+}
+/* the rail returns where the question column (720) and side panel (280) still fit beside it */
+@media (min-width: 1280px) { html.d25 body.d25QuizChrome:not(.d21Focus):not(.coFocusOn):not(#d25a):not(#d25b) #tabBar { display: flex !important; } }
+
+/* ===== 194. tablets: the guide's section list (G5's two-pane layout) becomes a 240 px pane with a toggle ===== */
+@media (min-width: 768px) and (max-width: 1023px) {
+  html.d25 body:not(#d25a):not(#d25b) #studyScreen > .card.sgD24Tab { grid-template-columns: 240px minmax(0, 1fr); column-gap: 24px; }
+  html.d25 body:not(#d25a):not(#d25b) #studyScreen > .card.sgD24Tab.d25NavOff { grid-template-columns: minmax(0, 1fr); }
+  html.d25 body:not(#d25a):not(#d25b) #studyScreen > .card.sgD24Tab.d25NavOff > .d24GuideNav { display: none !important; }
+  html.d25 body:not(#d25a):not(#d25b) #studyScreen > .card.sgD24Tab.d25NavOff > #sgContent { grid-column: 1 / -1; }
+  .d25NavTog { display: inline-flex !important; }
+}
+.d25NavTog { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; margin: 0 0 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font: 600 15px/1 var(--font-ui); justify-self: start; }
+
+/* ===== 235. step line on quiz-screen course steps ===== */
+.d25QStep { margin: 4px 0 12px !important; }
+
+/* ===== 242. Course group first in search, tile + code + title ===== */
+html.d25 body:not(#d25a):not(#d25b) #srResults.d25SrOut { display: flex; flex-direction: column; }
+html.d25 body:not(#d25a):not(#d25b) #srResults.d25SrOut > .d21SrCourse { order: -1; }
+html.d25 body:not(#d25a):not(#d25b) .d21SrCourse .srItem { grid-template-columns: 24px minmax(0, 1fr) !important; grid-template-rows: auto auto; text-align: left; min-height: 56px; }
+html.d25 body:not(#d25a):not(#d25b) .d21SrCourse .srItem > b { grid-column: 2; grid-row: 1; justify-self: start; text-align: left; font: 600 15px/1.35 var(--font-ui); }
+html.d25 body:not(#d25a):not(#d25b) .d21SrCourse .srItem > em { grid-column: 2; grid-row: 2; justify-self: start; font: 400 13px/1.3 var(--font-ui); font-style: normal; color: var(--text-muted); }
+html.d25 body:not(#d25a):not(#d25b) .d21SrCourse .d21Tile { grid-column: 1; grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--lc); color: #FFFFFF; font: 600 12px/1 var(--font-ui); }
+
+/* 164 trims: the hero button is 44 px (item 9), blocks sit 12 px apart on phones */
+@media (max-width: 599px) {
+  html.d25 body:not(#d25a):not(#d25b) #homeScreen .d21L > .l13Card :is(button, .lmCont):not(.d25Link) { min-height: 44px !important; height: 44px !important; }
+  html.d25 body:not(#d25a):not(#d25b) #homeScreen .l12Card .l12Acts > button:first-child { min-height: 44px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+  html.d25 body:not(#d25a):not(#d25b) #homeScreen :is(#coHome, .d21L) { gap: 12px !important; }
+  html.d25 body:not(#d25a):not(#d25b) #homeScreen .d21L + .l12Card, html.d25 body:not(#d25a):not(#d25b) #homeScreen #coHome > .l12Card { margin-top: 0 !important; }
+}
+/* 185/88: chapter picture lesson boxes, 3 per row on phones, words hyphenate instead of breaking */
+@media (max-width: 459px) {
+  html.d25 body:not(#d25a):not(#d25b) #mapScreen .l15Col { display: grid !important; grid-template-columns: repeat(2, minmax(88px, 1fr)) !important; gap: 8px; }
+  html.d25 body:not(#d25a):not(#d25b) #mapScreen .l15Col > :not(.l15Les) { grid-column: 1 / -1; }
+  html.d25 body:not(#d25a):not(#d25b) #mapScreen .l15Les { width: auto !important; max-width: none !important; margin: 0 !important; }
+}
+html.d25 body:not(#d25a):not(#d25b) .l15Les :is(b, em, small) { overflow-wrap: normal !important; word-break: normal !important; hyphens: auto !important; }
+html.d25 body:not(#d25a):not(#d25b) .l15Les b { font-size: 15px !important; line-height: 1.25 !important; }
+html.d25[data-theme="dark"] body:not(#d25a):not(#d25b) :is(.l15Les .l15LN, .d21SrCourse .d21Tile) { color: #141A17 !important; }
+/* 5: on desktop the wordmark sits half a mark height (16 px) from the mark, not on the content line */
+@media (min-width: 1024px) { html.d25 body:not(#d25a):not(#d25b) .appHeader { padding-left: calc(80px + env(safe-area-inset-left, 0px)) !important; } }
+@media (min-width: 1024px) { html.d25 body:not(#d25a):not(#d25b) #lmHead > .d20Cover + .lmCode, html.d25 body:not(#d25a):not(#d25b) #lmHead:has(> .d20Cover) > .lmCode { margin-top: 112px !important; } }
+
+/* 131: context that used to sit inside a long button label, 13 px above it */
+.d25Ctx { display: block; width: 100%; margin: 0 0 4px; font: 400 13px/1.4 var(--font-ui); color: var(--text-muted); }
+.d25Ctx.d25CtxRow { flex-basis: 100%; }
+/* tap targets on older chips (pass 2): 44 px high */
+html.d25 body:not(#d25a):not(#d25b) :is(.pbChip, .mlChip, .sgKeysBtn, #memScreen .mlTabs button, #memScreen [role="tablist"] button) { min-height: 44px !important; }
+/* 96: small lesson-colored labels in light theme darken a step to clear 4.5:1 */
+html.d25:not([data-theme="dark"]) body:not(#d25a):not(#d25b) #memScreen h3 > span:first-child { color: color-mix(in srgb, currentColor 82%, #000) !important; }
+p.fhNotSure.d21Grp .d25Sep { display: none; }
+/* 122: course, memorize, module and review cards use one bold weight (600) plus 400 */
+html.d25 body:not(#d25a):not(#d25b) :is(#homeScreen .d21L .l13Card, .l12Card, .lmMod, #reviewScreen .l9Rev, #reviewScreen .dsRow, .d21Today) :is(h2, h3, h4, b, strong, .l12Big b, summary) { font-weight: 600 !important; }
+</style><script>// design module 25 — worker PA: finishes the partial design items 1-250 (identity, color, type, layout, course)
+// Works on top of design20 (tokens, HubD20), design21 (layout, HubD21) and design22 (components, HubD22.K).
+// Every rule here applies a component or rule that earlier passes put on newer screens to the older screens too.
+(function () {
+  'use strict';
+  const H = window.HubFind, D7 = window.HubD7; if (!H || !D7) return;
+  const D20 = function () { return window.HubD20 || null; };
+  const esc = H.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const $ = function (id) { return document.getElementById(id); };
+  const KEY = 'famastery:d25:';
+  const get = function (k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const put = function (k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} };
+  const RM = function () { return document.documentElement.classList.contains('rmOn') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+  const dark = function () { return document.documentElement.getAttribute('data-theme') === 'dark'; };
+  const visId = function () { const s = document.querySelector('.screen:not(.hidden)'); return s ? s.id : ''; };
+  const NOTES = [];
+  const note = function (n, t) { NOTES.push([n, t]); if (NOTES.length > 80) NOTES.shift(); };
+
+  // =====================================================================================
+  // 5. wordmark: "Firearms" beside the mark, 22 px phone / 28 px desktop. On phones two header
+  //    buttons (streak ring, help) move into the settings sheet so the lockup fits at 360-430 px.
+  // =====================================================================================
+  function header() {
+    const h1 = document.querySelector('.appHeader h1'); if (!h1) return;
+    h1.classList.add('d25Word');
+    // settings sheet rows for the two buttons hidden on phones (they stay in the DOM and keep working)
+    const body = $('rdBody');
+    if (body && !body.querySelector('.d25HdrMore')) {
+      const sec = document.createElement('div'); sec.className = 'd25HdrMore';
+      sec.innerHTML = '<div class="d25HdrMoreL">Header shortcuts</div><div class="d25HdrMoreR">' +
+        '<button type="button" class="d25Row" data-d25h="coHelpBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg><span>Open help</span></button>' +
+        '<button type="button" class="d25Row" data-d25h="xpChip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-5 7 5"/><path d="M5 19l7-5 7 5"/></svg><span>Open rank details</span></button>' +
+        '<button type="button" class="d25Row" data-d25h="l17Hdr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Open study streak</span></button></div>';
+      sec.addEventListener('click', function (e) { const b = e.target.closest('[data-d25h]'); if (!b) return; const t = $(b.dataset.d25h); try { D7.close(); } catch (x) {} if (t) setTimeout(function () { t.click(); }, 60); });
+      body.prepend(sec);
+    }
+  }
+
+  // =====================================================================================
+  // 9. one hero pattern: Home's hero is the course card (one headline, one context line, one button);
+  //    the older greeting hero folds away on desktop too, and "Open course" becomes a text link.
+  // =====================================================================================
+  function heroes(id) {
+    if (id !== 'homeScreen') return;
+    const sc = $('homeScreen'); if (!sc) return;
+    sc.querySelectorAll('.d21L button, .d21L a').forEach(function (b) {
+      if (/^\s*Open course\s*$/.test(b.textContent) && !b.classList.contains('d25Link')) b.classList.add('d25Link');
+    });
+  }
+
+  // =====================================================================================
+  // 12. unit emblems on the chapter picture (map screen and lesson grids)
+  // =====================================================================================
+  function emblems(root) {
+    if (!D20()) return;
+    (root || document).querySelectorAll('.l15Col > h4').forEach(function (h) {
+      if (h.querySelector('.d20Emb')) return; const m = /Unit\s*(\d)/.exec(h.textContent); if (!m) return;
+      h.insertAdjacentHTML('afterbegin', D20().emblem(+m[1], 20)); h.classList.add('d25UnitH');
+    });
+  }
+
+  // =====================================================================================
+  // 16-20. art rules on every drawing, including K1's scene library (findhub30):
+  //   16 no gradients inside figures (flattened to their first stop), 17 one figure style
+  //   (faceless heads, spruce uniforms, silver detail), 18 skin tones, builds and both genders
+  //   spread across scenes, 19 calm firearms (no muzzle flash, silver fill), 20 safe-handling audit.
+  // =====================================================================================
+  const TONES = [['#F1D3B8', '#DDB898'], ['#E2B48F', '#C99872'], ['#C99067', '#AE774F'], ['#A26A43', '#86552F'], ['#7C4D2E', '#643C22'], ['#5A3A29', '#45291B']];
+  let artN = 0;
+  function flattenGradients(svg) {
+    let n = 0;
+    svg.querySelectorAll('linearGradient, radialGradient').forEach(function (g) {
+      if (!g.id) return; const stop = g.querySelector('stop'); const col = stop ? (stop.getAttribute('stop-color') || '#8C9590') : '#8C9590';
+      svg.querySelectorAll('[fill="url(#' + g.id + ')"]').forEach(function (el) { el.setAttribute('fill', col); n++; });
+      svg.querySelectorAll('[stroke="url(#' + g.id + ')"]').forEach(function (el) { el.setAttribute('stroke', col); n++; });
+      if (!document.querySelector('[fill="url(#' + g.id + ')"], [stroke="url(#' + g.id + ')"]')) g.remove();
+    });
+    return n;
+  }
+  function art(root) {
+    (root || document).querySelectorAll('svg:not([data-d25a])').forEach(function (svg) {
+      if (svg.closest('.d20Keep, #d20Sprite, .d23Chart, .d23Charts')) { svg.setAttribute('data-d25a', 'k'); return; }
+      const hasG = svg.querySelector('linearGradient, radialGradient');
+      if (hasG && !svg.classList.contains('d23Svg')) flattenGradients(svg);
+      if (!svg.classList.contains('l30Art')) { svg.setAttribute('data-d25a', '1'); return; }
+      svg.setAttribute('data-d25a', '1');
+      const k = artN++;
+      // 18: one tone per scene, cycling through six; units get every tone within a few scenes
+      const t = TONES[(k * 5) % TONES.length];
+      svg.style.setProperty('--tone-sk', t[0]); svg.style.setProperty('--tone-sk2', t[1]);
+      svg.setAttribute('data-d25tone', String((k * 5) % TONES.length));
+      // 18: builds (torso width) and genders (a low bun behind the cap) alternate figure by figure
+      const heads = [...svg.querySelectorAll('circle.l30Hd')];
+      heads.forEach(function (hd, j) {
+        const idx = k + j;
+        if (idx % 2 === 1 && !hd.previousElementSibling?.classList?.contains('d25Hair')) {
+          const cx = +hd.getAttribute('cx'), cy = +hd.getAttribute('cy');
+          const hair = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          hair.setAttribute('class', 'd25Hair'); hair.setAttribute('d', 'M' + (cx - 6.5) + ' ' + (cy - 3) + 'Q' + (cx - 12.5) + ' ' + (cy + 1) + ' ' + (cx - 9.5) + ' ' + (cy + 7) + 'Q' + (cx - 5.5) + ' ' + (cy + 9) + ' ' + (cx - 3.5) + ' ' + (cy + 5) + 'Z');
+          hd.parentNode.insertBefore(hair, hd);
+        }
+      });
+      const torsos = [...svg.querySelectorAll('polyline.l30U')].filter(function (p) { return /stroke-width:\s*15/.test(p.getAttribute('style') || ''); });
+      torsos.forEach(function (p, j) {
+        const w = [15, 13, 17][(k + j) % 3]; if (w === 15) return;
+        p.style.strokeWidth = w; const o = p.previousElementSibling; if (o && o.classList.contains('l30O')) o.style.strokeWidth = w + 3;
+      });
+    });
+  }
+  // 20: the reviewer checklist, run on every drawing on screen (exported for the audit)
+  function artAudit() {
+    const out = { drawings: 0, figures: 0, faces: 0, flashVisible: 0, triggerFingers: 0, triggerInErrorHunt: 0, gradientsInFigures: 0, tones: {} };
+    document.querySelectorAll('svg.l30Art, svg.sceneSvg').forEach(function (s) {
+      out.drawings++; out.figures += s.querySelectorAll('circle.l30Hd, .scCop').length;
+      out.faces += s.querySelectorAll('.l30Hd ~ .l30Eye, .face, .mouth').length;
+      s.querySelectorAll('path.l30Flash').forEach(function (f) { if (getComputedStyle(f).display !== 'none') out.flashVisible++; });
+      s.querySelectorAll('path.l30Fg').forEach(function (f) { if (/^M33 33Q40 27/.test(f.getAttribute('d') || '')) { out.triggerFingers++; if (f.closest('[data-hs], .hs') || s.closest('[class*="Spot"], [class*="spot"], [class*="Hunt"]')) out.triggerInErrorHunt++; } });
+      s.querySelectorAll('g linearGradient, g radialGradient').forEach(function () { out.gradientsInFigures++; });
+      if (s.dataset.d25tone) out.tones[s.dataset.d25tone] = 1;
+    });
+    out.tones = Object.keys(out.tones).length;
+    return out;
+  }
+
+  // =====================================================================================
+  // 24, 131, 132, 119, 146: one voice. A single strings table for labels the older modules wrote.
+  // Tool names are proper nouns (Practice Test, Read and Check, Question Bank, Memory Lab ...).
+  // =====================================================================================
+  const STR = {
+    // 132: no bare OK / Yes; 24: no "Let's go", "Awesome", "Oops"
+    'OK': 'Close', 'Ok': 'Close', 'Okay': 'Close', 'Yes': 'Confirm', "Let's go": 'Start', 'Let’s go': 'Start', 'Awesome': 'Continue',
+    // 131: three words, 20 characters at most; the rest of the context moves to a 13 px line above (array form)
+    'Take a new randomized test': 'Start new test', 'Start a new flashcard drill': 'Start new drill', 'Start flashcard drill': 'Start drill',
+    'Play another round': 'Play again', 'Skip the rest of this lesson': 'Skip lesson', 'Study now: next best task': ['Study next task', 'The coach picks the best next task'],
+    'Remedial objective test': 'Start remedial test', 'Skip — come back later': 'Skip for now',
+    'Quick start: 10 questions, all lessons': ['Start quick test', '10 questions from every lesson'], 'Start 25-question test': ['Start the test', '25 questions'],
+    'Challenge a classmate': 'Challenge classmate', 'Start the next new list': 'Start next list', 'Revisit missed decisions': 'Revisit misses',
+    'How ready am I?': 'Check readiness', 'All 4 Units (Full Chapter)': 'Whole chapter', 'All 4 units (full chapter)': 'Whole chapter',
+    'Start today’s memorize set': 'Start memorize set',
+    // 119: sentence case on section names written in title case (tool names stay proper nouns)
+    'Numbers & Counts': 'Numbers and counts', 'Laws & Standards': 'Laws and standards', 'By Lesson (All Objectives)': 'By lesson (all objectives)',
+    'Lists & Terms': 'Lists and terms', 'Step-by-Step': 'Step by step', 'Visual Summaries': 'Visual summaries', 'SQ4R Method': 'SQ4R method',
+    'Numbers & Time Limits': 'Numbers and time limits', 'Vocabulary Definitions': 'Vocabulary definitions'
+  };
+  const TEXTFIX = [[/\bExhibit Oops\b/g, 'Exhibit Miss'], [/\bOops[,.!]?\s*/g, ''], [/\bAwesome[,.!]?\s*/g, '']];
+  const PROPER = /^(Practice Test|Read and Check|Question Bank|Memory Lab|Game Center|Study Guide|Study Coach|Scene Maps?|Case Walkthroughs?|Full Exam|Weak-Spot Test|Mock Exam|Florida|Criminal Justice Firearms|Firearms Study Hub|Review inbox|Lesson \d|Module \d|Unit \d|HL|FBRTP|BRTP|CJ)/;
+  function voice(root) {
+    (root || document).querySelectorAll('option:not([data-d25v])').forEach(function (o) { o.dataset.d25v = '1'; const r = STR[o.textContent.trim()]; if (r) o.textContent = Array.isArray(r) ? r[0] : r; });
+    (root || document).querySelectorAll('p.fhNotSure.d21Grp').forEach(function (p) { [...p.childNodes].forEach(function (n) { if (n.nodeType === 3 && /^\s*·\s*$/.test(n.nodeValue)) { const sp = document.createElement('span'); sp.className = 'd25Sep'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = ' · '; n.replaceWith(sp); } }); });
+    (root || document).querySelectorAll('button, [role="button"], a.btn').forEach(function (b) {
+      if (b.dataset.d25v) return; b.dataset.d25v = '1';
+      if (b.closest('#optionsWrap, .qtext, input, textarea, [contenteditable], .d20Style, .d22Gal')) return;
+      const tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); const kids = []; while (tw.nextNode()) if (tw.currentNode.nodeValue.trim()) kids.push(tw.currentNode);
+      if (kids.length !== 1) return; const t = kids[0].nodeValue.trim(); let r = STR[t]; if (!r) return;
+      const ctx = Array.isArray(r) ? r[1] : ''; r = Array.isArray(r) ? r[0] : r;
+      kids[0].nodeValue = kids[0].nodeValue.replace(t, r); b.title = b.title || t;
+      if (b.getAttribute('aria-label') === t) b.setAttribute('aria-label', r);
+      if (ctx && !(b.previousElementSibling && b.previousElementSibling.classList.contains('d25Ctx'))) {
+        const p = document.createElement('span'); p.className = 'd25Ctx'; p.textContent = ctx; b.before(p);
+        const par = b.parentElement; if (par && getComputedStyle(par).display.indexOf('flex') >= 0 && getComputedStyle(par).flexDirection === 'row') p.classList.add('d25CtxRow');
+      }
+    });
+  }
+  function textFix(root) {
+    const w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      const v = n.nodeValue; if (!v || v.length < 2) return 2; const p = n.parentElement;
+      // data-matched text stays as the data has it (quiz, cases, cards and games compare their own strings)
+      if (!p || p.closest('script, style, textarea, input, code, pre, [contenteditable], #quizScreen, #fcScreen, #gkPlayScreen, #gkStage, .csQ, .csOpt, .csFb, .d25NoQ, svg, [data-term], .srItem mark')) return 2;
+      return (/["']/.test(v) || /Oops|Awesome/.test(v) || /\d-\d/.test(v)) ? 1 : 2; } });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    list.slice(0, 600).forEach(function (n) {
+      let v = n.nodeValue; const o = v;
+      TEXTFIX.forEach(function (f) { v = v.replace(f[0], f[1]); });
+      // 146: curly quotes and apostrophes; en dash for page ranges
+      v = v.replace(/(^|[\s(\[{—–-])"/g, '$1“').replace(/"/g, '”').replace(/(\w)'(\w)/g, '$1’$2').replace(/(^|[\s(\[{—–-])'/g, '$1‘').replace(/'/g, '’')
+           .replace(/\b(pp?\.\s?\d{1,3})-(\d{1,3})\b/g, '$1–$2');
+      if (v !== o) n.nodeValue = v;
+    });
+  }
+  // 24/119/131/132 lint over the visible screen (exported)
+  function labelLint() {
+    const out = { banned: [], long: [], titleCase: [], bare: [] };
+    document.querySelectorAll('button, h1, h2, h3, summary').forEach(function (b) {
+      if (!b.offsetParent || b.closest('#optionsWrap, .qtext, .d20Style')) return;
+      const t = (b.innerText || '').trim().split('\n')[0].trim(); if (!t) return;
+      if (/\b(Let'?s go|Let’s go|Awesome|Oops)\b/.test(t)) out.banned.push(t);
+      const cardish = b.children.length > 1 && [...b.children].some(function (c) { return /^(B|STRONG|SPAN|EM|SMALL|DIV)$/.test(c.tagName) && c.textContent.trim() && getComputedStyle(c).display === 'block'; });
+      if (b.tagName === 'BUTTON' && !cardish && !(b.innerText || '').includes('\n') && !b.closest('.srItem, .l15Les, .d21Rows, .lmMod, li, .dsRow, .ocCard, [role="tab"], [role="menuitem"], [role="option"], [role="radiogroup"], .seg, .gkChips, .fcSets, .mlLists') && !/Card|Row|Item|Tile|Chip|Opt|Les|Set/.test(b.className)) {
+        const words = t.split(/\s+/).length; if (words > 3 || t.length > 20) out.long.push(t);
+        if (/^(OK|Ok|Yes|Submit)$/.test(t)) out.bare.push(t);
+      }
+      const rest = t.split(/\s+/).slice(1).filter(function (x) { return /^[A-Z][a-z]{2,}/.test(x); });
+      const lessonName = Object.values(H.LS || {}).some(function (L) { return L && L.name && t.indexOf(L.name) >= 0; });
+      if (rest.length >= 2 && !lessonName && !cardish && !PROPER.test(t) && !/(Practice Test|Read and Check|Question Bank|Memory Lab|Game Center|Study Guide|Scene Maps|Full Exam|Weak-Spot|Florida|Criminal Justice|Boss Battle|Malfunction Diagnosis|Normal or Hard)/.test(t)) out.titleCase.push(t);
+    });
+    return out;
+  }
+
+  // =====================================================================================
+  // 25. empty states: one dry line under eight words plus a 64 px silver line drawing
+  // =====================================================================================
+  const EMPTY_LINES = [
+    [/No practice history yet/i, 'No practice yet. Answer a few questions.'],
+    [/No weak spots/i, 'No weak spots so far. Stay on target.'],
+    [/Nothing pinned yet/i, 'Nothing pinned. Tap Pin on any page.'],
+    [/Places you open/i, 'Places you open land here.'],
+    [/No feedback yet/i, 'No feedback yet. The inbox is quiet.'],
+    [/accuracy trend will show/i, 'Study two days to see a trend.'],
+    [/Nothing missed/i, 'Nothing missed. Clean qualification run.'],
+    [/Nothing saved yet/i, 'Nothing saved. Tap Save on a passage.'],
+    [/No missed checks/i, 'No missed checks. Clean range.']
+  ];
+  const EMPTY_SEL = '.sgEmpty, .mlEmpty, .readinessEmpty, .nbEmpty, .l18Empty, .fbEmpty, .trEmpty, .revEmpty, .rcMapEmpty, .erEmpty, .dsEmpty, .d22-empty, .d20Empty';
+  function empties(root) {
+    (root || document).querySelectorAll(EMPTY_SEL).forEach(function (e) {
+      if (e.dataset.d25e) return; e.dataset.d25e = '1';
+      e.classList.add('d25Empty');   // PB (d26) adds the drawing and one action to the same elements; this pass owns the line
+      const txt = [...e.childNodes].filter(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });
+      const btxt = [...e.querySelectorAll('button')].map(function (b) { return b.textContent; }).join(' ');
+      const all = e.textContent.replace(btxt, '').trim(); const words = all.split(/\s+/).length;
+      if (words > 8) {
+        const hit = EMPTY_LINES.find(function (x) { return x[0].test(all); });
+        if (hit) {
+          if (txt.length && !e.querySelector(':scope > p')) { txt.forEach(function (n, i) { n.nodeValue = i ? '' : hit[1]; }); [...e.children].forEach(function (x) { if (/^(B|I|EM|STRONG|SPAN|BR)$/.test(x.tagName) && !x.querySelector('svg, button') && !x.matches('.emoWrap, [class*="Btn"], [class*="d26"]')) x.remove(); }); }
+          else { const p = e.querySelector(':scope > p'); if (p) p.textContent = hit[1]; }
+          e.setAttribute('title', all);
+        }
+      }
+    });
+  }
+
+  // =====================================================================================
+  // 26. one celebration motif: game results confetti (closure-local canvases) is replaced by the stamp
+  // =====================================================================================
+  function gameStamp() {
+    const box = $('arcDone'); if (!box || !box.offsetParent) return;
+    const on = box.querySelectorAll('.fxStar.on').length;
+    if (on >= 3 && !box.querySelector('.d25GStamp')) {
+      const s = document.createElement('div'); s.className = 'd25GStamp'; s.innerHTML = '<span class="d20Stamp d20StampBig' + (RM() ? '' : ' anim') + '" role="img" aria-label="Cleared">Cleared</span>';
+      const st = box.querySelector('.fxStars'); (st || box.firstChild).after(s);
+    }
+  }
+
+  // =====================================================================================
+  // 31. design page: light and dark toggle and a states row beside the D22 gallery
+  // =====================================================================================
+  function stylePage() {
+    const st = document.querySelector('.fh7Sheet .d20Style'); if (!st || st.querySelector('.d25Theme')) return;
+    const row = st.querySelector(':scope > .d20Row:last-child') || st;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'd20Btn d25Theme';
+    const lab = function () { b.textContent = dark() ? 'Show light theme' : 'Show dark theme'; };
+    lab(); b.addEventListener('click', function () { const t = $('themeToggle'); if (t) t.click(); setTimeout(lab, 60); });
+    row.prepend(b);
+    const body = st.querySelector('#d20StyleBody');
+    if (body && /Buttons: default/.test(body.textContent) && !body.querySelector('.d25States')) {
+      const d = document.createElement('div'); d.className = 'd25States';
+      d.innerHTML = '<div class="d20Label">Button states: default, hover, pressed, focus, disabled</div><div class="d20Row">' +
+        ['', ' is-hover', ' is-pressed', ' is-focus', ''].map(function (c, i) { return '<button type="button" class="d20Btn d20Primary d25St' + c + '"' + (i === 4 ? ' disabled' : '') + ' tabindex="-1">' + ['Default', 'Hover', 'Pressed', 'Focus', 'Disabled'][i] + '</button>'; }).join('') + '</div>' +
+        '<p class="d25StNote">Every other component in all seven states: open the Component gallery tab.</p>';
+      body.prepend(d);
+    }
+  }
+
+  // =====================================================================================
+  // 36, 37. one screen-title class on every screen title (course banner keeps its paper color)
+  // =====================================================================================
+  function titles(root) {
+    (root || document).querySelectorAll('.screen h2.screenTitle, .screen .gkTitleRow > h2, #lmHead .lmTitle, #doneHeading, .screen > .card > h2:first-child').forEach(function (t) {
+      if (!t.classList.contains('screen-title')) t.classList.add('screen-title');
+    });
+  }
+
+  // =====================================================================================
+  // 41, 79 lesson colors stay markers; 58 two surface levels, no card inside a card.
+  // One computed-style scan per screen change, on the visible screen only.
+  // =====================================================================================
+  let LCOL = null;
+  function lessonColors() {
+    const cs = getComputedStyle(document.documentElement); const out = {};
+    for (let i = 1; i <= 13; i++) { const v = cs.getPropertyValue('--lc' + i).trim(); if (v) { const p = document.createElement('i'); p.style.color = v; document.body.appendChild(p); out[getComputedStyle(p).color] = i; p.remove(); } }
+    return out;
+  }
+  const CARD = '.card, .l12Card, .l13Card, .d21Today, .lmPanel, .d21Card, .l31Chapter, .nsBox, .l9Rev, .d23Mini, .ocCard, .d22-card';
+  function surfaces(sc) {
+    if (!sc) return { big: 0, nested: 0 };
+    LCOL = LCOL || lessonColors(); let big = 0, nested = 0;
+    const els = sc.querySelectorAll('div, section, span, i, b, li, a, button, p, header, aside');
+    for (let k = 0; k < els.length && k < 2500; k++) {
+      const e = els[k]; if (e.closest('svg, .d25LcOk')) continue;
+      const s = getComputedStyle(e); const bg = s.backgroundColor; if (!bg || bg === 'rgba(0, 0, 0, 0)') continue;
+      if (LCOL[bg]) {
+        const r = e.getBoundingClientRect(); if (!r.width) continue;
+        const bar = r.width <= 6 || r.height <= 6;
+        if (!bar && r.width > 32 && r.height > 32 && !e.classList.contains('d25LcBig')) { e.classList.add('d25LcBig'); e.style.setProperty('--d25lc', 'var(--lc' + LCOL[bg] + ')'); big++; }
+      }
+    }
+    // 58: a card-styled element inside another card becomes a section with a hairline
+    sc.querySelectorAll(CARD).forEach(function (c) {
+      const outer = c.parentElement && c.parentElement.closest(CARD); if (!outer || c.classList.contains('d25Flat') || c.matches('button, summary')) return;
+      if (c.closest('.fh7Sheet')) return; c.classList.add('d25Flat'); nested++;
+    });
+    return { big: big, nested: nested };
+  }
+
+  // =====================================================================================
+  // 72. due pills on the Review screen rows: neutral, due soon (gold), overdue (red), done (green)
+  // =====================================================================================
+  function pills() {
+    const ul = document.querySelector('#reviewScreen .l9Due'); if (!ul || !D20()) return;
+    let late = 0, nextDue = 0; try { const L = window.HubFSRS ? HubFSRS.dueList() : []; const now = Date.now(); late = L.filter(function (x) { return x.due && x.due < now - 864e5; }).length; } catch (e) {}
+    try { const ex = JSON.parse(localStorage.getItem('famastery:examDate') || 'null'); if (ex) nextDue = ex; } catch (e) {}
+    [...ul.children].forEach(function (li, k) {
+      const n = parseInt((li.querySelector('b') || {}).textContent, 10) || 0;
+      let cls = 'done', ic = 'check', t = 'Clear';
+      if (n > 0 && k === 0 && late > 0) { cls = 'over'; ic = 'alert'; t = late + ' overdue'; }
+      else if (n > 0) { cls = 'soon'; ic = 'clock'; t = 'Due today'; }
+      const sig = cls + t; let p = li.querySelector('.d25Pill');
+      if (p && p.dataset.s === sig) return;
+      const h = '<span class="d20Pill ' + cls + ' d25Pill" data-s="' + esc(sig) + '">' + D20().icon(ic, 12) + esc(t) + '</span>';
+      if (p) p.outerHTML = h; else li.insertAdjacentHTML('beforeend', h);
+    });
+    // neutral: the next fixed date (exam day) as a plain pill
+    const box = ul.parentElement; let nx = box.querySelector('.d25NextPill');
+    if (nextDue && !nx) { box.querySelector('.l9Clear, .l9Acts') ? ul.insertAdjacentHTML('afterend', '<p class="d25NextPill"><span class="d20Pill">' + D20().icon('clock', 12) + 'Exam ' + esc(new Date(nextDue + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</span></p>') : 0; }
+  }
+
+  // =====================================================================================
+  // 86. timed case clock: a 48 px ring, spruce, gold at 5 s (bold number), red at 3 s (pulse)
+  // =====================================================================================
+  function clock() {
+    document.querySelectorAll('.l15Clock, .d22CaseTimer').forEach(function (c) {
+      const b = c.querySelector('[aria-valuenow]'); const m = b ? [0, b.getAttribute('aria-valuenow')] : /(\d+)\s*s/.exec(c.textContent); if (!m) return; const left = +m[1];
+      const tot = b ? +b.getAttribute('aria-valuemax') || 10 : 10; c.style.setProperty('--d25p', String(Math.max(0, Math.min(100, left / tot * 100))));
+      c.classList.add('d25Clock');
+      c.classList.toggle('d25Warn', left <= 5 && left > 3); c.classList.toggle('d25Late', left <= 3);
+      c.setAttribute('role', 'timer'); c.setAttribute('aria-label', left + ' seconds left');
+    });
+  }
+
+  // =====================================================================================
+  // 88. chapter picture as a memory heat map: memorized gold, learning slate blue, not started paper
+  // =====================================================================================
+  function chapterStates(root) {
+    (root || document).querySelectorAll('.l15Les').forEach(function (b) {
+      const t = /(\d+)\s+of\s+(\d+)\s+facts memorized/.exec(b.textContent || '');
+      const lb = b.querySelector('.l15LBar .b'); const learning = lb && parseFloat(lb.style.width) > 0;
+      let st = 'n'; if (t && +t[2] > 0 && +t[1] >= +t[2]) st = 'm'; else if ((t && +t[1] > 0) || learning) st = 'l';
+      if (b.dataset.d25s !== st) { b.dataset.d25s = st; b.classList.remove('d25M', 'd25L', 'd25N'); b.classList.add(st === 'm' ? 'd25M' : st === 'l' ? 'd25L' : 'd25N'); }
+    });
+    (root || document).querySelectorAll('.l15Leg').forEach(function (l) { l.classList.add('d25Leg'); });
+  }
+
+  // =====================================================================================
+  // 117, 118. big numbers in Barlow Condensed with the unit at 60%
+  // =====================================================================================
+  const BIGSEL = '#progScreen .psBig, #progScreen .bigNum, #progScreen .statNum, .doneStat .num, #doneAccuracy, .d22-stat__n, .l16Count, .l16Big, .hfCount, .d22Res__s, .stNum, .pgBig, .psNum';
+  function bigNumbers(root) {
+    const list = [...(root || document).querySelectorAll(BIGSEL)];
+    // any other big number on screen (24 px and up) with a unit gets the same treatment
+    if (root) root.querySelectorAll('b, strong, span, div, p').forEach(function (e) {
+      if (e.children.length || e.dataset.d25n || !e.offsetParent) return; const t = e.textContent.trim();
+      if (t.length < 10 && /^[\d,.]+\s*(%|s|min|\/\d+)$/.test(t) && parseFloat(getComputedStyle(e).fontSize) >= 24) list.push(e);
+    });
+    list.forEach(function (e) {
+      if (e.dataset.d25n === e.textContent) return;
+      e.classList.add('d25Big');
+      if (!e.querySelector('.unit, small') && e.children.length === 0) {
+        const m = /^\s*([\d,.]+)\s*(%|s|min|\/\d+)\s*$/.exec(e.textContent);
+        if (m) { e.innerHTML = esc(m[1]) + '<span class="unit">' + esc(m[2]) + '</span>'; e.setAttribute('aria-label', m[1] + (m[2] === '%' ? ' percent' : m[2] === 's' ? ' seconds' : ' ' + m[2])); }
+      }
+      e.dataset.d25n = e.textContent;
+    });
+  }
+
+  // =====================================================================================
+  // 124 glossary terms, 127 objective codes, 128 step numbers (CSS), 110/111/140 reading face (CSS)
+  // =====================================================================================
+  const CODE = /\b((?:HL|CJ)\d{1,3}(?:\.\d{1,2}){1,3}|\d\.\d{1,2}\.\d{1,2})\b/g;
+  function codes(root) {
+    (root || document).querySelectorAll('.lmSyl li, .lmSyl p, .lmSyl td, .pvObj li, .l13Obj li, .sgObj, .objCode, #quizScreen .l13Prev li, .lmPanel li').forEach(function (el) {
+      if (el.dataset.d25c) return; el.dataset.d25c = '1';
+      if (el.querySelector('.d20Code')) return;
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const ns = []; while (w.nextNode()) { if (CODE.test(w.currentNode.nodeValue)) ns.push(w.currentNode); CODE.lastIndex = 0; }
+      ns.forEach(function (n) {
+        if (n.parentElement.closest('.d20Code, button, a')) return;
+        const f = document.createDocumentFragment(); let last = 0, m; const s = n.nodeValue; CODE.lastIndex = 0;
+        while ((m = CODE.exec(s))) { f.appendChild(document.createTextNode(s.slice(last, m.index))); const c = document.createElement('span'); c.className = 'd20Code'; c.textContent = m[1]; f.appendChild(c); last = m.index + m[0].length; }
+        f.appendChild(document.createTextNode(s.slice(last))); n.parentNode.replaceChild(f, n);
+      });
+    });
+  }
+  // the study guide's facts get the same tappable glossary terms as Read and Check (l10's popover opens them)
+  let TERMRE = null;
+  function termRe() {
+    if (TERMRE !== null) return TERMRE; let rows = []; try { rows = (typeof FC !== 'undefined' ? FC : []).filter(function (r) { return r[0] === 'Vocabulary Definitions'; }); } catch (e) {}
+    const keys = rows.map(function (r) { return String(r[3]).replace(/\s*\(.*\)$/, '').trim(); }).filter(function (k) { return k.length >= 4; }).sort(function (a, b) { return b.length - a.length; });
+    TERMRE = keys.length ? new RegExp('\\b(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')\\b', 'i') : false; return TERMRE;
+  }
+  function guideTerms() {
+    const re = termRe(); if (!re) return;
+    document.querySelectorAll('#studyScreen .sgObjective li:not([data-d25g]), #studyScreen .mgPts li:not([data-d25g])').forEach(function (el) {
+      el.dataset.d25g = '1'; if (!el.offsetParent) return;
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const ns = []; while (w.nextNode()) ns.push(w.currentNode);
+      let used = 0; const seen = {};
+      ns.forEach(function (tn) {
+        let node = tn;
+        while (node && used < 2 && node.nodeType === 3 && !node.parentElement.closest('.l10Term, button, a, .d20Page, .d20Statute')) {
+          const m = re.exec(node.nodeValue); if (!m) break; const k = m[0].toLowerCase(); if (seen[k]) break; seen[k] = 1;
+          const r = document.createRange(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length);
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'l10Term d20Term'; b.dataset.k = k; b.setAttribute('aria-label', m[0] + ', show definition'); r.surroundContents(b); used++; node = b.nextSibling;
+        }
+      });
+    });
+  }
+  function terms(root) {
+    try { if (visId() === 'studyScreen') guideTerms(); } catch (e) {}
+    (root || document).querySelectorAll('.l10Term:not(.d20Term)').forEach(function (t) { t.classList.add('d20Term'); });
+    (root || document).querySelectorAll('#studyScreen .sgTerm, #studyScreen [data-term], #studyScreen .gTerm, #studyScreen .tt, .rcPass [data-term], .d21Reading [data-term]').forEach(function (t) {
+      if (!t.classList.contains('d20Term')) { t.classList.add('d20Term'); if (!t.hasAttribute('tabindex')) t.tabIndex = 0; if (!t.getAttribute('role')) t.setAttribute('role', 'button'); }
+    });
+  }
+
+  // =====================================================================================
+  // 164. Home at 390x844: course card, Today, memorize card and the start of shortcuts above the
+  //      tab bar. The accuracy mini chart (G4, 394) folds into Progress on phones.
+  // =====================================================================================
+  // (CSS only; see design25.css)
+
+  // =====================================================================================
+  // 179. focus modes: mock exam, hands-free, Read and Check focus. On desktop an ordinary quiz keeps
+  //      the header and the rail; on phones the quiz keeps its focused layout (item 175).
+  // =====================================================================================
+  function quizChrome(id) {
+    const mock = /mock/i.test(String(window.__hubTestKind || '')) || !!document.querySelector('#quizScreen.d22Mock');
+    const on = id === 'quizScreen' && !mock && window.innerWidth >= 1024;
+    if (document.body.classList.contains('d25QuizChrome') !== on) document.body.classList.toggle('d25QuizChrome', on);
+  }
+
+  // =====================================================================================
+  // 235. quiz-screen course steps (preview, pretest, lesson check) say where they sit in the course
+  // =====================================================================================
+  const STEP_ICON = {
+    preview: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
+    pretest: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    check: '<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 14l2 2 4-4.5"/>'
+  };
+  function quizStep(id) {
+    const old = document.querySelector('.d25QStep');
+    if (id !== 'quizScreen') { if (old) old.remove(); return; }
+    let a = null; try { a = window.HubCourse && HubCourse.active ? HubCourse.active() : null; } catch (e) {}
+    const S = (window.HubCourse && HubCourse.STEPS) || [];
+    const k = a && a.k; const i = S.findIndex(function (s) { return s.k === k; });
+    if (!a || i < 0 || !STEP_ICON[k] || !document.querySelector('#quizScreen .lmItemBar')) { if (old) old.remove(); return; }
+    const txt = 'Step ' + (i + 1) + ' of every module in the course';
+    if (old && old.dataset.t === txt) return; if (old) old.remove();
+    const fb = document.querySelector('#quizScreen #qFocusBar'); const host = fb || document.querySelector('#quizScreen .lmItemBar'); if (!host) return;
+    host.insertAdjacentHTML(fb ? 'afterend' : 'afterend', '<p class="d21StepLine d25QStep" data-t="' + esc(txt) + '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + STEP_ICON[k] + '</svg>' + esc(txt) + '</p>');
+  }
+
+  // =====================================================================================
+  // 242. Course group first in search results (visual order; Enter opens its first module)
+  // =====================================================================================
+  function searchOrder() {
+    const out = $('srResults'); if (!out) return; out.classList.add('d25SrOut');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!e.target || e.target.id !== 'srInput' || e.key !== 'Enter') return;
+    const f = document.querySelector('#srResults .d21SrCourse [data-d21mod]'); if (!f) return;
+    e.preventDefault(); e.stopImmediatePropagation(); f.click();
+  }, true);
+
+  // =====================================================================================
+  // 194. tablets 768-1023: guide navigation as a collapsible 240 px pane (CSS), toggle state kept
+  // =====================================================================================
+  function guidePane(id) {
+    if (id !== 'studyScreen') return; const card = document.querySelector('#studyScreen > .card.sgD24Tab'); if (!card) return;
+    const nav = card.querySelector(':scope > .d24GuideNav'); if (!nav) return;
+    let t = card.querySelector(':scope > .d25NavTog');
+    if (!t) {
+      t = document.createElement('button'); t.type = 'button'; t.className = 'd25NavTog';
+      t.addEventListener('click', function () { const off = !card.classList.contains('d25NavOff'); card.classList.toggle('d25NavOff', off); put('navOff', off); lab(); });
+      nav.before(t);
+    }
+    const lab = function () { const off = card.classList.contains('d25NavOff'); t.textContent = off ? 'Show sections' : 'Hide sections'; t.setAttribute('aria-expanded', String(!off)); };
+    if (!card.dataset.d25n) { card.dataset.d25n = '1'; card.classList.toggle('d25NavOff', !!get('navOff', false)); }
+    lab();
+  }
+
+  // =====================================================================================
+  // 101, 106, 108, 121, 122 type lint (exported; CSS does the fixing)
+  // =====================================================================================
+  const SIZES = [12, 13, 15, 16, 17, 19, 20, 22, 24, 26, 28, 36, 56, 72];
+  function typeLint(root) {
+    const out = { fams: {}, off: {}, small: [], weights: {}, cards3: 0 };
+    const sc = root || document.querySelector('.screen:not(.hidden)'); if (!sc) return out;
+    sc.querySelectorAll('*').forEach(function (e) {
+      if (!e.offsetParent || e.closest('svg, .d20Style')) return;
+      const own = [...e.childNodes].some(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); }); if (!own) return;
+      const s = getComputedStyle(e); const f = s.fontFamily.split(',')[0].replace(/"/g, '').trim(); out.fams[f] = (out.fams[f] || 0) + 1;
+      const px = Math.round(parseFloat(s.fontSize)); if (SIZES.indexOf(px) < 0) out.off[px] = (out.off[px] || 0) + 1;
+      if (px < 13 && !e.closest('.d20Pill, .d22-due, .d22-tag, #tabBar, .badge, [class*="Badge"], [class*="badge"], .count, [class*="Count"], [class*="Tag"], .d20ChBadge, .chip, [class*="chip"], [class*="Chip"], .unit, small.unit')) out.small.push((e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 20));
+      out.weights[s.fontWeight] = (out.weights[s.fontWeight] || 0) + 1;
+    });
+    sc.querySelectorAll(CARD).forEach(function (c) { const ws = new Set(); c.querySelectorAll('*').forEach(function (e) { if (e.offsetParent && [...e.childNodes].some(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) ws.add(getComputedStyle(e).fontWeight); }); if (ws.size > 2) out.cards3++; });
+    out.small = out.small.slice(0, 20);
+    return out;
+  }
+
+  // 101, 106, 108, 121: older modules' leftover sizes, weights and faces snap to the system once per screen
+  const SNAP = { 9: 12, 10: 12, 11: 12, 14: 15, 18: 17, 21: 22, 23: 24, 25: 24, 30: 28, 32: 28, 38: 36, 40: 36 };
+  const FACES = /^(IBM Plex Sans|IBM Plex Serif|Barlow Condensed|Plex Sans Fallback|Plex Serif Fallback|Barlow Condensed Fallback)$/;
+  function typeFix(sc) {
+    if (!sc) return 0; let n = 0;
+    const els = sc.querySelectorAll('*');
+    for (let k = 0; k < els.length && k < 3000; k++) {
+      const e = els[k]; if (e.dataset.d25t || !e.offsetParent || e.closest('svg, input, textarea, select, #tabBar, .d20Keep, canvas, .d25NoT')) continue;
+      if (![...e.childNodes].some(function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })) continue;
+      e.dataset.d25t = '1'; const st = getComputedStyle(e);
+      const fam = st.fontFamily.split(',')[0].replace(/["']/g, '').trim(); const disp = /Barlow/.test(fam);
+      if (!FACES.test(fam)) { e.style.setProperty('font-family', /Georgia|serif|Times/i.test(st.fontFamily) ? 'var(--font-read)' : 'var(--font-ui)', 'important'); n++; }
+      const w = +st.fontWeight;
+      if (w === 500) { e.style.setProperty('font-weight', '600', 'important'); n++; }
+      else if (w >= 800) { e.style.setProperty('font-weight', disp ? '700' : '600', 'important'); n++; }
+      else if (w === 700 && !disp && FACES.test(fam)) { e.style.setProperty('font-weight', '600', 'important'); n++; }
+      else if (w === 300 || w === 200) { e.style.setProperty('font-weight', '400', 'important'); n++; }
+      const px = Math.round(parseFloat(st.fontSize)); const to = SNAP[px];
+      if (to && !(to === 12 && px < 12 && e.textContent.trim().length > 24)) { e.style.setProperty('font-size', (to === 12 && e.textContent.trim().length > 12 && !/^\d/.test(e.textContent.trim()) ? 13 : to) + 'px', 'important'); n++; }
+    }
+    // decorative separators are not read out
+    sc.querySelectorAll('span:not([aria-hidden])').forEach(function (x) { if (!x.children.length && /^\s*[·•|]\s*$/.test(x.textContent)) x.setAttribute('aria-hidden', 'true'); });
+    return n;
+  }
+
+  // 96: text that misses 4.5:1 (3:1 at 24 px and up) on its real background switches to ink or white
+  function parseC(c) { c = String(c); const m = c.match(/[\d.]+/g); if (!m) return null; const f = /^color\(/.test(c) ? 255 : 1; return { rgb: m.slice(0, 3).map(function (v) { return Math.min(255, +v * f); }), a: m.length > 3 ? +m[3] : 1 }; }
+  function lum(rgb) { const v = rgb.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+  function bgOf(el) { const st = []; while (el && el.nodeType === 1) { const s = getComputedStyle(el); if (s.backgroundImage && s.backgroundImage !== 'none' && !/^url/.test(s.backgroundImage)) return null; const c = parseC(s.backgroundColor); if (c && c.a > 0) { st.push(c); if (c.a >= 0.95) break; } el = el.parentElement; }
+    let col = dark() ? [12, 26, 21] : [241, 243, 240]; for (let i = st.length - 1; i >= 0; i--) { const c = st[i]; col = col.map(function (v, k) { return c.rgb[k] * c.a + v * (1 - c.a); }); } return col; }
+  const ratio = function (a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  function contrastFix(sc) {
+    if (!sc) return 0; let n = 0; const els = sc.querySelectorAll('*');
+    for (let k = 0; k < els.length && k < 3000; k++) {
+      const e = els[k]; if (!e.offsetParent || e.closest('svg, canvas, input, textarea, [aria-hidden="true"], .d20Keep')) continue;
+      if (e.dataset.d25c === 'fix') { e.style.removeProperty('color'); delete e.dataset.d25c; }
+      if (![...e.childNodes].some(function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })) continue;
+      const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity < 0.5) continue;
+      const fg = parseC(s.color), bg = bgOf(e); if (!fg || !bg) continue;
+      const f = fg.rgb.map(function (v, i) { return v * fg.a + bg[i] * (1 - fg.a); });
+      const big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 700);
+      if (ratio(f, bg) >= (big ? 3 : 4.5)) continue;
+      const ink = [20, 26, 23], white = [255, 255, 255];
+      e.style.setProperty('color', ratio(ink, bg) >= ratio(white, bg) ? '#141A17' : '#FFFFFF', 'important'); e.dataset.d25c = 'fix'; n++;
+    }
+    return n;
+  }
+
+  // =====================================================================================
+  // the pass
+  // =====================================================================================
+  let lastId = '', busy = false, queued = false, lastScan = '';
+  function pass() {
+    if (busy) { queued = true; return; } busy = true;
+    try {
+      const id = visId(); const sc = id ? $(id) : null; const sheet = document.querySelector('.fh7Sheet');
+      try { header(); } catch (e) {}
+      try { heroes(id); } catch (e) {}
+      try { emblems(sc); } catch (e) {}
+      try { art(sc); if (sheet) art(sheet); const ov = document.querySelector('#l16Ov, .d22Gal'); if (ov) art(ov); } catch (e) {}
+      try { voice(sc); if (sheet) voice(sheet); } catch (e) {}
+      try { empties(sc); if (sheet) empties(sheet); } catch (e) {}
+      try { if (id === 'gkDoneScreen' || $('arcDone')) gameStamp(); } catch (e) {}
+      try { stylePage(); } catch (e) {}
+      try { titles(sc); } catch (e) {}
+      try { if (id === 'reviewScreen') pills(); } catch (e) {}
+      try { clock(); } catch (e) {}
+      try { chapterStates(sc); } catch (e) {}
+      try { bigNumbers(sc); } catch (e) {}
+      try { codes(sc); if (sheet) codes(sheet); } catch (e) {}
+      try { terms(sc); } catch (e) {}
+      try { quizChrome(id); quizStep(id); } catch (e) {}
+      try { searchOrder(); } catch (e) {}
+      try { guidePane(id); } catch (e) {}
+      if (id !== lastId) { lastId = id; }
+      // the heavier scans run once per screen state, after the screen has settled
+      const sig = id + '|' + (sc ? sc.childElementCount : 0) + '|' + dark();
+      if (sig !== lastScan) { lastScan = sig; setTimeout(function () { try { textFix(sc); if (sheet) textFix(sheet); } catch (e) {} try { surfaces(sc); } catch (e) {} try { typeFix(sc); if (sheet) typeFix(sheet); } catch (e) {} try { bigNumbers(sc); } catch (e) {} try { contrastFix(sc); if (sheet) contrastFix(sheet); } catch (e) {} }, 400); }
+    } finally { busy = false; if (queued) { queued = false; setTimeout(pass, 120); } }
+  }
+  let tmo = 0;
+  const kick = function () { if (tmo) return; tmo = setTimeout(function () { tmo = 0; pass(); }, 150); };
+  const mo = new MutationObserver(function (ms) {
+    for (const m of ms) {
+      if (m.type === 'attributes') { if (m.target.classList && (m.target.classList.contains('screen') || m.target.id === 'fh7Sheet')) { kick(); return; } continue; }
+      const t = m.target; if (t.nodeType === 1 && (t.closest('.d25States, .d25HdrMore') || t.classList.contains('l15Clock') || t.closest('.d22CaseTimer'))) { if (!t.closest('.d25States, .d25HdrMore')) clock(); continue; }
+      kick(); return;
+    }
+  });
+  // a tap can change a fill (tabs, chips, selections): re-check contrast on the screen shortly after
+  let cfT = 0;
+  document.addEventListener('pointerup', function () { clearTimeout(cfT); cfT = setTimeout(function () { try { const id = visId(); contrastFix(id ? $(id) : null); const sh = document.querySelector('.fh7Sheet'); if (sh) contrastFix(sh); } catch (e) {} }, 350); }, true);
+  function boot() {
+    document.documentElement.classList.add('d25');
+    if (!document.documentElement.lang) document.documentElement.lang = 'en';   // hyphenation and screen readers need the language
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    window.addEventListener('resize', kick);
+    pass();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+
+  window.HubD25 = {
+    pass: pass, typeFix: typeFix, contrastFix: contrastFix, artAudit: artAudit, labelLint: labelLint, typeLint: typeLint, surfaces: function () { return surfaces(document.querySelector('.screen:not(.hidden)')); },
+    notes: function () { return NOTES.slice(); }, STR: STR, TONES: TONES
+  };
+})();
+</script><style>/* design styles 26 (worker PB): older screens take G3's kit (design22) for items 251-300, plus motion,
+   devices and process items in 304-497. Tokens from design20.css; selectors scoped to what each item needs.
+   !important appears only where an upstream rule already uses it. */
+
+/* ---------- 264: one segmented control (track, sliding thumb, selected text) ---------- */
+html body .d26Seg { position: relative; display: flex !important; flex-wrap: nowrap; gap: 4px !important; padding: 4px !important; min-height: 40px; box-sizing: border-box; border: 0 !important; border-radius: var(--radius-md) !important; background: var(--surface-sunk) !important; isolation: isolate; }
+html body .d26Seg > button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 32px; border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 9px !important; color: var(--text-secondary) !important; font: 500 14px/1.15 var(--font-ui) !important; padding: 4px 8px !important; transition: color var(--dur-state, 200ms) var(--ease-out); }
+html body .d26Seg > button::after { content: ""; position: absolute; inset: -6px 0; }
+html body .d26Seg > button:is(.on, [aria-checked="true"], [aria-selected="true"]) { color: var(--brand-active) !important; font-weight: 600 !important; background: transparent !important; }
+html body .d26Seg > button small { display: block; font: 400 11px/1.2 var(--font-ui); color: var(--text-muted); }
+html body .d26Seg > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.d26SegThumb { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 9px; background: var(--surface); box-shadow: var(--shadow-1); pointer-events: none; transition: transform var(--dur-state, 200ms) var(--ease-out), width var(--dur-state, 200ms) var(--ease-out), height var(--dur-state, 200ms) var(--ease-out); }
+[data-theme="dark"] .d26SegThumb { background: var(--surface2, var(--surface)); box-shadow: 0 0 0 1px var(--border-strong, var(--border)); }
+@media (prefers-reduced-motion: reduce) { .d26SegThumb { transition: none; } }
+html.reduceMotion .d26SegThumb { transition: none; }
+
+/* ---------- 251, 255, 258: tile buttons are 12 px buttons with the clickable-card hover ---------- */
+html body .d26Tile { border-radius: var(--radius-button) !important; transition: box-shadow var(--dur-tap, 120ms) var(--ease-out), border-color var(--dur-tap, 120ms) var(--ease-out), transform var(--dur-tap, 120ms) var(--ease-out); }
+@media (hover: hover) {
+  html body .d26Tile:hover { box-shadow: var(--shadow-2) !important; border-color: var(--spruce-200) !important; transform: translateY(-1px); }
+  [data-theme="dark"] body .d26Tile:hover { border-color: var(--spruce-400) !important; }
+}
+html body .d26Tile:active { transform: translateY(1px); }
+html body:not(#d26a):not(#d26b) .qsGo.d26Tile { background: var(--brand) !important; color: var(--on-brand) !important; border-color: var(--brand) !important; }
+html body:not(#d26a):not(#d26b) .qsGo.d26Tile :is(b, span, em, small) { color: inherit !important; }
+html body:not(#d26a):not(#d26b) .qsGo.d26Tile:active { background: var(--brand-pressed) !important; }
+html body:not(#d26a):not(#d26b):not(#d26c) .d26R12 { border-radius: var(--radius-button) !important; }
+html body .d26Hit { position: relative; }
+html body:not(#d26a) .d26Hit::before { content: "" !important; position: absolute !important; inset: 0 -8px !important; }
+/* info dots keep their 18 px look with a 44 px hit area */
+html body:not(#d26a):not(#d26b):not(#d26c) .infoDot { position: relative; }
+html body:not(#d26a):not(#d26b):not(#d26c) .infoDot::before { content: "" !important; position: absolute !important; inset: -15px !important; }
+/* the hands-free Knew it button reaches 4.5:1 */
+html body:not(#d26a) .l16Ctl .knew { background: color-mix(in srgb, var(--success-600) 72%, var(--ink-900)) !important; color: var(--paper-0) !important; }
+
+/* ---------- 259: list buttons share the 56 px row ---------- */
+html body .d26Row { display: flex !important; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px !important; box-sizing: border-box; border-radius: 0 !important; text-align: left; cursor: pointer; transition: background-color var(--dur-tap, 120ms) var(--ease-out); }
+html body .d26Row > .d26Chev { width: 20px; height: 20px; flex: none; margin-left: auto; color: var(--silver); order: 99; }
+html body .d26Row:has(> svg.d26Chev ~ svg, > .lmChev, > .chev, > .dsChev) > .d26Chev { display: none; }
+@media (hover: hover) { html body .d26Row:hover { background: var(--d22-row-hover) !important; } }
+html body .lsChip.d26Row { border-radius: var(--radius-md) !important; }
+html body .d26Row:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: -2px; }
+
+/* ---------- 251: one-offs join a family ---------- */
+html body .d26Link { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--link) !important; text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 2px; font-weight: 600; min-height: 44px; }
+html body .d26Link:hover { color: var(--link-hover) !important; text-decoration-thickness: 2px !important; }
+html body .lmNavTool.d26Ghost { border: 1.5px solid var(--brand-active) !important; background: transparent !important; color: var(--brand-active) !important; border-radius: var(--radius-button) !important; min-height: 44px; justify-content: center; }
+html body .dsX.d26IconBtn { width: 44px; height: 44px; min-width: 44px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-button); background: transparent; color: var(--text-secondary); font-size: 0; }
+html body .dsX.d26IconBtn svg { width: 20px; height: 20px; }
+html body .dsX.d26IconBtn::before, html body .dsX.d26IconBtn::after { content: none !important; }
+@media (hover: hover) { html body .dsX.d26IconBtn:hover { background: var(--surface-sunk); } }
+
+/* ---------- 256: icons sit left of the label, 18 px, 8 px gap; Next and Continue keep the arrow on the right ---------- */
+html body button.d26HasIc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+html body button .d26Ic { width: 18px; height: 18px; flex: none; }
+
+/* ---------- 260: stats ---------- */
+html body .d26Stat { align-items: flex-start; }
+html body .d26Stat .d22-stat__n { font: 700 calc(28px * var(--d22-fs, 1)) / 1 var(--font-display) !important; font-variant-numeric: tabular-nums; color: var(--text) !important; }
+html body .d21LHero .d26Stat .d22-stat__n { color: var(--on-brand) !important; }
+html body .d21LHero .d26Stat .d22-stat__l { color: var(--on-brand-muted) !important; }
+html body .d26Stat .d22-stat__l { font: 400 13px/1.35 var(--font-ui) !important; color: var(--text-muted); }
+
+/* ---------- 261: one progress bar (6 px, 3 px radius, slate track, success / gold / slate fills, 300 ms) ---------- */
+html body [data-d26c] { height: 6px !important; border-radius: 3px !important; background: var(--d22-track) !important; overflow: hidden; box-shadow: none !important; border: 0 !important; }
+html body [data-d26c] > :is(i, div, span, b):not([class*="Seg"]):not(.l31Seg) { height: 100% !important; border-radius: 3px; transition: width 300ms var(--ease-out); }
+html body [data-d26c="earn"] > :is(i, div, span, b):only-child { background: var(--earn) !important; }
+html body [data-d26c="learn"] > :is(i, div, span, b):only-child { background: var(--progress) !important; }
+html body [data-d26c="done"] > :is(i, div, span, b):only-child { background: var(--success) !important; }
+
+/* ---------- 262: one ring (32/48/96, stroke 2/4/8, border track, gold progress, success at the bar, slate below) ---------- */
+html body [data-d26r] svg circle:first-of-type { stroke: var(--border) !important; }
+html body [data-d26r="32"] svg circle { stroke-width: 2px !important; }
+html body [data-d26r="48"] svg circle { stroke-width: 4px !important; }
+html body [data-d26r="96"] svg circle { stroke-width: 8px !important; }
+html body [data-d26r][data-d26k="progress"] svg circle:last-of-type:not(:first-of-type) { stroke: var(--earn) !important; }
+html body [data-d26r][data-d26k="pass"] svg circle:last-of-type:not(:first-of-type) { stroke: var(--success) !important; }
+html body [data-d26r][data-d26k="below"] svg circle:last-of-type:not(:first-of-type) { stroke: var(--progress) !important; }
+html body [data-d26r] > b { font-family: var(--font-display) !important; font-variant-numeric: tabular-nums; }
+
+/* the Course tab's ring is the 32 px ring: 2 px stroke, border track, gold progress */
+html body #tabBar .d21CIco .d21Ring .t { stroke: var(--border) !important; stroke-width: 2px !important; fill: none; }
+html body #tabBar .d21CIco .d21Ring .v { stroke: var(--earn) !important; stroke-width: 2px !important; fill: none; }
+
+/* ---------- 263: one chip (32 px pill, 13 px 600, sunk fill, brand when selected with a check) ---------- */
+html body .d26Chip { position: relative; display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; min-height: 32px !important; height: auto !important; padding: 6px 12px !important; border-radius: var(--radius-pill) !important; border: 1px solid transparent !important; background: var(--d22-chip) !important; color: var(--d22-chip-ink) !important; font: 600 13px/1.2 var(--font-ui) !important; box-shadow: none !important; }
+html body .d26Chip::before { content: ""; position: absolute; inset: -6px -2px; }
+@media (hover: hover) { html body .d26Chip:hover { border-color: var(--spruce-300) !important; } }
+html body .d26Chip.d26On { background: var(--d22-chip-on) !important; color: var(--d22-chip-on-ink) !important; }
+html body .d26Chip.d26On::after { content: ""; width: 14px; height: 14px; flex: none; order: -1; background: currentColor; -webkit-mask: var(--d22-check) center / 14px no-repeat; mask: var(--d22-check) center / 14px no-repeat; }
+html body .d26Chip.d26On :is(small, em, span) { color: inherit !important; }
+html body .d26Chip:disabled { opacity: .5; }
+
+/* ---------- 277: empty states: drawing, one sentence, one button ---------- */
+html body .d26Empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+html body .d26Empty .d26EmptyArt { width: 64px; height: 64px; color: var(--silver); }
+html body .d26Empty .d26EmptyBtn { margin-top: 4px; }
+
+/* ---------- 283: the score badge beside the results verdict ---------- */
+.d26Badge { margin-left: 6px; vertical-align: middle; }
+
+/* ---------- 284, 415: the stepper on lesson pages and procedures ---------- */
+html body .l13Steps ol.d26Step > li { position: relative; }
+html body .l13Steps ol.d26Step > li:not(:last-child)::after { content: ""; position: absolute; left: 27px; top: 46px; bottom: -10px; width: 2px; background: var(--border); transform-origin: top; }
+html body .l13Steps ol.d26Step > li.d26Done:not(:last-child)::after { background: var(--success); }
+html body .l13Steps ol.d26Step .l13N { width: 28px !important; height: 28px !important; border: 2px solid var(--border) !important; background: var(--surface) !important; color: var(--text-muted) !important; box-shadow: none !important; font: 600 13px/1 var(--font-ui) !important; position: relative; z-index: 1; }
+html body .l13Steps ol.d26Step > li.d26Done .l13N { background: var(--success) !important; border-color: var(--success) !important; color: transparent !important; }
+html body .l13Steps ol.d26Step > li.d26Done .l13N::after { content: ""; position: absolute; inset: 0; background: var(--d22-on-solid, #fff); -webkit-mask: var(--d22-check) center / 14px no-repeat; mask: var(--d22-check) center / 14px no-repeat; }
+html body .l13Steps ol.d26Step > li.d26Cur .l13N { border-color: var(--gold-500) !important; color: var(--brand-active) !important; }
+html body .prSteps.d26Step { position: relative; }
+html body .prSteps.d26Step > li { position: relative; }
+html body .prSteps.d26Step > li::before { width: 28px !important; height: 28px !important; box-sizing: border-box; background: var(--surface) !important; border: 2px solid var(--brand-active); color: var(--brand-active) !important; font: 600 13px/1 var(--font-ui) !important; position: relative; z-index: 1; }
+html body .prSteps.d26Step > li:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 28px; bottom: -8px; width: 2px; background: var(--border); }
+/* arrival: the ring draws in, the previous check pops, the connector fills (200 ms) */
+.d26Step > li.d26Arrive .l13N { animation: d26Ring 200ms var(--ease-out) 1; }
+.d26Step > li.d26Checked .l13N { animation: d26Pop 200ms var(--ease-out) 1; }
+.d26Step > li.d26Checked::after { animation: d26Line 200ms var(--ease-out) 1; }
+@keyframes d26Ring { from { box-shadow: 0 0 0 0 var(--gold-500); } to { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-500) 40%, transparent); } }
+@keyframes d26Pop { from { transform: scale(.7); } to { transform: none; } }
+@keyframes d26Line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ---------- 286: guide sections as a tab set (44 px, 600 15 px, 3 px gold underline) ---------- */
+html body .sgTabRow.d26Tabs .sgTabBtn { min-height: 44px; font: 600 15px/1.2 var(--font-ui) !important; color: var(--text-muted) !important; border-radius: 0 !important; background: transparent !important; box-shadow: inset 0 -3px 0 transparent !important; }
+html body .sgTabRow.d26Tabs .sgTabBtn[aria-selected="true"] { color: var(--brand-active) !important; box-shadow: inset 0 -3px 0 var(--gold-500) !important; }
+html body .sgTabRow.d26Tabs .sgTabBtn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* ---------- 287: other tables take the table look (rules in design22 apply via .d22-tbl) ---------- */
+html body table.d26Tbl { width: 100%; }
+
+/* ---------- 288, 289: race timer and countdown digits ---------- */
+.d26Race { margin: 4px 0 10px; display: grid; gap: 4px; }
+.d26RaceL { font: 600 12px/1.2 var(--font-ui); color: var(--text-muted); }
+html body .d26Digits { font-family: var(--font-display) !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
+html body .l16Clock.d26Digits { font-size: 48px !important; line-height: 1.05; }
+html body .l16Count.d26Digits { position: relative; display: grid; place-items: center; width: 120px; height: 120px; margin: 8px auto; font-size: 72px !important; line-height: 1; color: var(--paper-50) !important; }
+.d26HfRing { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.d26HfRing circle { fill: none; stroke-width: 4; }
+.d26HfRing .t { stroke: color-mix(in srgb, var(--paper-50) 25%, transparent); }
+.d26HfRing .a { stroke: var(--gold-500); stroke-linecap: round; }
+.d26Tick { animation: d26Tick 150ms var(--ease-out) 1; }
+@keyframes d26Tick { from { transform: scale(1.05); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .d26Tick { animation: none; } }
+
+/* ---------- 291: exam-day and plan checklists ---------- */
+.d26ClLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 16px 0 0; padding: 12px 16px; border-top: 1px solid var(--border); }
+.d26ClLinks > span { font: 600 13px/1.3 var(--font-ui); color: var(--text-secondary); }
+.d26ClSub { margin: 0 0 10px; font: 400 15px/1.5 var(--font-ui); color: var(--text-secondary); }
+.d26Cl .d22-cl li label { min-height: 44px; }
+@media print {
+  html.d26PrintCl body > *:not(.d26ClSheet) { display: none !important; }
+  html.d26PrintCl .d26ClSheet { position: static !important; transform: none !important; box-shadow: none !important; max-height: none !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+  html.d26PrintCl .d26ClSheet :is(.acts, .grab, .d21Close, button) { display: none !important; }
+}
+
+/* ---------- 304: desktop dots jump ---------- */
+.d21QDots.d26Jump > i[role="button"] { cursor: pointer; }
+.d21QDots.d26Jump > i[role="button"]:hover { transform: scale(1.25); }
+.d21QDots > i:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- 345: flashcards as physical cards; 397: picture cards ---------- */
+html body #fcScreen .fcCard.d26Card3d { position: relative; border-radius: var(--radius-lg) !important; box-shadow: var(--shadow-2) !important; background: var(--surface) !important; min-height: 220px; max-width: 560px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+@media (min-width: 900px) { html body #fcScreen .fcCard.d26Card3d { min-height: 320px; } }
+html body #fcScreen .fcCard.d26Card3d > .d26Side, .d26PicF > .d26Side { position: absolute; top: 10px; left: 14px; font: 600 12px/1 var(--font-ui); color: var(--text-muted); letter-spacing: .02em; }
+html body #fcScreen .fcCard.hfxFlip { animation: d26Flip 300ms ease-in-out 1 !important; }
+@keyframes d26Flip { from { transform: perspective(1000px) rotateY(-90deg); } to { transform: perspective(1000px) rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { html body #fcScreen .fcCard.hfxFlip { animation: d26Fade 150ms linear 1 !important; } }
+html.reduceMotion body #fcScreen .fcCard.hfxFlip { animation: d26Fade 150ms linear 1 !important; }
+@keyframes d26Fade { from { opacity: 0; } to { opacity: 1; } }
+.d26PicN { margin: 0 0 8px; font: 600 13px/1.3 var(--font-ui); color: var(--text-muted); }
+.d26Pic { perspective: 1000px; width: 100%; max-width: 560px; margin: 0 auto; cursor: pointer; border-radius: var(--radius-lg); }
+.d26Pic:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.d26PicIn { position: relative; min-height: 260px; transform-style: preserve-3d; transition: transform 300ms ease-in-out; }
+.d26Pic.flipped .d26PicIn { transform: rotateY(180deg); }
+.d26PicF { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: 32px 16px 14px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; overflow: auto; }
+.d26Back { transform: rotateY(180deg); }
+.d26PicArt { width: 100%; max-width: 280px; height: auto; aspect-ratio: 200 / 116; }
+.d26PicQ { margin: 0; font: 600 15px/1.4 var(--font-ui); color: var(--text-secondary); }
+.d26PicName { margin: 0; font: 600 19px/1.3 var(--font-ui); color: var(--text); }
+.d26PicFact { margin: 0; font: 400 15px/1.5 var(--font-read, var(--font-ui)); color: var(--text-secondary); max-width: 46ch; }
+@media (prefers-reduced-motion: reduce) { .d26PicIn { transition: none; } .d26Pic.flipped .d26PicIn { transform: none; } .d26Pic.flipped .d26Front { visibility: hidden; } .d26Pic .d26Back { transform: none; visibility: hidden; } .d26Pic.flipped .d26Back { visibility: visible; animation: d26Fade 150ms linear 1; } }
+.d26PicRate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; }
+.d26PicRate[hidden] { display: none; }
+.d26PicRate button { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: var(--radius-button); border: 0; font: 600 15px/1.2 var(--font-ui); cursor: pointer; }
+.d26PicRate .d26R1 { background: var(--danger-tint); color: var(--danger-ink); }
+.d26PicRate .d26R2 { background: var(--progress-tint); color: var(--progress-ink); }
+.d26PicRate .d26R3 { background: var(--success-tint); color: var(--success-ink); }
+.d26PicEntry { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.d26PicEntry .d22-row { border-bottom: 0; }
+
+/* ---------- learning-list 84: ask about this question ---------- */
+.d26Ask { margin: 12px 0 0; padding: 12px; border: 1px dashed var(--silver); border-radius: var(--radius-md); background: var(--surface); }
+.d26Ask[hidden] { display: none; }
+.d26Ask > label { display: flex; align-items: center; gap: 6px; font: 600 13px/1.3 var(--font-ui); color: var(--text-secondary); margin: 0 0 6px; }
+.d26AskRow { display: flex; gap: 8px; align-items: stretch; }
+.d26AskRow .d22-input { flex: 1 1 auto; min-width: 0; height: 44px; }
+.d26AskRow .d22-btn { min-width: 72px; }
+.d26AskOut:empty { display: none; }
+.d26AskOut { margin-top: 10px; }
+.d26AskA { margin: 0 0 4px; font: 400 15px/1.55 var(--font-ui); color: var(--text); }
+.d26AskOut small { font: 400 13px/1.4 var(--font-ui); color: var(--text-muted); }
+
+/* ---------- 473: Home's main action in the thumb zone on phones ---------- */
+html.d26HomeThumb #homeScreen { padding-bottom: calc(var(--space-7, 48px) + var(--space-5, 24px)); }
+html.d26HomeThumb body #coNowBtn { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+html.d26HomeThumb body #coNowBtn :is(b, em, span, i) { color: inherit !important; }
+html.d26HomeThumb body #coNowBtn em { color: var(--text-secondary) !important; }
+.d26Thumb button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
+html:not(.d26HomeThumb) .d26Thumb { display: none; }
+html.d26HomeThumb body #homeScreen button.d26Demote { background: transparent !important; border: 1.5px solid currentColor !important; color: var(--on-brand) !important; box-shadow: none !important; }
+html.d26HomeThumb body #homeScreen button.d26Demote :is(b, span, em, small, svg) { color: inherit !important; }
+body:has(#fh7Sheet) .d26Thumb { display: none !important; }
+
+/* ---------- 476: on large screens content stops at 1180 px and margins grow (no page zoom past 1440 px) ---------- */
+@media (min-width: 1440px) { html { zoom: 1 !important; } }
+
+/* ---------- 403: a tab tap shows its pressed state in the next frame ---------- */
+#quizScreen #btnRow button.d26Press { transform: translateY(1px); filter: brightness(.92); }
+#tabBar button.d26Press { transform: translateY(1px); background: var(--d22-pressed) !important; }
+
+/* ---------- 443: drag ghosts move by transform ---------- */
+html body .gkGhost.d26Ghost3d { will-change: transform; transition: box-shadow var(--dur-tap, 120ms) var(--ease-out); }
+
+/* ---------- 481: palette note on the design page ---------- */
+.d26Sem { display: block; font: 400 12px/1.35 var(--font-ui); color: var(--text-muted); margin-top: 2px; }
+</style><script>// design module 26 (worker PB): finishes the partial items 251-500 of the 500-item design list by applying
+// G3's kit (HubD22.K) to the older screens, plus learning-list 447 (one sound family) and 84 (ask about a question).
+// Prefix d26, storage famastery:d26:. Tokens from design20.css; components from findhub22.js / design22.css.
+(function () {
+  'use strict';
+  const H = window.HubFind, D7 = window.HubD7, D22 = window.HubD22;
+  if (!H || !D7 || !D22) return;
+  const K = D22.K, ic = D22.ic;
+  const P = 'famastery:d26:';
+  const get = function (k, d) { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const put = function (k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
+  const esc = H.esc;
+  const $ = function (id) { return document.getElementById(id); };
+  const root = document.documentElement;
+  const RM = function () { return (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || root.classList.contains('reduceMotion') || document.body.classList.contains('reduceMotion'); };
+  const scr = function () { const s = document.querySelector('.screen:not(.hidden)'); return s ? s.id : ''; };
+  const vis = function (e) { return !!(e && e.offsetParent); };
+  const AQ = function () { return typeof ALLQ !== 'undefined' ? ALLQ : []; };
+  const clean = function (s) { return String(s == null ? '' : s).replace(/[​‌]/g, ''); };
+  const LOG = { sound: [], foreign: 0, routed: [], asks: 0, jumps: 0, timer: [], phase: [] };
+
+  // =====================================================================================
+  // 1. Learning-list 447: one sound family everywhere. Every oscillator in the page either belongs to the
+  //    hub's engine (findhub7's HubD7.sound, which findhub23 tuned to one D major family) or is caught here:
+  //    a foreign oscillator never reaches the speakers; its notes are read, matched to the nearest family cue
+  //    (tap, right, wrong, complete, milestone) and that cue plays through HubD7.sound instead.
+  // =====================================================================================
+  let fam = 0;
+  const S = D7.sound || {};
+  const famCall = function (fn) { return function () { fam++; try { return fn.apply(this, arguments); } finally { fam--; } }; };
+  Object.keys(S).forEach(function (k) { if (typeof S[k] === 'function' && !S[k].__d26) { S[k] = famCall(S[k]); S[k].__d26 = 1; } });
+  // findhub23 also plays cues straight from its engine (milestones, timer ticks); it logs each one first, so that log marks them as family
+  try { const lg = window.HubD23 && HubD23.log && HubD23.log.sound; if (lg && !lg.__d26) { const push = lg.push; lg.push = function () { fam++; Promise.resolve().then(function () { fam--; }); return push.apply(this, arguments); }; lg.__d26 = 1; } } catch (e) {}
+  const BA = window.BaseAudioContext || window.AudioContext || window.webkitAudioContext;
+  let batch = null;
+  function routeBatch() {
+    const b = batch; batch = null; if (!b || !b.length) return;
+    b.sort(function (x, y) { return x.t - y.t; });
+    const f = b.map(function (x) { return x.f || 440; }); const n = f.length;
+    const rising = f.every(function (v, i) { return !i || v >= f[i - 1]; }), falling = f.every(function (v, i) { return !i || v <= f[i - 1]; });
+    let cue = 'tap';
+    if (n === 1) cue = f[0] < 300 ? 'wrong' : 'tap';
+    else if (n === 2) cue = f[1] > f[0] ? 'right' : 'wrong';
+    else if (rising && n >= 6) cue = 'milestone';
+    else if (rising && n >= 3) cue = n === 3 ? 'done' : 'up';
+    else if (falling) cue = 'done';
+    else cue = 'done';
+    LOG.routed.push([cue, n, Math.round(performance.now())]); if (LOG.routed.length > 40) LOG.routed.shift();
+    const fn = S[cue] || S.tap; try { fn && fn(); } catch (e) {}
+  }
+  if (BA && BA.prototype && BA.prototype.createOscillator && !BA.prototype.createOscillator.__d26) {
+    const make = BA.prototype.createOscillator;
+    BA.prototype.createOscillator = function () {
+      const o = make.apply(this, arguments);
+      if (fam > 0) { LOG.sound.push(Math.round(performance.now())); if (LOG.sound.length > 60) LOG.sound.shift(); return o; }
+      // foreign: keep the object working for its caller, but silent; read its notes and route them
+      LOG.foreign++; const rec = { f: 0, t: 0 };
+      const fq = o.frequency, sv = fq.setValueAtTime;
+      try { fq.setValueAtTime = function (v, t) { if (!rec.f) rec.f = v; return sv.call(fq, v, t); }; } catch (e) {}
+      const ctx = this;
+      o.start = function (t) { rec.t = (t || 0) - (ctx.currentTime || 0); if (!rec.f) rec.f = fq.value; if (!batch) { batch = []; setTimeout(routeBatch, 30); } batch.push(rec); };
+      o.stop = function () {};
+      return o;
+    };
+    BA.prototype.createOscillator.__d26 = 1;
+  }
+
+  // =====================================================================================
+  // 2. Learning-list 84: "Ask about this question" under the explanation, using the sample capability
+  //    with the question, options, answer and explanation as context. Hidden when sample is unavailable.
+  //    254: the Ask button is the hub's one genuinely slow action, so it carries the kit's loading state.
+  // =====================================================================================
+  let SAMPLE = null, sampleP = null;
+  function sampleFn() {
+    if (sampleP) return sampleP;
+    try { sampleP = window.claude && claude.use ? Promise.resolve(claude.use('sample')).then(function (s) { SAMPLE = typeof s === 'function' ? s : null; return SAMPLE; }).catch(function () { return null; }) : Promise.resolve(null); } catch (e) { sampleP = Promise.resolve(null); }
+    return sampleP;
+  }
+  function rowText(i) {
+    const r = AQ()[i] || []; const opts = Array.isArray(r[8]) ? r[8] : [];
+    const right = Array.isArray(r[9]) ? r[9].map(function (k) { return opts[k]; }).join('; ') : typeof r[9] === 'number' ? opts[r[9]] : '';
+    const kind = r[16] || '';
+    const optLine = kind === 'ww' ? '' : opts.filter(function (o) { return typeof o === 'string'; }).map(function (o, k) { return String.fromCharCode(65 + k) + ') ' + clean(o); }).join('\n');
+    return { stem: clean(r[7]), opts: optLine, right: clean(right || (kind === 'fib' ? opts[0] : '')), why: clean(r[10] || ''), page: r[11] || '' };
+  }
+  function askPrompt(i, q) {
+    const t = rowText(i);
+    return 'You help a police academy recruit study the Florida BRTP Criminal Justice Firearms chapter. Answer the recruit\'s question about one quiz question in plain words, at most 80 words. ' +
+      'Use only the facts in the question, options, answer and explanation below. If the answer is not in them, say so and point to page ' + t.page + '. Never suggest unsafe or unlawful handling.\n\n' +
+      'Quiz question: ' + t.stem + (t.opts ? '\nOptions:\n' + t.opts : '') + '\nCorrect answer: ' + t.right + '\nExplanation: ' + t.why + '\n\nRecruit\'s question: ' + q + '\n\nReply with plain text only.';
+  }
+  function ask(i, q, out) {
+    return sampleFn().then(function (s) {
+      if (!s) { if (out) out.innerHTML = ''; return null; }
+      LOG.asks++;
+      return Promise.resolve(s(askPrompt(i, q), { modelTier: 'quick' })).then(function (res) {
+        const tx = String((res && (res.text || res)) || '').trim();
+        if (out) out.innerHTML = tx ? '<p class="d26AskA">' + esc(tx) + '</p><small>Written by Claude from this question and its explanation. Check it against p. ' + esc(rowText(i).page) + '.</small>' : '<small>No answer came back. The explanation above has the full answer.</small>';
+        return tx;
+      }).catch(function (e) { if (out) out.innerHTML = '<small>' + (e && e.code === 'not_granted' ? 'Asking Claude needs your permission; you can allow it next time.' : 'Could not reach Claude just now. Try again in a moment.') + '</small>'; return null; });
+    });
+  }
+  function askPass() {
+    const act = document.querySelector('#quizScreen .d22FbAct'); if (!act || !vis(act)) return;
+    let i; try { i = currentIdx; } catch (e) { return; } if (i == null) return;
+    const host = act.parentElement; let box = host.querySelector('.d26Ask');
+    if (box && +box.dataset.i === i) return; if (box) box.remove();
+    box = document.createElement('div'); box.className = 'd26Ask'; box.dataset.i = i; box.hidden = true;
+    const id = 'd26AskIn' + i;
+    box.innerHTML = '<label for="' + id + '">' + ic('help', 16) + 'Ask about this question</label><div class="d26AskRow"><input class="d22-input" id="' + id + '" type="text" maxlength="200" autocomplete="off" placeholder="For example: why is B wrong?">' +
+      K.btn('Ask', { variant: 'primary', cls: 'd26AskGo' }) + '</div><div class="d26AskOut" aria-live="polite"></div>';
+    const after = host.querySelector('.d22QNote') || act; after.insertAdjacentElement('afterend', box);
+    sampleFn().then(function (s) { box.hidden = !s; });
+    const go = box.querySelector('.d26AskGo'), inp = box.querySelector('input'), out = box.querySelector('.d26AskOut');
+    const run = function () { const q = inp.value.trim(); if (!q) { inp.focus(); return; } out.innerHTML = ''; D22.busy(go, function () { return ask(i, q, out); }); };
+    go.addEventListener('click', run);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); run(); } });
+  }
+
+  // =====================================================================================
+  // 3. 264: one segmented control. The older segment rows (Practice modes and counts, Today/Mastery, the guide's
+  //    groups, audio drill, settings) take the kit's track, sliding thumb, radio roles and arrow keys.
+  // =====================================================================================
+  const SEG_SEL = '.seg, .pbSeg, .adSeg, .l32Seg';
+  function segSync(g) {
+    const btns = [...g.children].filter(function (b) { return b.tagName === 'BUTTON'; });
+    const tabs = g.getAttribute('role') === 'tablist';
+    let on = null;
+    btns.forEach(function (b) {
+      const sel = b.classList.contains('on') || b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true' && !b.__d26set;
+      if (sel && !on) on = b;
+    });
+    btns.forEach(function (b) {
+      const s = b === on;
+      if (tabs) { if (b.getAttribute('role') !== 'tab') b.setAttribute('role', 'tab'); if (b.getAttribute('aria-selected') !== String(s)) b.setAttribute('aria-selected', s); }
+      else { if (b.getAttribute('role') !== 'radio') b.setAttribute('role', 'radio'); if (b.getAttribute('aria-checked') !== String(s)) { b.__d26set = 1; b.setAttribute('aria-checked', s); } b.removeAttribute('aria-pressed'); }
+      b.tabIndex = s || (!on && b === btns[0]) ? 0 : -1;
+    });
+    const th = g.querySelector(':scope > .d26SegThumb'); if (!th) return;
+    if (!on || !on.offsetWidth) { th.style.opacity = '0'; return; }
+    th.style.opacity = '1'; th.style.width = on.offsetWidth + 'px'; th.style.height = on.offsetHeight + 'px';
+    th.style.transform = 'translate(' + on.offsetLeft + 'px,' + on.offsetTop + 'px)';
+  }
+  function segAdopt(g) {
+    if (g.__d26) { segSync(g); return; } if (g.closest('.d22Gal, .d22-seg')) return;
+    const btns = [...g.children].filter(function (b) { return b.tagName === 'BUTTON'; }); if (btns.length < 2) return;
+    g.__d26 = 1; g.classList.add('d26Seg');
+    if (g.getAttribute('role') !== 'tablist') { g.setAttribute('role', 'radiogroup'); if (!g.getAttribute('aria-label')) { const l = g.previousElementSibling; g.setAttribute('aria-label', l && l.textContent.trim().length < 40 ? l.textContent.trim() : 'Choose one'); } }
+    const th = document.createElement('span'); th.className = 'd26SegThumb'; th.setAttribute('aria-hidden', 'true'); th.style.transition = 'none'; g.prepend(th);
+    new MutationObserver(function () { segSync(g); }).observe(g, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-pressed'] });
+    segSync(g); requestAnimationFrame(function () { th.style.transition = ''; });
+  }
+  // arrow keys move the selection inside the older groups (the kit's own handler covers .d22-seg and tablists)
+  document.addEventListener('keydown', function (e) {
+    const g = e.target && e.target.closest && e.target.closest('.d26Seg'); if (!g || g.getAttribute('role') === 'tablist') return;
+    if (!/^Arrow(Left|Right|Up|Down)$|^Home$|^End$/.test(e.key)) return;
+    const items = [...g.querySelectorAll(':scope > button')].filter(function (x) { return !x.disabled && x.offsetParent; });
+    const i = items.indexOf(e.target.closest('button')); if (i < 0) return;
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (/Right|Down/.test(e.key) ? 1 : -1) + items.length) % items.length;
+    e.preventDefault(); items[n].focus(); items[n].click();
+  });
+  window.addEventListener('resize', function () { document.querySelectorAll('.d26Seg').forEach(segSync); }, { passive: true });
+
+  // =====================================================================================
+  // 4. 251, 255, 256, 258, 259, 298: older controls join the kit's families
+  //    tile buttons -> 12 px buttons with the clickable-card hover; list buttons -> the 56 px row;
+  //    one-offs (dsX, qsGo, qsLink, lmNavTool, l31SegBtn, linkBtn, d21AsLink) -> their gallery match.
+  // =====================================================================================
+  const TILE = '.coNow, .fhGoal, .lnTile, .l31SegBtn, .d21News, .qsGo, .contChip, .l30Tool, .lpFootBtn, .modeBtn, .fcSetRow';
+  const ROWS = '.lsChip, .qsLink, .dsRow, .olRow, .d23DiagBtns > button:not(.lnTile), #courseScreen .d21OvGrid button:not([class]), #courseScreen .lmMain li > button:not([class]), #courseScreen .lmItem';
+  const LINKS = '.linkBtn, .lmLink';
+  // 256: leading icons for the main action rows, by what the button does; Next and Continue keep a trailing arrow
+  const ICON_RULES = [
+    [/^(next|continue|next question|next module|see results|go on)/i, 'arrow', true],
+    [/^(start|begin|take|play|resume|study now|run)/i, 'play'], [/(retake|try again|again|restart|new randomized)/i, 'redo'],
+    [/(review|missed|mistake)/i, 'list'], [/(flashcard|cards)/i, 'cards'], [/(download|export|save a copy)/i, 'down'],
+    [/(certificate)/i, 'star'], [/(guide|read|lesson)/i, 'book'], [/^(finish|done|finished)$/i, 'check'], [/(back to|home)/i, 'back'], [/(print)/i, 'print'], [/(share|copy)/i, 'copy']
+  ];
+  const XIC = { redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>', cards: '<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 7V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3"/>', down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>' };
+  const icn = function (n) { return XIC[n] ? '<svg class="d22Ic d26Ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + XIC[n] + '</svg>' : ic(n, 18, 'd22Ic d26Ic'); };
+  const ACTION_ROWS = '#btnRow, .btnRow, .doneActions, .dsNextBtns, .nsBtns, .csEndBtns, .fcBtnRow, .fh7Sheet .acts, .l9Prog, .l13Acts, .d22GateBtns';
+  function iconPass(rootEl) {
+    rootEl.querySelectorAll(ACTION_ROWS).forEach(function (row) {
+      row.querySelectorAll(':scope > button').forEach(function (b) {
+        if (b.__d26i === b.textContent) return;
+        const t = (b.textContent || '').replace(/\s+/g, ' ').trim(); if (!t || t.length > 40) { b.__d26i = b.textContent; return; }
+        const svgs = [...b.querySelectorAll(':scope > svg')];
+        const trail = /^(next|continue)/i.test(t);
+        if (svgs.length) {
+          // an icon after the label moves to the front, unless the button moves forward
+          const rr = ICON_RULES.find(function (x) { return x[0].test(t) && !x[2]; });
+          svgs.forEach(function (s) { s.setAttribute('aria-hidden', 'true'); if (trail || s === b.firstChild || !(s.previousSibling && (s.previousSibling.textContent || '').trim())) return;
+            // a trailing icon on a button that does not move forward goes to the front; a forward arrow there becomes the action's own icon
+            const isArrow = /M5 12h13M13 6l6 6-6 6/.test(s.innerHTML);
+            if (isArrow && rr) { s.remove(); b.insertAdjacentHTML('afterbegin', icn(rr[1])); b.classList.add('d26HasIc'); } else b.insertBefore(s, b.firstChild); });
+        } else {
+          const r = ICON_RULES.find(function (x) { return x[0].test(t); });
+          if (r) { if (r[2]) b.insertAdjacentHTML('beforeend', icn(r[1])); else b.insertAdjacentHTML('afterbegin', icn(r[1])); b.classList.add('d26HasIc'); }
+        }
+        b.__d26i = b.textContent;
+      });
+    });
+  }
+  function controlsPass(sc) {
+    sc.querySelectorAll(TILE).forEach(function (b) { if (!b.classList.contains('d26Tile')) b.classList.add('d26Tile'); });
+    sc.querySelectorAll(ROWS).forEach(function (b) { if (b.tagName !== 'BUTTON' && b.tagName !== 'A') return; if (!b.classList.contains('d26Row')) { b.classList.add('d26Row'); if (!b.querySelector('.d26Chev')) b.insertAdjacentHTML('beforeend', ic('chev', 20, 'd26Chev')); } });
+    sc.querySelectorAll(LINKS).forEach(function (b) { b.classList.add('d26Link'); });
+    sc.querySelectorAll('.lmNavTool').forEach(function (b) { b.classList.add('d26Ghost'); });
+    sc.querySelectorAll('.loGo, .fcNoteBtn, .starBtn, .l19PauseB').forEach(function (b) { b.classList.add('d26R12'); });
+    // small numbered step buttons (desktop lesson stepper) get a 44 px hit area
+    sc.querySelectorAll('ol > li > button').forEach(function (b) { if (/^\d{1,2}$/.test(b.textContent.trim()) && b.offsetWidth && b.offsetWidth < 44) b.classList.add('d26Hit'); });
+    sc.querySelectorAll('.dsX').forEach(function (b) { if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', ic('x', 18)); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Close tip'); b.dataset.d22tip = b.getAttribute('aria-label'); b.classList.add('d26IconBtn'); });
+    // 258: the main cards on Home, Course, Practice and Review carry the one card class
+    if (/^(homeScreen|courseScreen|startScreen|reviewScreen)$/.test(sc.id)) sc.querySelectorAll('.card').forEach(function (c) { if (!c.classList.contains('d22-card')) c.classList.add('d22-card', 'd26Card'); });
+  }
+
+  // =====================================================================================
+  // 5. 260, 261, 262, 263: stats, bars, rings and chips of older screens take the kit's look
+  // =====================================================================================
+  function statsPass(sc) {
+    sc.querySelectorAll('.d21LStats > div, .readinessStats > div, .l33Stats > div, .pgStats > div, #progScreen .statRow > div').forEach(function (d) {
+      if (d.classList.contains('d22-stat')) return; const n = d.querySelector(':scope > b, :scope > strong, :scope > .num'), l = d.querySelector(':scope > span, :scope > small, :scope > .lbl');
+      if (!n || !l) return; d.classList.add('d22-stat', 'd26Stat'); n.classList.add('d22-stat__n'); l.classList.add('d22-stat__l');
+    });
+  }
+  const BAR_EARN = '.l12Bar, .lmBar, .d21Prog, .l31Bar, .xpBar, .opsXPbar, .l30Bar, .cgBar';
+  const BAR_LEARN = '.adBarOuter, .readinessBarOuter, .rcQBar, .tdBar, .vBar, .l19Bar, .mlBar, .srQuizBar, .qfBar, .rcVisBar, .rcPBar';
+  function barsPass(sc) {
+    sc.querySelectorAll(BAR_EARN + ',' + BAR_LEARN + ', .progressBarOuter').forEach(function (b) {
+      if (b.dataset.d26c) return; if (b.classList.contains('d22-bar')) return;
+      b.dataset.d26c = b.matches(BAR_EARN) ? 'earn' : b.matches(BAR_LEARN) ? 'learn' : 'done';
+      b.setAttribute('role', b.getAttribute('role') || 'progressbar');
+    });
+  }
+  function ringsPass(sc) {
+    sc.querySelectorAll('.uxRing, .tdRing, .vRing, .vRing2, .qsRing, .ring').forEach(function (r) {
+      if (r.dataset.d26r) return; const w = r.getBoundingClientRect().width || parseFloat(r.style.width) || 40;
+      const sz = w >= 72 ? 96 : w >= 40 ? 48 : 32; r.dataset.d26r = sz;
+      const b = r.querySelector('b'); const v = b ? parseInt(b.textContent, 10) : NaN;
+      r.dataset.d26k = isNaN(v) ? 'progress' : v >= 80 ? 'pass' : 'below';
+    });
+  }
+  const CHIPS = '.pbChip, .gkChip, .fltChip, .l19Chip, .d23Chip, .coChips > button, .fh7Chips > button, .fhChip, .lpChips > button, .mlChip';
+  function chipsPass(sc) {
+    sc.querySelectorAll(CHIPS).forEach(function (c) {
+      if (c.tagName !== 'BUTTON') return; if (!c.classList.contains('d26Chip')) c.classList.add('d26Chip');
+      const on = c.classList.contains('on') || c.classList.contains('active') || c.getAttribute('aria-pressed') === 'true' || c.getAttribute('aria-checked') === 'true';
+      if (c.getAttribute('role') !== 'radio' && c.getAttribute('aria-pressed') !== String(on)) c.setAttribute('aria-pressed', on);
+      c.classList.toggle('d26On', on);
+    });
+  }
+
+  // =====================================================================================
+  // 6. 277: every empty list shows a drawing, one sentence and one button
+  // =====================================================================================
+  const EMPTY_SEL = '.d20Empty, .sgEmpty, .mlEmpty, .nbEmpty, .l18Empty, .fbEmpty, .trEmpty, .revEmpty, .erEmpty, .dsEmpty, .fhEmptyCta';
+  const EMPTY_ACT = [
+    ['.nbEmpty, .revEmpty, .erEmpty', 'Take a practice test', function () { showScreen('startScreen'); }],
+    ['.sgEmpty', 'Clear the search', function (e) { const s = e.closest('.screen, .fh7Sheet'); const i = s && s.querySelector('input[type=search], input[type=text]'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); } }],
+    ['.mlEmpty, .l18Empty', 'Open the Study Guide', function () { showScreen('studyScreen'); }],
+    ['*', 'Go to your next step', function () { try { HubCourse.next(); } catch (e) { showScreen('homeScreen'); } }]
+  ];
+  function emptyPass(sc) {
+    sc.querySelectorAll(EMPTY_SEL).forEach(function (e) {
+      if (e.__d26 || !vis(e)) return; e.__d26 = 1; e.classList.add('d26Empty');
+      if (!e.querySelector('svg') && window.HubD20 && HubD20.empty) { const t = document.createElement('div'); t.innerHTML = HubD20.empty('notebook', ''); const sv = t.querySelector('svg'); if (sv) { sv.classList.add('d26EmptyArt'); e.prepend(sv); } }
+      if (e.querySelector('button, a[href]')) return;
+      const m = EMPTY_ACT.find(function (x) { return x[0] === '*' || e.matches(x[0]); });
+      e.insertAdjacentHTML('beforeend', K.btn(m[1], { cls: 'd26EmptyBtn' }));
+      e.querySelector('.d26EmptyBtn').addEventListener('click', function () { m[2](e); });
+    });
+  }
+
+  // =====================================================================================
+  // 7. 283: results carry the score badge (number and icon) beside the verdict
+  // =====================================================================================
+  function resultsPass() {
+    const hero = document.querySelector('#doneScreen .d22Res'); if (!hero) return;
+    const s = hero.querySelector('.d22Res__s'); const v = s ? parseInt(s.textContent, 10) : NaN; if (isNaN(v)) return;
+    const vd = hero.querySelector('.d22Res__v'); if (!vd) return;
+    let bd = hero.querySelector('.d26Badge'); if (bd && +bd.dataset.v === v) return; if (bd) bd.remove();
+    vd.insertAdjacentHTML('beforeend', ' ' + K.score(v).replace('class="d22-score', 'data-v="' + v + '" class="d26Badge d22-score'));
+  }
+  // 335: a passed unit review is a milestone: patch emblem, "Unit N cleared", 48 px score ring, Start Unit N+1.
+  // findhub22 reads the run kind from the quiz header, which unit reviews do not show; the course's own banner names it.
+  function unitGate() {
+    const sc = $('doneScreen'); const hero = sc && sc.querySelector('.d22Res'); if (!hero || sc.querySelector('.d22Gate, .d26Gate')) return;
+    const nx = sc.querySelector('.l13Next'); const m = nx && /Unit (\d+) review: (\d+)%/.exec(nx.textContent); if (!m) return;
+    const u = +m[1], score = +m[2]; const k = hero.querySelector('.d22Res__k'); if (k) k.textContent = 'Unit review';
+    if (score < 80) return;
+    const units = (function () { try { return HubCourse.units(); } catch (e) { return []; } })(); const last = !units.length || u >= units[units.length - 1].num;
+    const g = document.createElement('section'); g.className = 'd22Gate d26Gate';
+    g.innerHTML = (window.HubD20 && HubD20.patch ? HubD20.patch(u, true).replace('d20Patch', 'd20Patch anim') : '') + '<h3>Unit ' + u + ' cleared</h3>' + K.ring(score, { size: 48, kind: 'pass' }) + '<div class="d22GateBtns">' + (last ? K.btn('Take the final', { variant: 'primary', data: { d26g: 'final' } }) : K.btn('Start Unit ' + (u + 1), { variant: 'primary', data: { d26g: 'unit', u: u + 1 }, trail: 'arrow' })) + '</div>';
+    hero.insertAdjacentElement('afterend', g);
+    g.addEventListener('click', function (e) { const b = e.target.closest('[data-d26g]'); if (!b) return; try { if (b.dataset.d26g === 'final') HubCourse.goFinal(); else HubCourse.goUnit(+b.dataset.u); } catch (er) {} });
+    // 338, 425: the burst and the fanfare play once per unit
+    const seen = get('unitCele', {}); if (!seen[u]) { seen[u] = 1; put('unitCele', seen); try { D22.burst(); if (S.milestone) S.milestone(); } catch (e) {} }
+  }
+  // the course's Start Unit N button passes a number; HubCourse.goUnit expects the unit itself
+  try { const gu = HubCourse.goUnit; if (gu && !gu.__d26) { const w = function (u) { if (typeof u === 'number' || typeof u === 'string') { const n = +u; u = HubCourse.units().find(function (x) { return x.num === n; }); if (!u) return; } return gu.call(this, u); }; w.__d26 = 1; HubCourse.goUnit = w; } } catch (e) {}
+
+  // =====================================================================================
+  // 8. 284, 415: lesson pages and procedures use the stepper look; arriving animates ring, check and line
+  // =====================================================================================
+  function stepperPass(sc) {
+    sc.querySelectorAll('.l13Steps ol, .prSteps, .rcSteps, .fh7Steps, .xfSteps, .l33Steps, .lmSteps').forEach(function (ol) {
+      if (!ol.classList.contains('d26Step')) ol.classList.add('d26Step');
+      const items = [...ol.children].filter(function (li) { return li.tagName === 'LI' || li.matches('.prStep, .step, [class*="Step"]'); });
+      let cur = items.findIndex(function (li) { return /\b(cur|on|now|current|next)\b/.test(li.className) || li.querySelector('[aria-current]'); });
+      items.forEach(function (li, k) {
+        const done = /\b(done|ok|complete|checked)\b/.test(li.className);
+        const st = done ? 'done' : k === cur ? 'cur' : '';
+        const was = li.dataset.d26s; if (was === st) return; li.dataset.d26s = st;
+        li.classList.toggle('d26Done', st === 'done'); li.classList.toggle('d26Cur', st === 'cur');
+        if (was != null && !RM()) { li.classList.remove('d26Arrive', 'd26Checked'); void li.offsetWidth; if (st === 'cur') li.classList.add('d26Arrive'); if (st === 'done') li.classList.add('d26Checked'); }
+      });
+    });
+  }
+
+  // =====================================================================================
+  // 9. 286: guide sections become a tab set (roles, arrow keys, gold underline); 287: stats tables use the table
+  // =====================================================================================
+  function tabsPass(sc) {
+    sc.querySelectorAll('.sgTabRow').forEach(function (row) {
+      if (row.getAttribute('role') !== 'tablist') { row.setAttribute('role', 'tablist'); row.setAttribute('aria-label', 'Guide sections'); row.classList.add('d26Tabs'); }
+      row.querySelectorAll('.sgTabBtn').forEach(function (b) { const s = b.classList.contains('active'); if (b.getAttribute('role') !== 'tab') b.setAttribute('role', 'tab'); if (b.getAttribute('aria-selected') !== String(s)) b.setAttribute('aria-selected', s); b.tabIndex = s ? 0 : -1; });
+    });
+  }
+  function tablesPass(sc) {
+    sc.querySelectorAll('table:not(.d22-tbl)').forEach(function (t) {
+      if (t.closest('.d22Gal') || t.__d26) return; const head = [...t.querySelectorAll('thead th, tr:first-child th')].map(function (h) { return h.textContent.trim(); }); if (!head.length) return;
+      t.__d26 = 1; t.classList.add('d22-tbl', 'd22-tbl--stack', 'd26Tbl');
+      t.querySelectorAll('tbody tr').forEach(function (tr) { [...tr.children].forEach(function (td, k) { if (!td.dataset.l && head[k]) td.dataset.l = head[k]; if (/^\s*[\d.,%+−-]+\s*(%|s|min)?\s*$/.test(td.textContent)) td.classList.add('num'); }); });
+      t.querySelectorAll('th').forEach(function (th, k) { const col = [...t.querySelectorAll('tbody tr')].map(function (tr) { return tr.children[k]; }).filter(Boolean); if (col.length && col.every(function (c) { return c.classList.contains('num'); })) th.classList.add('num'); });
+    });
+  }
+
+  // =====================================================================================
+  // 10. 288, 289: the race gets the one timer (draining toward your best time) and both the race clock and
+  //     the hands-free count use the countdown digits with the 150 ms tick
+  // =====================================================================================
+  function racePass() {
+    const sh = $('fh7Sheet'); const clock = sh && sh.querySelector('.l16Clock'); if (!clock) return;
+    if (!clock.__d26) {
+      clock.__d26 = 1; clock.classList.add('d26Digits');
+      const sub = (sh.querySelector('.l16Sub') || {}).textContent || ''; const bm = /Your best: ([\d.]+) s/.exec(sub);
+      const steps = sh.querySelectorAll('.l16Steps button').length || 6; const par = bm ? Math.max(3, Math.round(+bm[1])) : steps * 3;
+      clock.insertAdjacentHTML('afterend', '<div class="d26Race" data-par="' + par + '"><span class="d26RaceL">' + (bm ? 'Beat your best' : 'Target time') + '</span>' + K.timer(par, par) + '</div>');
+      let lastS = -1, said = {};
+      new MutationObserver(function () {
+        const box = sh.querySelector('.d26Race'); if (!box) return;
+        const el = parseFloat(clock.textContent) || 0; const left = Math.max(0, Math.ceil(par - el));
+        if (Math.floor(el) !== lastS) { lastS = Math.floor(el); if (!RM()) { clock.classList.remove('d26Tick'); void clock.offsetWidth; clock.classList.add('d26Tick'); } }
+        const t = box.querySelector('.d22-timer'); if (!t) return;
+        t.classList.toggle('warn', left <= 5 && left > 3); t.classList.toggle('late', left <= 3);
+        const bar = t.querySelector('.d22-timer__b'); bar.setAttribute('aria-valuenow', left); t.querySelector('.d22-timer__b i').style.transform = 'scaleX(' + (left / par).toFixed(3) + ')';
+        t.querySelector('.d22-timer__s').textContent = left + ' s';
+        if ((left === 10 || left === 5) && !said[left]) { said[left] = 1; t.querySelector('.d22-timer__live').textContent = left + ' seconds to your target'; }
+        LOG.timer.push(left); if (LOG.timer.length > 80) LOG.timer.shift();
+      }).observe(clock, { childList: true, characterData: true, subtree: true });
+    }
+  }
+  // 445: the hands-free countdown ring follows the pause length; phase labels are timed against speech events
+  let hfTotal = 0, hfKey = '';
+  function handsFreePass() {
+    const ov = $('l16Ov'); if (!ov || ov.hidden) return;
+    const ph = ov.querySelector('.l16Phase'); if (ph && ph.__d26 !== ph.textContent) { ph.__d26 = ph.textContent; LOG.phase.push([ph.textContent, Math.round(performance.now())]); if (LOG.phase.length > 60) LOG.phase.shift(); }
+    const c = ov.querySelector('.l16Count'); if (!c || c.__d26) return; c.__d26 = 1;
+    const left = parseInt(c.textContent, 10) || 0; const key = (ov.querySelector('.l16Top span') || {}).textContent + '|' + ((ov.querySelector('.l16Q') || {}).textContent || '');
+    if (key !== hfKey || left > hfTotal) { hfKey = key; hfTotal = left; }
+    const tot = Math.max(1, hfTotal), r = 44, C = 2 * Math.PI * r, from = left / tot, to = Math.max(0, (left - 1) / tot);
+    c.classList.add('d22-count', 'd22-count--dark', 'd26Digits'); if (!RM()) c.classList.add('d26Tick');
+    c.insertAdjacentHTML('afterbegin', '<svg class="d26HfRing" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="' + r + '" class="t"/><circle cx="50" cy="50" r="' + r + '" class="a" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - from)).toFixed(1) + '"/></svg>');
+    const a = c.querySelector('.a'); requestAnimationFrame(function () { requestAnimationFrame(function () { a.style.transition = RM() ? 'none' : 'stroke-dashoffset 1000ms linear'; a.setAttribute('stroke-dashoffset', (C * (1 - to)).toFixed(1)); }); });
+    c.setAttribute('aria-label', left + ' of ' + tot + ' seconds left');
+  }
+  // speech events are logged so label changes can be timed against them (445 done-when)
+  try {
+    const ss = window.speechSynthesis;
+    if (ss && ss.speak && !ss.speak.__d26) { const sp = ss.speak.bind(ss); const w = function (u) { try { const os = u.onstart, oe = u.onend; u.onstart = function (e) { LOG.phase.push(['speech-start', Math.round(performance.now())]); return os && os.call(this, e); }; u.onend = function (e) { LOG.phase.push(['speech-end', Math.round(performance.now())]); return oe && oe.call(this, e); }; } catch (e) {} return sp(u); }; w.__d26 = 1; try { ss.speak = w; } catch (e) {} }
+  } catch (e) {}
+
+  // =====================================================================================
+  // 11. 291: exam-day and study-plan checklists share the checklist component (and print cleanly)
+  // =====================================================================================
+  const EXAM_DAY = [
+    ['Take one full mock exam in the last three days', 'Timed, like the real test'],
+    ['Clear every question due for review', 'Review screen, Questions due'],
+    ['Read your Mistake Notebook once more', ''],
+    ['Say the safety rules out loud from memory', 'Then check them against the guide'],
+    ['Recall each procedure\'s steps in order', 'Step-by-Step, or a procedure race'],
+    ['Sleep a full night before the exam', 'New learning settles during sleep'],
+    ['Eat and drink water before the test', ''],
+    ['Pack what your academy requires', 'ID, pencils, anything your instructor listed'],
+    ['Arrive early and read every question fully', 'Read all the options before you choose']
+  ];
+  // the course schedule stores due dates as day numbers (days since 1970, UTC)
+  const dayIso = function (d) { if (typeof d === 'number') return new Date(d * 864e5).toISOString().slice(0, 10); return d; };
+  function planItems() {
+    const out = []; let sch = null; try { sch = HubLMS.schedule(); } catch (e) {}
+    try {
+      HubCourse.units().forEach(function (u) {
+        u.mods.forEach(function (li) { const st = HubCourse.moduleState(li); const due = sch && sch.due && sch.due['m' + li]; out.push(['Module ' + H.LNUM(li) + ': ' + H.LS[li].short, due != null ? 'Due ' + D22.written(dayIso(due)) : '', !!st.complete]); });
+        const ud = sch && sch.due && sch.due['u' + u.num]; let g = null; try { g = HubCourse.grades().unit[u.num]; } catch (e) {}
+        out.push(['Unit ' + u.num + ' review', ud != null ? 'Due ' + D22.written(dayIso(ud)) : '', !!(g && g >= 80)]);
+      });
+    } catch (e) {}
+    return out;
+  }
+  function checklist(kind) {
+    const exam = kind !== 'plan'; const saved = get('cl_' + (exam ? 'exam' : 'plan'), {});
+    const items = exam ? EXAM_DAY.map(function (x, i) { return [x[0], x[1], !!saved[i]]; }) : planItems().map(function (x, i) { return [x[0], x[1], x[2] || !!saved[i]]; });
+    D7.sheet('<div class="d22-sheet__head"><h3>' + (exam ? 'Exam-day checklist' : 'Study plan checklist') + '</h3></div><p class="d26ClSub">' + (exam ? 'Tick each one off in the last days before the test.' : 'Every module and unit review, with its due date. Finished steps tick themselves.') + '</p><div class="d26Cl">' + K.cl(items) + '</div><div class="acts"><button type="button" class="secondary d26HasIc" data-a="print">' + icn('print') + 'Print</button><button type="button" data-a="x">Finish</button></div>', function (s) {
+      s.classList.add('d26ClSheet');
+      s.querySelector('[data-a=x]').onclick = D7.close; s.querySelector('[data-a=print]').onclick = function () { root.classList.add('d26PrintCl'); window.print(); setTimeout(function () { root.classList.remove('d26PrintCl'); }, 500); };
+      s.addEventListener('change', function (e) {
+        const cb = e.target.closest('input[type=checkbox][data-i]'); if (!cb) return; const m = get('cl_' + (exam ? 'exam' : 'plan'), {}); m[cb.dataset.i] = cb.checked ? 1 : 0; put('cl_' + (exam ? 'exam' : 'plan'), m);
+        const all = [...s.querySelectorAll('.d22-cl input')], n = all.filter(function (x) { return x.checked; }).length; const top = s.querySelector('.d22-cl__top');
+        if (top) top.innerHTML = '<span>' + n + ' of ' + all.length + '</span>' + K.bar(100 * n / Math.max(1, all.length), { variant: 'earn', label: n + ' of ' + all.length + ' done' });
+      });
+    });
+  }
+  function checklistLinks(sc) {
+    if (sc.id !== 'courseScreen' || sc.querySelector('.d26ClLinks')) return; const host = sc.querySelector('.lmMain'); if (!host) return;
+    const box = document.createElement('div'); box.className = 'd26ClLinks'; box.innerHTML = '<span>Checklists</span>' + K.btn('Exam-day checklist', { variant: 'link', data: { d26cl: 'exam' } }) + K.btn('Study plan checklist', { variant: 'link', data: { d26cl: 'plan' } });
+    host.appendChild(box); box.addEventListener('click', function (e) { const b = e.target.closest('[data-d26cl]'); if (b) checklist(b.dataset.d26cl); });
+  }
+
+  // =====================================================================================
+  // 12. 304: desktop question dots jump: a flagged or skipped question still waiting moves to the front;
+  //     an answered one opens for review in a sheet. Not in timed mocks.
+  // =====================================================================================
+  const QO = { key: '', q: null, order: [] };
+  function dotsTrack() {
+    let cur, tot; try { cur = currentIdx; tot = totalQuestions; } catch (e) { return; } if (cur == null || !tot) return;
+    let q = null; try { q = queue; } catch (e) {} const key = tot + ':' + (window.__hubTestKind || ''); if (key !== QO.key || q !== QO.q || (typeof attempts !== 'undefined' && attempts === 0 && QO.order.length > 1)) { QO.key = key; QO.q = q; QO.order = []; }
+    if (QO.order.indexOf(cur) < 0 && QO.order.length < tot) QO.order.push(cur);
+  }
+  const mockNow = function () { return window.__hubTestKind === 'mock' || /Mock exam|Final exam/i.test((($('coTimer') || {}).textContent || '') + ((document.querySelector('#quizScreen .lmItemBar') || {}).textContent || '')) || !!document.querySelector('.d22Mock, #quizScreen.d22Mock'); };
+  function dotsPass() {
+    const box = document.querySelector('#qSide .d21QDots'); if (!box || !vis(box)) return; dotsTrack();
+    const sig = box.dataset.s || ''; if (box.__d26 === sig + mockNow()) return; box.__d26 = sig + mockNow();
+    const mock = mockNow(); box.setAttribute('role', 'group'); box.classList.toggle('d26Jump', !mock);
+    [...box.children].forEach(function (d, k) {
+      const i = QO.order[k]; const st = d.classList.contains('f') ? 'flagged' : d.classList.contains('c') ? 'current' : d.classList.contains('a') ? 'answered' : i == null ? 'not reached' : 'waiting';
+      d.setAttribute('aria-label', 'Question ' + (k + 1) + ', ' + st); d.dataset.k = k;
+      if (!mock && i != null && !d.classList.contains('c')) { d.setAttribute('role', 'button'); d.tabIndex = 0; } else { d.removeAttribute('role'); d.removeAttribute('tabindex'); }
+    });
+  }
+  function dotJump(k) {
+    if (mockNow()) return false; const i = QO.order[k]; if (i == null) return false; let cur; try { cur = currentIdx; } catch (e) { return false; } if (i === cur) return false;
+    LOG.jumps++;
+    try {
+      const pos = queue.findIndex(function (it) { return it.idx === i; });
+      if (pos > 0 && !locked) { const it = queue.splice(pos, 1)[0]; queue.splice(1, 0, it); const head = queue.shift(); queue.splice(1, 0, head); showNext(); return 'jump'; }
+    } catch (e) {}
+    const r = AQ()[i] || []; const t = rowText(i);
+    D7.sheet('<div class="d22-sheet__head"><h3>Question ' + (k + 1) + '</h3></div><p style="margin:0 0 10px;font:600 17px/1.4 var(--font-ui)">' + esc(t.stem) + '</p><p style="margin:0 0 8px;font:400 15px/1.5 var(--font-ui)"><b style="color:var(--success-ink)">Answer:</b> ' + esc(t.right) + '</p><p class="d20Reading" style="margin:0">' + esc(t.why) + (r[11] ? ' <span class="d20Page">p. ' + esc(r[11]) + '</span>' : '') + '</p><div class="acts"><button type="button" data-a="x">Back to the test</button></div>', function (s) { s.querySelector('[data-a=x]').onclick = D7.close; });
+    return 'review';
+  }
+  window.addEventListener('click', function (e) { const d = e.target.closest && e.target.closest('#qSide .d21QDots > i'); if (d && !mockNow()) dotJump([...d.parentElement.children].indexOf(d)); }, true);
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#qSide .d21QDots > i[role=button]')) { e.preventDefault(); dotJump([...e.target.parentElement.children].indexOf(e.target)); } });
+
+  // =====================================================================================
+  // 13. 345: flashcards are physical cards: Front/Back labels, card size, a 300 ms 3D flip (crossfade under reduced motion)
+  //     397: picture cards drawn in the scene style (K1's own drawings), caption on the back
+  // =====================================================================================
+  function picDeck() {
+    const A = window.HubL30Art; if (!A) return [];
+    const facts = {}; ((window.__EXR || {}).facts || []).forEach(function (f) { facts[f[0]] = f; });
+    const out = [];
+    const add = function (id, name, art, f, kind) { const fx = facts[f]; out.push({ id: id, n: name, art: art, k: kind, fact: fx ? fx[3] : '', pg: fx ? fx[2] : '' }); };
+    ((A.FIGS || {}).stance || []).forEach(function (x) { add('st-' + x.id, x.n, x.svg, x.f, 'Stance or grip'); });
+    ((A.FIGS || {}).light || []).forEach(function (x) { add('li-' + x.id, x.n, x.svg, x.f, 'Flashlight technique'); });
+    (A.MALF || []).forEach(function (x) { add('ma-' + x.id, x.n, x.before, x.f, 'Malfunction'); });
+    (A.CC || []).forEach(function (x) { add('cc-' + x.id, x.n + (x.cover ? ': cover' : ': concealment'), x.svg, x.f, 'Cover or concealment'); });
+    return out.filter(function (c) { return c.art; });
+  }
+  const picSvg = function (c) { return '<svg class="l30Art d26PicArt" viewBox="-20 -6 200 116" role="img" aria-label="Drawing, ' + esc(c.k.toLowerCase()) + '">' + c.art + '</svg>'; };
+  function picCards(start) {
+    const deck = picDeck(); if (!deck.length) { window.hubToast && hubToast('Picture cards', 'The drawings are still loading. Try again in a moment.'); return; }
+    const rate = get('pics', {}); deck.sort(function (a, b) { return (rate[a.id] || 0) - (rate[b.id] || 0); });
+    let k = Math.max(0, Math.min(deck.length - 1, start || 0)), back = false;
+    D7.sheet('<div class="d22-sheet__head"><h3>Picture cards</h3></div><p class="d26PicN" aria-live="polite"></p><div class="d26Pic" tabindex="0" role="button" aria-label="Flip the card"><div class="d26PicIn"><div class="d26PicF d26Front"></div><div class="d26PicF d26Back"></div></div></div><div class="d26PicRate" hidden><button type="button" data-g="1" class="d26R1">' + ic('x', 16) + 'Missed</button><button type="button" data-g="2" class="d26R2">' + ic('half', 16) + 'Almost</button><button type="button" data-g="3" class="d26R3">' + ic('check', 16) + 'Got it</button></div><div class="acts"><button type="button" class="secondary" data-a="flip">Flip</button><button type="button" data-a="x">Finish</button></div>', function (s) {
+      s.classList.add('d26PicSheet');
+      const card = s.querySelector('.d26Pic'), F = s.querySelector('.d26Front'), B = s.querySelector('.d26Back'), R = s.querySelector('.d26PicRate'), N = s.querySelector('.d26PicN');
+      const draw = function () { const c = deck[k]; back = false; card.classList.remove('flipped'); R.hidden = true; N.textContent = (k + 1) + ' of ' + deck.length + ' · ' + c.k;
+        F.innerHTML = '<span class="d26Side">Front</span>' + picSvg(c) + '<p class="d26PicQ">What does this drawing show?</p>';
+        B.innerHTML = '<span class="d26Side">Back</span><p class="d26PicName">' + esc(c.n) + '</p>' + (c.fact ? '<p class="d26PicFact">' + esc(c.fact) + (c.pg ? ' <span class="d20Page">p. ' + esc(c.pg) + '</span>' : '') + '</p>' : ''); };
+      const flip = function () { back = !back; card.classList.toggle('flipped', back); R.hidden = !back; try { D7.sound.flip(); } catch (e) {} };
+      card.addEventListener('click', flip); card.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+      s.querySelector('[data-a=flip]').onclick = flip; s.querySelector('[data-a=x]').onclick = D7.close;
+      R.addEventListener('click', function (e) { const b = e.target.closest('[data-g]'); if (!b) return; const g = +b.dataset.g; const m = get('pics', {}); m[deck[k].id] = g; put('pics', m); try { (g === 3 ? D7.sound.right : g === 1 ? D7.sound.wrong : D7.sound.tap)(); } catch (er) {} if (k < deck.length - 1) { k++; draw(); } else { D7.close(); window.hubToast && hubToast('Picture cards done', deck.length + ' drawings reviewed'); } });
+      s.addEventListener('keydown', function (e) { if (!back || !/^[123]$/.test(e.key)) return; const b = R.querySelector('[data-g="' + e.key + '"]'); if (b) { e.preventDefault(); b.click(); } });
+      draw();
+    });
+  }
+  function fcPass(sc) {
+    if (sc.id === 'fcScreen') {
+      const card = sc.querySelector('.fcCard'); if (card) {
+        card.classList.add('d26Card3d');
+        const back = /\b(back|flipped|revealed|showBack)\b/.test(card.className) || !!sc.querySelector('.fcCard .fcBack:not([hidden]), .fcAnswer:not([hidden])') && vis(sc.querySelector('.fcCard .fcBack, .fcAnswer'));
+        let lab = card.querySelector(':scope > .d26Side'); if (!lab) { card.insertAdjacentHTML('afterbegin', '<span class="d26Side" aria-hidden="true"></span>'); lab = card.querySelector(':scope > .d26Side'); }
+        const want = (sc.querySelector('#fcShowBtn') && vis($('fcShowBtn'))) ? 'Front' : back ? 'Back' : (sc.querySelector('.fcCard button.success, #fcRateRow button') && vis(sc.querySelector('.fcCard button.success, #fcRateRow button')) ? 'Back' : 'Front');
+        if (lab.textContent !== want) lab.textContent = want;
+      }
+    }
+    if (sc.id === 'fcStartScreen' && !sc.querySelector('.d26PicEntry')) {
+      const host = sc.querySelector('.card') || sc; const n = picDeck().length; if (!n) return;
+      host.insertAdjacentHTML('beforeend', '<div class="d26PicEntry">' + K.row({ title: 'Picture cards', desc: n + ' drawings from the Scene Maps: name what each one shows', icon: 'focus' }) + '</div>');
+      host.querySelector('.d26PicEntry .d22-row').addEventListener('click', function () { picCards(0); });
+    }
+  }
+
+  // =====================================================================================
+  // 14. 473: on phones Home's main action sits in a bottom bar in the thumb zone; the top card stays as a
+  //     quiet summary so the screen keeps one gold action
+  // =====================================================================================
+  function homeThumb() {
+    const phone = window.innerWidth < 600 && window.innerHeight > 500; const src = phone && scr() === 'homeScreen' && $('coNowBtn');
+    let bar = $('d26Thumb');
+    const covered = !!$('fh7Sheet') || !!document.querySelector('#l16Ov:not([hidden]), .d22Mock');
+    if (!src || !vis(src) || covered) { if (bar) bar.hidden = true; root.classList.toggle('d26HomeThumb', !!(src && vis(src) && covered)); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'd26Thumb'; bar.className = 'd24Thumb d26Thumb'; bar.innerHTML = '<button type="button" class="d20Btn d20Gold"></button>'; document.body.appendChild(bar); bar.querySelector('button').addEventListener('click', function () { const c = $('coNowBtn'); if (c) c.click(); }); }
+    const label = ((src.querySelector('b') || src).textContent || '').replace(/\s+/g, ' ').trim(); const b = bar.querySelector('button'); if (b.textContent !== label) b.innerHTML = icn('play') + '<span>' + esc(label) + '</span>';
+    bar.hidden = false; root.classList.add('d26HomeThumb');
+    // one gold action per screen: while the bar carries it, other gold buttons on Home step down to primary
+    const acc = getComputedStyle(root).getPropertyValue('--accent').trim().toLowerCase();
+    document.querySelectorAll('#homeScreen button:not(.d26Demote)').forEach(function (x) { if (!vis(x) || x.__d26g === x.className) return; x.__d26g = x.className; const bg = getComputedStyle(x).backgroundColor; if (bg === 'rgb(201, 162, 39)' || (acc && bg === hexRgb(acc)) || bg === 'rgb(217, 184, 74)') x.classList.add('d26Demote'); });
+  }
+  function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return ''; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ')'; }
+
+  // =====================================================================================
+  // 15. 481: the design page's Color tab matches the live tokens in both themes: palette (raw) tokens keep one
+  //     value in dark; the dark value shown before belongs to the semantic token named beside it
+  // =====================================================================================
+  const RAW_DARK = { '--gold-700': '--accent-text', '--ink-900': '--text', '--ink-700': '--text-secondary', '--ink-500': '--text-muted', '--paper-50': '--surface', '--success-600': '--success', '--progress-500': '--progress', '--danger-600': '--danger' };
+  function styleFix() {
+    const sh = $('fh7Sheet'); if (!sh) return; const rows = sh.querySelectorAll('.d20Sw'); if (!rows.length) return;
+    rows.forEach(function (r) {
+      const n = (r.querySelector('b') || {}).textContent, code = r.querySelector('code'); if (!n || !code || r.__d26) return; const sem = RAW_DARK[n]; if (!sem) return;
+      r.__d26 = 1; const parts = code.textContent.split('/').map(function (x) { return x.trim(); }); if (parts.length < 2) return;
+      code.textContent = parts[0] + ' / ' + parts[0];
+      code.insertAdjacentHTML('afterend', '<small class="d26Sem">Palette value, same in dark. Dark screens use ' + esc(sem) + ' (' + esc(parts[1]) + ').</small>');
+    });
+  }
+
+  // =====================================================================================
+  // 16. 403: taps paint first. A tab-bar tap shows its pressed state in the next frame, then the screen
+  //     change runs; the paint no longer waits for the new screen to render.
+  // =====================================================================================
+  // the screen change is deferred only for real taps on the tab bar; scripted calls stay synchronous
+  function deferShow() {
+    const orig = window.showScreen; if (typeof orig !== 'function' || orig.__d26) return;
+    const w = function () {
+      const ev = window.event; const b = ev && ev.isTrusted && /^(click|pointerup|keydown)$/.test(ev.type) && ev.target && ev.target.closest && ev.target.closest('#tabBar button');
+      if (!b) return orig.apply(this, arguments);
+      const args = arguments, self = this; b.classList.add('d26Press'); LOG.deferred = (LOG.deferred || 0) + 1;
+      requestAnimationFrame(function () { setTimeout(function () { b.classList.remove('d26Press'); orig.apply(self, args); }, 0); });
+    };
+    w.__d26 = 1; w.__orig = orig; window.showScreen = w;
+  }
+  deferShow();
+  // Submit and Next in the question screen: the pressed state paints first, then grading and feedback run
+  let replaying = false;
+  window.addEventListener('click', function (e) {
+    if (replaying || !e.isTrusted) return; const b = e.target.closest && e.target.closest('#quizScreen #btnRow button'); if (!b || b.disabled) return;
+    if (!/^(Submit|Check answer|Next|See results|Finish)/i.test((b.textContent || '').trim())) return;
+    e.stopImmediatePropagation(); e.preventDefault(); b.classList.add('d26Press'); LOG.deferred = (LOG.deferred || 0) + 1;
+    requestAnimationFrame(function () { setTimeout(function () { replaying = true; try { if (b.isConnected) b.click(); } finally { replaying = false; b.classList.remove('d26Press'); } }, 0); });
+  }, true);
+
+  // =====================================================================================
+  // 17. 439: plain-word errors. Every toast passes one copy check: technical words, codes and long messages
+  //     become one calm sentence; the original text stays in data-d26tech for the log.
+  // =====================================================================================
+  const TECH = /\b(TypeError|ReferenceError|SyntaxError|undefined|null|NaN|exception|stack|status \d{3}|HTTP ?\d{3}|ERR_\w+|Failed to fetch|NetworkError|JSON|parse|quota|QuotaExceeded|localStorage|permission denied|not_granted|sampling_disabled|not_declared|capability|DOMException|AbortError|timeout|code [A-Za-z_]+)\b/i;
+  function plain(t) {
+    if (/quota|storage|localStorage/i.test(t)) return 'Your device is out of space for saved progress. Free some space, then try again.';
+    if (/not_granted|permission|capability|sampling|not_declared/i.test(t)) return 'That needs your permission first. Allow it, then try again.';
+    if (/fetch|network|load|timeout|HTTP|status/i.test(t)) return 'That did not load. Check your connection, then try again.';
+    return 'Something went wrong there. Try again, or reload the hub.';
+  }
+  const words = function (s) { return String(s || '').trim().split(/\s+/).filter(Boolean).length; };
+  function copyCheck(el) {
+    if (!el || el.__d26c === el.textContent) return; const tx = el.textContent || '';
+    if (TECH.test(tx)) { el.setAttribute('data-d26tech', tx.slice(0, 160)); const p = el.querySelector('em, p, span, small') || el; p.textContent = plain(tx); const b = el.querySelector('b'); if (b && TECH.test(b.textContent)) b.textContent = 'That did not work'; }
+    el.__d26c = el.textContent;
+  }
+  if (window.hubToast && !window.hubToast.__d26) { const t0 = window.hubToast; const w = function (title, text) { const a = [].slice.call(arguments); if (TECH.test(String(title)) || TECH.test(String(text || '')) || words(text) > 20) { LOG.copy = (LOG.copy || []).concat([[String(title).slice(0, 60), String(text || '').slice(0, 120)]]).slice(-20); if (TECH.test(String(title)) || TECH.test(String(text || ''))) { a[0] = TECH.test(String(title)) ? 'That did not work' : title; a[1] = plain(String(title) + ' ' + String(text || '')); } } return t0.apply(this, a); }; w.__d26 = 1; w.__d22 = t0.__d22; window.hubToast = w; }
+
+  // =====================================================================================
+  // 18. 443: drag ghosts move with transform (GPU) instead of left/top: the ghost's own left/top writes are
+  //     turned into a translate, so every game that drags gets it without changing its code
+  // =====================================================================================
+  function ghostAdopt(g) {
+    if (g.__d26) return; g.__d26 = 1; const st = g.style; let x = parseFloat(st.left) || 0, y = parseFloat(st.top) || 0;
+    const apply = function () { st.setProperty('transform', 'translate3d(' + x + 'px,' + y + 'px,0) scale(1.02)'); };
+    try {
+      Object.defineProperty(st, 'left', { configurable: true, get: function () { return x + 'px'; }, set: function (v) { x = parseFloat(v) || 0; apply(); } });
+      Object.defineProperty(st, 'top', { configurable: true, get: function () { return y + 'px'; }, set: function (v) { y = parseFloat(v) || 0; apply(); } });
+      st.setProperty('left', '0px'); st.setProperty('top', '0px'); g.classList.add('d26Ghost3d'); apply();
+    } catch (e) {}
+  }
+
+  // =====================================================================================
+  // pass: applies everything to whichever screen is visible (and open sheets), throttled
+  // =====================================================================================
+  let busyPass = false;
+  function pass() {
+    if (busyPass) return; busyPass = true;
+    try {
+      const sc = document.querySelector('.screen:not(.hidden)');
+      if (sc) {
+        sc.querySelectorAll(SEG_SEL).forEach(segAdopt);
+        controlsPass(sc); iconPass(sc); statsPass(sc); barsPass(sc); ringsPass(sc); chipsPass(sc); emptyPass(sc); stepperPass(sc); tabsPass(sc); tablesPass(sc); fcPass(sc); checklistLinks(sc);
+        if (sc.id === 'doneScreen') { resultsPass(); unitGate(); }
+        if (sc.id === 'quizScreen') { askPass(); dotsPass(); }
+      }
+      const sh = $('fh7Sheet');
+      if (sh) { sh.querySelectorAll(SEG_SEL).forEach(segAdopt); iconPass(sh); statsPass(sh); chipsPass(sh); emptyPass(sh); tablesPass(sh); stepperPass(sh); barsPass(sh); racePass(); styleFix(); }
+      const rd = $('rdBody'); if (rd && vis(rd)) rd.querySelectorAll(SEG_SEL).forEach(segAdopt);
+      handsFreePass(); homeThumb();
+      document.querySelectorAll('.gkGhost').forEach(ghostAdopt);
+      document.querySelectorAll('.uxToasts > *, .uxToast, [role="alert"]').forEach(copyCheck);
+    } catch (e) { if (window.__d26debug) throw e; }
+    busyPass = false;
+  }
+  let T = 0;
+  const later = function () { if (T) return; T = requestAnimationFrame(function () { T = 0; pass(); }); };
+  new MutationObserver(function (ms) {
+    for (const m of ms) {
+      if (m.type === 'childList') { const t = m.target; if (t.closest && t.closest('.d26Thumb, .d22-timer, .d26HfRing')) continue; later(); return; }
+      if (m.type === 'attributes' && m.target.classList && (m.target.classList.contains('screen') || m.target.id === 'fcCard' || m.target.classList.contains('fcCard'))) { later(); return; }
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  window.addEventListener('resize', later, { passive: true });
+  setTimeout(pass, 0);
+
+  window.HubD26 = { QO: QO, pass: pass, log: LOG, ask: ask, askPrompt: askPrompt, sample: sampleFn, checklist: checklist, picCards: picCards, picDeck: picDeck, dotJump: dotJump, segSync: segSync, plain: plain, routeTest: function (freqs) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; const a = new A(); freqs.forEach(function (f, i) { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f, a.currentTime + i * 0.08); o.connect(g); g.connect(a.destination); o.start(a.currentTime + i * 0.08); o.stop(a.currentTime + i * 0.08 + 0.1); }); return true; } };
+})();
 </script><style>/* design styles 27 */
 </style><script>// design module 27
 </script><style>/* design styles 28 */
