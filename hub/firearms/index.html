@@ -27315,7 +27315,7 @@ html body #memScreen .mlLes h3 > span { filter: brightness(.82); }
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); setupSheet(); }, true);
     });
     const i = examInput();
-    if (!get('setup') && i && !i.value && vis('homeScreen') && !$('fh7Sheet') && !document.querySelector('.fhTour, .tourOn, [class*=tourBox]')) setTimeout(function () { if (vis('homeScreen') && !$('fh7Sheet') && !get('setup')) setupSheet(); }, 900);
+    if (!get('setup') && i && !i.value && vis('homeScreen') && !$('fh7Sheet') && !document.querySelector('.fhTour, .tourOn, [class*=tourBox], body.htOn')) setTimeout(function () { if (vis('homeScreen') && !$('fh7Sheet') && !get('setup') && !document.body.classList.contains('htOn')) setupSheet(); }, 900);
   }
 
   // ---------- 38, 62: compact hero after day one, with a streak ----------
@@ -36806,6 +36806,110 @@ body.inFC #fcScreen .fcBack .l32Ex { font-size: .98rem !important; }
   if (PAGES) { swSetup(); setTimeout(function () { armReminder(); remNote(); checkFixes(); ownerCheck(); }, 2500); }
   window.HubL33 = { PAGES: PAGES, APP_URL: APP_URL, db: db, qid: qid, onAnswer: onAnswer, classSheet: classSheet, ownerSheet: ownerSheet, ownerCheck: ownerCheck, classStats: classStats, pulseHtml: pulseHtml, loadClass: loadClass, classPush: classPush, buddyRead: buddyRead, buddyPush: buddyPush, joinPair: joinPair, myStreak: myStreak, remOn: remOn, fireReminder: fireReminder, remNote: remNote, remHow: remHow, checkFixes: checkFixes, wk: wk, weekKey: weekKey, ymd: ymd, sw: function () { return swState; }, pass: pass };
   setTimeout(pass, 1500);
+})();
+</script><style>/* 34. Share data popup (app edition) */
+.l34Box { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 4px; padding: 14px 16px; border: 1.5px solid var(--border, rgba(0,0,0,.14)); border-radius: 14px; cursor: pointer; color: var(--ink); background: var(--surface, transparent); transition: border-color .15s, background .15s; }
+.l34Box:hover { border-color: var(--primary); }
+.l34Box:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.l34Box > input[type=checkbox] { width: 24px; height: 24px; margin: 1px 0 0; flex: none; accent-color: var(--primary); }
+.l34Box > span { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+.l34Box b { font-size: 1.0625rem; }
+.l34Box em { font-style: normal; font-size: .8125rem; color: var(--text-secondary, var(--muted)); }
+.l34Cols { display: grid; gap: 4px 24px; }
+.l34Cols h4 { margin: 14px 0 6px; font-size: .8125rem; font-weight: 600; color: var(--text-secondary, var(--muted)); }
+.l34Cols ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: .9375rem; line-height: 1.45; }
+.l34Never { margin: 10px 0 0; font-size: .875rem; line-height: 1.45; }
+@media (min-width: 760px) { .l34Sheet { max-width: 720px; } .l34Cols { grid-template-columns: 1fr 1fr; } }
+
+/* only the middle scrolls: title on top, Continue at the bottom, nothing slides under either */
+html body .fh7Sheet.l34Sheet { overflow: hidden !important; }
+.l34 { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.l34 > h3 { margin-top: 8px; }
+.l34Body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+html body .fh7Sheet.l34Sheet .acts { position: static; flex: none; margin-top: 4px; border-top: 1px solid var(--border); }
+@media (min-width: 760px) { html body .fh7Sheet.l34Sheet .l34 > h3 { margin-top: 28px; } }
+</style><script>// =====================================================================
+// 34. Share data: a one-time popup at the start (app edition only)
+// The checkbox is the same setting as "Share with the class" under Settings > Class features
+// (famastery:l33:share), so there is one consent, changeable any time. Off unless ticked.
+// The claude.ai copies send nothing, so they never show it.
+// =====================================================================
+(function () {
+  'use strict';
+  const D7 = window.HubD7, L33 = window.HubL33; if (!D7 || !L33 || !L33.PAGES) return;
+  const $ = function (id) { return document.getElementById(id); };
+  const K = 'famastery:';
+  const get = function (k, d) { try { const v = localStorage.getItem(K + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const put = function (k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) {} };
+  const ASKED = 'l34:asked', SHARE = 'l33:share';
+  const onHome = function () { const s = $('homeScreen'); return !!s && !s.classList.contains('hidden'); };
+  let open = false, held = [];
+
+  // the tour and the exam-date sheet wait until this is answered, so it really comes first
+  function holdTour() {
+    const T = window.HubTour; if (!T || T.__l34) return; T.__l34 = 1;
+    const offer = T.offer;
+    T.offer = function () { if (open || !get(ASKED, 0)) { if (held.indexOf(offer) < 0) held.push(offer); return; } return offer.apply(T, arguments); };
+  }
+
+  function answer(share, sh) {
+    if (!open) return; open = false;
+    put(ASKED, Date.now());
+    put(SHARE, !!share);
+    if (share) { try { L33.classPush(true); } catch (e) {} }
+    const s = document.querySelector('.l33Set'); if (s) s.remove();   // Settings redraws with the new state
+    D7.close();
+    if (window.hubToast) hubToast(share ? 'Sharing is on' : 'Sharing is off', 'Change it any time in Settings, under Class features.');
+    const go = held.splice(0); setTimeout(function () { go.forEach(function (f) { try { f.call(window.HubTour); } catch (e) {} }); }, 450);
+  }
+
+  function popup() {
+    if (open || get(ASKED, 0) || $('fh7Sheet') || !onHome() || document.body.classList.contains('htOn')) return;
+    if (get(SHARE, false)) { put(ASKED, Date.now()); return; }   // already turned on from Class features
+    open = true;
+    const sh = D7.sheet('<div class="l34" role="document">' +
+      '<h3 id="l34T">Share data to make the hub better?</h3>' +
+      '<p class="sub">Your choice. Everything works the same either way, and you can change it later in Settings.</p>' +
+      '<div class="l34Body">' +
+      '<label class="l34Box"><input type="checkbox" id="l34Ck"><span><b>Share my answer data</b><em>Counts only. Never your name.</em></span></label>' +
+      '<div class="l34Cols">' +
+        '<section><h4>What it is used for</h4><ul>' +
+          '<li>After you answer, see how the class answered and which wrong choice trips people up most.</li>' +
+          '<li>See how the class handled each case decision.</li>' +
+          '<li>Unlocks the daily board, a study buddy and a class code, so your instructor can see what the class misses most this week.</li>' +
+        '</ul></section>' +
+        '<section><h4>What is sent</h4><ul>' +
+          '<li>Your first answer choice on each question and case decision, with no name.</li>' +
+          '<li>Only if you use them: your daily score with a nickname, your streak to your study buddy, and this week’s misses per objective to your class code.</li>' +
+        '</ul><p class="l34Never"><b>Never sent:</b> your name, email, notes, or anything you type, except a question report you choose to send.</p></section>' +
+      '</div>' +
+      '</div>' +
+      '<div class="acts"><button type="button" data-a="ok">Continue</button></div>' +
+      '</div>', function (s) {
+        s.setAttribute('aria-labelledby', 'l34T'); s.classList.add('l34Sheet');
+        s.scrollTop = 0; setTimeout(function () { s.scrollTop = 0; const ck = s.querySelector('#l34Ck'); try { ck.focus({ preventScroll: true }); } catch (e) {} }, 80);
+        s.querySelector('[data-a=ok]').onclick = function () { answer(s.querySelector('#l34Ck').checked, s); };
+      });
+    // closing it any other way (backdrop, Esc, swipe down) counts as "not now": sharing stays off, and it does not ask again
+    const watch = new MutationObserver(function () { if (open && (!sh.isConnected || sh.id !== 'fh7Sheet')) { watch.disconnect(); answer(false, sh); } });
+    watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] });
+  }
+
+  // hook the tour right away (its offer timer can fire before the page has finished loading), and catch it if it is defined later
+  if (window.HubTour) holdTour();
+  else { try { let v; Object.defineProperty(window, 'HubTour', { configurable: true, get: function () { return v; }, set: function (x) { v = x; holdTour(); } }); } catch (e) {} }
+  function arm() {
+    holdTour();
+    if (get(ASKED, 0)) return;
+    popup(); setTimeout(popup, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
+  // if Home was not showing at the start (a deep link), ask the first time Home opens
+  let tm = 0;
+  const late = new MutationObserver(function () { if (get(ASKED, 0)) { late.disconnect(); return; } if (tm || open) return; tm = setTimeout(function () { tm = 0; popup(); }, 600); });
+  late.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  window.HubL34 = { popup: popup, asked: function () { return !!get(ASKED, 0); }, isOpen: function () { return open; } };
 })();
 </script><style>/* design styles 20 — foundation: tokens, retheme, typography, identity (G1, items 1-150)
    Design system version 2.0.0 (spruce green and gold). Every later design file uses these tokens.
