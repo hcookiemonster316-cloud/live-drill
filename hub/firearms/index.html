@@ -20243,6 +20243,9 @@ initPrac();refreshNav();setSgMode('read');
   // ---------- fact history ----------
   let H = get('factHist', {});
   function status(id) {
+    // the memorize plan's record is the one rule: right in three separate sessions
+    let M = null; try { M = (JSON.parse(localStorage.getItem('famastery:l12:f') || '{}') || {})[id]; } catch (e) {}
+    if (M) { if (M.c >= 3) return 'locked'; if (!M.c && M.w && !M.t) return 'missed'; if (M.c === 2) return 'almost'; return 'learning'; }
     const h = H[id] || [];
     if (!h.length) return 'new';
     const l3 = h.slice(-3);
@@ -20414,7 +20417,7 @@ initPrac();refreshNav();setSgMode('read');
     StudyTools.startCustomQuiz(idxs, 'er-' + mode);
     MODE = mode; return true;
   }
-  const lockin = function (li) { if (!run(lockinSet(20, li), 'lockin')) toast('Every fact here is locked in', 'Nothing left to lock in for this selection.'); };
+  const lockin = function (li) { if (!run(lockinSet(20, li), 'lockin')) toast('Every fact here is memorized', 'Nothing left to memorize for this selection.'); };
   let SETT = null;
   const runSet = function (t, lessons, n) { const ids = tierSet(t, lessons, n); SETT = t; if (!run(ids, 'set')) toast('No questions here', 'Try a different lesson.'); else SETT = t; };
   const lookDrill = function () { if (!run(lookSet(), 'look')) toast('No look-alikes to drill', 'Pairs appear when a wrong pick matches another fact.'); };
@@ -20449,7 +20452,7 @@ initPrac();refreshNav();setSgMode('read');
       return;
     }
     if (mode === 'lockin') {
-      box.innerHTML = '<p><b>' + now + ' of ' + NF + ' facts locked in</b>' + (gain ? ' · ' + gain + ' new this session' : '') + '. A fact locks in after three right answers in a row, on two different questions and three different days.</p>' +
+      box.innerHTML = '<p><b>' + now + ' of ' + NF + ' facts memorized</b>' + (gain ? ' · ' + gain + ' new this session' : '') + '. A fact is memorized once you recall it correctly in three separate sessions, at least a day apart.</p>' +
         '<div class="erBtns"><button type="button" class="engBtn" data-er="lockin">' + ico(P.lock, 18) + 'Lock in 20 more</button><button type="button" class="engBtn sec" data-er="facts">' + ico(P.list, 18) + 'Fact tracker</button></div>';
     } else {
       const left = activePairs().length;
@@ -20467,7 +20470,7 @@ initPrac();refreshNav();setSgMode('read');
     const anchor = $('nbScreen') || $('savedScreen'); anchor.parentNode.insertBefore(sc, anchor);
     return sc;
   }
-  const DOT = { locked: 'Locked in', almost: 'Almost', learning: 'Learning', missed: 'Missed last time', new: 'Not tried' };
+  const DOT = { locked: 'Memorized', almost: 'Almost', learning: 'Learning', missed: 'Missed last time', new: 'Not tried' };
   function bar(c) {
     const seg = function (k) { return c[k] ? '<i class="erSeg ' + k + '" style="flex:' + c[k] + '"></i>' : ''; };
     return '<div class="erBar" aria-hidden="true">' + seg('locked') + seg('almost') + seg('learning') + seg('missed') + seg('new') + '</div>';
@@ -20476,7 +20479,7 @@ initPrac();refreshNav();setSgMode('read');
     const body = $('factScreenBody'); if (!body) return;
     H = get('factHist', H);
     const c = counts();
-    let h = '<div class="erHero"><div class="erBig"><b>' + c.locked + '</b><span>of ' + NF + ' facts locked in</span></div>' + bar(c) +
+    let h = '<div class="erHero"><div class="erBig"><b>' + c.locked + '</b><span>of ' + NF + ' facts memorized</span></div>' + bar(c) +
       '<div class="erLegend">' + ['locked', 'almost', 'learning', 'missed', 'new'].map(function (k) { return '<span><i class="erDot ' + k + '"></i>' + DOT[k] + ' ' + c[k] + '</span>'; }).join('') + '</div>' +
       '<p class="erNote">A fact locks in after you answer it right three times in a row, with at least two different questions, on three different days. A later miss unlocks it.</p>' +
       '<div class="erBtns"><button type="button" class="engBtn" data-er="lockin">' + ico(P.lock, 18) + 'Lock in 20 facts</button></div></div>';
@@ -20485,9 +20488,9 @@ initPrac();refreshNav();setSgMode('read');
       u[1].forEach(function (li) {
         const L = X.les[li], cl = counts(function (f) { return f[1] === li; });
         const list = X.facts.filter(function (f) { return f[1] === li; });
-        h += '<details class="erLesson"><summary><span class="erLt"><b>Lesson ' + esc(L[0]) + ': ' + esc(L[1]) + '</b><em>' + cl.locked + ' of ' + cl.all + ' locked in</em></span>' + bar(cl) + '</summary>' +
+        h += '<details class="erLesson"><summary><span class="erLt"><b>Lesson ' + esc(L[0]) + ': ' + esc(L[1]) + '</b><em>' + cl.locked + ' of ' + cl.all + ' memorized</em></span>' + bar(cl) + '</summary>' +
           '<ul class="erFacts">' + list.map(function (f) { const s = status(f[0]); return '<li><i class="erDot ' + s + '" title="' + DOT[s] + '"></i><span>' + esc(f[3]) + ' <em>p. ' + f[2] + ' · ' + DOT[s] + '</em></span></li>'; }).join('') + '</ul>' +
-          (cl.locked < cl.all ? '<button type="button" class="engBtn sec erLessonGo" data-er="lockin" data-li="' + li + '">' + ico(P.lock, 18) + 'Lock in this lesson</button>' : '') + '</details>';
+          (cl.locked < cl.all ? '<button type="button" class="engBtn sec erLessonGo" data-er="lockin" data-li="' + li + '">' + ico(P.lock, 18) + 'Memorize this lesson</button>' : '') + '</details>';
       });
     });
     body.innerHTML = h;
@@ -20574,7 +20577,7 @@ initPrac();refreshNav();setSgMode('read');
     let planLine = '';
     if (!S.ex) planLine = '<p class="erPlanNote">' + ico(P.cal, 16) + 'Add your exam date below to get a final 48-hour plan.</p>';
     else if (S.days > 2) planLine = '<p class="erPlanNote">' + ico(P.cal, 16) + 'Your final 48-hour plan opens ' + nice(addDays(S.ex, -2)) + '.</p>';
-    el.innerHTML = '<div class="engShiftHead"><span class="engKicker">Exam ready</span><h3>' + c.locked + ' of ' + NF + ' facts locked in</h3></div>' + bar(c) +
+    el.innerHTML = '<div class="engShiftHead"><span class="engKicker">Exam ready</span><h3>' + c.locked + ' of ' + NF + ' facts memorized</h3></div>' + bar(c) +
       (S.ex && S.days >= 0 && S.days <= 2 ? planHtml(S) : '') +
       '<button type="button" class="engRow main" data-er="lockin"><i>' + ico(P.lock) + '</i><b>Lock in facts</b><em>20 questions on your weakest facts, a new question form each time</em>' + ico(P.chev, 16) + '</button>' +
       '<div class="engGrid">' +
@@ -20641,7 +20644,7 @@ initPrac();refreshNav();setSgMode('read');
     try { tierPicker(); } catch (e) {}
     const list = document.querySelector('#startScreen .qsLinks.orgList'); if (!list) return;
     const tpl = list.querySelector('button'); if (!tpl) return;
-    [['facts', 'Fact tracker', function () { const c = counts(); return c.locked + ' of ' + NF + ' facts locked in'; }, P.list],
+    [['facts', 'Fact tracker', function () { const c = counts(); return c.locked + ' of ' + NF + ' facts memorized'; }, P.list],
      ['look', 'Look-alike drill', function () { const n = activePairs().length; return n ? n + ' pair' + (n === 1 ? '' : 's') + ' to clear' : 'Nothing mixed up yet'; }, P.pair]].forEach(function (x) {
       let b = list.querySelector('[data-er-row="' + x[0] + '"]');
       if (!b) {
@@ -25018,7 +25021,7 @@ svg.ico:not(.fill){stroke-width:2}
       ['Look-alike drill', 'Pairs of facts you mix up', function () { clickText('#homeScreen .engRow', /Look-alike drill/); }],
       ['Saved', 'Questions and cards you starred', function () { go('savedScreen'); }]]],
     ['Track', 'track', [
-      ['Progress', 'Readiness, facts locked in, history', function () { openProgress(); }],
+      ['Progress', 'Readiness, facts memorized, history', function () { openProgress(); }],
       ['My study plan', 'Exam date and what to do each day', function () { if (window.HubPlanOpen) HubPlanOpen(); else go('planScreen'); }],
       ['Fact tracker', 'Every fact by lesson, locked in or not', function () { clickText('#homeScreen .engRow', /Fact tracker/); }],
       ['Achievements', 'Commendations and rank', function () { clickText('#homeScreen .engRow', /Career file|Achievements/); }],
@@ -25683,7 +25686,7 @@ html[data-contrast="high"] .fhBest, html[data-contrast="high"] .fhNote, html[dat
     { id: 'notebook', name: 'Mistake Notebook', plain: 'Questions you missed, until you get them right', best: 'Fixing mistakes', g: 'F', st: ['do'], min: 10, al: ['mistakes', 'missed', 'wrong', 'errors', 'notebook'], open: function () { show('nbScreen'); } },
     { id: 'weak', name: 'Weak-Spot Test', plain: 'Questions from the objectives you have not mastered', best: 'Shoring up weak lessons', g: 'F', st: ['do'], min: 15, al: ['weak', 'remedial', 'struggling', 'bad at'], open: function () { if (typeof startPracticeTest === 'function') startPracticeTest(25, 'remedial'); } },
     { id: 'look', name: 'Look-alike drill', plain: 'Pairs of facts you mix up, side by side', best: 'Facts you keep confusing', g: 'F', st: ['do'], min: 5, al: ['confuse', 'mix up', 'similar', 'look-alike', 'difference', 'vs'], open: function () { row('#startScreen [data-er-row="look"]', 'startScreen'); } },
-    { id: 'facts', name: 'Fact tracker', plain: 'Every fact by lesson, locked in or not', best: 'Seeing what is left to learn', g: 'F', st: ['read'], min: 5, al: ['facts', 'tracker', 'progress', 'locked'], open: function () { row('#startScreen [data-er-row="facts"]', 'startScreen'); } },
+    { id: 'facts', name: 'Fact tracker', plain: 'Every fact by lesson, memorized or not', best: 'Seeing what is left to learn', g: 'F', st: ['read'], min: 5, al: ['facts', 'tracker', 'progress', 'locked'], open: function () { row('#startScreen [data-er-row="facts"]', 'startScreen'); } },
     { id: 'saved', name: 'Saved', plain: 'Questions and cards you starred', best: 'Going back to starred items', g: 'F', st: ['read'], min: 5, al: ['saved', 'starred', 'favorites', 'bookmarks'], open: function () { row('#startScreen [data-saved]', 'startScreen'); } },
     { id: 'coach', name: 'Study Coach', plain: 'Your plan, drills and what to do today', best: 'Planning your study', g: 'F', st: ['do'], min: 5, al: ['plan', 'coach', 'schedule', 'today', 'what next'], open: function () { if (SC()) SC().open(); } },
     { id: 'help', name: 'Help center', plain: 'Answers to common questions about the hub', best: 'Finding your way', g: 'F', st: ['read'], min: 2, al: ['help', 'how do i', 'where', 'faq', 'lost'], open: function () { openHelp(); } }
@@ -25968,7 +25971,7 @@ html[data-contrast="high"] .fhBest, html[data-contrast="high"] .fhNote, html[dat
     ['How do I know if I’m ready for the exam?', 'Progress shows readiness by lesson. The Fact tracker lists every fact still open. The Full Exam is the final check.', 'facts'],
     ['How do I study with classmates?', 'Challenge a classmate gives you the same 10 questions and a code to compare scores. The Game Center can host a live game.', 'challenge'],
     ['What do the stars and RP mean?', 'You earn RP (Reputation Points) and stars in games and practice. They raise your rank; they do not affect your test scores.', 'games'],
-    ['What does “locked in” mean?', 'A fact is locked in once you answer one of its questions right on a later day without help.', 'facts'],
+    ['What does “memorized” mean?', 'A fact is memorized once you recall it correctly in three separate sessions, at least a day apart (two hours apart in the last three days before the exam). A miss starts its count again. Every screen uses this one rule.', 'facts'],
     ['Where do I find a question I saw before?', 'Search the hub (top bar) finds every question, or browse the Question Bank by lesson.', 'bank'],
     ['How do I save a question or card for later?', 'Press the star on any question or card. Saved items are listed under Saved.', 'saved'],
     ['Can I pick up a test where I left off?', 'Yes. An unfinished test shows a Continue button on Home and on Practice.', 'practice'],
@@ -26124,7 +26127,7 @@ html[data-contrast="high"] .fhBest, html[data-contrast="high"] .fhNote, html[dat
 
   // ---------- 17. hub words ----------
   const WORDS = [['RP', 'Reputation Points. Earned for practice, games and missions; they raise your rank.'], ['Rank', 'Your title from Cadet upward, set by RP. It does not change your scores.'], ['Stars', 'Up to three per game and difficulty, for reaching that game’s goals.'],
-    ['Remedial / Weak spots', 'Objectives you have not mastered yet. The Weak-Spot Test draws from them.'], ['Mastered', 'An objective you answer right consistently across tests.'], ['Locked in', 'A fact you answered right on a later day without help.'],
+    ['Remedial / Weak spots', 'Objectives you have not mastered yet. The Weak-Spot Test draws from them.'], ['Mastered', 'An objective you answer right consistently across tests.'], ['Memorized', 'A fact you recalled correctly in three separate sessions, at least a day apart. A miss starts its count again.'],
     ['Mistake Notebook', 'Every question you missed, until you get it right.'], ['Look-alike', 'Two facts that are easy to confuse. The drill puts them side by side.'], ['Readiness', 'How close you are to passing, from your practice by lesson.'],
     ['Full Exam', 'One question for every fact, key term, list and procedure.'], ['Flashcard levels', 'New, Learning, Familiar, Strong, Mastered: how well you know each card.'], ['Missions', 'Three game goals each day that pay RP.'], ['Shift', 'A playlist of three short games.']];
   function words() { H.sheet('<p class="fhKick">' + ico('help', 16) + ' Hub words</p><h3 class="fhH">What the hub’s words mean</h3><dl class="fhTerms">' + WORDS.map(function (w) { return '<dt>' + esc(w[0]) + '</dt><dd>' + esc(w[1]) + '</dd>'; }).join('') + '</dl>', 'fhWide'); }
@@ -29523,7 +29526,7 @@ body.l16Open { overflow: hidden; }
       case 'preview': return !!mine;
       case 'pretest': { let pre = {}; try { pre = StudyCoach.state().pre || {}; } catch (e) {} return !!(pre[li] || mine); }
       case 'read': { if (mine) return true; const st = raw('readCheck', {}) || {}; const done = st.done || {}; const us = rcUnits(li); const ok = us.length ? us.every(function (u) { return done[u]; }) : false; if (ok) mark(li, 'read'); return ok; }
-      case 'apply': { const best = raw('cases', {}) || {}; const cs = casesFor(li); return cs.length ? cs.some(function (x) { return best[x.c.id] != null; }) : true; }
+      case 'apply': { if (mine) return true; const best = raw('cases', {}) || {}; const cs = casesFor(li); return cs.length ? cs.some(function (x) { return best[x.c.id] != null; }) : true; }
       case 'cards': return !!mine;
       case 'memorize': { if (mine) return true; const fs = factsOf(li); if (!fs.length) return false; let R = {}; try { R = JSON.parse(localStorage.getItem('famastery:l12:f') || '{}'); } catch (e) {} const ok = fs.every(function (f) { return R[f] && (R[f].c >= 1 || R[f].t || R[f].w); }); if (ok) mark(li, 'memorize'); return ok; }
 
@@ -29638,7 +29641,8 @@ body.l16Open { overflow: hidden; }
     const q = get('quiz', null); const a = active();
     if (q && Date.now() - q.at < 3 * 36e5) {
       put('quiz', null);
-      const pct = q.mn ? q.mr / q.mn : 0; const pass = pct >= PASS;
+      // score out of every question the check set, so ending early cannot pass it
+      const den = Math.max(q.mn, (q.main || []).length); const pct = den ? q.mr / den : 0; const pass = pct >= PASS;
       if (q.kind === 'check') { const c = get('check', {}); const old = c[q.key] || {}; c[q.key] = { pass: pass || old.pass === true, best: Math.max(old.best || 0, Math.round(pct * 100)), last: Math.round(pct * 100), tries: (old.tries || 0) + 1 }; put('check', c); }
       if (q.kind === 'unit') { const c = get('unit', {}); const old = c[q.key] || {}; c[q.key] = { pass: pass || old.pass === true, best: Math.max(old.best || 0, Math.round(pct * 100)), tries: (old.tries || 0) + 1 }; put('unit', c); }
       const what = q.kind === 'check' ? 'Lesson ' + LNUM(q.key) + ' check' : 'Unit ' + q.key + ' review';
@@ -31178,7 +31182,7 @@ body.l17NoGame #xpChip, body.l17NoGame .xpFloat, body.l17NoGame #xpPromo, body.l
   // ---------------- point rules (374) and hiding game elements (385) ----------------
   function rankRules() {
     const s = $('xpSheet'); if (!s || s.hidden || s.querySelector('.l17More')) return; const ul = s.querySelector('.xpHow'); if (!ul) return;
-    ul.insertAdjacentHTML('beforeend', '<li class="l17More"><b>+10</b>A fact locked in: right on three different days</li><li class="l17More"><b>+50</b>First lesson ready; +100 for the first mock passed</li><li class="l17More"><b>+10 to +20</b>Game Center: a full shift, reporting in, missions</li>');
+    ul.insertAdjacentHTML('beforeend', '<li class="l17More"><b>+10</b>A fact memorized: right in three separate sessions</li><li class="l17More"><b>+50</b>First lesson ready; +100 for the first mock passed</li><li class="l17More"><b>+10 to +20</b>Game Center: a full shift, reporting in, missions</li>');
     const n = document.createElement('p'); n.className = 'xpNote l17More'; n.innerHTML = 'Points follow right answers, not time online. You can hide points and badges in Settings.'; ul.after(n);
   }
   function applyGame() { document.body.classList.toggle('l17NoGame', !!get('nogame', false)); }
@@ -46121,8 +46125,346 @@ html body .gkGhost.d26Ghost3d { will-change: transform; transition: box-shadow v
 
   window.HubD26 = { QO: QO, pass: pass, log: LOG, ask: ask, askPrompt: askPrompt, sample: sampleFn, checklist: checklist, picCards: picCards, picDeck: picDeck, dotJump: dotJump, segSync: segSync, plain: plain, routeTest: function (freqs) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; const a = new A(); freqs.forEach(function (f, i) { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f, a.currentTime + i * 0.08); o.connect(g); g.connect(a.destination); o.start(a.currentTime + i * 0.08); o.stop(a.currentTime + i * 0.08 + 0.1); }); return true; } };
 })();
-</script><style>/* design styles 27 */
-</style><script>// design module 27
+</script><style>/* design styles 27 (H5): balance pass and Patrol City links */
+body:not(#d27a):not(#d27b):not(#d27c) .d27Hide { display: none !important; }
+
+/* a demoted action: the secondary (outline) look, whatever the older rules painted */
+body:not(#d27a):not(#d27b):not(#d27c) button.d27Sec { background: transparent !important; color: var(--primary) !important; border: 1.5px solid var(--primary) !important; box-shadow: none !important; }
+body:not(#d27a):not(#d27b):not(#d27c) button.d27Sec * { color: inherit !important; }
+[data-theme=dark] body:not(#d27a):not(#d27b):not(#d27c) button.d27Sec, body[data-theme=dark]:not(#d27a):not(#d27b):not(#d27c) button.d27Sec { color: var(--ink) !important; border-color: var(--border) !important; }
+
+/* Home: the course card is the summary, Today's session is the action */
+body:not(#d27a):not(#d27b):not(#d27c) .l13Card.d27Merged [data-c=outline] { display: inline-flex !important; }
+.d27Note { margin: 6px 0 0; font-size: 14px; opacity: .85; }
+
+/* lesson page: the module's next step leads */
+body:not(#d27a):not(#d27b):not(#d27c) .lpActs > button.d27Go { order: -2 !important; background: var(--primary) !important; color: #fff !important; border: 0 !important; min-height: 48px; font-weight: 600; width: 100%; }
+[data-theme=dark] body:not(#d27a):not(#d27b):not(#d27c) .lpActs > button.d27Go { color: #0b1a14 !important; }
+
+/* "Not sure which to use?" stays one line of text with two links */
+body:not(#d27a):not(#d27b):not(#d27c) p.fhNotSure.d21Grp { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; column-gap: 10px !important; row-gap: 0 !important; }
+body:not(#d27a):not(#d27b):not(#d27c) p.fhNotSure.d21Grp > button { width: auto !important; order: 0 !important; }
+
+/* Patrol City */
+.d27Pc { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 16px 18px; margin: 14px 0; color: var(--ink); }
+.d27Pc h3 { margin: 0 0 6px; font-size: 17px; }
+.d27Pc p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; color: var(--soft); }
+.d27Pc p.d27PcLine, .d27Pc p.d27PcLine b { color: var(--ink); }
+.d27PcBtn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1.5px solid var(--primary); color: var(--primary); font-weight: 600; text-decoration: none; margin-top: 4px; max-width: 100%; text-align: center; }
+[data-theme=dark] .d27PcBtn { color: var(--ink); border-color: var(--border); }
+.d27PcBtn:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.d27PcRow { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; min-height: 56px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; margin-top: 8px; }
+.d27PcRow b { font-weight: 600; grid-column: 1; font-size: 15px; }
+.d27PcRow small { grid-column: 1; color: var(--soft); font-size: 13px; line-height: 1.35; }
+.d27PcRow i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-size: 22px; color: var(--soft); }
+.d27Alt { font-size: 15px; margin: 10px 0 0; color: var(--soft); line-height: 1.5; }
+.d27Alt a { color: var(--link, var(--primary)); font-weight: 600; text-underline-offset: 3px; display: inline-block; min-height: 24px; padding: 10px 0; margin: -10px 0; }
+[data-theme=dark] .d27Alt a { color: var(--link, #7fd6a2); }
+.d27CaseAlt { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid #e0b21a; background: var(--surface); border-radius: 8px; }
+.d27Done { margin: 12px 0; }
+.l9Clear .d27Next { background: none; border: 0; padding: 0 0; min-height: 44px; color: var(--link, var(--primary)); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; cursor: pointer; }
+[data-theme=dark] .l9Clear .d27Next { color: var(--link, #7fd6a2); }
+body:not(#d27a):not(#d27b):not(#d27c) .l13Card.d27Merged .l13Acts { margin-top: 0 !important; min-height: 0 !important; padding: 0 !important; }
+body:not(#d27a):not(#d27b):not(#d27c) .l13Card.d27Merged [data-c=outline] { margin: 0 !important; padding: 0 !important; min-height: 44px; }
+body:not(#d27a):not(#d27b):not(#d27c) .l13Card.d27Merged .d21ContName { display: none !important; }
+/* rows that carry their own chevron do not get a second one; long descriptions wrap */
+body:not(#d27a):not(#d27b):not(#d27c) :is(.qsLink, .olRow):has(> .olChev) > .d26Chev { display: none !important; }
+body:not(#d27a):not(#d27b):not(#d27c) :is(.qsLink, .olRow, .dsRow) > :is(b, em, small, span) { white-space: normal !important; min-width: 0; overflow-wrap: anywhere; text-overflow: clip !important; }
+/* Practice builder: its steps fit a phone screen */
+body:not(#d27a):not(#d27b):not(#d27c) #startScreen .pbBuild { grid-template-columns: minmax(0, 1fr) !important; }
+body:not(#d27a):not(#d27b):not(#d27c) #startScreen .pbStep { min-width: 0 !important; grid-template-columns: minmax(0, 1fr) !important; }
+body:not(#d27a):not(#d27b):not(#d27c) #startScreen .pbStep > * { min-width: 0 !important; }
+@media (max-width: 599.98px) {
+  body:not(#d27a):not(#d27b):not(#d27c) #startScreen .pbStep :is(.seg, .pbSeg, [role=radiogroup]) { flex-wrap: wrap !important; }
+  body:not(#d27a):not(#d27b):not(#d27c) #startScreen .pbStep :is(.seg, .pbSeg, [role=radiogroup]) > button { flex: 1 1 auto !important; min-width: 0 !important; }
+}
+body:not(#d27a):not(#d27b):not(#d27c) .dsRow:has(> svg.ico:not(.d26Chev)) > svg.d26Chev { display: none !important; }
+.l9Clear .d27Next { font-size: 15px; }
+.d27Done { text-align: left; }
+.d27Pc p.d27PcFor { margin: 6px 0 0; font-size: 13px; }
+body:not(#d27a):not(#d27b):not(#d27c) button.d22-btn.d27Sec { background: transparent !important; }
+</style><script>// =====================================================================
+// findhub27 (H5): balance pass and the hub side of the Patrol City link contract
+//   1. One clear next action per screen: Home's session, the course card and the memorize card stop competing;
+//      the course overview leads with Up next; lesson pages lead with the module's next step.
+//   2. Merged entry points (duplicate chips, pagers, empty states, tips), one name per thing, rows that an older
+//      heuristic turned into text links get their row look back.
+//   3. LINK_CONTRACT.md: famastery:pc:inbox feeds the review schedule and memorize records (once per question per
+//      day), famastery:pc:summary shows on Progress and in the course, #lesson=<li> and #review route on load,
+//      and "Practice it in Patrol City" links sit on the course's Apply it step, lesson pages and lesson-check results.
+// =====================================================================
+(function () {
+  'use strict';
+  const H = window.HubFind, D7 = window.HubD7; if (!H || !D7) return;
+  const $ = function (id) { return document.getElementById(id); };
+  const esc = H.esc, LNUM = H.LNUM;
+  const K = 'famastery:d27:';
+  const jget = function (k, d) { try { const v = localStorage.getItem(k); if (v == null) return d; const o = JSON.parse(v); return o == null ? d : o; } catch (e) { return d; } };
+  const jput = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const vis = function (el) { return !!(el && el.offsetParent); };
+  const scr = function () { const s = document.querySelector('.screen:not(.hidden)'); return s ? s.id : ''; };
+  const ON_PAGES = /(^|\.)github\.io$/.test(location.hostname);
+  const GAME_ABS = 'https://hcookiemonster316-cloud.github.io/live-drill/academy/';
+  const NLES = function () { return (window.HubUX && HubUX.lessons && HubUX.lessons.length) || 13; };
+  const okLi = function (li) { return typeof li === 'number' && li >= 0 && li < NLES() && Math.floor(li) === li; };
+  const STEPN = function (k) { try { return HubCourse.STEPS.find(function (s) { return s.k === k; }).t; } catch (e) { return k; } };
+
+  // ---------------------------------------------------------------- links to the game
+  function gameUrl(li) { const q = '?ch=fa' + (okLi(li) ? '&lesson=' + li : ''); return (ON_PAGES ? '../../academy/' : GAME_ABS) + q; }
+  function gameAttrs(li) { return 'href="' + esc(gameUrl(li)) + '"' + (ON_PAGES ? '' : ' target="_blank" rel="noopener"') + ' data-d27pc="' + (okLi(li) ? li : '') + '"'; }
+  function curLi() { try { const p = HubCourse.position(); if (p && p.type === 'step') return p.li; } catch (e) {} return -1; }
+
+  // ---------------------------------------------------------------- contract: inbox -> reviews and memorize
+  const dayKey = function (t) { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  let FACTLI = null;
+  function factLesson(fid) { if (!FACTLI) { FACTLI = {}; try { (window.__EXR.facts || []).forEach(function (f) { FACTLI[f[0]] = f[1]; }); } catch (e) {} } return FACTLI[fid]; }
+  function recordFact(fid, ok) {
+    // same rule as the memorize records (findhub12): three right answers in separate sessions; a miss starts again
+    const R = jget('famastery:l12:f', {}); if (typeof R !== 'object' || Array.isArray(R)) return;
+    const now = Date.now(), day = Math.floor(new Date(new Date().setHours(0, 0, 0, 0)).getTime() / 864e5);
+    const r = R[fid] && typeof R[fid] === 'object' ? R[fid] : { c: 0, t: 0, f: day, w: 0 };
+    if (ok) { if (r.c < 3 && now - (r.t || 0) >= 20 * 36e5) { r.c++; r.t = now; if (r.c >= 3) r.dd = day; } else if (!r.t) r.t = now; }
+    else { r.w = (r.w || 0) + 1; r.c = r.c < 3 ? 0 : 2; r.t = 0; delete r.dd; }
+    R[fid] = r; jput('famastery:l12:f', R);
+  }
+  function ingest() {
+    if (typeof ALLQ === 'undefined' || !window.HubFSRS) return -1;
+    const box = jget('famastery:pc:inbox', null); if (!box || typeof box !== 'object' || !Array.isArray(box.a)) return 0;
+    const seen = +jget('famastery:pc:seen', 0) || 0, N = ALLQ.length;
+    const ents = box.a.filter(function (e) { return e && typeof e === 'object' && typeof e.t === 'number' && isFinite(e.t) && e.t > seen; }).sort(function (a, b) { return a.t - b.t; });
+    if (!ents.length) return 0;
+    const log = jget(K + 'pcDay', {}); let n = 0, maxT = seen; const calls = {};
+    ents.forEach(function (e) {
+      maxT = Math.max(maxT, e.t);
+      const hi = typeof e.hi === 'number' && e.hi >= 0 && e.hi < N && Math.floor(e.hi) === e.hi ? e.hi : -1;
+      const fid = typeof e.fid === 'string' && factLesson(e.fid) != null ? e.fid : '';
+      const key = hi >= 0 ? 'q' + hi : fid ? 'f' + fid : ''; if (!key) return;
+      const d = dayKey(e.t); const L = log[d] = log[d] && typeof log[d] === 'object' ? log[d] : {}; if (L[key]) return; L[key] = 1;
+      const ok = e.ok === true; let li = -1;
+      if (hi >= 0) {
+        try { HubFSRS.mark(hi, ok ? 3 : 1); } catch (x) {}
+        try { if (window.HubL12) HubL12.record(hi, ok); } catch (x) {}
+        try { li = window.HubL11 ? HubL11.lessonOf(hi) : -1; } catch (x) {}
+      } else { recordFact(fid, ok); li = factLesson(fid); }
+      if (e.src === 'call' && okLi(li)) calls[li] = 1;
+      n++;
+    });
+    Object.keys(log).sort().slice(0, -3).forEach(function (d) { delete log[d]; });
+    jput(K + 'pcDay', log); jput('famastery:pc:seen', maxT);
+    // a city call on a lesson is the alternative to its case walkthrough (counts once findhub13 reads done[li].apply)
+    const lis = Object.keys(calls); if (lis.length) { const done = jget('famastery:l13:done', {}); lis.forEach(function (li) { const o = done[li] = done[li] && typeof done[li] === 'object' ? done[li] : {}; if (!o.apply) o.apply = Date.now(); }); jput('famastery:l13:done', done); }
+    if (n) { const last = jget(K + 'pcLast', {}); jput(K + 'pcLast', { n: n, at: Date.now(), tot: (+last.tot || 0) + n }); }
+    return n;
+  }
+
+  // ---------------------------------------------------------------- contract: summary
+  function summary() {
+    const s = jget('famastery:pc:summary', null); if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    const num = function (v) { v = +v; return isFinite(v) && v >= 0 ? Math.floor(v) : 0; };
+    const str = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+    return { calls: num(s.calls), facts: num(s.facts), rank: str(s.rank, 40), day: str(s.day, 10), lastCall: str(s.lastCall, 80) };
+  }
+  function summaryLine() {
+    const s = summary(); if (!s || !(s.calls || s.facts || s.rank)) return '';
+    return 'Patrol City: ' + s.calls + ' call' + (s.calls === 1 ? '' : 's') + (s.rank ? ', rank ' + s.rank : '') + (s.facts ? ' · ' + s.facts + ' fact' + (s.facts === 1 ? '' : 's') + ' practiced' : '');
+  }
+  function pcCard(kind) {
+    const li = curLi(), s = summary(), line = ON_PAGES ? summaryLine() : '', last = jget(K + 'pcLast', null);
+    let body;
+    if (!ON_PAGES) body = '<p>This copy of the hub cannot read your Patrol City progress: only the hub app on GitHub Pages shares it with the game. The city still drills this chapter’s facts.</p>';
+    else if (line) body = '<p class="d27PcLine"><b>' + esc(line.replace(/^Patrol City: /, '')) + '</b></p>' + (s.lastCall ? '<p>Last call: ' + esc(s.lastCall) + (s.day ? ' (' + esc(s.day) + ')' : '') + '</p>' : '') + (last && last.tot ? '<p>' + last.tot + ' answer' + (last.tot === 1 ? '' : 's') + ' from the city added to your reviews and memorize records.</p>' : '');
+    else body = '<p>Take calls on this chapter’s facts in the training city. Your answers there come back here as reviews.</p>';
+    return '<section class="d27Pc' + (kind === 'course' ? ' lmPanel' : '') + '" data-d27="pc"><h3>Patrol City</h3>' + body +
+      '<a class="d27PcBtn" ' + gameAttrs(li) + (okLi(li) ? ' aria-label="Practice it in Patrol City: Lesson ' + esc(LNUM(li)) + '"' : '') + '>' + (okLi(li) ? 'Practice it in Patrol City' : 'Open Patrol City') + '</a>' + (okLi(li) ? '<p class="d27PcFor">Calls on Lesson ' + esc(LNUM(li)) + ', where your course is now</p>' : '') + '</section>';
+  }
+  function pcRow(li, title, desc) {
+    return '<a class="d27PcRow" ' + gameAttrs(li) + '><b>' + esc(title) + '</b><small>' + esc(desc) + '</small><i aria-hidden="true">›</i></a>';
+  }
+
+  // ---------------------------------------------------------------- contract: #lesson=<li> and #review
+  function route() {
+    const h = location.hash || ''; const m = /^#lesson=(\d{1,2})$/.exec(h);
+    if (m) { const li = +m[1]; if (okLi(li) && window.HubUX) { HubUX.openLesson(li); clearHash(); return true; } }
+    if (h === '#review') { showScreen('reviewScreen'); clearHash(); setTimeout(function () { const r = document.querySelector('#reviewScreen .l9Rev'); if (r) r.scrollIntoView({ block: 'start' }); }, 300); return true; }
+    return false;
+  }
+  function clearHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  function bootRoute() {
+    let n = 0;
+    (function tryIt() {
+      const ready = window.HubUX && typeof window.showScreen === 'function' && scr() && !document.querySelector('.splash:not(.hidden), #splash:not(.hidden)');
+      if (ready) { route(); return; }
+      if (n++ < 30) setTimeout(tryIt, 300);
+    })();
+  }
+  window.addEventListener('hashchange', function () { if (/^#(lesson=\d|review$)/.test(location.hash)) route(); });
+
+  // ---------------------------------------------------------------- 1. Home: one action
+  function courseFirst() {
+    try {
+      const p = HubCourse.position(); if (!p || p.type !== 'step') return null;
+      const s = StudyCoach.now(); if (!s) return p;
+      if (s.k === 'pretest' || s.k === 'mixed' || (s.k === 'lesson' && /^Start /.test(s.t || ''))) return p;
+    } catch (e) {}
+    return null;
+  }
+  function courseLabel(p) { const st = HubCourse.STEPS[p.step] || HubCourse.STEPS[0]; return 'Lesson ' + LNUM(p.li) + ', step ' + (p.step + 1) + ' of ' + HubCourse.STEPS.length + ': ' + st.t + ' · ' + st.d; }
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest && e.target.closest('#coNowBtn'); if (!b) return;
+    const p = courseFirst(); if (!p) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    try { HubCourse.go(p.li, HubCourse.STEPS[p.step].k); } catch (x) { try { HubCourse.next(); } catch (y) {} }
+  }, true);
+  function homeFix() {
+    const btn = $('coNowBtn'), card = document.querySelector('#homeScreen .l13Card'), p = courseFirst();
+    if (btn) { const em = btn.querySelector('em'); if (p && em) { const want = courseLabel(p); if (em.textContent !== want) em.textContent = want; } }
+    if (card) {
+      const nb = card.querySelector('[data-c=next]'); const merged = !!(p && btn && vis(btn));
+      if (nb) { nb.classList.toggle('d27Hide', merged); nb.classList.toggle('d27Sec', !merged); }
+      card.classList.toggle('d27Merged', merged);
+      if (merged && !card.querySelector('.d27Note')) { const acts = (nb && nb.parentNode) || card; acts.insertAdjacentHTML('beforebegin', '<p class="d27Note">Today’s session below starts this step.</p>'); }
+      if (!merged) { const n = card.querySelector('.d27Note'); if (n) n.remove(); }
+    }
+    document.querySelectorAll('#homeScreen .l12Card [data-m=go]').forEach(function (b) { b.classList.add('d27Sec'); });
+  }
+
+  // ---------------------------------------------------------------- 2. Course overview
+  function courseFix() {
+    const main = $('lmMain'); if (!main) return;
+    const up = main.querySelector(':scope > .lmUp');
+    if (up && main.firstElementChild !== up && !main.querySelector(':scope > .d27Pc + .lmUp')) main.insertBefore(up, main.firstElementChild);
+    if (up) {
+      up.querySelectorAll('button').forEach(function (b) { [b].concat([...b.querySelectorAll('span')]).forEach(function (el) { el.childNodes.forEach(function (t) { if (t.nodeType !== 3) return; const m = /^(\s*)Open (.+)$/.exec(t.nodeValue); if (m) t.nodeValue = m[1] + 'Start: ' + m[2]; }); }); });
+      const p = (function () { try { return HubCourse.position(); } catch (e) { return null; } })();
+      const apply = p && p.type === 'step' && HubCourse.STEPS[p.step] && HubCourse.STEPS[p.step].k === 'apply';
+      let alt = up.querySelector('.d27Alt');
+      if (apply && !alt) up.insertAdjacentHTML('beforeend', '<p class="d27Alt">Or apply it in the city: <a ' + gameAttrs(p.li) + '>take a call on Lesson ' + esc(LNUM(p.li)) + ' in Patrol City</a></p>');
+      else if (!apply && alt) alt.remove();
+    }
+    // the header and the phone's bottom bar carry "Start: <step>"; Up next describes it with an outline twin
+    if (document.querySelector('.d24Thumb:not([hidden]), .lmHead [data-l=next], .lmHead button.d20Gold')) up && up.querySelectorAll('[data-l=next]').forEach(function (b) { b.classList.add('d27Sec'); });
+    main.querySelectorAll('[data-l19=class], [data-l17=plan]').forEach(function (b) { b.classList.add('d27Sec'); });
+    const ov = main.querySelector('.d21OvGrid, :scope'); if (main.querySelector('.lmUp') && !main.querySelector('.d27Pc')) { const anchor = main.querySelector(':scope > .lmUp'); anchor.insertAdjacentHTML('afterend', pcCard('course')); }
+    void ov;
+  }
+
+  // ---------------------------------------------------------------- 3. Lesson page
+  function lessonFix() {
+    const sc = $('lessonScreen'), sel = $('lpSel'); if (!sc || !sel) return; const li = +sel.value; if (!okLi(li)) return;
+    const acts = sc.querySelector('.lpActs');
+    let st = null; try { st = HubCourse.moduleState(li); } catch (e) {}
+    if (acts) {
+      let go = acts.querySelector('.d27Go');
+      if (st && !st.complete && st.next >= 0) {
+        const s = HubCourse.STEPS[st.next], label = (st.n ? 'Continue: ' : 'Start: ') + s.t;
+        if (!go) { acts.insertAdjacentHTML('afterbegin', '<button type="button" class="d27Go"></button>'); go = acts.querySelector('.d27Go'); go.addEventListener('click', function () { const m = HubCourse.moduleState(+$('lpSel').value); if (m.next >= 0) HubCourse.go(+$('lpSel').value, HubCourse.STEPS[m.next].k); }); }
+        const aria = 'Module ' + LNUM(li) + ', step ' + (st.next + 1) + ' of 7: ' + s.t;
+        if (go.textContent !== label) go.textContent = label; if (go.getAttribute('aria-label') !== aria) go.setAttribute('aria-label', aria);
+        [...acts.children].forEach(function (b) { if (b !== go && b.tagName === 'BUTTON' && !b.classList.contains('secondary') && !b.classList.contains('d21AsLink')) b.classList.add('d27Sec'); });
+      } else if (go) { go.remove(); acts.querySelectorAll('.d27Sec').forEach(function (b) { b.classList.remove('d27Sec'); }); }
+    }
+    // duplicates of the hero buttons and of the lesson footer
+    sc.querySelectorAll('.fhLesTools [data-fh-tool=practice], .fhLesTools [data-fh-tool=cards], .dsPager [data-ds-les]').forEach(function (b) { b.classList.add('d27Hide'); });
+    // Patrol City: beside Apply it, and in "This lesson"
+    const ap = [...sc.querySelectorAll('button[data-k=apply]')].find(vis); let alt = sc.querySelector('.d27StepAlt');
+    if (alt && !vis(alt)) { alt.remove(); alt = null; }
+    if (ap && !alt) { const box = ap.closest('ol, ul') || ap; box.insertAdjacentHTML('afterend', '<p class="d27Alt d27StepAlt">Apply it another way: <a ' + gameAttrs(li) + '>practice it in Patrol City</a></p>'); }
+    const qs = sc.querySelector('.qsLinks');
+    if (qs && !qs.querySelector('.d27PcRow')) qs.insertAdjacentHTML('beforeend', pcRow(li, 'Practice it in Patrol City', 'Take calls in the training city on this lesson’s facts'));
+    sc.querySelectorAll('.d27StepAlt a, .d27PcRow').forEach(function (a) { const u = gameUrl(li); if (a.getAttribute('href') !== u) { a.setAttribute('href', u); a.dataset.d27pc = li; } });
+  }
+
+  // ---------------------------------------------------------------- 4. Cases during the Apply it step, results after a lesson check
+  function caseFix() {
+    const sc = $('scnScreen'); if (!sc) return; const a = jget('famastery:l13:active', null);
+    const on = a && a.k === 'apply' && okLi(a.li) && Date.now() - (+a.at || 0) < 6 * 36e5;
+    let el = sc.querySelector('.d27CaseAlt');
+    if (on && !el) { const host = sc.querySelector('.card') || sc; host.insertAdjacentHTML('afterbegin', '<p class="d27Alt d27CaseAlt">Course step 4, Apply it. Work this case, or <a ' + gameAttrs(a.li) + '>take a call on Lesson ' + esc(LNUM(a.li)) + ' in Patrol City</a>.</p>'); }
+    else if (!on && el) el.remove();
+  }
+  function doneFix() {
+    const sc = $('doneScreen'); if (!sc) return; const li = lastCheck; const on = okLi(li);
+    let el = sc.querySelector('.d27Done');
+    if (on && (!el || el.dataset.li !== String(li))) { if (el) el.remove(); const host = sc.querySelector('.doneActions') || sc.querySelector('.card') || sc; host.insertAdjacentHTML(host.classList.contains('doneActions') ? 'afterend' : 'beforeend', '<div class="d27Done" data-li="' + li + '">' + pcRow(li, 'Practice it in Patrol City', 'Use Lesson ' + LNUM(li) + ' on calls in the training city') + '</div>'); }
+    else if (!on && el) el.remove();
+    // one primary on results: the recommended next step; the back and new-test buttons step down
+    // one primary on results. A lesson check: passed -> "Next: Module"; not yet -> the gate's Retake. Any other test:
+    // the coach's "Study next task". Every other filled button on the screen steps down to the outline look.
+    const GROUPS = '.nsBtns, .dsNextBtns, .doneActions, .d22GateBtns, .l13Acts';
+    let keep = null;
+    if (on) {
+      const passed = !!((jget('famastery:l13:check', {}) || {})[li] || {}).pass;
+      sc.querySelectorAll('.d21NextItem').forEach(function (b) { b.classList.toggle('d27Hide', !passed); });
+      if (!passed && sc.querySelector('.d22GateBtns')) sc.querySelectorAll('.l13Acts > button').forEach(function (b) { if (/^Retake/.test(b.textContent.trim())) b.classList.add('d27Hide'); });
+      keep = passed ? sc.querySelector('.d21NextItem') : sc.querySelector('.d22GateBtns .d22-btn--primary') || sc.querySelector('.d22GateBtns button:not(.secondary)');
+    } else keep = sc.querySelector('.dsNextBtns > button:not(.secondary):not(.d21AsLink)');
+    if (keep && vis(keep)) sc.querySelectorAll(GROUPS).forEach(function (g) { g.querySelectorAll(':scope > button').forEach(function (b) { if (b === keep || b.classList.contains('secondary') || b.classList.contains('d21AsLink')) return; if (!b.classList.contains('d27Sec')) b.classList.add('d27Sec'); }); });
+  }
+
+  // ---------------------------------------------------------------- 5. Review, Practice, Progress
+  function reviewFix() {
+    const sc = $('reviewScreen'); if (!sc) return;
+    const rev = sc.querySelector('.l9Rev'), empty = sc.querySelector('.dsEmpty');
+    if (rev && empty) empty.classList.add('d27Hide');      // one empty state: "All caught up" in Today's reviews
+    const clr = rev && rev.querySelector('.l9Clear');
+    if (clr && vis(clr) && !clr.querySelector('.d27Next')) {
+      clr.insertAdjacentHTML('beforeend', ' <button type="button" class="d27Next">Continue the course</button>');
+      clr.querySelector('.d27Next').addEventListener('click', function () { try { HubCourse.next(); } catch (e) {} });
+    }
+  }
+  function practiceFix() {
+    const sc = $('startScreen'); if (!sc) return;
+    sc.querySelectorAll(':scope > .dsTip').forEach(function (t) { if (/Quick start/.test(t.textContent)) t.classList.add('d27Hide'); });
+    const ml = sc.querySelector('.qsLink[data-ml-row]'); if (ml) ml.classList.add('d27Hide');   // Memory Lab lives in Learn and Review
+    const f = sc.querySelector('[data-er-row=facts] .fhBest'); if (f && /\b\d+ facts\b/.test(f.textContent)) { let n = 317; try { n = window.__EXR.facts.length; } catch (e) {} const t = f.textContent.replace(/\b\d+ facts\b/, n + ' facts'); if (t !== f.textContent) f.textContent = t; }
+  }
+  function progFix() {
+    const sc = $('progScreen'); if (!sc || sc.querySelector('.d27Pc')) return;
+    const card = sc.querySelector('.pgCard') || sc.querySelector('.card') || sc; const anchor = card.querySelector('.l31Chapter');
+    if (anchor) anchor.insertAdjacentHTML('beforebegin', pcCard('prog')); else card.insertAdjacentHTML('beforeend', pcCard('prog'));
+  }
+
+  // ---------------------------------------------------------------- 6. rows the "third button is a link" rule hit by mistake
+  const ROWLIKE = '.d26Row, .d26Tile, .lnTile, .lsChip, .dsRow, .qsLink, .olRow, .lpCase, .lpFootBtn, .l30Tool, .coTodayRow';
+  function rowsFix() { document.querySelectorAll('button.d21AsLink').forEach(function (b) { if (b.matches(ROWLIKE)) b.classList.remove('d21AsLink'); }); }
+
+  // ---------------------------------------------------------------- pass
+  let busy = false, tmr = 0, lastCheck = -1;   // the lesson whose check is (or was last) on the quiz screen
+  function pass() {
+    if (busy) return; busy = true;
+    try {
+      rowsFix();
+      const id = scr();
+      if (id === 'homeScreen') homeFix();
+      else if (id === 'courseScreen') courseFix();
+      else if (id === 'lessonScreen') lessonFix();
+      else if (id === 'scnScreen') caseFix();
+      else if (id === 'doneScreen') doneFix();
+      else if (id === 'quizScreen') { const q = jget('famastery:l13:quiz', null); lastCheck = q && q.kind === 'check' ? +q.key : -1; }
+      else if (id === 'reviewScreen') reviewFix();
+      else if (id === 'startScreen') practiceFix();
+      else if (id === 'progScreen') progFix();
+    } catch (e) { try { console.warn('d27', e); } catch (x) {} }
+    busy = false;
+  }
+  function later() { if (tmr) return; tmr = setTimeout(function () { tmr = 0; pass(); }, 160); }
+  const mo = new MutationObserver(function (ms) {
+    for (const m of ms) {
+      if (m.type === 'attributes') { if (m.target.classList && (m.target.classList.contains('screen') || m.target.classList.contains('d21AsLink'))) { later(); return; } continue; }
+      const t = m.target; if (t.closest && t.closest('.d27Pc, .d27Done, .d27Alt, #d26Thumb')) continue; later(); return;
+    }
+  });
+  function start() {
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    let n = 0; (function waitIngest() { const r = ingest(); if (r < 0 && n++ < 30) setTimeout(waitIngest, 500); })();
+    bootRoute(); pass();
+  }
+  window.addEventListener('storage', function (e) { if (e.key === 'famastery:pc:inbox') { ingest(); later(); } if (e.key === 'famastery:pc:summary') { document.querySelectorAll('.d27Pc').forEach(function (x) { x.remove(); }); later(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (ingest() > 0) later(); } });
+  if (document.readyState === 'complete') setTimeout(start, 900); else window.addEventListener('load', function () { setTimeout(start, 900); });
+
+  window.HubD27 = { ingest: ingest, summary: summary, summaryLine: summaryLine, gameUrl: gameUrl, route: route, courseFirst: courseFirst, pass: pass, onPages: function () { return ON_PAGES; } };
+})();
 </script><style>/* design styles 28 */
 </style><script>// design module 28
 </script><style>/* design styles 29: final merge fixes */
