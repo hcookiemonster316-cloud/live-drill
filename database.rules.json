@@ -1127,6 +1127,96 @@
               ".validate": false
             }
           }
+        },
+        "use": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            "$d": {
+              ".validate": "$d.matches(/^20[0-9]{6}$/) && newData.hasChildren(['t', 'dev'])",
+              "t": {
+                ".validate": "newData.val() === now"
+              },
+              "dev": {
+                ".validate": "newData.isString() && newData.val().matches(/^[ptd]$/)"
+              },
+              "sa": {
+                ".validate": "newData.isBoolean()"
+              },
+              "ld": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 600000"
+              },
+              "qa": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "qr": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "err": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "ses": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+              },
+              "min": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1440"
+              },
+              "tl": {
+                "$k": {
+                  ".validate": "$k.matches(/^[A-Za-z0-9]{1,24}$/) && newData.hasChildren(['n', 's'])",
+                  "n": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+                  },
+                  "s": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "dead": {
+                "$k": {
+                  ".validate": "$k.matches(/^[A-Za-z0-9]{1,24}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+                }
+              },
+              "ls": {
+                "$k": {
+                  ".validate": "$k.matches(/^u[0-9]l[0-9]{1,2}$/) && newData.hasChildren(['a', 'r'])",
+                  "a": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+                  },
+                  "r": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "fmt": {
+                "$k": {
+                  ".validate": "$k.matches(/^[a-z]{1,12}$/) && newData.hasChildren(['a', 'r'])",
+                  "a": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+                  },
+                  "r": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "em": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-2]$/) && newData.isString() && newData.val().length <= 120"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
         }
       }
     }

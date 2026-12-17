@@ -1,0 +1,61 @@
+# Daily summary of the Firearms hub app's anonymous usage records (from people who turned on sharing).
+# Reads /hub/fa/use and /hub/fa/pick with the FIREBASE_SERVICE_ACCOUNT secret, totals them with tools/hub-usage.js
+# (no account ids; groups under 5 people dropped) and commits data/hub-firearms.json to the hub-data branch.
+# Nothing here deploys the site. Run it by hand from the Actions tab any time.
+name: Hub usage summary
+
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hub-data
+  cancel-in-progress: false
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Write the Firebase key
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::error::Add the FIREBASE_SERVICE_ACCOUNT secret in Settings > Secrets and variables > Actions"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Read the usage records and class picks
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          npx --yes firebase-tools@13 database:get /hub/fa/use --project live-drill > "$RUNNER_TEMP/use.json"
+          npx --yes firebase-tools@13 database:get /hub/fa/pick --project live-drill > "$RUNNER_TEMP/pick.json"
+          node -e "const fs=require('fs');const r=(f)=>{try{return JSON.parse(fs.readFileSync(f,'utf8')||'null')}catch(e){return null}};fs.writeFileSync(process.argv[1],JSON.stringify({use:r(process.argv[2]),pick:r(process.argv[3])}))" "$RUNNER_TEMP/fa.json" "$RUNNER_TEMP/use.json" "$RUNNER_TEMP/pick.json"
+          rm -f "$RUNNER_TEMP/use.json" "$RUNNER_TEMP/pick.json"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
+      - name: Total them
+        run: node tools/hub-usage.js "$RUNNER_TEMP/fa.json" "$RUNNER_TEMP/out/hub-firearms.json" && rm -f "$RUNNER_TEMP/fa.json"
+      - name: Commit to the hub-data branch
+        run: |
+          git config user.name "hub-data bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin hub-data >/dev/null; then
+            git fetch --depth 1 origin hub-data && git checkout -B hub-data FETCH_HEAD
+          else
+            git checkout --orphan hub-data && git rm -rq --cached . && git clean -fdq -e tools
+          fi
+          mkdir -p data && cp "$RUNNER_TEMP/out/hub-firearms.json" data/hub-firearms.json
+          printf '%s\n' "# Hub usage data" "" "Written daily by .github/workflows/hub-data.yml on main. See the about field in each file." > README.md
+          git add data/hub-firearms.json README.md
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -qm "Hub usage summary $(date -u +%F)" && git push -q origin hub-data

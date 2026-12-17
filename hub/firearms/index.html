@@ -36680,7 +36680,7 @@ body.inFC #fcScreen .fcBack .l32Ex { font-size: .98rem !important; }
   }
   function drawClass(box) {
     const on = optIn();
-    let h = '<label class="l33Sw"><input type="checkbox" data-c="share"' + (on ? ' checked' : '') + '><span><b>Share with the class</b><em>Off by default. Counts only, never your name.</em></span></label><details class="l33What"><summary>What is sent</summary><p class="l33Meta">Your first answer choice on each question and case decision (no name), today’s daily score with a nickname when you post it, your streak number to your study buddy, and this week’s misses per objective to your class code. Never sent: your name, email, notes, or anything you type, except a report you choose to send.</p></details>';
+    let h = '<label class="l33Sw"><input type="checkbox" data-c="share"' + (on ? ' checked' : '') + '><span><b>Share with the class</b><em>Off by default. Counts only, never your name.</em></span></label><details class="l33What"><summary>What is sent</summary><p class="l33Meta">Your first answer choice on each question and case decision (no name), today’s daily score with a nickname when you post it, your streak number to your study buddy, this week’s misses per objective to your class code, and now and then an anonymous usage record (tools opened and for how long, first-try results by lesson, load time, device type, error counts) used to improve the hub. Turning sharing off deletes those records. Never sent: your name, email, notes, or anything you type, except a report you choose to send.</p></details>';
     if (on) {
       h += '<section><h4>Study buddy</h4><p class="l33Meta">Two cadets, one code. You see each other’s streak and nothing else.</p>';
       const pc = get('pair', '');
@@ -36877,11 +36877,13 @@ html body .fh7Sheet.l34Sheet .acts { position: static; flex: none; margin-top: 4
           '<li>After you answer, see how the class answered and which wrong choice trips people up most.</li>' +
           '<li>See how the class handled each case decision.</li>' +
           '<li>Unlocks the daily board, a study buddy and a class code, so your instructor can see what the class misses most this week.</li>' +
+          '<li>Improves the hub: which tools get used, where people get stuck, which lessons and question types are hardest, and what loads slowly or breaks.</li>' +
         '</ul></section>' +
         '<section><h4>What is sent</h4><ul>' +
           '<li>Your first answer choice on each question and case decision, with no name.</li>' +
+          '<li>Now and then, in the background: which tools you open and for how long, first-try results by lesson, load time, device type and error counts, under a random id.</li>' +
           '<li>Only if you use them: your daily score with a nickname, your streak to your study buddy, and this week’s misses per objective to your class code.</li>' +
-        '</ul><p class="l34Never"><b>Never sent:</b> your name, email, notes, or anything you type, except a question report you choose to send.</p></section>' +
+        '</ul><p class="l34Never"><b>Never sent:</b> your name, email, notes, or anything you type, except a question report you choose to send. Turning sharing off deletes the usage records this device sent.</p></section>' +
       '</div>' +
       '</div>' +
       '<div class="acts"><button type="button" data-a="ok">Continue</button></div>' +
@@ -36909,7 +36911,93 @@ html body .fh7Sheet.l34Sheet .acts { position: static; flex: none; margin-top: 4
   const late = new MutationObserver(function () { if (get(ASKED, 0)) { late.disconnect(); return; } if (tm || open) return; tm = setTimeout(function () { tm = 0; popup(); }, 600); });
   late.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
-  window.HubL34 = { popup: popup, asked: function () { return !!get(ASKED, 0); }, isOpen: function () { return open; } };
+
+  // =====================================================================
+  // Usage records: while sharing is on, a small anonymous daily record is sent now and then, with no tap needed.
+  // hub/fa/use/<anonymous id>/<yyyymmdd>: device type, load time, tools opened and minutes in each, quick back-outs,
+  // first-try answers by lesson and question type, error counts. No names, nothing typed. A daily GitHub job totals them
+  // (no ids, groups under 5 dropped) into data/hub-firearms.json on the hub-data branch for later improvements.
+  // Turning sharing off deletes everything this device sent.
+  // =====================================================================
+  const share = function () { return !!get(SHARE, false); };
+  const pad = function (n) { return String(n).padStart(2, '0'); };
+  const dayKey = function () { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
+  const KEYOK = /^[A-Za-z0-9]{1,24}$/;
+  function rec() {
+    let u = get('l34:use', null);
+    if (!u || u.d !== dayKey()) { if (u && u.dirty) sendRec(u); u = { d: dayKey(), tl: {}, dead: {}, ls: {}, fmt: {}, qa: 0, qr: 0, err: 0, em: [], ses: 0, sec: 0, dirty: false }; }
+    return u;
+  }
+  let U = rec();
+  const save = function () { U.dirty = true; put('l34:use', U); };
+  const dev = function () { const w = Math.min(innerWidth, screen.width || innerWidth); return w < 600 ? 'p' : w < 1024 ? 't' : 'd'; };
+  function loadMs() { try { const n = performance.getEntriesByType('navigation')[0]; if (n && n.loadEventEnd > 0) return Math.round(n.loadEventEnd); } catch (e) {} return null; }
+  function doc(u) {
+    const o = { t: { '.sv': 'timestamp' }, dev: dev(), sa: !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone), qa: u.qa, qr: u.qr, err: u.err, ses: u.ses, min: Math.min(1440, Math.round(u.sec / 60)) };
+    const ld = get('l34:ld', null); if (ld != null) o.ld = Math.min(600000, ld);
+    const tl = {}; Object.keys(u.tl).forEach(function (k) { if (KEYOK.test(k)) tl[k] = { n: Math.min(10000, u.tl[k][0]), s: Math.min(86400, Math.round(u.tl[k][1])) }; }); if (Object.keys(tl).length) o.tl = tl;
+    if (Object.keys(u.dead).length) o.dead = u.dead;
+    const ar = function (m) { const r = {}; Object.keys(m).forEach(function (k) { r[k] = { a: m[k][0], r: m[k][1] }; }); return r; };
+    if (Object.keys(u.ls).length) o.ls = ar(u.ls); if (Object.keys(u.fmt).length) o.fmt = ar(u.fmt);
+    if (u.em.length) { o.em = {}; u.em.forEach(function (m, i) { o.em[i] = m; }); }
+    return o;
+  }
+  function sendRec(u) {
+    if (!share()) return Promise.resolve();
+    return L33.db().then(function (d) { if (!d) return; const o = {}; o['hub/fa/use/' + d.uid + '/' + u.d] = doc(u); return d.update(o).then(function () { if (u === U) { U.dirty = false; put('l34:use', U); } }); }).catch(function () {});
+  }
+  // withdrawn: delete what this device sent
+  function withdrawn() {
+    if (share() || !get('l34:sent', false)) return;
+    put('l34:sent', false);
+    L33.db().then(function (d) { if (!d) return; const o = {}; o['hub/fa/use/' + d.uid] = null; return d.update(o); }).catch(function () { put('l34:sent', true); });
+  }
+  let lastSend = 0;
+  function tick(force) {
+    U = U.d === dayKey() ? U : rec();
+    withdrawn();
+    if (!share() || !U.dirty) return;
+    if (!force && Date.now() - lastSend < 3 * 6e4) return;
+    lastSend = Date.now(); put('l34:sent', true); sendRec(U);
+  }
+  // a session, and the load time once per day
+  U.ses++; save();
+  addEventListener('load', function () { setTimeout(function () { const ms = loadMs(); if (ms != null) put('l34:ld', ms); }, 0); });
+  // tools: time on each screen while the page is visible, and quick back-outs (left within 4 seconds for the screen before)
+  let cur = null, since = Date.now(), prev = null;
+  const visNow = function () { return (document.querySelector('.screen:not(.hidden)') || {}).id || null; };
+  function flush() { if (!cur || document.hidden) { since = Date.now(); return; } const k = cur.replace(/Screen$/, ''); const sec = Math.min(1800, (Date.now() - since) / 1000); if (KEYOK.test(k) && sec > 0) { const t = U.tl[k] || [0, 0]; t[1] += sec; U.tl[k] = t; U.sec += sec; save(); } since = Date.now(); }
+  function screenCheck() {
+    const id = visNow(); if (!id || id === cur) return;
+    const quick = cur && Date.now() - since < 4000 && id === prev && cur !== 'homeScreen';
+    flush();
+    if (quick) { const k = cur.replace(/Screen$/, ''); if (KEYOK.test(k)) { U.dead[k] = (U.dead[k] || 0) + 1; } }
+    prev = cur; cur = id; const k2 = id.replace(/Screen$/, ''); if (KEYOK.test(k2)) { const t = U.tl[k2] || [0, 0]; t[0]++; U.tl[k2] = t; } save();
+  }
+  let st = 0; new MutationObserver(function () { if (st) return; st = setTimeout(function () { st = 0; screenCheck(); }, 120); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  setTimeout(screenCheck, 1500);
+  // first tries by lesson and by question type
+  const seenQ = {};
+  document.addEventListener('hub:answer', function (e) {
+    const d = e.detail || {}; if (typeof d.i !== 'number' || seenQ[d.i]) return; seenQ[d.i] = 1;
+    const r = (typeof ALLQ !== 'undefined' ? ALLQ : [])[d.i]; if (!r) return;
+    const un = (String(r[3]).match(/Unit (\d)/) || [])[1], ln = (String(r[4]).match(/Lesson (\d{1,2})/) || [])[1];
+    const add = function (m, k) { const x = m[k] || [0, 0]; x[0]++; if (d.ok) x[1]++; m[k] = x; };
+    if (un && ln) add(U.ls, 'u' + un + 'l' + ln);
+    const f = String(r[16] || (Array.isArray(r[9]) ? 'sata' : r[12]) || 'mc').toLowerCase().replace(/[^a-z]/g, '').slice(0, 12) || 'mc'; add(U.fmt, f);
+    U.qa++; if (d.ok) U.qr++; save();
+  });
+  // errors: a count, plus up to three short messages a day (no addresses)
+  addEventListener('error', function (e) {
+    U.err++; const m = String((e && e.message) || 'error').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (U.em.length < 3 && U.em.indexOf(m) < 0) U.em.push(m); save();
+  });
+  // now and then, with no tap needed; and when the page is put away
+  setInterval(function () { flush(); tick(false); }, 6e4);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { flush(); tick(true); } else since = Date.now(); });
+  setTimeout(function () { tick(true); }, 8000);
+
+  window.HubL34 = { tick: tick, rec: function () { return U; }, doc: function () { return doc(U); }, popup: popup, asked: function () { return !!get(ASKED, 0); }, isOpen: function () { return open; } };
 })();
 </script><style>/* design styles 20 — foundation: tokens, retheme, typography, identity (G1, items 1-150)
    Design system version 2.0.0 (spruce green and gold). Every later design file uses these tokens.
