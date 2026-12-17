@@ -246,7 +246,7 @@ export const ENDS_KIND = [
   [/suspicious|prowler|loiter|hands in|panhandl|trespass|following|followed/i, ["You keep your distance until you know what you're looking at. It turns out to be a person who needed help, not handcuffs.", "From cover, you sort out what's real. Nobody gets hurt, and the caller's question gets answered."], "You walk right up before you know what you're dealing with. It was nothing, but you didn't know that."],
   [/welfare|well-being|heat|elderly|lost|missing|assist|smoky|won't leave/i, ["You stay until they're safe and someone is with them.", "You get them the help they needed, and you're there when it arrives."], "You leave before you're sure. Someone has to come back later."],
   [/dog|alligator|gator|raccoon|snake|animal|deer/i, ["Everyone stays back, animal control does its job, and nobody gets bitten.", "You keep people clear and the animal calm until the trapper gets there."], "You try to handle the animal yourself. It goes about as well as you'd expect."],
-  [/fire|smoke|smoking/i, ["You stay upwind, push everyone back, and let fire do its job.", "Traffic held, people clear, rescue waved straight in. Nobody breathes the smoke."], "You get too close before fire arrives. Your eyes water for an hour."],
+  [/\b(fire|smoke|smoking)\b(?!arm)/i, ["You stay upwind, push everyone back, and let fire do its job.", "Traffic held, people clear, rescue waved straight in. Nobody breathes the smoke."], "You get too close before fire arrives. Your eyes water for an hour."],
   [/crowd|party|game|parade|festival|market/i, ["You stay visible and calm, and you give people a way out. The crowd thins on its own.", "A few words, a lot of patience. Everyone goes home."], "You push into the middle of it. It takes three units to get you back out."],
   [/tip|flags you down|meeting|talk|neighbor/i, ["You listen to all of it. Two of the details turn out to matter later.", "You write it down, thank them, and mean it. They'll call you again."], "You half-listen. Later you realize what they were trying to tell you."],
   [/warrant|arrest|transport|booking|custody/i, ["Confirmed, cuffed, searched and belted. It goes by the book, and nobody gets hurt.", "He goes quietly. You search him again before he gets out at the jail."], "You skip a step on the search. It comes back to you before end of shift."],
@@ -304,9 +304,12 @@ export function installCallVoice(H) {
     const n = res.n || 0, ratio = n ? res.right / n : 1, good = ratio >= .6 && c.readRight !== false || ratio === 1;
     const E = ENDS[c.title] || ENDS[ENDS_KEYS.find((k) => String(c.title).indexOf(k) === 0)]; let line; // a seasonal "Car idling on dry grass at the park" ends like the everyday one
     const K = E ? null : ENDS_KIND.find((x) => x[0].test(c.title)) || ENDS_KIND.find((x) => x[0].test(c.text || '')); /* the title decides first: a traffic call at a warehouse yard isn't a building search (audit pass 3) */
-    if (E) line = good ? pick('end_' + c.title, E.slice(0, 2)) : E[2]; else if (K) line = good ? pick('endk_' + ENDS_KIND.indexOf(K), K[1]) : K[2]; else line = good ? pick('endg', ENDS_ANY[0]) : pick('endr', ENDS_ANY[1]);
+    // the ending follows the choice just made, not only the score: a terminated pursuit never ends on a chase, an honest
+    // choice never ends on the shortcut it refused (item 11, 2026-12-17)
+    const aft = c.after ? String(c.after).split(':')[0] : null, lg = aft === 'right' ? true : aft === 'wrong' ? false : good;
+    if (E) line = lg ? pick('end_' + c.title, E.slice(0, 2)) : E[2]; else if (K) line = lg ? pick('endk_' + ENDS_KIND.indexOf(K), K[1]) : K[2]; else line = lg ? pick('endg', ENDS_ANY[0]) : pick('endr', ENDS_ANY[1]);
     const read = c.readRight == null ? good : c.readRight && good;
-    c.ended = { good, line, read }; // the address remembers how it ended (variety.js afterScene)
+    c.ended = { good, line, read, after: aft }; // the address remembers how it ended (variety.js afterScene)
     return [['narr', line]];
   }
   // after you wrap up: their last word, which depends on whether you read them right

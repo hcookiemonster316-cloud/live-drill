@@ -32,6 +32,13 @@ const BRIEF = { // per lesson: [where, staging], with Instructor Batista or Sgt.
   11: ['Roll call', [['narr', 'Castillo tucks her right hand into her belt and draws a training pistol with her left. Slowly. Without a word.']]],
   12: ['Roll call', [['narr', 'Castillo puts a floor plan of the courthouse on the screen and circles every door. Then she circles them again.']]]
 };
+// the first car talk (item 9): what the person riding with you wants from you, said before they ask anything
+const FIRST_WANT = {
+  castillo: ['I\'m going to tell you something about the range, and then I\'m going to watch you on it.', 'Not the test. You. What your hands do when nobody\'s grading.'],
+  walsh: ['Twenty-four years, and the thing I still check first is the new guy\'s hands.', 'So humor me. I\'m going to ask you one thing, and I want the real answer.'],
+  park: ['Okay, I\'m supposed to quiz you. I hate quizzing people.', 'So it\'s not a quiz. It\'s a what-would-you-do. That\'s different. I think.'] };
+const FIRST_ASK = { castillo: 'Say it like you\'d do it. Not like you\'d write it.', walsh: 'Go on. What do you do?', park: 'So. What do you do?' };
+const FIRST_END = { castillo: 'Okay. Now I know one thing about you.', walsh: 'Mm. We\'ll see if it holds up on a call.', park: 'Okay. Cool. I\'m writing that down. Is that weird?' };
 const STORY = [ // a partner's war story opener, by speaker
   ['walsh', 'You want to know something about this job nobody puts on the poster?'], ['walsh', '(at a red light, not looking at you) Let me tell you about a night in \'09.'],
   ['park', 'Okay, this is going to sound like a lecture, but it isn\'t. It happened to my training officer.'], ['castillo', 'I\'m going to tell you something I learned the hard way. Listen to the whole thing.']
@@ -62,7 +69,13 @@ export function installStage(H) {
   }
   // every few seconds on the street: a staged scene now and then, never in the middle of anything
   function tick(force) { const st = ST(); if (!H.free() || (!force && (H.onStreetFor() < 45000 || Date.now() - (st.last || 0) < 5 * 60000 || (L.quizRest && L.quizRest())))) return false; /* never right after a quiz */
-    const f = next(); if (!f) return false; const sc = lines(f); st.last = Date.now(); st.n++; [f].forEach((x) => { st.seen[x.id] = Date.now(); }); H.saveS();
+    const f = next(); if (!f) return false; const first = !st.n && !st.firstCar; const sc = lines(f); st.last = Date.now(); st.n++; [f].forEach((x) => { st.seen[x.id] = Date.now(); }); H.saveS();
+    // the first scene after the opening is a story, not a test (item 9, 2026-12-17): the painted cruiser interior first,
+    // the partner (or Castillo) setting up what they want from you, then one decision framed as what you'd do, with no
+    // lesson code and no hint ladder on it
+    if (first && sc.kind === 'story' && H.ride) { st.firstCar = 1; H.saveS(); const q = L.factQ(f.id); if (q) { const pt = H.partner(), sp = pt ? pt.id : 'castillo', k = pt ? pt.k : 'castillo';
+      const want = FIRST_WANT[k] || FIRST_WANT.castillo; const dq = Object.assign({}, q, { first: 1, stem: q.stem });
+      H.ride({ key: 'firstcar', who: sp, lines: want.map((t) => [sp, t]) }, () => H.dialogue([[sp, FIRST_ASK[k] || FIRST_ASK.castillo], ['q', dq, sp], [sp, FIRST_END[k] || FIRST_END.castillo]], () => H.stat('staged'), { kicker: 'IN THE CAR' })); return sc.kind; } }
     H.dialogue(sc.lines, () => H.stat('staged'), { kicker: sc.kicker }); return sc.kind; }
   return { tick, next, kindOf, lines, set };
 }

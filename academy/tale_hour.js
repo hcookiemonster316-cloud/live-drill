@@ -28,7 +28,7 @@ export const LORE = [
 ];
 
 export const CHAPTERS = [
-  { d: 0, title: 'Dismissed', sub: 'Central District · Unit 1–2 · Inspection and Observation', steps: [
+  { d: 0, title: 'Dismissed', sub: 'Central District · 0600 hrs', steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [
       ['castillo', 'Castillo. You\'re with me this term.'],
       ['narr', 'There\'s a case folder on her desk with DISMISSED stamped across it in red. She hasn\'t put it away. She looks like she won\'t.'],
@@ -62,7 +62,7 @@ export const CHAPTERS = [
       ['castillo', 'Kevin looked without a request. We know a name now, and we can\'t use how we learned it.', { if: 'kevinPeek' }],
       ['castillo', 'Finish your district final. Then Eastside. The SUV was fixed somewhere.']], reward: { rp: 150, loot: 'u' } }
   ] },
-  { d: 1, title: 'Graphite', sub: 'Eastside · Unit 2 · Roads, Weather and Crash Avoidance', steps: [
+  { d: 1, title: 'Graphite', sub: 'Eastside · 1400 hrs', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
       ['castillo', 'The SUV belongs to Preston Lyle. His father owns half the Riverwalk. Somebody fixed that front bumper fast.'],
       ['castillo', 'Every body shop on this side of town knows Earl. Start there.']] },
@@ -87,7 +87,7 @@ export const CHAPTERS = [
       ['castillo', 'You opened the SUV. Kade\'s card is now something we can\'t mention. He\'ll know we can\'t.', { if: 'suvOpen' }],
       ['castillo', 'Your final here first. Then Riverside. Jojo is in rehab there. Go see him.']], reward: { rp: 200, loot: 'u' } }
   ] },
-  { d: 2, title: 'Parallel Bars', sub: 'Riverside · Unit 3 · Handling and Steering', steps: [
+  { d: 2, title: 'Parallel Bars', sub: 'Riverside · 1800 hrs', steps: [
     { at: 'Riverside Park', goal: 'Visit Jojo at Riverside Park', who: 'jojo', say: [
       ['narr', 'Jojo is walking the path with a cane and a physical therapist. Eleven steps, then he rests. He doesn\'t like you watching him rest.'],
       ['jojo', 'Marcus says there\'s a new cop on my case. Is it open again? Just tell me if it\'s open.'],
@@ -108,7 +108,7 @@ export const CHAPTERS = [
       ['castillo', 'You told Jojo it\'s reopened. It isn\'t. When he finds out, he\'ll find out from someone else.', { if: 'jojoLie' }],
       ['castillo', 'Get through this district\'s final. Industrial Park is where the bag lives.']], reward: { rp: 250, loot: 'r' } }
   ] },
-  { d: 3, title: 'The Missing Hour', sub: 'Industrial Park · Unit 3 · Braking, Cornering and Backing', steps: [
+  { d: 3, title: 'The Missing Hour', sub: 'Industrial Park · 2200 hrs', steps: [
     { at: 'County Evidence Storage', inside: true, goal: 'Find Nora Bramley at County Evidence Storage', who: 'nora', say: [
       ['narr', 'Rows of steel shelves and brown bags. Nora Bramley is at the intake window, labeling a bag with hands that won\'t stay still.'],
       ['nora', 'You\'re here about the paint chips. I knew somebody would come. I didn\'t think it would take three months.'],
@@ -130,7 +130,7 @@ export const CHAPTERS = [
       ['castillo', 'You opened the bag. The defense will say we did the swap. Write the truth in the report and let them say it.', { if: 'bagOpen' }],
       ['castillo', 'Last district final. Then Justice Row, where the hour gets answered for.']], reward: { rp: 300, loot: 'r' } }
   ] },
-  { d: 4, title: 'Chain of Custody', sub: 'Justice Row · Unit 4 · Lights and Sirens', steps: [
+  { d: 4, title: 'Chain of Custody', sub: 'Justice Row · 0200 hrs', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
       ['castillo', 'Earl\'s dust came back orange. Same paint as Jojo\'s bike. The State Attorney is reopening the case.', { if: 'bagChain' }],
       ['castillo', 'Earl\'s dust came back orange. But the defense is already calling the chain broken. It\'ll be a fight.', { if: 'bagOpen' }],

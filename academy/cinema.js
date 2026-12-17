@@ -72,15 +72,28 @@ export function installCinema(H) {
   // ---------------- service calls: an arrival shot and a resolution beat ----------------
   const hhmm = () => { const h = H.hour(); return String(Math.floor(h)).padStart(2, '0') + String(Math.floor((h % 1) * 60)).padStart(2, '0') + ' HRS'; };
   const callMood = (c) => (c.pursuit ? 'pursuit' : c.prio === 1 ? 'danger' : H.investigates(c) ? 'mystery' : c.prio === 2 ? 'tension' : H.hour() < 9 ? 'dawn' : 'hope');
-  // first time for this kind of call, every Priority 1, otherwise about one in three
-  const callWorth = (c, phase) => { const k = phase + ':' + c.title; if (!S.cutSeen[k]) return true; if (c.prio === 1) return true; return mode() === 'all' && Math.random() < .33; };
+  // every arrival is framed, scaled to what the scene adds, never skipped on a die roll (item 2, 2026-12-17):
+  //   full  (3.2 s glide, card, the call's own insert): first time for this call, every Priority 1, any call carrying a
+  //         callback (a consequence, a repeat address, a regular, a promise)
+  //   short (1.2 s push-in on the address with the card): every other call
+  //   cut   (0.4 s in, card held 0.9 s): the third or later time this shift for the same call
+  // "Big moments only" keeps full arrivals and cuts the rest down; only "Off" plays none.
+  const callback = (c) => !!(c.cons || c.rep || c.reg || c.promise || c.back);
+  function arrTier(c) { const sh = (S.stat || {}).shifts || 0, A = S.arrSh && S.arrSh.sh === sh ? S.arrSh : (S.arrSh = { sh, n: {} }), n = A.n[c.title] = (A.n[c.title] || 0) + 1;
+    if (!S.cutSeen['arr:' + c.title] || c.prio === 1 || callback(c)) return 'full'; if (n >= 3 || mode() === 'big') return 'cut'; return 'short'; }
+  // the ending beat: first time, P1, a callback, or every third call; never a coin flip
+  const callWorth = (c, phase) => { const k = phase + ':' + c.title; if (!S.cutSeen[k] || c.prio === 1 || callback(c)) return true; return mode() === 'all' && ((S.calls || 0) % 3 === 0); };
   function callArrive(c, go) {
-    if (!callWorth(c, 'arr')) { go(); return; }
-    const P = H.me(), from = P ? [P.x - c.x, P.y - c.y] : [-4, 3], len = Math.hypot(from[0], from[1]) || 1, f = Math.min(1, 7 / len);
-    const shots = [{ k: 'est', at: [c.x, c.y], from: [from[0] * f, from[1] * f], z0: 1.1, z1: 1.6, d: c.prio === 1 ? 2.6 : 3.2, card: { top: (c.prio === 1 ? 'PRIORITY 1' : c.prio === 2 ? 'PRIORITY 2' : 'ROUTINE') + ' · ' + hhmm(), title: c.title, sub: c.where } }];
-    { const k = thingIn((c.title || '') + ' ' + (c.desc || c.text || '')), pic = k ? insert(k, c.title) : null; if (pic) shots.push({ k: 'insert', pic, d: 1.5, cap: 'Dispatch notes: ' + String(c.title || '').toLowerCase() }); } /* the call's own thing, shot the way evidence is (PLANSYS 92) */
-    if (c.prio === 1) shots.push({ k: 'slow', d: .9 });
-    play(shots, { mood: callMood(c), key: 'arr:' + c.title, big: c.prio === 1 || !S.cutSeen['arr:' + c.title] }, () => go());
+    if (mode() === 'off') { go(); return; }
+    const tier = arrTier(c), P = H.me(), from = P ? [P.x - c.x, P.y - c.y] : [-4, 3], len = Math.hypot(from[0], from[1]) || 1, f = Math.min(1, (tier === 'full' ? 7 : 2.5) / len);
+    const card = { top: (c.prio === 1 ? 'PRIORITY 1' : c.prio === 2 ? 'PRIORITY 2' : 'ROUTINE') + ' · ' + hhmm(), title: c.title, sub: c.where };
+    const shots = tier === 'full' ? [{ k: 'est', at: [c.x, c.y], from: [from[0] * f, from[1] * f], z0: 1.1, z1: 1.6, d: c.prio === 1 ? 2.6 : 3.2, card }]
+      : tier === 'short' ? [{ k: 'est', at: [c.x, c.y], from: [from[0] * f, from[1] * f], z0: 1.4, z1: 1.6, d: 1.2, card }]
+      : [{ k: 'est', at: [c.x, c.y], from: [0, 0], z0: 1.6, z1: 1.6, d: 1.3, card }];
+    if (tier === 'full') { const k = thingIn((c.title || '') + ' ' + (c.desc || c.text || '')), pic = k ? insert(k, c.title) : null; if (pic) shots.push({ k: 'insert', pic, d: 1.5, cap: 'Dispatch notes: ' + String(c.title || '').toLowerCase() }); } /* the call's own thing, shot the way evidence is (PLANSYS 92) */
+    if (c.prio === 1 && tier === 'full') shots.push({ k: 'slow', d: .9 });
+    const t0 = performance.now(); (globalThis.__arrLog = globalThis.__arrLog || []).push({ title: c.title, tier });
+    play(shots, { mood: callMood(c), key: 'arr:' + c.title, big: true, tier }, (shown) => { const L = globalThis.__arrLog[globalThis.__arrLog.length - 1]; L.ms = Math.round(performance.now() - t0); L.shown = !!shown; go(); });
   }
   function callResolve(c, go) {
     const e = c.ended; if (!e || !e.line || !callWorth(c, 'res')) { go(); return; }

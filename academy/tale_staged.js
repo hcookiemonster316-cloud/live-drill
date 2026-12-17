@@ -28,7 +28,7 @@ export const LORE = [
 ];
 
 export const CHAPTERS = [
-  { d: 0, title: 'First on Scene', sub: 'Central District · Unit 1–2 · Inspection and Observation', steps: [
+  { d: 0, title: 'First on Scene', sub: 'Central District · 0600 hrs', steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [
       ['castillo', 'Castillo. You\'re mine for the term. Sit.'],
       ['castillo', 'Before you ever write a crash report, understand this: the report is what happened. Not what anybody says happened.'],
@@ -69,7 +69,7 @@ export const CHAPTERS = [
       ['castillo', 'You let a tow nobody called take the evidence away. The sedan is in her yard now, not ours.', { if: 'letVoss' }],
       ['castillo', 'Final first, then Eastside. Big Earl fixed two of those four cars.']], reward: { rp: 150, loot: 'u' } }
   ] },
-  { d: 1, title: 'Round Up', sub: 'Eastside · Unit 2 · Roads, Weather and Crash Avoidance', steps: [
+  { d: 1, title: 'Round Up', sub: 'Eastside · 1400 hrs', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
       ['castillo', 'Insurance fraud needs a body shop that writes big numbers. Earl\'s shop wrote two of them.'],
       ['castillo', 'I\'ve known Earl fifteen years. Go anyway. Especially because I know him.']] },
@@ -101,7 +101,7 @@ export const CHAPTERS = [
       ['castillo', 'The kid\'s gone. Scared people run. You made him scared of the wrong person.', { if: 'titoPress' }],
       ['castillo', 'Get the district final done. Riverside next. The next staged crash will be in the rain. They like rain.']], reward: { rp: 200, loot: 'u' } }
   ] },
-  { d: 2, title: 'Same Three Injuries', sub: 'Riverside · Unit 3 · Handling and Steering', steps: [
+  { d: 2, title: 'Same Three Injuries', sub: 'Riverside · 1800 hrs', steps: [
     { at: 'Willow Street', goal: 'Respond to the crash on Willow Street in the rain', who: 'castillo', say: [
       ['narr', 'Rain on the windshield. A delivery van has rear-ended a black SUV on Willow. Three passengers out of the SUV, all holding their necks. The van driver is crying.'],
       ['narr', 'An orange tow truck is already parked half a block up, lights off, waiting.'],
@@ -124,7 +124,7 @@ export const CHAPTERS = [
       ['castillo', 'Sam\'s records came in a grocery bag. Any lawyer will ask how. And Sam could lose his job.', { if: 'samFavor' }],
       ['castillo', 'Close out your final here. Industrial Park is where Voss keeps the cars between crashes.']], reward: { rp: 250, loot: 'r' } }
   ] },
-  { d: 3, title: 'The Yard', sub: 'Industrial Park · Unit 3 · Braking, Cornering and Backing', steps: [
+  { d: 3, title: 'The Yard', sub: 'Industrial Park · 2200 hrs', steps: [
     { at: 'Rusty\'s Scrap & Salvage', goal: 'Ask Rusty about the yard next door', who: 'rusty', npc: 'rusty', say: [
       ['rusty', 'Voss rents the back lot from me. I don\'t ask. She pays in cash and on time.'],
       ['rusty', 'Funny thing. She buys bumpers with the dents already in them. Who buys a dented bumper?'],
@@ -150,7 +150,7 @@ export const CHAPTERS = [
       ['tito', 'Here\'s the phone. I\'m not saying anything. I want a lawyer.', { if: 'titoPress' }],
       ['castillo', 'Pass your final. Then Justice Row.']], reward: { rp: 300, loot: 'r' } }
   ] },
-  { d: 4, title: 'Totaled', sub: 'Justice Row · Unit 4 · Lights and Sirens', steps: [
+  { d: 4, title: 'Totaled', sub: 'Justice Row · 0200 hrs', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
       ['castillo', 'Warrants for Voss and Haller. Fraud, conspiracy, and the SUV driver for aggravated assault.', { if: 'yardWarrant' }],
       ['castillo', 'A warrant for Haller and the SUV driver. Not Voss. The yard was searched without one, and the ledger is gone.', { unless: 'yardWarrant' }],

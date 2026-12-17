@@ -107,5 +107,33 @@ export function installBriefing(X) {
     addEventListener('keydown', function k(e) { if (!live) { removeEventListener('keydown', k); return; } if (e.key === 'Escape') end(); });
     live = { end }; cueStart(buf); next(); raf = requestAnimationFrame(loop);
   }
-  return { play, prefetch, get on() { return !!live; }, end: () => live && live.end() };
+  // ---------- roll call (item 6, 2026-12-17): every later shift opens back in Briefing Room B ----------
+  // 12 to 20 s, cut from the briefing's own pictures: the lights come on, the district's sergeant at the lectern with
+  // one line, the projector showing the BOLO or what the city remembers from last time, one line from your partner,
+  // then the street. The cue is the shift's own theme (X.cue('@shift_...')); skippable after the first shot.
+  // o: { hour, shift, district, sarge: { name, look, line }, screen: [kicker, text], partner: { name, look, line } | null, short }
+  function screenText(g, kick, text) { g.save(); g.beginPath(); g.rect(150, 22, 180, 100); g.clip(); g.fillStyle = '#0b1630'; g.fillRect(150, 22, 180, 100);
+    g.fillStyle = '#f5b800'; g.font = '700 8px "Meridian Text",monospace'; g.fillText(String(kick || '').toUpperCase(), 158, 36); g.fillStyle = '#e8edf5'; g.font = '600 9px "Meridian Text",monospace';
+    const ws = String(text || '').split(' '); let ln = '', y = 52; for (const w of ws) { if (g.measureText(ln + w).width > 160) { g.fillText(ln, 158, y); y += 12; ln = ''; if (y > 112) break; } ln += w + ' '; } if (y <= 112) g.fillText(ln, 158, y); g.restore(); }
+  function atLectern(g, look, k) { const s = spr(look, 0, 'rc' + k); g.drawImage(s, 381 - 30, 152 - 70, 60, 80); }
+  function rollCall(o, done) {
+    if (live) { done && done(false); return; }
+    const sg = o.sarge, cut = [];
+    if (!o.short) cut.push({ d: 3, cap: ['', 'BRIEFING ROOM B \u00b7 ' + o.hour + ' \u00b7 ' + String(o.shift || '').toUpperCase() + ' \u00b7 ' + String(o.district || '').toUpperCase()], go: () => { [0, .3, .45].forEach((x) => flick(x)); setTimeout(() => hum(true), 900); },
+      draw: (g, t) => { g.drawImage(room(), 0, 0); screenArt(g, 'badge', t); const on = t > .9 ? 1 : [0, .3, .45].some((x) => t > x && t < x + .08) ? .6 : 0; shade(g, on * .55); if (t > .9) beam(g, Math.min(1, (t - .9) * 2)); atLectern(g, sg.look, 's'); } });
+    cut.push({ d: Math.min(6, 2.4 + sg.line.length / 30), cap: [sg.name, sg.line], draw: (g, t) => { const z = 1 + t * .015; g.save(); g.translate(381, 150); g.scale(z, z); g.translate(-381, -150); g.drawImage(room(), 0, 0); screenArt(g, 'badge', t); shade(g, .55); beam(g, 1); atLectern(g, sg.look, 's'); g.restore(); } });
+    if (o.screen) cut.push({ d: Math.min(6, 2.6 + o.screen[1].length / 34), cap: [sg.name, o.screen[2] || 'On the screen. Read it twice.'], draw: (g, t) => { const z = 1.25 + t * .03; g.save(); g.translate(240, 72); g.scale(z, z); g.translate(-240, -72); g.drawImage(room(), 0, 0); screenText(g, o.screen[0], o.screen[1]); shade(g, .6); beam(g, 1); atLectern(g, sg.look, 's'); g.restore(); } });
+    if (o.partner && !o.short) cut.push({ d: Math.min(5, 2.2 + o.partner.line.length / 32), cap: [o.partner.name, o.partner.line], draw: (g, t) => { g.drawImage(room(), 0, 0); screenArt(g, 'badge', t); shade(g, .5); beam(g, 1); atLectern(g, sg.look, 's'); const s = spr(o.partner.look, 4, 'rcp'), sc = 1.25; g.drawImage(s, 110 - 24 * sc, 230 - 61 * sc, 48 * sc, 64 * sc); } });
+    const el = document.createElement('div'); el.className = 'brief rc';
+    el.innerHTML = '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div><div class="bfCap"><b></b><p></p></div><button type="button" class="bfSkip" hidden>Skip \u203a</button>';
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+    const cv = el.querySelector('.bfCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const capB = el.querySelector('.bfCap b'), capP = el.querySelector('.bfCap p'), sk = el.querySelector('.bfSkip');
+    const stopCue = X.cue ? X.cue(o.cue) : () => {}; let i = -1, t0 = 0, raf = 0;
+    const end = () => { if (!live) return; live = null; cancelAnimationFrame(raf); hum(false); if (stopCue) stopCue(); el.classList.add('out'); setTimeout(() => { el.remove(); done && done(true); }, 600); globalThis.__rcEnd = performance.now(); };
+    const next = () => { i++; if (i >= cut.length) return end(); const sh = cut[i]; t0 = performance.now(); capB.textContent = sh.cap[0]; capP.textContent = ''; el.querySelector('.bfCap').classList.toggle('narr', !sh.cap[0]); if (sh.go) sh.go(); if (i >= 1) sk.hidden = false; (globalThis.__rcCuts = globalThis.__rcCuts || []).push([i, performance.now()]); };
+    const loop = (now) => { if (!live) return; const sh = cut[i], t = (now - t0) / 1000; sh.draw(g, t); const want = Math.min(sh.cap[1].length, Math.floor(t * 38)); if (capP.textContent.length !== want) capP.textContent = sh.cap[1].slice(0, want); if (t >= sh.d) next(); raf = requestAnimationFrame(loop); };
+    sk.onclick = (e) => { e.stopPropagation(); end(); };
+    live = { end }; next(); raf = requestAnimationFrame(loop);
+  }
+  return { play, prefetch, rollCall, get on() { return !!live; }, end: () => live && live.end() };
 }

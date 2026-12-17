@@ -163,11 +163,14 @@ export function installPolish(H) {
     const close = () => { if (gone) return; gone = true; clearInterval(watch); el.classList.add('out'); setTimeout(() => { el.remove(); cardBusy = false; H.pause(false); done && done(); }, 600); };
     setTimeout(() => { el.onclick = close; addEventListener('keydown', function k() { removeEventListener('keydown', k); close(); }, { once: true }); }, 900); setTimeout(close, 6500);
   }
+  // a card's subtitle is a place and a time or a line of the story: never a unit or lesson number, never the kicker's
+  // district again (item 10, 2026-12-17)
+  function cardSub(sub, dn) { return String(sub || '').split(' · ').filter((p) => p && p !== dn && !/\b(Unit|Lesson)\s*\d/i.test(p)).join(' · '); }
   function chapterCards() {
     if (cardBusy || !H.ready() || H.cine() || H.paused() || H.inside) return; const W = H.W; if (!W) return;
     const d = W.did, ch = H.CHAPTERS.find((c) => c.d === d); if (!ch || !S.unlocked || S.unlocked.indexOf(d) < 0) return;
     const at = (S.story || {})[d] || 0; if (at >= ch.steps.length) return; const key = 'ch' + d; if (S.cards[key]) return;
-    S.cards[key] = Date.now(); H.saveS(); titleCard('CHAPTER ' + (d + 1) + ' · ' + H.dname(d).toUpperCase(), ch.title, ch.sub || '');
+    S.cards[key] = Date.now(); H.saveS(); const tc = () => titleCard('CHAPTER ' + (d + 1) + ' · ' + H.dname(d).toUpperCase(), ch.title, cardSub(ch.sub, H.dname(d))); if (H.want) { cardBusy = true; H.want('story', () => { cardBusy = false; tc(); }, { key: 'chapter' + d }); } else tc(); // waits its turn (item 53)
   }
   function recap() {
     recapDone = true; const last = S.lastSeen || 0; if (!last || Date.now() - last < 30 * 60000) return; const A = H.activeQ(), lines = [];

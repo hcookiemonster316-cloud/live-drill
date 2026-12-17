@@ -30,7 +30,7 @@ export const LORE = [
 
 // ---------- the chapters ----------
 export const CHAPTERS = [
-  { d: 0, title: 'Smoke Downtown', sub: 'Central District · Unit 1–2 · Inspection and Observation', steps: [
+  { d: 0, title: 'Smoke Downtown', sub: 'Central District · 0600 hrs', steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [
       ['castillo', 'You\'re my new cadet. Sergeant Castillo. Sit, but don\'t get comfortable.'],
       ['narr', 'She slides a printout across the desk without looking at it. Three addresses, three dates, three small fires.'],
@@ -83,7 +83,7 @@ export const CHAPTERS = [
       ['castillo', 'Dot says you pushed her coffee back across the counter. She\'s offended. She also likes you now. Both can be true.', { if: 'declinedCoffee' }],
       ['castillo', 'Learn Central. You sit the district final Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.']], reward: { rp: 150, loot: 'u' } }
   ] },
-  { d: 1, title: 'Maple Court', sub: 'Eastside · Unit 2 · Roads, Weather and Crash Avoidance', steps: [
+  { d: 1, title: 'Maple Court', sub: 'Eastside · 1400 hrs', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
       ['castillo', 'Vacant unit on Maple Court burned at three this morning. Fire got into the attic of the unit next door.'],
       ['castillo', 'Next door is Ruth\'s.'],
@@ -128,7 +128,7 @@ export const CHAPTERS = [
       ['@think', 'Ruth\'s porch rail. She kept touching it.'],
       ['castillo', 'Close out your district final first. Then Riverside. Fire Station 3 will want to see what\'s left of that attic.']], reward: { rp: 200, loot: 'u' } }
   ] },
-  { d: 2, title: 'What the Fire Said', sub: 'Riverside · Unit 3 · Handling and Steering', steps: [
+  { d: 2, title: 'What the Fire Said', sub: 'Riverside · 1800 hrs', steps: [
     { at: 'Fire Station 3', inside: true, goal: 'See Firefighter Sam at Fire Station 3', who: 'sam', npc: 'sam', say: [
       ['sam', 'Fire talks if you let it. Look here.'],
       ['narr', 'He lays a charred floorboard from Maple Court on the bay floor. The burn is deepest at the bottom, in a long puddle shape.'],
@@ -170,7 +170,7 @@ export const CHAPTERS = [
       ['sam', 'Good thing you didn\'t lock that skater kid up. His clothes are clean. He was telling the truth.', { if: 'dezHeard' }],
       ['castillo', '(over the radio) Boone\'s truck pings at a storage place in Industrial Park every night. Get your district final behind you. Then we go look.']], reward: { rp: 250, loot: 'r' } }
   ] },
-  { d: 3, title: 'The Unit at the End of the Row', sub: 'Industrial Park · Unit 3 · Braking, Cornering and Backing', steps: [
+  { d: 3, title: 'The Unit at the End of the Row', sub: 'Industrial Park · 2200 hrs', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Industrial Park Substation', who: 'castillo', say: [
       ['castillo', 'Lock-It Storage. Boone rents unit thirty-one under a company name. He\'s there every night around one.'],
       ['castillo', 'We go look. We don\'t touch anything we don\'t have a right to touch.'],
@@ -206,7 +206,7 @@ export const CHAPTERS = [
       ['castillo', 'You threatened him with his chief. His chief signed the same reports. Never threaten with something you don\'t control.', { if: 'shawThreat' }],
       ['castillo', 'One district final between you and Justice Row. That\'s where we find out what all of this is worth.']], reward: { rp: 300, loot: 'r' } }
   ] },
-  { d: 4, title: 'The Whole Truth', sub: 'Justice Row · Unit 4 · Lights and Sirens', steps: [
+  { d: 4, title: 'The Whole Truth', sub: 'Justice Row · 0200 hrs', steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
       ['castillo', 'The State Attorney read everything last night. Every statement, every receipt, the lab, the unit.'],
       ['castillo', 'There\'s a warrant for Celeste Varga. Conspiracy, arson, insurance fraud. She\'s at the courthouse filing her rezoning appeal.', { if: 'warrantFire' }],

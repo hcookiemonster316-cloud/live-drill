@@ -187,8 +187,8 @@ export function installConduct(H) {
     const subj = () => { const m = /\b(man|woman|teenager|teen|boy|girl|driver|neighbor|tenant|customer|subject)\b/i.exec(c.text || c.title || ''); const w = m ? m[1].toLowerCase() : 'subject'; return H.sayAs ? H.sayAs('subj', { name: 'The ' + (w === 'teen' ? 'teenager' : w), icon: '🧍', role: 'The reason you\'re here' }) : cid; };
     const sub = (l) => [l[0] === '$caller' ? cid : l[0] === '$subject' ? subj() : l[0] === '$disp' ? H.dispId() : l[0], l[1]];
     const who0 = T.set.some((l) => l[0] === '$subject') ? subj() : cid, you = (t) => (t ? [['@you', t]] : []), back = (t, who) => (t ? [[who || who0, t]] : []); /* the one you talked to answers */
-    const right = T.right.map((o) => ({ t: o.t, keepT: 1 /* the choice here is what you do, so the button says the action (natural-speech rec 12) */, honest: 1, say: you(o.say), reply: back(o.reply, o.who || (/^\(over the radio\)/.test(o.reply) ? H.dispId() : null)), fx: () => { bump(T.sev >= 3 ? 3 : 1); c.honest = 1; H.stat('honest'); } }));
-    const wrong = { t: T.wrong.t, keepT: 1, bad: 1, say: you(T.wrong.say), reply: back(T.wrong.reply, T.wrong.who || (/^\(over the radio\)/.test(T.wrong.reply) ? H.dispId() : null)).concat([['narr', T.wrong.lure]]), fx: () => commit(T, c) };
+    const right = T.right.map((o) => ({ t: o.t, keepT: 1 /* the choice here is what you do, so the button says the action (natural-speech rec 12) */, honest: 1, say: you(o.say), reply: back(o.reply, o.who || (/^\(over the radio\)/.test(o.reply) ? H.dispId() : null)), fx: () => { bump(T.sev >= 3 ? 3 : 1); c.honest = 1; c.after = 'right:' + T.id; H.stat('honest'); } })); /* the call's ending follows this choice (item 11) */
+    const wrong = { t: T.wrong.t, keepT: 1, bad: 1, say: you(T.wrong.say), reply: back(T.wrong.reply, T.wrong.who || (/^\(over the radio\)/.test(T.wrong.reply) ? H.dispId() : null)).concat([['narr', T.wrong.lure]]), fx: () => { c.after = 'wrong:' + T.id; commit(T, c); } };
     const opts = right.concat([wrong]).sort(() => Math.random() - .5);
     return T.set.map(sub).concat([['choice', opts, T.q]]);
   }

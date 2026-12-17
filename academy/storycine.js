@@ -440,11 +440,13 @@ export function installStoryCine(X) {
       g.font = '700 10px "Meridian Text",monospace'; g.fillStyle = wrongs.length ? '#c25560' : '#c9d2dc'; g.fillText((wrongs.length ? 'RECONSTRUCTION · ' + wrongs.length + ' DETAIL' + (wrongs.length > 1 ? 'S' : '') + ' WRONG' : 'RECONSTRUCTION'), 14, 22); g.fillStyle = '#c9d2dc'; g.fillText('CAM 2 · ' + X.hour(), W - 120, 22);
     } }; }
   const PROC = /\b(speed(ing|er)?|ran (a|the) (red|stop)|red light|stop sign|swerv|reckless|traffic stop|expired tag|no tag|plate|headlight out|taillight|tinted|DUI|drunk driv)/i;
+  const PURSUIT = /fails to stop|pursuit|won't pull over|fled in a car|fleeing car|racing/i;
   function callEnd(o, done) {
     { const sh = X.shiftNo ? X.shiftNo() : 0, B = S.cutBud && S.cutBud.sh === sh ? S.cutBud : (S.cutBud = { sh, s: 0 }); if (B.s > ((S.calls || 0) < 4 ? 20 : 75)) { done && done(false); return; } B.s += 9; } // a scene budget per shift: call endings stop once the shift has had its share (recs 137, 199; story scenes always play)
     const sv = set(kindOf(o.at), o.at || 'call', null), me = cast(o.home ? '@you:off' : '@you', 1), them = o.who ? cast(o.who, 7) : null, col = o.good ? '253,186,116' : '96,140,220';
     const cut = [liveHere(o.at) ? liveShot(o.at) : { d: 3, cap: ['', (o.at || '').toUpperCase() + ' \u00b7 ' + X.hour()], capAt: .4, draw: (g, t) => { wide(g, sv, t / 3, 1.04, 1.12, them ? [[me.rest, 150, 1.6], [them.rest, 318, 1.6]] : [[me.rest, 200, 1.6]], .26); grade(g, col, Math.min(.14, t * .06)); } }];
     if (o.rebuild) cut.push(rebuildShot(sv, o.rebuild));
+    else if (PURSUIT.test(o.title || '')) [['plate', '1 \u00b7 Lights and siren off'], ['mdt', '2 \u00b7 Tag and direction to dispatch'], ['report', '3 \u00b7 Write the pursuit report']].forEach(([k, txt]) => { const pic = insert(k); if (pic) cut.push({ d: 1.4, cap: ['Procedure', txt], capAt: .05, draw: (g, t) => insertShot(g, pic, t + .4) }); }); // a pursuit closes on pursuit steps, never a traffic stop's (item 11)
     else if (PROC.test(o.title || '')) [['mdt', '1 \u00b7 Run the plate'], ['license', '2 \u00b7 Check the license'], ['report', '3 \u00b7 Write it up']].forEach(([k, txt]) => { const pic = insert(k); if (pic) cut.push({ d: 1.4, cap: ['Procedure', txt], capAt: .05, draw: (g, t) => insertShot(g, pic, t + .4) }); }); // the routine, in order (rec 185)
     if (o.mine) { const th = thinkShot(sv, me, o.mine), d0 = th.draw; th.draw = (g, t) => { d0(g, t); grade(g, col, .06); }; cut.push(th); } // what you think of how it went
     if (them && o.close && o.close.line) cut.push(closingShot(sv, me, o.who, o.close)); // what they think of how it went

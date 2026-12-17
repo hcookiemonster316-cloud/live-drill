@@ -52,5 +52,33 @@ export function installWeave(H) {
   // storyteller's mood make one plan; the variety director scales its chance by it, and the music reads the same plan
   const ARCM = { calm: .7, rise: 1, peak: 1.3, cool: .5 };
   function plan() { const ph = H.arc ? H.arc() : 'rise', heavy = H.paceCool ? H.paceCool() : false; let m = (ARCM[ph] || 1) * (heavy ? .5 : 1) * (S.hardBeat ? 1.2 : 1); /* the harder beat after a strong practice exam (PLANSYS 34) */ return { phase: ph, heavy, mood: heavy ? 'somber' : ph === 'peak' ? 'tense' : ph === 'cool' || ph === 'calm' ? 'calm' : 'drive', mult: Math.round(m * 100) / 100 }; }
-  return { season, plan, on, emit, shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy };
+  // one moment queue for everything that wants the screen (item 53, 2026-12-17). Story scenes, side-case openings, lore
+  // cards, district incidents, shift orders, roll call and the rest each used to check for a clear screen their own way
+  // and could open on top of each other. Now each asks here: want(kind, run, { key, expires }). Kinds rank
+  // scene > call > story > case > incident > orders > lore > toast; one runs at a time, a lower kind never jumps a
+  // higher one, there is 1.5 s of plain play between two (a call's debrief follows its call at once), and an item that
+  // waits past its expiry is dropped and logged. "Running" lasts until the screen is clear again (the overlays close).
+  // Event-driven: one timer while something waits, nothing per frame.
+  const MQK = ['scene', 'call', 'debrief', 'story', 'case', 'incident', 'orders', 'lore', 'toast'], GAP = 1500;
+  const MQO = ['#modal:not([hidden])', '#dlg:not([hidden])', '.brief', '.tCard', '.lorePop', '#chCard:not([hidden])', '.cn', '.deBox'];
+  const MQ = { list: [], on: null, end: 0, last: null, t: 0, log: [] };
+  const shown = () => { for (const q of MQO) { const e = document.querySelector(q); if (e && (e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'))) return q; } return null; };
+  function want(kind, run, o) { o = o || {}; const r = MQK.indexOf(kind); const it = { kind, r: r < 0 ? MQK.length : r, run, key: o.key || null, exp: Date.now() + (o.expires || 90000), at: Date.now() };
+    if (it.key) { const i = MQ.list.findIndex((x) => x.key === it.key); if (i >= 0) MQ.list.splice(i, 1); }
+    MQ.list.push(it); pump(); return it; }
+  function pump() {
+    clearTimeout(MQ.t); MQ.t = 0; const now = Date.now();
+    MQ.list = MQ.list.filter((x) => { if (x.exp > now) return true; MQ.log.push(['dropped', x.kind, x.key, now]); return false; });
+    if (MQ.on) { if (shown() || H.busy2 && H.busy2() || now - MQ.on.t0 < 600) { MQ.t = setTimeout(pump, 250); return; } MQ.last = MQ.on.kind; MQ.on = null; MQ.end = now; }
+    if (!MQ.list.length) return;
+    const blocker = shown() || (H.busy2 && H.busy2() ? 'busy' : null); if (blocker) { if (!MQ.endSeen) MQ.endSeen = 0; MQ.t = setTimeout(pump, 250); MQ.wasBusy = 1; return; }
+    if (MQ.wasBusy) { MQ.wasBusy = 0; MQ.end = now; } // the screen just cleared on its own: the gap counts from now
+    MQ.list.sort((a, b) => a.r - b.r || a.at - b.at); const it = MQ.list[0];
+    const gap = it.kind === 'debrief' && MQ.last === 'call' ? 0 : GAP; if (now - MQ.end < gap) { MQ.t = setTimeout(pump, gap - (now - MQ.end) + 20); return; }
+    MQ.list.shift(); MQ.on = Object.assign(it, { t0: now }); MQ.log.push(['run', it.kind, it.key, now]); if (MQ.log.length > 80) MQ.log.splice(0, 20);
+    try { it.run(); } catch (e) { console.warn('moment', it.kind, e); }
+    MQ.t = setTimeout(pump, 250);
+  }
+  const mq = () => ({ waiting: MQ.list.map((x) => x.kind + (x.key ? ':' + x.key : '')), on: MQ.on && MQ.on.kind, log: MQ.log.slice(-20) });
+  return { season, plan, on, emit, shiftStart, sheetHTML, chainHTML, award, ledgerHTML, sysOf, urgent, hooks, busy, want, mq, pump };
 }

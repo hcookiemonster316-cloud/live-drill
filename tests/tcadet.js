@@ -19,7 +19,14 @@ const { chromium } = require('playwright');
   // a story scene in that voice
   await a.evaluate(() => { window.__done1 = null; window.__pc.CADET.play(1, (s) => { window.__done1 = s; }); });
   let caps = ''; for (let i = 0; i < 70; i++) { await a.waitForTimeout(500); const st = await a.evaluate(() => { const c = document.querySelector('.brief.sc .bfCap'); return { cap: c ? c.textContent : '', done: window.__done1 }; }); if (st.cap && caps.indexOf(st.cap) < 0) caps += ' | ' + st.cap; if (i === 6) await snap('cadet-beat-a'); if (i === 16) await snap('cadet-beat-b'); if (st.done !== null) break; }
-  if (!/lady with the cat/.test(caps)) fail.push('beat not in the warm voice: ' + caps.slice(0, 200)); if (!/WHITAKER/.test(caps)) fail.push('beat missing the flashlight story');
+  if (/\bcat\b/.test(caps)) fail.push('journal remembers a cat nobody met: ' + caps.slice(0, 200)); // item 12: no memory of things that didn't happen
+  if (!/Long day\. Good long/.test(caps)) fail.push('empty shift log: warm line did not fall back: ' + caps.slice(0, 200));
+  // with a person logged this shift, the warm voice names that person
+  await a.evaluate(() => { const pc = window.__pc; pc.WL.call({ title: 'Unsecured gun reported at a house', where: 'Palmetto Row', vcn: 'Wendy Zhao (caller)' }, { n: 2, right: 2 }); delete pc.S.cutSeen.cadet1; window.__done1 = null; pc.CADET.play(1, (s) => { window.__done1 = s; }); });
+  await a.evaluate(() => { window.__caps2 = ''; window.__capT = setInterval(() => { const c = document.querySelector('.brief.sc .bfCap'); if (c && c.textContent.length > 0) window.__caps2 += '|' + c.textContent; }, 60); });
+  await a.waitForFunction(() => window.__done1 !== null, null, { timeout: 60000 }).catch(() => fail.push('second flashlight scene never ended'));
+  const caps2 = await a.evaluate(() => { clearInterval(window.__capT); return window.__caps2; });
+  if (!/thinking about Wendy Zhao on Palmetto Row/.test(caps2)) fail.push('warm line did not name the logged person: ' + (caps2.match(/Long day[^|]*/g) || []).slice(-2).join(' / '));
   // a side case opens and closes as an illustrated scene
   const q = await a.evaluate(() => { const pc = window.__pc; const k = pc.sayAs('tside', { name: 'Mrs. Gaines', icon: '👵' }); window.__so = null; pc.SC.side('open', { id: 'tsideq', at: 'Willow Street', district: 'Central District', title: 'The Missing Cat', blurb: 'A cat, a ladder, a neighbor.', who: k, line: 'He has been up there since breakfast.', mood: 'humor' }, (s) => { window.__so = s; }); return k; });
   await a.waitForTimeout(4500); await snap('side-open'); await a.waitForFunction(() => window.__so !== null, null, { timeout: 30000 }).catch(() => fail.push('side open never ended'));

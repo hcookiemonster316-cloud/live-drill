@@ -290,7 +290,7 @@ export function createMusic(getCtx) {
     // render ahead (used for offline previews)
     pump(until) { layers.forEach((L) => play(L, until)); },
     rain(v) { rain = !!v; if (lowpass) { const a = ctx(); lowpass.frequency.setTargetAtTime(rain ? 5200 : 9000, a.currentTime, .8); } },
-    volume(v) { vol = Math.max(0, Math.min(1, v)) * .85 + .0001; if (on && master) { const a = ctx(); master.gain.setTargetAtTime(vol, a.currentTime, .1); } },
+    volume(v, tau) { vol = Math.max(0, Math.min(1, v)) * .85 + .0001; if (on && master) { const a = ctx(); master.gain.setTargetAtTime(vol, a.currentTime, tau || .1); } }, // tau: the duck's time constant (item 13: down in ~250 ms, back in ~900 ms)
     // short fanfares over the score, voiced on brass and bells
     sting(kind) {
       if (!on) return; const a = ctx(), t = a.currentTime + .05, L = { bus: master };

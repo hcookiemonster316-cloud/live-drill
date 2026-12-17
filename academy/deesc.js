@@ -38,7 +38,7 @@ const SAYS = {
   reflect: ['"You sound worn out. What happened tonight?"', '"That sounds scary. What happened next?"'],
   options: ['"You can sit in the car or on the curb. Your call."', '"We can talk here, or over by the steps. You pick."'],
   explain: ['"Here\'s what happens next. No surprises."', '"I\'m going to tell you every step before I do it."'],
-  echo: ['"So what I\'m hearing is, nobody\'s listened to you all day. Did I get that right?"', '"Let me make sure I have it. You called twice and nobody came. Is that it?"'],
+  echo: ['"Say that again for me. I want to get it right."'], // the real echo is built from what they just said (mirror(), item 127)
   face: ['"Let\'s step over here, just us. Nobody needs to watch this."', '(You lower your voice.) "Walk with me a second. Away from the crowd."'],
   letgo: ['"Okay. That\'s fair, you\'re angry. Let\'s fix the thing you called about."', '(You let it go.) "I hear you. Now tell me what you need."'],
   chance: ['"I\'m giving you one more chance here. Take it. Please."', '"I don\'t want to do this the hard way. One more chance. Your call."'],
@@ -58,6 +58,17 @@ const SAYS = {
 };
 const sayFor = (a) => { const L = SAYS[a]; if (!L) return null; const me = (S0 && S0.lname) || ''; return L[(Math.random() * L.length) | 0].replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); };
 let S0 = null;
+// options can only use what the player heard (item 127, 2026-12-17): saying it back mirrors the last thing this person
+// actually said, turned around to "you", never a fact they haven't told you ("You called twice" when all they'd said
+// was forty minutes). Nothing said yet, nothing to mirror: the option asks them to say it again.
+const SWAP = [[/\bI'm\b/g, 'you\'re'], [/\bI've\b/g, 'you\'ve'], [/\bI'd\b/g, 'you\'d'], [/\bI'll\b/g, 'you\'ll'], [/\bI was\b/g, 'you were'], [/\bI am\b/g, 'you are'], [/\bI\b/g, 'you'], [/\bmy\b/gi, 'your'], [/\bme\b/g, 'you'], [/\bmyself\b/g, 'yourself'], [/\bmine\b/g, 'yours']];
+function mirror(line) {
+  const t = String(line || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(); if (!t) return null;
+  const ss = t.split(/(?<=[.!?])\s+/).map((x) => x.replace(/[.!?]+$/, '').trim()).filter((x) => x.split(' ').length >= 3 && !/^(okay|yeah|sorry|look|listen|what|why|who|how)\b/i.test(x) && !/\?$/.test(x));
+  let k = ss[ss.length - 1]; if (!k || /\byou\b/i.test(k)) return null; SWAP.forEach(([re, w]) => { k = k.replace(re, w); });
+  if (k.split(' ').length > 14) k = k.split(' ').slice(0, 14).join(' ') + '...';
+  return '"So what I\'m hearing is, ' + k.charAt(0).toLowerCase() + k.slice(1) + '. Did I get that right?"';
+}
 // what your sergeant says on the body cam review
 const NOTE = {
   space: ['Distance buys time. Time is your friend.', 'You gave ground when you didn\'t need to. Fine, but don\'t drift out of earshot.'],
@@ -152,6 +163,7 @@ export const ENCOUNTERS = [
 ];
 
 import { talkSceneHTML } from './board.js';
+export { mirror as deescMirror };
 export function installDeesc(H) { S0 = H.S;
   const S = H.S, esc = H.esc;
   let E = null, timer = 0, tick = 0;
@@ -206,7 +218,7 @@ export function installDeesc(H) { S0 = H.S;
       '<div class="deMeter"><span>Tension</span><em><u style="width:' + st.T + '%;background:' + col(st.T) + '"></u></em><strong style="color:' + col(st.T) + '">' + (delta == null ? '' : delta > 0 ? '▲' : delta < 0 ? '▼' : '·') + '</strong></div>' +
       talkSceneHTML(st.c.where && /garage/i.test(st.c.where) ? 'garage' : p.where, opts, (a) => ACT[a] || a, esc, !!st.thirdNow) + '<blockquote class="deLine">' + esc(line) + '</blockquote>' + (st.thirdNow ? '<div class="deWho deThird ' + st.third[2] + '"><i class="deIco">' + st.third[1] + '</i><div><b>' + esc(st.third[0].replace(/^./, (ch) => ch.toUpperCase())) + '</b><small>' + (st.third[2] === 'ally' ? 'Trying to help' : 'Stirring it up') + '</small><p>' + esc(st.third[3]) + '</p></div></div>' : '') + (st.tell ? '<div class="deTell' + (st.watch ? ' watched' : '') + '" role="alert">' + (st.watch ? '<small>' + esc(st.watch) + ' is watching. Quietly: </small>' : '') + '<b>' + esc(st.tell[0]) + '</b><button type="button" id="deTellB">' + esc(st.tell[1]) + '</button><i><u></u></i></div>' : '') + '<div class="deTimer"><u id="deT"></u></div>' +
       '<div class="deVoice" role="radiogroup" aria-label="Your voice"><small>Your voice</small>' + [['calm', 'Calm'], ['firm', 'Firm'], ['loud', 'Loud']].map(([k, t]) => '<button type="button" role="radio" aria-checked="' + ((st.voice || 'calm') === k) + '" data-vo="' + k + '" class="' + ((st.voice || 'calm') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
-      '<div class="dlgOpts deOpts">' + opts.map((a, k) => { const sl = a === 'key' ? p.key[2] || null : a === 'third' ? st.third[4] : sayFor(a); return '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(sl || (a === 'key' ? p.key[0] : ACT[a])) + (sl ? '<small class="wlv">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
+      '<div class="dlgOpts deOpts">' + opts.map((a, k) => { const sl = a === 'key' ? p.key[2] || null : a === 'third' ? st.third[4] : a === 'echo' ? mirror(line) || sayFor(a) : sayFor(a); return '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(sl || (a === 'key' ? p.key[0] : ACT[a])) + (sl ? '<small class="wlv">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
       '<div class="qAct deAlt"><button type="button" class="ghost" id="deBack">Call for a cover unit</button><button type="button" class="ghost" id="deLeave">Give it time and step away</button></div></div>');
     document.querySelectorAll('.deOpts [data-k]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.k])); document.querySelectorAll('.deBoard [data-pk]').forEach((b) => b.onclick = () => choose(opts[+b.dataset.pk])); /* the pinned scene, same as a decision (PLANSYS 76) */
     document.querySelectorAll('.deVoice [data-vo]').forEach((b) => b.onclick = () => { st.voice = b.dataset.vo; document.querySelectorAll('.deVoice [data-vo]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); if (H.beep) H.beep(st.voice === 'loud' ? 330 : st.voice === 'firm' ? 440 : 550, .05, 'triangle', .03); });

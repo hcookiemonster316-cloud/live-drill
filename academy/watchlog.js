@@ -12,11 +12,15 @@ export function installWatch(H) {
   let log = [];
   const J = () => (S.journal = S.journal || []);
   function start() { log = []; }
-  function add(kind, text, why) { log.push({ t: HHMM(H.hour()), k: kind, text, why: why || '' }); if (log.length > 40) log.shift(); }
+  function add(kind, text, why, who) { log.push({ t: HHMM(H.hour()), k: kind, text, why: why || '', who: who || null }); if (log.length > 40) log.shift(); }
+  // the people this shift actually put in front of you, best-handled first: the cadet's night thoughts name only these
+  // (item 12, 2026-12-17: no memory of things that didn't happen)
+  const people = () => log.filter((x) => x.who && x.who.name).sort((a, b) => (b.who.good || 0) - (a.who.good || 0));
   // a cleared call, from the call and its grade
   function call(c, r) { if (!c || !c.title) return; const all = r && r.n && r.right === r.n, way = WAYS[c.way] || '';
     add('call', c.title.replace(/\.$/, '') + (c.where ? ' on ' + c.where : '') + '. ' + (way ? way.charAt(0).toUpperCase() + way.slice(1) + '. ' : '') + (r && r.n ? (all ? 'Got every question right.' : 'Got ' + r.right + ' of ' + r.n + ' right.') : 'Cleared.'),
-      all && c.readRight ? 'You read the person right and did it by the book.' : ''); }
+      all && c.readRight ? 'You read the person right and did it by the book.' : '', personOf(c, all)); }
+  function personOf(c, good) { const n = String(c.vcn || '').replace(/\s*\(.*\)\s*/g, '').replace(/,.*$/, '').trim(); if (!n || /^(caller|dispatch|the )/i.test(n)) return null; return { name: n, where: c.where || '', good: good ? 1 : 0 }; }
   function pursuit(how, ordered, where) { const t = { term: 'Called off the pursuit' + (ordered ? ' when the sergeant ordered it' : ' myself when it got too dangerous'), air: 'Handed the pursuit to Air One and backed off', lost: 'Lost the vehicle and put out the description' }[how] || 'Pursuit ended on stop sticks';
     add('pursuit', t + (where ? ' near ' + where : '') + '.', how === 'term' && !ordered ? 'You ended a chase before anyone got hurt. That\'s the hardest call there is.' : ''); }
   function regular(text) { add('regular', text, text); }
@@ -50,5 +54,5 @@ export function installWatch(H) {
     const cm = (T.commends || []).slice(-12).reverse().map((c) => '<li><small>🎖 ' + (c.at ? day(c.at) + ' · ' : '') + esc(c.district || '') + '</small><b>' + esc(c.title) + (c.where ? ' on ' + esc(c.where) : '') + '</b><i class="wkMt">' + esc(c.cit) + '</i></li>').join(''); /* the commendation case (PLAN100 item 26) */
     const pp = (T.papers || []).slice().reverse().map((p) => '<li><small>The Ledger · shift ' + p.n + ' edition' + (p.at ? ' · ' + day(p.at) : '') + '</small><b>' + esc(p.head) + '</b><i class="wkMt">' + esc(p.lede) + (p.letter ? ' Letter from ' + esc(p.letter) + '.' : '') + '</i></li>').join(''); /* the Ledger's archive (PLAN100 item 45) */
     return tiles + (mom ? '<div class="jSec"><b>Moments to remember</b></div><ol class="wkM">' + mom + '</ol>' : '') + (cm ? '<div class="jSec"><b>Commendations</b> <small>' + (T.commends || []).length + '</small></div><ol class="wkM wkC">' + cm + '</ol>' : '') + (pts ? '<div class="jSec"><b>Partners</b></div><div class="wkPs">' + pts + '</div>' : '') + (pp ? '<div class="jSec"><b>From the Ledger</b></div><ol class="wkM">' + pp + '</ol>' : '') + '<div class="jSec"><b>Shift by shift</b></div>' + (rows || '<p class="lkSum">Finish a shift and its End of Watch log lands here.</p>'); }
-  return { start, add, call, pursuit, regular, back, court, scene, partner, close, html, screen, get log() { return log; } };
+  return { start, add, people, call, pursuit, regular, back, court, scene, partner, close, html, screen, get log() { return log; } };
 }

@@ -65,7 +65,7 @@ const pick = (a, seed) => a[Math.abs(seed | 0) % a.length];
 export const ARC = [
   { n: 1, at: 3, set: 'home', title: 'The Flashlight', mood: 'dawn', cut: [
     ['', 'Your apartment, late. Your boots are by the door, still wet.'],
-    ['@you', { plain: 'Long day. Good long, I think.', warm: 'Long day. I keep thinking about the lady with the cat.', wry: 'Long day. My feet have filed a formal complaint.', book: 'Long day. Reports are done, at least.', bold: 'Long day. I\'d do it again tomorrow.' }],
+    ['@you', { plain: 'Long day. Good long, I think.', warm: 'Long day. I keep thinking about {met}.', wry: 'Long day. My feet have filed a formal complaint.', book: 'Long day. Reports are done, at least.', bold: 'Long day. I\'d do it again tomorrow.' }],
     ['', 'On the nightstand: an old metal flashlight. The paint is worn off where a thumb goes.'],
     ['@you', 'Hurricane Delia. I was nine. The water came up through Nana\'s floor in Riverside.'],
     ['@you', 'An officer carried me out on his shoulders. He gave me this so I wouldn\'t be scared of the dark.'],
@@ -172,7 +172,10 @@ export function installCadet(H) {
   const ranked = () => Object.keys(S.cadet.tr).sort((a, b) => S.cadet.tr[b] - S.cadet.tr[a]);
   function voice() { const T = S.cadet.tr, tot = T.warm + T.wry + T.book + T.bold; if (tot < 8) return 'plain'; return ranked()[0]; }
   function second() { const r = ranked(), T = S.cadet.tr; return T[r[1]] >= Math.max(3, T[r[0]] * .6) ? r[1] : null; }
-  const lineOf = (l) => (typeof l === 'string' ? l : l[voice()] || l.plain);
+  // a line that names someone names a person this shift really put in front of you (the watch log); with nobody
+  // logged, the line falls back to the plain voice instead of inventing a memory (item 12, 2026-12-17)
+  const met = () => { const e = H.people ? H.people()[0] : null, p = e && e.who; return p ? p.name + (p.where ? ' on ' + p.where : '') : null; };
+  const lineOf = (l) => { let t = typeof l === 'string' ? l : l[voice()] || l.plain; if (t.indexOf('{met}') >= 0) { const m = met(); t = m ? t.replace('{met}', m) : (typeof l === 'string' ? t.replace(/ I keep thinking about \{met\}\./, ' Good long, I think.') : l.plain); } return t; };
   const seed = () => (S.calls || 0) * 7 + (S.cadet.n = ((S.cadet.n || 0) + 1));
   const stage = () => STAGE(S.calls || 0);
   // a short line over the cadet's head; never more than one every forty seconds, so it stays a voice and not a chatterbox
