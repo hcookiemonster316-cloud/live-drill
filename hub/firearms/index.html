@@ -10584,25 +10584,24 @@ showScreen('homeScreen');
   // 6. Guided tour: opens each section and points at what matters
   // =================================================================
   const T = [
-    { t: 'Welcome to your Firearms hub', s: 'This tour opens each part of the hub and points at the buttons that matter. It takes about two minutes. You can leave at any time and replay it from the gear menu.', intro: 1 },
-    { at: 'homeScreen', sel: '#contChip, #nextCard', t: 'Start here', s: 'Home always shows your next move. Once you have studied, it offers to continue exactly where you left off: a passage, a flashcard drill or an unfinished test.' },
-    { at: 'homeScreen', sel: '#engShift', t: 'Today’s shift', s: 'A short daily plan: a 5-minute briefing, your reading goal, questions that are due back, a 60-second drill and the case of the week. Finishing items earns RP for your rank.' },
-    { at: 'homeScreen', sel: '#tabBar', t: 'The tab bar', s: 'Jump between Home, Learn, Practice, Review and Progress from anywhere. On Home you can also swipe sideways between tabs.', mob: 1 },
-    { at: 'homeScreen', sel: '#hdrSearch', t: 'Search everything', s: 'Find any term, passage, flashcard, procedure or question. Tap a passage to open it, or quiz yourself on whatever you searched.' },
-    { at: 'homeScreen', sel: '#hdrRead', t: 'Settings', s: 'Day or night theme, text size, high contrast, an easy-to-read font, bigger buttons, and the read-aloud voice. Everything is saved on this device.' },
-    { at: 'homeScreen', sel: '#xpChip', t: 'Your rank', s: 'Studying earns RP and moves you up the ranks, from Cadet to Graduate. Tap the badge to see your rank, commendations and what is next.' },
-    { at: 'learnScreen', sel: '#learnBody', t: 'Learn', s: 'Every way to study the material: the Study Guide, Read and Check, step-by-step procedures, lesson pages, visual summaries, scene maps and audio.' },
-    { at: 'readScreen', sel: '.rcSteps', t: 'Read and Check', s: 'The chapter one passage at a time. Read it, recall it in your own words, answer a short check, then see a recap. Passing the check unlocks the next passage.' },
-    { at: 'readScreen', sel: '.rcTools', t: 'Passage tools', s: 'Passages lists the whole chapter so you can jump around. Save and Note keep a passage for later. Focus hides everything but the text, with its own text-size buttons.' },
-    { at: 'readScreen', sel: '.rcListen', t: 'Listen', s: 'Have any passage read aloud. Pick the speed and voice, and turn on Keep playing to go from passage to passage hands-free.' },
-    { at: 'readScreen', sel: '#rcOptsRow', t: 'Progress and settings', s: 'Your progress through all the passages. The settings button turns the recall step on or off, offers lesson tests, unlocks free reading, and loads your own textbook PDF.' },
-    { at: 'startScreen', sel: '#pracSeg', t: 'Practice tests', s: 'Practice Test mixes questions from the lessons you choose. Full Exam covers every fact. Weak-Spot Test targets what you miss and what you have not been tested on yet.' },
-    { at: 'startScreen', sel: '#quickStart', t: 'One tap to start', s: 'Start a test right away, or open Options to pick lessons and length. After a missed answer you can open the passage it came from, and the results page tells you what to do next.' },
-    { at: 'startScreen', sel: '.navRow[data-go="nbScreen"], [data-saved]', t: 'Your lists', s: 'The Mistake Notebook keeps every question you miss until you get it right twice. Saved holds the questions, flashcards and passages you starred, plus your notes.' },
-    { at: 'fcStartScreen', sel: '#fcDirRow', t: 'Flashcards', s: 'Pick term or definition first, or leave it mixed. On each card, flip it, use Hint if you are stuck, then rate it Missed it, Almost or Got it. Weak cards come back sooner.' },
-    { at: 'fcStartScreen', sel: '#fcCats', t: 'Choose your deck', s: 'Pick lessons and categories such as vocabulary, hazmat classes or figures. At the end you can review just the cards you missed.' },
-    { at: 'gkHubScreen', sel: '#gkList', t: 'Games', s: 'Speed rounds, streaks, true or false, typing and more. All of them use the same questions, so playing is still studying.' },
-    { t: 'You are set', s: 'That is the whole hub. A good routine: Today’s shift, a few passages in Read and Check, then flashcards. Replay this tour any time from the gear menu.', end: 1 }
+    { t: 'Welcome to your study hub', s: 'This tour opens each tab in the menu and points at what matters on it. It takes about two minutes. Leave any time and replay it from Settings. Each tool also shows a short tutorial the first time you open it.', intro: 1 },
+    { tab: 'home', sel: '#tabBar', t: 'Your menu', s: 'Everything starts here: Home, Course, Learn, Practice, Review and Progress. The next steps open each one in order.' },
+    { tab: 'home', sel: '.l13Card', t: 'Home: your course', s: 'Shows which module and step you are on and how much of the course is done. Open course jumps straight in.' },
+    { tab: 'home', sel: '.d21Today', t: 'Home: today', s: 'Start today’s session runs your next step for you: new material, reviews that are due and a short quiz. One tap a day keeps you on track.' },
+    { tab: 'home', sel: '.l12Card', t: 'Home: memorize every fact', s: 'Counts the facts you have memorized: right in three separate sessions. Set your exam date and it paces a daily set for you.' },
+    { tab: 'home', sel: '#fhFinder', t: 'Home: what do you want to do?', s: 'Not sure which tool to use? Pick a goal (understand, remember, prove or fix) and it suggests the best tools for it.' },
+    { tab: 'course', sel: '#lmNav', t: 'Course', s: 'The chapter as an online course. Overview shows where you are, Modules lists one module per lesson (preview, read, practice, apply, check), Grades shows your scores and Syllabus the plan. Modules open in order as you pass each lesson check.' },
+    { tab: 'course', sel: '#lmMain', t: 'Course: the current step', s: 'Your step opens here with one button to continue. Finished steps get a check mark, and you can go back to any of them.' },
+    { tab: 'learn', sel: '#learnBody', t: 'Learn', s: 'Every way to study the material, grouped by how you like to learn: read it, see it, hear it or apply it. Read and Check is the best place to start a new lesson.' },
+    { tab: 'practice', sel: '#pracSeg', t: 'Practice', s: 'Three kinds of test: Practice Test (pick lessons and length), Full Exam (one question for every fact) and Weak-Spot Test (what you miss most).' },
+    { tab: 'practice', sel: '#quickStart', t: 'Practice: start a test', s: 'Start a test in one tap or set your own. Below are your lists: the Mistake Notebook, Saved items and more.' },
+    { tab: 'review', sel: '#reviewScreen .l12Card, #reviewScreen .card', t: 'Review', s: 'What is due today: facts and cards that are ready to come back, spaced out so they stick. A little review each day beats cramming.' },
+    { tab: 'progress', sel: '#progressScreen2 .card', t: 'Progress', s: 'Your readiness by lesson, facts memorized, accuracy over time and your study history. The weakest lessons are the best places to study next.' },
+    { tab: 'home', sel: '#hdrSearch', t: 'Search', s: 'Find any term, fact, procedure, question or tool. Press / on a keyboard to jump here.', mob: 1 },
+    { tab: 'home', sel: '#coHelpBtn', t: 'Help for this screen', s: 'Explains the screen you are on, and can replay that screen’s tutorial.', mob: 1 },
+    { tab: 'home', sel: '#xpChip', t: 'Your rank', s: 'Studying earns points that move you up the ranks. Tap it to see your rank and what comes next.', mob: 1 },
+    { tab: 'home', sel: '#hdrRead', t: 'Settings', s: 'Theme, text size, read-aloud voice and more. Replay this tour or the tool tutorials from here.', mob: 1 },
+    { t: 'You are set', s: 'A good routine: Start today’s session on Home, then a tool from Learn, then a short test. Each tool explains itself the first time you open it.', end: 1 }
   ];
   let TI = 0, tourBack = null;
   function tourEl() {
@@ -10633,7 +10632,8 @@ showScreen('homeScreen');
   }
   function drawT() {
     const s = T[TI], ov = tourEl(), card = $('htCard');
-    if (s.at) { const cur = document.querySelector('.screen:not(.hidden)'); if (!cur || cur.id !== s.at) { if (s.at === 'readScreen' && window.ReadCheck) ReadCheck.open(); else if (s.at === 'gkHubScreen' && window.GameCenter) GameCenter.open(); else showScreen(s.at); } }
+    if (s.tab) { const tb = document.querySelector('#tabBar [data-t="' + s.tab + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); }
+    else if (s.at) { const cur = document.querySelector('.screen:not(.hidden)'); if (!cur || cur.id !== s.at) { if (s.at === 'readScreen' && window.ReadCheck) ReadCheck.open(); else if (s.at === 'gkHubScreen' && window.GameCenter) GameCenter.open(); else showScreen(s.at); } }
     ov.hidden = false; document.body.classList.add('htOn');
     const n = T.length - 2, k = TI;
     card.innerHTML = (s.intro || s.end ? '' : '<div class="htStep">' + k + ' of ' + n + '</div>') + '<h2 id="htT">' + esc(s.t) + '</h2><p id="htS">' + esc(s.s) + '</p>' +
@@ -10648,7 +10648,7 @@ showScreen('homeScreen');
       const r = el.getBoundingClientRect(), room = innerHeight - 260;
       if (r.top < 70 || r.bottom > room) { const y = r.height > room - 80 ? r.top - 70 : r.top - Math.max(70, (room - r.height) / 2); window.scrollTo({ top: Math.max(0, scrollY + y), behavior: 'instant' }); }
     } else if (s.at && !el) window.scrollTo({ top: 0, behavior: 'instant' });
-    requestAnimationFrame(function () { place(); setTimeout(place, 120); $('htNext').focus({ preventScroll: true }); });
+    requestAnimationFrame(function () { place(); setTimeout(place, 120); setTimeout(function () { const el2 = target(); if (el2 && getComputedStyle(el2).position !== 'fixed') { const r2 = el2.getBoundingClientRect(); if (r2.top < 70 || r2.bottom > innerHeight - 260) window.scrollTo({ top: Math.max(0, scrollY + r2.top - 90), behavior: 'instant' }); } place(); }, 450); $('htNext').focus({ preventScroll: true }); });
   }
   function stepT(d) {
     let j = TI + d;
@@ -11485,7 +11485,7 @@ function submitClozeAnswer() {
   if (window.GameOps) return;
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  const LINES = ['Train like it counts. It does.', 'Every right answer is a rep. Get your reps in.', 'The exam does not grade on effort. Neither do we.', 'Clear the board. Then clear it on Hard.', 'Ranks are earned, not issued.', 'Your squad is counting on you. So is Deputy Dangle. Mostly to fail.'];
+  const LINES = ['Train like it counts. It does.', 'Every right answer is a rep. Get your reps in.', 'The exam does not grade on effort. Neither do we.', 'Clear the board. Then clear it on Hard.', 'Ranks are earned, not issued.', 'Your squad is counting on you. So is Deputy Dangle.'];
   const card = function () { const l = $('gkList'); return l && l.closest('.gkCard'); };
   function hero() {
     const c = card(); if (!c) return;
@@ -15210,8 +15210,8 @@ initPrac();refreshNav();setSgMode('read');
     { i: P.lessons, t: 'Watch your map turn green', s: 'The Mastery tab shows every objective as a square. Tap one to study it or quiz its lesson. Lesson pages put each lesson in one place.', d: 'mastery' }
   ];
   let tourAt = 0;
-  function showTour() { if (window.HubTour) { $('tourOverlay').hidden = true; HubTour.start(); return; }
-    tourAt = 0; $('tourOverlay').hidden = false; drawTour();
+  function showTour(n) { if (window.HubTour) { $('tourOverlay').hidden = true; HubTour.start(); return; }
+    if ((n || 0) < 40) { setTimeout(function () { showTour((n || 0) + 1); }, 250); return; } tourAt = 0; $('tourOverlay').hidden = false; drawTour();
   }
   function drawTour() {
     const s = TOUR[tourAt];
@@ -15273,7 +15273,7 @@ initPrac();refreshNav();setSgMode('read');
   buildChrome();
   setupHome();
   setupFocus();
-  if (!get('tourDone', 0) && curOn('homeScreen')) setTimeout(function () { if (curOn('homeScreen') && $('tourOverlay').hidden) { if (window.HubTour) HubTour.offer(); else showTour(); } }, 900);
+  if (!get('tourDone', 0) && curOn('homeScreen')) setTimeout(function () { if (curOn('homeScreen') && $('tourOverlay').hidden) { (function offerWhenReady(n) { if (window.HubTour) { if (curOn('homeScreen') && !get('tourDone', 0)) HubTour.offer(); } else if (n < 40) setTimeout(function () { offerWhenReady(n + 1); }, 250); })(0); } }, 900);
   window.HubUX = { openObjective: openObjective, runCards: runCards, lessons: LESSONS, openLesson: openLesson, toast: toast, openSearch: openSearch, showTour: showTour, searchIdx: function () { if (!IDX) buildIndex(); return IDX; } };
 })();
 
@@ -20715,275 +20715,116 @@ initPrac();refreshNav();setSgMode('read');
 
   const Q = {
     "start": [
-    "Listen up, recruit. I have seen sharper answers on a bowling ball.",
-    "Oh good, you showed up. The bar was on the floor and you still almost tripped on it.",
-    "Eyes front. I have coached fence posts that took notes better than you.",
-    "Welcome to my game, recruit. Try not to embarrass the uniform. Again.",
-    "You get one shift to impress me. History says that is not enough.",
-    "Twenty years of service and I still have not met a recruit this unprepared. Prove me wrong.",
-    "I survived basic training, two deployments and the chow hall. I can survive you. Probably.",
-    "Boots laced? Brain on? One out of two is a start.",
-    "Fall in, recruit. This is a test, not a nap with extra steps.",
-    "I hope you brought your A game. I will settle for your C minus.",
-    "The clock is running and so is my patience. Mostly out.",
-    "Today we find out if you studied or just held the book for warmth.",
-    "Stand up straight. Mentally. I can tell when you slouch mentally.",
-    "I have read your file. It was short. Make it longer.",
-    "Rise and shine, recruit. Mostly shine. Please shine.",
-    "Let us see if those flashcards were studied or just shuffled.",
-    "Ready? Do not answer that. Show me.",
-    "New round, new chance to disappoint me in fresh ways.",
-    "I polished my whistle for this. Do not make me use it.",
-    "Attention! That means paying some. Any. Please.",
-    "Remember: the chapter is your friend. You two should talk more.",
-    "Show me what the academy is paying for."
+        "Welcome in, recruit. Read every option before you pick. Let's get to work.",
+        "Good to see you. Slow is smooth, smooth is fast. Same goes for questions.",
+        "New round. Take a breath, read the whole question, then commit.",
+        "Every right answer here is a rep for exam day. Let's get some reps in.",
+        "Let's train like it counts. Calm hands, clear head.",
+        "Glad you showed up. Showing up is half of passing.",
+        "Ready when you are. If you are stuck, tap me and I will cross off a wrong answer.",
+        "Here we go. Trust what you studied and read carefully."
     ],
     "hit": [
-    "Correct. Do not let it go to your head, there is not much room up there.",
-    "Huh. Even a broken radio picks up a signal now and then.",
-    "Right answer. I am as shocked as you are.",
-    "Fine. That was correct. Mark the calendar.",
-    "Look at you, using your brain like it came with instructions.",
-    "Correct. Your study habits might be less hopeless than I thought.",
-    "Well, well. Somebody opened the book instead of using it as a coaster.",
-    "Right. Keep that up and I will have to find new material.",
-    "Correct. I will allow it. Barely.",
-    "That was right. Do it again so I know it was not a typo.",
-    "Correct. My old platoon sergeant would have grunted. I am grunting.",
-    "Right answer. I have earned medals with less effort than this compliment.",
-    "Correct. Do not smile, it is unprofessional.",
-    "Fine. Even a stopped clock is right twice a day. You just used one of yours.",
-    "Right. I am adding a gold star to your file. It is the only one.",
-    "Correct. Somewhere a textbook just felt appreciated.",
-    "Not bad, recruit. Not good either. But not bad.",
-    "Right answer. Who have you been studying with, and can they stay?",
-    "Correct. I almost felt something. It passed.",
-    "That is right. Write it down before it escapes.",
-    "Correct. The page number thanks you.",
-    "Right. Keep this pace and you might graduate before I retire.",
-    "Correct. I did not see that coming, and I see everything coming.",
-    "Right answer. Do not get comfortable. Comfortable gets you laps.",
-    "Correct. That was almost competent.",
-    "Fine. One point for the recruit, zero for my blood pressure.",
-    "Right. I had a joke ready for the wrong answer. Now it is wasted.",
-    "Correct. Do not look at me like that. I am not proud. Yet.",
-    "Right answer. I will tell the other instructors. They will not believe me.",
-    "Correct. Even your guesses are studying now.",
-    "Right. You just earned exactly one nod. Do not spend it all at once.",
-    "Correct. That answer could pass inspection.",
-    "Fine, that was right. My whistle is disappointed it did not get to blow.",
-    "Right answer. Look at that, brain cells reporting for duty.",
-    "Correct. Somebody did their reading after lights out.",
-    "Right. That answer had good posture.",
-    "Correct. I am writing this down as an unexplained event.",
-    "Right. Keep stacking those and you might earn a second nod.",
-    "Correct. You read the question first. Revolutionary.",
-    "Right answer. The academy coffee is still bad, but you are less bad.",
-    "Correct. Hold that thought. Hold all your thoughts, actually. They are rare.",
-    "Right. Not bad for someone who calls the stapler the clicky thing.",
-    "Correct. Now do that forty more times.",
-    "Right answer. Even I needed a second on that one. Do not tell anyone.",
-    "Correct. Look at you, being right on purpose.",
-    "Right. That one was by the book. Literally, page and all.",
-    "Correct. Mark it, file it, do not frame it.",
-    "Right answer. I may have to lower my expectations of your failure.",
-    "Correct. Stop looking surprised, it undermines my authority.",
-    "Right. You keep this up and I will need a new hobby.",
-    "Correct. Even the vending machine is impressed, and it has seen things.",
-    "Right answer. Proceed before I change my mind."
+        "Correct. That is how it is done.",
+        "Right answer. Nice work.",
+        "Good. You knew that one cold.",
+        "Correct. Keep that focus.",
+        "That's it. Squared away.",
+        "Right. Your studying is paying off.",
+        "Correct. Clean and confident.",
+        "Good call, recruit.",
+        "Right. That fact is yours now.",
+        "Correct. Keep stacking them.",
+        "Nice. You read that one carefully.",
+        "Right answer. Steady pace, steady results."
     ],
     "miss": [
-    "Wrong. I have seen parking cones with better judgment.",
-    "That answer was so far off it needs its own jurisdiction.",
-    "Recruit, a magic eight ball would have done better, and it is mostly water.",
-    "Wrong. Did you study, or did you just hold the book near your head?",
-    "Incorrect. My whistle is embarrassed for you.",
-    "That answer just got written up for loitering.",
-    "Wrong. You missed that like a rookie misses the coffee pot. Somehow.",
-    "No. That answer has the confidence of a lawn chair in a hurricane.",
-    "Wrong. Even the vending machine knew that one.",
-    "Swing and a miss, recruit. The page number is right there in the feedback. Read it.",
-    "Wrong. I have laced boots faster than you read that question.",
-    "I have eaten field rations with more substance than that answer.",
-    "Wrong. That answer went AWOL.",
-    "Negative, recruit. Check the feedback and the page before I check your pulse.",
-    "Wrong. I have seen better aim from a lawn sprinkler.",
-    "That answer was brave. Wrong, but brave.",
-    "Incorrect. Did a pigeon pick that for you?",
-    "Wrong. That answer belongs in lost and found.",
-    "No. That was the answer version of tripping over a painted line.",
-    "Wrong. Your guess just filed for unemployment.",
-    "Incorrect. I am not mad. I am just writing it in your file in red ink.",
-    "Wrong. Read the explanation. Read it twice. Read it to a houseplant.",
-    "Nope. That answer is out of uniform.",
-    "Wrong. You picked that with the confidence of a rookie parallel parking.",
-    "Incorrect. The chapter called. It wants you to visit sometime.",
-    "Wrong. That answer would not survive a single shift.",
-    "No, recruit. That was a coin toss and the coin lost.",
-    "Wrong. My neighbor's goldfish would have gotten that one.",
-    "Incorrect. I have seen smarter decisions at an all-you-can-eat buffet.",
-    "Wrong. That answer needs a supervisor.",
-    "No. That answer showed up late and without its paperwork.",
-    "Wrong. You studied the wrong book, or no book.",
-    "Incorrect. Even the practice dummy is shaking its head.",
-    "Wrong. Put that answer on the bench and think about what it did.",
-    "Nope. You just earned a ten-minute lecture. Lucky for you, the feedback is shorter. Read it.",
-    "Wrong. Your answer just failed the eye exam.",
-    "Incorrect. I would give you partial credit, but I am out of partial.",
-    "Wrong. That one gets you a lap. A mental one. Go.",
-    "No. Did you answer the question, or a question you made up?",
-    "Wrong. That answer was decorated for bravery and immediately demoted.",
-    "Incorrect. Somewhere a highlighter is crying.",
-    "Wrong. Go back to that page number and apologize to it.",
-    "No. If guessing were a skill, you would still be in training for it.",
-    "Wrong. That answer had the structural integrity of a wet napkin.",
-    "Incorrect. I have seen more accuracy from a five-day weather forecast.",
-    "Wrong. File that one in the evidence room under Exhibit Oops.",
-    "No, recruit. That was so wrong it went all the way around and stayed wrong.",
-    "Wrong. Your answer just tripped on its own shoelaces.",
-    "Incorrect. My blood pressure would like a word with you.",
-    "Wrong. That was not an answer, that was a cry for help. Read the explanation.",
-    "No. Close only counts in horseshoes, and that was not close.",
-    "Wrong. Next time read the whole question, not just the vibes."
+        "Not that one. Read the explanation; it sticks better after a miss.",
+        "Close. Misses now are points saved on exam day.",
+        "No problem. That one will come back later so you can get it.",
+        "Shake it off. Read the right answer once, out loud if you can.",
+        "Not quite. Look at what makes the right answer different from yours.",
+        "That's a learning rep. Next one.",
+        "Missed it. Notice the one word that changed the answer.",
+        "Not this time. Your Mistake Notebook will bring it back.",
+        "Wrong pick, good effort. Slow down on the next one.",
+        "It happens. Picture where that fact lives in the chapter."
     ],
     "streak5": [
-    "Five in a row. Who are you and what did you do with my recruit?",
-    "Five straight. Do not let me catch you enjoying this.",
-    "Five. I am raising one eyebrow. That is a lot for me.",
-    "Five in a row. Somebody check this recruit for a fever.",
-    "Five straight. You may celebrate. Silently. Inside."
+        "Five in a row. You are dialed in.",
+        "Five straight. That is real knowledge, not luck.",
+        "Five for five. Keep reading every option."
     ],
     "streak10": [
-    "Ten straight. I am not impressed. I am, however, slightly concerned for my reputation.",
-    "Ten in a row. I may have to retire my best insults.",
-    "Ten. My whistle is out of a job.",
-    "Ten straight. Did you swap brains with someone who studied?",
-    "Ten in a row. Do not tell the other recruits. They will all want this."
+        "Ten in a row. Outstanding work, recruit.",
+        "Ten straight. That is exam-ready focus.",
+        "Ten for ten. Stay steady, don't rush."
     ],
     "streak15": [
-    "Fifteen. Fine. You can have one approving nod. Do not spend it all at once.",
-    "Fifteen in a row. I am calling the academy to verify your identity.",
-    "Fifteen straight. My clipboard has never seen numbers like this.",
-    "Fifteen. I think I just felt pride. Disgusting.",
-    "Fifteen in a row. Keep going before I find something to complain about."
+        "Fifteen in a row. Seriously impressive.",
+        "Fifteen straight. Your instructors would notice that.",
+        "Fifteen. You own this material."
     ],
     "streak20": [
-    "Twenty in a row. I am filing this under unexplained phenomena.",
-    "Twenty straight. You are making me look bad in front of the other instructors.",
-    "Twenty. I am running out of material and it is your fault.",
-    "Twenty in a row. I would salute, but it would go to your head.",
-    "Twenty straight. Somebody get this recruit a bigger hat."
+        "Twenty in a row. That is mastery.",
+        "Twenty straight. Exam day will feel easy.",
+        "Twenty. I'm putting that in your file. The good part of your file."
     ],
     "lost": [
-    "And the streak is gone. Like your excuses at roll call.",
-    "Streak broken. That was the sound of my expectations hitting the floor.",
-    "There goes the streak. It lasted longer than your last uniform inspection, at least.",
-    "Streak over. I knew it. I always know.",
-    "That streak just got demoted to a memory.",
-    "The streak is gone. We will hold a brief, judgmental moment of silence.",
-    "Streak gone. I would say I am surprised, but I took an oath to be honest.",
-    "And just like that, back to normal. Disappointing normal.",
-    "That streak had a good run. Unlike your study schedule.",
-    "Streak lost. Back to the bottom of the ladder, recruit. Climb.",
-    "There it goes. I told it not to get attached to you.",
-    "The streak clocked out early. You do not get to. Back to work."
+        "Rough stretch. Take a breath and reset. Reading slower helps.",
+        "Three in a row slipped. That's a sign to review this lesson, not a verdict.",
+        "Tough round. Every miss here is one you won't make on the exam.",
+        "Reset. Read the question twice before you look at the options."
     ],
     "idle": [
-    "Any day now, recruit. The academy closes eventually.",
-    "I have watched paint dry with more urgency.",
-    "Take your time. It is not like a real call would wait for you or anything.",
-    "Hello? Is this thing on? Is your brain on?",
-    "I have aged a full year waiting for you.",
-    "The question is not going to answer itself. I checked.",
-    "Tick, tock, recruit. That is the sound of my patience leaving.",
-    "You are staring at it like it owes you money.",
-    "If you are waiting for a hint, the hint is: read it.",
-    "I could have run a mile in the time it took you not to answer.",
-    "Are you thinking, or buffering?",
-    "Blink twice if you need a minute. Then answer.",
-    "Pick one. Any one. Preferably the right one.",
-    "Even the timer is getting bored.",
-    "I have seen statues make faster decisions."
+        "Take your time. Rule out the ones you know are wrong first.",
+        "Read the question once more. Small words like not and first matter.",
+        "Try answering in your head before you look at the options.",
+        "If two options look alike, find the one detail that differs.",
+        "Stuck? Tap me and I will cross off a wrong answer.",
+        "Go with what you studied, not what sounds fancy."
     ],
     "sniff": [
-    "Fine. I crossed one off. Do not get used to charity.",
-    "One wrong answer gone. Even I cannot watch this.",
-    "There. One less way for you to fail. You are welcome.",
-    "I removed one. The rest is on you, recruit.",
-    "One down. I am not helping. This is crowd control.",
-    "I crossed one off. Do not tell anyone I have a soft side.",
-    "That one was so wrong it offended me personally. Gone.",
-    "One less trap. Do not walk into the others.",
-    "Consider it a training aid. A rare one.",
-    "I eliminated one. That is more teamwork than I usually allow.",
-    "Gone. I have seen enough of that answer for one lifetime.",
-    "There. Now the odds are slightly less humiliating."
+        "One wrong answer gone. You've got this.",
+        "Crossed that one off. Pick from what's left.",
+        "There. Fewer options, same careful reading.",
+        "Gone. Now find the best of the rest."
     ],
     "nosniff": [
-    "No more freebies, recruit. Earn it.",
-    "Out of mercy. I was never stocked with much.",
-    "The help desk is closed. Permanently.",
-    "I gave you what I had. It was not a lot. It is gone.",
-    "No. Tap me again and it is laps.",
-    "Charity ran out. Your brain is still in stock, I hope.",
-    "Nice try. The answer is in the chapter, not in my pockets.",
-    "Do I look like a vending machine? Do not answer that."
+        "I'm out of cross-offs this round. Trust your training.",
+        "No cross-offs left. Read carefully; you know more than you think.",
+        "All used up. Rule one out yourself, then choose."
     ],
     "jokes": [
-    "Tap me again and you are running laps. Mentally.",
-    "Push-ups do not count if you only think about them, recruit.",
-    "Your report writing makes radio static look organized.",
-    "I asked for 110 percent and you gave me a rounding error.",
-    "You call that a salute? I have seen better from a windshield wiper.",
-    "Read the chapter. All of it. The pictures do not count.",
-    "Back in my day we studied by flashlight. Uphill. Both ways.",
-    "My ribbons are in a drawer. Yours will be in the chapter. Go earn them.",
-    "I do not have a sense of humor. I had it removed in basic.",
-    "Why are you poking me? Poke the textbook.",
-    "The only thing I tap is a clipboard. Hands off.",
-    "I do not do fun. I do drills. This is a drill.",
-    "You know what is funny? Your last practice score. Study up.",
-    "I have a whistle and I am not afraid to use it.",
-    "My hat has more discipline than most recruits.",
-    "I once made a statue stand up straighter. You are next.",
-    "Coffee? No. Focus. Focus is my coffee.",
-    "Stop tapping me and start tapping the right answers.",
-    "I am not a mascot. I am a training aid with opinions.",
-    "Fun fact: I have never once been impressed. Try anyway.",
-    "My favorite sound is a recruit turning a page. Make that sound.",
-    "I run on black coffee and other people's mistakes."
+        "Study tip: short sessions every day beat one long cram.",
+        "Study tip: say a fact out loud in your own words. It sticks better.",
+        "Study tip: after a miss, come back to it tomorrow. That's how facts get memorized.",
+        "Study tip: teach a fact to someone else. If you can explain it, you know it.",
+        "Study tip: sleep is study time too. Memories settle overnight."
     ],
     "end0": [
-    "That round was a crime scene, recruit. Tape it off and try again.",
-    "Zero stars. I have seen better results from a coin flip.",
-    "That was not a round, that was a cautionary tale. Again.",
-    "Zero. The chapter is waiting. So am I. Neither of us is happy.",
-    "I am going to need a minute. And you are going to need the chapter."
+        "Tough round, but you showed up and did the work. Review your misses and run it back.",
+        "No stars this time. Look over the answers you missed; that's where the points are.",
+        "Every expert started here. Review, then try again on Easy."
     ],
     "end1": [
-    "One star. Participation trophies are in the dumpster out back.",
-    "One star. It is a start. A small, sad start.",
-    "One star. Better than none. Barely. Try again.",
-    "One star. The good news is there is plenty of room to improve.",
-    "One star. Go read, come back, make me eat my words."
+        "One star. Solid start. Review the misses and the next star is close.",
+        "A star earned. Go over what you missed and run it again.",
+        "Good effort. One star now, more after a quick review."
     ],
     "end2": [
-    "Two stars. Not bad. Not good. Aggressively medium.",
-    "Two stars. You are halfway to impressing me. The hard half is left.",
-    "Two stars. Respectable. Do not let it go to your head.",
-    "Two stars. I have seen worse. I have mostly seen worse.",
-    "Two stars. One more and I might have to say something nice."
+        "Two stars. Strong work. One more round for the third?",
+        "Two stars. You clearly studied. Clean up the misses and go for three.",
+        "Nice round. Two stars and climbing."
     ],
     "end3": [
-    "Three stars. Fine. You may tell people you know me.",
-    "Three stars. I am not proud. Okay, maybe a little. Do not quote me.",
-    "Three stars. That was squared away, recruit. Dismissed, with small honors.",
-    "Three stars. I am going to go stare at a wall and process this.",
-    "Three stars. Outstanding. Now do it again so I know it was not luck."
+        "Three stars. Outstanding, recruit. Try the next level when you're ready.",
+        "Three stars. That's squared away. Proud of that one.",
+        "Three stars. Exam-ready work right there."
     ]
-    };
+};
   const BAG = {};
-  const draw = function (k) { const a = Q[k]; if (!a || !a.length) return ''; let b = BAG[k]; if (!b || !b.length) { b = BAG[k] = a.map(function (_, i) { return i; }).sort(function () { return Math.random() - .5; }); } return a[b.pop()]; };
+  const draw = function (k) { const _df = window.DangleFacts && DangleFacts.forKey(k); if (_df) return _df; const a = Q[k]; if (!a || !a.length) return ''; let b = BAG[k]; if (!b || !b.length) { b = BAG[k] = a.map(function (_, i) { return i; }).sort(function () { return Math.random() - .5; }); } return a[b.pop()]; };
   let exT = 0;
   const EXG = { stern: ['none'], smirk: ['thumbsUp', 'point', 'none'], angry: ['whistle', 'point', 'stop', 'cross'], furious: ['fist', 'facepalm'], shocked: ['stop', 'fist'], yelling: ['point', 'fist', 'whistle'],
     suspicious: ['point', 'whistle', 'cross'], eyeroll: ['facepalm', 'stop', 'shrug'], proud: ['salute', 'thumbsUp', 'none'], laughing: ['point', 'thumbsUp'] };
@@ -21857,16 +21698,7 @@ initPrac();refreshNav();setSgMode('read');
   }
   function counter() { const c = $('bsCount'); if (c) { c.textContent = sniffs > 0 ? sniffs : ''; c.hidden = !(sniffs > 0); } }
   // heckles while a question sits unanswered: first after ~5 s, then every 5-7 s, up to five per question
-  const WAIT = ['Tick tock, recruit. The question is not getting easier.', 'I can hear you thinking. It sounds like a dial-up modem.', 'Pick one. Any one. Preferably the right one.',
-    'You are staring at the answers like they owe you money.', 'Somewhere a dispatcher is still waiting on your answer.', 'Read it again. Slowly. With your eyes open this time.',
-    'Hesitation is not a tactic, recruit.', 'This is not a museum. You are allowed to touch the answers.', 'I have seen statues make faster decisions.',
-    'The clock is not on your side. Neither am I, frankly.', 'Hint: the answer is one of the four buttons. You are welcome.', 'Do you need a flashlight? The answer is right there.',
-    'Commit, recruit. Indecision gets people lapped.', 'Breathe. Read. Choose. In that order.', 'You studied this. Allegedly.',
-    'Still nothing? I am aging in real time over here.', 'If you guess, guess with confidence. At least look the part.', 'My coffee is getting cold. Answer the question.',
-    'This is a multiple choice question, not a philosophy class.', 'Any day now. Today would be ideal.', 'I could cross one off for you. Tap me. I dare you.',
-    'The chapter covered this. Page and everything.', 'Your silence is very loud, recruit.', 'Eyes on the question. The answer is not on the ceiling.',
-    'Pretend it is a real call. Real calls do not wait.', 'I have given out laps for less waiting than this.', 'Trust your training. Assuming there was some.',
-    'Narrow it down. Two of these are clearly nonsense.', 'Clock is running, cadet. So is my patience. Mostly out.', 'Make a decision before I make one for you.'];
+  const WAIT = ['Take your time. Rule out the ones you know are wrong first.', 'Read the question once more. Small words like not and first matter.', 'Try answering in your head before you look at the options.', 'If two options look alike, find the one detail that differs.', 'Stuck? Tap me and I will cross off a wrong answer.', 'Go with what you studied, not what sounds fancy.', 'Picture the scene in the question, then choose.', 'Breathe. Read. Choose. In that order.'];
   let waitBag = [], heck = 0, heckT = 0;
   function nextWait() { if (!waitBag.length) waitBag = WAIT.concat(Q.idle || []).sort(function () { return Math.random() - .5; }); return waitBag.pop(); }
   function poke() {
@@ -21875,11 +21707,11 @@ initPrac();refreshNav();setSgMode('read');
       const g = gs(); if (!(g && g.game && !g.ended && !play.classList.contains('hidden'))) return;
       if (document.querySelector('#gkStage .gkFb, #gkStage .gkOpt.right, #gkStage .gkOpt.wrong') && !document.querySelector('#gkStage .gkOpt:not([disabled])')) { heckT = setTimeout(tick, 2500); return; }
       heck++;
-      const P = pick([['eyeroll', 'none'], ['suspicious', 'none'], ['angry', 'fist'], ['yelling', 'whistle'], ['stern', 'none'], ['smirk', 'none'], ['angry', 'whistle']]);
-      mood(heck > 2 ? 'sad' : 'sleep', 0); say(nextWait(), 'idle'); ex(P[0], 3200, null, P[1]);
-      if (heck < 5) heckT = setTimeout(tick, 5000 + Math.random() * 2200);
+      const P = pick([['stern', 'none'], ['smirk', 'thumbsUp'], ['proud', 'none'], ['suspicious', 'point']]);
+      mood('happy', 1200); say(nextWait(), 'idle'); ex(P[0], 3200, null, P[1]);
+      if (heck < 2) heckT = setTimeout(tick, 12000 + Math.random() * 4000);
     };
-    idleT = heckT = setTimeout(tick, 4200 + Math.random() * 1800);
+    idleT = heckT = setTimeout(tick, 9000 + Math.random() * 3000);
   }
   // a new question on screen restarts the heckle chain
   (function () { const st = document.getElementById('gkStage'); if (st) new MutationObserver(function () { if (!play.classList.contains('hidden')) poke(); }).observe(st, { childList: true }); })();
@@ -21889,16 +21721,16 @@ initPrac();refreshNav();setSgMode('read');
     const opts = Array.prototype.filter.call(document.querySelectorAll('#gkStage .gkOpt'), function (x) { return !x.disabled; });
     const qEl = document.querySelector('#gkStage .gkQ');
     if (opts.length > 2 && qEl) {
-      if (sniffs <= 0) { mood('sad'); ex('laughing', 1600); say(draw('nosniff')); return; }
+      if (sniffs <= 0) { mood('happy'); ex('stern', 1600); say(draw('nosniff')); return; }
       const right = STEM[qEl.textContent];
-      if (right == null) { mood('happy'); ex(pick(['laughing', 'smirk']), 1600); say(draw('jokes')); return; }
+      if (right == null) { mood('happy'); ex('smirk', 1600, null, 'thumbsUp'); say(draw('nosniff')); return; }
       const wrong = opts.filter(function (x) { const t = x.querySelector('span:last-child'); return t && t.textContent !== right && !x.classList.contains('bsGone'); });
       if (!wrong.length) { ex('smirk', 1600); say(draw('jokes')); return; }
       const w = pick(wrong); w.disabled = true; w.classList.add('bsGone'); w.setAttribute('aria-label', 'Crossed off by Deputy Dangle');
       sniffs--; counter(); mood('sniff', 1200); ex('suspicious', 1600); woof(); say(draw('sniff'), 'sniff');
       poke(); return;
     }
-    mood('happy'); ex(pick(['laughing', 'smirk', 'yelling']), 1600, null, null, { g2: pick(['none', 'thumbsUp', 'point']) }); if (Math.random() < .35) fx('fxSpin', 1200); woof(); say(draw('jokes'));
+    mood('happy'); ex(pick(['smirk', 'proud']), 1600, null, null, { g2: pick(['none', 'thumbsUp', 'point']) }); if (Math.random() < .35) fx('fxSpin', 1200); woof(); say((window.DangleFacts && DangleFacts.fact()) || draw('jokes'));
   }
 
   function bossSay(t) {
@@ -21930,10 +21762,10 @@ initPrac();refreshNav();setSgMode('read');
     strip(); poke();
     const d = e.detail || {}, g = gs();
     fx('fxMiss', 560);
-    mood('sad', 1600);
-    if (d.lost >= 3) { ex('furious', 2400, null, pick(['fist', 'facepalm']), { g2: 'fist', pose: 'puff' }); say(draw('lost'), 'miss'); }
+    mood('', 0);
+    if (d.lost >= 3) { ex('stern', 2400, null, 'none'); say(draw('lost'), 'miss'); }
     else {
-      const P = pick([['angry', 'cross', { look: 'left' }], ['eyeroll', 'shrug', {}], ['yelling', 'point', { g2: 'fist', pose: 'leanR' }], ['angry', 'whistle', {}], ['yelling', 'stop', { g2: 'stop' }], ['eyeroll', 'facepalm', { look: 'down' }]]);
+      const P = pick([['stern', 'none', {}], ['suspicious', 'point', { look: 'left' }], ['smirk', 'thumbsUp', {}], ['stern', 'point', { look: 'right' }]]);
       ex(P[0], 1900, null, P[1], P[2]); say(draw('miss'), 'miss');
     }
     if (g && g.game === 'boss') setTimeout(function () { bossSay(pick(BOSS.taunt)); }, 250);
@@ -21948,7 +21780,7 @@ initPrac();refreshNav();setSgMode('read');
       if (id === 'gkPlayScreen') {
         setTimeout(function () {
           strip(); const g = gs(); const d = g && g.diff || 'N'; sniffs = { E: 3, N: 2, H: 1 }[d] || 2; counter();
-          mood('happy', 1200); ex(pick(['yelling', 'stern']), 2600); say(draw('start') + ' Tap me and I will cross off one wrong answer (' + sniffs + ' per round). Grudgingly.', 'start'); poke();
+          mood('happy', 1200); ex(pick(['yelling', 'stern']), 2600); say(draw('start') + ' Tap me and I will cross off one wrong answer (' + sniffs + ' per round).', 'start'); poke();
         }, 80);
       } else { clearTimeout(idleT); clearTimeout(heckT); }
       if (id === 'gkDoneScreen') setTimeout(endLine, 2900);
@@ -21963,46 +21795,23 @@ initPrac();refreshNav();setSgMode('read');
     let el = $('bsEnd');
     if (!el) { el = document.createElement('div'); el.id = 'bsEnd'; el.className = 'bsEnd'; const card = done.querySelector('.card') || done; const h = card.querySelector('h2'); if (h && h.nextSibling) h.parentNode.insertBefore(el, h.nextSibling); else card.insertBefore(el, card.firstChild); }
     el.innerHTML = '<span class="bsMini">' + DOG + '</span><p>' + esc(t) + '</p>';
-    ex(['furious', 'eyeroll', 'smirk', pick(['proud', 'shocked'])][sN], 0, el, ['facepalm', 'shrug', 'thumbsUp', 'fist'][sN], [{}, {}, { g2: 'thumbsUp' }, { g2: 'fist', pose: 'puff' }][sN]);
+    ex(['stern', 'smirk', 'smirk', 'proud'][sN], 0, el, ['none', 'thumbsUp', 'thumbsUp', 'fist'][sN], [{}, {}, { g2: 'thumbsUp' }, { g2: 'fist', pose: 'puff' }][sN]);
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     if (stars >= 3) setTimeout(woof, 200);
   }
   // ---------------------------------------------------------------------
   // DEPUTY DANGLE CAMEOS: he pops up from the corner of the screen at random in different
-  // parts of the hub, roasts the learner with a line about that section, then ducks back out.
+  // parts of the hub, shares a chapter fact or a tip for that section, then ducks back out.
   // Never during a test, a game or the tour; at least a minute apart; tap to dismiss;
   // "Not now" snoozes 10 minutes; "Stop cameos" turns them off (remembered on the device).
   (function () {
     const KEY = 'famastery:ddCameo', SNOOZE = 'famastery:ddSnooze';
     const get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
-    const LINES = {
-      homeScreen: ['Oh good, you found the home screen. Now find the Learn button. I believe in you. Barely.', 'Staring at your stats will not raise them. I checked.', 'Nice dashboard. Shame if someone actually studied on it.', 'Your streak called. It wants to know if you are seeing other hobbies.', 'Home sweet home. Too bad the exam is not held here.', 'You opened the app. Phase one complete. Phase two is called studying.'],
-      learnScreen: ['So many ways to learn. You picked "browse the menu." Bold.', 'Pick a tool, recruit. Any tool. Indecision is not a study method.', 'This is the Learn screen. Learning is not a spectator sport.', 'All these tools and you are still holding the remote.'],
-      studyScreen: ['Reading the study guide? Look at you, pretending to be a professional.', 'Highlighting with your eyes does not count. Mark something known.', 'If you scroll any faster you will qualify for the speed round.', 'The guide will not read itself. Well, it will if you press play. But still.', 'Read it like the exam is tomorrow. Because one day it will be.'],
-      lessonScreen: ['One lesson at a time. Even you can handle that. Probably.', 'This lesson is short. Your attention span is shorter. Let us see who wins.', 'Quiz this lesson. I dare you.', 'You are on a lesson page. That is the academy equivalent of tying your boots.'],
-      startScreen: ['Practice tests do not bite. Wrong answers do. A little.', 'Start the test, recruit. Hovering over the button is not cardio.', 'Twenty-five questions. You have survived worse. Probably.', 'Practice now or explain yourself on exam day. Your choice.'],
-      fcStartScreen: ['Flashcards: tiny pieces of paper that know more than you. For now.', 'Rate yourself honestly. I will know if you press Got it on a guess.', 'Flip, rate, repeat. It is not complicated. Unlike your study schedule.', 'These cards are lonely. Go spend some time with them.'],
-      browseScreen: ['Browsing the question bank like a menu? Order something.', 'Reading answers without testing yourself is called sightseeing.', 'Every question here is a future test. Make friends.'],
-      nbScreen: ['The Mistake Notebook. Your greatest hits.', 'Look at all these mistakes. Very collectible. Now clear them.', 'Every item here is a lesson you paid for. Collect your refund.', 'This notebook is not decorative, recruit. Retest it.'],
-      careerScreen: ['Admiring your own career file? Bold move for a cadet.', 'Nice medals. The exam does not accept medals.', 'Your service record is short. Like your study sessions.', 'Polish the badge later. Earn it first.'],
-      mapScreen: ['The chapter map. Now you know where you are lost.', 'Look at all that territory you have not conquered yet.', 'Zoomed out view of everything you still need to learn. Inspiring, right?'],
-      sceneScreen: ['Tap the parts, recruit. Not the background. The parts.', 'Scene maps: where knowing where things go stops being optional.', 'Find the command post. It is not hiding. You are.'],
-      scnScreen: ['Case walkthroughs. Real decisions. Please do not make mine.', 'Choose carefully. Real deputies do not get a retry button.', 'Read the scenario first. Guessing is not a tactic.'],
-      cheatScreen: ['A review sheet. Not a cheat sheet. I am watching.', 'Print it, read it, sleep on it. Not literally on it.', 'One page of everything. You can handle one page. I hope.'],
-      adScreen: ['Audio drill. Answer out loud. The neighbors will understand.', 'Hands-free studying. Brain still required.', 'If you answer to an empty room, you are doing it right.'],
-      readScreen: ['Read and Check: the chapter, one bite at a time. Chew carefully.', 'Read the passage before the questions. Revolutionary, I know.', 'Every part gets a question. Every. Single. Part.'],
-      savedScreen: ['Saving questions for later? Later is now, recruit.', 'A collection of stars. Quiz them before they fade.', 'You saved these for a reason. Find out what it was.'],
-      doneScreen: ['Results are in. I have seen worse. Not often, but I have.', 'Review your misses. That is where the points were hiding.', 'Good effort. Now do it again with fewer mistakes.', 'Take a bow. A small one. Then review the answers.'],
-      fcDoneScreen: ['Drill done. The cards survived. Did you?', 'Missed ones come back. Like bad habits. Drill them again.'],
-      gkHubScreen: ['The Game Center. Where studying wears a disguise.', 'Pick a game. I will be in there too. Waiting. Judging.', 'Games count as studying. Do not tell the other recruits.'],
-      factScreen: ['Facts locked in versus facts still loose. Mostly loose, I see.', 'Lock in a fact a day and you might keep the uniform.'],
-      lookScreen: ['Look-alike facts: twins that ruin careers. Learn the difference.', 'You mixed these up before. Prove it was a fluke.'],
-      rookieScreen: ['Teach the rookie? You ARE the rookie. Teach anyway.', 'Explain it in your own words. Not my words. Not the book\'s. Yours.'],
-      _: ['Carry on, recruit. Slowly is still forward.', 'I am not following you. I am supervising. There is a difference.', 'Just checking in. You are still here. Good. Keep going.', 'Back to work. I was never here.']
-    };
+    const LINES = {"homeScreen": ["Start today's session from here. It picks your next step for you.", "Short daily sessions beat cramming. Today's session is about 25 minutes.", "Set your exam date and the hub paces your memorize plan to it."], "learnScreen": ["New to a lesson? Read and Check walks you through it one part at a time.", "Pick a tool by how you learn: read it, see it, hear it, or apply it.", "Listen is great for the drive home. Audio drill too."], "studyScreen": ["Use Cover answers to quiz yourself while you read.", "Mark facts as known when you could teach them. The rest stay in your to-learn list.", "Tap Quiz me at the top of a lesson to check yourself right away."], "lessonScreen": ["Each lesson page has your misses, saved items and a quiz for just this lesson.", "Finish the lesson check to open the next module of the course.", "Quiz this lesson once today and again tomorrow. Spacing makes it stick."], "startScreen": ["Mix lessons in one test. Mixing helps you tell look-alike facts apart.", "Read every option before you pick. The exam rewards careful readers.", "After the test, review every miss. That's where the points are."], "fcStartScreen": ["Rate cards honestly. Missed cards come back sooner, so you learn them faster.", "Say the answer out loud before you flip.", "A few cards every day beats a big pile once a week."], "browseScreen": ["Use the Question Bank to look things up, then test yourself with Quiz 25 of these.", "Filter by lesson and question type to focus your review."], "nbScreen": ["Your Mistake Notebook is your best study list. Retest it until it's empty.", "Clear a few misses each day. They're the facts closest to clicking."], "careerScreen": ["Your progress lives here. Check which lessons need another pass.", "Lessons under 80 percent are your best places to study next."], "mapScreen": ["The chapter map shows every lesson and objective. Open the weakest one first.", "Collapse lessons you've mastered so you can see what's left."], "cheatScreen": ["Read the review sheet the night before a test, then sleep on it.", "Cover each section and recall it before you read it."], "savedScreen": ["Quiz your saved questions now and then until they feel easy.", "Save tricky questions as you go. They make a perfect review set."], "doneScreen": ["Review your misses now while they're fresh.", "Run a short test again tomorrow. Spacing it out locks it in."], "fcDoneScreen": ["Missed cards come back in your next drill. That's the point.", "Come back tomorrow for another quick round."], "gkHubScreen": ["Games count as studying. Each answer is a rep.", "Quick play picks the best game for you right now."], "factScreen": ["A fact is memorized after you get it right in three separate sessions.", "Facts you missed come back first. Work them a little every day."], "courseScreen": ["The course runs lesson by lesson. Each step builds on the last.", "Finish a module's lesson check to open the next one."], "_": ["Keep going. Steady beats fast.", "Small daily wins add up by exam day."]};
     const bags = {};
     function line(id) {
+      if (window.DangleFacts && Math.random() < .65) { const f = DangleFacts.fact(); if (f) return f; }
       const pool = LINES[id] || LINES._;
       if (!bags[id] || !bags[id].length) { bags[id] = pool.slice().sort(function () { return Math.random() - .5; }); }
       return bags[id].pop();
@@ -22019,7 +21828,7 @@ initPrac();refreshNav();setSgMode('read');
       const sn = +get(SNOOZE) || 0; if (Date.now() < sn) return false;
       if (Date.now() - bootAt < 8000 || Date.now() - lastShow < 60000) return false;
       if (document.hidden || document.getElementById('tourOverlay') && document.getElementById('tourOverlay').offsetParent) return false;
-      const id = visibleScreen(); if (BLOCK[id] || /Play|quiz|Drill/.test(id) && !LINES[id]) return false;
+      const id = visibleScreen(); if (BLOCK[id] || !LINES[id] || id === '_' || (window.DangleFacts && DangleFacts.busy())) return false;
       if (document.querySelector('.modalBack:not(.hidden), .sheet.open, dialog[open]')) return false;
       return true;
     }
@@ -22030,15 +21839,15 @@ initPrac();refreshNav();setSgMode('read');
       el.innerHTML = '<button type="button" class="ddFig" aria-label="Send Deputy Dangle away">' + svg + '</button>'
         + '<div class="ddSay"><b class="bsWho">Deputy Dangle</b><span class="ddTxt"></span><span class="ddAct"><button type="button" class="ddSnz">Not now</button><button type="button" class="ddOff">Stop cameos</button></span></div>';
       document.body.appendChild(el);
-      el.querySelector('.ddFig').addEventListener('click', function () { el.querySelector('.ddTxt').textContent = pick(['Fine. Dismissed.', 'I was leaving anyway.', 'Carry on, recruit.']); clearTimeout(hideT); hideT = setTimeout(hide, 1100); });
+      el.querySelector('.ddFig').addEventListener('click', function () { el.querySelector('.ddTxt').textContent = pick(['Carry on, recruit.', 'Back to it. Good work.', 'See you around.']); clearTimeout(hideT); hideT = setTimeout(hide, 1100); });
       el.querySelector('.ddSnz').addEventListener('click', function () { put(SNOOZE, String(Date.now() + 600000)); hide(); });
-      el.querySelector('.ddOff').addEventListener('click', function () { put(KEY, 'off'); el.querySelector('.ddTxt').textContent = 'Fine. I will be in the Game Center. Watching.'; clearTimeout(hideT); hideT = setTimeout(hide, 1600); });
+      el.querySelector('.ddOff').addEventListener('click', function () { put(KEY, 'off'); el.querySelector('.ddTxt').textContent = 'Understood. You will still find me in the Game Center.'; clearTimeout(hideT); hideT = setTimeout(hide, 1600); });
       return el;
     }
     function show(id, force) {
       if (!force && !allowed()) return;
       const e = build(), t = line(id);
-      const exs = [['suspicious', 'none'], ['eyeroll', 'none'], ['smirk', 'thumbsUp'], ['angry', 'fist'], ['stern', 'none'], ['yelling', 'whistle']];
+      const exs = [['smirk', 'thumbsUp'], ['proud', 'none'], ['stern', 'point'], ['smirk', 'point']];
       const p = pick(exs);
       ex(p[0], 0, e, p[1]);
       e.querySelector('.ddTxt').textContent = t;
@@ -22070,7 +21879,7 @@ initPrac();refreshNav();setSgMode('read');
       const id = visibleScreen(); if (BLOCK[id]) return;
       if (Math.random() < .22) show(id);
     }, 40000);
-    window.DangleCameo = { show: function (id) { show(id || visibleScreen(), true); }, hide: hide, lines: LINES };
+    window.DangleCameo = { show: function (id) { id = id || visibleScreen(); if (BLOCK[id] || !LINES[id]) return; show(id, true); }, hide: hide, lines: LINES };
   })();
 
   window.Coordinator = window.Biscuit = { say: say, mood: mood, tap: onTap, endLine: endLine, ex: ex, fx: fx, look: look, turnAway: turnAway };
@@ -27669,7 +27478,7 @@ html body #memScreen .mlLes h3 > span { filter: brightness(.82); }
     let s = c.querySelector('.fh7Chev');
     if (!s || s.dataset.n !== String(n)) {
       if (s) s.remove();
-      let p = ''; for (let i = 0; i < n; i++) p += '<path d="M6 ' + (20 - i * 5) + 'l10-6 10 6"/>';
+      let p = ''; for (let i = 0; i < n; i++) p += '<path d="M6 ' + (19 - i * 5 + (n - 1) * 2.5) + 'l10-6 10 6"/>';   // the stack is centered in the badge
       c.insertAdjacentHTML('afterbegin', '<svg class="fh7Chev" data-n="' + n + '" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>');
       c.classList.toggle('fh7Ins', true);
     }
@@ -36998,6 +36807,281 @@ html body .fh7Sheet.l34Sheet .acts { position: static; flex: none; margin-top: 4
   setTimeout(function () { tick(true); }, 8000);
 
   window.HubL34 = { tick: tick, rec: function () { return U; }, doc: function () { return doc(U); }, popup: popup, asked: function () { return !!get(ASKED, 0); }, isOpen: function () { return open; } };
+})();
+</script><style>/* 35. Spacing and centering pass (owner, 2026-12-17) */
+
+/* --- header: every control is the same 44px box, icons centered --- */
+html body:not(#z1):not(#z2) #xpChip { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; padding: 0 16px 0 10px !important; height: 44px !important; min-height: 44px !important; border-radius: 12px !important; margin-right: 0; }
+html body #xpChip .fh7Chev { position: static !important; inset: auto !important; transform: none !important; width: 24px; height: 24px; flex: none; margin: 0; }
+html body #xpChip > span { position: static; line-height: 1; }
+html body #hdrSearch, html body #coHelpBtn, html body #hdrRead, html body #d21Where, html body #l17Hdr { height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+html body #coHelpBtn, html body #hdrRead, html body #d21Where, html body #l17Hdr { width: 44px; min-width: 44px; padding: 0; border-radius: 12px; }
+html body #d21Where, html body #l17Hdr { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); color: #fff; }
+html body #d21Where svg, html body #coHelpBtn svg, html body #hdrRead svg { width: 22px; height: 22px; display: block; margin: 0; }
+html body #l17Hdr svg { width: 30px; height: 30px; display: block; margin: 0; }
+/* search: magnifier, then the words, then the / key at the far right */
+html body #hdrSearch { padding: 0 10px 0 14px; gap: 10px; }
+html body #hdrSearch > svg { order: 0; flex: none; width: 20px; height: 20px; margin: 0; }
+html body #hdrSearch::after { order: 1; flex: 1 1 auto; text-align: left; line-height: 1; }
+html body #hdrSearch .fh7Kbd { order: 2; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; line-height: 1; }
+/* phones and narrow header: the rank badge is a round icon, the search a square icon */
+@media (max-width: 1099px) {
+  html body:not(#z1):not(#z2) #xpChip { width: 44px !important; min-width: 44px; padding: 0 !important; border-radius: 12px !important; }
+  html body #xpChip > span { display: none; }
+  html body #hdrSearch { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  html body #hdrSearch .fh7Kbd, html body #hdrSearch::after { display: none !important; }
+}
+
+/* --- menu: Course uses one icon in the same 24px box as every other tab --- */
+html body #tabBar [data-t=course] .d21CIco { display: none !important; }
+html body #tabBar [data-t=course] .d20CourseIco { display: block !important; width: 24px; height: 24px; }
+
+/* --- Home: course card --- */
+html body .l13Card { display: flex; flex-direction: column; }
+html body .l13Card .l13Acts { margin-top: auto; padding-top: 12px; }
+html.d25 body:not(#z1):not(#z2):not(#z3) #homeScreen .l13Card .l13Acts .d25Link, html body:not(#z1):not(#z2):not(#z3) .l13Card .l13Acts .d25Link { padding-left: 0 !important; padding-right: 0 !important; justify-content: flex-start; }
+html body .l13Card .d27Note { margin-bottom: 0; }
+
+/* --- Home: the accuracy line has no empty chart before there is data --- */
+html body .d23Spark[aria-label*="no answers yet"] { display: none; }
+html body .d23Mini { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
+html body .d23Mini .d23LinkBtn { margin-left: auto; }
+
+/* --- Home: memorize card buttons line up --- */
+html body .l12Card .l12Bar { margin-bottom: 16px; }
+html body .l12Card :has(> .d27Sec) { align-items: stretch; gap: 12px; }
+html body .l12Card :has(> .d27Sec) > button { min-height: 56px; margin: 0; }
+html body .l12Card .l12How { flex: none; }
+
+/* --- tour and tool tutorials sit above every floating bar, and the bars step aside while they run --- */
+html body .htOv, html body #htOv, html body #t36Ov { z-index: 10001; }
+html body.htOn #d26Thumb, html body.t36On #d26Thumb, html body.htOn .d24Thumb, html body.t36On .d24Thumb, html body.htOn #ddCameo, html body.t36On #ddCameo { visibility: hidden !important; pointer-events: none !important; }
+</style><script>// =====================================================================
+// 35. Deputy Dangle's facts: key ideas, terms and tips from the chapter's own study guide.
+// Chapter-agnostic: reads STUDY_GUIDE (objectives > lessons > facts, reference vocab).
+// DangleFacts.fact()   a random fact or term (leans toward the learner's current course lesson)
+// DangleFacts.forKey() a fact for between-question moments only (game results, a tap with no question showing)
+// DangleFacts.busy()   true while anything on screen is waiting for an answer, so cameos stay away from tests
+// =====================================================================
+(function () {
+  'use strict';
+  if (typeof STUDY_GUIDE === 'undefined' || !STUDY_GUIDE) return;
+  const G = STUDY_GUIDE;
+  const facts = [], terms = [], order = [];
+  const num = function (s, w) { const m = String(s || '').match(new RegExp(w + ' (\\d+)')); return m ? m[1] : ''; };
+  const clean = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); };
+  (G.objectives || []).forEach(function (u) {
+    const un = num(u.unit, 'Unit');
+    (u.lessons || []).forEach(function (l) {
+      const ln = num(l.lesson, 'Lesson'), tag = un && ln ? un + '.' + ln : ''; order.push(tag);
+      (l.objectives || []).forEach(function (o) {
+        (o.facts || []).forEach(function (f) { const t = clean(f.text); if (t.length >= 30 && t.length <= 230) facts.push({ t: t, l: tag }); });
+      });
+    });
+  });
+  (G.reference || []).forEach(function (r) {
+    if (r.key !== 'vocab') return;
+    (r.groups || []).forEach(function (g) { (g.items || []).forEach(function (it) { const d = clean(it.def); if (it.term && d && d.length <= 200) terms.push({ term: clean(it.term), def: d }); }); });
+  });
+  if (!facts.length && !terms.length) return;
+  const OPEN = ['Key idea', 'Did you know?', 'Worth remembering', 'From the chapter'];
+  const pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  let bagF = [], bagT = [], last = '';
+  // the course's current module (lesson index li, in study-guide order)
+  function curLesson() { try { const p = window.HubCourse && HubCourse.position(); return p && p.type === 'step' ? order[p.li] || '' : ''; } catch (e) { return ''; } }
+  function nextFact() {
+    const cl = curLesson();
+    if (cl && Math.random() < .5) { const mine = facts.filter(function (f) { return f.l === cl && f.t !== last; }); if (mine.length) return pick(mine); }
+    if (!bagF.length) bagF = facts.slice().sort(function () { return Math.random() - .5; });
+    return bagF.pop();
+  }
+  function fact() {
+    let out = '';
+    if (terms.length && (Math.random() < .3 || !facts.length)) {
+      if (!bagT.length) bagT = terms.slice().sort(function () { return Math.random() - .5; });
+      const t = bagT.pop(); out = 'Term to know: ' + t.term + '. ' + t.def.charAt(0).toUpperCase() + t.def.slice(1);
+    } else if (facts.length) {
+      const f = nextFact(); last = f.t; const o = pick(OPEN);
+      out = (o === 'Key idea' && f.l ? 'Key idea from Lesson ' + f.l + ': ' : o + ' ') + f.t;
+    }
+    return out;
+  }
+  // only moments with no question waiting: results screens and a tap between questions
+  function forKey(k) {
+    if (/^end[0-3]$/.test(k) && Math.random() < .45) return 'One to take with you. ' + fact();
+    if (k === 'jokes') return fact();
+    return null;
+  }
+  const ANS = '.opt, .rcOpt, .gkOpt, .options button, .mlOpts button, .qsOpts button, .pgOpts button, .erSetOpts button, input.fibIn';
+  function busy() {
+    if (document.body.classList.contains('t36On') || document.body.classList.contains('htOn')) return true;
+    const vis = document.querySelectorAll('.screen:not(.hidden)');
+    for (let i = 0; i < vis.length; i++) {
+      const xs = vis[i].querySelectorAll(ANS);
+      for (let j = 0; j < xs.length; j++) if (xs[j].offsetParent !== null && !xs[j].disabled) return true;
+    }
+    return false;
+  }
+  window.DangleFacts = { fact: fact, forKey: forKey, busy: busy, count: function () { return { facts: facts.length, terms: terms.length }; } };
+  // a test or drill opening sends a showing cameo away at once
+  let t = 0;
+  new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = 0; const c = document.getElementById('ddCameo'); if (c && c.classList.contains('in') && busy() && window.DangleCameo) DangleCameo.hide(); }, 150); })
+    .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+</script><script>// =====================================================================
+// 36. Tool tutorials: a short walkthrough the first time each tool opens (owner, 2026-12-17).
+// Each tutorial points at the tool's own controls (same look as the guided tour). Tab screens the
+// tour already showed are skipped. Replay: "Show this screen's tutorial" in Help, or "Replay tool
+// tutorials" in Settings. Replaces the older one-line first-visit notes (findhub4 #53).
+// Steps whose element is missing show as a centered card, so a tutorial never breaks.
+// =====================================================================
+(function () {
+  'use strict';
+  const $ = function (id) { return document.getElementById(id); };
+  const K = 'famastery:';
+  const get = function (k, d) { try { const v = localStorage.getItem(K + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const put = function (k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) {} };
+  const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  // key: [title, [[selector, heading, text], ...]]
+  const TUT = {
+    course: ['Course', [['#lmNav', 'Course pages', 'Overview shows where you are. Modules lists one module per lesson, each with the same steps. Grades shows your scores; Syllabus shows the plan.'], ['#lmMain', 'Your current step', 'The step you are on opens here. Finish it and the next one unlocks. Pass the lesson check to open the next module.']]],
+    learn: ['Learn', [['#learnBody', 'Pick how you learn', 'Tools are grouped by how you like to study: read it, see it, hear it or apply it.'], ['#learnBody .lnGroup', 'Start with Read and Check', 'New to a lesson? Read and Check takes you through it one passage at a time.']]],
+    practice: ['Practice', [['#pracSeg', 'Three kinds of test', 'Practice Test lets you choose lessons and length. Full Exam covers every fact. Weak-Spot Test goes after what you miss.'], ['#quickStart', 'Start in one tap', 'Start right away, or set lessons, length and question types. Your lists (Mistake Notebook, Saved) are below.']]],
+    review: ['Review', [['#reviewScreen .l12Card, #reviewScreen .card', 'What is due', 'Facts and cards come back here on a schedule, just before you would forget them.'], ['#reviewScreen .l9Rev, #l31RvCard', 'Clear it daily', 'A few minutes a day keeps everything you have learned fresh for the exam.']]],
+    progress: ['Progress', [['#progressScreen2 .card', 'How ready you are', 'Readiness by lesson, facts memorized and accuracy over time.'], ['#progressScreen2 .d23Charts', 'Study the weakest first', 'Lessons with the lowest bars are the best places to spend your next session.']]],
+    readcheck: ['Read and Check', [['#rcLessons', 'Lessons', 'Each chip is a lesson with your progress through its passages.'], ['#rcStage', 'Read, then check', 'Read one short passage, recall it in your own words, then answer a quick question on it. Passing unlocks the next passage.'], ['#rcPrev, #rcNext', 'Move through passages', 'Go back or forward one passage at a time.'], ['#rcFocusBtn, #rcStarBtn, #rcNoteBtn', 'Passage tools', 'Focus hides everything but the text. Save keeps a passage for later; Note adds your own note.']]],
+    lessons: ['Lesson Pages', [['#hero', 'One lesson, all in one place', 'The lesson’s pages, objectives and your accuracy.'], ['#lpQuiz, #lpCards, #lpGuide', 'Study this lesson', 'Quiz just this lesson, drill its flashcards or open it in the Study Guide.'], ['#steps', 'Lesson steps', 'Work through the lesson in order: preview, pretest, read, recall and check.'], ['#objectives', 'Objectives', 'Every objective with how well you know it. Tap one to read its facts.']]],
+    guide: ['Study Guide', [['#sgMode', 'Read or listen', 'Read and review, or switch to Listen to have the guide read aloud.'], ['#sgTabRow', 'Sections', 'Lessons, Reference (terms, numbers, laws) and Focus tools. Pick a section, then a tab.'], ['#sgTools, #sgSearchInput', 'Search and options', 'Search the guide, read it aloud, or turn on Cover answers to quiz yourself while you read.'], ['#sgContent', 'Mark what you know', 'Tap Mark as known on facts you could teach. Show only what is still to learn from the options.']]],
+    steps: ['Step-by-Step', [['#sgContent', 'Procedures in order', 'Every procedure in the chapter, numbered step by step. Read one, then say the steps out loud from memory.'], ['#sgTabRow', 'Other Focus tools', 'Lists and terms, Visual summaries and the SQ4R method sit beside it.']]],
+    visual: ['Visual Summaries', [['#sgContent', 'Each lesson as a diagram', 'See how the ideas in a lesson connect. Look at one, then try to redraw it from memory.'], ['#sgTabRow', 'Switch views', 'Go back to the lessons or to Step-by-Step any time.']]],
+    listen: ['Listen', [['#lpPlay', 'Play and pause', 'The study guide read aloud, lesson by lesson.'], ['#lpPrev, #lpNext, #lpPrevSec, #lpNextSec', 'Skip around', 'Jump back or ahead by a paragraph or by a whole lesson.'], ['#lpRate', 'Speed', 'Slow it down for new material or speed it up for review.'], ['#lpText', 'Follow along', 'The line being read is highlighted. Tap any line to start there.']]],
+    map: ['Chapter map', [['#mapScreenBody', 'The whole chapter', 'Every unit and lesson on one page with your progress. Open any lesson, quiz it or drill its cards.'], ['#mpToggle', 'Collapse or expand', 'Fold lessons you have mastered so you can see what is left.']]],
+    scenes: ['Scene Maps', [['#scPick', 'Pick a scene', 'Drawn scenes from the chapter, like the firing line or a pistol’s parts.'], ['#scMode', 'Explore or quiz', 'Explore to tap each part and read about it. Quiz to name parts from memory.'], ['#scStage', 'Tap the parts', 'Tap a marker to learn what it is and why it matters.']]],
+    cases: ['Case Walkthroughs', [['#scnBody', 'Make the call', 'Short cases where you choose what to do at each step, then see why. Revisit missed decisions any time.']]],
+    rookie: ['Teach the rookie', [['#rkText', 'Explain it your way', 'Write what the term means in your own words, as if teaching a new recruit.'], ['#rkCheck', 'Compare', 'See the guide’s version next to yours and judge how close you were.']]],
+    sheet: ['Review Sheet', [['#cheatBody', 'Key points on one page', 'The most important facts of each lesson. Cover a section and recall it before you read it.'], ['#cheatPrint', 'Print or save', 'Print it or save it as a PDF for a last look before the exam.']]],
+    cards: ['Flashcards', [['#fcCats', 'Choose your deck', 'Pick lessons and kinds of card, like terms, numbers or laws.'], ['#fcDirRow', 'Which side first', 'Show the term first, the meaning first, or mix them.'], ['#fcStartBtn', 'Flip and rate', 'Flip each card, then rate it Missed it, Almost or Got it. Weak cards come back sooner.']]],
+    memlab: ['Memory Lab', [['#l31MemCard', 'Due today', 'Lists, terms and key words come back on a schedule (1, 3, 7, 14 and 30 days) until they stick.'], ['#memBody', 'Pick what to memorize', 'Choose lists, vocabulary, key words or laws, for one lesson or all of them.']]],
+    drill: ['Audio Drill', [['#adPlay', 'Hands-free questions', 'It reads a question, pauses so you can answer out loud, then gives the answer.'], ['#adSrc, #adPause', 'Set it up', 'Choose flashcards or quiz questions and how long to pause. Car and gym modes keep the screen simple.']]],
+    coach: ['Study Coach', [['#coBody', 'Your plan', 'Your next best step, a question of the day and readiness by lesson, all in one place.'], ['#coTime, #coMin', 'Fit it to your day', 'Tell it how much time you have and it builds today’s plan to match.']]],
+    bank: ['Question Bank', [['#qbQ', 'Search questions', 'Find any question by a word in it.'], ['#qbType, #qbLessons', 'Filter', 'Narrow by question type and lesson.'], ['#qbQuiz', 'Quiz these', 'Turn whatever you filtered into a quick test.']]],
+    games: ['Game Center', [['#cgQuick', 'Quick play', 'Starts the best game for you right now.'], ['#gkList', 'All games', 'Every game uses the chapter’s own questions and terms, so playing is studying. Earn stars, beat lesson bosses and finish daily missions.']]],
+    notebook: ['Mistake Notebook', [['#nbBody', 'Every miss, until it sticks', 'Questions you missed in any test land here. Get one right on three different days and it clears. Retest it after every study session.']]],
+    look: ['Look-alike drill', [['#lookScreenBody', 'Facts that look alike', 'Pairs of facts people mix up, side by side. Learn the one detail that tells them apart.']]],
+    facts: ['Fact tracker', [['#factScreenBody', 'Every fact, by lesson', 'See which facts you have memorized and which are still loose. Missed facts come back first.']]],
+    saved: ['Saved', [['#savedBody', 'Your starred items', 'Questions and cards you starred live here.'], ['#svQuiz, #svCards', 'Quiz them', 'Test yourself on your saved questions or drill your saved cards.']]],
+    test: ['Tests', [['#optionsWrap', 'Answer', 'Pick the best answer. Only your first answer counts toward your score, like the real exam.'], ['#qSide', 'Your place', 'See how many questions are left. After a miss you can open the passage it came from.']]]
+  };
+  const TABKEY = { courseScreen: 'course', learnScreen: 'learn', startScreen: 'practice', reviewScreen: 'review', progressScreen2: 'progress' };
+  const SCR = { readScreen: 'readcheck', lessonScreen: 'lessons', mapScreen: 'map', sceneScreen: 'scenes', scnScreen: 'cases', rookieScreen: 'rookie', cheatScreen: 'sheet', fcStartScreen: 'cards',
+    memScreen: 'memlab', adScreen: 'drill', coachScreen: 'coach', browseScreen: 'bank', gkHubScreen: 'games', nbScreen: 'notebook', lookScreen: 'look', factScreen: 'facts', savedScreen: 'saved', quizScreen: 'test' };
+  const NOTEKEY = { memlab: 'memScreen', cards: 'fcStartScreen', notebook: 'nbScreen', games: 'gkHubScreen', guide: 'studyScreen', bank: 'browseScreen', sheet: 'cheatScreen', drill: 'adScreen' };
+
+  const vis = function (el) { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  function screenId() { const s = document.querySelector('.screen:not(.hidden)'); return s ? s.id : ''; }
+  function keyNow() {
+    const id = screenId();
+    if (id === 'studyScreen') {
+      if (vis($('listenPane'))) return 'listen';
+      const on = document.querySelector('#sgTabRow [aria-selected="true"], #sgTabRow .on, #sgTabRow .active');
+      const t = on ? on.textContent : '';
+      return /step by step/i.test(t) ? 'steps' : /visual/i.test(t) ? 'visual' : 'guide';
+    }
+    return TABKEY[id] || SCR[id] || '';
+  }
+  const seen = function () { return get('l36:seen', {}); };
+  const mark = function (k) { const s = seen(); s[k] = 1; put('l36:seen', s); const n = NOTEKEY[k]; if (n) { const f = get('fhSeenNote', {}); f[n] = 1; put('fhSeenNote', f); document.querySelectorAll('#' + n + ' .fhIntro:not(.fhIntroMin)').forEach(function (x) { x.remove(); }); } };
+  function blocked() {
+    if (document.hidden || document.body.classList.contains('htOn') || $('fh7Sheet') || $('fhOv') || (window.HubL34 && HubL34.isOpen && HubL34.isOpen())) return true;
+    if (document.querySelector('.modalBack:not(.hidden), dialog[open], #engChal:not([hidden]), .gxCoach')) return true;
+    return false;
+  }
+
+  // ---------- the walkthrough (same look as the guided tour) ----------
+  let cur = null, si = 0, ov = null;
+  function build() {
+    if (ov) return ov;
+    ov = document.createElement('div'); ov.id = 't36Ov'; ov.className = 'htOv t36Ov'; ov.hidden = true;
+    ov.innerHTML = '<div class="htRing" id="t36Ring" aria-hidden="true"></div><div class="htCard" id="t36Card" role="dialog" aria-modal="true" aria-labelledby="t36T" aria-describedby="t36S"></div>';
+    document.body.appendChild(ov);
+    document.addEventListener('keydown', function (e) { if (ov.hidden) return; if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); end(); } else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); }, true);
+    addEventListener('resize', function () { if (!ov.hidden) place(); });
+    addEventListener('scroll', function () { if (!ov.hidden) place(); }, { passive: true });
+    return ov;
+  }
+  function target() { if (!cur || !TUT[cur]) return null; const st = TUT[cur][1][si]; if (!st || !st[0]) return null; const L = document.querySelectorAll(st[0]); for (let i = 0; i < L.length; i++) if (vis(L[i])) return L[i]; return null; }
+  function place() {
+    if (!cur || !ov || ov.hidden) return;
+    const ring = $('t36Ring'), card = $('t36Card'), el = target();
+    if (!el) { ring.hidden = true; card.className = 'htCard htMid'; card.style.top = ''; return; }
+    const r = el.getBoundingClientRect(), pad = 6, vh = innerHeight;
+    const top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad);
+    ring.hidden = false; ring.style.left = Math.max(4, r.left - pad) + 'px'; ring.style.top = top + 'px'; ring.style.width = Math.min(innerWidth - 8, r.width + pad * 2) + 'px'; ring.style.height = Math.max(24, bot - top) + 'px';
+    const ch = card.offsetHeight || 220;
+    card.className = 'htCard';
+    if (vh - bot >= ch + 16) card.style.top = (bot + 10) + 'px';
+    else if (top >= ch + 16) card.style.top = (top - ch - 10) + 'px';
+    else { card.className = 'htCard htDock'; card.style.top = ''; }
+  }
+  function draw() {
+    const T = TUT[cur], S = T[1], st = S[si], n = S.length, card = $('t36Card');
+    card.innerHTML = '<div class="htStep">' + esc(T[0]) + (n > 1 ? ' · ' + (si + 1) + ' of ' + n : '') + '</div><h2 id="t36T">' + esc(st[1]) + '</h2><p id="t36S">' + esc(st[2]) + '</p>' +
+      '<div class="htBtns">' + (si < n - 1 ? '<button type="button" class="linkBtn htEnd" id="t36Skip">Skip</button>' : '') + (si > 0 ? '<button type="button" class="secondary" id="t36Prev">Back</button>' : '') +
+      '<button type="button" id="t36Next">' + (si < n - 1 ? 'Next' : 'Got it') + '</button></div>' + (n > 1 ? '<div class="htBar"><i style="width:' + Math.round((si + 1) / n * 100) + '%"></i></div>' : '');
+    $('t36Next').onclick = function () { step(1); };
+    if ($('t36Prev')) $('t36Prev').onclick = function () { step(-1); };
+    if ($('t36Skip')) $('t36Skip').onclick = end;
+    const el = target();
+    if (el && getComputedStyle(el).position !== 'fixed') { const r = el.getBoundingClientRect(), room = innerHeight - 260; if (r.top < 70 || r.bottom > room) { const y = r.height > room - 80 ? r.top - 80 : r.top - Math.max(80, (room - r.height) / 2); scrollTo({ top: Math.max(0, scrollY + y), behavior: 'instant' }); } }
+    requestAnimationFrame(function () { place(); setTimeout(place, 150); try { $('t36Next').focus({ preventScroll: true }); } catch (e) {} });
+  }
+  function step(d) { const n = TUT[cur][1].length; si += d; if (si >= n) { end(); return; } if (si < 0) si = 0; draw(); }
+  function end() { if (!ov) return; ov.hidden = true; document.body.classList.remove('t36On'); cur = null; }
+  function run(k) {
+    if (!TUT[k]) return false;
+    build(); cur = k; si = 0; mark(k); ov.hidden = false; document.body.classList.add('t36On');
+    if (window.DangleCameo) DangleCameo.hide();
+    draw(); return true;
+  }
+
+  // ---------- first open ----------
+  let tm = 0;
+  // automated tests that predate tutorials run without them; a test opts in with famastery:l36:test
+  const AUTO = !!navigator.webdriver && !get('l36:test', 0);
+  function check() {
+    if (cur || AUTO) return;
+    const k = keyNow(); if (!k || seen()[k] || !TUT[k]) return;
+    if (document.body.classList.contains('htOn')) { if (TABKEY[screenId()]) mark(k); return; }   // the tour is showing this tab
+    if (blocked()) return;
+    const S = TUT[k][1]; if (S[0][0] && !document.querySelector(S[0][0])) return;   // wait until the tool has drawn
+    run(k);
+  }
+  new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; check(); }, 500); })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-selected'] });
+
+  // ---------- replay ----------
+  // Help for this screen: a button at the top when this screen has a tutorial
+  document.addEventListener('click', function (e) {
+    if (!(e.target.closest && e.target.closest('#coHelpBtn'))) return;
+    const k = keyNow();
+    setTimeout(function () {
+      const s = $('coHelpSheet'); if (!s || !TUT[k] || s.querySelector('.t36Replay')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'secondary t36Replay'; b.textContent = 'Show this screen’s tutorial';
+      b.onclick = function () { const x = s.closest('.d7Sheet, .fh7Sheet, #fh7Sheet') || s; try { if (window.HubD7) HubD7.close(); } catch (er) {} if (x && x.parentNode && x.id !== 'coHelpSheet') x.remove(); const c = $('coHelpSheet'); if (c) { const ovl = c.closest('[class*=Ov], [class*=Back]'); if (ovl) ovl.remove(); else c.remove(); } setTimeout(function () { run(k); }, 250); };
+      const h = s.querySelector('h2, h3'); if (h) h.insertAdjacentElement('afterend', b); else s.insertBefore(b, s.firstChild);
+    }, 120);
+  }, true);
+  // Settings: replay every tool tutorial
+  function settingsRow() {
+    const p = $('rdPanel'); if (!p || p.hidden || p.querySelector('#t36Reset')) return;
+    const tour = $('rdTour'); const b = document.createElement('button'); b.type = 'button'; b.id = 't36Reset'; b.className = tour ? tour.className : 'secondary'; b.textContent = 'Replay tool tutorials';
+    b.onclick = function () { put('l36:seen', {}); b.textContent = 'Tutorials will show again'; b.disabled = true; if (window.hubToast) hubToast('Tool tutorials reset', 'Each tool shows its tutorial again the next time you open it.'); };
+    if (tour) tour.insertAdjacentElement('afterend', b); else p.appendChild(b);
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#hdrRead')) setTimeout(settingsRow, 80); }, true);
+
+  window.HubTut = { run: run, key: keyNow, seen: seen, keys: Object.keys(TUT), isOpen: function () { return !!cur; } };
 })();
 </script><style>/* design styles 20 — foundation: tokens, retheme, typography, identity (G1, items 1-150)
    Design system version 2.0.0 (spruce green and gold). Every later design file uses these tokens.
