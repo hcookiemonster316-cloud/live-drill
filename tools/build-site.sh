@@ -36,7 +36,13 @@ after=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 TMPM=$(mktemp)
 # the workers are entry points of the same build, so the code they share with the game (the world, the sprites) is one
 # shared chunk the browser downloads once; the game's worker URLs are pointed at the bundled workers
-( cd "$OUT/academy" && $ESB game.js sprw.js groundw.js folkw.js --bundle --splitting --format=esm --target=es2022 --minify --legal-comments=none --log-level=warning --outdir=. --entry-names='[name].b' --chunk-names='c-[hash]' --metafile="$TMPM" 2> >(tee -a "$WARNLOG" >&2) )
+# rec 483: the dialogue banks and data that rarely change are bundled as chunks of their own (each group is an extra entry
+# point, so esbuild gives the code only it and the game share a chunk of its own; the entry stubs themselves are thrown
+# away). A push that changes the game's code then leaves these chunks' names and bytes alone, and a returning player
+# re-downloads only what changed. Groups by how rarely they change, about 420 KB each (tools/chunk-groups.txt).
+mapfile -t KGROUPS < <(grep -v '^\s*\(#\|$\)' tools/chunk-groups.txt)
+KENT=(); ki=0; for grp in "${KGROUPS[@]}"; do ki=$((ki + 1)); : > "$OUT/academy/_k$ki.js"; for m in $grp; do [ -f "$OUT/academy/$m" ] && echo "import './$m';" >> "$OUT/academy/_k$ki.js"; done; KENT+=("_k$ki.js"); done
+( cd "$OUT/academy" && $ESB game.js sprw.js groundw.js folkw.js "${KENT[@]}" --bundle --splitting --format=esm --target=es2022 --minify --legal-comments=none --log-level=warning --outdir=. --entry-names='[name].b' --chunk-names='c-[hash]' --metafile="$TMPM" 2> >(tee -a "$WARNLOG" >&2) )
 wait
 WARNS=$(grep -a '\[WARNING\]' "$WARNLOG" | grep -avFf <(grep -v '^\s*\(#\|$\)' tools/esbuild-allow.txt 2>/dev/null || true) || true)
 if [ -n "$WARNS" ]; then echo "BUILD FAILED: esbuild warnings in the bundle:"; echo "$WARNS"; exit 1; fi
@@ -60,6 +66,7 @@ s2 = s.replace('<script type="module" src="game.js"', ''.join('<link rel="module
 assert s2 != s, 'the game script tag changed; update tools/build-site.sh'
 open(p, 'w', encoding='utf-8').write(s2); print('bundle: page loads game.b.js with %d chunks preloaded; %d per-file module preloads dropped' % (len(pre), n0))
 PY
+rm -f "$OUT"/academy/_k*.js # the group stubs: nothing loads them
 for f in "$OUT"/academy/*.b.js "$OUT"/academy/c-*.js; do node --input-type=module --check < "$f" || { echo "bundle broke $f"; exit 1; }; done
 echo "bundle: game.b.js $(( $(wc -c < "$OUT/academy/game.b.js") / 1024 )) KB + $(ls "$OUT"/academy/c-*.js | wc -l) lazy chunks"
 # the page's own stylesheet is minified too (esbuild's CSS loader), and HTML comments go; the page stays one file
