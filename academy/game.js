@@ -411,7 +411,7 @@ function groundChunk(W, cx, cy) {
 // paints one itself when a chunk is needed on screen and nobody is painting it yet
 let GW = null, GWN = 0; const GWJ = new Map();
 try { if (typeof OffscreenCanvas !== 'undefined' && !/[?&]noworker\b/.test(location.search)) { GW = new Worker(new URL('./groundw.js', import.meta.url), { type: 'module' }); GW.onmessage = gwDone; GW.onerror = () => { GW = null; GWJ.clear(); }; } } catch (e) { GW = null; }
-function gwAsk(cx, cy) { const k = cx + ',' + cy; if (!GW || !W || W.inside || GWJ.has(k) || GWJ.size >= 3) return false; GWJ.set(k, { did: W.did, gres: GRES, G }); GW.postMessage({ id: ++GWN, did: W.did, cx, cy, gres: GRES }); return true; }
+function gwAsk(cx, cy) { const k = cx + ',' + cy; if (!GW || !W || W.inside || GWJ.has(k) || GWJ.size >= GWCAP) return false; GWJ.set(k, { did: W.did, gres: GRES, G }); GW.postMessage({ id: ++GWN, did: W.did, cx, cy, gres: GRES }); return true; }
 function gwDone(e) {
   const d = e.data, k = d.cx + ',' + d.cy, j = GWJ.get(k); GWJ.delete(k);
   if (d.fail) { GW = null; GWJ.clear(); return; } // the device can't paint off the main thread: everything goes back to the old way
@@ -496,15 +496,17 @@ function chunkRangeTouch(b, z, now) { const [a0, a1, b0, b1] = chunkRange(b.x / 
 // how much memory cached ground may use, by device class
 const GROUND_BUDGET = (navigator.deviceMemory >= 8 ? 320 : navigator.deviceMemory >= 4 ? 200 : navigator.deviceMemory ? 110 : (innerWidth < 700 ? 150 : 260)) * 1e6;
 const idleSoon = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 250 }) : setTimeout(() => fn({ timeRemaining: () => 12, didTimeout: false }), 40));
-let camPrev = null;
+let camPrev = null; const GWCAP = (navigator.hardwareConcurrency || 2) >= 4 ? 4 : 3; /* rec 103: a fourth ground job in flight where there are cores for it */
 function groundAhead(dl) {
   G.idle = 0; if (!W || !G || G.canvas || inside || !G.view) return; const t0 = performance.now(), [cx0, cx1, cy0, cy1] = G.view, M2 = Math.ceil(N / CH) - 1;
   // look further ahead in the direction the camera is moving
-  const vx = camPrev ? cam.x - camPrev[0] : 0, vy = camPrev ? cam.y - camPrev[1] : 0; camPrev = [cam.x, cam.y];
-  const ccx = (cx0 + cx1) / 2 + Math.sign(vx + vy * 2) * .8, ccy = (cy0 + cy1) / 2 + Math.sign(vy * 2 - vx) * .8, want = [];
-  for (let cy = Math.max(0, cy0 - 2); cy <= Math.min(M2, cy1 + 2); cy++) for (let cx = Math.max(0, cx0 - 2); cx <= Math.min(M2, cx1 + 2); cx++) if (!G.chunks.has(cx + ',' + cy)) want.push([Math.hypot(cx - ccx, cy - ccy), cx, cy]);
+  const tn = performance.now(), dts = camPrev ? Math.max(.016, (tn - camPrev[2]) / 1000) : 1, vx = camPrev ? cam.x - camPrev[0] : 0, vy = camPrev ? cam.y - camPrev[1] : 0; camPrev = [cam.x, cam.y, tn];
+  // rec 103: the lookahead follows the camera's speed: where it will be in 0.8 s, from one chunk (a walk) to three (a Code 3 run)
+  const ux = (vx / TW + vy / TH) / CH, uy = (vy / TH - vx / TW) / CH, um = Math.hypot(ux, uy), la = um > 1e-6 ? Math.max(1, Math.min(3, um / dts * .8)) / um : 0;
+  const ccx = (cx0 + cx1) / 2 + ux * la, ccy = (cy0 + cy1) / 2 + uy * la, want = [];
+  for (let cy = Math.max(0, cy0 - 3); cy <= Math.min(M2, cy1 + 3); cy++) for (let cx = Math.max(0, cx0 - 3); cx <= Math.min(M2, cx1 + 3); cx++) if (!G.chunks.has(cx + ',' + cy)) want.push([Math.hypot(cx - ccx, cy - ccy), cx, cy]);
   want.sort((a, b) => a[0] - b[0]);
-  if (GW && !W.inside) { for (const [, cx, cy] of want) if (!gwAsk(cx, cy) && GWJ.size >= 3) break; return; } // the worker paints them; gwDone asks for more
+  if (GW && !W.inside) { for (const [, cx, cy] of want) if (!gwAsk(cx, cy) && GWJ.size >= GWCAP) break; return; } // the worker paints them; gwDone asks for more
   let built = 0; for (const [, cx, cy] of want) { if (built && (dl.timeRemaining() < 8 || performance.now() - t0 > 10)) break; const c2 = groundChunk(W, cx, cy); c2.used = performance.now(); G.chunks.set(cx + ',' + cy, c2); G.ver = (G.ver || 0) + 1; built++; if (built >= 2) break; }
   if (want.length > built) { G.idle = 1; idleSoon(groundAhead); }
 }
