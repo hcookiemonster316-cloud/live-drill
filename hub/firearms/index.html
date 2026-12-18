@@ -10595,7 +10595,7 @@ showScreen('homeScreen');
     { tab: 'home', sel: '#tabBar', t: 'Your menu', s: 'Everything starts here: Home, Course, Learn, Practice, Review and Progress. The next steps open each one in order.' },
     { tab: 'home', sel: '.l13Card', t: 'Home: your course', s: 'Shows which module and step you are on and how much of the course is done. Open course jumps straight in.' },
     { tab: 'home', sel: '.d21Today', t: 'Home: today', s: 'Start today’s session runs your next step for you: new material, reviews that are due and a short quiz. One tap a day keeps you on track.' },
-    { tab: 'home', sel: '.l12Card', t: 'Home: memorize every fact', s: 'Counts the facts you have memorized: right in three separate sessions. Set your exam date and it paces a daily set for you.' },
+    { tab: 'home', sel: '.l12Card, .l37Week', t: 'Home: memorize every fact', s: 'A fact is memorized when you get it right in three separate sessions. In your first week this card lists three starter steps; after that it counts your memorized facts and paces a daily set to your exam date.' },
     { tab: 'home', sel: '#fhFinder', t: 'Home: what do you want to do?', s: 'Not sure which tool to use? Pick a goal (understand, remember, prove or fix) and it suggests the best tools for it.' },
     { tab: 'course', sel: '#tabBar .l37Sub, #lmNav', t: 'Course', s: 'The chapter as an online course. Overview shows where you are, Modules lists one module per lesson (preview, read, practice, apply, check), Grades shows your scores and Syllabus the plan. Modules open in order as you pass each lesson check.' },
     { tab: 'course', sel: '#lmMain', t: 'Course: the current step', s: 'Your step opens here with one button to continue. Finished steps get a check mark, and you can go back to any of them.' },
@@ -10634,6 +10634,7 @@ showScreen('homeScreen');
     // re-place once the page settles, in case the target moved without a scroll (content loading above it)
     place.__top = r.top; place.__left = r.left; clearTimeout(place.__t); place.__t = setTimeout(function () { const ov = $('htOv'); const e2 = target(); if (!ov || ov.hidden || !e2) return; const q = e2.getBoundingClientRect(); if (Math.abs(q.top - place.__top) > 2 || Math.abs(q.left - place.__left) > 2) place(); }, 400);
     const hdr = document.querySelector('.appHeader'); const inHdr = !!(hdr && hdr.contains(el));
+    if (inHdr && r.top < 0 && !place.__hs) { place.__hs = 1; window.scrollTo({ top: 0, behavior: 'instant' }); setTimeout(function () { place.__hs = 0; place(); }, 60); return; }   // the header scrolls with the page: bring it back first
     const floor = inHdr || !hdr ? 4 : Math.max(4, Math.round(hdr.getBoundingClientRect().bottom) + 2);
     const top = Math.max(floor, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad), left = Math.max(4, r.left - pad), right = Math.min(vw - 4, r.right + pad);
     ring.hidden = false; ring.style.left = left + 'px'; ring.style.top = top + 'px'; ring.style.width = (right - left) + 'px'; ring.style.height = Math.max(24, bot - top) + 'px';
@@ -10646,6 +10647,7 @@ showScreen('homeScreen');
     else if (side === 'below' || side === 'above') { y = side === 'below' ? bot + gap : top - gap - ch; x = clamp(cx - cw / 2, m, vw - cw - m); }
     else if (vw < 600) { card.className = 'htCard htDock'; card.style.top = ''; card.style.left = ''; card.style.transform = ''; ar.hidden = true; return; }
     else { x = clamp(right - cw - 24, m, vw - cw - m); y = clamp(bot - ch - 24, floor + m, vh - ch - m); }
+    y = clamp(y, m, Math.max(m, vh - ch - m)); x = clamp(x, m, Math.max(m, vw - cw - m));   // the card always stays on screen
     card.style.left = Math.round(x) + 'px'; card.style.top = Math.round(y) + 'px';
     // the arrow spans the gap between the card and the highlight (inside: it points up from the card's top edge)
     ar.hidden = false; ar.className = 'htArrow htA-' + side; ar.style.background = getComputedStyle(card).backgroundColor;
@@ -10657,7 +10659,7 @@ showScreen('homeScreen');
   }
   function drawT() {
     const s = T[TI], ov = tourEl(), card = $('htCard');
-    if (s.tab) { const tb = document.querySelector('#tabBar [data-t="' + s.tab + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); }
+    if (s.tab) { const tb = document.querySelector('#tabBar [data-t="' + s.tab + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); if (s.mob) window.scrollTo({ top: 0, behavior: 'instant' }); }
     else if (s.at) { const cur = document.querySelector('.screen:not(.hidden)'); if (!cur || cur.id !== s.at) { if (s.at === 'readScreen' && window.ReadCheck) ReadCheck.open(); else if (s.at === 'gkHubScreen' && window.GameCenter) GameCenter.open(); else showScreen(s.at); } }
     ov.hidden = false; document.body.classList.add('htOn');
     const n = T.length - 2, k = TI;
@@ -11842,7 +11844,7 @@ function submitClozeAnswer() {
   // ---------- rank: the hub's own Reputation Points ladder ----------
   function hubRank() { try { return window.HubRank ? HubRank.rank() : null; } catch (e) { return null; } }
   function pay(n) { if (n > 0 && window.HubRank) try { HubRank.gain(n, 'game', 'career'); } catch (e) {} }
-  const SHIELD = '<svg class="cgIns" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 3v6c0 5-3.6 9-7.5 10.5C8.1 20.5 4.5 16.5 4.5 11.5v-6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
+  const SHIELD = '<svg class="cgIns" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
 
   // ---------- daily missions ----------
   function seeded(seed) { let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -11915,7 +11917,7 @@ function submitClozeAnswer() {
     ['ten', 'Double Shift', 'Play 10 games in one day', 1],
     ['qual', 'Qualified', 'Finish a weekly qualification', 1]
   ];
-  const BADGE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.4 9.3-7 11-3.6-1.7-7-6-7-11V5z"/><path d="M9 12l2 2 4-4"/></svg>';
+  const BADGE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path d="M9 12l2 2 4-4"/></svg>';
   function checkBadges(ev) {
     const got = [], give = function (k) { if (!C.badges[k]) { C.badges[k] = today(); got.push(k); } };
     give('first');
@@ -13851,7 +13853,7 @@ initPrac();refreshNav();setSgMode('read');
 (function () {
   'use strict';
   const LC = [
-    { t: "Firearms Safety Procedures", i: "<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>" },
+    { t: "Firearms Safety Procedures", i: "<path d=\"M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z\"/><path d=\"M9 12l2 2 4-4\"/>" },
     { t: "Use of Deadly Force", i: "<path d=\"M12 3v18M5 7h14\"/><path d=\"M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z\"/>" },
     { t: "Ammunition Identification and Maintenance", i: "<path d=\"M9 21V10a3 3 0 0 1 6 0v11z\"/><path d=\"M9 14h6M12 3v4\"/>" },
     { t: "Familiarization", i: "<path d=\"M3 8h17v4H9l-1 7H5l1-7H3z\"/><path d=\"M11 12v2h3\"/>" },
@@ -14340,7 +14342,7 @@ initPrac();refreshNav();setSgMode('read');
     radio: '<rect x="6" y="7" width="12" height="14" rx="2"/><path d="M10 7l4-4M9 12h6M9 16h6"/>',
     shoe: '<path d="M4 15c0-4 1-9 4-9s3 4 3 6 1 3 4 3h4a1 1 0 0 1 1 1v2H4z"/><path d="M4 17h16"/>',
     money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9v6M18 9v6"/>',
-    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    shield: '<path d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z"/><path d="M9 12l2 2 4-4"/>',
     tool: '<path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4 4"/>',
     bag: '<path d="M6 8h12l-1 13H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M10 13h4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -28061,7 +28063,7 @@ body.l16Open { overflow: hidden; }
     if (ok) {
       const streak = (function () { let n = 0; for (let k = RUN.items.length - 1; k >= 0 && RUN.items[k].ok; k--) n++; return n; })();
       if (streak === 5) add('l8Teach', '<b>Five in a row.</b> Try explaining this idea to a rookie in two sentences. <button type="button" class="fhLink" data-l8="rookie">Teach the rookie</button>');
-      if (Math.random() < 0.12 && !fb.querySelector('.l8Why')) whyPrompt(fb);   // 5, 24
+      if ((window.__l8why = (window.__l8why || 0) + 1) % 5 === 0 && !fb.querySelector('.l8Why')) whyPrompt(fb);   // 5, 24; design 500 #238: every fifth question, after the explanation
     }
     if (!ok && i >= 0) {
       // 81: a follow-up on the same fact (saved for the end of the test, so the test flow is untouched)
@@ -28073,7 +28075,7 @@ body.l16Open { overflow: hidden; }
   function whyPrompt(fb) {
     const d = document.createElement('div'); d.className = 'l8Note l8Why';
     d.innerHTML = '<b>In one line, why is that the answer?</b><textarea rows="2" maxlength="240" placeholder="Say it in your own words"></textarea><button type="button" class="secondary">Compare</button>';
-    fb.insertBefore(d, fb.firstChild);
+    fb.appendChild(d);
     d.querySelector('button').onclick = function () { const t = d.querySelector('textarea').value.trim(); d.innerHTML = '<b>Your words:</b> ' + esc(t || '(left blank)') + '<br><small>Compare with the explanation below. Putting a rule in your own words makes it stick.</small>'; };
   }
 
@@ -34146,7 +34148,7 @@ button.l31Tile.l31Num{overflow-wrap:normal;word-break:keep-all;font-size:.95rem;
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 6l6 6-6 6"/>',
-    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>',
+    shield: '<path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
     mark: '<path d="M4 20h16"/><path d="M6 16l9-9 3 3-9 9H6z"/>',
     star: '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/>',
@@ -36999,7 +37001,7 @@ html body.htOn #d26Thumb, html body.t36On #d26Thumb, html body.htOn .d24Thumb, h
     look: ['Look-alike drill', [['#lookScreenBody', 'Facts that look alike', 'Pairs of facts people mix up, side by side. Learn the one detail that tells them apart.']]],
     facts: ['Fact tracker', [['#factScreenBody', 'Every fact, by lesson', 'See which facts you have memorized and which are still loose. Missed facts come back first.']]],
     saved: ['Saved', [['#savedBody', 'Your starred items', 'Questions and cards you starred live here.'], ['#svQuiz, #svCards', 'Quiz them', 'Test yourself on your saved questions or drill your saved cards.']]],
-    test: ['Tests', [['#optionsWrap', 'Answer', 'Pick the best answer. Only your first answer counts toward your score, like the real exam.'], ['#qSide', 'Your place', 'See how many questions are left. After a miss you can open the passage it came from.']]]
+    test: ['Tests', [['#coRecall, #optionsWrap', 'Answer it in your head first', 'Think of the answer before you look, then tap Show the choices and pick. Only your first answer counts toward your score, like the real exam.'], ['#qSide, #qFocusBar', 'Your place', 'See how many questions are left. After a miss you get one more try, and the passage it came from is a tap away.']]]
   };
   const TABKEY = { courseScreen: 'course', learnScreen: 'learn', startScreen: 'practice', reviewScreen: 'review', progressScreen2: 'progress' };
   const SCR = { readScreen: 'readcheck', lessonScreen: 'lessons', mapScreen: 'map', sceneScreen: 'scenes', scnScreen: 'cases', rookieScreen: 'rookie', cheatScreen: 'sheet', fcStartScreen: 'cards',
@@ -37119,13 +37121,13 @@ html body.htOn #d26Thumb, html body.t36On #d26Thumb, html body.htOn .d24Thumb, h
    ===================================================================== */
 
 /* ---- 1, 16: Learn lesson strip: a grid of readable cards, one clamp on the full title ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsStrip { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; overflow: visible !important; flex-direction: unset !important; scroll-snap-type: none; padding-bottom: 0; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsStrip:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; overflow: visible !important; flex-direction: unset !important; scroll-snap-type: none; padding-bottom: 0; }
 @media (max-width: 899px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsStrip { grid-template-columns: minmax(0, 1fr); } }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip { width: auto !important; min-width: 0 !important; max-width: 100%; display: grid !important; grid-template-columns: 40px minmax(0, 1fr) 20px; grid-template-areas: "ring txt chev" "ring meta chev"; column-gap: 12px; row-gap: 2px; align-items: center; overflow-wrap: normal !important; word-break: normal !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { width: auto !important; min-width: 0 !important; max-width: 100%; display: grid !important; grid-template-columns: 40px minmax(0, 1fr) 20px; grid-template-areas: "ring txt chev" "ring meta chev"; column-gap: 12px; row-gap: 2px; align-items: center; overflow-wrap: normal !important; word-break: normal !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > .uxRing { grid-area: ring; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > span:not(.uxRing) { grid-area: txt; display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; min-width: 0; align-self: end; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > span:not(.uxRing) > em { display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > span:not(.uxRing) > b { display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; line-clamp: 2; overflow: hidden !important; text-overflow: ellipsis !important; white-space: normal !important; overflow-wrap: normal !important; max-height: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > span:not(.uxRing):not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { grid-area: txt; display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; min-width: 0; align-self: end; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > span:not(.uxRing) > em:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > span:not(.uxRing) > b:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; line-clamp: 2; overflow: hidden !important; text-overflow: ellipsis !important; white-space: normal !important; overflow-wrap: normal !important; max-height: none !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > .d26Chev { grid-area: chev; margin: 0 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > small { grid-area: meta; white-space: nowrap !important; align-self: start; color: var(--soft) !important; }
 
@@ -37133,7 +37135,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lsChip > small
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen { overflow-x: clip; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile { min-width: 0 !important; max-width: 100%; box-sizing: border-box; white-space: normal !important; grid-template-columns: 44px minmax(0, 1fr) auto !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile > b, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile > em, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile > small { min-width: 0 !important; white-space: normal !important; overflow-wrap: normal; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile > em { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden !important; text-overflow: ellipsis; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile > em:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden !important; text-overflow: ellipsis; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile > small, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnScreen .lnTile > small * { white-space: normal !important; }
 
 /* ---- 4, 6: the sticky start bar sits flush on the tab bar and stays out of sheets and search ---- */
@@ -37160,7 +37162,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tabBar button:focus:not(:
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tabBar button:focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px !important; }
 
 /* ---- 10: answer letters centered in their circles (cap height trimmed, any font) ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt .letter { display: flex !important; align-items: center !important; justify-content: center !important; line-height: 0 !important; padding: 0 !important; grid-template-rows: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt .letter:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; align-items: center !important; justify-content: center !important; line-height: 0 !important; padding: 0 !important; grid-template-rows: none !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt .letter::before { display: block !important; line-height: 1 !important; text-box: trim-both cap alphabetic; font-variant-numeric: tabular-nums; margin: 0 !important; }
 
 /* ---- 11: the RP pill flies from the answer to the rank chip ---- */
@@ -37171,39 +37173,48 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt .letter:
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #xpChip .xpFloat.l37Gone { display: none !important; }
 
 /* ---- 12, 236: verdict labels sit in a strip under the option text, so the text keeps its width ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt { flex-wrap: wrap !important; row-gap: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt { flex-wrap: nowrap !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt > span:not(.letter):not(.radioBox):not(.checkboxBox) { flex: 1 1 0 !important; min-width: 0 !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick, .revealCorrect, .wrongPick)::after { flex: 0 0 100% !important; order: 99; margin: 8px 0 0 !important; padding: 6px 0 0 32px !important; border-top: 1px solid currentColor; text-align: left !important; white-space: normal !important; position: static !important; font: 600 12px/1.3 var(--font-ui, sans-serif) !important; letter-spacing: 0; display: block !important; box-sizing: border-box; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick, .revealCorrect)::after { content: "Correct answer" !important; color: var(--success-text, #167A45) !important; border-top-color: color-mix(in srgb, var(--success-text, #167A45) 30%, transparent); }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.wrongPick::after { content: "Your answer" !important; color: var(--danger-600, #B3402C) !important; border-top-color: color-mix(in srgb, var(--danger-600, #B3402C) 30%, transparent); }
-html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick, .revealCorrect)::after { color: #7FD3A6 !important; }
-html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.wrongPick::after { color: #F2A293 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt { position: relative !important; transition: border-color 160ms ease, background-color 160ms ease !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), .revealCorrect:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), .wrongPick)::after { position: absolute !important; top: -9px !important; right: 12px !important; left: auto !important; bottom: auto !important; margin: 0 !important; padding: 1px 8px !important; border: 0 !important; border-radius: 999px; font: 600 11px/16px var(--font-ui, sans-serif) !important; letter-spacing: 0; white-space: nowrap !important; display: block !important; flex: none !important; width: auto !important; height: auto !important; transform: none !important; box-sizing: border-box; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick, .revealCorrect)::after { content: "Correct answer" !important; color: #fff !important; background: var(--success-text, #167A45) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.wrongPick::after { content: "Your answer" !important; color: #fff !important; background: var(--danger-600, #B3402C) !important; }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick, .revealCorrect)::after { color: #072A20 !important; background: #7FD3A6 !important; }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.wrongPick::after { color: #2A0F0A !important; background: #F2A293 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:not(.locked) { border-width: 2px !important; border-color: var(--border) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:not(.locked):is(.selectedPick, [aria-checked="true"]) { border-color: var(--brand, #0B3B2C) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.locked { border-width: 2px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick, .revealCorrect) { border-color: var(--success-text, #167A45) !important; }
+@keyframes l37Morph { from { transform: scale(.6); } to { transform: scale(1); } }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt:is(.correctPick, .revealCorrect, .wrongPick) .letter { animation: l37Morph 180ms cubic-bezier(.3,.7,.3,1.2) both; }
+html.rmOn body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt .letter { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt .letter { animation: none !important; } html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt { transition: none !important; } }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.wrongPick { border: 2px solid var(--danger-600) !important; }
 html body.l31DelayOn:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .opt:is(.correctPick, .revealCorrect, .wrongPick)::after { display: none !important; }
 
 /* ---- 13: results Next-step block stays inside the screen ---- */
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; overflow: hidden; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsList { min-width: 0 !important; max-width: 100%; display: grid !important; grid-template-columns: minmax(0, 1fr); }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsRow { min-width: 0 !important; max-width: 100% !important; width: 100% !important; box-sizing: border-box; display: flex !important; align-items: center; gap: 10px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsList:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-width: 0 !important; max-width: 100%; display: grid !important; grid-template-columns: minmax(0, 1fr); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsRow:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-width: 0 !important; max-width: 100% !important; width: 100% !important; box-sizing: border-box; display: flex !important; align-items: center; gap: 10px; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsRow > span { min-width: 0 !important; flex: 1 1 auto; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsRow > svg { flex: none; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsRow b { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden !important; text-overflow: ellipsis; white-space: normal !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsRow b:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden !important; text-overflow: ellipsis; white-space: normal !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsHead span, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsHead b { white-space: normal !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox > button, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsList ~ button, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsActs button { max-width: 100%; box-sizing: border-box; }
 @media (max-width: 599px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox > button, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsList ~ button, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #nsBox .nsActs button { width: 100% !important; } }
 
 /* ---- 14: case rows are list rows that wrap inside their borders ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l19Cases .l19Tile { min-width: 0 !important; max-width: 100%; box-sizing: border-box; display: grid !important; grid-template-columns: minmax(0, 1fr) 20px; column-gap: 10px; align-items: center; text-align: left; white-space: normal !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l19Cases .l19Tile:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-width: 0 !important; max-width: 100%; box-sizing: border-box; display: grid !important; grid-template-columns: minmax(0, 1fr) 20px; column-gap: 10px; align-items: center; text-align: left; white-space: normal !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l19Cases .l19Tile > b, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l19Cases .l19Tile > span { grid-column: 1; min-width: 0; white-space: normal !important; overflow-wrap: normal; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l19Cases .l19Tile::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 20px; height: 20px; background: currentColor; opacity: .6; -webkit-mask: var(--l37-chev) center / 20px no-repeat; mask: var(--l37-chev) center / 20px no-repeat; }
 :root { --l37-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E"); --l37-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); --l37-list: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8.5h3M14 14.5h3'/%3E%3C/svg%3E"); }
 
 /* ---- 15: Fact tracker rows: title on line 1, count and a 4 px bar on line 2 ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary { display: grid !important; grid-template-columns: auto minmax(40px, 1fr) 20px; grid-template-areas: "t t c" "m bar c"; column-gap: 10px; row-gap: 6px; align-items: center; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > .erLt { display: contents !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > .erLt > b { grid-area: t; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: auto minmax(40px, 1fr) 20px; grid-template-areas: "t t c" "m bar c"; column-gap: 10px; row-gap: 6px; align-items: center; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > .erLt:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: contents !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > .erLt > b:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { grid-area: t; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > .erLt > em { grid-area: m; white-space: nowrap; margin: 0 !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > .erBar { grid-area: bar; display: flex !important; height: 4px !important; min-height: 4px; border-radius: 2px; overflow: hidden; background: var(--silver-200); margin: 0 !important; width: auto !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > .erBar:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { grid-area: bar; display: flex !important; height: 4px !important; min-height: 4px; border-radius: 2px; overflow: hidden; background: var(--silver-200); margin: 0 !important; width: auto !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) details.erLesson > summary > :is(svg, .d22Chev, .chev, i.d22AccI) { grid-area: c; }
 
 /* ---- 17: desktop Study Guide reads in the middle column from the first frame ---- */
@@ -37226,35 +37237,35 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #srInput { padding-inline:
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l18Chip > span { margin-inline-start: 6px; font-size: 11px !important; color: var(--soft) !important; font-weight: 500; }
 
 /* ---- 20: Read and Check round card: full width, three lines ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow { position: relative; display: block !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { position: relative; display: block !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow > .rcProgress { width: 100% !important; max-width: none !important; box-sizing: border-box; flex: none !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow > details.rcSet { position: absolute !important; top: 8px; right: 8px; z-index: 3; margin: 0 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow > details.rcSet[open] { z-index: 30; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPH { display: flex !important; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; padding-right: 88px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPH:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; padding-right: 88px; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPH > .rcRound::after { content: " \00B7"; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF { display: block !important; margin-top: 8px; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF .rcToday, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF .rcToday > * { display: inline !important; width: auto !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; margin-top: 8px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF .rcToday:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF .rcToday > *:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: inline !important; width: auto !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF .rcToday > b::after { content: ". "; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow .rcPF .rcToday > small { font-size: 14px !important; color: var(--soft) !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow #rcPlanBtn { display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 2px !important; margin: 0 0 0 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--link, var(--brand)) !important; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; width: auto !important; vertical-align: middle; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow #rcPlanBtn:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 2px !important; margin: 0 0 0 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--link, var(--brand)) !important; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; width: auto !important; vertical-align: middle; }
 html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rcOptsRow #rcPlanBtn { color: var(--spruce-200, #A3C3B4) !important; }
 
 /* ---- 24: lesson group headers keep the miss count on one line ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21RevH { display: flex !important; align-items: center; gap: 8px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21RevH:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; align-items: center; gap: 8px; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21RevH > em { margin-left: auto; flex: none; white-space: nowrap !important; font-style: normal; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--danger-50); color: var(--danger-600) !important; }
 html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21RevH > em { background: #3A1F1A; color: #F2A293 !important; }
 
 /* ---- 25, 26: To do rows: icon, title, date pill, chevron on one grid ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Todo li > button.d26Row { display: grid !important; grid-template-columns: 24px minmax(0, 1fr) auto 20px; column-gap: 10px; align-items: start; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Todo li > button.d26Row:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: 24px minmax(0, 1fr) auto 20px; column-gap: 10px; align-items: start; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Todo li > button.d26Row > svg:first-child { grid-column: 1; width: 20px !important; height: 20px !important; min-width: 20px; margin-top: 2px; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Todo li > button.d26Row > span:not(.d21Pill) { grid-column: 2; min-width: 0; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Todo li > button.d26Row > .d21Pill { grid-column: 3; justify-self: end; white-space: nowrap; margin: 0 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Todo li > button.d26Row > .d26Chev { grid-column: 4; margin: 0 !important; }
 
 /* ---- 27: checklist links share one left edge ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d26ClLinks { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d26ClLinks:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 0 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d26ClLinks > span { font-weight: 600; margin-bottom: 4px; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d26ClLinks > button { justify-self: stretch; justify-content: flex-start !important; text-align: left; margin: 0 !important; padding-inline: 0 !important; gap: 8px; display: flex !important; align-items: center; min-height: 44px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d26ClLinks > button:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { justify-self: stretch; justify-content: flex-start !important; text-align: left; margin: 0 !important; padding-inline: 0 !important; gap: 8px; display: flex !important; align-items: center; min-height: 44px; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d26ClLinks > button::before { content: ""; flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--l37-list) center / 18px no-repeat; mask: var(--l37-list) center / 18px no-repeat; }
 
 /* ---- 30: Read and Check lesson chips use the shared chip look ---- */
@@ -37300,19 +37311,19 @@ html.l37Rail body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #courseScreen #lmN
 html.l37Rail body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #courseScreen .lmBody { grid-template-columns: minmax(0, 1fr) !important; }
 
 /* ---- 136: on phones the sticky bar is Home's one start button; the Today card is a summary ---- */
-html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn { width: 100% !important; display: block !important; text-align: left !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 4px 0 !important; min-height: 0 !important; cursor: default; pointer-events: none; }
+html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { width: 100% !important; display: block !important; text-align: left !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 4px 0 !important; min-height: 0 !important; cursor: default; pointer-events: none; }
 html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn > i { display: none !important; }
-html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn > span { display: block !important; width: 100% !important; }
+html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn > span:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; width: 100% !important; }
 html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn b { font-size: 0 !important; display: block; }
 html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn b::before { content: "Today’s session"; font: 600 13px/1.3 var(--font-ui, sans-serif); letter-spacing: .02em; color: var(--soft); text-transform: none; }
-html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn em { display: block !important; -webkit-line-clamp: unset !important; white-space: normal !important; overflow: visible !important; color: var(--ink) !important; font-size: 15px !important; font-style: normal; }
+html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #coNowBtn em:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; -webkit-line-clamp: unset !important; white-space: normal !important; overflow: visible !important; color: var(--ink) !important; font-size: 15px !important; font-style: normal; }
 
 /* ---- 176: Grades on phones: one card per item ---- */
 @media (max-width: 559px) {
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable tbody { display: block !important; width: 100% !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable tbody:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; width: 100% !important; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable thead, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable colgroup { display: none !important; }
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable tr { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "it st" "du du" "sc sc"; gap: 4px 12px; padding: 12px 14px !important; margin: 0 0 8px !important; border: 1px solid var(--border) !important; border-radius: 12px; background: var(--surface) !important; }
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable td { display: block !important; padding: 0 !important; border: 0 !important; text-align: left !important; min-width: 0; background: none !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable tr:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "it st" "du du" "sc sc"; gap: 4px 12px; padding: 12px 14px !important; margin: 0 0 8px !important; border: 1px solid var(--border) !important; border-radius: 12px; background: var(--surface) !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable td:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; padding: 0 !important; border: 0 !important; text-align: left !important; min-width: 0; background: none !important; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable td::before { content: none !important; display: none !important; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable td.it { grid-area: it; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lmMain table.lmTable td.it small { display: block; font-size: 13px; color: var(--soft); }
@@ -37327,20 +37338,20 @@ html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen #
 /* ---- 205: Study Guide on phones: Listen is an icon button; sections scroll as one chip row ---- */
 @media (max-width: 899px) {
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #studyScreen #sgMode { display: none !important; }
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #studyScreen #sgTabRow { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); gap: 6px; padding-right: 24px; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #studyScreen #sgTabRow:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); gap: 6px; padding-right: 24px; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #studyScreen #sgTabRow::-webkit-scrollbar { display: none; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #studyScreen #sgTabRow > * { flex: none !important; white-space: nowrap !important; }
 }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #studyScreen #l37Listen[aria-pressed="true"] { background: var(--spruce-800) !important; color: var(--paper-50) !important; }
 
 /* ---- 206: compact term cards ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard { display: grid !important; grid-template-columns: minmax(0, 1fr) auto 32px; grid-template-areas: "term page btn" "def def def"; gap: 0 8px; align-items: center !important; padding: 6px 12px 7px 12px !important; min-height: 0 !important; margin: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: minmax(0, 1fr) auto 32px; grid-template-areas: "term page btn" "def def def"; gap: 0 8px; align-items: center !important; padding: 6px 12px 7px 12px !important; min-height: 0 !important; margin: 0 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefGrid { gap: 4px !important; row-gap: 4px !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .lcCorner { display: none !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgTerm { grid-area: term; font-size: 16px !important; font-weight: 600 !important; line-height: 1.25 !important; margin: 0 !important; padding: 0 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgDef { grid-area: def; font-size: 15px !important; line-height: 1.3 !important; margin: 0 !important; padding: 0 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgPage { grid-area: page; justify-self: end; font-size: 12px; color: var(--soft); margin: 0 !important; white-space: nowrap; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgKnownBtn { grid-area: btn; justify-self: end; align-self: center; width: 44px !important; height: 44px !important; min-height: 44px !important; min-width: 44px !important; margin: -11px -6px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 0 !important; color: var(--soft); display: grid !important; place-items: center; position: relative; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgKnownBtn:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { grid-area: btn; justify-self: end; align-self: center; width: 44px !important; height: 44px !important; min-height: 44px !important; min-width: 44px !important; margin: -11px -6px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 0 !important; color: var(--soft); display: grid !important; place-items: center; position: relative; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgKnownBtn::before { content: ""; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); box-sizing: border-box; grid-area: 1 / 1; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgKnownBtn::after { content: ""; width: 16px; height: 16px; grid-area: 1 / 1; background: currentColor; -webkit-mask: var(--l37-check) center / 16px no-repeat; mask: var(--l37-check) center / 16px no-repeat; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .sgKnownBtn:is(.on, [aria-pressed="true"], .known, .done)::before { background: var(--spruce-800); border-color: var(--spruce-800); }
@@ -37350,11 +37361,11 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #sgContent .sgRefCard > .s
 /* ---- 237: feedback actions once ---- */
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen:has(.d22FbAct) .l8Row { display: none !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen:has(.d22Back) .l9Back { display: none !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .d22FbAct { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .d22FbAct > button { min-height: 44px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px !important; padding: 4px 2px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .d22FbAct:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .d22FbAct > button:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-height: 44px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px !important; padding: 4px 2px !important; }
 
 /* ---- 276: the flashcard face is the prompt ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { aspect-ratio: 3 / 2; width: 100%; max-width: 340px; margin-inline: auto !important; height: auto !important; min-height: 0 !important; box-sizing: border-box; background: var(--paper-0, #fff) !important; border: 0 !important; border-top: 4px solid var(--spruce-800) !important; border-radius: 16px !important; box-shadow: var(--shadow-2) !important; display: flex !important; flex-direction: column; justify-content: center; align-items: center; padding: 20px 20px !important; position: relative; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { aspect-ratio: 3 / 2; width: 100%; max-width: 340px; margin-inline: auto !important; height: auto !important; min-height: 0 !important; box-sizing: border-box; background: var(--paper-0, #fff) !important; border: 0 !important; border-top: 4px solid var(--spruce-800) !important; border-radius: 16px !important; box-shadow: var(--shadow-2) !important; display: flex !important; flex-direction: column; justify-content: center; align-items: center; padding: 20px 20px !important; position: relative; }
 @media (min-width: 900px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { max-width: 480px; } }
 html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { background: var(--surface) !important; border-top-color: var(--spruce-300, #79A792) !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .d26Side, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .fcIllus, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .tagHead, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .tagRuler { display: none !important; }
@@ -37370,7 +37381,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > #fcSta
 /* ---- 31: lesson identity is a numbered palette tile, never a hue ---- */
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) { --lc1: #0B3B2C; --lc2: #0B3B2C; --lc3: #1E5A44; --lc4: #2E6E55; --lc5: #2E6E55; --lc6: #2E6E55; --lc7: #2E6E55; --lc8: #2E6E55; --lc9: #2E6E55; --lc10: #2E6E55; --lc11: #141A17; --lc12: #141A17; --lc13: #141A17; }
 html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) { --lc1: #A3C3B4; --lc2: #A3C3B4; --lc3: #79A792; --lc4: #4F8A71; --lc5: #4F8A71; --lc6: #4F8A71; --lc7: #4F8A71; --lc8: #4F8A71; --lc9: #4F8A71; --lc10: #4F8A71; --lc11: #C9D1CD; --lc12: #C9D1CD; --lc13: #C9D1CD; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Tile { min-width: 28px !important; width: auto !important; height: 20px !important; padding: 0 4px !important; box-sizing: border-box; border-radius: 4px !important; background: var(--lc, var(--spruce-800)) !important; display: inline-grid !important; place-items: center; flex: none; color: #fff !important; font: 700 12px/1 'Barlow Condensed', var(--font-display, sans-serif) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Tile:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-width: 28px !important; width: auto !important; height: 20px !important; padding: 0 4px !important; box-sizing: border-box; border-radius: 4px !important; background: var(--lc, var(--spruce-800)) !important; display: inline-grid !important; place-items: center; flex: none; color: #fff !important; font: 700 12px/1 'Barlow Condensed', var(--font-display, sans-serif) !important; }
 html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Tile { color: #072A20 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Tile::after { font: 700 12px/1 'Barlow Condensed', var(--font-display, sans-serif); color: #fff; letter-spacing: 0; }
 html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Tile::after { color: #072A20; }
@@ -37416,9 +37427,9 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l13Card .l37CTx b { displ
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l13Card .l37CTx span { display: block; font-size: 15px; margin-top: 4px; opacity: .9; }
 
 /* ---- 57: lesson hero: number tile above a full-width title ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero { display: block !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > .d21LTile { display: inline-grid !important; margin: 0 0 6px !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > h2 { display: block !important; width: 100% !important; font: 700 26px/1.12 'Barlow Condensed', var(--font-display, sans-serif) !important; margin: 0 0 4px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > .d21LTile:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: inline-grid !important; margin: 0 0 6px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > h2:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: block !important; width: 100% !important; font: 700 26px/1.12 'Barlow Condensed', var(--font-display, sans-serif) !important; margin: 0 0 4px !important; }
 
 /* ---- 58: bold key words in feedback keep normal word spacing ---- */
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .feedback :is(.coKey, .d22Key, .fbKey, b, strong) { padding: 0 !important; margin: 0 !important; letter-spacing: 0 !important; font-weight: 600 !important; }
@@ -37428,8 +37439,8 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .screen:not(#learnScreen):
 
 /* ---- 106: the phone rank button says what it is ---- */
 @media (max-width: 599px) {
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #xpChip { width: auto !important; min-width: 44px; min-height: 44px; padding: 0 10px !important; display: inline-flex !important; align-items: center; gap: 4px; }
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #xpChip > span { display: inline !important; font: 600 12px/1 'Barlow Condensed', var(--font-display, sans-serif) !important; letter-spacing: .02em; color: inherit; position: static !important; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #xpChip:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { width: auto !important; min-width: 44px; min-height: 44px; padding: 0 10px !important; display: inline-flex !important; align-items: center; gap: 4px; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #xpChip > span:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: inline !important; font: 600 12px/1 'Barlow Condensed', var(--font-display, sans-serif) !important; letter-spacing: .02em; color: inherit; position: static !important; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #xpChip > svg.fh7Chev { width: 16px !important; height: 16px !important; }
 }
 
@@ -37447,8 +37458,8 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #courseScreen.l37OneStart 
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #courseScreen.l37OneStart .lmUpItem:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* ---- 239: the full recall prompt is one quiet line ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; text-align: left !important; gap: 0 6px; padding: 4px 6px 4px 12px !important; border: 1px solid var(--border) !important; border-radius: 12px !important; background: transparent !important; min-height: 0 !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > b { font-size: 0 !important; margin: 4px 0 0 !important; flex: 1 0 100% !important; order: 1; width: auto !important; display: block !important; text-align: left !important; line-height: 1.3 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; text-align: left !important; gap: 0 6px; padding: 4px 6px 4px 12px !important; border: 1px solid var(--border) !important; border-radius: 12px !important; background: transparent !important; min-height: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > b:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { font-size: 0 !important; margin: 4px 0 0 !important; flex: 1 0 100% !important; order: 1; width: auto !important; display: block !important; text-align: left !important; line-height: 1.3 !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > b::before { content: "Answer in your head, then"; font: 600 13px/1.3 var(--font-ui, sans-serif); color: var(--soft); }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > span { display: none !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > #coShowOpts { order: 2; min-height: 44px; margin: 0 !important; padding: 0 4px !important; font-size: 14px !important; white-space: nowrap; }
@@ -37456,7 +37467,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#c
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > .l8Type:not(.l37Open) { height: 0; overflow: hidden; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > .l8Type:not(.l37Open) label { font-size: 0 !important; display: block; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > .l8Type:not(.l37Open) label > * { display: none !important; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall .l37TypeIt { order: 2; margin-left: auto !important; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0 !important; display: grid !important; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--soft) !important; border-radius: 10px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall .l37TypeIt:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { order: 2; margin-left: auto !important; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0 !important; display: grid !important; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--soft) !important; border-radius: 10px !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall .l37TypeIt svg { width: 20px; height: 20px; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen div.coRecall#coRecall > .l8Type.l37Open label { font-size: 13px !important; }
 
@@ -37472,7 +37483,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard .l37Show
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard.l37Back { aspect-ratio: auto; min-height: 226px !important; }
 
 /* ---- 315: True and False differ by icon and color ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tfScreen :is(#tfTrueBtn, #tfFalseBtn) { min-height: 64px !important; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; font-weight: 700 !important; border-width: 2px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tfScreen :is(#tfTrueBtn:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), #tfFalseBtn):not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-height: 64px !important; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; font-weight: 700 !important; border-width: 2px !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tfScreen #tfTrueBtn { color: var(--success-text, #167A45) !important; border-color: var(--success-text, #167A45) !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tfScreen #tfFalseBtn { color: var(--danger-600, #B3402C) !important; border-color: var(--danger-600, #B3402C) !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tfScreen #tfTrueBtn:active { background: var(--success-50, #E6F5EC) !important; }
@@ -37492,15 +37503,136 @@ html.d26HomeThumb body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen, 
 
 /* ---- 396: desktop Progress uses the full width ---- */
 @media (min-width: 1200px) {
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts:not(.l37Few) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; align-items: start; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts:not(.l37Few):not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; align-items: start; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts:not(.l37Few) > :is(.d23H, .l37Ph) { grid-column: 1 / -1; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts:not(.l37Few) > figure.d23Chart { margin: 0 !important; min-width: 0; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts:not(.l37Few) > figure.d23Chart[data-l37k="wide"] { grid-column: 1 / -1; }
-  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts.l37Few { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts.l37Few:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
   html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #progressScreen2 .d23Charts.l37Few > .d23H { grid-column: 1 / -1; }
 }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen, #startScreen) .fhNotSure { display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 6px; font-size: 14px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), #startScreen) .fhNotSure:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 6px; font-size: 14px !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen, #startScreen) .fhNotSure > * { margin: 0 !important; font-size: 14px !important; }
+
+/* ---- 336 (with 12, 236): no layout change on submit ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.hfxShake, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.hfxPop, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #optionsWrap .opt.fh7Pop { animation: none !important; }
+
+/* ---- 86: lesson page: Start, then one list ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero.l37Acts #lpQuiz, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero.l37Acts #lpCards, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero.l37Acts #lpGuide, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero.l37Acts .l12LB { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More { margin: 12px 0 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More h3 { margin: 0; padding: 10px 14px 6px; font: 600 13px/1.3 var(--font-ui, sans-serif); color: var(--soft); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37Row { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 18px; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-top: 1px solid var(--border); cursor: pointer; color: var(--ink); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37Row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37Row:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37RowI { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--brand, #0B3B2C) 8%, transparent); color: var(--brand, #0B3B2C); }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37RowI { color: #A3C3B4; background: #1C2E27; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37Row b { font: 600 15px/1.3 var(--font-ui, sans-serif); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37Row small { font-size: 13px; color: var(--soft); white-space: nowrap; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero .l37More .l37Row > svg { color: var(--soft); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over { margin: 8px 0 0; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; cursor: pointer; font: 600 14px/1 var(--font-ui, sans-serif); color: var(--soft); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over > summary::-webkit-details-marker { display: none; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over > summary:focus-visible { outline: 3px solid var(--focus); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over[open] > summary { color: var(--ink); }
+
+/* ---- 139: first-week Home ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen.l37Fresh :is(.l12Card, .l31Chapter, .d23MiniA, .d23Mini) { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen.l37Fresh .l13Card .l13Pct { visibility: hidden; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week { margin: 16px 0; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-1); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week h3 { margin: 0 0 4px; font: 700 22px/1.2 'Barlow Condensed', var(--font-display, sans-serif); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week p { margin: 0 0 10px; color: var(--soft); font-size: 14px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week li button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; gap: 12px; align-items: center; min-height: 56px; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week li button:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week li button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week .l37Box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--silver-500); display: grid; place-items: center; box-sizing: border-box; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week button.done .l37Box { background: var(--spruce-800); border-color: var(--spruce-800); color: #fff; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week li b { display: block; font: 600 15px/1.3 var(--font-ui, sans-serif); color: var(--ink); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week li small { display: block; font-size: 13px; color: var(--soft); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week button.done b { text-decoration: line-through; text-decoration-color: var(--soft); }
+
+/* ---- 201: Learn has one row style ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: 40px minmax(0, 1fr) 18px !important; grid-template-rows: auto auto auto; column-gap: 12px !important; row-gap: 1px !important; align-items: center; min-height: 64px !important; padding: 10px 12px !important; border: 1px solid var(--border) !important; border-radius: 12px !important; background: var(--surface) !important; box-shadow: none !important; text-align: left; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > .lnIc:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > .gkGameIcon:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > span:first-child:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { grid-column: 1; grid-row: 1 / span 3; width: 40px !important; height: 40px !important; border-radius: 10px !important; display: grid !important; place-items: center; margin: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > b { grid-column: 2; font: 600 16px/1.3 var(--font-ui, sans-serif) !important; margin: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > em:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { grid-column: 2; display: block !important; -webkit-line-clamp: unset !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 14px !important; font-weight: 400 !important; font-style: normal; color: var(--ink-700, #3A433E) !important; margin: 0 !important; }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > em { color: var(--soft) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > small { grid-column: 2; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 12px !important; margin: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > small * { white-space: nowrap !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile::after { content: "" !important; display: block !important; position: static !important; opacity: 1 !important; border: 0 !important; transform: none !important; inset: auto !important; margin: 0 !important; grid-column: 3; grid-row: 1 / span 3; width: 18px !important; height: 18px !important; background: var(--soft) !important; -webkit-mask: var(--l37-chev) center / 18px no-repeat; mask: var(--l37-chev) center / 18px no-repeat; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > .d26Chev, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #learnBody .lnTile > svg:last-child:not(:first-child) { display: none !important; }
+
+/* ---- 238: long explanations fold to four lines ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .d22Expl.l37Clamp:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .l37MoreBtn { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--link, var(--brand)) !important; text-decoration: underline; min-height: 44px; padding: 0 !important; font-size: 14px !important; }
+
+/* ---- 306: a locked Game Center is a preview with one action ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen.l37GcLocked #opsHero .opsBrief, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen.l37GcLocked #opsHero .opsLine { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen.l37GcLocked #l31LockTop small, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen.l37GcLocked #l31LockTop .l31Prog { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen.l37GcLocked :is(.l16GC, .l30GC, #pcPanel, #glPanel, #gkList, .cgQuick, .cgCar) { opacity: .5; pointer-events: none; filter: grayscale(.3); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen.l37GcLocked :is(.l16GC > button, .l30GC .l30Tool, #gkList .gkGame) { position: relative; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen.l37GcLocked :is(.l16GC > button, .l30GC .l30Tool, #gkList .gkGame)::before { content: ""; position: absolute; top: 10px; right: 10px; width: 16px; height: 16px; background: var(--soft); -webkit-mask: var(--l37-lock) center / 16px no-repeat; mask: var(--l37-lock) center / 16px no-repeat; z-index: 1; }
+:root { --l37-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+
+/* ---- 307: each game tile has its own drawing, no gold bar ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .l37DrawTile:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: left; box-shadow: none !important; border-left: 1px solid var(--border) !important; background-image: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .l37DrawTile::after { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .l37DrawTile > .l37Draw { grid-column: 1; grid-row: 1 / span 2; width: 56px; height: 56px; color: var(--spruce-700, #154B38); }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .l37DrawTile > .l37Draw { color: #A3C3B4; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .l37DrawTile > :not(.l37Draw) { grid-column: 2; min-width: 0; white-space: normal !important; overflow-wrap: normal; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .l37DrawTile { min-width: 0; max-width: 100%; box-sizing: border-box; white-space: normal !important; }
+
+/* ---- 416 (finish): the ghost chart spans the card ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l37Ph .l37PhGhost { width: 100%; }
+
+/* ---- 43: cases use a radio handset icon, not a shield ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #scnScreen .csIc svg { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #scnScreen .csIc::before { content: ""; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--l37-radio) center / 22px no-repeat; mask: var(--l37-radio) center / 22px no-repeat; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #scnScreen .csIc { display: grid; place-items: center; color: var(--spruce-700, #154B38); }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #scnScreen .csIc { color: #A3C3B4; }
+:root { --l37-radio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='7' width='12' height='15' rx='2'/%3E%3Cpath d='M9 7V2M9 12h6M9 16h6'/%3E%3C/svg%3E"); }
+
+/* ---- 36: one legend: Memorized gold, Learning slate, Missed danger, Not started a hollow ring ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .erDot.locked { background: var(--gold-500, #C9A227) !important; box-shadow: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .erDot:is(.almost, .learning) { background: #5B7183 !important; box-shadow: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .erDot.missed { background: var(--danger-600, #B3402C) !important; box-shadow: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .erDot.new { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--silver-500) !important; border: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) i.k.d { background: var(--gold-500, #C9A227) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) i.k.g { background: #5B7183 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) i.k.f { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--silver-500) !important; border: 0 !important; }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(.erDot:is(.almost, .learning), i.k.g) { background: #8FA3B5 !important; }
+
+/* ---- 37: the course card stands apart from the header ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l13Card { margin-top: 16px !important; box-shadow: inset 0 0 0 1px var(--spruce-600, #1E5A44), var(--shadow-1) !important; }
+
+/* ---- 47: the course card's gold edge is a progress edge ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l13Card { border-bottom: 0 !important; position: relative; overflow: hidden; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l13Card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--gold-500, #C9A227) 0 var(--l37-pct, 6px), var(--spruce-700, #154B38) var(--l37-pct, 6px)); }
+
+/* ---- 38: a flat Game Center hero ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero { background: var(--spruce-900, #072A20) !important; background-image: none !important; position: relative; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero .opsScan, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero::before { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero *, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero *::before, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero *::after, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero::before { background-image: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero::after { content: "" !important; position: absolute !important; width: 56px; height: 56px; margin: 0 !important; background: #1E5A44 !important; -webkit-mask: var(--l37-target) center / 64px no-repeat; mask: var(--l37-target) center / 64px no-repeat; opacity: 1 !important; transform: none !important; top: auto !important; left: auto !important; right: 18px !important; bottom: 14px !important; -webkit-mask-size: 56px !important; mask-size: 56px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #opsHero .opsTitle { color: #FAFAF7 !important; text-shadow: none !important; padding-bottom: 6px; border-bottom: 2px solid var(--gold-500, #C9A227); display: inline-block; }
+:root { --l37-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5'%3E%3Ccircle cx='32' cy='32' r='28'/%3E%3Ccircle cx='32' cy='32' r='18'/%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3Cpath d='M32 0v12M32 52v12M0 32h12M52 32h12'/%3E%3C/svg%3E"); }
+
+/* ---- 39: neutral chrome is cool silver ---- */
+html:not([data-theme="dark"]) body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(.d21Pill:not(.wait):not(.done):not(.late), #confRow button:not([aria-pressed="true"]), .pbChip:not(.on), .fhChip:not(.on):not([aria-pressed="true"])) { background: #E8ECEA !important; color: var(--ink-700, #3A433E) !important; border: 1px solid var(--silver-200, #D5DAD7) !important; }
+
+/* ---- 51: dark primaries are spruce-500 with paper text ---- */
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(button.d27Go, #hero .d27Go) { background: #2E6E55 !important; color: #FAFAF7 !important; border-color: #2E6E55 !important; }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(button.d27Go, #hero .d27Go) * { color: inherit !important; }
+
+/* ---- 33: Teach the rookie's category is a neutral format tag ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--silver-500); border-radius: 999px; color: var(--ink-700, #3A433E) !important; font: 600 12px/1.3 var(--font-ui, sans-serif) !important; background: transparent !important; }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker { color: var(--soft) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker .lcBadge { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor; -webkit-mask: var(--l37-book) center / 14px no-repeat; mask: var(--l37-book) center / 14px no-repeat; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker[data-l37k="num"]::before { -webkit-mask-image: var(--l37-hash); mask-image: var(--l37-hash); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker[data-l37k="law"]::before { -webkit-mask-image: var(--l37-scale); mask-image: var(--l37-scale); }
+:root { --l37-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 6.8C10 5.3 7.4 4.6 3.5 4.6v13.2c3.9 0 6.5.7 8.5 2.2 2-1.5 4.6-2.2 8.5-2.2V4.6c-3.9 0-6.5.7-8.5 2.2zM12 6.8V20'/%3E%3C/svg%3E"); --l37-hash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 9h15M4 15h15M10 3L8 21M16 3l-2 18'/%3E%3C/svg%3E"); --l37-scale: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
+/* 336: one border width in every option state, so the verdict never changes a box's size */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap > .opt { border-width: 2px !important; border-style: solid !important; box-sizing: border-box; padding-top: 14px !important; padding-bottom: 14px !important; }
 </style><script>// =====================================================================
 // 37. Design 500 pass (hub_design_500.md): behavior behind the fixes in design37.css.
 // Item numbers refer to the design list. Everything here reads the screen that is showing and the
@@ -37562,7 +37694,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen, #startSc
   function flyRp(f) {
     if (scrId() !== 'quizScreen' || f.__l37) return; f.__l37 = 1;
     const txt = f.textContent.trim(), neg = f.classList.contains('neg');
-    f.classList.add('l37Gone');
+    f.classList.add('l37Gone'); f.style.setProperty('display', 'none', 'important');
     if (reduced()) {
       const v = document.querySelector('#quizScreen .feedback .d22Verdict, #quizScreen .feedback strong');
       if (v && !v.querySelector('.l37RpIn')) v.insertAdjacentHTML('beforeend', '<span class="l37RpIn">' + txt + '</span>');
@@ -37662,6 +37794,8 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen, #startSc
     if (!x) { x = document.createElement('div'); x.className = 'l37CTx'; h.after(x); }
     x.dataset.sig = sig; x.innerHTML = '<small>Module ' + m[1] + ' of ' + m[2] + '</small><b>' + m[4].replace(/[&<>]/g, '') + '</b><span>' + meta + '</span>';
     c.classList.add('l37CT');
+    // 47: the gold edge shows course progress (6 px stub at 0%)
+    const pm = /(\d+)% complete/.exec((c.querySelector('.l13Pct') || {}).textContent || ''); const pc = pm ? +pm[1] : 0; const v = pc ? pc + '%' : '6px'; if (c.style.getPropertyValue('--l37-pct') !== v) c.style.setProperty('--l37-pct', v);
   }
 
   // ---------- 111: the course tabs lose their fade once scrolled to the end ----------
@@ -37707,6 +37841,83 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen, #startSc
     os.forEach(function (o, i) { if (o.getAttribute('aria-setsize') !== n) o.setAttribute('aria-setsize', n); if (o.getAttribute('aria-posinset') !== String(i + 1)) o.setAttribute('aria-posinset', String(i + 1)); });
   }
 
+  const svg = function (d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 20) + '" height="' + (w || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  const CHEV = '<path d="M9 6l6 6-6 6"/>';
+
+  // ---------- 86: a lesson page has one Start button and one "More for this lesson" list ----------
+  function lessonActs() {
+    const hero = document.querySelector('#lessonScreen:not(.hidden) #hero'); if (!hero) return;
+    const acts = hero.querySelector('.lpActs'); if (!acts) return;
+    const q = $('lpQuiz'), c = $('lpCards'), g = $('lpGuide'), mb = hero.querySelector('.l12LB button'), cnt = hero.querySelector('.l12LB b');
+    const rows = [[q, svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>'), 'Quiz this lesson', ''], [c, svg('<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>'), 'Flashcards', c ? ((c.textContent.match(/\d+/) || [''])[0] + ' cards') : ''],
+      [g, svg('<path d="M12 6.8C10 5.3 7.4 4.6 3.5 4.6v13.2c3.9 0 6.5.7 8.5 2.2 2-1.5 4.6-2.2 8.5-2.2V4.6c-3.9 0-6.5.7-8.5 2.2zM12 6.8V20"/>'), 'Open in the Study Guide', ''], [mb, svg('<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8z"/>'), 'Memorize this lesson', cnt ? cnt.textContent.trim() + ' memorized' : '']].filter(function (r) { return r[0]; });
+    const sig = rows.map(function (r) { return r[2] + r[3]; }).join('|');
+    let box = hero.querySelector('.l37More');
+    if (!box || box.dataset.sig !== sig) {
+      if (!box) { box = document.createElement('section'); box.className = 'l37More'; box.setAttribute('aria-label', 'More for this lesson'); acts.after(box); box.addEventListener('click', function (e) { const b = e.target.closest('button[data-l37k]'); if (!b) return; const t = { quiz: $('lpQuiz'), cards: $('lpCards'), guide: $('lpGuide'), mem: hero.querySelector('.l12LB button') }[b.dataset.l37k]; if (t) t.click(); }); }
+      box.dataset.sig = sig; const K = { 'Quiz this lesson': 'quiz', 'Flashcards': 'cards', 'Open in the Study Guide': 'guide', 'Memorize this lesson': 'mem' };
+      box.innerHTML = '<h3>More for this lesson</h3>' + rows.map(function (r) { return '<button type="button" class="l37Row" data-l37k="' + K[r[2]] + '"><span class="l37RowI">' + r[1] + '</span><b>' + r[2] + '</b>' + (r[3] ? '<small>' + r[3] + '</small>' : '<small></small>') + svg(CHEV, 18) + '</button>'; }).join('');
+    }
+    hero.classList.add('l37Acts');
+    // the small tools (Copy link, 60-second recall, Write a question, Preview) move into one overflow menu
+    const grp = [...hero.children].find(function (x) { return x.querySelector && x.querySelector(':scope > .fh7LesBtn'); });
+    let ov = hero.querySelector('.l37Over');
+    if (grp) { [...hero.querySelectorAll(':scope > .fh7LesBtn')].forEach(function (b) { grp.appendChild(b); }); if (!ov) { ov = document.createElement('details'); ov.className = 'l37Over'; ov.innerHTML = '<summary>' + svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>') + '<span>More options</span></summary>'; } if (grp.parentElement !== ov) { ov.appendChild(grp); } if (ov.parentElement !== hero || ov.previousElementSibling !== box) box.after(ov); }
+  }
+
+  // ---------- 139: a first-week Home instead of a page of zeros ----------
+  function firstWeek() {
+    const home = $('homeScreen'); if (!home || scrId() !== 'homeScreen') return;
+    const fresh = answers() < 10; home.classList.toggle('l37Fresh', fresh);
+    let card = home.querySelector('.l37Week');
+    if (!fresh) { if (card) card.remove(); return; }
+    const C = window.HubCourse; if (!C || !C.moduleState) return;
+    const st = C.moduleState(0) || { d: [] }; const steps = [['preview', 'Preview Lesson 1.1', 'Key terms and the questions it answers · 2 min'], ['pretest', 'Take the pretest', 'Five questions to see what you already know · 3 min'], ['read', 'Read the lesson', 'Read and Check, one passage at a time · 15 min']];
+    const sig = steps.map(function (x, i) { return st.d[i] ? 1 : 0; }).join('');
+    if (card && card.dataset.sig === sig) return;
+    if (!card) { card = document.createElement('section'); card.className = 'l37Week'; card.setAttribute('aria-label', 'Your first week'); const after = home.querySelector('.l13Card'); if (after) after.after(card); else return;
+      card.addEventListener('click', function (e) { const b = e.target.closest('button[data-l37s]'); if (b && window.HubCourse) HubCourse.go(0, b.dataset.l37s); }); }
+    card.dataset.sig = sig;
+    card.innerHTML = '<h3>Your first week</h3><p>Three short steps get Lesson 1.1 going. Your numbers appear here after 10 answers.</p><ol>' + steps.map(function (x, i) { const d = !!st.d[i]; return '<li><button type="button" data-l37s="' + x[0] + '" class="' + (d ? 'done' : '') + '" aria-label="' + x[1] + (d ? ', done' : '') + '"><span class="l37Box" aria-hidden="true">' + (d ? svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16) : '') + '</span><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span>' + svg(CHEV, 18) + '</button></li>'; }).join('') + '</ol>';
+  }
+
+  // ---------- 238: after an answer the verdict scrolls up under the question bar; long explanations fold ----------
+  let lastFb = null;
+  function feedbackView() {
+    const fb = document.querySelector('#quizScreen:not(.hidden) .feedback'); if (!fb || fb === lastFb) { if (!fb) lastFb = null; return; } lastFb = fb;
+    const ex = fb.querySelector('.d22Expl'); if (ex && !ex.dataset.l37) { ex.dataset.l37 = '1'; requestAnimationFrame(function () { const lh = parseFloat(getComputedStyle(ex).lineHeight) || 24; if (ex.scrollHeight > lh * 4.5) { ex.classList.add('l37Clamp'); const m = document.createElement('button'); m.type = 'button'; m.className = 'l37MoreBtn'; m.textContent = 'More'; m.setAttribute('aria-expanded', 'false'); m.addEventListener('click', function () { const on = ex.classList.toggle('l37Clamp'); m.textContent = on ? 'More' : 'Less'; m.setAttribute('aria-expanded', String(!on)); }); ex.after(m); } }); }
+    if (innerWidth >= 900) return;
+    setTimeout(function () {
+      const v = fb.querySelector('.d22Verdict') || fb; const bar = document.querySelector('#quizScreen .qfDots, #quizScreen .qfBar, #quizScreen .progressWrap');
+      let top = 8; const hb = document.querySelector('.appHeader'); if (hb) { const r = hb.getBoundingClientRect(); if (r.bottom > 0 && getComputedStyle(hb).position !== 'static') top = r.bottom; }
+      if (bar && getComputedStyle(bar).position === 'sticky') top = Math.max(top, bar.getBoundingClientRect().bottom);
+      const y = v.getBoundingClientRect().top - top - 16; if (Math.abs(y) > 8) window.scrollBy({ top: y, behavior: reduced() ? 'auto' : 'smooth' });
+    }, 260);
+  }
+
+  // ---------- 306, 307: a locked Game Center is a preview; every game tile has its own drawing ----------
+  const DRAW = {
+    daily: '<rect x="8" y="12" width="40" height="36" rx="4"/><path d="M8 22h40M18 8v8M38 8v8"/><path d="M20 32l5 5 11-11"/>',
+    race: '<circle cx="28" cy="32" r="16"/><path d="M28 32V22M24 8h8M28 8v8M42 18l3-3"/>',
+    free: '<path d="M10 34v-6a18 18 0 0 1 36 0v6"/><rect x="8" y="34" width="9" height="14" rx="3"/><rect x="39" y="34" width="9" height="14" rx="3"/>',
+    board: '<rect x="8" y="10" width="40" height="30" rx="3"/><path d="M28 40v8M20 48h16M16 32V24M24 32V18M32 32v-6M40 32V20"/>',
+    cover: '<path d="M6 46h44M10 46V26h14v20M32 46V30h14v16"/><path d="M10 33h14M10 40h14M32 37h14"/><circle cx="17" cy="18" r="4"/>',
+    parts: '<path d="M8 20h34l4 4v6H24l-3 16h-9l3-16H8z"/><path d="M24 30v5h6"/><circle cx="14" cy="25" r="1.5"/>',
+    spot: '<circle cx="24" cy="24" r="13"/><path d="M33.5 33.5L46 46"/><path d="M24 18v7M24 29v.5"/>',
+    walk: '<path d="M8 46c8 0 8-10 16-10s8-10 16-10 8-10 10-10"/><circle cx="8" cy="46" r="3"/><circle cx="24" cy="36" r="3"/><circle cx="40" cy="26" r="3"/><path d="M48 8v10M48 8h-6l6 4"/>'
+  };
+  const DRAWOF = function (b) { const t = (b.querySelector('b') || b).textContent.trim(); return /^Daily/.test(t) ? 'daily' : /^Procedure race/.test(t) ? 'race' : /^Hands-free/.test(t) ? 'free' : /^Today.s board/.test(t) ? 'board' : /^Cover or concealment/.test(t) ? 'cover' : /^Part hunt/.test(t) ? 'parts' : /^Spot the error/.test(t) ? 'spot' : /^Range walk/.test(t) ? 'walk' : ''; };
+  function games() {
+    const sc = $('gkHubScreen'); if (!sc || scrId() !== 'gkHubScreen') return;
+    const lock = $('l31LockTop'); sc.classList.toggle('l37GcLocked', !!(lock && shown(lock)));
+    sc.querySelectorAll('.l16GC > button, .l30GC .l30Tool').forEach(function (b) { if (b.querySelector('.l37Draw')) return; const k = DRAWOF(b); if (!k) return; b.classList.add('l37DrawTile'); b.insertAdjacentHTML('afterbegin', '<span class="l37Draw" aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + DRAW[k] + '</svg></span>'); });
+    sc.querySelectorAll('.l37GcLocked button:not([data-l31]):not([disabled]), .l37GcLocked a.glRow').forEach(function (b) { if (b.closest('#l31LockTop')) return; if (!b.hasAttribute('data-l37lk')) { b.setAttribute('data-l37lk', b.getAttribute('tabindex') || ''); b.setAttribute('tabindex', '-1'); b.setAttribute('aria-disabled', 'true'); } });
+    if (!sc.classList.contains('l37GcLocked')) sc.querySelectorAll('[data-l37lk]').forEach(function (b) { const t = b.getAttribute('data-l37lk'); if (t) b.setAttribute('tabindex', t); else b.removeAttribute('tabindex'); b.removeAttribute('aria-disabled'); b.removeAttribute('data-l37lk'); });
+  }
+
+  // ---------- 33: the rookie's category tag names its kind with the Study Guide's icons ----------
+  function rookieTag() { const k = document.querySelector('#rookieScreen .rkKicker'); if (!k) return; const t = k.textContent; const v = /Number|count|time/i.test(t) ? 'num' : /Law|standard|statute/i.test(t) ? 'law' : 'voc'; if (k.dataset.l37k !== v) k.dataset.l37k = v; }
+
   // ---------- one watcher for screen changes, overlays and toasts ----------
   let last = '', pend = 0;
   function tick() {
@@ -37715,8 +37926,8 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen, #startSc
     if (id !== last) { last = id; dropOldToasts(); blurMenu(); L37.log.screens = (L37.log.screens || 0) + 1; }
     tagToasts();
     const ov = overlayOpen(); if (ov !== document.body.hasAttribute('data-l37ov')) { if (ov) document.body.setAttribute('data-l37ov', ''); else document.body.removeAttribute('data-l37ov'); }
-    [syncBars, syncToasts, scoreBlock, courseSub, guideListen, progressPh, courseCard, courseTabs, oneStart, recallQuiet, resultsActs, cardBack, radios].forEach(function (f) { try { f(); } catch (e) { L37.log.err = (f.name || '?') + ': ' + e.message; } });
-    const xf = document.querySelector('#xpChip .xpFloat:not(.l37Gone)'); if (xf) flyRp(xf);
+    [syncBars, syncToasts, scoreBlock, courseSub, guideListen, progressPh, courseCard, courseTabs, oneStart, recallQuiet, resultsActs, cardBack, radios, lessonActs, firstWeek, feedbackView, games, rookieTag].forEach(function (f) { try { f(); } catch (e) { L37.log.err = (f.name || '?') + ': ' + e.message; } });
+    document.querySelectorAll('#xpChip .xpFloat:not(.l37Gone)').forEach(flyRp);
   }
   function soon() { if (!pend) pend = requestAnimationFrame(tick); }
   function boot() {
@@ -37728,7 +37939,29 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#learnScreen, #startSc
   }
   boot();
 })();
-</script><style>/* design styles 20 — foundation: tokens, retheme, typography, identity (G1, items 1-150)
+</script><style>/* design styles 20+ : leave this sheet alone (no runtime recolor or respacing) */
+/* 38. Hide states always win (owner, 2026-12-18).
+   Layout rules such as `#quizScreen.d22Q #optionsWrap { display: flex !important }` were beating the
+   hub's own hide states, so choices showed behind "Answer it in your head first" and the marked answer
+   showed during the second try. These selectors carry more weight than any layout rule in the hub, so
+   anything a state hides stays hidden. k4/test_l38.js checks every screen for this. */
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) .coHide,
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) .hidden,
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) .fhFew,
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) .fhHide,
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) .fh7Hide0,
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) .homeTuck,
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) .fcGameMoved,
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) [hidden]:not(#t36Ov):not(.htOv) { display: none !important; }
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) #quizScreen.l31Retrying :is(#optionsWrap, #feedbackWrap, #btnRow) { display: none !important; }
+/* the tour and tutorial overlays use [hidden] too, with their own display: keep them hidden the same way */
+html body:not(#h38a):not(#h38b):not(#h38c):not(#h38d):not(#h38e):not(#h38f) :is(#t36Ov, .htOv)[hidden] { display: none !important; }
+
+/* The course item bar (Module 1.2 · Step 2 of 7) scrolls with the page during questions and on phones,
+   so it never covers the question you are reading (it is about a quarter of a phone screen). */
+html body:not(#h38a):not(#h38b):not(#h38c) #quizScreen .lmItemBar { position: static !important; }
+@media (max-width: 760px) { html body:not(#h38a):not(#h38b):not(#h38c) .lmItemBar { position: static !important; } }
+</style><style>/* design styles 20 — foundation: tokens, retheme, typography, identity (G1, items 1-150)
    Design system version 2.0.0 (spruce green and gold). Every later design file uses these tokens.
    Selector note: token blocks use :root:not(#d20x) so they outrank the hub's older :root blocks
    (including :root:not([data-theme]):not([data-contrast])) without !important. */
@@ -38346,7 +38579,7 @@ html body .l12Key { font-size: 13px; color: var(--text-secondary); }
   }
   // unit emblems (24 px grid, 2 px rounded strokes, one color): safety, ammunition, pistol, survival
   const EMB = {
-    1: '<path d="M12 3l7 2.8v5.4c0 4.6-3 8.2-7 9.8-4-1.6-7-5.2-7-9.8V5.8z"/><path d="M8.7 12l2.3 2.3 4.4-4.6"/>',
+    1: '<path d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z"/><path d="M8.7 12l2.3 2.3 4.4-4.6"/>',
     2: '<path d="M3 9h11.5v6H3z"/><path d="M5.5 9v6"/><path d="M14.5 9h2.2c2.6 0 4.3 1.4 5 3-.7 1.6-2.4 3-5 3h-2.2"/>',
     3: '<g transform="rotate(-20 12 12)"><path d="M2.5 8h17v4h-17z"/><path d="M14 12l1.4 7h3.6l-1.4-7"/><path d="M10 12v2.2a2 2 0 0 0 2 2h1.9"/></g>',
     4: '<path d="M3 14h18v7H3z"/><path d="M3 17.5h18M9 14v3.5M15 17.5V21"/><circle cx="14.5" cy="6.5" r="2"/><path d="M11 14c0-2.6 1.6-4.6 3.8-4.6 2.1 0 3.7 1.6 4.2 3.6"/>'
@@ -43474,7 +43707,7 @@ html body #homeScreen > :is(.d23Welcome, .d23Break) { margin-left: var(--space-4
   function emptyHtml(k, line) { return '<div class="d20Empty d23Empty">' + emptySvg(k) + '<p>' + esc(line || EMPTY_LINE[k] || '') + '</p></div>'; }
   // 377: patches and rank at 96 px: 3 px strokes, 1 px inner detail, gold and silver fills with gold-700 edges
   const UEMB = {
-    1: '<path d="M12 3l7 2.8v5.4c0 4.6-3 8.2-7 9.8-4-1.6-7-5.2-7-9.8V5.8z"/><path d="M8.7 12l2.3 2.3 4.4-4.6"/>',
+    1: '<path d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z"/><path d="M8.7 12l2.3 2.3 4.4-4.6"/>',
     2: '<path d="M3 9h11.5v6H3z"/><path d="M5.5 9v6"/><path d="M14.5 9h2.2c2.6 0 4.3 1.4 5 3-.7 1.6-2.4 3-5 3h-2.2"/>',
     3: '<g transform="rotate(-20 12 12)"><path d="M2.5 8h17v4h-17z"/><path d="M14 12l1.4 7h3.6l-1.4-7"/><path d="M10 12v2.2a2 2 0 0 0 2 2h1.9"/></g>',
     4: '<path d="M3 13h18v8H3z"/><path d="M3 17h18M9 13v4M15 17v4"/>'
@@ -43758,7 +43991,8 @@ html body #homeScreen > :is(.d23Welcome, .d23Break) { margin-left: var(--space-4
       s += T(L + w + 6, y + by + 10, r.a ? r.v + '%' : 'new', 'd23Val', 'start');
       s += '<rect class="d23Hit" x="0" y="' + y + '" width="' + W + '" height="' + rh + '" data-tip="' + esc('Lesson ' + LNUM(r.i) + ', ' + nm + ': ' + (r.a ? r.v + '% of ' + r.a + ' answers' : 'no answers yet')) + '"/>';
     });
-    s += '<path class="d23Goal" d="M' + (L + .8 * w).toFixed(1) + ' 4V' + (H - 16) + '"/>' + T(L + .8 * w, H - 3, '80%', 'd23GoalT', 'middle') + '</svg>';
+    // design 500 #417: the 80% mark is drawn only across each bar's track, never through a label
+    const gx = (L + .8 * w).toFixed(1); s += '<path class="d23Goal" d="' + rows.map(function (r, k) { const y = 6 + k * rh + by; return 'M' + gx + ' ' + (y - 3) + 'V' + (y + 15); }).join('') + '"/>' + T(L + .8 * w, H - 3, '80%', 'd23GoalT', 'middle') + '</svg>';
     return fig('bars', 'bars', 'Lessons, weakest first', 'Green bars are at 80% or better.', s);
   }
   // 385: objective heat map: 24 px cells, 2 px gaps, a row per lesson, five steps, untested hatched
