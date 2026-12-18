@@ -50,6 +50,7 @@ import { installOffDuty } from './offduty.js';
 import { installAcademy } from './academy.js';
 import { installEvents } from './events.js';
 import { installPolish } from './polish.js';
+import { installBodyStates } from './hasclass.js';
 import { installPhoneHud } from './phonehud.js';
 import { installOps } from './patrolops.js';
 import { installStopConsole } from './stopconsole.js';
@@ -1310,6 +1311,7 @@ function lineFacts(e) {
 }
 const LDBG = /[?&]linedbg\b/.test(location.search);
 function lineFor(who, e) { const t = LN.pick(who, lineFacts(e)); return t && LDBG ? t + ' [' + LN.last.key + ' t' + LN.last.tier + ' ' + Object.keys(LN.last.when || {}).join('+') + ']' : t; } /* ?linedbg: each line shows why it was chosen */
+installBodyStates(); /* rec 393: body classes for the states the stylesheet's :has() rules asked about */
 const POL = installPolish({ S, want: (k, r, o) => (WV ? WV.want(k, r, o) : r()), line: (p, who) => lineFor(who || (p && p.kid ? 'kid' : 'ped'), p), shake: (a, d) => shake(a, d), buzz: (k) => PREM.buzz(k), tick: (k) => beep(1300 + k * 40, .025, 'triangle', .01), gossip: () => gossipLine(), storyNpc: () => { const st = chStep(); return st && st.npc; }, sessLines: () => PREM.sessLines(), NPCS, CHAPTERS, LANDMARKS, esc: (x) => esc(x), $: (id) => $(id), fe: () => fe(), openModal: (h) => openModal(h), closeModal: () => closeModal(), stat: (...a) => stat(...a), saveS: () => saveS(), award: (...a) => award(...a), banner: (...a) => banner(...a), toast: (m) => jot(m), beep: (...a) => beep(...a),
   sting: (k) => { if (S.sound) music.sting(k); }, setMood: (m) => { POLMOOD = m; }, get W() { return W; }, get P() { return P; }, get regs() { return regs; }, get peds() { return peds; }, get inside() { return inside; }, get LORE() { return LORE; },
   cine: () => document.body.classList.contains('cine'), paused: () => paused || !!scene, pause: (on) => { paused = on; }, hour: () => hourNow(), homeOf: (n) => NPC_AT[n.id] || n.home, moveReg: (r, lot) => moveReg(r, lot), faceTo: (r) => { r.face = P.x < r.x ? -1 : 1; },
