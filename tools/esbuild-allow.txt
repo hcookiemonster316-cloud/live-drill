@@ -1,0 +1,1 @@
+# esbuild warnings accepted on purpose (rec 484). One substring of the warning line per line; keep this empty if you can.

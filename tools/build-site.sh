@@ -9,6 +9,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-_site}"
 ESB="${ESBUILD:-npx --yes esbuild@0.28.2}"
+# rec 484: every esbuild warning fails the build (a duplicate key or a reassigned const is a real bug); a warning that is
+# accepted on purpose goes in tools/esbuild-allow.txt (one substring of the warning's first line per line)
+WARNLOG=$(mktemp)
 rm -rf "$OUT" && mkdir -p "$OUT"
 # everything but the parts a player never loads
 tar --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./tools --exclude="./$OUT" --exclude='./*.md' --exclude=./ch5.json --exclude=./academy/facts.json --exclude='./academy/tanim_*.png' --exclude='./*.png' -cf - . | tar -xf - -C "$OUT"
@@ -20,8 +23,11 @@ done < <(find "$OUT" -name '*.js' -not -path '*/node_modules/*')
 BID=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
 sed -i "s/__BUILD__/$BID/g" "$OUT/academy/index.html" "$OUT/academy/build.js" "$OUT/academy/sw.js"
 before=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
-for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2022 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
-for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite; done
+for f in "${mods[@]}"; do $ESB "$f" --minify --format=esm --target=es2022 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite 2> >(tee -a "$WARNLOG" >&2); done
+for f in "${classic[@]}"; do $ESB "$f" --minify-whitespace --minify-syntax --target=es2020 --legal-comments=none --log-level=warning --outfile="$f" --allow-overwrite 2> >(tee -a "$WARNLOG" >&2); done
+wait
+WARNS=$(grep -a '\[WARNING\]' "$WARNLOG" | grep -avFf <(grep -v '^\s*\(#\|$\)' tools/esbuild-allow.txt 2>/dev/null || true) || true)
+if [ -n "$WARNS" ]; then echo "BUILD FAILED: esbuild warnings (fix them, or allow one in tools/esbuild-allow.txt):"; echo "$WARNS"; exit 1; fi
 after=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 # bundles for the first load (PLAN100 item 85, owner's call 2026-12-05): the game and everything it imports become one
 # module plus a few lazy chunks (minigames, drills, closings...), and each worker becomes one file, so a first visit
@@ -30,7 +36,10 @@ after=$(cat "${mods[@]}" "${classic[@]}" | wc -c)
 TMPM=$(mktemp)
 # the workers are entry points of the same build, so the code they share with the game (the world, the sprites) is one
 # shared chunk the browser downloads once; the game's worker URLs are pointed at the bundled workers
-( cd "$OUT/academy" && $ESB game.js sprw.js groundw.js folkw.js --bundle --splitting --format=esm --target=es2022 --minify --legal-comments=none --log-level=warning --outdir=. --entry-names='[name].b' --chunk-names='c-[hash]' --metafile="$TMPM" )
+( cd "$OUT/academy" && $ESB game.js sprw.js groundw.js folkw.js --bundle --splitting --format=esm --target=es2022 --minify --legal-comments=none --log-level=warning --outdir=. --entry-names='[name].b' --chunk-names='c-[hash]' --metafile="$TMPM" 2> >(tee -a "$WARNLOG" >&2) )
+wait
+WARNS=$(grep -a '\[WARNING\]' "$WARNLOG" | grep -avFf <(grep -v '^\s*\(#\|$\)' tools/esbuild-allow.txt 2>/dev/null || true) || true)
+if [ -n "$WARNS" ]; then echo "BUILD FAILED: esbuild warnings in the bundle:"; echo "$WARNS"; exit 1; fi
 python3 - "$OUT/academy" <<'PY'
 import glob, os, sys
 n = 0

@@ -274,11 +274,11 @@ function reveal0(item, where, opts) {
       const n = { c: 60, u: 90, r: 140, e: 190, l: 240 }[item.r], cols = item.r === 'l' ? ['#f5b800', '#fff3b0', '#ffffff', '#ff9f1a'] : item.r === 'e' ? ['#a855f7', '#e9d5ff', '#ffffff', '#f5b800'] : [R.color, '#ffffff', '#f5b800'];
       for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 10) * dpr; parts.push({ x: fx.width / 2, y: fx.height * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4 * dpr, s: (3 + Math.random() * 5) * dpr, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1 }); }
     };
-    const loop = () => {
+    let lt = 0; const loop = (now) => { const k = lt && now ? Math.max(0, Math.min(3, (now - lt) / (1000 / 60))) : 1; lt = now || performance.now(); /* rec 269: steps by time, not by frame */ const kd = Math.pow(.985, k);
       g.clearRect(0, 0, fx.width, fx.height);
-      parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .25 * dpr; p.vx *= .985; p.r += p.vr; p.life -= .008; const co = Math.cos(p.r), si = Math.sin(p.r); g.globalAlpha = Math.max(0, p.life); g.setTransform(co, si, -si, co, p.x, p.y); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; /* pass 22: one transform per piece, no save and restore */
+      parts.forEach((p) => { p.x += p.vx * k; p.y += p.vy * k; p.vy += .25 * dpr * k; p.vx *= kd; p.r += p.vr * k; p.life -= .008 * k; const co = Math.cos(p.r), si = Math.sin(p.r); g.globalAlpha = Math.max(0, p.life); g.setTransform(co, si, -si, co, p.x, p.y); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; /* pass 22: one transform per piece, no save and restore */
       parts = parts.filter((p) => p.life > 0 && p.y < fx.height + 40);
-      if (big && stage === 2 && Math.random() < .3) parts.push({ x: Math.random() * fx.width, y: -10, vx: 0, vy: 2 * dpr, s: 4 * dpr, c: R.color, r: 0, vr: .1, life: 1.4 });
+      if (big && stage === 2 && Math.random() < .3 * k) parts.push({ x: Math.random() * fx.width, y: -10, vx: 0, vy: 2 * dpr, s: 4 * dpr, c: R.color, r: 0, vr: .1, life: 1.4 });
       raf = requestAnimationFrame(loop);
     };
     loop();
