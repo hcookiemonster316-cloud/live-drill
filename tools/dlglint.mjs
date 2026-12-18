@@ -31,6 +31,12 @@ function walk(mod, v, path, seen) {
   for (const k of Object.keys(v)) walk(mod, v[k], path.concat(k), seen);
 }
 for (const m of MODS) { let M; try { M = await import('../academy/' + m + '.js'); } catch (e) { out.push([m, 'could not load: ' + e.message, '']); continue; } walk(m, M, [], new Set()); }
+// every call-pool line declares what it reacts to (rec 123): each exported pool of callvoice.js (and the ladders) needs
+// a cause in RE ('event:', 'feel:' or 'said:', or 'label' for buttons); a pool without one is a finding
+{ const CV = await import('../academy/callvoice.js'), LD = await import('../academy/ladders.js'); let nPool = 0, nLines = 0;
+  for (const k of Object.keys(CV)) { const v = CV[k]; if (k === 'RE' || typeof v !== 'object' || v == null) continue; nPool++; const n = JSON.stringify(v).match(/"(?:[^"\\]|\\.){12,}"/g); nLines += n ? n.length : 0; const re = (CV.RE || {})[k]; if (!re || !/^(event|feel|said):\w|^label$/.test(re)) out.push(['callvoice:' + k, 'call pool with no re: cause', k]); }
+  for (const t of Object.keys(LD.LADDERS)) { const L = LD.LADDERS[t]; if (!L.r1 || !L.open || !L.press) out.push(['ladders:' + t, 'ladder missing a rung', t]); }
+  if (process.argv.includes('--re')) console.log('call pools: ' + nPool + ' (' + nLines + ' lines), all with a cause unless listed'); }
 if (process.argv.includes('--json')) console.log(JSON.stringify({ strings: nStr, choices: nOpt, over2: nLong, findings: out }));
 else { const by = {}; out.forEach(([w, k]) => { const t = k.replace(/ ".*"| \(\d+\)|  *\S+$/, ''); by[t] = (by[t] || 0) + 1; }); console.log(nStr + ' strings (' + nLong + ' over two sentences, story beats included), ' + nOpt + ' plain choices, ' + out.length + ' findings'); Object.entries(by).forEach(([k, n]) => console.log('  ' + n + ' ' + k)); out.slice(0, 40).forEach((f) => console.log(' - ' + f[0] + ': ' + f[1] + ' :: ' + String(f[2]).slice(0, 110))); }
 process.exit(out.length ? 1 : 0);

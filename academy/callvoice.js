@@ -326,3 +326,12 @@ export function installCallVoice(H) {
   const askNext = () => pick('asknext', ASK_NEXT);
   return { voice, partnerVoice, say, way, wayAct, ending, lastWord, dressMid, dressWrap, callName, fill, intentOf, argueBack, pt, askNext };
 }
+// every line declares what it reacts to (cinematic rec 123, 2026-12-18): each pool above says what its lines answer:
+// an event in the scene (the choice you just made, the outcome, an answer you gave), a feeling, or what was just said
+// (the intent of the previous line). The engine only draws from a pool at that cause; tools/dlglint.mjs fails a new
+// pool without a cause. WAY_ACT holds button labels, not lines.
+export const RE = {
+  YOU_WAY: 'event:choice', WAY_REPLY: 'said:way', YOU_EARLY: 'event:choice', TYPE_SAY: 'said:way', ARGUE_BACK: 'said:argue', PT_SAY: 'event:read',
+  WAY_ACT: 'label', YOU_ARGUE: 'event:choice', YOU_MID: 'event:choice', MID_REPLY: 'said:mid', YOU_WRAP: 'event:choice', WRAP_REPLY: 'said:wrap',
+  YOU_COVER: 'event:backup', ASK_NEXT: 'event:ending', CUT_IN: 'said:talk', LAST_WORD: 'event:ending', ENDS: 'event:choice', ENDS_KIND: 'event:choice',
+  ENDS_ANY: 'event:outcome', CALLER_REACT: 'event:answer', PARTNER_REACT: 'event:answer' };
