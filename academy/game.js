@@ -5,7 +5,7 @@ import { installDeesc } from './deesc.js';
 import { installLives } from './lives.js'; // first, so every canvas draws the game's own icons instead of system emoji
 installIcons();
 import { folkWarm, SPRSTAT } from './world.js';
-import { setMotion, N, TW, TH, T, CH, iso, unIso, buildDistrict, drawGround, setRes, setGroundRes, frameStart, setSun, RES, GRES, drawBuilding, drawProp, car, person, personFast, PIXELFOLK, dog, dogFast, vehicle, bikeFast, rideArt, CAR_COLORS, shade, drawPropFast, hiCanvas, recycleGround, spriteBytes, trimSpriteBytes } from './world.js';
+import { setWorldScale, setMotion, N, TW, TH, T, CH, iso, unIso, buildDistrict, drawGround, setRes, setGroundRes, frameStart, setSun, RES, GRES, drawBuilding, drawProp, car, person, personFast, PIXELFOLK, dog, dogFast, vehicle, bikeFast, rideArt, CAR_COLORS, shade, drawPropFast, hiCanvas, recycleGround, spriteBytes, trimSpriteBytes } from './world.js';
 import { CHAPTER } from './fadata.js';
 import { installShiftArc } from './shiftarc.js';
 import { installHandsOn } from './handson.js';
@@ -823,7 +823,7 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
   { const want = gpuWanted(); if (want && !GPUW) { try { GPUW = makeGL2D(GLP.gl, cv); } catch (e) { GPUERR = String(e); console.warn('GPU city renderer off:', e); } } const on = want && !!GPUW; if (on !== GPUON) { GPUON = on; gpuShow(on); gpuHooks(on); /* rec 49 */ } if (GPUON) { GPUW.begin(); ctx = GPUW.ctx; } }
   try { renderBody(now, pr0); } finally { if (GPUON) { GPUW.end(); ctx = CTX2; } } }
 function renderBody(now, pr0) { RNOW = now; LBLR.length = 0; CINEB = BODYCL.contains('cine') || !!RING; /* item 24: one class read a frame */ frameStart(); spriteResTick(false); if ((++TRIMN & 31) === 0) trimSprites(); if ((TRIMN & 127) === 0) trimSpriteBytes(SPRBUDGET); /* building sprites off screen are let go twice a second, day or night (it ran every night frame and never by day, so a day shift kept every building it had drawn) */
-  const z = cam.z * dpr; RZ = z; ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const z = cam.z * dpr; RZ = z; setWorldScale(ctx, z); /* rec 214: the pixel people's scale on the street */ ctx.setTransform(1, 0, 0, 1, 0, 0);
   // the camera lands on whole device pixels: crisper sprites, and the ground buffer copies 1:1 with no resampling
   const tx = Math.round(cv.width / 2 - cam.x * z), ty = Math.round(cv.height / 2 - cam.y * z);
   if (!GB || GB.z !== z || G.canvas || GB.G !== G) { ctx.fillStyle = '#0d1422'; ctx.fillRect(0, 0, cv.width, cv.height); }

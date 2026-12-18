@@ -974,14 +974,27 @@ export function weightOf(e, o, t) {
   if (b < 110) sx = 1 - .32 * Math.sin(b / 110 * Math.PI); // the turn: the figure pinches and opens to its new side
   return { dx, dy, sy, sx: sx * (2 - sy) };
 }
-export function personPixel(g, sx, sy, o, t, key) {
+export // rec 214, pixel people at even pixel sizes ("sharp bilinear"): at a zoom where one art pixel covers 1.43 device pixels,
+// nearest-neighbour drawing made columns 1 and 2 pixels wide by turns, and the pattern crawled as people walked. On the
+// street (the world canvas, whose scale game.js reports each frame) a frame is first enlarged by whole pixels to the
+// next whole multiple of that scale (cached per frame and multiple), then drawn down the last step with smoothing, from
+// a corner on a whole device pixel: every art pixel the same size, no crawl. At a whole-number scale it stays plain
+// nearest-neighbour. Elsewhere (portraits, cards) nothing changes.
+let WZ = 0, WCTX = null; export function setWorldScale(g, z) { WCTX = g; WZ = z; }
+const SHARP = new WeakMap();
+function sharpOf(c, n) { let m = SHARP.get(c); if (!m) SHARP.set(c, m = []); let v = m[n]; if (v) return v;
+  const w = c.width * n, h = c.height * n; v = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); const vg = v.getContext('2d'); vg.imageSmoothingEnabled = false; vg.drawImage(c, 0, 0, w, h); m[n] = v; return v; }
+function personPixel(g, sx, sy, o, t, key) {
   const c = folkSprite(o, t, key); if (!c) return; const s = (o.s || 1) * FSCALE, sm = g.imageSmoothingEnabled;
   if (!o.sit) castShadow(g, sx, sy, 9 * (o.s || 1) * .75, .9 * (o.s || 1) * .75);
   const w = o.ent ? weightOf(o.ent, o, t) : null;
-  if (sm) g.imageSmoothingEnabled = false;
-  if (w) { const ws = FSW * s * w.sx, hs = FSH * s * w.sy; g.drawImage(c, sx + w.dx - FOX * s * w.sx, sy + w.dy - FOY * s * w.sy, ws, hs); }
-  else g.drawImage(c, sx - FOX * s, sy - FOY * s, FSW * s, FSH * s);
-  if (sm) g.imageSmoothingEnabled = true;
+  let x = sx - FOX * s, y = sy - FOY * s, dw = FSW * s, dh = FSH * s; if (w) { dw *= w.sx; dh *= w.sy; x = sx + w.dx - FOX * s * w.sx; y = sy + w.dy - FOY * s * w.sy; }
+  let src = c, smooth = false;
+  if (g === WCTX && WZ > 0 && c.width) { const k = dw * WZ / c.width; x = Math.round(x * WZ) / WZ; y = Math.round(y * WZ) / WZ; /* the world origin is on a whole pixel (rec 215), so this corner is too */
+    const kr = Math.round(k); if (!(kr >= 1 && Math.abs(k - kr) < .03) && k > 1) { const n = Math.min(4, Math.ceil(k)); src = sharpOf(c, n); smooth = true; } }
+  if (smooth !== sm) g.imageSmoothingEnabled = smooth;
+  g.drawImage(src, x, y, dw, dh);
+  if (smooth !== sm) g.imageSmoothingEnabled = sm;
 }
 export function personFast(g, sx, sy, o, t, key, lod) {
   if (PIXELFOLK) return personPixel(g, sx, sy, o, t, key);
