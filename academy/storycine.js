@@ -12,6 +12,7 @@
 // Field Journal uses to play a scene again.
 import { sprite, fromLook } from './pixelfolk.js';
 import { thingIn, insert } from './inserts.js';
+import { G, HUSH, gEvent, beatHold } from './grammar.js'; // one scene grammar (rec 1)
 import { paint, iconFor } from './icons.js';
 
 const W = 480, H = 270, NUM = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
@@ -251,7 +252,7 @@ export function installStoryCine(X) {
     const cv = el.querySelector('.bfCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     const cap = el.querySelector('.bfCap'), capB = cap.querySelector('b'), capP = cap.querySelector('p'), tl = el.querySelector('.scTitle'), cd = el.querySelector('.scCard'), sp = el.querySelector('.scStamp');
     const stop = X.cue(mood); X.lock(true); const stopBed = X.bed ? X.bed(BED, { wet: BEDWET }) : () => {}; const place = BED, urgent = /^(danger|pursuit)$/.test(mood) && /street|plaza|car/.test(place || ''); BED = null; // the place under the music (pass 3)
-    let i = -1, t0 = 0, raf = 0, typed = 0, line = '';
+    let i = -1, t0 = 0, raf = 0, typed = 0, line = ''; const src = /^(ride|firstcar)/.test(key || '') || cut.some((x) => x.ride) ? 'ride' : String(key || 'story').replace(/[:\d].*$/, ''); gEvent('fade-up', src);
     const end = (natural) => { if (!live) return; live = null; if (natural === true && X.ended) setTimeout(() => X.ended(key), 700); /* end on the next action (rec 135) */ if (natural !== true && X.toast) { const key1 = cut.slice(Math.max(0, i)).map((s) => s.cap).filter((c) => c && c[1]).sort((a, b) => b[1].length - a[1].length)[0]; if (key1) X.toast('🎬 ' + (key1[0] ? key1[0] + ': ' : '') + '"' + (key1[1].length > 110 ? key1[1].slice(0, key1[1].lastIndexOf(' ', 106)) + '...' : key1[1]) + '"'); } /* skip that keeps the meaning (rec 172): the line that mattered most, on the way out */ if (X.hush) X.hush(false); cancelAnimationFrame(raf); removeEventListener('keydown', key2); try { stop(natural === true); } catch (e) {} try { stopBed(); } catch (e) {} S.cutSeen = S.cutSeen || {}; S.cutSeen[key] = 1; { const t0 = cut.find((s) => s.title) || cut.find((s) => s.cap && s.cap[1]); if (t0 && key) { S.cutT = S.cutT || {}; S.cutT[key] = [Date.now(), (t0.title ? t0.title[1] : t0.cap[1]).slice(0, 70)]; const ks = Object.keys(S.cutT); if (ks.length > 120) delete S.cutT[ks[0]]; } } /* the scene album (rec 194) */ X.save(); el.classList.add('out'); X.lock(false); if (!wasCine) document.body.classList.remove('cine'); setTimeout(() => { el.remove(); done && done(true); }, 650); };
     const next = () => { if (i >= 0 && !still()) { if (!PREV) PREV = C(W, H); PREV[1].drawImage(cv, 0, 0); } i++; if (i >= cut.length) return end(true); const s = cut[i]; s._from = i > 0 ? cut[i - 1] : null; el.classList.toggle('live', !!s.live); t0 = performance.now(); typed = 0; line = s.cap ? s.cap[1] : ''; capB.textContent = s.cap ? s.cap[0] : ''; capP.textContent = ''; cap.classList.toggle('narr', !!s.cap && !s.cap[0]); cap.classList.toggle('think', !!s.think); cap.hidden = !s.cap;
       if (s.title) { tl.querySelector('small').textContent = s.title[0]; tl.querySelector('b').textContent = s.title[1]; tl.querySelector('span').textContent = s.title[2] || ''; tl.classList.remove('in'); void tl.offsetWidth; tl.classList.add('in'); if (!s._heard) setTimeout(() => live && X.thud('open'), 380); } else if (s.keepTitle !== true) tl.classList.remove('in');
@@ -261,12 +262,12 @@ export function installStoryCine(X) {
       if (s.stamp) { const at = s.stampAt || 1.2; if (s.big) setTimeout(() => { if (live) X.hush(true); }, Math.max(0, at - .6) * 1000); /* the last step: the music holds its breath (rec 65) */ setTimeout(() => { if (live) X.thud('good'); }, Math.max(0, at - .3) * 1000); setTimeout(() => { if (!live) return; sp.textContent = s.stamp; sp.classList.toggle('big', !!s.big); sp.classList.add('in'); if (s.big) { X.hush(false); if (X.buzz) X.buzz('p1'); } }, at * 1000); } // the thud lands just before the stamp (rec 193)
       try { s.go && s.go(); } catch (e) {} };
     const loop = (now) => { if (!live) return; const s = cut[i], t = (now - t0) / 1000; const hh = !s.live && hand(g, s, t, mood); s.draw(g, t); if (hh) g.restore(); if (!s.live) look(g, s, t, now, mood, place, urgent);
-      if (!still() && !s.live) { const pv = s._from; if (i === 0 && t < .6) { g.fillStyle = 'rgba(0,0,0,' + (1 - t / .6) + ')'; g.fillRect(0, 0, W, H); } /* fade up */ else if (pv && PREV && (s.think || pv.think) && t < .35 && !(s.cap && HUSH.test(s.cap[1] || ''))) { g.globalAlpha = 1 - t / .35; g.drawImage(PREV[0], 0, 0); g.globalAlpha = 1; } /* a thought dissolves */ else if ((s.title || s.card) && t < .3) { g.fillStyle = 'rgba(0,0,0,' + (1 - t / .3) + ')'; g.fillRect(0, 0, W, H); } /* up from the dip */
-        const nx2 = cut[i + 1]; if (nx2 && (nx2.title || nx2.card) && t > s.d - .3) { g.fillStyle = 'rgba(0,0,0,' + Math.min(1, (t - (s.d - .3)) / .3) + ')'; g.fillRect(0, 0, W, H); } } /* down into the dip before a title */
+      if (!still() && !s.live) { const pv = s._from; if (i === 0 && t < G.fadeUp) { g.fillStyle = 'rgba(0,0,0,' + (1 - t / G.fadeUp) + ')'; g.fillRect(0, 0, W, H); } /* fade up */ else if (pv && PREV && (s.think || pv.think) && t < G.thought && !(s.cap && HUSH.test(s.cap[1] || ''))) { g.globalAlpha = 1 - t / G.thought; g.drawImage(PREV[0], 0, 0); g.globalAlpha = 1; } /* a thought dissolves */ else if ((s.title || s.card) && t < G.dip) { g.fillStyle = 'rgba(0,0,0,' + (1 - t / G.dip) + ')'; g.fillRect(0, 0, W, H); } /* up from the dip */
+        const nx2 = cut[i + 1]; if (nx2 && (nx2.title || nx2.card) && t > s.d - G.dip) { g.fillStyle = 'rgba(0,0,0,' + Math.min(1, (t - (s.d - G.dip)) / G.dip) + ')'; g.fillRect(0, 0, W, H); } } /* down into the dip before a title */
       const want = Math.min(line.length, Math.floor(Math.max(0, t - (s.capAt || .3)) * 38)); if (want !== typed) { typed = want; capP.textContent = line.slice(0, typed); }
-      const nx = cut[i + 1]; if (nx && !s._pre && t >= s.d - .3) { s._pre = 1; if (nx.title) { nx._heard = 1; X.thud('open'); } const fx = nx.cap && SFX_OF(nx.cap[1]); if (fx && X.sfx) X.sfx(fx); } // sound before picture: the next shot's sound, 0.3 s early (rec 193)
+      const nx = cut[i + 1]; if (nx && !s._pre && t >= s.d - G.lead) { s._pre = 1; gEvent('lead', src); if (nx.title) { nx._heard = 1; X.thud('open'); } const fx = nx.cap && SFX_OF(nx.cap[1]); if (fx && X.sfx) X.sfx(fx); } // sound before picture: the next shot's sound, 0.3 s early (rec 193)
       let due = t >= s.d || (typed && typed === line.length && /(—|--)$/.test(line) && t >= (s.capAt || .3) + line.length / 38 + .12);
-      if (due && nx && t >= s.d && stop.untilBeat) { if (s._hold == null) { const ub = stop.untilBeat(); s._hold = ub && ub[0] > 0 && ub[0] <= ub[1] / 2 ? t + ub[0] : 0; } if (s._hold && t < s._hold) due = false; } /* every cut lands on the beat: wait up to half a beat (rec 192; all cuts, cinematic pass 2); a cut-off line still hands over at once */
+      if (due && nx && t >= s.d && stop.untilBeat) { if (s._hold == null) { const bh = beatHold(stop); s._hold = bh ? t + bh : 0; if (bh) gEvent('cut-held', src); } if (s._hold && t < s._hold) due = false; } /* every cut lands on the beat: wait up to half a beat (rec 192; all cuts, cinematic pass 2); a cut-off line still hands over at once */
       if (s.fx && X.hit) s.fx.forEach((e) => { if (!e.done && t >= e[0]) { e.done = 1; X.hit(e[1]); } }); if (s.steps && X.hit && (s.stepsTo == null || t < s.stepsTo)) { const n = Math.floor(t * s.steps); if (n !== s._st) { s._st = n; X.hit('step'); } } /* foley on the frame it's seen (pass 3) */
       if (due) next(); raf = requestAnimationFrame(loop); }; // a cut-off line hands straight to the next speaker (rec 157)
     const key2 = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); end(); } };
@@ -275,7 +276,6 @@ export function installStoryCine(X) {
     if (mood && mood[0] === '@' && stop.ready) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); let go = false; const start = () => { if (go || !live) return; go = true; next(); raf = requestAnimationFrame(loop); }; stop.ready.then(start); setTimeout(start, 1600); } /* a scene with its own score starts with its music, so the cuts sit on its bars */
     else { next(); raf = requestAnimationFrame(loop); }
   }
-  const HUSH = /\b(dead|died|gone|confess|arrest(ed)?|it was (him|her|you)|lied|the truth|warrant)\b/i;
   const SFX_OF = (l) => (/\b(siren|sirens)\b/i.test(l || '') ? 'siren' : /\b(crash(ed)?|slams? into|smash(ed)?|collid)/i.test(l || '') ? 'crash' : /\b(door slams|slams the door|kicks? (the|a) door)\b/i.test(l || '') ? 'door' : null);
   const ok = (l) => l && typeof l[1] === 'string' && l[0] !== 'choice' && l[0] !== 'q' && l[0] !== 'gate' && !/^\(over the radio\)/.test(l[1]);
   const isPerson = (id) => id && id !== 'narr' && !String(id).startsWith('v_');
@@ -492,7 +492,7 @@ export function installStoryCine(X) {
     const key = o.key; if (key && (S.cutSeen || {})[key]) { done(false, 0); return; }
     const sv = carSet(!!o.wet), me = cast('@you', 1), them = o.who ? cast(o.who, 7) : null, ls = openLines({ say: o.lines || [] });
     if (!ls.length || !them) { done(false, 0); return; }
-    const cut = [{ d: 3.4, cap: ['', 'UNIT ' + (S.cs || '') + ' · ' + X.hour()], capAt: .5, draw: (g, t) => carWide(g, sv, t, [[me.rest, 170, 1.6], [them.rest, 310, 1.6]]) }];
+    const cut = [{ d: 3.4, ride: 1, cap: ['', 'UNIT ' + (S.cs || '') + ' · ' + X.hour()], capAt: .5, draw: (g, t) => carWide(g, sv, t, [[me.rest, 170, 1.6], [them.rest, 310, 1.6]]) }];
     const two = [[me.rest, 170, 1.6], [them.rest, 310, 1.6]]; stage(ls, sv, me, them, false, passing).forEach((x) => { if (x.cap && x.cap[0] === '') x.draw = (g, t) => carWide(g, sv, t + 3.4, two); cut.push(x); }); // narration stays in the car
     run(key, o.mood || 'resolve', cut, (shown) => done(shown, ls.length)); }
   // ---------- graduation (owner's call, 2026-11-29: a graduation cinematic, as cinematic as the opening) ----------

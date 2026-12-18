@@ -16,6 +16,7 @@
 //        { k: 'caption', text, d } · { k: 'stamp', text, tone, d } · { k: 'slow', d }
 export const MOODS = ['tension', 'heartbreak', 'triumph', 'mystery', 'danger', 'humor', 'dawn', 'aftermath', 'pursuit', 'hope', 'eerie', 'resolve'];
 
+import { G, gEvent, beatHold } from './grammar.js'; // one scene grammar (rec 1)
 import { thingIn, insert } from './inserts.js'; // PLANSYS 92: one camera language, the same insert shots as evidence and the story scenes
 export function installCinema(H) {
   const S = H.S, esc = H.esc;
@@ -29,7 +30,8 @@ export function installCinema(H) {
     for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); GRAIN = c.toDataURL(); return GRAIN; };
   function frame(mood) { const el = document.createElement('div'); el.className = 'cn g-' + (mood || 'resolve');
     el.innerHTML = '<i class="cnBar t"></i><i class="cnBar b"></i><i class="cnGrade"></i><i class="cnVig"></i><i class="cnGrain" style="background-image:url(' + grain() + ')"></i><div class="cnCard"></div><div class="cnTitle"></div><div class="cnClose"><canvas width="96" height="96"></canvas><div><b></b><small></small><p></p></div></div><div class="cnCap"></div><div class="cnStamp"></div><button type="button" class="cnSkip">Skip ›</button>';
-    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); return el; }
+    document.body.appendChild(el); requestAnimationFrame(() => on(el)); return el; }
+  function on(e) { e.classList.add('on'); } // the frame helper: every layer of a shot comes on through here
   const type = (el, text, tok, cps) => { el.textContent = ''; let k = 0; const id = setInterval(() => { el.textContent = text.slice(0, ++k); if (k >= text.length) clearInterval(id); }, 1000 / (cps || 40)); tok.waits.push(() => { clearInterval(id); el.textContent = text; }); };
   // a camera move eased in and out, like a dolly or a crane (it starts gently and settles), not a chase. dur 0: cut.
   function dolly(tok, A0, B0, dur) { if (!dur) { H.cam(B0[0], B0[1], B0[2], 0, true); return; } const t0 = performance.now();
@@ -39,15 +41,15 @@ export function installCinema(H) {
   async function shot(s, el, tok) {
     const M = S.cfg.motion !== false;
     if (s.k === 'est') { const [x, y] = s.at, [dx, dy] = s.from || [-4, 3]; H.cam(x + dx, y + dy, s.z0 || 1.05, 0, true); dolly(tok, [x + dx, y + dy, s.z0 || 1.05], [x, y, s.z1 || 1.55], M ? (s.d || 2) * .92 : 0);
-      if (s.card) { const c = el.querySelector('.cnCard'); c.innerHTML = '<small>' + esc(s.card.top || '') + '</small><b></b><span>' + esc(s.card.sub || '') + '</span>'; c.classList.add('on'); type(c.querySelector('b'), s.card.title || '', tok, 34); } }
+      if (s.card) { const c = el.querySelector('.cnCard'); c.innerHTML = '<small>' + esc(s.card.top || '') + '</small><b></b><span>' + esc(s.card.sub || '') + '</span>'; on(c); type(c.querySelector('b'), s.card.title || '', tok, 34); } }
     if (s.k === 'push') { const [x, y] = s.at; H.cam(x, y, s.z0 || 1.5, 0, true); dolly(tok, [x, y, s.z0 || 1.5], [x, y, s.z1 || 1.85], M ? Math.max(1.6, s.push || 2.6) : 0); }
     if (s.k === 'close') { if (s.at) H.cam(s.at[0], s.at[1], s.z || 1.95, M ? .7 : 9); const c = el.querySelector('.cnClose'), who = H.who(s.id) || {};
       const cv = c.querySelector('canvas'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 96, 96); let tries = 0; const paint = () => { if (tok.dead) return; let p = null; try { p = H.portrait(s.id); } catch (e) {} if (p) g.drawImage(p, 0, 0, 96, 96); else if (++tries < 40) requestAnimationFrame(paint); }; paint(); // the face is painted off the main thread; it lands a frame or two later
-      c.querySelector('b').textContent = who.name || ''; c.querySelector('small').textContent = who.role || ''; c.classList.add('on'); type(c.querySelector('p'), s.line || '', tok, 36); }
-    if (s.k === 'title') { const t = el.querySelector('.cnTitle'); t.innerHTML = '<small>' + esc(s.kicker || '') + '</small><b>' + esc(s.title || '') + '</b>' + (s.sub ? '<span>' + esc(s.sub) + '</span>' : ''); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); }
-    if (s.k === 'caption') { const c = el.querySelector('.cnCap'); c.classList.add('on'); type(c, s.text || '', tok, 38); }
-    if (s.k === 'stamp') { const c = el.querySelector('.cnStamp'); c.className = 'cnStamp ' + (s.tone || 'good'); c.textContent = s.text || ''; void c.offsetWidth; c.classList.add('on'); setTimeout(() => { if (!tok.dead) H.thud(s.tone); }, 260); } // the stinger lands with the stamp
-    if (s.k === 'insert' && s.pic) { let c = el.querySelector('.cnIns'); if (!c) { c = document.createElement('div'); c.className = 'cnIns'; c.innerHTML = '<canvas width="480" height="270"></canvas><small></small>'; el.appendChild(c); } const g = c.querySelector('canvas').getContext('2d'); g.drawImage(s.pic, 0, 0, 480, 270); c.querySelector('small').textContent = s.cap || ''; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); if (H.tick) H.tick(); }
+      c.querySelector('b').textContent = who.name || ''; c.querySelector('small').textContent = who.role || ''; on(c); type(c.querySelector('p'), s.line || '', tok, 36); }
+    if (s.k === 'title') { const t = el.querySelector('.cnTitle'); t.innerHTML = '<small>' + esc(s.kicker || '') + '</small><b>' + esc(s.title || '') + '</b>' + (s.sub ? '<span>' + esc(s.sub) + '</span>' : ''); t.classList.remove('on'); void t.offsetWidth; on(t); }
+    if (s.k === 'caption') { const c = el.querySelector('.cnCap'); on(c); type(c, s.text || '', tok, 38); }
+    if (s.k === 'stamp') { const c = el.querySelector('.cnStamp'); c.className = 'cnStamp ' + (s.tone || 'good'); c.textContent = s.text || ''; void c.offsetWidth; on(c); setTimeout(() => { if (!tok.dead) H.thud(s.tone); }, 260); } // the stinger lands with the stamp
+    if (s.k === 'insert' && s.pic) { let c = el.querySelector('.cnIns'); if (!c) { c = document.createElement('div'); c.className = 'cnIns'; c.innerHTML = '<canvas width="480" height="270"></canvas><small></small>'; el.appendChild(c); } const g = c.querySelector('canvas').getContext('2d'); g.drawImage(s.pic, 0, 0, 480, 270); c.querySelector('small').textContent = s.cap || ''; c.classList.remove('on'); void c.offsetWidth; on(c); if (H.tick) H.tick(); }
     if (s.k === 'slow' && M) H.slow(s.d || .8);
     await wait(s.d || 2, tok);
     if (s.k === 'close') el.querySelector('.cnClose').classList.remove('on');
@@ -67,7 +69,11 @@ export function installCinema(H) {
     const end = () => { if (tok.dead) return; tok.dead = true; tok.waits.forEach((f) => f()); live = null; stopMusic(); H.lock(false); H.release(); el.classList.remove('on'); el.classList.add('out'); setTimeout(() => el.remove(), 500); if (opts.key) { S.cutSeen[opts.key] = (S.cutSeen[opts.key] || 0) + 1; H.save(); } done && done(true); };
     el.querySelector('.cnSkip').onclick = (e) => { e.stopPropagation(); if (globalThis.__ptLog) globalThis.__ptLog('skip', (opts && opts.key) || 'scene'); end(); }; el.onclick = end;
     const esc0 = (e) => { if (e.key === 'Escape' && !tok.dead) { removeEventListener('keydown', esc0); end(); } }; addEventListener('keydown', esc0);
-    (async () => { for (const s of shots) { if (tok.dead) return; await shot(s, el, tok); } end(); })();
+    // the grammar (rec 1): the frame fades up; a card or title's sound leads its picture by 0.3 s; a cut waits up to half a
+    // beat to land on the cue's beat
+    gEvent('fade-up', 'cinema');
+    (async () => { for (let k = 0; k < shots.length; k++) { const s = shots[k]; if (tok.dead) return; if (k > 0 && (s.card || s.k === 'title' || s.k === 'stamp')) { if (H.tick) H.tick(); gEvent('lead', 'cinema'); await wait(G.lead, tok); } else if (k === 0 && s.card) { if (H.tick) H.tick(); gEvent('lead', 'cinema'); }
+      await shot(s, el, tok); if (!tok.dead) { const bh = beatHold(stopMusic); /* the last cut, back to the street, lands on the beat too */ if (bh) { gEvent('cut-held', 'cinema'); await wait(bh, tok); } } } end(); })();
   }
 
   // ---------------- service calls: an arrival shot and a resolution beat ----------------

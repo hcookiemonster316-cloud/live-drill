@@ -7,6 +7,7 @@
 //    message. Nothing leaves the phone unless the player sends it.
 // Loop: none directly; it measures the loop. Reads the frame clock, the fact checks and scene skips; feeds Settings.
 // Cheap: one rAF reading and an array of the last 240 frame times; the log is capped at 400 entries.
+import { onGrammar } from './grammar.js';
 const KEY = 'patrolcity:playtest';
 export function installPlaytest(H) {
   const S = H.S, q = location.search;
@@ -59,14 +60,14 @@ export function installPlaytest(H) {
   // story or call scene, the arrival ring, the dialogue camera, roll call, a cinema shot) or the player is driving with
   // nothing laid over the street. Kept per minute of play for the first hour; the report shows the curve and flags any
   // five-minute stretch after minute five that falls below 70% of the first five minutes.
-  const FR = { min: [], t0: 0, cur: [0, 0] }, BC = document.body.classList;
+  const FR = { min: [], t0: 0, cur: [0, 0] }, BC = document.body.classList, GR = {}; onGrammar((e) => { GR[e[0]] = (GR[e[0]] || 0) + 1; }); // the scene grammar's events (rec 1) count toward the feel report
   function frameTick() { if (document.hidden) return; const now = Date.now(); if (!FR.t0) FR.t0 = now; const m = Math.floor((now - FR.t0) / 60000); if (m >= 60) return;
     const scene = BC.contains('cine') || BC.contains('cnOn') || BC.contains('ringOn') || !!document.querySelector('.brief'), over = !!document.querySelector('#modal:not([hidden]), .tCard, .lorePop'), drive = H.driving && H.driving() && !over;
     const r = FR.min[m] || (FR.min[m] = [0, 0]); r[1]++; if (scene || drive) r[0]++; }
   setInterval(frameTick, 1000);
   const framed = () => FR.min.map((r) => (r && r[1] ? Math.round(r[0] / r[1] * 100) : null));
   function framedDrop() { const f = framed(), avg = (a) => { const v = a.filter((x) => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }, base = avg(f.slice(0, 5)); if (base == null || f.length < 10) return null; let worst = null; for (let i = 5; i + 5 <= f.length; i++) { const w = avg(f.slice(i, i + 5)); if (w != null && (worst == null || w < worst[1])) worst = [i, w]; } return worst ? { base: Math.round(base), worstAt: worst[0], worst: Math.round(worst[1]), ok: worst[1] >= base * .7 } : null; }
-  const framedText = () => { const f = framed(); if (!f.length) return ''; const d = framedDrop(); return '\nFramed seconds per minute (%): ' + f.map((x) => (x == null ? '-' : x)).join(' ') + (d ? '\nFirst five minutes ' + d.base + '%; weakest five from minute ' + (d.worstAt + 1) + ': ' + d.worst + '%' + (d.ok ? '' : ' (below 70% of the start)') : ''); };
+  const framedText = () => { const f = framed(); if (!f.length) return ''; const d = framedDrop(); return '\nScene grammar: ' + (Object.keys(GR).map((k) => GR[k] + ' ' + k).join(', ') || 'none yet') + '\nFramed seconds per minute (%): ' + f.map((x) => (x == null ? '-' : x)).join(' ') + (d ? '\nFirst five minutes ' + d.base + '%; weakest five from minute ' + (d.worstAt + 1) + ': ' + d.worst + '%' + (d.ok ? '' : ' (below 70% of the start)') : ''); };
   async function copy() { const r = report(); try { await navigator.clipboard.writeText(r); return true; } catch (e) { return r; } }
   // rec 53: Safari wipes a site's saved files after seven days without a visit (home-screen games are exempt). When the
   // game's saved code is gone but this save had seen it, the playtest log says so: it shows how often players re-download
