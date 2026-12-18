@@ -80,7 +80,42 @@ m = max(re.finditer(r'<style>(.*?)</style>', s, flags=re.S), key=lambda m: len(m
 if m and len(m.group(1)) > 50000:
     body = m.group(1); h = hashlib.sha1(body.encode('utf-8')).hexdigest()[:10]
     open(os.path.join(os.path.dirname(p), 'app.css'), 'w', encoding='utf-8').write(body)
-    s = s[:m.start()] + '<link rel="stylesheet" href="app.css?v=' + h + '">' + s[m.end():]
+    # rec 351: the title gate paints before app.css arrives. The few rules the plain-markup title and loading screen need
+    # (fonts, root colors, html/body, .fe/.boot/.bootGate/.bg*, #loading, [hidden]) are inlined; everything else on the
+    # page stays hidden until app.css lands; app.css loads without blocking the paint, and the game's code (already
+    # downloading through modulepreload) starts only once the stylesheet is in, so no code ever measures an unstyled page
+    def blocks(t):
+        out, i, n = [], 0, len(t)
+        while i < n:
+            j = t.find('{', i)
+            if j < 0: break
+            d, k = 1, j + 1
+            while k < n and d:
+                if t[k] == '{': d += 1
+                elif t[k] == '}': d -= 1
+                k += 1
+            out.append((t[i:j].strip(), t[j + 1:k - 1])); i = k
+        return out
+    KEEP = re.compile(r'(\.fe\b|\.boot|\.bg[A-Z]|#loading\b|#bootFail|\[hidden\])')
+    BASE = re.compile(r'^(:root|html|body|html,body|body,html|\*|\*,:after,:before|\*,:before,:after)$')
+    def crit(t):
+        r = []
+        for sel, body2 in blocks(t):
+            if sel.startswith('@font-face') or (not sel.startswith('@') and (BASE.match(sel) or KEEP.search(sel))): r.append(sel + '{' + body2 + '}')
+            elif sel.startswith('@media') or sel.startswith('@supports'):
+                inner = crit(body2)
+                if inner: r.append(sel + '{' + inner + '}')
+        return ''.join(r)
+    cr = crit(body) + 'html:not(.cssOn) body>:not(#fe):not(#loading):not(script):not(#bootFail){visibility:hidden}'
+    href = 'app.css?v=' + h
+    tag = ('<style>' + cr + '</style><link rel="stylesheet" id="appCss" href="' + href + '" media="print" onload="this.media=\'all\';document.documentElement.classList.add(\'cssOn\');if(window.__cssGo){window.__cssGo();window.__cssGo=null}" onerror="this.onload()">')
+    s = s[:m.start()] + tag + s[m.end():]
+    mm = re.search(r'<script type="module" src="game\.b\.js"([^>]*)></script>', s)
+    assert mm, 'the game script tag changed; update tools/build-site.sh (rec 351)'
+    loader = ('<link rel="modulepreload" href="game.b.js" fetchpriority="high"><script>(function(){function go(){var x=document.createElement(\'script\');x.type=\'module\';x.src=\'game.b.js\';document.body.appendChild(x)}'
+              'var l=document.getElementById(\'appCss\');if(l&&l.media===\'all\')go();else window.__cssGo=go})()</script>')
+    s = s[:mm.start()] + loader + s[mm.end():]
+    print('page: %d KB of title CSS inlined, app.css loads without blocking the first paint' % (len(cr) // 1024))
 open(p, 'w', encoding='utf-8').write(s)
 PY
 # rec 41: the game's own fonts also as WOFF2 (Brotli inside, about a quarter smaller than WOFF). The page asks for

@@ -18,7 +18,7 @@ async function precache() {
   const m = await manifest(); if (!m || !m.files) return; const name = CODE + m.v, base = new URL('./', self.location).href;
   const meta = await caches.open('pc-meta'), oldName = await currentCode(), old = oldName ? await caches.open(oldName) : null, oldHashes = old ? await (await meta.match('hashes') || new Response('{}')).json() : {};
   const c = await caches.open(name), paths = Object.keys(m.files); let i = 0;
-  const one = async (p) => { const url = new URL(p, base).href; if (await c.match(url)) return; const h = m.files[p]; const prev = old && oldHashes[p] === h ? await old.match(url) : null; if (prev) { await safePut(name, url, prev); return; } const res = await fetch(url, { cache: 'reload' }); if (!res.ok) throw new Error(p + ' ' + res.status); if (!(await safePut(name, url, res))) throw new Error('no room for ' + p); };
+  const one = async (p) => { const url = new URL(p, base).href; if (await c.match(url)) return; const h = m.files[p]; const prev = old && oldHashes[p] === h ? await old.match(url) : null; if (prev) { await safePut(name, url, prev); return; } const res = await fetch(url, { cache: old ? 'reload' : 'default' }); /* rec 347: on the first install the page has just downloaded these very files, so the HTTP cache answers (reload, which skips it, stays for updates, where hashes changed) */ if (!res.ok) throw new Error(p + ' ' + res.status); if (!(await safePut(name, url, res))) throw new Error('no room for ' + p); };
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < paths.length) await one(paths[i++]); })); // six at a time
   await meta.put('hashes', new Response(JSON.stringify(m.files))); if (oldName && oldName !== name) await meta.put('prev', new Response(oldName)); await meta.put('current', new Response(name));
 }
@@ -64,7 +64,16 @@ const FILLING = new Set();
 async function ranged(r) {
   played(r.url); const hit = await look(r); if (hit) { const buf = await hit.blob(), m = /bytes=(\d+)-(\d*)/.exec(r.headers.get('range') || ''), a = m ? +m[1] : 0, b = m && m[2] ? Math.min(+m[2], buf.size - 1) : buf.size - 1; /* rec 59: a slice of the saved Blob, not a copy of the whole file */
     return new Response(buf.slice(a, b + 1), { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': hit.headers.get('Content-Type') || (/\.(opus|ogg)(\?|$)/.test(r.url) ? 'audio/ogg' : 'audio/mpeg'), 'Content-Range': 'bytes ' + a + '-' + b + '/' + buf.size, 'Content-Length': String(b - a + 1), 'Accept-Ranges': 'bytes' } }); }
-  const key = r.url; if (!FILLING.has(key)) { FILLING.add(key); fetch(r.url, { priority: 'low' }).then((res) => (res.ok ? safePut(CACHE, r.url, res) : null)).catch(() => {}).finally(() => FILLING.delete(key)); }
+  // rec 348: the usual first ask is the whole track from the start (bytes=0-): the file is fetched once and split in two,
+  // one stream answering the player as the bytes arrive and one saved whole (it was a range from the network plus a
+  // second full download in the background). A seek into an unsaved track still goes to the network for its piece.
+  const key = r.url, m = /bytes=(\d+)-(\d*)/.exec(r.headers.get('range') || '');
+  if (m && +m[1] === 0 && !m[2] && !FILLING.has(key)) { FILLING.add(key); try { const full = await fetch(r.url); const size = +full.headers.get('Content-Length') || 0;
+      if (full.ok && full.body && size && !/gzip|br|deflate/.test(full.headers.get('Content-Encoding') || '')) { const [x, y] = full.body.tee(), ty = full.headers.get('Content-Type') || (/\.(opus|ogg)(\?|$)/.test(r.url) ? 'audio/ogg' : 'audio/mpeg');
+        safePut(CACHE, r.url, new Response(y, { status: 200, headers: { 'Content-Type': ty, 'Content-Length': String(size) } })).catch(() => {}).finally(() => FILLING.delete(key));
+        return new Response(x, { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': ty, 'Content-Range': 'bytes 0-' + (size - 1) + '/' + size, 'Content-Length': String(size), 'Accept-Ranges': 'bytes' } }); }
+      FILLING.delete(key); if (full.ok) { safePut(CACHE, r.url, full.clone()).catch(() => {}); return full; } } catch (e) { FILLING.delete(key); } }
+  if (!FILLING.has(key)) { FILLING.add(key); fetch(r.url, { priority: 'low' }).then((res) => (res.ok ? safePut(CACHE, r.url, res) : null)).catch(() => {}).finally(() => FILLING.delete(key)); }
   return fetch(r);
 }
 // pages: network first; the saved copy if the network is slow or gone. A page asked for by version (the game found its
