@@ -63,12 +63,12 @@ export function installWeave(H) {
   const MQO = ['#modal:not([hidden])', '#dlg:not([hidden])', '.brief', '.tCard', '.lorePop', '#chCard:not([hidden])', '.cn', '.deBox'];
   const MQ = { list: [], on: null, end: 0, last: null, t: 0, log: [] };
   const shown = () => { for (const q of MQO) { const e = document.querySelector(q); if (e && (e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'))) return q; } return null; };
-  function want(kind, run, o) { o = o || {}; const r = MQK.indexOf(kind); const it = { kind, r: r < 0 ? MQK.length : r, run, key: o.key || null, exp: Date.now() + (o.expires || 90000), at: Date.now() };
-    if (it.key) { const i = MQ.list.findIndex((x) => x.key === it.key); if (i >= 0) MQ.list.splice(i, 1); }
+  function want(kind, run, o) { o = o || {}; const r = MQK.indexOf(kind); const it = { kind, r: r < 0 ? MQK.length : r, run, key: o.key || null, exp: Date.now() + (o.expires || 90000), at: Date.now(), drop: o.drop || null };
+    if (it.key) { const i = MQ.list.findIndex((x) => x.key === it.key); if (i >= 0) { const old = MQ.list.splice(i, 1)[0]; if (old.drop) try { old.drop(); } catch (e) {} } }
     MQ.list.push(it); pump(); return it; }
   function pump() {
     clearTimeout(MQ.t); MQ.t = 0; const now = Date.now();
-    MQ.list = MQ.list.filter((x) => { if (x.exp > now) return true; MQ.log.push(['dropped', x.kind, x.key, now]); return false; });
+    MQ.list = MQ.list.filter((x) => { if (x.exp > now) return true; MQ.log.push(['dropped', x.kind, x.key, now]); if (x.drop) try { x.drop(); } catch (e) {} return false; }); // whoever waited hears it was dropped
     if (MQ.on) { if (shown() || H.busy2 && H.busy2() || now - MQ.on.t0 < 600) { MQ.t = setTimeout(pump, 250); return; } MQ.last = MQ.on.kind; MQ.on = null; MQ.end = now; }
     if (!MQ.list.length) return;
     const blocker = shown() || (H.busy2 && H.busy2() ? 'busy' : null); if (blocker) { if (!MQ.endSeen) MQ.endSeen = 0; MQ.t = setTimeout(pump, 250); MQ.wasBusy = 1; return; }

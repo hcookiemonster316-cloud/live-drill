@@ -7,6 +7,9 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   for (const [w, h, tag] of [[1280, 720, 'desk'], [390, 844, 'phone']]) {
     const a = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: tag === 'phone', isMobile: tag === 'phone' })).newPage(); a.on('pageerror', (e) => fail.push(e.message));
     await C.boot(a, {}, '&seed=5&calm');
+    // the call intro owns the screen: the CAD card is never visible under it
+    await a.evaluate(() => { const pc = window.__pc; pc.dispatchCall(); }); const ov = []; for (let i = 0; i < 12; i++) { await a.waitForTimeout(200); ov.push(await a.evaluate(() => { const ci = document.querySelector('.cIntro.on'), cc = document.getElementById('callCard'); return !!ci && !!cc && !cc.hidden && +getComputedStyle(cc).opacity > .1; })); }
+    if (ov.some(Boolean)) fail.push(tag + ': the CAD card showed under the call intro'); await a.evaluate(() => { const pc = window.__pc; if (pc.curCall) pc.dropCall(); document.querySelectorAll('.cIntro').forEach((x) => x.click()); }); await a.waitForTimeout(600);
     const ok = await a.evaluate(() => { const pc = window.__pc; for (let i = 0; i < 40; i++) { pc.dispatchCall(); const x = pc.curCall; if (x && !x.ops && !x.deesc && !x.pursuit) { x.accepted = true; pc.P.x = x.x; pc.P.y = x.y + 1; pc.P.path = []; pc.ringOpen(x); if (document.body.classList.contains('ringOn')) return true; const d = document.getElementById('dlg'); if (!d.hidden) { const l = d.querySelector('[data-c="leave"]'); if (l) { l.click(); l.click(); } } pc.ringClose(); } if (pc.curCall) pc.dropCall(); } return false; });
     if (!ok) { fail.push(tag + ': no call for the ring'); continue; }
     await a.waitForTimeout(700); await a.screenshot({ path: 'w_frame_' + tag + '.png' });
@@ -17,6 +20,6 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
     if (!lab) fail.push(tag + ': ring class not set during the arrival');
     await a.evaluate(() => window.__pc.ringClose()); await a.close();
   }
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'academy', 'game.js'), 'utf8'); if (!/if \(CUT \|\| CINEB\) return; \/\/ name tags/.test(src)) fail.push('label layer still draws in scenes');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'academy', 'game.js'), 'utf8'); if (!/if \(CUT \|\| LBLA < \.02\) return; \/\/ name tags/.test(src) || !/LBLA = CINEB \? Math\.max\(0, LBLA - dt \/ \.25\) : Math\.min\(1, LBLA \+ dt \/ \.4\)/.test(src)) fail.push('label layer does not fade out of scenes (250 ms out, 400 ms back)');
   console.log(fail.length ? 'ERRORS ' + fail.join(' | ') : 'no errors'); await b.close(); process.exit(fail.length ? 1 : 0);
 })();

@@ -52,6 +52,7 @@ import { installEvents } from './events.js';
 import { installPolish } from './polish.js';
 import { installBodyStates } from './hasclass.js';
 import { torSheet, torEach, torCopy, pullPath } from './sheets.js';
+import { rangeText, tagG, tag1, beatPlan, inScene, RANGE_W, rangeCall, placeOut0, givesAway } from './scenes.js';
 import { installPhoneHud } from './phonehud.js';
 import { installOps } from './patrolops.js';
 import { installStopConsole } from './stopconsole.js';
@@ -857,7 +858,7 @@ let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0;
 // within a frame or two and never land together
 const HKJ = [{ every: 32, due: 32, f: () => trimSprites() }, { every: 128, due: 144, f: () => trimSpriteBytes(SPRBUDGET) }];
 function hkTick() { let pick = null; for (const j of HKJ) if (TRIMN >= j.due && (!pick || TRIMN - j.due > TRIMN - pick.due)) pick = j; if (pick) { pick.due = TRIMN + pick.every; pick.f(); } }
-function renderBody(now, pr0) { RNOW = now; LBLR.length = 0; CINEB = BODYCL.contains('cine') || !!RING; /* item 24: one class read a frame */ frameStart(); spriteResTick(false); ++TRIMN; hkTick(); /* building sprites off screen are let go twice a second, day or night (it ran every night frame and never by day, so a day shift kept every building it had drawn) */
+function renderBody(now, pr0) { RNOW = now; LBLR.length = 0; CINEB = BODYCL.contains('cine') || !!RING; { const dt = Math.min(.1, (now - (LBLT || now)) / 1000); LBLT = now; LBLA = CINEB ? Math.max(0, LBLA - dt / .25) : Math.min(1, LBLA + dt / .4); } /* item 24: one class read a frame, the tags fade */ frameStart(); spriteResTick(false); ++TRIMN; hkTick(); /* building sprites off screen are let go twice a second, day or night (it ran every night frame and never by day, so a day shift kept every building it had drawn) */
   const z = cam.z * dpr; RZ = z; setWorldScale(ctx, z); /* rec 214: the pixel people's scale on the street */ ctx.setTransform(1, 0, 0, 1, 0, 0);
   // the camera lands on whole device pixels: crisper sprites, and the ground buffer copies 1:1 with no resampling
   const tx = Math.round(cv.width / 2 - cam.x * z), ty = Math.round(cv.height / 2 - cam.y * z);
@@ -1209,7 +1210,7 @@ function moodPlay(m) { const none = () => {}; none.untilBeat = () => null; none.
 let CUT = false;
 function CIN_SFX(k) { if (!S.sound) return; if (k === 'siren') { for (let i = 0; i < 4; i++) beep(i % 2 ? 770 : 960, .22, 'square', .022, i * .24); } else if (k === 'crash') { beep(70, .5, 'sawtooth', .09); beep(140, .3, 'square', .05, .03); beep(46, .7, 'sine', .12, .05); } else if (k === 'door') { beep(90, .18, 'sine', .1); beep(180, .08, 'square', .03, .02); } else if (k === 'shot') beep(60, .4, 'sawtooth', .08); } // heard a beat before it's seen (rec 193)
 function CIN_THUD(tone) { if (!S.sound) return; beep(55, .5, 'sine', .14); const f = tone === 'good' ? [523, 784] : tone === 'open' ? [440, 587] : [311, 277]; f.forEach((x, k) => beep(x, .45, 'triangle', .035, .04 + k * .07)); } // the stinger under a stamp or a title
-const CIN = installCinema({ S, esc, callEnd: (c, o, go) => { const end = (close) => SC.callEnd({ key: o.key, at: c.where, title: c.title, rebuild: c.inv && c.inv.out ? INV.rebuild(c.inv) : null, who: TEMP.caller ? 'caller' : null, good: o.good, stamp: o.stamp, mood: o.mood, mine: c.thought ? null : CADET.afterLine(o.good), close }, go); /* the caller's closing statement (closings.js): glad, even or let down, by how it went and how you handled it */ if (!TEMP.caller) { end(null); return; } const g = thinkGroup(c), feel = !o.good ? 'neg' : c.way === 'enforce' ? 'neu' : 'pos'; import('./closings.js').then((m) => { const line = g && m.callClosing(g.k, (c.title || '') + ' ' + (c.text || ''), feel); end(line ? { line, feel } : null); }).catch(() => end(null)); }, mockOff: () => /[?&]mock\b/.test(location.search) && !/[?&]cuts\b/.test(location.search),
+const CIN = installCinema({ S, esc, want: (k, r, o) => (WV ? WV.want(k, r, o) : r()), callEnd: (c, o, go) => { const end = (close) => SC.callEnd({ key: o.key, at: c.where, title: c.title, rebuild: c.inv && c.inv.out ? INV.rebuild(c.inv) : null, who: TEMP.caller ? 'caller' : null, good: o.good, stamp: o.stamp, mood: o.mood, mine: c.thought ? null : CADET.afterLine(o.good), close }, go); /* the caller's closing statement (closings.js): glad, even or let down, by how it went and how you handled it */ if (!TEMP.caller) { end(null); return; } const g = thinkGroup(c), feel = !o.good ? 'neg' : c.way === 'enforce' ? 'neu' : 'pos'; import('./closings.js').then((m) => { const line = g && m.callClosing(g.k, (c.title || '') + ' ' + (c.text || ''), feel); end(line ? { line, feel } : null); }).catch(() => end(null)); }, mockOff: () => /[?&]mock\b/.test(location.search) && !/[?&]cuts\b/.test(location.search),
   ready: () => !inside && !ATTRACT && $('modal').hidden && fe().hidden && !document.querySelector('.brief, .lorePop, .endCareer'), cue: (m) => moodPlay(m), lock: (on) => { CUT = on; document.body.classList.toggle('cnOn', !!on); if (on) P.path = []; }, release: () => cineRelease(),
   cam: (x, y, z, sp, snap) => cineGo(x, y, z, sp, snap), who: (id) => { const n = TEMP[id] || CAST[id] || UNIT_CAST[id] || NPCS.find((x) => x.id === id); return n ? { name: n.name, role: n.role } : null; },
   portrait: (id) => portraitOf(portraitLook(id)), thud: (tone) => CIN_THUD(tone), tick: () => { beep(1600, .02, "square", .015); beep(900, .05, "triangle", .02, .03); PREM.buzz("tap"); }, slow: (d) => EP.slowMo(d), hour: () => hourNow(),
@@ -1399,7 +1400,7 @@ const LD = installLifeday({ S, tone: (id, sayId, extra, lines, more) => toneRepl
 const CB = installCastbook({ S, saveS: () => saveS(), toast: (m) => jot(m) });
 // the last facts, staged (Step F): court cases, definitions and numbers taught in short scenes between calls
 const STAGE = installStage({ S, L, decisionsFor: (t) => VAR.decisionsFor(t), lessons: () => (S.unlocked || [0]).flatMap((d) => DISTRICTS[d].lessons), free: () => streetFree(), onStreetFor: () => Date.now() - STREET_T0,
-  saveS: () => saveS(), dialogue: (l, d, o) => dialogue(l, d, o), stat: (k) => stat(k), sayAs: (id, c) => sayAs(id, c), partner: () => VAR.partner(), ride: (o, cb) => SC.ride(Object.assign(o, { wet: !!(FX.rain || FX.storm) }), () => cb()) });
+  saveS: () => saveS(), dialogue: (l, d, o) => dialogue(l, d, o), stat: (k) => stat(k), sayAs: (id, c) => sayAs(id, c), partner: () => VAR.partner(), ride: (o, cb) => SC.ride(Object.assign(o, { wet: !!(FX.rain || FX.storm) }), () => cb()), carHold: (who) => SC.carHold(who, !!(FX.rain || FX.storm)) });
 // teach it back (Step F): late in the game, a newer cadet asks how you do something, and you explain it your way
 const TEACH = installTeach({ quizRest: () => L.quizRest(), oldMiss: () => { const ids = Object.keys(S.fmissEver || {}); if (!ids.length) return null; const f = L.factById(ids[0]); return f && f.text ? f.text.split('. ')[0].replace(/\.$/, '') + '.' : null; }, S, esc: (x) => esc(x), free: () => streetFree(), onStreetFor: () => Date.now() - STREET_T0, saveS: () => saveS(), dialogue: (l, d, o) => dialogue(l, d, o), stat: (k) => stat(k), sayAs: (id, c) => sayAs(id, c),
   award: (n, w) => award(n, w), toast: (m) => jot(m), openModal: (h) => openModal(h), closeModal: () => closeModal(), creditFacts: (re) => L.allFacts().filter((f) => re.test(f.text)).forEach((f) => L.record(S, { id: 'T' + f.id, fid: f.id, les: f.les }, true)) });
@@ -1493,7 +1494,7 @@ const LABELC = new Map(); let LABN = 0, BUBN = 0; const nest2 = (M, a, b) => { l
 // canvas text uses the game's own fonts; anything cached before they finished loading is redrawn once they have
 try { document.fonts.ready.then(() => { LABELC.clear(); BUBC.clear(); SHAPES.clear(); SPW.clear(); }); } catch (e) {} /* and every stamp with text in it */
 function label(sx, sy, txt, col) {
-  if (CUT || CINEB) return; // name tags and pins stay out of the shot during a scene (cinema, dialogue, the arrival ring)
+  if (CUT || LBLA < .02) return; // name tags and pins stay out of the shot during a scene (cinema, dialogue, the arrival ring)
   const ls = Math.min(1, 1.6 / (cam.z || 1)), lq = Math.round(ls * 20) / 20, lm = nest2(LABELC, txt, col), nk = Math.round(RES * 1000) * 100 + Math.round(lq * 20); let c = lm.get(nk); /* pass 44: nested maps, no key string per tag per frame */ /* pass 30: a tag is painted at the size it shows, so it copies 1:1 */
   if (!c) { if (++LABN > 300) { LABELC.clear(); LABN = 0; } ctx.font = '700 11px Meridian,system-ui,sans-serif'; const w = Math.ceil(ctx.measureText(txt).width + 12), [cv, g] = hiCanvas(w + 2, 20, RES * lq);
     g.font = '700 11px Meridian,system-ui,sans-serif'; g.fillStyle = 'rgba(8,14,28,.82)'; g.beginPath(); g.roundRect(1, 1, w, 18, 9); g.fill(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 1 + w / 2, 10); c = cv; nest2(LABELC, txt, col).set(nk, c); }
@@ -1504,9 +1505,9 @@ function label(sx, sy, txt, col) {
   if (P && !inside) { const [px, py] = iso(P.x, P.y); if (x1 > px - 12 && x0 < px + 12 && y1 > py - 46 && y0 < py + 2) return; }
   for (let i = 0; i < LBLR.length; i += 4) if (x1 > LBLR[i] && x0 < LBLR[i + 2] && y1 > LBLR[i + 1] && y0 < LBLR[i + 3]) return;
   LBLR.push(x0, y0, x1, y1);
-  if (ls < 1) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * .88; ctx.drawImage(c, x0, y0, lw, lh); ctx.globalAlpha = ga; } else ctx.drawImage(c, x0, y0, lw, lh);
+  if (ls < 1 || LBLA < 1) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (ls < 1 ? .88 : 1) * LBLA; ctx.drawImage(c, x0, y0, lw, lh); ctx.globalAlpha = ga; } else ctx.drawImage(c, x0, y0, lw, lh);
 }
-const LBLR = []; let CINEB = false; const BODYCL = document.body.classList; // a scene or the arrival ring is up: no name tags or pins in the frame (items 5 and 24)
+const LBLR = []; let CINEB = false, LBLA = 1, LBLT = 0; const BODYCL = document.body.classList; // LBLA: the tags fade out over 250 ms into a scene and back over 400 ms after (item 24); a scene or the arrival ring is up: no name tags or pins in the frame (items 5 and 24)
 // pass 48: your spoken line is painted once per line and zoom (text, bubble and tail) and stamped while it shows; it was
 // measured and drawn as text every frame
 function speech(sx, sy, txt) { let w = SPW.get(txt); if (w == null) { if (SPW.size > 60) SPW.clear(); ctx.font = '800 12px Meridian,system-ui,sans-serif'; w = ctx.measureText(txt).width + 16; SPW.set(txt, w); }
@@ -2283,16 +2284,8 @@ function dlgNote(t) { const d = $('dlg'); if (!d) return; let n = $('dlgNote'); 
 // sentence written for the firing line ("The range instructor stops the line...", "Cease fire.") or for a partner
 // ("Your partner shakes her head..."). The framing is split off and picked by where you are: the range keeps its
 // instructor, a street call hands the reaction to whoever is riding with you, by name and in their own voice.
-const FR_RANGE = /^(The range instructor nods and moves on\.|The range instructor stops the line and walks over\.|Cease fire\. You will hear about this at debrief\.|That is how cadets get hurt\.)\s+/;
-const FR_ANY = /^(Clean\. Your partner notices\.|Your partner shakes her head and shows you the right way\.|That is the book, and it holds up\.|Done right, nobody gets hurt\.)\s+/;
-const atRange = () => { const c = SCENE_C || call; return /\brange\b|firing line|on the line\b|\blane (one|two|three|four|five|\d)\b|qualification/i.test(c ? (c.title || '') + ' ' + (c.text || '') : '') || !!(inside && /\brange\b/i.test(inside.name || '')); };
-const ptHe = (pt) => (pt && pt.k === 'castillo' ? ['she', 'her'] : ['he', 'his']);
-function placeOut(txt, ok) {
-  const t = String(txt || ''), m = FR_RANGE.exec(t) || FR_ANY.exec(t); if (!m) return { frame: t, rest: '' }; const rest = t.slice(m[0].length);
-  if (atRange()) return { frame: FR_RANGE.test(t) ? m[1] : ok ? 'The range instructor nods and moves on.' : 'The range instructor stops the line and walks over.', rest };
-  const pt = VAR.partner(); if (pt) return { frame: null, rest, pt }; // the partner's own line is the reaction
-  return { frame: ok ? (P.inCar ? 'You ease back into the seat. That was right.' : 'Nobody gets hurt. That was right.') : (P.inCar ? 'You sit with that one for a second.' : 'That could have hurt somebody.'), rest };
-}
+const atRange = () => { const c = SCENE_C || call; return rangeText(c ? (c.title || '') + ' ' + (c.text || '') : '') || !!(inside && /\brange\b/i.test(inside.name || '')); };
+const placeOut = (txt, ok) => placeOut0(txt, ok, { range: atRange(), pt: VAR.partner(), inCar: P.inCar });
 // expressions on the dialogue portrait (art guide: six per named character): from a line's own tag, or read from what they say
 let DLG_EXPR = '';
 const EXPR_RE = [[/\((laugh|grin|chuckl|snort)|\bha(ha)+\b|\bheh\b/i, 'laugh'], [/\((cr(y|ies|ying)|tear|voice (breaks|cracking)|swallow)|\bfuneral\b|passed away|didn.t make it|\bdied\b|I miss (him|her)/i, 'hurt'],
@@ -2490,18 +2483,19 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
         if (o.fx) { try { o.fx(res); } catch (er) {} } partnerBeat(o); { const rc = o.good === 0 || o.trust < 0 || o.npc < 0 || o.bad ? 'bad' : o.good || o.trust > 0 || o.npc > 0 ? 'good' : ''; /* faces react to what you said */ seq.splice(i + 1, 0, ...(o.say || []).filter(Boolean), ...(o.reply || []).map((l) => (rc && Array.isArray(l) && l[0] !== 'narr' && typeof l[1] === 'string' && l.length === 2 ? [l[0], l[1], { react: rc }] : l))); } setChoiceMode(false); next(); });
       return;
     }
-    if (ln[0] === 'q' && ln[1] && ln[1].act && !ln[1]._v && Math.random() < .6) { ln[1]._v = 1; const vl = SUBJ.nudge(ln[1].les); if (vl) { seq.splice(i, 0, vl); return show(); } }
+    if (ln[0] === 'q' && ln[1] && ln[1].act && !ln[1]._v && Math.random() < .6) { ln[1]._v = 1; const vl = SUBJ.nudge(ln[1].les); if (vl && !givesAway(vl[1], ln[1])) { seq.splice(i, 0, vl); return show(); } } // a nudge never names the answer (sweep)
     if (ln[0] === 'q') {
       skipping = false; let q = ln[1]; if (!q.act && !q.exam && !q.timer && !S.fto && !q.multi) { const mq = RC.morph(q); if (mq.rc) q = Object.assign(mq, { c: 0, opts: ['', ''], multi: false }); } /* a known fact may come back word for word, said by whoever is talking (recall.js) */ const ptq = SCENE_C ? VAR.partner() : null, asker = ptq ? ptq.id : 'castillo', sp0 = (ln[2] === 'castillo' || !ln[2]) && ptq ? asker : ln[2] || 'castillo', sp = KIDNAME(who(sp0).name) && !q.act ? asker : sp0, /* on a call the one riding with you asks; Castillo only when she rides (item 169) */ c = who(sp); /* a child never quizzes you on the law */ let picked = []; /* let: the tactics skill swaps in a longer timer */ window.__curQ = q; const recall = !q.act && /\b(the (chapter|course|text|lesson)('s)?|according to)\b/i.test(q.stem || ''); setSpeaker(recall ? '@you' : sp, recall ? who('@you') : c, false, ''); panel.classList.add('dlgQuiz'); panel.classList.toggle('dlgAct', !!q.act);
       plate.querySelector('b').textContent = recall ? 'From class' : c.name; plate.querySelector('small').textContent = q.act || q.first || !((S.stat || {}).shifts) ? 'Your call' : L.lessonName(q.les != null ? q.les : W.D.lessons[0]) || ''; /* no lesson code in the first shift (item 9) */
       const BD = !q.exam && !S.fto && !q.rc ? boardHTML(q, esc) : null; /* a decision in the scene: the choices sit on what you'd use */
+      { const dn = $('dlgNote'); if (dn) dn.classList.remove('on'); } // the last answer's book line never sits over a new question (sweep)
       if (SCENE_C && !q.exam) q = Object.assign({}, q, { stem: inScene(q.stem) }); // on a call the question is asked as a person would (item 292)
       if (q.rc) { body.innerHTML = '<div class="dlgTxt dlgRc"><small class="dlgQs"></small>' + RC.html(q, esc) + (q.rc.kind === 'tiles' || q.rc.kind === 'order' ? '<div class="qAct"><button type="button" id="qGo" disabled>Check</button></div>' : '') + '</div>'; body.querySelector('.dlgRc').addEventListener('click', (e) => e.stopPropagation()); RC.wire(q, body, (ok) => { picked = [ok ? 0 : 1]; RC.after(q, ok); finish(); }); } else
       body.innerHTML = '<div class="dlgTxt"><small class="dlgQs"></small><p class="dlgQ">' + esc(q.stem) + '</p>' + (q.multi ? '<em class="dlgHint">Select ' + (Array.isArray(q.c) ? q.c.length : 'all') + ' that apply, then confirm.</em>' : '') + (BD ? BD.scene : '') + '<div class="dlgOpts q' + (BD ? ' bd' : '') + '">' + q.opts.map((o, k) => '<button type="button" data-k="' + k + '" style="--d:' + (k * 50) + 'ms">' + (BD ? BD.opt(o, k) : '<span class="kk">' + 'ABCDEF'[k] + '</span><span class="ot">' + esc(o) + '</span>') + '</button>').join('') + '</div>' + (q.multi ? '<div class="dlgConfirm"><button type="button" id="dlgOk" disabled>Confirm</button></div>' : '') + '</div>';
       setChoiceMode(true); log(c.name, q.stem, speakerStyle(sp, portraitLook(sp)).col);
       // Field Notes: once a shift, cross out two wrong answers
       if (hasSk('inv2') && !q.multi && !q.act && !S.fto && NOTEBK > 0 && q.opts.length >= 3) { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'dlgNotes'; nb.textContent = '📒 Check my notes'; body.querySelector('.dlgTxt').appendChild(nb);
-        nb.onclick = (e) => { e.stopPropagation(); NOTEBK--; nb.remove(); let cut = 0; body.querySelectorAll('.dlgOpts.q [data-k]').forEach((b) => { const k = +b.dataset.k; if (k !== q.c && cut < Math.min(2, q.opts.length - 2) && !b.disabled) { b.disabled = true; b.classList.add('no'); cut++; } }); toast('Your notes rule out ' + cut + ' answer' + (cut === 1 ? '' : 's') + '.'); }; }
+        nb.onclick = (e) => { e.stopPropagation(); NOTEBK--; nb.remove(); let cut = 0; const live0 = body.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])').length; body.querySelectorAll('.dlgOpts.q [data-k]').forEach((b) => { const k = +b.dataset.k; if (k !== q.c && cut < Math.min(2, live0 - 2) && !b.disabled) { /* notes never strike down to the answer alone (sweep) */ b.disabled = true; b.classList.add('no'); cut++; } }); toast('Your notes rule out ' + cut + ' answer' + (cut === 1 ? '' : 's') + '.'); }; }
       q._hint = 0;
       if (!q.multi && !q.exam && !S.fto && !q.first && (S.hintsOn || (S.calls || 0) > 0) && q.opts.length >= 3 && S.cfg.hints !== false) { const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'dlgHintB'; const COST = ['costs your combo', 'brings this fact back for review', 'brings this fact back for review'], lab = () => { hb.innerHTML = '<b>Hint ' + ((q._hint || 0) + 1) + ' of 3</b><span>' + COST[q._hint || 0] + '</span>'; }; q._hint = 0; lab(); body.querySelector('.dlgTxt').appendChild(hb); /* the hint ladder (interaction rec 99) */
         hb.onclick = (e) => { e.stopPropagation(); if (picked.length) return; const h = ++q._hint; beep(520 + h * 120, .06, 'triangle', .035); PREM.buzz('tap');
@@ -2515,7 +2509,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
         // a wrong first answer gets one more try (no streak, but it still counts and completes the fact)
         if (q.exam) { const ok = L.isRight(q, ans); L.record(S, q, ok); SS.answered++; if (ok) SS.right++; res.qs = res.qs || []; res.qs.push({ stem: q.stem, ok, fact: (q.fact || q.ex || '').trim(), fid: q.fid });
           body.querySelectorAll('[data-k]').forEach((b) => { b.disabled = true; if (+b.dataset.k === ans) b.classList.add('sel'); }); setTimeout(() => { setChoiceMode(false); next(); }, 260); return; } // the practice exam: no feedback until it's handed in
-        if (tries === 0 && !S.fto && !q.act && !q.rc && !L.isRight(q, ans)) { tries = 1; bad(); COMBO = 0; comboHud(); showEmote('🤔'); port.classList.add('no'); setTimeout(() => port.classList.remove('no'), 700);
+        if (tries === 0 && !S.fto && !q.act && !q.rc && !L.isRight(q, ans) && (q.multi || body.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])').length > 2)) { /* a second try never leaves only the answer standing (sweep 2026-12-18) */ tries = 1; bad(); COMBO = 0; comboHud(); showEmote('🤔'); port.classList.add('no'); setTimeout(() => port.classList.remove('no'), 700);
           body.querySelectorAll('[data-k]').forEach((b) => { const k = +b.dataset.k; if (!q.multi && k === ans) { b.disabled = true; b.classList.add('no'); } b.classList.remove('sel'); }); picked = [];
           const tx = body.querySelector('.dlgQs'); if (tx) tx.innerHTML = '<b class="dlgRetry">' + esc(retryLine(sp)) + '</b>'; if (q.multi && $('dlgOk')) $('dlgOk').disabled = true; return; }
         if (!S.hintsOn) S.hintsOn = 1; /* hints appear from the second question on (item 9) */ const ok = scoreAnswer(q, ans, tries > 0 || !!q._rw); if (ok && COMBO >= 3 && COMBO % 3 === 0) EP.slowMo(.7); res.qs = res.qs || []; res.qs.push({ stem: q.stem, ok, fid: q.fid, fact: (q.fact || q.ex || '').trim(), q: q.act && !q.multi ? { id: q.id, fid: q.fid, kind: q.kind, stem: q.stem, opts: q.opts.slice(), c: q.c, les: q.les, fact: q.fact, act: 1, good: q.good, bad: q.bad } : null }); /* a missed decision can come back as a scene */ res.n++; if (ok) res.right++; if (tries && ok) res.retry = (res.retry || 0) + 1; showEmote(ok ? '✨' : '📘');
@@ -3002,8 +2996,8 @@ function loreCheck(dt) {
 // pass 16 (2026-12-02): a pop-up's sparkle layer is the whole screen, but the sparkles cover a small part of it; each
 // frame clears only the box they covered last frame (plus their size) instead of every pixel
 function fxBox() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; return { add(x, y, r) { x0 = Math.min(x0, x - r - 2); y0 = Math.min(y0, y - r - 2); x1 = Math.max(x1, x + r * 2 + 2); y1 = Math.max(y1, y + r * 2 + 2); }, clear(g) { if (x1 >= x0) { g.globalAlpha = 1; g.clearRect(Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0) + 1, Math.ceil(y1 - y0) + 1); } else g.clearRect(0, 0, g.canvas.width, g.canvas.height); x0 = y0 = 1e9; x1 = y1 = -1e9; } }; }
-function lorePop() {
-  if (loreBusy || !loreQ.length) { loreWait = 0; return; } loreWait = loreWait || performance.now(); if (!quiet('lore') || ON.active || scene || (call && !call.accepted) /* a call waiting for your answer comes first */ || storyBusy || looting || MG.busy || !$('modal').hidden || !$('dlg').hidden || !fe().hidden || EP.busy || document.querySelector('.tCard, .introCine, .gradCred, .recap, .brief, .cn')) { setTimeout(lorePop, 700); return; }
+function lorePop(mq) {
+  if (loreBusy || !loreQ.length) { loreWait = 0; return; } if (WV && mq !== 1) { WV.want('lore', () => lorePop(1), { key: 'lore' }); return; } // a lore card waits its turn in the moment queue (item 53) loreWait = loreWait || performance.now(); if (!quiet('lore') || ON.active || scene || (call && !call.accepted) /* a call waiting for your answer comes first */ || storyBusy || looting || MG.busy || !$('modal').hidden || !$('dlg').hidden || !fe().hidden || EP.busy || document.querySelector('.tCard, .introCine, .gradCred, .recap, .brief, .cn')) { setTimeout(lorePop, 700); return; }
   loreBusy = true; loreWait = 0; PREM.onLore(); const es = loreQ.shift(), e = es[0], many = es.length > 1, tot = LORE.length, have = LORE.filter((x) => S.lore[x.id]).length;
   const el = document.createElement('div'); el.className = 'lorePop';
   el.innerHTML = '<canvas class="lpFx"></canvas><div class="lpCard"><div class="lpBook"><span>📜</span></div><small>' + (many ? es.length + ' lore entries discovered' : 'Lore discovered') + ' · ' + have + ' of ' + tot + '</small><h2>' + esc(many ? es.map((x) => x.title).join(' · ') : e.title) + '</h2><p>' + esc(many ? 'New pages in your Field Journal.' : e.text) + '</p><div class="lpBtns"><button type="button" data-a="read">' + 'Read in journal' + '</button><button type="button" class="ghost" data-a="ok">Back to patrol</button></div></div>';
@@ -4019,31 +4013,6 @@ function passiveCheck(c) { if (Math.random() > .5) return null; const fs0 = L.fa
 // the first call you clear each day pays double (League's first win of the day): a reason to come back tomorrow
 function firstOfDay() { const d = new Date().toDateString(); if (S.firstDay === d) return 1; S.firstDay = d; S.firstBonusNow = 1; saveS(); return 2; }
 function placeOK(t, kind) { if (typeof t !== 'string' || !kind || OPEN_K.test(kind)) return true; return HOME_K.test(kind) ? !BIZ_W.test(t) : !HOME_W.test(t); }
-// a beat budget for call scenes (item 3, 2026-12-17): the optional generators tag their lines, and before the scene
-// plays a director keeps one Turn at most (the temptation, else the complication, else the two voices) and trims
-// optional color (cameos, radio threads, side notes, the wait line, the mini scene) until no more than 14 lines come
-// before the call's Button (how it ended). Removing a beat means it never happened; nothing half-plays.
-const tagG = (g, a) => (a || []).map((l) => tag1(g, l));
-function tag1(g, l) { if (!Array.isArray(l)) return l; const x = l.slice(); x._g = g; return x; }
-const TRIM = ['cameo', 'thread', 'deaf', 'wait', 'mini', 'subj'];
-function beatPlan(L, c) {
-  const gens = new Set(L.filter((l) => l && l._g).map((l) => l._g)), turns = ['turn:tempt', 'turn:comp', 'turn:two'].filter((t) => gens.has(t)), keep = turns[0];
-  const drop = (g) => { for (let i = L.length - 1; i >= 0; i--) if (L[i] && L[i]._g === g) L.splice(i, 1); };
-  turns.slice(1).forEach(drop); if (keep !== 'turn:tempt' && c.tempt) c.tempt = null;
-  const before = () => { const b = L.findIndex((l) => l && l._g === 'button'); return (b < 0 ? L : L.slice(0, b)).filter((l) => l && l[0] !== 'fx' && l[0] !== 'wait').length; };
-  for (const g of TRIM) { if (before() <= 14) break; drop(g); }
-  const used = new Set(L.filter((l) => l && l._g && l._g !== 'button').map((l) => l._g));
-  (globalThis.__beatLog = globalThis.__beatLog || []).push({ title: c.title, turns: turns.length ? 1 : 0, turnsOffered: turns.length, before: before(), gens: used.size, offered: gens.size - (gens.has('button') ? 1 : 0) }); if (globalThis.__beatLog.length > 400) globalThis.__beatLog.shift();
-  c.beats = { turn: keep || null, before: before() }; if (globalThis.__beatDump) globalThis.__beatDump.push(L.slice(0, Math.max(0, L.findIndex((l) => l && l._g === 'button'))).map((l) => (l._g ? '[' + l._g + ']' : '') + l[0] + ':' + (typeof l[1] === 'string' ? l[1].slice(0, 40) : l[0] === 'q' ? 'Q' : ''))); return L;
-}
-// on calls, facts are asked in the scene's voice (item 292): nobody standing on a street says "the chapter". The statute's
-// own name (Chapter 776, F.S.) stays word for word.
-const INSCENE = [[/What does the chapter say to do\?/g, 'What do you do?'], [/What does the chapter say\?/g, 'What\'s the rule?'], [/What does the chapter say about /g, 'What\'s the rule about '], [/ does the chapter call for /g, ' do you use '], [/the chapter's /g, 'the '], [/\bthe chapter\b/g, 'the book']];
-const inScene = (t) => { let x = String(t || ''); if (!/\bchapter\b/.test(x)) return x; INSCENE.forEach(([re, w]) => { x = x.replace(re, w); }); return x; };
-// what the call is about is what the scene is about (item 83, partial): a range or academy call drops street business
-// (traffic, plates, the pre-drive walk-around, a kitchen towel) wherever a generator slipped it in
-const RANGE_W = /\btraffic\b|every driver|run the plate|the plate\b|walk-?around|sat all shift|dish towel|kitchen|porch|front yard/i;
-const rangeCall = (c) => c && (c.kind === 'hq' || /\brange\b|on the line\b|\blane \w+\b|qualification|armory|draw drill|reload drill/i.test((c.title || '') + ' ' + (c.text || '')));
 function placeFit(L, c) { if (rangeCall(c)) { for (let i = L.length - 1; i >= 0; i--) { let l = L[i]; if (Array.isArray(l) && typeof l[1] === 'string' && l[0] !== 'q' && RANGE_W.test(l[1])) L.splice(i, 1); else if (Array.isArray(l) && l[0] === 'choice') { const keep = (l[1] || []).filter((o) => !RANGE_W.test(o.t || '')); if (keep.length >= 2 && keep.length < l[1].length) L[i] = l = [l[0], keep].concat(l.slice(2)); } if (Array.isArray(l) && l[0] === 'choice') (l[1] || []).forEach((o) => { if (Array.isArray(o.reply)) o.reply = o.reply.filter((r) => !Array.isArray(r) || typeof r[1] !== 'string' || !RANGE_W.test(r[1])); }); } }
   const k = c.kind; if (!k || OPEN_K.test(k)) return L;
   for (let i = L.length - 1; i >= 0; i--) { const l = L[i]; if (!Array.isArray(l)) continue;

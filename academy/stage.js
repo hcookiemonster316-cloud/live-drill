@@ -75,7 +75,7 @@ export function installStage(H) {
     // lesson code and no hint ladder on it
     if (first && sc.kind === 'story' && H.ride) { st.firstCar = 1; H.saveS(); const q = L.factQ(f.id); if (q) { const pt = H.partner(), sp = pt ? pt.id : 'castillo', k = pt ? pt.k : 'castillo';
       const want = FIRST_WANT[k] || FIRST_WANT.castillo; const dq = Object.assign({}, q, { first: 1, stem: q.stem });
-      H.ride({ key: 'firstcar', who: sp, lines: want.map((t) => [sp, t]) }, () => H.dialogue([[sp, FIRST_ASK[k] || FIRST_ASK.castillo], ['q', dq, sp], [sp, FIRST_END[k] || FIRST_END.castillo]], () => H.stat('staged'), { kicker: 'IN THE CAR' })); return sc.kind; } }
+      H.ride({ key: 'firstcar', who: sp, lines: want.map((t) => [sp, t]) }, () => { const close = H.carHold ? H.carHold(sp) : () => {}; H.dialogue([[sp, FIRST_ASK[k] || FIRST_ASK.castillo], ['q', dq, sp], [sp, FIRST_END[k] || FIRST_END.castillo]], () => { close(); H.stat('staged'); }, { kicker: 'IN THE CAR' }); }); return sc.kind; } } // the question is asked inside the cruiser
     H.dialogue(sc.lines, () => H.stat('staged'), { kicker: sc.kicker }); return sc.kind; }
   return { tick, next, kindOf, lines, set };
 }

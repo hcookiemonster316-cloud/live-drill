@@ -59,6 +59,7 @@ export function installCinema(H) {
     opts = opts || {};
     if (mode() === 'off' || (mode() === 'big' && !opts.big)) { done && done(false); return; }
     // a big scene (a payoff, the story) waits for the screen to clear (a lore card, another scene) rather than being lost
+    if ((live || !H.ready()) && opts.big && H.want && !opts.mq) { H.want('scene', () => play(shots, Object.assign({}, opts, { mq: 1 }), done), { key: opts.key || 'scene', expires: 60000, drop: () => done && done(false) }); return; } // a big scene waits its turn in the moment queue (item 53)
     if (live || !H.ready()) { if (opts.big && (opts.tries || 0) < 150) { /* up to a minute: a lore card waits for a tap */ setTimeout(() => play(shots, Object.assign({}, opts, { tries: (opts.tries || 0) + 1 }), done), 400); return; } done && done(false); return; }
     shots.forEach((s) => { if (s.k === 'close') try { H.portrait(s.id); } catch (e) {} }); // warm the faces now so close-ups land painted
     const tok = { waits: [], dead: false }, el = frame(opts.mood), stopMusic = opts.music === false ? () => {} : H.cue(opts.mood || 'resolve');
@@ -102,7 +103,7 @@ export function installCinema(H) {
     addEventListener('pointerdown', fire, true); addEventListener('keydown', fire, true); setTimeout(fire, 1200); }
   function callResolve0(c, go) {
     const e = c.ended; if (!e || !e.line || !callWorth(c, 'res')) { go(); return; }
-    const inv = c.inv && c.inv.out, good = e.good, mood = inv === 'wrong' ? 'heartbreak' : good ? (c.prio === 1 ? 'triumph' : 'resolve') : e.read === false ? 'heartbreak' : 'aftermath';
+    const inv = c.inv && c.inv.out, good = e.after === 'wrong' ? false : e.after === 'right' ? true : e.good, /* the stamp agrees with the ending line (sweep) */ mood = inv === 'wrong' ? 'heartbreak' : good ? (c.prio === 1 ? 'triumph' : 'resolve') : e.read === false ? 'heartbreak' : 'aftermath';
     const stamp = inv === 'open' ? ['CASE OPEN', 'open'] : inv === 'wrong' ? ['WRONG PERSON', 'bad'] : good ? ['CLEARED', 'good'] : ['ON RECORD', 'rough'];
     if (H.callEnd) { H.callEnd(c, { mood, stamp, good, key: 'res:' + c.title }, go); return; } // drawn as a scene now; the ending line was just said, so it isn't shown again
     play([{ k: 'push', at: [c.x, c.y], z0: 1.6, z1: 1.95, d: .1 }, { k: 'caption', text: e.line, d: Math.min(5.5, 1.6 + e.line.length / 38) }, { k: 'stamp', text: stamp[0], tone: stamp[1], d: 1.3 }],

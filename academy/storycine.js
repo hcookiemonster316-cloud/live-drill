@@ -561,5 +561,11 @@ export function installStoryCine(X) {
     BED = 'crowd'; run(key, '@grad_cue', cut, (shown) => { GR = null; GSPR = new Map(); done(shown); }); // played once a career: its sets and crowd (about 3 MB) are let go when it ends
   }
   const _poses = (id) => ['rest'].concat(Object.keys(GP)).map((k) => (k === 'rest' ? body(id, 7) : body(id, 7, GP[k]))); // for the pose gallery test
-  return { _poses, graduation, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
+  // the car, held still behind a conversation (item 9): the first car talk's question is asked inside the cruiser, so the
+  // interior stays on screen under the dialogue box until the talk ends. Returns a close function.
+  function carHold(who, wet) { const sv = carSet(!!wet), me = cast('@you', 1), them = who ? cast(who, 7) : null, el = document.createElement('div'); el.className = 'brief sc carHold on'; el.style.zIndex = 17;
+    el.innerHTML = '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div>'; const g = el.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false;
+    let raf = 0, t0 = performance.now(); const draw = (now) => { carWide(g, sv, 3.4 + (now - t0) / 1000, [[me.rest, 170, 1.6]].concat(them ? [[them.rest, 310, 1.6]] : [])); raf = requestAnimationFrame(draw); }; document.body.appendChild(el); raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.remove(), 500); }; }
+  return { _poses, carHold, graduation, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }

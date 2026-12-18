@@ -39,7 +39,7 @@ export function installUiStage(H) {
     if (c && !c.accepted) return 'A call is waiting. Tap Respond to take it.';
     const n = H.nextStep && H.nextStep(); return n ? n.t + '.' : '';
   }
-  function footer(html) { if (/class="whatNext"|data-nonext/.test(html)) return html; const n = nextLine(); return n ? html + '<p class="whatNext"><b>Next</b>' + H.esc(n) + '</p>' : html; }
+  function footer(html) { if (/class="(whatNext|chNext)"|data-nonext|>Next: /.test(html)) return html; /* a card with its own next step never gets a second, different one (sweep 2026-12-18) */ const n = nextLine(); return n ? html + '<p class="whatNext"><b>Next</b>' + H.esc(n) + '</p>' : html; }
   apply(false);
   return { apply, tick, nextLine, footer, start: () => { S.uiStage = 1; S.uiSeen = {}; H.saveS(); apply(false); } };
 }
