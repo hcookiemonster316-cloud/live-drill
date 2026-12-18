@@ -308,6 +308,11 @@ let sirenT = 0;
 
 // ---------- pathfinding (A*, 8 directions for walking, 4 for driving) ----------
 let ASB = null;
+// rec 270: an eight-way tile path zig-zags across open plazas and lots; a walker's path is string-pulled: a waypoint is
+// dropped whenever the next-but-one is in a straight, walkable line (checked every fifth of a tile with a body's width
+// of clearance), so people cross open ground in straight lines and turn only where something is in the way
+function losClear(x0, y0, x1, y1, pass) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d * 5)); for (let i = 1; i < n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; if (!pass(Math.floor(x - .3), Math.floor(y - .3)) || !pass(Math.floor(x + .3), Math.floor(y - .3)) || !pass(Math.floor(x - .3), Math.floor(y + .3)) || !pass(Math.floor(x + .3), Math.floor(y + .3))) return false; } return true; }
+function pullPath(x0, y0, p, pass) { if (p.length < 3) return p; const out = []; let ax = x0, ay = y0, i = 0; while (i < p.length) { let j = i; while (j + 1 < p.length && j - i < 24 && losClear(ax, ay, p[j + 1][0], p[j + 1][1], pass)) j++; out.push(p[j]); ax = p[j][0]; ay = p[j][1]; i = j + 1; } return out; }
 function astar(sx, sy, tx, ty, pass, diag, move) {
   sx = Math.floor(sx); sy = Math.floor(sy); tx = Math.floor(tx); ty = Math.floor(ty);
   if (!pass(tx, ty)) { const alt = nearest(tx, ty, pass); if (!alt) return null; [tx, ty] = alt; }
@@ -322,7 +327,7 @@ function astar(sx, sy, tx, ty, pass, diag, move) {
   const dirs = diag ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
   while (heap.length && guard++ < 40000) {
     const k = pop(); if (shut[k] === gen) continue; shut[k] = gen;
-    if (k === goal) { const out = []; let c = k; while (c !== s0 && c >= 0) { out.push([c % N + .5, Math.floor(c / N) + .5]); c = came[c]; } return out.reverse(); }
+    if (k === goal) { const out = []; let c = k; while (c !== s0 && c >= 0) { out.push([c % N + .5, Math.floor(c / N) + .5]); c = came[c]; } out.reverse(); return diag && !move && pass === pedPass ? pullPath(sx + .5, sy + .5, out, pass) : out; } /* walkers only: the player's route keeps its tiles for the spoken directions */
     const x = k % N, y = (k - x) / N;
     for (const [dx, dy] of dirs) {
       const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue; const nk = ny * N + nx; if (shut[nk] === gen || !pass(nx, ny) || (move && !move(x, y, dx, dy))) continue;
