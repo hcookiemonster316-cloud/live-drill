@@ -13,7 +13,7 @@ const { chromium, devices } = require('playwright');
   await clear();
   const t = await a.evaluate(() => { const pc = window.__pc, S = pc.S, q = pc.SIDE.find((x) => x.id === 'sockbandit'); S.side.sockbandit = q.steps.length - 1; return pc.reach.top(3).map((g) => g.k + ' ' + Math.round(g.pct * 100) + '%'); });
   console.log('within reach', JSON.stringify(t)); if (!t.some((k) => k.startsWith('case:sockbandit'))) errs.push('a case one step from closing is not within reach');
-  await a.evaluate(() => { const pc = window.__pc; pc.closeModal && pc.closeModal(); pc.reach.offer(() => { window.__offered = 1; }); }); await a.waitForTimeout(600);
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal && pc.closeModal(); pc.reach.offer(() => { window.__offered = 1; }); }); await a.waitForSelector('[data-rf]', { timeout: 8000 }).catch(() => {}); /* the offer waits its turn in the moment queue (item 53) */
   const picked = await a.evaluate(() => { const b = [...document.querySelectorAll('[data-rf]')].find((x) => /Sock Bandit/.test(x.innerText)); if (!b) return false; b.click(); return true; });
   if (!picked) errs.push('Your call did not offer the case');
   const ord = await a.evaluate(() => { const o = window.__pc.S.orders; return o ? o.list.map((x) => x.id + (x.done ? '+' : '')).join(',') : ''; });
