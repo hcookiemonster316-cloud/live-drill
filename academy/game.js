@@ -54,7 +54,6 @@ import { installBodyStates } from './hasclass.js';
 import { torSheet, torEach, torCopy, pullPath } from './sheets.js';
 import { rangeText, tagG, tag1, beatPlan, inScene, RANGE_W, rangeCall, placeOut0, givesAway } from './scenes.js';
 import { LADDERS, ladderLines, ladderSum } from './ladders.js';
-  const CA = (S.cueAt = S.cueAt || {}), rec = m[0] !== '@' && Date.now() - (CA[m] || 0) < 90000; if (m[0] !== '@') CA[m] = Date.now(); if (rec) m = '@scene_' + (1 + (S.cueN = ((S.cueN || 0) + 1) % 3)); /* heard this mood in the last 90 s: the score's own scene arrangement plays the beat instead (item 13) */
 import { installPhoneHud } from './phonehud.js';
 import { installOps } from './patrolops.js';
 import { installStopConsole } from './stopconsole.js';
@@ -1201,6 +1200,7 @@ function cuePlay(name) { if (!S.sound) return () => {}; const a = audio(); if (!
 const MOOD_BEAT = { tension: 60 / 84, heartbreak: 1, triumph: .6, mystery: 60 / 70, danger: .5, humor: 60 / 112, dawn: 60 / 72, aftermath: 60 / 64, pursuit: 60 / 132, hope: .75, eerie: 1.2, resolve: 60 / 90, '@grad_cue': .75, '@debrief_1': 60 / 72, '@shift_day': 60 / 98, '@shift_mid': 60 / 90, '@shift_night': 60 / 70, '@scene_1': 60 / 84, '@scene_2': 60 / 90, '@scene_3': 60 / 88 }; // End of Watch is 72 bpm (scoredata.js debrief_1)
 function cueEntry(m, dur) { const b = MOOD_BEAT[m] || .75, bar = b * 4, E = [0, 4, 8, 12].map((k) => k * bar).filter((o) => o === 0 || o < dur - 6); const L = (S.cueLast = S.cueLast || {}), last = L[m] == null ? -1 : L[m], i = (last + 1) % E.length; L[m] = i; (globalThis.__cueLog = globalThis.__cueLog || []).push([m, E[i]]); return E[i]; }
 function moodPlay(m) { const none = () => {}; none.untilBeat = () => null; none.ready = null; if (!S.sound) return none; const a = audio(); if (!a) return none; let src = null, g = null, dead = false, t0 = 0, readyOk = null; const ready = new Promise((ok) => { readyOk = ok; }); music.volume(S.cfg.music * .15, .08); /* the score ducks, it doesn't drop out (item 13) */
+  const CA = (S.cueAt = S.cueAt || {}), rec = m[0] !== '@' && Date.now() - (CA[m] || 0) < 90000; if (m[0] !== '@') CA[m] = Date.now(); if (rec) m = '@scene_' + (1 + (S.cueN = ((S.cueN || 0) + 1) % 3)); /* heard this mood in the last 90 s: the score's own scene arrangement plays the beat instead (item 13) */
   const mf = m[0] === '@' ? m.slice(1) : 'mood_' + m; /* '@file': a scene's own score (the graduation) */
   cueBuf(a, mf)
     .then((buf) => { if (dead || !buf) return; g = a.createGain(); const gv = .9 * (S.cfg.music != null ? S.cfg.music : .8); g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(gv, a.currentTime + .25); src = a.createBufferSource(); src.buffer = buf; src.connect(g).connect(a.destination);
