@@ -698,7 +698,7 @@ function update(dt, now) {
   // that followed the speed kept the ground buffer from settling and redrew the ground from scratch every frame)
   { const car = P.inCar && !P.boat && S.cfg.motion !== false && !ATTRACT, v = car ? (P.vel || 0) : 0, [ix, iy] = iso(P.x, P.y), mx = ix - (LEAD.px == null ? ix : LEAD.px), my = iy - (LEAD.py == null ? iy : LEAD.py), mm = Math.hypot(mx, my); LEAD.px = ix; LEAD.py = iy;
     const want = car && mm > .01 && mm < 40 ? Math.min(70, v * 9) : 0, kl = 1 - Math.exp(-dt * 1.6); LEAD.x += ((want ? mx / mm * want : 0) - LEAD.x) * kl; LEAD.y += ((want ? my / mm * want : 0) - LEAD.y) * kl;
-    leanTick(dt); if (!cam.free) { const kf = 1 - Math.exp(-dt * 6); cam.x += (ix + LEAD.x + LEAN.x - cam.x) * kf; cam.y += (iy - 22 + LEAD.y + LEAN.y - cam.y) * kf; } }
+    leanTick(dt); if (!cam.free) { const kf = 1 - Math.exp(-dt * 6), gx0 = ix + LEAD.x + LEAN.x, gy0 = iy - 22 + LEAD.y + LEAN.y, px = .5 / Math.max(.1, cam.z * dpr); cam.x += (gx0 - cam.x) * kf; cam.y += (gy0 - cam.y) * kf; if (Math.abs(gx0 - cam.x) < px && Math.abs(gy0 - cam.y) < px) { cam.x = gx0; cam.y = gy0; } } /* rec 290: the last half device pixel snaps, so the camera stops instead of creeping in single-pixel steps */ }
   { const f = focus(); peds.forEach((p, k) => { if (Math.hypot(p.x - f[0], p.y - f[1]) > 30) peds[k] = newPed(); }); traffic.forEach((c, k) => { if (!c.bk && Math.hypot(c.x - f[0], c.y - f[1]) > 34) traffic[k] = newCar(); }); }
   sirenLook(false);
   cheerTick();
