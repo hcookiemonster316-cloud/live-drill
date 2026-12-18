@@ -614,7 +614,7 @@ body.cine .sqChip,body.photo .sqChip,body.attract .sqChip,body.photo .invCard{di
 #radio{background:linear-gradient(90deg,rgba(13,15,19,.82),rgba(13,15,19,.0));border-left:2px solid rgba(201,210,220,.6);border-radius:0 10px 10px 0}
 .objBar{background:linear-gradient(180deg,rgba(31,33,37,.92),rgba(13,15,19,.92))!important;box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
 #callCard{background:linear-gradient(180deg,rgba(31,33,37,.96),rgba(13,15,19,.96));box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
-#callCard.p1{animation:p1pulse 1.2s ease-in-out infinite}
+#callCard.p1{animation:p1pulse 1.2s ease-in-out infinite} /* rec 391: the terminal skin's box-shadow and border rules (!important) override these two pulses, so they never showed but repainted their element every frame; they are stopped, the look is unchanged (screenshots at mid-pulse match) */ #callCard.p1,#bRadio.ping{animation:none}
 @keyframes p1pulse{50%{box-shadow:0 0 0 2px rgba(255,59,59,.65),0 14px 40px rgba(255,40,40,.25)}}
 .zoom button{background:linear-gradient(180deg,rgba(34,36,40,.92),rgba(14,16,20,.94));border:1px solid rgba(255,255,255,.1);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 
