@@ -10,7 +10,7 @@
 # Starts its own test server and one shared browser, cuts long fixed pauses in half (fast.js), retries anything that
 # failed once on its own, prints a summary, and exits non-zero if a test still fails (known failures excepted).
 cd "$(dirname "$0")"; T=$(pwd); REPO=$(cd .. && pwd)
-QUICK="t21 t28 t61 t68 t95 tvo tarc tready thands treport techo tdecor tunlock tmood tbike tpart tways tspecial tsq"
+QUICK="t21 t28 t61 t68 t95 tvo tarc tready thands treport techo tdecor tunlock tmood tbike tpart tways tspecial tsq tframecalls"
 FULL=$(ls t*.js | sed 's/\.js$//' | grep -v '^mkmap$' | sort -V | tr '\n' ' ')
 KNOWN="t85 t90" # failing before Phase 4; reported, not retried, never fail the run
 # tests whose fixed pauses carry real waiting (loading, travel, a scene finishing): they run with full-length pauses.
