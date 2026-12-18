@@ -5900,7 +5900,7 @@ function drsTick(now, ms) {
   // rec 4: the browser itself caps frames at 30 Hz (Energy Saver): a steady 30 is the most it will give, so resolution and
   // tier hold; a faster frame means the cap has lifted
   if (!DRS.capped && best > 31.6 && sorted[Math.floor(sorted.length * .9)] < 35.3 && FJ.js < 13.3) { DRS.capped = true; DRS.hz = 33.3; DRS.trial = null; } /* every frame on the 30 Hz beat while the script is light: the browser's clock */
-  if (DRS.capped) { if (best < 25) { DRS.capped = false; DRS.hz = 0; measureHz(); } else { DRS.miss = false; DRS.lever = 'capped by the browser'; return; } }
+  if (DRS.capped) { if (best < 25) { DRS.capped = false; DRS.hz = 0; measureHz(); } else { DRS.miss = false; DRS.lever = PXCAP === 16e6 && !/[?&]pxcap=/.test(location.search) ? 'capped by the browser (iOS Low Power Mode)' : 'capped by the browser'; return; } } /* rec 431: iOS has no battery API; its Low Power Mode is this 30 Hz cap, so quality holds and the readout names it */
   // rec 190: a resolution step is kept only if it bought frames (5% or more); otherwise it is undone and this kind of scene
   // is marked as not fill-bound for 60 s, so the next lever (even pacing, the tier) is tried instead
   const cls = inside ? 'room' : FX.rain ? 'rain' : NIGHT ? 'night' : 'day', nf = DRS.nofill || (DRS.nofill = {});
@@ -5912,7 +5912,7 @@ function drsTick(now, ms) {
   // second refresh (72 fps on a 144 Hz screen) at a steady beat instead of missing frames at random, and look again every
   // 12 s in case the load has eased. A 60 Hz screen never halves.
   if (DRS.half) { if (now - DRS.hAt > 12000) { DRS.half = false; DRS.ts = []; } else if (med > DRS.refresh * 2 * 1.15 && DRS.k > .6 && !noRes) { DRS.k = Math.max(.6, DRS.k - .1); DRS.ts = []; resize(true); DRS.lever = 'even half rate, then resolution'; } return; } /* rec 2: at half rate, resolution steps only if the half-rate beat itself is missed */
-  if (S.cfg.pace !== false && DRS.hz && DRS.hz < 10 && ((DRS.k <= .6 || noRes) && med > DRS.hz * 1.5 || med > DRS.refresh * 1.3 && med < 2 * DRS.refresh * .95)) { /* rec 2: on a screen of 100 Hz and up, a load that fits in two refreshes paces evenly at half rate at full resolution first */ DRS.half = true; DRS.hAt = now; DRS.ts = []; DRS.lever = 'even half rate'; return; }
+  if (S.cfg.pace !== false && DRS.hz && (DRS.hz < 10 && ((DRS.k <= .6 || noRes) && med > DRS.hz * 1.5 || med > DRS.refresh * 1.3 && med < 2 * DRS.refresh * .95) || DRS.hz >= 10 && DRS.k <= .6 && lastTier && med > DRS.refresh * 1.3 && med < 33.4)) { /* rec 191: on a 60 Hz screen with no tier left and the resolution already at its normal floor, an even 30 at that sharpness beats an uneven 40-50 or a blurrier picture; the full rate is tried again every 12 s */ /* rec 2: on a screen of 100 Hz and up, a load that fits in two refreshes paces evenly at half rate at full resolution first */ DRS.half = true; DRS.hAt = now; DRS.ts = []; DRS.lever = 'even half rate'; return; }
   // the floor (owner's call, 2026-12-01: never under a steady 30 fps): resolution chases the screen's own rate down to
   // 60%; on the lowest tier, still under 30 fps there, it may go on down (to half a pixel per screen pixel) rather than stop
   const lowest = S.cfg.quality === 'low' || S.cfg.autoQ === false, kMin = lowest && (med > 33.4 || DRS.k < .6) ? .3 : .6;

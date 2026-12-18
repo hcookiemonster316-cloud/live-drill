@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const CAP = `(() => { const raf = window.requestAnimationFrame.bind(window); let q = [], odd = 0; const pump = (t) => { odd ^= 1; if (odd) { const r = q; q = []; r.forEach((f) => { try { f(t); } catch (e) { setTimeout(() => { throw e; }); } }); } raf(pump); }; raf(pump); window.requestAnimationFrame = (f) => { q.push(f); return q.length; }; window.cancelAnimationFrame = () => {}; })();`;
 (async () => { const b = await chromium.launch(); const errs = [];
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 760 } }); await ctx.addInitScript(CAP); const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(e.message));
+  const ctx = await b.newContext({ viewport: { width: 800, height: 500 } }); await ctx.addInitScript(CAP); /* small: the frame's script stays light even on a busy runner */ const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(e.message));
   await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=4&perf');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 }, cfg: { quality: 'low', qMax: 'high', autoQ: true, perf: true } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.click('#mDone').catch(() => {});
