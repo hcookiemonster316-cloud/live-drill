@@ -70,6 +70,7 @@
   ],
   "cinema.js": [
    "tarrive",
+   "tgrammar",
    "tsys9"
   ],
   "cinesound.js": [
@@ -131,6 +132,7 @@
   "deesc.js": [
    "t81",
    "tcrisis",
+   "tdestreet",
    "tdlg3",
    "tdlgend",
    "tpillars",
@@ -532,6 +534,7 @@
    "tcadet",
    "tcinema",
    "tclosing",
+   "tgrammar",
    "tinserts",
    "tsidecine",
    "tsilence",
@@ -608,6 +611,7 @@
    "tdlg3",
    "tdlgend",
    "tfitcall",
+   "tgrammar",
    "tinvest",
    "tlastfact",
    "tpart",
