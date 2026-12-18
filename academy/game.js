@@ -51,6 +51,7 @@ import { installAcademy } from './academy.js';
 import { installEvents } from './events.js';
 import { installPolish } from './polish.js';
 import { installBodyStates } from './hasclass.js';
+import { torSheet, torEach, torCopy, pullPath } from './sheets.js';
 import { installPhoneHud } from './phonehud.js';
 import { installOps } from './patrolops.js';
 import { installStopConsole } from './stopconsole.js';
@@ -326,8 +327,6 @@ let ASB = null;
 // rec 270: an eight-way tile path zig-zags across open plazas and lots; a walker's path is string-pulled: a waypoint is
 // dropped whenever the next-but-one is in a straight, walkable line (checked every fifth of a tile with a body's width
 // of clearance), so people cross open ground in straight lines and turn only where something is in the way
-function losClear(x0, y0, x1, y1, pass) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d * 5)); for (let i = 1; i < n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; if (!pass(Math.floor(x - .3), Math.floor(y - .3)) || !pass(Math.floor(x + .3), Math.floor(y - .3)) || !pass(Math.floor(x - .3), Math.floor(y + .3)) || !pass(Math.floor(x + .3), Math.floor(y + .3))) return false; } return true; }
-function pullPath(x0, y0, p, pass) { if (p.length < 3) return p; const out = []; let ax = x0, ay = y0, i = 0; while (i < p.length) { let j = i; while (j + 1 < p.length && j - i < 24 && losClear(ax, ay, p[j + 1][0], p[j + 1][1], pass)) j++; out.push(p[j]); ax = p[j][0]; ay = p[j][1]; i = j + 1; } return out; }
 function astar(sx, sy, tx, ty, pass, diag, move) {
   sx = Math.floor(sx); sy = Math.floor(sy); tx = Math.floor(tx); ty = Math.floor(ty);
   if (!pass(tx, ty)) { const alt = nearest(tx, ty, pass); if (!alt) return null; [tx, ty] = alt; }
@@ -5832,25 +5831,11 @@ function sheetMargin(W0, H0, tag) { let m = .25; /* rec 141: a quarter screen ea
 // window re-centres on it and only the strips that came into view are cleared and re-cut, each under a clip (a cut is
 // never made twice in one place); a big jump, a new zoom or a lamp going out still makes the sheet again. The margin is
 // a quarter screen each way (it was half: four screens of pixels per sheet, now 2.25)
-const torPieces = (a, b, n) => { const out = []; let x = a; while (x < b) { const e = Math.floor(x / n) * n, x1 = Math.min(b, e + n); out.push([x, x1, e]); x = x1; } return out; };
-function torEach(S, X0, Y0, X1, Y1, fn) { const g = S.g; for (const [x0, x1, ex] of torPieces(X0, X1, S.c.width)) for (const [y0, y1, ey] of torPieces(Y0, Y1, S.c.height)) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(x0 - ex, y0 - ey, x1 - x0, y1 - y0); g.clip(); fn(g, -ex, -ey, x0 - ex, y0 - ey, x1 - x0, y1 - y0); g.restore(); } }
-// the view's part of a sheet copied to g at (0, 0): up to four pieces; with 'copy' only the first piece may clear the rest
-function torCopy(g, S, vx, vy, W0, H0, op) { let first = true; for (const [x0, x1, ex] of torPieces(vx, vx + W0, S.c.width)) for (const [y0, y1, ey] of torPieces(vy, vy + H0, S.c.height)) { g.globalCompositeOperation = first || op !== 'copy' ? op : 'source-over'; first = false; g.drawImage(S.c, x0 - ex, y0 - ey, x1 - x0, y1 - y0, x0 - vx, y0 - vy, x1 - x0, y1 - y0); } }
-// make or slide a sheet: paint(X0, Y0, X1, Y1) clears and lights one logical region (under its clip)
-function torSheet(S, sig, W0, H0, vx, vy, tag, paint) { const mk = sheetMargin(W0, H0, tag), mw = Math.round(W0 * mk), mh = Math.round(H0 * mk), SW = W0 + mw * 2, SH = H0 + mh * 2;
-  if (!S || S.sig !== sig || S.W0 !== W0 || S.H0 !== H0 || S.c.width !== SW || S.c.height !== SH) { const c = S && S.c.width === SW && S.c.height === SH ? S.c : document.createElement('canvas'); if (c.width !== SW || c.height !== SH) { c.width = SW; c.height = SH; }
-    S = { c, g: c.getContext('2d'), bx: vx - mw, by: vy - mh, sig, W0, H0, gen: (S ? S.gen : 0) + 1, slid: 0 }; paint(S, S.bx, S.by, S.bx + SW, S.by + SH); return S; }
-  if (vx >= S.bx && vy >= S.by && vx + W0 <= S.bx + SW && vy + H0 <= S.by + SH) return S;
-  const nx = vx - mw, ny = vy - mh, ox = S.bx, oy = S.by; S.bx = nx; S.by = ny; S.slid++;
-  if (Math.abs(nx - ox) >= SW || Math.abs(ny - oy) >= SH) { S.gen++; paint(S, nx, ny, nx + SW, ny + SH); return S; } // jumped: all of it
-  if (nx < ox) paint(S, nx, ny, ox, ny + SH); else if (nx > ox) paint(S, ox + SW, ny, nx + SW, ny + SH);
-  const ix0 = Math.max(nx, ox), ix1 = Math.min(nx + SW, ox + SW); if (ix1 > ix0) { if (ny < oy) paint(S, ix0, ny, ix1, oy); else if (ny > oy) paint(S, ix0, oy + SH, ix1, ny + SH); }
-  return S; }
 function darkCut(g, p, ox, oy, z) { const q = isoC(p), ix = q[0], iy = q[1]; if (p.t === 'lamp') sheetHole(g, ix + 10, iy - 6, 92, .85, ox, oy, z); else if (p.t === 'canopy') sheetHole(g, ix, iy, 110, .9, ox, oy, z); else if (p.t === 'mast') sheetHole(g, ix, iy - 200, 16, .9, ox, oy, z); else if (p.t === 'lights') sheetHole(g, ix, iy - 30, 64, .8, ox, oy, z); }
 const sprIn = (sp, X0, Y0, X1, Y1, z) => !(sp.bx + sp.bw < X0 / z - 40 || sp.bx > X1 / z + 40 || sp.by + sp.bh < Y0 / z - 40 || sp.by > Y1 / z + 40);
 function darkSheet(z, tx, ty, W0, H0, dkFill) { /* dkFill: the dark's color at full strength; returns the sheet and the view's logical corner (vx, vy) */
   const sig = dkFill + '|' + z + '|' + W.did + '|' + (inside ? 1 : 0), vx = Math.round(-tx), vy = Math.round(-ty), M = 260;
-  DS = torSheet(DS, sig, W0, H0, vx, vy, 'dark sheet', (S, X0, Y0, X1, Y1) => { const gen = S.gen; torEach(S, X0, Y0, X1, Y1, (g, ox, oy, cx, cy, cw, chh) => { g.globalCompositeOperation = 'copy'; g.fillStyle = dkFill; g.fillRect(cx, cy, cw, chh); g.globalCompositeOperation = 'destination-out';
+  DS = torSheet(DS, sig, W0, H0, vx, vy, sheetMargin(W0, H0, 'dark sheet'), (S, X0, Y0, X1, Y1) => { const gen = S.gen; torEach(S, X0, Y0, X1, Y1, (g, ox, oy, cx, cy, cw, chh) => { g.globalCompositeOperation = 'copy'; g.fillStyle = dkFill; g.fillRect(cx, cy, cw, chh); g.globalCompositeOperation = 'destination-out';
       eachVisIn(lightProps(), '_lb', X0 / z - M, Y0 / z - M, X1 / z + M, Y1 / z + M, (p) => { if (p.t === 'lamp' && !p.on) return; p._ds = gen; darkCut(g, p, ox, oy, z); });
       SPR.forEach((sp) => { if (!sp.canvas || !sp.lights.length || !sprIn(sp, X0, Y0, X1, Y1, z)) return; sp.lights.forEach((q) => sheetHole(g, q[0], q[1], 34, .55, ox, oy, z)); sp._ds = gen; sp._dsL = sp.lights; }); }); });
   // a lamp coming on at dusk, or a building's windows painted since, are cut when they appear (into every piece of the
@@ -5872,7 +5857,7 @@ function glowSheet(z, tx, ty, W0, H0) {
     if (wet) { const w = 9 * z, h = 26 * z, x = (q[0] + 10) * z + ox, y = (q[1] + 4) * z + oy; stampAt(g, radSprite(c4), c4, x - w, y - h * .2, w * 2, h * 2); } };
   const spill = (g, sp, ox, oy) => sp.lights.forEach((q, k) => { if (k % 2 === 0) { const col = 'rgba(255,214,140,.10)', x = q[0] * z + ox, y = q[1] * z + oy, rr = 16 * z; stampAt(g, radSprite(col), col, x - rr, y - rr, rr * 2, rr * 2); } });
   const want = (p) => (p.t === 'lamp' && p.on) || p.t === 'lights';
-  GSH = torSheet(GSH, sig, W0, H0, vx, vy, 'glow sheet', (S, X0, Y0, X1, Y1) => { const gen = S.gen; torEach(S, X0, Y0, X1, Y1, (g, ox, oy, cx, cy, cw, chh) => { g.clearRect(cx, cy, cw, chh); g.globalCompositeOperation = 'lighter';
+  GSH = torSheet(GSH, sig, W0, H0, vx, vy, sheetMargin(W0, H0, 'glow sheet'), (S, X0, Y0, X1, Y1) => { const gen = S.gen; torEach(S, X0, Y0, X1, Y1, (g, ox, oy, cx, cy, cw, chh) => { g.clearRect(cx, cy, cw, chh); g.globalCompositeOperation = 'lighter';
       eachVisIn(lightProps(), '_lb', X0 / z - M, Y0 / z - M, X1 / z + M, Y1 / z + M, (p) => { if (!want(p)) return; p._gs = gen; lit(g, p, ox, oy); });
       SPR.forEach((sp) => { if (!sp.canvas || !sp.lights.length || !sprIn(sp, X0, Y0, X1, Y1, z)) return; spill(g, sp, ox, oy); sp._gs = gen; sp._gsL = sp.lights; }); }); });
   const S = GSH, gen = S.gen, X0 = S.bx, Y0 = S.by, X1 = X0 + S.c.width, Y1 = Y0 + S.c.height; let add = null;
