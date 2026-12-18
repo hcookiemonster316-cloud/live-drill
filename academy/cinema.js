@@ -95,7 +95,12 @@ export function installCinema(H) {
     const t0 = performance.now(); (globalThis.__arrLog = globalThis.__arrLog || []).push({ title: c.title, tier });
     play(shots, { mood: callMood(c), key: 'arr:' + c.title, big: true, tier }, (shown) => { const L = globalThis.__arrLog[globalThis.__arrLog.length - 1]; L.ms = Math.round(performance.now() - t0); L.shown = !!shown; go(); });
   }
-  function callResolve(c, go) {
+  // hold the last line, then resolve (item 57): 1.2 s on the person's last word before the ending scene opens; a tap
+  // skips the hold
+  function callResolve(c, go) { const e0 = c.ended; if (!e0 || !e0.line || !callWorth(c, 'res') || mode() === 'off') { callResolve0(c, go); return; }
+    let done = false; const t0 = performance.now(); const fire = () => { if (done) return; done = true; removeEventListener('pointerdown', fire, true); removeEventListener('keydown', fire, true); globalThis.__holdMs = Math.round(performance.now() - t0); callResolve0(c, go); };
+    addEventListener('pointerdown', fire, true); addEventListener('keydown', fire, true); setTimeout(fire, 1200); }
+  function callResolve0(c, go) {
     const e = c.ended; if (!e || !e.line || !callWorth(c, 'res')) { go(); return; }
     const inv = c.inv && c.inv.out, good = e.good, mood = inv === 'wrong' ? 'heartbreak' : good ? (c.prio === 1 ? 'triumph' : 'resolve') : e.read === false ? 'heartbreak' : 'aftermath';
     const stamp = inv === 'open' ? ['CASE OPEN', 'open'] : inv === 'wrong' ? ['WRONG PERSON', 'bad'] : good ? ['CLEARED', 'good'] : ['ON RECORD', 'rough'];
