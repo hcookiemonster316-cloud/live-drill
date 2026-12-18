@@ -16,7 +16,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     // 176: four Phonetic Relays in a squad
     S.squad = { code: 'TST999', name: 'T', tag: 'T' }; S.stat = S.stat || {}; S.stat.mg_relay = 4; o.nick = pc.sqNick(); o.nickSaved = S.sqNick;
     // 203: a third person in the lockout talk
-    const D = pc.DE; D.start({ deesc: 'lockout' }, () => {}); D.choose('calm'); D.choose('name'); o.thirdRow = !!document.querySelector('#modal .deThird'); o.thirdOpt = (D.state.opts || []).includes('third');
+    const D = pc.DE; D.start({ deesc: 'lockout' }, () => {}); D.choose('calm'); D.choose('name'); o.thirdRow = !!document.querySelector('#modal .deThird, #deLive .deThird'); o.thirdOpt = (D.state.opts || []).includes('third');
     const t0 = D.state.T; D.choose('third'); o.thirdDrop = D.state.T < t0; o.thirdOk = D.state.thirdOk; const st = D.state; D.end('win'); pc.closeModal(); pc.deReact({ x: 10, y: 10, title: 'Lockout' }, st);
     o.camLog = (S.camLog || []).some((x) => /landlord/i.test(x[1]));
     return o; });

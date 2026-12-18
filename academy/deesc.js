@@ -211,7 +211,7 @@ export function installDeesc(H) { S0 = H.S;
     const st = E, p = st.p; if (!st) return; clearInterval(timer);
     if (st.T <= 18) return end('win'); if (st.T >= 100) return end('lose'); if (st.turn >= 9) return end(st.T <= 40 ? 'win' : 'partial');
     const opts = offer(st); st.opts = opts; const secs = 14 * (p.crisis ? 1.5 : 1) * (+(S.cfg && S.cfg.timeX) || 1); st.secs = secs; /* a crisis talk is slower: more time to choose (dialogue plan item 78) */ let left = secs; /* decision time assist */
-    H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">● REC</span><b>' + esc(p.title) + '</b><small>' + esc(st.c.where || '') + '</small></div>' +
+    liveMount('<div class="deBox"><div class="deHead"><span class="deRec">● REC</span><b>' + esc(p.title) + '</b><small>' + esc(st.c.where || '') + '</small></div>' +
       (st.turn === 0 ? '<p class="deSet">' + esc(p.setup) + '</p>' : '') +
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +
       (document.body.classList.toggle('dangerEdge', st.T > 75), '') +
@@ -259,7 +259,14 @@ export function installDeesc(H) { S0 = H.S;
   // Verbal Judo (item 8): ask, set context, give options, confirm, then act. The order you actually used, step by step
   const VJ = [['ask', ['name', 'open']], ['context', ['explain']], ['options', ['options']], ['confirm', ['confirm']], ['act', ['firm']]];
   function judo(st) { const seq = []; st.log.forEach((l) => { const k = VJ.findIndex(([, as]) => as.includes(l.a)); if (k >= 0 && seq.indexOf(k) < 0) seq.push(k); }); const inOrder = seq.every((k, i) => !i || k > seq[i - 1]); return { seq, inOrder, skippedContext: seq.indexOf(3) >= 0 && (seq.indexOf(1) < 0 || seq.indexOf(1) > seq.indexOf(3)) }; }
-  function end(how) { if (E && E.p && E.p.crisis && H.duck) H.duck(false); document.body.classList.remove('dangerEdge'); clearTimeout(hbT); hbT = 0;
+  // de-escalation happens on the street, not in a form (rec 8, 2026-12-18): each turn plays in a dialogue panel over the
+  // live city (no modal), the camera holds a two-shot of you and the person, the tension is a thin edge on the panel and
+  // the danger edge of the screen, and "Your voice" is three tone chips under the options. The technique names stay in
+  // the page for screen readers and come back in the debrief and the body cam log. Same state machine, same scoring.
+  function liveMount(html) { if (!document.getElementById('modal').hidden) H.closeModal(); let el = document.getElementById('deLive'); if (!el) { el = document.createElement('div'); el.id = 'deLive'; el.className = 'deLive'; el.setAttribute('role', 'dialog'); el.addEventListener('click', (e) => e.stopPropagation()); document.body.appendChild(el); }
+    el.innerHTML = html; el.hidden = false; document.body.classList.add('cine', 'deOn'); const st = E; if (st && !st.cam && H.twoShot) { st.cam = 1; H.twoShot(st.c); } }
+  function liveDrop() { const el = document.getElementById('deLive'); if (el) el.remove(); document.body.classList.remove('deOn'); if (!document.querySelector('.brief') && document.getElementById('dlg').hidden) document.body.classList.remove('cine'); if (H.release) H.release(); }
+  function end(how) { liveDrop(); if (E && E.p && E.p.crisis && H.duck) H.duck(false); document.body.classList.remove('dangerEdge'); clearTimeout(hbT); hbT = 0;
     const st = E; if (!st) return; clearInterval(timer); window.onkeydown = null; E = null; const p = st.p;
     const text = how === 'win' ? p.win : how === 'lose' ? p.lose + ' Your cover unit arrives and Sgt. Castillo takes over the conversation. Sim round over; nobody was hurt.' : how === 'walk' ? 'You step back and give it space. Sometimes time is the tool. ' + (st.T < 60 ? 'They watch you go, quieter than when you arrived. You\'ll check back in an hour.' : 'It isn\'t solved, but it didn\'t get worse.') : 'Not solved, not worse. You leave a card and a plan to follow up.';
     const xp = how === 'win' ? 110 + Math.max(0, 9 - st.turn) * 8 : how === 'walk' ? 35 : how === 'partial' ? 45 : 15, best = st.log.filter((l) => l.d <= -10).length;

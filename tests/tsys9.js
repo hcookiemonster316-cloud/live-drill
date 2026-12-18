@@ -26,7 +26,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
     // 92: a call's thing has an insert shot
     o.ins = !!pc.CIN;
     // 76: the talk sits in a pinned scene
-    pc.DE.start({ deesc: 'fender', where: 'Palm St' }, () => {}); o.scene = document.querySelectorAll('#modal .deBoard .bdPin').length; const pin = document.querySelector('#modal .deBoard .bdPin'); const t0 = pc.DE.state.turn; if (pin) pin.click(); o.pinTurn = pc.DE.state && pc.DE.state.turn > t0; pc.DE.end('win'); pc.closeModal();
+    pc.DE.start({ deesc: 'fender', where: 'Palm St' }, () => {}); o.scene = document.querySelectorAll('#modal .deBoard .bdPin, #deLive .deBoard .bdPin').length; const pin = document.querySelector('#modal .deBoard .bdPin, #deLive .deBoard .bdPin'); /* the talk plays on the street now (rec 8) */ const t0 = pc.DE.state.turn; if (pin) pin.click(); o.pinTurn = pc.DE.state && pc.DE.state.turn > t0; pc.DE.end('win'); pc.closeModal();
     return o; });
   // 74: the meeting's first choice opens a side case at a marked spot
   await a.evaluate(() => window.__pc.GRP.meeting(window.__pc.W.did));
