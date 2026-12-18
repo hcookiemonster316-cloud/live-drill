@@ -21,5 +21,8 @@ const { PNG } = (() => { try { return require('pngjs'); } catch (e) { return {};
     if (!r.on) errs.push(shift + scene + ': the GPU city did not turn on (' + r.err + ')');
     if (!(r.mean < 2.5) || !(r.big < .01)) errs.push(shift + scene + ': the GPU picture differs from the classic one (mean ' + r.mean.toFixed(2) + ', ' + (r.big * 100).toFixed(2) + '% of pixels)');
     if (r.ferr.length) errs.push(shift + scene + ': frame errors ' + r.ferr.join(' / '));
+    // rec 49: once the GPU city is off again, the 2D calls are the browser's own (no version wrapper on every draw)
+    const nat = await a.evaluate(() => { const pc = window.__pc; pc.hold(true); pc.drawFrame(performance.now(), false); pc.hold(false); const P = CanvasRenderingContext2D.prototype; return ['drawImage', 'fillRect', 'fill', 'clearRect'].every((k) => /native code/.test(P[k].toString())); });
+    if (!nat) errs.push(shift + scene + ': the GPU city\'s 2D wrappers stayed on after it turned off');
     await a.close(); }
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

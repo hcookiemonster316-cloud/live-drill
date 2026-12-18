@@ -205,7 +205,7 @@ import { pickFresh, LAST_FRESH } from './fresh.js';
 import { CALLS as VO_CALLS } from './fadata.js';
 import { ITEMS, RARITY, SLOTS, OUTFITS, itemById, slotOf, roll, reveal, holdReveals, collectionHTML, equipHTML, itemCardHTML, gearTotals, looks } from './items.js';
 import { installGLPost } from './glpost.js';
-import { makeGL2D } from './gpu2d.js';
+import { makeGL2D, gpuHooks } from './gpu2d.js';
 import { makeLightTiles } from './nightlayers.js';
 import { ENTER, buildInterior, drawFloor, drawFurn, staffDraw, staffLook, visitorDraw, STAFF_LINES } from './interiors.js';
 
@@ -811,7 +811,7 @@ function gpuShow(on) { const g = GLP && GLP.canvas; if (!g) return; if (on) { if
 /* F2, F5: pixels the frame blends in its two dearest steps (the night layer's copy to the screen, the headlight beams), averaged for the Speed readout and the shared samples */
 const PXC = { copy: 0, beam: 0, beams: 0 }, PXA = { copy: 0, beam: 0, beams: 0, gl: 0 };
 let TRIMN = 0; function render(now) { const pr0 = PROBE ? performance.now() : 0; PXA.copy += (PXC.copy - PXA.copy) * .1; PXA.beam += (PXC.beam - PXA.beam) * .1; PXA.beams += (PXC.beams - PXA.beams) * .1; PXC.copy = PXC.beam = PXC.beams = 0;
-  { const want = gpuWanted(); if (want && !GPUW) { try { GPUW = makeGL2D(GLP.gl, cv); } catch (e) { GPUERR = String(e); console.warn('GPU city renderer off:', e); } } const on = want && !!GPUW; if (on !== GPUON) { GPUON = on; gpuShow(on); } if (GPUON) { GPUW.begin(); ctx = GPUW.ctx; } }
+  { const want = gpuWanted(); if (want && !GPUW) { try { GPUW = makeGL2D(GLP.gl, cv); } catch (e) { GPUERR = String(e); console.warn('GPU city renderer off:', e); } } const on = want && !!GPUW; if (on !== GPUON) { GPUON = on; gpuShow(on); gpuHooks(on); /* rec 49 */ } if (GPUON) { GPUW.begin(); ctx = GPUW.ctx; } }
   try { renderBody(now, pr0); } finally { if (GPUON) { GPUW.end(); ctx = CTX2; } } }
 function renderBody(now, pr0) { RNOW = now; LBLR.length = 0; CINEB = BODYCL.contains('cine') || !!RING; /* item 24: one class read a frame */ frameStart(); spriteResTick(false); if ((++TRIMN & 31) === 0) trimSprites(); if ((TRIMN & 127) === 0) trimSpriteBytes(SPRBUDGET); /* building sprites off screen are let go twice a second, day or night (it ran every night frame and never by day, so a day shift kept every building it had drawn) */
   const z = cam.z * dpr; RZ = z; ctx.setTransform(1, 0, 0, 1, 0, 0);
