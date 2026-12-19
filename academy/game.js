@@ -644,7 +644,7 @@ function dispatchCall() {
   if (pur) { const r0 = nearest(Math.floor(call.x), Math.floor(call.y), roadPass); if (r0) { call.x = r0[0] + .5; call.y = r0[1] + .5; } call.pursuit = true; call.where = 'Main and ' + rnd(['Bay', 'Oak', 'Pine', 'Harbor']); }
   const announce = () => announceCall(call);
   // now and then two calls are holding at once and you pick; another unit takes the other one
-  if (!th && !pur && !hotP1 && !opsId && !deId && !follow && !consC && !repC && $('dlg').hidden && !DLG_LIVE && VAR.wantPair()) { /* a stakeout's follow-up or a call coming back is yours: never handed to another unit in a pair */ /* never while someone is talking to you: the pair's choice took over the dialogue box (a court-steps conversation lost its last choice) */ const ls2 = W.D.lessons.filter((x) => x !== les), les2 = ls2.length ? rnd(ls2) : les, c2 = VAR.pickCall(CALLS[les2] || [c]).slice(); c2.les0 = les2;
+  if (!th && !pur && !hotP1 && !opsId && !deId && !follow && !consC && !repC && $('dlg').hidden && !DLG_LIVE && !(SC && (SC.stageOn || SC.on)) && VAR.wantPair()) { /* a stakeout's follow-up or a call coming back is yours: never handed to another unit in a pair */ /* never while someone is talking to you: the pair's choice took over the dialogue box (a court-steps conversation lost its last choice) */ const ls2 = W.D.lessons.filter((x) => x !== les), les2 = ls2.length ? rnd(ls2) : les, c2 = VAR.pickCall(CALLS[les2] || [c]).slice(); c2.les0 = les2;
     if (c2[0] !== c[0]) { const a = call, b = place(c2); b.les = les2; if (b.where !== a.where) { call = null; nextCall = 999; chirp(); const unit = VAR.offerPair(a, b, (x, y) => { call = x; x.t0 = clock; announce(); VAR.otherOutcome(y, unit, x); }); return; } } }
   announce();
 }
@@ -2282,14 +2282,16 @@ function radioStrip(name, text, col) {
   let el = $('dlgRadio'); if (!el) { el = document.createElement('div'); el.id = 'dlgRadio'; el.className = 'dlgRadio'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
   const last = el.lastElementChild; if (last && last.dataset.t === name + '|' + text && !last.classList.contains('out')) return; // the same line twice in a row shows once
   const row = document.createElement('div'); row.className = 'drRow'; row.dataset.t = name + '|' + text; row.style.setProperty('--acc', col || '#c9d2dc'); row.innerHTML = '<i>📻</i><div><b>' + esc(name) + '</b><span>' + esc(text) + '</span></div>';
-  el.appendChild(row); while (el.children.length > 2) el.firstChild.remove(); // two lines at most, so the strip never reaches the speaker
+  [...el.children].forEach((r) => { if (!r.classList.contains('out')) { r.classList.add('out'); setTimeout(() => r.remove(), 400); } }); el.appendChild(row); capClear(); // one radio line at a time: the last one steps up and out as the next comes in
   setTimeout(() => { row.classList.add('out'); setTimeout(() => row.remove(), 400); }, Math.max(4200, text.length * 70));
 }
+// the narration caption never sits behind a radio line: it moves down to just under the strip while one is showing
+function capClear() { const c = $('sceneCap'), r = $('dlgRadio'); if (!c) return; const row = r && [...r.children].find((x) => !x.classList.contains('out')); if (!row) { c.style.top = ''; return; } requestAnimationFrame(() => { const b = row.getBoundingClientRect().bottom; c.style.top = Math.max(innerHeight * .22, b + 14) + 'px'; }); }
 // an opening line of narration fades over the map like a film caption
 function sceneCaption(text) {
   let el = $('sceneCap'); if (!el) { el = document.createElement('div'); el.id = 'sceneCap'; el.className = 'sceneCap'; document.body.appendChild(el); }
   // the fade restarts on the next frame instead of forcing a layout of the freshly built dialogue (~16 ms on the first call scene)
-  el.textContent = text; el.classList.remove('on'); cancelAnimationFrame(el._r); el._r = requestAnimationFrame(() => el.classList.add('on')); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), Math.max(3600, text.length * 55));
+  el.textContent = text; capClear(); el.classList.remove('on'); cancelAnimationFrame(el._r); el._r = requestAnimationFrame(() => el.classList.add('on')); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), Math.max(3600, text.length * 55));
 }
 // a retry is said by the person asking, not the system (item 294)
 const RETRY = { walsh: ['Try that again. Slower.', 'Nope. Think it through and go again.'], park: ['Wait, no. Try again?', 'Hm. Run that one again.'], castillo: ['No. Again.', 'Slow down and try that again.'] };
