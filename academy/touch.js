@@ -71,7 +71,7 @@ export function installTouch(H) {
     PL = { w: W, list }; return list; }
   const open = (o) => { const s = S.touch[o.id]; return !s || (s.back && (H.shiftNo() >= s.back)); };
   // painted once each: a small marker with the thing's icon, drawn by the host's icon renderer
-  function draw(list, vis, now) { const P = H.P; for (const o of spots()) { if (!open(o)) continue; const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 30) continue; const [sx, sy] = H.iso(o.x, o.y); if (!vis(sx, sy)) continue;
+  function draw(list, vis, now) { const P = H.P; for (const o of spots()) { if (!open(o)) continue; const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 30) continue; const q = H.posOf(o), sx = q[0], sy = q[1]; if (!vis(sx, sy)) continue;
       list.push({ d: o.x + o.y + .6, f: () => { if (d < 10) H.ring(sx, sy, '#fef3c7', now); H.bubble(sx, sy - 30, o.T.icon, d < 10 ? '#fde68a' : 'rgba(253,230,138,.55)', now); } }); } }
   function intro() { if (S.touchIntro) return []; S.touchIntro = 1; return [['castillo', '(over the radio) Little things on the street are your business too. A poster, a wallet, a kid near the road. Notice them. People notice you noticing.']]; } // the first one introduces itself (once)
   function use(o) { const T0 = o.T; near = null;
@@ -91,7 +91,7 @@ export function installTouch(H) {
     if (H.sig) H.sig('corner');
     H.dialogue([['narr', o.s[2]], ['@think', 'Nobody told me about this. I just found it.']], () => { const W = H.W(), mine = corners().filter((c) => S.corners[c.id]).length; if (mine >= corners().length) { H.award(60, 'every corner of ' + H.dname()); H.banner('\u{1f5fa}\ufe0f', 'Every hidden corner of ' + H.dname(), 'Three of three. You know this district on foot now.'); /* collections with a payoff (rec 7): the person who knows them all turns up */ setTimeout(() => { const who = H.sayAs ? H.sayAs('walker' + W.did, { name: 'Mr. Whitlow', icon: '🚶', role: 'Walks every street in ' + H.dname() }) : 'narr'; H.dialogue([[who, 'You found the last one. I watched you looking.'], [who, 'Forty years I\'ve walked these. You\'re the first cop who looked up.'], [who, 'Come by the bench sometime. I\'ll tell you which ones I never told anybody about.'], ['@think', 'There are more?']], () => {}); }, 2600); } }, { kicker: o.s[1].toUpperCase(), focus: [o.x, o.y] }); }
   function tick2() { if (!H.free() || H.P.inCar) return; const P = H.P; S.corners = S.corners || {}; for (const o of corners()) { if (S.corners[o.id]) continue; if (Math.hypot(o.x - P.x, o.y - P.y) < 1.5) { find(o); return; } } }
-  function draw2(list, vis, now) { const P = H.P; S.corners = S.corners || {}; for (const o of corners()) { if (S.corners[o.id]) continue; const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 6) continue; const [sx, sy] = H.iso(o.x, o.y); if (!vis(sx, sy)) continue; list.push({ d: o.x + o.y + .6, f: () => H.sparkle(sx, sy - 18, now + o.x * 41, '#bae6fd') }); } }
+  function draw2(list, vis, now) { const P = H.P; S.corners = S.corners || {}; for (const o of corners()) { if (S.corners[o.id]) continue; const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 6) continue; const q = H.posOf(o), sx = q[0], sy = q[1]; if (!vis(sx, sy)) continue; list.push({ d: o.x + o.y + .6, f: () => H.sparkle(sx, sy - 18, now + o.x * 41, '#bae6fd') }); } }
   const tick0 = tick, draw0 = draw;
   return { tick: (dt) => { tick0(dt); if (t === .4) tick2(); }, draw: (l, v, n) => { draw0(l, v, n); draw2(l, v, n); }, miniDots, spots, use, corners, find, KINDS: T };
 }

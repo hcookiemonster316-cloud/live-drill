@@ -115,7 +115,7 @@ export function installEchoes(H) {
   }
   function drawDecor(list, vis, ctx) {
     if (H.inside()) return; const W = H.W(), d = decorFor(W), did = H.did();
-    const put = (x, y, k, dz) => { const [sx, sy] = H.iso(x, y); if (!vis(sx, sy)) return; list.push({ d: x + y + (dz || 0), f: () => { const s = sprite2(k); ctx.drawImage(s, sx - s.lw / 2, sy - s.lh + 2, s.lw, s.lh); } }); };
+    const put = (x, y, k, dz) => { const sx = (x - y) * H.TW / 2, sy = (x + y) * H.TH / 2; /* rec 30: no array per decoration per frame */ if (!vis(sx, sy)) return; list.push({ d: x + y + (dz || 0), f: () => { const s = sprite2(k); ctx.drawImage(s, sx - s.lw / 2, sy - s.lh + 2, s.lw, s.lh); } }); };
     if (d.mem) put(d.mem[0], d.mem[1], (S.beltTalk || {})[did] ? 'memorialNote' : 'memorial');
     if (d.board) put(d.board[0], d.board[1], 'board');
     for (const o of openDoors(W)) put(o[0], o[1], 'open', .4);

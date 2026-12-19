@@ -343,6 +343,9 @@
    "tworld4",
    "tworld6"
   ],
+  "minimap.js": [
+   "tminimap"
+  ],
   "mood.js": [
    "tbudget",
    "tmood"
@@ -586,6 +589,7 @@
    "tsq"
   ],
   "topics.js": [
+   "talloc",
    "taskedtwice"
   ],
   "touch.js": [
