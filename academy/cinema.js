@@ -90,6 +90,16 @@ export function installCinema(H) {
     if (!S.cutSeen['arr:' + c.title] || c.prio === 1 || callback(c)) return 'full'; if (n >= 3 || mode() === 'big') return 'cut'; return 'short'; }
   // the ending beat: first time, P1, a callback, or every third call; never a coin flip
   const callWorth = (c, phase) => { const k = phase + ':' + c.title; if (!S.cutSeen[k] || c.prio === 1 || callback(c)) return true; return mode() === 'all' && ((S.calls || 0) % 3 === 0); };
+  // crossing into a district (transitions audit 14): the loading card lifts into an establishing glide down onto your car
+  // with the district's name typed on a card, so a new place is arrived at, not cut to. Full (2.6 s, wide, with its cue)
+  // the first time; a 1.1 s push-in after; "Big moments only" keeps the first one; tap skips. Reads the district's
+  // standing (the card's top line) and its landmark; feeds the moment queue (calls wait while it plays) and the grammar log.
+  function districtArrive(o, go, n) { const P = H.me(); if (mode() === 'off' || !P) { go(); return; }
+    if ((live || !H.ready()) && (n || 0) < 6) { setTimeout(() => districtArrive(o, go, (n || 0) + 1), 250); return; } /* a card that lands with the street gets 1.5 s to clear */ if (live || !H.ready()) { go(); return; }
+    const key = 'dist:' + o.did, first = !S.cutSeen[key]; if (mode() === 'big' && !first) { go(); return; }
+    const card = { top: (o.top ? o.top + ' · ' : '') + hhmm(), title: o.name, sub: o.sub || '' }, night = H.hour() < 6.5 || H.hour() > 19.5;
+    const shots = first ? [{ k: 'est', at: [P.x, P.y], from: [-6, 5], z0: 1.0, z1: 1.55, d: 2.6, card }] : [{ k: 'est', at: [P.x, P.y], from: [-2, 1.5], z0: 1.35, z1: 1.55, d: 1.1, card }];
+    gEvent('est', 'district'); play(shots, { mood: night ? 'mystery' : 'dawn', key, music: first }, () => go()); }
   function callArrive(c, go) {
     if (mode() === 'off') { go(); return; }
     const tier = arrTier(c), P = H.me(), from = P ? [P.x - c.x, P.y - c.y] : [-4, 3], len = Math.hypot(from[0], from[1]) || 1, f = Math.min(1, (tier === 'full' ? 7 : 2.5) / len);
@@ -134,5 +144,5 @@ export function installCinema(H) {
     shots.push({ k: 'title', kicker: q.saga ? 'STORY ARC COMPLETE' : 'SIDE CASE CLOSED', title: q.title, d: 2.6, keep: true }, { k: 'stamp', text: 'CLOSED', tone: 'good', d: 1.4 });
     play(shots, { mood: CLOSE_MOOD[emo] || 'resolve', key: 'sc:' + q.id, big: true }, () => go());
   }
-  return { play, callArrive, callResolve, sideOpen, sideClose, get on() { return !!live; }, end: () => live && live.tok && live.tok.waits.forEach((f) => f()) };
+  return { play, districtArrive, callArrive, callResolve, sideOpen, sideClose, get on() { return !!live; }, end: () => live && live.tok && live.tok.waits.forEach((f) => f()) };
 }
