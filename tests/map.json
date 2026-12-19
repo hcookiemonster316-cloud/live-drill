@@ -432,6 +432,9 @@
    "treport",
    "tsweep"
   ],
+  "portraitpx.js": [
+   "tportrait"
+  ],
   "practice.js": [
    "tpexam"
   ],
