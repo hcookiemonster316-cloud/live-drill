@@ -71,7 +71,8 @@
   "cinema.js": [
    "tarrive",
    "tgrammar",
-   "tsys9"
+   "tsys9",
+   "ttrans"
   ],
   "cinesound.js": [
    "tcinema"

@@ -17,7 +17,12 @@ export function installPolish(H) {
   // a debrief row: icon, label, score out of max, note. A row with no max is words, not a score (the co-op quote,
   // PLANDLG 88: "it quotes, it never scores"), so it shows no number and no bar.
   function rowHTML(r, st, cls) { const q = !r[3]; return '<div class="dbfRow' + cls + (q ? ' dbfQuote' : '') + '"' + st + '><i>' + r[0] + '</i><div><b>' + r[1] + (q ? '' : '<span>' + r[2] + '/' + r[3] + '</span>') + '</b>' + (q ? '' : '<u><s style="--w:' + Math.round(r[2] / r[3] * 100) + '%"></s></u>') + '<small>' + esc(r[4]) + '</small></div></div>'; }
-  function debrief(d, onDone) {
+  // results never slam in (transitions, 2026-12-19): a short beat card names how the call closed, then the debrief.
+  // Tap skips it; Scene view Off and reduced motion go straight to the debrief.
+  function debrief(d, onDone) { if ((S.cfg && (S.cfg.stage === 'off' || S.cfg.motion === false)) || !d || (/[?&]mock\b/.test(location.search) && !/[?&]beats\b/.test(location.search))) return debrief0(d, onDone); /* test runs keep the old timing unless they ask (&beats) */
+    const el = document.createElement('div'); el.className = 'beatCard'; el.innerHTML = '<small>' + esc(d.prio === 1 ? 'PRIORITY 1' : d.prio === 2 ? 'PRIORITY 2' : 'ROUTINE') + '</small><b>' + esc(d.title || 'Call') + '</b><i>' + (!d.n || d.right / d.n >= .6 ? 'CLEARED' : 'ON RECORD') + '</i>'; /* the card agrees with how it went */ document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('on')); if (H.gEvent) H.gEvent('beat-card', 'results'); let gone = false; const go = () => { if (gone) return; gone = true; el.classList.add('out'); setTimeout(() => el.remove(), 260); debrief0(d, onDone); }; el.onclick = go; setTimeout(go, 750); }
+  function debrief0(d, onDone) {
     const acc = d.n ? d.right / d.n : 1, rows = [
       ['🧠', 'By the book', Math.round(acc * 55), 55, d.right + ' of ' + d.n + ' right'],
       ['⏱️', 'Response', d.fast ? 15 : d.resp < 90 ? 8 : 3, 15, d.fast ? 'Fast response' : 'Arrived in ' + Math.max(1, Math.round(d.resp / 60 * 45 / 60)) + ' min (game time)'],

@@ -16,7 +16,7 @@ export function installPremium(H) {
     if (S.cfg.callCine === false || S.cfg.motion === false || H.inside() || H.busy() || intro) { done && done(); return; }
     const el = document.createElement('div'); el.className = 'cIntro p' + c.prio;
     el.innerHTML = '<i class="ciBar t"></i><i class="ciBar b"></i><div class="ciTxt"><small>' + (c.prio === 1 ? 'PRIORITY 1' : c.prio === 2 ? 'PRIORITY 2' : 'ROUTINE') + ' · ' + esc(H.clockStr()) + '</small><b></b><p>' + esc(c.where) + '</p></div>';
-    document.body.appendChild(el); document.body.classList.add('introOn'); /* the intro owns the screen; the CAD card slides up after it (item 5) */ H.setPaused(true); H.cineFocus(c.x, c.y, 1.25);
+    document.body.appendChild(el); document.body.classList.add('introOn'); { const bn = document.getElementById('banner'); if (bn && !bn.hidden) bn.classList.add('bow'); } /* a banner bows out for the call (transitions) */ /* the intro owns the screen; the CAD card slides up after it (item 5) */ H.setPaused(true); H.cineFocus(c.x, c.y, 1.25);
     const b = el.querySelector('b'), text = c.title; let k = 0; const tt = setInterval(() => { b.textContent = text.slice(0, ++k); if (k >= text.length) clearInterval(tt); }, 28);
     requestAnimationFrame(() => el.classList.add('on'));
     const end = () => { if (!intro) return; intro = null; document.body.classList.remove('introOn'); clearInterval(tt); clearTimeout(t); el.classList.remove('on'); el.classList.add('out'); H.cineRelease(); H.setPaused(false); setTimeout(() => el.remove(), 450); done && done(); };

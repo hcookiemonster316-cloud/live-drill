@@ -606,7 +606,7 @@ function newObserve() { const did = W.did, ls = W.D.lessons.filter((l) => OBSERV
 // ---------- dispatch ----------
 let HOLD_MODE = false;
 // a call goes out on the air: the buzz, dispatch's voice, the card (a fresh call, or one that was holding)
-function announceCall(cc) { caption(cc && cc.prio === 1 ? '[priority tone: an emergency call]' : '[dispatch tone]'); if (Math.random() < .25) setTimeout(() => termOffer('dispatch'), 2600); /* W14 */
+function announceCall(cc) { gEvent('lead', 'call'); /* the dispatch tone leads the call card in (transitions) */ caption(cc && cc.prio === 1 ? '[priority tone: an emergency call]' : '[dispatch tone]'); if (Math.random() < .25) setTimeout(() => termOffer('dispatch'), 2600); /* W14 */
   PREM.buzz(cc.prio === 1 ? 'p1' : 'call'); setTimeout(() => { if (call && !call.accepted) PREM.callIntro(call); }, 650);
   if (cc.prio === 1) { shake(5, .5); EP.zoomPunch(); if (S.sound) setTimeout(() => music.sting('p1'), 300); } const dm = cc.pursuit ? { who: 'Dispatch', msg: S.cs + ', ' + cc.title.toLowerCase() + ' at ' + cc.where + '. ' + cc.text } : VAR.dispatchText(cc); radio(dm.who, dm.msg); chirp(); callCard(); }
 // build a call to hold while you're busy (holding.js): the same dispatcher, with nothing that can't wait or be lost
@@ -1362,7 +1362,7 @@ function lineFacts(e) {
 const LDBG = /[?&]linedbg\b/.test(location.search);
 function lineFor(who, e) { const t = LN.pick(who, lineFacts(e)); return t && LDBG ? t + ' [' + LN.last.key + ' t' + LN.last.tier + ' ' + Object.keys(LN.last.when || {}).join('+') + ']' : t; } /* ?linedbg: each line shows why it was chosen */
 installBodyStates(); /* rec 393: body classes for the states the stylesheet's :has() rules asked about */
-const POL = installPolish({ S, want: (k, r, o) => (WV ? WV.want(k, r, o) : r()), line: (p, who) => lineFor(who || (p && p.kid ? 'kid' : 'ped'), p), shake: (a, d) => shake(a, d), buzz: (k) => PREM.buzz(k), tick: (k) => beep(1300 + k * 40, .025, 'triangle', .01), gossip: () => gossipLine(), storyNpc: () => { const st = chStep(); return st && st.npc; }, sessLines: () => PREM.sessLines(), NPCS, CHAPTERS, LANDMARKS, esc: (x) => esc(x), $: (id) => $(id), fe: () => fe(), openModal: (h) => openModal(h), closeModal: () => closeModal(), stat: (...a) => stat(...a), saveS: () => saveS(), award: (...a) => award(...a), banner: (...a) => banner(...a), toast: (m) => jot(m), beep: (...a) => beep(...a),
+const POL = installPolish({ S, gEvent: (k, src) => gEvent(k, src), want: (k, r, o) => (WV ? WV.want(k, r, o) : r()), line: (p, who) => lineFor(who || (p && p.kid ? 'kid' : 'ped'), p), shake: (a, d) => shake(a, d), buzz: (k) => PREM.buzz(k), tick: (k) => beep(1300 + k * 40, .025, 'triangle', .01), gossip: () => gossipLine(), storyNpc: () => { const st = chStep(); return st && st.npc; }, sessLines: () => PREM.sessLines(), NPCS, CHAPTERS, LANDMARKS, esc: (x) => esc(x), $: (id) => $(id), fe: () => fe(), openModal: (h) => openModal(h), closeModal: () => closeModal(), stat: (...a) => stat(...a), saveS: () => saveS(), award: (...a) => award(...a), banner: (...a) => banner(...a), toast: (m) => jot(m), beep: (...a) => beep(...a),
   sting: (k) => { if (S.sound) music.sting(k); }, setMood: (m) => { POLMOOD = m; }, get W() { return W; }, get P() { return P; }, get regs() { return regs; }, get peds() { return peds; }, get inside() { return inside; }, get LORE() { return LORE; },
   cine: () => document.body.classList.contains('cine'), paused: () => paused || !!scene, pause: (on) => { paused = on; }, hour: () => hourNow(), homeOf: (n) => NPC_AT[n.id] || n.home, moveReg: (r, lot) => moveReg(r, lot), faceTo: (r) => { r.face = P.x < r.x ? -1 : 1; },
   iso: (x, y) => iso(x, y), posOf: (o) => posOf(o), duck: (on) => { if (S.sound) music.volume(S.cfg.music * (on ? .35 : 1)); }, move: (dx, dy) => goTo(P.x + dx * 1.6, P.y + dy * 1.6), use: () => { if (!paused && !scene) tapAtWorld(P.x, P.y); }, journal: () => journal(),
@@ -2388,6 +2388,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
   const kick = opts.kicker ? '<div class="dlgKick">' + esc(opts.kicker) + '</div>' : '';
   // the frame is built once; each line swaps the body so the portrait and controls can animate between speakers
   gEvent('fade-up', 'dialogue'); // the one scene grammar (rec 1)
+  { const bn = $('banner'); if (bn && !bn.hidden) bn.classList.add('bow'); } // a banner on screen bows out when a talk starts (transitions: nothing over a speaking line)
   const STG = stageFor(lines, opts); // the scene stage: from the street to a painted stage that fits the place (owner, 2026-12-19)
   box.innerHTML = '<div class="dlgBar top">' + kick + '</div><div class="dlgBar bot"></div><div class="dlgMem" hidden></div>' +
     '<div class="dlgPanel"><div class="dlgPlate"><b></b><small></small><span class="dlgTrust" hidden><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="dlgPortWrap"><div class="dlgPort"><canvas class="dlgCv" width="192" height="192"></canvas><span class="dlgIco"></span></div><span class="dlgEmo"></span></div>' +
