@@ -28,7 +28,13 @@ jobs:
           node-version: 22
       - name: Font tools (WOFF2 fonts in the build)
         run: pip install --quiet fonttools brotli || true
+      - name: Pages address (the live manifest the returning-player download report compares with)
+        id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
       - name: Build the minified site
+        env:
+          PREV_PRECACHE: ${{ steps.pages.outputs.base_url && format('{0}/academy/precache.json', steps.pages.outputs.base_url) || '' }}
         run: tools/build-site.sh _site
       - name: Install Playwright and Chromium
         working-directory: tests

@@ -3,7 +3,8 @@
 //   node tests/speedab.js <dirA> <dirB> [profiles: desktop,phone-mid,phone-low] [runs, default 2]   (HOUR=19.5 or 23: dusk or night)
 // tools/speedab.sh builds HEAD and the working tree and runs this. Prints a table and writes /tmp/speedab.json.
 // Measures: cold load to the start screen, time to first input answered, frame pacing in the first 6 s of a shift and
-// after 10 s more, long tasks, JS heap, canvas memory, and the ?probe pass breakdown.
+// after 10 s more, long tasks, JS heap, canvas memory, and the ?probe pass breakdown. REPLAY=1 adds a recorded 60 s
+// session of real play (tests/replay.js): its fps, p95 and long tasks.
 const { chromium } = require('playwright'); const cp = require('child_process');
 const [A, B] = [process.argv[2], process.argv[3]]; const WANT = (process.argv[4] || 'desktop,phone-low').split(','); const RUNS = +(process.argv[5] || 2);
 const PROFILES = { desktop: { vp: { width: 1920, height: 1080 }, dpr: 1, mobile: false, cpu: 1, net: null, mem: 8 },
@@ -35,12 +36,18 @@ async function one(b, port, pid) {
   r.heap = await page.evaluate(() => (performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null));
   r.canvasMB = await page.evaluate(() => { let n = 0; document.querySelectorAll('canvas').forEach((c) => { n += c.width * c.height * 4; }); return +(n / 1048576).toFixed(1); });
   r.q = await page.evaluate(() => { try { const pc = window.__pc; return pc.S.cfg.quality + '/' + (+(pc.DRS.k || 1)).toFixed(2); } catch (e) { return '?'; } });
+  // rec 462: REPLAY=1 (or a path) plays a recorded 60 s session (tests/replay/shift60.json) in a fresh seeded shift
+  if (process.env.REPLAY) { const RP = require('./replay.js'), file = process.env.REPLAY === '1' ? __dirname + '/replay/shift60.json' : process.env.REPLAY, ses = JSON.parse(require('fs').readFileSync(file, 'utf8'));
+    /* the session's own window size (taps on the street are screen positions), with this profile's pixel ratio and CPU */
+    const rc = await b.newContext({ viewport: ses.view, deviceScaleFactor: p.dpr }); await rc.addInitScript(() => { window.__LT = []; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__LT.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true }); } catch (e) {} });
+    const rp = await rc.newPage(); rp.on('pageerror', (e) => errs.push(e.message.slice(0, 120))); if (p.cpu > 1) await (await rc.newCDPSession(rp)).send('Emulation.setCPUThrottlingRate', { rate: p.cpu });
+    await RP.enter(rp, base); await rp.evaluate(() => { window.__LT = []; }); const ms = ses.secs * 1000, fr = frames(rp, ms); const n = await RP.play(rp, ses.events, ms); r.replay = await fr; r.replay.lt = await rp.evaluate(() => window.__LT.length); r.replay.inputs = n; await rc.close(); }
   r.errs = errs.length; await ctx.close(); return r;
 }
 (async () => { const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }); await new Promise((r) => setTimeout(r, 600)); const out = {};
   for (const pid of WANT) { out[pid] = { A: [], B: [] }; for (let k = 0; k < RUNS; k++) for (const [w, port] of k % 2 ? [['B', 8792], ['A', 8791]] : [['A', 8791], ['B', 8792]]) { try { out[pid][w].push(await one(b, port, pid)); } catch (e) { out[pid][w].push({ fail: e.message.slice(0, 100) }); } } }
   await b.close(); srv.forEach((s) => s.kill()); require('fs').writeFileSync('/tmp/speedab.json', JSON.stringify(out, null, 1));
   const med = (a, f) => { const v = a.map(f).filter((x) => typeof x === 'number').sort((x, y) => x - y); return v.length ? v[Math.floor((v.length - 1) / 2)] : NaN; };
-  const ROWS = [['title ms', (r) => r.title], ['start ms', (r) => r.start], ['into shift ms', (r) => r.inShift], ['first 6s fps', (r) => r.first && r.first.fps], ['first p95 ms', (r) => r.first && r.first.p95], ['settled fps', (r) => r.settled && r.settled.fps], ['settled p95 ms', (r) => r.settled && r.settled.p95], ['jank %', (r) => r.settled && r.settled.jank], ['long tasks', (r) => r.lt && r.lt.n], ['heap MB', (r) => r.heap], ['canvas MB', (r) => r.canvasMB], ['errors', (r) => r.errs]];
+  const ROWS = [['title ms', (r) => r.title], ['start ms', (r) => r.start], ['into shift ms', (r) => r.inShift], ['first 6s fps', (r) => r.first && r.first.fps], ['first p95 ms', (r) => r.first && r.first.p95], ['settled fps', (r) => r.settled && r.settled.fps], ['settled p95 ms', (r) => r.settled && r.settled.p95], ['jank %', (r) => r.settled && r.settled.jank], ['long tasks', (r) => r.lt && r.lt.n], ['heap MB', (r) => r.heap], ['canvas MB', (r) => r.canvasMB], ['replay fps', (r) => r.replay && r.replay.fps], ['replay p95 ms', (r) => r.replay && r.replay.p95], ['replay long tasks', (r) => r.replay && r.replay.lt], ['errors', (r) => r.errs]];
   for (const pid of WANT) { console.log('\n' + pid + '  (median of ' + RUNS + ', A = before, B = after)  quality ' + (out[pid].B[0] || {}).q); ROWS.forEach(([n, f]) => console.log('  ' + n.padEnd(16) + String(med(out[pid].A, f)).padStart(9) + String(med(out[pid].B, f)).padStart(9))); }
 })();

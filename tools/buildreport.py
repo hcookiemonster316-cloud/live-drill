@@ -54,7 +54,7 @@ def prev_manifest():
             import urllib.request; return json.loads(urllib.request.urlopen(src, timeout=15).read().decode()), src
         if os.path.isdir(src): src = os.path.join(src, 'academy', 'precache.json') if os.path.isdir(os.path.join(src, 'academy')) else os.path.join(src, 'precache.json')
         return json.load(open(src)), src
-    except Exception as e: return None, 'no earlier manifest (%s: %s)' % (src, type(e).__name__)
+    except Exception as e: return None, 'no earlier manifest (%s: %s %s)' % (src, type(e).__name__, getattr(e, 'code', ''))
 try:
     cur = json.load(open(os.path.join(root, 'precache.json')))['files']; prev, src = prev_manifest()
     if prev is None: print('returning player downloads: unknown, ' + src)
