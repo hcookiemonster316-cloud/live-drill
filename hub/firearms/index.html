@@ -5421,7 +5421,7 @@ html.rmOn .ddCameo.in, html.rmOn .ddCameo.out { transition: none; }
       <div class="seg" id="sgMode"><button type="button" data-m="read" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Read and review</button><button type="button" data-m="listen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>Listen to guide</button></div>
       <div id="listenPane" hidden></div>
       <div class="sgSearchRow">
-        <input type="text" id="sgSearchInput" placeholder="Search terms, facts or HL codes" autocomplete="off">
+        <input type="text" id="sgSearchInput" placeholder="Search terms, facts or objective numbers" autocomplete="off">
       </div>
       <div class="sgTabRow" id="sgTabRow"></div>
       <div class="sgToolbar" id="sgToolbar"><label class="sgTool"><input type="checkbox" id="sgRecallToggle"> Cover answers (tap to reveal)</label><label class="sgTool">Show <select id="sgFilterSel"><option value="all">Everything</option><option value="review">Still to learn</option><option value="known">Marked known</option></select></label><span class="sgProgress" id="sgProgress"></span></div>
@@ -25883,7 +25883,7 @@ html[data-contrast="high"] .fhBest, html[data-contrast="high"] .fhNote, html[dat
   T.help && (T.help.st = ['read']);
 
   // ---------- 12 + 19. a verb and what you get, on every tool line ----------
-  function lineFor(t) { const g = GET(); return [VERB[t.id], g[t.id], t.min ? 'about ' + t.min + ' min' : '', t.best ? 'best for ' + t.best.toLowerCase() : ''].filter(Boolean).join(' · '); }
+  function lineFor(t) { const g = GET(); return [g[t.id], t.min ? t.min + ' min' : ''].filter(Boolean).join(' · '); }   // design 500 #69: one short meta line; 'best for' stays in the tool's title text
   function relabel(root) {
     (root || document).querySelectorAll('.fhBest').forEach(function (el) { const row = el.closest('[data-fh-goal-tag]'); if (!row) return; const t = H.TOOLS.find(function (x) { return el.dataset.t ? x.id === el.dataset.t : false; }); if (t) el.textContent = lineFor(t); });
   }
@@ -29050,7 +29050,7 @@ body.l16Open { overflow: hidden; }
     if (!anchor) return;
     const L = levels(); const counts = { 1: 0, 2: 0, 3: 0 }; LS.forEach(function (x, i) { counts[L[i] || 1]++; });
     const d = document.createElement('details'); d.className = 'l11Box';
-    d.innerHTML = '<summary>Question style: ' + (allOn() ? 'every format' : (counts[3] ? counts[3] + ' lessons Mastering, ' : '') + (counts[2] ? counts[2] + ' Applying, ' : '') + counts[1] + ' Learning') + '</summary>' +
+    d.innerHTML = '<summary>Question style: ' + (allOn() ? 'every format' : counts[3] === LS.length ? 'Mastering (every format)' : counts[2] === LS.length ? 'Applying (two-statement, select-all, matching)' : counts[1] === LS.length ? 'Learning (simple, single answer)' : 'by lesson, from Learning (simple) to ' + (counts[3] ? 'Mastering' : 'Applying')) + '</summary>' +   // design 500 #67: no bare counts
       '<p>Practice Tests start each lesson with plain single-answer questions. Two-statement, select-all and matching unlock after about 6 of 8 right; fill in the blank and find the wrong word after about 8 of 10 more. The Full Exam and mock exams always use every format.</p>' +
       '<ul class="l11List">' + LS.map(function (x, i) { const v = L[i] || 1; return '<li><span>Lesson ' + LNUM(i) + ' ' + esc(x.short) + '</span><b class="l11L' + v + '">' + NAMES[v] + '</b></li>'; }).join('') + '</ul>' +
       '<label class="l9Calm"><input type="checkbox"' + (allOn() ? ' checked' : '') + '> Show every question format now</label>';
@@ -31425,7 +31425,8 @@ input[type=checkbox]:checked { animation: l18Tick .24s cubic-bezier(.2, 1.4, .4,
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'l18Pin'; bar.appendChild(b); b.addEventListener('click', function () { const q = placeNow(); if (!q) return; const on = togglePin(q); paint(b, q); snd('tap'); buzz(8); toast(on ? 'Pinned to Home' : 'Removed from Home', on ? q.n : ''); }); }
     b.hidden = false; paint(b, p);
   }
-  function paint(b, p) { const on = isPinned(p.k); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', (on ? 'Unpin ' : 'Pin ') + p.n + (on ? ' from Home' : ' to Home')); b.innerHTML = SVG(PIN, 18) + '<span>' + (on ? 'Pinned' : 'Pin') + '</span>'; b.dataset.k = p.k; }
+  function paint(b, p) { const on = isPinned(p.k); if (b.dataset.pinSt === p.k + ':' + on) return; b.dataset.pinSt = p.k + ':' + on;   // redraw only when the state changes (a redraw set off the icon passes, which called this again)
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', (on ? 'Unpin ' : 'Pin ') + p.n + (on ? ' from Home' : ' to Home')); b.innerHTML = SVG(PIN, 18) + '<span>' + (on ? 'Pinned' : 'Pin') + '</span>'; b.dataset.k = p.k; }
   function placeChip(p, cls) { return '<button type="button" class="fhChip l18Chip ' + (cls || '') + '" data-l18-place="' + esc(JSON.stringify({ t: p.t, li: p.li, ui: p.ui, id: p.id })) + '"><b>' + esc(p.n.length > 46 ? p.n.slice(0, 44) + '…' : p.n) + '</b><span>' + esc(p.s || '') + '</span></button>'; }
   function homePlaces() {
     const f = $('fhFinder'); if (!f || scr() !== 'homeScreen') return;
@@ -32473,7 +32474,8 @@ input[type=checkbox]:checked { animation: l18Tick .24s cubic-bezier(.2, 1.4, .4,
   function memWeekBtn() {
     const sc = $('memScreen'); if (!sc || sc.querySelector('.l19WkBtn')) return; const anchor = [].find.call(sc.querySelectorAll('*'), function (e) { return e.children.length === 0 && /^(Nothing due today|\d+ due today)/.test(e.textContent.trim()); });
     const b = document.createElement('button'); b.type = 'button'; b.className = 'l19WkBtn secondary'; b.textContent = 'See this week'; b.onclick = weekView;
-    if (anchor && anchor.parentNode) anchor.parentNode.appendChild(b); else (sc.querySelector('.card') || sc).prepend(b);
+    // never inside another button (the due row is a button, disabled when nothing is due): put it right after that row
+    const host = anchor && anchor.closest('button'); if (host) host.after(b); else if (anchor && anchor.parentNode) anchor.parentNode.appendChild(b); else (sc.querySelector('.card') || sc).prepend(b);
   }
 
   // ---------------- a soft cap on new lessons a day (51) ----------------
@@ -37365,7 +37367,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .d22FbAct:not(
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .d22FbAct > button:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-height: 44px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px !important; padding: 4px 2px !important; }
 
 /* ---- 276: the flashcard face is the prompt ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { aspect-ratio: 3 / 2; width: 100%; max-width: 340px; margin-inline: auto !important; height: auto !important; min-height: 0 !important; box-sizing: border-box; background: var(--paper-0, #fff) !important; border: 0 !important; border-top: 4px solid var(--spruce-800) !important; border-radius: 16px !important; box-shadow: var(--shadow-2) !important; display: flex !important; flex-direction: column; justify-content: center; align-items: center; padding: 20px 20px !important; position: relative; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { aspect-ratio: 3 / 2; width: 100%; max-width: 340px; margin-inline: auto !important; height: auto !important; min-height: 260px !important; flex: 0 0 auto !important; box-sizing: border-box; background: var(--paper-0, #fff) !important; border: 0 !important; border-top: 4px solid var(--spruce-800) !important; border-radius: 16px !important; box-shadow: var(--shadow-2) !important; display: flex !important; flex-direction: column; justify-content: center; align-items: center; padding: 20px 20px !important; position: relative; }
 @media (min-width: 900px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { max-width: 480px; } }
 html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { background: var(--surface) !important; border-top-color: var(--spruce-300, #79A792) !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .d26Side, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .fcIllus, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .tagHead, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard > .tagRuler { display: none !important; }
@@ -37480,7 +37482,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #doneScreen .l37Saved { fo
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard.l37Back:not(.l37ShowQ) > .fcFront { display: none !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard .fcBack .fcTxt { font: 700 28px/1.15 'Barlow Condensed', var(--font-display, sans-serif) !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard .l37ShowQBtn { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--link, var(--brand)) !important; text-decoration: underline; font-size: 13px !important; min-height: 44px; padding: 0 8px !important; margin-top: 4px; }
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard.l37Back { aspect-ratio: auto; min-height: 226px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard.l37Back:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; aspect-ratio: auto !important; height: auto !important; min-height: 260px !important; justify-content: flex-start !important; padding-top: 52px !important; }
 
 /* ---- 315: True and False differ by icon and color ---- */
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tfScreen :is(#tfTrueBtn:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide), #tfFalseBtn):not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { min-height: 64px !important; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; font-weight: 700 !important; border-width: 2px !important; }
@@ -37632,7 +37634,89 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker[da
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rookieScreen .rkKicker[data-l37k="law"]::before { -webkit-mask-image: var(--l37-scale); mask-image: var(--l37-scale); }
 :root { --l37-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 6.8C10 5.3 7.4 4.6 3.5 4.6v13.2c3.9 0 6.5.7 8.5 2.2 2-1.5 4.6-2.2 8.5-2.2V4.6c-3.9 0-6.5.7-8.5 2.2zM12 6.8V20'/%3E%3C/svg%3E"); --l37-hash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 9h15M4 15h15M10 3L8 21M16 3l-2 18'/%3E%3C/svg%3E"); --l37-scale: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
 /* 336: one border width in every option state, so the verdict never changes a box's size */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap > .opt { border-width: 2px !important; border-style: solid !important; box-sizing: border-box; padding-top: 14px !important; padding-bottom: 14px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap > .opt { border-width: 2px !important; border-style: solid !important; box-sizing: border-box; }
+
+/* ---- 59: feedback reads in Plex Sans like the question ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .feedback, html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .feedback :is(p, span, li, b, em, strong, .coKey, .d22Key, .d22Expl) { font-family: var(--font-ui, 'IBM Plex Sans', sans-serif) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen .feedback .d22Expl { font-size: 16px !important; line-height: 24px !important; }
+
+/* ---- 60: Home card titles share one size; only the course card title is display type ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen h3 { font: 600 19px/1.3 var(--font-ui, 'IBM Plex Sans', sans-serif) !important; letter-spacing: 0 !important; }
+
+/* ---- 61: Memory Lab stat labels at one size ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #memScreen .mlStat > span { font-size: 13px !important; line-height: 1.3 !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* ---- 62: numbers in pills use Barlow; dates use Plex 12 px ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#rcLessons .rcChip span, .rcPN, .cgMission em, .d22Res__rp span, .l37RowCount) { font-family: 'Barlow Condensed', var(--font-display, sans-serif) !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d21Pill { font: 600 12px/1.3 var(--font-ui, 'IBM Plex Sans', sans-serif) !important; }
+
+/* ---- 63: one section-label style ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(h3.dsH, .d20Label, .d25HdrMoreL, #rdPanel .rdRow > span:first-child) { font: 600 12px/1.3 var(--font-ui, 'IBM Plex Sans', sans-serif) !important; letter-spacing: .04em !important; color: var(--soft) !important; text-transform: none !important; margin-top: 24px !important; margin-bottom: 8px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rdPanel .rdRow > span:first-child { color: var(--spruce-700, #154B38) !important; margin-top: 0 !important; }
+html[data-theme="dark"] body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #rdPanel .rdRow > span:first-child { color: #A3C3B4 !important; }
+
+/* ---- 68: objective numbers read as words ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .l37Obj b { font-family: 'Barlow Condensed', var(--font-display, sans-serif); font-weight: 600; }
+
+/* ---- 73: chart text at least 12 px in ink-500 ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d23Svg text { font-size: max(12px, 1em) !important; fill: var(--soft) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d23Svg :is(.d23BarL, .d23Val, .d23RangeT) { fill: var(--ink) !important; }
+
+/* ---- 76: the Patrol City card's info mark ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d27Pc .d27Info { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: -12px -8px -12px 0; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; vertical-align: middle; font: italic 700 13px/1 var(--font-serif, serif) !important; color: var(--soft) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d27Pc .d27Info::before { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d27Pc .d27Info { position: relative; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d27Pc .d27InfoTx { font-size: 13px; color: var(--soft); }
+
+/* ---- 83: tile grids never leave a lone tile ---- */
+@media (max-width: 899px) {
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #memScreen .mlStats:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+}
+@media (min-width: 900px) {
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #memScreen .mlStats:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important; gap: 12px !important; }
+}
+
+/* ---- 85: stacked buttons 12 px apart ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#hero .lpActs, .dsNextBtns, #savedScreen .svActs, .l19Course .lmBtns) { row-gap: 12px !important; }
+
+/* ---- 87: one-line options are 56 px with centered text ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap > .opt { padding-top: 12px !important; padding-bottom: 12px !important; min-height: 56px !important; align-items: center !important; }
+
+/* sweep: Memory Lab's "See this week" sits beside the due row (it used to be a button inside a disabled button) */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #memScreen .mlDue + .l19WkBtn { margin: 10px 0 0 !important; width: 100%; color: #FAFAF7 !important; border: 1.5px solid rgba(250, 250, 247, .55) !important; background: transparent !important; }
+
+/* ---- 89: the lesson's small tools are one right-aligned column of rows ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over { max-width: 720px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over > .d21Grp:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 0 !important; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 4px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over .fh7LesBtn:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: flex !important; justify-content: space-between !important; align-items: center; width: 100% !important; min-height: 48px; margin: 0 !important; padding: 0 14px !important; border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; background: var(--surface) !important; box-shadow: none !important; text-align: left; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over .fh7LesBtn:first-child { border-top: 0 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over .fh7LesBtn > svg { margin-left: auto !important; order: 99; }
+
+/* ---- 92: an empty Recent grades card is one line and a link ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #courseScreen .lmPanel.l37EmptyGr { min-height: 0 !important; padding-top: 14px !important; padding-bottom: 10px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #courseScreen .lmPanel.l37EmptyGr .lmNote { margin: 4px 0 0 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #courseScreen .lmPanel.l37EmptyGr .l37GrLink { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 44px; color: var(--link, var(--brand)) !important; text-decoration: underline; font-weight: 600; }
+
+/* ---- 101: "More ways to practice" is a block of equal buttons ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .dsMore:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; align-items: stretch; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .dsMore > span { grid-column: 1 / -1; font-size: 14px !important; color: var(--soft); }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .dsMore > button { width: 100% !important; margin: 0 !important; min-height: 44px; }
+@media (min-width: 900px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .dsMore { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---- 102, 103, 104: Practice pickers fit on one row ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .pbSeg { flex-wrap: nowrap !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .pbSeg > button { flex: 1 1 0 !important; min-width: 0 !important; padding-left: 2px !important; padding-right: 2px !important; white-space: nowrap; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .pbSeg > button[data-n]:not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { font: 600 18px/1.1 'Barlow Condensed', var(--font-display, sans-serif) !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .pbSeg > button[data-n] .l9Min { font: 500 11px/1.2 var(--font-ui, sans-serif) !important; }
+@media (max-width: 599px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen .pbSeg > button:not([data-n]) { font-size: 13px !important; } }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #startScreen #pracSeg > button { white-space: nowrap !important; font-size: 13px !important; padding-left: 2px !important; padding-right: 2px !important; flex: 1 1 0 !important; min-width: 0 !important; }
+
+/* ---- 99: the flashcard front is compact so the controls stay on screen ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { flex: 0 0 auto !important; min-height: 260px !important; }
+@media (min-width: 900px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { min-height: 300px !important; } }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen #fcBtnRow.fcBtnRow { margin-top: 16px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > .d27Alt { position: static !important; width: auto !important; height: auto !important; margin: 10px 0 0 !important; color: rgba(250, 250, 247, .85) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > .d27Alt a { color: #FAFAF7 !important; }
 </style><script>// =====================================================================
 // 37. Design 500 pass (hub_design_500.md): behavior behind the fixes in design37.css.
 // Item numbers refer to the design list. Everything here reads the screen that is showing and the
@@ -37646,6 +37730,11 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   const reduced = function () { return root.classList.contains('rmOn') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
   const shown = function (el) { if (!el || el.hidden) return false; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const L37 = window.HubL37 = { log: {} };
+  // every write below checks first: an unchanged class or attribute write still queues a mutation, and the
+  // watcher here (and other modules' observers) would otherwise wake on every frame
+  const cls = function (el, c, on) { if (el && el.classList.contains(c) !== !!on) el.classList.toggle(c, !!on); };
+  const rootVar = function (k, v) { const cur = root.style.getPropertyValue(k); if (v) { if (cur !== v) root.style.setProperty(k, v); } else if (cur) root.style.removeProperty(k); };
+  const attr = function (el, k, v) { if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); };
 
   // ---------- 4: one flag on <body> while a sheet, dialog or search is open ----------
   function overlayOpen() {
@@ -37660,7 +37749,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
     const tb = $('tabBar'); if (!tb) return; const r = tb.getBoundingClientRect();
     const atBottom = r.height > 0 && r.bottom >= innerHeight - 2 && r.width >= innerWidth - 2;
     const v = atBottom ? Math.round(innerHeight - r.top) + 'px' : '';
-    if (v) root.style.setProperty('--l37-tabtop', v); else root.style.removeProperty('--l37-tabtop');
+    rootVar('--l37-tabtop', v);
   }
 
   // ---------- 5, 21: toasts sit above the screen's own action row; old toasts leave with their screen ----------
@@ -37676,7 +37765,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   }
   function syncToasts() {
     const id = scrId(); const off = actionTop(id);
-    if (off) root.style.setProperty('--l37-toastb', off + 'px'); else root.style.removeProperty('--l37-toastb');
+    rootVar('--l37-toastb', off ? off + 'px' : '');
   }
   function tagToasts() { const w = $('uxToasts'); if (!w) return; [...w.children].forEach(function (t) { if (!t.dataset.l37at) t.dataset.l37at = Date.now(); }); }
   function dropOldToasts() {
@@ -37739,8 +37828,8 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   // ---------- 110: on desktop the course pages are a submenu under Course in the left rail ----------
   function railMode() { const tb = $('tabBar'); if (!tb) return false; const r = tb.getBoundingClientRect(); return r.height > 300 && r.width < 400 && r.width > 0; }
   function courseSub() {
-    const rail = railMode(); root.classList.toggle('l37Rail', rail);
-    document.body.classList.toggle('l37OnCourse', scrId() === 'courseScreen');
+    const rail = railMode(); cls(root, 'l37Rail', rail);
+    cls(document.body, 'l37OnCourse', scrId() === 'courseScreen');
     const nav = $('lmNav'), cb = document.querySelector('#tabBar [data-t="course"]'); if (!rail || !nav || !cb) return;
     let sub = document.querySelector('#tabBar .l37Sub');
     const items = [...nav.children].filter(function (x) { return x.tagName === 'BUTTON'; });
@@ -37761,7 +37850,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
       b.addEventListener('click', function () { const on = $('sgMode').querySelector('[data-m="listen"].on'); const t = $('sgMode').querySelector(on ? '[data-m="read"]' : '[data-m="listen"]'); if (t) t.click(); });
       const first = tools.querySelector('.sgIconBtn'); if (first) tools.insertBefore(b, first); else tools.appendChild(b); }
     const on = !!mode.querySelector('[data-m="listen"].on'); if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on));
-    b.hidden = innerWidth >= 900;
+    if (b.hidden !== (innerWidth >= 900)) b.hidden = innerWidth >= 900;
   }
 
   // ---------- 416: until 20 answers, Progress shows one placeholder card and the exam runway ----------
@@ -37769,7 +37858,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   function progressPh() {
     const ch = document.querySelector('#progressScreen2 .d23Charts'); if (!ch || scrId() !== 'progressScreen2') return;
     ch.querySelectorAll('figure.d23Chart:not([data-l37k])').forEach(function (f) { const t = (f.textContent || '').trim(); f.setAttribute('data-l37k', /^Exam runway/.test(t) ? 'runway' : /^(Lessons|Objectives|Study days)/.test(t) ? 'wide' : 'chart'); });
-    const n = answers(), few = n < 20; ch.classList.toggle('l37Few', few);
+    const n = answers(), few = n < 20; cls(ch, 'l37Few', few);
     let ph = ch.querySelector('.l37Ph');
     if (!few) { if (ph) ph.remove(); return; }
     const sig = String(n); if (ph && ph.dataset.n === sig) return;
@@ -37786,28 +37875,28 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   function courseCard() {
     const c = document.querySelector('.l13Card'); if (!c) return; const h = c.querySelector(':scope > h3'); if (!h) return;
     const m = /^Module (\d+) of (\d+): Lesson ([\d.]+) (.+)$/.exec(h.textContent.trim());
-    if (!m) { c.classList.remove('l37CT'); const o = c.querySelector('.l37CTx'); if (o) o.remove(); return; }
+    if (!m) { cls(c, 'l37CT', false); const o = c.querySelector('.l37CTx'); if (o) o.remove(); return; }
     const sub = c.querySelector(':scope > .d21CSub'); const st = sub ? /Step (\d+) of (\d+)(?: · (.+))?/.exec(sub.textContent) : null;
     const meta = 'Lesson ' + m[3] + (st ? ' · Step ' + st[1] + ' of ' + st[2] + (st[3] ? ': ' + st[3] : '') : '');
     const sig = m[0] + '|' + meta; let x = c.querySelector('.l37CTx');
     if (x && x.dataset.sig === sig) return;
     if (!x) { x = document.createElement('div'); x.className = 'l37CTx'; h.after(x); }
     x.dataset.sig = sig; x.innerHTML = '<small>Module ' + m[1] + ' of ' + m[2] + '</small><b>' + m[4].replace(/[&<>]/g, '') + '</b><span>' + meta + '</span>';
-    c.classList.add('l37CT');
+    cls(c, 'l37CT', true);
     // 47: the gold edge shows course progress (6 px stub at 0%)
     const pm = /(\d+)% complete/.exec((c.querySelector('.l13Pct') || {}).textContent || ''); const pc = pm ? +pm[1] : 0; const v = pc ? pc + '%' : '6px'; if (c.style.getPropertyValue('--l37-pct') !== v) c.style.setProperty('--l37-pct', v);
   }
 
   // ---------- 111: the course tabs lose their fade once scrolled to the end ----------
-  function courseTabs() { const n = $('lmNav'); if (!n) return; if (!n.__l37) { n.__l37 = 1; n.addEventListener('scroll', function () { n.classList.toggle('l37End', n.scrollLeft + n.clientWidth >= n.scrollWidth - 4); }, { passive: true }); } n.classList.toggle('l37End', n.scrollWidth <= n.clientWidth + 4 || n.scrollLeft + n.clientWidth >= n.scrollWidth - 4); }
+  function courseTabs() { const n = $('lmNav'); if (!n) return; if (!n.__l37) { n.__l37 = 1; n.addEventListener('scroll', function () { cls(n, 'l37End', n.scrollLeft + n.clientWidth >= n.scrollWidth - 4); }, { passive: true }); } cls(n, 'l37End', n.scrollWidth <= n.clientWidth + 4 || n.scrollLeft + n.clientWidth >= n.scrollWidth - 4); }
 
   // ---------- 166: Course shows one Start per screen size; the Up next row opens the step ----------
   function oneStart() {
     const sc = $('courseScreen'); if (!sc || scrId() !== 'courseScreen') return;
     const head = sc.querySelector('.lmHead .lmCont'); const thumb = document.querySelector('.d24Thumb:not([hidden])');
-    const other = (head && shown(head)) || (thumb && shown(thumb)); sc.classList.toggle('l37OneStart', !!other);
+    const other = (head && shown(head)) || (thumb && shown(thumb)); cls(sc, 'l37OneStart', !!other);
     const row = sc.querySelector('.lmUp .lmUpItem'); if (row && !row.__l37) { row.__l37 = 1; row.tabIndex = 0; row.setAttribute('role', 'button'); const go = function () { if (!sc.classList.contains('l37OneStart')) return; const b = row.querySelector('[data-l="next"]') || sc.querySelector('.lmHead .lmCont'); if (b) b.click(); }; row.addEventListener('click', function (e) { if (e.target.closest('button')) return; go(); }); row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
-    if (row) row.setAttribute('aria-label', (row.textContent || '').replace(/\s+/g, ' ').trim().replace(/Start: .*$/, '').trim() + ' (start)');
+    if (row) attr(row, 'aria-label', (row.textContent || '').replace(/\s+/g, ' ').trim().replace(/Start: .*$/, '').trim() + ' (start)');
   }
 
   // ---------- 239: the recall prompt hides its text field behind "Type it" ----------
@@ -37822,15 +37911,15 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   // ---------- 251: results keep one filled and one secondary action; Home is in the breadcrumb ----------
   function resultsActs() {
     const d = $('doneScreen'); if (!d || scrId() !== 'doneScreen') return;
-    d.querySelectorAll('.dsNextBtns button.d21AsLink').forEach(function (b) { if (/^\W*Home\W*$/.test(b.textContent.trim())) b.classList.add('l37HideHome'); });
-    const sv = d.querySelector('.dsSaved'); if (sv) sv.classList.add('l37Saved');
+    d.querySelectorAll('.dsNextBtns button.d21AsLink').forEach(function (b) { if (/^\W*Home\W*$/.test(b.textContent.trim())) cls(b, 'l37HideHome', true); });
+    const sv = d.querySelector('.dsSaved'); if (sv) cls(sv, 'l37Saved', true);
   }
 
   // ---------- 277: the back face replaces the front, with a way back to the prompt ----------
   function cardBack() {
     const c = document.querySelector('#fcScreen .fcCard'); if (!c) return; const bk = c.querySelector('.fcBack'); const flipped = !!(bk && !bk.classList.contains('hidden'));
-    let b = c.querySelector('.l37ShowQBtn'); c.classList.toggle('l37Back', flipped);
-    if (!flipped) { if (b) b.remove(); c.classList.remove('l37ShowQ'); return; }
+    let b = c.querySelector('.l37ShowQBtn'); cls(c, 'l37Back', flipped);
+    if (!flipped) { if (b) b.remove(); cls(c, 'l37ShowQ', false); return; }
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'l37ShowQBtn'; b.textContent = 'Show question'; b.addEventListener('click', function (e) { e.stopPropagation(); const on = c.classList.toggle('l37ShowQ'); b.textContent = on ? 'Hide question' : 'Show question'; }); const back = c.querySelector('.fcBack'); if (back) back.appendChild(b); }
   }
 
@@ -37858,7 +37947,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
       box.dataset.sig = sig; const K = { 'Quiz this lesson': 'quiz', 'Flashcards': 'cards', 'Open in the Study Guide': 'guide', 'Memorize this lesson': 'mem' };
       box.innerHTML = '<h3>More for this lesson</h3>' + rows.map(function (r) { return '<button type="button" class="l37Row" data-l37k="' + K[r[2]] + '"><span class="l37RowI">' + r[1] + '</span><b>' + r[2] + '</b>' + (r[3] ? '<small>' + r[3] + '</small>' : '<small></small>') + svg(CHEV, 18) + '</button>'; }).join('');
     }
-    hero.classList.add('l37Acts');
+    cls(hero, 'l37Acts', true);
     // the small tools (Copy link, 60-second recall, Write a question, Preview) move into one overflow menu
     const grp = [...hero.children].find(function (x) { return x.querySelector && x.querySelector(':scope > .fh7LesBtn'); });
     let ov = hero.querySelector('.l37Over');
@@ -37868,7 +37957,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   // ---------- 139: a first-week Home instead of a page of zeros ----------
   function firstWeek() {
     const home = $('homeScreen'); if (!home || scrId() !== 'homeScreen') return;
-    const fresh = answers() < 10; home.classList.toggle('l37Fresh', fresh);
+    const fresh = answers() < 10; cls(home, 'l37Fresh', fresh);
     let card = home.querySelector('.l37Week');
     if (!fresh) { if (card) card.remove(); return; }
     const C = window.HubCourse; if (!C || !C.moduleState) return;
@@ -37909,7 +37998,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
   const DRAWOF = function (b) { const t = (b.querySelector('b') || b).textContent.trim(); return /^Daily/.test(t) ? 'daily' : /^Procedure race/.test(t) ? 'race' : /^Hands-free/.test(t) ? 'free' : /^Today.s board/.test(t) ? 'board' : /^Cover or concealment/.test(t) ? 'cover' : /^Part hunt/.test(t) ? 'parts' : /^Spot the error/.test(t) ? 'spot' : /^Range walk/.test(t) ? 'walk' : ''; };
   function games() {
     const sc = $('gkHubScreen'); if (!sc || scrId() !== 'gkHubScreen') return;
-    const lock = $('l31LockTop'); sc.classList.toggle('l37GcLocked', !!(lock && shown(lock)));
+    const lock = $('l31LockTop'); cls(sc, 'l37GcLocked', !!(lock && shown(lock)));
     sc.querySelectorAll('.l16GC > button, .l30GC .l30Tool').forEach(function (b) { if (b.querySelector('.l37Draw')) return; const k = DRAWOF(b); if (!k) return; b.classList.add('l37DrawTile'); b.insertAdjacentHTML('afterbegin', '<span class="l37Draw" aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + DRAW[k] + '</svg></span>'); });
     sc.querySelectorAll('.l37GcLocked button:not([data-l31]):not([disabled]), .l37GcLocked a.glRow').forEach(function (b) { if (b.closest('#l31LockTop')) return; if (!b.hasAttribute('data-l37lk')) { b.setAttribute('data-l37lk', b.getAttribute('tabindex') || ''); b.setAttribute('tabindex', '-1'); b.setAttribute('aria-disabled', 'true'); } });
     if (!sc.classList.contains('l37GcLocked')) sc.querySelectorAll('[data-l37lk]').forEach(function (b) { const t = b.getAttribute('data-l37lk'); if (t) b.setAttribute('tabindex', t); else b.removeAttribute('tabindex'); b.removeAttribute('aria-disabled'); b.removeAttribute('data-l37lk'); });
@@ -37917,6 +38006,19 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
 
   // ---------- 33: the rookie's category tag names its kind with the Study Guide's icons ----------
   function rookieTag() { const k = document.querySelector('#rookieScreen .rkKicker'); if (!k) return; const t = k.textContent; const v = /Number|count|time/i.test(t) ? 'num' : /Law|standard|statute/i.test(t) ? 'law' : 'voc'; if (k.dataset.l37k !== v) k.dataset.l37k = v; }
+
+  // ---------- 61, 68: Memory Lab labels at one size; objective codes read as words ----------
+  function textFixes() {
+    document.querySelectorAll('#memScreen .mlStat > span').forEach(function (x) { if (x.style.getPropertyValue('font-size') !== '13px') x.style.setProperty('font-size', '13px', 'important'); if (/^terms and numbers/.test(x.textContent)) x.textContent = x.textContent.replace(/^terms and numbers/, 'terms & numbers'); });
+    document.querySelectorAll('.mpCode, #tfTagsRow span, #tfTagsRow b, #tfTagsRow em').forEach(function (x) { if (x.children.length) return; const m = /^HL(\d+(?:\.\d+)?)$/.exec(x.textContent.trim()); if (m) { x.innerHTML = 'Objective <b>' + m[1] + '</b>'; x.classList.add('l37Obj'); x.title = 'Objective HL' + m[1]; } });
+  }
+
+  // ---------- 92: an empty Recent grades card is one line and a link ----------
+  function recentGrades() {
+    const sc = $('courseScreen'); if (!sc || scrId() !== 'courseScreen') return;
+    sc.querySelectorAll('.lmPanel').forEach(function (p) { const h = p.querySelector('h3'); if (!h || !/Recent grades/.test(h.textContent) || p.querySelector('li, table, .lmGrade, .l37GrLink')) return; const n = p.querySelector('.lmNote'); if (!n || !/first grade appears/.test(n.textContent)) return;
+      p.classList.add('l37EmptyGr'); n.innerHTML = 'No grades yet.<button type="button" class="l37GrLink">See what is graded</button>'; n.querySelector('button').addEventListener('click', function () { const g = document.querySelector('#lmNav [data-tab="grades"]'); if (g) g.click(); }); });
+  }
 
   // ---------- one watcher for screen changes, overlays and toasts ----------
   let last = '', pend = 0;
@@ -37926,7 +38028,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap >
     if (id !== last) { last = id; dropOldToasts(); blurMenu(); L37.log.screens = (L37.log.screens || 0) + 1; }
     tagToasts();
     const ov = overlayOpen(); if (ov !== document.body.hasAttribute('data-l37ov')) { if (ov) document.body.setAttribute('data-l37ov', ''); else document.body.removeAttribute('data-l37ov'); }
-    [syncBars, syncToasts, scoreBlock, courseSub, guideListen, progressPh, courseCard, courseTabs, oneStart, recallQuiet, resultsActs, cardBack, radios, lessonActs, firstWeek, feedbackView, games, rookieTag].forEach(function (f) { try { f(); } catch (e) { L37.log.err = (f.name || '?') + ': ' + e.message; } });
+    [syncBars, syncToasts, scoreBlock, courseSub, guideListen, progressPh, courseCard, courseTabs, oneStart, recallQuiet, resultsActs, cardBack, radios, lessonActs, firstWeek, feedbackView, games, rookieTag, textFixes, recentGrades].forEach(function (f) { if (L37.skip && L37.skip.indexOf(f.name) >= 0) return; try { f(); } catch (e) { L37.log.err = (f.name || '?') + ': ' + e.message; } });
     document.querySelectorAll('#xpChip .xpFloat:not(.l37Gone)').forEach(flyRp);
   }
   function soon() { if (!pend) pend = requestAnimationFrame(tick); }
@@ -47426,9 +47528,9 @@ body:not(#d27a):not(#d27b):not(#d27c) button.d22-btn.d27Sec { background: transp
   function pcCard(kind) {
     const li = curLi(), s = summary(), line = ON_PAGES ? summaryLine() : '', last = jget(K + 'pcLast', null);
     let body;
-    if (!ON_PAGES) body = '<p>This copy of the hub cannot read your Patrol City progress: only the hub app on GitHub Pages shares it with the game. The city still drills this chapter’s facts.</p>';
+    if (!ON_PAGES) body = '<p>Drill this chapter in Patrol City.<button type="button" class="d27Info" aria-expanded="false" aria-label="About your Patrol City progress" onclick="var n=this.parentNode.nextElementSibling;n.hidden=!n.hidden;this.setAttribute(\'aria-expanded\',String(!n.hidden))">i</button></p><p class="d27InfoTx" hidden>Your city progress shows here only in the hub app on GitHub Pages; the city drills this chapter either way.</p>';   // design 500 #76
     else if (line) body = '<p class="d27PcLine"><b>' + esc(line.replace(/^Patrol City: /, '')) + '</b></p>' + (s.lastCall ? '<p>Last call: ' + esc(s.lastCall) + (s.day ? ' (' + esc(s.day) + ')' : '') + '</p>' : '') + (last && last.tot ? '<p>' + last.tot + ' answer' + (last.tot === 1 ? '' : 's') + ' from the city added to your reviews and memorize records.</p>' : '');
-    else body = '<p>Take calls on this chapter’s facts in the training city. Your answers there come back here as reviews.</p>';
+    else body = '<p>Drill this chapter in Patrol City; your answers there come back here as reviews.</p>';
     return '<section class="d27Pc' + (kind === 'course' ? ' lmPanel' : '') + '" data-d27="pc"><h3>Patrol City</h3>' + body +
       '<a class="d27PcBtn" ' + gameAttrs(li) + (okLi(li) ? ' aria-label="Practice it in Patrol City: Lesson ' + esc(LNUM(li)) + '"' : '') + '>' + (okLi(li) ? 'Practice it in Patrol City' : 'Open Patrol City') + '</a>' + (okLi(li) ? '<p class="d27PcFor">Calls on Lesson ' + esc(LNUM(li)) + ', where your course is now</p>' : '') + '</section>';
   }
