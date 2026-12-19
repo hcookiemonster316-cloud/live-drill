@@ -5838,7 +5838,11 @@ function glAutoTick(now, ms) { if (S.cfg.glpost !== 'auto' || !GLP || !GLP.ok) {
   if (paused || CUT) { GLA.run = false; return; } /* a scene interrupted the timing: try again later */ GLA.t.push(ms); if (GLA.t.length < 90) return;
   const med = GLA.t.slice(15).sort((a, b) => a - b)[37]; if (!GLA.try) { GLA.c = med; GLA.try = true; GLA.t = []; return; }
   const v = { k, on: med < GLA.c * .95, c: +GLA.c.toFixed(2), f: +med.toFixed(2) }; if (GLA.night) S.glAutoN = v; else S.glAuto = v; GLA.run = false; GLA.try = false; saveS(); }
+// rec 8: back from a hidden tab or the lock screen, the first frames carry re-uploads, restores and decodes: auto-adjust
+// and the engine trials take none of them as samples for 2 s (a running trial starts over)
+let BACKT = 0; const backFrom = () => { BACKT = performance.now() + 2000; }; document.addEventListener('visibilitychange', () => { if (!document.hidden) backFrom(); }); addEventListener('pageshow', backFrom);
 function drsTick(now, ms) {
+  if (performance.now() < BACKT) { GLA.run = false; GPA.run = false; DRS.ts = []; DRS.at = now; return; }
   glAutoTick(now, ms); gpuAutoTick(now, ms);
   if (S.cfg && S.cfg.drs === false) return;
   if (CINE.on || !(DLGE || (DLGE = $('dlg'))).hidden || performance.now() - RSZ.last < 400) { DRS.ts = []; DRS.at = now; return; } /* rec 7: nor while a window edge is dragged (those frames carry the resize work) */ /* no resolution steps while the camera holds on a conversation: on a desktop that can't keep up, the steps came every 1.5 s and the picture jumped each time */ DRS.ts.push(ms); if (DRS.ts.length > 90) DRS.ts.shift(); if (now - DRS.at < (DRS.miss ? 750 : 1500) || DRS.ts.length < (DRS.miss ? 10 : 20)) return; DRS.at = now; /* under the 30 fps floor, it looks twice as often */
