@@ -3,7 +3,7 @@
 // 421: repeat visits are served from the device; only this small file is checked for a new version, and a
 //      new build downloads once (old copies are removed). Fonts and the PDF reader are kept after first use.
 // 49/337: a daily review reminder from Periodic Background Sync where the browser offers it.
-var V = '4c6e7ae77cae';
+var V = '589fc80bdbc3';
 var CORE = 'fa-hub-' + V, RT = 'fa-hub-rt', ST = 'fa-hub-state';
 var FILES = ['./', 'manifest.webmanifest', 'icon-180.jpg', 'icon-192.webp', 'icon-512.webp', '../../config.js'];
 var KEEP = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com)\/|^https:\/\/www\.gstatic\.com\/firebasejs\//;

@@ -15587,8 +15587,8 @@ initPrac();refreshNav();setSgMode('read');
     bar.hidden = !show; if (!show) return;
     const c = crumbs(id), prev = stack.length > 1 ? stack[stack.length - 2] : null;
     const prevName = prev ? (prev.id === 'homeScreen' ? 'Home' : prev.id === 'lessonScreen' ? 'Lesson ' + LNUM(prev.lesson || 0) : (NAME[prev.id] || 'Back')) : 'Home';
-    bar.innerHTML = '<button type="button" class="ctxBack" id="ctxBack" aria-label="Back to ' + esc(prevName) + '">' + ico(P.back) + '<span>' + esc(prevName) + '</span></button>' +
-      '<nav class="ctxCrumb" aria-label="You are here"><button type="button" data-area="' + esc(c.area) + '"' + (prevName === c.area ? ' class="l37Dup" hidden' : '') + '>' + esc(c.area) + '</button>' + (c.name && c.name !== c.area ? (prevName === c.area ? '' : '<span aria-hidden="true">/</span>') + '<b>' + esc(c.name) + '</b>' : '') + '</nav>';
+    bar.innerHTML = '<button type="button" class="ctxBack" id="ctxBack" aria-label="Back to ' + esc(prevName) + '">' + ico(P.back) + '<span>Back</span></button>' +
+      '<nav class="ctxCrumb" aria-label="You are here"><button type="button" data-area="' + esc(c.area) + '">' + esc(c.area) + '</button>' + (c.name && c.name !== c.area ? '<span aria-hidden="true">/</span><b>' + esc(c.name) + '</b>' : '') + '</nav>';
     $('ctxBack').onclick = goBack;
     const ab = bar.querySelector('[data-area]'); if (ab) ab.onclick = function () { areaHome(ab.dataset.area); };
   }
@@ -37677,13 +37677,14 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .d27Pc .d27InfoTx { font-s
 }
 
 /* ---- 85: stacked buttons 12 px apart ---- */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#hero .lpActs, .dsNextBtns, #savedScreen .svActs, .l19Course .lmBtns) { row-gap: 12px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(#hero .lpActs, .dsNextBtns, #savedScreen .svActs, .l19Course .lmBtns, .l19Acts, .l17Acts, .l12Acts, .rkActs, .l10More, .coQ, .l16GC, .l30ToolG, .fcSetMap, .lpSecBody) { row-gap: 12px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(.l19Acts, .l17Acts, .l12Acts, .rkActs, .l10More, .coQ, .l16GC, .l30ToolG, .fcSetMap, .lpSecBody) > button + button { margin-top: 0 !important; }
 
 /* ---- 87: one-line options are 56 px with centered text ---- */
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #quizScreen #optionsWrap > .opt { padding-top: 12px !important; padding-bottom: 12px !important; min-height: 56px !important; align-items: center !important; }
 
 /* sweep: Memory Lab's "See this week" sits beside the due row (it used to be a button inside a disabled button) */
-html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #memScreen .mlDue + .l19WkBtn { margin: 10px 0 0 !important; width: 100%; color: #FAFAF7 !important; border: 1.5px solid rgba(250, 250, 247, .55) !important; background: transparent !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #memScreen .mlDue + .l19WkBtn { margin: 0 !important; width: 100%; color: #FAFAF7 !important; border: 1.5px solid rgba(250, 250, 247, .55) !important; background: transparent !important; }
 
 /* ---- 89: the lesson's small tools are one right-aligned column of rows ---- */
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #hero details.l37Over { max-width: 720px; }
@@ -37717,6 +37718,59 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen .fcCard { flex: 
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #fcScreen #fcBtnRow.fcBtnRow { margin-top: 16px !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > .d27Alt { position: static !important; width: auto !important; height: auto !important; margin: 10px 0 0 !important; color: rgba(250, 250, 247, .85) !important; }
 html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > .d27Alt a { color: #FAFAF7 !important; }
+
+/* ---- 62 (finish): step numbers use the same Barlow numerals as count pills ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) :is(.l13N, .d26Step > li > i, .rcSteps > li > i) { font-family: 'Barlow Condensed', var(--font-display, sans-serif) !important; font-variant-numeric: tabular-nums; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .coQ > button { margin-top: 0 !important; margin-bottom: 12px !important; }
+
+/* ---- 116: the active tab: a 32 x 4 px gold pill above a filled icon and a 600 label ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tabBar button.on::before { width: 32px !important; height: 4px !important; border-radius: 2px !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; top: 0 !important; background: var(--gold-500, #C9A227) !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tabBar button.on::after { display: none !important; }
+@media (min-width: 900px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #tabBar button.on::before { width: 4px !important; height: 28px !important; left: 0 !important; top: 50% !important; transform: translateY(-50%) !important; } }
+
+/* ---- 107: the course-position button shows a "you are here" mark, not a map pin ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #d21Where svg { display: none !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #d21Where::before { content: ""; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--l37-here) center / 22px no-repeat; mask: var(--l37-here) center / 22px no-repeat; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #d21Where { display: inline-grid; place-items: center; }
+:root { --l37-here: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='2.5' fill='black'/%3E%3Cpath d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/%3E%3C/svg%3E"); }
+
+/* ---- 108: the desktop header reads as three groups ---- */
+@media (min-width: 900px) {
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader { column-gap: 8px !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #xpChip { order: 1; margin-left: auto !important; } html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #l17Hdr { order: 2; margin-left: 0 !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #hdrSearch { order: 3; margin-left: 16px !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #d21Where { order: 4; margin-left: 16px !important; } html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #coHelpBtn { order: 5; margin-left: 0 !important; } html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #hdrRead { order: 6; margin-left: 0 !important; } html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #themeToggle { order: 7; margin-left: 0 !important; }
+  html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader > :is(#xpChip, #l17Hdr, #hdrSearch, #d21Where, #coHelpBtn, #hdrRead, #themeToggle) { margin-right: 0 !important; }
+}
+
+/* ---- 109: the header ring says what it counts ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #l17Hdr .l37RingLbl { position: static; font: 600 12px/1 var(--font-ui, sans-serif); color: rgba(250, 250, 247, .8); white-space: nowrap; pointer-events: none; }
+@media (max-width: 899px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #l17Hdr .l37RingLbl { display: none; } }
+
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #homeScreen .l37Week.l37WeekR { grid-column: 8 / span 5; grid-row: 1; align-self: start; margin-top: 0 !important; }
+@media (min-width: 900px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .appHeader #l17Hdr:has(.l37RingLbl):not(.hidden):not([hidden]):not(.coHide):not(.d27Hide):not(.fhHide) { width: auto !important; padding-right: 10px !important; gap: 6px; display: inline-flex !important; align-items: center; } }
+
+/* ---- 105: Game Center order: hero, then the lock line (when locked), Quick play, rank, missions, games ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .gkCard > #opsHero { order: 1 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .gkCard > #l31LockTop { order: 2 !important; margin-top: 8px !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .gkCard > .cgHub { order: 3 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .gkCard > .opsXP { order: 5 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .cgHub > .cgQuick { order: 3 !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #gkHubScreen .cgHub > .cgCareer { order: 4 !important; }
+
+/* ---- 112: the current page is never truncated; middle crumbs give way first ---- */
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .ctxBar .ctxCrumb > b:last-child { flex: 0 0 auto !important; max-width: none !important; overflow: visible !important; text-overflow: clip !important; }
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) .ctxBar .ctxCrumb > button[data-area] { flex: 0 1 auto !important; min-width: 2.5em; }
+
+/* ---- 114: tests are focus mode on desktop too: no rail, an "Exit test" link at the top ---- */
+@media (min-width: 900px) {
+  html body:has(#quizScreen:not(.hidden)) #tabBar { display: none !important; }
+  html body:not(#l37a):not(#l37b):has(#quizScreen:not(.hidden)) { padding-left: 0 !important; }
+  html body:not(#l37a):not(#l37b):has(#quizScreen:not(.hidden)) #app { margin-left: auto !important; margin-right: auto !important; }
+  html body:not(#l37a):not(#l37b):has(#quizScreen:not(.hidden)) > .appHeader { margin-left: 0 !important; width: auto !important; }
+}
+html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #l37ExitTest { display: none; }
+@media (min-width: 900px) { html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d):not(#l37e):has(#quizScreen:not(.hidden)) #l37ExitTest { display: inline-flex; position: fixed; top: 80px; left: 24px; z-index: 40; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: 600 14px/1 var(--font-ui, sans-serif); cursor: pointer; } }
 </style><script>// =====================================================================
 // 37. Design 500 pass (hub_design_500.md): behavior behind the fixes in design37.css.
 // Item numbers refer to the design list. Everything here reads the screen that is showing and the
@@ -37963,9 +38017,11 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > 
     const C = window.HubCourse; if (!C || !C.moduleState) return;
     const st = C.moduleState(0) || { d: [] }; const steps = [['preview', 'Preview Lesson 1.1', 'Key terms and the questions it answers · 2 min'], ['pretest', 'Take the pretest', 'Five questions to see what you already know · 3 min'], ['read', 'Read the lesson', 'Read and Check, one passage at a time · 15 min']];
     const sig = steps.map(function (x, i) { return st.d[i] ? 1 : 0; }).join('');
-    if (card && card.dataset.sig === sig) return;
-    if (!card) { card = document.createElement('section'); card.className = 'l37Week'; card.setAttribute('aria-label', 'Your first week'); const after = home.querySelector('.l13Card'); if (after) after.after(card); else return;
+    if (!card) { card = document.createElement('section'); card.className = 'l37Week'; card.setAttribute('aria-label', 'Your first week');
       card.addEventListener('click', function (e) { const b = e.target.closest('button[data-l37s]'); if (b && window.HubCourse) HubCourse.go(0, b.dataset.l37s); }); }
+    const course = home.querySelector('.l13Card'); const desk = false;   // the Home arranger folds anything else in its grid into "More for today", so the card stays under the course card
+    const anchor = course; if (!anchor) return; if (anchor.nextElementSibling !== card) anchor.after(card); cls(card, 'l37WeekR', !!desk);
+    if (card.dataset.sig === sig) return;
     card.dataset.sig = sig;
     card.innerHTML = '<h3>Your first week</h3><p>Three short steps get Lesson 1.1 going. Your numbers appear here after 10 answers.</p><ol>' + steps.map(function (x, i) { const d = !!st.d[i]; return '<li><button type="button" data-l37s="' + x[0] + '" class="' + (d ? 'done' : '') + '" aria-label="' + x[1] + (d ? ', done' : '') + '"><span class="l37Box" aria-hidden="true">' + (d ? svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16) : '') + '</span><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span>' + svg(CHEV, 18) + '</button></li>'; }).join('') + '</ol>';
   }
@@ -38020,6 +38076,32 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > 
       p.classList.add('l37EmptyGr'); n.innerHTML = 'No grades yet.<button type="button" class="l37GrLink">See what is graded</button>'; n.querySelector('button').addEventListener('click', function () { const g = document.querySelector('#lmNav [data-tab="grades"]'); if (g) g.click(); }); });
   }
 
+  // ---------- 83: tile grids never leave a lone tile on the last row (written only when the count changes) ----------
+  function balanceGrids() {
+    document.querySelectorAll('.screen:not(.hidden) :is(.coGrid, .l9Due)').forEach(function (g) {
+      if (getComputedStyle(g).display !== 'grid') return; const n = [...g.children].filter(function (k) { return k.offsetParent; }).length; if (!n) return;
+      const w = g.getBoundingClientRect().width; const max = w < 500 ? (g.classList.contains('coGrid') ? 1 : 3) : 4;
+      let c = Math.min(n, max); if (c > 1 && n % c === 1) { for (let k = c - 1; k >= 2; k--) if (n % k !== 1) { c = k; break; } }
+      const want = c > 1 ? 'repeat(' + c + ', minmax(0, 1fr))' : '';
+      if ((g.style.getPropertyValue('grid-template-columns') || '') !== want) { if (want) g.style.setProperty('grid-template-columns', want, 'important'); else { g.style.removeProperty('grid-template-columns'); } }
+    });
+  }
+
+  // ---------- 107, 109, 115: header and tab labels say what they are (written only on change) ----------
+  function headerLabels() {
+    const w = $('d21Where'); if (w) attr(w, 'title', 'Where am I?');
+    const r = $('l17Hdr'); if (r) { const m = /(\d+)%/.exec(r.getAttribute('aria-label') || ''); const want = (m ? m[1] : '0') + '% memorized'; attr(r, 'title', 'Facts memorized: ' + want.replace(' memorized', '') + ' of the chapter'); let l = r.querySelector('.l37RingLbl'); if (!l) { l = document.createElement('span'); l.className = 'l37RingLbl'; l.setAttribute('aria-hidden', 'true'); if (getComputedStyle(r).position === 'static') r.style.position = 'relative'; r.appendChild(l); } if (l.textContent !== 'memorized') l.textContent = 'memorized'; }
+    const rv = document.querySelector('#tabBar [data-t="review"]'); if (rv) { const bd = rv.querySelector('.dsBadge'); const n = bd && !bd.hidden ? +((bd.textContent.match(/\d+/) || [0])[0]) : 0; const want = n ? 'Review, ' + n + ' due' : 'Review'; attr(rv, 'aria-label', want); }
+  }
+
+  // ---------- 114: an "Exit test" control for the desktop focus mode (it leaves the way the back gesture does) ----------
+  function exitTest() {
+    if ($('l37ExitTest')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'l37ExitTest';
+    b.innerHTML = svg('<path d="M15 6l-6 6 6 6"/>', 18) + '<span>Exit test</span>'; b.setAttribute('aria-label', 'Exit the test (it is saved)');
+    b.addEventListener('click', function () { if (typeof window.HubNavBack === 'function') HubNavBack(); else if (typeof window.showScreen === 'function') showScreen('startScreen'); });
+    document.body.appendChild(b);
+  }
+
   // ---------- one watcher for screen changes, overlays and toasts ----------
   let last = '', pend = 0;
   function tick() {
@@ -38028,7 +38110,7 @@ html body:not(#l37a):not(#l37b):not(#l37c):not(#l37d) #lessonScreen .d21LHero > 
     if (id !== last) { last = id; dropOldToasts(); blurMenu(); L37.log.screens = (L37.log.screens || 0) + 1; }
     tagToasts();
     const ov = overlayOpen(); if (ov !== document.body.hasAttribute('data-l37ov')) { if (ov) document.body.setAttribute('data-l37ov', ''); else document.body.removeAttribute('data-l37ov'); }
-    [syncBars, syncToasts, scoreBlock, courseSub, guideListen, progressPh, courseCard, courseTabs, oneStart, recallQuiet, resultsActs, cardBack, radios, lessonActs, firstWeek, feedbackView, games, rookieTag, textFixes, recentGrades].forEach(function (f) { if (L37.skip && L37.skip.indexOf(f.name) >= 0) return; try { f(); } catch (e) { L37.log.err = (f.name || '?') + ': ' + e.message; } });
+    [syncBars, syncToasts, scoreBlock, courseSub, guideListen, progressPh, courseCard, courseTabs, oneStart, recallQuiet, resultsActs, cardBack, radios, lessonActs, firstWeek, feedbackView, games, rookieTag, textFixes, recentGrades, balanceGrids, headerLabels, exitTest].forEach(function (f) { if (L37.skip && L37.skip.indexOf(f.name) >= 0) return; try { f(); } catch (e) { L37.log.err = (f.name || '?') + ': ' + e.message; } });
     document.querySelectorAll('#xpChip .xpFloat:not(.l37Gone)').forEach(flyRp);
   }
   function soon() { if (!pend) pend = requestAnimationFrame(tick); }
