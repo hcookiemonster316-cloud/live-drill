@@ -528,7 +528,8 @@
   ],
   "stage.js": [
    "tfirstcar",
-   "tnear"
+   "tnear",
+   "tstage"
   ],
   "story.js": [
    "tquestrp",
@@ -541,9 +542,9 @@
    "tclosing",
    "tgrammar",
    "tinserts",
+   "tscenestage",
    "tsidecine",
    "tsilence",
-   "tstage",
    "tstory"
   ],
   "subjects.js": [
@@ -578,6 +579,9 @@
    "trewrite",
    "ttalkvoice",
    "tvoiceregs"
+  ],
+  "teach.js": [
+   "tstage"
   ],
   "termtime.js": [
    "tworld3"
