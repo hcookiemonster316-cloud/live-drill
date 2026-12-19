@@ -36,7 +36,7 @@ export function installCity(H) {
     pickRole();
   }
   function pickRole(q) {
-    if (!live) return; if (H.want && !q) { H.want('incident', () => pickRole(1), { key: 'incident', expires: 120000 }); return; } const ev = live.ev; // waits its turn (item 53)
+    if (!live) return; if (H.want && !q) { H.want('incident', () => pickRole(1), { key: 'incident', expires: Math.max(120000, live.until - Date.now()) }); /* it waits as long as the incident lasts, not two minutes */ return; } const ev = live.ev; // waits its turn (item 53)
     H.openModal('<div class="sceneHead"><b>' + ev.icon + ' DISTRICT INCIDENT · ' + esc(H.W().D.name.toUpperCase()) + '</b><h2>' + esc(ev.name) + '</h2><p>' + esc(ev.text) + ' Everyone on shift works it together for the next few minutes. Pick a role.</p></div><div class="sdCalls">' +
       ev.roles.map((r, k) => '<button type="button" data-r="' + k + '"><b>' + r[1] + ' ' + esc(r[2]) + '</b><small style="display:block;color:#94a3b8">' + esc(r[3]) + '</small></button>').join('') + '</div><div class="qAct"><button type="button" class="ghost" id="mClose">Not now</button></div>');
     document.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { H.closeModal(); setRole(ev.roles[+b.dataset.r]); }); const x = document.getElementById('mClose'); if (x) x.onclick = H.closeModal;
