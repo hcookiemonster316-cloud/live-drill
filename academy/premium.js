@@ -117,6 +117,7 @@ export function installPremium(H) {
     return '<label>Interface text size<div class="seg">' + [[1, 'Normal'], [1.12, 'Large'], [1.25, 'Largest']].map(([k, t]) => '<button type="button" data-ui="' + k + '" class="' + ((S.cfg.uiScale || 1) === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></label>' +
       '<label>Controls<div class="seg">' + [[0, 'Standard'], [1, 'One-handed']].map(([k, t]) => '<button type="button" data-oh="' + k + '" class="' + ((S.cfg.oneHand ? 1 : 0) === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></label>' +
       '<label>Vibration<div class="seg">' + [[1, 'On'], [0, 'Off']].map(([k, t]) => '<button type="button" data-hp="' + k + '" class="' + ((S.cfg.haptics === false ? 0 : 1) === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></label>' +
+      '<label>Scene view<div class="seg">' + [['full', 'Full'], ['quick', 'Quick'], ['off', 'Off']].map(([k, t]) => '<button type="button" data-stg="' + k + '" class="' + ((S.cfg.stage || 'full') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></label>' + // the scene stage (owner, 2026-12-19)
       '<label>Roll call<div class="seg">' + [['full', 'Full'], ['short', 'Short'], ['off', 'Card']].map(([k, t]) => '<button type="button" data-rcm="' + k + '" class="' + ((S.cfg.rollCall || 'full') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></label>' + // roll call in Briefing Room B (item 6)
       '<label>Cutscenes<div class="seg">' + [['all', 'All'], ['big', 'Big moments'], ['off', 'Off']].map(([k, t]) => '<button type="button" data-cut="' + k + '" class="' + ((S.cfg.cutscenes || 'all') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></label>' +
       '<label>Call openings<div class="seg">' + [[1, 'Cinematic'], [0, 'Off']].map(([k, t]) => '<button type="button" data-cc="' + k + '" class="' + ((S.cfg.callCine === false ? 0 : 1) === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></label>' +
@@ -128,6 +129,7 @@ export function installPremium(H) {
     root.querySelectorAll('[data-hp]').forEach((b) => b.onclick = () => { S.cfg.haptics = b.dataset.hp === '1'; if (S.cfg.haptics) buzz('ok'); H.saveS(); redraw(); });
     root.querySelectorAll('[data-cc]').forEach((b) => b.onclick = () => { S.cfg.callCine = b.dataset.cc === '1'; H.saveS(); redraw(); });
     root.querySelectorAll('[data-cut]').forEach((b) => b.onclick = () => { S.cfg.cutscenes = b.dataset.cut; H.saveS(); redraw(); });
+    root.querySelectorAll('[data-stg]').forEach((b) => b.onclick = () => { S.cfg.stage = b.dataset.stg; H.saveS(); redraw(); });
     root.querySelectorAll('[data-rcm]').forEach((b) => b.onclick = () => { S.cfg.rollCall = b.dataset.rcm; H.saveS(); redraw(); });
     root.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { S.cfg.voices = b.dataset.sv === '1'; H.saveS(); redraw(); });
   }

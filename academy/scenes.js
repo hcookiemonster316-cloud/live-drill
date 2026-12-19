@@ -47,3 +47,14 @@ const words = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ')
 export function givesAway(line, q) {
   if (!q || !Array.isArray(q.opts) || typeof line !== 'string') return false; const cs = Array.isArray(q.c) ? q.c : [q.c], right = cs.map((k) => q.opts[k]).join(' '), wrong = q.opts.filter((_, k) => cs.indexOf(k) < 0).join(' ');
   const W = new Set(words(wrong)), said = new Set(words(line)), stem = new Set(words(q.stem)); return words(right).some((w) => said.has(w) && !W.has(w) && !stem.has(w)); }
+// the scene stage (owner's call, 2026-12-19): which painted stage fits a call or a talk. o: { kind (the place's lot
+// kind), title, text, where, inCar, inside }. Stages: street (house front and porch), apt (apartment hallway), shop
+// (storefront and counter), stop (roadside traffic stop), park, yard (alley, lot, yard), office, court, range,
+// briefing, car (the cruiser interior), garage, motel, marina, school, firehouse, jail, plaza (sidewalk).
+const STOPT = /traffic stop|pull(ed)? over|fails to stop|speed|plate|tag\b|tail ?light|headlight|tinted|license|reckless|DUI|drunk driv|stalled|crash|fender|cruiser flagged|bald tires/i;
+const RANGET = /\brange\b|firing line|on the line\b|qualification|reload drill|draw drill|squib|low-light drill|armory/i;
+const KIND_STAGE = { street: 'stop', houses: 'street', apartments: 'apt', motel: 'motel', shop: 'shop', gas: 'shop', pawn: 'shop', cafe: 'shop', pizza: 'shop', diner: 'shop', pharmacy: 'shop', nails: 'shop', bodega: 'shop', mall: 'shop', bank: 'office', clinic: 'office', park: 'park', plaza: 'plaza', parking: 'yard', lot: 'yard', storage: 'yard', railyard: 'yard', lumber: 'yard', warehouse: 'yard', truckstop: 'garage', garage: 'garage', autoshop: 'garage', records: 'office', dispatch: 'office', substation: 'office', radio: 'office', defender: 'office', bonds: 'office', courthouse: 'court', jail: 'jail', sallyport: 'jail', marina: 'marina', school: 'school', firestation: 'firehouse', stadium: 'plaza', church: 'plaza', hq: 'office' };
+export function stageKind(o) {
+  const t = (o.title || '') + ' ' + (o.text || ''); if (o.inCar) return 'car'; if (RANGET.test(t)) return 'range'; if (/briefing|roll call|academy class|classroom/i.test(t)) return 'briefing';
+  if (STOPT.test(t) && !/houses|apartments|shop|gas|park|range/.test(o.kind || '')) return 'stop';
+  return KIND_STAGE[o.kind] || (/Apartments|Arms|Towers/i.test(o.where || '') ? 'apt' : /Park|Walk/i.test(o.where || '') ? 'park' : /Row|Lane|Court|Terrace|Drive|Way\b|Street|Place\b/.test(o.where || '') ? 'street' : 'plaza'); }

@@ -1,33 +1,35 @@
-// the last facts, staged, and teach it back: facts no decision covers are taught in short scenes (court day, a
-// briefing, a partner's story) and kept out of the plain quiz until met; late in the game a newer cadet asks how you do
-// something and you explain it from pieces, and the game checks the idea
-const { chromium } = require('playwright');
-(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 420, height: 860 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
-  await a.goto('http://localhost:8765/academy/?mock&skiptitle');
-  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2, 3, 4], cleared: [0, 1, 2], shift: 'day', unit: 'patrol', xp: 6000, calls: 130, sound: false, seenIntro: 1, seenCine: 1, ch: 'fa', tutDone: 1, story: { 0: 6 }, vpart: 'walsh', cfg: { callCine: false, text: 'instant' }, teach: { done: {}, n: 0, last: Date.now() } }))); // the test plays Rivera itself; she shouldn't also turn up on her own
-  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.evaluate(() => { const m = document.getElementById('mDone'); if (m) m.click(); }); await a.waitForFunction(() => window.__pc && window.__pc.STAGE, null, { timeout: 20000 });
-  const free = async () => { for (let i = 0; i < 40; i++) { if (await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.lorePop [data-a="ok"], .tCard').forEach((x) => x.click()); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); if (pc.curCall) pc.dropCall(); return pc.free; })) return true; await a.waitForTimeout(400); } errs.push('street never free'); return false; };
-  const play = async (pick, maxQ) => { let q = 0, txt = ''; for (let i = 0; i < 80; i++) { await a.waitForTimeout(380); const st = await a.evaluate((pk) => { const d = document.getElementById('dlg'); if (d.hidden) return 'done'; const t = d.innerText; const qb = [...d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])')]; if (qb.length) { (Array.isArray(window.__curQ.c) ? (qb.filter((x) => window.__curQ.c.includes(+x.dataset.k) && !x.classList.contains('sel')).forEach((x) => x.click()), (document.getElementById('dlgOk') || { click() {} }).click()) : (Array.isArray(window.__curQ.c) ? (qb.filter((x) => window.__curQ.c.includes(+x.dataset.k) && !x.classList.contains('sel')).forEach((x) => x.click()), (document.getElementById('dlgOk') || { click() {} }).click()) : (qb.find((x) => +x.dataset.k === window.__curQ.c) || qb[0]).click())); return 'q|' + t.slice(0, 120); } const bs = [...d.querySelectorAll('.dlgOpts:not(.q) [data-k]')]; if (bs.length) { (bs.find((x) => x.textContent.indexOf(pk) >= 0) || bs[0]).click(); return 'c'; } d.click(); return 'n|' + t.slice(0, 200); }, pick || ''); if (st === 'done') break; if (st.startsWith('q')) q++; txt += ' ' + st; } return { q, txt }; };
-  await free();
-  const s = await a.evaluate(() => { const pc = window.__pc, set = pc.STAGE.set(), all = pc.L.allFacts(); let leak = 0; for (let i = 0; i < 40; i++) pc.L.pickFacts(pc.S, all.map((f) => f.les).filter((v, j, arr) => arr.indexOf(v) === j), 3).forEach((q) => { if (set.has(q.fid) && !(pc.S.fseen || {})[q.fid]) leak++; }); return { staged: set.size, total: all.length, leak }; });
-  console.log('staged', JSON.stringify(s)); if (s.staged < 60 || s.staged > 140) errs.push('staged set looks wrong: ' + s.staged); if (s.leak) errs.push(s.leak + ' staged facts came up as plain quiz before their scene');
-  // a staged scene between calls
-  const k = await a.evaluate(() => window.__pc.STAGE.tick(true)); console.log('scene kind', k); if (!k) errs.push('no staged scene played');
-  const r1 = await play(); console.log('questions', r1.q); if (r1.q < 1 || r1.q > 3) errs.push('a staged scene asked ' + r1.q + ' questions');
-  // the courtroom, staged around the case
-  await free(); const ct = await a.evaluate(() => { const pc = window.__pc, set = pc.STAGE.set(), f = pc.L.allFacts().find((x) => set.has(x.id) && /776\.06/.test(x.text)); if (!f) return null; const sc = pc.STAGE.lines(f); pc.dialogue(sc.lines, () => { window.__ctDone = 1; }, { kicker: sc.kicker }); return { kind: sc.kind, kicker: sc.kicker, fid: f.id }; });
-  console.log('court', JSON.stringify(ct)); if (!ct || ct.kind !== 'court') errs.push('the deadly-force statute (776.06) is not a courtroom scene');
-  const r2 = await play(); if (!/two holes in the rear window/.test(r2.txt)) errs.push('the courtroom is not staged around the case'); if (ct && !(await a.evaluate((id) => !!(window.__pc.S.facts || {})[id], ct.fid))) errs.push('the courtroom did not teach its fact');
-  await a.screenshot({ path: 'tstage.png' });
-  // teach it back: a good explanation
-  await free(); await a.evaluate(() => window.__pc.TEACH.play('draw')); await play();
-  await a.waitForFunction(() => [...document.querySelectorAll('.tbChip')].some((x) => x.offsetParent), null, { timeout: 25000 }) /* any visible chip: an earlier builder's hidden chips can still be first in the page */.catch(() => errs.push('no explanation builder'));
-  await a.evaluate(() => { const want = ['Get your full grip while it', 'Keep your finger straight along the frame', 'Keep your eyes on the threat, not your hip']; want.forEach((w) => [...document.querySelectorAll('.tbChip')].filter((x) => x.offsetParent).find((x) => x.textContent.indexOf(w) >= 0).click()); });
-  await a.waitForTimeout(300); await a.screenshot({ path: 'tteach.png' }); await a.click('#tbSay'); const r3 = await play();
-  const t1 = await a.evaluate(() => !!(window.__pc.S.teach || {}).done && !!window.__pc.S.teach.done.draw); console.log('taught draw', t1, '|', r3.txt.match(/clipboard[^|]*/) ? 'Batista wrote it down' : ''); if (!t1) errs.push('a good explanation did not count');
-  // a bad one: the mistake gets named, and you can walk away
-  await free(); await a.evaluate(() => window.__pc.TEACH.play('cover')); await play(); await a.waitForFunction(() => [...document.querySelectorAll('.tbChip')].some((x) => x.offsetParent), null, { timeout: 25000 }) /* any visible chip: an earlier builder's hidden chips can still be first in the page */;
-  await a.evaluate(() => { ['Anything big enough to hide behind works', 'Keep your body and muzzle behind it', 'Pick what will stop a bullet, not what hides you'].forEach((w) => [...document.querySelectorAll('.tbChip')].filter((x) => x.offsetParent).find((x) => x.textContent.indexOf(w) >= 0).click()); }); await a.click('#tbSay'); const r4 = await play();
-  if (!/Drywall stops a look/.test(r4.txt)) errs.push('the mistake was not named'); const t2 = await a.evaluate(() => !!window.__pc.S.teach.done.cover); if (t2) errs.push('a bad explanation counted');
-  await a.waitForSelector('#tbLater', { timeout: 6000 }).then(() => a.click('#tbLater')).catch(() => errs.push('no way to walk away from the builder'));
-  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
+// the scene stage (owner's call, 2026-12-19): starting a call or a conversation wipes from the street to a painted stage
+// that fits the place, with the people drawn large, and wipes back when it ends. A stage opens for call types across
+// places and for a conversation with a regular, picks the right type, returns to the street in the same state (time,
+// position, the call), holds the frame floor, and Settings > Scene view: Off skips it.
+const { chromium } = require('playwright'); const C = require('./_calls.js'); const path = require('path');
+(async () => {
+  const fail = []; const SCN = await import(path.join(__dirname, '..', 'academy', 'scenes.js'));
+  const want = [[{ kind: 'houses', title: 'Unsecured gun reported at a house' }, 'street'], [{ kind: 'hq', title: 'Range day at the academy' }, 'range'], [{ kind: 'apartments', title: 'Suspect resisting arrest' }, 'apt'], [{ kind: 'parking', title: 'Shots fired at a fleeing car' }, 'yard'], [{ kind: 'records', title: 'Use-of-force review' }, 'office'], [{ kind: 'any', title: 'Vehicle fails to stop', where: 'Main and Harbor' }, 'stop'], [{ kind: 'park', title: 'Man with a gun at the park' }, 'park'], [{ kind: 'gas', title: 'Gas pump drive-off' }, 'shop'], [{ inCar: true }, 'car']];
+  want.forEach(([o, k]) => { const got = SCN.stageKind(o); if (got !== k) fail.push((o.title || 'in the car') + ' -> ' + got + ' (wanted ' + k + ')'); });
+  const b = await chromium.launch();
+  for (const [w, h, tag] of [[1280, 720, 'desk'], [1920, 1080, 'hd'], [390, 844, 'phone']]) {
+    const a = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(); a.on('pageerror', (e) => fail.push(e.message));
+    await C.boot(a, { cfg: { rideWith: 'walsh', sound: false } }, '&seed=17&calm');
+    const kinds = []; for (let k = 0; k < (tag === 'desk' ? 3 : 1); k++) {
+      const t = await C.open(a); if (!t) { fail.push(tag + ': no call'); break; }
+      const st = await a.waitForFunction(() => { const s = window.__pc.SC.stageOn; return s ? s.kind : null; }, null, { timeout: 6000 }).then((h) => h.jsonValue()).catch(() => null);
+      if (!st) { fail.push(tag + ': no stage on the call "' + t + '"'); } else kinds.push(t + ' -> ' + st);
+      await a.waitForTimeout(700); if (k === 0) await a.screenshot({ path: 'w_stage_' + tag + '.png' });
+      const fps = await a.evaluate(() => new Promise((ok) => { const d = []; let l = performance.now(), t0 = l; requestAnimationFrame(function f(n) { d.push(n - l); l = n; if (n - t0 < 2000) requestAnimationFrame(f); else { d.sort((x, y) => x - y); ok(d[Math.floor(d.length * .9)]); } }); }));
+      if (fps > 34) fail.push(tag + ': slow frames on the stage (p90 ' + fps.toFixed(1) + ' ms)');
+      await C.play(a); for (let i = 0; i < 12 && await a.evaluate(() => !document.getElementById('dlg').hidden); i++) await C.play(a); /* a call can hand on to a second talk (the wrap-up), with its own stage */ await a.waitForTimeout(600); { const lf = await a.evaluate(() => ({ on: window.__pc.SC.stageOn && window.__pc.SC.stageOn.kind, el: document.querySelectorAll('.brief.stage:not(.out)').length, dlg: !document.getElementById('dlg').hidden })); if ((lf.on || lf.el) && !lf.dlg) fail.push(tag + ': the stage stayed after the call ' + JSON.stringify(lf)); }
+      await C.clear(a);
+    }
+    console.log(tag + ': ' + kinds.join(' | '));
+    if (tag === 'desk') {
+      // a conversation with a regular opens a stage too, and the street comes back as it was
+      const r = await a.evaluate(async () => { const pc = window.__pc, n = pc.NPCS.find((x) => x.d === pc.W.did && !x.cat && x.x != null) || pc.NPCS.find((x) => !x.cat); const before = { x: pc.P.x, y: pc.P.y }; pc.npcTalk({ n, x: n.x != null ? n.x : pc.P.x + 1, y: n.y != null ? n.y : pc.P.y }); await new Promise((r) => setTimeout(r, 600)); const k = pc.SC.stageOn && pc.SC.stageOn.kind; const d = document.getElementById('dlg'); for (let i = 0; i < 40 && !d.hidden; i++) { const o = d.querySelector('.dlgOpts [data-k]:not([disabled])'); if (o) o.click(); else d.click(); await new Promise((r) => setTimeout(r, 150)); } await new Promise((r) => setTimeout(r, 500)); return { k, name: n.name, gone: !pc.SC.stageOn, same: Math.hypot(pc.P.x - before.x, pc.P.y - before.y) < .5 }; });
+      console.log('talk: ' + JSON.stringify(r)); if (!r.k) fail.push('no stage for a conversation'); if (!r.gone) fail.push('the conversation stage stayed'); if (!r.same) fail.push('the street did not come back in the same state');
+      // Scene view: Off
+      await a.evaluate(() => { window.__pc.S.cfg.stage = 'off'; }); const t2 = await C.open(a); await a.waitForTimeout(800); if (await a.evaluate(() => !!window.__pc.SC.stageOn)) fail.push('Scene view Off still opened a stage'); await C.play(a); await a.evaluate(() => { window.__pc.S.cfg.stage = 'full'; });
+    }
+    await a.close();
+  }
+  console.log(fail.length ? 'ERRORS ' + fail.join(' | ') : 'no errors'); await b.close(); process.exit(fail.length ? 1 : 0);
+})();

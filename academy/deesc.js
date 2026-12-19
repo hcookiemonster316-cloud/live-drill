@@ -264,7 +264,7 @@ export function installDeesc(H) { S0 = H.S;
   // the danger edge of the screen, and "Your voice" is three tone chips under the options. The technique names stay in
   // the page for screen readers and come back in the debrief and the body cam log. Same state machine, same scoring.
   function liveMount(html) { if (!document.getElementById('modal').hidden) H.closeModal(); let el = document.getElementById('deLive'); if (!el) { el = document.createElement('div'); el.id = 'deLive'; el.className = 'deLive'; el.setAttribute('role', 'dialog'); el.addEventListener('click', (e) => e.stopPropagation()); document.body.appendChild(el); }
-    el.innerHTML = html; el.hidden = false; document.body.classList.add('cine', 'deOn'); const st = E; if (st && !st.cam && H.twoShot) { st.cam = 1; H.twoShot(st.c); } }
+    el.innerHTML = html; el.hidden = false; document.body.classList.add('cine', 'deOn'); const st = E; if (st && !st.cam && H.twoShot) { st.cam = 1; H.twoShot(st.c, st.p); } }
   function liveDrop() { const el = document.getElementById('deLive'); if (el) el.remove(); document.body.classList.remove('deOn'); if (!document.querySelector('.brief') && document.getElementById('dlg').hidden) document.body.classList.remove('cine'); if (H.release) H.release(); }
   function end(how) { liveDrop(); if (E && E.p && E.p.crisis && H.duck) H.duck(false); document.body.classList.remove('dangerEdge'); clearTimeout(hbT); hbT = 0;
     const st = E; if (!st) return; clearInterval(timer); window.onkeydown = null; E = null; const p = st.p;

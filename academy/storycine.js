@@ -38,10 +38,10 @@ export function installStoryCine(X) {
   const kindOf = (at) => (KIND.find(([re]) => re.test(at || '')) || [0, 'plaza'])[1];
   const SETS = new Map();
   let BED = null, BEDWET = false; // the place of the scene about to play, for its sound bed (pass 3)
-  function set(kind, at, tint) { BED = kind; BEDWET = false;
-    const key = kind + '|' + at; if (SETS.has(key)) { const o0 = SETS.get(key); o0.kind = kind; return o0; }
+  function set(kind, at, tint, day) { BED = kind; BEDWET = false;
+    const key = kind + '|' + at + (day ? '|d' : ''); if (SETS.has(key)) { const o0 = SETS.get(key); o0.kind = kind; return o0; }
     const [c, g] = C(W, H), r = seeded(at), L = { x: 240, y: 60, r: 220, col: '255,226,170', a: .3 }, fl = 214;
-    const sky = (top, bot) => { const gr = g.createLinearGradient(0, 0, 0, fl); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, W, fl); };
+    const sky = (top, bot) => { const gr = g.createLinearGradient(0, 0, 0, fl); gr.addColorStop(0, day ? '#5b8fc4' : top); gr.addColorStop(1, day ? '#c6dbea' : bot); g.fillStyle = gr; g.fillRect(0, 0, W, fl); }; // the stage's sky follows the street's hour
     const sign = (txt, x, y, col, sz) => { g.font = '800 ' + (sz || 10) + 'px "Meridian",sans-serif'; g.fillStyle = col; g.fillText(txt, x, y); };
     const wall = (top) => { R(g, top || '#18223a', 0, 0, W, fl); R(g, '#0f1626', 0, fl, W, H - fl); R(g, '#0b111d', 0, fl, W, 2); for (let x = 0; x < W; x += 48) R(g, '#141d30', x, fl + 2, 1, H - fl); };
     if (kind === 'office' || kind === 'records' || kind === 'dispatch') {
@@ -108,6 +108,25 @@ export function installStoryCine(X) {
       R(g, '#9ca3af', 210, 150, 22, 6); R(g, '#d1d5db', 228, 151, 6, 4); R(g, '#6b7280', 212, 151, 2, 4); // the flashlight
       R(g, '#facc15', 202, 120, 18, 12); R(g, '#475569', 210, 132, 2, 26); L.x = 211; L.y = 126; L.r = 210; L.col = '255,210,140'; L.a = .44; // the one light: a bedside lamp
       R(g, '#2a1e15', 330, 60, 60, 48); R(g, '#e5e7eb', 334, 64, 52, 40); sign('ACADEMY', 336, 80, '#1e3a8a', 7); sign('CLASS 26-10', 336, 92, '#1e3a8a', 6); // the class photo on the wall
+    } else if (kind === 'apt') { wall('#1d2233'); // an apartment hallway: numbered doors, a carpet runner, one fluorescent tube
+      for (let i = 0; i < 4; i++) { const x = 30 + i * 118; R(g, '#2b2438', x, 70, 62, 144); R(g, '#231d2e', x + 4, 74, 54, 140); R(g, '#c9a46e', x + 46, 142, 6, 6); sign(String(204 + i), x + 18, 94, '#c9d3e3', 9); R(g, '#3a3150', x - 2, 66, 66, 4); }
+      R(g, '#3b1f2a', 0, fl, W, H - fl); for (let x = 0; x < W; x += 24) R(g, '#4a2834', x, fl + 20, 12, 3); R(g, '#e5f2ff', 170, 10, 140, 6); L.x = 240; L.y = 14; L.r = 260; L.col = '226,240,255'; L.a = .34;
+    } else if (kind === 'stop') { sky('#070b18', '#1a2238'); // a traffic stop on the roadside: the car ahead, your cruiser behind it, its spotlight on the driver's door
+      R(g, '#1a1d24', 0, 150, W, H - 150); for (let x = 0; x < W; x += 40) R(g, '#facc15', x, 206, 22, 3); R(g, '#2a2f3a', 0, 148, W, 4);
+      for (let i = 0; i < 9; i++) { const h = 30 + Math.floor(r() * 50); R(g, '#0f1424', i * 56, 148 - h, 44, h); }
+      R(g, '#4b5563', 250, 150, 150, 34); R(g, '#374151', 274, 132, 92, 22); R(g, '#93c5fd', 282, 136, 34, 14); R(g, '#111827', 262, 178, 22, 12); R(g, '#111827', 366, 178, 22, 12); R(g, '#ef4444', 394, 158, 6, 8); // the stopped car
+      R(g, '#e5e7eb', 40, 156, 150, 32); R(g, '#1e3a8a', 40, 168, 150, 8); R(g, '#d1d5db', 62, 140, 96, 18); R(g, '#111827', 52, 182, 22, 12); R(g, '#111827', 158, 182, 22, 12); R(g, '#ef4444', 80, 134, 18, 6); R(g, '#3b82f6', 102, 134, 18, 6); // your cruiser
+      L.x = 250; L.y = 150; L.r = 200; L.col = '255,244,214'; L.a = .4; sign('PMPD', 98, 176, '#1e3a8a', 7);
+    } else if (kind === 'park') { sky('#070b18', '#14213a'); // a park walk: trees, a bench, one lamp
+      for (let i = 0; i < 6; i++) { const x = i * 90 - 10 + Math.floor(r() * 20); R(g, '#2b2218', x + 20, 110, 8, fl - 110); g.fillStyle = day ? '#2f5d3a' : '#12261b'; g.beginPath(); g.arc(x + 24, 96, 34 + Math.floor(r() * 10), 0, 7); g.fill(); }
+      R(g, day ? '#5a7a4a' : '#16241a', 0, fl, W, H - fl); R(g, '#8a8172', 140, fl + 6, 200, 18); R(g, '#3a2a1e', 300, 176, 70, 6); R(g, '#3a2a1e', 304, 182, 4, 14); R(g, '#3a2a1e', 362, 182, 4, 14); R(g, '#3a2a1e', 300, 164, 70, 4);
+      R(g, '#374151', 110, 60, 4, 154); R(g, '#fde68a', 102, 54, 20, 8); L.x = 112; L.y = 60; L.r = 230; L.col = '253,230,138'; L.a = .36;
+    } else if (kind === 'range') { wall('#1b2230'); // the indoor range: lane dividers, targets downrange, the yellow line, one bank of lights
+      for (let i = 0; i < 7; i++) { const x = 20 + i * 66; R(g, '#2a3242', x, 40, 6, 174); R(g, '#e8edf5', x + 24, 70, 20, 28); R(g, '#1f2937', x + 30, 78, 8, 12); R(g, '#ef4444', x + 32, 82, 4, 4); }
+      R(g, '#12161f', 0, fl, W, H - fl); R(g, '#facc15', 0, fl + 18, W, 4); R(g, '#e5e7eb', 120, 14, 240, 6); sign('EYES AND EARS', 176, 34, '#facc15', 10); L.x = 240; L.y = 18; L.r = 280; L.col = '240,246,255'; L.a = .34;
+    } else if (kind === 'briefing') { wall('#18223a'); // Briefing Room B: the screen, the badge on it, the lectern, the projector's beam
+      R(g, '#e8edf5', 150, 22, 180, 100); g.fillStyle = '#f5b800'; g.beginPath(); g.moveTo(240, 34); g.lineTo(266, 44); g.lineTo(266, 70); g.quadraticCurveTo(264, 96, 240, 110); g.quadraticCurveTo(216, 96, 214, 70); g.lineTo(214, 44); g.closePath(); g.fill();
+      R(g, '#3a2a1e', 360, 104, 42, 50); R(g, '#4a3626', 356, 100, 50, 8); R(g, '#2a3350', 48, 30, 70, 46); sign('ROOM B', 58, 58, '#f5b800', 9); L.x = 240; L.y = 70; L.r = 230; L.col = '255,244,214'; L.a = .32;
     } else if (kind === 'jail') { wall('#1a1f2b');
       for (let i = 0; i < 3; i++) { R(g, '#0b0f17', 20 + i * 150, 50, 120, 150); for (let x = 24; x < 140; x += 10) R(g, '#6b7280', x + i * 150, 50, 3, 150); R(g, '#6b7280', 20 + i * 150, 50, 120, 4); R(g, '#6b7280', 20 + i * 150, 120, 120, 3); }
       R(g, '#e5e7eb', 200, 8, 80, 6); L.x = 240; L.y = 14; L.r = 300; L.col = '226,252,240'; L.a = .3;
@@ -115,7 +134,7 @@ export function installStoryCine(X) {
     if (tint) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = tint; g.globalAlpha = .18; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     // the one light, laid on once; its flicker is a second stamp of the same picture
     const [lc, lg] = C(W, H); glow(lg, L.x, L.y, L.r, L.col, L.a);
-    g.fillStyle = 'rgba(2,4,10,.38)'; g.fillRect(0, 0, W, H); g.drawImage(lc, 0, 0); g.drawImage(lc, 0, 0);
+    g.fillStyle = day ? 'rgba(2,4,10,.1)' : 'rgba(2,4,10,.38)'; g.fillRect(0, 0, W, H); g.drawImage(lc, 0, 0); if (!day) g.drawImage(lc, 0, 0);
     // the close-up background: the same place, pushed in, dimmed and softened
     const [bc, bg] = C(W, H); try { bg.filter = 'blur(3px)'; } catch (e) {} bg.drawImage(c, L.x * .4, L.y * .2, W * .6, H * .6, 0, 0, W, H); bg.filter = 'none'; bg.fillStyle = 'rgba(4,6,12,.55)'; bg.fillRect(0, 0, W, H); glow(bg, L.x > 240 ? W - 40 : 40, 30, 330, L.col, .22);
     const o = { c, bg: bc, light: lc, L, fl, kind }; SETS.set(key, o); if (SETS.size > 24) SETS.delete(SETS.keys().next().value); return o;
@@ -567,5 +586,26 @@ export function installStoryCine(X) {
     el.innerHTML = '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div>'; const g = el.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false;
     let raf = 0, t0 = performance.now(); const draw = (now) => { carWide(g, sv, 3.4 + (now - t0) / 1000, [[me.rest, 170, 1.6]].concat(them ? [[them.rest, 310, 1.6]] : [])); raf = requestAnimationFrame(draw); }; document.body.appendChild(el); raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.remove(), 500); }; }
-  return { _poses, carHold, graduation, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
+  // ---------- the scene stage (owner's call, 2026-12-19: "like Pokemon, the scene changes to better show characters") ----------
+  // Starting a call or a conversation wipes from the street to a stage: a painted backdrop that fits the place (the sets
+  // above, painted once per place and hour band and cached), the people drawn large in a two-shot (the speaker lit and a
+  // little larger, you and your partner on the near side), the street's own looks, hour and weather. One wipe in (about
+  // 0.4 s, quick talks 0.2 s) with a swish and a duck that lands on the beat, one wipe out (0.3 s). It draws at 15 fps
+  // (breathing only) and covers the street, which keeps running underneath but isn't drawn (covered()).
+  // o: { kind, at, who (the person you came for), pt (partner id), wet, day, quick }
+  let STG = null;
+  function stageOpen(o) {
+    if (STG) STG.close(true); if (live) return null; const car = o.kind === 'car', sv = car ? carSet(!!o.wet) : set(o.kind || 'plaza', o.at || o.kind || 'stage', null, !!o.day);
+    const me = cast('@you', 1), them = o.who ? cast(o.who, 7) : null, pt = o.pt ? cast(o.pt, 1) : null, el = document.createElement('div');
+    el.className = 'brief sc stage' + (o.quick ? ' quick' : '') + ' k-' + (o.kind || 'plaza'); el.style.zIndex = 17;
+    el.innerHTML = '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div><i class="stgEdge"></i>'; const g = el.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false;
+    let raf = 0, last = 0, spk = o.who || null, dead = false; const t0 = performance.now();
+    const people = () => { const tall = innerHeight > innerWidth, L = []; /* a phone held upright shows the middle of the stage: the people stand closer */ if (pt) L.push([pt.rest, car ? 0 : tall ? 146 : 74, spk === o.pt ? 1.75 : 1.5]); L.push([me.rest, car ? 170 : tall ? 206 : 150, spk === '@you' ? 1.8 : 1.6]); if (them) L.push([them.rest, car ? 310 : tall ? 314 : 330, spk === o.who || !spk || spk === 'narr' ? 1.85 : 1.6]); return L.filter((x) => x[0] && x[1] > 0); };
+    const draw = (now) => { if (dead) return; raf = requestAnimationFrame(draw); if (now - last < 66) return; last = now; const t = (now - t0) / 1000;
+      if (car) carWide(g, sv, 3.4 + t, people()); else wide(g, sv, t, 1.06, 1.06, people(), 0, false); if (o.wet && !car) weather(g, 'hurricane', t, null); if (o.fog && !car) { g.fillStyle = 'rgba(196,204,214,.3)'; g.fillRect(0, 0, W, H); } }; // the street's own weather
+    document.body.appendChild(el); document.body.classList.add('stageOn'); raf = requestAnimationFrame(draw); requestAnimationFrame(() => el.classList.add('on')); if (X.swish) X.swish(); if (X.duck) X.duck(true); gEvent('stage-in', o.kind || 'plaza');
+    const ctl = { el, kind: o.kind || 'plaza', speak: (id) => { if (id && id !== spk) spk = id; },
+      close: (fast) => { if (dead) return; dead = true; if (STG === ctl) { STG = null; document.body.classList.remove('stageOn'); } cancelAnimationFrame(raf); el.classList.add('out'); if (X.duck) X.duck(false); gEvent('stage-out', ctl.kind); setTimeout(() => el.remove(), fast ? 0 : o.quick ? 200 : 320); } };
+    STG = ctl; return ctl; }
+  return { _poses, carHold, stage: stageOpen, kindOf, get stageOn() { return STG; }, graduation, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }
