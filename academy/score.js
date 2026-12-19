@@ -80,6 +80,8 @@ export function createScore(getCtx, synth) {
   function tick() { pulse(); if (!on || !ready || failed || live < 0 || !playing) return; const el = decks[live].el; if (el.paused || el.readyState < 2) return; const pos = el.currentTime - playing.start;
     if (pos >= playing.len - 2.3 || el.ended) jump(cur || playing.mood); }
   const api = {
+    // seconds to the score's next beat, and the beat: the recorded track's own tempo, else the synth score's (rec 1)
+    untilBeat() { const el = live >= 0 && decks[live] && decks[live].el, tr = playing && TRACKS[playing.id]; if (on && ready && !failed && el && !el.paused && tr && tr.bpm) { const b = 60 / tr.bpm, pos = el.currentTime - playing.start; return [b - (((pos % b) + b) % b), b]; } return synth.untilBeat ? synth.untilBeat() : null; },
     get mood() { return cur; }, get title() { return playing && playing.name ? playing.name : cur ? NAMES[cur] || '' : ''; }, get usingFile() { return ready && !failed; },
     start(mood) {
       const a = ctx(); if (!a) return; if (a.state === 'suspended' && a.resume) { try { const r = a.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }

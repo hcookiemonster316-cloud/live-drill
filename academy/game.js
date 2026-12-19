@@ -57,6 +57,7 @@ import { installBodyStates } from './hasclass.js';
 import { torSheet, torEach, torCopy, pullPath } from './sheets.js';
 import { rangeText, tagG, tag1, beatPlan, inScene, RANGE_W, rangeCall, placeOut0, givesAway } from './scenes.js';
 import { LADDERS, ladderLines, ladderSum } from './ladders.js';
+import { gEvent, beatHold } from './grammar.js';
 import { installPhoneHud } from './phonehud.js';
 import { installOps } from './patrolops.js';
 import { installStopConsole } from './stopconsole.js';
@@ -1423,7 +1424,7 @@ const SEA = installSeasons({ S, L, free: () => streetFree(), shiftCalls: () => S
 const CS = installCitySound({ talking: () => !$('dlg').hidden, S, caption: (t) => caption(t), audio: () => audio(), state: () => { const px = P ? P.x : 0, py = P ? P.y : 0, near = (o, r) => Math.abs(o.x - px) < r && Math.abs(o.y - py) < r; let cars = 0, close = 0, peds0 = 0; for (const c of traffic) { if (near(c, 9)) { cars++; if (near(c, 2.6) && Math.abs(c.v || c.sp || 1) > .2) close++; } } for (const p of peds) if (near(p, 6)) peds0++;
   return { did: W ? W.did : 0, hour: hourNow(), inside: !!inside, rain: !!FX.rain, storm: !!FX.storm, cars, near: close, peds: peds0, inCar: !!(P && P.inCar), water: !inside && !!(AMB.water && AMB.water.some((w) => Math.abs(w[0] - px) < 5 && Math.abs(w[1] - py) < 5)) }; } });
 // a main character's phrase when they enter a scene (once a minute at most each)
-const MOTIF_T = {}; function charMotif(id) { const pt = VAR.partner(), key = id === 'castillo' || id === 'lassiter' || id === 'walsh' || id === 'park' ? id : pt && id === pt.id ? pt.k : null; if (!key || !S.sound || performance.now() - (MOTIF_T[key] || -1e9) < 60000) return; if (music.motif && music.motif(key)) MOTIF_T[key] = performance.now(); }
+const MOTIF_T = {}; function charMotif(id) { const pt = VAR.partner(), key = id === 'castillo' || id === 'lassiter' || id === 'walsh' || id === 'park' ? id : pt && id === pt.id ? pt.k : null; if (!key || !S.sound || performance.now() - (MOTIF_T[key] || -1e9) < 60000) return; if (music.motif && music.motif(key)) { MOTIF_T[key] = performance.now(); return true; } }
 const quietFor = () => Date.now() - QUIET_T; // how long the street has been quiet: no dialogue, card or call in the way
 let AMBT = 0; // the scenes that find you between calls (staged facts, teach it back, the season's beats) take turns: one at most every two minutes
 const HK = installHooks({ S, extra: () => (WV ? WV.hooks() : []), esc: (x) => esc(x), saveS: () => saveS(), las: () => LAS.hook(), fail: () => FAIL.hook(), shiftNo: () => MEM.shiftNo, activeQ: () => (W ? activeQ() : null), later: (f, ms) => setTimeout(f, ms),
@@ -1480,9 +1481,12 @@ const FW = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 let TRAFT = 0;
 function trafficMoment(c) { if (!P.inCar) return; const f = FW[P.dir] || FW[0], rx = c.x - P.x, ry = c.y - P.y, ahead = rx * f[0] + ry * f[1] > 0;
   if (c.temper === 'pull' || !ahead) return; c.blocking = c.temper !== 'deaf'; const now = performance.now(); if (now - TRAFT < 20000) return; TRAFT = now;
-  if (c.temper === 'deaf') { toast('That driver never heard you. Windows up, radio on. A siren is not a shield.'); const f2 = L.factList([10]).find((x) => /siren is not a protective shield/i.test(x.text)); if (f2 && (P.vel || 0) < 3.5) L.record(S, { id: 'street:siren', fid: f2.id, les: 10 }, true); }
-  else if (c.temper === 'freeze') toast('Driver froze in your lane. Ease around them, slow and wide.');
-  else toast('That driver panicked and stopped dead. Give them room, then go around.'); }
+  if (c.temper === 'deaf') { inCarSay('Windows up, radio on. He never heard us. A siren is not a shield.'); const f2 = L.factList([10]).find((x) => /siren is not a protective shield/i.test(x.text)); if (f2 && (P.vel || 0) < 3.5) L.record(S, { id: 'street:siren', fid: f2.id, les: 10 }, true); }
+  else if (c.temper === 'freeze') inCarSay('She froze in our lane. Around her, slow and wide.');
+  else inCarSay('Panicked and stopped dead. Give them room, then go around.'); }
+// a traffic moment is said in the car, not in a pop-up (item 256): the partner riding with you says it over the cabin;
+// riding alone, it is your own thought over your head
+function inCarSay(t) { const pt = VAR.partner(); if (pt) radio(ptnName(pt), t); else ME_SAY = { t, until: performance.now() + 4200 }; }
 function carAhead(c) { const f = FW[c.dir] || FW[0]; for (const o of traffic) { if (o === c) continue; const rx = o.x - c.x, ry = o.y - c.y, along = rx * f[0] + ry * f[1], side = Math.abs(rx * f[1] - ry * f[0]);
   if (along > .2 && along < 1.25 && side < .6 && (o.dir === c.dir || Math.floor(o.x) % 11 <= 1 && Math.floor(o.y) % 11 <= 1)) return true; } return false; }
 const DIRF = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]]; // pass 34: the four facings' screen steps, one shared table (a new table per car per frame before)
@@ -2157,7 +2161,7 @@ function cineFocus(x, y, z) { const [ix, iy] = iso(x, y); CINE.on = true; CINE.x
 function spPos(id) { if (!id || id === 'narr') return null; if (id === '@you' || id === '@think') return [P.x, P.y]; const n = NPCS.find((x) => x.id === id); if (n && n.x != null) return [n.x, n.y];
   const pt = VAR.partner(); if (pt && pt.id === id) return [P.x + .8, P.y + .5]; const c = SCENE_C; if (c && c.x != null && (id === 'caller' || TEMP[id])) return [c.x, c.y]; return null; }
 function cineSpeaker(id, other, choosing) { if (!CINE.on || CINE.list || choosing || CINE.bx == null) return; const me = id === '@you' || id === '@think'; const A = spPos(me ? other : id), B = spPos(me ? '@you' : other || '@you'); if (!A || !B) return;
-  const f = me ? .65 : .35, wx = B[0] + (A[0] - B[0]) * f, wy = B[1] + (A[1] - B[1]) * f, [ix, iy] = iso(wx, wy); CINE.x = ix; CINE.y = iy - 18; CINE.z = Math.min(2.2, CINE.bz + .12); CINE.who = id; (globalThis.__shotLog = globalThis.__shotLog || []).push([id, Math.round(ix), Math.round(iy)]); if (globalThis.__shotLog.length > 200) globalThis.__shotLog.shift(); }
+  const f = me ? .65 : .35, wx = B[0] + (A[0] - B[0]) * f, wy = B[1] + (A[1] - B[1]) * f, [ix, iy] = iso(wx, wy); const go = () => { if (!CINE.on || CINE.list) return; CINE.x = ix; CINE.y = iy - 18; CINE.z = Math.min(2.2, CINE.bz + .12); }; CINE.who = id; const bh = S.sound ? beatHold(music) : 0; if (bh) { gEvent('cut-held', 'dialogue'); setTimeout(go, bh * 1000); } else go(); /* the camera cuts on the score's beat (rec 1) */ (globalThis.__shotLog = globalThis.__shotLog || []).push([id, Math.round(ix), Math.round(iy)]); if (globalThis.__shotLog.length > 200) globalThis.__shotLog.shift(); }
 // arrival shots (rec 142): the first time you find a named place, the camera eases onto its door for a moment and
 // back, so the place registers. Only on foot or stopped, never over a call or a scene, at most once a minute.
 let ARR_T = 0;
@@ -2373,7 +2377,7 @@ const GXR = /\{([^{}|]*)\|([^{}|]*)\}/g;
 function sexed(v) { if (typeof v === 'string') return v.indexOf('{') < 0 || v.indexOf('|') < 0 ? v : v.replace(GXR, (m, a, b) => ((S.me || {}).sex === 'f' ? b : a)); if (Array.isArray(v)) return v.map(sexed); if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) { const o = {}; for (const k in v) o[k] = sexed(v[k]); return o; } return v; }
 function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(); if (FRESH_T && S.firstChoiceMs == null && (lines || []).some((l) => l && l[0] === 'choice')) { S.firstChoiceMs = Math.round(performance.now() - FRESH_T); FRESH_T = 0; try { if (globalThis.__ptLog) globalThis.__ptLog('first choice', Math.round(S.firstChoiceMs / 1000) + ' s after Start'); } catch (e) {} } { const nq = (lines || []).filter((l) => l && l[0] === 'q').length; if (nq > 3) { QOVER.push(nq + ' questions: ' + String(((lines.find((l) => l && l[0] !== 'narr') || [])[1]) || '').slice(0, 60)); console.warn('PLAN100 item 52: an interaction asks ' + nq + ' questions (the rule is three at most)'); } } /* the three-question rule, watched (tests read __pc.QOVER) */
   { const lp = document.querySelector('.lorePop:not(.out)'); if (lp && lp.__yield) lp.__yield(); } // nothing sits on top of a conversation
-  opts = opts || {}; const box = $('dlg'); let seq = lines.slice(), i = -1, typing = null, full = '', auto = !!(S.cfg && S.cfg.autoDlg), skipping = false, autoT = 0, alive = true, lastSp = null, lastName = '', waiting = false;
+  opts = opts || {}; const box = $('dlg'); let seq = lines.slice(), i = -1, typing = null, full = '', auto = !!(S.cfg && S.cfg.autoDlg), skipping = false, autoT = 0, alive = true, PREVK = null, lastSp = null, lastName = '', waiting = false;
   // a new conversation retires one that was still mid-way (its leftover timers cleared the new one's tap handler and the
   // scene froze); one paused on a mini-game is left alone, since that game may open a conversation and then resume it
   if (DLG_LIVE && !DLG_LIVE.waiting()) DLG_LIVE.kill(); const me = { waiting: () => waiting, kill: () => { alive = false; clearTimeout(typing); clearTimeout(autoT); } }; DLG_LIVE = me;
@@ -2382,6 +2386,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
   const who = (id) => id === '@you' ? { name: 'You', icon: '', role: S.cs || '' } : TEMP[id] || CAST[id] || NPCS.find((n) => n.id === id) || { name: id, icon: '💬', role: '' };
   const kick = opts.kicker ? '<div class="dlgKick">' + esc(opts.kicker) + '</div>' : '';
   // the frame is built once; each line swaps the body so the portrait and controls can animate between speakers
+  gEvent('fade-up', 'dialogue'); // the one scene grammar (rec 1)
   box.innerHTML = '<div class="dlgBar top">' + kick + '</div><div class="dlgBar bot"></div><div class="dlgMem" hidden></div>' +
     '<div class="dlgPanel"><div class="dlgPlate"><b></b><small></small><span class="dlgTrust" hidden><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="dlgPortWrap"><div class="dlgPort"><canvas class="dlgCv" width="192" height="192"></canvas><span class="dlgIco"></span></div><span class="dlgEmo"></span></div>' +
     '<div class="dlgBody"></div><div class="dlgCtl"><button type="button" data-c="log" title="Conversation log">📜</button><button type="button" data-c="pause" title="Pause here">⏸</button><button type="button" data-c="auto" title="Auto-advance">▶</button><button type="button" data-c="skip" title="Skip to the next choice">⏩</button><button type="button" data-c="card" class="dlgCard" title="Swap numbers" hidden>📇 Swap numbers</button><button type="button" data-c="leave" class="dlgLeave" title="Walk away (Esc)">🚶 Leave</button></div><i class="dlgNext">▸</i></div><div class="dlgLogBox" hidden></div>';
@@ -2410,7 +2415,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
     if (!changed && ex === 'calm' && lk !== pLook) pNod = 1; /* a reply that went well: they nod */
     pLook = lk; panel.classList.toggle('dlgVoice', !!st.voice); ico.textContent = lk ? '' : (radio ? '📻' : c ? c.icon : ''); port.className = 'dlgPort' + (radio ? ' radio' : '') + (mood ? ' ' + mood : '') + (lk ? '' : ' emoji');
     panel.style.setProperty('--acc', st.col); panel.style.setProperty('--accL', lighten(st.col.startsWith('#') ? st.col : '#f5b800', .55));
-    if (changed && id) { replay(portW, 'swap'); charMotif(id); if (id !== 'narr' && !radio) { const other = id === '@you' || id === '@think' ? (lastSp && lastSp !== '@you' && lastSp !== '@think' && lastSp !== 'narr' ? lastSp : SCENE_C ? 'caller' : null) : '@you'; cineSpeaker(id, other, panel.classList.contains('dlgChoice')); } } // shot / reverse shot (item 21)
+    if (changed && id) { replay(portW, 'swap'); if (charMotif(id)) gEvent('lead', 'dialogue'); /* their motif, then their words (rec 1) */ if (id !== 'narr' && !radio) { const other = id === '@you' || id === '@think' ? (lastSp && lastSp !== '@you' && lastSp !== '@think' && lastSp !== 'narr' ? lastSp : SCENE_C ? 'caller' : null) : '@you'; cineSpeaker(id, other, panel.classList.contains('dlgChoice')); } } // shot / reverse shot (item 21)
     if (changed) { const tv = trustVal(id), tb = plate.querySelector('.dlgTrust'); tb.hidden = tv == null; DLG_TRUST = tv == null ? null : { id, set: (v, gain) => { [...tb.children].forEach((p, k) => { p.className = k < v ? 'on' + (gain && k === v - 1 ? ' gain' : '') : ''; }); } }; if (DLG_TRUST) { DLG_TRUST.set(tv, false); tb.title = 'Trust ' + tv + ' of 6'; } } // their trust in you, by their name
     lastSp = id; return st;
   };
@@ -2430,6 +2435,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
     { const l0 = seq[i]; if (l0 && l0[0] === 'velvet' && typeof l0[1] === 'string' && /^\(over the radio\)/.test(l0[1]) && !opts.velvet && !/\b(hon|sugar|baby|Dot|Kevin)\b/.test(l0[1]) && W && W.did !== 0 && !inside) { const dv = VAR.dispatcher(); if (dv.id !== 'velvet') seq[i] = [dv.id, l0[1]].concat(l0.slice(2)); } } // routine radio comes from the district's own dispatcher; Velvet keeps her own voice and her own lines
     { const l1 = seq[i]; if (l1 && l1[0] === 'castillo' && S.vpart === 'castillo' && typeof l1[1] === 'string' && /^\(over the radio\)\s*/.test(l1[1]) && !inside) seq[i] = ['castillo', l1[1].replace(/^\(over the radio\)\s*/, '')].concat(l1.slice(2)); } // she's in the passenger seat today: no radio
     const THINK = !!(seq[i] && seq[i][0] === '@think'); if (THINK) seq[i] = ['@you', seq[i][1], Object.assign({}, seq[i][2] || {}, { think: 1 })]; // the cadet's thought: heard by you, said to nobody
+    { const l2 = seq[i], m2 = l2 && l2[2], re = m2 && typeof m2 === 'object' && m2.re; if (re && !reOK(re, PREVK)) { (globalThis.__reLog = globalThis.__reLog || []).push([re, PREVK, 0]); return next(); } if (re) (globalThis.__reLog = globalThis.__reLog || []).push([re, PREVK, 1]); if (l2) PREVK = l2[0] === 'q' ? 'answer' : l2[0] === 'choice' ? 'choice' : l2[0] === '@you' ? 'you' : m2 && m2.ev ? m2.ev : l2[0] === 'fx' || l2[0] === 'narr' || l2[0] === 'wait' || PREVK === 'answer' ? PREVK : 'line'; } /* narration describes, it doesn't speak: what was said stays the last thing said */ // a line plays only after what it answers (rec 123)
     const ln = seq[i]; panel.classList.remove('dlgNarr', 'dlgQuiz', 'dlgThink'); showEmote(''); shotFor(ln); if (ln && typeof ln[1] === 'string') TALKN++;
     if (ln[0] === 'fx') { let add = null; try { add = ln[1](res); } catch (e) {} if (Array.isArray(add) && add.length && Array.isArray(add[0])) seq.splice(i + 1, 0, ...add); return next(); }
     // ['beat', { ms }]: a silence. The box dims, the music drops to a hush and taps wait, then the scene goes on (the
@@ -2485,7 +2491,7 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
         qb.onclick = (e) => { e.stopPropagation(); if (picked) return; picked = true; ln._quiet = 1; const id = lastSp, tr = (S.npc || {})[id], FILL = ['…Sorry. I keep thinking about it. I just want somebody to hear the whole thing.', '…Sorry. I\'m going on. It\'s just been a week.', 'Okay. Here\'s the part I didn\'t say. It\'s been going on longer than I told you.', '…It\'s been a long day. Thanks for letting me get that out.', 'I didn\'t want to say it, but it\'s not the first time.', 'Right. Where was I. The thing is, I\'m scared it happens again.'];
           const fl = FILL[hashStr(id + ':' + String(seq[0] && seq[0][1] || '')) % FILL.length]; log('You', '(say nothing)', '#94a3b8'); beep(330, .12, 'sine', .03);
           S.quietT = S.quietT || {}; if (tr != null && tr < 3 && S.quietT[id] !== MEM.shiftNo) { S.quietT[id] = MEM.shiftNo; trustSet(id, tr + 1); remember('🧠  ' + (lastName || 'They') + ' noticed you listened.'); }
-          if (!S.seenQuiet) { S.seenQuiet = 1; toast('Active listening: a pause gives people room to tell you more.'); }
+          if (!S.seenQuiet) { S.seenQuiet = 1; jot('Active listening: a pause gives people room to tell you more.'); }
           seq.splice(i, 0, ['narr', '(You wait. You let the quiet do the work.)'], [id, fl, { react: 'good' }]); i--; setChoiceMode(false); next(); };
       }
       bs.forEach((b) => b.onclick = (e) => { e.stopPropagation(); if (picked) return; if (b.classList.contains('hold') && !b.dataset.held) { const now0 = performance.now(); if (b._arm && now0 - b._arm < 1600) { b.dataset.held = '1'; } else { b._arm = now0; b.classList.add('armed'); setTimeout(() => b.classList.remove('armed'), 1600); return; } } picked = true; const o = opts2[+b.dataset.k]; S.seenCh[ctxKey + ':' + hashStr(o.t)] = 1; const ks = Object.keys(S.seenCh); if (ks.length > 800) delete S.seenCh[ks[0]];
@@ -2532,11 +2538,11 @@ function dialogue(lines, done, opts) { lines = sexed(lines); QUIET_T = Date.now(
         body.querySelectorAll('[data-k]').forEach((b) => { const k = +b.dataset.k, isC = q.multi ? q.c.indexOf(k) >= 0 : k === q.c; b.disabled = true; b.classList.add(isC ? 'ok' : picked.indexOf(k) >= 0 ? 'no' : 'dim'); });
         const fact = (q.fact || q.ex || '').trim(); setTimeout(() => { const V = VOICES[sp] || VOICES[String(sp).replace(/^reg_/, '')] || (() => { const nn = NPCS.find((x) => x.id === sp); return nn && TEMPERS[nn.temper]; })() || (SCENE_C && SCENE_C.cid === sp && CV.voice(SCENE_C)) || (() => { const pt = VAR.partner(); return pt && pt.id === sp ? CV.partnerVoice(pt.k) : null; })() || ANYONE, nx = seq[i + 1], more = !nx || nx[0] !== 'q', add = q.act && (ok ? q.good : q.bad)
             // a decision plays out in the scene: what happens next, then the person with you says why
-            ? ((po) => (ok ? (po.frame ? [['narr', po.frame]] : []).concat(Math.random() < .35 && SUBJ.right(q.les) ? [SUBJ.right(q.les)] : []).concat([[sp, rnd(V.p), { quiz: 'ok' }], noteFx(fact || po.rest)])
+            ? ((po) => (ok ? (po.frame ? [['narr', po.frame]] : []).concat(Math.random() < .35 && SUBJ.right(q.les) ? [SUBJ.right(q.les)] : []).concat([[sp, rnd(V.p), { quiz: 'ok', re: 'event:answer' }], noteFx(fact || po.rest)])
               // a wrong call is a story beat: what happens, then the subject's voice names the rule, then the scene goes on
               : SUBJ.wrong(q.les, fact) ? (po.frame ? [['narr', po.frame]] : []).concat([SUBJ.wrong(q.les, fact), noteFx(fact || po.rest), [sp, rnd(AFTER_NO), { quiz: 'no' }]]) : (po.frame ? [['narr', po.frame]] : []).concat([[sp, rnd(ACT_NO), { quiz: 'no' }], noteFx(fact || po.rest)])))(placeOut(ok ? q.good : q.bad, ok))
             : !ok && !tries && q.les != null && SUBJ.on() && Math.random() < .5 && SUBJ.wrong(q.les, fact) ? [SUBJ.wrong(q.les, fact), noteFx(fact), [sp, rnd(AFTER_NO), { quiz: 'no' }]]
-            : [[sp, ok ? rnd(tries ? V.r : V.p) : rnd(CORRECT), { quiz: ok ? 'ok' : 'no' }]].concat(!ok && fact ? [noteFx(fact)] : []); // the reaction, then the book under the box (item 294)
+            : [[sp, ok ? rnd(tries ? V.r : V.p) : rnd(CORRECT), { quiz: ok ? 'ok' : 'no', re: 'event:answer' }]].concat(!ok && fact ? [noteFx(fact)] : []); // the reaction, then the book under the box (item 294)
           // a question is part of the conversation, not the end of it: when the scene goes on, the reaction leads straight
           // back into it; only when the question was the last thing does the person wrap up with a closing line
           const goesOn = seq.slice(i + 1).some((x) => x && x[0] !== 'fx');
@@ -3612,7 +3618,7 @@ function fallsHere() { if (!W || !S.falls || !S.falls[W.did]) return []; const L
 function streakHud(up) { const el = $('hStreak'); if (!el) return; const n = S.callStreak || 0; if (el._n === n && !up) return; el._n = n; /* drawn only when the count changes */ el.hidden = n < 2; if (n < 2) return; el.innerHTML = 'CLEAN <i style="--n:' + Math.min(10, n) + '"></i><b>' + n + '</b>'; el.title = n + ' clean calls in a row'; if (up) replay(el, 'up'); el.classList.add('peek'); clearTimeout(el._pk); el._pk = setTimeout(() => el.classList.remove('peek'), 4500); /* on a phone it shows when it changes, then gets out of the way */ }
 function streakAfter(clean) { const was = S.callStreak || 0; if (clean) { const n = S.callStreak = was + 1; S.bestStreak = Math.max(S.bestStreak || 0, n); streakHud(true);
     if (n === 3 || n === 5 || n === 10 || (n > 10 && n % 5 === 0)) { jot('▮ ' + n + ' clean calls in a row.'); beep(784, .07, 'triangle', .05); beep(988, .07, 'triangle', .05, .08); beep(1319, .12, 'triangle', .05, .16); PREM.buzz('ok'); if (n === 5 || n === 10) award(n === 5 ? 15 : 30, n + ' clean calls in a row'); } }
-  else { S.callStreak = 0; streakHud(false); if (was >= 3) toast('Clean run ended at ' + was + '. The next clean call starts a new one.'); } }
+  else { S.callStreak = 0; streakHud(false); if (was >= 3) jot('Clean run ended at ' + was + '. The next clean call starts a new one.'); } }
 // things to fidget with in the car (interaction rec 74): each answers at once in sound, picture and a tap of the phone
 const LIFE_HUDNOW = () => { const el = $('carHud'), h = el && el.offsetHeight; if (h) document.body.style.setProperty('--chH', h + 'px'); };
 let DIALI = 0; const STATIONS = ['KPMR 88.1 · Harbor bridge is moving, one lane closed at the toll plaza.', 'WMRD 1140 · Light rain off the bay after dark. Bring a jacket.', '91.3 · A late saxophone and a slow bass line.', 'KPMR 88.1 · The Founders Plaza market runs until six tonight.', '...static...', 'WMRD 1140 · High school football Friday: Port Meridian at Eastgate.'];
@@ -4015,6 +4021,9 @@ function passiveCheck(c) { if (Math.random() > .5) return null; const fs0 = L.fa
 // the first call you clear each day pays double (League's first win of the day): a reason to come back tomorrow
 function firstOfDay() { const d = new Date().toDateString(); if (S.firstDay === d) return 1; S.firstDay = d; S.firstBonusNow = 1; saveS(); return 2; }
 function placeOK(t, kind) { if (typeof t !== 'string' || !kind || OPEN_K.test(kind)) return true; return HOME_K.test(kind) ? !BIZ_W.test(t) : !HOME_W.test(t); }
+// what each declared cause needs right before it (rec 123): a reply to what you said follows your line; a reaction to an
+// answer follows the question; a last word follows the ending or your goodbye; a reaction to a choice follows the choice
+const reOK = (re, p) => (/^said:/.test(re) ? p === 'you' : re === 'event:answer' ? p === 'answer' : re === 'event:ending' ? p === 'ending' || p === 'you' || p === 'line' : re === 'event:choice' ? p === 'choice' || p === 'you' : true);
 function placeFit(L, c) { if (rangeCall(c)) { for (let i = L.length - 1; i >= 0; i--) { let l = L[i]; if (Array.isArray(l) && typeof l[1] === 'string' && l[0] !== 'q' && RANGE_W.test(l[1])) L.splice(i, 1); else if (Array.isArray(l) && l[0] === 'choice') { const keep = (l[1] || []).filter((o) => !RANGE_W.test(o.t || '')); if (keep.length >= 2 && keep.length < l[1].length) L[i] = l = [l[0], keep].concat(l.slice(2)); } if (Array.isArray(l) && l[0] === 'choice') (l[1] || []).forEach((o) => { if (Array.isArray(o.reply)) o.reply = o.reply.filter((r) => !Array.isArray(r) || typeof r[1] !== 'string' || !RANGE_W.test(r[1])); }); } }
   const k = c.kind; if (!k || OPEN_K.test(k)) return L;
   for (let i = L.length - 1; i >= 0; i--) { const l = L[i]; if (!Array.isArray(l)) continue;

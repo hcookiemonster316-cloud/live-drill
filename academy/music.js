@@ -287,6 +287,8 @@ export function createMusic(getCtx) {
       layers.forEach((L) => { if (!L.alive) return; L.alive = false; L.dieAt = at + 2; try { L.bus.gain.cancelScheduledValues(a.currentTime); L.bus.gain.setValueAtTime(L.bus.gain.value, a.currentTime); L.bus.gain.setValueAtTime(L.bus.gain.value, at); L.bus.gain.linearRampToValueAtTime(0, at + 2); } catch (e) {} const b = L.bus; setTimeout(() => { layers = layers.filter((x) => x !== L); try { b.disconnect(); } catch (e) {} }, (at - a.currentTime + 4.5) * 1000); });
       layers.push(layer(mood, at));
     },
+    // seconds to the score's next beat, and the beat (the one scene grammar, rec 1: the dialogue camera cuts on it)
+    untilBeat() { if (!on) return null; const L = layers.find((x) => x.alive); if (!L) return null; const a = ctx(), spb = 60 / L.m.bpm / 4, beat = spb * 4, t = L.nextT + ((4 - (L.step % 4)) % 4) * spb; let r = t - a.currentTime; while (r < 0) r += beat; while (r > beat) r -= beat; return [r, beat]; },
     // render ahead (used for offline previews)
     pump(until) { layers.forEach((L) => play(L, until)); },
     rain(v) { rain = !!v; if (lowpass) { const a = ctx(); lowpass.frequency.setTargetAtTime(rain ? 5200 : 9000, a.currentTime, .8); } },

@@ -290,14 +290,14 @@ export function installCallVoice(H) {
   function way(k, c, cid, dflt) {
     const m = intentOf(c), mine = YOU_WAY[k][m] || YOU_WAY[k].none, early = (H.calls ? H.calls() : 99) < 12 && m !== 'none' && Math.random() < .6, out = [['@you', fill(early ? pick('ye_' + k, YOU_EARLY[k]) : pick('yw_' + k + m, mine), c)]];
     if (k === 'talk' && m === 'angry' && cid && Math.random() < .35) { const y = out[0][1], cut = y.search(/[,.] /); if (cut > 8) { out[0][1] = y.slice(0, cut) + '\u2014'; out.push([cid, pick('cutin', CUT_IN)]); } } /* who cuts in characterizes them (Oxenfree); you can let it go */
-    const R = (WAY_REPLY[k] || {})[m]; if (R) { const r = pick('wr_' + k + m, R), T = TYPE_SAY[(c.vc || {}).k], fit = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' }[m] === k; out.push(['narr', r[0]], [cid, T && m !== 'lying' && Math.random() < .75 ? pick('ts_' + c.vc.k + (fit ? 'g' : 'b'), fit ? T.good : T.bad) : r[1]].concat(m === 'lying' && Math.random() < .6 ? [{ gesture: 'away' }] : [])); } /* a liar's eyes slide off you for a beat as they say it (dialogue plan item 38, L.A. Noire's faces): there to catch, not announced */ else if (dflt) out.push(...dflt);
+    const R = (WAY_REPLY[k] || {})[m]; if (R) { const r = pick('wr_' + k + m, R), T = TYPE_SAY[(c.vc || {}).k], fit = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' }[m] === k; out.push(['narr', r[0]], [cid, T && m !== 'lying' && Math.random() < .75 ? pick('ts_' + c.vc.k + (fit ? 'g' : 'b'), fit ? T.good : T.bad) : r[1], m === 'lying' && Math.random() < .6 ? { gesture: 'away', re: 'said:way' } : { re: 'said:way' }]); } /* a liar's eyes slide off you for a beat as they say it (dialogue plan item 38, L.A. Noire's faces): there to catch, not announced */ else if (dflt) out.push(...dflt);
     return out;
   }
   // the mid-call and wrap-up choices: you say it your way, and they answer from a bigger pool than their type alone
-  function dressMid(ch, c, cid) { ch[1].forEach((o) => { const k = o.eff2; if (!YOU_MID[k]) return; o.say = [say('mid', k, c)]; const own = ((c.vc || {})[k] || []).concat(MID_REPLY[k]); o.reply = [[cid, pick('mr_' + k + ((c.vc || {}).k || ''), own)]]; }); return ch; }
+  function dressMid(ch, c, cid) { ch[1].forEach((o) => { const k = o.eff2; if (!YOU_MID[k]) return; o.say = [say('mid', k, c)]; const own = ((c.vc || {})[k] || []).concat(MID_REPLY[k]); o.reply = [[cid, pick('mr_' + k + ((c.vc || {}).k || ''), own), { re: 'said:mid' }]]; }); return ch; }
   const CRIME = /theft|stolen|burglar|break|assault|fight|dispute|disturbance|shout|yell|threat|death|notification|lockout|repossess|warrant|shots|alarm|package|wallet|pawn/i;
   const RES_T = ["Tell them who else can help with this", "Point them to someone who handles this every day", "Give them a number for help after tonight"];
-  function dressWrap(ch, c, cid) { const o1 = ch[1][1]; if (o1 && /victim services/i.test(o1.t) && !CRIME.test(c.title + ' ' + (c.text || ''))) o1.t = pick('rest', RES_T); ['case', 'resources', 'quick'].forEach((k, i) => { const o = ch[1][i]; if (!o) return; o.say = [say('wrap', k, c)]; if (!o.own) o.reply = WRAP_REPLY[k] ? [[cid, pick('wrr_' + k, WRAP_REPLY[k])]] : []; /* a reply written for this kind of caller stays */ /* a quick goodbye: their last word is the reply */ }); return ch; }
+  function dressWrap(ch, c, cid) { const o1 = ch[1][1]; if (o1 && /victim services/i.test(o1.t) && !CRIME.test(c.title + ' ' + (c.text || ''))) o1.t = pick('rest', RES_T); ['case', 'resources', 'quick'].forEach((k, i) => { const o = ch[1][i]; if (!o) return; o.say = [say('wrap', k, c)]; if (!o.own) o.reply = WRAP_REPLY[k] ? [[cid, pick('wrr_' + k, WRAP_REPLY[k]), { re: 'said:wrap' }]] : []; /* a reply written for this kind of caller stays */ /* a quick goodbye: their last word is the reply */ }); return ch; }
   // the button for a way: its name and level, then what it means on this call
   const wayAct = (k) => pick('wa_' + k, WAY_ACT[k]);
   // how the call ended, then the last word from the person you came for
@@ -311,12 +311,12 @@ export function installCallVoice(H) {
     if (E) line = lg ? pick('end_' + c.title, E.slice(0, 2)) : E[2]; else if (K) line = lg ? pick('endk_' + ENDS_KIND.indexOf(K), K[1]) : K[2]; else line = lg ? pick('endg', ENDS_ANY[0]) : pick('endr', ENDS_ANY[1]);
     const read = c.readRight == null ? good : c.readRight && good;
     c.ended = { good, line, read, after: aft }; // the address remembers how it ended (variety.js afterScene)
-    return [['narr', line]];
+    return [['narr', line, { ev: 'ending' }]];
   }
   // after you wrap up: their last word, which depends on whether you read them right
   function lastWord(c, cid) {
     const e = c.ended; if (!e) return []; const m = intentOf(c), lw = LAST_WORD[m] || LAST_WORD.none, who = m === 'none' ? (H.partnerId() || 'castillo') : cid;
-    return who ? [[who, pick('lw_' + m + (e.read ? 'g' : 'r'), e.read ? lw.good : lw.rough)]] : [];
+    return who ? [[who, pick('lw_' + m + (e.read ? 'g' : 'r'), e.read ? lw.good : lw.rough), { re: 'event:ending' }]] : [];
   }
   // the quiz reaction for the person you came for: their own voice, never the same line twice in a row
   function partnerVoice(k) { const R = PARTNER_REACT[k]; if (!R) return null; return { p: [pick('ptp_' + k, R.p)], r: [pick('ptr_' + k, R.r)], a: [pick('pta_' + k, R.a)] }; }
