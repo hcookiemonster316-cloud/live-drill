@@ -431,7 +431,8 @@
    "tdlgend",
    "tptn",
    "treport",
-   "tsweep"
+   "tsweep",
+   "ttrans"
   ],
   "portraitpx.js": [
    "tportrait"
@@ -546,7 +547,8 @@
    "tscenestage",
    "tsidecine",
    "tsilence",
-   "tstory"
+   "tstory",
+   "ttrans"
   ],
   "subjects.js": [
    "t96"
@@ -669,6 +671,7 @@
    "tping",
    "tsys9",
    "ttalk2",
+   "ttrans",
    "tweave",
    "tworld3"
   ],

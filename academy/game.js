@@ -644,7 +644,7 @@ function dispatchCall() {
   if (pur) { const r0 = nearest(Math.floor(call.x), Math.floor(call.y), roadPass); if (r0) { call.x = r0[0] + .5; call.y = r0[1] + .5; } call.pursuit = true; call.where = 'Main and ' + rnd(['Bay', 'Oak', 'Pine', 'Harbor']); }
   const announce = () => announceCall(call);
   // now and then two calls are holding at once and you pick; another unit takes the other one
-  if (!th && !pur && !hotP1 && !opsId && !deId && $('dlg').hidden && !DLG_LIVE && VAR.wantPair()) { /* never while someone is talking to you: the pair's choice took over the dialogue box (a court-steps conversation lost its last choice) */ const ls2 = W.D.lessons.filter((x) => x !== les), les2 = ls2.length ? rnd(ls2) : les, c2 = VAR.pickCall(CALLS[les2] || [c]).slice(); c2.les0 = les2;
+  if (!th && !pur && !hotP1 && !opsId && !deId && !follow && !consC && !repC && $('dlg').hidden && !DLG_LIVE && VAR.wantPair()) { /* a stakeout's follow-up or a call coming back is yours: never handed to another unit in a pair */ /* never while someone is talking to you: the pair's choice took over the dialogue box (a court-steps conversation lost its last choice) */ const ls2 = W.D.lessons.filter((x) => x !== les), les2 = ls2.length ? rnd(ls2) : les, c2 = VAR.pickCall(CALLS[les2] || [c]).slice(); c2.les0 = les2;
     if (c2[0] !== c[0]) { const a = call, b = place(c2); b.les = les2; if (b.where !== a.where) { call = null; nextCall = 999; chirp(); const unit = VAR.offerPair(a, b, (x, y) => { call = x; x.t0 = clock; announce(); VAR.otherOutcome(y, unit, x); }); return; } } }
   announce();
 }
@@ -1561,7 +1561,7 @@ function mapMarks() { const out = [], add = (k, x, y, label, c, heard) => { if (
 let MINI_EL = null, MINI_CSS = 0; const MINIM = installMinimap({}); /* rec 219: the turned map and fog (minimap.js) */
 function drawMini() {
   const m = MINI_EL || (MINI_EL = $('mini')); if (!m) return; const g = m._g || (m._g = m.getContext('2d')), s = 240 / N; /* pass 40: element and context kept */
-  if (!MINI_CSS) MINI_CSS = m.clientWidth || 116; { const B = Math.max(24, Math.round(MINI_CSS * (window.devicePixelRatio || 1))); if (m.width !== B) { m.width = m.height = B; } } const U = m.width / 240; /* device pixels per old minimap unit */
+  if (!MINI_CSS) MINI_CSS = m.clientWidth; /* 0 while the HUD is hidden (a cutscene, the stage): measured again next draw, never cached as a guess */ { const B = Math.max(24, Math.round((MINI_CSS || 116) * (window.devicePixelRatio || 1))); if (m.width !== B) { m.width = m.height = B; } } const U = m.width / 240; /* device pixels per old minimap unit */
   if (!m.base || m.w !== W) { const b = document.createElement('canvas'); b.width = 240; b.height = 240; const bg = b.getContext('2d'); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = W.at(x, y); if (!v) continue; bg.fillStyle = v === T.ROAD ? '#515866' : v === T.BLDG ? '#9aa3b0' : v === T.WATER ? '#2d6c97' : v === T.GRASS ? '#3f6b2f' : v === T.LOT ? '#3a3f47' : '#7a756b'; bg.fillRect(x * s, y * s, s + .5, s + .5); } m.base = b; m.w = W; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, m.width, m.height);
   const Z = inside ? 1 : 2.8, k = U * .72 * Z, ca = k * Math.SQRT1_2, ux = inside ? 120 : P.x * s, uy = inside ? 120 : P.y * s, e = Math.round(m.width / 2 - ca * (ux - uy)), f = Math.round(m.height / 2 - ca * (ux + uy)); /* offset on whole device pixels */
