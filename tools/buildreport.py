@@ -38,9 +38,9 @@ mus = sum(size(os.path.join(root, 'music', f)) for f in os.listdir(os.path.join(
 code = sum(gz(os.path.join(dp, f)) for dp, _, fs in os.walk(root) for f in fs if f.endswith(('.js', '.css', '.html', '.json')))
 per = (code + mus) / 1048576; print('one new player who hears everything: about %.0f MB (code %.1f MB on the wire, Opus music %.0f MB); GitHub Pages\' 100 GB a month covers about %d such players' % (per, code / 1048576, mus / 1048576, 100 * 1024 / per))
 # rec 463: what a returning player downloads after this deploy. The service worker fetches only the code files whose hash
-# in precache.json changed, plus the page and the manifest itself. Compared with the live site's manifest (on GitHub
-# Actions: https://<owner>.github.io/<repo>/academy/precache.json) or with PREV_PRECACHE (a precache.json, a built site
-# folder or a URL), e.g. PREV_PRECACHE=/tmp/last_site tools/buildreport.py _site; locally the last build's manifest is kept
+# in precache.json changed, plus the page and the manifest itself. Compared with PREV_PRECACHE (a precache.json, a built
+# site folder or a URL; the deploy workflow keeps the last deploy's manifest in the Actions cache), else the github.io
+# address on GitHub Actions, e.g. PREV_PRECACHE=/tmp/last_site tools/buildreport.py _site; locally the last build's manifest is kept
 # in $TMPDIR/patrolcity_last_precache.json and used when nothing else is given.
 LAST = os.path.join(os.environ.get('TMPDIR', '/tmp'), 'patrolcity_last_precache.json')
 def prev_manifest():
