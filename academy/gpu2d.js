@@ -118,7 +118,7 @@ export function makeGL2D(gl, view) {
   // stage 5: a gradient fill (the fog's veil, a wash) is painted once into its own picture, kept with that gradient object
   // while the rectangle and transform hold, and laid in as a copy (it was a whole-screen scratch upload every frame)
   const GRC = new WeakMap();
-  const gradRect = (x, y, w, h) => { const m = st.m, key = x + ',' + y + ',' + w + ',' + h + ',' + m.join(','), g = st.fillStyle; let e = GRC.get(g);
+  const gradRect = (x, y, w, h) => { const m = st.m, key = x + ',' + y + ',' + w + ',' + h + ',' + m.join(',') + ',' + view.width + 'x' + view.height, g = st.fillStyle; /* the view's size too: a picture clipped to a smaller view after a resolution step left a hard seam down the screen (owner's phone, 2026-12-20) */ let e = GRC.get(g);
     if (!e || e.key !== key) { let X0 = 1e9, Y0 = 1e9, X1 = -1e9, Y1 = -1e9; for (let i = 0; i < 4; i++) { const px = i & 1 ? x + w : x, py = i & 2 ? y + h : y, X = m[0] * px + m[2] * py + m[4], Y = m[1] * px + m[3] * py + m[5]; X0 = Math.min(X0, X); Y0 = Math.min(Y0, Y); X1 = Math.max(X1, X); Y1 = Math.max(Y1, Y); }
       X0 = Math.max(0, Math.floor(X0)); Y0 = Math.max(0, Math.floor(Y0)); X1 = Math.min(view.width, Math.ceil(X1)); Y1 = Math.min(view.height, Math.ceil(Y1)); if (X1 <= X0 || Y1 <= Y0) return;
       const c = e && e.c ? e.c : document.createElement('canvas'); c.width = X1 - X0; c.height = Y1 - Y0; const cg = c.getContext('2d'); cg.setTransform(m[0], m[1], m[2], m[3], m[4] - X0, m[5] - Y0); cg.fillStyle = g; cg.fillRect(x, y, w, h); e = { key, c, X0, Y0 }; GRC.set(g, e); }
