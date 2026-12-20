@@ -8,7 +8,7 @@ const STATES = [
   ['quickOpen', '#quick:not([hidden])'], ['fmapOn', '.fmap'], ['pauseBgOn', '.fe.pauseBg:not([hidden])'], ['menuBgOn', '.fe.menuBg:not([hidden])'],
   ['modalOpen', '#modal:not([hidden])'], ['callCardOn', '#callCard:not([hidden])'], ['recapOn', '.recap'],
   // the phone notification lane (owner's phone report, 2026-12-20): a banner or trophy up, or a toast in the lane
-  ['laneCard', '#banner:not([hidden]):not(.bow), #trToast.in'], ['laneToast', '#toast:not([hidden]):not(.low)']];
+  ['laneCard', '#banner:not([hidden]):not(.bow), #trToast.in'], ['laneToast', '#toast:not([hidden]):not(.low)'], ['laneTalk', '.ctChip, .carTalk:not([hidden])']];
 export const ST = { batches: 0, syncs: 0 }; // counts for the speed probe
 export function installBodyStates() {
   const b = document.body; let queued = false;
@@ -18,7 +18,7 @@ export function installBodyStates() {
   // only changes that can flip a state wake it (this pass, 2026-12-20): a class or hidden change on one of the watched
   // elements, or a watched element added or removed. It used to check all thirteen selectors after any attribute change
   // or any element added anywhere in the page, and the HUD rewrites its text and chips many times a second.
-  const SEL = '.fe, .tCard, .recap, .fmap, #modal, #dlg, #quick, #callCard, #carHud, #banner, #trToast, #toast';
+  const SEL = '.fe, .tCard, .recap, .fmap, #modal, #dlg, #quick, #callCard, #carHud, #banner, #trToast, #toast, .ctChip, .carTalk';
   const hit = (n) => n.nodeType === 1 && (n.matches(SEL) || (n.firstElementChild && !!n.querySelector(SEL)));
   new MutationObserver((ms) => { ST.batches++; for (const m of ms) { if (m.type === 'attributes' ? m.target !== b && m.target.matches && m.target.matches(SEL) : (m.target.nodeType === 1 && m.target.matches && m.target.matches(SEL))) { kick(); return; } for (const n of m.addedNodes) if (hit(n)) { kick(); return; } for (const n of m.removedNodes) if (hit(n)) { kick(); return; } } })
     .observe(b, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'] });

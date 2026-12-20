@@ -5,10 +5,12 @@
 // - tap the clock for Clean view: only the city, the objective and the action bar
 export function installPhoneHud(H) {
   const $ = (id) => document.getElementById(id), body = document.body;
-  const mq = matchMedia('(max-width:620px) and (orientation:portrait)');
+  // a phone held upright, or a phone turned sideways (short and touch-first): the landscape phone got the desktop HUD,
+  // which collided with itself at 844x390 (mobile recs 6, 154); it shares the phone HUD with a side rail (phLand)
+  const mq = matchMedia('(max-width:620px) and (orientation:portrait), (max-height:500px) and (orientation:landscape) and (pointer:coarse)'), mqL = matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
   let wrap = null;
   const apply = () => {
-    const on = mq.matches; body.classList.toggle('phHud', on);
+    const on = mq.matches; body.classList.toggle('phHud', on); body.classList.toggle('phLand', on && mqL.matches);
     if (on) {
       if (!wrap) { wrap = document.createElement('div'); wrap.id = 'hChips'; wrap.className = 'hChips'; body.appendChild(wrap); }
       ['orders', 'goalHud', 'qTrack', 'hCombo'].forEach((id) => { const e = $(id); if (e && e.parentNode !== wrap) { e.style.top = ''; wrap.appendChild(e); } });
@@ -24,7 +26,7 @@ export function installPhoneHud(H) {
     r.addEventListener('click', () => { if (body.classList.contains('phHud')) { const b = $('bRadio'); if (b) b.click(); } });
   }
   // the radio and ability buttons ride above the call card, however tall it is (ResizeObserver: no forced layout)
-  const cc = $('callCard'); if (cc && typeof ResizeObserver !== 'undefined') new ResizeObserver((es) => { const bb = es[0].borderBoxSize, h = bb && bb[0] ? bb[0].blockSize : es[0].target.getBoundingClientRect().height; /* the card's whole box: the content box left its padding and border under the radio button */ if (h) body.style.setProperty('--ccH', Math.round(h + 12) + 'px'); }).observe(cc);
+  const cc = $('callCard'); if (cc && typeof ResizeObserver !== 'undefined') new ResizeObserver((es) => { const bb = es[0].borderBoxSize, h = bb && bb[0] ? bb[0].blockSize : es[0].target.getBoundingClientRect().height; /* the card's whole box: the content box left its padding and border under the radio button */ if (h) body.style.setProperty('--ccH', Math.round(h + 12) + 'px'); measure(); }).observe(cc);
   // Clean view
   const sh = document.querySelector('.hShift');
   if (sh) sh.addEventListener('click', () => {
@@ -39,7 +41,7 @@ export function installPhoneHud(H) {
   const top = document.querySelector('.hTop'), sv = $('saving'), me = document.querySelector('.hMe');
   let topB = -1, stH = -1, objH = -1; const measure = () => { if (!body.classList.contains('phHud') || document.hidden) return;
     if (top) { let b = 0; for (const c of top.children) { const r = c.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); } b = Math.round(b); if (b && b !== topB) { topB = b; body.style.setProperty('--hTopB', b + 'px'); } }
-    { const ob = $('objBar'), hb = document.querySelector('.hBot'); let y = innerHeight - 70; if (ob && !ob.hidden && ob.getClientRects().length && getComputedStyle(ob).visibility !== 'hidden') y = ob.getBoundingClientRect().top; else if (hb && hb.getClientRects().length) y = hb.getBoundingClientRect().top; const oh = Math.round(innerHeight - y); if (oh > 0 && oh !== objH) { objH = oh; body.style.setProperty('--objH', oh + 'px'); } } /* the bottom-left stack stands on the objective bar, however many lines it has */
+    { const ob = $('objBar'), hb = document.querySelector('.hBot'); let y = innerHeight - 70; if (ob && !ob.hidden && ob.getClientRects().length && getComputedStyle(ob).visibility !== 'hidden') y = ob.getBoundingClientRect().top; else if (body.classList.contains('phLand')) y = innerHeight - 6; else if (hb && hb.getClientRects().length) y = hb.getBoundingClientRect().top; /* sideways, the bar is a rail at the side: nothing stands under the stack */ const oh = Math.round(innerHeight - y); if (oh > 0 && oh !== objH) { objH = oh; body.style.setProperty('--objH', oh + 'px'); } } /* the bottom-left stack stands on the objective bar, however many lines it has */
     let t = innerHeight; for (const id of ['objBar', 'offHud', 'carHud', 'ptt', 'abil']) { const e = $(id); if (!e || e.hidden || !e.getClientRects().length) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; const r = e.getBoundingClientRect(); if (r.height > 0 && r.top > innerHeight * .4) t = Math.min(t, r.top); }
     const h = Math.round(innerHeight - t); if (h !== stH) { stH = h; body.style.setProperty('--stackH', h + 'px'); } };
   if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => measure()); [top, $('objBar'), $('offHud'), $('carHud')].forEach((e) => e && ro.observe(e)); }
@@ -47,5 +49,17 @@ export function installPhoneHud(H) {
   // the "Saving" mark is a small dot on the call-sign ring on a phone, not a word over the shift card (mobile recs 20, 42)
   const placeSaving = () => { if (!sv || !me) return; if (body.classList.contains('phHud')) { if (sv.parentNode !== me) me.appendChild(sv); } else if (sv.parentNode === me) body.appendChild(sv); };
   placeSaving(); mq.addEventListener ? mq.addEventListener('change', placeSaving) : mq.addListener(placeSaving);
+  // sideways, there is no room for the open cases list beside the stacks on the left: the Cases chip opens the case
+  // files instead of unfolding (mobile rec 6)
+  document.addEventListener('click', (e) => { if (!body.classList.contains('phLand') || !H.cases) return; const t = e.target.closest && e.target.closest('#qtTog'); if (!t) return; e.stopPropagation(); e.preventDefault(); H.cases(); }, true);
+  // after a one-finger pan the camera stays where you left it; on a phone there was no way back to your officer but
+  // tapping somewhere, which also walks. A recentre button shows while the camera is free (mobile rec 48)
+  const rc = document.createElement('button'); rc.type = 'button'; rc.className = 'phRecenter'; rc.hidden = true; rc.setAttribute('aria-label', 'Back to your officer'); rc.textContent = '◎'; body.appendChild(rc);
+  rc.addEventListener('click', (e) => { e.stopPropagation(); const c = H.cam && H.cam(); if (c) c.free = false; rc.hidden = true; });
+  setInterval(() => { const c = H.cam && H.cam(), want = !!(c && c.free && body.classList.contains('phHud') && !document.hidden); if (rc.hidden === want) rc.hidden = !want; }, 300);
+  // a tap on the street answers where the finger was, within a frame, before the walk line appears (mobile rec 53)
+  const view = document.getElementById('view'); let dn = null;
+  if (view) { view.addEventListener('pointerdown', (e) => { dn = e.pointerType === 'touch' ? [e.clientX, e.clientY, performance.now()] : null; }, { passive: true });
+    view.addEventListener('pointerup', (e) => { if (!dn || e.pointerType !== 'touch') return; const d = dn; dn = null; if (performance.now() - d[2] > 600 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10) return; const r = document.createElement('i'); r.className = 'tapRing'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; body.appendChild(r); setTimeout(() => r.remove(), 420); }, { passive: true }); }
   return { on: () => body.classList.contains('phHud'), measure };
 }

@@ -1761,6 +1761,99 @@ body.phHud .ordHead::after,body.phHud .qtHead::after{content:'';position:absolut
 .lmk::after{content:'';position:absolute;inset:-4px -11px}
 .bootSkip{min-height:44px;min-width:88px}
 .bfSkip{min-height:44px;padding:10px 16px}
+/* a phone turned sideways (mobile recs 6, 154, 156): the phone HUD with a rail. The minimap and the action bar stand
+   in a column at the right edge inside the safe inset (thumb reach for a right hand, nothing under the home bar), the
+   strip runs along the top left of it, the objective sits at the bottom left, and the street keeps the middle */
+body.phLand{--rail:calc(70px + var(--safe-r,env(safe-area-inset-right,0px)))}
+body.phLand .hTop{right:var(--rail);left:calc(6px + var(--safe-l,env(safe-area-inset-left,0px)))}
+body.phLand #hRank{max-width:240px}
+body.phLand .mini{top:calc(6px + var(--safe-t));right:calc(6px + var(--safe-r,env(safe-area-inset-right,0px)));width:60px;height:60px}
+body.phLand .hBot{position:fixed;left:auto!important;right:calc(6px + var(--safe-r,env(safe-area-inset-right,0px)))!important;top:calc(72px + var(--safe-t));bottom:calc(6px + var(--safe-b))!important;transform:none!important;width:60px!important;max-width:none;margin:0;padding:4px;flex-direction:column;justify-content:space-between;gap:4px!important}
+body.phLand .hBot button{width:auto!important;height:auto!important;min-height:0!important;flex:1 1 0;padding:2px!important;font-size:.5rem!important;letter-spacing:.04em}
+body.phLand .hBot button i{font-size:1.05rem}
+body.phLand .hBot button.bX{flex:1.2 1 0}
+body.phLand .objBar{left:calc(6px + var(--safe-l,env(safe-area-inset-left,0px)));right:auto;width:min(460px,calc(100% - var(--rail) - 70px));bottom:calc(6px + var(--safe-b))}
+body.phLand #radio{max-width:min(420px,calc(100% - var(--rail) - 12px))}
+body.phLand .hChips{right:var(--rail)}
+body.phLand .ptt,body.phLand .abil{right:calc(var(--rail) + 4px)!important;bottom:calc(6px + var(--safe-b))!important}
+body.phLand.callCardOn .ptt,body.phLand.callCardOn .abil{bottom:calc(6px + var(--safe-b))!important;right:calc(var(--rail) + min(380px,100% - var(--rail) - 12px) + 8px)!important} /* beside the call card: the stacks it covers step aside while it's up */
+body.phLand .pttW,body.phLand .sqChip,body.phLand .stopBtn{left:auto!important;right:calc(var(--rail) + 4px)!important;bottom:calc(62px + var(--safe-b))!important;justify-items:end!important}
+body.phLand #callCard{left:auto;right:var(--rail);bottom:calc(6px + var(--safe-b));width:min(380px,calc(100% - var(--rail) - 12px));max-width:none;transform:none}
+body.phLand .carHud{transform:scale(.86);transform-origin:left bottom}
+body.phLand .banner,body.phLand .trToast,body.phLand #toast:not(.low){max-width:min(420px,calc(100% - var(--rail) - 260px))!important}
+body.phLand #toast.low{top:calc(var(--hTopB,48px) + 6px)!important;bottom:auto!important;left:6px;right:auto;max-width:min(420px,calc(100% - var(--rail) - 260px))}
+body.phLand #callCard{max-height:calc(100dvh - var(--hTopB,48px) - 84px);overflow-y:auto}
+body.phLand.callCardOn .banner,body.phLand.callCardOn .trToast,body.phLand.callCardOn #toast{max-width:calc(100% - var(--rail) - min(380px,100% - var(--rail) - 12px) - 30px)!important}
+body.phLand .carTalk,body.phLand .ctChip{top:calc(var(--hTopB,48px) + 6px);bottom:auto;left:calc(6px + var(--safe-l,0px));transform:none;max-width:min(460px,calc(100% - var(--rail) - 90px))}
+body.phLand .ctChip.in{transform:none}
+body.phLand.laneTalk #radio,body.phLand.laneTalk #hChips{opacity:0!important;pointer-events:none!important;transition:none}
+body.phLand.laneTalk #toast:not(.low),body.phLand.laneTalk #toast.low{top:calc(var(--hTopB,48px) + 66px)!important}
+body.phLand.laneTalk.laneToast .offHud,body.phLand.laneTalk.laneToast .carHud{opacity:0!important;pointer-events:none!important}
+body.phLand .hChips .qTrack>:not(.qtHead){display:none}
+body.phLand .hChips .qTrack{width:auto!important}
+body.phLand .qtHead i{display:none}
+body.phLand .ptt,body.phLand .abil{left:auto!important}
+/* a conversation on a sideways phone (mobile recs 7, 160): two columns, the speaker and the controls on the left, the
+   line and every choice on the right in one scroll, thin letterbox bars; the street shows above and below */
+body.phLand .dlg.on .dlgBar.top{height:calc(3vh + var(--safe-t,0px))}
+body.phLand .dlg.on .dlgBar.bot{height:2vh}
+body.phLand #dlg .dlgPanel{grid-template-columns:minmax(150px,30%) minmax(0,1fr)!important;grid-template-rows:auto 1fr;grid-template-areas:"port body" "plate body"!important;row-gap:6px!important;max-height:calc(100dvh - 8vh - 12px - var(--safe-b,0px));width:calc(100% - var(--safe-l,0px) - var(--safe-r,0px) - 16px);column-gap:14px;align-items:start}
+body.phLand #dlg .dlgBody{max-height:calc(100dvh - 5vh - 40px - var(--safe-b,0px));overflow-y:auto;overscroll-behavior:contain}
+body.phLand #dlg .dlgPlate{align-self:start}
+body.phLand #dlg .dlgCtl{top:auto!important;bottom:10px;left:12px;right:auto!important;max-width:calc(30% - 4px);flex-wrap:wrap}
+body.phLand #dlg .dlgOpts [data-k]{min-height:42px;padding-top:6px;padding-bottom:6px;font-size:.9rem}
+body.phLand #dlg .dlgBody .dlgTxt p{min-height:0}
+body.phLand #dlg .dlgBoard{max-height:20vh;margin:4px 0}
+body.phLand #dlg .dlgOpts{gap:6px}
+/* PMPD Connect on a sideways phone (mobile recs 44, 32): the header is one 44 px line (no search row, no subtitle), the
+   footer one line, the title smaller, so the menu shows rows of tiles instead of one */
+@media (orientation:landscape) and (max-height:500px){.ix .ixTop{display:flex!important;align-items:center;padding:4px calc(12px + var(--safe-r,0px)) 4px calc(12px + var(--safe-l,0px));min-height:44px;gap:12px}
+.ix .ixCrumb{margin-left:auto}
+.ix .ixSearch,.ix .ixBrand small,.ix .ixUser small,.ix .ixDot{display:none}
+.ix .ixCrumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ix .ixFoot{padding:3px 12px calc(3px + var(--safe-b,0px));flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.ix .ixFoot>*:not(:first-child){display:none}
+.ixPanel .ixBody{padding:8px calc(12px + var(--safe-r,0px)) 12px calc(12px + var(--safe-l,0px))}
+.pmHead h2{font-size:1.5rem}
+.pmHead p{display:none}
+.pmTop{margin-bottom:4px}
+.pmBox .pmSecs{max-height:none;overflow:visible;gap:8px 12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));align-items:start}
+.pmSecs .pmSec:has(.pmGrid>:nth-child(2)){grid-column:1/-1}
+.pmGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pmT{min-height:44px}}
+/* a talk-down on a sideways phone (mobile recs 7, 217): their words on the left, every choice, your voice and the way
+   out on the right, nothing to scroll for */
+@media (orientation:landscape) and (max-height:500px){.deLive{max-height:calc(100dvh - 16px - var(--safe-b,0px))!important;width:calc(100% - 16px - var(--safe-l,0px) - var(--safe-r,0px));bottom:calc(6px + var(--safe-b,0px))}
+.deLive .deBox{display:grid!important;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-auto-flow:row dense;column-gap:14px;align-items:start}
+.deLive .deBox>*{grid-column:1}
+.deLive .deBox>.deOpts,.deLive .deBox>.deVoice,.deLive .deBox>.deAlt{grid-column:2}
+.deLive .deBox>.deOpts{grid-row:1/span 4}
+.deLive .deBox>.deVoice{grid-row:5}
+.deLive .deBox>.deAlt{grid-row:6/span 3}
+.deLive .deBox>.deMeter{grid-column:1/-1}
+.deLive .deOpts button{min-height:40px;font-size:.86rem}
+.deLive .deAlt button{min-height:40px;font-size:.74rem}
+.deLive .deVoice button{min-height:36px}}
+/* a question on a short phone held upright (mobile recs 4, 176, 178): the four answers fit without scrolling. The
+   speaker's plate shrinks, the scene diagram takes at most 15% of the height, the answers tighten (still 44 px or more) */
+@media (orientation:portrait) and (max-height:800px){.dlgPanel.dlgChoice{max-height:calc(100dvh - 8vh - 8px - var(--safe-b,0px) - var(--safe-t,0px))}
+.dlgChoice .dlgBody{max-height:calc(100dvh - 8vh - 8px - 142px - var(--safe-b,0px) - var(--safe-t,0px))}
+.dlgChoice .dlgPort,.dlgChoice .dlgCv{width:48px!important;height:48px!important}
+.dlgChoice{grid-template-columns:48px minmax(0,1fr)!important}
+.dlgChoice .dlgPlate b{font-size:1rem}
+.dlgChoice .dlgBoard{max-height:13vh;margin:4px auto 0}
+.dlgChoice .dlgOpts.q button{padding:7px 11px;font-size:.88rem;line-height:1.28;min-height:44px}
+.dlgChoice .dlgOpts.q{gap:6px}
+.dlgChoice .dlgBody .dlgTxt p{min-height:0;font-size:.98rem;line-height:1.4}}
+/* the recentre button and the tap ring (mobile recs 48, 53) */
+.phRecenter{position:fixed;right:calc(8px + var(--safe-r,0px));bottom:calc(var(--objH,118px) + 62px);z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(13,15,19,.88);color:var(--ink);font:800 1.2rem/1 'Meridian',system-ui;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:phLane .25s ease-out}
+.phRecenter[hidden]{display:none}
+.phRecenter:active{transform:scale(.92)}
+body.phLand .phRecenter{right:calc(var(--rail) + 4px);bottom:calc(62px + var(--safe-b))}
+body.cine .phRecenter,body.dlgOpen .phRecenter,body.modalOpen .phRecenter{display:none}
+.tapRing{position:fixed;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(253,230,138,.9);pointer-events:none;animation:tapRing .4s ease-out forwards}
+@keyframes tapRing{from{transform:scale(.4);opacity:1}to{transform:scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tapRing{animation-duration:.2s}}
 /* the car panel says what it is */
 .carHud .chT{font:800 .56rem 'Meridian',system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
 .carHud span em{font-style:normal;font-size:.62rem;font-weight:700;color:#cbd5e1;letter-spacing:.04em}

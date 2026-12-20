@@ -5,7 +5,7 @@
 // once and its last row clears the footer. Screenshots of each go to tests/out.
 const { chromium } = require('playwright');
 const OUT = process.argv[2] || 'tests/out';
-const SIZES = (process.env.SIZES || '412x743,390x844,320x568').split(',').map((s) => s.split('x').map(Number));
+const SIZES = (process.env.SIZES || '412x743,390x844,320x568,844x390,750x342').split(',').map((s) => s.split('x').map(Number));
 const W = ['.hTop > *', '.hBot > *', '#hTop > *', '#hBot > *', '#radio', '#orders', '#objBar', '#qTrack', '#carHud', '#offHud', '#hCombo', '#abil', '#dlg .dlgBox, #dlg > *', '#mini', '#hExp', '#banner', '#callCard', '#bkCard', '#ring', '#purHud', '#zIn', '#zOut', '#quick', '#stopBtn', '#invCard', '#sqChip', '#toast', '#trToast', '.objBar', '.ntCard'];
 (async () => { const b = await chromium.launch(); const errs = [];
   for (const [w, h] of SIZES) { const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const a = await cx.newPage(); a.on('pageerror', (e) => errs.push(w + 'x' + h + ' ' + e.message));
