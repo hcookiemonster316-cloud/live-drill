@@ -1,3 +1,4 @@
+import { chapterOn } from './seasons.js';
 let FOGG = null; // the fog's gradient, kept while the fog level and screen height hold
 // pass 44 (2026-12-02): a census pigeon is one stamp per color and zoom, laid down on whole pixels (two paths each before)
 const PIGS = new Map(); function pigeon(ctx, x, y, col) { const m = ctx.getTransform(), z = m.a, key = col + z; let c = PIGS.get(key); if (!c) { if (PIGS.size > 40) PIGS.clear(); const n = Math.ceil(10 * z) + 2; c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.setTransform(z, 0, 0, z, n / 2, n / 2); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 3.2, 2.2, 0, 0, 7); g.fill(); g.fillStyle = '#4b5563'; g.beginPath(); g.arc(2.6, -1.6, 1.3, 0, 7); g.fill(); PIGS.set(key, c); }
@@ -8,13 +9,13 @@ const weekKey = () => { const d = new Date(), j = new Date(Date.UTC(d.getUTCFull
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const mul = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-export function season(d) {
-  d = d || new Date(); const m = d.getMonth() + 1, day = d.getDate();
-  if (m >= 6 && m <= 11) return { id: 'hurricane', name: 'Hurricane season', icon: '🌀' };
-  if (m === 12 || m <= 2) return { id: 'cold', name: 'Cold-snap season', icon: '🧥' };
-  if (m >= 3 && m <= 5) return { id: 'spring', name: 'Spring', icon: '🌼' };
-  return { id: 'summer', name: 'Summer', icon: '☀️' };
-}
+// one calendar (alive #184): the story chapter of the year (seasons.js) decides the weather season and the city's look,
+// so December is Holiday Rush, cold-snap weather and holiday dress all at once, everywhere
+const CH_WX = { fog: 'cold', spring: 'spring', grad: 'spring', fourth: 'hurricane', school: 'hurricane', storm: 'hurricane', holiday: 'cold' };
+const CH_LOOK = { fog: 'winter', spring: 'school', grad: 'school', fourth: 'summer', school: 'summer', storm: 'school', holiday: 'holiday' };
+const WXS = { hurricane: { id: 'hurricane', name: 'Hurricane season', icon: '🌀' }, cold: { id: 'cold', name: 'Cold-snap season', icon: '🧥' }, spring: { id: 'spring', name: 'Spring', icon: '🌼' }, summer: { id: 'summer', name: 'Summer', icon: '☀️' } };
+export function season(d) { const c = chapterOn(d || new Date()); return WXS[CH_WX[c.id]] || WXS.summer; }
+export function lookSeason(d) { d = d || new Date(); const md = (d.getMonth() + 1) * 100 + d.getDate(); if (md <= 102) return 'holiday'; /* New Year on the Bayfront keeps the lights up */ return CH_LOOK[chapterOn(d).id] || 'school'; }
 // one event a week, picked from the date; some only happen in their season
 const EVENTS = [
   { id: 'parade', d: 0, name: 'Founders Day Parade', icon: '🎺', at: 'Founders Plaza', blurb: 'Marching bands down Main Street, floats around the plaza. Crowds, lost kids and road closures.' },
@@ -99,15 +100,40 @@ export function installEvents(H) {
   const S = H.S; S.patches = S.patches || {}; S.pigeons = S.pigeons || {}; S.album = S.album || {}; S.evMine = S.evMine || {};
   let tasks = [], patches = [], flocks = [], ev = eventOfWeek(), evSum = 0, evStop = null, WX = { label: '' };
   const GOAL = 150;
-  // ---------- weather for this shift ----------
+  // ---------- one sky over the whole city (alive #181) ----------
+  // The weather is rolled once per academy day and shift for the whole city, from the day itself (the same day always
+  // has the same sky), and each district adds its own small twist: fog sits thickest on the river and the causeway, the
+  // wind is strongest out on the rail yards. A rain front crosses the city west to east on one timeline, so it reaches
+  // Riverside first and Industrial Park last, and a transfer keeps you under the same sky. Reads the calendar day (one
+  // calendar: termtime/calendar), the shift and the season; feeds the street (FX), the radio, roll call's forecast,
+  // the clock chip and the Gazette's masthead. Cheap: one seeded roll per day, kept in the save.
+  const DAYKEY = () => (S.cs || 'cadet') + '|' + ((S.cal && S.cal.day) || 1) + '|' + (S.shift || 'day') + '|' + season().id;
+  const FRONT_AT = [8, 18, 0, 24, 12]; // minutes after the front reaches Riverside: Central, Eastside, Riverside, Industrial Park, Justice Row
+  function sky() {
+    const k = DAYKEY(); if (S.sky && S.sky.k === k && S.sky.w) return S.sky.w;
+    const s = season(), R = mul(hash('sky' + k)), r = R(); const w = { rain: r < .25, storm: false, fog: 0, wind: .1, cold: false };
+    if (s.id === 'hurricane') { w.rain = r < .4; w.storm = r < .12 || ev.id === 'hurricane' && r < .3; if (w.storm) { w.rain = true; w.wind = .9; } }
+    if (s.id === 'cold') { w.cold = R() < .6; w.fog = R() < .35 ? .5 + R() * .4 : 0; w.rain = r < .15; }
+    if (s.id === 'spring') { w.fog = R() < .2 ? .4 : 0; }
+    // the front: when the rain reaches the bay side and how long it stays (shift minutes)
+    w.front = w.rain && !w.storm ? { on: 15 + Math.round(R() * 50), len: 60 + Math.round(R() * 80) } : null;
+    const T0 = s.id === 'cold' ? 52 + R() * 12 : s.id === 'spring' ? 72 + R() * 9 : 85 + R() * 8; w.temp = Math.round(T0 - (w.rain ? 4 : 0) - (S.shift === 'night' ? 7 : 0));
+    S.sky = { k, w }; return w;
+  }
   function weather() {
-    const s = season(), r = Math.random(); let wx = { rain: r < .25, storm: false, fog: 0, wind: .1, cold: false };
-    if (s.id === 'hurricane') { wx.rain = r < .4; wx.storm = r < .12 || ev.id === 'hurricane' && r < .3; if (wx.storm) { wx.rain = true; wx.wind = .9; } }
-    if (s.id === 'cold') { wx.cold = Math.random() < .6; wx.fog = Math.random() < .35 ? .5 + Math.random() * .4 : 0; wx.rain = r < .15; }
-    if (s.id === 'spring') { wx.fog = Math.random() < .2 ? .4 : 0; }
+    const base = sky(), did = H.W ? H.W.did : 0, s = season(), wx = Object.assign({}, base);
+    if (wx.fog) wx.fog = Math.min(.95, wx.fog * (did === 2 ? 1.2 : did === 3 ? 1.05 : did === 1 ? .8 : .9)); // the river holds the fog; Eastside's groves burn it off first
+    if (did === 3) wx.wind = Math.min(1, wx.wind + .1); // the rail yards catch the wind
+    if (wx.front) { const at = wx.front.on + (FRONT_AT[did] || 0); wx.front = { on: at, off: at + wx.front.len }; }
     wx.label = wx.storm ? '🌀 Tropical storm' : wx.fog ? '🌫️ Fog' : wx.rain ? '🌧️ Rain' : wx.cold ? '🧥 Cold snap' : s.id === 'hurricane' || s.id === 'summer' ? '☀️ Hot' : '🌤️ Fair';
+    S.wxLast = (wx.storm ? 'Tropical storm' : wx.fog ? 'Morning fog' : wx.rain ? 'Rain moving through' : wx.cold ? 'Cold snap' : s.id === 'hurricane' || s.id === 'summer' ? 'Hot and humid' : 'Fair') + ', ' + wx.temp + '°'; // the Gazette's masthead reads the same sky
     WX = wx; return wx;
   }
+  // the front for this district, worked out from the shift clock: null when it has already passed (or never comes)
+  function front(clock) { const f = WX && WX.front; if (!f || clock > f.off) return null; return { on: Math.max(clock + 2, f.on), off: f.off, st: 0 }; }
+  // roll call's forecast, in plain words (alive #182)
+  function forecast(clock) { const w = WX || {}, f = w.front, hh = (m) => { const t = ((H.shiftStart ? H.shiftStart() : 7) * 60 + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + '00'; };
+    if (w.storm) return 'Tropical storm conditions all shift.'; if (f && clock < f.off) return 'Rain after ' + hh(f.on) + ', clearing by ' + hh(f.off) + '.'; if (w.fog) return 'Fog early, thickest by the water.'; if (w.cold) return 'Cold tonight. Low around ' + (w.temp - 8) + '.'; return 'Dry all shift, high around ' + w.temp + '.'; }
   const STORM_CALLS = [['Tree down blocking the road', 2, 'any', 'Large oak across both lanes. Public works is en route.'], ['Flooded intersection, car stalled', 2, 'any', 'Driver is stuck in rising water.'], ['Traffic lights out at a major intersection', 2, 'any', 'Power is out. Cars are not taking turns.'], ['Downed power line, sparking', 1, 'any', 'Line is down across a sidewalk. Keep people back.'], ['Older resident without power, needs oxygen', 1, 'any', 'Caller says her oxygen machine is off.']];
 
   // ---------- this week's event ----------
@@ -177,7 +203,7 @@ export function installEvents(H) {
   const gearLook = () => (S.evWear && EV_GEAR[S.evWear] && (S.evGear || {})[S.evWear] ? EV_GEAR[S.evWear].look : null);
   const flap = (now, i) => Math.sin(now / 160 + i * 1.7);
   return {
-    weather, setup, watch, eventCard, collections, photo, daily, dailyTick, dailyText, dailyCard, gearLook, get ev() { return ev; }, get WX() { return WX; }, weekKey: () => weekKey(),
+    weather, front, forecast, sky, setup, watch, eventCard, collections, photo, daily, dailyTick, dailyText, dailyCard, gearLook, get ev() { return ev; }, get WX() { return WX; }, weekKey: () => weekKey(),
     stormCall: () => (WX.storm && Math.random() < .55 ? STORM_CALLS[Math.floor(Math.random() * STORM_CALLS.length)] : null),
     tap(near, reach) {
       for (const t of tasks) if (near(t.x, t.y, 30)) { reach(t.x, t.y, () => runTask(t)); return true; }

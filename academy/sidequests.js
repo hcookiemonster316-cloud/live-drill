@@ -446,7 +446,7 @@ export const SIDE2 = [
     ], reward: { rp: 140, loot: 'r' } }
 ];
 export const LORE2 = [
-  { id: 'l_transit', title: 'The Depot Clock', when: 'visit:Downtown Transit Center', text: 'In 1951 a city electrician set the depot clock five minutes slow so the last train of the night would never leave without the late shift. The trains are gone. Nobody has ever fixed the clock, and nobody will.' },
+  { id: 'l_transit', title: 'The Depot Clock', when: 'visit:Downtown Transit Center', text: 'The depot clock\'s winding key went missing in 1932. When the city wired the clock in 1951, the electrician set it five minutes slow so the last train of the night would never leave without the late shift. The trains are gone. Nobody has ever fixed the clock.' },
   { id: 'l_library', title: 'The Reading Room Mural', when: 'visit:Central Library', text: 'The mural over the library reading room shows the 1911 department: one marshal, two deputies and Judge the horse, painted by a local schoolteacher in 1938. The horse is noticeably better drawn than the deputies.' },
   { id: 'l_diner', title: 'Stool Six', when: 'visit:Night Owl Diner', text: 'The Night Owl has never closed, not even during the 2004 hurricane, when Dot kept the coffee going on a camp stove for the night shift. There is a brass plate on the counter that reads "Reserved for whoever needs it."' },
   { id: 'l_radio', title: 'The Old Repeater', when: 'visit:Radio Tower', text: 'The radio tower was built in 1966 and was, for one year, the tallest thing in the county. Pigeons have nested on its third platform for as long as anyone can remember. Sgt. Pruitt claims to know every one of them by name.' },

@@ -869,7 +869,7 @@ export const HEARD = {
   cold: { w: ['Are you keeping warm enough?', 'Do you have heat in there?', 'Bundle up tonight, okay?', 'Hope you\'ve got a good blanket.', 'Don\'t sit out here too long in this.'],
     f: ['Cold? This is a heat wave somewhere.', 'My hands stopped working an hour ago.', 'I\'m wearing everything I own.', 'Coffee might save me.', 'I can\'t feel my nose. Is it still there?'],
     s: ['We\'re checking on people sleeping outside tonight.', 'Cold nights get busy.', 'If you see anybody out in this, call us.', 'Space heaters cause fires on nights like this. Be careful.', 'It\'s supposed to get colder.'],
-    re: { w: ['I\'m fine. Two sweaters. Don\'t worry about me.', 'The heat works when you hit it. I hit it.', 'I will. You too.', 'Three blankets and a cat. I\'m fine.', 'Just a minute more. Then inside.'],
+    re: { w: ['I\'m fine. Two sweaters. Don\'t worry about me.', 'The heat works when you hit it. I hit it.', 'I will. You too.', 'Three blankets and a hot water bottle. I\'m fine.', 'Just a minute more. Then inside.'],
       f: ['Still there. Red, but there.', 'Ha. Your nose is fine. Your jacket is the problem.', 'Florida cold. Nobody owns a coat.', 'Then go get the coffee.', 'Everything you own? I see one jacket.'],
       s: ['That\'s good of you. Some won\'t come in on their own.', 'I believe it. Go, then.', 'I will. There\'s a man who sleeps by the bus shelter. Check there.', 'I unplug mine at night. My daughter made me promise.', 'Then I\'m staying in.'] } },
   hour: { w: ['Somebody\'s got to be. Glad it\'s us.', 'Good to see a friendly face out here.', 'You too. Long day for both of us.', 'Better with somebody else awake.', 'I don\'t mind it. It\'s quiet.'],

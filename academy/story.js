@@ -14,7 +14,7 @@ export const WORLD = {
 
 // lore entries unlock as you play (discover places, finish chapters, find secrets)
 export const LORE = [
-  { id: 'founding', title: 'The Founding of Port Meridian', when: 'start', text: 'Founded in 1887 at the bend of the Meridian River, the town shipped oranges by riverboat until the railroad arrived in 1902. The old train depot still stands; it is the Downtown Transit Center now, and the clock over the door has been five minutes slow since 1951.' },
+  { id: 'founding', title: 'The Founding of Port Meridian', when: 'start', text: 'Founded in 1887 at the bend of the Meridian River, the town shipped oranges by riverboat until the railroad arrived in 1902. The old train depot still stands; it is the Downtown Transit Center now, and the clock over the door has been five minutes slow since 1951, when a city electrician set it that way on purpose.' },
   { id: 'pmpd', title: 'The Port Meridian Police Department', when: 'start', text: 'The department began in 1911 with one marshal, two deputies and a horse named Judge. Today it runs five districts out of Patrol HQ and four substations. Judge still appears on the department patch, if you look closely.' },
   { id: 'patrolcity', title: 'Why Patrol City Exists', when: 'start', text: 'After a hurricane closed the old academy in 2019, the training staff built Patrol City as a replica of the real streets. Every scenario is a sim round, written from real calls. The rule on the wall at HQ: "Train like it matters. Because it will."' },
   { id: 'central', title: 'Central District', when: 'd0', text: 'Downtown grew around the old depot and Founders Plaza. Mr. Delgado has run the hot dog cart by the fountain for twenty-two years; officers joke that he has worked more downtown shifts than anyone on the force.' },
@@ -147,7 +147,7 @@ export const SIDE = [
         ['kevin', 'That night at Eastside Plaza? I saw a guy in sunglasses walking around the lot. At night. I remember thinking, who wears sunglasses at night?']] }
     ], reward: { rp: 120, loot: 'u' } },
   { id: 'clock', d: 0, title: 'Five Minutes Slow', giver: 'okafor', req: [0, 3], blurb: 'Ms. Okafor wants to find the lost winding key of the depot clock.',
-    offer: [['okafor', 'Cadet, the depot clock has run five minutes slow since 1932. The original winding key went missing that same year.'], ['okafor', 'I found a note in the archive that says, "The key rests where Judge rested." Judge was the department\'s first horse.'], ['okafor', 'Would you help an old librarian with a really old mystery?']],
+    offer: [['okafor', 'Cadet, the depot clock has run five minutes slow since 1951. The electrician who wired it did that on purpose. But it was built to be wound by hand, and the winding key went missing in 1932.'], ['okafor', 'I found a note in the archive that says, "The key rests where Judge rested." Judge was the department\'s first horse.'], ['okafor', 'Would you help an old librarian with a really old mystery?']],
     steps: [
       { at: 'Founders Park', npc: 'pruitt', who: 'pruitt', goal: 'Ask Sgt. Pruitt (Ret.) where Judge was stabled', say: [['pruitt', 'Judge\'s stable? My grandfather used to shovel it out.'], ['pruitt', 'It was right where the Transit Center is now. The pigeons still remember. Look at them. They know.'],
         ['choice', [
@@ -261,7 +261,7 @@ export const SIDE = [
   const at = (d, step) => CHAPTERS[d].steps[step];
   const fin = at(4, CHAPTERS[4].steps.length - 1).say;
   fin.push(
-    ['okafor', '(on your work cell) The depot clock is on time today for the first time since 1932. Look up when you walk across the stage.', { if: 'clockFixed' }],
+    ['okafor', '(on your work cell) The depot clock is on time today for the first time since 1951. Look up when you walk across the stage.', { if: 'clockFixed' }],
     ['okafor', '(on your work cell) The depot clock\'s still five minutes slow. Five extra minutes to be proud, just like the tradition says.', { if: 'clockSlow' }],
     ['rusty', '(on your work cell) Listen for the whistle, cadets! That\'s the 1924 Meridian Line whistle, all fixed up and playing for your graduation!', { if: 'whistleMuseum' }],
     ['ruth', '(on your work cell) This is the Maple Court Neighborhood Watch checking in! Thirty-one members and a tray of lemon bars. Congratulations, dear.', { if: 'ruthWatch' }],

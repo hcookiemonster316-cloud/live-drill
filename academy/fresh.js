@@ -25,15 +25,16 @@ export function freshLines(c) {
   if (c.tone === 'funny') add('tone-funny', 'There\'s the comedian. Everybody on the block knows your jokes now.', true);
   if (c.tone === 'straight') add('tone-straight', 'You don\'t waste words, do you? I like that.', true);
   if (c.unit === 'k9') add('u-k9', 'Can I pet him? I\'m going to pet him. Is that allowed?');
-  if (c.partner) add('p-' + c.partner, 'Who\'s that riding with you, ' + c.partner + '? Tell them they look like they need a coffee.');
+  if (c.partner) { const her = /castillo/i.test(c.partner); add('p-' + c.partner, 'Is that ' + c.partner + ' riding with you? Tell ' + (her ? 'her she looks' : 'him he looks') + ' like ' + (her ? 'she needs' : 'he needs') + ' a coffee.'); }
   if (c.season === 'holiday') add('s-holiday', 'You working through the holidays? That\'s rough. Bring your partner by, I\'ll have cookies.');
-  if (c.season === 'summer') add('s-summer', 'Hot one. You drinking water? You look like you aren\'t drinking water.');
+  if (c.season === 'summer' && !c.cold && !c.rain) add('s-summer', 'Hot one. You drinking water? You look like you aren\'t drinking water.');
   return out;
 }
 // the first line this regular hasn't said lately (or ever, for the once-only ones); null if they've said them all
 export let LAST_FRESH = null; // which kind of line was picked last (convo.js answers it)
 export function pickFresh(S, id, c, now, own) { // own: this person's own words for some keys (talkvoice.js wx)
-  const said = (S.said = S.said || {})[id] || {}, cands = freshLines(c).filter((x) => !(x.key in said) || (!x.once && now - said[x.key] > 7 * DAY));
+  const said = (S.said = S.said || {})[id] || {}, rk0 = said.rkSeen, cands = freshLines(c).filter((x) => (!(x.key in said) || (!x.once && now - said[x.key] > 7 * DAY)) && (!/^rank-/.test(x.key) || (rk0 != null && rk0 < c.rankLvl))); /* a new stripe is new only to someone who saw the old one (alive #134) */
+  if (c.rankLvl != null) { said.rkSeen = c.rankLvl; S.said[id] = said; }
   if (!cands.length) return null; const x = cands[0]; LAST_FRESH = x.key; S.said[id] = Object.assign(said, { [x.key]: now });
   const ks = Object.keys(S.said[id]); if (ks.length > 40) delete S.said[id][ks[0]]; return (own && own[x.key]) || x.line;
 }

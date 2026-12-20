@@ -56,7 +56,7 @@ export const EXPAND = {
       ['pruitt', 'Thank you for walking it over. You didn\'t have to do that.']] },
     { at: 'Founders Plaza', who: 'okafor', goal: 'Watch the clock at Founders Plaza', say: [
       ['narr', 'Half of Central shows up at the depot. Delgado brings hot dogs. Somebody brings a lawn chair for Pruitt.'],
-      ['okafor', 'On time. 9:14 on the dot. First time since 1932.', { if: 'clockFixed' }],
+      ['okafor', 'On time. 9:14 on the dot. First time since 1951.', { if: 'clockFixed' }],
       ['pruitt', 'Ninety-four years late. That\'s alright. He\'d be glad somebody finally got there on time.', { if: 'clockFixed' }],
       ['okafor', 'Five minutes slow. Still. They\'re putting his letter on a plaque under the face so everybody knows why.', { if: 'clockSlow' }],
       ['pruitt', 'Leave it slow. That\'s his five minutes. Every graduate gets them now. He\'d like that.', { if: 'clockSlow' }],

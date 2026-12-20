@@ -1,4 +1,5 @@
 import { paint, iconFor } from './icons.js';
+import { lookSeason } from './events.js';
 // City life systems: live district incidents with roles, your own beat, a shareable service card, partner-animal
 // care, detective follow-ups on case threads, weekend PT meets, neighborhood watch meetings and seasonal changes.
 // Costs almost nothing per frame: markers are a short list, and everything else runs on a one-second tick.
@@ -154,9 +155,9 @@ export function installCity(H) {
   }
 
   // ================= 8. seasons =================
-  const month = new Date().getMonth(), season = month === 11 || month === 0 ? 'holiday' : month >= 5 && month <= 7 ? 'summer' : 'school';
+  const season = lookSeason(); /* one calendar with the weather and the story chapters (events.js) */
   // the season's calls and story live in seasons.js (one calendar of chapters); here, just how the city looks
-  const seasonLook = (p) => { if (season === 'summer' && p.ph % 4 === 0) p.acc = 'sunhat'; if (season === 'holiday' && p.ph % 5 === 0) p.acc = 'beanie'; return p; };
+  const seasonLook = (p) => { if (season === 'summer' && p.ph % 4 === 0) p.acc = 'sunhat'; if ((season === 'holiday' && p.ph % 5 === 0) || (season === 'winter' && p.ph % 7 === 0)) p.acc = 'beanie'; return p; };
   function drawSeason(ctx, sx, sy, p, now) { if (season !== 'holiday' || p.t !== 'lamp') return; const k = Math.floor(now / 500); ['#ef4444', '#22c55e', '#f5b800', '#3b82f6'].forEach((c, i) => { ctx.fillStyle = (i + k) % 2 ? c : 'rgba(255,255,255,.25)'; ctx.fillRect(sx - 4 + i * 3, sy - 34 + (i % 2), 2, 2); }); }
 
   // ================= markers, hooks, per tick =================

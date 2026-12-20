@@ -1,0 +1,23 @@
+// The canon sheet (journey list #1, after Failbetter's living lore document): the dates, ages, years on the job and
+// family ties the whole game agrees on. Lore, cases, partners and the Gazette say these the same way everywhere, and
+// tests/tcanon.js reads every module and fails on a line that says otherwise. Add a row before writing a new date.
+// Loop: the city that remembers. Read by the tests and by anyone writing a line; feeds lore (story.js), side cases
+// (sidequests.js, sidex.js), partners (variety.js, partners.js) and the timeline the journal will draw (journey #3).
+export const CANON = {
+  founded: 1887, rail: 1902, judgeHorse: 1911, foundersDay: 1926, courthouse: 1932, highway: 1974, ledger: 1987, kiteDay: 1988, moreno: 1994,
+  vicWashout: 2003, storm: 2004, academyRebuilt: 2019,
+  // the depot clock: both stories are true on purpose. The hand-winding key went missing in 1932; in 1951 the
+  // electrician who wired the clock set it five minutes slow so the last train would wait for the late shift.
+  depotClock: { keyLost: 1932, wired: 1951, slowBy: 5 },
+  walshYears: 24, parkMonths: 6
+};
+// the checks: [what, pattern over a line of text, the value the pattern's first group must equal]
+export const CANON_CHECKS = [
+  ['the depot clock has been slow since 1951', /(?:clock|it)[^.]{0,60}\bslow since (\d{4})/i, String(CANON.depotClock.wired)],
+  ['the clock is on time for the first time since 1951', /on time[^.]{0,40}first time since (\d{4})|first time since (\d{4})[^.]{0,40}on time/i, String(CANON.depotClock.wired)],
+  ['the winding key went missing in 1932', /(?:winding )?key (?:went missing|vanished|was lost|disappeared)[^.]{0,20}?\b(?:in|that same year,? )?\s*(\d{4})/i, String(CANON.depotClock.keyLost)],
+  ['the clock runs five minutes slow', /clock[^.]{0,40}\b(\w+) minutes slow/i, 'five'],
+  ['Port Meridian was founded in 1887', /\b(?:Port Meridian|the town|the city)[^.]{0,30}\bfounded in (\d{4})|\bFounded in (\d{4}) at the bend/i, String(CANON.founded)],
+  ['Walsh has 24 years on', /\bWalsh\b[^.]{0,40}\b(\d+) years on\b|\b(\d+) years on\b[^.]{0,30}\bWalsh\b/i, String(CANON.walshYears)],
+  ['the storm Velvet talked the city through was 2004', /\b(?:the )?(\d{4}) (?:storm|hurricane)\b[^.]{0,60}\bVelvet\b|\bVelvet\b[^.]{0,60}\b(?:the )?(\d{4}) (?:storm|hurricane)\b/i, String(CANON.storm)]
+];
