@@ -215,11 +215,32 @@ export function installPolish(H) {
     const grab = (e) => { if (!listen) return; e.preventDefault(); e.stopPropagation(); const k = e.key.length === 1 ? e.key.toLowerCase() : null; if (k && k !== ' ') { S.cfg.keys = S.cfg.keys || {}; Object.keys(S.cfg.keys).forEach((a) => { if (S.cfg.keys[a] === k) delete S.cfg.keys[a]; }); S.cfg.keys[listen] = k; H.saveS(); } listen = null; draw(); };
     addEventListener('keydown', grab, true); draw();
   }
+  // every key in one sheet (desktop rec 34): F1 or ? over the paused street, grouped by the moment you're in, with your
+  // own bindings; Esc or the button closes it
+  function keySheet() {
+    const el = H.fe(); el.hidden = false; el.className = 'fe menuBg'; const K = (a) => '<kbd>' + H.esc(keyOf(a).toUpperCase()) + '</kbd>', k = (...x) => x.map((y) => '<kbd>' + y + '</kbd>').join(' ');
+    const G = [['On the street', [[K('up') + K('left') + K('down') + K('right') + ' or arrows', 'Walk (and steer the car on the course)'], [K('use'), 'Talk to or use what you\'re standing at'], [K('eye'), 'Officer\'s eye: see the details (three a shift)'], [k('C'), 'Get in or out of the car'], [k('R'), 'Radio log'], [k('X'), 'Status: available or busy'], [k('M'), 'City map'], [k('F'), 'Back to your officer'], [k('K'), 'Locker'], [K('journal'), 'Field journal'], [K('photo'), 'Photo mode'], [k('Esc'), 'Pause menu']]],
+      ['A call comes in', [[k('Enter'), 'Respond'], [k('G'), 'Ask dispatch to say again'], [k('H'), 'Request backup']]],
+      ['Talking', [[k('Space') + ' ' + k('Enter'), 'Next line'], [k('1') + '–' + k('6'), 'Pick a choice (A to F in a question)'], [k('↑') + k('↓'), 'Move between choices'], [K('log'), 'Conversation log'], [k('Esc'), 'Walk away']]],
+      ['De-escalation', [[k('1') + '–' + k('4'), 'Say it'], [k('Q') + k('W') + k('E'), 'Your voice: calm, firm, loud']]],
+      ['Cards and menus', [[k('Enter'), 'The card\'s main button'], [k('Tab'), 'Next button'], [k('Esc'), 'Close or step back']]]];
+    el.innerHTML = '<div class="feCard keySheet"><div class="feHead"><span>Help</span><h2>Keys</h2></div><div class="ksCols">' + G.map(([t, rows]) => '<section><h3 class="ksH">' + t + '</h3><div class="kbList ks">' + rows.map(([a, b]) => '<div class="ksRow"><span>' + b + '</span><span class="ksK">' + a + '</span></div>').join('') + '</div></section>').join('') + '</div><div class="feBtns"><button type="button" class="feBtn ghost" id="ksKeys">Change keys</button><button type="button" class="feBtn" id="ksBack">Back to the street</button></div></div>';
+    const close = () => { removeEventListener('keydown', esc1, true); el.hidden = true; el.innerHTML = ''; }; const esc1 = (e) => { if (e.key === 'Escape' || e.key === 'F1' || e.key === '?') { e.preventDefault(); e.stopPropagation(); close(); } };
+    addEventListener('keydown', esc1, true); H.$('ksBack').onclick = close; H.$('ksBack').focus({ preventScroll: true }); H.$('ksKeys').onclick = () => { removeEventListener('keydown', esc1, true); controlsPanel(() => { el.hidden = true; }); };
+  }
+  // held keys walk as one (desktop rec 31): W and D together are one heading (the street running up and right), not two
+  // hops by turns; the walk keeps going while keys are held (a step every 140 ms, no wait for the keyboard's repeat)
+  // and stops the moment the last key comes up
+  const HELD = new Map(); let walkT = 0;
+  const walkStop = () => { HELD.clear(); clearInterval(walkT); walkT = 0; };
+  function walkStep() { if (!HELD.size || !H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) { const had = HELD.size; walkStop(); if (had && H.stopWalk) H.stopWalk(); return; } let x = 0, y = 0; HELD.forEach((v) => { x += v[0]; y += v[1]; }); const m = Math.max(Math.abs(x), Math.abs(y)); if (!m) return; H.move(x / m, y / m); }
+  try { addEventListener('keyup', (e) => { const k = (e.key || '').toLowerCase(); if (!HELD.has(k)) return; HELD.delete(k); if (!HELD.size) { walkStop(); if (H.stopWalk) H.stopWalk(); } }); addEventListener('blur', () => { if (HELD.size) { walkStop(); if (H.stopWalk) H.stopWalk(); } }); } catch (e) {}
   function onKey(e) {
+    if (e.key === 'F1' || e.key === '?') { if (!H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden) return false; e.preventDefault(); keySheet(); return true; }
     if (e.target.closest && e.target.closest('input,textarea')) return false; const k = (e.key || '').toLowerCase();
     if (!H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) return false;
     const mv = { [keyOf('up')]: [-1, -1], [keyOf('down')]: [1, 1], [keyOf('left')]: [-1, 1], [keyOf('right')]: [1, -1], arrowup: [-1, -1], arrowdown: [1, 1], arrowleft: [-1, 1], arrowright: [1, -1] }[k];
-    if (mv) { e.preventDefault(); H.move(mv[0], mv[1]); return true; }
+    if (mv) { e.preventDefault(); HELD.set(k, mv); walkStep(); if (!walkT) walkT = setInterval(walkStep, 140); return true; }
     if (k === keyOf('use')) { H.use(); return true; } if (k === keyOf('journal')) { H.journal(); return true; }
     return false;
   }
@@ -320,5 +341,5 @@ export function installPolish(H) {
     else if (recapDone) chapterCards();
   }
   applyA11y();
-  return { keyOf, voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
+  return { keyOf, keySheet, voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
 }

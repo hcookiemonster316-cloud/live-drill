@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 4v9c0 8-5 13-12 15C9 28 4 23 4 15V6z' fill='%23f5b800'/%3E%3Cpath d='M16 8l2 4 4.5.6-3.3 3.1.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.1 4.5-.6z' fill='%230b1630'/%3E%3C/svg%3E">
 <!-- every game module and the study data start downloading at once, instead of one after another -->
 <link rel="modulepreload" href="game.js" fetchpriority="high"><link rel="modulepreload" href="build.js"><link rel="modulepreload" href="convo.js"><link rel="modulepreload" href="callx.js"><link rel="modulepreload" href="citizens.js">
-<link rel="modulepreload" href="academy.js"><link rel="modulepreload" href="hasclass.js"><link rel="modulepreload" href="veil.js"><link rel="modulepreload" href="trophies.js"><link rel="modulepreload" href="inputword.js"><link rel="modulepreload" href="sheets.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="grammar.js"><link rel="modulepreload" href="ladders.js"><link rel="modulepreload" href="lines.js"><link rel="modulepreload" href="weave.js"><link rel="modulepreload" href="talk2.js"><link rel="modulepreload" href="medal.js"><link rel="modulepreload" href="landmark.js"><link rel="modulepreload" href="keeper.js"><link rel="modulepreload" href="termtime.js">
+<link rel="modulepreload" href="academy.js"><link rel="modulepreload" href="hasclass.js"><link rel="modulepreload" href="veil.js"><link rel="modulepreload" href="trophies.js"><link rel="modulepreload" href="inputword.js"><link rel="modulepreload" href="nearuse.js"><link rel="modulepreload" href="sheets.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="grammar.js"><link rel="modulepreload" href="ladders.js"><link rel="modulepreload" href="lines.js"><link rel="modulepreload" href="weave.js"><link rel="modulepreload" href="talk2.js"><link rel="modulepreload" href="medal.js"><link rel="modulepreload" href="landmark.js"><link rel="modulepreload" href="keeper.js"><link rel="modulepreload" href="termtime.js">
 <link rel="modulepreload" href="data.js"><link rel="modulepreload" href="minimap.js"><link rel="modulepreload" href="portraitpx.js"><link rel="modulepreload" href="gametext.js">
 <link rel="modulepreload" href="pixelfolk.js">
 <link rel="modulepreload" href="folkcast.js">
@@ -1872,6 +1872,18 @@ body.cine .phRecenter,body.dlgOpen .phRecenter,body.modalOpen .phRecenter{displa
 @media (pointer:fine) and (min-width:1100px){#ccGo::after,#ccAgain::after,#ccBk::after{display:inline-block;margin-left:7px;padding:0 5px;min-width:1.3em;border:1px solid currentColor;border-radius:4px;font:800 .66rem/1.5 'Meridian',system-ui;opacity:.6;vertical-align:1px}
 #ccGo::after{content:'Enter'}#ccAgain::after{content:'G'}#ccBk::after{content:'H'}}
 @media (pointer:fine){#dlg.paused .dlgBody::after{content:'Paused. Click to pick up where you left off.'}.factRow::after{content:'Click for the study card'}} /* a mouse hears click (desktop rec 10) */
+@media (pointer:fine){.deVoice [data-vo]::after{margin-left:6px;padding:0 4px;border:1px solid currentColor;border-radius:3px;font:800 .6rem/1.4 'Meridian',system-ui;opacity:.55}.deVoice [data-vo=calm]::after{content:'Q'}.deVoice [data-vo=firm]::after{content:'W'}.deVoice [data-vo=loud]::after{content:'E'}}
+.keySheet .ksH{margin:14px 0 6px;font:800 .72rem 'Meridian',system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--steel)}
+.keySheet .ks{display:grid;gap:4px}
+.keySheet .ksCols{display:grid;gap:0 22px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-items:start}
+body.menuBgOn .trToast{opacity:0;pointer-events:none}
+.keySheet .ksRow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04);font-size:.88rem}
+.keySheet .ksK{flex:none;white-space:nowrap;color:#e3e8ee}
+.keySheet kbd{display:inline-block;min-width:1.5em;margin:0 1px;padding:1px 6px;border:1px solid rgba(201,210,220,.45);border-bottom-width:2px;border-radius:5px;background:#161b23;font:800 .74rem/1.5 'Meridian',system-ui;text-align:center}
+.usePrompt{position:fixed;left:0;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:rgba(8,14,28,.86);border:1px solid rgba(253,230,138,.45);color:#fde68a;font:700 .76rem 'Meridian Text',system-ui;white-space:nowrap;pointer-events:none;animation:phLane .2s ease-out}
+.usePrompt[hidden]{display:none}
+.usePrompt kbd{display:inline-block;min-width:1.4em;padding:0 5px;border:1px solid currentColor;border-bottom-width:2px;border-radius:4px;font:800 .7rem/1.5 'Meridian',system-ui;text-align:center}
+body.cine .usePrompt,body.photo .usePrompt,body.stageOn .usePrompt{display:none}
 /* the car panel says what it is */
 .carHud .chT{font:800 .56rem 'Meridian',system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
 .carHud span em{font-style:normal;font-size:.62rem;font-weight:700;color:#cbd5e1;letter-spacing:.04em}

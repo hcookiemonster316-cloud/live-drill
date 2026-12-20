@@ -1,12 +1,36 @@
-// keyboard play (PLAN100 item 95): a dialogue choice can be reached with Tab and taken with Enter, and the focused
-// button shows a visible ring
+// keyboard on desktop (desktop recs 1, 3, 9, 34, 35, 36): F1 opens the key sheet and Esc closes it; Esc closes a card
+// through its own button; Tab stays inside an open card; the eye has its own key (Q) and E no longer spends it;
+// de-escalation takes 1-4 for the move and Q W E for the voice (and the eye stays put); G on a call card asks dispatch
+// to say again and Enter responds.
 const { chromium } = require('playwright');
-(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1000, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
-  const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=34';
-  await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })));
-  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
-  await a.evaluate(() => { window.__pc.closeModal(); window.__kp = null; window.__pc.dialogue([['choice', [{ t: 'First way', fx: () => { window.__kp = 1; } }, { t: 'Second way', fx: () => { window.__kp = 2; } }], 'Pick one']], () => {}); });
-  await a.waitForSelector('#dlg .dlgOpts button', { timeout: 6000 });
-  let ring = null; for (let i = 0; i < 25; i++) { await a.keyboard.press('Tab'); const f = await a.evaluate(() => { const e = document.activeElement; return e && e.closest && e.closest('#dlg .dlgOpts') && e.tagName === 'BUTTON' ? getComputedStyle(e).outlineStyle + '|' + e.textContent : null; }); if (f) { ring = f; break; } }
-  if (!ring) errs.push('Tab never reached a choice'); else { await a.keyboard.press('Enter'); await a.waitForTimeout(400); const kp = await a.evaluate(() => window.__kp); console.log('focused:', ring, '· picked:', kp); if (!kp) errs.push('Enter did not take the focused choice'); if (/^none\|/.test(ring)) errs.push('no visible focus ring'); }
+(async () => { const b = await chromium.launch(); const errs = []; const a = await b.newPage({ viewport: { width: 1366, height: 768 } }); a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=8');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 }, cfg: { callCine: false, timers: 'off' } })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 60000 }); await a.waitForTimeout(1500);
+  for (let i = 0; i < 10; i++) { await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); try { pc.late.unpause(); } catch (e) {} }); await a.waitForTimeout(150); }
+  const clear = async () => { for (let i = 0; i < 30 && !(await a.evaluate(() => document.getElementById('dlg').hidden && document.getElementById('modal').hidden && !document.querySelector('.tCard'))); i++) { await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard').forEach((x) => x.remove()); const d = document.getElementById('dlg'); if (!d.hidden) { const l = d.querySelector('.dlgLeave'); if (l) { l.click(); l.click(); } else d.click(); } }); await a.waitForTimeout(300); } };
+  await a.mouse.click(5, 5); await clear(); await a.keyboard.press('F1'); await a.waitForTimeout(300);
+  const sh = await a.evaluate(() => document.querySelectorAll('.keySheet .ksRow').length); if (sh < 20) errs.push('F1 did not open the key sheet (' + sh + ' rows)');
+  await a.keyboard.press('Escape'); await a.waitForTimeout(300); if (await a.evaluate(() => !!document.querySelector('.keySheet'))) errs.push('Esc did not close the key sheet');
+  await a.evaluate(() => window.__pc.journal()); await a.waitForTimeout(400);
+  const tab = await a.evaluate(() => { const m = document.getElementById('modal'); return m.contains(document.activeElement); }); if (!tab) errs.push('the card did not take focus');
+  for (let i = 0; i < 25; i++) await a.keyboard.press('Tab'); if (!(await a.evaluate(() => document.getElementById('modal').contains(document.activeElement)))) errs.push('Tab left the open card');
+  await a.keyboard.press('Escape'); await a.waitForTimeout(400); if (!(await a.evaluate(() => document.getElementById('modal').hidden))) errs.push('Esc did not close the card');
+  // the use key takes the nearest thing within reach: a regular a tile and a bit away opens their talk, with the prompt up first
+  let near = null; for (let t = 0; t < 3 && !(near && /Talk to /.test(near.prompt || '')); t++) { await clear(); near = await a.evaluate(async () => { const pc = window.__pc, r = pc.regs.find((x) => x.n && !x.n.cat); if (!r) return 'no regular'; pc.P.x = r.x - 1.2; pc.P.y = r.y + .4; pc.P.path = []; await new Promise((z) => setTimeout(z, 700)); const u = document.querySelector('.usePrompt'); return { name: r.n.name, prompt: u && !u.hidden ? u.textContent : '' }; }); }
+  if (!/Talk to /.test(near.prompt || '')) errs.push('no "talk to" prompt near a regular: ' + JSON.stringify(near));
+  if (!(await a.evaluate(() => document.getElementById('dlg').hidden))) await clear(); await a.keyboard.press('e'); await a.waitForTimeout(900); const talk = await a.evaluate(() => !document.getElementById('dlg').hidden || !document.getElementById('modal').hidden); if (!talk) errs.push('E next to a regular did not open their talk');
+  for (let i = 0; i < 12; i++) { await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) { const l = d.querySelector('.dlgLeave'); if (l) { l.click(); l.click(); } else d.click(); } }); await a.waitForTimeout(250); }
+  const eye0 = await a.evaluate(() => { const pc = window.__pc; pc.S.eye = 3; return pc.S.eye; }); await a.keyboard.press('e'); await a.waitForTimeout(200); const eye1 = await a.evaluate(() => window.__pc.S.eye); if (eye1 !== eye0) errs.push('E spent an eye charge');
+  await a.evaluate(() => window.__pc.DE.start({ deesc: 'lockout', where: 'Main St' }, () => {})); await a.waitForSelector('.deVoice [data-vo]'); await a.waitForTimeout(300);
+  await a.keyboard.press('w'); await a.waitForTimeout(150); const v = await a.evaluate(() => [window.__pc.DE.state && window.__pc.DE.state.voice, document.querySelector('.deVoice .on') && document.querySelector('.deVoice .on').dataset.vo, window.__pc.S.eye]);
+  if (v[0] !== 'firm' || v[1] !== 'firm') errs.push('W did not set a firm voice: ' + JSON.stringify(v)); await a.keyboard.press('q'); await a.waitForTimeout(150);
+  const v2 = await a.evaluate(() => [window.__pc.DE.state && window.__pc.DE.state.voice, window.__pc.S.eye]); if (v2[0] !== 'calm') errs.push('Q did not set a calm voice'); if (v2[1] !== 3) errs.push('Q spent an eye charge during the talk');
+  const t0 = await a.evaluate(() => window.__pc.DE.state.turn); await a.keyboard.press('1'); await a.waitForTimeout(400); const t1 = await a.evaluate(() => window.__pc.DE.state ? window.__pc.DE.state.turn : 99); if (!(t1 > t0)) errs.push('1 did not pick a move');
+  await a.evaluate(() => { try { window.__pc.DE.end('walk'); } catch (e) {} }); await a.waitForTimeout(800); for (let i = 0; i < 6; i++) { await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); }); await a.waitForTimeout(250); }
+  await clear();
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); for (let i = 0; i < 8 && !pc.curCall; i++) pc.dispatchCall(); }); await a.waitForSelector('#callCard:not([hidden]) #ccGo', { timeout: 5000 }).catch(() => errs.push('no call card'));
+  await a.evaluate(() => { window.__again = 0; const g = document.getElementById('ccAgain'); if (g) g.addEventListener('click', () => { window.__again++; }); document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
+  await clear(); if (await a.evaluate(() => !!document.getElementById('ccAgain'))) { await a.keyboard.press('g'); await a.waitForTimeout(200); if (!(await a.evaluate(() => window.__again))) errs.push('G did not ask dispatch to say again'); }
+  await a.keyboard.press('Enter'); await a.waitForTimeout(400); if (!(await a.evaluate(() => window.__pc.curCall && window.__pc.curCall.accepted))) errs.push('Enter did not respond to the call');
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
