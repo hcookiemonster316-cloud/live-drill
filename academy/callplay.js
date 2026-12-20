@@ -303,7 +303,7 @@ export function installCallPlay(H) {
 
   // 11. A HAZARD ON THE ROAD: one person, one problem they made or ignored
   add({ id: 'hazard', match: /hosing oil|oil onto the road|leaning on the curve|backing blind|bald tires|taking the rail yard corner|disabled vehicle|stalled|sliding|blocking (an|the) ambulance|flagged before roll-out|blocking the bank lane|lights out at|tree down|downed power line|flooded intersection/i, topic: /\b(vehicle|road|traffic|hazard)\b/i,
-    who: { owner: { role: 'The one responsible', icon: '🧰', names: [['Wade Tillman', 'm'], ['Rhonda Pike', 'f'], ['Luis Carmona', 'm'], ['Jo Ellen Tate', 'f'], ['Frank Osei', 'm']] } },
+    who: { owner: { role: 'The one responsible', icon: '🔧', names: [['Wade Tillman', 'm'], ['Rhonda Pike', 'f'], ['Luis Carmona', 'm'], ['Jo Ellen Tate', 'f'], ['Frank Osei', 'm']] } },
     truths: [{ id: 'unaware', what: 'they honestly didn\'t see the danger' }, { id: 'corners', what: 'they knew and figured it would be fine for one more day' }, { id: 'boss', what: 'their boss told them to do it this way' }],
     run(K) { const { c, T, P } = K, ow = P.owner;
       K.narr(['You pull up at ' + c.where + ' with your lights on, behind it, so nobody else runs into the problem.', c.where + '. You can see what dispatch meant from half a block away.', 'You park where your lights warn the traffic behind you and walk up to ' + c.where + '.', 'Traffic is already bending around it at ' + c.where + '. You add your lights to the warning.']);
@@ -323,7 +323,7 @@ export function installCallPlay(H) {
 
   // 12. A WELFARE CHECK: an older resident, the cold, a smell of smoke
   add({ id: 'welfare', match: /welfare check|well-being|space heater|without power|needs oxygen|hasn.t answered|cold-night|smoke from|older resident/i, topic: /\b(welfare|medical|EMS|cold)\b/i,
-    who: { res: { role: 'Resident', icon: '🧓', names: [['Mrs. Harriet Lyle', 'f'], ['Mr. Elmore Banks', 'm'], ['Mrs. Ines Duarte', 'f'], ['Mr. Walt Hennig', 'm']] }, kin: { role: 'Daughter, on the phone', icon: '📱', names: [['Carol', 'f'], ['Denise', 'f'], ['Marisa', 'f']] } },
+    who: { res: { role: 'Resident', icon: '👵', names: [['Mrs. Harriet Lyle', 'f'], ['Mr. Elmore Banks', 'm'], ['Mrs. Ines Duarte', 'f'], ['Mr. Walt Hennig', 'm']] }, kin: { role: 'Daughter, on the phone', icon: '📱', names: [['Carol', 'f'], ['Denise', 'f'], ['Marisa', 'f']] } },
     truths: [{ id: 'fall', what: 'the resident fell yesterday and is too proud to say' }, { id: 'heater', what: 'the heat is off and the space heater is too close to the curtains' }, { id: 'fine', what: 'the resident is fine, just turned the phone off after a fight with the family' }],
     run(K) { const { c, T, P } = K, rs = P.res, kn = P.kin;
       K.narr(['A small house at ' + c.where + '. Newspapers on the step, two days of them.', 'You knock at ' + c.where + '. A television is on inside, loud.', c.where + '. The porch light is on in the middle of the day.']);
@@ -340,6 +340,30 @@ export function installCallPlay(H) {
         : [{ key: 'ems', t: T.id === 'fall' ? '"I\'m going to have the paramedics take a look. Humor me."' : '"Let\'s move that heater and get the power company out."', good: 1, reply: [[rs, T.id === 'fall' ? 'You\'re as bad as my daughter. ...Fine.' : 'It was fine where it was. ...Okay. Move it.']] }, { key: 'take', t: '"Okay. You know your house. I\'ll let you be."', bad: 1, reply: [['narr', 'You go. ' + (T.id === 'fall' ? 'The wrist turns out to be broken. Nobody finds out for two more days.' : 'The curtains are a foot from that heater all night.')]] }] } });
       K.reveal({ fall: [['narr', 'The paramedic presses the wrist. "That\'s broken. When did you fall?" A long pause. "Yesterday."'], ['@think', 'Bumped it. Sure.']], heater: [['@think', 'One night with that heater by the curtains. That\'s how these calls end.']], fine: [['@think', 'Not every welfare check is about health. Some of them are about Sunday.']] });
       K.close(T.id === 'fine' ? kn : rs, { fall: { good: ['All right. You were right. Don\'t tell my daughter I said that.', 'Thank you, young officer. I hate hospitals. Thank you anyway.', 'I\'ll let her drive me. This once.'], bad: ['I told you I was fine.', 'Close the door on your way out.'] }, heater: { good: ['Power company tomorrow morning. Thank you for moving it.', 'I wouldn\'t have thought of the curtains. Fifty years in this house.', 'You\'re a good kid. Go on.'], bad: ['I\'ve been fine all week.', 'I\'m cold. Goodbye.'] }, fine: { good: ['Thank you. I\'ll come by Sunday. I\'ll bring the kids.', 'I\'m sorry we called you out for a fight. Thank you for doing it like that.', 'Okay. We\'re talking. Thank you.'], bad: ['So she\'s fine, she just won\'t talk to me.', 'Okay. Thanks, I guess.'] } });
+    } });
+
+  // 13. ACTIVE THREAT: first unit there, shots inside
+  add({ id: 'active', match: /active shooter|close-range threat|multiple shots inside/i, topic: /active (threat|shooter)|single (officer|responder)|alone|move toward|stop the (killing|threat)|wounded|cover|concealment|threat/i,
+    who: { caller: { role: 'Bailiff', icon: '⚖️', names: [['Bailiff Moore', 'm'], ['Bailiff Reyes', 'f'], ['Bailiff Odum', 'm']] } },
+    truths: [{ id: 'inside', what: 'a man is still inside a courtroom on the second floor with a pistol' }, { id: 'fled', what: 'the shooter ran out the loading dock before you arrived' }, { id: 'ad', what: 'a deputy\'s pistol went off in the holding room by accident; nobody else is armed' }],
+    run(K) { const { c, T, P } = K, cl = P.caller;
+      K.narr(['You are the first car at ' + c.where + '. People are running down the steps, away from the doors.', 'The steps at ' + c.where + ' are full of people coming out fast. Nobody is going in.', 'You stop at the curb at ' + c.where + '. A woman with a briefcase points at the doors and keeps running.']);
+      K.dsp();
+      K.say(cl, { any: ['Second floor! Courtroom B! I heard three, then two more.', 'Upstairs. Courtroom B. I don\'t know how many. I got people out the side.', 'It came from the second floor. I\'m {C}. I got the jury out. I don\'t know about the rest.'] }, { learn: 'name', topic: 'active' });
+      K.choice('{C} is holding the door with one hand. Your backup is three minutes out.', [
+        { key: 'what', tone: 'c', t: '"One person? What does he look like? What does he have?"', good: 1, reply: [[cl, T.id === 'ad' ? 'I didn\'t see anybody. Just the sound. From the holding room side, maybe.' : 'One man. Gray jacket. A pistol. That\'s all I saw.', { learn: 'desc' }]] },
+        { key: 'wait', tone: 's', t: '"Hold the door. I\'m waiting for backup."', bad: 1, reply: [[cl, 'Waiting? There are people up there!', { expr: 'angry' }]] },
+        { key: 'go', tone: 'w', t: '"Get everyone you can outside. I\'m going up."', trust: 1, reply: [[cl, 'Go. Stairs on the left are closer.', { learn: 'desc' }]] }], 'first');
+      K.climax({ before: [['narr', K.pick('ab', ['The stairwell. The second floor hallway is long and quiet now.', 'You take the stairs on the left. Your radio is the only sound.', 'Second floor. A door at the end of the hall is half open.'])]],
+        right: [['narr', K.pick('ar', ['You move toward it, fast, from cover to cover, calling your position as you go.', 'You don\'t wait for a team. You go toward the threat, using the doorframes, talking on the radio.', 'Toward the sound, wall to wall, your partner\'s voice coming up the stairs behind you.'])]],
+        wrong: [['narr', K.pick('aw', ['You stop on the landing to wait. The hallway stays quiet, and that is worse.', 'You hold at the stairs. Every second you hold, nothing gets better up there.', 'You set up and wait. The book says that\'s the wrong thing for this one.'])]],
+        alt: { prompt: 'The hallway. Backup is two minutes out.', opts: [{ key: 'move', t: 'Go toward the sound now, cover to cover, calling it out', good: 1, reply: [['narr', 'Doorframe, door, doorframe. You talk on the radio the whole way.']] }, { key: 'hold', t: 'Hold at the stairs until the team arrives', bad: 1, reply: [['narr', 'Two minutes is a long time in a courthouse.']] }] } });
+      K.reveal({ inside: [['narr', 'Courtroom B. He\'s behind the clerk\'s desk with the pistol on the floor beside him and his hands on his head. He looks at you and just says, "Okay."'], ['@think', 'He put it down when he heard somebody coming. Not everyone does.']],
+        fled: [['narr', 'Courtroom B is empty. A door to the back stairwell bangs in the draft. Two casings on the carpet.'], ['narr', 'You put the description out: one man, gray jacket, a pistol, last seen heading for the loading dock.']],
+        ad: [['narr', 'The holding room. A deputy is sitting on the floor, gray in the face, his pistol on the table, a hole in the drywall.'], ['@think', 'Nobody hurt. Everybody running. One finger inside a trigger guard.']] });
+      K.close(cl, { inside: { good: ['You went up. Nobody else did. I won\'t forget that.', 'The jury is all out. Every one of them. Thank you.', 'I\'ve been a bailiff nineteen years. That was the longest minute.'], bad: ['We waited. I keep thinking about that.', 'Everybody\'s okay. I don\'t know how.'] },
+        fled: { good: ['You got the description out fast. They\'ll have him.', 'Nobody hurt. I keep saying that to myself.', 'Thank you for going up. Even if he was gone.'], bad: ['He\'s out there now.', 'I just want to go home.'] },
+        ad: { good: ['An accident. In a courthouse. He\'s going to have to live with that.', 'I\'m glad it was you that went in. You didn\'t panic.', 'Nobody hurt. Okay. Okay.'], bad: ['All that, for one finger.', 'I need to sit down.'] } });
     } });
 
   // ---------------------------------------------------------------- the kit a scene writes with
@@ -383,6 +407,35 @@ export function installCallPlay(H) {
   // how it went: the climax, the choices you made, the questions in the scene
   function outcome(res, st) { const ch = res.choices || [], bad = ch.filter((o) => o.bad || o.trust < 0).length, good = ch.filter((o) => o.good || o.trust > 0).length; return st.climaxOk !== false && bad === 0 ? true : st.climaxOk === true && good > bad; }
 
+  // the person with you reacts to what the question was about, in their own voice (not a generic "good")
+  const TOPIC = [['light', /flashlight|\blight\b|dark|silhouette|glare|illuminat/i], ['cover', /\bcover\b|concealment|bullet|engine block|backstop/i], ['store', /stor(e|age)|minor|child|790\.174|lock(box|ed)?\b/i],
+    ['force', /776|force|deadly|resist|flee|arrest/i], ['jam', /malfunction|squib|jam|stoppage|tap|rack|obstruct/i], ['shoot', /sight|trigger|grip|stance|breath|recoil|press/i], ['clean', /clean|lubric|solvent|corros|moisture/i], ['safe', /loaded|unload|muzzle|finger|treat every|safe/i]];
+  const REACT = {
+    walsh: { light: [['Light, look, move. Took me ten years to stop standing in my own beam.', 'Yep. Flashlight discipline. Write it on your hand.'], ['Your light tells them where you are. Every time. Remember that one.', 'Nope. Think about who sees the light first.']],
+      cover: [['Engine block. Brick. Not the hedge. Good.', 'That\'s it. Hiding isn\'t the same as stopping a round.'], ['A car door won\'t save you. Try again next time.', 'Hidden isn\'t safe. That\'s the whole rule.']],
+      store: [['Locked up where the kids can\'t get it. That\'s the law and it\'s common sense.', 'Right. Storage is half the calls we get on guns.'], ['Close. The law cares where the kids can reach.', 'Not quite. Think nightstand, nine-year-old.']],
+      force: [['That\'s the statute. Don\'t let anybody at a bar tell you different.', 'Yep. Reasonable, and you can say why.'], ['That one gets people sued. Read it again tonight.', 'Nope. The law is narrower than the movies.']],
+      jam: [['Tap, rack, assess. Muscle memory.', 'Right. Don\'t fight the gun, fix it.'], ['A squib\'s a stop-everything. Look it up.', 'Not that. You\'d have a bullet in the barrel.']],
+      shoot: [['Smooth press. You\'ll shoot better than me in a month.', 'Yep. Sights and trigger. That\'s all it ever is.'], ['Fundamentals. Everybody forgets them under stress.', 'Close. The range will fix that.']],
+      clean: [['Clean gun, working gun. My first sergeant said that every day.', 'That\'s it. Wet gun gets cleaned that night.'], ['Water and steel. You know how that ends.', 'Nope. Clean it, oil it, check it.']],
+      safe: [['Treat it loaded. Always. Good.', 'Muzzle and finger. That\'s the job.'], ['That\'s how somebody gets hurt. Not you. Not on my watch.', 'No. Assume it\'s loaded until you see it isn\'t.']] },
+    park: { light: [['Yes. Light, then move. I practiced it in my garage. My neighbor thinks I\'m weird.', 'Right, right. Short bursts. I wrote that down.'], ['Oh, I almost said that too. It gives away where you are.', 'No, wait. The light shows them you. Yeah.']],
+      cover: [['Cover stops it, concealment just hides you. I made flashcards.', 'Yes. Engine block. I\'m drawing a little diagram.'], ['I mix those up too. Cover stops bullets. Concealment doesn\'t.', 'Hm. No. That one just hides you.']],
+      store: [['Right. Locked where a kid can\'t reach it. That\'s 790.174. I think. Yes.', 'Yes. Storage. Okay. Good.'], ['Oh. It\'s about where a minor could get to it. I had to look it up too.', 'No, I think it\'s about kids. Let me check. Yeah.']],
+      force: [['That\'s the statute. I have it highlighted. In two colors.', 'Yes. Okay. You\'re good at the law ones.'], ['Oof. That one. I\'ll send you my notes.', 'No, I think it\'s narrower than that. Is it? It is.']],
+      jam: [['Tap, rack. Yes. I say it in the shower.', 'Right. Fix it, don\'t fight it.'], ['A squib is the scary one. Stop everything.', 'No, I think that\'s the other malfunction. Yeah.']],
+      shoot: [['Sights, press. You make it sound easy.', 'Yes. Okay. I need to work on that one myself.'], ['Recoil anticipation. I do that. Everyone does.', 'Close. It\'s the press, I think. Smooth.']],
+      clean: [['Clean it after rain. Yes. I set a reminder.', 'Right. Oil, then check it works.'], ['Water gets in everything. Clean it that night.', 'No, wait, you clean it first. Then oil.']],
+      safe: [['Muzzle, finger. Okay. That one I never miss.', 'Yes. Treat it loaded. Always.'], ['Oh no. Okay. Treat it like it\'s loaded. Every time.', 'No. Check it. Then check it again.']] },
+    castillo: { light: [['Good. Light, look, move.', 'Correct. Never stand in your own light.'], ['Your light shows them where you are. Again.', 'No. Think about who sees it first.']],
+      cover: [['Good. Cover stops rounds. Concealment doesn\'t.', 'Correct. Pick what stops a round.'], ['Concealment hides you. That\'s all it does.', 'No. What would that actually stop?']],
+      store: [['Correct. Where a minor can reach it is the question.', 'Good. That\'s the statute.'], ['The law is about the child\'s reach. Read it tonight.', 'No. Where could a minor get to it?']],
+      force: [['Correct. Say it the same way in a report.', 'Good. Reasonable, and articulable.'], ['No. That answer ends careers. Read it again.', 'Wrong statute. Look it up before your next shift.']],
+      jam: [['Good. Fix it, don\'t fight it.', 'Correct. Tap, rack, assess.'], ['A squib stops the line. Every time.', 'No. That would put a second round behind the first.']],
+      shoot: [['Good. Sights and trigger.', 'Correct. Smooth.'], ['Fundamentals. Under stress you\'ll have only those.', 'No. Back to basics.']],
+      clean: [['Good. Clean it the night it gets wet.', 'Correct.'], ['Moisture is corrosion. Clean it tonight.', 'No. Clean, lubricate, function check.']],
+      safe: [['Good. Treat it as loaded.', 'Correct. Muzzle and finger.'], ['That is how people get hurt.', 'No. Assume it is loaded until you see that it isn\'t.']] } };
+  function reactTo(pk, text, ok) { const tp = (TOPIC.find(([, re]) => re.test(text)) || ['safe'])[0], R = (REACT[pk] || REACT.castillo)[tp]; return TS.pick('react:' + pk + tp + (ok ? 'y' : 'n'), ok ? R[0] : R[1]) || (ok ? 'Good.' : 'No.'); }
   // ---------------------------------------------------------------- build a call
   function sceneFor(c) { const t = (c.title || '') + ' ' + (c.text || ''); return SCENES.find((s) => s.match.test(c.title || '')) || SCENES.find((s) => s.match.test(t)) || null; }
   const AVOID = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; // academy-range facts never land mid-scene on a street call
@@ -401,7 +454,7 @@ export function installCallPlay(H) {
     // nothing fits the scene: go over different things from the lesson in the car, not three questions on one statute
     if (!mid.length && after.length > 1 && H.more) { const key = (q) => ((fitText(q).match(/\bs\. ?\d+\.\d+/) || [])[0] || fitText(q).split(' ').slice(0, 3).join(' ')).toLowerCase(), pool = after.concat((H.more(c) || []).filter((q) => q && !after.some((x) => x.fid === q.fid))), out = [after[0]], seen = new Set([key(after[0])]);
       for (const q of pool.slice(1)) { if (out.length >= after.length) break; const k = key(q); if (!seen.has(k)) { seen.add(k); out.push(q); } } for (const q of pool) { if (out.length >= after.length) break; if (out.indexOf(q) < 0) out.push(q); } after.length = 0; after.push(...out); }
-    const quiet = (q) => Object.assign({}, q, { quiet: 1 }); /* no subject inner voice on a scene's question: it rarely fits the moment (it said 'recoil' after a flashlight question) */
+    const pk = (H.partner() || {}).k || 'castillo', quiet = (q) => Object.assign({}, q, { quiet: 1, react: (ok, sp) => [[sp, reactTo(pk, fitText(q), ok), { quiz: ok ? 'ok' : 'no', re: 'event:answer' }]] }); /* no subject inner voice on a scene's question: it rarely fits the moment (it said 'recoil' after a flashlight question) */
     const qs = { mid: mid.map(quiet), after: (H.actify ? H.actify(after) : after).map(quiet) };
     const K = kit(sc, c, T, P, st, qs, cid); c.cid = P[Object.keys(P)[0]].id;
     const apOK = /^(prowler|shots|gunpublic|barricade|unsecured)$/.test(sc.id); if (aCh && apOK) K.lines.push(aCh); c.cpApproach = !!(aCh && apOK); /* how you drive in, only where the approach table's choices fit the scene (a crash has no car to hang back and watch) */ /* how you drive in: its choice feeds the approach bonus and the consequences (game.js) */
