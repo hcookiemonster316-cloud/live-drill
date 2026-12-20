@@ -79,7 +79,7 @@ export function installFeel(H) {
   function rankLine(prefix, rankName, xp, cash) {
     const el = H.$('hRank'); if (!el) return; if (disp.xp == null) { disp.xp = xp; disp.cash = cash; barSet(xp); }
     const wait = holdTo - performance.now(); clearTimeout(holdT); if (wait > 16 && (xp > disp.xp || cash > disp.cash)) { holdT = setTimeout(() => rankLine(prefix, rankName, xp, cash), wait); return; }
-    const fromX = disp.xp, fromC = disp.cash, up = xp > fromX || cash > fromC, t0 = performance.now(), dur = Math.min(900, 300 + Math.abs(xp - fromX) * 4), txt = (a, c) => prefix + rankName + ' · ' + a + ' RP · $' + c;
+    const fromX = disp.xp, fromC = disp.cash, up = xp > fromX || cash > fromC, t0 = performance.now(), dur = Math.min(900, 300 + Math.abs(xp - fromX) * 4), txt = (a, c) => (document.body.classList.contains('phHud') ? ((rankName.match(/Rank \S+/) || [rankName])[0] + ' · ' + a + ' RP') : prefix + rankName + ' · ' + a + ' RP · $' + c); /* a phone's strip: rank and RP, whole, never cut off; the title and cash live in the Menu (mobile rec 21) */
     if (up) { /* the pulse restarts next frame: no forced layout right after a debrief is built */ el.classList.remove('pulse'); cancelAnimationFrame(el._pr); el._pr = requestAnimationFrame(() => el.classList.add('pulse')); if (cash > fromC) UI.coin(); }
     cancelAnimationFrame(raf); let ticks = 0;
     const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); disp.xp = Math.round(fromX + (xp - fromX) * e); disp.cash = Math.round(fromC + (cash - fromC) * e); const t = txt(disp.xp, disp.cash); if (el._t !== t) { el._t = t; el.textContent = t; } barSet(disp.xp); if (up && ++ticks % 4 === 0 && k < 1) UI.tick(); if (k < 1) raf = requestAnimationFrame(step); };

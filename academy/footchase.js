@@ -14,7 +14,7 @@ export function installFootChase(H) {
     const el = document.createElement('div'); el.className = 'footG'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Foot pursuit');
     el.innerHTML = '<div class="fcBox"><small>FOOT PURSUIT' + (o.where ? ' · ' + H.esc(o.where.toUpperCase()) : '') + '</small><b>Stay on them</b><p>Pick your way at each corner. Hold LOOK to read the block for a shortcut. Call it out when the radio light comes on.</p>' +
       '<canvas class="fcCv" width="' + CW + '" height="' + CH + '"></canvas><div class="fcAct"><button type="button" class="fcLook">LOOK</button><button type="button" class="fcCall">Call it out</button><span class="fcOut"></span></div></div>';
-    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+    document.body.appendChild(el); document.body.classList.add('footOn'); /* the chase owns the screen on a phone (mobile rec 23) */ requestAnimationFrame(() => el.classList.add('in'));
     const cv = el.querySelector('.fcCv'), g = cv.getContext('2d'), out = el.querySelector('.fcOut'), callB = el.querySelector('.fcCall'), lookB = el.querySelector('.fcLook');
     // the streets, and a few fences you can hop (diagonal cuts through a block); a fence costs a moment to climb
     const adj = new Map(), add = (a, b, k) => { (adj.get(a) || adj.set(a, []).get(a)).push({ to: b, k }); (adj.get(b) || adj.set(b, []).get(b)).push({ to: a, k }); };
@@ -62,12 +62,12 @@ export function installFootChase(H) {
       g.fillStyle = '#cbd5e1'; g.font = '700 12px "Meridian Text",sans-serif'; g.textAlign = 'left'; g.fillText(Math.round(Math.hypot(sx - mx, sy - my) / 3) + ' ft' + (wet ? ' · wet' : ''), 10, CH - 10); }
     raf = requestAnimationFrame(frame);
     const setLook = (on) => { if (over) return; if (on && !look) { lookUsed++; H.beep(520, .05, 'sine', .02); } look = on; lookB.classList.toggle('on', on); };
-    lookB.onpointerdown = () => setLook(true); lookB.onpointerup = lookB.onpointerleave = () => setLook(false);
+    lookB.onpointerdown = (e) => { try { lookB.setPointerCapture(e.pointerId); } catch (x) {} setLook(true); }; lookB.onpointerup = lookB.onpointercancel = () => setLook(false); lookB.onlostpointercapture = () => setLook(false); /* a thumb that slides off LOOK keeps looking until it lifts (mobile rec 64) */
     callB.onclick = () => { if (over || need <= 0) return; need = 0; calls++; callB.classList.remove('cue'); H.beep(1400, .04, 'square', .02); H.radio && H.radio(o.cs || 'You', 'Foot pursuit, still ' + ['eastbound', 'southbound', 'westbound', 'northbound'][Math.floor(Math.random() * 4)] + ', gray hoodie.'); };
     cv.onpointerdown = (e) => { if (over || me.to != null) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * CW / r.width, y = (e.clientY - r.top) * CH / r.height, [fx, fy] = pos(me.at); want = [Math.sign(Math.round((x - fx) / 50)), Math.sign(Math.round((y - fy) / 40))]; };
     const key = (e) => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); want = k; } else if (e.key === 'Shift') { e.preventDefault(); setLook(e.type === 'keydown'); } else if (e.key === ' ' && e.type === 'keydown') { e.preventDefault(); e.stopPropagation(); callB.onclick(); } else if (e.key === 'Escape' && e.type === 'keydown') { e.preventDefault(); e.stopPropagation(); close(null); } };
     addEventListener('keydown', key, true); addEventListener('keyup', key, true);
-    function close(r) { if (!live) return; live = false; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('keyup', key, true); el.classList.remove('in'); setTimeout(() => el.remove(), 250); done(r); }
+    function close(r) { if (!live) return; live = false; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('keyup', key, true); el.classList.remove('in'); document.body.classList.remove('footOn'); setTimeout(() => el.remove(), 250); done(r); }
     return { el, get state() { return { sus: Object.assign({}, sus), me: Object.assign({}, me), look, calls, over, d: Math.hypot(sPos()[0] - mPos()[0], sPos()[1] - mPos()[1]), cuts: cuts.slice() }; }, steer: (k) => { want = k; }, setLook, jump: (i) => { me.at = i; me.to = null; me.f = 0; } };
   }
   return { open };
