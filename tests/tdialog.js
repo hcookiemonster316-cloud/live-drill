@@ -3,6 +3,8 @@
 // follow its prompt, a line that contradicts the state, a known-information leak, or a topic jump with no bridge.
 // Calls (academy/callplay.js): every scene family, two seeds each; a question asked mid-scene has to fit the scene,
 // at most three questions, every scene ends on a closing statement in a person's own words.
+// Ambient channels (radio, street bubbles, car talk): no line names the wrong time of day or weather, and street and
+// car lines don't come back within a dozen.
 // Other systems: regulars, citizens and street life, played through with random choices; no line repeats inside one
 // conversation and the state log stays clean.
 const { chromium } = require('playwright'); const C = require('./_calls.js');
@@ -10,12 +12,12 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
   ['gunpublic', 'Man with a gun at the park', 'Caller reports a man showing a handgun near the river walk. Approach with care.', 1], ['shots', 'Shots fired near the courthouse', 'Shots fired near the courthouse steps. Find cover and report what you see.', 1],
   ['barricade', 'Barricaded subject', 'A man with a rifle is barricaded in an apartment. Take a position of cover.', 1], ['road', 'Minor crash in fog', 'Two cars touched bumpers in the fog. Drivers are out of their cars.', 3],
   ['driver', 'New driver frozen in the turn lane', 'A teen driver has stopped in the turn lane and won\'t move. Traffic is backing up.', 3], ['range', 'Draw drill at substation', 'Your sergeant runs a quick draw and holster drill at the substation lot.', 3],
-  ['line', 'Malfunction on the line', 'A cadet\'s pistol jammed mid-string at the range. The instructor wants you to talk him through it.', 2], ['officer', 'Use-of-force review', 'Your sergeant wants your account of a force incident from last night before end of shift.', 3],
+  ['line', 'Malfunction on the line', 'A cadet\'s pistol jammed mid-string at the range. The instructor wants you to talk him through it.', 2], ['officer', 'Prisoner transport, weapon check', 'Secure your firearm before the transport. Unload it and lock it as policy says.', 3],
   ['hazard', 'Gas station hosing oil onto the road', 'Caller says the gas station is hosing an oil spill into the street. Cars are sliding at the light.', 3], ['welfare', 'Cold-night welfare check', 'A daughter in another state hasn\'t heard from her parent in two days.', 2]];
 (async () => { const errs = []; const { installCallPlay, sceneFits } = await import('../academy/callplay.js'); const SC = installCallPlay({ S: {}, TS: {} }).SCENES;
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); a.on('pageerror', (e) => errs.push('page: ' + e.message));
   await C.boot(a, { home: 3, unlocked: [0, 1, 2, 3, 4], shift: 'night', story: { 0: 99, 1: 99, 2: 99, 3: 99, 4: 99 } }, '&seed=11&calm');
-  const tsLog = () => a.evaluate(() => { const l = (globalThis.__tsLog || []).slice(); (globalThis.__tsLog || []).length = 0; return l; });
+  const tsLog = () => a.evaluate(() => { const l = (globalThis.__tsLog || []).slice(); (globalThis.__tsLog || []).length = 0; return l.filter((v) => !(v.conv === 'amb:radio' && v.k === 'repeat')); }); /* the test dispatches dozens of calls to find one: the radio repeats itself on purpose here */
   await tsLog(); let calls = 0;
   for (const [id, title, text, prio] of FAM) for (const seed of [3, 17]) {
     const ok = await a.evaluate(([title, text, prio, seed]) => { const pc = window.__pc; pc.seed(seed); let c = null; for (let k = 0; k < 40 && !c; k++) { pc.dispatchCall(); const x = pc.curCall; if (x && !x.ops && !x.deesc && !x.pursuit) c = x; else if (x) pc.dropCall(); } if (!c) return false; pc.dropCall();

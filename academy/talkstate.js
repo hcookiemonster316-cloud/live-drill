@@ -75,7 +75,16 @@ export function installTalkState(H) {
   const WXW = [[/\b(stay out of the rain|you'?re soaked|get under here|some weather|umbrella|nice day for ducks)\b/i, (w) => w.rain || w.storm], [/\b(hot (one|enough)|this heat|too hot)\b/i, (w) => !w.cold && !w.rain], [/\b(cold (one|enough)|bundle up|freezing out)\b/i, (w) => !!w.cold]];
   function unfit(t) { if (!t || typeof t !== 'string') return false; const x = t.replace(/^["(]+/, ''), h = H.hour ? H.hour() : 12, w = (H.wx && H.wx()) || {};
     for (const [re, ok] of NOW) if (re.test(x) && !ok(h)) return true; for (const [re, ok] of WXW) if (re.test(x) && !ok(w)) return true; return said(t); }
+  // the ambient channels (the radio, street bubbles, car talk) have no conversation box, so each keeps a short
+  // memory of its own: a line heard in the last dozen on that channel is a repeat, and a line that names the wrong
+  // time of day or weather contradicts the moment. Logged for the dialogue test; callers may re-pick on false.
+  const AMB = {};
+  function amb(kind, t) { if (!t || typeof t !== 'string') return true; const k = norm(t), A = (AMB[kind] = AMB[kind] || []), was = cur; let ok = true;
+    if (k.length > 24 && A.indexOf(k) >= 0) { cur = { kind: 'amb:' + kind, id: 0 }; flag('repeat', t); ok = false; }
+    const x = t.replace(/^["(]+/, ''), h = H.hour ? H.hour() : 12, w = (H.wx && H.wx()) || {};
+    if (NOW.some(([re, f]) => re.test(x) && !f(h)) || WXW.some(([re, f]) => re.test(x) && !f(w))) { cur = { kind: 'amb:' + kind, id: 0 }; flag('contra', t); ok = false; }
+    cur = was; A.push(k); if (A.length > 12) A.shift(); return ok; }
   // has this text been said in this conversation (any speaker)?
   const said = (t) => !!cur && [...cur.said.keys()].some((k) => k.endsWith('|' + norm(t)));
-  return { begin, see, chose, said, unfit, pick, fits, is, knows, learn, ks, flag, get cur() { return cur; }, log: LOG };
+  return { begin, see, chose, said, unfit, amb, pick, fits, is, knows, learn, ks, flag, get cur() { return cur; }, log: LOG };
 }

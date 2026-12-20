@@ -112,7 +112,7 @@ const STORYRE = {
 export function installCarTalk(H) {
   const S = H.S, rnd = (a) => a[Math.floor(Math.random() * a.length)]; let t = 0, chip = null, strip = null, cur = null, li = 0, lineT = 0, quietT = 0, parkT = 0, saidPlace = {}, held = null, afterWhere = null;
   const el = () => { if (!strip) { strip = document.createElement('div'); strip.className = 'carTalk'; strip.setAttribute('aria-live', 'polite'); strip.hidden = true; document.body.appendChild(strip); } return strip; };
-  const say = (who, line) => { const me = /^> /.test(line), w = me ? 'You' : who, l = me ? line.slice(2) : line; const s = el(); s.hidden = false; if (H.beep) H.beep(me ? 440 : 520, .02, 'sine', .006); /* a soft tick as each line lands */ s.innerHTML = '<b' + (me ? ' class="me"' : '') + '>' + H.esc(w) + '</b> ' + H.esc(l); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); H.log && H.log(w, l); };
+  const say = (who, line) => { const me = /^> /.test(line), w = me ? 'You' : who, l = me ? line.slice(2) : line; if (H.amb && !me) H.amb(l); const s = el(); s.hidden = false; if (H.beep) H.beep(me ? 440 : 520, .02, 'sine', .006); /* a soft tick as each line lands */ s.innerHTML = '<b' + (me ? ' class="me"' : '') + '>' + H.esc(w) + '</b> ' + H.esc(l); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); H.log && H.log(w, l); };
   const hide = () => { if (strip) strip.hidden = true; };
   // threads (dialogue plan item 85): a story with `follows` is part two of an earlier one. It waits until part one was
   // heard on an earlier shift (the next ride, not the same one), then comes first. ctHeard keeps the shift it was heard on

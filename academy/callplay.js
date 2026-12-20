@@ -1,3 +1,4 @@
+import { LADDERS, ladderLines, ladderSum } from './ladders.js';
 // Calls written as scenes (owner, 2026-12-20: calls "often do not make sense or get off track of what's going on...
 // the dialogue options don't always fit the situation. It's very repetitive."). A call used to be stitched at run time
 // from about twenty-five separate pieces, each drawing a line from its own pool, with three textbook questions in the
@@ -59,7 +60,7 @@ export function installCallPlay(H) {
     } });
 
   // 2. UNSECURED GUN at a house
-  add({ id: 'unsecured', match: /unsecured gun|pistol left|gun (left|found) in|loaded gun found|teen posted a photo/i, topic: /loaded|unload|safe|storage|store|child|minor|790\.174|treat every|muzzle|finger|secure|lock|clear/i,
+  add({ id: 'unsecured', ladderOK: 1, match: /unsecured gun|pistol left|gun (left|found) in|loaded gun found|teen posted a photo/i, topic: /loaded|unload|safe|storage|store|child|minor|790\.174|treat every|muzzle|finger|secure|lock|clear/i,
     who: { caller: { role: 'Neighbor', icon: '🏠', names: [['Mrs. Galloway', 'f'], ['Ed Pruett', 'm'], ['Tanya Mills', 'f'], ['Mr. Okoye', 'm'], ['Bev Horton', 'f']] }, owner: { role: 'Homeowner', icon: '🧔', names: [['Rick Dumas', 'm'], ['Sherry Cole', 'f'], ['Dwayne Price', 'm'], ['Carla Benn', 'f']] } },
     truths: [
       { id: 'range', what: 'the owner came back from the range and left it on the table, still loaded', lie: 'It isn\'t loaded.' },
@@ -73,12 +74,13 @@ export function installCallPlay(H) {
         { key: 'who', tone: 'c', t: '"Whose house is it? Is an adult home?"', reply: [[cl, K.pick('who', ['{O}\'s. {O.He}\'s home. {O.He}\'s in the garage, I think.', 'It\'s {O}\'s place. {O.He}\'s in there somewhere.', '{O}. {O.He}\'s home, the car\'s right there.']), { learn: 'owner' }]], good: 1 },
         { key: 'thanks', tone: 'w', t: '"You did the right thing calling. Stay out here."', reply: [[cl, K.pick('th', ['I\'m not going anywhere. It\'s {O}\'s house. {O.He}\'s home.', 'Okay. It\'s {O}\'s. {O.He}\'s in the garage.', 'Fine by me. That\'s {O}\'s house, by the way.']), { learn: 'owner' }]], trust: 1 },
         { key: 'barge', tone: 's', t: 'Walk straight in through the screen door', bad: 1, reply: [['narr', 'You\'re inside before anyone knows you\'re there. Three kids freeze. One of them is a step from the table.'], [cl, 'That\'s {O}\'s house! {O.He}\'s home!', { learn: 'owner' }]] }], 'gun');
+      if (K.ladder) K.ladderLines(ow.id); else {
       K.say(ow, { any: ['Can I help you? What\'s going on?', 'Officer? Is something wrong?', 'Hey. Uh. What is this?'] }, { topic: 'gun', bridge: 1 });
       K.choice('{O} is at the door, looking from you to the neighbor.', [
         { key: 'plain', tone: 's', t: '"There\'s a pistol on your kitchen table. I need it made safe, now."', good: 1, reply: [[ow, T.lie, { expr: 'worried', topic: 'gun' }]] },
         { key: 'soft', tone: 'w', t: '"Nobody\'s in trouble yet. I\'m here about the pistol on the table."', trust: 1, reply: [[ow, T.lie, { expr: 'worried', topic: 'gun' }]] },
         { key: 'accuse', tone: 'f', t: '"So you leave loaded guns out for the kids?"', bad: 1, reply: [[ow, 'Excuse me? ' + T.lie, { expr: 'angry', topic: 'gun' }]] }], 'lie');
-      K.think([T.id === 'kid' ? 'Put away. Then why is it on the table?' : T.id === 'nephew' ? 'Not mine. That isn\'t the same as not loaded.' : 'Isn\'t loaded. Says who? Nobody\'s checked.']);
+      K.think([T.id === 'kid' ? 'Put away. Then why is it on the table?' : T.id === 'nephew' ? 'Not mine. That isn\'t the same as not loaded.' : 'Isn\'t loaded. Says who? Nobody\'s checked.']); }
       K.climax({ before: [['narr', K.pick('ub', ['The pistol is on the table by a juice box. You get the kids into the living room first.', 'The kids go out back with the neighbor. The pistol stays where it is, pointed at the wall.', 'You ask the kids to wait on the porch. It\'s you, {O} and a pistol nobody has checked.'])]],
         right: [['narr', K.pick('ur', ['You treat it as loaded until you see otherwise: muzzle to the wall, finger off, and you clear it where everyone can see.', 'Muzzle safe, finger straight, and you check it yourself. Nobody takes anybody\'s word for it.', 'You don\'t argue about whether it\'s loaded. You make it safe, and then you look.'])]],
         wrong: [['narr', K.pick('uw', ['You pick it up by the grip and the muzzle swings across the doorway. {O} flinches.', 'You go to hand it back to {O} still loaded, and {O.he} takes it by the barrel.', 'You take {O}\'s word for it and leave it on the table while you talk.'])]],
@@ -345,6 +347,7 @@ export function installCallPlay(H) {
     const mood = (m) => fill(m[st.mood] || m.any || m.calm || Object.values(m)[0]);
     const fixL = (l) => { const who = l[0] && l[0].id ? l[0].id : l[0], t = fill(l[1]); const m = l[2] ? Object.assign({}, l[2]) : null; if (m && (m.needs || m.learn || m.topic || m.is || m.bridge)) { const k = {}; ['needs', 'learn', 'is', 'topic', 'bridge'].forEach((x) => { if (m[x] != null) { k[x] = m[x]; delete m[x]; } }); m.ks = k; } return m && Object.keys(m).length ? [who, t, m] : [who, t]; };
     const K = {
+      ladder: LADDERS[c.title] || null, ladderLines: (who) => { ladderLines(c, who).forEach((l) => lines.push(l)); lines.push(['fx', () => { const t = ladderSum(c); return t ? [['narr', t]] : []; }]); }, /* the truth in steps (ladders.js): face value, ask, press */
       c, T, P, st, lines, pick, mood, knows: (k) => TS.knows(k) || st.known.has(k),
       narr: (pool, o) => lines.push(L('narr', pick('narr' + lines.length, pool), o)),
       dsp: () => { const d = H.dispatcher(); lines.push(L(d.id, '(over the radio) ' + pick('dsp', ['Copy, {cs}. ', 'Copy. ', '{cs}, copy. ', 'Copy, on scene. ']) + c.text)); },
@@ -375,8 +378,8 @@ export function installCallPlay(H) {
   const AVOID = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; // academy-range facts never land mid-scene on a street call
   const fitText = (q) => [q.stem, q.fact, q.ex].filter(Boolean).join(' ');
   function build(c, cid, aCh, facts) {
-    const sc = sceneFor(c); if (!sc) return null;
-    const T = rnd(sc.truths), P = {}, used = new Set();
+    const sc = sceneFor(c); if (!sc || (LADDERS[c.title] && !sc.ladderOK)) return null; /* a call with its own truth ladder plays it, unless the scene carries the ladder itself */
+    const T = (LADDERS[c.title] && sc.truths.find((x) => x.id === 'range')) || rnd(sc.truths), P = {}, used = new Set(); /* the ladder's own truth decides the situation when there is one */
     for (const k of Object.keys(sc.who)) { const w = sc.who[k], pool = w.names.filter((n) => !used.has(n[0])), n = rnd(pool.length ? pool : w.names); used.add(n[0]); const first = /^(Mrs?\.|Ms\.|Mr\.|Ofc\.|Cadet|Range Master|Armorer)\s/.test(n[0]) ? n[0] : n[0].split(' ')[0];
       P[k] = { name: n[0], first, sex: n[1], role: w.role }; P[k].id = H.sayAs('cp_' + k, { name: n[0], icon: w.icon, role: w.role + ' · ' + c.where }); }
     const mood = c.prio === 1 ? 'nervous' : rnd(['calm', 'calm', 'nervous', 'angry']);
@@ -393,6 +396,7 @@ export function installCallPlay(H) {
     sc.run(K);
     if (!c.cons && Math.random() < .3) addon(K, sc, c, T);
     c.rules = Object.assign(c.rules || {}, { intent: mood === 'angry' ? 'angry' : mood === 'nervous' ? 'nervous' : 'calm' }); c.cplay = { scene: sc.id, truth: T.id, mid: mid.length, after: qs.after.length }; 
+    { const bi = K.lines.findIndex((l) => l[0] === 'fx' && /close|ended/.test(String(l[1]))); (globalThis.__beatLog = globalThis.__beatLog || []).push({ title: c.title, turns: c.favor || K.lines.some((l) => l[0] === 'choice' && /tempt/i.test(String(l[2] || ''))) ? 1 : 0, turnsOffered: 1, before: bi < 0 ? K.lines.length : bi, gens: 1, offered: 1, scene: sc.id }); } /* the director's beat log (scenes.js) counts scene calls too */
     globalThis.__cpLast = { scene: sc.id, truth: T.id, mood, mid: mid.map(fitText), after: qs.after.map((q) => q.stem), lines: K.lines.map((l) => [typeof l[0] === 'string' ? l[0] : '?', typeof l[1] === 'string' ? l[1] : l[0] === 'q' ? l[1].stem : Array.isArray(l[1]) ? l[1].map((o) => o.t) : typeof l[1]]) };
     return { lines: K.lines, st };
   }
