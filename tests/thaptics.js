@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path'); const { chromium } = require('
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.click('#mDone').catch(() => {});
   await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 60000 }); await a.mouse.click(5, 5);
   const r = await a.evaluate(async () => { const pc = window.__pc, P = pc.PREM, out = {}; const n = () => globalThis.__vib.length;
-    globalThis.__buzzLog.length = 0; globalThis.__vib.length = 0; P.buzz.touch(); await new Promise((r) => setTimeout(r, 80)); P.buzz.confirm(); P.buzz.moment(); P.buzz.event(); P.buzz('p1');
+    await new Promise((r) => setTimeout(r, 200)); /* a touch-tier buzz never stacks within 60 ms of another one: let the page's own taps settle */ globalThis.__buzzLog.length = 0; globalThis.__vib.length = 0; P.buzz.touch(); await new Promise((r) => setTimeout(r, 80)); P.buzz.confirm(); P.buzz.moment(); P.buzz.event(); P.buzz('p1');
     out.tiers = globalThis.__buzzLog.map((x) => x[1]).join(','); out.on = n();
     pc.S.cfg.haptics = false; globalThis.__vib.length = 0; P.buzz('call'); P.buzz.event(); out.off = n(); pc.S.cfg.haptics = true;
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); globalThis.__vib.length = 0; P.buzz('call'); out.hidden = n(); delete document.hidden;
