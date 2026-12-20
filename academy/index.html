@@ -5,7 +5,7 @@
 <meta charset="utf-8"><meta name="pc-build" content="__BUILD__">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Patrol City</title>
-<meta name="theme-color" content="#0b1630"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/pc-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Patrol City"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1630"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icons/pc-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Patrol City"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 4v9c0 8-5 13-12 15C9 28 4 23 4 15V6z' fill='%23f5b800'/%3E%3Cpath d='M16 8l2 4 4.5.6-3.3 3.1.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.1 4.5-.6z' fill='%230b1630'/%3E%3C/svg%3E">
 <!-- every game module and the study data start downloading at once, instead of one after another -->
 <link rel="modulepreload" href="game.js" fetchpriority="high"><link rel="modulepreload" href="build.js"><link rel="modulepreload" href="convo.js"><link rel="modulepreload" href="callx.js"><link rel="modulepreload" href="citizens.js">
@@ -520,9 +520,9 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:1ms!import
 .fe.menuBg:not([hidden]),.fe.pauseBg:not([hidden]){animation:feBg .18s ease-out both}.fe.menuBg>*,.fe.pauseBg>*{animation:feIn .26s var(--pop) both}
 @keyframes feBg{from{opacity:0}}@keyframes feIn{from{opacity:0;transform:translateY(12px) scale(.985)}}
 .feHead span{font:800 .72rem system-ui;letter-spacing:.26em;text-transform:uppercase;color:var(--steel)}.feHead h2{margin:2px 0 0;font:900 2.6rem/1 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.setGrid{display:grid;gap:12px}.setGrid label{display:grid;gap:6px;font:700 .8rem system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--g2)}
+.setGrid{display:grid;gap:12px}.setGrid label{display:grid;gap:6px;font:700 .8rem 'Meridian Text',system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--g2)}
 .setGrid input[type=range]{width:100%;accent-color:var(--steel)}.setGrid input[type=date]{width:100%;min-height:40px;margin-top:4px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;color-scheme:dark}
-.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.seg button{flex:1;min-height:38px;border-radius:9px;border:0;background:transparent;color:var(--g2);font:700 .82rem system-ui;cursor:pointer}.seg button.on{background:var(--steel);color:var(--deep)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.seg button{flex:1;min-height:38px;border-radius:9px;border:0;background:transparent;color:var(--g2);font:700 .82rem 'Meridian Text',system-ui;cursor:pointer}.seg button.on{background:var(--steel);color:var(--deep)}
 .feBtns{display:flex;justify-content:flex-end}.feBtns{gap:10px}.feBtn.pri{background:var(--steel);color:var(--navy);border-color:var(--steel)}.rotInfo{padding:4px 2px 14px}.rotInfo p{margin:0 0 10px;color:var(--g2);font-size:.92rem;line-height:1.45}.rotInfo .rotNext{color:var(--g1);margin-top:14px}.feBtn{min-height:44px;padding:0 24px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--g1);font:800 .9rem system-ui;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .trBar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}.trBar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#9ee7ff)}
 .trGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
@@ -1030,7 +1030,7 @@ body.zoomToMap .fmap{animation:zoomToMap .45s ease-out}@keyframes zoomToMap{from
 .ccPrem{font-size:.76rem;color:var(--g1)}.ccPremR button{padding:3px 8px;font-size:.7rem}
 .flDone{padding:8px 12px;border:1px solid #4ade80;border-radius:4px;background:#0f2a18;color:#bbf7d0;font:800 .74rem 'Meridian',system-ui;letter-spacing:.08em;cursor:pointer}.flPick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.82rem}.flPick label{display:inline-flex;gap:4px;align-items:center}
 .setH{margin:14px 0 2px;font:700 12px/1.2 var(--ui,inherit);letter-spacing:.12em;text-transform:uppercase;color:#93c5fd}
-.setNote{margin:0 0 8px;font-size:12px;opacity:.75}body.qLow *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.setNote{margin:0 0 8px;font-size:12px;opacity:.75}.setGrid .setNote,.setGrid .setHint{text-transform:none;letter-spacing:.01em;font-weight:500;font-size:.78rem;line-height:1.4}body.qLow *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.hiMark #mini,body.hiMark .fmCv{filter:contrast(1.35) saturate(1.4)}
 body.hiMark .compass i{outline:2px solid #fff;outline-offset:1px}
 body.hiMark .dlgOpts button:focus{outline:3px solid #fde047;outline-offset:2px}
@@ -1755,13 +1755,20 @@ body.phHud.callCardOn .carHud{opacity:0;pointer-events:none}
 /* the talk toolbar on a phone: thumb-sized, and Leave (walking away is always allowed) never runs off a narrow screen:
    Swap numbers folds to its icon and the row wraps (mobile rec 12) */
 @media (pointer:coarse){.dlgCtl button{height:36px;min-width:36px;position:relative}.dlgCtl button::after{content:'';position:absolute;inset:-4px}}
-@media (max-width:360px){.dlgCtl{flex-wrap:wrap;max-width:calc(100% - 24px)}.dlgCtl .dlgCard{font-size:0;padding:0 8px}.dlgCtl .dlgCard .pcIco{font-size:.9rem}}
+.dlgCtl .dlgMore{display:none}
+/* the iPhone SE (mobile rec 12): the four icon buttons fold behind one ⋯, Swap numbers is its icon, and Leave, the walk-away
+   exit every interaction must keep, is pinned 44x44 to the panel's top-right corner in every state (line, choice, quiz) */
+@media (max-width:360px){#dlg .dlgCtl{top:8px!important;right:8px!important;bottom:10px;left:12px;max-width:none;flex-wrap:wrap;align-content:flex-end;pointer-events:none}#dlg .dlgCtl>button{pointer-events:auto;height:44px;min-width:44px}.dlgCtl .dlgMore{display:inline-block;width:44px;font-size:1.1rem;font-weight:800;line-height:1}.dlgCtl:not(.open) [data-c="log"],.dlgCtl:not(.open) [data-c="pause"],.dlgCtl:not(.open) [data-c="auto"],.dlgCtl:not(.open) [data-c="skip"]{display:none}#dlg .dlgCtl.open{gap:2px}#dlg .dlgCtl.open>button{min-width:42px;background:#1b2230;opacity:1;animation:mIn .16s ease-out both}.dlgCtl.open .dlgMore{background:var(--steel)!important;color:var(--deep)}.dlgCtl .dlgCard{font-size:0;padding:0 8px;min-width:44px}.dlgCtl .dlgCard .pcIco{font-size:.9rem}#dlg .dlgCtl .dlgLeave{position:absolute;top:0;right:0;min-width:44px;height:44px;padding:0;font-size:0;opacity:1}.dlgCtl .dlgLeave .pcIco{font-size:1.05rem}#dlg .dlgCtl .dlgLeave.arm{font-size:.72rem;padding:0 10px}.dlgPlate{padding-right:48px}}
 /* thumb-sized targets where the visual stays small (mobile recs 16, 17, 18) */
 body.phHud .ordHead,body.phHud .qtHead{position:relative}
 body.phHud .ordHead::after,body.phHud .qtHead::after{content:'';position:absolute;left:-3px;right:-3px;top:-7px;bottom:-7px}
 .lmk::after{content:'';position:absolute;inset:-4px -11px}
-.bootSkip{min-height:44px;min-width:88px}
-.bfSkip{min-height:44px;padding:10px 16px}
+/* one Skip (mobile rec 18): the opening cards and the briefing share one 88x44 button in one spot, bottom right above the
+   safe inset (the briefing's sits in its bottom letterbox bar, under the caption), so a thumb learns it once */
+.bootSkip,.bfSkip{position:fixed;left:auto;top:auto;right:calc(18px + var(--safe-r,0px));bottom:calc(18px + var(--safe-b,0px));min-height:44px;min-width:88px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:var(--g2);font:700 .78rem 'Meridian Text',system-ui;letter-spacing:.12em;text-transform:uppercase;z-index:4;transition:background .15s,color .15s,transform .1s}
+.bfCap{bottom:calc(max(9vh + 18px, 76px) + var(--safe-b,0px))}@media (orientation:portrait){.bfCap{bottom:calc(max(6vh + 14px, 76px) + var(--safe-b,0px))}} /* the caption clears the Skip under it */
+@media (min-width:900px){body:not(.phHud):not(.phLand) #toast{max-width:min(640px,calc(100% - 600px))}} /* a long toast wraps between the left column (orders, radio) and the right one (cases), never over them (thudlayout, 1280x720 car) */
+.bootSkip:hover,.bfSkip:hover{background:rgba(255,255,255,.12);color:#fff}.bootSkip:active,.bfSkip:active{transform:scale(.96)}
 /* a phone turned sideways (mobile recs 6, 154, 156): the phone HUD with a rail. The minimap and the action bar stand
    in a column at the right edge inside the safe inset (thumb reach for a right hand, nothing under the home bar), the
    strip runs along the top left of it, the objective sits at the bottom left, and the street keeps the middle */
@@ -1921,6 +1928,15 @@ body.phHud.footOn :is(.trToast,.banner,#toast){opacity:0!important}
 @media (max-width:640px),(max-height:560px){.fmKey .fmKClose{display:none!important}.fmClose{min-width:44px!important;min-height:44px}.fmKey{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}.fmKey button{min-height:40px}}
 /* settings sliders: a thumb-sized track (mobile rec 28) */
 @media (pointer:coarse){.setGrid input[type=range]{min-height:44px;accent-color:var(--ui-gold,#d4a537)}}
+/* the game's own slider (mobile rec 28): a 6 px track filled in gold up to the value and a 28 px thumb (22 px with a
+   mouse), inside a 44 px tall hit area on touch; the fill follows --p, which the settings code sets with aria-valuetext */
+.setGrid input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent;cursor:pointer;--p:50%}
+.setGrid input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ui-gold,#d4a537) var(--p),rgba(255,255,255,.14) var(--p))}
+.setGrid input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.14)}.setGrid input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ui-gold,#d4a537)}
+.setGrid input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#f4efe2;border:3px solid var(--ui-gold,#d4a537);box-shadow:0 2px 6px rgba(0,0,0,.5);transition:transform .12s}
+.setGrid input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#f4efe2;border:3px solid var(--ui-gold,#d4a537);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.setGrid input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}.setGrid input[type=range]:focus-visible{outline:2px solid var(--ui-gold,#d4a537);outline-offset:4px;border-radius:6px}
+@media (pointer:coarse){.setGrid input[type=range]{height:44px}.setGrid input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}.setGrid input[type=range]::-moz-range-thumb{width:22px;height:22px}}
 /* end of watch: the rating row is four real buttons (mobile rec 22) */
 .rate div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:360px;margin:0 auto}
 .rate button{min-height:56px;min-width:0;color:var(--ink);border-color:rgba(255,255,255,.22)}
