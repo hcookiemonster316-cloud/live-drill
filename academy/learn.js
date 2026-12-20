@@ -19,7 +19,7 @@ export function loadState() {
   }
   return Object.assign({ cs: '', home: null, unlocked: [], cleared: [], shift: 'day', xp: 0, log: {}, seen: {}, miss: {}, calls: 0, answered: 0, right: 0, sound: true, trust: {}, zoom: 0, shiftStats: null, unit: '' }, s);
 }
-export function saveState(S) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+export function saveState(S) { if (globalThis.__pcNotOwner) return; /* another window owns this save (winguard.js) */ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 // ranks as tiers (owner's call, 2026-11-28): each of the ten titles is a tier of ten ranks, 100 in all ("Cadet · Rank
 // 7"). A tier's RP is split into ten equal ranks; the last tier runs 3,000 RP past its start. Unit bars and demotions
 // still work by tier (rankOf), so nothing earned moves.

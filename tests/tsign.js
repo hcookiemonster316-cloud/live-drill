@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 (async () => { const errs = [], dir = path.join(__dirname, '..', 'academy');
   const texts = new Set(); for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) { const s = fs.readFileSync(path.join(dir, f), 'utf8'); for (const m of s.matchAll(/sign: '([^']+)'/g)) if (m[1] !== 'stop sign') texts.add(m[1]); }
   const b = await chromium.launch(); const a = await b.newPage(); a.on('pageerror', (e) => errs.push(e.message));
-  await a.goto('http://localhost:8765/academy/index.html?norun'); await a.setContent('<p>x</p>');
+  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/fonts/'); /* a plain page on the same origin: the game never boots under the test (its timers raced the replaced page) */
   const r = await a.evaluate(async (texts) => { const m = await import('http://localhost:8765/academy/pixelsign.js'), out = { missing: [], plates: 0 };
     for (const t of texts) { for (const ch of t) if (!m.GLYPHS[ch] && !m.GLYPHS[ch.toUpperCase()]) out.missing.push(t + ':' + ch);
       const c = m.pixelSign(t, false, t === 'POLICE'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ink = (x, y) => { const k = (y * c.width + x) * 4; return d[k] < 20 && d[k + 1] < 24 && d[k + 2] < 40 && d[k + 3] === 255; };

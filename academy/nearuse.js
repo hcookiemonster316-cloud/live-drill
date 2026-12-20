@@ -16,6 +16,9 @@ export function installNearUse(H) {
     if (!el) { el = document.createElement('div'); el.className = 'usePrompt'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
     const k = H.key().toUpperCase() + '|' + t.label; if (k !== lastK) { lastK = k; el.innerHTML = '<kbd>' + H.esc(H.key().toUpperCase()) + '</kbd> ' + H.esc(t.label); }
     const s = H.toScreen(t.x, t.y); el.style.transform = 'translate(' + Math.round(s[0]) + 'px,' + Math.round(s[1] - 62) + 'px) translateX(-50%)'; if (el.hidden) el.hidden = false; cur = t; }
-  setInterval(tick, 200);
-  return { pick, use, get cur() { return cur; } };
+  setInterval(() => { try { tick(); } catch (e) {} }, 200); /* never throws on a page whose HUD is gone (tests replace the page) */
+  // a mouse click on the street answers where you clicked (desktop rec 95): a gold ring that settles on the spot you'll
+  // walk to and a soft tick, or a red cross and a low knock when there's no way there
+  function mark(x, y, ok) { const s = H.toScreen(x, y), el = document.createElement('i'); el.className = 'goMark' + (ok ? '' : ' no'); el.style.left = Math.round(s[0]) + 'px'; el.style.top = Math.round(s[1] + 20) + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 760); if (H.beep) { if (ok) H.beep(720, .03, 'triangle', .02); else { H.beep(150, .09, 'sine', .05); H.beep(110, .12, 'sine', .04, .06); } } }
+  return { pick, use, mark, get cur() { return cur; } };
 }
