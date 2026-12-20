@@ -1,6 +1,7 @@
 // Life in Port Meridian: everything a cadet can choose to do besides answering dispatch.
 // Batch A: self-initiated activity (plate runs, streetlights, vacation house checks, lost kids), traffic stops,
 // and taking care of your own patrol car (fuel, washes, tune-ups, decals). Uses the game's own systems through H.
+import { tapw } from './inputword.js';
 export function installLife(H) {
   const S = H.S; S.car = Object.assign({ fuel: 1, dirt: 0, wear: 0, decal: null, decals: [] }, S.car || {}); if (S.cash == null) S.cash = 150;
   const rnd = (a) => a[Math.floor(Math.random() * a.length)], dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -76,7 +77,7 @@ export function installLife(H) {
     if (viol || H.inside || H.S.x6 || S.offDuty || H.call()) return; stopT -= dt; if (stopT > 0) return; stopT = 35 + Math.random() * 40;
     const P = H.P, near = H.traffic().filter((c) => !c.stopped && Math.hypot(c.x - P.x, c.y - P.y) < 15 && Math.hypot(c.x - P.x, c.y - P.y) > 3); if (!near.length) return;
     const c = rnd(near), v = rnd(VIOL.filter((x) => x[1] !== 'dark' || H.NIGHT())); c.viol = v; viol = { c, v, t0: H.clock() };
-    H.radio('You', 'Observed: ' + v[0].toLowerCase() + '.'); if (!warned.stop) { warned.stop = 1; H.toast('🚨 A car just committed a violation. Get in your patrol car and tap it to make a traffic stop.'); }
+    H.radio('You', 'Observed: ' + v[0].toLowerCase() + '.'); if (!warned.stop) { warned.stop = 1; H.toast(tapw('🚨 A car just committed a violation. Get in your patrol car and tap it to make a traffic stop.')); }
   }
   function tryStop(c) {
     const P = H.P; if (!P.inCar) { H.toast('Get in your patrol car (or on your motorcycle, bike or horse) to make a traffic stop.'); return true; }

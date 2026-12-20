@@ -191,7 +191,7 @@ export function installPolish(H) {
   }
 
   // ================= 8. ACCESSIBILITY AND CONTROLS =================
-  const ACTIONS = [['up', 'Move up', 'w'], ['down', 'Move down', 's'], ['left', 'Move left', 'a'], ['right', 'Move right', 'd'], ['use', 'Talk / interact', 'e'], ['journal', 'Field journal', 'j'], ['photo', 'Photo mode', 'p'], ['log', 'Conversation log', 'l']];
+  const ACTIONS = [['up', 'Move up', 'w'], ['down', 'Move down', 's'], ['left', 'Move left', 'a'], ['right', 'Move right', 'd'], ['use', 'Talk / interact', 'e'], ['eye', 'Officer\'s eye', 'q'], ['journal', 'Field journal', 'j'], ['photo', 'Photo mode', 'p'], ['log', 'Conversation log', 'l']];
   const keyOf = (a) => ((S.cfg.keys || {})[a] || (ACTIONS.find((x) => x[0] === a) || [])[2] || '').toLowerCase();
   function applyA11y() {
     const b = document.body; b.classList.remove('ts-l', 'ts-xl', 'ts-xxl', 'cm-deut', 'cm-prot', 'cm-trit', 'cm-hc', 'fontA');
@@ -320,5 +320,5 @@ export function installPolish(H) {
     else if (recapDone) chapterCards();
   }
   applyA11y();
-  return { voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
+  return { keyOf, voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
 }

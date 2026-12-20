@@ -18,13 +18,17 @@ export function installVeil(H) {
   const note = (why) => { V.fixed++; V.log.push([Date.now(), why]); if (V.log.length > 10) V.log.shift(); };
   function recover(why) { note(why); try { H.flush(); } catch (e) {} V.snt.paint(); }
   function check() { let blank = false; try { blank = V.snt.g.getImageData(150, 150, 1, 1).data[3] === 0; } catch (e) {} if (V.lost || blank) { V.lost = 0; recover(blank ? 'blank' : 'restored'); } }
-  function backVeil() { const busy = H.deOpen() ? 'De-escalation' : document.querySelector('.footG.in') ? 'Foot pursuit' : document.getElementById('drill') ? 'Driving course' : ''; if (!busy || document.querySelector('.backV')) return;
-    const el = document.createElement('button'); el.type = 'button'; el.className = 'backV'; el.innerHTML = '<small>Paused</small><b>' + H.esc(busy) + '</b><span>Tap to pick it back up</span>'; document.body.appendChild(el); B.add('backVeil');
-    const go = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } el.remove(); B.remove('backVeil'); removeEventListener('keydown', key, true); try { H.beep(660, .05, 'triangle', .03); } catch (x) {} H.buzz('touch'); };
+  function backVeil() { const busy = H.deOpen() ? 'De-escalation' : document.querySelector('.footG.in') ? 'Foot pursuit' : document.getElementById('drill') ? 'Driving course' : H.mgLocal && H.mgLocal() ? 'Rec Room practice' : ''; if (!busy || document.querySelector('.backV')) return;
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'backV'; el.innerHTML = '<small>Paused</small><b>' + H.esc(busy) + '</b><span>' + (H.tapw ? H.tapw('Tap to pick it back up') : 'Tap to pick it back up') + '</span>'; document.body.appendChild(el); B.add('backVeil');
+    const go = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } el.remove(); B.remove('backVeil'); mark(); removeEventListener('keydown', key, true); try { H.beep(660, .05, 'triangle', .03); } catch (x) {} H.buzz('touch'); };
     const key = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') go(e); }; el.addEventListener('click', go); /* on the click, not the press: a press that removed it let the click land on a choice underneath */ addEventListener('keydown', key, true); requestAnimationFrame(() => el.classList.add('in')); }
-  const save = () => { try { if (H.live()) H.saveNow(); } catch (e) {} };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { V.hidAt = Date.now(); save(); return; } check(); if (V.hidAt && Date.now() - V.hidAt > 3000) backVeil(); });
+  // one shared pause clock (mobile rec 330): the time the page was hidden or held under the veil. Timed modes that run
+  // on their own clock (the Rec Room's practice rounds) subtract it, so a phone call never eats a round
+  let held = 0, holdAt = null; const mark = () => { const h = document.hidden || B.contains('backVeil'), n = performance.now(); if (h && holdAt == null) holdAt = n; else if (!h && holdAt != null) { held += n - holdAt; holdAt = null; } };
+  const heldMs = () => held + (holdAt != null ? performance.now() - holdAt : 0);
+  const save = () => { try { if (H.live()) { if (H.snap) H.snap(); H.saveNow(); } } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { V.hidAt = Date.now(); mark(); save(); return; } check(); if (V.hidAt && Date.now() - V.hidAt > 3000) backVeil(); mark(); });
   addEventListener('pagehide', save); addEventListener('freeze', save);
   setInterval(() => { if (document.hidden) return; const st = H.stage(); if (st && !H.talk() && !H.deOpen()) { if (++V.stg >= 4) { V.stg = 0; try { st.close(true); } catch (e) {} note('stage'); } } else V.stg = 0; }, 500);
-  return { V, check, backVeil };
+  return { V, check, backVeil, heldMs };
 }

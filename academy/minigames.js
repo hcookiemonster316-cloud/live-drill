@@ -94,7 +94,7 @@ export function standings(meta, players, answerOf) {
 // ---------- the Rec Room ----------
 export function createMiniGames(dep) {
   const { esc } = dep; let el = null, room = null, raf = 0, glStop = null, roomStop = null, lobbies = {}, lastRender = '', toldLobby = {};
-  const now = () => dep.now();
+  const now = () => (room && room.local && dep.held ? dep.now() - dep.held() : dep.now()); // practice rounds hold while the phone is away (mobile rec 330); a live room keeps the shared clock
   const me = () => (dep.net ? dep.net.uid : 'me');
   const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   function shell() { if (!el) { el = mk('div', 'mg'); el.id = 'mg'; document.body.appendChild(el); } el.hidden = false; requestAnimationFrame(() => el.classList.add('in')); dep.pause(true); }
@@ -313,5 +313,5 @@ export function createMiniGames(dep) {
     const a = el.querySelector('#mgAgain'); if (a) a.onclick = () => again();
     el.querySelector('#mgHub').onclick = () => hub(); el.querySelector('#mgX').onclick = close;
   }
-  return { open: hub, watch, close, get busy() { return !!(el && !el.hidden); } };
+  return { open: hub, watch, close, get busy() { return !!(el && !el.hidden); }, get local() { return !!(room && room.local && el && !el.hidden && room.meta && room.meta.st === 'play'); } };
 }

@@ -81,6 +81,13 @@ export function boardOf(q) {
   const lay = layoutFor(q), raw = q.opts.map((o) => controlOf(o, lay)); if (raw.filter((k) => !k).length >= 2 || new Set(raw).size === 1) return null; // recall, not an action: stays a list
   const ks = raw.map((k) => k || (lay === 'walk' ? 'look' : 'eyes'));
   const used = {}; const pins = ks.map((k, i) => { const n = (used[k] = (used[k] || 0) + 1) - 1, at = AT[lay][k] || [50, 50]; return { k, x: Math.max(6, Math.min(94, at[0] + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 7)), y: Math.max(8, Math.min(92, at[1] - (n ? 6 : 0))) }; });
+  // pins never crowd each other (mobile rec 5): on a 264 px phone board two pins closer than 28 px read as one and a thumb
+  // can't tell them apart. In board units (400 wide) that's 42; a few passes push crowded pins apart along the line
+  // between them (sideways when they sit on the same spot), inside the frame. Cheap: four pins, a dozen passes, once per question
+  const D = 42, YK = 1.1, U = pins.map((p) => [p.x * 4, p.y * YK]); /* YK: a short phone crops the board to about 3/4 of its height, so vertical room counts for less */
+  for (let it = 0; it < 14; it++) { let moved = false; for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) { let dx = U[j][0] - U[i][0], dy = U[j][1] - U[i][1], d = Math.hypot(dx, dy); if (d >= D) continue; if (d < .01) { dx = 1; dy = 0; d = 1; } const push = (D - d) / 2 + .5; U[i][0] -= dx / d * push; U[i][1] -= dy / d * push; U[j][0] += dx / d * push; U[j][1] += dy / d * push; moved = true; }
+    U.forEach((u) => { u[0] = Math.max(22, Math.min(378, u[0])); u[1] = Math.max(16 * YK, Math.min(80 * YK, u[1])); /* whole pins: a 26 px pin on a 74 px board needs 18% top and bottom */ }); if (!moved) break; }
+  pins.forEach((p, i) => { p.x = Math.round(U[i][0] / 4 * 10) / 10; p.y = Math.round(U[i][1] / YK * 10) / 10; });
   return { lay, ks, pins };
 }
 export function boardHTML(q, esc) {

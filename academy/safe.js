@@ -1,6 +1,7 @@
 // Reliability: rolling save backups with restore, a cloud save you can carry to another device with a recovery code,
 // graceful offline play, and an in-game problem report.
 const KEY = 'patrolcity:v1', BAK = 'patrolcity:bak:';
+import { tapw } from './inputword.js';
 export function backups() { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(BAK) === 0) out.push(k); } } catch (e) {} return out.sort().reverse(); }
 // called by the loader when the main save is missing or damaged
 export function newestBackup() { for (const k of backups()) { try { const s = JSON.parse(localStorage.getItem(k)); if (s && s.cs) return s; } catch (e) {} } return null; }
@@ -26,7 +27,7 @@ export function installSafe(H) {
         '<div class="jSec"><b>☁️ Cloud save</b></div><p class="lkSum">Play on another device: save to the cloud, then enter your recovery code there.' + (S.cloudCode ? '<br>Your recovery code: <b class="svCode">' + esc(S.cloudCode) + '</b>' + (S.cloudT ? ' · last saved ' + new Date(S.cloudT).toLocaleString() : '') : '') + '</p>' +
         '<div class="feBtns"><button type="button" class="feBtn" id="svCloud">' + (S.cloudCode ? 'Save to cloud now' : 'Turn on cloud save') + '</button></div><div class="svLoad"><input id="svCode" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Recovery code"><button type="button" class="feBtn ghost" id="svLoad">Load</button></div>' +
         '<div class="feBtns"><button type="button" class="feBtn ghost" id="svBack">Back</button></div></div>';
-      el.querySelectorAll('[data-rs]').forEach((b) => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to restore'; return; } try { snapshot(true); localStorage.setItem(KEY, localStorage.getItem(b.dataset.rs)); location.reload(); } catch (e) { H.toast('Could not restore that backup.'); } });
+      el.querySelectorAll('[data-rs]').forEach((b) => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tapw('Tap again to restore'); return; } try { snapshot(true); localStorage.setItem(KEY, localStorage.getItem(b.dataset.rs)); location.reload(); } catch (e) { H.toast('Could not restore that backup.'); } });
       H.$('svCloud').onclick = async () => { const ok = await cloudSave(true); H.toast(ok ? '☁️ Saved to the cloud. Code: ' + S.cloudCode : 'Cloud save is offline right now. Your device save is safe.'); draw(); };
       H.$('svLoad').onclick = () => { const b = H.$('svLoad'), code = (H.$('svCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 8) { H.toast('Recovery codes are 8 characters.'); return; } cloudLoad(code, b); };
       H.$('svBack').onclick = () => { back ? back() : (el.hidden = true); };
@@ -43,7 +44,7 @@ export function installSafe(H) {
   async function cloudLoad(code, btn) {
     const net = H.net(); if (!net) { H.toast('You need to be online to load a cloud save.'); return; }
     try { const v = await net.gget('mmo/save/' + code); if (!v || !v.v) { H.toast('No cloud save found for ' + code + '.'); return; } const s = JSON.parse(v.v);
-      if (btn && btn.dataset.sure !== code) { btn.dataset.sure = code; btn.textContent = 'Load ' + (s.cs || 'save') + ' · ' + (s.xp || 0) + ' RP?'; H.toast('Tap again to load it. Your current game is backed up first.'); return; }
+      if (btn && btn.dataset.sure !== code) { btn.dataset.sure = code; btn.textContent = 'Load ' + (s.cs || 'save') + ' · ' + (s.xp || 0) + ' RP?'; H.toast(tapw('Tap again to load it. Your current game is backed up first.')); return; }
       snapshot(true); s.cloudCode = code; localStorage.setItem(KEY, JSON.stringify(s)); location.reload(); } catch (e) { H.toast('Could not load that cloud save.'); }
   }
   setInterval(() => { if (S.cloudCode) cloudSave(false); }, 5 * 60000);
