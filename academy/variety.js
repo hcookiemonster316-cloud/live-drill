@@ -1,4 +1,5 @@
 import { dcast } from './districts.js';
+import { timeWords } from './talkfit.js';
 import { ACTS } from './fadata.js'; // the chapter's scene decisions (Chapter 5's are kept in decide.js)
 // Variety: keeps patrol from feeling the same twice.
 // - a pacing director: quiet after something intense, something spicy after a slow stretch, no repeats too soon
@@ -16,7 +17,8 @@ export function installVariety(H) {
   S.vm = S.vm || {};
   function pick(key, arr) {
     if (!arr || !arr.length) return null; if (arr.length === 1) return arr[0];
-    const used = S.vm[key] || [], free = arr.map((_, i) => i).filter((i) => used.indexOf(i) < 0), i = free.length ? rnd(free) : rnd(arr.map((_, k) => k));
+    const fit = arr.map((x, i) => i).filter((i) => !(H.unfit && H.unfit(arr[i]))), all = fit.length ? fit : arr.map((_, k) => k); /* lines that fit the moment (talkstate.js) */
+    const used = S.vm[key] || [], free = all.filter((i) => used.indexOf(i) < 0), i = free.length ? rnd(free) : rnd(all);
     used.push(i); while (used.length > Math.min(arr.length - 1, 12)) used.shift(); S.vm[key] = used; return arr[i];
   }
 
@@ -184,7 +186,7 @@ export function installVariety(H) {
     normal: { name: '' },
     moon: { name: 'Full moon', night: true, radio: "Heads up, all units. Full moon tonight. You know what that means.", bias: /disturb|suspicious|noise|fight|crowd|yelling/i, remark: ["Is it a full moon or something? Everybody's acting crazy tonight.", "My grandmother always said nothing good happens on a full moon."], gap: .85 },
     game: { name: 'Game night', radio: "Big game at the stadium tonight. Expect traffic, and crowds after it lets out.", bias: /crowd|fight|noise|disturb|traffic|club/i, remark: ["Did you see the score? My whole street's been yelling since the fourth quarter.", "I'm missing the game for this. Not your fault. Just saying."] },
-    payday: { name: 'Payday Friday', radio: "It's payday Friday. Stores are busy and the bars are full.", bias: /theft|shoplift|robbery|wallet|stolen|pawn|ID|phone/i, remark: ["Payday. Everybody's out spending money they don't have.", "Friday, right? Everybody's wound up."] },
+    payday: { name: 'Payday', radio: "Paychecks cleared this morning. Stores are busy, and the bars will be full tonight.", bias: /theft|shoplift|robbery|wallet|stolen|pawn|ID|phone/i, remark: ["Payday. Everybody's out spending money they don't have.", "Payday, right? Everybody's wound up."] }, /* only on the academy calendar's paydays, the 1st and the 15th (termtime.js): one calendar (alive #185) */
     heat: { name: 'Heat advisory', day: true, radio: "Heat advisory all shift. Check on the older folks, and drink some water yourselves.", bias: /well-being|welfare|hot car|lost|elderly|newspapers/i, remark: ["It's too hot for this. I've been sweating since six in the morning.", "My AC died yesterday. Of course it did."] },
     outage: { name: 'Power outage', radio: "Power's out on part of the east side. A few traffic lights are dark. Treat them as four-way stops.", bias: /alarm|suspicious|traffic|well-being|door/i, remark: ["Power's been out for two hours. My freezer's going to be a disaster.", "Can't even charge my phone. This is how the world ends."] },
     holiday: { name: 'Holiday weekend', radio: "Holiday weekend. Lots of cookouts, lots of family, lots of fireworks.", bias: /fireworks|noise|fire|crowd|disturb|custody|smoke/i, remark: ["We've got the whole family over for the holiday. All of them.", "Holidays, right? Love my family. Love them more when they leave."] },
@@ -195,7 +197,7 @@ export function installVariety(H) {
     const D0 = new Date(), md = (D0.getMonth() + 1) * 100 + D0.getDate(), inWin = (a, b) => (a <= b ? md >= a && md <= b : md >= a || md <= b);
     // the calendar decides some nights: the last day of school is in late May, and a holiday weekend means Memorial Day,
     // the Fourth, Labor Day, Thanksgiving or New Year's (it came up any week of the year)
-    const SEASON = { school: inWin(520, 610), holiday: inWin(522, 531) || inWin(628, 706) || inWin(829, 908) || inWin(1120, 1130) || inWin(1222, 102) };
+    const tday = (S.cal && S.cal.day) || 1, SEASON = { payday: tday === 1 || tday === 15, school: inWin(520, 610), holiday: inWin(522, 531) || inWin(628, 706) || inWin(829, 908) || inWin(1120, 1130) || inWin(1222, 102) };
     const opts = Object.keys(COND).filter((k) => k !== 'normal' && !(COND[k].night && !night) && !(COND[k].day && night) && !(k === 'heat' && H.cold()) && SEASON[k] !== false);
     COND.holiday.radio = inWin(1120, 1130) ? "Holiday weekend. Family in town, ovens on all day, and a lot of tired drivers on the road." : inWin(1222, 102) ? "Holiday week. Parties, fireworks at midnight, and a lot of people who shouldn't be driving." : "Holiday weekend. Lots of cookouts, lots of family, lots of fireworks.";
     S.vcond = Math.random() < .55 && opts.length ? pick('cond', opts) : 'normal';
@@ -204,7 +206,7 @@ export function installVariety(H) {
     LOG.length = 0; recentT = []; ambT = 50 + Math.random() * 30; void h;
     setTimeout(() => {
       const C = COND[S.vcond]; if (C && C.radio) { const D = dispatcher(); H.radio(D.label, C.radio); H.toast('Tonight: ' + C.name + '.'); }
-      const p = partner(); if (p) setTimeout(() => { H.toast((p.p.name || 'Sgt. Castillo') + ' is riding with you this shift.'); H.radio(p.p.name ? p.p.name.replace(/^Ofc\. /, '') : 'Castillo', (H.partnerStart && H.partnerStart(p.k)) || pLine(p, 'start')); }, 2500);
+      const p = partner(); if (p) setTimeout(() => { H.toast((p.p.name || 'Sgt. Castillo') + ' is riding with you this shift.'); H.radio(p.p.name ? p.p.name.replace(/^Ofc\. /, '') : 'Castillo', timeWords((H.partnerStart && H.partnerStart(p.k)) || pLine(p, 'start'), H.hourNow())); /* the time of day it really is (talkfit.js) */ }, 2500);
     }, 2500);
   }
 

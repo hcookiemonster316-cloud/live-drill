@@ -28,6 +28,9 @@
    "tsquadwall",
    "tworld"
   ],
+  "callplay.js": [
+   "tdialog"
+  ],
   "calltone.js": [
    "tcalltone"
   ],
@@ -37,6 +40,9 @@
   ],
   "callx.js": [
    "tcallx"
+  ],
+  "canon.js": [
+   "tcanon"
   ],
   "careers.js": [
    "tcareer"
@@ -585,6 +591,9 @@
   ],
   "talkreply.js": [
    "ttalkvoice"
+  ],
+  "talkstate.js": [
+   "tdialog"
   ],
   "talkvoice.js": [
    "tconvo",
