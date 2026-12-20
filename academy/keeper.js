@@ -56,7 +56,7 @@ export function installKeeper(H) {
       else { k.miss = (k.miss || 0) + 1; H.evid('keeper', 'Keeper\'s log, ' + hm + ': ' + live.title.toLowerCase() + ' at ' + live.where + '. Light held. No response.', 'Keeper\'s log', 'Port Meridian Light'); }
       H.saveS(); live = null; held = null; return; }
     if (pact() && !(S.flags = S.flags || {}).kpPact) { S.flags.kpPact = 1; H.saveS(); } // the window at Old Stone Church remembers the deal (sidex.js)
-    if (sig || !L || !pact() || !H.night() || H.call() || !H.free() || H.tired()) { wait = Math.max(wait, 20); return; }
+    if (sig || !L || !pact() || !H.night() || H.call() || !H.free() || H.tired() || (H.calm && H.calm())) { /* &calm and a running story hold her signal like the city's other interruptions */ wait = Math.max(wait, 20); return; }
     if (K().last === H.shift() && (K().twice === H.shift() || Math.random() < .6)) return; // one a night, now and then two
     if ((wait -= step) > 0) return; wait = 150 + Math.random() * 150;
     const k = K(), recent = k.log.slice(-3).map((x) => x[3]), pick = SEEN.filter((s) => recent.indexOf(s.title) < 0 && spotOf(s)); if (!pick.length) return;
