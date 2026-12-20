@@ -136,6 +136,7 @@
    "tdestreet",
    "tdlg3",
    "tdlgend",
+   "tnoblack",
    "tpillars",
    "tposts",
    "tsys9",
@@ -285,7 +286,8 @@
    "tinvest"
   ],
   "keeper.js": [
-   "tlighthouse"
+   "tlighthouse",
+   "tphonehud"
   ],
   "landmark.js": [
    "tworld"
@@ -447,6 +449,7 @@
   "premium.js": [
    "t63",
    "t73",
+   "thaptics",
    "treportfill"
   ],
   "rarefinds.js": [
@@ -548,6 +551,7 @@
    "tclosing",
    "tgrammar",
    "tinserts",
+   "tnoblack",
    "tscenestage",
    "tsidecine",
    "tsilence",
@@ -639,6 +643,9 @@
   ],
   "vdir.js": [
    "tbalance"
+  ],
+  "veil.js": [
+   "tnoblack"
   ],
   "vignettes.js": [
    "tcovered"

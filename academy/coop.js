@@ -155,7 +155,7 @@ export function installCoop(H) {
 
   // ================= push-to-talk radio wheel =================
   function pttInit() {
-    if (document.getElementById('ptt')) return; const b = document.createElement('button'); b.id = 'ptt'; b.type = 'button'; b.className = 'ptt'; b.innerHTML = '📻'; b.title = 'Radio shortcuts'; document.body.appendChild(b);
+    if (document.getElementById('ptt')) return; const b = document.createElement('button'); b.id = 'ptt'; b.type = 'button'; b.className = 'ptt'; b.innerHTML = '📻'; b.title = 'Radio shortcuts'; b.setAttribute('aria-label', 'Radio shortcuts'); /* a name for screen readers (mobile rec 29) */ document.body.appendChild(b);
     const w = document.createElement('div'); w.id = 'pttW'; w.className = 'pttW'; w.hidden = true; w.innerHTML = PTT.map(([k, t], i) => '<button type="button" data-q="' + k + '" style="--i:' + i + '">' + esc(t) + '</button>').join(''); document.body.appendChild(w);
     b.onclick = (e) => { e.stopPropagation(); w.hidden = !w.hidden; if (!w.hidden) { w.classList.remove('on'); void w.offsetWidth; w.classList.add('on'); H.buzz('tap'); } };
     w.querySelectorAll('[data-q]').forEach((x) => x.onclick = (e) => { e.stopPropagation(); w.hidden = true; const k = +x.dataset.q; H.quick(k, x.textContent); H.buzz('tap'); });

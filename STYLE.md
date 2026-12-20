@@ -249,6 +249,11 @@ obvious one; never "all of the above" or "none of the above".
   volume, and keeps playing with the music off.
 - **Sounds that teach.** The right move sounds right: a crisp radio click, the ABS pulse, a rising note for clean
   cones, one small sound for a mistake.
+- **Haptics** go through one gateway (`PREM.buzz` in premium.js) in four tiers, named never in milliseconds: touch
+  (8 ms, a tap answered), confirm (16 ms, a choice taken), moment (32 ms, something happened to you: a call, a
+  remembered choice), event (a pattern: a beat you can't take back, cuffs, a priority call). It obeys the setting,
+  stays silent while the page is hidden or after a minute with no touch (a phone in a pocket), and on iPhone carries
+  the moment and event tiers through the system switch tap.
 - **Levels.** Rendered tracks average about -26 dB with peaks under -4 dB; check new renders with ffmpeg's
   volumedetect.
 

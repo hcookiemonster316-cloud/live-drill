@@ -75,7 +75,12 @@ export function installKeeper(H) {
     g.save(); g.globalAlpha = al; g.translate(sx, sy); g.scale(1, .5); g.rotate(a); g.drawImage(b, 0, -36 * z, len, 72 * z); g.restore();
     const r = 26 * z * (held ? 1.25 : 1); g.drawImage(glowSpr(), sx - r, sy - r, r * 2, r * 2); return true; }
   // the compass shows only while one of the Light's stories is on, or while she's holding the beam on something
-  const on = () => !!(sig || live || held) || ['keeper', 'keeperlog', 'lighthouse'].some((id) => H.sideLive(id) || S.track === id);
+  // the compass shows only while the Light itself is where you're headed: her signal, her call, or a step of one of her
+  // stories that happens at the Light or the marina below it. The Lighthouse Window (a church in Justice Row) never sent
+  // you to the point, and a story whose next step is elsewhere doesn't either (owner's phone report, 2026-12-20: the tower
+  // rode over the police building in Central with no Light story pointing there)
+  const atLight = (id) => { const q = H.sideQ && H.sideQ(id); if (!q || !H.sideLive(id)) return false; const st = q.steps[(S.side || {})[id] || 0]; return !!st && /Port Meridian Light|Marina/.test(st.at || ''); };
+  const on = () => !!(sig || live || held) || ['keeper', 'keeperlog'].some(atLight);
   const near = () => { const L = lh(), P = H.P(); return !!(L && P && Math.hypot(P.x - L.x, P.y - L.y) < 26); }; // the real tower is in view: no compass needed
   return { tick, beam, on, near, held: () => !!held, signal: (id) => signal(SEEN.find((s) => s.id === id) || SEEN[0]), SEEN, get live() { return live; }, get sig() { return sig; } };
 }

@@ -7,11 +7,13 @@ export function installOnboard(H) {
   if (S.tutDone == null && ((S.calls || 0) > 0 || (S.xp || 0) > 150 || Object.keys(S.story || {}).some((k) => S.story[k] > 1))) S.tutDone = 1;
 
   // ================= 5. guided first shift =================
+  // the words match the hands (mobile rec 26): a phone hears about taps and pinches, a keyboard about WASD
+  const touch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
   const STEPS = [
-    { id: 'move', text: 'Tap the street to walk there. On a keyboard, use WASD or the arrow keys.', target: () => ({ world: [H.P.x + 2.5, H.P.y + 1] }), done: (st) => Math.hypot(H.P.x - st.x0, H.P.y - st.y0) > 3 },
+    { id: 'move', text: () => (touch() ? 'Tap the street to walk there. Pinch to zoom in and out.' : 'Click the street to walk there, or use WASD or the arrow keys.'), target: () => ({ world: [H.P.x + 2.5, H.P.y + 1] }), done: (st) => Math.hypot(H.P.x - st.x0, H.P.y - st.y0) > 3 },
     { id: 'goal', text: 'Your current objective is in the bar at the bottom. Follow the gold arrow to get there, then talk to whoever is waiting.', target: () => ({ el: '#objBar' }), done: (st) => H.storyBusy() || H.dlgOpen() || (S.story[H.W.did] || 0) > st.story0 },
-    { id: 'car', text: 'Tap 🚓 Car to get in. Driving is faster, and you can park anywhere.', target: () => ({ el: '#bCar' }), done: () => H.P.inCar },
-    { id: 'call', text: 'A call is coming in. Tap Respond, then drive to the marker.', target: () => (H.call() && !H.call().accepted ? { el: '#ccGo' } : null), enter: () => H.forceCall(), done: () => H.call() && H.call().accepted },
+    { id: 'car', text: () => (touch() ? 'Tap' : 'Click') + ' 🚓 Car to get in. Driving is faster, and you can park anywhere.', target: () => ({ el: '#bCar' }), done: () => H.P.inCar },
+    { id: 'call', text: () => 'A call is coming in. ' + (touch() ? 'Tap' : 'Click') + ' Respond, then drive to the marker.', target: () => (H.call() && !H.call().accepted ? { el: '#ccGo' } : null), enter: () => H.forceCall(), done: () => H.call() && H.call().accepted },
     { id: 'radio', text: '📻 Radio is your dispatch log. Everything said on the air ends up here.', target: () => ({ el: '#bRadio' }), click: '#bRadio' },
     { id: 'menu', text: '☰ Menu holds your field journal, case files, settings and more. New things appear there as you earn them.', target: () => ({ el: '#bPause' }), click: '#bPause' }
   ];
@@ -23,7 +25,7 @@ export function installOnboard(H) {
   }
   function next() {
     tut.i++; if (tut.i >= STEPS.length) return finish(); const s = STEPS[tut.i]; tut.x0 = H.P.x; tut.y0 = H.P.y; tut.story0 = S.story[H.W.did] || 0; tut.entered = false;
-    coach.innerHTML = '<div class="coIn"><small>FIRST SHIFT · ' + (tut.i + 1) + ' OF ' + STEPS.length + '</small><p>' + esc(s.text) + '</p><button type="button" class="coSkip">Skip tutorial</button></div>';
+    coach.innerHTML = '<div class="coIn"><small>FIRST SHIFT · ' + (tut.i + 1) + ' OF ' + STEPS.length + '</small><p>' + esc(typeof s.text === 'function' ? s.text() : s.text) + '</p><button type="button" class="coSkip">Skip tutorial</button></div>';
     coach.classList.remove('pop'); void coach.offsetWidth; coach.classList.add('pop'); coach.querySelector('.coSkip').onclick = (e) => { e.stopPropagation(); finish(true); };
   }
   function finish(skipped) { S.tutDone = 1; H.saveS(); if (coach) coach.remove(); if (hand) hand.remove(); coach = hand = null; tut = null; if (!skipped) { H.banner('🎓', 'First shift basics: done', 'Castillo has the rest. Keep following the gold arrow.'); H.award(25, 'tutorial'); } }

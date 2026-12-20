@@ -87,7 +87,7 @@ export function installRumors(H) {
     if (!S.leadIntro) { S.leadIntro = 1; setTimeout(() => H.radio && H.radio('Sgt. Castillo', 'People talk to a uniform. Most of it\'s nothing. Some of it is the whole case. Follow the good ones.'), 4200); } // the first lead introduces itself, once
     L().push(lead); if (L().length > 30) L().splice(0, L().length - 30); CAND = null; H.saveS();
     const barks = H.barks(); if (barks && ped) barks.push({ e: ped, text, t: 6.5, t0: 6.5 });
-    if (H.sig) H.sig('lead'); if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+    if (H.sig) H.sig('lead'); /* the buzz goes through the one gateway below (mobile rec 298: this one ignored the setting) */
     H.note('Lead (street, unconfirmed): "' + text + '"' + (c.blurb ? ' ' + c.blurb : '')); setTimeout(() => H.toast('\u{1f442} New lead: ' + (c.k === 'quest' ? c.who + ', ' : '') + c.where + '. Marked on your map.'), 1400); H.buzz && H.buzz('tap'); saidAt = performance.now(); return true; }
   // you went: did it pan out?
   function follow(l) { if (l.real) { const r = l.real, said = l.where; l.real = null; l.half = 1; l.x = r.x; l.y = r.y; l.where = r.where; H.saveS(); H.award(5, 'noticed the tip was off'); H.dialogue([['@think', 'Nothing here. They said ' + said + '. ...No. They meant ' + r.where + '. Next door over.']], () => {}); return; } /* half right: the pin moves to where it really was */

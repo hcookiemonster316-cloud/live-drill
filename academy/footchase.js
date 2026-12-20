@@ -8,6 +8,7 @@
 // discipline. Cheap: one small canvas, animated only while it's open.
 const CW = 720, CH = 330, COLS = 7, ROWS = 4, NX = (c) => 60 + c * 100, NY = (r) => 45 + r * 80;
 const id = (c, r) => r * COLS + c, cr = (i) => [i % COLS, Math.floor(i / COLS)];
+const BACKV = document.body;
 export function installFootChase(H) {
   function open(o, done) { o = o || {};
     const el = document.createElement('div'); el.className = 'footG'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Foot pursuit');
@@ -41,7 +42,7 @@ export function installFootChase(H) {
       const st = nb.find((e) => { const [fx, fy] = pos(from), [tx, ty] = pos(e.to); return e.k === 'st' && Math.sign(tx - fx) === me.dir[0] && Math.sign(ty - fy) === me.dir[1]; }); return st || null; };
     function finish(ok, why) { if (over) return; over = true; out.textContent = why; out.className = 'fcOut ' + (ok ? 'ok' : 'no'); H.buzz(ok ? 'ok' : 'bad'); if (ok) { H.beep(70, .2, 'sine', .12); H.beep(660, .1, 'triangle', .04, .1); } else H.beep(200, .25, 'sine', .05);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'fcDone'; b.textContent = 'Back to the scene'; el.querySelector('.fcAct').appendChild(b); b.onclick = () => close({ ok, calls, cues: Math.max(1, cues), cuts: cutsTaken, looks: lookUsed, t: Math.round(t) }); b.focus(); }
-    function frame(now) { if (!live) return; raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now;
+    function frame(now) { if (!live) return; raf = requestAnimationFrame(frame); if (BACKV.classList.contains('backVeil')) { last = now; return; } /* back from the lock screen: the chase holds until you tap (mobile rec 331) */ const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (!over) { t += dt;
         // the suspect runs; at the end of the path they're gone
         { const L = Math.hypot(pos(sus.to)[0] - pos(sus.at)[0], pos(sus.to)[1] - pos(sus.at)[1]); sus.f += SP * dt / L; if (sus.f >= 1) { sus.prev = sus.at; sus.at = sus.to; sus.f = 0; sus.to = sNext(); } }

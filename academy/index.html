@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 4v9c0 8-5 13-12 15C9 28 4 23 4 15V6z' fill='%23f5b800'/%3E%3Cpath d='M16 8l2 4 4.5.6-3.3 3.1.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.1 4.5-.6z' fill='%230b1630'/%3E%3C/svg%3E">
 <!-- every game module and the study data start downloading at once, instead of one after another -->
 <link rel="modulepreload" href="game.js" fetchpriority="high"><link rel="modulepreload" href="build.js"><link rel="modulepreload" href="convo.js"><link rel="modulepreload" href="callx.js"><link rel="modulepreload" href="citizens.js">
-<link rel="modulepreload" href="academy.js"><link rel="modulepreload" href="hasclass.js"><link rel="modulepreload" href="sheets.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="grammar.js"><link rel="modulepreload" href="ladders.js"><link rel="modulepreload" href="lines.js"><link rel="modulepreload" href="weave.js"><link rel="modulepreload" href="talk2.js"><link rel="modulepreload" href="medal.js"><link rel="modulepreload" href="landmark.js"><link rel="modulepreload" href="keeper.js"><link rel="modulepreload" href="termtime.js">
+<link rel="modulepreload" href="academy.js"><link rel="modulepreload" href="hasclass.js"><link rel="modulepreload" href="veil.js"><link rel="modulepreload" href="sheets.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="grammar.js"><link rel="modulepreload" href="ladders.js"><link rel="modulepreload" href="lines.js"><link rel="modulepreload" href="weave.js"><link rel="modulepreload" href="talk2.js"><link rel="modulepreload" href="medal.js"><link rel="modulepreload" href="landmark.js"><link rel="modulepreload" href="keeper.js"><link rel="modulepreload" href="termtime.js">
 <link rel="modulepreload" href="data.js"><link rel="modulepreload" href="minimap.js"><link rel="modulepreload" href="portraitpx.js"><link rel="modulepreload" href="gametext.js">
 <link rel="modulepreload" href="pixelfolk.js">
 <link rel="modulepreload" href="folkcast.js">
@@ -1388,7 +1388,7 @@ body.introOn>*:not(#view):not(.introCine):not(script):not(style){visibility:hidd
    Radii: 8px small controls · 12px buttons and rows · 16px cards and panels · 99px pills and tabs.
    Type: Meridian for headings and numbers, system UI for body text; 0.62–0.72rem uppercase with wide tracking for kickers.
    Motion: 120–200ms for hovers, 300–450ms for entrances, cubic-bezier(.2,1.3,.4,1) for anything that pops. */
-:root{--gold:var(--steel);--side:var(--side);--study:#8b5cf6;--ok:#d4a537;--bad:#c25560;--muted:var(--g3);--r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:99px;--pop:cubic-bezier(.2,1.3,.4,1)}
+:root{--gold:var(--steel);--side:#9db0c3;--study:#8b5cf6;--ok:#d4a537;--bad:#c25560;--muted:var(--g3);--r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:99px;--pop:cubic-bezier(.2,1.3,.4,1)}
 .qAct button,.feBtn{border-radius:var(--r-md)!important;transition:transform .15s,filter .15s,background .15s}
 .qAct button:hover,.feBtn:hover{filter:brightness(1.08)}.qAct button:active,.feBtn:active,.tiMenu button:active{transform:scale(.97)}
 .mBox{border-radius:var(--r-lg)!important}
@@ -1694,6 +1694,87 @@ body.wasted #view{filter:grayscale(1) contrast(1.1) brightness(.75);transition:f
 .dsChip{position:fixed;left:50%;bottom:calc(12vh + 70px);transform:translateX(-50%);z-index:300}.dsChip button{padding:10px 16px;border-radius:999px;border:1px solid var(--steel);background:var(--panel);color:#e8ecf1;font:700 .9rem 'Meridian Text',system-ui;cursor:pointer}.dsUnits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}.dsUnits button{display:grid;gap:2px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}.dsUnits button.busy{opacity:.55}.dsUnits button em{font-style:normal;font-size:.7rem;color:var(--blue)}.dsUnits small{color:var(--soft);font-size:.75rem}.dsFb{margin:4px 0 10px;padding:8px 10px;border-radius:8px}.dsFb.ok{background:rgba(212,165,55,.14);color:var(--brass)}.dsFb.no{background:rgba(194,85,96,.14);color:var(--bad)}
 .srH{margin:12px 0 6px;font:800 .78rem 'Meridian',system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}.srTag{font-style:normal;font-size:.8em;color:var(--brass)}.srShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.srCup{display:grid;gap:2px;justify-items:center;text-align:center;padding:10px 6px;border-radius:10px;border:1px solid var(--c);background:linear-gradient(rgba(255,255,255,.05),rgba(0,0,0,.15))}.srCup i{font-style:normal;font-size:26px}.srCup b{font-size:.8rem}.srCup small{color:var(--soft);font-size:.7rem}.srCup.off{opacity:.5}.srWho{display:flex;flex-wrap:wrap;gap:6px}.srWho span{display:grid;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.05);font-size:.85rem}.srWho small{color:var(--soft);font-size:.7rem}
 #jCity:empty{display:none}#jCity .chBig{font:800 1.05rem 'Meridian',system-ui;color:#e8ecf1;margin:4px 0}#jCity .chTop{color:var(--brass)}
+
+/* ---------- phone fixes from the owner's Android screenshots (2026-12-20) ---------- */
+/* the top: everything hangs under the tallest top card (phonehud.js measures it as --hTopB) */
+body.phHud .mini{top:calc(var(--hTopB,48px) + 6px)}
+body.phHud #radio{top:calc(var(--hTopB,48px) + 6px)}
+body.phHud .hChips{top:calc(var(--hTopB,48px) + 50px)}
+body.phHud .hPtn em{display:none}
+body.phHud .hShift{min-height:44px}
+/* the saving mark: a dot on the call-sign ring */
+body.phHud .hMe{position:relative}
+body.phHud .hMe .saving{position:absolute!important;left:1px!important;top:1px!important;right:auto!important;width:10px;height:10px;padding:0;gap:0;font-size:0;letter-spacing:0;border-radius:50%;background:var(--ui-gold,#d4a537);box-shadow:0 0 0 2px #0b1630;text-shadow:none}
+body.phHud .hMe .saving .saveIco{display:none}
+/* one notification lane under the strip, left of the minimap: banners, trophies and toasts; the ticker and the chips step
+   aside while it's in use, so nothing covers the strip, the minimap or the middle of the street */
+body.phHud .banner,body.phHud .trToast{top:calc(var(--hTopB,48px) + 6px)!important;left:6px!important;right:auto;max-width:calc(100% - 104px)!important;min-width:0!important;width:auto}
+body.phHud .banner{transform:none;animation:phLane .35s cubic-bezier(.2,1.3,.4,1)}
+body.phHud .banner span{font-size:1.4rem}
+body.phHud .banner b{font-size:.95rem}
+body.phHud .banner small{font-size:.76rem}
+body.phHud .trToast{transform:translateY(-10px);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}
+body.phHud .trToast.in{transform:none;opacity:1}
+body.phHud #toast:not(.low){top:calc(var(--hTopB,48px) + 6px);left:6px;right:auto;transform:none;max-width:calc(100% - 104px);width:max-content;text-align:left;animation:phLane .3s ease-out}
+body.phHud #toast.low{left:6px;right:6px;transform:none;max-width:none;width:auto;animation:phLane .3s ease-out}
+body.phHud.laneCard #toast:not(.low){opacity:0!important;transition:none}
+body.phHud.laneCard #radio,body.phHud.laneCard #hChips,body.phHud.laneToast #radio,body.phHud.laneToast #hChips{opacity:0!important;pointer-events:none!important;transition:none}
+@keyframes phLane{from{opacity:0;transform:translateY(-8px)}}
+/* the bottom: a partner's line and their story chip sit above the stack at the bottom left (--stackH) */
+body.phHud .carTalk,body.phHud .ctChip{bottom:calc(var(--stackH,170px) + 8px + var(--safe-b,0px))}
+body.phHud .carTalk{max-width:calc(100% - 12px)}
+body.phHud .objBar{bottom:calc(76px + var(--safe-b))}
+body.phHud .carHud{bottom:calc(var(--objH,118px) + 6px)}
+body.phHud .offHud,body.phHud .offHud.car{bottom:calc(var(--objH,118px) + 6px)!important}
+body.phHud.carHudOn .offHud,body.phHud.carHudOn .offHud.car{bottom:calc(var(--objH,118px) + var(--chH,96px) + 12px)!important}
+body.phHud .ptt,body.phHud .abil{bottom:calc(var(--objH,118px) + 6px)}
+body.phHud .pttW,body.phHud .sqChip,body.phHud .stopBtn{bottom:calc(var(--objH,118px) + 62px)}
+/* the first-shift coach sits just above the bottom stack, so the street it teaches stays clear (mobile rec 25) */
+body.phHud .coach{top:auto;bottom:calc(var(--stackH,170px) + 8px + var(--safe-b,0px))}
+/* de-escalation on a phone (mobile recs 3, 217): nothing sits over the choices (the exits were sticky over option 3 and
+   pushed the voice row off the screen); voice and exits are thumb-sized */
+@media (max-width:600px),(max-height:500px){.deLive .deAlt{position:static;background:none;padding:2px 0 0;margin-top:6px}
+.deLive .deAlt button{min-height:44px}
+.deLive .deVoice button{min-height:40px;flex:1;font-size:.86rem}
+.deLive .deVoice small{flex:none}
+.deLive .deOpts button{min-height:48px}
+.deLive .deSet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.deLive .deSet.open{display:block}}
+@media (orientation:portrait) and (max-height:700px){body.stageOn .deLive{max-height:64vh}.deLive .deOpts button{min-height:44px;font-size:.9rem}.deLive .deLine{margin:6px 0;padding:7px 10px}.deLive .deAlt button{font-size:.74rem;min-height:40px}}
+@media (max-width:360px){.deLive .deVoice small{display:none}}
+/* back from the lock screen mid-moment: it waits for your tap (mobile rec 331) */
+.backV{position:fixed;inset:0;z-index:600;display:grid;place-content:center;justify-items:center;gap:6px;border:0;background:rgba(5,8,15,.72);color:var(--ink);font:inherit;cursor:pointer;opacity:0;transition:opacity .2s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.backV.in{opacity:1}
+.backV small{font:800 .7rem 'Meridian',system-ui;letter-spacing:.24em;text-transform:uppercase;color:var(--steel)}
+.backV b{font:800 1.6rem 'Meridian','Arial Narrow',system-ui,sans-serif;letter-spacing:.04em}
+.backV span{margin-top:8px;padding:12px 22px;border-radius:999px;background:var(--ui-gold,#d4a537);color:var(--deep);font:800 .9rem 'Meridian Text',system-ui}
+/* a call card up in the car: the car panel steps aside and comes back when the card closes (mobile rec 8) */
+body.phHud .carHud{transition:opacity .15s}
+body.phHud.callCardOn .carHud{opacity:0;pointer-events:none}
+/* the talk toolbar on a phone: thumb-sized, and Leave (walking away is always allowed) never runs off a narrow screen:
+   Swap numbers folds to its icon and the row wraps (mobile rec 12) */
+@media (pointer:coarse){.dlgCtl button{height:36px;min-width:36px;position:relative}.dlgCtl button::after{content:'';position:absolute;inset:-4px}}
+@media (max-width:360px){.dlgCtl{flex-wrap:wrap;max-width:calc(100% - 24px)}.dlgCtl .dlgCard{font-size:0;padding:0 8px}.dlgCtl .dlgCard .pcIco{font-size:.9rem}}
+/* thumb-sized targets where the visual stays small (mobile recs 16, 17, 18) */
+body.phHud .ordHead,body.phHud .qtHead{position:relative}
+body.phHud .ordHead::after,body.phHud .qtHead::after{content:'';position:absolute;left:-3px;right:-3px;top:-7px;bottom:-7px}
+.lmk::after{content:'';position:absolute;inset:-4px -11px}
+.bootSkip{min-height:44px;min-width:88px}
+.bfSkip{min-height:44px;padding:10px 16px}
+/* the car panel says what it is */
+.carHud .chT{font:800 .56rem 'Meridian',system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+.carHud span em{font-style:normal;font-size:.62rem;font-weight:700;color:#cbd5e1;letter-spacing:.04em}
+/* the objective: the whole name on two lines, the call link readable on its own row */
+body.phHud .objBar{flex-wrap:wrap;row-gap:4px}
+body.phHud .objBar span{flex:1 1 0}
+body.phHud .objBar b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.86rem}
+body.phHud .objBar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.phHud .objBar .objCall{margin-left:auto;min-height:32px;font-size:.76rem}
+/* the pause menu: one scroll (the tiles scrolled inside a scroll, and the last row hid under the footer), and the
+   Resume glow stays off the heading under it */
+@media (max-width:640px),(max-height:560px){.pmBox .pmSecs{max-height:none;overflow:visible}.ixPanel .ixBody{padding-bottom:calc(20px + var(--safe-b,0px))}}
+.pmResume{box-shadow:0 6px 14px -8px rgba(201,210,220,.5)}
+.pmTop{margin-bottom:10px}
 </style>
 </head>
 <body>

@@ -6,8 +6,30 @@ export function installPremium(H) {
   S.cfg = S.cfg || {}; S.helped = S.helped || {}; S.threads = S.threads || [];
 
   // ================= haptics =================
-  const PAT = { call: 28, p1: [70, 40, 70], gate: 14, ok: 18, bad: [30, 30, 30], backup: [40, 30, 40], tap: 8, tick: 8, final: 90 }; /* final: a choice you can't take back (dialogue plan items 24, 61) */
-  function buzz(k) { if (S.cfg.haptics === false || !navigator.vibrate) return; try { navigator.vibrate(PAT[k] || 15); } catch (e) {} }
+  // one gateway for every buzz in the game (mobile recs 297, 298, 302, 320, 321, 326). Four tiers, scaled to how much the
+  // moment matters (STYLE.md): touch (a tap answered), confirm (a choice taken), moment (something happened to you),
+  // event (a beat you can't take back). The old names map onto them. Rules, in order: the setting; never while the page
+  // is hidden (a phone in a pocket buzzing for a timer); never when nobody has touched the screen for a minute (the
+  // pocket guard); a touch-tier buzz never stacks on another buzz inside 60 ms.
+  // iPhone: Safari has no vibration API, but since iOS 18 toggling a switch control (input type=checkbox switch) through
+  // its label plays the system tap; a hidden one carries the moment and event tiers there, at most four in ten seconds
+  // (needs a device check: it can't be seen in an emulator).
+  const TIER = { touch: 8, confirm: 16, moment: 32, event: [60, 40, 60] };
+  const PAT = { call: 28, p1: [70, 40, 70], gate: 14, ok: 18, bad: [30, 30, 30], backup: [40, 30, 40], tap: 8, tick: 8, final: 90, touch: TIER.touch, confirm: TIER.confirm, moment: TIER.moment, event: TIER.event }; /* final: a choice you can't take back (dialogue plan items 24, 61) */
+  const TIER_OF = { tap: 'touch', tick: 'touch', touch: 'touch', gate: 'confirm', ok: 'confirm', confirm: 'confirm', call: 'moment', moment: 'moment', bad: 'event', backup: 'event', p1: 'event', final: 'event', event: 'event' };
+  let lastIn = 0, lastBz = 0; const iosT = []; let sw = null;
+  try { addEventListener('pointerdown', () => { lastIn = performance.now(); }, { capture: true, passive: true }); addEventListener('keydown', () => { lastIn = performance.now(); }, { capture: true, passive: true }); } catch (e) {}
+  const iosTap = () => { const now = performance.now(); while (iosT.length && now - iosT[0] > 10000) iosT.shift(); if (iosT.length >= 4) return false; iosT.push(now);
+    if (!sw) { sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true'); sw.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; sw.appendChild(i); sw.addEventListener('click', (e) => e.stopPropagation()); document.body.appendChild(sw); }
+    try { sw.click(); } catch (e) {} return true; };
+  const IOS = !navigator.vibrate && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  function buzz(k) { const t = TIER_OF[k] || 'confirm', now = performance.now(), log = globalThis.__buzzLog;
+    if (S.cfg.haptics === false || document.hidden || now - lastIn > 60000) { if (log) log.push([k, t, 'held']); return; }
+    if (t === 'touch' && now - lastBz < 60) return; lastBz = now;
+    if (log) log.push([k, t, 'buzz']);
+    if (navigator.vibrate) { try { navigator.vibrate(PAT[k] || 15); } catch (e) {} return; }
+    if (IOS && (t === 'moment' || t === 'event')) iosTap(); }
+  ['touch', 'confirm', 'moment', 'event'].forEach((t) => { buzz[t] = () => buzz(t); });
 
   // ================= cinematic call opening =================
   // a two-second establishing shot of the address with the dispatch typed across it; tap anywhere to skip

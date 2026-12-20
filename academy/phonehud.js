@@ -24,7 +24,7 @@ export function installPhoneHud(H) {
     r.addEventListener('click', () => { if (body.classList.contains('phHud')) { const b = $('bRadio'); if (b) b.click(); } });
   }
   // the radio and ability buttons ride above the call card, however tall it is (ResizeObserver: no forced layout)
-  const cc = $('callCard'); if (cc && typeof ResizeObserver !== 'undefined') new ResizeObserver((es) => { const h = es[0].contentRect.height; if (h) body.style.setProperty('--ccH', Math.round(h + 12) + 'px'); }).observe(cc);
+  const cc = $('callCard'); if (cc && typeof ResizeObserver !== 'undefined') new ResizeObserver((es) => { const bb = es[0].borderBoxSize, h = bb && bb[0] ? bb[0].blockSize : es[0].target.getBoundingClientRect().height; /* the card's whole box: the content box left its padding and border under the radio button */ if (h) body.style.setProperty('--ccH', Math.round(h + 12) + 'px'); }).observe(cc);
   // Clean view
   const sh = document.querySelector('.hShift');
   if (sh) sh.addEventListener('click', () => {
@@ -32,5 +32,20 @@ export function installPhoneHud(H) {
     try { localStorage.setItem('patrolcity:clean', on ? '1' : ''); } catch (e) {}
     if (H.toast) H.toast(on ? 'Clean view. Tap the clock to bring the HUD back.' : 'Full HUD');
   });
-  return { on: () => body.classList.contains('phHud') };
+  // the layout follows what's really on screen (owner's phone report, 2026-12-20): the minimap, the ticker and the chips
+  // hang under the tallest top card (the shift card grows a line when a partner rides), and a partner's line or story chip
+  // sits above whatever is stacked at the bottom left (objective, morale, the car panel), never on it. Measured from
+  // ResizeObserver callbacks and twice a second while the phone HUD is on (a few rect reads), never per frame.
+  const top = document.querySelector('.hTop'), sv = $('saving'), me = document.querySelector('.hMe');
+  let topB = -1, stH = -1, objH = -1; const measure = () => { if (!body.classList.contains('phHud') || document.hidden) return;
+    if (top) { let b = 0; for (const c of top.children) { const r = c.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); } b = Math.round(b); if (b && b !== topB) { topB = b; body.style.setProperty('--hTopB', b + 'px'); } }
+    { const ob = $('objBar'), hb = document.querySelector('.hBot'); let y = innerHeight - 70; if (ob && !ob.hidden && ob.getClientRects().length && getComputedStyle(ob).visibility !== 'hidden') y = ob.getBoundingClientRect().top; else if (hb && hb.getClientRects().length) y = hb.getBoundingClientRect().top; const oh = Math.round(innerHeight - y); if (oh > 0 && oh !== objH) { objH = oh; body.style.setProperty('--objH', oh + 'px'); } } /* the bottom-left stack stands on the objective bar, however many lines it has */
+    let t = innerHeight; for (const id of ['objBar', 'offHud', 'carHud', 'ptt', 'abil']) { const e = $(id); if (!e || e.hidden || !e.getClientRects().length) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; const r = e.getBoundingClientRect(); if (r.height > 0 && r.top > innerHeight * .4) t = Math.min(t, r.top); }
+    const h = Math.round(innerHeight - t); if (h !== stH) { stH = h; body.style.setProperty('--stackH', h + 'px'); } };
+  if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => measure()); [top, $('objBar'), $('offHud'), $('carHud')].forEach((e) => e && ro.observe(e)); }
+  setInterval(measure, 500); addEventListener('resize', () => requestAnimationFrame(measure)); requestAnimationFrame(measure);
+  // the "Saving" mark is a small dot on the call-sign ring on a phone, not a word over the shift card (mobile recs 20, 42)
+  const placeSaving = () => { if (!sv || !me) return; if (body.classList.contains('phHud')) { if (sv.parentNode !== me) me.appendChild(sv); } else if (sv.parentNode === me) body.appendChild(sv); };
+  placeSaving(); mq.addEventListener ? mq.addEventListener('change', placeSaving) : mq.addListener(placeSaving);
+  return { on: () => body.classList.contains('phHud'), measure };
 }
