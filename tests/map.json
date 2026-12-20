@@ -284,6 +284,9 @@
    "tcallvoice",
    "tinvest"
   ],
+  "keeper.js": [
+   "tlighthouse"
+  ],
   "landmark.js": [
    "tworld"
   ],
@@ -334,6 +337,7 @@
    "tdlgend",
    "tfallout",
    "tfallwhy",
+   "tlighthouse",
    "tphotos",
    "tquotes",
    "trecon",

@@ -837,6 +837,30 @@ MORE.pearl = {
     ["Who's your oldest friend?", [["\"From school.\"", "Call them."], ["\"Don't know.\"", "Then make one. Me."]]]]
 };
 
+MORE.roz = {
+  joke: [["(snorts) Okay. That one gets a line in the log.", "Ha. My grandfather would have hated that. I like it.", "That's a good one. The herons didn't laugh. I did.", "Ha. Fine. You can stay till the next sweep."],
+    ["Mm. No.", "That one sank.", "Fog on that one.", "I'll log it as a near miss."]],
+  deflect: ["Fine. Somebody was out on the jetty till three. I didn't sleep.", "I'm all right. The council letter came. I haven't opened it.", "Fine. My knee knows a storm's coming before the radio does.", "Nothing. The lens needs cleaning and my hands don't like ladders today."],
+  help: ["Settle something for me. It's bugged me since the last sweep.", "Question. I'd rather ask you than look it up wrong.", "You'd know this one. I don't, and I hate not knowing.", "Quick one. Say the answer slow so I can write it down."],
+  tip: [["The beam caught two people at {place} last night, about eleven. They ducked when it came around.", "A car parks by {place} after midnight. Engine runs. Nobody gets out.", "Kids have been climbing the fence near {place}. I see their flashlights in the beam.", "Somebody keeps dumping bags off the bank near {place}. I've got the times."],
+    ["The river's wrong tonight. I can't tell you how.", "Bad feeling about the boat ramp. No reason yet.", "Something's moving out there that doesn't want the beam on it.", "My grandfather would say the water's holding its breath. Keep your radio up."],
+    ["You're new. Day shift doesn't count out here.", "Climb the stairs with me first.", "I tell things to people who look up. Look up first.", "Not yet. Ask me again after dark."]],
+  bday: [["{when}'s my birthday. The light's older and gets more attention.", "My birthday's {when}. I'll be on the gallery like any other night.", "Sixty-eight {when}. My grandfather never made sixty. I'm counting it.", "Birthday {when}. Don't tell dispatch, it'll end up on the radio."],
+    ["Birthday today. I gave myself the good coffee.", "It's my birthday. A fisherman left a pie on the jetty. No note. I know who.", "Sixty-eight today. Same as yesterday, plus a day.", "Birthday. I polished the lens. That's my party."],
+    ["Thank you. I'll write that down too.", "Well. Thanks. Don't make it a thing.", "That's kind. Go on, before I get soft.", "Thanks, officer. Mind the third step on your way."],
+    ["Same as every night. Light on at dusk, log at midnight.", "Chowder. Then the gallery. Then bed at two.", "My niece calls from Ohio. We argue about weather. Hers is worse.", "I'll sit on the jetty and count boats. Birthday tradition."]],
+  today: [["Morning, I wipe the salt off the lantern glass.", "Coffee on the jetty. Count what washed up.", "Sleeping. Come back after dark.", "Morning, I write up the night. Times, boats, anything odd."],
+    ["Painting. The rail rusts faster than I paint.", "School groups. Forty kids, a hundred and eleven steps.", "Grocery run. Twelve minutes by skiff, forty by road.", "I nap on the bench. That's not going in the log."],
+    ["I log every boat that passes. Name too, if I can read it.", "Up top with the radio and a thermos.", "Watching. She turns, I look where she points.", "Midnight entry in the log, then another hour up top."]],
+  story: ["When I was ten the bulb went out in a storm. My mother held a lantern up there four hours. I held her coat.", "A man rowed out here in 1979 to propose to me. He fell in. I said yes so he'd get out of the water.", "Every keeper writes in the log. Mine starts in 1889. Different handwriting, same habit: the time, the weather, what we saw.", "A school kid asked if I get lonely. I told her the light talks to me. She believed it. Some nights I do too."],
+  wx: [["Squall coming in. The beam looks like a wall in this.", "Rain. The lens fogs. I'll be up there wiping it all night.", "Wet. The jetty's slick, don't walk it.", "Rain on the gallery sounds like gravel. I like it."],
+    ["Cold. The rail bites. Gloves.", "The lantern room's the warmest spot in Riverside. Come up.", "Cold snap. Boats stay in. Maybe a quiet night.", "Cold. My knee's been warning me since Tuesday."],
+    ["Two in the morning. Prime time.", "Late. Hear that? That's nothing. The good kind of nothing.", "Night. She's turning. All's well for now.", "Late. Pull up a rock."]],
+  ask: [["You ever seen the beam from out on the water?", [["\"No.\"", "You should. It's the only time it feels like it's for you."], ["\"Once.\"", "Then you know. You don't forget it."]]],
+    ["You write things down? Actually write them?", [["\"Every call.\"", "Good. Memory lies. Paper sulks, but it doesn't lie."], ["\"Not really.\"", "Start. A pencil's cheap and nobody argues with a time."]]],
+    ["Day shift or night shift, if you got to pick?", [["\"Nights.\"", "Ha. Knew it. Nights is where the honest stuff happens."], ["\"Days.\"", "Days are fine. Nothing out here needs you in daylight, though."]]],
+    ["Why'd you take this job? The real answer.", [["\"To help people.\"", "Everybody says that. Then they find out it's mostly at two in the morning."], ["\"Steady paycheck.\"", "Ha. Honest. My grandfather took this light for the cottage. Stayed for the water."]]]]
+};
 MORE.nash = {
   joke: [["Ha! That's a dugout joke.", "(laughs) Okay, that's a base hit.", "Ha! Telling the ushers.", "Good one. Seventh-inning-stretch good."],
     ["Swing and a miss.", "Foul ball.", "Strike two.", "That's a bunt. Weak."]],

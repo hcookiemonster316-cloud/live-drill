@@ -355,6 +355,16 @@ A.nash = {
   today: ["Morning I mow. Three hours. Checkerboard.", "Afternoon I drag the infield. It's like raking a zen garden. For a thousand people.", "Night games, I watch from the tunnel. Best seat."],
   story: ["My one at-bat in Double-A, I hit a ball off the wall. Ran so hard I passed the runner in front of me. Called out. Best mistake I ever made.", "A kid fell out of the stands once, right onto the field. I caught him. Not on purpose. He was just there. They gave me a plaque. It's in my truck."]
 };
+A.roz = {
+  joke: ["Ha. Write that down. I'll log it under weather.", "Mm. The light turns faster than that joke landed."],
+  deflect: "Fine. Bulb's acting up. She's old. So am I.",
+  help: "Officer. Question. I've been arguing with a fisherman about this for a week.",
+  tip: ["Somebody's been running a boat with no lights near {place}. Late. Every other night.", "Something's off on the water tonight. Too quiet. Even the herons.", "I don't know you yet, officer. Come back at night. Then we'll talk."],
+  bday: ["Birthday's {when}. Sixty-eight. Don't bring a cake, there's nowhere to put it.", "It's my birthday. Sixty-eight. I wrote it in the log like it was weather.", "Thanks. You said it out loud. The herons didn't.", "Fish fry on the rocks. Me and whoever shows up. Usually me."],
+  ask: [["You afraid of heights?", [["\"A little.\"", "Good. The ones who aren't afraid are the ones who fall."], ["\"No.\"", "A hundred and eleven steps says otherwise. Come try."]]]],
+  today: ["Mornings I sleep. The light's on a timer. I'm not.", "Afternoons I fix whatever the salt ate. Something always.", "Nights I'm on the gallery. Watching the water till two."],
+  story: ["The Coast Guard automated her in 1998. They needed somebody to change bulbs and chase kids off the rocks. I'd been doing both since I was nine."]
+};
 A.cora = {
   joke: ["(laughs) Okay! That one gets a free scoop. Small scoop.", "Mm. That's a blue-flavor joke. Nobody knows what it is."],
   deflect: "Oh, I'm okay. Slow day. Slow days give me too much time to think.",
@@ -681,9 +691,11 @@ const W = {
   greer: ["Rain. My hands hurt in the rain.", "Cold. Fingers slow down. Two hundred a minute instead of two-twenty-five.", "Late? I'm proofreading. Every um."],
   felix: ["Rain. Ink smears. I hate rain.", "Cold. Stamps stick. Everything sticks.", "Closing. I check the lock twice."],
   ada: ["Rain. The vault gets damp. I check every hour.", "Cold. Paper likes cold. I don't.", "Late? Vault's locked. Twice."],
+  roz: ["Rain. Get in the cottage. The door sticks, push it.", "Cold. Wind off the water goes right through you. Coffee's on the stove.", "Late. Good. This is when I'm actually awake."],
   booker: ["Rain. Names stay polished in the rain.", "Cold, {son|miss}. Stand easy.", "Late. Flag's down. Night watch."]
 };
 const HI = {
+  roz: ["Officer. You came out.", "There you are. Watch the third step, it's loose.", "Riverside. Evening.", "Hey. She's turning fine tonight.", "Back again. Good. Mind the step."],
   walt: ["Hop on. Kidding. Hey.", "There's my favorite non-paying rider.", "Officer. Route's on time today. First time this week."],
   tasha: ["Mm-hm. There you are. Drinking water?", "Baby. Sit down a minute.", "You look tired. Don't argue."],
   leon: ["Oh, hey. Watch the wet spot.", "Hi. The kids asked about you.", "Hey. Floor's dry on the left."],

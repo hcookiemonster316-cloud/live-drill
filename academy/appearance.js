@@ -47,6 +47,7 @@ export const APPEAR = {
   ines: { age: 'middle', hs: 6, glasses: true },                                            // vet since before 2010
   pearl: { age: 'elder', build: 'slim', hs: 5, hair: W, glasses: true },                    // 91
   nash: { age: 'middle', hs: 0, beard: 'stubble' },                                         // former minor-league catcher
+  roz: { age: 'senior', build: 'slim', hs: 5, hair: G2 },                                  // keeper of the Port Meridian Light, 67
   cora: { age: 'senior', build: 'heavy', hs: 6, hair: G2 },                                 // 61, lost at the fair in 1971
   eli: { age: 'adult', hs: 2, beard: 'stubble' },                                           // twenty years renting canoes
   toby: { age: 'adult', build: 'slim', hs: 0 },                                             // young mail carrier

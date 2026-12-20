@@ -969,9 +969,10 @@ export const EXPAND = {
       ['tess', 'Dad found this in a boxcar in 1987 and spent the rest of his life trying to get it where it was supposed to go.'], ['tess', 'He never made it. Thirty-nine years.'],
       ['choice', sh([{ t: '"Let\'s walk it the last two blocks."', set: 'lhRide', reply: [['tess', 'The last two blocks? Walking it in? ...Okay. He\'d want somebody to walk with it.']] },
         { t: 'Help her write down where every panel goes', set: 'lhLog', reply: [['tess', 'A log. Panel by panel. Like a waybill. Yes. That\'s exactly what he\'d do.']] }]), 'Tess']] },
-    { o: 0, add: [['tess', 'You walked the whole way with your hand on the crate. He\'d have liked you.', { if: 'lhRide' }], ['sexton', 'The panel log Tess wrote with you is going in a frame by the window. Somebody should know how it got here.', { if: 'lhLog' }]] },
+    { o: 0, add: [['tess', 'You walked the whole way with your hand on the crate. He\'d have liked you.', { if: 'lhRide' }], ['sexton', 'The panel log Tess wrote with you is going in a frame by the window. Somebody should know how it got here.', { if: 'lhLog' }], ['roz', 'My grandfather kept the Port Meridian Light the night the Lady Ann went down. It was lit. Now a window says so.', { if: 'kpPact' }]] },
     { at: 'Gavel Green', who: 'tess', goal: 'Sit with Tess on Gavel Green after the dedication', say: [
       ['narr', 'Evening. From the green you can see the lighthouse window from outside, lit from within, gold and blue against the dark church.'],
+      ['narr', 'Across the bay the Port Meridian Light comes around. It stops on the church for one long breath, then moves on.', { if: 'kpPact' }],
       ['tess', 'Third generation railroad. Second generation telling the truth about it. First generation getting to sit down after.'],
       ['tess', 'I\'m going to bring my kids here. Tell them their grandpa delivered a window. Took him thirty-nine years and a cadet. Worth it.']] }] },
   cprclass: { steps: [

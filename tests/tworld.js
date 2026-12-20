@@ -1,4 +1,4 @@
-// the world's shape, top ten (PLANWORLD 1, 6, 21, 24, 40, 62, 64, 81, 95): the Light rides the view and answers a tap;
+// the world's shape, top ten (PLANWORLD 1, 6, 21, 24, 40, 62, 64, 81, 95): the Light rides the view (while its story is on) and answers a tap;
 // the full map shows the whole city with the district you're in lit; the shift has one peak and a readable arc; the
 // academy day turns on screen; a district opening is a moment; a closed side case can earn a gate; the finale meets on
 // the courthouse steps and drives past the corner where you started
@@ -8,8 +8,8 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   await a.goto(U); await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 2 }, xferOpen: 1 })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
   await a.waitForTimeout(1800); await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); });
-  // 1: the Light
-  await a.evaluate(() => { window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); }); await a.waitForTimeout(300);
+  // 1: the Light (the compass rides the view while one of its stories is open, owner 2026-12-19: the case is the reason)
+  await a.evaluate(() => { window.__pc.S.track = 'lighthouse'; window.__pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); }); await a.waitForTimeout(300);
   let lmk = false; for (let k = 0; k < 4 && !(await a.evaluate(() => (window.__pc.S.stat || {}).lighthouse)); k++) { await a.evaluate(() => { window.__pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); }); await a.waitForTimeout(400); lmk = await a.waitForSelector('.lmk:not([hidden])', { timeout: 3000 }).then(() => true, () => false); if (lmk) await a.click('.lmk', { timeout: 3000, force: true }).catch(() => {}); await a.waitForTimeout(150); } /* a talk or a card can come up between the look and the tap */
   await a.waitForTimeout(200); const cap = await a.evaluate(() => ((window.__pc.S.stat || {}).lighthouse ? 'Port Meridian Light' : ''));
   // 6: the city in the full map

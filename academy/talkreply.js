@@ -49,7 +49,7 @@ export const LIKE = {
   shonda: ['warm', 'funny'], lupe: ['warm', 'curious'], tess: ['curious', 'straight'], hector: ['curious', 'warm'], ivy: ['curious', 'warm'],
   wanda: ['curious', 'straight'], pat: ['straight', 'funny'], lou: ['straight', 'curious'], moore: ['straight', 'funny'], barnes: ['curious', 'straight'],
   ray: ['warm', 'funny'], hattie: ['straight', 'funny'], ramos: ['straight', 'curious'], alvarez: ['curious', 'straight'], nico: ['funny', 'warm'],
-  greer: ['curious', 'straight'], felix: ['straight', 'curious'], ada: ['curious', 'warm'], booker: ['straight', 'warm']
+  greer: ['curious', 'straight'], felix: ['straight', 'curious'], ada: ['curious', 'warm'], booker: ['straight', 'warm'], roz: ['straight', 'funny']
 };
 
 // each person's reaction to a warm, funny or straight reply (curious gets more of the subject instead)
@@ -163,6 +163,9 @@ REACT.pearl = { warm: ['Oh, honey. Come sit.', 'Aren\'t you a sweetheart.', 'Tha
 REACT.nash = { warm: ['Thanks. Come to a game.', 'That\'s nice. That\'s not nothing.', 'Appreciate it. Field\'s yours for a minute.', 'Thanks. Dad would\'ve said you\'ve got a good arm.', 'Kind of you. Stay off the grass, though.'],
   funny: ['Ha! Dugout joke.', '(laughs) Base hit.', 'Ha! Telling the ushers.', 'Okay, seventh-inning funny.', 'Ha. Good swing.'],
   straight: ['Copy.', 'Right. Off the grass.', 'Got it.', 'Good.', 'Fair enough.'] };
+REACT.roz = { warm: ['Hm. Thanks. Don\'t get used to me saying that.', 'Decent. Thank you.', 'Well. That goes in the log.', 'Thanks. Mind the third step.', 'That\'s kind. I\'m grunting. That\'s a thank-you grunt.'],
+  funny: ['Ha. Okay.', '(snorts) Fine. That\'s funny.', 'Ha. Logging that under weather.', 'Lucky the herons can\'t laugh.', 'Ha. You can come back.'],
+  straight: ['Right.', 'Good. Short. I like short.', 'Copy.', 'Fair.', 'Noted.'] };
 REACT.cora = { warm: ['Aw! Free scoop for that.', 'You\'re sweet. Lost kids would walk right up to you.', 'Thank you! That\'s a two-scoop compliment.', 'That\'s lovely. Blue on the house.', 'Aw. You made my afternoon.'],
   funny: ['(laughs) Sprinkles joke.', 'Ha! Small scoop for that.', 'Okay, that\'s good. Waffle-cone good.', '(laughs) The kids would love that.', 'Ha! Cone-worthy.'],
   straight: ['Okay! Whistle if you need me.', 'Got it.', 'Sure thing.', 'Okay. Cart\'s here if you need it.', 'Understood.'] };

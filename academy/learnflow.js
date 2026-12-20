@@ -18,7 +18,7 @@ export function installLearnFlow(H) {
   const mainNeed = (c, i) => (c.side || !c.steps) ? 0 : Math.round(dFacts(c.d).total * .45 * i / c.steps.length);
   // regulars: the second wave arrives at 10%, 20% ... 60% of the district's facts; anyone a story needs is always there
   const NEW = new Set(H.NPCS2.map((n) => n.id));
-  const npcNeed = (n) => { if (!NEW.has(n.id)) return 0; const peers = H.NPCS2.filter((x) => x.d === n.d), r = peers.findIndex((x) => x.id === n.id); return Math.round(dFacts(n.d).total * .1 * (r + 1)); };
+  const npcNeed = (n) => { if (!NEW.has(n.id) || n.always) return 0; /* always: the keeper lives at her landmark from day one */ const peers = H.NPCS2.filter((x) => x.d === n.d), r = peers.findIndex((x) => x.id === n.id); return Math.round(dFacts(n.d).total * .1 * (r + 1)); };
   const storyNeeds = (id) => H.CHAPTERS.concat(H.SIDE).some((q) => q.steps && q.steps.some((st) => st.who === id || st.npc === id) && !(q.side ? H.sideClosed(q) : (S.story[q.d] || 0) >= q.steps.length));
   const npcVisible = (n) => storyNeeds(n.id) || dFacts(n.d).done >= npcNeed(n);
   // what's locked next, for the case tracker

@@ -1,6 +1,6 @@
 // One landmark visible from everywhere (PLANWORLD 1). The Port Meridian Light stands out on the point of the bay, and
 // the city always knows where it is: the districts sit on one map (Central in the middle, the others around it), the
-// light sits off Riverside's shore, and wherever you are a small lighthouse rides a ring around the middle of the view, pointing the
+// light stands on the point at Riverside's south end, and while one of its stories is on a small lighthouse rides a ring around the view, pointing the
 // true way to it. At night its beam sweeps across the screen once every eight seconds. Tap it for what it is.
 // Loop: drive the city. Reads the district and your position; feeds the minimap (an edge mark) and the side case that
 // brought its window home (The Lighthouse Window). Cheap: the tower and the beam are painted once; each frame moves one
@@ -8,7 +8,8 @@
 // laid out the way the roads run (world.js: each district's east road leads to the next, Central's west road to Justice
 // Row): Justice Row, Central, Eastside, Riverside in a line west to east, the Industrial Park north of Riverside
 export const DPOS = [[0, 0], [1, 0], [2, 0], [2, -1], [-1, 0]]; // Central, Eastside, Riverside, Industrial Park, Justice Row, in district widths
-export const LIGHT = [2.6, 1.2]; // off Riverside's shore, out on the point of the bay
+import { LIGHTHOUSE, N as NW } from './world.js';
+export const LIGHT = [DPOS[2][0] + LIGHTHOUSE.x / NW, DPOS[2][1] + LIGHTHOUSE.y / NW]; // the real tower on the point in Riverside (world.js), in district widths
 // PLANWORLD 2, 10, 16: each district has one place it's known by, chosen from what's really there and from where its
 // chapter turns (Patrol HQ, the Eastgate Motel, the Riverwalk's marina, County Evidence Storage, the courthouse): the building
 // shows on the full map from any distance, the loading screen into the district names it, and your first time past
@@ -21,7 +22,7 @@ export const LANDMARKS = [
   { type: 'courthouse', name: 'the courthouse', line: 'Every case in the city ends on these steps.' }];
 export function landmarkOf(W) { const L = LANDMARKS[W.did]; if (!L) return null; const lot = (W.lots || []).find((l) => (l.type || l.kind) === L.type && l.door); return lot ? { x: lot.door[0] + .5, y: lot.door[1] + .5, name: L.name, line: L.line, lot } : null; }
 export function installLandmark(H) {
-  const S = H.S; let el = null, beam = null, last = '', shown = false;
+  const S = H.S; let el = null, beam = null, last = '', shown = false, lastA = 0;
   // the direction to the light from where you stand, in tiles of the shared map
   function dir() { const did = H.did(), p = DPOS[did] || [0, 0], N = H.N, P = H.P; if (!P) return null; const gx = p[0] * N + P.x, gy = p[1] * N + P.y, lx = LIGHT[0] * N, ly = LIGHT[1] * N; return [lx - gx, ly - gy]; }
   function tower() { const c = document.createElement('canvas'); c.width = 22; c.height = 44; const g = c.getContext('2d');
@@ -42,7 +43,7 @@ export function installLandmark(H) {
     const w = innerWidth, h = innerHeight, rx = w * (w < 600 ? .4 : .33), ry = h * .3, t = 1 / Math.hypot(ux / rx, uy / ry); let x = Math.round(w / 2 + ux * t), y = Math.round(h / 2 - 10 + uy * t); /* on an ellipse inside the view, clear of the HUD at the edges */
     { const p = clear(x, y, w, h, ux, uy); if (!p) { if (shown) { el.hidden = true; shown = false; } return; } x = p[0]; y = p[1]; }
     const k = x + ',' + y; if (k !== last) { last = k; el.style.transform = 'translate(' + (x - 11) + 'px,' + (y - 30) + 'px)'; } if (!shown) { el.hidden = false; shown = true; }
-    if (!night) return; const dpr = cv.width / w, a = (now / 8000) * Math.PI * 2, bx = x * dpr, by = (y - 22) * dpr; const b = beam || (beam = beamSprite());
+    if (!night) return; const dpr = cv.width / w, a = H.held && H.held() ? lastA : (lastA = (now / 8000) * Math.PI * 2), /* the keeper holding the beam: it stops where it was */ bx = x * dpr, by = (y - 22) * dpr; const b = beam || (beam = beamSprite());
     ctx.save(); ctx.setTransform(dpr * 1.4, 0, 0, dpr * 1.4, bx, by); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(b, 0, -40); ctx.restore(); }
   // never on top of the HUD: the HUD's boxes are measured twice a second (not every frame), and the tower slides in
   // toward the middle along its own line until it's clear; if nothing on that line is clear, it waits out of sight

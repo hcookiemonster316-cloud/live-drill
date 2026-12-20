@@ -33,7 +33,7 @@ export function installStoryCine(X) {
 
   // ---------- the places: painted once each ----------
   // kind of place from the step's location; every kind has one light (x, y, radius, colour) and two marks on the floor
-  const KIND = [[/Dispatch/, 'dispatch'], [/Records|Clerk|Evidence/, 'records'], [/Tower|Office/, 'office'], [/HQ|Substation/, 'office'], [/Auto|Garage|Truck Stop|Fuel|Gas/, 'garage'], [/Motel/, 'motel'], [/Bodega|Pawn|Shop|Jewel/, 'shop'], [/School/, 'school'],
+  const KIND = [[/Meridian Light|Lighthouse/, 'light'], [/Dispatch/, 'dispatch'], [/Records|Clerk|Evidence/, 'records'], [/Tower|Office/, 'office'], [/HQ|Substation/, 'office'], [/Auto|Garage|Truck Stop|Fuel|Gas/, 'garage'], [/Motel/, 'motel'], [/Bodega|Pawn|Shop|Jewel/, 'shop'], [/School/, 'school'],
     [/Marina|Dock|River/, 'marina'], [/Storage|Rail|Yard|Scrap|Salvage|Freight/, 'yard'], [/Fire Station/, 'firehouse'], [/Courthouse|Court of|Clerk/, 'court'], [/Court$|Lane|Row\b|Terrace|Street|Drive|Way\b|Apartments|Circle|Place\b/, 'street'], [/Jail/, 'jail'], [/Plaza|Justice/, 'plaza']];
   const kindOf = (at) => (KIND.find(([re]) => re.test(at || '')) || [0, 'plaza'])[1];
   const SETS = new Map();
@@ -84,6 +84,18 @@ export function installStoryCine(X) {
     } else if (kind === 'school') { wall('#1e2a3a');
       for (let i = 0; i < 14; i++) { R(g, i % 2 ? '#1d4ed8' : '#1e40af', 10 + i * 24, 60, 22, 120); R(g, '#93c5fd', 14 + i * 24, 70, 14, 2); R(g, '#93c5fd', 14 + i * 24, 74, 14, 2); }
       R(g, '#dbeafe', 370, 40, 90, 120); R(g, '#1e2a3a', 413, 40, 4, 120); L.x = 414; L.y = 100; L.r = 300; L.col = '219,234,254'; L.a = .34; sign('GO OWLS', 120, 40, '#facc15', 12);
+    } else if (kind === 'light') { sky('#040814', '#10203a'); // the Port Meridian Light: the tower on the point, the beam over the water, the jetty underfoot
+      if (!day) for (let i = 0; i < 50; i++) R(g, 'rgba(255,255,255,' + (.15 + r() * .45) + ')', Math.floor(r() * W), Math.floor(r() * 120), 1, 1);
+      R(g, day ? '#2f6f96' : '#071630', 0, 150, W, fl - 150); for (let i = 0; i < 46; i++) R(g, day ? 'rgba(255,255,255,.22)' : 'rgba(147,197,253,.16)', Math.floor(r() * W), 154 + Math.floor(r() * 56), 6 + Math.floor(r() * 20), 1); // the river
+      if (!day) { g.save(); g.globalCompositeOperation = 'lighter'; const bm = g.createLinearGradient(240, 52, 480, 24); bm.addColorStop(0, 'rgba(255,238,180,.42)'); bm.addColorStop(1, 'rgba(255,238,180,0)'); g.fillStyle = bm; g.beginPath(); g.moveTo(240, 50); g.lineTo(480, 8); g.lineTo(480, 76); g.closePath(); g.fill(); g.restore(); } // the beam, out over the water
+      g.fillStyle = '#1b2533'; g.beginPath(); g.moveTo(162, 160); g.lineTo(322, 160); g.lineTo(308, 150); g.lineTo(178, 148); g.closePath(); g.fill(); // the rocks of the point
+      const tw = (y) => 11 + (y - 70) * .07, col = day ? '#efebe2' : '#c9c5bd'; for (let y = 70; y < 152; y += 2) { const w = tw(y); R(g, col, Math.round(240 - w), y, Math.round(w * 2), 2); R(g, day ? '#cdc8bd' : '#a19d96', Math.round(240 + w * .3), y, Math.round(w * .7), 2); }
+      [[92, 101], [122, 131]].forEach(([a, b]) => { for (let y = a; y < b; y += 2) { const w = tw(y); R(g, '#b42318', Math.round(240 - w), y, Math.round(w * 2), 2); } });
+      R(g, '#1f2633', 224, 66, 32, 4); for (let x = 226; x < 256; x += 5) R(g, '#2b3442', x, 58, 1, 8); R(g, '#1f2633', 226, 57, 28, 2); // the gallery
+      R(g, day ? '#a9c1d3' : '#ffe9a8', 231, 42, 18, 15); for (let x = 231; x <= 249; x += 6) R(g, '#0c1428', x, 42, 2, 15); g.fillStyle = '#9f2f22'; g.beginPath(); g.moveTo(228, 42); g.quadraticCurveTo(240, 28, 252, 42); g.closePath(); g.fill(); // lantern and cap
+      R(g, '#3a2a1e', 210, 196, 270, 18); for (let x = 210; x < W; x += 14) R(g, '#2a1e15', x, 196, 1, 18); R(g, '#2a1e15', 300, 150, 6, 46); R(g, '#2a1e15', 420, 150, 6, 46); // the jetty
+      R(g, '#1e2a3a', 0, 196, 210, 18); for (let i = 0; i < 12; i++) R(g, '#2a3a4e', Math.floor(r() * 200), 198 + Math.floor(r() * 12), 8 + Math.floor(r() * 10), 3); // the path stones
+      L.x = 240; L.y = 50; L.r = 220; L.col = '255,232,160'; L.a = day ? .14 : .3;
     } else if (kind === 'marina') { sky('#050a16', '#0c1830');
       R(g, '#061024', 0, 150, W, H - 150); for (let i = 0; i < 40; i++) R(g, 'rgba(147,197,253,.18)', Math.floor(r() * W), 156 + Math.floor(r() * 100), 6 + Math.floor(r() * 18), 1);
       for (let i = 0; i < 3; i++) { const x = 40 + i * 140; g.fillStyle = '#0b1324'; g.beginPath(); g.moveTo(x, 150); g.lineTo(x + 90, 150); g.lineTo(x + 76, 166); g.lineTo(x + 10, 166); g.closePath(); g.fill(); R(g, '#0b1324', x + 40, 70, 3, 80); }

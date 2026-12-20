@@ -448,6 +448,20 @@ export const THREADS = {
         ['c:Did your coach say anything?', 'He said, "Nash, you\'ve got the legs. Now get the eyes." Then he sent me down. Never got the eyes.'],
         ['f:Off the wall, though.', 'Off the wall! First and only. I still have the ball. Nobody believes me.']] }
   ],
+  roz: [
+    { k: 'see', o: 'You\'ve got a pencil behind your ear and another one in your pocket.', a: 'One for the log, one for when the first one breaks. A pen freezes up there in January. A pencil doesn\'t care.',
+      r: [['c:What goes in the log?', 'Time, weather, what passed, anything odd. Every keeper since 1889 wrote the same four things.', [['w:That\'s a lot of nights.', 'Forty-one thousand and change. I did the math once. Then I quit doing math.'], ['s:Useful records.', 'Lawyers think so. They call and ask what time something happened. I can tell them.']]],
+        ['f:Two pencils. Living dangerously.', 'Three on stormy nights. I\'m not proud of it.'],
+        ['s:Good habit.', 'Only one I kept. Quit smoking, quit coffee, went back to coffee.']] },
+    { k: 'see2', o: 'Your skiff is tied with a knot I don\'t recognize.', a: 'Keeper\'s hitch. My mother\'s. Holds in a blow, comes loose with one pull. Hardly anybody ties it now.',
+      r: [['c:Can you show me?', 'Over, under, back through. No. Again. ...There. Now there\'s two of us who tie it.', [['w:I\'ll practice.', 'Practice on your shoelaces. You\'ll never trip chasing anybody.'], ['f:I\'ll tie up the patrol car with it.', 'Ha. Try it. Your sergeant will love that.']]],
+        ['w:Your mother sounds like she knew boats.', 'She knew this water. Said it\'s friendly till it isn\'t, and it doesn\'t send a letter first.'],
+        ['s:Does the skiff run?', 'Twelve minutes to the market dock. Runs on spite and a good spark plug.']] },
+    { k: 'know', o: 'You said you\'ve been chasing kids off these rocks since you were nine.', a: 'My grandfather\'s rocks first. Then my mother\'s. Then mine. A Teague has been on this point since 1889. I\'m the last one.',
+      r: [['c:What happens when you\'re done?', 'The city wants her switched off and the point sold. Condos with a view of where the light used to be.', [['w:That would be a real loss.', 'To who? Boats have GPS. ...To me. And to anybody out there at two in the morning without one.'], ['s:Can it be stopped?', 'The council votes on it. They like numbers. I\'ve got a logbook full of numbers they don\'t read.']]],
+        ['w:That\'s a long line of keepers.', 'Long line. Short people. We all had bad knees from the stairs.'],
+        ['f:So the rocks are technically yours.', 'Ha. Tell the city that. They think they own them.']] }
+  ],
   cora: [
     { k: 'see', o: 'You\'ve got a little notebook tied to your cart.', a: 'That\'s for the lost kids. Name, time, where I found them, who came for them. Twenty-three so far. Every one of them got home.',
       r: [['c:Twenty-three lost kids?', 'Riverwalk on a Saturday. Parents look at their phones, kids look at the ice cream. The kids come to the cart. Ice cream is a lighthouse.', [['w:They\'re lucky you\'re here.', 'I give them a cup while they wait. Nobody cries holding ice cream. Then I call it in and we wait together.'], ['s:Good that you call it in.', 'Every time. Even the ones whose mom shows up in two minutes. Your people taught me that. You write it down.']]],

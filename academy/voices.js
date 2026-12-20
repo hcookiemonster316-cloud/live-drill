@@ -104,6 +104,7 @@ const OWN = {
   andy: { p: ['Good move. That\'s correct.'], r: ['Good recovery. That\'s how you win the endgame.'] },
   sunny: { p: ['Yes. That\'s right. Good.'], r: ['There. Some fruit takes two seasons.'] },
   nash: { p: ['That\'s right. That\'s not nothing.'], r: ['Two strikes, then a hit. That counts.'] },
+  roz: { p: ['That\'s right. Write it down.'], r: ['Second look got it. That\'s what the second look is for.'] },
   eli: { p: ['That\'s right. Life jacket on, brain on.'], r: ['There. Paddle a little harder next time.'] },
   toby: { p: ['Yep. That\'s the one.'], r: ['There it is. Wrong porch first, but you found the house.'] },
   tess: { p: ['That\'s right. Huh.'], r: ['There. Backed it up and found the right track.'] },

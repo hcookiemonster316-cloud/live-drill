@@ -179,6 +179,20 @@ const SECRETS = [
   [['The Forklift Graveyard', 'Where forklifts go when they have seen too much.'], ['The Echo Corner', 'Say "clear" and the warehouse says it back. Spooky. Helpful.'], ['The Break Room Microwave', 'Abandoned behind Warehouse C. Still smells like fish. From 2016.']],
   [['The Bailiff\'s Secret Smoke Bench', 'Officially it does not exist. Unofficially it has a cushion.'], ['The Courthouse Cat', 'Has attended more trials than most attorneys. Undefeated.'], ['The Lost Parking Ticket Wall', 'Hundreds of tickets taped up by someone with a lot of feelings.']]
 ];
+// The Port Meridian Light (owner's call, 2026-12-19: a real place in Riverside): a point of land out into the river at
+// the south end, the tower on its tip, the keeper's cottage, a path in from the river road and a jetty. Built after the
+// blocks and without the district's random stream, so nothing else in Riverside moves. Loop: drive the city (a place
+// you go at night); feeds the keeper's calls (keeper.js), the compass (landmark.js) and the stage (storycine 'light').
+export const LIGHTHOUSE = { x: 140.5, y: 129.5 };
+function lighthouse(W) { const RX = 2 + (NB - 1) * 11, cy = 129;
+  for (let y = cy - 7; y <= cy + 7; y++) { const w = 8 - Math.floor(Math.abs(y - cy) / 2); for (let x = RX + 1; x <= RX + w; x++) W.set(x, y, x === RX + w || Math.abs(y - cy) === 7 ? T.SAND : T.GRASS); }
+  for (let x = RX; x <= RX + 6; x++) W.set(x, cy, T.PLAZA); area(W, RX + 5, cy - 1, RX + 7, cy + 1, T.PLAZA); // the path in, and the apron around the tower
+  for (let x = RX + 6; x <= RX + 9; x++) W.set(x, cy + 4, T.PLAZA); // the jetty
+  B(W, RX + 2, cy - 5, 3, 2, 22, { style: 'house', color: '#f1ede4', roof: '#9f2f22', keepColor: true });
+  const bld = W.buildings[W.buildings.length - 1];
+  P(W, 'lighthouse', LIGHTHOUSE.x, LIGHTHOUSE.y, { block: true }); P(W, 'bench', RX + 3.5, cy + 2.5); P(W, 'boatM', RX + 9.6, cy + 3.3, { ph: 2 }); // Roz's skiff, tied at the jetty
+  const lot = { kind: 'lighthouse', ox: RX, oy: cy - 7, bx: NB - 1, by: NB - 2, zone: 'waterfront', name: 'Port Meridian Light', sign: '', door: [RX, cy], info: [RX, cy + 1], gen: false, bld };
+  W.lots.push(lot); W.lh = { x: LIGHTHOUSE.x, y: LIGHTHOUSE.y, lot }; }
 function features(W, R) {
   const at = W.at, set = W.set, d = W.did, rnd = (a) => a[Math.floor(R() * a.length)];
   // a road segment between two blocks becomes a walk-only promenade
@@ -197,6 +211,7 @@ function features(W, R) {
     P(W, 'bench', RX + 6.3, py + 1); P(W, 'lamp', RX + 1.5, py + .5); P(W, 'lamp', RX + 5.5, py + .5);
     for (let y = 4; y < N - 2; y += 6) P(W, 'bench', RX + .5, y + .5);
     W.pier = { x: RX + 1, y: py };
+    lighthouse(W);
   }
   if (W.D.theme === 'industrial') { // a freight line crossing the whole district; trains run on it during the shift
     const ry = 98; for (let x = 0; x < N; x++) if (at(x, ry) !== T.BLDG) set(x, ry, T.RAIL);
@@ -521,6 +536,28 @@ const CSHC = new Map();
 const WDIRF = [[1, .5], [-1, .5], [-1, -.5], [1, -.5]]; // the four facings' screen steps (pass 34)
 const VSK = new WeakMap(); // a car's shadow key while its facing, sun and scale hold (pass 37)
 const FNT = new Map(); // fountain stamps (pass 45)
+// the Port Meridian Light's tower, painted once per zoom and day/night (a tall prop, so it has its own stamp instead of the
+// 120x150 prop cache): white with two red bands, the gallery, the lantern room and the red cap. Light from the upper
+// left, deep blue-black outline (art guide). Base at (sx, sy); the lantern's centre is 151 units up.
+const LHT = new Map();
+function lhPaint(g, night) { const O = '#0c1428', body = (y0, y1, w0, w1, a, b) => { const gr = g.createLinearGradient(-w0, 0, w0, 0); gr.addColorStop(0, a); gr.addColorStop(.55, b); gr.addColorStop(1, shade(b, .78)); g.fillStyle = gr; g.beginPath(); g.moveTo(-w0, y0); g.lineTo(w0, y0); g.lineTo(w1, y1); g.lineTo(-w1, y1); g.closePath(); g.fill(); };
+  const W0 = 14, W1 = 8.5, Y0 = -10, Y1 = -140, wAt = (y) => W0 + (W1 - W0) * (y - Y0) / (Y1 - Y0);
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(10, 2, 26, 9, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#6b7280'; g.beginPath(); g.ellipse(0, -2, 19, 8, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#8b939e'; g.fillRect(-19, -11, 38, 9); g.beginPath(); g.ellipse(0, -11, 19, 7, 0, 0, Math.PI * 2); g.fill(); // the stone plinth
+  body(Y0, Y1, W0, W1, '#ffffff', night ? '#d9d6cf' : '#efebe2');
+  [[-52, -64], [-98, -110]].forEach(([a, b]) => body(a, b, wAt(a), wAt(b), '#e2574a', '#b42318')); // the two red bands
+  g.fillStyle = O; g.fillRect(-2.5, -32, 5, 8); g.fillRect(-2, -80, 4, 7); // a door and a window slit
+  g.strokeStyle = O; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-W0, Y0); g.lineTo(-W1, Y1); g.moveTo(W0, Y0); g.lineTo(W1, Y1); g.stroke();
+  g.fillStyle = '#1f2633'; g.beginPath(); g.ellipse(0, -140, 14, 4.5, 0, 0, Math.PI * 2); g.fill(); // the gallery deck and rail
+  g.strokeStyle = '#2b3442'; g.lineWidth = 1; for (let k = -12; k <= 12; k += 4) { g.beginPath(); g.moveTo(k, -140); g.lineTo(k, -146); g.stroke(); } g.beginPath(); g.ellipse(0, -146, 13, 4, 0, Math.PI, 0); g.stroke();
+  g.fillStyle = night ? '#ffe9a8' : '#a9c1d3'; g.fillRect(-7, -162, 14, 18); g.fillStyle = night ? '#fff7d6' : '#d6e4ee'; g.fillRect(-5, -160, 4, 14); // the lantern room
+  g.fillStyle = O; for (let k = -7; k <= 7; k += 4.6) g.fillRect(k - .6, -162, 1.2, 18); g.fillRect(-8, -163, 16, 2);
+  g.fillStyle = '#9f2f22'; g.beginPath(); g.moveTo(-9, -163); g.quadraticCurveTo(0, -176, 9, -163); g.closePath(); g.fill(); g.fillStyle = '#c2412f'; g.beginPath(); g.moveTo(-9, -163); g.quadraticCurveTo(-3, -173, 0, -170); g.lineTo(0, -163); g.closePath(); g.fill();
+  g.fillStyle = O; g.fillRect(-.8, -180, 1.6, 8); g.beginPath(); g.arc(0, -181, 2, 0, Math.PI * 2); g.fill(); }
+function lhTower(g, sx, sy, night) { const m = g.getTransform(); if (m.b || m.c || typeof document === 'undefined') { g.save(); g.translate(sx, sy); lhPaint(g, night); g.restore(); return; }
+  const z = Math.round(m.a * 8) / 8 || 1, key = (night ? 'n' : 'd') + z; let c = LHT.get(key);
+  if (!c) { if (LHT.size > 8) LHT.clear(); c = document.createElement('canvas'); c.width = Math.ceil(64 * z); c.height = Math.ceil(200 * z); const cg = c.getContext('2d'); cg.setTransform(z, 0, 0, z, 32 * z, 188 * z); lhPaint(cg, night); LHT.set(key, c); }
+  g.drawImage(c, sx - 32, sy - 188, 64, 200); }
 const CSH = new Map(); function castShadow(g, sx, sy, w, k) { if (!SUNLEN) return; const L = Math.round(SUNLEN * k * 2) / 2, wq = Math.round(w * 2) / 2, m = g.getTransform(); if (m.b || m.c || typeof document === 'undefined') { const f0 = g.fillStyle; g.fillStyle = 'rgba(10,16,30,.20)'; g.beginPath(); g.ellipse(sx + L * .42, sy + L * .21, L * .5 + wq * .4, wq * .45, .46, 0, Math.PI * 2); g.fill(); g.fillStyle = f0; return; }
   const z = m.a, key = L + '|' + wq + '|' + z; let c = CSH.get(key); if (!c) { if (CSH.size > 300) { let n = 80; for (const kk of CSH.keys()) { CSH.delete(kk); if (--n <= 0) break; } } const rx = (L * .5 + wq * .4) * z + 2, n = Math.ceil(rx * 2) + 2; c = document.createElement('canvas'); c.width = c.height = n; const cg = c.getContext('2d'); cg.setTransform(z, 0, 0, z, n / 2, n / 2); cg.fillStyle = 'rgba(10,16,30,.20)'; cg.beginPath(); cg.ellipse(0, 0, L * .5 + wq * .4, wq * .45, .46, 0, Math.PI * 2); cg.fill(); CSH.set(key, c); }
   g.drawImage(c, (Math.round((sx + L * .42) * m.a + m.e - c.width / 2) - m.e) / m.a, (Math.round((sy + L * .21) * m.d + m.f - c.height / 2) - m.f) / m.d, c.width / m.a, c.height / m.d); } /* pass 38: mapped back through the zoom, no transform switch */ /* the ellipse turns itself (its rotation argument): no save, translate, rotate and restore of the whole state per figure */ /* (a cached sprite was measured slower than this small fill, 0.57 vs 0.42 ms for 120: kept as a fill) */
@@ -836,6 +873,7 @@ export function drawProp(g, p, sx, sy, t, night) {
       g.save(); g.clip(); g.strokeStyle = 'rgba(58,38,22,.55)'; g.lineWidth = 1; for (let k = -30; k <= 30; k += 6) { g.beginPath(); g.moveTo(sx + k - 15, sy - 8); g.lineTo(sx + k + 15, sy + 8); g.stroke(); } g.restore();
       g.fillStyle = 'rgba(255,230,190,.18)'; g.beginPath(); g.moveTo(sx, sy - 15); g.lineTo(sx + 30, sy); g.lineTo(sx + 26, sy); g.lineTo(sx, sy - 12.5); g.closePath(); g.fill();
       if (p.end) { g.fillStyle = '#3a2a1c'; g.fillRect(sx + 18, sy - 10, 3, 9); g.fillRect(sx - 2, sy - 20, 3, 9); } break; }
+    case 'lighthouse': lhTower(g, sx, sy, night); break; // the Port Meridian Light (keeper.js draws its beam on the light layer)
     case 'boatM': boat(g, sx, sy - 6, 1, t + (p.ph || 0) * 700, false); break; // tied up at the dock: it rides the river
     case 'bench': g.fillStyle = '#6b4a2f'; g.fillRect(sx - 12, sy - 8, 24, 4); g.fillStyle = '#3a3a3a'; g.fillRect(sx - 10, sy - 4, 2, 6); g.fillRect(sx + 8, sy - 4, 2, 6); break;
     case 'pump': { // a fuel pump on its island: a real box with a lit price screen, a nozzle and its hose

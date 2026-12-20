@@ -60,6 +60,9 @@ export const NPCS2 = [
   P('toby', 2, 'Toby', 'Mail carrier on Willow Street', 'Willow Street', '✉️', { shirt: '#1e40af', pants: '#1e3a8a', hair: '#1a1a1a', skin: '#8d5524', cap: '#1e40af' }, 13,
     ["Mr. Lewis over on the Eastside trained me. He told me to notice everything, so I do.", "Mrs. Benoit hadn't picked up her mail in three days, so I called it in. She'd fallen. She's okay now.", "I carry dog biscuits. Every dog on Willow Street loves me except one. His name is Pickles."],
     {"p": ["That's right!", "Yep, you got it."], "r": ["There you go."], "a": ["Pickles is watching me. I have to go.", "If you see a full mailbox on my route, knock on the door. Please."]}),
+  Object.assign(P('roz', 2, 'Roz Teague', 'Keeper of the Port Meridian Light', 'Port Meridian Light', '🗼', { shirt: '#1e3a5f', pants: '#374151', hair: '#c4c9d1', skin: '#e0b48f', cap: '#1e3a5f' }, 6,
+    ["A hundred and eleven steps. I climb them twice a night. My knees vote no.", "When she stops turning, look where she's pointing. That's all I ask of anybody.", "The city says boats have GPS now. GPS doesn't see a kid on the jetty at two in the morning."],
+    {"p": ["That's right. Log it.", "Correct. Good."], "r": ["Took two looks. Fine. That's why there's a second look."], "a": ["She's due for a wipe-down. Go on.", "Come back after dark. This place makes sense after dark."]}), { always: 1 }),
   // ---------- Industrial Park ----------
   P('tess', 3, 'Tess', 'Switch operator at North Spur Yard', 'North Spur Yard', '🚦', { shirt: '#f59e0b', pants: '#1f2937', hair: '#b07b3c', skin: '#e0b48f', cap: '#1f2937' }, 17,
     ["It takes a train about a mile to stop. A whole mile. Stay off the tracks.", "Kids put pennies on the rails. The pennies are fine. It's the kids who get hurt.", "Third generation railroad. My grandma threw switches here during the war."],

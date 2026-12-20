@@ -45,7 +45,11 @@ const ECHO = {
   broke: { icon: '🏠', good: 0,
     brief: ["{who} on {where} waited for you to come back. You never did.", "{who} told her neighbors you said you'd come back, and didn't."],
     bark: ["{who} said you'd come back. She waited.", "Aren't you the one who was going to check on {who}?", "{who} kept the porch light on for you.", "You told {who} you'd be back. You weren't.", "{who} waited up. Just so you know."],
-    back: ["You said you'd come back last time. You didn't.", "I waited for you last time. Are you going to stay this time?"] }
+    back: ["You said you'd come back last time. You didn't.", "I waited for you last time. Are you going to stay this time?"] },
+  light: { icon: '🗼', good: 1, // the keeper held the Light on something and you came (keeper.js)
+    brief: ["Out on the point, the keeper wrote you into her log: {where}, light held, officer came.", "From the Port Meridian Light: the keeper says the beam stopped on {where} and you were there.", "The keeper's log has a new line about {where}. Your call sign is in it."],
+    bark: ["You're the one who comes when the Light stops. My uncle fishes off the point. He told me.", "The Light stopped on {where} the other night and a car came. That was you?", "I saw the beam hold still the other night. Then a cruiser. Then it turned again.", "My kids think the lighthouse calls the police. I told them it kind of does.", "The keeper waves at your car now. Did you notice?"],
+    back: ["The Light pointed you here last time too, didn't it?", "You're the one the lighthouse sends. Okay. Come on."] }
 };
 // delayed consequences: a call that didn't fully land plants a later one at the same address. What you missed comes
 // back as the thing it turned into, a rushed visit gets a call back, a heavy-handed one a complaint. Going back and

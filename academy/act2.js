@@ -79,6 +79,41 @@ export const ACT2 = [
     steps: [
       { at: 'Old Stone Church', who: 'sexton', goal: 'See the window go up at Old Stone Church', say: [['narr', 'Morning light coming through blue and gold glass. A lighthouse, a ship, and a sea that looks like it\'s moving.'], ['narr', 'Tess came down from the yard in her work boots. She stands in the back until the sexton walks her up to the front.'], ['sexton', 'The plaque says: "Delivered 2026. In honor of Arne Lindqvist, who told us where to look."'], ['tess', 'He would\'ve hated all the fuss. He would\'ve come anyway. ...So did I.']] }
     ], reward: { rp: 150, loot: 'u' } },
+  // ================= the Port Meridian Light (owner's call, 2026-12-19): the keeper, her deal, her log =================
+  { id: 'keeper', d: 2, saga: true, title: 'The Keeper', giver: 'roz', giverAt: 'Port Meridian Light', req: [2, 1], blurb: 'The keeper of the Port Meridian Light has been calling in what she sees from the gallery for years. She says nobody comes.',
+    offer: [['roz', 'You\'re Riverside? I called about a skiff an hour ago. Drifting, no lights.'], ['roz', 'It washed up on my rocks by itself. Empty. Lucky.'], ['roz', 'Dispatch has me down as "the lighthouse lady." I heard it once on an open mic.'], ['roz', 'Come up. You can see the whole river from the gallery. Bring a flashlight.']],
+    steps: [
+      { at: 'Port Meridian Light', who: 'roz', goal: 'Climb the Light with Roz', say: [['narr', 'A hundred and eleven iron steps, painted so many times they feel soft. At the top the lens turns slow, big as a car.'],
+        ['roz', 'Built 1889. Automated 1998. They kept me on to change bulbs and chase kids off the rocks.'], ['roz', 'The city wants her switched off at the end of the season. Says boats have GPS.'], ['roz', 'GPS doesn\'t see a kid on the jetty at two in the morning. I do.'],
+        ['choice', sh([{ t: '"Then call me. I\'ll come."', set: 'kpWarm', reply: [['roz', 'People say that. Then it\'s two in the morning and they\'re asleep.']] },
+          { t: '"How do you see that far at night?"', set: 'kpLook', reply: [['roz', 'The beam. Whatever it crosses lights up for half a second. You learn to look in that half second.']] },
+          { t: '"What do you need from patrol?"', set: 'kpPlain', reply: [['roz', 'Somebody who looks up. That\'s all.']] }]), 'Roz wipes salt off the lantern glass with her sleeve.'],
+        ['narr', 'She reaches into the lantern room and stops the lens. The beam holds on the boat ramp, white and still.'],
+        ['roz', 'If I see something, I hold her on it. You see her stop, you come where she points.'],
+        ['choice', sh([{ t: '"Call dispatch first, then hold the light."', set: 'kpRadio', npc: { roz: 1 }, reply: [['roz', 'Dispatch first, then the light. Fine. Belt and suspenders. My grandfather would have liked you.']] },
+          { t: '"Just hold the light. I\'ll find it."', set: 'kpBeam', reply: [['roz', 'And if you\'re on another call? Somebody has to know where you\'re going. I\'ll call it in anyway.']] }]), 'The beam stays on the ramp.'],
+        ['roz', 'Deal, then. Don\'t make me regret the stairs.', { unless: 'kpWarm' }], ['roz', 'Two in the morning, then. We\'ll see if you\'re asleep.', { if: 'kpWarm' }]],
+        after: [['disp_coleman', '(over the radio) Riverside, Coleman. The keeper says you two have an arrangement. Her calls go out as priority two from now on.']] }
+    ], reward: { rp: 120, loot: 'u' } },
+  { id: 'keeperlog', d: 2, saga: true, title: 'The Keeper\'s Log', giver: 'roz', giverAt: 'Port Meridian Light', req: [2, 1], need: (S) => (S.side.keeper || 0) >= 1 && ((S.keeper || {}).ans || 0) >= 2, blurb: 'The council votes on switching off the Port Meridian Light. Roz has a logbook full of nights, and your call sign is in it.',
+    offer: [['roz', 'Council votes on her Thursday. Riverside hearing, in the church hall.'], ['roz', 'They want numbers. I\'ve got numbers. Every night she stopped, and every time a car came.'], ['roz', 'It\'s your call sign in there. Will you stand up with me?']],
+    steps: [
+      { at: 'Port Meridian Light', who: 'roz', goal: 'Go over the keeper\'s log with Roz', say: [['narr', 'Two logbooks on the cottage table. One new and spiral-bound. One old, cloth cover, the corners worn round.'],
+        ['roz', 'Mine. Time, place, what I saw, who came. You came.'], ['roz', 'And this is my grandfather\'s. March 1931. The night the Lady Ann went down off the point.'],
+        ['roz', 'The inquiry said the light was out. Read his line.'], ['narr', 'In pencil, pressed hard: "0210. Light burning. Vessel\'s lights bearing south, two miles. Then not."'],
+        ['roz', 'He kept her lit. They needed somebody to blame, and he was the one standing there.'],
+        ['choice', sh([{ t: '"He wrote it down at the time. That counts."', set: 'kpEzra', npc: { roz: 1 }, reply: [['roz', 'It counts to me. It never counted to them. They didn\'t read past the first page.']] },
+          { t: '"Bring both logs Thursday."', set: 'kpBoth', reply: [['roz', 'Both. Ninety-five years apart, same habit. We write it down.']] },
+          { t: '"Keep Thursday about the light, not 1931."', set: 'kpNow', reply: [['roz', 'Fair. One fight at a time. ...His is coming anyway. In my bag.']] }]), 'Roz runs her thumb along the old binding.']] },
+      { at: 'Community Church', who: 'roz', goal: 'Stand up with Roz at the council hearing', say: [['narr', 'Folding chairs in the church hall. Three council members at a card table. A paper sign: PORT MERIDIAN LIGHT, DECOMMISSION, ITEM 4.'],
+        ['roz', 'Item four. Like she\'s a pothole.'], ['narr', 'Roz reads her log out loud. Every night the beam stopped. Every time a car came. Your call sign, again and again.'],
+        ['roz', 'And one more. March 1931.', { if: 'kpBoth' }], ['narr', 'She reads her grandfather\'s line. The room goes quiet. A man in the back takes off his cap.', { if: 'kpBoth' }],
+        ['choice', sh([{ t: 'Say plainly what the beam sent you to', set: 'kpSpoke', npc: { roz: 1 }, reply: [['narr', 'You tell them about the calls the beam sent you to, what you found there, and how long it would have waited otherwise.']] },
+          { t: 'Read the dates and places from your reports, nothing more', set: 'kpFacts', reply: [['narr', 'Dates, times, addresses. A council member writes them down. Facts land on a card table like bricks.']] }]), 'A council member looks at you over her glasses.'],
+        ['narr', 'The vote is three to nothing. The Light stays lit. A council member asks Roz if she has anyone in mind to train.'],
+        ['roz', 'I\'ll train one. Somebody who looks up.']],
+        after: [['disp_coleman', '(over the radio) Riverside, Coleman. I heard about the vote. For the record, the keeper\'s calls go out priority two. Always.']] }
+    ], reward: { rp: 260, loot: 'r', title: 'Somebody Who Looks Up' } },
   { id: 'cprclass', d: 2, saga: true, title: 'Ninety Seconds on the River', giver: 'eli', req: [2, 1], need: done('ninety'), blurb: 'Tasha is coming down from Central to teach CPR at the Riverside canoe dock, and Eli wants an officer there.',
     offer: [['eli', 'A nurse from downtown called. Tasha? She\'s teaching a free CPR class on my dock Saturday. She said, "Bring the cop who found my AED."'], ['eli', 'I pull people out of this river every summer. I\'d like everybody here to know what to do after that.']],
     steps: [
@@ -188,7 +223,7 @@ export const ROUTINE4 = {
   leon: ['Harbor View Apartments', 'Founders Plaza', null, null], tasha: ['Bayfront Dog Run', null, null, null], carmen: [null, 'First Light Chapel', null, null],
   hollis: [null, null, 'Founders Park', 'Night Owl Diner'], priya: ['Bayfront Tower', null, 'Founders Plaza', null],
   jamal: ['Sunrise Café', null, null, 'Fuel Depot'], andy: [null, null, 'Eastside Dog Park', null], mo: [null, 'Eastside Plaza', null, null], bea: [null, 'Birch Lane', 'Eastside Community Center', null],
-  toby: [null, null, 'Pelican Diner', null], ines: [null, 'Little Paddlers Daycare', null, null], nash: ['Riverwalk', null, null, null],
+  toby: [null, null, 'Pelican Diner', null], roz: [null, 'Riverside Marina', null, null], ines: [null, 'Little Paddlers Daycare', null, null], nash: ['Riverwalk', null, null, null],
   tess: [null, 'The Lunch Pail', 'Railside Apartments', null], ivy: [null, null, 'Green Bin Recycling', null], lou: [null, null, null, 'Coastline Freight'], pat: ['Railside Apartments', null, null, null],
   booker: [null, 'Old Stone Church', null, null], greer: [null, null, 'Gavel Green', null], ada: [null, null, 'The Gavel Grill', null]
 };
@@ -197,6 +232,7 @@ export const ROUTINE4 = {
 // side:<id> (case closed), flag:<name> (a choice you made), main:<district> (that chapter finished).
 // The first chat of a session prefers one of these over a regular's everyday lines.
 export const MEMORY2 = {
+  roz: [['side:keeper', 'Dispatch logs my calls as priority two now. Took a cadet and a hundred and eleven steps.'], ['side:keeperlog', 'Three to nothing. She stays lit. I put your call sign in the log next to the vote.'], ['side:lighthouse', 'I went to see that window at the church. My grandfather\'s light, in glass. I sat there an hour.']],
   delgado: [['flag:paidDelgado', 'You remember those two dollars you paid me? I framed the receipt. Not the money, I spent the money. It\'s hanging by the mustard.'], ['flag:freeDog', 'Hey, it\'s the hot dog that started all of it! Castillo told me about Lassiter. From now on I\'m charging you. It\'s for your own good.'], ['main:4', 'They\'re saying you put the cuffs on that guy in the sunglasses yourself. He circled my plaza three nights in a row. I\'m finally going to sleep tonight.'], ['flag:cornerSplit', 'The Founders Special is outselling everything I\'ve got. Me and Gio aren\'t friends, okay? We just share the mustard.']],
   pruitt: [['side:badge214', 'I go down to HQ every morning now and look at the case. The badge, the picture, the pie ticket. The pigeons come with me. Security quit asking about it.'], ['flag:b214ask', 'I finally told my wife about the perimeter. Forty years we\'ve been married, and she just said, "I know. Walt told his whole bus." Then she held my hand.'], ['flag:pigeonPruitt', 'The pigeon boy comes by on Sundays now. He\'s given every bird a name. He\'s got them all wrong. I let him.']],
   dot: [['side:badge214', 'Booth four\'s reserved now. There\'s a little card on the table that says "H.V." Nobody sits there. Somebody leaves a quarter on it every night. It\'s me.'], ['flag:pieDelivered', 'Mr. Abernathy\'s back on his stool. He told me some cadet snuck pie into his hospital room. Hon, that cadet gets free refills for life. That means you.']],

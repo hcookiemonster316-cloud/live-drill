@@ -14,7 +14,7 @@ export const EMO = {
   kickflip: 'triumph', ledger2: 'warm', newmember: 'warm', odell: 'funny', ring: 'funny', ruth: 'warm', sideb: 'warm', sockbandit: 'funny', trail5: 'sad',
   vance2: 'triumph', wallwords: 'tense',
   // Riverside
-  adrift: 'tense', atthree: 'sad', biscuit: 'warm', cprclass: 'triumph', drowned: 'sad', f_nash: 'tense', fenceline: 'gray', gameday: 'tense', garden: 'warm',
+  adrift: 'tense', atthree: 'sad', biscuit: 'warm', cprclass: 'triumph', keeper: 'warm', keeperlog: 'triumph', drowned: 'sad', f_nash: 'tense', fenceline: 'gray', gameday: 'tense', garden: 'warm',
   gator: 'funny', hardknock: 'sad', ledger3: 'gray', marketday: 'tense', sender: 'sad', signs: 'gray', smoke: 'tense', trail3: 'gray', vance3: 'sad',
   // Industrial Park
   copper: 'gray', crywolf: 'tense', f_lou: 'tense', fizz: 'funny', hives: 'gray', keys: 'funny', ledger4: 'tense', lunch: 'funny', meridianstar: 'triumph',

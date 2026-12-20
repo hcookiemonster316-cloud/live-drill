@@ -108,7 +108,7 @@ export const LANDMARKS = {
   pizza: { name: 'Pizzeria', sign: 'PIZZA', info: null }, library: { name: 'Library', sign: 'LIBRARY', info: 2 }, transit: { name: 'Transit Center', sign: 'TRANSIT', info: 1 },
   clinic: { name: 'Clinic', sign: 'CLINIC', info: null }, carwash: { name: 'Car Wash', sign: 'WASH', info: 5 }, laundromat: { name: 'Laundromat', sign: 'LAUNDRY', info: null },
   nails: { name: 'Nail Salon', sign: 'NAILS', info: null }, gym: { name: 'Boxing Gym', sign: 'GYM', info: 6 }, center: { name: 'Community Center', sign: 'COMMUNITY', info: 4 },
-  marina: { name: 'Marina', sign: 'MARINA', info: 11 }, bait: { name: 'Bait Shop', sign: 'BAIT', info: 13 }, scrapyard: { name: 'Scrapyard', sign: 'SCRAP', info: 18 },
+  marina: { name: 'Marina', sign: 'MARINA', info: 11 }, lighthouse: { name: 'Port Meridian Light', sign: '', info: 11 }, bait: { name: 'Bait Shop', sign: 'BAIT', info: 13 }, scrapyard: { name: 'Scrapyard', sign: 'SCRAP', info: 18 },
   truckstop: { name: 'Truck Stop', sign: 'TRUCKS', info: 18 }, office: { name: 'Office', sign: 'OFFICE', info: 19 },
   plaza: { name: 'Plaza', sign: '', info: null }, park: { name: 'Park', sign: '', info: null }, tower: { name: 'Office Tower', sign: '', info: null }, apartments: { name: 'Apartments', sign: '', info: 9 }, houses: { name: 'Homes', sign: '', info: 9 },
   lot: { name: 'Vacant Lot', sign: '', info: 18 }, parking: { name: 'Parking Lot', sign: '', info: null },
