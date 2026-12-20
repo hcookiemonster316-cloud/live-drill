@@ -26,6 +26,8 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
     const r = await C.play(a, { choose: (t) => (seed + t.length) % t.length, right: (i) => (i + seed) % 3 !== 1 }); calls++;
     const cp = await a.evaluate(() => globalThis.__cpLast); const tag = id + '/' + seed;
     if (!cp) { errs.push(tag + ': the call did not play as a scene'); continue; } if (cp.scene !== id) errs.push(tag + ': played as ' + cp.scene);
+    if (cp.approach && !/^(prowler|shots|gunpublic|barricade|unsecured)$/.test(id)) errs.push(tag + ': a drive-in approach choice on a call where it doesn\'t fit'); /* no 'hang back and watch it' at a parked fender bender */
+    for (const l of r.log.filter((x) => x.ch || x.opts)) if (!l.picked) errs.push(tag + ': a choice with nothing picked: ' + (l.ch || l.opts).join(' / ').slice(0, 80));
     const qn = cp.lines.filter((l) => l[0] === 'q').length; if (qn > 3) errs.push(tag + ': ' + qn + ' questions');
     for (const s of cp.mid || []) if (!sceneFits(id, s, SC)) errs.push(tag + ': a question mid-scene doesn\'t fit it: ' + s.slice(0, 90));
     const said = r.log.filter((l) => l.text && !/^(Your call|From class)$/.test(l.sub || '')).map((l) => l.who + '|' + l.text), dup = said.filter((x, i) => said.indexOf(x) !== i && x.length > 30);
@@ -36,6 +38,9 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
     await a.evaluate(() => { const pc = window.__pc; try { pc.closeModal(); } catch (e) {} }); await C.clear(a);
   }
   console.log('calls played', calls);
+  // the checker itself: a line that names something never planted, a reply to the wrong prompt, a jump with no bridge
+  const self = await a.evaluate(async () => { const pc = window.__pc; (globalThis.__tsLog || []).length = 0; pc.dialogue([['narr', 'You stop at the gate and look down the dark rows.', { ks: { topic: 'yard' } }], ['narr', 'The foreman says it is the third night this week.', { ks: { needs: 'thirdNight' } }], ['narr', 'Meanwhile the bake sale at the church raised forty dollars.', { ks: { topic: 'bake sale' } }]], () => {}); await new Promise((r) => setTimeout(r, 300)); for (let i = 0; i < 12 && !document.getElementById('dlg').hidden; i++) { document.getElementById('dlg').click(); await new Promise((r) => setTimeout(r, 250)); } return (globalThis.__tsLog || []).map((v) => v.k); });
+  if (self.indexOf('leak') < 0) errs.push('the state did not catch a line naming a fact never planted'); if (self.indexOf('jump') < 0) errs.push('the state did not catch a topic jump with no bridge'); await tsLog(); await C.clear(a);
   // the other systems: regulars, citizens and street life
   let convs = 0;
   for (const seed of [5, 23]) {

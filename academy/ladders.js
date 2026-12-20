@@ -69,4 +69,4 @@ export function ladderLines(c, cid, sid) {
   return out;
 }
 // how far you got, said at the end of the call and kept in the watch log
-export const ladderSum = (c) => (c && c.ladder && c.rung >= 2 ? 'You found out: ' + c.ladder.sum[Math.min(3, c.rung) - 1].replace(/\.$/, '') + '.' : null);
+export const ladderSum = (c) => (c && c.ladder && c.rung >= 2 ? c.ladder.sum[Math.min(3, c.rung) - 1].replace(/\.$/, '') + '.' : null);

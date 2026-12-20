@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js'); co
     await a.evaluate(() => { globalThis.__rungLog = []; });
     const t = await C.open(a, (x) => x.title === 'Unsecured gun reported at a house'); if (!t) { fail.push('no house call dispatched'); break; }
     const r = await C.play(a, { choose: (o) => { const k = pick(o); return k >= 0 ? k : Math.floor(Math.random() * o.length); } });
-    const rung = await a.evaluate(() => { const L = globalThis.__rungLog || []; return L.length ? L[L.length - 1][1] : 1; }); const found = r.log.find((l) => /^You found out/.test(l.text || ''));
+    const rung = await a.evaluate(() => { const L = globalThis.__rungLog || []; return L.length ? L[L.length - 1][1] : 1; }); const S0 = (LD.LADDERS[t] || {}).sum || [], found = r.log.find((l) => S0.some((x) => x && (l.text || '').indexOf(x.replace(/\.$/, '')) >= 0)); /* what you found, told as narration */
     if (way === 'ask') console.log(r.log.slice(-10).map((l) => (l.who || '') + ': ' + String(l.text || l.stuck || '').slice(0, 90)).join('\n'));
     ends[way] = rung; console.log(way + ': rung ' + rung + ' | ' + (found ? found.text : '(no found-out line)'));
     if (rung >= 2 && !found) fail.push(way + ': reached rung ' + rung + ' but the call never said what you found'); await C.clear(a);
