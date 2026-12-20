@@ -398,6 +398,9 @@ export function installCallPlay(H) {
     // the call's facts, picked the usual way; the ones that fit the scene are asked where it needs them, the rest in the car
     const all = facts || [], mid = [], after = [];
     all.forEach((q) => { if (!q) return; if (!q.act && mid.length < 1 && sc.topic.test(fitText(q)) && !(sc.avoid || AVOID).test(fitText(q)) && sc.id !== 'road' && sc.id !== 'driver') mid.push(q); else after.push(q); });
+    // nothing fits the scene: go over different things from the lesson in the car, not three questions on one statute
+    if (!mid.length && after.length > 1 && H.more) { const key = (q) => ((fitText(q).match(/\bs\. ?\d+\.\d+/) || [])[0] || fitText(q).split(' ').slice(0, 3).join(' ')).toLowerCase(), pool = after.concat((H.more(c) || []).filter((q) => q && !after.some((x) => x.fid === q.fid))), out = [after[0]], seen = new Set([key(after[0])]);
+      for (const q of pool.slice(1)) { if (out.length >= after.length) break; const k = key(q); if (!seen.has(k)) { seen.add(k); out.push(q); } } for (const q of pool) { if (out.length >= after.length) break; if (out.indexOf(q) < 0) out.push(q); } after.length = 0; after.push(...out); }
     const quiet = (q) => Object.assign({}, q, { quiet: 1 }); /* no subject inner voice on a scene's question: it rarely fits the moment (it said 'recoil' after a flashlight question) */
     const qs = { mid: mid.map(quiet), after: (H.actify ? H.actify(after) : after).map(quiet) };
     const K = kit(sc, c, T, P, st, qs, cid); c.cid = P[Object.keys(P)[0]].id;

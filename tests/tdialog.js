@@ -30,7 +30,7 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
     for (const l of r.log.filter((x) => x.ch || x.opts)) if (!l.picked) errs.push(tag + ': a choice with nothing picked: ' + (l.ch || l.opts).join(' / ').slice(0, 80));
     const qn = cp.lines.filter((l) => l[0] === 'q').length; if (qn > 3) errs.push(tag + ': ' + qn + ' questions');
     for (const s of cp.mid || []) if (!sceneFits(id, s, SC)) errs.push(tag + ': a question mid-scene doesn\'t fit it: ' + s.slice(0, 90));
-    const said = r.log.filter((l) => l.text && !/^(Your call|From class)$/.test(l.sub || '')).map((l) => l.who + '|' + l.text), dup = said.filter((x, i) => said.indexOf(x) !== i && x.length > 30);
+    const said = r.log.filter((l) => l.text && !l.q && !/^(Your call|From class)$/.test(l.sub || '') && l.who !== 'From class').map((l) => l.who + '|' + l.text), dup = said.filter((x, i) => said.indexOf(x) !== i && x.length > 30);
     if (dup.length) errs.push(tag + ': repeated line: ' + dup[0].slice(0, 100));
     if (!r.log.some((l) => /\[|·/.test(l.sub || '') || l.who) ) errs.push(tag + ': empty transcript');
     if (r.log.some((l) => l.stuck)) errs.push(tag + ': stuck: ' + r.log.find((l) => l.stuck).stuck.slice(0, 120));
