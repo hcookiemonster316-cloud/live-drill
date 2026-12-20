@@ -17,13 +17,13 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   console.log('arrival', shot); if (!shot || !/Roz Teague/.test(shot)) errs.push('no establishing shot at the Light');
   await settle();
   // 2 her case, on her stage
-  await a.evaluate(() => { const pc = window.__pc; pc.P.x = 135.5; pc.P.y = 129.5; pc.S.side.keeper = 0; pc.S.track = 'keeper'; globalThis.__grammar = []; pc.playStep(pc.activeQ().step); });
-  const r = await C.play(a, { choose: (t) => Math.max(0, t.findIndex((x) => /dispatch first/i.test(x))) });
+  await a.evaluate(() => { const pc = window.__pc; pc.P.x = 135.5; pc.P.y = 129.5; pc.S.side.keeper = 0; pc.S.track = 'keeper'; globalThis.__grammar = []; });
+  const r = { log: [] }; for (let i = 0; i < 3; i++) { await settle(); const at = await a.evaluate(() => { const pc = window.__pc, A = pc.activeQ(); if (!A || A.q.id !== 'keeper') return null; pc.playStep(A.step); return A.step.at; }); if (!at) break; const rr = await C.play(a, { choose: (t) => Math.max(0, t.findIndex((x) => /dispatch first|why didn/i.test(x))) }); r.log.push(...rr.log); }
   await settle(); await a.waitForTimeout(1500);
-  const k1 = await a.evaluate(() => { const pc = window.__pc; return { side: pc.S.side.keeper, f: pc.S.flags || {}, st: (globalThis.__grammar || []).filter((e) => e[0] === 'stage-in').map((e) => e[1]), lines: 0 }; });
+  const k1 = await a.evaluate(() => { const pc = window.__pc; return { side: pc.S.side.keeper, f: pc.S.flags || {}, st: (globalThis.__grammar || []).filter((e) => e[0] === 'stage-in').map((e) => e[1]) }; });
   console.log('keeper', JSON.stringify({ side: k1.side, st: k1.st, kp: Object.keys(k1.f).filter((x) => /^kp/.test(x)) }), r.log.length + ' lines');
-  if (k1.side !== 1) errs.push('her case did not close'); if (k1.st[0] !== 'light') errs.push('her case did not open on the Light\'s stage: ' + k1.st); if (!k1.f.kpRadio) errs.push('the dispatch-first choice was not kept'); if (!k1.f.kpPact) errs.push('the deal was not remembered (kpPact)');
-  if (!r.log.some((l) => /Coleman/.test(l.who) && /arrangement/.test(l.text))) errs.push('dispatch did not change how it logs her calls');
+  if (k1.side !== 3) errs.push('her case did not close: ' + k1.side); if (k1.st[0] !== 'light') errs.push('her case did not open on the Light\'s stage: ' + k1.st); if (!k1.f.kpRadio) errs.push('the dispatch-first choice was not kept'); if (!k1.f.kpPact) errs.push('the deal was not remembered (kpPact)');
+  if (!r.log.some((l) => /Coleman/.test(l.who) && /arrangement/.test(l.text))) errs.push('dispatch did not change how it logs her calls'); if (!r.log.some((l) => /Hal/.test(l.who) && /pulled him in/.test(l.text))) errs.push('Hal never told what she did'); if (!r.log.some((l) => /Roz/.test(l.who) && /lighthouse lady/.test(l.text))) errs.push('what Hal said never came back in her words');
   // 3 the signal: the beam holds, dispatch relays, the call goes where it points; answering it goes in her log
   const answer = async (id) => a.evaluate(async (id) => { const pc = window.__pc; await new Promise((r) => setTimeout(r, 300)); globalThis.__grammar = []; pc.LHK.signal(id); const held = pc.LHK.held(), on = pc.LHK.on(); await new Promise((r) => setTimeout(r, 3200)); const c = pc.curCall; if (!c) return { held, err: 'no call' };
     pc.P.x = c.x; pc.P.y = c.y; await new Promise((r) => setTimeout(r, 2500)); const rad = document.getElementById('radio').textContent; (pc.S.clog = pc.S.clog || []).push([Date.now(), 1, c.title, c.where, '3 of 3', 'talk', 'A']); pc.dropCall();
@@ -37,7 +37,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   const open2 = await a.evaluate(() => { const pc = window.__pc, q = pc.SIDE.find((x) => x.id === 'keeperlog'); return !!q && q.need(pc.S); }); if (!open2) errs.push('two answered nights did not open The Keeper\'s Log');
   // 5 her log in front of the council: two scenes, both logs if you ask for them, the vote
   await settle(); const lg = []; await a.evaluate(() => { const pc = window.__pc; pc.S.side.keeperlog = 0; pc.S.track = 'keeperlog'; });
-  for (let i = 0; i < 2; i++) { await settle(); const st = await a.evaluate(() => { const pc = window.__pc, A = pc.activeQ(); if (!A || A.q.id !== 'keeperlog') return null; pc.playStep(A.step); return A.step.at; }); if (!st) break; const rr = await C.play(a, { choose: (t) => Math.max(0, t.findIndex((x) => /both logs|plainly/i.test(x))) }); lg.push(st + ':' + rr.log.length); }
-  await settle(); const kl = await a.evaluate(() => { const pc = window.__pc; return { side: pc.S.side.keeperlog, f: Object.keys(pc.S.flags || {}).filter((x) => /^kp(Both|Spoke)/.test(x)) }; }); console.log('keeper log', lg.join(' '), JSON.stringify(kl));
-  if (kl.side !== 2 || kl.f.length < 2) errs.push('The Keeper\'s Log did not play through: ' + JSON.stringify(kl));
+  for (let i = 0; i < 3; i++) { await settle(); const st = await a.evaluate(() => { const pc = window.__pc, A = pc.activeQ(); if (!A || A.q.id !== 'keeperlog') return null; pc.playStep(A.step); return A.step.at; }); if (!st) break; const rr = await C.play(a, { choose: (t) => Math.max(0, t.findIndex((x) => /both logs|plainly|tell the council/i.test(x))) }); lg.push(st + ':' + rr.log.length); }
+  await settle(); const kl = await a.evaluate(() => { const pc = window.__pc; return { side: pc.S.side.keeperlog, f: Object.keys(pc.S.flags || {}).filter((x) => /^kp(Both|Spoke|Pearl)/.test(x)) }; }); console.log('keeper log', lg.join(' '), JSON.stringify(kl));
+  if (kl.side !== 3 || kl.f.length < 3) errs.push('The Keeper\'s Log did not play through: ' + JSON.stringify(kl));
   console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
