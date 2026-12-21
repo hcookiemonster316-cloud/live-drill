@@ -92,6 +92,19 @@ export const LOOKS = {
   'hitrun:self': ['yellow paint in the dent, and the light pole right beside it', 'item', '"There\'s yellow paint in that dent, like the pole. Did your car touch the pole?"', '...I don\'t know. Maybe. I mean, no. Somebody hit me.'],
   'hitrun:van': ['a strip of brown paint in the scrape, at van height', 'item', '"That brown paint is high up. Was it a van or a truck?"', 'A delivery van. The brown one. I watched it go.'] };
 
+// the firearms scenes' own small reads (callplay.js joins them to the truths after boot): what you see, what it means, and
+// the wrong read it rules out
+export const FIRE_READS = {
+  'prowler:kid': ['A spray can cap in the gravel by row six, still sticky.', 'Somebody has been painting the cars tonight.', 'The crew dropped that months ago.'],
+  'prowler:cold': ['A flattened box is wedged in one boxcar door so it can\'t latch.', 'Somebody wants to get back inside that car.', 'The crew propped it open to air it out.'],
+  'prowler:thief': ['Bright copper shavings on the ballast under the signal box.', 'Somebody is stripping wire here right now.', 'That\'s left over from the repair crew.'],
+  'gunpublic:carry': ['An empty pistol box with the price tag still on it, in the trash can by the bench.', 'He bought it today and couldn\'t wait.', 'Somebody threw out an old box.'],
+  'gunpublic:sale': ['His friend keeps one hand in a pocket full of folded bills and won\'t sit down.', 'This is a deal, and the money is ready.', 'They\'re splitting a lunch bill.'],
+  'gunpublic:toy': ['A little bottle of black model paint in the grass by the bench, cap off.', 'Something got painted black here today.', 'An art class left it last week.'],
+  'shots:fireworks': ['Red paper scraps drifting out from behind the dumpster.', 'Could be firecrackers. Plan for a gun anyway.', 'That paper means somebody was shooting.'],
+  'shots:backfire': ['Black soot spots low on the dock wall, at tailpipe height.', 'Something with an exhaust bangs here a lot. Plan for a gun anyway.', 'Those marks are from bullets hitting the wall.'],
+  'shots:real': ['Fresh black tire marks at the lot exit, curving hard toward the street.', 'Somebody left here fast, just now.', 'Those marks have been there for weeks.'] };
+
 export const MORE = {
   domestic: {
     'open.calm': ['{C}. I live next door. It was loud, then it wasn\'t, and the not was worse.', 'Hi. {C}. I made the call. I\'ve heard them fight before, but not like this.'],

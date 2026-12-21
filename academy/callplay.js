@@ -26,6 +26,8 @@ export function installCallPlay(H) {
   // ---------------------------------------------------------------- the scenes
   // who: role -> { role, icon, names: [[name, sex, first]] }; truths: the situations a call of this type can turn out to be
   const SCENES = [];
+  // the firearms scenes' own small reads (patrolmore.js FIRE_READS), joined after boot: a call before then has none
+  import('./patrolmore.js').then((m) => { for (const k of Object.keys(m.FIRE_READS)) { const [si, ti] = k.split(':'), sc = SCENES.find((x) => x.id === si), T = sc && sc.truths.find((x) => x.id === ti); if (T) T.ded = m.FIRE_READS[k]; } }).catch(() => {});
   // the tell (Look closely, lookclose.js TELLS): one thing on the street that gives each situation away before contact.
   // Noticed, it is 'tell:<scene>:<truth>' in the conversation state, and the scene's first choice gets the line that uses
   // it: one more choice, never a skipped question. The rows live in lookclose.js (H.tell reads them once it has loaded).
@@ -38,9 +40,9 @@ export function installCallPlay(H) {
   add({ id: 'prowler', match: /prowler|someone moving|light bobbing|shapes? on the bridge/i, topic: /flashlight|light|dark|silhouette|identify|target|beyond|night|illuminat|position|glare|bright/i,
     who: { caller: { role: 'Night foreman', icon: '🦺', names: [['Gary Fisk', 'm'], ['Denise Pryor', 'f'], ['Hector Ruiz', 'm'], ['Lorraine Wilkes', 'f'], ['Calvin Odom', 'm']] } },
     truths: [
-      { id: 'kid', who: 'a kid', what: 'a fifteen-year-old with a spray can', hides: 'that he has seen the same kid three nights running and never called', tell: 'paint on the gravel', ded: ['A spray can cap in the gravel by row six, still sticky.', 'Somebody has been painting the cars tonight.', 'The crew dropped that months ago.'] },
-      { id: 'cold', who: 'a man', what: 'a man sleeping in an empty boxcar to stay out of the cold', hides: 'that he leaves a car unlocked for the man on cold nights', tell: 'a blanket folded on a step', ded: ['A flattened box is wedged in one boxcar door so it can\'t latch.', 'Somebody wants to get back inside that car.', 'The crew propped it open to air it out.'] },
-      { id: 'thief', who: 'a man', what: 'a man cutting copper off a signal box', hides: 'that copper went missing last week and he never reported it', tell: 'fresh cuts on a signal cable', ded: ['Bright copper shavings on the ballast under the signal box.', 'Somebody is stripping wire here right now.', 'That\'s left over from the repair crew.'] }],
+      { id: 'kid', who: 'a kid', what: 'a fifteen-year-old with a spray can', hides: 'that he has seen the same kid three nights running and never called', tell: 'paint on the gravel' },
+      { id: 'cold', who: 'a man', what: 'a man sleeping in an empty boxcar to stay out of the cold', hides: 'that he leaves a car unlocked for the man on cold nights', tell: 'a blanket folded on a step' },
+      { id: 'thief', who: 'a man', what: 'a man cutting copper off a signal box', hides: 'that copper went missing last week and he never reported it', tell: 'fresh cuts on a signal cable' }],
     run(K) { const { c, T, P } = K, cl = P.caller;
       K.narr(['You park at the gate of ' + c.where + '. Past the lights it\'s rows of dark rail cars.', 'The yard lights stop halfway down the tracks. After that it\'s just black and the shapes of cars.', 'You pull in at ' + c.where + '. One light over the gate, and a lot of dark past it.', 'Gravel, rail cars and one buzzing floodlight. You leave the engine running a second and look.', 'You roll in slow at ' + c.where + ' with your spotlight off. No sense telling anyone you\'re here.']);
       K.dsp();
@@ -113,9 +115,9 @@ export function installCallPlay(H) {
   add({ id: 'gunpublic', match: /man with a gun|showing (off )?a (pistol|gun)|passing his gun|gun in (his|the) waistband|tuck a handgun/i, topic: /draw|holster|cover|distance|approach|retention|threat|hands|reasonabl|force|muzzle|position/i,
     who: { caller: { role: 'Caller', icon: '📱', names: [['Nadine Brooks', 'f'], ['Terry Vaughn', 'm'], ['Alma Reyes', 'f'], ['Bill Hutto', 'm']] }, subj: { role: 'The man by the bench', icon: '🧍', names: [['Kyle Benoit', 'm'], ['Marcus Hale', 'm'], ['Jimmy Tate', 'm']] } },
     truths: [
-      { id: 'carry', what: 'a man with a license showing his new pistol to a friend, like an idiot', hides: 'nothing, he just thinks he did nothing wrong', ded: ['An empty pistol box with the price tag still on it, in the trash can by the bench.', 'He bought it today and couldn\'t wait.', 'Somebody threw out an old box.'] },
-      { id: 'sale', what: 'a man trying to sell a pistol out of a backpack', hides: 'that the pistol isn\'t his to sell', ded: ['His friend keeps one hand in a pocket full of folded bills and won\'t sit down.', 'This is a deal, and the money is ready.', 'They\'re splitting a lunch bill.'] },
-      { id: 'toy', what: 'a twelve-year-old with a realistic toy pistol', hides: 'that his older cousin painted the orange tip black', ded: ['A little bottle of black model paint in the grass by the bench, cap off.', 'Something got painted black here today.', 'An art class left it last week.'] }],
+      { id: 'carry', what: 'a man with a license showing his new pistol to a friend, like an idiot', hides: 'nothing, he just thinks he did nothing wrong' },
+      { id: 'sale', what: 'a man trying to sell a pistol out of a backpack', hides: 'that the pistol isn\'t his to sell' },
+      { id: 'toy', what: 'a twelve-year-old with a realistic toy pistol', hides: 'that his older cousin painted the orange tip black' }],
     run(K) { const { c, T, P } = K, cl = P.caller, sj = P.subj;
       K.narr(['You park short of ' + c.where + ', out of sight, and look before you get out.', 'You stop a block back from ' + c.where + '. People are walking, and one cluster by a bench isn\'t.', c.where + '. A woman with a stroller is walking fast the other way.', 'You coast in quiet and stop where a parked van is between you and the bench.']);
       K.dsp();
@@ -140,9 +142,9 @@ export function installCallPlay(H) {
   add({ id: 'shots', inc: 'fled', match: /shots (fired|heard)|shots or fireworks|fired (at|into)|gunfire|firing a pistol into the air/i, topic: /cover|concealment|stop a bullet|bullet|backstop|beyond|position|engine block|wall|threat|stress|breath/i,
     who: { caller: { role: 'Caller', icon: '📱', names: [['Pat Delacroix', 'f'], ['Omar Haddad', 'm'], ['June Albright', 'f'], ['Leon Fuqua', 'm']] } },
     truths: [
-      { id: 'fireworks', what: 'kids lighting a string of firecrackers behind a dumpster', seen: 1, sus: 't', wear: ['red', 'T-shirt'], act: 'light a string of firecrackers behind the dumpster', ded: ['Red paper scraps drifting out from behind the dumpster.', 'Could be firecrackers. Plan for a gun anyway.', 'That paper means somebody was shooting.'] },
-      { id: 'backfire', what: 'a delivery truck that backfires every time it pulls out', ded: ['Black soot spots low on the dock wall, at tailpipe height.', 'Something with an exhaust bangs here a lot. Plan for a gun anyway.', 'Those marks are from bullets hitting the wall.'] },
-      { id: 'real', what: 'two shots into the air from a man who drove off before anyone arrived', seen: 1, sus: 'm', veh: { color: 'black', kind: 'sedan' }, act: 'fire two shots into the air', ded: ['Fresh black tire marks at the lot exit, curving hard toward the street.', 'Somebody left here fast, just now.', 'Those marks have been there for weeks.'] }],
+      { id: 'fireworks', what: 'kids lighting a string of firecrackers behind a dumpster', seen: 1, sus: 't', wear: ['red', 'T-shirt'], act: 'light a string of firecrackers behind the dumpster' },
+      { id: 'backfire', what: 'a delivery truck that backfires every time it pulls out' },
+      { id: 'real', what: 'two shots into the air from a man who drove off before anyone arrived', seen: 1, sus: 'm', veh: { color: 'black', kind: 'sedan' }, act: 'fire two shots into the air' }],
     run(K) { const { c, T, P } = K, cl = P.caller;
       K.narr(['You come in without the siren for the last block and stop short of ' + c.where + '.', 'You stop with the engine block between you and ' + c.where + ' and listen.', c.where + '. People are standing in doorways, looking the same direction.', 'You pull up at an angle, the car between you and the open lot.']);
       K.dsp();
