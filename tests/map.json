@@ -266,6 +266,7 @@
   "fullmap.js": [
    "tcitymap",
    "tcovered",
+   "tesc",
    "tworld",
    "tworld2",
    "tworld5"
@@ -340,6 +341,10 @@
    "tlassiter",
    "trewrite",
    "ttale"
+  ],
+  "layers.js": [
+   "tesc",
+   "tkeywalk"
   ],
   "learn.js": [
    "tquestrp",
@@ -496,6 +501,7 @@
    "t79",
    "tbalance",
    "tdlgend",
+   "tesc",
    "tptn",
    "treport",
    "tsweep",
@@ -626,6 +632,7 @@
    "tscenestage",
    "tsidecine",
    "tsilence",
+   "tspeakers",
    "tstory",
    "ttrans"
   ],

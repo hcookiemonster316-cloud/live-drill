@@ -231,10 +231,10 @@ export function installPolish(H) {
   // held keys walk as one (desktop rec 31): W and D together are one heading (the street running up and right), not two
   // hops by turns; the walk keeps going while keys are held (a step every 140 ms, no wait for the keyboard's repeat)
   // and stops the moment the last key comes up
-  const HELD = new Map(); let walkT = 0;
-  const walkStop = () => { HELD.clear(); clearInterval(walkT); walkT = 0; };
-  function walkStep() { if (!HELD.size || !H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) { const had = HELD.size; walkStop(); if (had && H.stopWalk) H.stopWalk(); return; } let x = 0, y = 0; HELD.forEach((v) => { x += v[0]; y += v[1]; }); const m = Math.max(Math.abs(x), Math.abs(y)); if (!m) return; H.move(x / m, y / m); }
-  try { addEventListener('keyup', (e) => { const k = (e.key || '').toLowerCase(); if (!HELD.has(k)) return; HELD.delete(k); if (!HELD.size) { walkStop(); if (H.stopWalk) H.stopWalk(); } }); addEventListener('blur', () => { if (HELD.size) { walkStop(); if (H.stopWalk) H.stopWalk(); } }); } catch (e) {}
+  const HELD = new Map(); let walkT = 0, walkG = 0;
+  const walkStop = () => { HELD.clear(); clearInterval(walkT); walkT = 0; clearTimeout(walkG); };
+  function walkStep() { if (!HELD.size || !H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) { const had = HELD.size; walkStop(); if (had && H.stopWalk) H.stopWalk(); return; } let x = 0, y = 0; HELD.forEach((v) => { x += v[0]; y += v[1]; }); const m = Math.max(Math.abs(x), Math.abs(y)); if (!m) { if (H.keyWalk) H.keyWalk(0, 0); return; } if (H.keyWalk && H.keyWalk(x / m, y / m)) return; H.move(x / m, y / m); } /* on foot the held heading walks frame by frame (game.js keyWalk); in the car, a hop at a time */
+  try { addEventListener('keyup', (e) => { const k = (e.key || '').toLowerCase(); if (!HELD.has(k)) return; HELD.delete(k); if (!HELD.size) { walkStop(); if (H.keyWalk && H.keyWalk(0, 0)) return; if (H.stopWalk) H.stopWalk(); } else { clearTimeout(walkG); walkG = setTimeout(walkStep, 70); } }); /* released: the walk eases to a stop (90 ms); one key of two up: the heading turns after 70 ms, so letting go of both a few ms apart is no twitch */ addEventListener('blur', () => { if (HELD.size) { walkStop(); if (H.stopWalk) H.stopWalk(); } }); } catch (e) {}
   function onKey(e) {
     if (e.key === 'F1' || e.key === '?') { if (!H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden) return false; e.preventDefault(); keySheet(); return true; }
     if (e.target.closest && e.target.closest('input,textarea')) return false; const k = (e.key || '').toLowerCase();
