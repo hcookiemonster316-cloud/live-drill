@@ -246,10 +246,11 @@ const slotTag = (it) => it.slot ? '<span class="slTag">' + slotOf(it.slot).icon 
 
 // ---------- the grand reveal ----------
 let HOLD = null, HELD = 0;
-/* the game can ask reveals to wait (a moment on screen the player shouldn't miss); a reveal waits at most 30 s */
+/* the game can ask reveals to wait (a moment on screen the player shouldn't miss: a talk, a scene, a call): a reveal waits
+   until it ends (owner: rewards gave up after 30 s and landed on the scene); ten minutes is only a guard against a stuck flag */
 export const holdReveals = (f) => { HOLD = f; };
 export function reveal(item, where, opts) {
-  if (HOLD && HOLD() && HELD < 75) { HELD++; return new Promise((r) => setTimeout(() => r(reveal(item, where, opts)), 400)); }
+  if (HOLD && HOLD() && HELD < 1500) { HELD++; return new Promise((r) => setTimeout(() => r(reveal(item, where, opts)), 400)); }
   HELD = 0; return reveal0(item, where, opts);
 }
 function reveal0(item, where, opts) {

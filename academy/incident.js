@@ -152,9 +152,10 @@ export function installIncident(H) {
     if (v.steam) plumeAt(ctx, fx - ux * 6, fy - 4, t + v.x * 300, 'steam', 48, 72, (g, x, y, tt) => plume(g, x, y, tt, 7, 34, 4.2, 'w', .75, 8));
     if (v.kid) { /* the new driver, frozen behind the wheel */ }
     ctx.globalAlpha = ga; }
+  const winUp = (bh) => (bh > 70 ? bh * .62 : Math.min(Math.max(22, bh * .42), bh - 12)); // how far up its wall the smoking window sits
   function fxDraw(ctx, f, sx, sy, t, night, X) {
     const k = f.k;
-    if (k === 'smoke') { const am = Math.max(.7, f.amt), hot = !!f.hot, bh = f.bh || 40, wy = sy - (bh > 70 ? bh * .62 : Math.min(Math.max(22, bh * .42), bh - 12)), roof = sy - bh, st = f.face ? [-11, 5.5] : [11, 5.5]; /* a window up the wall; the face runs this way on screen */
+    if (k === 'smoke') { const am = Math.max(.7, f.amt), hot = !!f.hot, bh = f.bh || 40, wy = sy - winUp(bh), roof = sy - bh, st = f.face ? [-11, 5.5] : [11, 5.5]; /* a window up the wall; the face runs this way on screen */
       if (hot) { glow(ctx, sx, wy, night ? 60 : 40, '249,115,22', (night ? .55 : .36) + Math.sin(t / 90) * .07);
         for (const k2 of [-1, 1]) { const fl = .55 + Math.sin(t / 70 + k2 * 2) * .2; ctx.fillStyle = 'rgba(251,146,60,' + fl + ')'; ctx.fillRect(Math.round(sx + st[0] * k2 * 1.6 - 4), Math.round(wy + st[1] * k2 * 1.6 - 6), 8, 9); } /* the rooms beside it, glowing orange */
         ctx.fillStyle = 'rgba(12,16,28,.9)'; ctx.fillRect(Math.round(sx - 9), Math.round(wy - 10), 18, 16); ctx.fillStyle = 'rgba(15,18,26,.4)'; ctx.fillRect(Math.round(sx - 10), Math.round(wy - 30), 20, 20); flames(ctx, sx, wy + 6, t); } /* the blown-out window, scorched above, flames in it */
@@ -248,10 +249,17 @@ export function installIncident(H) {
   function who(c, lines) { if (!c || !c.cplay) return null; const here = new Set(I && I.c === c ? I.people.filter((a) => !a.gone && !a.hide).map((a) => a.id) : []), sp = (lines || []).filter((l) => Array.isArray(l) && typeof l[1] === 'string' && /^cp_/.test(l[0])).map((l) => l[0]);
     return sp.find((id) => here.has(id)) || sp[0] || null; }
 
+  // the call's name tag [x, y] (game.js): 66 px over its pin, slid sideways off a smoking or burning window (owner's phone)
+  const TAG = [0, 0];
+  function tag(c, sx, sy, txt) { TAG[0] = sx; TAG[1] = sy - 66; const X = I && I.c === c ? I : null; if (!X) return TAG; const hw = (txt || '').length * 3.3 + 10, y0 = sy - 76, y1 = sy - 56;
+    for (const f of X.fx) { if (f.k !== 'smoke') continue; const q = iso(f.x, f.y), wy = q[1] - winUp(f.bh || 40); if (sx + hw > q[0] - 28 && sx - hw < q[0] + 28 && y1 > wy - (f.hot ? 36 : 14) && y0 < wy + 10) TAG[0] = q[0] >= sx ? q[0] - 30 - hw : q[0] + 30 + hw; }
+    return TAG; }
   // ---------------------------------------------------------------- the maps
   // the icon says what is happening now, not just what the call was: flames, an argument, someone running, a crowd
   const nowIcon = (X) => { if (X.fx.some((f) => f.k === 'smoke' && f.hot)) return 'fire'; if (X.people.some((a) => !a.gone && a.go && a.leave && a.anim === 'run')) return 'dash'; if (X.people.some((a) => !a.gone && a.anim === 'argue')) return 'speech'; if (X.changed === 'crowd') return 'eyes'; return ICON[X.type] || 'warn'; };
-  const live = () => { if (!I) return null; return { x: I.ax + .5, y: I.ay + .5, icon: nowIcon(I), lvl: I.lvl, type: I.type, dots: I.people.filter((a) => !a.gone).map((a) => [a.x, a.y, a.o.kit ? a.o.kit.shirt : a.look.shirt || '#e5e7eb', a.o.moving ? 1 : 0]).concat(I.cars.filter((v) => !v.gone).map((v) => [v.x, v.y, v.police ? '#1d4ed8' : v.v ? v.v.body : v.color, 2])), prio: I.c.prio }; };
+  // optimization: the minimap asks every frame; kept for 100 ms (people move on the 10 Hz tick), not rebuilt 60 times a second
+  let LV = null, LVT = 0, LVI = null; const live = () => { if (!I) return null; const n = performance.now(); if (LV && LVI === I && n - LVT < 100) return LV; LVT = n; LVI = I; return (LV = live0()); };
+  const live0 = () => { return { x: I.ax + .5, y: I.ay + .5, icon: nowIcon(I), lvl: I.lvl, type: I.type, dots: I.people.filter((a) => !a.gone).map((a) => [a.x, a.y, a.o.kit ? a.o.kit.shirt : a.look.shirt || '#e5e7eb', a.o.moving ? 1 : 0]).concat(I.cars.filter((v) => !v.gone).map((v) => [v.x, v.y, v.police ? '#1d4ed8' : v.v ? v.v.body : v.color, 2])), prio: I.c.prio }; };
   // the minimap (game.js drawMini): a pulse that quickens as it heats up, the people as live dots, the icon above
   function mini(g, mm, s, Z, U) { const L = live(); if (!L) return; const t = performance.now(), at = (x, y) => [mm.a * x * s + mm.c * y * s + mm.e, mm.b * x * s + mm.d * y * s + mm.f], [X, Y] = at(L.x, L.y), per = 1400 - L.lvl * 300, ph = (t % per) / per, col = L.prio === 1 ? '255,59,78' : '245,184,0';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(' + col + ',' + (1 - ph) + ')'; g.lineWidth = 1.6 * U; g.beginPath(); g.arc(X, Y, (5 + ph * 14) * U, 0, 6.283); g.stroke();
@@ -259,5 +267,5 @@ export function installIncident(H) {
     const ic = iconImg(L.icon, Math.round(12 * U)); if (ic) g.drawImage(ic, Math.round(X - 6 * U), Math.round(Y - 20 * U)); g.restore(); }
   // the icon over the call, painted once per icon and size (it was drawn from its vector shapes every minimap frame)
   const ICONS = new Map(); function iconImg(name, px) { const k = name + '|' + px; if (ICONS.has(k)) return ICONS.get(k); let c = null; try { c = document.createElement('canvas'); c.width = c.height = Math.max(4, px); paint(c.getContext('2d'), name, 0, 0, px); } catch (e) { c = null; } if (ICONS.size > 40) ICONS.clear(); ICONS.set(k, c); return c; }
-  return { tick, draw, arrive, live, mini, typeOf, family, place, extras, who, ready, get STAGE() { return STAGE; }, busy: () => H.busy(), get cur() { return I; }, _stage: stage, iconImg, _use: (X) => { I = X; }, clear: () => { I = null; OLD = null; }, restage: (c) => { I = null; OLD = null; if (c) { c._inc = 0; c.cpPre = undefined; } } };
+  return { tick, draw, arrive, live, mini, tag, typeOf, family, place, extras, who, ready, get STAGE() { return STAGE; }, busy: () => H.busy(), get cur() { return I; }, _stage: stage, iconImg, _use: (X) => { I = X; }, clear: () => { I = null; OLD = null; }, restage: (c) => { I = null; OLD = null; if (c) { c._inc = 0; c.cpPre = undefined; } } };
 }
