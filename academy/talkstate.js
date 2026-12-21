@@ -20,6 +20,10 @@ export function installTalkState(H) {
   const LOG = (globalThis.__tsLog = globalThis.__tsLog || []), MAXR = 6, RECENT = H.S ? (H.S.tsr = H.S.tsr && typeof H.S.tsr === 'object' ? H.S.tsr : {}) : {}; /* kept in the save, so a line rests across sessions too */
   { const ks0 = Object.keys(RECENT); if (ks0.length > 400) ks0.slice(0, ks0.length - 300).forEach((k) => delete RECENT[k]); }
   let cur = null, seq = 0;
+  // noticed before talking (lookclose.js, owner 2026-12-20): what the cadet saw in Look closely waits here, and the
+  // next conversation opens knowing it ('seen:<key>'), so its lines and choices can use it
+  const SEEN = []; const notice = (k, info) => { SEEN.push(Object.assign({ k, t: Date.now() }, info || {})); if (SEEN.length > 16) SEEN.shift(); };
+  const noticed = () => SEEN.filter((n) => Date.now() - n.t < 180000);
   const flag = (k, t, extra) => { LOG.push(Object.assign({ k, t: String(t || '').slice(0, 140), conv: cur ? cur.kind : '', at: cur ? cur.id : 0 }, extra || {})); if (LOG.length > 400) LOG.splice(0, 100); };
   const norm = (t) => String(t || '').replace(/<[^>]+>/g, '').replace(/^\(over the radio\)\s*/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
   // what is true about the moment, worked out once when a conversation opens
@@ -34,7 +38,7 @@ export function installTalkState(H) {
     if (meta && cur && meta === cur.meta) return cur; seq++;
     if (pend && meta && !meta.cast && Date.now() - pend.t < 4000) { meta = Object.assign({}, meta, { kind: pend.kind || meta.kind, cast: pend.cast }); } pend = null;
     const m = meta || {}; cur = { id: seq, meta: m, kind: m.kind || 'talk', place: m.place || '', cast: m.cast || {}, mood: m.mood || 'calm', truth: moment(), known: new Set(m.known || []), said: new Map(), saidN: new Set(), topic: null, lastChoice: null, lastKind: null, n: 0 };
-    (m.truth || []).forEach((t) => cur.truth.add(t)); if (m.state) m.state.ts = cur;
+    (m.truth || []).forEach((t) => cur.truth.add(t)); if (m.state) m.state.ts = cur; noticed().forEach((n) => { cur.known.add('seen:' + n.k); if (n.tell) cur.known.add('tell:' + n.tell); }); /* what you saw before contact: 'seen:<key>', and a call scene's own tell as 'tell:<truth id>' (callplay.js), so its lines and choices can need it */
     void lines; return cur;
   }
   const is = (t) => !!cur && (t.charAt(0) === '!' ? !cur.truth.has(t.slice(1)) : cur.truth.has(t));
@@ -93,5 +97,5 @@ export function installTalkState(H) {
     cur = was; A.push(k); if (A.length > 12) A.shift(); return ok; }
   // has this text been said in this conversation (any speaker)?
   const said = (t) => !!cur && !!cur.saidN && cur.saidN.has(norm(t));
-  return { begin, next, see, chose, said, unfit, amb, pick, fits, is, knows, learn, ks, flag, get cur() { return cur; }, log: LOG };
+  return { notice, noticed, begin, next, see, chose, said, unfit, amb, pick, fits, is, knows, learn, ks, flag, get cur() { return cur; }, log: LOG };
 }

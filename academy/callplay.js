@@ -26,6 +26,10 @@ export function installCallPlay(H) {
   // ---------------------------------------------------------------- the scenes
   // who: role -> { role, icon, names: [[name, sex, first]] }; truths: the situations a call of this type can turn out to be
   const SCENES = [];
+  // the tell (Look closely, lookclose.js TELLS): one thing on the street that gives each situation away before contact.
+  // Noticed, it is 'tell:<scene>:<truth>' in the conversation state, and the scene's first choice gets the line that uses
+  // it: one more choice, never a skipped question. The rows live in lookclose.js (H.tell reads them once it has loaded).
+  function tellOf(c) { const p = c && pre(c), r = p && H.tell ? H.tell(p.scene + ':' + p.truth) : null; return r ? { id: p.scene + ':' + p.truth, txt: r[0], kind: r[1], ask: r[2] } : null; }
   const add = (s) => SCENES.push(s);
 
   // 1. PROWLER: someone moving in the dark (rail yard, causeway, catwalk)
@@ -396,6 +400,7 @@ export function installCallPlay(H) {
       think: (pool) => lines.push(['@think', pick('think' + lines.length, pool)]),
       extra: (k, card) => H.sayAs('cp_' + k, card),
       choice: (prompt, opts, tag) => { const ch = opts.map((o) => { const r = Object.assign({}, o, { t: fill(o.t), ks: o.key, reply: youSay(fill(o.t), o.reply || []).map((l, i) => { const x = fixL(l); if (i === 0) { x[2] = Object.assign({}, x[2] || {}); x[2].ks = Object.assign({}, x[2].ks || {}, { reply: o.key }); } return x; }) }); delete r.key; delete r.tone; delete r.learn; if (o.learn) r.learn = o.learn; if (o.bad) { r.trust = -1; r.good = 0; } else if (o.good) r.trust = Math.max(1, r.trust || 0); return r; });
+        const tk = !st.choices.length && H.tell && H.tell(sc.id + ':' + T.id), tid = 'tell:' + sc.id + ':' + T.id; if (tk && K.knows(tid) && P[ROLE.C]) { lines.push(['@think', fill('I saw it on the way in: ' + tk[0] + '.'), { ks: { needs: tid } }]); ch.push({ t: fill(tk[2]), good: 1, trust: 1, learn: 'tell', fx: () => { if (H.stat) H.stat('tellUsed'); }, reply: [['@you', fill(tk[2]).replace(/^"|"$/g, '')], [P[ROLE.C].id, fill(tk[3]), { ks: { needs: tid, reply: 'tell' } }]] }); st.usedTell = tid; } /* you looked before you spoke: the first choice can use it (lookclose.js) */
         lines.push(['choice', ch.sort(() => Math.random() - .5), fill(prompt)]); st.choices.push(tag); },
       // the climax: the choice that moves the scene needs the fact, if one fits; otherwise a choice in the scene
       climax: (o) => { const mid = qs.mid.shift(); if (mid && !o.debriefOnly) { (o.before || []).forEach((l) => lines.push(fixL(l))); lines.push(['q', mid, pt ? pt.id : 'castillo']); const R = (o.right || []).map(fixL), W = (o.wrong || []).map(fixL); lines.push(['fx', (res) => { const q = (res.qs || [])[(res.qs || []).length - 1]; const ok = !!(q && q.ok); st.climaxOk = ok; return ok ? R : W; }]); return; }
@@ -542,7 +547,7 @@ export function installCallPlay(H) {
       ['fx', (res) => { const ch = (res.choices || []).slice(-1)[0] || {}, good = !ch.bad && !ordered && how !== 'lost', t = P0('close' + (good ? 'g' : 'b'), good ? D.close.good : D.close.bad); if (S) S.lastScene = { what: WHAT['pursuit:' + why], good, where: where || S.lastCallWhere }; return [[id, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]];
     return { lines, st };
   }
-  return { build, pre, sceneFor, SCENES, addScenes: (list) => list.forEach((s) => { if (!SCENES.some((x) => x.id === s.id)) add(s); }), ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
+  return { build, pre, tellOf, sceneFor, SCENES, addScenes: (list) => list.forEach((s) => { if (!SCENES.some((x) => x.id === s.id)) add(s); }), ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
 }
 // for the dialogue test: does a question fit a scene? (the same rule build() uses)
 export function sceneFits(id, stem, scenes) { const sc = scenes.find((x) => x.id === id); if (!sc) return false; const AV = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; return sc.topic.test(stem) && !(sc.avoid || AV).test(stem);

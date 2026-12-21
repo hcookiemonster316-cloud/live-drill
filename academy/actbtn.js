@@ -15,6 +15,8 @@ export const VERBS = [[/^Copy\b/i, 'Copy', 'radio', 3], [/^Respond\b/i, 'Respond
 export function verbOf(label) { const s = String(label || ''); for (const [re, v, ic, w] of VERBS) if (re.test(s)) return [v, ic, w, s.replace(re, '').replace(/^[:\s]+/, '').replace(/^(to|about|into)\s+/i, '').trim()]; return ['Use', 'hand_up', 1, s]; }
 // the caption over the button: a person by first name ("Talk to Elena"), a place in full when it fits
 export function short(r) { const s = String(r || '').replace(/\s*["\u201c][^"\u201d]*["\u201d]\s*/g, ' ').replace(/\s+/g, ' ').trim(); if (s.length <= 16) return s; const w = s.split(' '); let o = w[0]; for (let i = 1; i < w.length && (o.length < 6 || /^(the|a|an|block)$/i.test(w[i - 1])) && (o + ' ' + w[i]).length <= 16; i++) o += ' ' + w[i]; return o; }
+// a person's whole first name ("Elena" from Elena "Tiny" Duarte); a title keeps the surname ("Mrs. Lyle")
+export function first(n) { const w = String(n || '').replace(/\s*["\u201c][^"\u201d]*["\u201d]\s*/g, ' ').trim().split(/\s+/); return /^(Mr|Mrs|Ms|Dr|Sgt|Ofc|Det|Capt)\.?$/i.test(w[0]) && w.length > 1 ? w[0] + ' ' + w[w.length - 1] : w[0]; }
 export const ANIM = { Talk: 'talk', Enter: 'enter', Look: 'look', Search: 'search', Help: 'help', Cuff: 'cuff', Copy: 'copy', Respond: 'copy', Use: 'talk' };
 export function installActBtn(H) {
   const body = document.body; let el = null, lk = null, cur = null, key = '', touch = false, lastSig = '', lastT = 0;
@@ -34,7 +36,7 @@ export function installActBtn(H) {
     if (k === key) return; const was = key; key = k; cur = t;
     if (!t) { el.classList.add('idle'); el.querySelector('.abIc').innerHTML = ''; el.querySelector('.abV').textContent = ''; el.querySelector('.abT').textContent = ''; el.setAttribute('aria-label', 'Nothing in reach'); return; }
     const [v, ic, w0, rest] = verbOf(t.label), w = t.w || (H.weight && H.weight(t)) || w0; cur.v = v; cur.w = w;
-    el.classList.remove('idle'); el.dataset.w = w; el.querySelector('.abIc').innerHTML = svg(ic); el.querySelector('.abV').textContent = v; el.querySelector('.abT').textContent = short(rest); el.setAttribute('aria-label', t.label);
+    el.classList.remove('idle'); el.dataset.w = w; el.querySelector('.abIc').innerHTML = svg(ic); el.querySelector('.abV').textContent = v; el.querySelector('.abT').textContent = v === 'Talk' && /^[A-Z]/.test(rest) ? 'Talk to ' + first(rest) : v === 'Help' && /^the /i.test(rest) ? 'Help ' + rest : short(rest); /* the caption says what the press does */ el.setAttribute('aria-label', t.label);
     /* a new thing came into reach: a gentle pulse and a soft tick, never for the same thing twice in a row */ if (was.split('|')[0] !== t.label) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); if (H.beep) H.beep(w >= 3 ? 990 : 740, .03, 'sine', .018); } }
   // the press answers back, scaled to what it does: a small tap for a word, a full ring, a chord and a moment buzz for a call or the cuffs
   function press() { const t = cur; if (!t) { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); if (H.beep) H.beep(170, .05, 'sine', .02); if (H.buzz) H.buzz('touch'); return; }

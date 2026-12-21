@@ -99,7 +99,7 @@ export function installRareFinds(H) {
     T -= dt; if (T > 0) return; T = 2.5;
     if (!H.free() || Date.now() - (S.rareT || 0) < 12 * 60e3) return; // at most one rare moment every twelve minutes
     const h = H.hour();
-    for (const r of RARE) { if ((r.tale && r.tale !== (S.tale || 'sedan')) || S.rare[r.id] || !inWin(h, r.hours) || (r.need && !r.need(H))) continue; const l = near(r); if (!l) continue; if (Math.random() > .35) return; play(r, l); return; }
+    for (const r of RARE) { if ((r.tale && r.tale !== (S.tale || 'sedan')) || S.rare[r.id] || !inWin(h, r.hours) || (r.need && !r.need(H))) continue; const l = near(r); if (!l) continue; if (Math.random() > .35) return; if (H.cue) { S.rareT = Date.now(); H.cue({ id: 'rare:' + r.id, x: l.door[0] + .5, y: l.door[1] + .5, icon: r.icon, label: 'Look: ' + r.card.replace(/\.$/, ''), tag: r.title, w: 2, ttl: 240000, seenR: 12, kind: 'rare', act: () => { if (!busy) play(r, l); }, gone: (c, seen) => (seen ? r.icon + ' ' + r.title + ': gone for tonight. It may come back another night.' : null) }); return; } play(r, l); return; }
   }
   // a hint on the radio, once per find, after a few shifts on the job
   function hint() { if ((H.shiftNo() || 0) < 3 || !H.free()) return; const r = RARE.find((x) => (!x.tale || x.tale === (S.tale || 'sedan')) && !S.rare[x.id] && !S.rareHint[x.id]); if (!r || Math.random() < .5) return; S.rareHint[r.id] = Date.now(); H.save(); H.radio('Dispatch', r.hint); }

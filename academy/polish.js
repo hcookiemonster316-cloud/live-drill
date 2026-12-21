@@ -191,7 +191,7 @@ export function installPolish(H) {
   }
 
   // ================= 8. ACCESSIBILITY AND CONTROLS =================
-  const ACTIONS = [['up', 'Move up', 'w'], ['down', 'Move down', 's'], ['left', 'Move left', 'a'], ['right', 'Move right', 'd'], ['use', 'Talk / interact', 'e'], ['eye', 'Officer\'s eye', 'q'], ['journal', 'Field journal', 'j'], ['photo', 'Photo mode', 'p'], ['log', 'Conversation log', 'l']];
+  const ACTIONS = [['up', 'Move up', 'w'], ['down', 'Move down', 's'], ['left', 'Move left', 'a'], ['right', 'Move right', 'd'], ['use', 'Talk / interact', 'e'], ['eye', 'Officer\'s eye', 'q'], ['look', 'Look closely', 'v'], ['journal', 'Field journal', 'j'], ['photo', 'Photo mode', 'p'], ['log', 'Conversation log', 'l']];
   const keyOf = (a) => ((S.cfg.keys || {})[a] || (ACTIONS.find((x) => x[0] === a) || [])[2] || '').toLowerCase();
   function applyA11y() {
     const b = document.body; b.classList.remove('ts-l', 'ts-xl', 'ts-xxl', 'cm-deut', 'cm-prot', 'cm-trit', 'cm-hc', 'fontA');
@@ -219,7 +219,7 @@ export function installPolish(H) {
   // own bindings; Esc or the button closes it
   function keySheet() {
     const el = H.fe(); el.hidden = false; el.className = 'fe menuBg'; const K = (a) => '<kbd>' + H.esc(keyOf(a).toUpperCase()) + '</kbd>', k = (...x) => x.map((y) => '<kbd>' + y + '</kbd>').join(' ');
-    const G = [['On the street', [[K('up') + K('left') + K('down') + K('right') + ' or arrows', 'Walk (and steer the car on the course)'], [K('use'), 'Talk to or use what you\'re standing at'], [K('eye'), 'Officer\'s eye: see the details (three a shift)'], [k('C'), 'Get in or out of the car'], [k('R'), 'Radio log'], [k('X'), 'Status: available or busy'], [k('M'), 'City map'], [k('F'), 'Back to your officer'], [k('K'), 'Locker'], [K('journal'), 'Field journal'], [K('photo'), 'Photo mode'], [k('Esc'), 'Pause menu']]],
+    const G = [['On the street', [[K('up') + K('left') + K('down') + K('right') + ' or arrows', 'Walk (and steer the car on the course)'], [K('use'), 'Talk to or use what you\'re standing at'], [K('eye'), 'Officer\'s eye: see the details (three a shift)'], [K('look'), 'Look closely: slow down and notice people, plates, exits'], [k('C'), 'Get in or out of the car'], [k('R'), 'Radio log'], [k('X'), 'Status: available or busy'], [k('M'), 'City map'], [k('F'), 'Back to your officer'], [k('K'), 'Locker'], [K('journal'), 'Field journal'], [K('photo'), 'Photo mode'], [k('Esc'), 'Pause menu']]],
       ['A call comes in', [[k('Enter'), 'Respond'], [k('G'), 'Ask dispatch to say again'], [k('H'), 'Request backup']]],
       ['Talking', [[k('Space') + ' ' + k('Enter'), 'Next line'], [k('1') + '–' + k('6'), 'Pick a choice (A to F in a question)'], [k('↑') + k('↓'), 'Move between choices'], [K('log'), 'Conversation log'], [k('Esc'), 'Walk away']]],
       ['De-escalation', [[k('1') + '–' + k('4'), 'Say it'], [k('Q') + k('W') + k('E'), 'Your voice: calm, firm, loud']]],

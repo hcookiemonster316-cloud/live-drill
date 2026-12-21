@@ -66,14 +66,14 @@ export function installRumors(H) {
   const pick = (list) => { const kinds = [...new Set(list.map((c) => c.k))], tot = kinds.reduce((n, k) => n + (KW[k] || 1), 0); let r = Math.random() * tot, k0 = kinds[0]; for (const k of kinds) { r -= KW[k] || 1; if (r <= 0) { k0 = k; break; } } const of = list.filter((c) => c.k === k0), hid = of.filter((c) => c.hidden), from = hid.length && Math.random() < .7 ? hid : of; return from[(Math.random() * from.length) | 0]; }; // a case only the street knows about comes up first
   const fill = (s, c) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'them' ? c.them || 'them' : c[k] != null ? c[k] : ''));
   // a passer-by tells you something: their voice, the lead, the mark on the map
-  function hear(force) { const W = H.W(); if (!W || H.inside()) return false; const P = H.P, did = W.did;
+  function hear(force, ped0) { const W = H.W(); if (!W || H.inside()) return false; const P = H.P, did = W.did;
     { const nick = nicknameOf(S), bk0 = H.barks() || [], pd = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !bk0.some((b) => b.e === p)); if (nick && pd && S.nickShift !== (H.shiftNo ? H.shiftNo() : 0) && Math.random() < .25) { S.nickShift = H.shiftNo ? H.shiftNo() : 0; bk0.push({ e: pd, text: rnd(['Hey, that\'s ', 'Look, it\'s ', 'Oh, it\'s ']) + nick + '.', t: 4.5, t0: 4.5 }); saidAt = performance.now(); return true; } } // now and then the street just calls you by your nickname (paper.js)
     // a second source (interaction rec 39, Heaven's Vault): a lead you heard once is unconfirmed; now and then another
     // person on the street backs it up, and it firms up in your notes and on the map. Tall tales never get a second source.
     { const open = L().filter((l) => !l.done && l.did === did && !l.conf && l.k !== 'tall' && l.sh !== (H.shiftNo ? H.shiftNo() : 0) || (force === 2 && !l.done && l.did === did && !l.conf && l.k !== 'tall')), bk1 = H.barks() || [], p2 = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk1.some((b) => b.e === p));
       if (open.length && (p2 || force === 2) && (force === 2 || Math.random() < .3)) { const l = open[0], v2 = p2 ? voiceOf(p2) : 'plain', tx = rnd(OPEN[v2]) + rnd(['You heard about ' + l.where + ' too? It\'s true, I saw it myself.', 'Whatever they told you about ' + l.where + ', it\'s real.', l.where + '? Yeah. Ask anyone on this block.']); l.conf = 1; H.saveS(); if (p2) bk1.push({ e: p2, text: tx, t: 6, t0: 6 }); H.note('Lead confirmed by a second source: ' + l.where + '.'); setTimeout(() => H.toast('\u{1f442} Second source: ' + l.where + ' is confirmed.'), 1200); H.buzz && H.buzz('tap'); return true; } }
     if (L().filter((l) => !l.done && l.did === did).length >= 3) return false; // three open leads per district at most: a few threads, not a checklist
-    const bk = H.barks() || [], ped = (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk.some((b) => b.e === p)); if (!ped && !force) return false;
+    const bk = H.barks() || [], ped = ped0 || (H.peds() || []).find((p) => Math.hypot(p.x - P.x, p.y - P.y) < 3.6 && !p.busy && !bk.some((b) => b.e === p)); if (!ped && !force) return false;
     let c = null; const list = candidates();
     if (Math.random() < .12 && !lastTall) { const l = W.lots.filter((x) => x.name && x.door); if (l.length) { const lt = rnd(l); c = { id: 't:' + did + ':' + Date.now(), k: 'tall', x: lt.door[0] + .5, y: lt.door[1] + .8, where: lt.name, tall: (Math.random() * TALL.length) | 0 }; } } // now and then, nonsense
     { const hd = S.hidden = S.hidden || {}, done3 = L().filter((l) => l.did === did && l.done && !l.cold && l.k !== 'tall').length >= 3; if (!c && done3 && !hd[did] && !L().some((l) => l.k === 'hidden' && l.did === did && !l.done)) { const lots = W.lots.filter((x) => x.name && x.door); if (lots.length) { const lt = lots[(did * 7 + 3) % lots.length], h = HIDDEN[did % HIDDEN.length]; c = { id: 'h:' + did, k: 'hidden', x: lt.door[0] + .5, y: lt.door[1] + .8, where: lt.name, who: h[0], them: 'her' }; } } }
@@ -101,8 +101,11 @@ export function installRumors(H) {
   }
   function tick(dt) { t -= dt; if (t > 0) return; t = 2.5; if (!H.free()) return; const P = H.P, W = H.W(); if (!W) return;
     if (H.shiftNo) { const sh = H.shiftNo(); for (const l of L()) if (!l.done && l.k !== 'quest' && l.k !== 'main' && l.k !== 'hidden' && sh - (l.sh || sh) >= 2) { l.done = Date.now(); l.cold = 1; } } // a tip goes cold after two shifts: the man with the van moved on
-    for (const l of L()) { if (l.done || l.did !== W.did) continue; if (Math.hypot(l.x - P.x, l.y - P.y) < 2.8) { follow(l); return; } }
-    if (performance.now() - saidAt > (P.inCar ? 150000 : 70000) && !P.inCar && Math.random() < .35) hear(); } // on foot, among people, every minute or two
+    for (const l of L()) { if (l.done || l.did !== W.did) continue; if (Math.hypot(l.x - P.x, l.y - P.y) < 2.8) { if (H.cue && H.cue({ id: 'lead:' + l.id, x: l.x, y: l.y, icon: '\u{1f442}', label: 'Check the tip: ' + l.where, w: 1, ttl: 120000, kind: 'lead', remember: false, nodraw: 1, act: () => { if (!l.done) follow(l); } })) continue; follow(l); return; } }
+    if (performance.now() - saidAt > (P.inCar ? 150000 : 70000) && !P.inCar && Math.random() < .35) { if (!offer()) hear(); } }
+  // cues on: the walker who has heard something stops and watches you (an ear over them); ask, and they tell you
+  function offer() { if (!H.cue) return false; const P = H.P, bk = H.barks() || [], ped = (H.peds() || []).find((p) => !p.bike && !p.dog && Math.hypot(p.x - P.x, p.y - P.y) < 6 && !p.busy && !p.flag && !bk.some((b) => b.e === p)); if (!ped) return true; saidAt = performance.now();
+    ped.wait = 30; ped.path = []; ped.moving = false; ped.face = Math.sign((P.x - P.y) - (ped.x - ped.y)) || 1; const c = H.cue({ id: 'rumor', ent: ped, icon: '\u{1f442}', label: 'Ask what they heard', tag: 'Heard something', w: 1, ttl: 30000, kind: 'rumor', act: () => { ped.wait = 4; hear(false, ped); }, gone: (c2, seen) => { ped.wait = 0; return seen ? '\u{1f442} They had something to tell you. They\'ve moved on.' : null; } }); return !!c; } // on foot, among people, every minute or two
   // the marks: a soft ear over each open lead in this district, brighter as you get near
   function draw(list, vis, now) { if (H.inside()) return; const W = H.W(), P = H.P; for (const l of L()) { if (l.done || l.did !== W.did) continue; const d = Math.abs(l.x - P.x) + Math.abs(l.y - P.y); if (d > 46) continue; const [sx, sy] = H.iso(l.x, l.y); if (!vis(sx, sy)) continue;
       list.push({ d: l.x + l.y + .8, f: () => { H.ring(sx, sy, '#c4b5fd', now); H.bubble(sx, sy - 52, '\u{1f442}', '#c4b5fd', now); } }); } }
@@ -111,5 +114,5 @@ export function installRumors(H) {
   // the rumor web (interaction rec 17): each lead you're still chasing, as a thread from where you heard it to where it
   // points, like a ship's log of who told you what. Read by the full map only when it's open.
   function threads() { const W = H.W(); if (!W) return []; const out = []; for (const l of L()) if (!l.done && l.did === W.did && l.hx != null && l.x != null) out.push([l.hx, l.hy, l.x, l.y, l.tall ? 'rgba(248,180,90,.6)' : l.conf ? 'rgba(134,239,172,.8)' : 'rgba(196,181,253,.6)']); /* a confirmed lead's thread turns green */ return out; }
-  return { tick, draw, miniDots, hear, follow, open, candidates, threads };
+  return { tick, draw, miniDots, hear, follow, offer, open, candidates, threads };
 }

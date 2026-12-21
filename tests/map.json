@@ -41,6 +41,7 @@
    "tdeduce",
    "tdialog",
    "tincident",
+   "tlook",
    "tpartnercmd",
    "tscenes",
    "tstmt"
@@ -138,6 +139,9 @@
    "tcourt",
    "tkeane",
    "tquotes"
+  ],
+  "cues.js": [
+   "tcues"
   ],
   "data.js": [
    "tcitymap",
@@ -357,6 +361,9 @@
   "lives.js": [
    "t82"
   ],
+  "lookclose.js": [
+   "tlook"
+  ],
   "mainx.js": [
    "trewrite"
   ],
@@ -515,9 +522,6 @@
   "record.js": [
    "trecord"
   ],
-  "replay.js": [
-   "treplay"
-  ],
   "rewards.js": [
    "t68",
    "t70",
@@ -529,6 +533,7 @@
    "tweave"
   ],
   "rumors.js": [
+   "tcues",
    "trumors",
    "tsource",
    "tweave",
@@ -638,7 +643,8 @@
    "ttalkvoice"
   ],
   "talkstate.js": [
-   "tdialog"
+   "tdialog",
+   "tlook"
   ],
   "talkvoice.js": [
    "tconvo",
@@ -663,6 +669,7 @@
    "taskedtwice"
   ],
   "touch.js": [
+   "tcues",
    "ttouch"
   ],
   "trafficdir.js": [

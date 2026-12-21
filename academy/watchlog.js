@@ -4,7 +4,7 @@
 // into your career journal, which is also searchable in the case file.
 const HHMM = (h) => { const m = Math.round((h % 1) * 60), hh = Math.floor(h) % 24; return String(hh).padStart(2, '0') + String(m === 60 ? 59 : m).padStart(2, '0'); };
 // how much each kind of entry matters when picking the line that sums up the shift
-const WEIGHT = { court: 9, echo: 8.5, dilemma: 8, rank: 1, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1 };
+const WEIGHT = { court: 9, echo: 8.5, dilemma: 8, rank: 1, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1, passed: 2 }; // passed: a cue you saw and left (cues.js): it counts, a little, as the shift's moment
 const WAYS = { talk: 'talked it through', observe: 'watched first', enforce: 'went by the book on enforcement' };
 
 export function installWatch(H) {
@@ -48,7 +48,7 @@ export function installWatch(H) {
     const best = J0.length ? J0.reduce((a, e) => ('DCBAS'.indexOf(e.grade) > 'DCBAS'.indexOf(a.grade) ? e : a), J0[0]) : null;
     const rows = J0.slice().reverse().map((e, i) => '<details class="wkS"' + (i === 0 ? ' open' : '') + '><summary><span class="wkG g' + esc(e.grade) + '">' + esc(e.grade) + '</span><b>Shift ' + (e.sh + 1) + ' · ' + esc(e.shift) + '</b><small>' + esc(e.district) + (e === best && J0.length > 2 ? ' · your best shift' : '') + '</small><em>' + esc(e.why) + '</em></summary>' + (e.lines.length ? '<ol>' + e.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ol>' : '<p>No calls logged.</p>') + '</details>').join('');
     // the moments worth remembering: each shift's line that summed it up, leaving out the quiet ones
-    const QUIET = /^(A quiet shift|Nothing logged)/, ICON = { court: '⚖', echo: '📬', dilemma: '🤔', regular: '🤝', pursuit: '🚓', back: '🔁', scene: '🔎', call: '📻', partner: '👮' }, day = (t) => { try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+    const QUIET = /^(A quiet shift|Nothing logged)/, ICON = { court: '⚖', echo: '📬', dilemma: '🤔', regular: '🤝', pursuit: '🚓', back: '🔁', scene: '🔎', call: '📻', partner: '👮', passed: '✋' }, day = (t) => { try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
     const kept = (S.moments || []).slice().sort((a, b) => b.w - a.w || b.at - a.at).slice(0, 10); /* the ten that mattered most, kept for good (PLAN100 item 20) */
     const mom = kept.length ? kept.map((m) => '<li><small>' + (ICON[m.k] || '★') + ' Shift ' + (m.sh + 1) + ' · ' + esc(m.district) + (m.at ? ' · ' + day(m.at) : '') + '</small>' + esc(m.why) + (m.text && m.text !== m.why ? '<i class="wkMt">' + esc(m.text) + '</i>' : '') + '</li>').join('') : J0.filter((e) => e.why && !QUIET.test(e.why)).slice(-5).reverse().map((e) => '<li><small>Shift ' + (e.sh + 1) + ' · ' + esc(e.district) + '</small>' + esc(e.why) + '</li>').join('');
     const cm = (T.commends || []).slice(-12).reverse().map((c) => '<li><small>🎖 ' + (c.at ? day(c.at) + ' · ' : '') + esc(c.district || '') + '</small><b>' + esc(c.title) + (c.where ? ' on ' + esc(c.where) : '') + '</b><i class="wkMt">' + esc(c.cit) + '</i></li>').join(''); /* the commendation case (PLAN100 item 26) */
