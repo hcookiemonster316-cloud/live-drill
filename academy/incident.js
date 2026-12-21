@@ -13,7 +13,7 @@
 // feeds the call scene (arrival line, mood), the scene stage (who is standing there, incident dressing: storycine.js)
 // and the two maps. Made from the city's own sprite caches (personFast, car, vehicle): no new renderer. Cheap: at most
 // ten people and two cars, drawn only on screen; the logic runs at ten ticks a second and stops while you talk.
-import { iso, T, TW, TH, personFast, car, vehicle } from './world.js';
+import { iso, T, TW, TH, personFast, car, vehicle, folkWarm } from './world.js';
 import { paint } from './icons.js';
 
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -46,7 +46,7 @@ export function installIncident(H) {
     X.road = () => { if (X._rd !== undefined) return X._rd; let best = null, bd = 1e9; for (let oy = -7; oy <= 7; oy++) for (let ox = -7; ox <= 7; ox++) { const x = X.ax + ox, y = X.ay + oy; if (!roadOK(x, y)) continue; const d = ox * ox + oy * oy; if (d < bd) { bd = d; best = [x, y]; } }
       if (!best) return (X._rd = null); const [x, y] = best, along = (roadOK(x + 1, y) ? 1 : 0) + (roadOK(x - 1, y) ? 1 : 0) >= (roadOK(x, y + 1) ? 1 : 0) + (roadOK(x, y - 1) ? 1 : 0) ? 0 : 1; return (X._rd = { x: x + .5, y: y + .5, axis: along }); };
     // a person: a callplay role (same look as the scene), a named extra, or someone from the block
-    X.look = (id, name, role) => (H.lookAs ? H.lookAs(id, name, role) : null);
+    X.look = (id, name, role) => { const T0 = H.TEMP, t0 = T0[id]; T0[id] = { name, icon: '', role: role || '' }; try { return H.castLook(id); } finally { if (t0) T0[id] = t0; else delete T0[id]; } }; /* the look the scene will give them once it names them (game.js castLook) */
     X.cast = (k) => { const p = c.cpPre; if (!p || !p.names[k]) return null; return { id: 'cp_' + k, name: p.names[k][0], look: X.look('cp_' + k, p.names[k][0], p.roles[k] + ' · ' + c.where) }; };
     X.ped = (o) => ({ id: 'inc_b' + (++seq), name: 'Bystander', look: Object.assign({ ph: Math.random() * 9, skin: rnd(SKIN), shirt: rnd(SHIRT), hair: rnd(HAIR), pants: rnd(PANTS), face: 1 }, o || {}) });
     X.add = (who, at, anim, o) => { if (!who || !who.look) return null; const a = Object.assign({ id: who.id, name: who.name, look: who.look, x: at[0], y: at[1], hx: at[0], hy: at[1], anim: anim || 'idle', ph: Math.random() * 9, sp: 1.2, s: who.look.kid ? .72 : 1, gone: false, alpha: 1 }, o || {}); a.o = Object.assign({}, who.look, { moving: false, face: 1, ph: a.ph, glance: false, gest: '', s: a.s }); const sit = a.anim === 'sit' || a.anim === 'sitarms'; a.key = 'inc' + a.id + '|' + a.name + (sit ? '|s' : ''); if (sit) a.o.sit = 1; Object.defineProperty(a.o, 'ent', { value: a.o }); X.people.push(a); return a; };
@@ -142,7 +142,7 @@ export function installIncident(H) {
   function stage(c) {
     if (!c || c.x == null || H.inside()) return null; const ty = typeOf(c); if (!ty || !STAGE[ty]) return null;
     const X = kit(c); X.type = ty; try { STAGE[ty](X); } catch (e) { try { console.error('incident', e); } catch (x) {} return null; }
-    if (!X.people.length && !X.cars.length && !X.fx.length) return null; X.t0 = now(); return X;
+    if (!X.people.length && !X.cars.length && !X.fx.length) return null; X.t0 = now(); warm(X); return X;
   }
   // ---------------------------------------------------------------- the street keeps going
   function step(X, dt) {
@@ -160,7 +160,7 @@ export function installIncident(H) {
     if (busy || I.arrived) { step(I, dt * (I.arrived ? 1 : 0)); return; } /* the street waits while you talk; on scene, people finish the step they were taking */
     step(I, dt); I.t += dt; tick0 += dt; if (tick0 < .1) return; tick0 = 0;
     for (const e of I.ev) { if (e.done) continue; if ((e.t != null && I.t >= e.t) || (e.d != null && I.near <= e.d)) { e.done = 1; try { e.fn(); } catch (x) {} } }
-    if (I.near < 22 && !I.seen) { I.seen = true; H.buzz && H.buzz('tap'); H.ping && H.ping(); } /* the scene comes into view: a light tap and two soft notes, the first look at what you're driving into */
+    if (I.near < 22 && !I.seen) { I.seen = true; H.buzz && H.buzz('tap'); if (H.beep) { H.beep(740, .05, 'triangle', .025); H.beep(1110, .07, 'triangle', .02, .08); } } /* the scene comes into view: a light tap and two soft notes, the first look at what you're driving into */
   }
   // the call was cleared or handed off: the people go back to their day, the cars get towed (they fade off the street)
   function retire() { const X = I; I = null; if (!X) return; X.fade = 1; X.people.forEach((a) => { if (a.gone) return; a.anim = 'idle'; a.leave = 1; a.sp = 1.1 + Math.random() * .5; a.o.sit = 0; a.go = [a.x + (Math.random() - .5) * 10, a.y + (Math.random() - .5) * 10]; }); X.fx = X.fx.filter((f) => f.k === 'smoke' && f.hot); OLD = X; }
@@ -170,10 +170,12 @@ export function installIncident(H) {
     if (p) { if (I.lvl >= 2 && c.prio !== 1) p.mood = 'angry'; const k = I.changed; if (k && ARRIVE[k] && (k !== 'argue' || p.scene === 'road')) p.arrive = rnd(ARRIVE[k]); }
     c.incSeen = { type: I.type, lvl: I.lvl, changed: I.changed || null, people: I.people.filter((a) => !a.gone).length }; }
   // ---------------------------------------------------------------- drawing
-  let PUFF = null; const puff = () => { if (PUFF) return PUFF; PUFF = {}; for (const [k, col] of [['s', '120,124,134'], ['w', '232,236,242'], ['d', '58,60,68']]) { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 1, 16, 16, 16); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(.6, 'rgba(' + col + ',.55)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); PUFF[k] = c; } return PUFF; };
+  // smoke and steam puffs in the pixel style: a hard-edged disc, lit on the upper left, shaded on the lower right
+  let PUFF = null; const puff = () => { if (PUFF) return PUFF; PUFF = {}; for (const [k, base, lit, dark] of [['s', '#8a8f99', '#b4b9c2', '#62666f'], ['w', '#dfe4ea', '#f8fafc', '#b8c0cb'], ['d', '#4a4d56', '#6b6f79', '#2e3038']]) { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = x - 7.5, dy = y - 7.5; if (dx * dx + dy * dy > 56) continue; g.fillStyle = dx + dy < -5 ? lit : dx + dy > 5 ? dark : base; g.fillRect(x, y, 1, 1); } PUFF[k] = c; } return PUFF; };
   const glowC = new Map(); const glow = (ctx, x, y, r, col, a) => { const k = col; let c = glowC.get(k); if (!c) { c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 1, 32, 32, 32); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowC.set(k, c); } const ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.drawImage(c, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = ga; };
   // smoke and steam: soft puffs rising and widening, drifting with the wind, each on its own phase
-  function plume(ctx, sx, sy, t, n, rise, r0, kind, a0, drift) { const P = puff()[kind]; const ga = ctx.globalAlpha; for (let i = 0; i < n; i++) { const ph = ((t / 1000) * (.22 + (i % 3) * .03) + i / n) % 1, x = sx + ph * drift + Math.sin(t / 700 + i * 2.1) * 2 * ph, y = sy - ph * rise, r = r0 * (1 + ph * 2.2), a = a0 * (1 - ph) * Math.min(1, ph * 5); if (a <= .01) continue; ctx.globalAlpha = ga * a; ctx.drawImage(P, x - r, y - r, r * 2, r * 2); } ctx.globalAlpha = ga; }
+  function plume(ctx, sx, sy, t, n, rise, r0, kind, a0, drift) { const P = puff()[kind]; const ga = ctx.globalAlpha, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; for (let i = 0; i < n; i++) { const ph = ((t / 1000) * (.22 + (i % 3) * .03) + i / n) % 1, x = sx + ph * drift + Math.sin(t / 700 + i * 2.1) * 2 * ph, y = sy - ph * rise, r = r0 * (1 + ph * 2.2), a = a0 * Math.min(1, (1 - ph) * 2.2) * Math.min(1, ph * 6); if (a <= .02) continue; ctx.globalAlpha = ga * a; ctx.drawImage(P, Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2)); } ctx.globalAlpha = ga; ctx.imageSmoothingEnabled = sm; }
   const FWD = (dir) => { const d = DIRV[dir & 3]; return [(d[0] - d[1]) * TW / 2, (d[0] + d[1]) * TH / 2]; }; // a map step as a screen step
   function carDraw(ctx, v, sx, sy, t, night) {
     const ga = ctx.globalAlpha; ctx.globalAlpha = ga * v.alpha; if (v.v) vehicle(ctx, sx, sy, v.dir, v.v, t, night, !!v.police); else car(ctx, sx, sy, v.dir, v.color, !!v.police, t, night, 1, v.police ? 'full' : false);
@@ -189,7 +191,7 @@ export function installIncident(H) {
     ctx.globalAlpha = ga; }
   function fxDraw(ctx, f, sx, sy, t, night, X) {
     const k = f.k;
-    if (k === 'smoke') { plume(ctx, sx, sy - 26, t, 11, 110 * f.amt, 6 * f.amt + 2, 'd', .55 + .25 * f.amt, 22); if (f.hot) glow(ctx, sx, sy - 26, 18, '249,115,22', (night ? .35 : .18) + Math.sin(t / 90) * .06); return; } /* drawn over the roofs: smoke you can see from blocks away */
+    if (k === 'smoke') { const am = Math.max(.7, f.amt); plume(ctx, sx, sy - 22, t, 14, 70 + 50 * am, 6 + 3 * am, night ? 's' : 'd', .72, 18); plume(ctx, sx + 3, sy - 26, t + 900, 9, 60 + 40 * am, 5 + 2 * am, night ? 'w' : 's', .5, 14); /* a dark core and a paler edge: it reads against roofs by day and against the dark at night */ if (f.hot) glow(ctx, sx, sy - 26, 18, '249,115,22', (night ? .35 : .18) + Math.sin(t / 90) * .06); return; } /* drawn over the roofs: smoke you can see from blocks away */
     if ((k === 'puff' || k === 'pop') && f.flinch && (X.t % f.every) < .15) X.flinchT = t + 420; /* a bang: everyone near it flinches */
     if (k === 'puff') { const ph = (X.t % f.every) / f.every; if (ph < .25) plume(ctx, sx, sy - 4, t, 4, 16, 3 + ph * 8, 'd', .7 * (1 - ph * 4), -4); return; }
     if (k === 'pop') { const ph = (X.t % f.every) / f.every; if (ph < .08) { const r = 6 + ph * 90; glow(ctx, sx, sy - 6, r, '255,214,120', .8 - ph * 8); for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283, q = 3 + ph * 120; ctx.fillStyle = i % 2 ? '#fde68a' : '#f87171'; ctx.fillRect(sx + Math.cos(an) * q, sy - 6 + Math.sin(an) * q * .6, 1.5, 1.5); } } else if (ph < .4) plume(ctx, sx, sy - 6, t, 3, 14, 3, 's', .4, 3); return; }
@@ -208,11 +210,15 @@ export function installIncident(H) {
     if (k === 'door') { ctx.fillStyle = night ? 'rgba(253,230,138,.5)' : 'rgba(15,23,42,.5)'; ctx.fillRect(sx - 1, sy - 16, 3, 14); return; } /* a door that isn't shut */
     if (k === 'engine') { const v = f._v || (f._v = { kind: 'van', body: '#b91c1c', side: '#b91c1c', text: 'FIRE', scale: 1.2 }); vehicle(ctx, sx, sy, f.dir || 0, v, t, night, true); }
   }
+  // every pose a staged person will strike, painted in the sprite worker as soon as the incident is staged, so a gesture's
+  // first frame is never drawn on the main thread mid-drive (optimization pass: the first seconds of an incident in view)
+  const ARGUE = ['raise', 'hip+hip', 'raise+raise', ''], POSES = { argue: ARGUE, shout: ['raise+raise', 'up', 'raise'], phone: ['mic'], phonepace: ['mic'], point: ['raise'], handsup: ['up+up'], show: ['raise', 'hold'], hold: ['hold+hold'], hand: ['cross'], arms: ['cross+cross'], sitarms: ['cross+cross'], knock: ['raise'], watch: ['cross+cross', 'hip', 'raise+raise'], play: ['up'], doors: ['raise'], crouch: ['up+up'], sit: ['mic'] };
+  function warm(X) { for (const a of X.people) { const o = a.o, g0 = o.gest; for (const g of [''].concat(POSES[a.anim] || [])) { o.gest = g; try { folkWarm(o, a.key); } catch (e) {} } o.gest = g0; } }
   // what a person is doing this frame: the pose (both arms when it takes both), facing, a hop in an argument
   function pose(a, X, t) { const o = a.o; let g = '', wave = false; const anim = a.go && !a.leave && a.anim !== 'argue' ? 'walk' : a.anim, k = Math.floor((t / 1000) * (1.7 + X.lvl * .5) + a.ph * 3);
     if (a.first == null) { a.first = 1; o.gest = ''; return; } /* the first frame is the rest pose, so the sprite's design never bakes a gesture in */
     switch (anim) {
-      case 'argue': g = ['raise', 'hip+hip', 'raise+raise', '', 'raise+hip'][k % 5]; break;
+      case 'argue': g = ARGUE[k % 4]; break;
       case 'shout': g = ['raise+raise', 'up', '', 'raise'][k % 4]; break;
       case 'phone': case 'phonepace': g = 'mic'; break;
       case 'point': g = 'raise'; break;

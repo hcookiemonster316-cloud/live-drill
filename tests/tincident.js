@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'); const C = require('./_calls.js');
 (async () => {
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const fail = []; a.on('pageerror', (e) => fail.push(e.message));
-  await C.boot(a, { cfg: { sound: false } }, '&seed=17&calm');
+  await C.boot(a, { cfg: { sound: false } }, '&seed=17&calm&probe');
   // a dispatched call, turned into the call under test and staged again (the address stays where dispatch put it)
   const force = (title, text, deesc, truth) => a.evaluate(async ([title, text, deesc, truth]) => { const pc = window.__pc, dl = document.getElementById('dlg'); pc.holdCalls(9999); dl.hidden = false; let c = null; for (let k = 0; k < 60 && !c; k++) { pc.dropCall(); pc.dispatchCall(); c = pc.curCall; if (c && (c.pursuit || c.thread || c.ops)) c = null; } dl.hidden = true; if (!c) return null;
     Object.assign(c, { title, text, deesc: deesc || null, ops: null, rep: null, cons: null, follow: 0, tip: 0 }); pc.INC.restage(c); if (truth) { const p = pc.CPL.pre(c); if (p) p.truth = truth; }
@@ -45,10 +45,14 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   await force('Man yelling at a landlord', 'Talk it down.', 'lockout');
   await a.evaluate(() => { const pc = window.__pc, I = pc.INC.cur; pc.P.x = I.ax + 1.5; pc.P.y = I.ay + 2.5; pc.P.path = []; });
   // measured against the same spot with the incident cleared, alternating, so a busy machine slows both alike
-  const p90 = () => a.evaluate(() => new Promise((ok) => { const d = []; let l = performance.now(), t0 = l; requestAnimationFrame(function f(n) { d.push(n - l); l = n; if (n - t0 < 1500) requestAnimationFrame(f); else { d.sort((x, y) => x - y); ok(d[Math.floor(d.length * .9)]); } }); }));
-  const on = [], off = []; for (let k = 0; k < 4; k++) { const live = k % 2 === 0; await a.evaluate((live) => { const pc = window.__pc, c = pc.curCall; if (live) { pc.INC.restage(c); c._inc = 0; } else { pc.INC.clear(); c._inc = 1; } }, live); await a.waitForTimeout(600); (live ? on : off).push(await p90()); }
-  const med = (x) => x.sort((p, q) => p - q)[Math.floor(x.length / 2)], mOn = med(on), mOff = med(off); console.log('p90 frame with the incident ' + mOn.toFixed(1) + ' ms, without ' + mOff.toFixed(1) + ' ms');
-  if (mOn > Math.max(34, mOff * 1.25 + 4)) fail.push('the incident slows the street (p90 ' + mOn.toFixed(1) + ' vs ' + mOff.toFixed(1) + ' ms)');
+  // the render cost (?probe: the frame's passes, in ms) with the incident and without it at the same spot, alternating
+  // so a busy machine weighs on both alike; and the frame floor where the machine itself can hold it
+  const cost = () => a.evaluate(async () => { const P = window.__pc.probe(), n0 = P.length, t0 = performance.now(), d = []; let l = t0; await new Promise((ok) => requestAnimationFrame(function f(n) { d.push(n - l); l = n; if (n - t0 < 1500) requestAnimationFrame(f); else ok(); })); const s = P.slice(n0).map((x) => x.tot).sort((x, y) => x - y); d.sort((x, y) => x - y); return [s[Math.floor(s.length / 2)] || 0, d[Math.floor(d.length * .9)]]; });
+  const on = [], off = []; for (let k = 0; k < 6; k++) { const live = k % 2 === 0; await a.evaluate((live) => { const pc = window.__pc, c = pc.curCall; if (live) { pc.INC.restage(c); c._inc = 0; } else { pc.INC.clear(); c._inc = 1; } }, live); await a.waitForTimeout(live ? 2500 : 800); (live ? on : off).push(await cost()); }
+  const med = (x, i) => x.map((v) => v[i]).sort((p, q) => p - q)[Math.floor(x.length / 2)], rOn = med(on, 0), rOff = med(off, 0), fOn = med(on, 1), fOff = med(off, 1);
+  console.log('render ' + rOn.toFixed(2) + ' ms a frame with the incident, ' + rOff.toFixed(2) + ' without; p90 frame ' + fOn.toFixed(1) + ' / ' + fOff.toFixed(1) + ' ms');
+  if (rOn - rOff > 2.5) fail.push('the incident costs ' + (rOn - rOff).toFixed(2) + ' ms a frame to draw');
+  if (fOff < 20 && fOn > 34) fail.push('the frame floor slips with an incident on screen (p90 ' + fOn.toFixed(1) + ' ms)');
   await a.evaluate(() => { const pc = window.__pc, c = pc.curCall; pc.INC.restage(c); c._inc = 0; }); await a.waitForTimeout(800);
   await a.screenshot({ path: 'w_incident.png' });
   console.log(fail.length ? 'ERRORS ' + fail.join(' | ') : 'no errors'); await b.close(); process.exit(fail.length ? 1 : 0);

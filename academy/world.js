@@ -970,7 +970,7 @@ try { if (typeof Worker !== 'undefined' && typeof document !== 'undefined' && !(
 // ask the worker for someone's first frame before they're on screen (a walker just spawned, the regulars when a
 // district loads), so their first appearance doesn't build a sprite on the main thread
 export function folkWarm(o, key) { const gp = o.gest || '', lk = key + (gp ? '|g' + gp : ''); if (!PIXELFOLK || !FXW || !key || FXFIRST.has(lk) || FXJOB.size >= 160) return; // the worker clears a queue this size in well under a second
-  let D = o.folk || FXD.get(key); if (!D) { D = folkFromLook(o); if (FXD.size > 3000) FXD.clear(); FXD.set(key, D); } if (gp) D = Object.assign({}, D, { pose: gp }); // a gesture is warmed as its own pose, so its first frame isn't drawn mid-play
+  let D = o.folk || FXD.get(key); if (!D) { D = folkFromLook(o); if (FXD.size > 3000) FXD.clear(); FXD.set(key, D); } if (gp) D = Object.assign({}, D, gpPose(gp)); // a gesture is warmed as its own pose, so its first frame isn't drawn mid-play
   const d = dir8Of(o), k = lk + '|' + d + '|8'; if (FX.has(k) || FXL.has(lk)) return;
   const id = ++FXN; jobSet(id, { k, lk, bare: !!o.sit }); try { FXW.postMessage({ id, D, d, ph: 0, mv: false, ss: o.folk ? 4 : 3 }); } catch (e) { jobDel(id); } }
 // a crisp pixel-art contact shadow (two soft tones) is baked under the feet, so a person is one image copy

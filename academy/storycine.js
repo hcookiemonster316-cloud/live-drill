@@ -14,12 +14,14 @@ import { sprite, fromLook } from './pixelfolk.js';
 import { thingIn, insert } from './inserts.js';
 import { G, HUSH, gEvent, beatHold } from './grammar.js'; // one scene grammar (rec 1)
 import { paint, iconFor } from './icons.js';
-import { backdrop, backdropCache } from './backdrop.js';
+
 
 const W = 480, H = 270, NUM = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 const OPEN_MOOD = ['dawn', 'mystery', 'eerie', 'tension', 'resolve'], PART_MOOD = ['dawn', 'mystery', 'mystery', 'tension', 'resolve'], END_MOOD = ['hope', 'hope', 'aftermath', 'hope', 'triumph'];
 
 export function installStoryCine(X) {
+  // the real-place backdrops (backdrop.js) load after boot, off the start-up budget; until then a stage uses the painted sets
+  let BDM = null; setTimeout(() => import('./backdrop.js').then((m) => { BDM = m; }).catch(() => {}), 1500); const backdrop = (o) => (BDM ? BDM.backdrop(o) : null), backdropCache = () => (BDM ? BDM.backdropCache() : new Map());
   const S = X.S;
   const C = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
   const seeded = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 10000) / 10000; };
