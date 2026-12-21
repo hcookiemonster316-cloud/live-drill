@@ -1815,7 +1815,7 @@ body.phLand .hBot button{width:auto!important;height:auto!important;min-height:0
 body.phLand .hBot button i{font-size:1.05rem}
 body.phLand .hBot button.bX{flex:1.2 1 0}
 body.phLand .objBar{left:calc(6px + var(--safe-l,env(safe-area-inset-left,0px)));right:auto;width:min(460px,calc(100% - var(--rail) - 70px));bottom:calc(6px + var(--safe-b))}
-body.phLand #radio{max-width:min(420px,calc(100% - var(--rail) - 12px))}
+body.phLand #radio{max-width:min(420px,calc(100% - var(--rail) - 12px))}body.phLand.callCardOn #radio{max-width:min(420px,calc(100% - var(--rail) - min(380px,100% - var(--rail) - 12px) - 36px))} /* with the call card up, the radio lines wrap short of it instead of running under it */
 body.phLand .hChips{right:var(--rail)}
 body.phLand .ptt,body.phLand .abil{right:calc(var(--rail) + 4px)!important;bottom:calc(6px + var(--safe-b))!important}
 body.phLand.callCardOn .ptt,body.phLand.callCardOn .abil{bottom:calc(6px + var(--safe-b))!important;right:calc(var(--rail) + min(380px,100% - var(--rail) - 12px) + 8px)!important} /* beside the call card: the stacks it covers step aside while it's up */
@@ -2011,6 +2011,8 @@ body.actFlash::after{content:'';position:fixed;inset:0;pointer-events:none;z-ind
 .lookBtn.on{background:linear-gradient(180deg,#e3e8ee,#c9d2dc);color:#0b1630;border-color:#fff;box-shadow:0 0 0 3px rgba(125,211,252,.45),0 8px 20px -8px #000}
 body.phHud.callCardOn .actBtn{bottom:calc(var(--ccH,150px) + 176px + var(--safe-b,0px))}body.phHud.callCardOn .lookBtn{bottom:calc(var(--ccH,150px) + 185px + var(--safe-b,0px))}
 body.phLand .actBtn{right:auto;left:calc(160px + var(--safe-x,0px));bottom:calc(6px + var(--safe-b,0px))}body.phLand .lookBtn{right:auto;left:calc(234px + var(--safe-x,0px));bottom:calc(14px + var(--safe-b,0px))} /* sideways: bottom left, past the morale chip, clear of the call card and the rail */
+body.phLand.abCar .actBtn{left:auto;right:calc(var(--rail,64px) + 56px + var(--safe-x,0px))} /* driving sideways: beside the radio, away from the cruiser panel */
+body.phHud.dlgOn #radio{opacity:0!important;pointer-events:none!important} /* in a conversation the radio speaks in its own row over the scene (.dlgRadio) */
 body.footOn .actBtn,body.footOn .lookBtn,body.cine .actBtn,body.cine .lookBtn,body.photo .actBtn,body.photo .lookBtn,body.attract .actBtn,body.attract .lookBtn{opacity:0!important;pointer-events:none!important}
 body.calm .actBtn.pulse,body.calm .actBtn.pulse .abRing{animation:none}
 body.phLand.callCardOn .actBtn{bottom:calc(6px + var(--safe-b,0px))}@media (max-height:720px){body.callCardOn .lookBtn{display:none!important}} /* short screens: with a call card up the action button answers it; Look closely comes back when the card goes */

@@ -27,7 +27,7 @@ export function installActBtn(H) {
   function target() { const c = H.call && H.call(); if (c && !c.accepted && H.cardUp()) return { label: 'Copy ' + (c.where || 'the call'), copy: 1, w: c.prio === 1 ? 3 : 2 };
     if (!H.free()) return null; const t = H.pick(); if (!t) return null; return t; }
   function tick() { if (document.hidden) return; if (!want()) { if (el && !el.hidden) { el.hidden = true; if (lk) lk.hidden = true; } return; } if (!el) build();
-    const on = H.street(); if (el.hidden === on) { el.hidden = !on; if (lk) lk.hidden = !on; } if (!on) return;
+    const on = H.street(); if (el.hidden === on) { el.hidden = !on; if (lk) lk.hidden = !on; } if (!on) return; { const P1 = H.pos && H.pos(), car = !!(P1 && (P1.inCar || P1.boat)); if (body.classList.contains('abCar') !== car) body.classList.toggle('abCar', car); } /* in the car it moves beside the radio, clear of the cruiser panel */
     if (lk) { const lo = !!(H.lookOn && H.lookOn()), P0 = H.pos && H.pos(), hide = !!(P0 && (P0.inCar || P0.boat)); if (lk.hidden !== hide) lk.hidden = hide; /* Look closely is on foot */ if (lk.classList.contains('on') !== lo) lk.classList.toggle('on', lo); }
     /* the pick runs only when you moved, a call changed or half a second passed (it ran six times a second for nothing while you stood still) */ const P = H.pos && H.pos(), c0 = H.call && H.call(), sig = (P ? Math.round(P.x * 5) + ',' + Math.round(P.y * 5) : '') + '|' + (c0 ? c0.inc + (c0.accepted ? 'a' : '') : '') + '|' + H.cardUp(), tn = performance.now(); if (sig === lastSig && tn - lastT < 480) return; lastSig = sig; lastT = tn;
     const t = target(); const k = t ? t.label + '|' + Math.round(t.x || 0) + ',' + Math.round(t.y || 0) : '';
