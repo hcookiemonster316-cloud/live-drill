@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 (async () => { const errs = [];
   // the ten moments carry a silence
   const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'academy', f), 'utf8'); const near = (f, text) => { const s = src(f), i = s.indexOf(text); return i > 0 && s.slice(Math.max(0, i - 40), i).indexOf('\'beat\'') >= 0; };
-  [['story.js', '\'Good first shift.'], ['story.js', '\'Riverside\\\'s next, Pike.'], ['story.js', '\'...A storage unit?\''], ['story.js', '\'That\\\'s exactly why I\\\'m going to be there'], ['story.js', '\'I owe you the rest of the story.'], ['story.js', '\'I\\\'d like it on the record'],
+  [['story.js', '\'Good first shift.'], ['story.js', '\'Riverside\\\'s next, Pike.'], ['story.js', '\'The boxes. Where are they now?\''], ['story.js', '\'That\\\'s exactly why I\\\'m going to be there'], ['story.js', '\'I owe you the rest of the story.'], ['story.js', '\'I\\\'d like it on the record'],
     ['game.js', '\'Earned it. Back on the street tomorrow.\''], ['lassiter.js', '\'Your report was clean. I read it four times.'], ['lassiter.js', '\'(reading it) ...Week nine.'], ['lifeday.js', '\'You know what I\\\'m going to miss?'], ['lifeday.js', '\'This. I want this.']].forEach(([f, t]) => { if (!near(f, t)) errs.push('no silence before ' + t + ' in ' + f); });
   const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 420, height: 860 } }); a.on('pageerror', (e) => errs.push(e.message));
   await a.goto('http://localhost:8765/academy/?mock&skiptitle');
