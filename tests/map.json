@@ -36,6 +36,7 @@
   ],
   "callplay.js": [
    "tcallmix",
+   "tconsist",
    "tdeduce",
    "tdialog",
    "tincident",
@@ -171,7 +172,8 @@
    "ttrafficdir"
   ],
   "districts.js": [
-   "tdcast"
+   "tdcast",
+   "tradio"
   ],
   "drills.js": [
    "tdrill"
@@ -441,6 +443,7 @@
    "txfer"
   ],
   "patrolcalls.js": [
+   "tconsist",
    "tstmt"
   ],
   "patrolops.js": [
@@ -453,6 +456,9 @@
   ],
   "perimeter.js": [
    "tfoot"
+  ],
+  "personsheet.js": [
+   "ttoday"
   ],
   "photos.js": [
    "tphotos"
@@ -487,6 +493,9 @@
    "t73",
    "thaptics",
    "treportfill"
+  ],
+  "radiolife.js": [
+   "tradio"
   ],
   "rarefinds.js": [
    "trare"

@@ -44,6 +44,15 @@ export function sheetOf(n) {
 }
 // does a line agree with the sheet? (a cat person never mentions "my dog")
 export function agrees(t, sh) { if (!t || !sh) return true; for (const [re, ok] of PETW) if (re.test(t) && !ok(sh.pet)) return false; for (const [re, ok] of FAMW) if (re.test(t) && !ok(sh.family)) return false; return true; }
+// today's feeling (alive #131): rolled once per person per shift from their sheet, so the same person is tired all
+// conversation and hopeful the next day; the fear makes worry likelier, the want makes a good day likelier. Lines say
+// it the way people do, sideways, in their own kind of life (shop, home, work, officer), and never name the hour.
+const TODAY = {
+  shop: { tired: ['I opened and I\'m closing. Don\'t ask me anything hard.', 'Two hours of sleep. The coffee\'s doing all the work.', 'My feet hurt. That\'s my whole update.'], worried: ['Slow. Slow is the worst word in retail.', 'I keep counting the drawer like it\'ll change.', 'Supplier called. Prices again. Always prices.'], good: ['Good day so far. Sold the thing that\'s been sitting there since spring.', 'Somebody paid for the next guy\'s coffee. Made my day, honestly.', 'Regulars came in. All of them. Felt like old times.'], rushed: ['Can\'t stop long. Delivery\'s due any second.', 'Talk fast. I\'ve got a line in a minute.', 'Two minutes. Then I\'ve got to restock.'] },
+  home: { tired: ['Up half the night. The house makes noises.', 'Didn\'t sleep. You ever have one of those?', 'I\'m moving slow today. Be patient with me.'], worried: ['Got a letter today. Haven\'t opened it.', 'Phone\'s been quiet. Too quiet.', 'Something\'s on my mind. Don\'t mind me.'], good: ['Good day. The sun came in the kitchen just right.', 'My neighbor brought soup. Out of nowhere. Soup.', 'Feeling pretty good, actually. Don\'t jinx it.'], rushed: ['Can\'t stay out long. I\'ve got something on the stove.', 'Quick, I\'m expecting a call.', 'Walking and talking. I\'ve got an appointment.'] },
+  work: { tired: ['Double shift. I\'m running on fumes.', 'I could sleep standing up. I might be.', 'Long week. It\'s only the middle of it.'], worried: ['Rumors at work. Nobody says anything straight.', 'My boss wants to see me later. No idea why.', 'Money\'s tight. That\'s all. It\'s fine.'], good: ['Got a compliment from the boss. First one this year.', 'Payday. I\'m allowed to smile.', 'Easy shift so far. I\'m not saying that too loud.'], rushed: ['Break\'s almost over. Quick.', 'I\'m late. I\'m always late. Bye.', 'Can\'t talk long, they\'re short-staffed.'] },
+  officer: { tired: ['Long tour. My radio\'s heavier than it was this morning.', 'I\'m on my third coffee and it\'s not helping.', 'Paperwork ate my afternoon.'], worried: ['Had a call earlier I keep replaying.', 'Something about today sits wrong. Can\'t say what.', 'Waiting on a decision from upstairs.'], good: ['Good tour so far. Everybody went home.', 'Somebody waved at me with all five fingers today.', 'Quiet radio. I\'ll take it.'], rushed: ['Can\'t stop, I\'m covering two sectors.', 'Back in service in a minute. Make it quick.', 'They\'re holding a call for me.'] } };
+export function todayOf(n, sh) { const s0 = sheetOf(n); if (!s0) return null; const r = seed('today|' + n.id + '|' + (sh || 0)), x = r(); const k = x < .22 ? 'tired' : x < (/rent|laid off|taxes|money|fail|lonely|alone|pension|passed over/.test(s0.fear) ? .55 : .4) ? 'worried' : x < .72 ? 'good' : 'rushed'; return { k, lines: (TODAY[s0.kind] || TODAY.work)[k] }; }
 export function installSheets(H) {
   const S = H.S, TS = H.TS;
   // the line their sheet gives them today, or null: the lie to a stranger, the secret once they trust you, the want on a day it fits
@@ -51,10 +60,11 @@ export function installSheets(H) {
     const sh = sheetOf(n); if (!sh || !first) return null; const said = (S.shSaid = S.shSaid || {}), k = n.id;
     if (f >= 3 && !said[k + ':hides']) { said[k + ':hides'] = 1; return { t: TS.pick('sh:h:' + k, sh.b.hides), kind: 'hides', ks: { learn: 'hides:' + k } }; }
     if (f === 0 && !said[k + ':lie'] && Math.random() < .5) { said[k + ':lie'] = 1; return { t: TS.pick('sh:l:' + k, sh.b.lie), kind: 'lie', ks: { learn: 'lie:' + k } }; }
+    if (f >= 1 && Math.random() < .35) { const td = todayOf(n, H.shiftNo ? H.shiftNo() : 0); if (td && !said[k + ':t:' + td.k + (H.shiftNo ? H.shiftNo() : 0)]) { said[k + ':t:' + td.k + (H.shiftNo ? H.shiftNo() : 0)] = 1; return { t: TS.pick('sh:t:' + td.k, td.lines), kind: 'today', feel: td.k }; } } /* how today is going for them, once a shift (alive #131) */
     if (Math.random() < .3) return { t: TS.pick('sh:w:' + k, sh.b.wantL), kind: 'want' };
     return null;
   }
   // the conversation state's cast entry for this person (talkstate.js reads it to keep lines in agreement)
-  const cast = (n, id) => { const sh = sheetOf(n); return sh ? { [id || n.id]: Object.assign({ name: n.name }, sh) } : {}; };
-  return { line, cast, sheetOf, agrees };
+  const cast = (n, id) => { const sh = sheetOf(n), td = sh && todayOf(n, H.shiftNo ? H.shiftNo() : 0); return sh ? { [id || n.id]: Object.assign({ name: n.name, today: td ? td.k : null }, sh) } : {}; };
+  return { line, cast, sheetOf, agrees, today: (n) => todayOf(n, H.shiftNo ? H.shiftNo() : 0) };
 }

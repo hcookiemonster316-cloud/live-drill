@@ -404,7 +404,7 @@ export function installCallPlay(H) {
       reveal: (byTruth) => { if (K.ladder) lines.push(['fx', () => { const t = ladderSum(c); return t ? [['narr', t]] : []; }]); const R = byTruth[T.id] || []; (typeof R === 'function' ? [['fx', () => R().map(fixL)]] : R.map(fixL)).forEach((l) => lines.push(l)); },
       // the closing statement: the person's own words, by how it went; the debrief's facts come after, in the car
       close: (who, byTruth) => { const E = byTruth[T.id] || { good: ['Okay. Thank you.'], bad: ['Okay.'] };
-        lines.push(['fx', (res) => { const good = outcome(res, st); const t = pick('close' + (good ? 'g' : 'b'), good ? E.good : E.bad); c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; if (S) S.lastScene = { what: T.what, good, where: c.where }; /* the partner's word in the car is about this (cartalk.js) */ return [[who.id || who, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]);
+        lines.push(['fx', (res) => { const good = outcome(res, st); const t = pick('close' + (good ? 'g' : 'b'), good ? E.good : E.bad); c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; if (S) { S.lastScene = { what: T.what, good, where: c.where }; (S.doneCalls = (S.doneCalls || []).slice(-11)).push({ sc: sc.id, t: T.id, good, where: c.where, x: c.x, y: c.y, at: Date.now() }); } /* the radio follows up on it later (radiolife.js) */ /* the partner's word in the car is about this (cartalk.js) */ return [[who.id || who, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]);
         if (qs.after.length) { lines.push(['narr', pick('debrief', ['Back in the car, you go over it while it\'s fresh.', 'In the car afterwards, with the engine running, you go back over the book.', 'Back at the car. Before the next call, a few things from class.']), { ks: { topic: 'debrief', bridge: 1 } }]); qs.after.forEach((q) => lines.push(['q', q, pt ? pt.id : 'castillo'])); }
       }
     };
@@ -454,7 +454,7 @@ export function installCallPlay(H) {
   function whoOf(sc, T, k) { return T && T.who && T.who[k] ? Object.assign({}, sc.who[k], T.who[k]) : sc.who[k]; }
   // a call where someone saw somebody do something: the witness sheet's kind, the suspect the truth says it was, and
   // whether this call gets a statement or a deduction, decided before dispatch reads the call out (witness.js)
-  function incPlan(c, sc, T) { if (!sc.inc || !T || !T.seen || c.wplan !== undefined) return; const w = H.wit && H.wit(); if (!w) return; c.wkind = sc.inc; if (T.sus) c.wsex = T.sus; if (T.veh) c.wveh = T.veh;
+  function incPlan(c, sc, T) { if (!sc.inc || !T || !T.seen || c.wplan !== undefined) return; const w = H.wit && H.wit(); if (!w) return; c.wkind = sc.inc; if (T.sus) c.wsex = T.sus; if (T.veh) c.wveh = T.veh; if (T.act) c.wact = T.act; if (T.when) c.wtime = T.when; /* one act from the truth through dispatch, the statement and the scene */
     c.wlie = !!T.stmtLie && (T.seen === 'lie' || Math.random() < .6); c.wplan = c.wlie || Math.random() < .65 ? 'stmt' : 'ded'; }
   function sceneFor(c) { const t = (c.title || '') + ' ' + (c.text || ''); return SCENES.find((s) => s.match.test(c.title || '')) || SCENES.find((s) => s.match.test(t)) || null; }
   const AVOID = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; // academy-range facts never land mid-scene on a street call

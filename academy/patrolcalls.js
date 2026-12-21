@@ -58,10 +58,12 @@ export function installCallMix(H) {
   const gunShare = () => { const m = M(); return m.n ? m.g / m.n : 0; };
   // a patrol call: the family heard longest ago (never one of the last six), and within it a call that fits the hour
   function patrol(prio1) { const m = M(), h = H.hour ? H.hour() : 12, night = h >= 20 || h < 6;
-    let pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && m.last.indexOf(c.fam) < 0 && fitsHour(c, night));
-    if (!pool.length) pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && fitsHour(c, night)); if (!pool.length) return null;
+    let pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && m.last.indexOf(c.fam) < 0 && fitsHour(c, night) && fitsPlace(c));
+    if (!pool.length) pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && fitsHour(c, night) && fitsPlace(c)); if (!pool.length) return null;
     const seen = S.cmixSeen = S.cmixSeen || {}, age = (f) => (seen[f] == null ? -1e9 : seen[f]), oldest = Math.min(...pool.map((c) => age(c.fam)));
     const cand = pool.filter((c) => age(c.fam) <= oldest + 3); const c = rnd(cand.length ? cand : pool); seen[c.fam] = (S.cmixN = (S.cmixN || 0) + 1); return c.slice ? Object.assign(c.slice(), { fam: c.fam }) : c; }
+  // the call needs a place of its kind in this district (a kiosk theft at the mall, never on a residential block)
+  const fitsPlace = (c) => { const k = c[2]; if (k === 'any') return true; if (k === 'parking') return !H.parking || H.parking() > 0; const ks = H.kinds ? H.kinds() : null; return !ks || ks.indexOf(k) >= 0; };
   const fitsHour = (c, night) => !(night && /skateboarding|ice cream|at the park/i.test(c[0])) && !(!night && /past midnight/i.test(c[0]));
   // the base pick: a gun call from the lesson's list while the share is under target (and by chance a little over it),
   // otherwise an everyday call
@@ -70,7 +72,7 @@ export function installCallMix(H) {
   // a priority-one call the storyteller asked for: half the time an everyday emergency
   function hot(gunP1) { if (gunP1 && gunShare() < TARGET && Math.random() < .5) return gunP1; const c = patrol(true); return c || gunP1; }
   const recent = (f) => M().last.slice(-3).indexOf(f) >= 0;
-  return { pick, hot, sent, gunShare, recent, patrol, isGun: (c) => !!(c && H.isGun && H.isGun(c)), GUNFAM, FAMILIES };
+  return { pick, hot, sent, gunShare, recent, fitsPlace, patrol, isGun: (c) => !!(c && H.isGun && H.isGun(c)), GUNFAM, FAMILIES };
 }
 
 // ---------------------------------------------------------------- the street: who stands there when you pull up
