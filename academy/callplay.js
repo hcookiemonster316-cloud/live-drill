@@ -29,16 +29,18 @@ export function installCallPlay(H) {
   // the tell (Look closely, lookclose.js TELLS): one thing on the street that gives each situation away before contact.
   // Noticed, it is 'tell:<scene>:<truth>' in the conversation state, and the scene's first choice gets the line that uses
   // it: one more choice, never a skipped question. The rows live in lookclose.js (H.tell reads them once it has loaded).
-  function tellOf(c) { const p = c && pre(c), r = p && H.tell ? H.tell(p.scene + ':' + p.truth) : null; return r ? { id: p.scene + ':' + p.truth, txt: r[0], kind: r[1], ask: r[2] } : null; }
+  // a scene's tell: the look-closely table (lookclose.js), or the truth's own (patrolmore.js LOOKS, the everyday calls)
+  const tellRow = (k) => { const r = H.tell ? H.tell(k) : null; if (r) return r; const [si, ti] = String(k).split(':'), sc = SCENES.find((x) => x.id === si), T = sc && sc.truths && sc.truths.find((x) => x.id === ti); return (T && T.look) || null; };
+  function tellOf(c) { const p = c && pre(c), r = p ? tellRow(p.scene + ':' + p.truth) : null; return r ? { id: p.scene + ':' + p.truth, txt: r[0], kind: r[1], ask: r[2] } : null; }
   const add = (s) => SCENES.push(s);
 
   // 1. PROWLER: someone moving in the dark (rail yard, causeway, catwalk)
   add({ id: 'prowler', match: /prowler|someone moving|light bobbing|shapes? on the bridge/i, topic: /flashlight|light|dark|silhouette|identify|target|beyond|night|illuminat|position|glare|bright/i,
     who: { caller: { role: 'Night foreman', icon: '🦺', names: [['Gary Fisk', 'm'], ['Denise Pryor', 'f'], ['Hector Ruiz', 'm'], ['Lorraine Wilkes', 'f'], ['Calvin Odom', 'm']] } },
     truths: [
-      { id: 'kid', who: 'a kid', what: 'a fifteen-year-old with a spray can', hides: 'that he has seen the same kid three nights running and never called', tell: 'paint on the gravel' },
-      { id: 'cold', who: 'a man', what: 'a man sleeping in an empty boxcar to stay out of the cold', hides: 'that he leaves a car unlocked for the man on cold nights', tell: 'a blanket folded on a step' },
-      { id: 'thief', who: 'a man', what: 'a man cutting copper off a signal box', hides: 'that copper went missing last week and he never reported it', tell: 'fresh cuts on a signal cable' }],
+      { id: 'kid', who: 'a kid', what: 'a fifteen-year-old with a spray can', hides: 'that he has seen the same kid three nights running and never called', tell: 'paint on the gravel', ded: ['A spray can cap in the gravel by row six, still sticky.', 'Somebody has been painting the cars tonight.', 'The crew dropped that months ago.'] },
+      { id: 'cold', who: 'a man', what: 'a man sleeping in an empty boxcar to stay out of the cold', hides: 'that he leaves a car unlocked for the man on cold nights', tell: 'a blanket folded on a step', ded: ['A flattened box is wedged in one boxcar door so it can\'t latch.', 'Somebody wants to get back inside that car.', 'The crew propped it open to air it out.'] },
+      { id: 'thief', who: 'a man', what: 'a man cutting copper off a signal box', hides: 'that copper went missing last week and he never reported it', tell: 'fresh cuts on a signal cable', ded: ['Bright copper shavings on the ballast under the signal box.', 'Somebody is stripping wire here right now.', 'That\'s left over from the repair crew.'] }],
     run(K) { const { c, T, P } = K, cl = P.caller;
       K.narr(['You park at the gate of ' + c.where + '. Past the lights it\'s rows of dark rail cars.', 'The yard lights stop halfway down the tracks. After that it\'s just black and the shapes of cars.', 'You pull in at ' + c.where + '. One light over the gate, and a lot of dark past it.', 'Gravel, rail cars and one buzzing floodlight. You leave the engine running a second and look.', 'You roll in slow at ' + c.where + ' with your spotlight off. No sense telling anyone you\'re here.']);
       K.dsp();
@@ -46,7 +48,7 @@ export function installCallPlay(H) {
       K.choice('They called it in. Now they\'re waiting on you.', [
         { key: 'saw', tone: 'c', t: '"Tell me exactly what you saw. Start with where."', reply: [[cl, K.pick('saw', ['Row six, by the blue tanker. A shape, then a little light, then nothing.', 'Down by the tankers. Somebody moving, crouched. Had a light for a second.', 'Between rows five and six. I saw a light come on and go off. Twice.']), { learn: 'row', topic: 'saw' }]], good: 1, learn: 'asked' },
         { key: 'stay', tone: 'w', t: '"Okay. You did right calling. Stay here by the gate."', reply: [[cl, K.mood({ angry: 'Fine. I wasn\'t going down there anyway. Row six. By the tanker.', nervous: 'Yeah. Yeah, I\'ll stay. Row six. He was by the tanker.', calm: 'I\'ll be right here. Row six, by the blue tanker.' }), { learn: 'row', topic: 'saw' }]], trust: 1 },
-        { key: 'rush', tone: 's', t: '"Which way? Point." (head for the dark)', reply: [['narr', 'You\'re ten steps into the dark before you know where you\'re going.'], [cl, 'Row six! By the tanker! You\'re going the wrong way.', { learn: 'row', topic: 'saw', bridge: 1 }]], bad: 1 }], 'saw');
+        { key: 'rush', tone: 's', t: '"Which way? Point." (head for the dark)', reply: [['narr', 'You\'re ten steps into the dark before you know where you\'re going.'], [cl, 'Row six! By the tanker! You\'re going the wrong way.', { learn: 'row', topic: 'saw', bridge: 1 }]], bad: 1 }], 'saw'); K.read(cl); /* a witness statement or a small read of the scene, from this call's own state (witness.js) */
       K.say(cl, { any: [T.id === 'thief' ? 'And listen. It isn\'t the first time. Last week some cable went missing. I didn\'t call that one.' : T.id === 'cold' ? 'It\'s probably nothing. Probably.' : 'Could be kids. Could be anything. I just didn\'t want to walk down there myself.'] }, { topic: 'saw', learn: T.id === 'thief' ? 'copper' : null });
       if (T.id !== 'thief') K.think([T.id === 'cold' ? 'Probably nothing, twice. People say it twice when they know something.' : 'Kids, they say. Like they know which kids.']);
       K.narr(['Row six. The tanker is a darker black against the dark.', 'You walk the gravel slow. Row six, the blue tanker, and a sound like something shifting.', 'Halfway down row six you stop. Something moved under the tanker, or past it.']);
@@ -111,9 +113,9 @@ export function installCallPlay(H) {
   add({ id: 'gunpublic', match: /man with a gun|showing (off )?a (pistol|gun)|passing his gun|gun in (his|the) waistband|tuck a handgun/i, topic: /draw|holster|cover|distance|approach|retention|threat|hands|reasonabl|force|muzzle|position/i,
     who: { caller: { role: 'Caller', icon: '📱', names: [['Nadine Brooks', 'f'], ['Terry Vaughn', 'm'], ['Alma Reyes', 'f'], ['Bill Hutto', 'm']] }, subj: { role: 'The man by the bench', icon: '🧍', names: [['Kyle Benoit', 'm'], ['Marcus Hale', 'm'], ['Jimmy Tate', 'm']] } },
     truths: [
-      { id: 'carry', what: 'a man with a license showing his new pistol to a friend, like an idiot', hides: 'nothing, he just thinks he did nothing wrong' },
-      { id: 'sale', what: 'a man trying to sell a pistol out of a backpack', hides: 'that the pistol isn\'t his to sell' },
-      { id: 'toy', what: 'a twelve-year-old with a realistic toy pistol', hides: 'that his older cousin painted the orange tip black' }],
+      { id: 'carry', what: 'a man with a license showing his new pistol to a friend, like an idiot', hides: 'nothing, he just thinks he did nothing wrong', ded: ['An empty pistol box with the price tag still on it, in the trash can by the bench.', 'He bought it today and couldn\'t wait.', 'Somebody threw out an old box.'] },
+      { id: 'sale', what: 'a man trying to sell a pistol out of a backpack', hides: 'that the pistol isn\'t his to sell', ded: ['His friend keeps one hand in a pocket full of folded bills and won\'t sit down.', 'This is a deal, and the money is ready.', 'They\'re splitting a lunch bill.'] },
+      { id: 'toy', what: 'a twelve-year-old with a realistic toy pistol', hides: 'that his older cousin painted the orange tip black', ded: ['A little bottle of black model paint in the grass by the bench, cap off.', 'Something got painted black here today.', 'An art class left it last week.'] }],
     run(K) { const { c, T, P } = K, cl = P.caller, sj = P.subj;
       K.narr(['You park short of ' + c.where + ', out of sight, and look before you get out.', 'You stop a block back from ' + c.where + '. People are walking, and one cluster by a bench isn\'t.', c.where + '. A woman with a stroller is walking fast the other way.', 'You coast in quiet and stop where a parked van is between you and the bench.']);
       K.dsp();
@@ -121,7 +123,7 @@ export function installCallPlay(H) {
       K.choice('{C} is pointing, too openly.', [
         { key: 'hands', tone: 'c', t: '"Did you see where it went? Waistband, bag, hand?"', good: 1, reply: [[cl, T.id === 'sale' ? 'In the backpack. He took it out of the backpack and put it back.' : T.id === 'toy' ? 'His hand. He\'s holding it down by his leg. I think.' : 'Waistband. Right side.', { learn: 'where' }]] },
         { key: 'point', tone: 'w', t: '"Okay. Put your hand down and walk to my car. You did good."', trust: 1, reply: [[cl, 'Okay. Okay. ' + (T.id === 'sale' ? 'It\'s in his backpack.' : T.id === 'toy' ? 'He\'s holding it by his leg.' : 'Right side. His waistband.'), { learn: 'where' }]] },
-        { key: 'shout', tone: 's', t: 'Shout to the man in blue from across the lot', bad: 1, reply: [['narr', 'Every head on the path turns. The man in blue turns too, and his hand goes toward his side.'], [cl, 'Oh my God. Oh my God.', { learn: 'where' }]] }], 'where');
+        { key: 'shout', tone: 's', t: 'Shout to the man in blue from across the lot', bad: 1, reply: [['narr', 'Every head on the path turns. The man in blue turns too, and his hand goes toward his side.'], [cl, 'Oh my God. Oh my God.', { learn: 'where' }]] }], 'where'); K.read(cl); /* a witness statement or a small read of the scene, from this call's own state (witness.js) */
       K.climax({ before: [['narr', K.pick('gb', ['Thirty feet of open grass between you and him. A light pole, and the van behind you.', 'You don\'t know yet what this is. You know where he says it is.', 'He hasn\'t seen you. That\'s the only thing you have right now.'])]],
         right: [['narr', K.pick('gr', ['You use the van and the pole, keep your distance, and give clear orders before anyone gets close.', 'From behind the pole, at a distance, you call it out and watch his hands, not his face.', 'You hold your ground behind cover and let him come to you, hands where you can see them.'])]],
         wrong: [['narr', K.pick('gw', ['You walk right up on him in the open. If this goes bad, there\'s nothing between you.', 'You close the distance fast and end up an arm\'s length away with no plan for his hands.', 'You give him three orders at once and he does none of them, because he can\'t do all three.'])]],
@@ -135,12 +137,12 @@ export function installCallPlay(H) {
     } });
 
   // 4. SHOTS FIRED (or what sounds like it)
-  add({ id: 'shots', match: /shots (fired|heard)|shots or fireworks|fired (at|into)|gunfire|firing a pistol into the air/i, topic: /cover|concealment|stop a bullet|bullet|backstop|beyond|position|engine block|wall|threat|stress|breath/i,
+  add({ id: 'shots', inc: 'fled', match: /shots (fired|heard)|shots or fireworks|fired (at|into)|gunfire|firing a pistol into the air/i, topic: /cover|concealment|stop a bullet|bullet|backstop|beyond|position|engine block|wall|threat|stress|breath/i,
     who: { caller: { role: 'Caller', icon: '📱', names: [['Pat Delacroix', 'f'], ['Omar Haddad', 'm'], ['June Albright', 'f'], ['Leon Fuqua', 'm']] } },
     truths: [
-      { id: 'fireworks', what: 'kids lighting a string of firecrackers behind a dumpster' },
-      { id: 'backfire', what: 'a delivery truck that backfires every time it pulls out' },
-      { id: 'real', what: 'two shots into the air from a man who drove off before anyone arrived' }],
+      { id: 'fireworks', what: 'kids lighting a string of firecrackers behind a dumpster', seen: 1, sus: 't', wear: ['red', 'T-shirt'], act: 'light a string of firecrackers behind the dumpster', ded: ['Red paper scraps drifting out from behind the dumpster.', 'Could be firecrackers. Plan for a gun anyway.', 'That paper means somebody was shooting.'] },
+      { id: 'backfire', what: 'a delivery truck that backfires every time it pulls out', ded: ['Black soot spots low on the dock wall, at tailpipe height.', 'Something with an exhaust bangs here a lot. Plan for a gun anyway.', 'Those marks are from bullets hitting the wall.'] },
+      { id: 'real', what: 'two shots into the air from a man who drove off before anyone arrived', seen: 1, sus: 'm', veh: { color: 'black', kind: 'sedan' }, act: 'fire two shots into the air', ded: ['Fresh black tire marks at the lot exit, curving hard toward the street.', 'Somebody left here fast, just now.', 'Those marks have been there for weeks.'] }],
     run(K) { const { c, T, P } = K, cl = P.caller;
       K.narr(['You come in without the siren for the last block and stop short of ' + c.where + '.', 'You stop with the engine block between you and ' + c.where + ' and listen.', c.where + '. People are standing in doorways, looking the same direction.', 'You pull up at an angle, the car between you and the open lot.']);
       K.dsp();
@@ -148,7 +150,7 @@ export function installCallPlay(H) {
       K.choice('{C} is standing in the open, pointing.', [
         { key: 'count', tone: 'c', t: '"How many, and how far apart? Did you see anyone?"', good: 1, reply: [[cl, T.id === 'real' ? 'Two. Then a car went that way fast. Dark sedan.' : T.id === 'backfire' ? 'Three? They were loud, like a big bang each time.' : 'A bunch. Fast. Like a string of them.', { learn: 'count' }]] },
         { key: 'getin', tone: 'w', t: '"Get inside and stay away from the windows. I\'ve got it."', trust: 1, reply: [[cl, 'Going. ' + (T.id === 'real' ? 'There was a car. Dark. It went that way.' : 'It was back by the dock.'), { learn: 'count' }]] },
-        { key: 'go', tone: 's', t: 'Run straight to the dock to see for yourself', bad: 1, reply: [['narr', 'You sprint across the open lot with nothing between you and the loading dock.'], [cl, 'Hey, wait!', { learn: 'count' }]] }], 'count');
+        { key: 'go', tone: 's', t: 'Run straight to the dock to see for yourself', bad: 1, reply: [['narr', 'You sprint across the open lot with nothing between you and the loading dock.'], [cl, 'Hey, wait!', { learn: 'count' }]] }], 'count'); K.read(cl); /* a witness statement or a small read of the scene, from this call's own state (witness.js) */
       K.climax({ before: [['narr', K.pick('sb', ['The dock is around the corner of the building. Between here and there: a dumpster, a parked pickup and a lot of open asphalt.', 'You don\'t know yet if it was a gun. You plan as if it was.', 'Your heart is going. Your breathing is going with it.'])]],
         right: [['narr', K.pick('sr', ['You move from the pickup\'s engine block to the brick corner, not the dumpster, and you look before you step.', 'Real cover, one piece at a time: the engine block, then the brick. You call your position on the radio.', 'You slow your breathing, pick the brick wall over the fence, and clear the corner a slice at a time.'])]],
         wrong: [['narr', K.pick('sw', ['You crouch behind the plastic dumpster lid. It hides you. It wouldn\'t stop anything.', 'You take the wooden fence for cover. You can\'t be seen. You could still be hit.', 'You stand in the open by the corner and lean out to look.'])]],
@@ -394,13 +396,14 @@ export function installCallPlay(H) {
       c, T, P, st, lines, pick, mood, knows: (k) => TS.knows(k) || st.known.has(k),
       narr: (pool, o) => { const l = L('narr', pick('narr' + lines.length, pool), o); if (l[1].trim()) lines.push(l); }, /* an empty pick never becomes a line */
       dsp: () => { const d = H.dispatcher(), w = H.wit && H.wit(); lines.push(L(d.id, '(over the radio) ' + pick('dsp', ['Copy, {cs}. ', 'Copy. ', '{cs}, copy. ', 'Copy, on scene. ']) + (w ? w.dsp(c) : c.text))); }, /* with the description, on a call that will have a statement (witness.js) */
-      stmt: (who, o) => { const w = H.wit && H.wit(); if (w) lines.push(w.statement(c, who.id || who, o.v, o)); }, ded: () => { const w = H.wit && H.wit(), d = w && w.deduction(c); if (d) lines.push(...d); },
+      stmt: (who, o) => { const w = H.wit && H.wit(); if (w) lines.push(w.statement(c, who.id || who, o.v, o)); }, ded: () => { const w = H.wit && H.wit(), d = w && w.deduction(c, T.ded); if (d) lines.push(...d); },
+      read: (who) => { if (c.wplan === 'stmt' && T.seen) K.stmt(who, { v: { nervous: 'shaken', angry: 'annoyed' }[st.mood] || 'chatty' }); else if (c.wplan === 'ded') K.ded(); },
       minis: () => { const m = H.minis ? H.minis(c) : null; if (m && m.length) lines.push(...m); },
       say: (who, m, o) => { const pool = m[st.mood] || m.any || m.calm || Object.values(m)[0], l = L(who, pick('say' + lines.length, pool), o); if (l[1].trim()) lines.push(l); },
       think: (pool) => lines.push(['@think', pick('think' + lines.length, pool)]),
       extra: (k, card) => H.sayAs('cp_' + k, card),
       choice: (prompt, opts, tag) => { const ch = opts.map((o) => { const r = Object.assign({}, o, { t: fill(o.t), ks: o.key, reply: youSay(fill(o.t), o.reply || []).map((l, i) => { const x = fixL(l); if (i === 0) { x[2] = Object.assign({}, x[2] || {}); x[2].ks = Object.assign({}, x[2].ks || {}, { reply: o.key }); } return x; }) }); delete r.key; delete r.tone; delete r.learn; if (o.learn) r.learn = o.learn; if (o.bad) { r.trust = -1; r.good = 0; } else if (o.good) r.trust = Math.max(1, r.trust || 0); return r; });
-        const tk = !st.choices.length && H.tell && H.tell(sc.id + ':' + T.id), tid = 'tell:' + sc.id + ':' + T.id; if (tk && K.knows(tid) && P[ROLE.C]) { lines.push(['@think', fill('I saw it on the way in: ' + tk[0] + '.'), { ks: { needs: tid } }]); ch.push({ t: fill(tk[2]), good: 1, trust: 1, learn: 'tell', fx: () => { if (H.stat) H.stat('tellUsed'); }, reply: [['@you', fill(tk[2]).replace(/^"|"$/g, '')], [P[ROLE.C].id, fill(tk[3]), { ks: { needs: tid, reply: 'tell' } }]] }); st.usedTell = tid; } /* you looked before you spoke: the first choice can use it (lookclose.js) */
+        const tk = !st.choices.length && tellRow(sc.id + ':' + T.id), tid = 'tell:' + sc.id + ':' + T.id; if (tk && K.knows(tid) && P[ROLE.C]) { lines.push(['@think', fill('I saw it on the way in: ' + tk[0] + '.'), { ks: { needs: tid } }]); ch.push({ t: fill(tk[2]), good: 1, trust: 1, learn: 'tell', fx: () => { if (H.stat) H.stat('tellUsed'); }, reply: [['@you', fill(tk[2]).replace(/^"|"$/g, '')], [P[ROLE.C].id, fill(tk[3]), { ks: { needs: tid, reply: 'tell' } }]] }); st.usedTell = tid; } /* you looked before you spoke: the first choice can use it (lookclose.js) */
         lines.push(['choice', ch.sort(() => Math.random() - .5), fill(prompt)]); st.choices.push(tag); },
       // the climax: the choice that moves the scene needs the fact, if one fits; otherwise a choice in the scene
       climax: (o) => { const mid = qs.mid.shift(); if (mid && !o.debriefOnly) { (o.before || []).forEach((l) => lines.push(fixL(l))); lines.push(['q', mid, pt ? pt.id : 'castillo']); const R = (o.right || []).map(fixL), W = (o.wrong || []).map(fixL); lines.push(['fx', (res) => { const q = (res.qs || [])[(res.qs || []).length - 1]; const ok = !!(q && q.ok); st.climaxOk = ok; return ok ? R : W; }]); return; }
@@ -410,7 +413,7 @@ export function installCallPlay(H) {
       // the closing statement: the person's own words, by how it went; the debrief's facts come after, in the car
       close: (who, byTruth) => { const E = byTruth[T.id] || { good: ['Okay. Thank you.'], bad: ['Okay.'] };
         lines.push(['fx', (res) => { const good = outcome(res, st); const t = pick('close' + (good ? 'g' : 'b'), good ? E.good : E.bad); c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; if (S) { S.lastScene = { what: T.what, good, where: c.where }; if (H.noticed) H.noticed(c, T.tell ? fill(T.tell[0]) : 'it turned out to be ' + fill(T.what) + '.'); /* the observer's case-file note is what this scene showed (builds.js) */ (S.doneCalls = (S.doneCalls || []).slice(-11)).push({ sc: sc.id, t: T.id, good, where: c.where, x: c.x, y: c.y, at: Date.now() }); } /* the radio follows up on it later (radiolife.js) */ /* the partner's word in the car is about this (cartalk.js) */ return [[who.id || who, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]);
-        if (qs.after.length) { lines.push(['narr', pick('debrief', ['Back in the car, you go over it while it\'s fresh.', 'In the car afterwards, with the engine running, you go back over the book.', 'Back at the car. Before the next call, a few things from class.']), { ks: { topic: 'debrief', bridge: 1 } }]); qs.after.forEach((q) => lines.push(['q', q, pt ? pt.id : 'castillo'])); }
+        if (qs.after.length) { lines.push(['narr', pick('debrief', ['Back in the car, you go over it while it\'s fresh.', 'In the car afterwards, with the engine running, you go back over the book.', 'Back at the car. Before the next call, a few things from class.']), { ks: { topic: 'debrief', bridge: 1 } }]); qs.after.forEach((q) => { if (q.lead) lines.push([pt ? pt.id : 'castillo', q.lead]); lines.push(['q', q, pt ? pt.id : 'castillo']); }); }
       }
     };
     void first; void cid; return K;
@@ -459,8 +462,8 @@ export function installCallPlay(H) {
   function whoOf(sc, T, k) { return T && T.who && T.who[k] ? Object.assign({}, sc.who[k], T.who[k]) : sc.who[k]; }
   // a call where someone saw somebody do something: the witness sheet's kind, the suspect the truth says it was, and
   // whether this call gets a statement or a deduction, decided before dispatch reads the call out (witness.js)
-  function incPlan(c, sc, T) { if (!sc.inc || !T || !T.seen || c.wplan !== undefined) return; const w = H.wit && H.wit(); if (!w) return; c.wkind = sc.inc; if (T.sus) c.wsex = T.sus; if (T.veh) c.wveh = T.veh; if (T.act) c.wact = T.act; if (T.when) c.wtime = T.when; /* one act from the truth through dispatch, the statement and the scene */
-    c.wlie = !!T.stmtLie && (T.seen === 'lie' || Math.random() < .6); c.wplan = c.wlie || Math.random() < .65 ? 'stmt' : 'ded'; }
+  function incPlan(c, sc, T) { if (!T || c.wplan !== undefined) return; if ((!sc.inc || !T.seen) && T.ded) { c.wplan = Math.random() < .6 ? 'ded' : null; return; } /* a scene's own small read (T.ded), where nobody saw anybody go */ if (!sc.inc || !T.seen) return; const w = H.wit && H.wit(); if (!w) return; c.wkind = sc.inc; if (T.wear) c.wwear = T.wear; if (T.sus) c.wsex = T.sus; if (T.veh) c.wveh = T.veh; if (T.act) c.wact = T.act; if (T.when) c.wtime = T.when; /* one act from the truth through dispatch, the statement and the scene */
+    c.wlie = !!T.stmtLie && (T.seen === 'lie' || Math.random() < .6); c.wplan = c.wlie || Math.random() < .65 || (!T.ded && sc.fam !== 1 && sc.inc) ? 'stmt' : 'ded'; }
   function sceneFor(c) { const t = (c.title || '') + ' ' + (c.text || ''); return SCENES.find((s) => s.match.test(c.title || '')) || SCENES.find((s) => s.match.test(t)) || null; }
   const AVOID = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; // academy-range facts never land mid-scene on a street call
   const fitText = (q) => [q.stem, q.fact, q.ex].filter(Boolean).join(' ');
@@ -484,6 +487,8 @@ export function installCallPlay(H) {
       for (const q of pool.slice(1)) { if (out.length >= after.length) break; const k = key(q); if (!seen.has(k)) { seen.add(k); out.push(q); } } for (const q of pool) { if (out.length >= after.length) break; if (out.indexOf(q) < 0) out.push(q); } after.length = 0; after.push(...out); }
     const pk = (H.partner() || {}).k || 'castillo', quiet = (q) => Object.assign({}, q, { quiet: 1, react: (ok, sp) => [[sp, reactTo(pk, fitText(q), ok), { quiz: ok ? 'ok' : 'no', re: 'event:answer' }]] }); /* no subject inner voice on a scene's question: it rarely fits the moment (it said 'recoil' after a flashlight question) */
     const qs = { mid: mid.map(quiet), after: (H.actify ? H.actify(after) : after).map(quiet) };
+    // one word-for-word drill joins the car debrief while there's room under three (game.js drillQ): never a pop-up of its own
+    if (H.drill && qs.mid.length + qs.after.length < 3) { const d = H.drill(c); if (d) qs.after.push(quiet(d)); }
     const K = kit(sc, c, T, P, st, qs, cid); c.cid = P[Object.keys(P)[0]].id;
     const apOK = /^(prowler|shots|gunpublic|barricade|unsecured)$/.test(sc.id); if (aCh && apOK) K.lines.push(aCh); c.cpApproach = !!(aCh && apOK); /* how you drive in, only where the approach table's choices fit the scene (a crash has no car to hang back and watch) */ /* how you drive in: its choice feeds the approach bonus and the consequences (game.js) */
     // an address that remembers (the consequence line), if there is one; otherwise maybe one add-on that fits

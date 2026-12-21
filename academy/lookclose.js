@@ -148,4 +148,10 @@ export const TELLS = {
   'hazard:boss': ['a work order on the dash, signed by a supervisor', 'item', '"Whose name is on that work order? Did somebody tell you to do it this way?"', 'My boss. Do it this way or don\'t come back, he said.'],
   'welfare:fall': ['a purple bruise on the wrist, a cane left by the door', 'body', '"That wrist looks sore. Did you take a fall?"', 'A little one. Yesterday. Don\'t tell my daughter.'],
   'welfare:heater': ['a space heater glowing a foot from the curtains', 'item', '"Your heater is close to those curtains. Is the heat off in here?"', 'Since Tuesday. The heater is all I\'ve got.'],
+  'officer:fine': ['a body camera on the other officer\'s chest, light still green', 'item', '"Your camera was running the whole time? Good. Let\'s write it to match."', 'Start to finish. I want the report to say exactly what it shows.'],
+  'officer:gap': ['the other officer\'s camera, its light off', 'item', '"Your camera light is off. When did it go off?"', '(looks at it) ...Before the cuffs. It was on. Then it wasn\'t.'],
+  'officer:hurt': ['the other officer flexing one hand, the knuckles swelling', 'hands', '"Your hand is swelling. Let me see it before we write a word."', 'It\'s fine. Okay. It\'s not fine. I can\'t close it all the way.'],
+  'active:inside': ['a second-floor window in Courtroom B, blinds pulled shut', 'exit', '"The blinds in Courtroom B just came down. Is he still in there?"', 'Nobody came out that door. He\'s up there. I\'d bet my badge.'],
+  'active:fled': ['the loading dock door propped open, no one near it', 'exit', '"The loading dock is standing open. Did anyone go out the back?"', 'That dock is always shut. Somebody went out it. Fast.'],
+  'active:ad': ['a deputy\'s empty holster on the holding room bench, through the glass', 'item', '"There\'s an empty holster in the holding room. Whose is it?"', 'That\'s Deputy Price\'s room. ...Oh no. Was it his?'],
   'welfare:fine': ['the phone unplugged at the wall, cord wrapped tight', 'item', '"Your phone is unplugged. Did you and your family have words?"', 'We did. I needed a quiet day. That\'s allowed.'] };
