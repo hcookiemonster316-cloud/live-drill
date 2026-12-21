@@ -1921,7 +1921,7 @@ body.menuBgOn .trToast{opacity:0;pointer-events:none}
 .keySheet .ksRow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04);font-size:.88rem}
 .keySheet .ksK{flex:none;white-space:nowrap;color:#e3e8ee}
 .keySheet kbd{display:inline-block;min-width:1.5em;margin:0 1px;padding:1px 6px;border:1px solid rgba(201,210,220,.45);border-bottom-width:2px;border-radius:5px;background:#161b23;font:800 .74rem/1.5 'Meridian',system-ui;text-align:center}
-.usePrompt{position:fixed;left:0;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:rgba(8,14,28,.86);border:1px solid rgba(253,230,138,.45);color:#fde68a;font:700 .76rem 'Meridian Text',system-ui;white-space:nowrap;pointer-events:none;animation:phLane .2s ease-out}
+.usePrompt{position:fixed;left:0;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:rgba(8,14,28,.86);border:1px solid rgba(253,230,138,.45);color:#fde68a;font:700 .76rem 'Meridian Text',system-ui;white-space:nowrap;pointer-events:none;animation:upIn .2s ease-out}@keyframes upIn{from{opacity:0}} /* opacity only: a transform in the keyframes slid the prompt in from the top-left corner, across the radio, every time it appeared (thudlayout) */
 .usePrompt[hidden]{display:none}
 .usePrompt kbd{display:inline-block;min-width:1.4em;padding:0 5px;border:1px solid currentColor;border-bottom-width:2px;border-radius:4px;font:800 .7rem/1.5 'Meridian',system-ui;text-align:center}
 body.cine .usePrompt,body.photo .usePrompt,body.stageOn .usePrompt{display:none}
