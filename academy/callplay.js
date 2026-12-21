@@ -1,4 +1,5 @@
 import { LADDERS, ladderLines, ladderSum } from './ladders.js';
+import { OPSCENE, PURSHEET } from './callops.js';
 // Calls written as scenes (owner, 2026-12-20: calls "often do not make sense or get off track of what's going on...
 // the dialogue options don't always fit the situation. It's very repetitive."). A call used to be stitched at run time
 // from about twenty-five separate pieces, each drawing a line from its own pool, with three textbook questions in the
@@ -474,7 +475,51 @@ export function installCallPlay(H) {
       K.lines.splice(at + 1, 0, [fr.id, '(on your work cell) It\'s ' + fr.first + '. I heard you\'re on this one. ' + tip, { ks: { topic: 'tip', bridge: 1 } }]); c.favor = fr.nid; return; }
     if (H.tempt && /road|officer/.test(sc.id)) { const tl = H.tempt(c, K.c.cid); if (tl && tl.length) { const ci = K.lines.length - 1; K.lines.splice(ci, 0, ...tl); } }
   }
-  return { build, sceneFor, SCENES };
+  // ---------------------------------------------------------------- patrol jobs as scenes (callops.js)
+  // lines: the job's procedure lines, already built (patrolops.js); B builds a scored step; sc is its score. Returns the
+  // lines with the scene around them and the conversation state, or null when the job has no scene.
+  function ops(c, vid, v, lines, B, sc) {
+    const D = OPSCENE[c.ops] && OPSCENE[c.ops][vid]; if (!D) return null;
+    const mainId = 'op_' + c.ops + '_' + vid, ids = {}, cast = {};
+    for (const k of Object.keys(D.cast)) { const w = D.cast[k]; ids[k] = k === 'main' && !w.name ? mainId : H.sayAs('ops_' + c.ops + '_' + vid + '_' + k, { name: w.name, icon: w.icon, role: (w.role || '') + (c.where ? ' · ' + c.where : '') }); cast[k] = Object.assign({ name: k === 'main' && !w.name ? v.who : w.name }, w); }
+    if (!D.cast.main.name) H.sayAs(mainId, { name: v.who || 'The driver', icon: '🧑', role: c.title || '' });
+    const st = { kind: 'ops', scene: c.ops + ':' + vid, place: c.where, truth: [vid, 'ops:' + c.ops], cast, mood: c.prio === 1 ? 'nervous' : 'calm', known: new Set(['dispatch']) };
+    TS.begin(Object.assign(st, { state: st }));
+    const who = (k) => ids[k] || k, key = (k) => 'ops:' + c.ops + ':' + vid + ':' + k;
+    const live = (pool) => pool.some((e) => e && typeof e === 'object');
+    // a line from a pool: picked now when every entry fits any moment, at show time when one depends on what you know
+    const line = (l, n) => { const [k, p0, m] = l, pool = Array.isArray(p0) ? p0 : [p0], meta = m && (m.learn || m.needs) ? { ks: Object.assign({}, m.learn ? { learn: m.learn } : {}, m.needs ? { needs: m.needs } : {}) } : null;
+      if (!live(pool)) { const t = TS.pick(key(k + n), pool) || pool[0]; return meta ? [who(k), t, meta] : [who(k), t]; }
+      return ['fx', () => { const e = TS.pick(key(k + n), pool, null, true) || pool[0], t = typeof e === 'string' ? e : e.t, ks0 = Object.assign({}, meta ? meta.ks : {}, e.needs ? { needs: e.needs } : {}); return [Object.keys(ks0).length ? [who(k), t, { ks: ks0 }] : [who(k), t]]; }]; };
+    let n = 0; const mk = (ls) => (ls || []).map((l) => line(l, n++));
+    const press = (p) => B([[p.label, p.opts.map(([t, pts, reply]) => [t, pts, mk(reply)])]]);
+    const out = lines.slice(), at = (a) => a === 'start' ? 0 : a === 'end' ? out.length - 1 : out.findIndex((l) => Array.isArray(l) && (l[0] === 'choice' ? a.test(String(l[2] || '')) : typeof l[1] === 'string' && a.test(l[1])));
+    for (const sw of D.swap || []) { const i = out.findIndex((l) => Array.isArray(l) && typeof l[1] === 'string' && sw.match.test(l[1])); if (i < 0) continue; const l0 = out[i], spk = l0[0] === v.who ? mainId : l0[0];
+      const alt = TS.pick(key('sw' + i), sw.t) || sw.t[0], rep = sw.if ? ['fx', () => [[spk, TS.knows(sw.if) ? alt : l0[1]]]] : [spk, alt]; out.splice(i, 1, rep, ...mk(sw.then)); }
+    for (const b of (D.beats || []).concat(D.after || [])) { const i = at(b.at); if (i < 0) continue; const add = mk(b.lines).concat(b.press ? press(b.press) : []); out.splice(b.at === 'end' ? out.length : i + 1, 0, ...add); }
+    // the closing statement: theirs, by how it went
+    const E = D.close, cw = who(E.who); out.push(['fx', () => { const good = sc.max ? sc.pts / sc.max >= .7 && !sc.log.some((x) => x[1] === 0) : true, pool = good ? E.good : E.bad, e = TS.pick(key('close' + (good ? 'g' : 'b')), pool, null, true) || pool[pool.length - 1], t = typeof e === 'string' ? e : e.t;
+      c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; return [[cw, t, { expr: good ? 'proud' : 'calm', ks: Object.assign({ topic: 'close', bridge: 1 }, e.needs ? { needs: e.needs } : {}) }]]; }]);
+    globalThis.__cpLast = { scene: 'ops:' + c.ops, truth: vid, lines: out.map((l) => [typeof l[0] === 'string' ? l[0] : '?', typeof l[1] === 'string' ? l[1] : l[0] === 'q' ? l[1].stem : Array.isArray(l[1]) ? l[1].map((o) => o.t) : typeof l[1]]) };
+    return { lines: out, st };
+  }
+  // ---------------------------------------------------------------- the pursuit as a scene (callops.js PURSHEET)
+  const purRoll = () => rnd(Object.keys(PURSHEET)), purPlate = (why) => (PURSHEET[why] ? '(over the radio) ' + PURSHEET[why].plate : '');
+  // after the stop: the driver talks first (the lie), custody decides where the truth comes from, the last word is theirs
+  function pursuit(why, how, ordered) {
+    const D = PURSHEET[why]; if (!D) return null; const id = H.sayAs('cp_driver', { name: D.name, icon: '🧑', role: 'Driver · in custody' }), k = (x) => 'pur:' + why + ':' + x, P0 = (x, pool) => TS.pick(k(x), pool) || pool[0];
+    const st = { kind: 'pursuit', scene: 'pursuit:' + why, place: '', cast: { driver: Object.assign({}, D) }, truth: [why, 'how:' + how], mood: 'nervous', known: new Set(['dispatch', 'plate']) };
+    TS.begin(Object.assign(st, { state: st }));
+    const lines = [['narr', P0('in', ['He\'s cuffed in the back seat, breathing hard, talking before you\'ve said a word.', 'In the back of the car he won\'t stop talking. His leg is going a mile a minute.', 'He\'s in the back seat. Sweat on his face, and he\'s already explaining.'])], [id, P0('first', D.first), { ks: { learn: 'lie' } }],
+      ['choice', [
+        { t: 'Read him his rights first, then ask why he ran', good: 1, ks: 'mir', reply: [['narr', 'He says he understands. He wants to talk anyway.', { ks: { reply: 'mir' } }], [id, P0('told', D.told), { ks: { learn: 'truth' } }]] },
+        { t: '"Save it for your lawyer. We\'re going to county."', ks: 'quiet', reply: [['narr', 'He goes quiet and stares out the window.', { ks: { reply: 'quiet' } }]] },
+        { t: '"Why\'d you run? Just tell me what\'s going on."', bad: 1, ks: 'ask', reply: [[id, P0('told2', D.told), { ks: { reply: 'ask', learn: 'truth' } }], ['castillo', '(over the radio) He\'s in custody. No questions before Miranda. That statement just walked out the door.']] }].sort(() => Math.random() - .5), 'He\'s talking. You haven\'t asked him anything yet.'],
+      ['narr', P0('truth', D.truth), { ks: { learn: 'truth' } }],
+      ['fx', (res) => { const ch = (res.choices || []).slice(-1)[0] || {}, good = !ch.bad && !ordered && how !== 'lost', t = P0('close' + (good ? 'g' : 'b'), good ? D.close.good : D.close.bad); return [[id, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]];
+    return { lines, st };
+  }
+  return { build, sceneFor, SCENES, ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
 }
 // for the dialogue test: does a question fit a scene? (the same rule build() uses)
 export function sceneFits(id, stem, scenes) { const sc = scenes.find((x) => x.id === id); if (!sc) return false; const AV = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; return sc.topic.test(stem) && !(sc.avoid || AV).test(stem);

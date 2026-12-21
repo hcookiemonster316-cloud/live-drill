@@ -5,6 +5,8 @@
 // at most three questions, every scene ends on a closing statement in a person's own words.
 // Ambient channels (radio, street bubbles, car talk): no line names the wrong time of day or weather, and street and
 // car lines don't come back within a dozen.
+// Patrol jobs (callops.js OPSCENE), de-escalations (DESHEET) and the pursuit's driver (PURSHEET): each plays on the
+// state; no repeats, the lie and the truth agree, the last word is a closing statement from someone in the scene.
 // Other systems: regulars, citizens and street life, played through with random choices; no line repeats inside one
 // conversation and the state log stays clean.
 const { chromium } = require('playwright'); const C = require('./_calls.js');
@@ -38,6 +40,51 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
     await a.evaluate(() => { const pc = window.__pc; try { pc.closeModal(); } catch (e) {} }); await C.clear(a);
   }
   console.log('calls played', calls);
+  // patrol jobs as scenes (callops.js): each job and variant plays on the state; the people's lines read their sheet,
+  // the last word is a closing statement from someone in the scene, and the fact is kept for the car afterwards
+  const { OPSCENE } = await import('../academy/callops.js'); let jobs = 0;
+  for (const op of Object.keys(OPSCENE)) for (const vid of Object.keys(OPSCENE[op])) { const seed = 7 + jobs, tag = op + ':' + vid;
+    const ok = await a.evaluate(([op, vid, seed]) => { const pc = window.__pc; pc.seed(seed); pc.dispatchCall(); let c = pc.curCall; if (c) pc.dropCall(); else { const l = pc.W.lots.find((x) => x.door && x.name); if (!l) return false; c = { x: l.door[0] + .5, y: l.door[1] + .5, where: l.name, kind: l.kind || 'any', les: pc.W.D.lessons[0], t0: pc.clock, accepted: true, prio: 3 }; } globalThis.__cpLast = null;
+      Object.assign(c, { ops: op, opsV: vid, title: op, rep: null, cons: null, pursuit: null, deesc: null }); pc.ringOpen(c); const b = document.querySelector('#ring [data-r=contact]') || document.querySelector('#ring [data-r]'); if (b) b.click(); return true; }, [op, vid, seed]);
+    if (!ok) { errs.push(tag + ': no call to dress'); continue; }
+    const r = await C.play(a, { choose: (t) => (seed + t.length) % t.length, right: () => true }); jobs++;
+    const cp = await a.evaluate(() => globalThis.__cpLast); if (!cp || cp.scene !== 'ops:' + op) { errs.push(tag + ': the job did not play as a scene'); await C.clear(a); continue; }
+    if (r.log.some((l) => l.stuck)) errs.push(tag + ': stuck: ' + r.log.find((l) => l.stuck).stuck.slice(0, 120));
+    const qn = cp.lines.filter((l) => l[0] === 'q').length; if (qn > 3) errs.push(tag + ': ' + qn + ' questions');
+    const said = r.log.filter((l) => l.text && !l.q && l.who !== 'From class' && !/^(Your call|From class)$/.test(l.sub || '')).map((l) => l.who + '|' + l.text), dup = said.filter((x, i) => said.indexOf(x) !== i && x.length > 30);
+    if (dup.length) errs.push(tag + ': repeated line: ' + dup[0].slice(0, 100));
+    const names = Object.values(OPSCENE[op][vid].cast).map((w) => w.name).filter(Boolean), spoke = r.log.filter((l) => l.text && l.who && l.who !== 'narr' && !/Castillo|Walsh|Park|Dispatch|Velvet/i.test(l.who));
+    if (!spoke.length) errs.push(tag + ': nobody in the scene spoke'); else if (names.length && OPSCENE[op][vid].close.who !== 'main' && !spoke.some((l) => names.some((n) => l.who.indexOf(n) >= 0))) errs.push(tag + ': the closing statement is not from the person on the sheet');
+    for (const v of await tsLog()) errs.push(tag + ': ' + v.k + ': ' + v.t + (v.need ? ' (needs ' + v.need + ')' : v.is ? ' (is ' + v.is + ')' : ''));
+    await a.evaluate(() => { try { window.__pc.closeModal(); } catch (e) {} }); await C.clear(a);
+  }
+  console.log('patrol jobs played', jobs);
+  // de-escalation on the state (deesc.js, callops.js DESHEET): no line twice in one talk, the first story is the
+  // sheet's lie when you ask what happened, and the end card carries their closing statement
+  const { DESHEET, PURSHEET } = await import('../academy/callops.js'); let des = 0;
+  for (const id of Object.keys(DESHEET)) { const seed = 31 + des;
+    await a.evaluate(([id, seed]) => { window.__pc.seed(seed); window.__pc.DE.start({ deesc: id, where: 'Harbor View Apartments' }, () => {}); }, [id, seed]);
+    const lines = []; let fin = false;
+    for (let k = 0; k < 24 && !fin; k++) { await a.waitForTimeout(250);
+      const st = await a.evaluate((k) => { if (document.querySelector('.deClose') || document.getElementById('mClose') && !document.getElementById('modal').hidden) return { fin: 1, close: (document.querySelector('.deClose') || {}).innerText || '' };
+        const ln = document.querySelector('#deLive .deLine'), bs = [...document.querySelectorAll('.deOpts [data-k]')]; if (!bs.length) return { line: ln ? ln.innerText : '' }; const bad = /calm down|Order them|humor|Move in closer/; const good = bs.filter((b) => !bad.test(b.innerText)); (good[k % Math.max(1, good.length)] || bs[0]).click(); return { line: ln ? ln.innerText : '' }; }, k);
+      if (st.fin) { fin = true; if (!st.close) errs.push('deesc/' + id + ': the end has no closing statement'); } else if (st.line && lines[lines.length - 1] !== st.line) lines.push(st.line); }
+    if (!fin) errs.push('deesc/' + id + ': did not finish in 24 turns');
+    const dup = lines.filter((x, i) => lines.indexOf(x) !== i && x.length > 30); if (dup.length) errs.push('deesc/' + id + ': repeated line: ' + dup[0].slice(0, 100));
+    for (const v of await tsLog()) errs.push('deesc/' + id + ': ' + v.k + ': ' + v.t);
+    await a.evaluate(() => { const b = document.getElementById('mClose'); if (b) b.click(); }); await C.clear(a); des++; }
+  console.log('de-escalations played', des);
+  // the pursuit's driver as a scene (callplay.js pursuit): the lie first, custody decides where the truth comes from,
+  // the last word theirs; every why, every way it ended
+  let purs = 0;
+  for (const why of Object.keys(PURSHEET)) for (const how of ['term', 'stopped']) { const seed = 41 + purs;
+    await a.evaluate(([why, how, seed]) => { const pc = window.__pc; pc.seed(seed); const S0 = pc.CPL.pursuit(why, how, false); pc.dialogue(S0.lines, () => {}, { ts: S0.st, kicker: 'PURSUIT · ARREST' }); }, [why, how, seed]);
+    const r = await C.play(a, { choose: (t) => (seed + t.length) % t.length }); purs++; const tag = 'pursuit/' + why + '/' + how;
+    const spoke = r.log.filter((l) => l.text && l.who === PURSHEET[why].name); if (spoke.length < 2) errs.push(tag + ': the driver spoke ' + spoke.length + ' times');
+    if (r.log.some((l) => l.stuck)) errs.push(tag + ': stuck');
+    for (const v of await tsLog()) errs.push(tag + ': ' + v.k + ': ' + v.t + (v.want != null ? ' (answers ' + v.want + ', after ' + v.got + ')' : ''));
+    await C.clear(a); }
+  console.log('pursuits played', purs);
   // the checker itself: a line that names something never planted, a reply to the wrong prompt, a jump with no bridge
   const self = await a.evaluate(async () => { const pc = window.__pc; (globalThis.__tsLog || []).length = 0; pc.dialogue([['narr', 'You stop at the gate and look down the dark rows.', { ks: { topic: 'yard' } }], ['narr', 'The foreman says it is the third night this week.', { ks: { needs: 'thirdNight' } }], ['narr', 'Meanwhile the bake sale at the church raised forty dollars.', { ks: { topic: 'bake sale' } }]], () => {}); await new Promise((r) => setTimeout(r, 300)); for (let i = 0; i < 12 && !document.getElementById('dlg').hidden; i++) { document.getElementById('dlg').click(); await new Promise((r) => setTimeout(r, 250)); } return (globalThis.__tsLog || []).map((v) => v.k); });
   if (self.indexOf('leak') < 0) errs.push('the state did not catch a line naming a fact never planted'); if (self.indexOf('jump') < 0) errs.push('the state did not catch a topic jump with no bridge'); await tsLog(); await C.clear(a);

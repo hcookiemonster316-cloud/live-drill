@@ -105,7 +105,7 @@ export const OPS = {
         S2('Call for rescue, keep her warm, don\'t move her', [['narr', 'You get a blanket from the couch and keep talking to her until the paramedics come. You hold her hand. She doesn\'t let go.']]),
         S1('Help her up into a chair while you wait', [[C, '(over the radio) She might have a broken hip. Don\'t move a fall victim. Let the medics do it.']]),
         S0('Start writing your report while you wait', [[C, '(over the radio) The report can wait. She can\'t. Stay with her.']])]],
-      [v.who, '(on the stretcher) You\'ll lock up for me? And feed Biscuit? He\'s under the bed.']] : [
+      [v.who, '(on the stretcher) You\'ll lock up for me? And feed Pepper? He\'s under the bed.']] : [
       ['narr', 'He\'s in his chair by the window. The TV\'s still on. He\'s been gone for a couple of days. It looks peaceful.'],
       ['What do you do now?', [
         S2('Step back out, secure the scene, call it in', [['velvet', '(over the radio) Copy. Medical examiner and a supervisor are on the way. You okay out there?']]),
@@ -261,10 +261,14 @@ export function installOps(H) {
     if (c.ops === 'business' && vid === 'door' && H.flash) { const k = st.findIndex((l) => l[0] === 'choice'); if (k >= 0) { st.splice(k + 1, 0, ['wait', (res, resume) => H.flash('business', (r) => { sc.max += 2; if (r && r.ok) { sc.pts += 2; sc.log.push(['Flashlight', 2]); } resume(); })]); if (k + 1 <= at) AT1++; } }
     // plain view (rec 46): something through the window; is it in plain view, and what does that let you do?
     const pv = c.ops === 'traffic' ? PV[vid] : null;
-    let lines = st.slice(0, at + AT1).concat(qBeat, st.slice(at + AT1), pv ? B([pv(v)]) : [], B(op.result(v, vid) || []));
+    const inScene = !!(H.scene && H.hasScene && H.hasScene(c.ops, vid)); /* a scene keeps the fact for the car afterwards, never in the middle of someone's bad night (callplay.js does the same) */
+    let lines = st.slice(0, at + AT1).concat(inScene ? [] : qBeat, st.slice(at + AT1), pv ? B([pv(v)]) : [], B(op.result(v, vid) || []));
     const arrest = op.arrest(vid);
     if (arrest) lines = lines.concat(B(arrestSteps(who)));
     if (arrest && c.ops === 'traffic' && vid === 'dui' && H.flash) lines.push(['narr', 'He\'s in the back of your car. Now the passenger compartment.'], ['wait', (res, resume) => H.flash('car', (r) => { sc.max += 2; if (r && r.ok) { sc.pts += 2; sc.log.push(['Vehicle search', 2]); } else if (r) sc.log.push(['Vehicle search', 0]); resume(); })]); /* a lawful search, by flashlight (rec 16) */
+    // the job as a scene on the shared conversation state (callplay.js ops, callops.js): the people's wants, lies and
+    // secrets, a truth that comes out, and the last word theirs
+    const scn = H.scene ? H.scene(c, vid, v, lines, B, sc) : null; if (scn) { lines = scn.lines; if (q && inScene) lines.push(['narr', rnd(['Back in the car, you go over it while it\'s fresh.', 'In the car afterwards, with the engine running, you go back over the book.', 'Back at the car. Before the next call, one thing from class.']), { ks: { topic: 'debrief', bridge: 1 } }], ['q', q, C]); }
     // one-off speakers (the driver, the suspect, the cover unit) get registered with the dialogue engine
     const spk = { [who]: H.sayAs('op_' + c.ops + '_' + vid, { name: who, icon: op.icon, role: op.title }), '2-Baker-14': H.sayAs('unitb14', { name: '2-Baker-14', icon: '🚓', role: 'Cover unit' }) };
     const fix = (ls) => ls.forEach((l) => { if (!Array.isArray(l)) return; if (l[0] === 'choice') l[1].forEach((o) => fix(o.reply || [])); else if (spk[l[0]]) l[0] = spk[l[0]]; });
@@ -283,7 +287,7 @@ export function installOps(H) {
         if (arrest && c.ops !== 'transport') { H.radio(H.cs(), 'One in custody. Transporting to county.'); setTimeout(() => start(Object.assign({}, c, { ops: 'transport', opsV: 'std', title: 'Transport ' + who }), done), 600); return; }
         if (done) done('ok');
       });
-    }, { focus: [c.x, c.y], kicker: op.kicker, onLeave: () => { busy = false; H.leave(); if (done) done('walk'); } });
+    }, { ts: scn ? scn.st : null, focus: [c.x, c.y], kicker: op.kicker, onLeave: () => { busy = false; H.leave(); if (done) done('walk'); } });
   }
   return { start, OPS, get busy() { return busy; } };
 }
