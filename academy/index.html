@@ -2016,7 +2016,7 @@ body.phLand.abCar .actBtn{left:auto;right:calc(var(--rail,64px) + 56px + var(--s
 body.phHud.dlgOn #radio{opacity:0!important;pointer-events:none!important} /* in a conversation the radio speaks in its own row over the scene (.dlgRadio) */
 body.footOn .actBtn,body.footOn .lookBtn,body.cine .actBtn,body.cine .lookBtn,body.photo .actBtn,body.photo .lookBtn,body.attract .actBtn,body.attract .lookBtn{opacity:0!important;pointer-events:none!important}
 body.calm .actBtn.pulse,body.calm .actBtn.pulse .abRing{animation:none}
-body.phLand.callCardOn .actBtn{bottom:calc(6px + var(--safe-b,0px))}@media (max-height:720px){body.callCardOn .lookBtn{display:none!important}} /* short screens: with a call card up the action button answers it; Look closely comes back when the card goes */
+body.phLand.callCardOn .actBtn{bottom:calc(6px + var(--safe-b,0px))}body.phLand.callCardOn .lookBtn{bottom:calc(14px + var(--safe-b,0px))} /* short screens: Look closely stays with a call card up (the action button answers the card; Look still looks): sideways it keeps its bottom-left spot */
 
 /* Look closely (lookclose.js): the street dims outside the radius, details get a soft outline and our icon */
 #lookVeil{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),rgba(4,8,20,0) 0,rgba(4,8,20,0) var(--lr,140px),rgba(4,8,20,.62) calc(var(--lr,140px) + 70px));animation:lkIn .35s ease-out}

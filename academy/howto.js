@@ -1,3 +1,4 @@
+import { tapw, mouseNow } from './inputword.js';
 // How to Play (owner's call, 2026-11-29): one place in the menu that explains every mechanic in the game, what it
 // means and why it works the way it does, with short video tutorials recorded from the game itself (tools/howto-videos.js
 // drives each mechanic the right way and records it; nothing in them is borrowed). Each entry: what it is, how to do it,
@@ -122,7 +123,9 @@ const LINKS = {
   inv: 'Feeds Evidence in the case file. Gear and courses change what you notice.'
 };
 export function installHowTo(H) {
-  const S = H.S, esc = H.esc;
+  // the pages speak to the hands in use (desktop rec 10): a mouse hears "click", a phone "tap"; "tap or click" says one
+  const hw = (t) => tapw(String(t).replace(/\b([Tt])ap or click\b/g, (m, T0) => (mouseNow() ? (T0 === 'T' ? 'Click' : 'click') : T0 + 'ap')).replace(/follows your finger/g, () => (mouseNow() ? 'follows the pointer' : 'follows your finger')));
+  const S = H.S, esc = (t) => H.esc(hw(t));
   const all = () => HOWTO.flatMap(([sec, list]) => list.map((e) => ({ sec, k: e[0], ico: e[1], name: e[2], what: e[3], how: e[4], why: e[5], vid: e[6] || null })));
   function card(e, open) { return '<article class="htE' + (open ? ' open' : '') + '" data-k="' + e.k + '"><button type="button" class="htH" aria-expanded="' + !!open + '"><span class="htI">' + esc(e.ico) + '</span><b>' + esc(e.name) + '</b>' + (e.vid ? '<i class="htV">▶ Video</i>' : '') + '</button><div class="htB"><p>' + esc(e.what) + '</p><h4>How</h4><p>' + esc(e.how) + '</p><h4>Why</h4><p>' + esc(e.why) + '</p>' + (LINKS[e.k] ? '<h4>Connects to</h4><p class="htLink">' + esc(LINKS[e.k]) + '</p>' : '') +
       (e.vid ? '<div class="htVid"><video preload="none" playsinline controls muted poster="howto/' + e.vid + '.jpg"><source src="howto/' + e.vid + '.mp4" type="video/mp4"><track kind="captions" src="howto/' + e.vid + '.vtt" srclang="en" label="English" default></video></div>' : '') + (H.tryIt && H.tryIt(e.k, true) ? '<button type="button" class="htTry" data-try="' + e.k + '">Try it</button>' : '') + '</div></article>'; }

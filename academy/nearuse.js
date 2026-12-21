@@ -38,26 +38,23 @@ export function installNearUse(H) {
   // the pointer gets a gold ring at its feet and a tag with the verb ('Talk · Ezra Quinn', 'Enter · Diner'), and the
   // pointer becomes a hand; empty street shows nothing. One hit test a frame at most, only while the mouse moves.
   let hq = 0, hx = 0, hy = 0, ht = null, htag = null, hring = null, hK = '';
-  // the game's own cursors (desktop rec 94), drawn here as small vector shapes in the HUD's ink and gold: they stay crisp
-  // at any scaling (a 125% Windows screen included). Hotspots sit where the shape points.
-  const SV = (body, hx, hy) => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' + body + '</svg>') + '") ' + hx + ' ' + hy + ', pointer';
-  const INK = 'stroke="#05070a" stroke-width="2" stroke-linejoin="round"';
-  const CUR = {
-    Talk: SV('<path d="M4 5h22a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H13l-7 6v-6H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="#f4efe2" ' + INK + '/><circle cx="10" cy="13.5" r="2" fill="#0b1630"/><circle cx="15.5" cy="13.5" r="2" fill="#0b1630"/><circle cx="21" cy="13.5" r="2" fill="#0b1630"/>', 6, 28),
-    Enter: SV('<path d="M7 29V4h16v25" fill="#7a4a24" ' + INK + '/><path d="M3 29h26" ' + INK + '/><circle cx="19" cy="17" r="1.8" fill="#f5b800"/><path d="M10 7h10v8H10z" fill="#f5c542" opacity=".55"/>', 15, 16),
-    Read: SV('<circle cx="16" cy="16" r="12" fill="#f4efe2" ' + INK + '/><path d="M16 14v8" stroke="#0b1630" stroke-width="3.2" stroke-linecap="round"/><circle cx="16" cy="9.5" r="2" fill="#0b1630"/>', 16, 16),
-    Respond: SV('<path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="#f5b800" ' + INK + '/><path d="M16 9l2 4.3 4.6.5-3.5 3.1 1 4.6-4.1-2.4-4.1 2.4 1-4.6-3.5-3.1 4.6-.5z" fill="#0b1630"/>', 16, 16) };
+  // the game's own cursors (desktop rec 94): cursors.js, loaded on the first mouse hover (not in the boot set)
+  let CUR = {}; let curL = 0; const curs = () => { if (!curL) { curL = 1; import('./cursors.js').then((m) => { CUR = m.CUR; }).catch(() => {}); } };
+  // the tile under the pointer: toScreen is linear in the map, so three of its answers give its inverse (no new host call)
+  const under = (px, py) => { const o = H.toScreen(0, 0), a = H.toScreen(1, 0), b = H.toScreen(0, 1), ax = a[0] - o[0], ay = a[1] - o[1], bx = b[0] - o[0], by = b[1] - o[1], d = ax * by - ay * bx; if (!d) return null; const dx = px - o[0], dy = py - o[1]; return [(dx * by - dy * bx) / d, (ax * dy - ay * dx) / d]; };
+  function ground(px, py) { const W = H.W && H.W(); if (!W || !W.walkable || !H.view) return hoverOff(); const m = under(px, py); if (!m) return hoverOff(); const pc = H.pcar && H.pcar(), c = (pc && Math.hypot(pc.x - m[0], pc.y - m[1]) < .9 ? CUR.key : W.walkable(Math.floor(m[0]), Math.floor(m[1])) ? CUR.walk : CUR.nogo) || '';
+    if (htag && !htag.hidden) htag.hidden = true; if (hring && !hring.hidden) hring.hidden = true; ht = null; hK = ''; if (H.view.style.cursor !== c) H.view.style.cursor = c; }
   const VERB = (l) => l.replace(/^Talk to /, 'Talk · ').replace(/^Go into /, 'Enter · ').replace(/^Read about /, 'Read · ').replace(/^Respond: /, 'Respond · ');
-  function hoverOff() { if (htag && !htag.hidden) htag.hidden = true; if (hring && !hring.hidden) hring.hidden = true; if (ht && H.view) H.view.style.cursor = ''; ht = null; hK = ''; }
+  function hoverOff() { if (htag && !htag.hidden) htag.hidden = true; if (hring && !hring.hidden) hring.hidden = true; if (H.view && H.view.style.cursor) H.view.style.cursor = ''; ht = null; hK = ''; }
   function hover() { hq = 0; if (!FINE || !H.free()) return hoverOff(); let best = null, bd = 1e9;
     for (const o of H.cands(18)) { const s = H.toScreen(o[0], o[1]), dx = Math.abs(s[0] - hx), dy = hy - s[1]; if (dx > 22 || dy > 12 || dy < -44) continue; const d = dx + Math.abs(dy + 16); if (d < bd) { bd = d; best = [o, s]; } } /* a person stands above their feet: the box runs up from the anchor */
-    if (!best) return hoverOff();
+    if (!best) return ground(hx, hy);
     if (!htag) { htag = document.createElement('div'); htag.className = 'usePrompt hoverTag'; htag.setAttribute('aria-hidden', 'true'); hring = document.createElement('i'); hring.className = 'hoverRing'; document.body.append(htag, hring); }
     const [o, s] = best, lab = VERB(o[2]); if (lab !== hK) { hK = lab; htag.textContent = lab; if (H.beep && ht === null) H.beep(980, .015, 'triangle', .008); }
     const x = Math.round(s[0]), y = Math.round(s[1]); htag.style.transform = 'translate(' + x + 'px,' + (y - 62) + 'px) translateX(-50%)'; hring.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     const tb = htag.getBoundingClientRect(), hit = boxes().some((b) => tb.right > b[0] && tb.left < b[2] && tb.bottom > b[1] && tb.top < b[3]); htag.hidden = hit; hring.hidden = false; ht = o; if (H.view) { const c = CUR[lab.split(' · ')[0]] || 'pointer'; if (H.view.style.cursor !== c) H.view.style.cursor = c; }
     if (el && !el.hidden) el.hidden = true; /* the hover tag says it already: one label over a person, not two */ }
-  if (H.view) { H.view.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) { if (ht) hoverOff(); return; } hx = e.clientX; hy = e.clientY; if (!hq) { hq = 1; requestAnimationFrame(() => { try { hover(); } catch (er) { hoverOff(); } }); } }, { passive: true });
+  if (H.view) { H.view.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) { if (ht) hoverOff(); return; } hx = e.clientX; hy = e.clientY; curs(); if (!hq) { hq = 1; requestAnimationFrame(() => { try { hover(); } catch (er) { hoverOff(); } }); } }, { passive: true });
     H.view.addEventListener('pointerleave', hoverOff); H.view.addEventListener('pointerdown', () => { if (hring && !hring.hidden) { hring.classList.remove('press'); void hring.offsetWidth; hring.classList.add('press'); } }); }
   // a mouse click on the street answers where you clicked (desktop rec 95): a gold ring that settles on the spot you'll
   // walk to and a soft tick, or a red cross and a low knock when there's no way there
