@@ -10,14 +10,14 @@
 // Cheap: checked six times a second on touch screens only; the DOM is written only when the verb or target changes.
 import { svg } from './icons.js';
 export const VERBS = [[/^Copy\b/i, 'Copy', 'radio', 3], [/^Respond\b/i, 'Respond', 'siren', 3], [/^Cuff\b/i, 'Cuff', 'cuffs', 3], [/^Help\b/i, 'Help', 'hand_up', 2],
-  [/^(Search|Check)\b/i, 'Search', 'magnifier', 2], [/^(Talk|Ask|See what)\b/i, 'Talk', 'speech', 1], [/^(Go into|Enter)\b/i, 'Enter', 'door', 1], [/^(Read about|Look)\b/i, 'Look', 'eyes', 1]];
+  [/^(Search|Check)\b/i, 'Search', 'magnifier', 2], [/^(Talk|Ask|See what)\b/i, 'Talk', 'speech', 1], [/^(Go into|Enter)\b/i, 'Enter', 'door', 1], [/^Read about\b/i, 'Read', 'book', 1], [/^Look\b/i, 'Examine', 'magnifier', 1]]; /* never 'Look': that is the Look closely button beside it (two LOOKs side by side read as a bug) */
 // what the button would do with a pick's label: [verb, icon, weight, the rest of the label]
 export function verbOf(label) { const s = String(label || ''); for (const [re, v, ic, w] of VERBS) if (re.test(s)) return [v, ic, w, s.replace(re, '').replace(/^[:\s]+/, '').replace(/^(to|about|into)\s+/i, '').trim()]; return ['Use', 'hand_up', 1, s]; }
 // the caption over the button: a person by first name ("Talk to Elena"), a place in full when it fits
 export function short(r) { const s = String(r || '').replace(/\s*["\u201c][^"\u201d]*["\u201d]\s*/g, ' ').replace(/\s+/g, ' ').trim(); if (s.length <= 16) return s; const w = s.split(' '); let o = w[0]; for (let i = 1; i < w.length && (o.length < 6 || /^(the|a|an|block)$/i.test(w[i - 1])) && (o + ' ' + w[i]).length <= 16; i++) o += ' ' + w[i]; return o; }
 // a person's whole first name ("Elena" from Elena "Tiny" Duarte); a title keeps the surname ("Mrs. Lyle")
 export function first(n) { const w = String(n || '').replace(/\s*["\u201c][^"\u201d]*["\u201d]\s*/g, ' ').trim().split(/\s+/); return /^(Mr|Mrs|Ms|Dr|Sgt|Ofc|Det|Capt)\.?$/i.test(w[0]) && w.length > 1 ? w[0] + ' ' + w[w.length - 1] : w[0]; }
-export const ANIM = { Talk: 'talk', Enter: 'enter', Look: 'look', Search: 'search', Help: 'help', Cuff: 'cuff', Copy: 'copy', Respond: 'copy', Use: 'talk' };
+export const ANIM = { Talk: 'talk', Enter: 'enter', Look: 'look', Read: 'look', Examine: 'look', Search: 'search', Help: 'help', Cuff: 'cuff', Copy: 'copy', Respond: 'copy', Use: 'talk' };
 export function installActBtn(H) {
   const body = document.body; let el = null, lk = null, cur = null, key = '', touch = false, lastSig = '', lastT = 0;
   try { const mq = matchMedia('(pointer:coarse)'); touch = mq.matches || 'ontouchstart' in window; mq.addEventListener && mq.addEventListener('change', (e) => { touch = e.matches; }); } catch (e) {}
