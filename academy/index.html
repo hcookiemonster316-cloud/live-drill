@@ -2058,7 +2058,7 @@ body.lookOn .usePrompt{display:none}
 body.phHud #lookTally,body.phHud #lookCap{left:calc(12px + var(--safe-x,0px));transform:none;text-align:left}body.phHud #lookCap{max-width:calc(100vw - 168px - var(--safe-x,0px))} /* sideways of the thumb buttons, never under them */
 body.phHud #lookTally.bump{animation:lkBumpL .35s cubic-bezier(.2,1.6,.4,1)}body.phHud #lookCap.in{animation:lkCapL .25s ease-out}@keyframes lkBumpL{40%{transform:scale(1.08)}}@keyframes lkCapL{from{opacity:0;transform:translateY(-4px)}}body.calm .lkMark.in{animation:none}
 .wordChip{position:fixed;left:50%;top:calc(var(--hTopB,70px) + 48px);transform:translateX(-50%) translateY(-6px);z-index:9;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(11,22,48,.94);border:1px solid rgba(245,184,0,.7);color:#fef3c7;font:600 .78rem 'Meridian Text',system-ui;box-shadow:0 8px 22px -8px #000;opacity:0;transition:opacity .25s,transform .25s}
-.wordChip.pageChip{top:calc(var(--hTopB,70px) + 92px)}.wordChip.in{opacity:1;transform:translateX(-50%)}.wordChip i{font-style:normal;display:grid;place-items:center;width:18px;height:18px}.wordChip b{color:#f5b800}
+.wordChip.pageChip{top:calc(var(--hTopB,70px) + 92px)}body.laneCard .wordChip,body.laneTalk .wordChip,body.callCardOn .wordChip,body.modalOpen .wordChip{opacity:0;pointer-events:none;transition:none}.wordChip.in{opacity:1;transform:translateX(-50%)}.wordChip i{font-style:normal;display:grid;place-items:center;width:18px;height:18px}.wordChip b{color:#f5b800}
 body.cine .wordChip,body.photo .wordChip,body.dlgOn .wordChip{opacity:0;pointer-events:none}
 </style>
 </head>

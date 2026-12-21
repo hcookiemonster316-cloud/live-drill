@@ -9,7 +9,10 @@
 //   BUDGET=print node tests/talloc.js   prints the numbers (and the top allocating functions) without failing
 const { chromium } = require('playwright');
 // reviewed 2026-12-19 at 1200x750, seed 7 (bytes per frame; measured day 155-159 K held / 119-123 K live, night 147-165 K held / 173-220 K live; the built site within the same range)
-const BASE = { day: { held: 160000, live: 125000 }, night: { held: 165000, live: 210000 } };
+// 2026-12-21: the day live baseline was measured with the street paused: a "Lore discovered" card opened about 13 s
+// into the shift and stopped the city for most of the live window (it no longer opens on its own, cb21b75). With the
+// street really running, day live measures 206 K on CI and sits in the night's range, so it takes the night's number.
+const BASE = { day: { held: 160000, live: 210000 }, night: { held: 165000, live: 210000 } };
 const SLACK = 1.2, LIVE_SLACK = 1.5; // the live window carries the simulation's own variance, so it gets more room
 (async () => { const b = await chromium.launch(); const errs = []; const PRINT = process.env.BUDGET === 'print';
   for (const scene of ['day', 'night']) {
