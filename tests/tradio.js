@@ -27,6 +27,13 @@
         if (seen.has(txt)) errs.push(tag + 'the same scene twice in a shift'); seen.add(txt);
         if (/little one wants to know|still holding hands|Same couple/.test(txt)) { payoffs++; if (sh < 3) errs.push(tag + 'a follow-up before the call was cleared'); }
         const places = (txt.match(/Harbor Rd Market|Founders Plaza|the Pine St apartments/g) || []); if (new Set(places).size > 1) errs.push(tag + 'two places in one scene: ' + txt.slice(0, 90)); } } }
+  // a follow-up is about what the call turned out to be: a wallet call never hears about a guard's pistol; the firearms
+  // scenes come back too, five ways each
+  { const S = { doneCalls: [] }, R = installRadioLife({ S, hour: () => 12, wx: () => ({}), shiftNo: () => 1, disp: () => ({ id: 'velvet', d: { id: 'velvet', short: 'Velvet' }, label: 'Dispatch' }) }), A = R.AFTER;
+    for (const sc of Object.keys(A)) for (const t of Object.keys(A[sc])) { if (t === 'good' || t === 'bad') continue; for (const g of ['good', 'bad']) { const pool = A[sc][t][g]; if (!pool) continue;
+      if (/^(prowler|unsecured|gunpublic|shots|barricade|officer|active)$/.test(sc) && pool.length < 5) errs.push(sc + '/' + t + ' ' + g + ': ' + pool.length + ' follow-ups (5 to 10)');
+      S.doneCalls = [{ sc, t, good: g === 'good', where: 'Bay St', at: now - 300000 }]; const l = R.payoff(), txt = l ? l[0][1] : ''; const own = pool.concat(A[sc][g] || []).some((x) => txt.indexOf(x.replace('{where}', 'Bay St').slice(5, 40)) >= 0 || txt.toLowerCase().indexOf(x.replace('{where}', 'Bay St').slice(5, 40).toLowerCase()) >= 0); if (!own) errs.push(sc + '/' + t + ' got a follow-up about something else: ' + txt.slice(0, 80)); } }
+    for (const sc of ['prowler', 'unsecured', 'gunpublic', 'shots', 'barricade', 'officer', 'active']) if (!A[sc]) errs.push('no follow-ups for ' + sc); }
   const once = payoffs; console.log('scenes aired ' + aired + ', follow-ups on your calls ' + once);
   if (aired < 400) errs.push('the radio aired only ' + aired + ' scenes'); if (!payoffs) errs.push('no follow-up on a cleared call ever aired');
   if (payoffs > 2 * 20) errs.push('follow-ups repeated: ' + payoffs);
