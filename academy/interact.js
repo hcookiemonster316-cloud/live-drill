@@ -21,7 +21,7 @@ export function installInteract(G) {
   addEventListener('pointerdown', () => { USER_T = now(); }, true); addEventListener('keydown', () => { USER_T = now(); }, true);
   { const watch = () => { const d = $('dlg'); if (d && typeof MutationObserver === 'function') new MutationObserver(() => { if (d.hidden) DLG_END_T = now(); }).observe(d, { attributes: true, attributeFilter: ['hidden'] }); }; if (document.readyState === 'loading') addEventListener('DOMContentLoaded', watch); else watch(); }
   const toScreen = (x, y) => { const [ix, iy] = G.iso(x, y), rc = G.cv.getBoundingClientRect(), c = G.cam; return [rc.left + rc.width / 2 + (ix - c.x) * c.z, rc.top + rc.height / 2 + (iy - 20 - c.y) * c.z]; };
-  const covered = () => !$('dlg').hidden || !$('modal').hidden || !G.fe().hidden || G.BODYCL.contains('deOn');
+  const covered = () => !$('dlg').hidden || !$('modal').hidden || !G.fe().hidden || G.BODYCL.contains('deOn') || ($('quick') || { hidden: true }).hidden === false; /* the comms drawer too: its Send button sits under the thumb buttons */
   const street = () => !!G.W && !G.ATTRACT && !G.paused && !G.CUT && !G.scene && $('start').hidden && !covered() && !G.RING && !G.PHOTO;
   // ---- the street animations
   function whoAt(x, y) { let best = null, bd = 1.3; const chk = (o) => { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = o; } }; G.peds.forEach(chk); G.citizens.forEach(chk); G.regs.forEach(chk); return best; }
