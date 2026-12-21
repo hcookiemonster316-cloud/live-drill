@@ -76,7 +76,9 @@ export function installAsks(G, I) { const S = G.S, CUES = I.CUES, CUEFX = I.CUEF
   // conversation just ended (a scene that continues one), not the shift's first half minute, a free street, nothing urgent
   function selfStarted(opts) { if (!CUEFX || !CUES || (opts && (opts.now || opts.urgent))) return false; const tn = now(); if (tn - I.userT() < 2500 || tn - I.dlgT() < 8000 || tn - G.SHIFT_T0 < 30000) return false;
     return street() && !G.inside && !G.storyBusy && !(G.call && G.call.accepted) && !!S.tutDone && !G.RIDING && !G.PUR && !document.querySelector('.tCard,.rv'); }
+  // tests: which of the gates above is shut right now
+  function whyNot() { const tn = now(), o = []; if (!CUEFX) o.push('cues off'); if (tn - I.userT() < 2500) o.push('pressed'); if (tn - I.dlgT() < 8000) o.push('talked'); if (tn - G.SHIFT_T0 < 30000) o.push('shift start'); if (!street()) o.push('street'); if (G.inside) o.push('inside'); if (G.storyBusy) o.push('story'); if (G.call && G.call.accepted) o.push('call'); if (!S.tutDone) o.push('tutorial'); if (G.RIDING) o.push('riding'); if (G.PUR) o.push('pursuit'); if (document.querySelector('.tCard,.rv')) o.push('card'); return o; }
   function whoOf(lines) { for (const l of lines || []) { const w = l && l[0]; if (typeof w !== 'string' || /^(narr|@you|@think|choice|q|fx|wait|look|gate|interrupt)$/.test(w)) continue; const t = G.TEMP[w] || G.CAST[w] || G.NPCS.find((n) => n.id === w); if (t && t.name) { const nm = String(t.name).replace(/^(Ofc\.|Sgt\.|Cpl\.|Det\.|Mr\.|Mrs\.|Ms\.|Dr\.|Deputy|Capt\.)\s+/, '').split(' '); return [G.CAST[w] ? nm[nm.length - 1] : nm[0], t.icon || '💬']; } } return ['Someone', '💬']; }
   function defer(lines, done, opts) { if (!selfStarted(opts)) return false; const who = whoOf(lines); CUES.later({ who: who[0], icon: who[1], key: (opts && opts.kicker) || who[0] }, () => G.dialogue(lines, done, Object.assign({}, opts || {}, { now: 1 }))); return true; }
-  return { flagTalk, flagTick, waveTick, defer, whoOf, selfStarted };
+  return { flagTalk, flagTick, waveTick, defer, whoOf, selfStarted, whyNot };
 }
