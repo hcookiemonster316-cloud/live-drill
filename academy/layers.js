@@ -6,7 +6,8 @@
 // the photo board, the credits, the veil) keep their own Esc: the stack only makes sure nothing under them answers too.
 // A card that needs an answer keeps it (Esc does nothing there). With nothing open, Esc falls through to the pause menu.
 // Loop: every interaction can be walked away from the same way. Reads the screen, feeds the pause menu and backnav.
-// Cost: runs only on Esc / Back; nothing per frame.
+// Cost: runs only on Esc / Back; nothing per frame. It listens last among the layers' own handlers: anything that takes Esc
+// itself (capture listeners, a search field's own listener) has already answered and stopped it.
 const OWN = '#dlg, .brief, .fmap, .backV, .rplG, .flareG, .perG, .stopC, .footG, .flPick, .tdirG, .photoG, .gradCred, .introCine, .endCareer';
 const MINE = '#modal, #fe, #quick, .lorePop, .tCard';
 const CLOSE_T = /^\s*(✕|×|‹)?\s*(close|done|back|not now|later|cancel|resume|hit the street|back to patrol|got it|skip)\b/i;
@@ -31,7 +32,7 @@ export function installLayers(H) {
     const b = closer(top); if (b) { b.click(); return name(top); } return 'kept'; /* a card that needs an answer keeps it */
   }
   addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.defaultPrevented) return; const r = pop(); LAST.r = r;
-    if (r && r !== 'own') { e.preventDefault(); e.stopImmediatePropagation(); if (H.sound) H.sound(r === 'kept' ? 'no' : 'back'); } }, true);
+    if (r && r !== 'own') { e.preventDefault(); e.stopImmediatePropagation(); if (H.sound) H.sound(r === 'kept' ? 'no' : 'back'); } }); /* bubble phase on window: a panel or a field that handles its own Esc (the cuffs, a mini-game, a search box) answers first and stops it; this runs before the street's own listeners (registered later) */
   const LAST = { r: null };
   return { stack: () => stack().map(name), pop, get last() { return LAST.r; } };
 }
