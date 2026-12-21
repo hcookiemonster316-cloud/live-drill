@@ -57,7 +57,15 @@ export function installCitySound(H) {
     if (st.storm && (thT -= dt) <= 0) { thT = 18 + Math.random() * 35; (H.caption && H.caption('[thunder rolling in]'), thunder)(t + Math.random() * 2); }
     if ((sigT -= dt) <= 0) { sigT = 45 + Math.random() * 45; const d0 = st.did | 0, day0 = st.hour >= 6 && st.hour < 22; if (day0 || d0 === 3) { if (H.caption) H.caption(SIG_CAP[d0]); sig(d0, t + Math.random()); } }
     if (crackT <= 0 && st.inCar) { crackT = 20 + Math.random() * 25; staticBurst(t + Math.random(), .05 + Math.random() * .08, .012); } }
+  // another unit rolling somewhere else (alive 258, 2026-12-21): a wail, far off, panned to where it is and duller the
+  // farther it is; synthesized here (two detuned saws through a lowpass), about five seconds, under the music
+  function farSiren(dx, dy) { if (!L || !S.sound || a.state !== 'running' || H.state().inside) return false; const t = a.currentTime + .1, d = Math.hypot(dx, dy), pan = Math.max(-.9, Math.min(.9, (dx - dy) / 40)), far = Math.min(1, d / 70);
+    const f = a.createBiquadFilter(), g = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null; f.type = 'lowpass'; f.frequency.value = 1500 - far * 900; f.Q.value = .4;
+    const peak = .02 * (1 - far * .6); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 1.2); g.gain.setValueAtTime(peak, t + 3.2); g.gain.exponentialRampToValueAtTime(.0001, t + 5.6);
+    f.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(bus); } else g.connect(bus);
+    [0, 7].forEach((det) => { const o = a.createOscillator(); o.type = 'sawtooth'; o.detune.value = det; const fr = o.frequency; fr.setValueAtTime(620, t); for (let k = 0; k < 2; k++) { fr.linearRampToValueAtTime(1350, t + k * 2.6 + 1.3); fr.linearRampToValueAtTime(640, t + k * 2.6 + 2.6); } o.connect(f); o.start(t); o.stop(t + 5.8); });
+    if (H.caption) H.caption(pan < -.3 ? '[a siren, far off to the west]' : pan > .3 ? '[a siren, far off to the east]' : '[a siren, somewhere across the district]'); return true; }
   // the radio keys up: a burst of static before dispatch talks and the squelch after
   function radio() { if (!L || !S.sound || a.state !== 'running') return; const t = a.currentTime; staticBurst(t, .14, .03); }
-  return { update, radio, sigCaps: SIG_CAP, get levels() { return lv; } };
+  return { update, radio, farSiren, sigCaps: SIG_CAP, get levels() { return lv; } };
 }

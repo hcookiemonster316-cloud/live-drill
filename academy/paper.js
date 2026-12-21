@@ -29,6 +29,13 @@ export function photoSvg(kind, n) {
   else scene = '<rect x="0" y="30" width="96" height="78" fill="' + mid + '"/><rect x="0" y="30" width="96" height="4" fill="' + pale + '"/><rect x="8" y="40" width="14" height="16" fill="' + pale + '"/><rect x="30" y="40" width="14" height="16" fill="' + pale + '"/><rect x="58" y="70" width="22" height="38" fill="' + ink + '"/><path d="M0 108h280v42H0z" fill="' + pale + '"/><path d="M0 114h280" stroke="' + mid + '" stroke-width="2"/>' + cruiser(196 - x0, 132, 1.1, true) + person(104 + x0, 124, 24, true) + person(126 + x0, 124, 21, false);
   return '<svg class="ppPhoto" viewBox="0 0 280 150" role="img" aria-label="Ledger photo"><defs><pattern id="ppDot" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="' + ink + '" opacity=".3"/></pattern><linearGradient id="ppSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + hi + '"/><stop offset="1" stop-color="' + pale + '"/></linearGradient></defs><rect width="280" height="150" fill="url(#ppSky)"/>' + scene + '<rect width="280" height="150" fill="url(#ppDot)"/><rect x=".5" y=".5" width="279" height="149" fill="none" stroke="' + ink + '"/></svg>';
 }
+// the fronts' warning signs in the paper's voice (2026-12-21): what's open on the street, and what a cadet looked into
+const FRONT_INK = [['Shop owners off Founders Plaza report foil-lined bags turning up in the alleys', 'A store clerk downtown was hurt trying to stop a group of shoplifters'],
+  ['An Eastside car turned up stripped, its VIN plate pried off', 'Neighbors on the Eastside ask why a closed garage runs its lights all night'],
+  ['Eviction notices with no court stamp appeared on the fishing co-op door', 'A dock shed burned on the Riverside waterfront; the owners had refused to sell'],
+  ['A rail signal box was found open in the Industrial Park, its wiring gone', 'A box truck has been seen behind the old Hale plant after dark'],
+  ['A witness in the Moreno case found all four tires flat', 'A juror on Justice Row says the calls come every night at nine']];
+function frontItems(S) { const out = []; Object.keys(S.fronts || {}).forEach((d) => { const c = S.fronts[d], ink = FRONT_INK[d]; if (!c || !ink) return; [2, 4].forEach((at, i) => { const p = (c.port || {})[at]; if (!p) return; out.push(ink[i] + (p.open ? '. Police have not said whether they are looking into it.' : '. A cadet from the academy looked into it, the department says.')); }); }); return out; }
 export function installPaper(H) {
   const S = H.S;
   function due() { const n = H.shiftNo(); return n >= 5 && n % 5 === 0 && S.paperAt !== n; }
@@ -37,6 +44,7 @@ export function installPaper(H) {
     const where = (lines.find((l) => / on [A-Z]/.test(l)) || '').replace(/^.* on ([^.]+)\..*$/, '$1') || 'Main Street', what = best ? best.why.split('.')[0] : '';
     const head = pick(HEAD[kind], r).replace('{cs}', S.cs || 'Cadet').replace('{where}', where).replace('{what}', what.length > 48 ? what.slice(0, what.lastIndexOf(' ', 46)) + '...' : what);
     const items = []; const lf = (S.leads || []).filter((l) => l.done && !l.cold).length; if (lf) items.push(lf + ' tips from residents followed up by academy cadets this term, says the department.');
+    { const fi = frontItems(S); if (fi.length) items.push(fi[fi.length - 1]); }
     const nick = nicknameOf(S); if (nick) items.push('On the street they have a name for one cadet: "' + nick + '." We asked who. Everybody knew.');
     { const dd = H.deedItem ? H.deedItem() : null; if (dd) items.push(dd); } { const oe = H.offItem ? H.offItem() : null; if (oe) items.push(oe); } /* offender arcs end in the paper (PLANSYS 75) */ /* the Ledger reports what the city remembers (PLANSYS 54) */
     { const lf2 = H.learnedFact ? H.learnedFact() : null; if (lf2) items.push('From the department\'s safety desk this week: ' + lf2); } /* headlines echo what you learned (PLANSYS 29) */
