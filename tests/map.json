@@ -29,10 +29,11 @@
    "tworld"
   ],
   "callops.js": [
-   "tdialog"
+   "tscenes"
   ],
   "callplay.js": [
-   "tdialog"
+   "tdialog",
+   "tscenes"
   ],
   "calltone.js": [
    "tcalltone"
@@ -143,13 +144,13 @@
    "t81",
    "tcrisis",
    "tdestreet",
-   "tdialog",
    "tdlg3",
    "tdlgend",
    "tkeys",
    "tnoblack",
    "tpillars",
    "tposts",
+   "tscenes",
    "tsys9",
    "ttalk2",
    "tuof",
