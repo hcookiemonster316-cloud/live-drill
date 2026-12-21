@@ -620,7 +620,7 @@ body.cine .sqChip,body.photo .sqChip,body.attract .sqChip,body.photo .invCard{di
 
 /* ---------- cinematic scene panels ---------- */
 .dlgKick{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:800 .72rem system-ui;letter-spacing:.32em;color:var(--steel);opacity:0;transition:opacity .4s .2s}
-.dlg.on .dlgKick{opacity:1}
+.dlg.on .dlgKick{opacity:1}.dlgKick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}body.phHud .dlgKick{letter-spacing:.12em}
 .dlgPanel{max-height:calc(82vh - 18vh);overflow-y:auto}
 .dlgNarr{justify-content:center;text-align:center;background:linear-gradient(180deg,rgba(11,13,17,.82),rgba(11,13,17,.92))!important}
 .dlgTxt.narr p{font-style:italic;font-size:1.02rem;color:#e7ecf5;margin:4px 0}
