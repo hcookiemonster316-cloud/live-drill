@@ -188,5 +188,5 @@ export function installCity(H) {
     if (live && live.role && !H.busy()) for (const k of live.tasks) if (Math.hypot(k.x - H.P.x, k.y - H.P.y) < 1.3) { taskRun(k); break; }
     t -= dt; if (t > 0) return; t = 1; liveTick(1); watchTick(); if (onBeat()) beatAdd('presence', 1); if (isWeekend()) meetWatch();
   }
-  return { get live() { return live; }, endLive, startLive, tick, draw, beatPanel, beatAdd, beatMult, onBeat, shareCard, animalPanel, animalMult, hasAnimal, openCase, casesPanel, meetPanel, onPT, seasonLook, drawSeason, season, pickRole: () => (live ? pickRole() : H.toast('No district incident right now. Dispatch will call one out.')), get live() { return live; } };
+  return { endLive, startLive, tick, draw, beatPanel, beatAdd, beatMult, onBeat, shareCard, animalPanel, animalMult, hasAnimal, openCase, casesPanel, meetPanel, onPT, seasonLook, drawSeason, season, pickRole: () => (live ? pickRole() : H.toast('No district incident right now. Dispatch will call one out.')), get live() { return live; } };
 }
