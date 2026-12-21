@@ -42,7 +42,7 @@ export function installCallPlay(H) {
       K.choice('They called it in. Now they\'re waiting on you.', [
         { key: 'saw', tone: 'c', t: '"Tell me exactly what you saw. Start with where."', reply: [[cl, K.pick('saw', ['Row six, by the blue tanker. A shape, then a little light, then nothing.', 'Down by the tankers. Somebody moving, crouched. Had a light for a second.', 'Between rows five and six. I saw a light come on and go off. Twice.']), { learn: 'row', topic: 'saw' }]], good: 1, learn: 'asked' },
         { key: 'stay', tone: 'w', t: '"Okay. You did right calling. Stay here by the gate."', reply: [[cl, K.mood({ angry: 'Fine. I wasn\'t going down there anyway. Row six. By the tanker.', nervous: 'Yeah. Yeah, I\'ll stay. Row six. He was by the tanker.', calm: 'I\'ll be right here. Row six, by the blue tanker.' }), { learn: 'row', topic: 'saw' }]], trust: 1 },
-        { key: 'rush', tone: 's', t: '"Which way? Point." (head for the dark)', reply: [['narr', 'You\'re ten steps into the dark before you know where you\'re going.'], [cl, 'Row six! By the tanker! You\'re going the wrong way.', { learn: 'row', topic: 'saw' }]], bad: 1 }], 'saw');
+        { key: 'rush', tone: 's', t: '"Which way? Point." (head for the dark)', reply: [['narr', 'You\'re ten steps into the dark before you know where you\'re going.'], [cl, 'Row six! By the tanker! You\'re going the wrong way.', { learn: 'row', topic: 'saw', bridge: 1 }]], bad: 1 }], 'saw');
       K.say(cl, { any: [T.id === 'thief' ? 'And listen. It isn\'t the first time. Last week some cable went missing. I didn\'t call that one.' : T.id === 'cold' ? 'It\'s probably nothing. Probably.' : 'Could be kids. Could be anything. I just didn\'t want to walk down there myself.'] }, { topic: 'saw', learn: T.id === 'thief' ? 'copper' : null });
       if (T.id !== 'thief') K.think([T.id === 'cold' ? 'Probably nothing, twice. People say it twice when they know something.' : 'Kids, they say. Like they know which kids.']);
       K.narr(['Row six. The tanker is a darker black against the dark.', 'You walk the gravel slow. Row six, the blue tanker, and a sound like something shifting.', 'Halfway down row six you stop. Something moved under the tanker, or past it.']);
@@ -367,6 +367,8 @@ export function installCallPlay(H) {
         ad: { good: ['An accident. In a courthouse. He\'s going to have to live with that.', 'I\'m glad it was you that went in. You didn\'t panic.', 'Nobody hurt. Okay. Okay.'], bad: ['All that, for one finger.', 'I need to sit down.'] } });
     } });
 
+  // 14+. the everyday patrol calls (patrolfam.js, run by patrolcalls.js) are added when they load, after boot (addScenes)
+
   // ---------------------------------------------------------------- the kit a scene writes with
   function kit(sc, c, T, P, st, qs, cid) {
     const lines = [], pt = H.partner(), first = (p) => p.first, fill = (t) => String(t == null ? '' : t)
@@ -387,7 +389,8 @@ export function installCallPlay(H) {
       ladder: LADDERS[c.title] || null, ladderLines: (who) => { ladderLines(c, who).forEach((l) => lines.push(l)); }, /* the truth in steps (ladders.js): face value, ask, press */
       c, T, P, st, lines, pick, mood, knows: (k) => TS.knows(k) || st.known.has(k),
       narr: (pool, o) => lines.push(L('narr', pick('narr' + lines.length, pool), o)),
-      dsp: () => { const d = H.dispatcher(); lines.push(L(d.id, '(over the radio) ' + pick('dsp', ['Copy, {cs}. ', 'Copy. ', '{cs}, copy. ', 'Copy, on scene. ']) + c.text)); },
+      dsp: () => { const d = H.dispatcher(), w = H.wit && H.wit(); lines.push(L(d.id, '(over the radio) ' + pick('dsp', ['Copy, {cs}. ', 'Copy. ', '{cs}, copy. ', 'Copy, on scene. ']) + (w ? w.dsp(c) : c.text))); }, /* with the description, on a call that will have a statement (witness.js) */
+      stmt: (who, o) => { const w = H.wit && H.wit(); if (w) lines.push(w.statement(c, who.id || who, o.v, o)); }, ded: () => { const w = H.wit && H.wit(), d = w && w.deduction(c); if (d) lines.push(...d); },
       minis: () => { const m = H.minis ? H.minis(c) : null; if (m && m.length) lines.push(...m); },
       say: (who, m, o) => { const pool = m[st.mood] || m.any || m.calm || Object.values(m)[0]; lines.push(L(who, pick('say' + lines.length, pool), o)); },
       think: (pool) => lines.push(['@think', pick('think' + lines.length, pool)]),
@@ -443,23 +446,34 @@ export function installCallPlay(H) {
   // the call's situation and people, rolled once at dispatch so the street (incident.js), the radio and the scene agree:
   // c.cpPre = { scene, truth, names: { role: [name, sex] }, roles: { role: role } }; incident.js may add mood and arrive
   function pre(c) { if (c.cpPre !== undefined) return c.cpPre; const sc = sceneFor(c); if (!sc || (LADDERS[c.title] && !sc.ladderOK)) return (c.cpPre = null);
-    const T = (LADDERS[c.title] && sc.truths.find((x) => x.id === 'range')) || rnd(sc.truths), names = {}, roles = {}, icons = {}, used = new Set();
-    for (const k of Object.keys(sc.who)) { const w = sc.who[k], pool = w.names.filter((n) => !used.has(n[0])), n = rnd(pool.length ? pool : w.names); used.add(n[0]); names[k] = n; roles[k] = w.role; icons[k] = w.icon; }
+    const ct = sc.callTruths && sc.callTruths[c.title], T = (LADDERS[c.title] && sc.truths.find((x) => x.id === 'range')) || rnd(ct ? sc.truths.filter((x) => ct.indexOf(x.id) >= 0) : sc.truths), names = {}, roles = {}, icons = {}, used = new Set(); /* a call's words can rule truths out (a bank call is never a scam at home) */
+    incPlan(c, sc, T);
+    for (const k of Object.keys(sc.who)) { const w = whoOf(sc, T, k), pool = w.names.filter((n) => !used.has(n[0])), n = rnd(pool.length ? pool : w.names); used.add(n[0]); names[k] = n; roles[k] = w.role; icons[k] = w.icon; }
     return (c.cpPre = { scene: sc.id, truth: T.id, names, roles, icons }); }
+  // a truth can pin who someone is (the nurse asleep in her car is a woman; the widow at the fence is the caller)
+  function whoOf(sc, T, k) { return T && T.who && T.who[k] ? Object.assign({}, sc.who[k], T.who[k]) : sc.who[k]; }
+  // a call where someone saw somebody do something: the witness sheet's kind, the suspect the truth says it was, and
+  // whether this call gets a statement or a deduction, decided before dispatch reads the call out (witness.js)
+  function incPlan(c, sc, T) { if (!sc.inc || !T || !T.seen || c.wplan !== undefined) return; const w = H.wit && H.wit(); if (!w) return; c.wkind = sc.inc; if (T.sus) c.wsex = T.sus; if (T.veh) c.wveh = T.veh;
+    c.wlie = !!T.stmtLie && (T.seen === 'lie' || Math.random() < .6); c.wplan = c.wlie || Math.random() < .65 ? 'stmt' : 'ded'; }
   function sceneFor(c) { const t = (c.title || '') + ' ' + (c.text || ''); return SCENES.find((s) => s.match.test(c.title || '')) || SCENES.find((s) => s.match.test(t)) || null; }
   const AVOID = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; // academy-range facts never land mid-scene on a street call
   const fitText = (q) => [q.stem, q.fact, q.ex].filter(Boolean).join(' ');
   function build(c, cid, aCh, facts) {
     const sc = sceneFor(c); if (!sc || (LADDERS[c.title] && !sc.ladderOK)) return null; /* a call with its own truth ladder plays it, unless the scene carries the ladder itself */
     const pr = pre(c), T = (pr && sc.truths.find((x) => x.id === pr.truth)) || (LADDERS[c.title] && sc.truths.find((x) => x.id === 'range')) || rnd(sc.truths), P = {}, used = new Set(); /* the ladder's own truth decides the situation when there is one; a call staged on the map (incident.js) already rolled it */
-    for (const k of Object.keys(sc.who)) { const w = sc.who[k], pool = w.names.filter((n) => !used.has(n[0])), n = (pr && pr.names[k]) || rnd(pool.length ? pool : w.names); used.add(n[0]); const first = /^(Mrs?\.|Ms\.|Mr\.|Ofc\.|Cadet|Range Master|Armorer)\s/.test(n[0]) ? n[0] : n[0].split(' ')[0];
+    incPlan(c, sc, T);
+    for (const k of Object.keys(sc.who)) { const w = whoOf(sc, T, k), pool = w.names.filter((n) => !used.has(n[0])), n = (pr && pr.names[k]) || rnd(pool.length ? pool : w.names); used.add(n[0]); const first = /^(Mrs?\.|Ms\.|Mr\.|Ofc\.|Cadet|Range Master|Armorer)\s/.test(n[0]) ? n[0] : n[0].split(' ')[0];
       P[k] = { name: n[0], first, sex: n[1], role: w.role }; P[k].id = H.sayAs('cp_' + k, { name: n[0], icon: w.icon, role: w.role + ' · ' + c.where }); }
     const mood = pr && pr.mood ? pr.mood : c.prio === 1 ? 'nervous' : rnd(['calm', 'calm', 'nervous', 'angry']); /* the world's mood when you pulled up (incident.js), if it was staged */
     const st = { kind: 'call', scene: sc.id, place: c.where, truth: [T.id, 'scene:' + sc.id], cast: P, mood, known: new Set(['dispatch']), choices: [], climaxOk: null };
     TS.begin(Object.assign(st, { state: st }));
     // the call's facts, picked the usual way; the ones that fit the scene are asked where it needs them, the rest in the car
     const all = facts || [], mid = [], after = [];
-    all.forEach((q) => { if (!q) return; if (!q.act && mid.length < 1 && sc.topic.test(fitText(q)) && !(sc.avoid || AVOID).test(fitText(q)) && sc.id !== 'road' && sc.id !== 'driver') mid.push(q); else after.push(q); });
+    all.forEach((q) => { if (!q) return; if (!q.act && mid.length < 1 && (T.topic || sc.topic).test(fitText(q)) && !(sc.avoid || AVOID).test(fitText(q)) && sc.id !== 'road' && sc.id !== 'driver') mid.push(q); else after.push(q); });
+    // a truth with a gun in it asks its fact at the moment it happens; if the lesson's picks have none that fits, the
+    // chapter does (a found pistol asks about handling a pistol, whatever lesson the shift is on)
+    if (T.gun && !mid.length && H.fitFact) { const q = H.fitFact(c, (x) => x && !x.act && (T.topic || sc.topic).test(fitText(x)) && !(sc.avoid || AVOID).test(fitText(x)) && !after.some((y) => y.fid === x.fid)); if (q) { mid.push(q); if (after.length >= 3) after.pop(); } }
     // nothing fits the scene: go over different things from the lesson in the car, not three questions on one statute
     if (!mid.length && after.length > 1 && H.more) { const key = (q) => ((fitText(q).match(/\bs\. ?\d+\.\d+/) || [])[0] || fitText(q).split(' ').slice(0, 3).join(' ')).toLowerCase(), pool = after.concat((H.more(c) || []).filter((q) => q && !after.some((x) => x.fid === q.fid))), out = [after[0]], seen = new Set([key(after[0])]);
       for (const q of pool.slice(1)) { if (out.length >= after.length) break; const k = key(q); if (!seen.has(k)) { seen.add(k); out.push(q); } } for (const q of pool) { if (out.length >= after.length) break; if (out.indexOf(q) < 0) out.push(q); } after.length = 0; after.push(...out); }
@@ -528,7 +542,7 @@ export function installCallPlay(H) {
       ['fx', (res) => { const ch = (res.choices || []).slice(-1)[0] || {}, good = !ch.bad && !ordered && how !== 'lost', t = P0('close' + (good ? 'g' : 'b'), good ? D.close.good : D.close.bad); if (S) S.lastScene = { what: WHAT['pursuit:' + why], good, where: where || S.lastCallWhere }; return [[id, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]];
     return { lines, st };
   }
-  return { build, pre, sceneFor, SCENES, ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
+  return { build, pre, sceneFor, SCENES, addScenes: (list) => list.forEach((s) => { if (!SCENES.some((x) => x.id === s.id)) add(s); }), ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
 }
 // for the dialogue test: does a question fit a scene? (the same rule build() uses)
 export function sceneFits(id, stem, scenes) { const sc = scenes.find((x) => x.id === id); if (!sc) return false; const AV = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; return sc.topic.test(stem) && !(sc.avoid || AV).test(stem);

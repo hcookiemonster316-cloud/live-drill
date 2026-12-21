@@ -35,9 +35,13 @@
    "tscenes"
   ],
   "callplay.js": [
+   "tcallmix",
+   "tdeduce",
    "tdialog",
    "tincident",
-   "tscenes"
+   "tpartnercmd",
+   "tscenes",
+   "tstmt"
   ],
   "calltone.js": [
    "tcalltone"
@@ -195,6 +199,7 @@
    "tworld3"
   ],
   "fadata.js": [
+   "tcallmix",
    "tthink"
   ],
   "failure.js": [
@@ -434,6 +439,9 @@
    "ttalk2",
    "tweave",
    "txfer"
+  ],
+  "patrolcalls.js": [
+   "tstmt"
   ],
   "patrolops.js": [
    "t85",
