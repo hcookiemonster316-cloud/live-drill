@@ -19,6 +19,15 @@ export function installPhoneHud(H) {
   };
   mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply); apply();
 
+  // iOS's own pinch events zoom the page from any HUD card (mobile rec 277): the street has its own pinch; the page never zooms
+  ['gesturestart', 'gesturechange'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  // a conversation's choices that run past the panel say so (owner's 412x915 screenshot: option D cut off with no sign the
+  // list scrolls): the body fades at its lower edge and a 'More below' tab shows until the end is in view. Checked when
+  // the talk's content changes or it scrolls, one frame at most; nothing runs while no talk is open.
+  const LBL = { log: 'Log', pause: 'Pause', auto: 'Auto', skip: 'Skip' }; /* the talk's icon buttons get a word and an aria name (owner's screenshot: three bare icons) */
+  { const dl = $('dlg'); let q = 0; const chk = () => { q = 0; if (dl) dl.querySelectorAll('.dlgCtl [data-c]:not([data-lbl])').forEach((x) => { const w = LBL[x.dataset.c]; if (w) { x.dataset.lbl = w; x.setAttribute('aria-label', x.title || w); } }); const b = dl && !dl.hidden && dl.querySelector('.dlgBody'); if (!b) return; const more = b.scrollHeight - b.clientHeight - b.scrollTop > 6; if (b.classList.contains('moreBelow') !== more) b.classList.toggle('moreBelow', more); const p = b.parentNode; let t = p.querySelector('.dlgMoreTab'); if (more && !t) { t = document.createElement('button'); t.type = 'button'; t.className = 'dlgMoreTab'; t.textContent = 'More below ▾'; t.setAttribute('aria-label', 'Scroll to see more choices'); t.addEventListener('click', (e) => { e.stopPropagation(); b.scrollBy({ top: b.clientHeight * .8, behavior: 'smooth' }); }); p.appendChild(t); } if (t) t.hidden = !more; };
+    const soon = () => { if (!q) { q = 1; requestAnimationFrame(chk); } };
+    if (dl) { new MutationObserver(soon).observe(dl, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); dl.addEventListener('scroll', soon, { capture: true, passive: true }); addEventListener('resize', soon); } }
   // the radio ticker: show the newest line, then fade so the street shows through
   const r = $('radio'); let t = 0;
   if (r) {
