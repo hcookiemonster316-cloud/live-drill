@@ -440,15 +440,21 @@ export function installCallPlay(H) {
       safe: [['Good. Treat it as loaded.', 'Correct. Muzzle and finger.'], ['That is how people get hurt.', 'No. Assume it is loaded until you see that it isn\'t.']] } };
   function reactTo(pk, text, ok) { const tp = (TOPIC.find(([, re]) => re.test(text)) || ['safe'])[0], R = (REACT[pk] || REACT.castillo)[tp]; const t = TS.pick('react:' + pk + tp + (ok ? 'y' : 'n'), ok ? R[0] : R[1]); return t && !TS.said(t) ? t : rnd(ok ? ['Right.', 'Yep.', 'That\'s it.'] : ['No.', 'Not that one.', 'Close. No.']); } /* a third question on the same topic: a short word, not the same line again */
   // ---------------------------------------------------------------- build a call
+  // the call's situation and people, rolled once at dispatch so the street (incident.js), the radio and the scene agree:
+  // c.cpPre = { scene, truth, names: { role: [name, sex] }, roles: { role: role } }; incident.js may add mood and arrive
+  function pre(c) { if (c.cpPre !== undefined) return c.cpPre; const sc = sceneFor(c); if (!sc || (LADDERS[c.title] && !sc.ladderOK)) return (c.cpPre = null);
+    const T = (LADDERS[c.title] && sc.truths.find((x) => x.id === 'range')) || rnd(sc.truths), names = {}, roles = {}, icons = {}, used = new Set();
+    for (const k of Object.keys(sc.who)) { const w = sc.who[k], pool = w.names.filter((n) => !used.has(n[0])), n = rnd(pool.length ? pool : w.names); used.add(n[0]); names[k] = n; roles[k] = w.role; icons[k] = w.icon; }
+    return (c.cpPre = { scene: sc.id, truth: T.id, names, roles, icons }); }
   function sceneFor(c) { const t = (c.title || '') + ' ' + (c.text || ''); return SCENES.find((s) => s.match.test(c.title || '')) || SCENES.find((s) => s.match.test(t)) || null; }
   const AVOID = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; // academy-range facts never land mid-scene on a street call
   const fitText = (q) => [q.stem, q.fact, q.ex].filter(Boolean).join(' ');
   function build(c, cid, aCh, facts) {
     const sc = sceneFor(c); if (!sc || (LADDERS[c.title] && !sc.ladderOK)) return null; /* a call with its own truth ladder plays it, unless the scene carries the ladder itself */
-    const T = (LADDERS[c.title] && sc.truths.find((x) => x.id === 'range')) || rnd(sc.truths), P = {}, used = new Set(); /* the ladder's own truth decides the situation when there is one */
-    for (const k of Object.keys(sc.who)) { const w = sc.who[k], pool = w.names.filter((n) => !used.has(n[0])), n = rnd(pool.length ? pool : w.names); used.add(n[0]); const first = /^(Mrs?\.|Ms\.|Mr\.|Ofc\.|Cadet|Range Master|Armorer)\s/.test(n[0]) ? n[0] : n[0].split(' ')[0];
+    const pr = pre(c), T = (pr && sc.truths.find((x) => x.id === pr.truth)) || (LADDERS[c.title] && sc.truths.find((x) => x.id === 'range')) || rnd(sc.truths), P = {}, used = new Set(); /* the ladder's own truth decides the situation when there is one; a call staged on the map (incident.js) already rolled it */
+    for (const k of Object.keys(sc.who)) { const w = sc.who[k], pool = w.names.filter((n) => !used.has(n[0])), n = (pr && pr.names[k]) || rnd(pool.length ? pool : w.names); used.add(n[0]); const first = /^(Mrs?\.|Ms\.|Mr\.|Ofc\.|Cadet|Range Master|Armorer)\s/.test(n[0]) ? n[0] : n[0].split(' ')[0];
       P[k] = { name: n[0], first, sex: n[1], role: w.role }; P[k].id = H.sayAs('cp_' + k, { name: n[0], icon: w.icon, role: w.role + ' · ' + c.where }); }
-    const mood = c.prio === 1 ? 'nervous' : rnd(['calm', 'calm', 'nervous', 'angry']);
+    const mood = pr && pr.mood ? pr.mood : c.prio === 1 ? 'nervous' : rnd(['calm', 'calm', 'nervous', 'angry']); /* the world's mood when you pulled up (incident.js), if it was staged */
     const st = { kind: 'call', scene: sc.id, place: c.where, truth: [T.id, 'scene:' + sc.id], cast: P, mood, known: new Set(['dispatch']), choices: [], climaxOk: null };
     TS.begin(Object.assign(st, { state: st }));
     // the call's facts, picked the usual way; the ones that fit the scene are asked where it needs them, the rest in the car
@@ -464,6 +470,7 @@ export function installCallPlay(H) {
     // an address that remembers (the consequence line), if there is one; otherwise maybe one add-on that fits
     if (c.cons && H.consLine) { const t = H.consLine(c.cons); if (t) K.lines.push(['narr', t]); }
     sc.run(K);
+    if (pr && pr.arrive) { const i0 = K.lines.findIndex((l) => l[0] === 'narr'); K.lines.splice(i0 + 1, 0, ['narr', pr.arrive]); } /* what changed while you drove: the scene picks up where the street left it */
     if (!c.cons && Math.random() < .3) addon(K, sc, c, T);
     c.rules = Object.assign(c.rules || {}, { intent: mood === 'angry' ? 'angry' : mood === 'nervous' ? 'nervous' : 'calm' }); c.cplay = { scene: sc.id, truth: T.id, mid: mid.length, after: qs.after.length }; 
     { const bi = K.lines.findIndex((l) => l[0] === 'fx' && /close|ended/.test(String(l[1]))); (globalThis.__beatLog = globalThis.__beatLog || []).push({ title: c.title, turns: c.favor || K.lines.some((l) => l[0] === 'choice' && /tempt/i.test(String(l[2] || ''))) ? 1 : 0, turnsOffered: 1, before: bi < 0 ? K.lines.length : bi, gens: 1, offered: 1, scene: sc.id }); } /* the director's beat log (scenes.js) counts scene calls too */
@@ -521,7 +528,7 @@ export function installCallPlay(H) {
       ['fx', (res) => { const ch = (res.choices || []).slice(-1)[0] || {}, good = !ch.bad && !ordered && how !== 'lost', t = P0('close' + (good ? 'g' : 'b'), good ? D.close.good : D.close.bad); if (S) S.lastScene = { what: WHAT['pursuit:' + why], good, where: where || S.lastCallWhere }; return [[id, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]];
     return { lines, st };
   }
-  return { build, sceneFor, SCENES, ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
+  return { build, pre, sceneFor, SCENES, ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
 }
 // for the dialogue test: does a question fit a scene? (the same rule build() uses)
 export function sceneFits(id, stem, scenes) { const sc = scenes.find((x) => x.id === id); if (!sc) return false; const AV = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; return sc.topic.test(stem) && !(sc.avoid || AV).test(stem);

@@ -7,6 +7,7 @@
 // and the tracker. Cheap: the district is painted once per visit; the screen redraws only when you pan, zoom, tap,
 // or twice a second for the moving dots, and nothing at all while it's closed.
 import { DPOS, LIGHT, landmarkOf } from './landmark.js';
+import { paint } from './icons.js';
 // The city picture (PLANWORLD 6; "100 ways to make the city map picture better", 2026-12-06). Port Meridian's five districts
 // as raised tiles on one piece of land, laid out the way the roads run (DPOS), with the bay, the point and the Light to
 // the south. Lit from the top left (one light), one light edge per open tile (one line). The district you're in glows
@@ -118,6 +119,9 @@ export function installFullMap(H) {
       else if (m.k === 'side') { g.strokeRect(x - 5 * s, y - 5 * s, 10 * s, 10 * s); g.fillRect(x - 5 * s, y - 5 * s, 10 * s, 10 * s); }
       else if (m.k === 'lead') { g.font = '800 ' + 15 * s + 'px Meridian,sans-serif'; g.lineWidth = 3 * s; g.strokeText('?', x, y); g.fillText('?', x, y); }
       else { const r0 = (m.k === 'call' ? 7 : 5) * s; if (m.k === 'call') { const p = (performance.now() / 900) % 1; g.strokeStyle = 'rgba(255,59,78,' + (1 - p) + ')'; g.lineWidth = 2 * s; g.beginPath(); g.arc(x, y, r0 + p * 16 * s, 0, 7); g.stroke(); g.strokeStyle = '#060a12'; } g.beginPath(); g.arc(x, y, r0, 0, 7); g.stroke(); g.fill(); } });
+    if (filt.call && H.live) { const L = H.live(); if (L) { const [x, y] = proj(L.x, L.y), t = performance.now(), per = 1400 - L.lvl * 300, ph = (t % per) / per; g.strokeStyle = 'rgba(245,184,0,' + (1 - ph) * .8 + ')'; g.lineWidth = 1.5 * s; g.beginPath(); g.arc(x, y, (10 + ph * 22) * s, 0, 7); g.stroke();
+      const k = K(), ds = Math.max(2, Math.min(4, k * .35)) * s; L.dots.forEach(([dx, dy, c, mv]) => { const [px, py] = proj(dx, dy); g.fillStyle = '#060a12'; g.fillRect(px - ds - s, py - ds - s, ds * 2 + 2 * s, ds * 2 + 2 * s); g.fillStyle = c; g.fillRect(px - ds, py - ds, ds * 2, ds * 2); if (mv === 1) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(px - s, py - ds - 3 * s, 2 * s, 2 * s); } });
+      try { paint(g, L.icon, x - 9 * s, y - 34 * s, 18 * s); } catch (e) {} } } /* the call, live: its people as they move (incident.js) */
     { const P = H.P, [x, y] = proj(P.x, P.y), d = [[1, 0], [0, 1], [-1, 0], [0, -1]][(P.dir || 0) & 3], [x2, y2] = proj(P.x + d[0], P.y + d[1]), a = Math.atan2(y2 - y, x2 - x); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(245,184,0,.2)'; g.beginPath(); g.arc(0, 0, 16 * s, 0, 7); g.fill(); g.fillStyle = '#f5b800'; g.strokeStyle = '#fff'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(11 * s, 0); g.lineTo(-7 * s, 7 * s); g.lineTo(-3 * s, 0); g.lineTo(-7 * s, -7 * s); g.closePath(); g.fill(); g.stroke(); g.restore(); } // you
     if (sel && sel._s) { const [x, y] = sel._s; g.strokeStyle = '#4ade80'; g.lineWidth = 2 * s; g.setLineDash([4 * s, 3 * s]); g.strokeRect(x - 13 * s, y - 13 * s, 26 * s, 26 * s); g.setLineDash([]); } }
   function card() { const c = el.querySelector('.fmCard'); if (!sel) { c.hidden = true; return; } const kd = KIND[sel.k] || KIND.poi, P = H.P, ft = Math.round(Math.hypot(sel.x - P.x, sel.y - P.y) * 20 / 10) * 10;
@@ -144,7 +148,7 @@ export function installFullMap(H) {
     cv.onpointerup = (e) => { clearTimeout(lp); pts.delete(e.pointerId); if (moved < 6 && !pts.size) { if (pinMode) pinAt(e.clientX, e.clientY); else pick(e.clientX, e.clientY); } };
     cv.onpointercancel = (e) => pts.delete(e.pointerId);
     cv.onwheel = (e) => { e.preventDefault(); zoom = Math.max(.7, Math.min(6, zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); draw(); };
-    addEventListener('keydown', onKey, true); addEventListener('resize', draw); clearInterval(tm); tm = setInterval(draw, 500); H.opened && H.opened(true); }
+    addEventListener('keydown', onKey, true); addEventListener('resize', draw); clearInterval(tm); tm = setInterval(draw, H.live && H.live() ? 125 : 500); /* a live call on the map moves at eight frames a second */ H.opened && H.opened(true); }
   function onKey(e) { if (e.key === 'Escape' || (e.key || '').toLowerCase() === 'm') { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
   // a removed pin can come back: a small bar with Undo for six seconds (rec 73)
   function undoBar() { if (!el) return; let u = el.querySelector('.fmUndo'); if (u) u.remove(); u = document.createElement('div'); u.className = 'fmUndo'; u.innerHTML = '<span>Pin removed.</span><button type="button">Undo</button>'; el.appendChild(u); const t = setTimeout(() => u.remove(), 6000); u.querySelector('button').onclick = (e) => { e.stopPropagation(); clearTimeout(t); u.remove(); if (H.pins.undo()) draw(); }; }

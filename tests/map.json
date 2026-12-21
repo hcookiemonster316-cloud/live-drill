@@ -36,6 +36,7 @@
   ],
   "callplay.js": [
    "tdialog",
+   "tincident",
    "tscenes"
   ],
   "calltone.js": [
@@ -291,6 +292,9 @@
   ],
   "icons.js": [
    "tinteract"
+  ],
+  "incident.js": [
+   "tincident"
   ],
   "index.html": [
    "tbudget"
@@ -569,6 +573,7 @@
    "trewrite"
   ],
   "storycine.js": [
+   "tbackdrop",
    "tbudget",
    "tcadet",
    "tcinema",
