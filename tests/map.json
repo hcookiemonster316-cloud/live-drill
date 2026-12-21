@@ -241,7 +241,9 @@
    "tflashlight"
   ],
   "footchase.js": [
-   "tfoot"
+   "tfoot",
+   "tfootport",
+   "thide"
   ],
   "fresh.js": [
    "tfresh"
@@ -628,6 +630,7 @@
    "tclosing",
    "tgrammar",
    "tinserts",
+   "tlegs",
    "tnoblack",
    "tscenestage",
    "tsidecine",
