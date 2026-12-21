@@ -397,17 +397,25 @@ export function installVariety(H) {
     const m = Math.random() * 4 | 0, msg = parts.filter((_, i) => i !== m).map((p) => p[1].replace(/"/g, '')).join(', ');
     return mkQ(2, 'You key up: "' + msg + '." Dispatch asks you to repeat. What did you leave out?', parts[m][0], parts.filter((_, i) => i !== m).map((p) => p[0]), /brief and accurate with officer identification/i, 'miss');
   }
-  // procedures the chapter gives in order
+  // procedures the chapter gives in order (Criminal Justice Firearms, since 2026-12-16: the Vehicle Operations lists that
+  // were here put "backing up a patrol car" in Dot's mouth). Our own short words, from the hub's Memory Lab lists; keyed
+  // to the lesson that teaches each, and to the fact that holds it (its regex), so a right answer counts for that fact.
   const ORDERS = [
-    [5, 'A right turn with shuffle steering', ['Right hand up to 12 o\'clock, pull down', 'Left hand slides down to 6 o\'clock', 'Hands meet at 6, left hand grips', 'Right hand slides back up to 12'], /move the right hand up to 12 o'clock/i],
-    [6, 'Braking to a stop', ['Pivot your right foot onto the brake', 'Set the ball of your foot mid-pedal', 'Apply pressure, then keep increasing it'], /Braking step 1/i],
-    [7, 'Cornering', ['Signal before the turn', 'Brake to a safe speed, still straight', 'Line up on the outside of the turn', 'Hold a constant speed into the turn'], /Cornering steps 1 to 3/i],
-    [8, 'Backing up', ['Foot on the brake, shift into reverse', 'Turn your upper body to the right', 'Look out the rear window and scan', 'Release the brake and back up slowly'], /Backing steps 1 and 2/i]
+    [3, 'A function check', ['Look and feel: confirm it\'s unloaded', 'Work the slide several times', 'Press the trigger', 'Insert an empty magazine, lock the slide back', 'Press the release: the magazine falls free'], /^Function check: first visually/i],
+    [3, 'Handing a pistol to someone', ['Engage the safety, if it has one', 'Remove the magazine and secure it', 'Eject the chambered round, muzzle safe', 'Lock the slide back', 'Look and feel: chamber and well empty', 'Hand it over grip first'], /To hand a pistol to someone/i],
+    [4, 'The lateral slide-step', ['Face the target in the offensive ready stance', 'Weight onto the balls of your feet', 'Back straight, knees slightly bent', 'Step to the side, lead foot first', 'Slide the other foot back into stance'], /Lateral slide-step: face the target/i],
+    [5, 'An empty gun reload', ['Finger off the trigger, indexed', 'Press the magazine release as it comes in', 'Let the empty magazine drop', 'Load; the slide stop can chamber the round'], /slide locks back because the pistol is empty/i],
+    [6, 'Before correcting a malfunction', ['Finger off the trigger, indexed', 'Bring it into your workspace, muzzle safe', 'Identify the malfunction and the fix'], /Before correcting a malfunction/i],
+    [6, 'A squib load in training', ['Stop firing', 'Keep it pointed downrange', 'Raise your support hand', 'Wait for the range instructor'], /Squib load in training/i],
+    [7, 'The kneeling stance', ['Draw, finger indexed', 'Drop to one or two knees', 'Muzzle downrange', 'Two-hand high point, sights at eye level'], /Kneeling stance: while drawing/i]
   ];
   function orderQ(les) {
     const O = ORDERS.filter((x) => x[0] === les); if (!O.length) return null; const X = pick('ord_' + les, O), right = X[2], wr = new Set();
     for (let t = 0; t < 40 && wr.size < 3; t++) { const p = shuf(right); if (p.join() !== right.join()) wr.add(p.join(' → ')); }
-    return mkQ(les, X[1] + ': which order is right?', right.join(' → '), [...wr], X[3], 'ord');
+    const q = mkQ(les, X[1] + ': which order is right?', right.join(' → '), [...wr], X[3], 'ord');
+    /* on a phone four arrow chains of four steps each are a wall of text (owner's screenshot, 2026-12-20): the steps are
+       tapped in order instead (recall.js order tray), the chains stay as the exam's fallback */
+    return Object.assign(q, { rc: { kind: 'order', title: X[1] + ': tap the steps in order', steps: right.slice(), tray: shuf(right.map((_, i) => i)) }, c: 0, opts: ['', ''], chains: q.opts });
   }
   // one question in a scene may come in a different shape
   function formatQ(les, scene) {
@@ -415,7 +423,7 @@ export function installVariety(H) {
     if (DALL().some((x) => x[0] === les)) f.push(() => { const d = decisionQ(les); return !scene ? d : d && sceneFit(d) ? (d.les >= 1 ? driveOver(d) : d) : null; });
     // decodeQ and missingQ are Chapter 5 radio drills, not used for Vehicle Operations
     if (ORDERS.some((x) => x[0] === les)) f.push(() => orderQ(les));
-    if (!f.length) return null; const q = rnd(f)(); return q && q.opts.length >= 3 ? q : null;
+    if (!f.length) return null; const q = rnd(f)(); return q && (q.rc || q.opts.length >= 3) ? q : null; /* an order tray has no option list */
   }
   function mixQs(les, qs, scene) { qs = actify(qs, null, scene); if (!qs.length || qs.some((q) => q.act) || Math.random() > .45) return qs; const slots = qs.map((x, i) => i).filter((i) => !qs[i].fid || (S.facts || {})[qs[i].fid]); if (!slots.length) return qs; const q = formatQ(les, scene); if (!q) return qs; const out = qs.slice(); out[slots[Math.random() * slots.length | 0]] = q; return out; } // only a fact you already have gives up its slot
 

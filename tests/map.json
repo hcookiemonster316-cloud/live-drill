@@ -552,6 +552,9 @@
    "tnear",
    "tstage"
   ],
+  "stepfit.js": [
+   "tstepfit"
+  ],
   "story.js": [
    "tquestrp",
    "trewrite"
