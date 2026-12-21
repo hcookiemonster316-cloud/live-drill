@@ -299,6 +299,9 @@
   "index.html": [
    "tbudget"
   ],
+  "interact.js": [
+   "tinteract"
+  ],
   "interiors.js": [
    "tbudget",
    "tdecor"

@@ -4,7 +4,7 @@
 // they turn back and gesture, and their small talk opens; with a call waiting on the CAD card it says Copy and a press
 // responds; next to a door it says Enter, the door swings, then you are inside. With nothing near it is empty. It sits
 // in the radio button's row and covers no other HUD control.
-// covers academy/actbtn.js, academy/nearuse.js and academy/icons.js (the verbs' icons)
+// covers academy/actbtn.js, academy/interact.js, academy/nearuse.js and academy/icons.js (the verbs' icons)
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const errs = []; const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true }); const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(e.message));
   await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=5&doorfx');
@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
     await a.evaluate(() => { const pc = window.__pc, r = pc.regs.find((x) => x.n && !x.n.cat); pc.P.x = r.x - 1.1; pc.P.y = r.y + .4; pc.P.path = []; });
     await a.waitForFunction(() => { const e = document.getElementById('actBtn'); return e && /talk/i.test(e.textContent); }, null, { timeout: 3000 }).catch(() => {});
     if ((await verb()) !== 'Talk') continue;
-    const r0 = await a.evaluate(() => { document.getElementById('actBtn').click(); const ia = window.__pc.ia; return { g: ia.ACTP.g, hit: document.getElementById('actBtn').classList.contains('hit') }; });
+    const r0 = await a.evaluate(() => { document.getElementById('actBtn').click(); const l = window.__pc.ia.last; return { g: l && l.g, hit: document.getElementById('actBtn').classList.contains('hit') }; });
     if (r0.g !== 'raise') errs.push('the officer did not gesture on Talk: ' + JSON.stringify(r0)); if (!r0.hit) errs.push('the button did not answer the press');
     talked = await a.waitForSelector('#dlg:not([hidden])', { timeout: 6000 }).then(() => true).catch(() => false); }
   if (!talked) errs.push('Talk on the action button opened no conversation (' + (await verb()) + ', ' + (await a.evaluate(() => JSON.stringify(window.__pc.dbg()))) + ')');
@@ -31,7 +31,8 @@ const { chromium } = require('playwright');
   if (!ped || !ped.gest) errs.push('the other person did not answer the gesture: ' + JSON.stringify(ped));
   // a call on the CAD card: Copy responds
   await clear(); await a.evaluate(() => { const pc = window.__pc; for (let i = 0; i < 8 && !pc.curCall; i++) pc.dispatchCall(); const c = pc.curCall; if (c) { const t = pc.W.walk.find((w) => Math.hypot(w[0] - c.x, w[1] - c.y) > 12 && Math.hypot(w[0] - c.x, w[1] - c.y) < 25); if (t) { pc.P.x = t[0] + .5; pc.P.y = t[1] + .5; pc.P.path = []; } } }); /* away from the call, so arriving doesn't open its ring */
-  await a.waitForFunction(() => { const e = document.getElementById('actBtn'); return e && /copy/i.test(e.textContent); }, null, { timeout: 4000 }).catch(async () => errs.push('no Copy with a call waiting ' + (await a.evaluate(() => { const e = document.getElementById('actBtn'), pc = window.__pc; return JSON.stringify({ hid: e.hidden, t: e.textContent, call: !!pc.curCall, acc: pc.curCall && pc.curCall.accepted, card: !document.getElementById('callCard').hidden, cls: document.body.className, dbg: pc.dbg() }); }))));
+  for (let i = 0; i < 20 && (await a.evaluate(() => !document.getElementById('dlg').hidden || !document.getElementById('modal').hidden)); i++) { await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) { const l = d.querySelector('.dlgLeave'); if (l) l.click(); else d.click(); } }); await a.waitForTimeout(200); } /* a question card after the dispatch tone, never the call itself */
+  await a.waitForFunction(() => { const e = document.getElementById('actBtn'); return e && /copy/i.test(e.textContent); }, null, { timeout: 6000 }).catch(async () => errs.push('no Copy with a call waiting ' + (await a.evaluate(() => { const e = document.getElementById('actBtn'), pc = window.__pc; return JSON.stringify({ hid: e.hidden, t: e.textContent, call: !!pc.curCall, acc: pc.curCall && pc.curCall.accepted, card: !document.getElementById('callCard').hidden, cls: document.body.className, dbg: pc.dbg() }); }))));
   await a.evaluate(() => document.getElementById('actBtn').click()); await a.waitForTimeout(300);
   if (!(await a.evaluate(() => window.__pc.curCall && window.__pc.curCall.accepted))) errs.push('Copy did not respond to the call');
   // a door: Enter, the door swings, then inside
@@ -41,7 +42,7 @@ const { chromium } = require('playwright');
     await a.evaluate((i) => { const pc = window.__pc, l = pc.W.lots[i], d = pc.doorSpot(l); pc.P.x = d[0] + .6; pc.P.y = d[1] + .9; pc.P.path = []; }, i);
     const ok = await a.waitForFunction(() => { const e = document.getElementById('actBtn'); return e && /enter/i.test(e.textContent); }, null, { timeout: 1500 }).then(() => true).catch(() => false); if (!ok) continue;
     await a.evaluate(() => document.getElementById('actBtn').click());
-    const sw = await a.waitForFunction(() => !!window.__pc.ia.door() || window.__pc.inside || !document.getElementById('dlg').hidden, null, { timeout: 3000 }).then(() => true).catch(() => false); if (!sw) { errs.push('no door swing on Enter ' + (await a.evaluate(() => JSON.stringify({ t: document.getElementById('actBtn').textContent, dbg: window.__pc.dbg(), P: [window.__pc.P.x, window.__pc.P.y] })))); break; }
+    const sw = await a.waitForFunction(() => !!window.__pc.ia.doorSw || window.__pc.inside || !document.getElementById('dlg').hidden, null, { timeout: 3000 }).then(() => true).catch(() => false); if (!sw) { errs.push('no door swing on Enter ' + (await a.evaluate(() => JSON.stringify({ t: document.getElementById('actBtn').textContent, dbg: window.__pc.dbg(), P: [window.__pc.P.x, window.__pc.P.y] })))); break; }
     inside = await a.waitForFunction(() => !!window.__pc.inside || !document.getElementById('dlg').hidden || document.body.classList.contains('stageOn'), null, { timeout: 5000 }).then(() => true).catch(() => false); if (!inside) errs.push('Enter did not take you in (no room, no scene)'); } /* some doors (a plaza, a stage) open on a scene, not a room */
   if (!inside) console.log('note: no open door found to enter');
   await clear(); if (await a.evaluate(() => !!window.__pc.inside)) await a.evaluate(() => window.__pc.exitBuilding());

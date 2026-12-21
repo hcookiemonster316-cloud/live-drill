@@ -17,7 +17,7 @@ export function verbOf(label) { const s = String(label || ''); for (const [re, v
 export function short(r) { const s = String(r || '').replace(/\s*["\u201c][^"\u201d]*["\u201d]\s*/g, ' ').replace(/\s+/g, ' ').trim(); if (s.length <= 16) return s; const w = s.split(' '); let o = w[0]; for (let i = 1; i < w.length && (o.length < 6 || /^(the|a|an|block)$/i.test(w[i - 1])) && (o + ' ' + w[i]).length <= 16; i++) o += ' ' + w[i]; return o; }
 export const ANIM = { Talk: 'talk', Enter: 'enter', Look: 'look', Search: 'search', Help: 'help', Cuff: 'cuff', Copy: 'copy', Respond: 'copy', Use: 'talk' };
 export function installActBtn(H) {
-  const body = document.body; let el = null, lk = null, cur = null, key = '', touch = false;
+  const body = document.body; let el = null, lk = null, cur = null, key = '', touch = false, lastSig = '', lastT = 0;
   try { const mq = matchMedia('(pointer:coarse)'); touch = mq.matches || 'ontouchstart' in window; mq.addEventListener && mq.addEventListener('change', (e) => { touch = e.matches; }); } catch (e) {}
   const want = () => touch || body.classList.contains('phHud') || /[?&]actbtn\b/.test(location.search);
   function build() { el = document.createElement('button'); el.type = 'button'; el.id = 'actBtn'; el.className = 'actBtn idle'; el.setAttribute('aria-label', 'Action'); el.innerHTML = '<i class="abIc"></i><b class="abV"></b><small class="abT"></small><em class="abRing"></em>'; body.appendChild(el);
@@ -28,7 +28,8 @@ export function installActBtn(H) {
     if (!H.free()) return null; const t = H.pick(); if (!t) return null; return t; }
   function tick() { if (document.hidden) return; if (!want()) { if (el && !el.hidden) { el.hidden = true; if (lk) lk.hidden = true; } return; } if (!el) build();
     const on = H.street(); if (el.hidden === on) { el.hidden = !on; if (lk) lk.hidden = !on; } if (!on) return;
-    if (lk) { const lo = !!(H.lookOn && H.lookOn()); if (lk.classList.contains('on') !== lo) lk.classList.toggle('on', lo); }
+    if (lk) { const lo = !!(H.lookOn && H.lookOn()), P0 = H.pos && H.pos(), hide = !!(P0 && (P0.inCar || P0.boat)); if (lk.hidden !== hide) lk.hidden = hide; /* Look closely is on foot */ if (lk.classList.contains('on') !== lo) lk.classList.toggle('on', lo); }
+    /* the pick runs only when you moved, a call changed or half a second passed (it ran six times a second for nothing while you stood still) */ const P = H.pos && H.pos(), c0 = H.call && H.call(), sig = (P ? Math.round(P.x * 5) + ',' + Math.round(P.y * 5) : '') + '|' + (c0 ? c0.inc + (c0.accepted ? 'a' : '') : '') + '|' + H.cardUp(), tn = performance.now(); if (sig === lastSig && tn - lastT < 480) return; lastSig = sig; lastT = tn;
     const t = target(); const k = t ? t.label + '|' + Math.round(t.x || 0) + ',' + Math.round(t.y || 0) : '';
     if (k === key) return; const was = key; key = k; cur = t;
     if (!t) { el.classList.add('idle'); el.querySelector('.abIc').innerHTML = ''; el.querySelector('.abV').textContent = ''; el.querySelector('.abT').textContent = ''; el.setAttribute('aria-label', 'Nothing in reach'); return; }
@@ -41,8 +42,8 @@ export function installActBtn(H) {
     if (w >= 3) { body.classList.remove('actFlash'); void body.offsetWidth; body.classList.add('actFlash'); setTimeout(() => body.classList.remove('actFlash'), 420); }
     if (H.beep) { if (w >= 3) { H.beep(660, .05, 'triangle', .035); H.beep(880, .05, 'triangle', .035, .06); H.beep(1175, .08, 'triangle', .035, .12); } else if (w === 2) { H.beep(620, .045, 'triangle', .03); H.beep(930, .06, 'triangle', .03, .06); } else H.beep(820, .04, 'triangle', .025); }
     if (H.buzz) H.buzz(w >= 3 ? 'moment' : w === 2 ? 'confirm' : 'touch'); if (H.stat) H.stat('actBtn');
-    if (t.copy) { if (H.anim) H.anim('copy'); H.copy(); key = ''; return; }
-    if (H.anim) H.anim(ANIM[t.v] || 'talk', t.x, t.y); H.use(); key = ''; }
+    if (t.copy) { if (H.anim) H.anim('copy'); H.copy(); key = ''; lastSig = ''; return; }
+    if (H.anim) H.anim(ANIM[t.v] || 'talk', t.x, t.y); H.use(); key = ''; lastSig = ''; }
   setInterval(() => { try { tick(); } catch (e) {} }, 160);
   return { tick, press, get cur() { return cur; }, get el() { return el; } };
 }
