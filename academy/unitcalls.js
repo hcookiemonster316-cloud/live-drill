@@ -59,7 +59,7 @@ const KINDS = {
 // helping: the officer on scene says what they need; three ways to do it, one in policy; how they take it
 const HELP = {
   pursuit: { ask: ['He\'s coming through here. I need this intersection stopped.', 'Hold this corner. Nobody rolls through till he\'s past.', 'Stop the cross traffic. Don\'t chase.', 'Just the corner. Keep people out of his way.', 'This light. Hold everybody. Let him go by.'],
-    opts: [{ t: 'Stop the cross traffic and call out his direction', ok: 1, r: ['Perfect. That\'s all I need.', 'Good. Stay there.', 'Copy. That\'s the job.', 'Thanks. That\'s how it\'s done.', 'Good. Eyes up.'] },
+    opts: [{ t: 'Stop the cross traffic and call out his direction', ok: 1, r: ['Perfect. That\'s all I need.', 'Good. Stay there.', 'Copy. Stay right there.', 'Thanks. That\'s how it\'s done.', 'Good. Eyes up.'] },
       { t: 'Pull your car across the lane to stop him', r: ['No. That\'s a roadblock. Move your car.', 'Get that car out of the lane. You\'ll get somebody killed.', 'No blocks. Clear the lane.', 'That\'s not a stop. That\'s a crash. Move it.', 'No. Out of the lane.'] },
       { t: 'Light up and join as the third car', r: ['Two cars in a pursuit. You\'re the third. Back off.', 'You\'re not in this. Hold the corner.', 'No. Too many cars. Peel off.', 'Third car. No. Stay back.', 'Back off. Dispatch said don\'t join.'] }] },
   search: { ask: ['Take this corner. Watch the alley and the yards. Stay on the air.', 'This corner\'s yours. Nobody comes out of that alley without you seeing it.', 'Hold here. If he comes out, call it, don\'t chase.', 'Corner. Watch the fences. Talk to me if anything moves.', 'This one. Eyes on the gap between the houses.'],
