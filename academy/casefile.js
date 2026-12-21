@@ -93,7 +93,7 @@ export function installCasefile(H) {
     const qcard = (q) => { const done = f.q.indexOf(q[0]) >= 0, locked = q[2] && !reached(q[3]), openP = !q[2];
       return '<li class="cfQ' + (done ? ' ok' : '') + (locked ? ' lock' : '') + (openP ? ' open' : '') + '"><b>' + esc(q[1]) + '</b>' + (done ? '<span>' + esc(q[4]) + '</span>' : locked ? '<span>Not yet. Keep working the story.</span>' : openP ? '<span>Still open.</span>' : '<span>Search for it, then pin the entry that proves it.</span>') + '</li>'; };
     H.openModal('<div class="sceneHead"><b>THE CASE FILE · ' + esc(CASE_T) + '</b><h2>' + f.q.length + ' of ' + QS.filter((x) => x[2]).length + ' answered</h2><p>Everything you\'ve seen and heard on duty is in here: ' + all + ' entries. Type a word. Only the first five hits show, earliest first, so narrow it down.</p></div>' +
-      '<ol class="cfQs">' + QS.map(qcard).join('') + '</ol>' + boardHtml() +
+      '<ol class="cfQs">' + QS.map(qcard).join('') + '</ol>' + boardHtml() + (H.fronts ? H.fronts() : '') + /* the districts' clocks (fronts.js) */
       '<form class="cfSearch" id="cfForm"><input id="cfIn" type="search" autocomplete="off" placeholder="Search your notes, radio log and reports" value="' + esc(lastQ) + '"><button type="submit">Search</button></form>' +
       (lastQ ? '<p class="cfCount">' + res.n + ' ' + (res.n === 1 ? 'entry' : 'entries') + (res.n > 5 ? ', showing the first five' : '') + '</p>' : '') +
       '<div class="cfHits">' + res.hits.map((e) => '<div class="cfHit"><small>' + esc(e.kind) + ' · ' + esc(e.when) + (e.at ? ' · ' + esc(e.at) : '') + '</small><b>' + esc(e.src) + '</b><p>' + mark(e.text, res.words) + '</p>' +

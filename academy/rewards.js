@@ -115,7 +115,7 @@ export function installRewards(H) {
     for (const o of notes()) { const s = S.notes[o.n.id]; if (s && s.near && Math.hypot(o.x - P.x, o.y - P.y) > 2.5) s.near = 0; } }
   function readNote(n, again) { noteOpen = true; H.setPaused(true); H.buzz('tap'); H.sting('card'); const first = !S.notes[n.id];
     if (first) { S.notes[n.id] = { t: Date.now(), near: 1 }; H.S.lore[n.id] = 1; H.saveS(); }
-    const q = n.lead && H.sideQ(n.lead), lead = q && !H.sideClosed(q) && S.side[q.id] == null ? (H.sideOpen(q) ? H.nm(q.giver) + ' might know more about this. Look for the blue mark.' : 'Someone around here has a story about this. It isn\'t ready to be told yet.') : '';
+    const q = n.lead && H.sideQ(n.lead), lead = q && !H.sideClosed(q) && S.side[q.id] == null ? (H.sideOpen(q) ? H.nm(q.giver) + ' might know more about this. They\'ll wave you over.' : 'Someone around here has a story about this. It isn\'t ready to be told yet.') : '';
     const set = n.set && (H.NOTE_SETS || []).find((c) => c.id === n.set), parts = set ? (H.NOTES || []).filter((x) => x.set === set.id) : [], got = parts.filter((x) => S.notes[x.id]).length;
     let setLine = ''; if (set) { if (got === parts.length && !S.caches[set.id]) { S.caches[set.id] = 1; CA = null; H.saveS(); setTimeout(() => H.banner('🗺️', set.title, 'Every piece fits. The spot is marked on your map: ' + set.at + '.'), 900); }
       setLine = '<div class="noteLead">🧩 ' + esc(set.title) + ' · part ' + n.part + ' of ' + parts.length + (S.caches[set.id] ? ' · the spot is marked: ' + esc(set.at) : ' · ' + got + ' found') + '</div>'; }

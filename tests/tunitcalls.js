@@ -34,5 +34,5 @@ const { chromium } = require('playwright');
       if (s.done) break; await a.evaluate(() => window.__pc.UC.beat()); await a.waitForTimeout(400); }
     const end = await a.evaluate(() => window.__pc.late.feed.map((f) => f[1]).join(' | ')); if (!/Thanks|Appreciate|Owe you|right spot|showing up/.test(end)) errs.push(kind + ': no thanks on the air after you helped');
     await a.evaluate(() => { const pc = window.__pc; while (pc.UC.cur) pc.UC.beat(); }); }
-  require('fs').writeFileSync(process.env.TX || ('tunitcalls' + (process.env.UCK ? '2' : '') + '.txt'), tx.join('\n') + '\n'); console.log(tx.slice(0, 30).join('\n'));
+  if (process.env.TX) require('fs').writeFileSync(process.env.TX, tx.join('\n') + '\n'); console.log(tx.slice(0, 30).join('\n'));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

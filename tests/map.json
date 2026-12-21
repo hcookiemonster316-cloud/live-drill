@@ -69,6 +69,7 @@
   ],
   "casefile.js": [
    "tcourt",
+   "tfronts",
    "tlassiter",
    "tsqboard",
    "tsqquote",
@@ -257,6 +258,10 @@
   ],
   "friendsx.js": [
    "trewrite"
+  ],
+  "fronts.js": [
+   "tfronts",
+   "tunitcalls"
   ],
   "fullmap.js": [
    "tcitymap",
@@ -454,6 +459,7 @@
   ],
   "patrolcalls.js": [
    "tconsist",
+   "tfronts",
    "tstmt"
   ],
   "patrolfam.js": [

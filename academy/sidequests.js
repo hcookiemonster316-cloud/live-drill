@@ -1,6 +1,6 @@
 // Side cases, part two: eight more per district (ten each with the originals in story.js).
 // Every case has its own giver, its own people and its own corners of the map, so following them is a tour of the city.
-// giverAt: a one-off character waits at that place with a blue "!" until you take the case.
+// giverAt: a one-off character waits at that place, waving you over (their own sign over them, no "!"), until you take the case.
 export const SIDE_CAST = {
   // Central District
   kid: { name: 'Mateo, age 9', icon: '🧒', role: 'Founders Elementary, third grade' },

@@ -12,6 +12,7 @@
 // the unit thanking you on the air) -> your career grows (RP). Reads the district cast (dispatcher, sergeant, officer),
 // the places on the map and the cues; feeds the radio, the minimap and full map, the watch log and the stats. Loaded
 // after boot. Cheap: a one-second tick that does nothing between beats; one cue and one dot at a time.
+import { installFronts } from './fronts.js';
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 // the unit on the call, by district: a callsign and the officer you'd meet there (the district's own officer where it has one)
 const UNIT = [['1-Bravo-7', { name: 'Ofc. Sam Ortiz', short: 'Ortiz', look: { shirt: '#1e3a8a', pants: '#1f2937', hair: '#1a1a1a', skin: '#a26a42', hat: 'cap' } }], ['2-Baker-4', null], ['3-Charlie-9', null], ['4-David-2', null], ['5-Edward-6', { name: 'Ofc. Rina Holt', short: 'Holt', look: { shirt: '#1e3a8a', pants: '#1f2937', hair: '#5a3825', skin: '#f1c9a5' } }]];
@@ -80,6 +81,7 @@ const THANKS = ['{u} to {cs}. Thanks for the help back there.', '{u}, {cs}. Appr
 const THANKS_POOR = ['{u} to {cs}. Next time, hold where I ask you.', '{u}, {cs}. We\'ll talk about that later.', '{u} to {cs}. You came. Next time, listen.', '{cs}, {u}. Come find me after shift.', '{u}. {cs}, that was close.'];
 const DFOUND = ['{cs} found {k}. {He}\'s with {his} mother.', 'All units, {cs} has {k}. Code 4 on the missing child.', 'Copy, {cs}. {k} is found. Thank you.', 'All units, {k} is found by {cs}. Code 4.', '{cs} has {k}, safe. All units, back in service.'];
 export function installUnitCalls(H) {
+  const FR = installFronts(H); /* the districts' fronts ride on the same host and the same tick */
   const S = H.S; let X = null, nextT = 240 + Math.random() * 240, mark = null;
   const fill = (t, x) => String(t).replace(/\{u\}/g, x.u).replace(/\{w\}/g, x.w).replace(/\{w2\}/g, x.w2).replace(/\{w3\}/g, x.w3).replace(/\{k\}/g, x.k).replace(/\{He\}/g, x.he ? 'He' : 'She').replace(/\{him\}/g, x.he ? 'him' : 'her').replace(/\{his\}/g, x.he ? 'his' : 'her').replace(/\{sgt\}/g, x.sgt).replace(/\{cs\}/g, S.cs || 'Unit');
   const D = () => H.disp(), dl = () => D().label;
@@ -113,12 +115,12 @@ export function installUnitCalls(H) {
     if (q) seq.push([id, x.kind === 'search' ? 'He tossed something in that hedge. Handler says a pistol.' : 'His wife says the rifle\'s loaded, in the hall closet.'], ['q', q, id]);
     H.dialogue(seq, (r) => done(x, r), { kicker: 'ASSIST · ' + x.u + ' · ' + x.K.name.toUpperCase() }); }
   function done(x, r) { if (H.stat) H.stat(x.helped > 0 ? 'unitAssist' : 'unitAssistPoor'); if (x.helped > 0) { if (H.award) H.award(40 + ((r && r.right) || 0) * 15, 'assisted ' + x.u); if (H.trust) H.trust(1); } if (x.kind === 'missing' && X === x) { X.i = X.K.beats.length - 2; X.t = 6; drop(); } /* found: the search ends */ }
-  function tick(dt) { if (!X) { if (!H.free() || (S.ucSh === H.shiftNo() && (S.ucN || 0) >= 2)) return; if ((nextT -= dt) > 0) return; nextT = 420 + Math.random() * 300; if (start()) { if (S.ucSh !== H.shiftNo()) { S.ucSh = H.shiftNo(); S.ucN = 0; } S.ucN = (S.ucN || 0) + 1; } return; }
+  function tick(dt) { try { FR.tick(); } catch (e) {} if (!X) { if (!H.free() || (S.ucSh === H.shiftNo() && (S.ucN || 0) >= 2)) return; if ((nextT -= dt) > 0) return; nextT = 420 + Math.random() * 300; if (start()) { if (S.ucSh !== H.shiftNo()) { S.ucSh = H.shiftNo(); S.ucN = 0; } S.ucN = (S.ucN || 0) + 1; } return; }
     if (X.sh !== H.shiftNo()) { drop(); X = null; return; } if (!H.quiet()) return; /* a beat never talks over a conversation */ if ((X.t -= dt) <= 0) beat(); }
   // the map: a dot with the kind's color, and the label of where it stands now
   const COL = { pursuit: '#60a5fa', search: '#f59e0b', standoff: '#f87171', missing: '#facc15' };
-  function miniDots(dot) { const p = pos(); if (p) dot(p[0], p[1], COL[X.kind] || '#c9d2dc', 3.4); }
-  function marks(add) { const p = pos(); if (p) add('unit', p[0], p[1], X.u + ' · ' + mark, COL[X.kind], true); }
-  const API = { tick, miniDots, marks, start: (k) => { if (k) { const ks = Object.keys(KINDS); S.ucDone = {}; ks.forEach((j) => { if (j !== k) S.ucDone[j] = 1; }); } return start(); }, beat, help, get cur() { return X; }, KINDS, HELP, KID, KIDR, THANKS, THANKS_POOR, DFOUND, fast: 0 };
+  function miniDots(dot) { FR.miniDots(dot); const p = pos(); if (p) dot(p[0], p[1], COL[X.kind] || '#c9d2dc', 3.4); }
+  function marks(add) { FR.marks(add); const p = pos(); if (p) add('unit', p[0], p[1], X.u + ' · ' + mark, COL[X.kind], true); }
+  const API = { FR, frontsHtml: (e) => FR.html(e), tick, miniDots, marks, start: (k) => { if (k) { const ks = Object.keys(KINDS); S.ucDone = {}; ks.forEach((j) => { if (j !== k) S.ucDone[j] = 1; }); } return start(); }, beat, help, get cur() { return X; }, KINDS, HELP, KID, KIDR, THANKS, THANKS_POOR, DFOUND, fast: 0 };
   return API;
 }

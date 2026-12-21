@@ -61,7 +61,7 @@ export function installCallMix(H) {
     let pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && m.last.indexOf(c.fam) < 0 && fitsHour(c, night) && fitsPlace(c));
     if (!pool.length) pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && fitsHour(c, night) && fitsPlace(c)); if (!pool.length) return null;
     const seen = S.cmixSeen = S.cmixSeen || {}, age = (f) => (seen[f] == null ? -1e9 : seen[f]), oldest = Math.min(...pool.map((c) => age(c.fam)));
-    const cand = pool.filter((c) => age(c.fam) <= oldest + 3); const c = rnd(cand.length ? cand : pool); seen[c.fam] = (S.cmixN = (S.cmixN || 0) + 1); return c.slice ? Object.assign(c.slice(), { fam: c.fam }) : c; }
+    let cand = pool.filter((c) => age(c.fam) <= oldest + 3); { const fed = H.fed ? H.fed() : null, ff = fed && pool.filter((c) => fed.indexOf(c.fam) >= 0); if (ff && ff.length && Math.random() < .35) cand = ff; } /* a front that got where it was going sends more of what fed it (fronts.js) */ const c = rnd(cand.length ? cand : pool); seen[c.fam] = (S.cmixN = (S.cmixN || 0) + 1); return c.slice ? Object.assign(c.slice(), { fam: c.fam }) : c; }
   // the call needs a place of its kind in this district (a kiosk theft at the mall, never on a residential block)
   const fitsPlace = (c) => { const k = c[2]; if (k === 'any') return true; if (k === 'parking') return !H.parking || H.parking() > 0; const ks = H.kinds ? H.kinds() : null; return !ks || ks.indexOf(k) >= 0; };
   const fitsHour = (c, night) => !(night && /skateboarding|ice cream|at the park/i.test(c[0])) && !(!night && /past midnight/i.test(c[0]));
