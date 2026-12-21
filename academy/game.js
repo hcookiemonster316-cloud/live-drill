@@ -59,6 +59,7 @@ import { rangeText, tagG, tag1, beatPlan, inScene, RANGE_W, rangeCall, placeOut0
 import { LADDERS, ladderLines, ladderSum } from './ladders.js';
 import { gEvent, beatHold } from './grammar.js';
 import { installPhoneHud } from './phonehud.js';
+import { installUiScale } from './uiscale.js';
 import { installOps } from './patrolops.js';
 import { installStopConsole } from './stopconsole.js';
 import { installFlares } from './flares.js';
@@ -700,7 +701,7 @@ const GOT = { t: -1e9, x: 0, y: 0, cb: null }; function goTo(x, y, onArrive) { i
   if (S.cfg.spokenDir && p.length > 14) dirPlan(p); else DIRQ = null; /* directions mode (recs 22, 76) */
   if (p.length) { const e = p[p.length - 1]; short = Math.hypot(e[0] - x, e[1] - y) > 1.8; }
   if (short) { const done = onArrive; onArrive = () => { toast(P.inCar ? 'This is as close as the car gets. Hop out and walk the rest.' : P.boat ? 'This is as close as the boat gets.' : 'This is as close as you can get.'); if (done) done(); }; }
-  P.path = p; P.onArrive = onArrive || null; cam.free = false; if (GOFX && p.length) { const e = p[p.length - 1]; NEAR.mark(e[0], e[1], true); }
+  P.path = p; P.onArrive = onArrive || null; cam.free = false; if (GOFX && p.length) { const e = p[p.length - 1]; NEAR.mark(e[0], e[1], true); if (short) NEAR.mark(x, y, false, true); } /* a building or water clicked: a quiet cross where you can't stand, the ring where you'll stop (desktop rec 95) */
 }
 let GOFX = false; // a mouse click is walking you somewhere: goTo marks the spot (desktop rec 95)
 function gateBlock(x, y) { return W.gates.some((g) => !S.unlocked.includes(g.to) && Math.abs(g.x - x) <= 1 && Math.abs(g.y - y) <= 1 && false); }
@@ -1362,6 +1363,7 @@ function procNote(pts, clean) { if (pts === -1) { if (clean) [523, 659, 784, 104
 const OPSM = installOps({ file: (o) => COURT.file(Object.assign({ did: W.did }, o)), flash: !/[?&]mock\b/.test(location.search) || /[?&]flash\b/.test(location.search) ? (k, done) => { const dn = (r) => { firstLook('flash'); done(r); }; return k === 'car' ? FLASHL.car(dn) : FLASHL.business(dn); } : null, /* test runs opt in with &flash */ note: (p, c) => procNote(p, c), stopConsole: (v, vid, done) => STOPC.open(v, vid, (r) => { firstLook('stop'); done(r); }), dialogue: (...a) => dialogue(...a), debrief: (...a) => POL.debrief(...a), closeModal: () => closeModal(), award: (...a) => award(...a), stat: (...a) => stat(...a), radio: (...a) => radio(...a), cs: () => S.cs, sayAs: (...a) => sayAs(...a), leave: () => leaveDefault(),
   pickFact: (les) => { const ok = les.filter((l) => W.D.lessons.indexOf(l) >= 0); return L.pickFacts(S, [ok.length ? rnd(ok) : L.weakest(S, W.did)], 1)[0]; } });
 if (S.cfg && S.cfg.dlgAuto == null) S.cfg.dlgAuto = 'short'; if (S.cfg && S.cfg.dlgFlow == null) S.cfg.dlgFlow = true;
+const UISC = installUiScale({ S, changed: () => { try { placeTop(); } catch (e) {} } }); /* one HUD scale for desktop screens (desktop recs 174, 175, 211) */
 const PH = installPhoneHud({ toast: (m) => jot(m), cases: () => POL.caseFiles(), cam: () => cam, P: () => P });
 /* one rule database for what people say (dialogue plan item 26): the world as a speaker sees it right now */
 const LN = makeLines(S);
@@ -2973,7 +2975,7 @@ function trackerHud(dt) {
     const go = el.querySelector('.qtGo'); if (go) go.onclick = (e) => { e.stopPropagation(); const tg = stepTarget(); if (!tg) return; if (tg.exit && inside) { exitBuilding(); return; } goTo(tg.x, tg.y); beep(880, .06, 'triangle', .04); };
   }
   el.hidden = false; const lk = ['hExp', 'hCombo'].map((id) => { const e = $(id); return e ? (e.hidden ? 0 : 1) + ':' + e.className + ':' + e.textContent.length + ':' + e.style.top : '-'; }).join('|') + innerWidth + 'x' + innerHeight + el.dataset.k; /* measure the layout only when something that moves it changed (was a forced layout every 0.4 s) */
-  if (!PH.on() && lk !== el._lk) { el._lk = lk; let top = 0; ['hExp', 'hCombo'].forEach((id) => { const e = $(id); if (e && !e.hidden) { const r = e.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom); } /* fixed pieces have no offsetParent: the size says whether it shows */ }); if (top) el.style.top = (top + 8) + 'px'; const pt = $('ptt'), pr = pt && pt.getBoundingClientRect(); if (pr && pr.height && pr.left < innerWidth && pr.right > el.getBoundingClientRect().left) { el.style.maxHeight = Math.max(64, Math.round(pr.top - 10 - (top ? top + 8 : el.getBoundingClientRect().top))) + 'px'; el.style.overflowY = 'auto'; } else { el.style.maxHeight = ''; el.style.overflowY = ''; } /* the case list stops above the radio button and scrolls, never runs under it */ }
+  if (!PH.on() && lk !== el._lk) { el._lk = lk; let top = 0; ['hExp', 'hCombo'].forEach((id) => { const e = $(id); if (e && !e.hidden) { const r = e.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom); } /* fixed pieces have no offsetParent: the size says whether it shows */ }); const zq = parseFloat(getComputedStyle(el).zoom) || 1; if (top) el.style.top = Math.round((top + 8) / zq) + 'px'; const pt = $('ptt'), pr = pt && pt.getBoundingClientRect(); if (pr && pr.height && pr.left < innerWidth && pr.right > el.getBoundingClientRect().left) { el.style.maxHeight = Math.max(64, Math.round((pr.top - 10 - (top ? top + 8 : el.getBoundingClientRect().top)) / zq)) + 'px'; el.style.overflowY = 'auto'; } else { el.style.maxHeight = ''; el.style.overflowY = ''; } /* the case list stops above the radio button and scrolls, never runs under it */ }
   const dd = $('qtD'); if (dd) dd.textContent = !t ? '' : t.exit ? 'exit' : dist < 2.5 ? 'here' : Math.round(dist * 4) * 5 + ' ft';
 }
 
@@ -4425,10 +4427,10 @@ function placeTop() { if (PH.on()) return; const me = document.querySelector('.h
   if (r && A.height) r.style.top = Math.round((A.bottom + 6) / zm(r)) + 'px';
   let low = B.bottom; if (mw && B.height) { mw.style.top = Math.round((B.bottom + 10) / zm(mw)) + 'px'; const m = mw.getBoundingClientRect(); if (m.height) low = m.bottom; }
   if (ex && B.height) ex.style.top = Math.round((low + 8) / zm(ex)) + 'px';
-  if (sv && B.width) { sv.style.right = Math.round(innerWidth - B.left + 10) + 'px'; sv.style.top = Math.round(B.top + 8) + 'px'; } /* beside the clock card, not on it */
-  if (to && r) { const rb = r.getBoundingClientRect(); to.style.top = Math.round(Math.max(196, A.bottom + 10, rb.height ? rb.bottom + 10 : 0)) + 'px'; }
-  const qt = $('qTrack'); if (qt) { qt._lk = null; /* and re-measures on its next tick */ if (!qt.hidden && ex) { const eb = ex.getBoundingClientRect(); if (eb.height) qt.style.top = Math.round(eb.bottom + 8) + 'px'; } } placeOrders(); }
-function placeOrders() { const r = $('radio'), o = $('orders'); if (!r || !o || PH.on()) return; /* phone HUD lays these out in CSS: no forced layout per radio line */ const b = r.getBoundingClientRect(); o.style.top = Math.max(b.bottom + 6, 0) + 'px'; const g = $('goalHud'); if (g && !g.hidden) { const ob = o.getBoundingClientRect(); g.style.top = Math.round(Math.max(ob.bottom, b.bottom) + 6) + 'px'; } }
+  if (sv && B.width) { sv.style.right = Math.round((innerWidth - B.left + 10) / zm(sv)) + 'px'; sv.style.top = Math.round((B.top + 8) / zm(sv)) + 'px'; } /* beside the clock card, not on it */
+  if (to && r) { const rb = r.getBoundingClientRect(); to.style.top = Math.round(Math.max(196, A.bottom + 10, rb.height ? rb.bottom + 10 : 0) / zm(to)) + 'px'; }
+  const qt = $('qTrack'); if (qt) { qt._lk = null; /* and re-measures on its next tick */ if (!qt.hidden && ex) { const eb = ex.getBoundingClientRect(); if (eb.height) qt.style.top = Math.round((eb.bottom + 8) / zm(qt)) + 'px'; } } placeOrders(); }
+function placeOrders() { const r = $('radio'), o = $('orders'); if (!r || !o || PH.on()) return; /* phone HUD lays these out in CSS: no forced layout per radio line */ const b = r.getBoundingClientRect(), zm = (e) => parseFloat(getComputedStyle(e).zoom) || 1; /* a zoomed panel's top is in its own scaled px (desktop rec 174) */ o.style.top = Math.round(Math.max(b.bottom + 6, 0) / zm(o)) + 'px'; const g = $('goalHud'); if (g && !g.hidden) { const ob = o.getBoundingClientRect(); g.style.top = Math.round((Math.max(ob.bottom, b.bottom) + 6) / zm(g)) + 'px'; } }
 addEventListener('resize', placeTop); if (window.ResizeObserver && $('radio')) { const ro = new ResizeObserver(() => placeTop()); ro.observe($('radio')); document.querySelectorAll('.hTop .hCard').forEach((c) => ro.observe(c)); } setTimeout(placeTop, 0);
 const toastQ = []; let toastOn = false;
 // cut the toasts by two thirds (item 256, 2026-12-17). toast() is kept for errors, safety and directions you need right
@@ -5341,7 +5343,7 @@ let CVD = null; function cvdSheet() { if (CVD) return; const G = [['rgb(74, 222,
   const swap = (t) => { let x = t, hit = false; for (const [a, b] of G) if (x.indexOf(a) >= 0) { x = x.split(a).join(b); hit = true; } return hit ? x : null; };
   for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) { if (!r.selectorText || !r.style) continue; const t = swap(r.style.cssText); if (t) out.push(r.selectorText.split(',').map((x) => 'body.cvd ' + x.trim()).join(',') + '{' + t + '}'); } }
   CVD = document.createElement('style'); CVD.id = 'cvdCss'; CVD.textContent = out.join('\n'); document.head.appendChild(CVD); }
-function applyCfg() { saverSet(); try { GOAL_KEYS = ''; goalsHud(); } catch (e) {} if (S.cfg.cvd) cvdSheet(); document.body.classList.toggle('cvd', !!S.cfg.cvd); document.body.classList.toggle('qLow', (S.cfg.quality || 'high') === 'low'); /* Low drops the HUD's frosted glass: every blurred panel is re-blurred each frame */ PROBE = /[?&](probe|perf)\b/.test(location.search) || !!S.cfg.perf; if (PROBE && globalThis.__pcDrawCount) globalThis.__pcDrawCount(); document.body.classList.toggle('hiMark', !!S.cfg.hiMark); if (typeof PT !== 'undefined') PT.readout(); setMotion(S.cfg.motion); music.volume(S.sound ? S.cfg.music : 0); resize(); if (typeof POL !== 'undefined') POL.applyA11y(); if (typeof EP !== 'undefined') EP.applyDisplay(); }
+function applyCfg() { saverSet(); UISC.apply(); try { GOAL_KEYS = ''; goalsHud(); } catch (e) {} if (S.cfg.cvd) cvdSheet(); document.body.classList.toggle('cvd', !!S.cfg.cvd); document.body.classList.toggle('qLow', (S.cfg.quality || 'high') === 'low'); /* Low drops the HUD's frosted glass: every blurred panel is re-blurred each frame */ PROBE = /[?&](probe|perf)\b/.test(location.search) || !!S.cfg.perf; if (PROBE && globalThis.__pcDrawCount) globalThis.__pcDrawCount(); document.body.classList.toggle('hiMark', !!S.cfg.hiMark); if (typeof PT !== 'undefined') PT.readout(); setMotion(S.cfg.motion); music.volume(S.sound ? S.cfg.music : 0); resize(); if (typeof POL !== 'undefined') POL.applyA11y(); if (typeof EP !== 'undefined') EP.applyDisplay(); }
 // ---------- the study hub link (hublink.js, LINK_CONTRACT.md) ----------
 // Loop: your career grows. The hub and the game share this browser's storage: the lesson you are studying there (or opened
 // the game for, ?lesson=) becomes the shift's focus at roll call and leans the calls toward it (learn.js weakest); a lesson
@@ -5433,6 +5435,7 @@ function settingsPanel(back) {
     '<label>Camera shake' + seg('shake', [[true, 'On'], [false, 'Off']]) + '</label>' +
     '<label>Motion effects' + seg('motion', [[true, 'Full'], [false, 'Reduced']]) + '</label>' +
     '<label>Voice acting' + seg('voice', [['story', 'Story scenes'], ['all', 'Everyone'], ['off', 'Off']]) + '</label>' +
+    (matchMedia('(hover:hover)').matches && innerWidth >= 1100 ? '<label>Interface scale' + seg('uiScale', [['.8', '80%'], ['.9', '90%'], ['1', '100%'], ['1.15', '115%'], ['1.3', '130%'], ['1.5', '150%']].map((o) => [o[0], o[1]])) + '<small class="setNote">The whole HUD, on top of the size it picks for this screen. Text size below is separate.</small></label>' : '') +
     '<label>Text size' + seg('tsize', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large'], ['xxl', 'Huge']]) + '<small>Huge sets dialogue at 46 px on a 1080p screen (the accessibility guideline for subtitles).</small></label>' +
     '<label>Colour mode' + seg('cmode', [['none', 'Standard'], ['deut', 'Deuteranopia'], ['prot', 'Protanopia'], ['trit', 'Tritanopia'], ['hc', 'High contrast']]) + '</label>' +
     '<label>Font' + seg('font', [['default', 'Default'], ['readable', 'Device font']]) + '</label>' +

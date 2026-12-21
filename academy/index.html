@@ -1526,12 +1526,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-gold);o
 /* start screen: centred column on wide screens */
 @media (min-width:900px){#start>*{max-width:980px;margin-left:auto!important;margin-right:auto!important}}
 /* desktop and tablets: the HUD scales up with the screen instead of staying phone-sized */
-@media (min-width:1100px) and (min-height:700px) and (hover:hover){
-  .hBot,.zoom,#hTop,.hTop,#objBar,#orders,#radio,#callCard,.bkCard,.coCard,.purHud,.ptt,.pttW{zoom:1.16}
+@media (min-width:1100px) and (min-height:600px) and (hover:hover){
+  /* one scale for every HUD panel (desktop recs 174, 175, 211): --ui from uiscale.js, the screen and the player's setting */
+  .hBot,.zoom,#hTop,.hTop,#objBar,#orders,#goalHud,#qTrack,#radio,#callCard,.bkCard,.coCard,.purHud,.ptt,.pttW,.mini,#hExp,#hCombo,#abil,#offHud,#carHud,#banner,#trToast,#toast,#saving,#sqChip,#invCard,#quick,#stopBtn{zoom:var(--ui,1.16)}
   .hBot button{min-width:66px}
   .hBot button[data-k]::after{content:attr(data-k);position:absolute;top:3px;right:4px;font:700 .58rem system-ui;color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:0 3px;line-height:1.3}
 }
-@media (min-width:1600px) and (hover:hover){.hBot,.zoom,#hTop,.hTop,#objBar,#orders,#radio,#callCard,.bkCard,.coCard,.purHud,.ptt,.pttW{zoom:1.3}}
+
 .hBot button{position:relative}
 /* phones held sideways: a compact icon-only action bar, cards beside it, radio wheel in the free corner */
 @media (orientation:landscape) and (max-height:520px){
@@ -1779,6 +1780,7 @@ body.phHud .hChips .orders.open,body.phHud .hChips .qTrack:not(.min){flex:none}
 body.phHud #radio{max-width:min(calc(100% - 104px),calc(var(--miniL,312px) - 14px))}
 body.phHud #objBar b{white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere} /* the goal keeps its two lines on every phone (owner's Android showed one line cut with an ellipsis; not reproduced in emulation, so the rule is pinned at id strength) */
 body.phHud.phDrive .hChips{opacity:0!important;pointer-events:none!important;transform:translateY(-6px)!important;transition:opacity .35s,transform .35s}
+@media (min-width:1400px) and (min-height:700px){.mBox{width:clamp(560px,42vw,820px)}.mBox p,.mBox li{max-width:68ch}} /* big screens: cards grow with the screen and body lines stay readable (desktop rec 20) */
 .bootSkip:hover,.bfSkip:hover{background:rgba(255,255,255,.12);color:#fff}.bootSkip:active,.bfSkip:active{transform:scale(.96)}
 /* a phone turned sideways (mobile recs 6, 154, 156): the phone HUD with a rail. The minimap and the action bar stand
    in a column at the right edge inside the safe inset (thumb reach for a right hand, nothing under the home bar), the

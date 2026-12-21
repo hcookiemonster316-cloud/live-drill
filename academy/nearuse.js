@@ -35,6 +35,6 @@ export function installNearUse(H) {
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', watch); else watch();
   // a mouse click on the street answers where you clicked (desktop rec 95): a gold ring that settles on the spot you'll
   // walk to and a soft tick, or a red cross and a low knock when there's no way there
-  function mark(x, y, ok) { const s = H.toScreen(x, y), el = document.createElement('i'); el.className = 'goMark' + (ok ? '' : ' no'); el.style.left = Math.round(s[0]) + 'px'; el.style.top = Math.round(s[1] + 20) + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 760); if (H.beep) { if (ok) H.beep(720, .03, 'triangle', .02); else { H.beep(150, .09, 'sine', .05); H.beep(110, .12, 'sine', .04, .06); } } }
+  function mark(x, y, ok, quiet) { const s = H.toScreen(x, y), el = document.createElement('i'); el.className = 'goMark' + (ok ? '' : ' no'); el.style.left = Math.round(s[0]) + 'px'; el.style.top = Math.round(s[1] + 20) + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 760); if (H.beep && !quiet) { if (ok) H.beep(720, .03, 'triangle', .02); else { H.beep(150, .09, 'sine', .05); H.beep(110, .12, 'sine', .04, .06); } } }
   return { pick, use, mark, ts: (x, y) => H.toScreen(x, y), get cur() { return cur; } };
 }
