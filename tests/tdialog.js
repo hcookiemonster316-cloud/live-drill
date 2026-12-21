@@ -40,6 +40,23 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
     await a.evaluate(() => { const pc = window.__pc; try { pc.closeModal(); } catch (e) {} }); await C.clear(a);
   }
   console.log('calls played', calls);
+  // the checker itself: a line that names something never planted, a reply to the wrong prompt, a jump with no bridge
+  const self = await a.evaluate(async () => { const pc = window.__pc; (globalThis.__tsLog || []).length = 0; pc.dialogue([['narr', 'You stop at the gate and look down the dark rows.', { ks: { topic: 'yard' } }], ['narr', 'The foreman says it is the third night this week.', { ks: { needs: 'thirdNight' } }], ['narr', 'Meanwhile the bake sale at the church raised forty dollars.', { ks: { topic: 'bake sale' } }]], () => {}); await new Promise((r) => setTimeout(r, 300)); for (let i = 0; i < 12 && !document.getElementById('dlg').hidden; i++) { document.getElementById('dlg').click(); await new Promise((r) => setTimeout(r, 250)); } return (globalThis.__tsLog || []).map((v) => v.k); });
+  if (self.indexOf('leak') < 0) errs.push('the state did not catch a line naming a fact never planted'); if (self.indexOf('jump') < 0) errs.push('the state did not catch a topic jump with no bridge'); await tsLog(); await C.clear(a);
+  // the other systems: regulars, citizens and street life
+  let convs = 0;
+  for (const seed of [5, 23]) {
+    const kinds = await a.evaluate((seed) => { const pc = window.__pc; pc.seed(seed); const out = []; const rs = pc.regs.filter((r) => r.n && !r.n.cat); if (rs.length) out.push(['reg', rs[seed % rs.length].n.id]); if (pc.citizens && pc.citizens.length) out.push(['cit', seed % pc.citizens.length]); out.push(['truck', 0], ['music', 0]); return out; }, seed);
+    for (const [k, v] of kinds) {
+      await a.evaluate(([k, v]) => { const pc = window.__pc; if (k === 'reg') { const r = pc.regs.find((x) => x.n && x.n.id === v); pc.P.x = r.x; pc.P.y = r.y + 1; pc.npcTalk(r); } else if (k === 'cit') pc.citizenTalk(pc.citizens[v]); else pc.streetLife({ k, x: pc.P.x, y: pc.P.y, name: 'Taco Truck' }); }, [k, v]);
+      const r = await C.play(a, { choose: (t) => (seed * 7 + t.length) % t.length }); convs++;
+      const said = r.log.filter((l) => l.text).map((l) => l.who + '|' + l.text), dup = said.filter((x, i) => said.indexOf(x) !== i && x.length > 30);
+      if (dup.length) errs.push(k + '/' + seed + ': repeated line: ' + dup[0].slice(0, 100));
+      for (const v2 of await tsLog()) errs.push(k + '/' + seed + ': ' + v2.k + ': ' + v2.t);
+      await C.clear(a);
+    }
+  }
+  console.log('conversations played', convs);
   // patrol jobs as scenes (callops.js): each job and variant plays on the state; the people's lines read their sheet,
   // the last word is a closing statement from someone in the scene, and the fact is kept for the car afterwards
   const { OPSCENE } = await import('../academy/callops.js'); let jobs = 0;
@@ -56,7 +73,11 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
     const names = Object.values(OPSCENE[op][vid].cast).map((w) => w.name).filter(Boolean), spoke = r.log.filter((l) => l.text && l.who && l.who !== 'narr' && !/Castillo|Walsh|Park|Dispatch|Velvet/i.test(l.who));
     if (!spoke.length) errs.push(tag + ': nobody in the scene spoke'); else if (names.length && OPSCENE[op][vid].close.who !== 'main' && !spoke.some((l) => names.some((n) => l.who.indexOf(n) >= 0))) errs.push(tag + ': the closing statement is not from the person on the sheet');
     for (const v of await tsLog()) errs.push(tag + ': ' + v.k + ': ' + v.t + (v.need ? ' (needs ' + v.need + ')' : v.is ? ' (is ' + v.is + ')' : ''));
-    await a.evaluate(() => { try { window.__pc.closeModal(); } catch (e) {} }); await C.clear(a);
+    for (let leg = 0; leg < 2; leg++) { /* an arrest rides on to the jail: the transport plays next, then its own debrief */
+    if (leg) { const tr = await a.waitForFunction(() => !document.getElementById('dlg').hidden, null, { timeout: 2500 }).then(() => true).catch(() => false); if (!tr) break; await C.play(a, { choose: () => 0, right: () => true }); }
+    await a.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mDone'), null, { timeout: 6000 }).catch(() => {});
+    for (let w = 0; w < 8; w++) { const more = await a.evaluate(() => { const b = document.getElementById('mClose') || document.getElementById('mDone') || [...document.querySelectorAll('#modal button')].find((x) => /done|continue|back|service/i.test(x.innerText)); if (b && b.getClientRects().length) { b.click(); return true; } return !document.getElementById('modal').hidden; }); if (!more) break; await a.waitForTimeout(400); } /* the debrief closes, so the next job can start */ }
+    await C.clear(a);
   }
   console.log('patrol jobs played', jobs);
   // de-escalation on the state (deesc.js, callops.js DESHEET): no line twice in one talk, the first story is the
@@ -85,22 +106,5 @@ const FAM = [['prowler', 'Prowler in the dark', 'Caller sees someone moving betw
     for (const v of await tsLog()) errs.push(tag + ': ' + v.k + ': ' + v.t + (v.want != null ? ' (answers ' + v.want + ', after ' + v.got + ')' : ''));
     await C.clear(a); }
   console.log('pursuits played', purs);
-  // the checker itself: a line that names something never planted, a reply to the wrong prompt, a jump with no bridge
-  const self = await a.evaluate(async () => { const pc = window.__pc; (globalThis.__tsLog || []).length = 0; pc.dialogue([['narr', 'You stop at the gate and look down the dark rows.', { ks: { topic: 'yard' } }], ['narr', 'The foreman says it is the third night this week.', { ks: { needs: 'thirdNight' } }], ['narr', 'Meanwhile the bake sale at the church raised forty dollars.', { ks: { topic: 'bake sale' } }]], () => {}); await new Promise((r) => setTimeout(r, 300)); for (let i = 0; i < 12 && !document.getElementById('dlg').hidden; i++) { document.getElementById('dlg').click(); await new Promise((r) => setTimeout(r, 250)); } return (globalThis.__tsLog || []).map((v) => v.k); });
-  if (self.indexOf('leak') < 0) errs.push('the state did not catch a line naming a fact never planted'); if (self.indexOf('jump') < 0) errs.push('the state did not catch a topic jump with no bridge'); await tsLog(); await C.clear(a);
-  // the other systems: regulars, citizens and street life
-  let convs = 0;
-  for (const seed of [5, 23]) {
-    const kinds = await a.evaluate((seed) => { const pc = window.__pc; pc.seed(seed); const out = []; const rs = pc.regs.filter((r) => r.n && !r.n.cat); if (rs.length) out.push(['reg', rs[seed % rs.length].n.id]); if (pc.citizens && pc.citizens.length) out.push(['cit', seed % pc.citizens.length]); out.push(['truck', 0], ['music', 0]); return out; }, seed);
-    for (const [k, v] of kinds) {
-      await a.evaluate(([k, v]) => { const pc = window.__pc; if (k === 'reg') { const r = pc.regs.find((x) => x.n && x.n.id === v); pc.P.x = r.x; pc.P.y = r.y + 1; pc.npcTalk(r); } else if (k === 'cit') pc.citizenTalk(pc.citizens[v]); else pc.streetLife({ k, x: pc.P.x, y: pc.P.y, name: 'Taco Truck' }); }, [k, v]);
-      const r = await C.play(a, { choose: (t) => (seed * 7 + t.length) % t.length }); convs++;
-      const said = r.log.filter((l) => l.text).map((l) => l.who + '|' + l.text), dup = said.filter((x, i) => said.indexOf(x) !== i && x.length > 30);
-      if (dup.length) errs.push(k + '/' + seed + ': repeated line: ' + dup[0].slice(0, 100));
-      for (const v2 of await tsLog()) errs.push(k + '/' + seed + ': ' + v2.k + ': ' + v2.t);
-      await C.clear(a);
-    }
-  }
-  console.log('conversations played', convs);
   await b.close(); if (errs.length) { console.log([...new Set(errs)].join('\n')); process.exit(1); } console.log('no errors');
 })();

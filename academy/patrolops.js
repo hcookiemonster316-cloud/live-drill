@@ -221,7 +221,7 @@ export function installOps(H) {
     return (arr) => arr.map((s) => {
       if (typeof s[1] === 'string' || !Array.isArray(s[1])) return s; // a spoken or narrated line
       const [label, opts] = s; sc.max += 2;
-      return ['choice', sh(opts).map(([t, pts, reply]) => ({ t, fx: () => { sc.pts += pts; sc.log.push([label, pts]); if (/tell you his side/.test(label)) sc.mir = pts; /* Miranda timing goes to court (dialogue plan item 113) */ if (H.note) H.note(pts); }, reply })), label]; /* procedure as music (rec 67): each step plays its note */
+      return ['choice', sh(opts).map(([t, pts, reply0]) => { const m = /"([^"]{4,})"/.exec(t), reply = m && !(reply0 && reply0[0] && reply0[0][0] === '@you') ? [['@you', m[1]]].concat(reply0 || []) : reply0; /* you say it, then they answer */ return { t, fx: () => { sc.pts += pts; sc.log.push([label, pts]); if (/tell you his side/.test(label)) sc.mir = pts; /* Miranda timing goes to court (dialogue plan item 113) */ if (H.note) H.note(pts); }, reply }; }), label]; /* procedure as music (rec 67): each step plays its note */
     });
   }
   // arrest steps, reused for every arrest an activity ends in

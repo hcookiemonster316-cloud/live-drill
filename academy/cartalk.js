@@ -44,6 +44,16 @@ const STORIES = {
 };
 // how each partner stops talking when the radio goes, and how they say a word about the last call (recs 72, 78)
 const CUT = { walsh: ['Hang on.', '(turns the radio up and says nothing)'], park: ['Oh, go, go.', 'Wait, is that us?'], castillo: ['Later.', 'Radio.'] };
+// after a scene (callplay.js, callops.js), the word is about what actually happened there: S.lastScene { what, good,
+// where } is set by the scene's closing statement, so the partner names the kid, the dog, the letter, not "that call"
+// (owner, 2026-12-20: car talk on the shared state). Each partner says it their own way; {x} is what happened.
+const AFTERX = {
+  walsh: { good: [['{X}.', 'Huh. You got that right.'], ['{X}. I\'ve seen that go bad a dozen ways.', '> Not tonight, though.', 'Not tonight.'], ['That one. {x}.', 'Good. Write it up while it\'s fresh.']],
+    rough: [['{X}.', 'Rough one. Shake it off before the next.'], ['{X}. Yeah.', '> I could\'ve done better.', 'Everybody could. Tomorrow.'], ['That one. {x}.', 'Some calls you just carry for a bit.']] },
+  park: { good: [['Okay. {X}. I\'m still thinking about it.', '> Me too.'], ['{X}! Did you see that?', 'Okay, I\'m writing that one down.'], ['So. {x}.', '> Yeah.', 'I didn\'t see that coming. Did you?']],
+    rough: [['{X}. Are you okay?', '> Yeah.', 'Okay. Me too. Mostly.'], ['Okay. {X}.', 'I keep replaying it. Is that normal?'], ['So. {x}.', 'That one\'s going to sit with me.']] },
+  castillo: { good: [['{X}.', 'Clean.'], ['{X}. Noted.', 'Good work.'], ['That one. {x}.', 'You read it right.']],
+    rough: [['{X}.', 'We\'ll go over it after shift.'], ['{X}. Think about what you\'d change.', '> I know.'], ['That one. {x}.', 'Next time, slower.']] } };
 const AFTER = {
   walsh: { good: [['That one at {w}. You were good with them.', '> Thanks.', 'Mm.'], ['{w}. Clean.', '> It felt slow.', 'Slow is fine. Slow is most of it.']], rough: [['(Walsh doesn\'t say anything for a while. The radio hums. That\'s the right thing to say.)'], ['{w}.', '> I know.', 'Yeah. Next one.'], ['You want to talk about {w}?', '> Not really.', 'Okay.'], ['{w}. I once arrested a mailbox. Long story. You\'re doing fine.', '> A mailbox?', 'It looked shifty.']] },
   park: { good: [['Okay, {w}? That was really good. I wrote it down.', '> You write everything down.', 'Good things. Bad things go in the other notebook.'], ['How did you know to do that at {w}?', '> I didn\'t. I guessed.', 'Okay, well, guess like that again.']], rough: [['So. {w}.', '> Don\'t.', 'I wasn\'t going to. I was. I\'m not.'], ['{w} was rough, huh.', '> Yeah.', 'Mine was worse. My first one. Remind me to tell you.'], ['On the bright side, {w} will never forget you.', '> Not helping.', 'Okay. Snack?']] },
@@ -175,7 +185,7 @@ export function installCarTalk(H) {
     if (cur) { lineT -= .5; if (lineT <= 0) { if (li < cur.lines.length) { const l = cur.lines[li]; say(cur.who, l); li++; lineT = /^> /.test(l) ? 2.4 : Math.max(4.2, (1200 + l.length * 65) / 1000); /* long lines get reading time (item 51) */ } else { if (!cur.after) { S.ctHeard = S.ctHeard || {}; S.ctHeard[cur.key] = H.shift ? Math.max(1, H.shift()) : 1; if (cur.follows) H.stat && H.stat('ctThread'); H.heard && H.heard(cur.k); H.stat && H.stat('ctStories'); if (ENDBACK[cur.k] || STORYRE[cur.lines[0]]) endChips(cur.k, cur.who, cur.lines[0]); } else if (cur.rough && (H.force || Math.random() < .5) && S.ciSh !== (H.shift ? H.shift() : 0)) { checkIn(cur.k, cur.who); cur = null; return; } cur = null; setTimeout(hide, 1500); } } return; }
     quietT += .5;
     // a word about the call you just cleared, once (rec 78)
-    const lw = S.lastCallWhere; if (lw && lw !== afterWhere && quietT > 5 && AFTER[p.k]) { afterWhere = lw; const g = /[SAB]/.test(((S.recentG || []).slice(-1)[0]) || 'B'), L = rnd(AFTER[p.k][g ? 'good' : 'rough']).map((x) => x.replace(/\{w\}/g, lw)); cur = { key: 'after', lines: L, at: 0, who: p.short, k: p.k, after: 1, rough: !g }; li = 0; lineT = 0; H.stat && H.stat('ctAfter'); return; }
+    const lw = S.lastCallWhere; if (lw && lw !== afterWhere && quietT > 5 && AFTER[p.k]) { afterWhere = lw; const ls = S.lastScene && S.lastScene.where === lw && S.lastScene.what && AFTERX[p.k] ? S.lastScene : null, g = ls ? !!ls.good : /[SAB]/.test(((S.recentG || []).slice(-1)[0]) || 'B'), cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), L = ls ? rnd(AFTERX[p.k][g ? 'good' : 'rough']).map((x) => x.replace(/\{X\}/g, cap(ls.what)).replace(/\{x\}/g, ls.what)) : rnd(AFTER[p.k][g ? 'good' : 'rough']).map((x) => x.replace(/\{w\}/g, lw)); cur = { key: 'after', lines: L, at: 0, who: p.short, k: p.k, after: 1, rough: !g }; li = 0; lineT = 0; H.stat && H.stat('ctAfter'); return; }
     // a small remark about the weather, the hour or the block, once a quiet stretch, before the story chip (lines.js)
     if (quietT > 7 && quietT <= 7.5 && !chip && H.line && Math.random() < .6) { const l = H.line('partner'); if (l) { say(p.short, l); setTimeout(hide, 3800); } }
     // a quiet stretch earns the chip; never more than one offer at a time

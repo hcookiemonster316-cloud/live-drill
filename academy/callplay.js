@@ -1,5 +1,5 @@
 import { LADDERS, ladderLines, ladderSum } from './ladders.js';
-import { OPSCENE, PURSHEET } from './callops.js';
+import { OPSCENE, PURSHEET, WHAT } from './callops.js';
 // Calls written as scenes (owner, 2026-12-20: calls "often do not make sense or get off track of what's going on...
 // the dialogue options don't always fit the situation. It's very repetitive."). A call used to be stitched at run time
 // from about twenty-five separate pieces, each drawing a line from its own pool, with three textbook questions in the
@@ -381,6 +381,8 @@ export function installCallPlay(H) {
     const pick = (k, pool) => TS.pick(sc.id + ':' + k, pool.map(fill), st) || fill(pool[0]);
     const mood = (m) => fill(m[st.mood] || m.any || m.calm || Object.values(m)[0]);
     const fixL = (l) => { const who = l[0] && l[0].id ? l[0].id : l[0], t = fill(l[1]); const m = l[2] ? Object.assign({}, l[2]) : null; if (m && (m.needs || m.learn || m.topic || m.is || m.bridge)) { const k = {}; ['needs', 'learn', 'is', 'topic', 'bridge'].forEach((x) => { if (m[x] != null) { k[x] = m[x]; delete m[x]; } }); m.ks = k; } return m && Object.keys(m).length ? [who, t, m] : [who, t]; };
+    // the cadet says the words on the button, in the tone they picked: a spoken choice is heard as yours before anyone answers
+    const youSay = (t, reply) => { const m = /"([^"]{4,})"/.exec(t || ''); return m && !(reply[0] && reply[0][0] === '@you') ? [['@you', m[1]]].concat(reply) : reply; };
     const K = {
       ladder: LADDERS[c.title] || null, ladderLines: (who) => { ladderLines(c, who).forEach((l) => lines.push(l)); }, /* the truth in steps (ladders.js): face value, ask, press */
       c, T, P, st, lines, pick, mood, knows: (k) => TS.knows(k) || st.known.has(k),
@@ -390,7 +392,7 @@ export function installCallPlay(H) {
       say: (who, m, o) => { const pool = m[st.mood] || m.any || m.calm || Object.values(m)[0]; lines.push(L(who, pick('say' + lines.length, pool), o)); },
       think: (pool) => lines.push(['@think', pick('think' + lines.length, pool)]),
       extra: (k, card) => H.sayAs('cp_' + k, card),
-      choice: (prompt, opts, tag) => { const ch = opts.map((o) => { const r = Object.assign({}, o, { t: fill(o.t), ks: o.key, reply: (o.reply || []).map((l, i) => { const x = fixL(l); if (i === 0) { x[2] = Object.assign({}, x[2] || {}); x[2].ks = Object.assign({}, x[2].ks || {}, { reply: o.key }); } return x; }) }); delete r.key; delete r.tone; delete r.learn; if (o.learn) r.learn = o.learn; if (o.bad) { r.trust = -1; r.good = 0; } else if (o.good) r.trust = Math.max(1, r.trust || 0); return r; });
+      choice: (prompt, opts, tag) => { const ch = opts.map((o) => { const r = Object.assign({}, o, { t: fill(o.t), ks: o.key, reply: youSay(fill(o.t), o.reply || []).map((l, i) => { const x = fixL(l); if (i === 0) { x[2] = Object.assign({}, x[2] || {}); x[2].ks = Object.assign({}, x[2].ks || {}, { reply: o.key }); } return x; }) }); delete r.key; delete r.tone; delete r.learn; if (o.learn) r.learn = o.learn; if (o.bad) { r.trust = -1; r.good = 0; } else if (o.good) r.trust = Math.max(1, r.trust || 0); return r; });
         lines.push(['choice', ch.sort(() => Math.random() - .5), fill(prompt)]); st.choices.push(tag); },
       // the climax: the choice that moves the scene needs the fact, if one fits; otherwise a choice in the scene
       climax: (o) => { const mid = qs.mid.shift(); if (mid && !o.debriefOnly) { (o.before || []).forEach((l) => lines.push(fixL(l))); lines.push(['q', mid, pt ? pt.id : 'castillo']); const R = (o.right || []).map(fixL), W = (o.wrong || []).map(fixL); lines.push(['fx', (res) => { const q = (res.qs || [])[(res.qs || []).length - 1]; const ok = !!(q && q.ok); st.climaxOk = ok; return ok ? R : W; }]); return; }
@@ -399,7 +401,7 @@ export function installCallPlay(H) {
       reveal: (byTruth) => { if (K.ladder) lines.push(['fx', () => { const t = ladderSum(c); return t ? [['narr', t]] : []; }]); const R = byTruth[T.id] || []; (typeof R === 'function' ? [['fx', () => R().map(fixL)]] : R.map(fixL)).forEach((l) => lines.push(l)); },
       // the closing statement: the person's own words, by how it went; the debrief's facts come after, in the car
       close: (who, byTruth) => { const E = byTruth[T.id] || { good: ['Okay. Thank you.'], bad: ['Okay.'] };
-        lines.push(['fx', (res) => { const good = outcome(res, st); const t = pick('close' + (good ? 'g' : 'b'), good ? E.good : E.bad); c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; return [[who.id || who, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]);
+        lines.push(['fx', (res) => { const good = outcome(res, st); const t = pick('close' + (good ? 'g' : 'b'), good ? E.good : E.bad); c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; if (S) S.lastScene = { what: T.what, good, where: c.where }; /* the partner's word in the car is about this (cartalk.js) */ return [[who.id || who, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]);
         if (qs.after.length) { lines.push(['narr', pick('debrief', ['Back in the car, you go over it while it\'s fresh.', 'In the car afterwards, with the engine running, you go back over the book.', 'Back at the car. Before the next call, a few things from class.']), { ks: { topic: 'debrief', bridge: 1 } }]); qs.after.forEach((q) => lines.push(['q', q, pt ? pt.id : 'castillo'])); }
       }
     };
@@ -419,7 +421,7 @@ export function installCallPlay(H) {
       jam: [['Tap, rack, assess. Muscle memory.', 'Right. Don\'t fight the gun, fix it.'], ['A squib\'s a stop-everything. Look it up.', 'Not that. You\'d have a bullet in the barrel.']],
       shoot: [['Smooth press. You\'ll shoot better than me in a month.', 'Yep. Sights and trigger. That\'s all it ever is.'], ['Fundamentals. Everybody forgets them under stress.', 'Close. The range will fix that.']],
       clean: [['Clean gun, working gun. My first sergeant said that every day.', 'That\'s it. Wet gun gets cleaned that night.'], ['Water and steel. You know how that ends.', 'Nope. Clean it, oil it, check it.']],
-      safe: [['Treat it loaded. Always. Good.', 'Muzzle and finger. That\'s the job.'], ['That\'s how somebody gets hurt. Not you. Not on my watch.', 'No. Assume it\'s loaded until you see it isn\'t.']] },
+      safe: [['Treat it loaded. Always. Good.', 'Muzzle and finger. Every time.'], ['That\'s how somebody gets hurt. Not you. Not on my watch.', 'No. Assume it\'s loaded until you see it isn\'t.']] },
     park: { light: [['Yes. Light, then move. I practiced it in my garage. My neighbor thinks I\'m weird.', 'Right, right. Short bursts. I wrote that down.'], ['Oh, I almost said that too. It gives away where you are.', 'No, wait. The light shows them you. Yeah.']],
       cover: [['Cover stops it, concealment just hides you. I made flashcards.', 'Yes. Engine block. I\'m drawing a little diagram.'], ['I mix those up too. Cover stops bullets. Concealment doesn\'t.', 'Hm. No. That one just hides you.']],
       store: [['Right. Locked where a kid can\'t reach it. That\'s 790.174. I think. Yes.', 'Yes. Storage. Okay. Good.'], ['Oh. It\'s about where a minor could get to it. I had to look it up too.', 'No, I think it\'s about kids. Let me check. Yeah.']],
@@ -436,7 +438,7 @@ export function installCallPlay(H) {
       shoot: [['Good. Sights and trigger.', 'Correct. Smooth.'], ['Fundamentals. Under stress you\'ll have only those.', 'No. Back to basics.']],
       clean: [['Good. Clean it the night it gets wet.', 'Correct.'], ['Moisture is corrosion. Clean it tonight.', 'No. Clean, lubricate, function check.']],
       safe: [['Good. Treat it as loaded.', 'Correct. Muzzle and finger.'], ['That is how people get hurt.', 'No. Assume it is loaded until you see that it isn\'t.']] } };
-  function reactTo(pk, text, ok) { const tp = (TOPIC.find(([, re]) => re.test(text)) || ['safe'])[0], R = (REACT[pk] || REACT.castillo)[tp]; return TS.pick('react:' + pk + tp + (ok ? 'y' : 'n'), ok ? R[0] : R[1]) || (ok ? 'Good.' : 'No.'); }
+  function reactTo(pk, text, ok) { const tp = (TOPIC.find(([, re]) => re.test(text)) || ['safe'])[0], R = (REACT[pk] || REACT.castillo)[tp]; const t = TS.pick('react:' + pk + tp + (ok ? 'y' : 'n'), ok ? R[0] : R[1]); return t && !TS.said(t) ? t : rnd(ok ? ['Right.', 'Yep.', 'That\'s it.'] : ['No.', 'Not that one.', 'Close. No.']); } /* a third question on the same topic: a short word, not the same line again */
   // ---------------------------------------------------------------- build a call
   function sceneFor(c) { const t = (c.title || '') + ' ' + (c.text || ''); return SCENES.find((s) => s.match.test(c.title || '')) || SCENES.find((s) => s.match.test(t)) || null; }
   const AVOID = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; // academy-range facts never land mid-scene on a street call
@@ -498,15 +500,15 @@ export function installCallPlay(H) {
       const alt = TS.pick(key('sw' + i), sw.t) || sw.t[0], rep = sw.if ? ['fx', () => [[spk, TS.knows(sw.if) ? alt : l0[1]]]] : [spk, alt]; out.splice(i, 1, rep, ...mk(sw.then)); }
     for (const b of (D.beats || []).concat(D.after || [])) { const i = at(b.at); if (i < 0) continue; const add = mk(b.lines).concat(b.press ? press(b.press) : []); out.splice(b.at === 'end' ? out.length : i + 1, 0, ...add); }
     // the closing statement: theirs, by how it went
-    const E = D.close, cw = who(E.who); out.push(['fx', () => { const good = sc.max ? sc.pts / sc.max >= .7 && !sc.log.some((x) => x[1] === 0) : true, pool = good ? E.good : E.bad, e = TS.pick(key('close' + (good ? 'g' : 'b')), pool, null, true) || pool[pool.length - 1], t = typeof e === 'string' ? e : e.t;
-      c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; return [[cw, t, { expr: good ? 'proud' : 'calm', ks: Object.assign({ topic: 'close', bridge: 1 }, e.needs ? { needs: e.needs } : {}) }]]; }]);
+    const E = D.close, cw = who(E.who); out.push(['fx', () => { const lastP = sc.log.length ? sc.log[sc.log.length - 1][1] : 2, good = sc.max ? sc.pts / sc.max >= .7 && !sc.log.some((x) => x[1] === 0) && lastP === 2 : true, /* the last word answers the last thing you did: a tow they can't afford doesn't get a thank-you */ pool = good ? E.good : E.bad, e = TS.pick(key('close' + (good ? 'g' : 'b')), pool, null, true) || pool[pool.length - 1], t = typeof e === 'string' ? e : e.t;
+      c.ended = { good, line: t, read: good, after: good ? 'right' : 'wrong' }; if (S) S.lastScene = { what: WHAT[c.ops + ':' + vid], good, where: c.where }; return [[cw, t, { expr: good ? 'proud' : 'calm', ks: Object.assign({ topic: 'close', bridge: 1 }, e.needs ? { needs: e.needs } : {}) }]]; }]);
     globalThis.__cpLast = { scene: 'ops:' + c.ops, truth: vid, lines: out.map((l) => [typeof l[0] === 'string' ? l[0] : '?', typeof l[1] === 'string' ? l[1] : l[0] === 'q' ? l[1].stem : Array.isArray(l[1]) ? l[1].map((o) => o.t) : typeof l[1]]) };
     return { lines: out, st };
   }
   // ---------------------------------------------------------------- the pursuit as a scene (callops.js PURSHEET)
   const purRoll = () => rnd(Object.keys(PURSHEET)), purPlate = (why) => (PURSHEET[why] ? '(over the radio) ' + PURSHEET[why].plate : '');
   // after the stop: the driver talks first (the lie), custody decides where the truth comes from, the last word is theirs
-  function pursuit(why, how, ordered) {
+  function pursuit(why, how, ordered, where) {
     const D = PURSHEET[why]; if (!D) return null; const id = H.sayAs('cp_driver', { name: D.name, icon: '🧑', role: 'Driver · in custody' }), k = (x) => 'pur:' + why + ':' + x, P0 = (x, pool) => TS.pick(k(x), pool) || pool[0];
     const st = { kind: 'pursuit', scene: 'pursuit:' + why, place: '', cast: { driver: Object.assign({}, D) }, truth: [why, 'how:' + how], mood: 'nervous', known: new Set(['dispatch', 'plate']) };
     TS.begin(Object.assign(st, { state: st }));
@@ -516,7 +518,7 @@ export function installCallPlay(H) {
         { t: '"Save it for your lawyer. We\'re going to county."', ks: 'quiet', reply: [['narr', 'He goes quiet and stares out the window.', { ks: { reply: 'quiet' } }]] },
         { t: '"Why\'d you run? Just tell me what\'s going on."', bad: 1, ks: 'ask', reply: [[id, P0('told2', D.told), { ks: { reply: 'ask', learn: 'truth' } }], ['castillo', '(over the radio) He\'s in custody. No questions before Miranda. That statement just walked out the door.']] }].sort(() => Math.random() - .5), 'He\'s talking. You haven\'t asked him anything yet.'],
       ['narr', P0('truth', D.truth), { ks: { learn: 'truth' } }],
-      ['fx', (res) => { const ch = (res.choices || []).slice(-1)[0] || {}, good = !ch.bad && !ordered && how !== 'lost', t = P0('close' + (good ? 'g' : 'b'), good ? D.close.good : D.close.bad); return [[id, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]];
+      ['fx', (res) => { const ch = (res.choices || []).slice(-1)[0] || {}, good = !ch.bad && !ordered && how !== 'lost', t = P0('close' + (good ? 'g' : 'b'), good ? D.close.good : D.close.bad); if (S) S.lastScene = { what: WHAT['pursuit:' + why], good, where: where || S.lastCallWhere }; return [[id, t, { expr: good ? 'proud' : 'calm', ks: { topic: 'close', bridge: 1 } }]]; }]];
     return { lines, st };
   }
   return { build, sceneFor, SCENES, ops, purRoll, purPlate, pursuit, hasScene: (op, vid) => !!(OPSCENE[op] && OPSCENE[op][vid]) };
