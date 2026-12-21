@@ -546,25 +546,34 @@ export function installVariety(H) {
   function sceneMini(c) { if (c.ops || c.deesc) return null; const k = miniFor(c.title + ' ' + c.text); if (!k || Math.random() > .55) return null; return miniLine(k); }
 
   // ---------- small unscripted moments ----------
-  let ambT = 60;
+  // A moment with someone in it is a person in the street, never a scene that opens on you (owner, 2026-12-21): they
+  // stand a little way off with their own cue (Mrs. Ocampo with the cup, the kids with a ball), and it plays only if
+  // you walk up and take it (E, the action button, a tap). Ignored, they go back to their day. The portrait is the
+  // person you walked up to. Reads the walkers and the cues; feeds block trust, RP and the city's memory of who you stopped for.
+  let ambT = 60, AMBLK = null;
+  const amb = (o) => H.sayAs('amb', AMBLK ? Object.assign({}, o, { look: AMBLK }) : o);
+  const SPOTS = { 2: ['Mrs. Ocampo', '👵', 'Holding out a cup', { sex: 'f', age: 'elder', hair: '#d1d5db', acc: 'none' }], 3: ['Visitor', '🧑', 'Turning a map around', { acc: 'phone' }], 4: ['Ray Mendez', '🧔', 'Holding up a wallet', { sex: 'm', acc: 'none' }],
+    5: ['Kids at the court', '🧒', 'Pickup game', { kid: true, s: .74, acc: 'none', bike: false }], 6: ['Gene', '🧔', 'Chasing a beagle', { sex: 'm', dog: '#c08040', acc: 'none' }], 9: ['Someone you helped', '🙋', 'Knows you', {}] };
+  function place(m, run, who, look) { const C = H.cues && H.cues(), sp = SPOTS[m]; if (!C || !C.meet || !sp) return false;
+    return !!C.meet({ id: 'moment', who: who || sp[0], icon: sp[1], tag: sp[2], look: Object.assign({}, look || {}, sp[3]), pass: m === 9 ? (who || 'Someone') + ' wanted a word and you kept going.' : null, run: (lk) => { AMBLK = lk; try { run(); } finally { AMBLK = null; } } }); }
   const MOMENTS = [
     () => { H.toast('A kid in a car seat waves at you. You wave back. He loses his mind.'); },
     () => { H.toast('The ice cream truck plays the same eight notes for the fourth time. You will hear them in your sleep.'); },
-    () => { const id = H.sayAs('amb', { name: 'Mrs. Ocampo', icon: '👵', role: 'On her porch' }); H.dialogue([[id, "Officer! You look like you're melting. I made lemonade. It's not poisoned. I promise."], ['choice', [
-      { t: 'Take a cup and thank her', trust: 1, reply: [[id, "Good. Now you have to come back and tell me if it's better than my sister's."]], fx: () => H.award(5, 'community') },
+    () => { const id = amb({ name: 'Mrs. Ocampo', icon: '👵', role: 'Came down off her porch' }); const cold = H.cold && H.cold(), late = H.night && H.night(), drink = cold || late ? 'coffee' : 'lemonade'; H.dialogue([[id, cold ? "Officer! You look frozen through. I made coffee. It's not poisoned. I promise." : late ? "You're out late. I made coffee. It's not poisoned. I promise." : "Officer! You look like you're melting. I made lemonade. It's not poisoned. I promise."], ['choice', [
+      { t: 'Take a cup and thank her', trust: 1, reply: [[id, "Good. Now you have to come back and tell me if my " + drink + " beats my sister's."]], fx: () => H.award(5, 'community') },
       { t: 'Thank her, but you have to keep moving', reply: [[id, "Go, go. I'll save you some."]] },
       { t: '"How\'s the block been?"', trust: 1, reply: [[id, "Quiet, mostly. Somebody keeps stealing the Hendersons' newspaper. I have theories."]] }], 'Mrs. Ocampo is holding out a cup.']], null, { kicker: 'STREET LIFE' }); },
-    () => { const id = H.sayAs('amb', { name: 'Tourist', icon: '🧑', role: 'Lost' }); const lm = H.landmark(); H.dialogue([[id, "Sorry, officer. Quick question. Which way is " + lm + "? My phone says I'm standing on it."], ['choice', [
+    () => { const id = amb({ name: 'Tourist', icon: '🧑', role: 'Lost' }); const lm = H.landmark(); H.dialogue([[id, "Sorry, officer. Quick question. Which way is " + lm + "? My phone says I'm standing on it."], ['choice', [
       { t: 'Walk them to the corner and point', trust: 1, reply: [[id, "Oh! It's right there. Wow. Okay. Thank you. I've been walking in circles for twenty minutes."]], fx: () => H.award(4, 'community') },
       { t: 'Give them directions from here', reply: [[id, "Left, then right, then... okay. I'll figure it out. Thanks!"]] }], 'They look hopeful.']], null, { kicker: 'STREET LIFE' }); },
-    () => { const id = H.sayAs('amb', { name: 'Ray Mendez', icon: '🧔', role: 'Found something' }); H.dialogue([[id, "Officer, I found this wallet on the bench. There's like eighty bucks in it. I don't want it to look like I took anything."], ['choice', [
+    () => { const id = amb({ name: 'Ray Mendez', icon: '🧔', role: 'Found something' }); H.dialogue([[id, "Officer, I found this wallet on the bench. There's like eighty bucks in it. I don't want it to look like I took anything."], ['choice', [
       { t: 'Take it and log it as found property', ok: 1, trust: 1, reply: [[id, "Good. I'd want somebody to do that for me."], ['narr', "You'll check it for an owner and log it. Lost property has rules for a reason."]], fx: () => { H.award(8, 'found property'); recordFact(13, /found property|lost property/i, true); } },
       { t: '"Just drop it in a mailbox."', reply: [[id, "A mailbox? Is that a thing? That feels like a thing that's not a thing."]] },
       { t: '"Hang on to it. They might come back for it."', reply: [[id, "Uh, no. I'm not holding a stranger's eighty bucks. That's how people get accused of stuff."]] }], 'He holds out the wallet.']], null, { kicker: 'STREET LIFE' }); },
-    () => { const id = H.sayAs('amb', { name: 'Kids at the court', icon: '🧒', role: 'Pickup game' }); H.dialogue([[id, "Yo, officer! One shot. If you make it, we'll stop calling you 5-0. If you miss, we're calling you 5-0."], ['choice', [
+    () => { const id = amb({ name: 'Kids at the court', icon: '🧒', role: 'Pickup game' }); H.dialogue([[id, "Yo, officer! One shot. If you make it, we'll stop calling you 5-0. If you miss, we're calling you 5-0."], ['choice', [
       { t: 'Take the shot', trust: 1, reply: [['narr', Math.random() < .45 ? "Swish. The court goes absolutely silent, then loses it." : "It hits the rim, the backboard, the rim again, and falls out. The court loses it anyway."], [id, "Okay okay, respect. Come back Saturday."]], fx: () => { H.award(6, 'community'); H.stat('hoops'); } },
       { t: 'Wave and keep walking', reply: [[id, "Scared! Ha. Next time, officer."]] }], 'The ball is already in your hands.']], null, { kicker: 'STREET LIFE' }); },
-    () => { const id = H.sayAs('amb', { name: 'Gene', icon: '🧔', role: 'Chasing a beagle' }); H.dialogue([['narr', "A beagle tears past you dragging a leash. A man in socks is chasing it, losing badly."], ['choice', [
+    () => { const id = amb({ name: 'Gene', icon: '🧔', role: 'Chasing a beagle' }); H.dialogue([['narr', "A beagle tears past you dragging a leash. A man in socks is chasing it, losing badly."], ['choice', [
       { t: 'Step on the leash as it goes by', trust: 1, reply: [['narr', "The beagle stops so hard it does a little flip. It is completely fine and very proud of itself."], [id, "Oh my God. Thank you. He's done this four times this week. FOUR."]], fx: () => H.award(5, 'community') },
       { t: 'Call out to the dog by whistling', reply: [['narr', "The beagle looks back at you, considers it, and keeps going."], [id, "He doesn't listen to anybody! Thanks for trying!"]] }], 'The beagle is closing fast.']], null, { kicker: 'STREET LIFE' }); },
     () => { H.toast('An older man on a porch gives you a slow salute. You return it. He nods like you passed something.'); }
@@ -583,9 +592,9 @@ export function installVariety(H) {
     H.radio(who, set[Math.floor(Math.random() * set.length)]); return true; }
   function ambient() {
     // people from closed cases come back first
-    if (epiDue()) return epilogue();
+    if (epiDue()) { const e = S.epi.find((x) => x.d === H.did() && clock() >= x.at); if (e) place(9, epilogue, H.nameOf ? H.nameOf(e.who) : null, H.lookOf ? H.lookOf(e.who) : null); return; }
     const p = partner(); if (p && Math.random() < .25) { if (Math.random() < .55 && banter(p)) return; H.radio(p.p.name ? p.p.name.replace(/^Ofc\. /, '') : 'Castillo', pLine(p, 'idle')); return; }
-    const m = pick('moment', MOMENTS.map((_, i) => i)); MOMENTS[m](); logEvent(.3);
+    const m = pick('moment', MOMENTS.map((_, i) => i)); if (SPOTS[m] && !place(m, () => MOMENTS[m]())) return; if (!SPOTS[m]) MOMENTS[m](); logEvent(.3); /* no cue system yet: the moment waits for the next lull */
   }
   function tick(dt) {
     // never right on the heels of something else: wait at least 12 seconds of free time after anything ends
@@ -597,14 +606,15 @@ export function installVariety(H) {
   S.epi = S.epi || [];
   function questDone(q, who) { S.vqShape = questShape(q); if (!who) return; S.epi.push({ q: q.title, who, at: clock() + 240 + Math.random() * 300, d: H.did() }); while (S.epi.length > 6) S.epi.shift(); H.saveS(); }
   const epiDue = () => S.epi.some((e) => e.d === H.did() && clock() >= e.at);
+  // someone from a closed case, waiting where you'll pass: how it turned out, in their words, and a reason to go
   function epilogue() {
-    const i = S.epi.findIndex((e) => e.d === H.did() && clock() >= e.at); if (i < 0) return; const e = S.epi.splice(i, 1)[0]; H.saveS();
-    const q = L.pickFacts(S, H.lessons(), 1)[0], lines = [['narr', pick('epiN', ["Someone calls your name from across the street.", "You hear somebody jogging up behind you.", "A familiar face flags you down."])],
-      [e.who, pick('epi1', ["Hey! I was hoping I'd run into you. About " + e.q.toLowerCase() + ". Things are better. I wanted you to hear it from me.", "I never really thanked you. For " + e.q.toLowerCase() + ", I mean. So. Thank you.", "Remember me? " + e.q + ". I think about how that went more than you'd guess."])],
-      [e.who, pick('epi2', ["Okay, now I'm going to quiz you, because my nephew's in the academy and he says you all forget everything.", "Let me ask you something. I've been reading up on what you do.", "Can I ask you something I've been wondering about?"])]];
-    if (q) lines.push(['q', q, e.who]);
-    lines.push([e.who, pick('epi3', ["Anyway. You're good at this. Don't let anybody tell you different.", "Alright, I'll let you go. Stay safe out there.", "Okay. That's all. Go do your thing."])]);
-    H.dialogue(lines, (r) => { H.award(15 + (r && r.right ? 15 : 0), 'they came back'); H.stat('epilogues'); }, { kicker: 'SOMEONE FROM AN OLD CASE' });
+    const i = S.epi.findIndex((e) => e.d === H.did() && clock() >= e.at); if (i < 0) return; const e = S.epi.splice(i, 1)[0]; H.saveS(); const q = e.q.toLowerCase();
+    const lines = [['narr', pick('epiN', ["They see you coming and straighten up.", "They've been waiting by the corner. They wave once.", "A familiar face. They're already smiling.", "They step off the curb to meet you.", "They pocket their phone when they see it's you."])],
+      [e.who, pick('epi1', ["Hey. I was hoping I'd run into you. About " + q + ". Things are better.", "I never thanked you. For " + q + ", I mean. So. Thanks.", "Remember me? " + e.q + ". It worked out. Mostly.", "You probably don't remember. " + e.q + ". It's fine now. Better than fine.", "I wanted you to hear it from me. " + e.q + ". We sorted it out."])],
+      [e.who, pick('epi2', ["Took a while. But it held.", "Nobody's called you people since. That's a good sign, right?", "I still do what you said. The first part, anyway.", "My sister says I should've baked you something. I didn't.", "Didn't think I'd say that a month ago."])],
+      ['choice', [{ t: '"Good. I\'m glad it held."', trust: 1, reply: [[e.who, pick('epi3', ["Yeah. Okay. That's my bus. Take care.", "Okay. I've got a pot on the stove. Go on.", "Alright. I'll let you work.", "That's all. My lunch break's over.", "Okay. Go. Somebody needs you more than I do."])]] },
+        { t: '"Anything still bothering you about it?"', trust: 1, reply: [[e.who, pick('epi4', ["Honestly? No. Just tired. Good tired.", "Little things. Nothing you need to fix.", "Only that I waited so long to call.", "No. It's quiet now. Quiet's good.", "Ask me next month. Right now, no."])]] }], 'They wait to see what you say.']];
+    H.dialogue(lines, () => { H.award(15, 'they came back'); H.stat('epilogues'); if (H.trustAt) H.trustAt(H.P.x, H.P.y, 1); }, { kicker: 'SOMEONE FROM AN OLD CASE' });
   }
   const PAUSE = ["Hold on, let me finish this text. Sorry. Okay. I'm here.", "Sorry, I was on the phone with my sister. She talks a lot. Okay.", "Give me one second. Okay. Hi. Sorry."];
   // ---------- quest flow rules ----------
@@ -662,6 +672,7 @@ export function installVariety(H) {
   return {
     PARTNERS, pick, ruleLine, hold, pickCall, logEvent, heat, dispatcher, dispatchText, caller, callerLines, complication, midChoice, wrapChoice, afterLines, afterScene, enRoute,
     wantPair, offerPair, otherOutcome, mixQs, formatQ, actify, decisionQ, decisionsFor, ACTS, sceneMini, miniLine, GAMES, tick, onShift, partner, questSeq, questDone, questShape, stepShape, offerOK, splitLong,
-    cond: () => COND[S.vcond || 'normal'], aKey, warmDecisions
+    cond: () => COND[S.vcond || 'normal'], aKey, warmDecisions,
+    placeTest: (m) => { m = m == null ? 2 : m; place(m, () => MOMENTS[m]()); const C = H.cues(); return C && C.list.find((c) => c.id === 'moment'); } /* tests: a street moment stands now */
   };
 }

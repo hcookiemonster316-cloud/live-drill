@@ -23,15 +23,18 @@ const { chromium, devices } = require('playwright');
   await clear(); await a.evaluate(() => window.__pc.CITY.meetPanel()); await a.waitForTimeout(400); console.log('meet:', await a.evaluate(() => document.getElementById('modal').innerText.replace(/\n+/g, ' | ').slice(0, 160))); await a.evaluate(() => document.getElementById('mClose').click());
   // live incident: force one, pick a role, walk to a task
   await clear(); await a.evaluate(() => { const C = window.__pc.CITY; for (let i = 0; i < 1; i++) C.tick(0); }); await a.evaluate(() => { const pc = window.__pc; pc.CITY.tick(0); });
-  // the incident waits its turn in the moment queue (item 53): asked for while the PT meet window is still open, it must
-  // not open on top of it, and it must open once that window closes
+  // the incident happens in the world (2026-12-21): dispatch says it on the air and an incident post stands as a cue; it
+  // never opens a card by itself, not over the PT meet window and not after it. Taking the cue opens the roles.
   await a.evaluate(() => { const pc = window.__pc; pc.holdCalls(600); if (pc.curCall && !pc.curCall.accepted) pc.dropCall(); pc.CITY.meetPanel(); }); /* dispatch holds its calls for this part: a call offer outranks an incident */
   await a.waitForFunction(() => /PT MEET/i.test(document.getElementById('modal').innerText) && !document.getElementById('modal').hidden, null, { timeout: 8000 });
   await a.evaluate(() => window.__pc.CITY.startLive()); await a.waitForTimeout(1200);
   if (await a.evaluate(() => !!document.querySelector('#modal [data-r]'))) errs.push('the incident opened on top of the PT meet window');
-  await a.evaluate(() => window.__pc.closeModal()); await a.waitForFunction(() => document.getElementById('modal').hidden || !/PT MEET/i.test(document.getElementById('modal').innerText), null, { timeout: 8000 });
-  for (let i = 0; i < 40 && !(await a.$('#modal [data-r="0"]')); i++) { await a.evaluate(() => { const pc = window.__pc; const m = document.getElementById('modal'); if (!m.hidden && !m.querySelector('[data-r]')) pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) { const o = d.querySelector('.dlgOpts [data-k]:not([disabled])'); if (o) o.click(); else d.click(); } /* a dispatch talk (two calls holding) also comes first */ }); await a.waitForTimeout(250); } /* anything else that took the screen first is closed; the incident follows */
-  if (!(await a.$('#modal [data-r="0"]'))) { console.log('ERRORS the incident never opened after the PT meet window closed: ' + JSON.stringify(await a.evaluate(() => [window.__pc.WV().mq(), document.getElementById('modal').hidden, document.getElementById('modal').innerText.slice(0, 40), window.__pc.dbg(), !!window.__pc.CITY.live]))); process.exit(1); } await a.screenshot({ path: 'cy_inc.png' }); console.log('incident:', await a.evaluate(() => document.getElementById('modal').innerText.replace(/\n+/g, ' | ').slice(0, 200)));
+  await a.evaluate(() => window.__pc.closeModal()); await a.waitForTimeout(2500);
+  if (await a.evaluate(() => !!document.querySelector('#modal [data-r]'))) errs.push('the incident opened a card on its own');
+  const said = await a.evaluate(() => window.__pc.late.feed.slice(-4).map((f) => f[1]).join(' | ')); if (!/Incident post/.test(said)) errs.push('dispatch did not say where the incident post is: ' + said);
+  const cue = await a.evaluate(() => { const C = window.__pc.ia.CUES, c = C && C.list.find((x) => x.id === 'incident'); if (!c) return null; const l = c.label; C.act(c); return l; }); if (!cue) { console.log('ERRORS no incident post cue'); process.exit(1); }
+  await a.waitForSelector('#modal [data-r="0"]', { timeout: 8000 }).catch(() => {});
+  if (!(await a.$('#modal [data-r="0"]'))) { console.log('ERRORS taking the incident post did not open the roles'); process.exit(1); } await a.screenshot({ path: 'cy_inc.png' }); console.log('incident:', await a.evaluate(() => document.getElementById('modal').innerText.replace(/\n+/g, ' | ').slice(0, 200)));
   await a.evaluate(() => document.querySelector('[data-r="0"]').click()); await a.waitForTimeout(500);
   await a.evaluate(() => { const pc = window.__pc, t = pc.CITY.live.tasks[0]; pc.P.x = t.x; pc.P.y = t.y; pc.P.path = []; }); await a.waitForTimeout(1500); await a.screenshot({ path: 'cy_task.png' }); await talk(); await a.waitForTimeout(500);
   console.log('tasks left:', await a.evaluate(() => window.__pc.CITY.live.tasks.length), 'svc:', await a.evaluate(() => Object.keys(window.__pc.S.svc).join(',')));

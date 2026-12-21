@@ -25,19 +25,27 @@ export function installCity(H) {
   let live = null, liveT = 240, liveSum = 0, liveStop = null;
   function liveTick(dt) {
     const W = H.W(); if (!W || H.inside()) return;
-    if (live && (live.w !== W || Date.now() > live.until)) { if (live.w === W) H.banner(live.ev.icon, live.ev.name + ': operations ended', 'You helped with ' + live.done + ' task' + (live.done === 1 ? '' : 's') + '. Thanks for staying on it.'); live = null; if (liveStop) liveStop(); liveStop = null; }
+    if (live && (live.w !== W || Date.now() > live.until)) { if (live.w === W) { const D = H.disp ? H.disp() : null; H.radio(D ? D.label : 'Dispatch', live.ev.id === 'outage' ? rnd(LIGHTS_BACK) : 'All units, ' + live.ev.name.toLowerCase() + ' operations are wrapping up. Thanks for staying on it.'); if (live.done) H.toast(live.ev.icon + ' ' + live.ev.name + ': you took ' + live.done + ' task' + (live.done === 1 ? '' : 's') + '.'); } endLive(); }
     { const d = new Date(), dk = d.toDateString(); if (!live && (d.getDay() === 2 || d.getDay() === 5) && d.getHours() === 20 && d.getMinutes() < 15 && S.bigCall !== dk) { S.bigCall = dk; H.saveS && H.saveS(); startLive(true); return; } } // the big call (rec 58): Tuesdays and Fridays at 8 p.m., everyone online gets the same major incident for fifteen minutes
     if (!live && (liveT -= dt) <= 0) { liveT = 600 + Math.random() * 600; startLive(); }
   }
+  // a district incident happens in the world, never as a card (owner, 2026-12-21): dispatch says it on the air, the
+  // street shows it (an outage blows a transformer and puts the streetlights around it out), and an incident post
+  // stands as a cue where the work is. You pick up an assignment there, or you drive on; it runs without you either way.
+  // Loop: drive the city -> take a call. Reads the lamps and the cues; feeds dispatch's radio, block trust and RP.
+  const LIGHTS_BACK = ['Power company has the transformer back. Streetlights are coming on. Thank you, all units.', 'Lights are back on the east blocks. Signals working. Resume normal patrol.', 'Utility crew reports power restored. You can pull your cones from the dark corners.', 'Power\'s back. Every signal\'s cycling again. Good work out there.', 'Transformer\'s replaced. Lights are coming up block by block. Back to normal.'];
+  function postSpot(W, P) { const L = (W.lots || []).filter((l) => l.name && l.door), d = (l) => Math.hypot(l.door[0] - P.x, l.door[1] - P.y); const mid = L.filter((l) => d(l) > 7 && d(l) < 22); const l = mid.length ? rnd(mid) : L.sort((a, b) => d(a) - d(b))[0]; if (!l) return null; const p0 = [l.door[0] + .5, l.door[1] + .6], r = H.road && H.road(p0[0], p0[1] + 1); return { x: (r || p0)[0], y: (r || p0)[1], name: l.name }; }
+  function endLive() { if (!live) return; if (live.dark) { live.dark.forEach((p) => { p.out = 0; }); if (H.lamps) H.lamps(); } const C = H.cues && H.cues(); if (C && live.cue) C.drop(live.cue); live = null; if (liveStop) liveStop(); liveStop = null; }
   function startLive(big) {
     const W = H.W(), ev = big ? (INCIDENTS.find((x) => x.id === 'storm') || INCIDENTS[0]) : rnd(INCIDENTS), key = H.weekKey() + ':live:' + ev.id; live = { ev, w: W, role: null, tasks: [], done: 0, until: Date.now() + (big ? 15 : 6) * 60e3, key, big: !!big };
+    live.post = postSpot(W, H.P); if (ev.id === 'outage' && live.post) { const c = live.post; live.dark = W.props.filter((p) => p.t === 'lamp' && Math.hypot(p.x - c.x, p.y - c.y) < 13); live.dark.forEach((p) => { p.out = 1; }); if (H.lamps) H.lamps(); }
     if (big) H.banner(ev.icon, 'THE BIG CALL: ' + ev.name, 'Every cadet on shift, every district. Fifteen minutes. Pick up an assignment.');
     const n = H.net(); if (n) { if (liveStop) liveStop(); liveStop = n.gon('mmo/ev/' + H.weekKey() + '/live' + ev.id + W.did, (v) => { liveSum = Object.values(v || {}).reduce((a, b) => a + (+b || 0), 0); }); }
-    H.radio('Dispatch', 'All units in ' + W.D.name + ': ' + ev.text + ' Pick up an assignment.'); H.buzz('p1');
-    pickRole();
+    const D = H.disp ? H.disp() : null, at = live.post ? (ev.id === 'outage' ? ' Incident post at the pole.' : ' Incident post at ' + live.post.name + '.') : '', text = ev.id === 'outage' && live.post ? 'a transformer blew by ' + live.post.name + '. A line is down; stay clear of it. Signals around it are dark, four-way stops.' : ev.text; H.radio(D ? D.label : 'Dispatch', 'All units in ' + W.D.name + ': ' + text + at + (ev.id === 'outage' ? '' : ' Pick up an assignment if you\'re free.')); H.buzz('touch');
+    const C = H.cues && H.cues(); if (C && live.post) live.cue = C.add({ id: 'incident', x: live.post.x, y: live.post.y, icon: ev.icon, label: 'Incident post: pick up an assignment', tag: ev.name, w: 2, ttl: live.until - Date.now(), seenR: 12, kind: 'look', remember: false, act: () => { live && (live.cue = null); pickRole(1); } });
   }
-  function pickRole(q) {
-    if (!live) return; if (H.want && !q) { H.want('incident', () => pickRole(1), { key: 'incident', expires: Math.max(120000, live.until - Date.now()) }); /* it waits as long as the incident lasts, not two minutes */ return; } const ev = live.ev; // waits its turn (item 53)
+  function pickRole() {
+    if (!live) return; const ev = live.ev; // only from the incident post or the menu: you asked for it
     H.openModal('<div class="sceneHead"><b>' + ev.icon + ' DISTRICT INCIDENT · ' + esc(H.W().D.name.toUpperCase()) + '</b><h2>' + esc(ev.name) + '</h2><p>' + esc(ev.text) + ' Everyone on shift works it together for the next few minutes. Pick a role.</p></div><div class="sdCalls">' +
       ev.roles.map((r, k) => '<button type="button" data-r="' + k + '"><b>' + r[1] + ' ' + esc(r[2]) + '</b><small style="display:block;color:#94a3b8">' + esc(r[3]) + '</small></button>').join('') + '</div><div class="qAct"><button type="button" class="ghost" id="mClose">Not now</button></div>');
     document.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { H.closeModal(); setRole(ev.roles[+b.dataset.r]); }); const x = document.getElementById('mClose'); if (x) x.onclick = H.closeModal;
@@ -161,8 +169,17 @@ export function installCity(H) {
   function drawSeason(ctx, sx, sy, p, now) { if (season !== 'holiday' || p.t !== 'lamp') return; const k = Math.floor(now / 500); ['#ef4444', '#22c55e', '#f5b800', '#3b82f6'].forEach((c, i) => { ctx.fillStyle = (i + k) % 2 ? c : 'rgba(255,255,255,.25)'; ctx.fillRect(sx - 4 + i * 3, sy - 34 + (i % 2), 2, 2); }); }
 
   // ================= markers, hooks, per tick =================
+  // the blown transformer: a pole, the can hanging off it, and a spark that spits now and then (one warm practical, no key light)
+  function drawXf(ctx, sx, sy, now) { ctx.save(); ctx.translate(sx, sy); ctx.scale(1.35, 1.35); const k = (now / 70) | 0, on = (k % 17) < 3;
+    ctx.fillStyle = 'rgba(12,16,28,.5)'; ctx.fillRect(-2, -46, 5, 46); ctx.fillStyle = '#6b4f3a'; ctx.fillRect(-1, -45, 3, 45); ctx.fillStyle = '#8a6a50'; ctx.fillRect(-1, -45, 1, 45); ctx.fillStyle = '#4a3a2c'; ctx.fillRect(-10, -43, 20, 2); /* the pole, lit from the upper left */
+    ctx.strokeStyle = 'rgba(12,16,28,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-10, -42); ctx.quadraticCurveTo(-18, -30, -24, -6); ctx.stroke(); /* the line that came down */
+    ctx.fillStyle = 'rgba(12,16,28,.5)'; ctx.fillRect(1, -39, 10, 13); ctx.fillStyle = '#5b6472'; ctx.fillRect(2, -38, 8, 11); ctx.fillStyle = '#8b95a5'; ctx.fillRect(2, -38, 2, 11); ctx.fillStyle = '#1f2430'; ctx.fillRect(4, -35, 5, 3); ctx.fillStyle = '#2a2f3a'; ctx.fillRect(5, -40, 3, 2); /* the can, scorched */
+    ctx.fillStyle = 'rgba(253,186,116,' + (on ? .4 : .14) + ')'; ctx.beginPath(); ctx.arc(-24, -6, on ? 8 : 4, 0, 6.283); ctx.fill(); /* where the line touches the ground: a warm practical, never a key light */
+    if (on) { ctx.fillStyle = '#fde68a'; for (let i = 0; i < 6; i++) ctx.fillRect(-27 + ((k * 7 + i * 5) % 7), -10 + ((k * 3 + i * 4) % 7), 1, 1); ctx.fillStyle = '#fff7d6'; ctx.fillRect(-25, -7, 2, 2); }
+    const sm = (now / 1600) % 1; ctx.fillStyle = 'rgba(120,124,136,' + (.3 * (1 - sm)) + ')'; ctx.beginPath(); ctx.arc(7 + sm * 5, -42 - sm * 16, 2 + sm * 5, 0, 6.283); ctx.fill(); ctx.restore(); }
   function draw(list, vis, ctx, now) {
     if (H.inside()) return;
+    if (live && live.dark && live.post && live.w === H.W()) { const c = live.post, [sx, sy] = H.iso(c.x - .8, c.y - .8); if (vis(sx, sy)) list.push({ d: c.x + c.y - 1.2, f: () => drawXf(ctx, sx, sy, now) }); }
     if (live && live.role && live.w === H.W()) live.tasks.forEach((t) => { const [sx, sy] = H.iso(t.x, t.y); if (vis(sx, sy)) list.push({ d: t.x + t.y + .5, f: () => { H.ring(sx, sy, '#f97316', now); H.bubble(sx, sy - 34, live.role[1], '#fdba74', now); } }); });
     if (watchSpot) { const [sx, sy] = H.iso(watchSpot.x, watchSpot.y); if (vis(sx, sy)) list.push({ d: watchSpot.x + watchSpot.y + .5, f: () => { H.ring(sx, sy, '#a78bfa', now); H.bubble(sx, sy - 34, '🏘️', '#c4b5fd', now); } }); }
   }
@@ -171,5 +188,5 @@ export function installCity(H) {
     if (live && live.role && !H.busy()) for (const k of live.tasks) if (Math.hypot(k.x - H.P.x, k.y - H.P.y) < 1.3) { taskRun(k); break; }
     t -= dt; if (t > 0) return; t = 1; liveTick(1); watchTick(); if (onBeat()) beatAdd('presence', 1); if (isWeekend()) meetWatch();
   }
-  return { startLive, tick, draw, beatPanel, beatAdd, beatMult, onBeat, shareCard, animalPanel, animalMult, hasAnimal, openCase, casesPanel, meetPanel, onPT, seasonLook, drawSeason, season, pickRole: () => (live ? pickRole() : H.toast('No district incident right now. Dispatch will call one out.')), get live() { return live; } };
+  return { get live() { return live; }, endLive, startLive, tick, draw, beatPanel, beatAdd, beatMult, onBeat, shareCard, animalPanel, animalMult, hasAnimal, openCase, casesPanel, meetPanel, onPT, seasonLook, drawSeason, season, pickRole: () => (live ? pickRole() : H.toast('No district incident right now. Dispatch will call one out.')), get live() { return live; } };
 }

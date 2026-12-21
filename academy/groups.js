@@ -51,12 +51,14 @@ export function installGroups(H) {
   function tick(dt) {
     const did = H.did(); if (!GROUPS[did]) return; const g = of(did), day = H.day();
     if (g.met >= day) return; mT -= dt; if (mT > 0) return; mT = 20; if (!H.free()) return;
-    mT = 150; g.met = day; meeting(did);
+    mT = 150; const C = H.cues && H.cues(), [A, B] = GROUPS[did]; /* they wait on a corner for you to walk up; never a scene that opens on you */
+    if (C && C.meet) { if (C.list.some((c) => c.id === 'grpmeet')) return; C.meet({ id: 'grpmeet', who: A.rep.split(' ').pop() + ' and ' + B.rep.split(' ').pop(), icon: A.icon, tag: 'Two of them, arguing', ttl: 150000, run: () => { g.met = day; H.saveS(); meeting(did); }, gone: () => { mT = 600; return null; } }); return; }
+    g.met = day; meeting(did);
   }
   function meeting(did) {
     const [A, B] = GROUPS[did], g = of(did), a = H.sayAs('grp' + did + 'a', { name: A.rep, icon: A.icon, role: A.name }), b = H.sayAs('grp' + did + 'b', { name: B.rep, icon: B.icon, role: B.name });
     const move = (da, db) => () => { g.v = [clamp(g.v[0] + da), clamp(g.v[1] + db)]; H.saveS(); };
-    H.dialogue([['narr', 'Two people wave you down at the same time. They clearly know each other, and clearly don\'t agree.'],
+    H.dialogue([['narr', 'Two people on the corner, mid-argument. They both turn when you walk up.'],
       [a, 'Officer, a minute? The ' + A.name + ' wants ' + A.wants + '. That\'s what keeps this district running.'],
       [b, 'With respect, ' + A.rep.replace(/^(Attorney|Mr\.|Mrs\.|Ms\.|Dr\.)\s+/, '').split(' ')[0] + ', that\'s not the whole district. The ' + B.name + ' wants ' + B.wants + '.'],
       [a, 'We both want it safe. We just don\'t agree on what that looks like.'],
