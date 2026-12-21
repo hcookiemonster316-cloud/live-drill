@@ -346,7 +346,8 @@
   ],
   "layers.js": [
    "tesc",
-   "tkeywalk"
+   "tkeywalk",
+   "tpedtap"
   ],
   "learn.js": [
    "tquestrp",
