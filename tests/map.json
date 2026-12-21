@@ -35,6 +35,7 @@
    "tscenes"
   ],
   "callplay.js": [
+   "tagree",
    "tcallmix",
    "tconsist",
    "tdeduce",
@@ -301,6 +302,7 @@
    "tinteract"
   ],
   "incident.js": [
+   "tagree",
    "tincident"
   ],
   "index.html": [
@@ -581,6 +583,7 @@
    "tsquadwall"
   ],
   "stage.js": [
+   "tagree",
    "tfirstcar",
    "tnear",
    "tstage"

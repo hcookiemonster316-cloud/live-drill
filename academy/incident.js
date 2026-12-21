@@ -39,7 +39,7 @@ export function installIncident(H) {
     // the nearest open tile to (ax+dx, ay+dy) that no one else is standing on
     // the ground on this side of the street: open tiles reachable from the address without crossing a road (5 steps out),
     // so a crowd gathers on the sidewalk in front of the place, never across the street
-    X.side = (() => { const seen = new Map(), q = [[X.ax, X.ay, 0]]; seen.set(X.ax + ',' + X.ay, 0); while (q.length) { const [x, y, d] = q.shift(); if (d >= 5) continue; for (const [a, b] of DIRV) { const nx = x + a, ny = y + b, k = nx + ',' + ny; if (seen.has(k) || !walkOK(nx, ny)) continue; seen.set(k, d + 1); q.push([nx, ny, d + 1]); } } return seen; })();
+    X.reside = () => (X.side = (() => { const seen = new Map(), q = [[X.ax, X.ay, 0]]; seen.set(X.ax + ',' + X.ay, 0); while (q.length) { const [x, y, d] = q.shift(); if (d >= 5) continue; for (const [a, b] of DIRV) { const nx = x + a, ny = y + b, k = nx + ',' + ny; if (seen.has(k) || !walkOK(nx, ny)) continue; seen.set(k, d + 1); q.push([nx, ny, d + 1]); } } return seen; })()); X.reside();
     X.walk = (dx, dy) => { const tx = X.ax + (dx || 0), ty = X.ay + (dy || 0); let best = null, bd = 1e9; for (const [k, d] of X.side) { if (X.used.has(k)) continue; const [x, y] = k.split(',').map(Number), e = Math.hypot(x - tx, y - ty) + d * .05; if (e < bd) { bd = e; best = [x, y, k]; } }
       if (!best) return [X.ax + .5 + (Math.random() - .5) * .6, X.ay + .5 + (Math.random() - .5) * .6]; X.used.add(best[2]); return [best[0] + .5 + (Math.random() - .5) * .3, best[1] + .5 + (Math.random() - .5) * .3]; };
     // the nearest road and which way it runs
@@ -48,10 +48,19 @@ export function installIncident(H) {
     // a person: a callplay role (same look as the scene), a named extra, or someone from the block
     X.look = (id, name, role) => { const T0 = H.TEMP, t0 = T0[id]; T0[id] = { name, icon: '', role: role || '' }; try { return H.castLook(id); } finally { if (t0) T0[id] = t0; else delete T0[id]; } }; /* the look the scene will give them once it names them (game.js castLook) */
     X.cast = (k) => { const p = c.cpPre; if (!p || !p.names[k]) return null; return { id: 'cp_' + k, name: p.names[k][0], look: X.look('cp_' + k, p.names[k][0], p.roles[k] + ' · ' + c.where) }; };
-    X.ped = (o) => ({ id: 'inc_b' + (++seq), name: 'Bystander', look: Object.assign({ ph: Math.random() * 9, skin: rnd(SKIN), shirt: rnd(SHIRT), hair: rnd(HAIR), pants: rnd(PANTS), face: 1 }, o || {}) });
-    X.add = (who, at, anim, o) => { if (!who || !who.look) return null; const a = Object.assign({ id: who.id, name: who.name, look: who.look, x: at[0], y: at[1], hx: at[0], hy: at[1], anim: anim || 'idle', ph: Math.random() * 9, sp: 1.2, s: who.look.kid ? .72 : 1, gone: false, alpha: 1 }, o || {}); a.o = Object.assign({}, who.look, { moving: false, face: 1, ph: a.ph, glance: false, gest: '', s: a.s }); const sit = a.anim === 'sit' || a.anim === 'sitarms'; a.key = 'inc' + a.id + '|' + a.name + (sit ? '|s' : ''); if (sit) a.o.sit = 1; Object.defineProperty(a.o, 'ent', { value: a.o }); X.people.push(a); return a; };
+    X.caller = (o) => { if (!H.caller) return X.ped(o); const cl = H.caller(c); return cl ? { id: 'caller', name: cl[0], look: X.look('caller', cl[0], 'Caller · ' + c.where) } : X.ped(o); }; /* the caller the scene will open on (variety.js caller, rolled once here), in the same look */
+    X.ped = (o) => ({ id: 'inc_b' + (++seq), name: 'Bystander', look: Object.assign({ ph: Math.floor(Math.random() * 9), skin: rnd(SKIN), shirt: rnd(SHIRT), hair: rnd(HAIR), pants: rnd(PANTS), face: 1 }, o || {}) });
+    X.add = (who, at, anim, o) => { if (!who || !who.look) return null; const a = Object.assign({ id: who.id, name: who.name, look: who.look, x: at[0], y: at[1], hx: at[0], hy: at[1], anim: anim || 'idle', ph: Math.random() * 9, sp: 1.2, s: who.look.kid ? .72 : 1, gone: false, alpha: 1 }, o || {}); a.o = Object.assign({}, who.look, { moving: false, face: 1, ph: a.ph, glance: false, gest: '', s: a.s }); const sit = a.anim === 'sit' || a.anim === 'sitarms'; a.key = 'inc' + (/^inc_b/.test(a.id) ? JSON.stringify(who.look) : a.id + '|' + a.name) + (sit ? '|s' : ''); /* a bystander's sprites are keyed by their look, so the next call's crowd reuses the ones already painted */ if (sit) a.o.sit = 1; Object.defineProperty(a.o, 'ent', { value: a.o }); X.people.push(a); return a; };
     X.car = (at, dir, o) => { const v = Object.assign({ x: at[0], y: at[1], dir, color: rnd(CARC), crumple: 0, steam: 0, haz: 0, alpha: 1 }, o || {}); X.cars.push(v); return v; };
     X.fxAt = (k, at, o) => { const f = Object.assign({ k, x: at[0], y: at[1], amt: 1 }, o || {}); X.fx.push(f); return f; };
+    // the face of the building at the address that the camera sees (its south or east wall), for smoke and fire at a window
+    // the building at the address and the face of it the camera sees (south or east): the fire goes in a window there at its
+    // own height (b.h, screen pixels), and the smoke leaves from its roof
+    X.facade = () => { const w = W(); let best = null, bd = 1e9; for (const b of (w && w.buildings) || []) { const dx = Math.max(b.x - X.ax - .5, 0, X.ax + .5 - (b.x + b.w)), dy = Math.max(b.y - X.ay - .5, 0, X.ay + .5 - (b.y + b.d)), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = b; } }
+      if (!best || bd > 25) return [X.ax + .3, X.ay - .7]; const b = best, east = X.ax + .5 >= b.x + b.w && !(X.ay + .5 >= b.y + b.d), cl = (v, lo, hi) => Math.max(lo + .4, Math.min(hi - .4, v));
+      const at = east ? [b.x + b.w + .02, cl(X.ay + .5, b.y, b.y + b.d)] : [cl(X.ax + .5, b.x, b.x + b.w), b.y + b.d + .02]; X.bh = b.h || 40; X.face = east ? 1 : 0;
+      if (bd > 1.5) { const fx = east ? Math.floor(at[0]) : Math.floor(at[0]), fy = east ? Math.floor(at[1]) : Math.floor(at[1]); if (walkOK(fx, fy)) { X.ax = fx; X.ay = fy; X.c.x = fx + .5; X.c.y = fy + .5; X.reside(); } } /* the call was put on the street near it: dispatch's address becomes the burning building's door */
+      return at; };
     X.at = (t, fn) => X.ev.push({ t, fn }); // something that happens t seconds after the call goes out (or when you come near: t < 0 is a distance)
     X.near0 = (d, fn) => X.ev.push({ d, fn });
     return X;
@@ -61,83 +70,25 @@ export function installIncident(H) {
     if (c.pursuit || c.sq || c.ops === 'traffic' || c.thread) return null;
     if (c.deesc) return 'de:' + c.deesc; if (c.ops) return 'op:' + c.ops;
     const p = H.pre ? H.pre(c) : null; if (p) return p.scene;
-    const t = (c.title || '') + ' ' + (c.text || '');
-    return /fire|smoke|burning/i.test(t) ? 'fire' : /crash|collision|wreck|fender|rear-?ended/i.test(t) ? 'road' : /domestic|yelling at|screaming|argu/i.test(t) ? 'domestic' : /shoplift|stole|theft|robbery|snatch|drive-off|took off with/i.test(t) ? 'theft'
-      : /car doors|suspicious|prowler|loiter|casing/i.test(t) ? 'suspicious' : /fight|disturb|noise|shouting|crowd|party/i.test(t) ? 'disturb' : null;
+    const t = (c.title || '') + ' ' + (c.text || ''), f = WORDS.find(([re]) => re.test(t)); return f ? f[1] : null;
   }
+  // calls with no written scene, staged from their words: the first family whose words match (family() adds more)
+  const WORDS = [[/fire|smoke|burning/i, 'fire'], [/crash|collision|wreck|fender|rear-?ended/i, 'road'], [/domestic|yelling at|screaming|argu/i, 'domestic'], [/shoplift|stole|theft|robbery|snatch|drive-off|took off with/i, 'theft'],
+    [/car doors|suspicious|prowler|loiter|casing/i, 'suspicious'], [/fight|disturb|noise|shouting|crowd|party/i, 'disturb']];
+  // a new call family: family('lost', { words: /lost child/i, icon: 'eyes', stage(X) {...}, arrive: { key: ['line'] } }).
+  // stage uses X.add/cast/caller/ped/car/fxAt/walk/road/facade/at/near0; X.changed = an arrive key. A callplay.js scene id wins.
+  function family(id, o) { if (o.words) WORDS.unshift([o.words, id]); if (o.stage) STAGE[id] = o.stage; if (o.icon) ICON[id] = o.icon; if (o.arrive) Object.assign(ARRIVE, o.arrive); }
   const ICON = { prowler: 'flashlight', unsecured: 'warn', gunpublic: 'warn', shots: 'warn', barricade: 'warn', road: 'cruiser', driver: 'trafficlight', range: 'shield', line: 'shield', officer: 'siren', hazard: 'barrier', welfare: 'house', active: 'siren',
     'de:lockout': 'speech', 'de:citation': 'speech', 'de:fender': 'cruiser', 'de:teen': 'store', 'de:smoke': 'fire', 'de:followed': 'speech', 'de:garage': 'eyes', 'de:noise': 'speaker', 'op:welfare': 'house', 'op:warrant': 'house', 'op:business': 'store',
     fire: 'fire', domestic: 'speech', theft: 'dash', suspicious: 'eyes', disturb: 'speech' };
-  // each staging: who stands where, what they do, and how it moves on while you drive. Every one reads the call's own
-  // roll (X.cast) and says only what dispatch said or what the scene will say.
-  const STAGE = {
-    prowler(X) { const T0 = X.c.cpPre.truth, fm = X.add(X.cast('caller'), X.walk(0, 0), 'phone', { look2: 1 }); X.fxAt('flood', X.walk(1, -1));
-      const at = X.walk(3, -3), who = T0 === 'kid' ? { id: 'cp_kid', name: 'The kid', look: X.look('cp_kid', 'The kid', 'Row six') } : T0 === 'cold' ? { id: 'cp_man', name: 'The man in the boxcar', look: X.look('cp_man', 'The man in the boxcar', 'Row six') } : X.ped({ shirt: '#2b2f38', pants: '#1c1c1c', top: 'hoodie' });
-      const p = X.add(who, at, T0 === 'cold' ? 'sit' : 'crouch', { tgt: [at[0] + 1, at[1]], light: T0 !== 'cold', hide: 1 }); if (p) p.s = T0 === 'kid' ? .86 : 1;
-      if (fm) fm.tgt = p || at; if (T0 === 'kid' && p) X.fxAt('paint', [at[0] + .6, at[1] - .2]);
-      if (T0 === 'thief' && p) { X.fxAt('spark', [at[0] + .6, at[1]]); const run = () => { if (!p.gone && p.anim !== 'run') { p.anim = 'run'; p.sp = 3.4; p.go = [at[0] + 6, at[1] - 6]; p.leave = 1; X.changed = 'left'; } }; X.at(40, run); X.near0(14, run); }
-      X.near0(12, () => { if (fm) fm.anim = 'wave'; }); },
-    unsecured(X) { const nb = X.add(X.cast('caller'), X.walk(3, 1), 'point'); const k1 = X.add(X.ped({ kid: true, shirt: '#f59e0b' }), X.walk(-1, 1), 'play'), k2 = X.add(X.ped({ kid: true, shirt: '#22c55e' }), X.walk(0, 2), 'play');
-      if (nb) nb.tgt = [X.ax + .5, X.ay - .5]; if (k1) k1.tgt = k2; if (k2) k2.tgt = k1; X.near0(10, () => { if (nb) nb.anim = 'wave'; }); },
-    gunpublic(X) { const T0 = X.c.cpPre.truth, sj = X.cast('subj'), at = X.walk(0, 0), sp = sj ? Object.assign({}, sj, T0 === 'toy' ? { look: Object.assign({}, sj.look, { kid: true }) } : {}) : null;
-      const s = X.add(sp, at, T0 === 'sale' ? 'idle' : 'show', { gun: 1 }); const fr = T0 !== 'toy' ? X.add(X.ped(), X.walk(1, 0), 'watch', { tgt: s }) : null; if (s && fr) s.tgt = fr;
-      const cl = X.add(X.cast('caller'), X.walk(-5, 3), 'phone', { tgt: s }); const by = [X.add(X.ped(), X.walk(-2, -2), 'watch', { tgt: s }), X.add(X.ped({ acc: 'coffee' }), X.walk(2, -3), 'watch', { tgt: s })];
-      X.at(15, () => { by.forEach((b) => { if (b) { b.anim = 'run'; b.sp = 2.6; b.go = [b.x - 5, b.y + 4]; b.leave = 1; } }); X.changed = 'cleared'; }); if (T0 === 'sale' && s) X.fxAt('bag', [at[0] + .3, at[1] + .2]); void cl; },
-    shots(X) { const T0 = X.c.cpPre.truth, cl = X.add(X.cast('caller'), X.walk(-2, 1), 'crouch', { tgt: [X.ax + 3, X.ay - 2] }), by = X.add(X.ped(), X.walk(2, 2), 'crouch', { tgt: [X.ax + 3, X.ay - 2] });
-      if (T0 === 'fireworks') { const k1 = X.add(X.ped({ kid: true, shirt: '#ef4444' }), X.walk(4, -3), 'play'), k2 = X.add(X.ped({ kid: true, shirt: '#3b82f6' }), X.walk(5, -2), 'play'); if (k1) k1.tgt = k2; if (k2) k2.tgt = k1; X.fxAt('pop', X.walk(4, -2), { every: 4.5, flinch: 1 }); X.fxAt('bin', [X.ax + 4.2, X.ay - 3.6]); }
-      else if (T0 === 'backfire') { const rd = X.road(); if (rd) { const v = X.car([rd.x, rd.y], rd.axis, { v: { kind: 'van', body: '#f5f5f5', side: '#f5f5f5', text: 'PARCEL' } }); X.fxAt('puff', [rd.x - DIRV[rd.axis][0] * .9, rd.y - DIRV[rd.axis][1] * .9], { every: 6, flinch: 1, car: v }); } }
-      else { const rd = X.road(); if (rd) { const v = X.car([rd.x, rd.y], rd.axis, { color: '#111827' }); X.at(4, () => { v.go = 14; X.changed = 'left'; }); } }
-      void cl; void by; },
-    barricade(X) { const mg = X.add(X.cast('caller'), X.walk(2, 2), 'phone', { tgt: [X.ax + .5, X.ay - .5] }); X.fxAt('blind', [X.ax + .5, X.ay - .6]);
-      const crowd = []; const more = () => { if (crowd.length >= 6) return; const b = X.add(X.ped(), X.walk(2 + (crowd.length % 3), 1 + Math.floor(crowd.length / 3)), 'watch', { tgt: [X.ax + .5, X.ay - .5], from: [X.ax + .5, X.ay] }); if (b) { crowd.push(b); X.lvl = Math.min(3, Math.floor(crowd.length / 2)); X.changed = crowd.length >= 4 ? 'crowd' : X.changed; } };
-      more(); more(); for (let k = 1; k <= 5; k++) X.at(k * 11, more); void mg; },
-    road(X) { const T0 = X.c.cpPre.truth, rd = X.road() || { x: X.ax + .5, y: X.ay + .5, axis: 0 }, v = DIRV[rd.axis];
-      X.car([rd.x - v[0] * .66, rd.y - v[1] * .66], rd.axis, { crumple: 1, steam: 1, haz: 1 }); X.car([rd.x + v[0] * .66, rd.y + v[1] * .66], (rd.axis + 2) % 4, { crumple: 1, haz: 1, color: rnd(CARC) });
-      const dr = X.add(X.cast('driver'), X.walk(0, 0), 'sit', { tgt: [rd.x, rd.y] }), ot = X.add(X.cast('other'), X.walk(1, 1), T0 === 'noins' ? 'phonepace' : 'pace', { tgt: dr }); X.fxAt('glass', [rd.x + .1, rd.y + .1]);
-      if (dr && T0 === 'phone') dr.anim2 = 'phone'; const by = X.add(X.ped(), X.walk(-3, 2), 'watch', { tgt: [rd.x, rd.y] }); void by;
-      X.at(30, () => { if (ot && dr) { ot.anim = 'argue'; ot.go = [dr.x + .7, dr.y + .3]; X.lvl = 2; X.changed = 'argue'; } }); },
-    driver(X) { const T0 = X.c.cpPre.truth, rd = X.road() || { x: X.ax + .5, y: X.ay + .5, axis: 0 }, v = DIRV[rd.axis]; X.car([rd.x, rd.y], rd.axis, { haz: 1, color: '#d9d9d9', kid: 1 });
-      const q = X.car([rd.x - v[0] * 1.5, rd.y - v[1] * 1.5], rd.axis, { honk: 1 }); if (T0 === 'dare') { q.color = '#7a2e2e'; q.honk = 0; X.add(X.ped({ kid: true }), X.walk(-2, 1), 'watch', { tgt: [rd.x, rd.y], s: .86 }); } X.fxAt('honk', [q.x, q.y], { every: T0 === 'dare' ? 0 : 5 }); },
-    range(X) { const b = X.add(X.cast('boss'), X.walk(0, 0), 'idle'), cd = X.add(X.cast('cadet'), X.walk(1, 0), X.c.cpPre.truth === 'hand' ? 'hand' : 'idle'); if (b) b.tgt = cd; if (cd) cd.tgt = b; X.near0(10, () => { if (b) b.anim = 'wave'; }); },
-    line(X) { STAGE.range(X); },
-    officer(X) { const T0 = X.c.cpPre.truth, of = X.add(X.cast('off'), X.walk(0, 0), T0 === 'hurt' ? 'hand' : 'idle'); const rd = X.road(); if (rd) X.car([rd.x, rd.y], rd.axis, { police: 1, haz: 0 });
-      if (/resist|threat/i.test(X.c.title)) { const sj = X.add(X.ped({ shirt: '#1f2937' }), X.walk(1, 0), 'argue', { tgt: of }); if (of) { of.tgt = sj; of.anim = 'hold'; } X.at(25, () => { X.lvl = 2; }); } X.near0(10, () => { if (of && of.anim === 'idle') of.anim = 'wave'; }); },
-    hazard(X) { const rd = X.road() || { x: X.ax + .5, y: X.ay + .5, axis: 0 }, ow = X.add(X.cast('owner'), X.walk(0, 0), X.c.cpPre.truth === 'boss' ? 'phone' : 'idle', { tgt: [rd.x, rd.y] });
-      X.car([rd.x, rd.y], rd.axis, { v: { kind: /cruiser/i.test(X.c.title) ? 'sedan' : 'pickup', body: /cruiser/i.test(X.c.title) ? '#14171c' : '#8a6d3b', side: '#8a6d3b' }, haz: 1 }); if (/oil/i.test(X.c.title)) X.fxAt('oil', [rd.x + .4, rd.y + .4]); X.fxAt('cone', [rd.x + .9, rd.y - .4]); void ow; },
-    welfare(X) { const T0 = X.c.cpPre.truth, t = X.c.title + ' ' + X.c.text, smoke = T0 === 'heater' || /smoke|heater/i.test(t);
-      const nb = X.add(X.ped({ old: true, top: 'jacket' }), X.walk(3, 1), smoke ? 'point' : 'watch', { tgt: [X.ax + .5, X.ay - .5] }); X.fxAt('mail', [X.ax + .3, X.ay + .2]);
-      if (smoke) { const f = X.fxAt('smoke', [X.ax + .2, X.ay - 1.2], { amt: .5 }); X.at(25, () => { f.amt = .8; X.lvl = 1; }); X.at(55, () => { f.amt = 1.1; X.lvl = 2; X.changed = 'smoke'; }); X.at(20, () => X.add(X.ped(), X.walk(4, 2), 'watch', { tgt: [X.ax + .5, X.ay - .5] })); } void nb; },
-    active(X) { const T0 = X.c.cpPre.truth, bl = X.add(X.cast('caller'), X.walk(0, 1), 'wave'); const flee = () => { const b = X.add(X.ped(), X.walk(0, 0), 'run', { sp: 2.8, leave: 1 }); if (b) { b.go = [b.x + (Math.random() < .5 ? 7 : -7), b.y + 6]; } };
-      for (let k = 0; k < 4; k++) X.at(k * 3, flee); for (let k = 0; k < 4; k++) X.at(20 + k * 9, () => { flee(); X.changed = 'flee'; }); if (T0 === 'fled') X.at(2, () => { const r = X.add(X.ped({ shirt: '#111827', top: 'hoodie' }), X.walk(3, -2), 'run', { sp: 3.6, leave: 1 }); if (r) r.go = [r.x + 9, r.y - 7]; }); void bl; },
-    // the de-escalation encounters, as their setups say
-    'de:lockout'(X) { const m = X.add({ id: 'inc_de', name: 'Ray Kessler', look: X.look('inc_de', 'Ray Kessler', 'Tenant') }, X.walk(0, 0), 'argue', { tgt: [X.ax + .5, X.ay - .6], shout: 'argue' }), mg = X.add({ id: 'inc_mg', name: 'The manager', look: X.look('inc_mg', 'Linda Ames', 'Leasing manager') }, X.walk(0, -1), 'phone', { tgt: m });
-      X.add(X.ped(), X.walk(3, 0), 'watch', { tgt: m }); X.at(25, () => X.add(X.ped(), X.walk(3, 1), 'watch', { tgt: m })); X.at(30, () => { X.lvl = 2; }); void mg; },
-    'de:citation'(X) { const rd = X.road() || { x: X.ax + .5, y: X.ay + .5, axis: 0 }, v = DIRV[rd.axis]; X.car([rd.x, rd.y], rd.axis); X.car([rd.x - v[0] * 1.6, rd.y - v[1] * 1.6], rd.axis, { police: 1 });
-      const d = X.add({ id: 'inc_de', name: 'Curtis Bell', look: X.look('inc_de', 'Curtis Bell', 'Driver') }, X.walk(0, 0), 'argue', { shout: 'argue' }), w = X.add({ id: 'inc_wf', name: 'His wife', look: X.look('inc_wf', 'Tanya Bell', 'Passenger') }, X.walk(1, 0), 'idle', { tgt: d }); if (d) d.tgt = w; },
-    'de:fender'(X) { const rd = X.road() || { x: X.ax + .5, y: X.ay + .5, axis: 0 }, v = DIRV[rd.axis]; X.car([rd.x - v[0] * .66, rd.y - v[1] * .66], rd.axis, { crumple: 1, haz: 1, steam: 1 }); X.car([rd.x + v[0] * .66, rd.y + v[1] * .66], (rd.axis + 2) % 4, { crumple: 1, haz: 1 });
-      const m = X.add({ id: 'inc_de', name: 'Monique Hale', look: X.look('inc_de', 'Monique Hale', 'Driver') }, [rd.x + v[1] * .9, rd.y + v[0] * .9], 'phonepace', { shout: 'argue' }), p = X.add(X.ped(), X.walk(0, 0), 'watch', { tgt: m }); if (m) m.tgt = p; X.fxAt('honk', [rd.x - v[0] * 2.4, rd.y - v[1] * 2.4], { every: 6 }); X.at(30, () => { X.lvl = 2; if (m) m.anim = 'argue'; }); },
-    'de:teen'(X) { const g = X.add(X.ped({ kit: { shirt: '#1f2937', pants: '#111827', hat: 'none', patch: '#9ca3af', plain: 1 } }), X.walk(0, 0), 'hold'), k = X.add({ id: 'inc_de', name: 'Jordan', look: X.look('inc_de', 'Jordan, 15', 'Teenager') }, X.walk(1, 0), 'sitarms', { s: .86 }); if (g) g.tgt = k; if (k) k.tgt = g; X.add(X.ped({ acc: 'none' }), X.walk(-1, -1), 'watch', { tgt: k }); },
-    'de:smoke'(X) { X.fxAt('smoke', [X.ax + .2, X.ay - 1.6], { amt: .9, hot: 1 }); const o = X.add({ id: 'inc_de', name: 'Mrs. Odessa Grant', look: X.look('inc_de', 'Mrs. Odessa Grant', 'Resident') }, X.walk(0, 0), 'arms'); const rd = X.road(); if (rd) X.fxAt('engine', [rd.x, rd.y], { dir: rd.axis });
-      for (let k = 0; k < 3; k++) X.add(X.ped(), X.walk(3 + k, 2), 'watch', { tgt: [X.ax + .5, X.ay - 1] }); X.at(30, () => { X.add(X.ped(), X.walk(4, 3), 'watch', { tgt: [X.ax + .5, X.ay - 1] }); X.changed = 'crowd'; }); void o; },
-    'de:followed'(X) { const e = X.add({ id: 'inc_de', name: 'Elijah', look: X.look('inc_de', 'Elijah', 'Man on the bench') }, X.walk(0, 0), 'shout', { shout: 'none', bench: 1 }); const so = X.add(X.ped({ top: 'button' }), X.walk(-2, -1), 'phone', { tgt: e }); if (e) e.tgt = [X.ax + 2, X.ay + 2]; void so; },
-    'de:garage'(X) { const t = X.add({ id: 'inc_de', name: 'Thad Corliss', look: X.look('inc_de', 'Thad Corliss', 'Man on the garage') }, X.walk(0, -2), 'sit', { high: 1 }); const g = X.add(X.ped({ kit: { shirt: '#1f2937', pants: '#111827', hat: 'cap', hatCol: '#111827', patch: '#9ca3af', plain: 1 } }), X.walk(2, 1), 'hold', { tgt: t }); void g; },
-    'de:noise'(X) { const f = X.add({ id: 'inc_de', name: 'Mr. Feld', look: X.look('inc_de', 'Mr. Feld', 'Neighbor in scrubs') }, X.walk(0, 0), 'knock', { tgt: [X.ax + .5, X.ay - .7] }); X.fxAt('notes', [X.ax + .4, X.ay - 1.2]); X.add(X.ped(), X.walk(2, 0), 'watch', { tgt: f }); X.at(25, () => { if (f) { f.anim = 'argue'; f.shout = 'argue'; } X.lvl = 2; }); },
-    'op:welfare'(X) { X.fxAt('mail', [X.ax + .3, X.ay + .2]); X.add(X.ped({ old: true }), X.walk(3, 1), 'watch', { tgt: [X.ax + .5, X.ay - .5] }); },
-    'op:warrant'(X) { const rd = X.road(); if (rd) X.car([rd.x, rd.y], rd.axis); X.fxAt('blind', [X.ax + .5, X.ay - .6]); },
-    'op:business'(X) { X.fxAt('door', [X.ax + .5, X.ay - .4]); },
-    // calls from other chapters, staged from their words
-    fire(X) { X.fxAt('smoke', [X.ax + .2, X.ay - 1.4], { amt: 1, hot: 1 }); for (let k = 0; k < 3; k++) X.add(X.ped(), X.walk(3 + k, 2), 'watch', { tgt: [X.ax + .5, X.ay - 1] }); X.at(20, () => { X.add(X.ped(), X.walk(5, 3), 'point', { tgt: [X.ax + .5, X.ay - 1] }); X.changed = 'crowd'; }); },
-    domestic(X) { const a = X.add(X.ped({ top: 'tee' }), X.walk(0, 0), 'argue', { shout: 'argue' }), b = X.add(X.ped({ top: 'dress' }), X.walk(1, 0), 'argue', { shout: 'argue' }); if (a) a.tgt = b; if (b) b.tgt = a; X.add(X.ped({ old: true }), X.walk(4, 1), 'watch', { tgt: a }); X.at(30, () => { X.lvl = 2; }); },
-    theft(X) { const ck = X.add(X.ped({ kit: { shirt: '#b91c1c', pants: '#1f2937', hat: 'none', patch: '#fde68a', plain: 1, apron: '#ffffff' } }), X.walk(0, 0), 'point'), r = X.add(X.ped({ top: 'hoodie', acc: 'bag' }), X.walk(2, 1), 'run', { sp: 3.2, leave: 1 }); if (r) { r.go = [r.x + 8, r.y + 5]; if (ck) ck.tgt = r; } X.changed = 'left'; },
-    suspicious(X) { const rd = X.road(); const cs = rd ? [X.car([rd.x, rd.y], rd.axis), X.car([rd.x + DIRV[rd.axis][0] * 1.6, rd.y + DIRV[rd.axis][1] * 1.6], rd.axis)] : []; const p = X.add(X.ped({ top: 'hoodie', shirt: '#4b5563' }), rd ? [rd.x + DIRV[rd.axis][1] * .7, rd.y + DIRV[rd.axis][0] * .7] : X.walk(0, 0), 'doors', { cars: cs });
-      X.add(X.ped(), X.walk(-3, -2), 'phone', { tgt: p }); },
-    disturb(X) { const ps = []; for (let k = 0; k < 4; k++) ps.push(X.add(X.ped(), X.walk(k % 2, Math.floor(k / 2)), k < 2 ? 'argue' : 'watch', { shout: k < 2 ? 'argue' : 'crowd' })); if (ps[0] && ps[1]) { ps[0].tgt = ps[1]; ps[1].tgt = ps[0]; } ps.slice(2).forEach((p) => { if (p) p.tgt = ps[0]; }); X.at(15, () => { X.add(X.ped(), X.walk(3, 2), 'watch', { tgt: ps[0] }); X.lvl = 1; }); X.at(35, () => { X.add(X.ped(), X.walk(3, 3), 'watch', { tgt: ps[0] }); X.lvl = 2; X.changed = 'crowd'; }); }
-  };
+  // each staging lives in incstage.js, loaded after boot; family() entries made before it arrives are kept
+  let STAGE = {}, READY = false; const ready = import('./incstage.js').then((m) => { STAGE = Object.assign(m.makeStages({ rnd, DIRV, CARC }), STAGE); READY = true; }).catch((e) => { try { console.error('incstage', e); } catch (x) {} });
   // what the street did while you drove, in one plain line the scene opens with (only when something changed)
   const ARRIVE = { argue: ['They\'re arguing by the time you pull up. The other driver is doing most of it.', 'By the time you get there they\'re face to face in the street, both talking at once.'],
     crowd: ['More people are out on the sidewalk now than when the call came in.', 'The crowd has grown since the call. Phones up, everybody watching the same window.'],
     smoke: ['The smoke at the window is thicker than when the call came in.', 'Gray smoke is still curling out of the window, heavier now.'],
-    flee: ['People are still coming out the side doors when you pull up.'], cleared: ['Most of the people who were by the bench have cleared out.'] };
+    flee: ['People are still coming out the side doors when you pull up.'], cleared: ['Most of the people who were by the bench have cleared out.'],
+    left: ['Whoever it was is gone by the time you pull up. The caller points the way they went.', 'By the time you get there, the one they called about is gone.'] };
 
   function stage(c) {
     if (!c || c.x == null || H.inside()) return null; const ty = typeOf(c); if (!ty || !STAGE[ty]) return null;
@@ -154,7 +105,7 @@ export function installIncident(H) {
     for (const v of X.cars) if (v.go > 0 && !v.gone) { const d = DIRV[v.dir], m = Math.min(v.go, 5.5 * dt); const nx = v.x + d[0] * m, ny = v.y + d[1] * m; if (!roadOK(Math.floor(nx), Math.floor(ny))) { v.gone = true; continue; } v.x = nx; v.y = ny; v.go -= m; if (v.go <= 0) v.gone = true; }
   }
   function tick(dt) {
-    const c = H.call(); if (I && I.c !== c) { retire(); } if (!I && c && !c._inc && !H.inside()) { c._inc = 1; I = stage(c); if (I) { c.incType = I.type; H.stat && H.stat('incident'); } }
+    const c = H.call(); if (I && I.c !== c) { retire(); } if (!I && c && !c._inc && !H.inside() && READY) { c._inc = 1; I = stage(c); if (I) { c.incType = I.type; H.stat && H.stat('incident'); } }
     if (OLD) { OLD.fade -= dt / 6; step(OLD, dt); if (OLD.fade <= 0) OLD = null; }
     if (!I) return; const busy = H.busy(); I.near = Math.hypot(H.P.x - I.ax, H.P.y - I.ay);
     if (busy || I.arrived) { step(I, dt * (I.arrived ? 1 : 0)); return; } /* the street waits while you talk; on scene, people finish the step they were taking */
@@ -167,7 +118,8 @@ export function installIncident(H) {
   // you pulled up: the street holds where it is and the scene picks up from it
   function arrive(c) { if (!I || I.c !== c || I.arrived) return; I.arrived = true; const p = c.cpPre;
     I.people.forEach((a) => { if (a.anim === 'wave' || a.anim === 'point') a.anim = 'watch'; if (a.anim === 'crouch' && a.name === 'The kid') a.anim = 'handsup'; });
-    if (p) { if (I.lvl >= 2 && c.prio !== 1) p.mood = 'angry'; const k = I.changed; if (k && ARRIVE[k] && (k !== 'argue' || p.scene === 'road')) p.arrive = rnd(ARRIVE[k]); }
+    if (p) { if (I.changed === 'argue' || I.people.some((a) => !a.gone && a.anim === 'argue') || (I.lvl >= 2 && c.prio !== 1)) p.mood = 'angry'; /* people you watched arguing are angry when you get there, whatever the call's priority */ const k = I.changed; if (k && ARRIVE[k] && (k !== 'argue' || p.scene === 'road')) p.arrive = rnd(ARRIVE[k]); }
+    else if (I.changed && ARRIVE[I.changed] && I.changed !== 'argue') c.incLine = rnd(ARRIVE[I.changed]); /* a call without a written scene opens on the same line (game.js) */
     c.incSeen = { type: I.type, lvl: I.lvl, changed: I.changed || null, people: I.people.filter((a) => !a.gone).length }; }
   // ---------------------------------------------------------------- drawing
   // smoke and steam puffs in the pixel style: a hard-edged disc, lit on the upper left, shaded on the lower right
@@ -175,7 +127,18 @@ export function installIncident(H) {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = x - 7.5, dy = y - 7.5; if (dx * dx + dy * dy > 56) continue; g.fillStyle = dx + dy < -5 ? lit : dx + dy > 5 ? dark : base; g.fillRect(x, y, 1, 1); } PUFF[k] = c; } return PUFF; };
   const glowC = new Map(); const glow = (ctx, x, y, r, col, a) => { const k = col; let c = glowC.get(k); if (!c) { c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 1, 32, 32, 32); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowC.set(k, c); } const ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.drawImage(c, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = ga; };
   // smoke and steam: soft puffs rising and widening, drifting with the wind, each on its own phase
-  function plume(ctx, sx, sy, t, n, rise, r0, kind, a0, drift) { const P = puff()[kind]; const ga = ctx.globalAlpha, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; for (let i = 0; i < n; i++) { const ph = ((t / 1000) * (.22 + (i % 3) * .03) + i / n) % 1, x = sx + ph * drift + Math.sin(t / 700 + i * 2.1) * 2 * ph, y = sy - ph * rise, r = r0 * (1 + ph * 2.2), a = a0 * Math.min(1, (1 - ph) * 2.2) * Math.min(1, ph * 6); if (a <= .02) continue; ctx.globalAlpha = ga * a; ctx.drawImage(P, Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2)); } ctx.globalAlpha = ga; ctx.imageSmoothingEnabled = sm; }
+  // (it loops every 4 s, so a whole plume can be kept as 40 frames: see plumeAt)
+  function plume(ctx, sx, sy, t, n, rise, r0, kind, a0, drift) { const P = puff()[kind]; const ga = ctx.globalAlpha, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; for (let i = 0; i < n; i++) { const ph = ((t / 4000) + i / n) % 1, x = sx + ph * drift + Math.sin(t / 4000 * 6.283 * 3 + i * 2.1) * 2 * ph, y = sy - ph * rise, r = r0 * (1 + ph * 2.2), a = a0 * Math.min(1, (1 - ph) * 2.2) * Math.min(1, ph * 6); if (a <= .02) continue; ctx.globalAlpha = ga * a; ctx.drawImage(P, Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2)); } ctx.globalAlpha = ga; ctx.imageSmoothingEnabled = sm; }
+  // pixel flames: four frames painted once, cycled 12 a second; a light, so no ink line (the fire is a practical)
+  let FLAME = null; const flameFrames = () => { if (FLAME) return FLAME; FLAME = [0, 1, 2, 3].map((k) => { const c = document.createElement('canvas'); c.width = 18; c.height = 22; const g = c.getContext('2d');
+      for (let y = 0; y < 22; y++) for (let x = 0; x < 18; x++) { const tongues = [[5, 14 + ((k * 3) % 5)], [9, 19 - k], [13, 12 + ((k * 2) % 6)]]; let v = 0; for (const [tx, th] of tongues) { const dy = 21 - y, w = Math.max(0, 3.6 * (1 - dy / th)) + (dy < 4 ? 2 : 0), wob = Math.sin((y + k * 3) * .9) * .8; if (dy <= th && Math.abs(x - tx - wob) <= w) v = Math.max(v, 1 - dy / th); }
+        if (v <= 0) continue; g.fillStyle = v > .62 ? '#fef08a' : v > .32 ? '#fb923c' : '#dc2626'; g.fillRect(x, y, 1, 1); } return c; }); return FLAME; };
+  function flames(ctx, sx, sy, t) { const FF = flameFrames(), F = FF[Math.floor(t / 85) % 4], F2 = FF[(Math.floor(t / 85) + 2) % 4], sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(F, Math.round(sx - 14), Math.round(sy - 33), 27, 33); ctx.drawImage(F2, Math.round(sx + 4), Math.round(sy - 24), 18, 22); ctx.drawImage(F2, Math.round(sx - 22), Math.round(sy - 18), 14, 16); ctx.imageSmoothingEnabled = sm; } /* three tongues of it, out of step */
+  // a plume kept as 40 frames of its 4-second loop, each painted when first needed: one image a frame (was 20-30 puffs, 0.9 ms)
+  const PLC = new Map();
+  function plumeAt(ctx, sx, sy, t, key, w, h, paintAt) { let F = PLC.get(key); if (!F) { if (PLC.size > 24) PLC.clear(); F = new Array(40).fill(null); PLC.set(key, F); }
+    const i = Math.floor(t / 100) % 40; let c = F[i]; if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); paintAt(g, w / 2, h - 8, i * 100); F[i] = c; }
+    const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(sx - w / 2), Math.round(sy - h + 8)); ctx.imageSmoothingEnabled = sm; }
   const FWD = (dir) => { const d = DIRV[dir & 3]; return [(d[0] - d[1]) * TW / 2, (d[0] + d[1]) * TH / 2]; }; // a map step as a screen step
   function carDraw(ctx, v, sx, sy, t, night) {
     const ga = ctx.globalAlpha; ctx.globalAlpha = ga * v.alpha; if (v.v) vehicle(ctx, sx, sy, v.dir, v.v, t, night, !!v.police); else car(ctx, sx, sy, v.dir, v.color, !!v.police, t, night, 1, v.police ? 'full' : false);
@@ -186,12 +149,20 @@ export function installIncident(H) {
       ctx.fillStyle = 'rgba(12,16,28,.75)'; ctx.beginPath(); ctx.moveTo(bx0 - ux * 1, by0 - 6); ctx.lineTo(bx0 + 7, by0 - 1); ctx.lineTo(bx0 + 4, by0 + 3); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(12,16,28,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(fx - 8, fy + 4); ctx.lineTo(fx - 3, fy + 1); ctx.lineTo(fx, fy + 5); ctx.lineTo(fx + 4, fy + 1); ctx.lineTo(fx + 8, fy + 4); ctx.stroke(); /* the bumper, pushed in */ }
     if (v.haz && Math.floor(t / 420) % 2 === 0) { const bx = sx - f[0] * .62, by = sy - f[1] * .62 - 5; ctx.fillStyle = '#fbbf24'; ctx.fillRect(fx - uy * 6 - 1, fy + 3, 2, 2); ctx.fillRect(fx + uy * 6 - 1, fy + 3, 2, 2); ctx.fillRect(bx - uy * 6 - 1, by, 2, 2); ctx.fillRect(bx + uy * 6 - 1, by, 2, 2); glow(ctx, fx, fy + 4, night ? 12 : 7, '251,191,36', night ? .4 : .3); glow(ctx, bx, by + 1, night ? 12 : 7, '251,191,36', night ? .4 : .3); } /* hazards: the one light at a crash */
-    if (v.steam) plume(ctx, fx - ux * 6, fy - 4, t + v.x * 300, 7, 34, 4.2, 'w', .75, 8);
+    if (v.steam) plumeAt(ctx, fx - ux * 6, fy - 4, t + v.x * 300, 'steam', 48, 72, (g, x, y, tt) => plume(g, x, y, tt, 7, 34, 4.2, 'w', .75, 8));
     if (v.kid) { /* the new driver, frozen behind the wheel */ }
     ctx.globalAlpha = ga; }
   function fxDraw(ctx, f, sx, sy, t, night, X) {
     const k = f.k;
-    if (k === 'smoke') { const am = Math.max(.7, f.amt); plume(ctx, sx, sy - 22, t, 14, 70 + 50 * am, 6 + 3 * am, night ? 's' : 'd', .72, 18); plume(ctx, sx + 3, sy - 26, t + 900, 9, 60 + 40 * am, 5 + 2 * am, night ? 'w' : 's', .5, 14); /* a dark core and a paler edge: it reads against roofs by day and against the dark at night */ if (f.hot) glow(ctx, sx, sy - 26, 18, '249,115,22', (night ? .35 : .18) + Math.sin(t / 90) * .06); return; } /* drawn over the roofs: smoke you can see from blocks away */
+    if (k === 'smoke') { const am = Math.max(.7, f.amt), hot = !!f.hot, bh = f.bh || 40, wy = sy - (bh > 70 ? bh * .62 : Math.min(Math.max(22, bh * .42), bh - 12)), roof = sy - bh, st = f.face ? [-11, 5.5] : [11, 5.5]; /* a window up the wall; the face runs this way on screen */
+      if (hot) { glow(ctx, sx, wy, night ? 60 : 40, '249,115,22', (night ? .55 : .36) + Math.sin(t / 90) * .07);
+        for (const k2 of [-1, 1]) { const fl = .55 + Math.sin(t / 70 + k2 * 2) * .2; ctx.fillStyle = 'rgba(251,146,60,' + fl + ')'; ctx.fillRect(Math.round(sx + st[0] * k2 * 1.6 - 4), Math.round(wy + st[1] * k2 * 1.6 - 6), 8, 9); } /* the rooms beside it, glowing orange */
+        ctx.fillStyle = 'rgba(12,16,28,.9)'; ctx.fillRect(Math.round(sx - 9), Math.round(wy - 10), 18, 16); ctx.fillStyle = 'rgba(15,18,26,.4)'; ctx.fillRect(Math.round(sx - 10), Math.round(wy - 30), 20, 20); flames(ctx, sx, wy + 6, t); } /* the blown-out window, scorched above, flames in it */
+      else { ctx.fillStyle = 'rgba(55,58,66,.85)'; ctx.fillRect(Math.round(sx - 7), Math.round(wy - 8), 14, 12); } /* a window gone gray with smoke */
+      const ab = Math.round(am * 4) / 4; plumeAt(ctx, sx, wy - 6, t, 'win|' + (hot ? 1 : 0) + '|' + ab + '|' + (night ? 1 : 0), 80, 120, (g, x, y, tt) => plume(g, x, y, tt, 8, 60, 4 + 2 * ab, night ? 'w' : 's', .7, 14)); /* smoke pouring out of the window and up the wall */
+      if (hot || ab >= 1) plumeAt(ctx, sx + 6, roof, t + 1300, 'sm|' + (hot ? 1 : 0) + '|' + ab + '|' + (night ? 1 : 0), 150, 300, (g, x, y, tt) => { plume(g, x, y, tt, hot ? 18 : 14, (hot ? 120 : 80) + 60 * ab, (hot ? 8 : 6) + 3.5 * ab, night ? 's' : 'd', hot ? .86 : .74, 22); plume(g, x + 4, y - 4, tt + 900, hot ? 12 : 9, (hot ? 100 : 70) + 45 * ab, (hot ? 6 : 5) + 2.5 * ab, night ? 'w' : 's', .55, 16); }); /* the column off the roof, seen from blocks away */
+      if (hot) { ctx.fillStyle = '#fbbf24'; for (let i = 0; i < 6; i++) { const ph = ((t / 1000) * (.5 + (i % 3) * .15) + i / 6) % 1; if (ph > .7) continue; ctx.globalAlpha = (1 - ph / .7); ctx.fillRect(Math.round(sx + Math.sin(t / 300 + i * 2) * 6 * ph + (i - 3) * 2), Math.round(wy - 12 - ph * 50), 1, 1); } ctx.globalAlpha = 1; } /* embers */
+      return; }
     if ((k === 'puff' || k === 'pop') && f.flinch && (X.t % f.every) < .15) X.flinchT = t + 420; /* a bang: everyone near it flinches */
     if (k === 'puff') { const ph = (X.t % f.every) / f.every; if (ph < .25) plume(ctx, sx, sy - 4, t, 4, 16, 3 + ph * 8, 'd', .7 * (1 - ph * 4), -4); return; }
     if (k === 'pop') { const ph = (X.t % f.every) / f.every; if (ph < .08) { const r = 6 + ph * 90; glow(ctx, sx, sy - 6, r, '255,214,120', .8 - ph * 8); for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283, q = 3 + ph * 120; ctx.fillStyle = i % 2 ? '#fde68a' : '#f87171'; ctx.fillRect(sx + Math.cos(an) * q, sy - 6 + Math.sin(an) * q * .6, 1.5, 1.5); } } else if (ph < .4) plume(ctx, sx, sy - 6, t, 3, 14, 3, 's', .4, 3); return; }
@@ -242,6 +213,10 @@ export function installIncident(H) {
     if (X.flinchT > t && !H.still()) sx += Math.sin(t / 22 + a.ph) * 1.4 * ((X.flinchT - t) / 420);
     const ga = ctx.globalAlpha; ctx.globalAlpha = ga * a.alpha * (X.fade != null ? Math.max(0, Math.min(1, X.fade * 2)) : 1);
     if (a.anim === 'crouch') { ctx.save(); ctx.translate(sx, sy); ctx.scale(1, .8); personFast(ctx, 0, 0, o, t, a.key); ctx.restore(); } else personFast(ctx, sx, sy + dip + hop - (a.high ? 46 : 0), o, t, a.key);
+    if (a.gun && !a.gone && a.anim !== 'run') { const d = o.dir8 == null ? 2 : o.dir8, sd = d >= 1 && d <= 3 ? 1 : d >= 5 || d === 0 ? -1 : 1, y0 = sy + dip + hop, up = a.gun === 'hand' && /raise/.test(o.gest || ''), low = a.gun === 'low';
+      const gx = Math.round(sx + sd * (a.gun === 'belt' ? 3 : up ? 8 : 6)), gy = Math.round(y0 - (a.gun === 'belt' ? 19 : up ? 34 : low ? 16 : 22)); ctx.fillStyle = 'rgba(12,16,28,.9)';
+      if (a.gun === 'belt') { ctx.fillRect(gx - 1, gy - 1, 4, 5); ctx.fillStyle = '#3a3f4a'; ctx.fillRect(gx, gy, 2, 3); } /* the grip over the waistband */
+      else { ctx.fillRect(gx - (sd > 0 ? 0 : 6), gy - 1, 7, 4); ctx.fillStyle = '#3a3f4a'; ctx.fillRect(gx - (sd > 0 ? -1 : 5), gy, 5, 2); ctx.fillRect(gx - (sd > 0 ? 0 : 1), gy + 1, 2, 3); } } /* a pistol in the hand, the way dispatch described it */
     if (a.light && night && !a.gone) { const lx = sx + Math.sin(t / 600 + a.ph) * 6, ly = sy - 12; glow(ctx, lx, ly, 10, '255,240,200', .55 + Math.sin(t / 130) * .1); }
     if (a.flinch > t) { /* drawn shifted by the flinch below */ }
     ctx.globalAlpha = ga;
@@ -261,19 +236,28 @@ export function installIncident(H) {
     const b = l && (l.bld || (Wd.buildings || []).find((b2) => b2.x >= l.ox && b2.x <= l.ox + 8 && b2.y >= l.oy && b2.y <= l.oy + 8)); const at = c ? [c.x, c.y] : l && l.door ? l.door : [P.x, P.y], pr = {};
     if (!inside) for (const p of W.props || []) { if (Math.abs(p.x - at[0]) > 4 || Math.abs(p.y - at[1]) > 4) continue; if (p.t === 'lamp') pr.lamp = true; else if (p.t === 'palm') pr.palm = true; else if (p.t === 'tree') pr.tree = true; else if (p.t === 'hydrant') pr.hydrant = true; }
     const txt = (lines || []).map((x) => (Array.isArray(x) && typeof x[1] === 'string' ? x[1] : '')).join(' ') + ' ' + (c ? c.title + ' ' + (c.text || '') : ''), cues = [], ic = I && c && I.c === c ? I : null;
-    if (/\b(smoke|fire|burn(ed|ing|t)?|dumpster)\b/i.test(txt) && !/fireworks|fire (a|the|your) (pistol|gun|weapon)|ceasefire|cease fire|range/i.test(txt)) cues.push('smoke'); if (ic && ic.cars.some((v) => v.crumple)) cues.push('crash'); else if (kind === 'stop' && /\b(stop|pull(ed)? over|traffic|citation|ticket|red light|plate)\b/i.test(txt)) cues.push('stop'); /* their car and your cruiser only on a real stop */
+    if (/\b(smoke|fire|burn(ed|ing|t)?|dumpster)\b/i.test(txt) && !/fireworks|fire (a|the|your) (pistol|gun|weapon)|ceasefire|cease fire|range/i.test(txt)) cues.push('smoke'); if (ic && ic.cars.some((v) => v.crumple)) cues.push('crash'); else if (kind === 'stop' && /\b(stop|pull(ed)? over|citation|ticket|red light|plate)\b/i.test(c ? c.title + ' ' + (c.text || '') : txt) && !(ic && ic.type !== 'driver' && !/^de:citation$/.test(ic.type))) cues.push('stop'); /* their car and your cruiser only on a real stop */
     const cars = ic ? ic.cars.filter((v) => !v.police) : [];
     return { kind, inside: !!inside, lot: l && l.kind, name: l && l.name, sign: (l && l.sign) || (b && b.sign) || '', bld: b ? { color: b.color, awning: b.awning, roof: b.roof, style: b.style } : null, did: D ? D.id : W.did, dcol: D && D.color, theme: D && D.theme, hour: h, rain: !!(fx0 && fx0.rain), storm: !!(fx0 && fx0.storm), fog: !!(fx0 && fx0.fog), props: pr, cues, carA: cars[0] && cars[0].color, carB: cars[1] && cars[1].color }; }
   // who else is really standing there (incident.js), as stage extras: [speaker id, pose]
   const EXPOSE = { argue: 'argue', shout: 'argue', phone: 'phone', phonepace: 'phone', point: 'point', wave: 'wave', handsup: 'hands', watch: 'arms', arms: 'arms', show: 'point' };
-  function extras(c, who) { const ic = I; if (!ic || !c || ic.c !== c) return []; return ic.people.filter((a) => !a.gone && a.id !== who && !a.hide).slice(0, 5).map((a, i) => [H.sayAs('stx' + i, { name: a.name, icon: '', look: a.look }), EXPOSE[a.anim] || null]); }
+  // the scene's named people first (they may speak), then the bystanders; [stage id, pose, the id they speak as]
+  function extras(c, who) { const ic = I; if (!ic || !c || ic.c !== c) return []; return ic.people.filter((a) => !a.gone && a.id !== who && !a.hide).sort((a, b) => (/^inc_b/.test(a.id) ? 1 : 0) - (/^inc_b/.test(b.id) ? 1 : 0)).slice(0, 5).map((a, i) => [H.sayAs('stx' + i, { name: a.name, icon: '', look: a.look }), EXPOSE[a.anim] || null, a.id, a.gun || null]); }
+  // who stands opposite you on the stage: on a call played as a scene (callplay.js), its first speaker who is really on the
+  // street, else its first speaker; otherwise the caller the game opens on (null: game.js keeps its own pick)
+  function who(c, lines) { if (!c || !c.cplay) return null; const here = new Set(I && I.c === c ? I.people.filter((a) => !a.gone && !a.hide).map((a) => a.id) : []), sp = (lines || []).filter((l) => Array.isArray(l) && typeof l[1] === 'string' && /^cp_/.test(l[0])).map((l) => l[0]);
+    return sp.find((id) => here.has(id)) || sp[0] || null; }
 
   // ---------------------------------------------------------------- the maps
-  const live = () => { if (!I) return null; return { x: I.ax + .5, y: I.ay + .5, icon: ICON[I.type] || 'warn', lvl: I.lvl, type: I.type, dots: I.people.filter((a) => !a.gone).map((a) => [a.x, a.y, a.o.kit ? a.o.kit.shirt : a.look.shirt || '#e5e7eb', a.o.moving ? 1 : 0]).concat(I.cars.filter((v) => !v.gone).map((v) => [v.x, v.y, v.police ? '#1d4ed8' : v.v ? v.v.body : v.color, 2])), prio: I.c.prio }; };
+  // the icon says what is happening now, not just what the call was: flames, an argument, someone running, a crowd
+  const nowIcon = (X) => { if (X.fx.some((f) => f.k === 'smoke' && f.hot)) return 'fire'; if (X.people.some((a) => !a.gone && a.go && a.leave && a.anim === 'run')) return 'dash'; if (X.people.some((a) => !a.gone && a.anim === 'argue')) return 'speech'; if (X.changed === 'crowd') return 'eyes'; return ICON[X.type] || 'warn'; };
+  const live = () => { if (!I) return null; return { x: I.ax + .5, y: I.ay + .5, icon: nowIcon(I), lvl: I.lvl, type: I.type, dots: I.people.filter((a) => !a.gone).map((a) => [a.x, a.y, a.o.kit ? a.o.kit.shirt : a.look.shirt || '#e5e7eb', a.o.moving ? 1 : 0]).concat(I.cars.filter((v) => !v.gone).map((v) => [v.x, v.y, v.police ? '#1d4ed8' : v.v ? v.v.body : v.color, 2])), prio: I.c.prio }; };
   // the minimap (game.js drawMini): a pulse that quickens as it heats up, the people as live dots, the icon above
   function mini(g, mm, s, Z, U) { const L = live(); if (!L) return; const t = performance.now(), at = (x, y) => [mm.a * x * s + mm.c * y * s + mm.e, mm.b * x * s + mm.d * y * s + mm.f], [X, Y] = at(L.x, L.y), per = 1400 - L.lvl * 300, ph = (t % per) / per, col = L.prio === 1 ? '255,59,78' : '245,184,0';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(' + col + ',' + (1 - ph) + ')'; g.lineWidth = 1.6 * U; g.beginPath(); g.arc(X, Y, (5 + ph * 14) * U, 0, 6.283); g.stroke();
     for (const d of L.dots) { const [x, y] = at(d[0], d[1]); g.fillStyle = '#060a12'; g.fillRect(x - 1.6 * U, y - 1.6 * U, 3.2 * U, 3.2 * U); g.fillStyle = d[2]; g.fillRect(x - 1 * U, y - 1 * U, 2 * U, 2 * U); }
-    try { paint(g, L.icon, X - 6 * U, Y - 20 * U, 12 * U); } catch (e) {} g.restore(); }
-  return { tick, draw, arrive, live, mini, typeOf, place, extras, busy: () => H.busy(), get cur() { return I; }, _stage: stage, STAGE, clear: () => { I = null; OLD = null; }, restage: (c) => { I = null; OLD = null; if (c) { c._inc = 0; c.cpPre = undefined; } } };
+    const ic = iconImg(L.icon, Math.round(12 * U)); if (ic) g.drawImage(ic, Math.round(X - 6 * U), Math.round(Y - 20 * U)); g.restore(); }
+  // the icon over the call, painted once per icon and size (it was drawn from its vector shapes every minimap frame)
+  const ICONS = new Map(); function iconImg(name, px) { const k = name + '|' + px; if (ICONS.has(k)) return ICONS.get(k); let c = null; try { c = document.createElement('canvas'); c.width = c.height = Math.max(4, px); paint(c.getContext('2d'), name, 0, 0, px); } catch (e) { c = null; } if (ICONS.size > 40) ICONS.clear(); ICONS.set(k, c); return c; }
+  return { tick, draw, arrive, live, mini, typeOf, family, place, extras, who, ready, get STAGE() { return STAGE; }, busy: () => H.busy(), get cur() { return I; }, _stage: stage, iconImg, _use: (X) => { I = X; }, clear: () => { I = null; OLD = null; }, restage: (c) => { I = null; OLD = null; if (c) { c._inc = 0; c.cpPre = undefined; } } };
 }

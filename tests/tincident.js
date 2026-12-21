@@ -48,10 +48,11 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   // the render cost (?probe: the frame's passes, in ms) with the incident and without it at the same spot, alternating
   // so a busy machine weighs on both alike; and the frame floor where the machine itself can hold it
   const cost = () => a.evaluate(async () => { const P = window.__pc.probe(), n0 = P.length, t0 = performance.now(), d = []; let l = t0; await new Promise((ok) => requestAnimationFrame(function f(n) { d.push(n - l); l = n; if (n - t0 < 1500) requestAnimationFrame(f); else ok(); })); const s = P.slice(n0).map((x) => x.tot).sort((x, y) => x - y); d.sort((x, y) => x - y); return [s[Math.floor(s.length / 2)] || 0, d[Math.floor(d.length * .9)]]; });
-  const on = [], off = []; for (let k = 0; k < 6; k++) { const live = k % 2 === 0; await a.evaluate((live) => { const pc = window.__pc, c = pc.curCall; if (live) { pc.INC.restage(c); c._inc = 0; } else { pc.INC.clear(); c._inc = 1; } }, live); await a.waitForTimeout(live ? 2500 : 800); (live ? on : off).push(await cost()); }
+  const on = [], off = []; for (let k = 0; k < 10; k++) { const live = k % 2 === 0; await a.evaluate((live) => { const pc = window.__pc, c = pc.curCall; if (live) { pc.INC.restage(c); c._inc = 0; } else { pc.INC.clear(); c._inc = 1; } }, live); await a.waitForTimeout(live ? 4000 : 800); /* steady state: the poses warmed in the worker have come back */ (live ? on : off).push(await cost()); }
   const med = (x, i) => x.map((v) => v[i]).sort((p, q) => p - q)[Math.floor(x.length / 2)], rOn = med(on, 0), rOff = med(off, 0), fOn = med(on, 1), fOff = med(off, 1);
   console.log('render ' + rOn.toFixed(2) + ' ms a frame with the incident, ' + rOff.toFixed(2) + ' without; p90 frame ' + fOn.toFixed(1) + ' / ' + fOff.toFixed(1) + ' ms');
-  if (rOn - rOff > 2.5) fail.push('the incident costs ' + (rOn - rOff).toFixed(2) + ' ms a frame to draw');
+  const lim = Math.max(2.5, rOff * .4); /* a slow machine (a CI runner draws on the CPU) is slower at everything: the budget scales with the frame it draws without the incident */
+  if (rOn - rOff > lim) fail.push('the incident costs ' + (rOn - rOff).toFixed(2) + ' ms a frame to draw (budget ' + lim.toFixed(2) + ' on this machine, ' + rOff.toFixed(2) + ' without it)');
   if (fOff < 20 && fOn > 34) fail.push('the frame floor slips with an incident on screen (p90 ' + fOn.toFixed(1) + ' ms)');
   await a.evaluate(() => { const pc = window.__pc, c = pc.curCall; pc.INC.restage(c); c._inc = 0; }); await a.waitForTimeout(800);
   await a.screenshot({ path: 'w_incident.png' });
