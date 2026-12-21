@@ -1,5 +1,7 @@
 // a phone tap on the street (mobile rec 53): the ring shows within a frame of the finger lifting, the walk's gold target
-// stays at the end of the path until you arrive, and a second tap on the same spot inside 300 ms does not restart the walk
+// stays at the end of the path until you arrive, and a second tap on the same spot inside 300 ms does not restart the walk.
+// Owner's 412x915 screenshot: the radio line stops before the minimap, the chips are one row, and they step back while
+// the car moves
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const errs = [];
   const cx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const a = await cx.newPage(); a.on('pageerror', (e) => errs.push(e.message));
@@ -16,4 +18,8 @@ const { chromium } = require('playwright');
     const u1 = await a.evaluate(() => window.__up); await tap(); const [same, gap] = await a.evaluate((u1) => [window.__pc.P.path === window.__p1, window.__up - u1], u1); if (!same && gap < 280) errs.push('a second tap on the same spot ' + Math.round(gap) + ' ms later restarted the walk'); if (gap >= 280) console.log('the second tap came ' + Math.round(gap) + ' ms later (slow machine): not judged');
     await a.waitForTimeout(400); await tap(); const again = await a.evaluate(() => window.__pc.P.path !== window.__p1 || !window.__pc.P.path.length); if (!again) errs.push('a tap after 300 ms did not take');
     console.log('ring', ring, 'path', p1, 'same within 300 ms', same, 'retake after', again); }
+  const lay = await a.evaluate(() => { const r = document.getElementById('radio').getBoundingClientRect(), m = document.querySelector('.mini').getBoundingClientRect(), ch = [...document.querySelectorAll('#hChips > *')].filter((e) => !e.hidden && e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().top)); return { gap: Math.round(m.left - r.right), rows: new Set(ch).size, n: ch.length }; });
+  console.log('radio to minimap', lay.gap, 'px; chips', lay.n, 'in', lay.rows, 'row(s)'); if (lay.gap < 4) errs.push('the radio line runs under the minimap (' + lay.gap + ' px)'); if (lay.rows > 1) errs.push('the chips took ' + lay.rows + ' rows');
+  await a.evaluate(() => { const P = window.__pc.P; P.inCar = true; P.vel = 1.2; }); await a.waitForFunction(() => document.body.classList.contains('phDrive'), null, { timeout: 3000 }).catch(() => errs.push('the chips did not step back while driving'));
+  await a.evaluate(() => { const P = window.__pc.P; P.vel = 0; P.path = []; P.moving = false; }); await a.waitForFunction(() => !document.body.classList.contains('phDrive'), null, { timeout: 4000 }).catch(() => errs.push('the chips did not come back after the car stopped'));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

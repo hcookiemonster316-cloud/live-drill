@@ -1768,6 +1768,17 @@ body.phHud .ordHead::after,body.phHud .qtHead::after{content:'';position:absolut
 .bootSkip,.bfSkip{position:fixed;left:auto;top:auto;right:calc(18px + var(--safe-r,0px));bottom:calc(18px + var(--safe-b,0px));min-height:44px;min-width:88px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:var(--g2);font:700 .78rem 'Meridian Text',system-ui;letter-spacing:.12em;text-transform:uppercase;z-index:4;transition:background .15s,color .15s,transform .1s}
 .bfCap{bottom:calc(max(9vh + 18px, 76px) + var(--safe-b,0px))}@media (orientation:portrait){.bfCap{bottom:calc(max(6vh + 14px, 76px) + var(--safe-b,0px))}} /* the caption clears the Skip under it */
 @media (min-width:900px){body:not(.phHud):not(.phLand) #toast{max-width:min(640px,calc(100% - 600px))}} /* a long toast wraps between the left column (orders, radio) and the right one (cases), never over them (thudlayout, 1280x720 car) */
+/* owner's 412x915 phone (2026-12-20): Orders, Goals and Cases sit in one row of compact chips under the radio line (they
+   took two rows and most of the top-left quarter), the radio line stops before the minimap however wide that is
+   (--miniL, measured), and while the car is moving the chips step back so the road ahead is clear */
+body.phHud .hChips{flex-wrap:nowrap;gap:4px;right:auto;max-width:calc(var(--miniL,312px) - 14px)}
+body.phHud .hChips>*{flex:0 1 auto;min-width:0}
+body.phHud .hChips .ordHead,body.phHud .hChips .qtHead{padding:5px 8px;gap:6px;letter-spacing:.05em;font-family:'Meridian Text',system-ui}
+body.phHud .hChips .qtHead em{letter-spacing:0;white-space:nowrap}
+body.phHud .hChips .orders.open,body.phHud .hChips .qTrack:not(.min){flex:none}
+body.phHud #radio{max-width:min(calc(100% - 104px),calc(var(--miniL,312px) - 14px))}
+body.phHud #objBar b{white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere} /* the goal keeps its two lines on every phone (owner's Android showed one line cut with an ellipsis; not reproduced in emulation, so the rule is pinned at id strength) */
+body.phHud.phDrive .hChips{opacity:0!important;pointer-events:none!important;transform:translateY(-6px)!important;transition:opacity .35s,transform .35s}
 .bootSkip:hover,.bfSkip:hover{background:rgba(255,255,255,.12);color:#fff}.bootSkip:active,.bfSkip:active{transform:scale(.96)}
 /* a phone turned sideways (mobile recs 6, 154, 156): the phone HUD with a rail. The minimap and the action bar stand
    in a column at the right edge inside the safe inset (thumb reach for a right hand, nothing under the home bar), the

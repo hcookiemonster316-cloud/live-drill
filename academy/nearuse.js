@@ -11,11 +11,11 @@ export function installNearUse(H) {
     for (const o of H.cands()) add(o[0], o[1], o[2], o[3], o[4]); return best; }
   function use() { const t = pick(); if (t && t.fn) t.fn(); else if (t) H.tapAt(t.x, t.y); /* the thing itself, not whatever a tap at that spot finds first */ else { const P = H.P(); if (P) H.tapAt(P.x, P.y); } }
   /* pointer type read once and on change, not five times a second */ let FINE = false; try { const mq = matchMedia('(pointer:fine)'); FINE = mq.matches; mq.addEventListener && mq.addEventListener('change', (e) => { FINE = e.matches; }); } catch (e) {}
-  // the HUD's boxes are read once a second, or at once when a watched panel changes or the window resizes: a tick then
-  // compares numbers and touches no layout (the old check read 35 selectors' rects five times a second)
+  // the HUD's boxes are read fresh at each check (five a second, only while a prompt is up, only with a mouse) and at once when a watched panel
+  // changes or the window resizes; a phone never runs it (no hover pointer)
   let hb = null, hbT = 0, pw = 0, ph = 0, lastTf = '';
-  const boxes = () => { const now = performance.now(); if (hb && now - hbT < 1000) return hb; hbT = now; hb = [];
-    for (const q of HUDQ) for (const e of document.querySelectorAll(q)) { if (e === el || e.hidden) continue; const r = e.getBoundingClientRect(); if (!(r.width > 2 && r.height > 2)) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity <= .05) continue; hb.push([r.left, r.top, r.right, r.bottom]); }
+  const boxes = () => { const now = performance.now(); if (hb && now - hbT < 150) return hb; hbT = now; hb = []; /* fresh every check: a cached second let the radio's new line or a toast slide under the prompt (thudlayout on CI) */
+    for (const q of HUDQ) for (const e of document.querySelectorAll(q)) { if (e === el || e.hidden) continue; const r = e.getBoundingClientRect(); if (!(r.width > 2 && r.height > 2)) continue; if (getComputedStyle(e).visibility === 'hidden') continue; /* a faded panel still holds its lane: it can fade back in at any moment (the radio's next line did, under the prompt) */ hb.push([r.left, r.top, r.right, r.bottom]); }
     return hb; };
   function tick() { if (document.hidden) return; const ok = FINE && H.free(); const t = ok ? pick() : null;
     if (!t) { if (el && !el.hidden) el.hidden = true; cur = null; return; }
@@ -23,14 +23,15 @@ export function installNearUse(H) {
     const k = H.key().toUpperCase() + '|' + t.label; if (k !== lastK) { lastK = k; el.innerHTML = '<kbd>' + H.esc(H.key().toUpperCase()) + '</kbd> ' + H.esc(t.label); const h0 = el.hidden; el.hidden = false; pw = el.offsetWidth; ph = el.offsetHeight; el.hidden = h0; }
     const s = H.toScreen(t.x, t.y), x = Math.round(s[0]), y = Math.round(s[1] - 62), tf = 'translate(' + x + 'px,' + y + 'px) translateX(-50%)'; if (tf !== lastTf) { lastTf = tf; el.style.transform = tf; } cur = t;
     /* never on top of the HUD: a prompt that would cover a panel waits until the street under it is clear */ const L = x - pw / 2, R = x + pw / 2, B = y + ph;
-    const hit = boxes().some((b) => R > b[0] && L < b[2] && B > b[1] && y < b[3]); if (el.hidden !== hit) el.hidden = hit; }
+    const tst = document.getElementById('toast'), busy = !!(tst && !tst.hidden && tst.getClientRects().length && +getComputedStyle(tst).opacity > .05); /* a toast is moving in: the prompt waits it out wherever it is */
+    const hit = busy || boxes().some((b) => R + 6 > b[0] && L - 6 < b[2] && B + 6 > b[1] && y - 6 < b[3]); if (el.hidden !== hit) el.hidden = hit; }
   const HUDQ = ['.hTop > *', '.hBot', '.hCard', '#radio', '#orders', '#goalHud', '#qTrack', '#objBar', '.objBar', '#callCard', '#bkCard', '#invCard', '.ntCard', '.mini', '#mini', '#toast', '.banner', '#banner', '.trToast', '#trToast', '#ring', '#purHud', '#quick', '#stopBtn', '#sqChip', '#hChips', '.offHud', '.carHud', '.ptt', '.hExp', '.zoom', '#zIn', '#zOut', '.abil', '#hCombo'];
   setInterval(() => { try { tick(); } catch (e) {} }, 200); /* never throws on a page whose HUD is gone (tests replace the page) */
   addEventListener('resize', () => { hb = null; });
   /* a toast or a card that pops up between two checks takes the spot at once: the prompt steps aside the same frame,
      instead of sitting on top of it for up to a fifth of a second (CI caught that at 1280x720) */
   let qd = 0; const soon = () => { hb = null; if (qd || !el || el.hidden && !cur) return; qd = 1; requestAnimationFrame(() => { qd = 0; try { tick(); } catch (e) {} }); };
-  const watch = () => { if (typeof MutationObserver !== 'function') return; const mo = new MutationObserver(soon); ['toast', 'callCard', 'trToast', 'banner', 'bkCard', 'invCard', 'objBar', 'orders', 'qTrack', 'radio', 'carHud', 'offHud'].forEach((id) => { const e = document.getElementById(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden', 'class', 'style'], childList: id === 'toast' || id === 'callCard' }); }); };
+  const watch = () => { if (typeof MutationObserver !== 'function') return; const mo = new MutationObserver(soon); ['toast', 'callCard', 'trToast', 'banner', 'bkCard', 'invCard', 'objBar', 'orders', 'qTrack', 'radio', 'carHud', 'offHud'].forEach((id) => { const e = document.getElementById(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden', 'class', 'style'], childList: id === 'toast' || id === 'callCard' || id === 'radio', subtree: id === 'radio' || id === 'callCard', characterData: id === 'radio' || id === 'toast' }); }); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', watch); else watch();
   // a mouse click on the street answers where you clicked (desktop rec 95): a gold ring that settles on the spot you'll
   // walk to and a soft tick, or a red cross and a low knock when there's no way there

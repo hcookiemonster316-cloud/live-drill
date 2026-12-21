@@ -1362,7 +1362,7 @@ function procNote(pts, clean) { if (pts === -1) { if (clean) [523, 659, 784, 104
 const OPSM = installOps({ file: (o) => COURT.file(Object.assign({ did: W.did }, o)), flash: !/[?&]mock\b/.test(location.search) || /[?&]flash\b/.test(location.search) ? (k, done) => { const dn = (r) => { firstLook('flash'); done(r); }; return k === 'car' ? FLASHL.car(dn) : FLASHL.business(dn); } : null, /* test runs opt in with &flash */ note: (p, c) => procNote(p, c), stopConsole: (v, vid, done) => STOPC.open(v, vid, (r) => { firstLook('stop'); done(r); }), dialogue: (...a) => dialogue(...a), debrief: (...a) => POL.debrief(...a), closeModal: () => closeModal(), award: (...a) => award(...a), stat: (...a) => stat(...a), radio: (...a) => radio(...a), cs: () => S.cs, sayAs: (...a) => sayAs(...a), leave: () => leaveDefault(),
   pickFact: (les) => { const ok = les.filter((l) => W.D.lessons.indexOf(l) >= 0); return L.pickFacts(S, [ok.length ? rnd(ok) : L.weakest(S, W.did)], 1)[0]; } });
 if (S.cfg && S.cfg.dlgAuto == null) S.cfg.dlgAuto = 'short'; if (S.cfg && S.cfg.dlgFlow == null) S.cfg.dlgFlow = true;
-const PH = installPhoneHud({ toast: (m) => jot(m), cases: () => POL.caseFiles(), cam: () => cam });
+const PH = installPhoneHud({ toast: (m) => jot(m), cases: () => POL.caseFiles(), cam: () => cam, P: () => P });
 /* one rule database for what people say (dialogue plan item 26): the world as a speaker sees it right now */
 const LN = makeLines(S);
 const AWAY_D = S.lastSeen ? (Date.now() - S.lastSeen) / 864e5 : 0; /* days since your last session, taken before this one starts counting (item 29) */
@@ -1519,7 +1519,7 @@ function bubble0(sx, sy, txt, col, now) { txt = sexed(txt);  if (sx < BV[0] || s
   if (!c) { if (++BUBN > 120) { BUBC.clear(); BUBN = 0; } const [cv, g] = hiCanvas(26, 30, RES); g.translate(13, 12); /* pass 31: at the on-screen scale, copied 1:1 on whole pixels */
     g.fillStyle = col; g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(-5, 8); g.lineTo(5, 8); g.lineTo(0, 15); g.fill();
     g.fillStyle = col === '#f5b800' ? '#0b1630' : '#fff'; g.font = '800 13px Meridian,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); c = cv; nest2(BUBC, txt, col).set(nk, c); }
-  const bx = Math.round(Math.max(Math.min(sx - 13, BV[1] - 24 - c.lw), Math.min(BV[0] + 24, sx - 6)) * RZ) / RZ, by = Math.round((sy + b - 12) * RZ) / RZ; if (LBLDEF) { LBLD.push(c, bx, by, c.lw, c.lh, -ctx.globalAlpha - 1); return; } /* a negative alpha marks a bubble: at the flush it steps up off any name tag */ ctx.drawImage(c, bx, by, c.lw, c.lh); }
+  const bl = BV[0] + 24, br = BV[1] - 24, bx = Math.round((sx < bl || sx > br ? sx - 13 : Math.max(Math.min(sx - 13, br - c.lw), bl)) * RZ) / RZ, by = Math.round((sy + b - 12) * RZ) / RZ; if (LBLDEF) { LBLD.push(c, bx, by, c.lw, c.lh, -ctx.globalAlpha - 1); return; } /* a negative alpha marks a bubble: at the flush it steps up off any name tag */ ctx.drawImage(c, bx, by, c.lw, c.lh); }
 // name tags are rendered once per text and colour, then stamped; dozens of players cost one drawImage each
 const LABELC = new Map(); let LABN = 0, BUBN = 0; const nest2 = (M, a, b) => { let m1 = M.get(a); if (!m1) M.set(a, m1 = new Map()); let m2 = m1.get(b); if (!m2) m1.set(b, m2 = new Map()); return m2; };
 // canvas text uses the game's own fonts; anything cached before they finished loading is redrawn once they have
@@ -1532,7 +1532,7 @@ function label(sx, sy, txt, col) {
   // labels never stack on each other or cover your officer: one that would collide this frame waits for a clear spot
   // a label keeps its size on screen: zoomed in past 1.6x it shrinks back with the zoom (it used to grow with the world
   // and cover the street), and it steps back a little so the art leads
-  const lw = c.lw * ls, lh = c.lh * ls, vl = BV[0] + 24, vr = BV[1] - 24, x0 = Math.round(Math.max(Math.min(sx - lw / 2, vr - lw), Math.min(vl, sx - 6)) * RZ) / RZ, y0 = Math.round((sy - 10 * ls) * RZ) / RZ, x1 = x0 + lw, y1 = y0 + lh; /* a tag at the screen's edge slides in to stay whole (owner's phone: 'ruitt (Ret.)') */
+  const lw = c.lw * ls, lh = c.lh * ls, vl = BV[0] + 24, vr = BV[1] - 24, x0 = Math.round((sx < vl || sx > vr ? sx - lw / 2 : Math.max(Math.min(sx - lw / 2, vr - lw), vl)) * RZ) / RZ, y0 = Math.round((sy - 10 * ls) * RZ) / RZ, x1 = x0 + lw, y1 = y0 + lh; /* a tag at the screen's edge slides in to stay whole (owner's phone: 'ruitt (Ret.)') */
   if (P && !inside) { const q = posOf(P), px = q[0], py = q[1]; if (x1 > px - 12 && x0 < px + 12 && y1 > py - 46 && y0 < py + 2) return; }
   for (let i = 0; i < LBLR.length; i += 4) if (x1 > LBLR[i] && x0 < LBLR[i + 2] && y1 > LBLR[i + 1] && y0 < LBLR[i + 3]) return;
   LBLR.push(x0, y0, x1, y1);
