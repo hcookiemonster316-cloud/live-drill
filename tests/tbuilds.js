@@ -23,7 +23,7 @@ const SAVES = {
     // the banner arrives from the periodic check
     r.banner = await a.waitForFunction(() => window.__pc.S.build !== undefined && (window.__pc.S.build || null) === window.__pc.BLD.style(), null, { timeout: 9000 }).then(() => a.evaluate(() => window.__pc.S.build || null)).catch(() => 'never');
     // play a few calls and keep every line the scene shows
-    const said = new Set(); const olog0 = await a.evaluate(() => (window.__pc.S.olog || []).length);
+    const said = new Set(); const olog0 = await a.evaluate(() => { if (window.__pc.DLG_LOG) window.__pc.DLG_LOG.length = 0; return (window.__pc.S.olog || []).length; });
     for (let n = 0; n < (k === 'talker' ? 4 : k === 'observer' ? 3 : 2); n++) {
       await a.evaluate(() => { const pc = window.__pc; let c = pc.curCall; if (!c) { pc.dispatchCall(); c = pc.curCall; } if (!c) return; pc.dropCall(); delete c.ops; delete c.deesc; c.pre = null; window.__cc = c; pc.openCallScene(c); });
       for (let i = 0, idle = 0; i < 90 && idle < 8; i++) { await a.waitForTimeout(380); /* the dialogue ignores taps that come faster than a person's */
@@ -32,7 +32,8 @@ const SAVES = {
       await clear();
     }
     const sawRead = await a.evaluate(() => !!window.__sawRead); r.lines = said.size; r.waysN = await a.evaluate(() => window.__waysN || 0); r.ways = [...said].some((x) => /Talk it through|Look it over/.test(x)); 
-    r.read = sawRead; r.intent = [...said].some((x) => /hands still|dish towel|looking back at the door|close enough to hear|phone in both hands|already shouting|pacing a line|jaw tight|then at the problem|wants you to know it|won.t look at you|glancing at the car|very friendly, very fast|story ready|laughs at nothing|holding out an ID|keys in hand|checks a watch|tired smile|back of an envelope/.test(x)); // the talker's read shows exactly when there's a person to read
+    r.read = sawRead; const logged = await a.evaluate(() => (window.__pc.DLG_LOG || []).map((x) => x.text || '').join(' | ')); /* every line the dialogue showed, not only the ones a 380 ms sample caught */ r.intent = [...said, logged].some((x) => /hands still|dish towel|looking back at the door|close enough to hear|phone in both hands|already shouting|pacing a line|jaw tight|then at the problem|wants you to know it|won.t look at you|glancing at the car|very friendly, very fast|story ready|laughs at nothing|holding out an ID|keys in hand|checks a watch|tired smile|back of an envelope/.test(x)); // the talker's read shows exactly when there's a person to read
+    if (k === 'observer') await a.waitForFunction((n) => (window.__pc.S.olog || []).length > n, olog0, { timeout: 8000 }).catch(() => {}); /* the note lands when the scene closes: wait on it, not on a pause */
     r.notes = (await a.evaluate(() => (window.__pc.S.olog || []).length)) - olog0;
     // open the skill tree; anything still queued (a report, a promotion) gets closed first
     for (let i = 0; i < 12 && !(await a.evaluate(() => !!document.querySelector('.bdCard'))); i++) { await clear(); await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-t=skills]'); if (t) t.click(); else { window.__pc.closeModal(); window.__pc.locker('skills'); } }); await a.waitForTimeout(400); }
