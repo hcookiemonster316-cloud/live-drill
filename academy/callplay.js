@@ -388,11 +388,11 @@ export function installCallPlay(H) {
     const K = {
       ladder: LADDERS[c.title] || null, ladderLines: (who) => { ladderLines(c, who).forEach((l) => lines.push(l)); }, /* the truth in steps (ladders.js): face value, ask, press */
       c, T, P, st, lines, pick, mood, knows: (k) => TS.knows(k) || st.known.has(k),
-      narr: (pool, o) => lines.push(L('narr', pick('narr' + lines.length, pool), o)),
+      narr: (pool, o) => { const l = L('narr', pick('narr' + lines.length, pool), o); if (l[1].trim()) lines.push(l); }, /* an empty pick never becomes a line */
       dsp: () => { const d = H.dispatcher(), w = H.wit && H.wit(); lines.push(L(d.id, '(over the radio) ' + pick('dsp', ['Copy, {cs}. ', 'Copy. ', '{cs}, copy. ', 'Copy, on scene. ']) + (w ? w.dsp(c) : c.text))); }, /* with the description, on a call that will have a statement (witness.js) */
       stmt: (who, o) => { const w = H.wit && H.wit(); if (w) lines.push(w.statement(c, who.id || who, o.v, o)); }, ded: () => { const w = H.wit && H.wit(), d = w && w.deduction(c); if (d) lines.push(...d); },
       minis: () => { const m = H.minis ? H.minis(c) : null; if (m && m.length) lines.push(...m); },
-      say: (who, m, o) => { const pool = m[st.mood] || m.any || m.calm || Object.values(m)[0]; lines.push(L(who, pick('say' + lines.length, pool), o)); },
+      say: (who, m, o) => { const pool = m[st.mood] || m.any || m.calm || Object.values(m)[0], l = L(who, pick('say' + lines.length, pool), o); if (l[1].trim()) lines.push(l); },
       think: (pool) => lines.push(['@think', pick('think' + lines.length, pool)]),
       extra: (k, card) => H.sayAs('cp_' + k, card),
       choice: (prompt, opts, tag) => { const ch = opts.map((o) => { const r = Object.assign({}, o, { t: fill(o.t), ks: o.key, reply: youSay(fill(o.t), o.reply || []).map((l, i) => { const x = fixL(l); if (i === 0) { x[2] = Object.assign({}, x[2] || {}); x[2].ks = Object.assign({}, x[2].ks || {}, { reply: o.key }); } return x; }) }); delete r.key; delete r.tone; delete r.learn; if (o.learn) r.learn = o.learn; if (o.bad) { r.trust = -1; r.good = 0; } else if (o.good) r.trust = Math.max(1, r.trust || 0); return r; });

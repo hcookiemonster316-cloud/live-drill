@@ -5,7 +5,8 @@
 //  - what was seen is one thing everywhere: the clothes, the direction and the vehicle dispatch reads out are the ones in
 //    the statement (except its one wrong piece), and what they did is the truth's own act, in the statement and in what
 //    you see for yourself;
-//  - civilians talk like people, never like a police report.
+//  - civilians talk like people, never like a police report;
+//  - no line has a speaker and nothing to say (tcallfeel stalled on one on CI).
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push('page: ' + e.message));
   await a.goto('http://localhost:8765/academy/?mock&skiptitle&seed=29&calm');
@@ -21,6 +22,7 @@ const { chromium } = require('playwright');
       if (d[2] !== 'any') { places++; const want = d[2] === 'parking' ? 'parking' : d[2]; if (c.kind !== want) bad.push('place: "' + c.title + '" (' + d[2] + ') sent to a ' + c.kind + ' at ' + c.where); }
       const B = pc.CPL.build(c, 'cp_caller', null, []); if (!B) { bad.push('no scene for ' + c.title); continue; } const L = B.lines, T = sc.truths.find((t) => t.id === (c.cpPre && c.cpPre.truth)) || {};
       const txt = (l) => (typeof l[1] === 'string' ? l[1] : ''), lines = []; L.forEach((l) => { lines.push(l); if (l[0] === 'choice') l[1].forEach((o) => (o.reply || []).forEach((x) => lines.push(x))); });
+      for (const l of lines) if (typeof l[0] === 'string' && !/^(choice|fx|q|statement|wait|interrupt|look|gate)$/.test(l[0]) && !String(typeof l[1] === 'string' ? l[1] : 'x').trim()) bad.push('a line with a speaker and no words on ' + sc.id + '/' + T.id + ' (' + l[0] + ')');
       for (const l of lines) if (CIV.test(String(l[0])) && REPORT.test(txt(l))) bad.push('report-speak from a civilian on ' + sc.id + ': ' + txt(l).slice(0, 80));
       const tell = L.filter((l) => l[0] === 'narr' && l[2] && l[2].ks && l[2].ks.learn === 'tell').map(txt).join(' ');
       if (T.item && tell.indexOf(T.item) < 0) bad.push('what you see on ' + sc.id + '/' + T.id + ' never shows the ' + T.item + ': ' + tell.slice(0, 80));

@@ -21,7 +21,7 @@ function famScene(F) {
   return { id: F.id, fam: 1, callTruths, inc: F.inc || null, match: F.match, topic: /$^/, who: F.who, truths: F.truths, v: F.v,
     run(K) { const { c, T, P } = K, ROLE = { C: P[roles[0]], O: P[roles[1]] || P[roles[0]] }, W = c.where || 'the address';
       let n = 0; const who = (w) => (ROLE[w] ? ROLE[w].id : w), txt = (x) => { const v = byT(x, T); return Array.isArray(v) ? K.pick('f' + (n++), v.map((t) => String(t).replace(/\{W\}/g, W))) : String(v == null ? '' : v).replace(/\{W\}/g, W); };
-      const lines = (ls) => (ls || []).map((l) => (l.length > 2 ? [who(l[0]), txt(l[1]), l[2]] : [who(l[0]), txt(l[1])]));
+      const lines = (ls) => (ls || []).map((l) => (l.length > 2 ? [who(l[0]), txt(l[1]), l[2]] : [who(l[0]), txt(l[1])])).filter((l) => l[1].trim()); /* never a speaker with nothing to say */
       const opts = (os) => os.map((o) => Object.assign({}, o, { t: txt(o.t), reply: lines(o.reply) }));
       K.narr(byT(F.arrive, T).map((t) => t.replace(/\{W\}/g, W)));
       K.dsp();
