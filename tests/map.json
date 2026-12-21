@@ -141,7 +141,8 @@
    "tquotes"
   ],
   "cues.js": [
-   "tcues"
+   "tcues",
+   "trecall"
   ],
   "data.js": [
    "tcitymap",
@@ -455,6 +456,9 @@
    "tconsist",
    "tstmt"
   ],
+  "patrolfam.js": [
+   "tradio"
+  ],
   "patrolops.js": [
    "t85",
    "tstopdocs"
@@ -503,8 +507,12 @@
    "thaptics",
    "treportfill"
   ],
-  "radiolife.js": [
+  "radioafter.js": [
    "tradio"
+  ],
+  "radiolife.js": [
+   "tradio",
+   "tunitcalls"
   ],
   "rarefinds.js": [
    "trare"
@@ -674,6 +682,10 @@
   ],
   "trafficdir.js": [
    "ttrafficdir"
+  ],
+  "unitcalls.js": [
+   "tunitcalls",
+   "tunitcalls2"
   ],
   "units.js": [
    "tsys9",

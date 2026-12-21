@@ -31,9 +31,13 @@
   // scenes come back too, five ways each
   { const S = { doneCalls: [] }, R = installRadioLife({ S, hour: () => 12, wx: () => ({}), shiftNo: () => 1, disp: () => ({ id: 'velvet', d: { id: 'velvet', short: 'Velvet' }, label: 'Dispatch' }) }), A = R.AFTER;
     for (const sc of Object.keys(A)) for (const t of Object.keys(A[sc])) { if (t === 'good' || t === 'bad') continue; for (const g of ['good', 'bad']) { const pool = A[sc][t][g]; if (!pool) continue;
-      if (/^(prowler|unsecured|gunpublic|shots|barricade|officer|active)$/.test(sc) && pool.length < 5) errs.push(sc + '/' + t + ' ' + g + ': ' + pool.length + ' follow-ups (5 to 10)');
+      if (pool.length < 5) errs.push(sc + '/' + t + ' ' + g + ': ' + pool.length + ' follow-ups (5 to 10)');
       S.doneCalls = [{ sc, t, good: g === 'good', where: 'Bay St', at: now - 300000 }]; const l = R.payoff(), txt = l ? l[0][1] : ''; const own = pool.concat(A[sc][g] || []).some((x) => txt.indexOf(x.replace('{where}', 'Bay St').slice(5, 40)) >= 0 || txt.toLowerCase().indexOf(x.replace('{where}', 'Bay St').slice(5, 40).toLowerCase()) >= 0); if (!own) errs.push(sc + '/' + t + ' got a follow-up about something else: ' + txt.slice(0, 80)); } }
-    for (const sc of ['prowler', 'unsecured', 'gunpublic', 'shots', 'barricade', 'officer', 'active']) if (!A[sc]) errs.push('no follow-ups for ' + sc); }
+    for (const sc of ['prowler', 'unsecured', 'gunpublic', 'shots', 'barricade', 'officer', 'active']) if (!A[sc]) errs.push('no follow-ups for ' + sc);
+    // every everyday truth (patrolfam.js), good and bad, five or more, plain: no exclamation, no sentence over 26 words
+    const { FAMILIES } = await import('../academy/patrolfam.js'); for (const f of FAMILIES) for (const t of f.truths) for (const g of ['good', 'bad']) { const pool = (A[f.id] && A[f.id][t.id] && A[f.id][t.id][g]) || []; if (pool.length < 5) errs.push(f.id + '/' + t.id + ' ' + g + ': only ' + pool.length + ' follow-ups'); pool.forEach((x) => { if (/!/.test(x)) errs.push('exclamation: ' + x); if (x.split(/(?<=[.?])\s+/).some((z) => z.split(/\s+/).length > 26)) errs.push('long: ' + x); }); }
+    // each dispatcher passes it on five or more ways, never the same way twice running
+    const { VOICE_DAY } = await import('../academy/radioafter.js'); for (const k of ['velvet', 'disp_drummond', 'disp_coleman', 'disp_sloane', 'disp_benavides']) if (!VOICE_DAY[k] || ['good', 'bad'].some((g) => !VOICE_DAY[k][g] || VOICE_DAY[k][g].length < 5)) errs.push(k + ': fewer than five ways to pass on a follow-up'); }
   const once = payoffs; console.log('scenes aired ' + aired + ', follow-ups on your calls ' + once);
   if (aired < 400) errs.push('the radio aired only ' + aired + ' scenes'); if (!payoffs) errs.push('no follow-up on a cleared call ever aired');
   if (payoffs > 2 * 20) errs.push('follow-ups repeated: ' + payoffs);

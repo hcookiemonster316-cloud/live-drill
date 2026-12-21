@@ -4,7 +4,7 @@
 // also has one signature case written three ways from the start, with different people, places and endings per route.
 // Every route is lawful and follows policy; the book route is enforcement with cause, never a shortcut.
 
-import { CLOSE } from './closeouts.js';
+let CLOSE = {}; import('./closeouts.js').then((m) => { CLOSE = m.CLOSE; }).catch(() => {}); /* the tailored close-outs (62 KB) are first needed at the last scene of a side case: loaded after boot */
 
 export const SIG_CAST = {
   sgGuard: { name: 'Mrs. Pruett', icon: '🦺', role: 'Crossing guard, Founders Elementary' },

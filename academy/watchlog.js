@@ -4,7 +4,7 @@
 // into your career journal, which is also searchable in the case file.
 const HHMM = (h) => { const m = Math.round((h % 1) * 60), hh = Math.floor(h) % 24; return String(hh).padStart(2, '0') + String(m === 60 ? 59 : m).padStart(2, '0'); };
 // how much each kind of entry matters when picking the line that sums up the shift
-const WEIGHT = { court: 9, echo: 8.5, dilemma: 8, rank: 1, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1, passed: 2 }; // passed: a cue you saw and left (cues.js): it counts, a little, as the shift's moment
+const WEIGHT = { court: 9, echo: 8.5, dilemma: 8, rank: 1, regular: 8, back: 7, pursuit: 6, scene: 5, partner: 4, call: 1, passed: 2, assist: 5 }; // assist: another unit's call you helped with, or heard end (unitcalls.js) // passed: a cue you saw and left (cues.js): it counts, a little, as the shift's moment
 const WAYS = { talk: 'talked it through', observe: 'watched first', enforce: 'went by the book on enforcement' };
 
 export function installWatch(H) {
