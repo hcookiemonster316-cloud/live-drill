@@ -75,8 +75,10 @@ export function installCallMix(H) {
   return { pick, hot, sent, gunShare, recent, fitsPlace, patrol, isGun: (c) => !!(c && H.isGun && H.isGun(c)), GUNFAM, FAMILIES };
 }
 
+// the minimap and card icon for each family (incident.js family(): the game's own icon set)
+export const PATROL_ICON = { domestic: 'speech', shoplift: 'store', alarm: 'house', suspect: 'eyes', lostkid: 'eyes', elder: 'house', trespass: 'eyes', neighbors: 'speech', vandal: 'barrier', intox: 'speech', medical: 'siren', animal: 'eyes', found: 'store', juvenile: 'speech', fraud: 'house', party: 'speaker', abandoned: 'cruiser', hitrun: 'cruiser' };
 // ---------------------------------------------------------------- the street: who stands there when you pull up
-// (incident.js STAGE entries, through its own kit: X.add, X.cast, X.walk, X.ped, X.car, X.road, X.fxAt, X.at, X.near0).
+// (registered with incident.js family(), staged through its own kit: X.add, X.cast, X.walk, X.ped, X.car, X.road, X.fxAt, X.at, X.near0).
 // A suspect who saw somebody do something is dressed from the witness sheet, so the hoodie on the street is the hoodie
 // in the statement.
 export function patrolStagings(WIT) {

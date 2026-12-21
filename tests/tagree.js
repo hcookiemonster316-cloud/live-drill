@@ -13,6 +13,8 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
     const pc = window.__pc, INC = pc.INC; await INC.ready; const out = { n: 0, fams: {}, errs: [] }; const err = (c, m) => { if (out.errs.length < 40) out.errs.push(c.title + ': ' + m); };
     const mods = await Promise.all(['./fadata.js', './vodata.js', './ch5data.js', './epicdata.js'].map((f) => import(new URL(f, location.href).href).catch(() => ({}))));
     const all = []; for (const m of mods) for (const k of ['CALLS', 'CALLS_CH5', 'WX_CALLS']) { const T = m[k]; if (!T) continue; for (const l of Object.keys(T)) for (const c of T[l] || []) if (Array.isArray(c) && typeof c[0] === 'string') all.push(c); }
+    for (let i = 0; i < 200 && !pc.CPL.SCENES.some((x) => x.fam); i++) await new Promise((r) => setTimeout(r, 100)); /* the everyday patrol calls load after boot (patrolcalls.js) */
+    try { (await import(new URL('./patrolcalls.js', location.href).href)).PATROL_CALLS.forEach((c) => all.push(c)); } catch (e) {}
     const seen = new Set(), calls = all.filter((c) => !seen.has(c[0]) && seen.add(c[0])).map((c) => ({ c }));
     for (const k of Object.keys(INC.STAGE)) { const m = /^(de|op):(.+)$/.exec(k); if (m) calls.push({ c: [k, 2, 'houses', 'Talk it down.'], [m[1] === 'de' ? 'deesc' : 'ops']: m[2] }); } /* the de-escalations and the patrol jobs, as their setups say */
     const lot = pc.W.lots.find((l) => l.door && l.kind === 'houses') || pc.W.lots.find((l) => l.door), x = lot.door[0] + .5, y = lot.door[1] + .5;
