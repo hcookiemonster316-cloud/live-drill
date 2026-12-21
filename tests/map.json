@@ -10,6 +10,9 @@
   "act2.js": [
    "trewrite"
   ],
+  "actbtn.js": [
+   "tinteract"
+  ],
   "brief.js": [
    "tbrief",
    "topus"
@@ -286,6 +289,9 @@
    "tlassiter",
    "tonemore"
   ],
+  "icons.js": [
+   "tinteract"
+  ],
   "index.html": [
    "tbudget"
   ],
@@ -371,6 +377,9 @@
   ],
   "music.js": [
    "tmood"
+  ],
+  "nearuse.js": [
+   "tinteract"
   ],
   "ngplus.js": [
    "t58"

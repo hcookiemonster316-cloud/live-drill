@@ -222,7 +222,7 @@ const MAP = {
   '🥋': 'shirt', '🥅': 'hockey', '🎾': 'sport', '⚾': 'sport', '🏐': 'soccer', '🏓': 'sport', '🛁': 'soap', '🧼': 'soap', '🌏': 'compass', '🌎': 'compass', '🏞': 'tree', '⛰': 'triangle', '🌋': 'fire', '🏖': 'palm', '🗽': 'tower', '🎡': 'circus', '🚤': 'cruise', '🛳': 'cruise', '🚢': 'cruise', '⛴': 'cruise', '🚁': 'pilot',
   '✈': 'pilot', '🛩': 'pilot', '🚀': 'arrow', '🪂': 'umbrella', '🧲': 'hook', '🔌': 'battery', '🖥': 'computer', '🖨': 'computer', '📲': 'phone', '📧': 'envelope', '📩': 'inbox', '📤': 'inbox', '📥': 'inbox', '🧮': 'number', '🖇': 'paperclip', '📅': 'calendar', '📆': 'calendar', '🗓': 'calendar', '🍀': 'leaf', '🌱': 'plant',
   '🍂': 'leaf', '🍁': 'leaf', '🌵': 'plant', '🐄': 'animal', '🐖': 'animal', '🐑': 'animal', '🐐': 'animal', '🐓': 'bird', '🦆': 'bird', '🦅': 'bird', '🦜': 'bird', '🐢': 'animal', '🐍': 'gator', '🦎': 'gator', '🐸': 'animal', '🦀': 'animal', '🦞': 'animal', '🐙': 'animal', '🐠': 'fish', '🐡': 'fish', '🦈': 'fish', '🐬': 'fish', '🐳': 'fish', '🦌': 'horse',
-  '🐿': 'rat', '🦔': 'rat', '🐇': 'rat', '🐁': 'rat', '🦊': 'dog', '🐺': 'dog', '🐻': 'bear', '🐼': 'bear', '🐨': 'bear', '🦁': 'cat', '🐯': 'cat', '🐱': 'cat', '🐶': 'dog', '🐮': 'animal', '🐷': 'animal', '🧩': 'puzzle'
+  '🐿': 'rat', '🦔': 'rat', '🐇': 'rat', '🐁': 'rat', '🦊': 'dog', '🐺': 'dog', '🐻': 'bear', '🐼': 'bear', '🐨': 'bear', '🦁': 'cat', '🐯': 'cat', '🐱': 'cat', '🐶': 'dog', '👃': 'nose', '🐮': 'animal', '🐷': 'animal', '🧩': 'puzzle'
 };
 for (const k of Object.keys(MAP)) { const n = k.replace(/\uFE0F/g, ''); if (n !== k) MAP[n] = MAP[k]; }
 // a few late additions referenced above
@@ -231,6 +231,12 @@ ICONS.pumpkin = [[OR, E(16, 18, 13, 10)], ['-' + WD, 'M11 9c-2 6-2 12 0 18M21 9c
 ICONS.rock = [[GY, P([4, 26], [7, 14], [15, 7], [24, 10], [29, 20], [26, 27])], [DG2, P([15, 7], [18, 16], [29, 20], [24, 10])]];
 ICONS.cookie = [[TN, C(16, 16, 12)], [BR, C(11, 12, 1.8)], [BR, C(19, 10, 1.6)], [BR, C(21, 19, 1.8)], [BR, C(12, 21, 1.6)]];
 ICONS.animal = animal(W, PK);
+// interaction verbs (actbtn.js, lookclose.js): a pair of cuffs, a nose for smells, a hand, a licence plate, an open exit
+ICONS.cuffs = [['-' + GY, C(10, 19, 6.2), 3], ['-' + GY, C(22, 19, 6.2), 3], ['-' + DG2, Lp([14.5, 13.6], [17.5, 13.6]), 2.4], ['-' + W, ARC(10, 19, 6.2, 200, 260), 1.2], ['-' + W, ARC(22, 19, 6.2, 200, 260), 1.2]];
+ICONS.nose = [[SK, 'M15 5c-1 6-5 12-6 16-1 3 1 6 4 6 1 0 2-1 3-1s2 1 3 1c3 0 5-3 4-6-1-4-5-10-6-16Z'], [BR, E(13, 24, 1.5, 1)], [BR, E(19, 24, 1.5, 1)], ['-' + SKY, 'M24 10c2 1 3 3 2 5M27 7c3 2 4 6 2 9', 1.4]];
+ICONS.hand = [[SK, 'M10 29c-3-3-4-7-4-11v-4c0-1 2-1 2 0v4h1V6c0-1.6 2.4-1.6 2.4 0v10h1V4c0-1.6 2.4-1.6 2.4 0v12h1V6c0-1.6 2.4-1.6 2.4 0v11h1V9c0-1.6 2.4-1.6 2.4 0v12c0 4-2 8-5 8Z'], ['-' + BR, 'M11 21c2 1 5 1 7 0', 1]];
+ICONS.plate = [[W, R(3, 9, 26, 14, 2.5)], ['-' + NV, R(3, 9, 26, 14, 2.5), 1.6], [NV, R(6, 13, 3, 6)], [NV, R(11, 13, 3, 6)], [NV, R(17, 13, 3, 6)], [NV, R(22, 13, 3, 6)]];
+ICONS.exit = [[DG, R(6, 4, 20, 25, 1.5)], [K, R(9, 7, 14, 22)], [GR, P([9, 7], [19, 10], [19, 29], [9, 29])], [YL, C(17, 19, 1.2)], ['-' + W, Lp([22, 4], [28, 4]), 1.4]];
 
 // ---- emoji detection
 const RX = /(?:\p{Extended_Pictographic}|[☀-➿⬀-⯿⌀-⏿←-⇿■-◿])️?(?:‍(?:\p{Extended_Pictographic}|[☀-➿])️?)*/gu;
