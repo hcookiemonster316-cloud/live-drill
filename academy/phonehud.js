@@ -9,7 +9,12 @@ export function installPhoneHud(H) {
   // which collided with itself at 844x390 (mobile recs 6, 154); it shares the phone HUD with a side rail (phLand)
   const mq = matchMedia('(max-width:620px) and (orientation:portrait), (max-height:500px) and (orientation:landscape) and (pointer:coarse)'), mqL = matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
   let wrap = null;
+  // the device class (mobile rec 154), apart from the window's shape: phone = a touch screen whose short side is under
+  // 500 px, tablet = touch and 500 or more, desktop = a fine pointer; orientation separate. Body classes ffPhone / ffTablet /
+  // ffDesk and portrait / landscape, for layouts that follow the device instead of the width alone
+  const ff = () => { const coarse = matchMedia('(pointer:coarse)').matches, m = Math.min(screen.width || innerWidth, screen.height || innerHeight); return coarse ? (m < 500 ? 'phone' : 'tablet') : 'desk'; };
   const apply = () => {
+    { const f = ff(), port = innerHeight >= innerWidth; body.classList.toggle('ffPhone', f === 'phone'); body.classList.toggle('ffTablet', f === 'tablet'); body.classList.toggle('ffDesk', f === 'desk'); body.classList.toggle('portrait', port); body.classList.toggle('landscape', !port); H.formFactor = f; }
     const on = mq.matches; body.classList.toggle('phHud', on); body.classList.toggle('phLand', on && mqL.matches);
     if (on) {
       if (!wrap) { wrap = document.createElement('div'); wrap.id = 'hChips'; wrap.className = 'hChips'; body.appendChild(wrap); }
@@ -17,10 +22,15 @@ export function installPhoneHud(H) {
     } else if (wrap) [...wrap.children].forEach((e) => body.insertBefore(e, wrap));
     try { body.classList.toggle('phClean', on && localStorage.getItem('patrolcity:clean') === '1'); } catch (e) {}
   };
-  mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply); apply();
+  mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply); { const mo = matchMedia('(orientation:portrait)'); mo.addEventListener ? mo.addEventListener('change', apply) : mo.addListener(apply); } apply();
 
   // iOS's own pinch events zoom the page from any HUD card (mobile rec 277): the street has its own pinch; the page never zooms
   ['gesturestart', 'gesturechange'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  // and if the page got zoomed anyway (an accessibility "force zoom", a double tap on a card), it springs back: the viewport
+  // tag is rewritten for one frame with maximum-scale=1, which iOS and Chrome both honor, then restored, so a pinch on the
+  // street (our own zoom) never leaves the HUD off the screen. Runs only when the visual viewport resizes; not while typing
+  // (a focused field may zoom on purpose).
+  { const vv = window.visualViewport, mt = document.querySelector('meta[name="viewport"]'); let busy = 0; if (vv && mt) vv.addEventListener('resize', () => { if (busy || vv.scale <= 1.01) return; const f = document.activeElement; if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return; busy = 1; const c0 = mt.getAttribute('content'); mt.setAttribute('content', c0.replace(/,?\s*maximum-scale=[^,]*/g, '') + ',maximum-scale=1'); requestAnimationFrame(() => requestAnimationFrame(() => { mt.setAttribute('content', c0); busy = 0; H.zoomReset = (H.zoomReset || 0) + 1; })); }); }
   // a conversation's choices that run past the panel say so (owner's 412x915 screenshot: option D cut off with no sign the
   // list scrolls): the body fades at its lower edge and a 'More below' tab shows until the end is in view. Checked when
   // the talk's content changes or it scrolls, one frame at most; nothing runs while no talk is open.
