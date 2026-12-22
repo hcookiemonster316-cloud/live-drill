@@ -68,6 +68,7 @@
    "tvoice"
   ],
   "casefile.js": [
+   "tcold",
    "tcourt",
    "tfronts",
    "tlassiter",
@@ -119,6 +120,9 @@
   "closings.js": [
    "tclosing",
    "tsidecine"
+  ],
+  "coldcases.js": [
+   "tcold"
   ],
   "conduct.js": [
    "tconduct",
@@ -709,6 +713,7 @@
    "ttrafficdir"
   ],
   "unitcalls.js": [
+   "tcold",
    "tunitcalls",
    "tunitcalls2"
   ],
