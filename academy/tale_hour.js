@@ -183,7 +183,7 @@ export const CHAPTERS = [
       ['castillo', 'You told Jojo the truth. He\'s going to be the most important witness we have. He needs to trust us.', { if: 'jojoTruth' }],
       ['castillo', 'You told Jojo it\'s reopened. It isn\'t. When he finds out, he\'ll find out from someone else.', { if: 'jojoLie', unless: 'jojoFixed' }],
       ['castillo', 'You went back and told Jojo the truth. Late is still better than never.', { if: 'jojoFixed' }],
-      ['castillo', 'Get through this district\'s final. Industrial Park is where the bag lives.']], reward: { rp: 250, loot: 'r' } }
+      ['castillo', 'And the clock started. Lyle\'s new lawyer wants the bag sent to an outside lab. Hearing in three shifts. After that it isn\'t only ours.'], ['castillo', 'Get through this district\'s final. Industrial Park is where the bag lives.']], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'The Missing Hour', sub: 'Industrial Park · 2200 hrs',
     opp: { from: [2, 5], to: 2, beats: [['h3a', 'Industrial, County Evidence Storage reports a caller asking which tech works nights now. He hung up when asked his name.'], ['h3b', 'Industrial, the property room logged a defense request to move the Lyle bag to an outside lab. Hearing is tomorrow.'], ['h3c', 'Industrial, a dark sedan has parked outside County Evidence Storage two nights running. No plate light.']] }, steps: [
