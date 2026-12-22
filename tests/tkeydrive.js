@@ -1,3 +1,4 @@
+// covers academy/keydrive.js
 // driving on the keys (desktop rec 32, game.js keyDrive): keys alone take the cruiser from where it's parked to a call
 // on seed 34 in under 90 s, the way a player would (W for gas, A/D for each corner as it comes, S to stop), never off the
 // drivable road; the car moves every frame with the gas held (no hop-and-stop: it hopped by a fresh path every 140 ms),

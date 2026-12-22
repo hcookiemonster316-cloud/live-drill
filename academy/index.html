@@ -1514,6 +1514,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-gold);o
 /* notifications share one lane at the top of the screen and never stack on top of each other */
 .banner,.trToast{top:calc(10px + var(--safe-t))!important;max-width:min(460px,calc(100% - 16px))!important;padding:9px 14px 9px 10px!important}
 .banner b{font-size:1.02rem}.banner small{font-size:.8rem}
+.banner.bLow,.trToast.bLow{top:auto!important;bottom:var(--bLowB,96px)!important}.trToast.bLow:not(.in){transform:translate(-50%,160%)} /* no room between the status cards: it rises from above the action bar (phonehud.js slot) */
 /* pause menu: grouped tiles */
 .pmBox.v2{width:min(980px,100%);gap:12px}
 .pmTop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1870,6 +1871,11 @@ body.phLand #dlg .dlgOpts{gap:6px}
 #thumbPad .tpR button{width:72px;height:96px;font:800 .8rem 'Meridian',system-ui;letter-spacing:.1em;text-transform:uppercase}
 #thumbPad .tpG{border-color:rgba(245,184,0,.75)!important;color:#f5b800!important}
 #thumbPad button.on{transform:scale(.94);background:rgba(40,46,58,.95)}#thumbPad .tpG.on{background:rgba(245,184,0,.22)}#thumbPad .tpB.on{background:rgba(239,68,68,.25)}
+#thumbPad .tpCall{position:absolute;left:calc(10px + var(--safe-l,0px));bottom:84px;width:154px;height:52px;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto;border-radius:26px;border-color:rgba(245,184,0,.6);color:#f5b800;font:800 .8rem 'Meridian',system-ui;letter-spacing:.08em;text-transform:uppercase}#thumbPad .tpCall[hidden]{display:none}
+#thumbPad .tpCall.lit{background:rgba(245,184,0,.2);border-color:#f5b800;box-shadow:0 0 0 0 rgba(245,184,0,.5),0 8px 20px -8px #000;animation:tpLit 1.6s ease-out infinite}#thumbPad .tpCall.pop{animation:tpPop .28s ease-out}
+@keyframes tpLit{70%{box-shadow:0 0 0 10px rgba(245,184,0,0),0 8px 20px -8px #000}100%{box-shadow:0 0 0 0 rgba(245,184,0,0),0 8px 20px -8px #000}}@keyframes tpPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:none}}
+body.tpOn #callCard{bottom:calc(var(--tpB,76px) + 146px + var(--safe-b,0px))!important}body.tpOn:not(:has(#thumbPad .tpCall:not([hidden]))) #callCard{bottom:calc(var(--tpB,76px) + 106px + var(--safe-b,0px))!important} /* the call card sits over the pad and its pill, never under the thumbs */
+@media (prefers-reduced-motion:reduce){#thumbPad .tpCall.lit,#thumbPad .tpCall.pop{animation:none}}
 body.tpOn :is(#objBar,#actBtn,#lookBtn,#ptt,.abil,#carHud,.carHud){visibility:hidden!important}
 body.phLand #thumbPad{--tpB:22px;padding-right:calc(var(--rail) + 6px)}
 /* tablets (mobile recs 154, 443-audit): a touch screen with a short side of 500 px or more (phonehud.js ffTablet) keeps
@@ -1877,7 +1883,7 @@ body.phLand #thumbPad{--tpB:22px;padding-right:calc(var(--rail) + 6px)}
    layout), the act, look and radio buttons drop to where the +/- zoom buttons were (a tablet pinches, so those go) */
 body.ffTablet :is(.hTop,#radio,#orders,#qTrack,#offHud,.mini,#hExp,.hBot,#saving,.wordChip,#callCard,#objBar,#trToast,.ctChip,.carTalk){zoom:1.2}
 body.ffTablet .zoom{display:none}body.ffTablet :is(#hOn,.hOn){font-size:12.2px!important}body.ffTablet #hExp{font-size:11px!important}body.ffTablet #qTrack :is(em,b,span){font-size:11px!important}body.ffTablet .hBot button :is(span,.lg){font-size:11px!important}body.ffTablet .abV{font-size:13px}body.ffTablet .abT{font-size:13px;top:-20px}body.ffTablet .lookBtn{width:58px;height:58px}body.ffTablet .lookBtn small{font-size:13px;letter-spacing:.04em}body.ffTablet :is(#ordT,#qtTog,.ordT,.qtTog,.wordChip){min-height:38px!important;box-sizing:border-box}body.ffTablet .banner small{font-size:13px} /* rec 443: no text under 13 px, every target 44 px or more, as zoomed */body.ffTablet .actBtn{bottom:calc(var(--objH,118px) + 62px + var(--safe-b,0px))}body.ffTablet .lookBtn{bottom:calc(var(--objH,118px) + 71px + var(--safe-b,0px))}body.ffTablet .ptt{right:calc(140px + var(--safe-x,0px));bottom:calc(var(--objH,118px) + 72px + var(--safe-b,0px))} /* where the zoom buttons were */
-body.ffTablet #dlg .dlgPanel{font-size:1.08em}body.ffTablet.portrait .hTop{zoom:1.08}body.ffTablet.portrait #radio{max-width:380px} /* upright, the two status cards share 744 px: a smaller step keeps them apart */
+body.ffTablet #dlg .dlgPanel{font-size:1.08em;width:min(600px,calc(100% - 40px))}body.ffTablet:not(.ts-l):not(.ts-xl):not(.sub-l):not(.sub-xl) #dlg .dlgBody .dlgTxt p{font-size:18px;line-height:1.5}body.ffTablet:not(.ts-l):not(.ts-xl) #dlg .dlgOpts button{font-size:17px}body.ffTablet #dlg .dlgPlate small{font-size:14px}/* the tablet conversation box (mobile rec 154 spec): 600 px, anchored bottom centre, 18 px lines; the text-size settings still go larger */body.ffTablet.portrait .hTop{zoom:1.08}body.ffTablet.portrait #radio{max-width:380px} /* upright, the two status cards share 744 px: a smaller step keeps them apart */
 /* a conversation on a sideways phone is a right-hand column (mobile rec 160): the line, the choices and the controls in
    52% of the width at full height, the scene in the other half; the stage's camera frames the cast in that half (the
    set's window from x 40 to 370 at full height, set on the floor: partner, you and the one you're talking to), and on the

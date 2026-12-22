@@ -1,3 +1,4 @@
+// covers academy/phonehud.js
 // a real tablet layout (mobile recs 154, 443): on an iPad mini upright and sideways, an iPad Air upright and an iPad Pro 11 both ways
 // (touch, short side 500 px or more: ffTablet), the HUD is the wide layout at arm's length: the cards read larger than
 // on a desktop of the same size, the +/- zoom buttons are gone (a tablet pinches), no street text is under 13 px, every control is 44 px or more, and no two HUD pieces overlap or leave

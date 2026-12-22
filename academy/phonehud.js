@@ -24,6 +24,17 @@ export function installPhoneHud(H) {
   };
   mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply); { const mo = matchMedia('(orientation:portrait)'); mo.addEventListener ? mo.addEventListener('change', apply) : mo.addListener(apply); } apply();
 
+  // a banner or trophy never covers the status cards (polish 4): on a wide screen they sit in the gap between the ID card and
+  // the clock; where that gap is narrower than the card (an iPad mini upright, a narrow desktop window) the card rises
+  // from just above the action bar instead, clear of the step bar and the call card. Measured once when a card shows (two
+  // attribute observers, no polling); the phone HUD keeps its own lane under the status strip.
+  const slot = (el) => { if (el.hidden || body.classList.contains('phHud')) { if (el.classList.contains('bLow')) el.classList.remove('bLow'); return; } const w = el.getBoundingClientRect().width, z = parseFloat(getComputedStyle(el).zoom) || 1, cx = innerWidth / 2; let gl = 0, gr = innerWidth;
+    document.querySelectorAll('.hTop > *').forEach((c) => { if (!c.getClientRects().length) return; const r = c.getBoundingClientRect(); if (!r.width) return; if (r.left + r.width / 2 < cx) gl = Math.max(gl, r.right); else gr = Math.min(gr, r.left); });
+    const low = cx - w / 2 < gl + 8 || cx + w / 2 > gr - 8; if (el.classList.contains('bLow') !== low) el.classList.toggle('bLow', low); if (!low) return;
+    let top = innerHeight; ['.hBot', '#objBar', '#callCard', '#thumbPad', '.offHud', '.ptt', '.lookBtn', '.actBtn'].forEach((q) => { const e = document.querySelector(q); if (!e || e.hidden || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return; const r = e.getBoundingClientRect(); if (r.height && r.right > cx - w / 2 && r.left < cx + w / 2) top = Math.min(top, r.top); });
+    const v = Math.round((innerHeight - top + 12) / z) + 'px'; /* a tablet zooms the card, and its offset with it */ if (el.style.getPropertyValue('--bLowB') !== v) el.style.setProperty('--bLowB', v); }; /* written only when it changes: another observer rewrites the class on a style change */
+  ['banner', 'trToast'].forEach((id) => { const el = $(id); if (el) new MutationObserver(() => slot(el)).observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] }); });
+  addEventListener('resize', () => ['banner', 'trToast'].forEach((id) => { const el = $(id); if (el && !el.hidden) slot(el); }));
   // iOS's own pinch events zoom the page from any HUD card (mobile rec 277): the street has its own pinch; the page never zooms
   ['gesturestart', 'gesturechange'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
   // and if the page got zoomed anyway (an accessibility "force zoom", a double tap on a card), it springs back: the viewport

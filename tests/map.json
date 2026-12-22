@@ -342,6 +342,11 @@
    "tlighthouse",
    "tphonehud"
   ],
+  "keydrive.js": [
+   "tkeydrive",
+   "tthumbcall",
+   "tthumbpad"
+  ],
   "landmark.js": [
    "tworld"
   ],
@@ -502,6 +507,10 @@
   ],
   "personsheet.js": [
    "ttoday"
+  ],
+  "phonehud.js": [
+   "ttablet",
+   "ttopslot"
   ],
   "photos.js": [
    "tphotos"
