@@ -13,13 +13,23 @@ const { chromium } = require('playwright');
     let V; try { V = await import(B + 'tale_' + T.id + '.js'); } catch (e) { if (require('fs').existsSync(require('path').resolve(__dirname, '../academy/tale_' + T.id + '.js'))) errs.push(T.id + ': ' + e.message); else console.log(T.id + ': not written yet'); continue; }
     const known = new Set(['narr', '@you', '@think', 'beat'].concat(Object.keys(st.CAST), Object.keys(V.CAST || {}), Object.keys(dc.DPEOPLE), dt.NPCS.map((n) => n.id)));
     const sets = new Set(), reads = new Set(); let text = '';
-    const walk = (L) => (L || []).forEach((l) => { if (!Array.isArray(l)) return; if (l[2] && (l[2].if || l[2].unless)) { if (l[2].if) reads.add(l[2].if); if (l[2].unless) reads.add(l[2].unless); }
-      if (l[0] === 'choice') return l[1].forEach((o) => { if (o.set) sets.add(o.set); walk(o.reply); }); if (typeof l[1] !== 'string') return; if (!known.has(l[0])) errs.push(T.id + ': unknown speaker ' + l[0]); text += ' ' + l[1];
+    const rd = (x) => [].concat(x || []).forEach((f) => reads.add(f)); // a line or option may name one flag or several
+    const walk = (L) => (L || []).forEach((l) => { if (!Array.isArray(l)) return; if (l[2] && (l[2].if || l[2].unless)) { rd(l[2].if); rd(l[2].unless); }
+      if (l[0] === 'choice') return l[1].forEach((o) => { if (o.set) sets.add(o.set); rd(o.if); rd(o.unless); walk(o.reply); }); if (typeof l[1] !== 'string') return; if (!known.has(l[0])) errs.push(T.id + ': unknown speaker ' + l[0]); text += ' ' + l[1];
       if (l[0] === 'castillo') { if (/!/.test(l[1])) errs.push(T.id + ': Castillo exclaims: ' + l[1].slice(0, 50)); l[1].split(/(?<=[.?])\s+/).forEach((s) => { if (s.split(/\s+/).length > 28) errs.push(T.id + ': Castillo runs long: ' + s.slice(0, 50)); }); } });
     if (!V.CHAPTERS || V.CHAPTERS.length !== 5) errs.push(T.id + ': needs five chapters');
     (V.CHAPTERS || []).forEach((c, i) => { if (c.d !== i) errs.push(T.id + ': chapter ' + i + ' is in district ' + c.d); if (!c.steps.some((s) => s.quiz)) errs.push(T.id + ': chapter ' + i + ' asks no questions');
       if (!(c.steps[c.steps.length - 1].reward)) errs.push(T.id + ': chapter ' + i + ' last step has no reward');
-      c.steps.forEach((s) => { if (!places[i].some((n) => n.indexOf(s.at) >= 0)) errs.push(T.id + ': no place "' + s.at + '" in district ' + i); if (s.who && !known.has(s.who)) errs.push(T.id + ': unknown person ' + s.who); if (!s.goal || s.goal.length > 60) errs.push(T.id + ': goal missing or long: ' + s.goal); walk(s.say); walk(s.after); }); });
+      const one = (s) => { if (!places[i].some((n) => n.indexOf(s.at) >= 0)) errs.push(T.id + ': no place "' + s.at + '" in district ' + i); if (s.who && !known.has(s.who)) errs.push(T.id + ': unknown person ' + s.who); if (!s.goal || s.goal.length > 60) errs.push(T.id + ': goal missing or long: ' + s.goal); walk(s.say); walk(s.after); };
+      c.steps.forEach((s) => { one(s); (s.pre || []).forEach((p) => { one(p); if (p.onlyIf) reads.add(p.onlyIf); if (p.wait) reads.add(p.wait); if (p.set) sets.add(p.set); }); });
+      // journey 98/99 (node maps, the other side moves): leads in a row with a funnel after them, each lead labeled and
+      // flagged so the other scenes can say they know it; a timeline's beats are read by that chapter's own lines
+      const ls = c.nodes && c.nodes.leads; if (ls) { if (ls.some((k, j) => j && k !== ls[j - 1] + 1) || !c.steps[ls[ls.length - 1] + 1]) errs.push(T.id + ': chapter ' + i + ' leads must be a run with a step after it');
+        ls.forEach((k) => { const st = c.steps[k]; if (!st || !st.node || !st.set) errs.push(T.id + ': chapter ' + i + ' lead ' + k + ' needs node and set'); }); }
+      if (c.opp) { const own = JSON.stringify(c.steps); c.opp.beats.forEach((b) => { if (own.indexOf("'" + b[0] + "'") < 0 && own.indexOf('"' + b[0] + '"') < 0) errs.push(T.id + ': chapter ' + i + ' never reads its beat ' + b[0]); if (!b[1] || b[1].split(/\s+/).length > 30) errs.push(T.id + ': beat radio missing or long ' + b[0]); }); }
+      else errs.push(T.id + ': chapter ' + i + ' has no opposition timeline'); });
+    // every lead is cross-referenced: some other scene says it knows you've been there (no plot holes when the order changes)
+    (V.CHAPTERS || []).forEach((c, i) => ((c.nodes && c.nodes.leads) || []).forEach((k) => { const f = c.steps[k].set; if (!reads.has(f)) errs.push(T.id + ': chapter ' + i + ' lead flag ' + f + ' is never read'); }));
     const R = V.RIVAL; if (!R || !R.MEET || R.MEET.length < 2 || !R.LETTER || !R.LETTER_END) errs.push(T.id + ': rival incomplete'); else { R.MEET.forEach((m) => { walk(m.say); walk(m.bye); m.ch.forEach((o) => { sets.add(o.set); walk(o.reply); if (!o.note || !o.cas) errs.push(T.id + ': meeting choice without note/cas ' + o.set); }); });
       const L = R.LETTER({}); if (L[L.length - 1][0] !== 'choice') errs.push(T.id + ': letter must end in a choice'); ['logged', 'kept', 'wrote'].forEach((k) => { if (!R.LETTER_END[k]) errs.push(T.id + ': letter end ' + k); }); }
     const endSrc = String(V.ENDING), memSrc = JSON.stringify(V.MEMORY || {});

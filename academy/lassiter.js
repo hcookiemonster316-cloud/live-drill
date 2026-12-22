@@ -12,7 +12,7 @@ const LOOK = { name: 'Victor Lassiter', icon: '🕶️', role: 'Person of intere
 
 // each meeting: when it's due, where he is, what he says, and three ways to handle it (one is the right call)
 export const MEET = [
-  { k: 'coffee', due: (st, n) => st(2) >= 3 && st(4) < 3,
+  { k: 'coffee', due: (st, n) => st(2) >= 3 && st(4) < 6,
     radio: 'Gray sedan idling at {at}. The plate comes back to the pawn file. Castillo says go talk to him, keep it civil, no stop.',
     say: [['narr', 'The gray sedan is parked legally, engine running. The man leaning on it is holding two coffees.'],
       ['lassiter', 'You must be Dana\'s new cadet. I bought you a coffee. Cream, no sugar. I asked around.'],
@@ -24,7 +24,7 @@ export const MEET = [
       { t: 'Take the coffee and thank him', set: 'lasCoffee', reply: [['lassiter', 'See? Everybody takes something. It\'s only coffee. Today.']],
         note: 'Victor Lassiter at {at} gave me a coffee. I took it.', cas: ['Pour it out. We don\'t take gifts. Not even coffee. Not from him most of all.', -4] }],
     bye: [['lassiter', 'See you around, cadet. This city is smaller than it looks.'], ['narr', 'He pulls away at exactly the speed limit, signaling every turn.']] },
-  { k: 'photo', due: (st) => st(3) >= 2 && st(4) < 3,
+  { k: 'photo', due: (st) => st(3) >= 2 && st(4) < 6,
     radio: 'Caller says a man in a white shirt and dark tie has been standing at {at} for an hour. Description matches Lassiter.',
     say: [['narr', 'No car this time. He\'s just standing there, hands in his pockets, like he\'s been waiting for a bus that doesn\'t run.'],
       ['lassiter', 'You found my photo. Lock-It sent me a letter. "Unit opened under warrant." Very polite.'],
@@ -37,7 +37,7 @@ export const MEET = [
       { t: '"Where were you last Tuesday?"', set: 'lasPush', reply: [['lassiter', 'Being a private citizen. You\'d need a reason to ask me that properly, cadet, and you don\'t have one. Not yet.']],
         note: 'Asked Victor Lassiter at {at} about his whereabouts. He declined. He knows how far the case has gotten.', cas: ['You showed him how much we don\'t have. Let the paper do the asking.', -2] }],
     bye: [['narr', 'He touches two fingers to his brow, the old academy salute, and walks off without looking back.']] },
-  { k: 'light', due: (st, n) => st(3) >= n(3) && st(4) < 3,
+  { k: 'light', due: (st, n) => st(3) >= n(3) && st(4) < 6,
     radio: 'Heads up. That gray sedan has been circling {at}. It just pulled in behind you.',
     say: [['narr', 'The gray sedan pulls up beside your car at a red light. The window comes down.'],
       ['lassiter', 'Justice Row next, isn\'t it? Hattie at the clerk\'s office has the cleanest handwriting in the county. Say hello.'],

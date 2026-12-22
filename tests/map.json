@@ -347,6 +347,7 @@
   ],
   "lassiter.js": [
    "tlassiter",
+   "tnodes2",
    "trewrite",
    "ttale"
   ],
@@ -382,7 +383,8 @@
    "tvoice"
   ],
   "lives.js": [
-   "t82"
+   "t82",
+   "tnodes2"
   ],
   "lookclose.js": [
    "tlook"
@@ -438,7 +440,8 @@
    "tnight"
   ],
   "nodes.js": [
-   "tnodes"
+   "tnodes",
+   "tnodes2"
   ],
   "offduty.js": [
    "tpersona"
@@ -635,6 +638,7 @@
   ],
   "story.js": [
    "tnodes",
+   "tnodes2",
    "tquestrp",
    "trewrite"
   ],
@@ -661,14 +665,23 @@
   "sw.js": [
    "topus"
   ],
+  "tale.js": [
+   "ttale"
+  ],
   "tale_fire.js": [
-   "trewrite"
+   "tnodes",
+   "trewrite",
+   "ttale"
   ],
   "tale_hour.js": [
-   "trewrite"
+   "tnodes",
+   "trewrite",
+   "ttale"
   ],
   "tale_staged.js": [
-   "trewrite"
+   "tnodes",
+   "trewrite",
+   "ttale"
   ],
   "talk2.js": [
    "tdlg3",

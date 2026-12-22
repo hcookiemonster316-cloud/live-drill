@@ -41,7 +41,7 @@ export const LIVES = [
       ['narr', 'He talks the whole way there. About his mother\'s rice. About a girl at the Gavel Grill. About how the river smells in June.'],
       ['narr', 'At the aid station he sets you down, wipes his hands on his pants and says, "See you at home, Sarge." Then he heads back the way he came.'],
       ['narr', 'You\'ll spend the next fifty-eight years polishing other men\'s names and trying to remember his.']] },
-  { id: 'week9', title: 'Week Nine, 2003', who: 'Cadet Dana Castillo', year: 'Academy, 2003', icon: '🎓', open: (S) => (!S.tale || S.tale === 'sedan') && (S.story[4] || 0) >= 5,
+  { id: 'week9', title: 'Week Nine, 2003', who: 'Cadet Dana Castillo', year: 'Academy, 2003', icon: '🎓', open: (S) => (!S.tale || S.tale === 'sedan') && (S.story[4] || 0) >= 8,
     lines: (sa) => [['narr', 'You\'re Dana Castillo. You\'re twenty-four, it\'s week nine of the academy, and you\'re about to fail the legal exam. You know it. Everybody knows it.'],
       [sa.vic, 'Dana. Hey. Roommate. I got the answers. The real ones, from the instructor\'s printer. Free. For you.'], [sa.vic, 'Everybody takes something, Dana. This is just paper.'],
       ['choice', [{ t: 'Say no and walk away', set: 'w9No', reply: [[sa.vic, 'Your funeral. Don\'t say I never did anything for you.']] },
@@ -103,7 +103,7 @@ export function installLives(H) {
   }
   // ---------------- the Port Meridian Gazette ----------------
   function gazette() {
-    const closed = Object.keys(HEADS).filter((id) => { const q = H.sideQ(id); return q && H.sideClosed(q); }), lead = closed.length ? HEADS[closed[closed.length - 1]] : (S.story[4] || 0) >= 5 ? ['Bail Runner Arrested in Courthouse', 'Cadet makes the arrest by the book'] : ['New Cadets Hit the Streets', 'Port Meridian\'s newest class starts patrol'];
+    const closed = Object.keys(HEADS).filter((id) => { const q = H.sideQ(id); return q && H.sideClosed(q); }), lead = closed.length ? HEADS[closed[closed.length - 1]] : (S.story[4] || 0) >= ((!S.tale || S.tale === 'sedan') ? 8 : 5) ? ['Bail Runner Arrested in Courthouse', 'Cadet makes the arrest by the book'] : ['New Cadets Hit the Streets', 'Port Meridian\'s newest class starts patrol'];
     const briefs = closed.slice(-4, -1).reverse().map((id) => HEADS[id]), d = new Date(), w = S.wxLast || 'Fair, 78°', /* the same sky the shift had (events.js) */ ad = (S.cal && S.cal.day) || 1, wday = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'][((ad - 1) % 7 + 7) % 7], /* one calendar: the academy day names the weekday (termtime.js) */
       said = [(S.de || {}).win ? '"talked a man down without ever raising a voice"' : null, S.flags && S.flags.paidTruck ? '"the one who actually paid at the food truck"' : null, Object.keys(S.npc || {}).filter((k) => S.npc[k] >= 3).length >= 3 ? '"knows everybody on the block by name"' : null, (S.calls || 0) >= 25 ? '"always seems to be the one who shows up"' : null, (S.stat || {}).helped ? '"actually answered my question"' : null].filter(Boolean), quote = said.length ? '"calm" and, in one case, ' + said[(closed.length + (S.calls || 0)) % said.length] : '"calm" and "a good listener."';
     const blot = [[S.calls || 0, 'calls for service answered by your unit'], [(S.de || {}).win || 0, 'tense calls talked down'], [Object.keys(S.notes || {}).length, 'notes and plaques read around town'], [Object.keys(S.lives || {}).length, 'stories heard from the other side']].filter((x) => x[0]);

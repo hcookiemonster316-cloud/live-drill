@@ -28,90 +28,170 @@ export const LORE = [
 ];
 
 export const CHAPTERS = [
-  { d: 0, title: 'Dismissed', sub: 'Central District · 0600 hrs', steps: [
+  { d: 0, title: 'Dismissed', sub: 'Central District · 0600 hrs', nodes: { leads: [1, 2, 3], need: 3 },
+    opp: { from: [0, 1], to: 4, beats: [['h0a', 'Central units, Founders Plaza reports an orange bike cut loose from the rack overnight and left leaning on the fountain. Nothing taken.'], ['h0b', 'Central, Records reports a second login to the evidence system at three this morning, through the county IT contract.'], ['h0c', 'Central, the State Attorney\'s office logged a records request on the Lyle file. Requested by AK Consulting.']] }, steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [
       ['castillo', 'Castillo. You\'re with me this term.'],
       ['narr', 'There\'s a case folder on her desk with DISMISSED stamped across it in red. She hasn\'t put it away. She looks like she won\'t.'],
       ['castillo', 'Hit-and-run on Main, three months ago. A kid on a bike. We had the car, the paint, everything. A judge threw it out.'],
       ['@think', 'She\'s not angry at the judge. She\'s angry at something closer.'],
       ['castillo', 'Before I let you near it, show me you know how to look at a vehicle.']], quiz: { les: 0, n: 2 },
-      after: [['castillo', 'Good. Start where it happened. Marcus was his best friend. He\'ll be at the plaza.']] },
-    { at: 'Founders Plaza', goal: 'Find Marcus at Founders Plaza', who: 'marcus', npc: 'marcus', say: [
-      ['narr', 'Marcus has a second bike chained next to his. Orange frame, bent front wheel. He hasn\'t unlocked it in three months.'],
+      after: [['castillo', 'Good. Marcus was his best friend. He\'ll be at the plaza.'], ['castillo', 'Navarro has the evidence log. Kevin in IT built the system it lives on.'], ['castillo', 'All three, your order. Then tell me what happened to that bag.']] },
+    { at: 'Founders Plaza', node: 'Plaza', set: 'h0marcus', goal: 'Find Marcus at Founders Plaza', who: 'marcus', npc: 'marcus', say: [
+      ['narr', 'Marcus has a second bike chained next to his. Orange frame, bent front wheel. He hasn\'t unlocked it in three months.', { unless: 'h0a' }],
+      ['narr', 'Marcus is holding an orange bike with a bent front wheel. The chain\'s been cut. He\'s locking it back up with his own.', { if: 'h0a' }],
+      ['marcus', 'Somebody cut it loose last night and leaned it on the fountain. Took nothing. Like a message.', { if: 'h0a' }],
       ['marcus', 'That\'s Jojo\'s. I keep it here so people remember.'],
       ['marcus', 'They had the guy. Everybody knows who. A rich kid in a gray SUV. And then they didn\'t have him. Explain that to me.'],
+      ['@think', 'One hour, Navarro said. Don\'t give him that yet.', { if: 'h0rec' }],
       ['choice', [
         { t: '"I\'ll get him justice. I promise."', set: 'promiseMarcus', npc: { marcus: 1 }, reply: [['marcus', 'Don\'t say that unless you mean it. People have said that.'], ['@think', 'I just promised something I don\'t control.']] },
         { t: '"I can\'t promise how it ends. I can promise I\'ll look honestly."', set: 'honestMarcus', npc: { marcus: 1 }, reply: [['marcus', '...That\'s the first true thing a cop has said to me about this.']] }]]], quiz: { les: 1, n: 2 } },
-    { at: 'Records', inside: true, goal: 'Pull the evidence log at Records', who: 'navarro', say: [
+    { at: 'Records', inside: true, node: 'Records', set: 'h0rec', goal: 'Pull the evidence log at Records', who: 'navarro', say: [
       ['navarro', 'I found it. The paint-chip bag. It was checked out of the property room at 2:00 a.m. and back in at 3:00 a.m.'],
       ['navarro', 'No name on the line. No reason. The lab got the bag two days later and the chips didn\'t match anything.'],
       ['narr', 'She turns the screen. A row in the log, blank where a signature should be. 0200 OUT. 0300 IN.'],
-      ['navarro', 'One hour. That\'s the whole case.']], quiz: { les: 2, n: 2 } },
-    { at: 'Meridian Office Tower', inside: true, goal: 'Ask Kevin from IT about the log system', who: 'kevin', npc: 'kevin', say: [
-      ['kevin', 'The evidence system? It keeps an audit trail. Every login, every keystroke. Whoever blanked that name left fingerprints in the server.'],
+      ['navarro', 'One hour. That\'s the whole case.'],
+      ['navarro', 'Marcus? He calls here every week asking if anything changed. I never had anything to tell him.', { if: 'h0marcus' }],
+      ['navarro', 'Kevin can pull the audit trail? Ask him to do it the boring way. Please.', { if: 'h0kevin', unless: 'kevinPeek' }],
+      ['navarro', 'And a company called AK Consulting asked the State Attorney for this file yesterday. I looked them up. They\'re nobody.', { if: 'h0c' }],
+      ['@think', 'NBRAMLEY at 1:58. Kevin\'s printout has the name this line doesn\'t.', { if: 'kevinPeek' }],
+      ['navarro', 'And somebody else opened this exact record at three this morning. Not me. I\'d remember. I write it down when I open things.', { if: 'h0b' }]], quiz: { les: 2, n: 2 } },
+    { at: 'Meridian Office Tower', inside: true, node: 'IT', set: 'h0kevin', goal: 'Ask Kevin from IT about the log system', who: 'kevin', npc: 'kevin', say: [
+      ['kevin', 'Navarro says a line in the evidence log has no name? Okay. The system keeps an audit trail. Every login, every keystroke.', { if: 'h0rec' }],
+      ['kevin', 'Castillo says a line in the evidence log has no name? Okay. The system keeps an audit trail. Every login, every keystroke.', { unless: 'h0rec' }],
+      ['kevin', 'Whoever blanked that name left fingerprints in the server.'],
+      ['kevin', 'Also, weird. Somebody came in through our contract login at three this morning. Not me. I was asleep.', { if: 'h0b' }],
       ['kevin', 'I have admin access for the county contract. I could just... look. Right now. Nobody would know.'],
       ['choice', [
         { t: 'Have him wait for a formal request from the department', set: 'kevinProper', npc: { kevin: 1 }, reply: [['kevin', 'Formal request. Okay. That\'s, like, a week.'], ['narr', 'Castillo files it that afternoon. Eight days later Kevin pulls the trail with a supervisor watching, and it\'s stamped.']] },
         { t: '"Look now."', set: 'kevinPeek', reply: [['narr', 'He types for four minutes. "User NBRAMLEY, 01:58. Edited the log at 03:04." He prints it and hands it over, warm.'], ['@think', 'That printout has no warrant behind it. Neither does Kevin\'s job.']] }]]], quiz: { les: 3, n: 2 } },
-    { at: 'Patrol HQ', inside: true, goal: 'Report back to Sgt. Castillo at HQ', who: 'castillo', say: [
-      ['castillo', 'A blank line at 2 a.m. and an audit trail. Somebody inside let somebody in.'],
+    { at: 'Patrol HQ', inside: true, goal: 'Report back to Sgt. Castillo at HQ', who: 'castillo', pre: [{ at: 'Founders Plaza', onlyIf: 'honestMarcus', set: 'marcusPics', goal: 'Marcus has something for you at the plaza', who: 'marcus', npc: 'marcus', say: [['marcus', 'You didn\'t promise me anything. So here. I took pictures that night, before the tow came.'], ['narr', 'Twelve photos on a cracked phone. The SUV\'s front end, the bumper hanging. A man in a dark suit at the curb, talking to the driver.'], ['marcus', 'I kept them. In case somebody ever wanted them.'], ['castillo', '(over the radio) Ask him to send the originals. Not screenshots.']] }] /* journey 210: an honest answer brings the photos */, say: [
+      ['castillo', 'Tell me what you\'ve got.'],
+      ['narr', 'She has the DISMISSED folder open. She doesn\'t look at it while you talk.'],
+      ['castillo', 'So. What happened to that bag?'], /* journey 96 */
+      ['choice', [
+        { t: '"Somebody inside let somebody in. For one hour."', set: 'hSaid0', reply: [['castillo', 'Why inside?'], ['choice', [
+          { t: '"The log is blank for exactly one hour. That takes a login."', if: 'h0rec', set: 'hClue0', reply: [['castillo', 'Outsiders don\'t get logins. Good.']] },
+          { t: '"The system kept who touched it. Kevin can pull it properly."', if: 'kevinProper', set: 'hClue0', reply: [['castillo', 'And it\'ll survive a defense attorney. Good.']] },
+          { t: '"Kevin\'s printout says NBRAMLEY at 1:58."', if: 'kevinPeek', set: 'hClue0', reply: [['castillo', 'It does. And we can\'t use it. Find another way to know it.']] },
+          { t: '"Marcus\'s photos. A man in a suit at the curb that night."', if: 'marcusPics', set: 'hClue0', reply: [['castillo', 'Somebody was managing it before the tow came. Good.']] },
+          { t: '"Gut, Sarge."', reply: [['castillo', 'Guts don\'t testify. What did you see?'], ['narr', 'You go back over it. The blank line. 0200 OUT. 0300 IN.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"The lab made a mistake."', reply: [['castillo', 'Labs make mistakes in daylight, with names on them. This was two in the morning.'], ['choice', [
+          { t: '"Then it wasn\'t the lab. It was our property room."', set: 'hSaid0', reply: [['castillo', 'Yes.']] },
+          { t: '"A tired tech at the lab, then."', reply: [['castillo', 'The lab got it two days later. Where was it at two a.m.? In our building.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"The kid\'s father bought the judge."', reply: [['castillo', 'The judge ruled on what the lab sent him. What did the lab get?'], ['choice', [
+          { t: '"A bag somebody had an hour alone with."', set: 'hSaid0', reply: [['castillo', 'There it is.']] },
+          { t: '"The wrong chips."', reply: [['castillo', 'Chips don\'t change themselves. Somebody inside let somebody in.']] }], 'She waits.', { noQuiet: 1 }]] }], 'Castillo doesn\'t answer for you.'],
       ['castillo', 'You promised Marcus justice. Justice isn\'t ours to give. Our job is the truth, done right.', { if: 'promiseMarcus' }],
       ['castillo', 'You told Marcus you\'d look honestly. That\'s the only promise this job lets you make.', { if: 'honestMarcus' }],
       ['castillo', 'You waited for the formal request. Eight days. That printout will survive a defense attorney.', { if: 'kevinProper' }],
       ['castillo', 'Kevin looked without a request. We know a name now, and we can\'t use how we learned it.', { if: 'kevinPeek' }],
+      ['castillo', 'Somebody read that log at three this morning. They know we\'re looking.', { if: 'h0b' }],
       ['castillo', 'Finish your district final. Then Eastside. The SUV was fixed somewhere.']], reward: { rp: 150, loot: 'u' } }
   ] },
-  { d: 1, title: 'Graphite', sub: 'Eastside · 1400 hrs', steps: [
+  { d: 1, title: 'Graphite', sub: 'Eastside · 1400 hrs', nodes: { leads: [1, 2, 3], need: 3 },
+    opp: { from: [0, 5], to: 4, beats: [['h1a', 'Eastside, a flatbed driver asked the Eastgate Motel clerk about the graphite SUV in the back row at four this morning. Clerk sent him off.'], ['h1b', 'Eastside, Big Earl\'s reports a caller offering five hundred dollars cash for old work orders. Earl declined.'], ['h1c', 'Eastside, Rosa\'s Bodega reports another large order of white lilies. Delivery to Riverside.']] }, steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
       ['castillo', 'The SUV belongs to Preston Lyle. His father owns half the Riverwalk. Somebody fixed that front bumper fast.'],
-      ['castillo', 'Every body shop on this side of town knows Earl. Start there.']] },
-    { at: 'Big Earl\'s Auto', inside: true, goal: 'Ask Big Earl about a graphite SUV', who: 'earl', npc: 'earl', say: [
+      ['castillo', 'Every body shop on this side of town knows Earl. The SUV sits at the Eastgate Motel now. And Rosa hears everything on that block.'],
+      ['castillo', 'You said somebody inside let somebody in. Out here we find who paid for it.', { if: 'hSaid0' }]] },
+    { at: 'Big Earl\'s Auto', inside: true, node: 'Earl\'s', set: 'h1earl', goal: 'Ask Big Earl about a graphite SUV', who: 'earl', npc: 'earl', say: [
       ['earl', 'Graphite Calder, front bumper and a headlight. Week of the crash. Man in a nice suit paid cash and said the kid hit a deer.'],
       ['earl', 'Deer don\'t leave orange paint, officer. I sanded orange paint off that bumper.'],
       ['narr', 'He pulls a work order from a drawer. Under CUSTOMER, a phone number and one word: KADE.'],
       ['earl', 'I kept the order. I always keep the order. And a bag of the sanding dust, because it bugged me.'],
+      ['earl', 'You saw it at the motel? New bumper, new headlight. Mine. Good work on a bad job.', { if: 'h1suv' }],
+      ['earl', 'Somebody called last night offering five hundred for my old orders. I said I keep them. Now I know why he wanted them.', { if: 'h1b' }],
+      ['@think', 'A man in a nice suit. Rosa\'s lily man?', { if: 'h1rosa' }],
       ['@think', 'Orange paint. Jojo\'s bike is orange.']], quiz: { les: 4, n: 2 } },
-    { at: 'Eastgate Motel', goal: 'Look at the graphite SUV in the Eastgate Motel lot', who: 'castillo', say: [
+    { at: 'Eastgate Motel', node: 'Motel', set: 'h1suv', goal: 'Look at the graphite SUV in the Eastgate Motel lot', who: 'castillo', say: [
+      ['narr', 'A flatbed idles at the motel entrance. Its driver is on the phone, watching the back row.', { if: 'h1a' }],
       ['narr', 'The graphite Calder is parked in the back row, nose to the fence. New bumper, new headlight, an old scrape on the passenger door.'],
+      ['@think', 'New bumper. Earl sanded orange off the old one.', { if: 'h1earl' }],
       ['narr', 'The driver\'s door is unlocked. Through the window you can see papers on the seat.'],
       ['choice', [
         { t: 'Photograph the outside and run the plate from public view', set: 'suvPlain', reply: [['narr', 'Plate, VIN through the windshield, the scrape, the new parts. All from where anyone could stand.'], ['castillo', 'Everything you shot from there is ours.']] },
         { t: 'Open the door and read the papers', set: 'suvOpen', reply: [['narr', 'A repair receipt from Big Earl\'s and a business card: ASHFORD KADE, CONSULTANT.'], ['castillo', 'No warrant, no consent, no emergency. Close it. You just read something no court will let you say you read.']] }]]], quiz: { les: 5, n: 2 } },
-    { at: 'Rosa\'s Bodega', inside: true, goal: 'Ask Rosa about the man in the suit', who: 'rosa', npc: 'rosa', say: [
+    { at: 'Rosa\'s Bodega', inside: true, node: 'Rosa\'s', set: 'h1rosa', goal: 'Ask Rosa about the man in the suit', who: 'rosa', npc: 'rosa', say: [
       ['rosa', 'The man with the flowers? He bought every white lily I had, the day after that boy got hurt. For "a family," he said.'],
-      ['rosa', 'Who buys flowers for a family he doesn\'t know? Somebody who knows exactly who they are.']], quiz: { les: 7, n: 2 } },
-    { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', say: [
+      ['rosa', 'Who buys flowers for a family he doesn\'t know? Somebody who knows exactly who they are.'],
+      ['rosa', 'He called again yesterday. All my lilies, to Riverside this time. A church.', { if: 'h1c' }],
+      ['@think', 'A nice suit and cash. Earl\'s customer.', { if: 'h1earl' }]], quiz: { les: 7, n: 2 } },
+    { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', pre: [{ at: 'Substation', inside: true, onlyIf: 'suvOpen', set: 'suvWrote', goal: 'Write up the SUV door you opened', who: 'duarte', say: [['duarte', 'Cadet. Castillo says you opened a door. Sit. Write it.'], ['narr', 'What you opened. When. What you read. That you had no warrant. Duarte reads it over your shoulder.'], ['duarte', 'All of it. Good. Now it\'s yours, not theirs.']] }] /* journey 210: opening the SUV adds writing it up */, say: [
+      ['castillo', 'Who is cleaning up after the Lyle kid?'], /* journey 96 */
+      ['choice', [
+        { t: '"Kade. He paid for the bumper and sent the flowers."', set: 'hSaid1', reply: [['castillo', 'Show me.'], ['choice', [
+          { t: '"KADE on Earl\'s work order. Cash, the week of the crash."', if: 'h1earl', set: 'hClue1', reply: [['castillo', 'A name on paper. Good.']] },
+          { t: '"Lilies for a family he never met."', if: 'h1rosa', set: 'hClue1', reply: [['castillo', 'Guilt, or business. Either way it\'s his. Good.']] },
+          { t: '"Somebody wants that SUV moved before we photograph it."', if: 'h1a', set: 'hClue1', reply: [['castillo', 'A flatbed at four in the morning. Good.']] },
+          { t: '"His card was on the seat."', if: 'suvOpen', reply: [['castillo', 'Which we can\'t use. Give me something we can.'], ['narr', 'You think. Earl\'s drawer. Rosa\'s lilies.']] },
+          { t: '"Who else would it be?"', reply: [['castillo', 'That\'s a question, not a reason. Count it.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"The father. He owns half the Riverwalk."', reply: [['castillo', 'Fathers pay. Somebody else does the work. Whose name is on it?'], ['choice', [
+          { t: '"The man in the suit. Kade."', set: 'hSaid1', reply: [['castillo', 'Yes.']] },
+          { t: '"The father\'s lawyer."', reply: [['castillo', 'Lawyers send bills, not lilies. Kade.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"Earl. He sanded the evidence off."', reply: [['castillo', 'And kept the dust, and the order. Does that sound like a man covering for anyone?'], ['choice', [
+          { t: '"No. Like a man who knew something was wrong. It\'s Kade."', set: 'hSaid1', reply: [['castillo', 'Earl will like hearing that.']] },
+          { t: '"Maybe he\'s playing both sides."', reply: [['castillo', 'Earl doesn\'t have two sides. Kade does.']] }], 'She waits.', { noQuiet: 1 }]] }], 'Castillo doesn\'t answer for you.'],
       ['castillo', 'Orange paint dust in a bag at Earl\'s. A work order with a name on it. That\'s evidence nobody\'s had an hour alone with.'],
       ['castillo', 'You kept your hands off that SUV. Good. That car is going to be in court.', { if: 'suvPlain' }],
       ['castillo', 'You opened the SUV. Kade\'s card is now something we can\'t mention. He\'ll know we can\'t.', { if: 'suvOpen' }],
+      ['castillo', 'You wrote it up yourself, before anybody asked. That\'s the only fix there is.', { if: 'suvWrote' }],
       ['castillo', 'Your final here first. Then Riverside. Jojo is in rehab there. Go see him.']], reward: { rp: 200, loot: 'u' } }
   ] },
-  { d: 2, title: 'Parallel Bars', sub: 'Riverside · 1800 hrs', steps: [
+  { d: 2, title: 'Parallel Bars', sub: 'Riverside · 1800 hrs', nodes: { leads: [1, 2, 3], need: 2 } /* any two of three */,
+    opp: { from: [1, 5], to: 4, beats: [['h2a', 'Riverside, Community Church reports a second envelope left at the door overnight. Unopened. Father Miguel is holding it.'], ['h2b', 'Riverside units, a man in a dark suit has sat on the same Riverwalk bench across from the park three mornings running.'], ['h2c', 'Riverside, the rehab center says a caller asked for Jojo Reyes-Park\'s discharge date. Gave no name.']] }, steps: [
     { at: 'Riverside Park', goal: 'Visit Jojo at Riverside Park', who: 'jojo', say: [
       ['narr', 'Jojo is walking the path with a cane and a physical therapist. Eleven steps, then he rests. He doesn\'t like you watching him rest.'],
       ['jojo', 'Marcus says there\'s a new cop on my case. Is it open again? Just tell me if it\'s open.'],
       ['choice', [
         { t: '"Truth is, it\'s not open yet. I\'m working it."', set: 'jojoTruth', npc: { jojo: 1 }, reply: [['jojo', 'Not yet. Okay. Not yet is better than never.'], ['narr', 'He takes twelve steps this time.']] },
-        { t: '"It\'s as good as reopened."', set: 'jojoLie', reply: [['jojo', 'Really? I\'m going to tell my mom.'], ['@think', 'I just handed him something I don\'t have.']] }]]], quiz: { les: 9, n: 2 } },
-    { at: 'Community Church', inside: true, goal: 'Talk to Father Miguel about the lilies', who: 'miguel', npc: 'miguel', say: [
+        { t: '"It\'s as good as reopened."', set: 'jojoLie', reply: [['jojo', 'Really? I\'m going to tell my mom.'], ['@think', 'I just handed him something I don\'t have.']] }]]], quiz: { les: 9, n: 2 },
+      after: [['jojo', 'Father Miguel has something of my mom\'s. Ask him. And Sam from Station 3 rode with me that night. I don\'t remember. He does.'], ['castillo', '(over the radio) And somebody keeps sitting on the Riverwalk. Any two. Then come in.']] },
+    { at: 'Community Church', inside: true, node: 'Church', set: 'h2church', goal: 'Talk to Father Miguel about the lilies', who: 'miguel', npc: 'miguel', say: [
       ['miguel', 'The lilies came to Jojo\'s mother. No card.'], ['miguel', 'Then an envelope with ten thousand dollars and a note: For the hospital. Please accept with no conditions.'],
       ['miguel', 'She brought it to me. She didn\'t know what to do. I told her money with no conditions always has one.'],
-      ['narr', 'He hands you the envelope in a plastic sleeve. He has already written down when it arrived and who touched it.']], quiz: { les: 11, n: 2 } },
-    { at: 'Riverwalk', goal: 'See who is watching from the Riverwalk', who: 'castillo', say: [
+      ['narr', 'He hands you the envelope in a plastic sleeve. He has already written down when it arrived and who touched it.'],
+      ['miguel', 'And a second one, last night, on the step. I haven\'t opened it. I thought you\'d want it the way it came.', { if: 'h2a' }],
+      ['@think', 'Rosa\'s lilies. All of them, to a church.', { if: 'h1c' }]], quiz: { les: 11, n: 2 } },
+    { at: 'Riverwalk', node: 'Riverwalk', set: 'h2bench', goal: 'See who is watching from the Riverwalk', who: 'castillo', say: [
       ['narr', 'A man in a dark suit and a red tie is sitting on a bench across from the park, reading a newspaper he isn\'t reading.'],
+      ['narr', 'Third morning on the same bench. Same page of the same paper.', { if: 'h2b' }],
+      ['@think', 'The man at the curb in Marcus\'s photos. Same suit.', { if: 'marcusPics' }],
       ['castillo', 'That\'s Kade. He wants us to see him. Don\'t give him a reason to file a complaint.'],
       ['@think', 'He\'s not hiding. Hiding is for people who are scared.']], quiz: { les: 13, n: 2 } },
-    { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Riverside Substation', who: 'castillo', say: [
-      ['castillo', 'Ten thousand dollars and lilies. Kade buys silence the polite way first.'],
+    { at: 'Fire Station 3', inside: true, node: 'Station 3', set: 'h2sam', goal: 'Ask Sam what he saw the night Jojo was hit', who: 'sam', npc: 'sam', say: [
+      ['sam', 'I rode in back with him. He kept saying the same thing. The man got out. The man got out.'],
+      ['sam', 'I wrote it in the run report. It\'s been in a binder since.'],
+      ['narr', 'He finds it in a binder. Patient states driver exited vehicle. Second male, dark suit, drove driver from scene in a sedan.'],
+      ['sam', 'Two men. One hit him. One took the other one home.'],
+      ['@think', 'A dark suit. The same man on the bench.', { if: 'h2bench' }]] },
+    { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Riverside Substation', who: 'castillo', pre: [{ at: 'Riverside Park', onlyIf: 'jojoLie', set: 'jojoFixed', goal: 'Go back and tell Jojo the truth', who: 'jojo', say: [['jojo', 'You came back. ...It\'s not open, is it.'], ['jojo', 'I told my mom. She cried. Good crying.'], ['jojo', 'Okay. Not yet. I can do not yet. Just don\'t do that again.']] }] /* journey 210: a lie adds going back */, say: [
+      ['castillo', 'Somebody asked the rehab center when Jojo goes home. No name. There\'s a car outside his door tonight.', { if: 'h2c' }],
+      ['castillo', 'What\'s Kade doing out here?'], /* journey 96 */
+      ['choice', [
+        { t: '"Buying silence. Flowers, then money, then watching."', set: 'hSaid2', reply: [['castillo', 'Watching for what?'], ['choice', [
+          { t: '"To see who comes. He sat across from the park every morning."', if: 'h2bench', set: 'hClue2', reply: [['castillo', 'So now he knows it\'s us. Good that you know he knows.']] },
+          { t: '"The envelope. Money with no conditions has one."', if: 'h2church', set: 'hClue2', reply: [['castillo', 'Miguel said that? Then Miguel is right.']] },
+          { t: '"Jojo saw two men. Kade drove the driver home."', if: 'h2sam', set: 'hClue2', reply: [['castillo', 'A run report nobody read. That puts Kade at the scene. Good.']] },
+          { t: '"I\'m guessing."', reply: [['castillo', 'Then guess less. What did you actually see out here?']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"Being sorry, in his way."', reply: [['castillo', 'Sorry signs its name. He sends cash with no card.'], ['choice', [
+          { t: '"Then it\'s payment. For quiet."', set: 'hSaid2', reply: [['castillo', 'Yes.']] },
+          { t: '"Maybe he can\'t say it."', reply: [['castillo', 'He can say anything. He\'s paying for quiet.']] }], 'She waits.', { noQuiet: 1 }]] }], 'Castillo doesn\'t answer for you.'],
+      ['castillo', 'Ten thousand dollars and lilies. Kade buys silence the polite way first.', { if: 'h2church' }],
+      ['castillo', 'A run report with two men in it. Kade was there.', { if: 'h2sam' }],
       ['castillo', 'You told Jojo the truth. He\'s going to be the most important witness we have. He needs to trust us.', { if: 'jojoTruth' }],
-      ['castillo', 'You told Jojo it\'s reopened. It isn\'t. When he finds out, he\'ll find out from someone else.', { if: 'jojoLie' }],
+      ['castillo', 'You told Jojo it\'s reopened. It isn\'t. When he finds out, he\'ll find out from someone else.', { if: 'jojoLie', unless: 'jojoFixed' }],
+      ['castillo', 'You went back and told Jojo the truth. Late is still better than never.', { if: 'jojoFixed' }],
       ['castillo', 'Get through this district\'s final. Industrial Park is where the bag lives.']], reward: { rp: 250, loot: 'r' } }
   ] },
-  { d: 3, title: 'The Missing Hour', sub: 'Industrial Park · 2200 hrs', steps: [
+  { d: 3, title: 'The Missing Hour', sub: 'Industrial Park · 2200 hrs',
+    opp: { from: [2, 5], to: 2, beats: [['h3a', 'Industrial, County Evidence Storage reports a caller asking which tech works nights now. He hung up when asked his name.'], ['h3b', 'Industrial, the property room logged a defense request to move the Lyle bag to an outside lab. Hearing is tomorrow.'], ['h3c', 'Industrial, a dark sedan has parked outside County Evidence Storage two nights running. No plate light.']] }, steps: [
     { at: 'County Evidence Storage', inside: true, goal: 'Find Nora Bramley at County Evidence Storage', who: 'nora', say: [
       ['narr', 'Rows of steel shelves and brown bags. Nora Bramley is at the intake window, labeling a bag with hands that won\'t stay still.'],
       ['nora', 'You\'re here about the paint chips. I knew somebody would come. I didn\'t think it would take three months.'],
+      ['narr', 'Across the street, a dark sedan with no plate light. Nora won\'t look at the window.', { if: 'h3c' }],
+      ['nora', 'He called again last night. Asked who works nights now. I hung up. My hands haven\'t stopped since.', { if: 'h3a' }],
       ['nora', 'A man called. He knew about my daughter\'s bills.'], ['nora', 'He said his photographer just needed an hour with the bag. I let him in at two.'],
       ['nora', 'I didn\'t know he\'d swap them. I swear to God I didn\'t know until the lab report.'],
       ['choice', [
@@ -120,6 +200,7 @@ export const CHAPTERS = [
     { at: 'County Evidence Storage', inside: true, goal: 'Handle the original evidence bag', who: 'castillo', say: [
       ['narr', 'The paint-chip bag is on the steel table. The seal has been cut and taped back over, neatly. You can see the seam if you tilt it toward the light.'],
       ['castillo', 'This bag is now evidence of two crimes. How you handle it in the next five minutes decides whether either one survives.'],
+      ['castillo', 'The defense wants it moved to their lab tomorrow. Tonight is the last night it\'s only ours.', { if: 'h3b' }],
       ['choice', [
         { t: 'Photograph it as found, re-seal it in a new bag, log every step with Castillo witnessing', set: 'bagChain', reply: [['narr', 'Photo, new bag, new seal number, two signatures, the time. Then the same for Earl\'s sanding dust.'], ['castillo', 'That\'s a chain of custody. No gaps. Not even a minute.']] },
         { t: 'Open it to see what\'s inside now', set: 'bagOpen', reply: [['narr', 'You slit the tape. Plain gray paint chips, nothing like orange.'], ['castillo', 'You just added your own gap to the chain. Log it. All of it. Then we hope.']] }]]], quiz: { les: 18, n: 3 } },
@@ -128,19 +209,34 @@ export const CHAPTERS = [
       ['castillo', 'Nora lawyered up. She was the only one who heard Kade\'s voice. We\'ll get him a harder way.', { if: 'noraCuff' }],
       ['castillo', 'The bag and Earl\'s dust are sealed and logged. If the dust is orange, the case lives.', { if: 'bagChain' }],
       ['castillo', 'You opened the bag. The defense will say we did the swap. Write the truth in the report and let them say it.', { if: 'bagOpen' }],
+      ['castillo', 'Who paid for the hour?'], /* journey 96 */
+      ['choice', [
+        { t: '"Kade. Nora\'s caller, Earl\'s customer, the lilies."', set: 'hSaid3', reply: [['castillo', 'Which of those can a jury hold?'], ['choice', [
+          { t: '"Nora\'s own statement. She named the hour and the voice."', if: 'noraPath', set: 'hClue3', reply: [['castillo', 'A witness who came forward. That\'s the one.']] },
+          { t: '"The work order. KADE, in Earl\'s handwriting."', if: 'h1earl', set: 'hClue3', reply: [['castillo', 'Paper from before anybody was looking. Good.']] },
+          { t: '"Sam\'s run report. A dark suit drove the driver home."', if: 'h2sam', set: 'hClue3', reply: [['castillo', 'Written that night, by a firefighter. Good.']] },
+          { t: '"All of it, I hope."', reply: [['castillo', 'Hope isn\'t a filing. Pick the one that stands up.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"Nora. She opened the door."', reply: [['castillo', 'She opened it. Who was on the phone?'], ['choice', [
+          { t: '"The man who knew about her daughter\'s bills. Kade."', set: 'hSaid3', reply: [['castillo', 'Yes.']] },
+          { t: '"The photographer."', reply: [['castillo', 'Photographers don\'t know your medical bills. Kade does.']] }], 'She waits.', { noQuiet: 1 }]] }], 'Castillo doesn\'t answer for you.'],
       ['castillo', 'Last district final. Then Justice Row, where the hour gets answered for.']], reward: { rp: 300, loot: 'r' } }
   ] },
-  { d: 4, title: 'Chain of Custody', sub: 'Justice Row · 0200 hrs', steps: [
+  { d: 4, title: 'Chain of Custody', sub: 'Justice Row · 0200 hrs',
+    opp: { from: [3, 3], to: 3, beats: [['h4a', 'Justice Row, new counsel for Preston Lyle filed a motion to dismiss at one this morning. Grounds: chain of custody.'], ['h4b', 'Justice Row, a man in a dark suit asked the courthouse front desk which floor the cadet\'s case is on.'], ['h4c', 'Justice Row, the jail reports a delivery of white lilies for an inmate. Refused.']] }, steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
       ['castillo', 'Earl\'s dust came back orange. Same paint as Jojo\'s bike. The State Attorney is reopening the case.', { if: 'bagChain' }],
       ['castillo', 'Earl\'s dust came back orange. But the defense is already calling the chain broken. It\'ll be a fight.', { if: 'bagOpen' }],
       ['castillo', 'There\'s a warrant for Kade. Evidence tampering, bribery of a public servant.', { if: 'noraPath' }],
-      ['castillo', 'No warrant for Kade. Without Nora, it\'s his word against a dead phone line.', { unless: 'noraPath' }]] },
+      ['castillo', 'No warrant for Kade. Without Nora, it\'s his word against a dead phone line.', { unless: 'noraPath' }],
+      ['castillo', 'You told me which piece would hold. The State Attorney picked the same one.', { if: 'hClue3' }]] },
     { at: 'Clerk of Court', inside: true, goal: 'Check the reopened case with Clerk Hattie', who: 'hattie', npc: 'hattie', say: [
       ['hattie', 'State versus Lyle. Refiled this morning. And look here, honey.'], ['hattie', 'The original dismissal motion was filed by a lawyer whose fee was paid by a company called AK Consulting.'],
-      ['hattie', 'AK. I\'ve seen those initials on six dismissals in four years.']], quiz: { les: 19, n: 2 } },
+      ['hattie', 'AK. I\'ve seen those initials on six dismissals in four years.'],
+      ['hattie', 'And a new motion to dismiss at one this morning. Chain of custody. They always say chain of custody.', { if: 'h4a' }],
+      ['hattie', 'Your bag\'s chain reads clean, though. Every minute signed for. They\'ll lose that one.', { if: ['h4a', 'bagChain'] }]], quiz: { les: 19, n: 2 } },
     { at: 'County Courthouse', inside: true, goal: 'Find Ashford Kade at the County Courthouse', who: 'kade', say: [
       ['kade', 'Officer. I sent flowers to the boy\'s mother. Did she like them? Lilies. People like lilies.'],
+      ['kade', 'I asked the front desk which floor you\'d be on. They\'re very helpful here.', { if: 'h4b' }],
       ['kade', 'Here\'s what I know about you. You\'re a cadet. You have loans. Your sergeant can\'t protect you forever.'],
       ['choice', [
         { t: '"Ashford Kade, you\'re under arrest."', set: 'kadeArrest', reply: [['castillo', 'Hands where we can see them, Mr. Kade. The cadet will explain what happens next.']] },
@@ -150,14 +246,17 @@ export const CHAPTERS = [
         { t: '"I know about the six dismissals."', set: 'kadeWarned', reply: [['kade', 'Six? Hattie undercounts. Good day, officer.'], ['castillo', 'Never show your cards to a man who collects them.']] }], { unless: 'noraPath' }]], quiz: { les: 19, n: 3 } },
     { at: 'County Jail', inside: true, goal: 'Finish the booking at the County Jail', who: 'ramos', npc: 'ramos', say: [
       ['ramos', 'Kade asked if he could make a call. Then he asked if he could make it from a different phone. No.', { if: 'noraPath' }],
-      ['ramos', 'Lyle turned himself in this morning. His father came with him. First time I\'ve seen the old man without a lawyer.']], quiz: { les: 20, n: 3 } },
+      ['ramos', 'Lyle turned himself in this morning. His father came with him. First time I\'ve seen the old man without a lawyer.'],
+      ['ramos', 'Somebody sent lilies. Here. To a jail. I sent them back.', { if: 'h4c' }]], quiz: { les: 20, n: 3 } },
     { at: 'Justice Plaza', goal: 'Meet everybody at Justice Plaza', who: 'castillo', say: [
       ['narr', 'A week from graduation. Castillo has the DISMISSED folder under her arm. She drops it in the trash can by the depot clock.'],
       ['castillo', 'Lyle pled guilty. Kade got four years. Nora testified, and the judge gave her probation.', { if: 'noraPath', unless: 'bagOpen' }],
       ['castillo', 'Lyle was convicted, barely. The jury argued about the chain for two days. Kade walked.', { if: 'bagOpen' }],
       ['castillo', 'Lyle pled to leaving the scene. Without Nora, Kade is still out there, sending lilies.', { unless: 'noraPath' }],
       ['jojo', 'I walked from the bus stop to the courthouse. Two hundred steps. I counted.', { if: 'jojoTruth' }],
-      ['jojo', 'You told me it was open when it wasn\'t. It worked out. I\'m still mad. Both things.', { if: 'jojoLie' }],
+      ['jojo', 'You told me it was open when it wasn\'t. It worked out. I\'m still mad. Both things.', { if: 'jojoLie', unless: 'jojoFixed' }],
+      ['jojo', 'You came back and told me the truth. Took you a day. It counts.', { if: 'jojoFixed' }],
+      ['marcus', '(on your work cell) They put my photos up on a screen in court. The man at the curb. Everybody saw him.', { if: 'marcusPics' }],
       ['marcus', '(on your work cell) You looked honestly. That was the promise. I unlocked Jojo\'s bike today.', { if: 'honestMarcus' }],
       ['marcus', '(on your work cell) You promised. It came out okay, I guess. I don\'t think you should promise people stuff.', { if: 'promiseMarcus' }],
       ['kevin', '(on your work cell) The audit trail was Exhibit 9. I was in a real courtroom. I wore a tie.', { if: 'kevinProper' }],
@@ -167,6 +266,9 @@ export const CHAPTERS = [
       ['castillo', 'You watched him walk out the door. That\'s what an hour costs when nobody tells the truth about it.', { if: 'kadeWalked' }],
       ['castillo', 'You told him what we knew. He knew more by dinner.', { if: 'kadeWarned' }],
       ['castillo', 'You kept your hands off that SUV. That\'s why the car could be Exhibit 1.', { if: 'suvPlain' }],
+      ['castillo', 'Every time I asked what it meant, you told me why, with something you\'d found. That\'s an investigator.', { if: ['hClue0', 'hClue1', 'hClue2'] }],
+      ['castillo', 'Inside job, Kade, silence, the hour. You named each one before the paper caught up.', { if: ['hSaid0', 'hSaid1', 'hSaid2', 'hSaid3'] }],
+      ['castillo', 'You wrote up your own mistake at the motel. The defense read it out loud. It didn\'t hurt us. It helped.', { if: 'suvWrote' }],
       ['castillo', 'Evidence is only as good as the last hand that held it. Make sure yours is the hand nobody can question.'],
       ['@think', '0200 OUT. 0300 IN. One blank line, and a kid learning to walk.']], reward: { rp: 500, loot: 'l' } }
   ] }

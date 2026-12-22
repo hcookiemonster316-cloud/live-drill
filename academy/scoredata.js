@@ -251,6 +251,19 @@ const BASE = { title: ['Port Meridian', 72], day: ['Day Watch', 100], night: ['N
 // each main character has a short phrase taken from one of the three melodies; it plays when they enter a scene, so you
 // hear who is coming: Castillo the brisk opening of "All Units", Walsh the first sigh of "End of Watch", Park the
 // Port Meridian hook up high and quick, and Lassiter the same hook turned minor, low and slow
+// stings for the investigation (item 4): each is the Port Meridian hook, so a closed lead sounds like the same tune you
+// hear everywhere, scaled to how much it matters, and each one resolves. [midi, start s, length s]; every note plays on
+// each voice, the first voice loudest. Played live by music.sting over the score (they must land on the moment, with no
+// file to wait for); check their levels with tools/render-sting.js.
+export const STINGS = {
+  // a lead closes: the hook's first bar, quick and high (A, up to D, the C-D-C turn, back to A) over a low D so it lands
+  lead: { voices: ['vibes', 'rhodes'], v: .065, notes: [[69, 0, .3], [74, .11, .22], [72, .2, .1], [74, .25, .1], [72, .3, .16], [69, .4, .8], [62, .4, 1]] },
+  // enough leads point somewhere: the same bar, then the hook's answer (G-A, down to E) settles on D, a D minor chord rings
+  leadOpen: { voices: ['vibes', 'rhodes', 'strings'], v: .06, notes: [[69, 0, .3], [74, .11, .22], [72, .2, .1], [74, .25, .1], [72, .3, .16], [69, .4, .22], [67, .6, .14], [69, .7, .2], [64, .84, .2], [62, 1, 1.4], [65, 1, 1.4], [69, 1, 1.4], [74, 1, 1.2]] },
+  // a cold case closes: the hook's whole first phrase on brass, then the minor tune lands on D major, strings and a bell on top
+  cold: { voices: ['brass', 'rhodes', 'strings'], v: .062, bell: [[86, 1.62, 1.6], [81, 1.62, 1.6]], notes: [[69, 0, .5], [74, .18, .3], [72, .3, .12], [74, .36, .12], [72, .42, .2], [69, .54, .32], [67, .8, .16], [69, .9, .3], [64, 1.04, .3], [62, 1.22, .36], [50, 1.62, 2.2], [62, 1.62, 2.2], [66, 1.62, 2.2], [69, 1.62, 2.2], [74, 1.62, 2]] }
+};
+
 export const CHAR_MOTIFS = {
   castillo: { from: 'units', theme: '0:.5 0:.5 3:.5 0:.5 4:1', root: 62, scale: 'dor', bpm: 132, voice: 'mute' },
   walsh: { from: 'heart', theme: '7:1.5 6:.5 4:2', root: 55, scale: 'maj', bpm: 84, voice: 'sax' },

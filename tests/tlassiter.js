@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
   console.log('after', JSON.stringify(after), 'castillo', t1, '->', after.t);
   if (after.seen !== 'lasAsk' || !after.flag) errs.push('choice not remembered'); if (after.still) errs.push('he never left'); if (!after.note || !after.hits) errs.push('no case-file note'); if (!(after.t > t1)) errs.push('Castillo trust did not rise');
   // the courthouse remembers the curb
-  const ch = await a.evaluate(() => JSON.stringify(window.__pc.CHAPTERS[4].steps[2].say).indexOf('lasAsk') >= 0); if (!ch) errs.push('courthouse has no callback');
+  const ch = await a.evaluate(() => JSON.stringify(window.__pc.CHAPTERS[4].steps.find((st) => /County Courthouse/.test(st.at)).say).indexOf('lasAsk') >= 0); if (!ch) errs.push('courthouse has no callback');
   // after the arrest: the letter, logged
   await a.evaluate(() => { const pc = window.__pc, S = pc.S; S.story[3] = pc.CHAPTERS[3].steps.length; S.story[4] = pc.CHAPTERS[4].steps.length; });
   await free(); await a.evaluate(() => window.__pc.LAS.tick(true)); await a.waitForSelector('#dlg:not([hidden])', { timeout: 5000 }).catch(() => errs.push('no letter scene'));

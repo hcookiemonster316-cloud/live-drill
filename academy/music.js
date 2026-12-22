@@ -4,7 +4,7 @@
 // moves to it on the next bar line. Instruments: pads, string section, piano, electric piano, plucks,
 // marimba, bells, brass, lead and bass, with a soft drum kit, stereo placement, reverb and delay.
 
-import { TRACKS } from './scoredata.js';
+import { TRACKS, STINGS } from './scoredata.js';
 // the dynamic shape of a composed track, bar by bar (32 bars: intro 4, A 8, B 8, A2 8, outro 4), with a gentle rise
 // inside each phrase; the swell intro starts near silence, the finale holds full and lets the room ring
 function dyn(m, b, s) { const p = (b * 16 + s) / 16, sec = sectionOf(b);
@@ -291,11 +291,13 @@ export function createMusic(getCtx) {
     untilBeat() { if (!on) return null; const L = layers.find((x) => x.alive); if (!L) return null; const a = ctx(), spb = 60 / L.m.bpm / 4, beat = spb * 4, t = L.nextT + ((4 - (L.step % 4)) % 4) * spb; let r = t - a.currentTime; while (r < 0) r += beat; while (r > beat) r -= beat; return [r, beat]; },
     // render ahead (used for offline previews)
     pump(until) { layers.forEach((L) => play(L, until)); },
+    isOn: () => on, // a sting needs the score playing; callers fall back to a beep when it isn't
     rain(v) { rain = !!v; if (lowpass) { const a = ctx(); lowpass.frequency.setTargetAtTime(rain ? 5200 : 9000, a.currentTime, .8); } },
     volume(v, tau) { vol = Math.max(0, Math.min(1, v)) * .85 + .0001; if (on && master) { const a = ctx(); master.gain.setTargetAtTime(vol, a.currentTime, tau || .1); } }, // tau: the duck's time constant (item 13: down in ~250 ms, back in ~900 ms)
     // short fanfares over the score, voiced on brass and bells
     sting(kind) {
       if (!on) return; const a = ctx(), t = a.currentTime + .05, L = { bus: master };
+      const C = STINGS[kind]; if (C) { C.notes.forEach(([n, d, dur]) => C.voices.forEach((vk, i) => voice(L, vk, n, t + d, vk === 'strings' ? dur * 1.3 : dur, C.v * (i ? .6 : 1), i === 1 ? -.2 : i === 2 ? .2 : 0))); (C.bell || []).forEach(([n, d, dur]) => voice(L, 'bell', n, t + d, dur, C.v * .5, .15)); return; } // the investigation's stings (scoredata.js)
       // every signal is a piece of the Port Meridian hook (A, up to D, the C-D-C turn, A, then G-A E D), so players learn one tune and hear it everywhere
       const seq = { remember: [[69, 0], [72, .16], [76, .34]], payoff: [[69, 0], [72, .16], [76, .34], [74, .52], [69, .72]], accept: [[69, 0], [74, .12], [72, .2]], done: [[69, 0], [74, .12], [72, .2], [69, .3], [64, .46], [65, .6], [62, .7], [74, .7]], promo: [[69, 0], [74, .16], [72, .26], [69, .38], [76, .56], [74, .7], [62, .9], [69, .9], [77, .9]], fail: [[64, 0], [62, .26]], p1: [[74, 0], [74, .1], [72, .2], [74, .3], [69, .48]], grade: [[69, 0], [74, .1], [72, .18], [69, .26], [76, .4]], gradeS: [[69, 0], [72, .1], [69, .2], [74, .32], [78, .46], [81, .46]], card: [[50, 0], [57, 0], [62, .3], [69, .3], [72, .6], [76, .6]], set: [[69, 0], [72, .08], [74, .16], [81, .26]] }[kind] || [];
       seq.forEach(([n, d]) => { voice(L, kind === 'fail' ? 'mute' : 'horns', n, t + d, kind === 'promo' ? 1.4 : .7, .04 * 1.9, 0); voice(L, 'rhodes', n, t + d, .9, .03 * 1.9, 0); /* lifted to sit as before over the pyramid */ });
