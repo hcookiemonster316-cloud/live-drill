@@ -1,3 +1,4 @@
+import { played } from './nodes.js';
 // The story so far: a short film of a quest up to where you are. Each step you've played becomes a shot: the camera
 // flies to the place it happened, the person who was there appears, and the moment that mattered plays as a caption,
 // including the choice you made and what it led to. Open it from the Field Journal on any quest you've started, or
@@ -30,6 +31,7 @@ export function clip(text) {
 export function recapBeats(q, prog, flags, side) {
   const beats = [], steps = [];
   if (side) q.steps.slice(0, prog.i).forEach((s) => steps.push(s));
+  else if (q.nodes) { const PS = { story: { [q.d]: prog.i }, nodes: prog.nodes ? { [q.d]: prog.nodes } : undefined }, pl = played(q, PS), on = (p) => !(p.onlyIf && !flags[p.onlyIf]) && !(p.skipIf && flags[p.skipIf]); pl.forEach((k) => { (q.steps[k].pre || []).filter(on).forEach((p) => steps.push(p)); steps.push(q.steps[k]); }); } /* a node map: in the order you walked it */
   else q.steps.forEach((s, k) => { const pre = (s.pre || []).filter((p) => !(p.onlyIf && !flags[p.onlyIf]) && !(p.skipIf && flags[p.skipIf])); if (k < prog.i) { pre.forEach((p) => steps.push(p)); steps.push(s); } else if (k === prog.i) pre.slice(0, prog.x || 0).forEach((p) => steps.push(p)); });
   steps.forEach((s) => {
     const { lines, chose } = playedLines((s.say || []).concat(s.after || []), flags); if (!lines.length) return;
@@ -47,7 +49,7 @@ export function installRecap(H) {
   const esc = H.esc;
   // the journal asks this for every case on its list, so it answers from progress alone instead of building the film
   function canPlay(q, side) { if (side) return (S.side[q.id] || 0) > 0 || !!H.sideClosed(q); return (S.story[q.d] || 0) > 0 || ((S.storyX || {})[q.d] || 0) > 0; }
-  function beats0(q, side) { const prog = side ? { i: S.side[q.id] || 0 } : { i: S.story[q.d] || 0, x: (S.storyX || {})[q.d] || 0 }; if (side && H.sideClosed(q)) prog.i = q.steps.length; return recapBeats(q, prog, S.flags || {}, side); }
+  function beats0(q, side) { const prog = side ? { i: S.side[q.id] || 0 } : { i: S.story[q.d] || 0, x: (S.storyX || {})[q.d] || 0, nodes: (S.nodes || {})[q.d] }; if (side && H.sideClosed(q)) prog.i = q.steps.length; return recapBeats(q, prog, S.flags || {}, side); }
   function close() { if (!el) return; clearTimeout(timer); el.classList.remove('on'); const e = el; setTimeout(() => e.remove(), 500); el = null; H.cineRelease(); H.pause(wasPaused); if (H.music) H.music(false); if (!wasCine) document.body.classList.remove('cine'); }
   function show(k) {
     if (!el) return; idx = Math.max(0, Math.min(beats.length - 1, k)); const b = beats[idx]; clearTimeout(timer);

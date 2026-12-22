@@ -11,6 +11,7 @@
 // (S.doneCalls, callplay.js) and the district; feeds the radio, the map, the cues, the case file and the watch log.
 // Installed by unitcalls.js (after boot) on the same host. Cheap: one check a second that does nothing most of the time.
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+import { CHAPTERS } from './story.js';
 export const FRONTS = [
   { name: 'The strip crew', feeds: ['shoplift', 'suspect', 'alarm'], icon: '🛍️',
     p: [{ at: 2, look: 'A torn foil-lined bag in the alley', radio: ['Three stores on the strip say the same lined bags came through yesterday. Somebody\'s organized.', 'The strip is reporting the same crew at three stores. Foil-lined bags.', 'Loss prevention says a crew is working the strip in a line. Keep an eye out.', 'Same bags, same crew, three stores. Somebody\'s working the strip.', 'The strip had a busy day. Organized, they think. Lined bags.'],
@@ -64,18 +65,21 @@ export function installFronts(H) {
   function look(d, P, l) { cueAt = null; const c = C(d); if (c.port[P.at]) c.port[P.at].open = 0; const t = rnd(P.find); closeUp((INS[d] || INS[0])[P.at === 2 ? 0 : 1], t); H.dialogue([['narr', t], ['narr', rnd(BACK)]], () => { shut(); if (H.note) H.note(fr(d).name + ' (' + l.name + '): ' + t); bump(d, -1, 'you looked into it'); if (H.award) H.award(20, 'looked into ' + fr(d).name.toLowerCase()); }, { kicker: fr(d).name.toUpperCase() + ' · ' + l.name.toUpperCase() }); }
   // once a second: a new shift in this district fills the clock unless you pushed it back last time; calls you cleared
   // well of the kind it feeds on push it back
-  function tick() { const W = H.W(); if (!W || !H.shiftNo) return; const d = W.did, c = C(d), sh = H.shiftNo(); vicTick(sh);
+  function tick() { const W = H.W(); if (!W || !H.shiftNo) return; const d = W.did, c = C(d), sh = H.shiftNo(); oppTick(sh);
     if (c.sh !== sh) { const first = c.sh < 0; const pushed = c.push != null && c.push >= c.sh; c.sh = sh; if (!first && !pushed) bump(d, 1); else if (H.saveS) H.saveS();
       if (c.n > 0 && !first) setTimeout(() => H.radio(H.disp().label, rnd(SHIFT).replace('{front}', fr(d).name.toLowerCase()).replace('{district}', W.D ? W.D.name : 'the district').replace('{n}', c.n)), 9000);
       const open = fr(d).p.find((p) => c.port[p.at] && c.port[p.at].open); if (open) place(d, open); }
     const dc = S.doneCalls || []; for (const x of dc) { if (x.at <= lastDone) continue; lastDone = x.at; if (x.good && fr(d).feeds.indexOf(x.sc) >= 0) bump(d, -1, 'a call that fed it, cleared'); } }
-  // the other side moves too (journey 99): once the cadet knows about the storage unit (chapter 3 of The Gray Sedan
-  // done), every shift they take to get to Lock-It lets Lassiter move: a car at the gate, then half the unit emptied,
-  // then the boat scrubbed. The story's lines read these flags ({ if: 'vicMoved1' }), so arriving late plays differently.
-  function vicTick(sh) { const st = S.story || {}; if (!(st[2] >= 5) || st[3] >= 2) return; const v = (S.vicT = S.vicT || { sh }); const n = Math.min(3, sh - v.sh); const fl = (S.flags = S.flags || {}); for (let k = 1; k <= n; k++) if (!fl['vicMoved' + k]) { fl['vicMoved' + k] = 1; if (H.saveS) H.saveS(); } }
+  // the other side moves too (journey 99): a chapter can carry an opposition timeline ({ opp: { from: [d, n], to: n,
+  // beats: [[flag, radio], ...] } }). Once the story reaches `from` (S.story[d] >= n), every shift that passes before
+  // the chapter reaches `to` lands the next beat: a flag the chapter's lines read ({ if: 'vic1a' }), so arriving late
+  // plays differently, and a line on the air so it never happens silently (S.oppT keeps when each timeline started).
+  function oppTick(sh) { const st = S.story || {}, T = (S.oppT = S.oppT || {}); if (S.vicT && T[3] == null) T[3] = S.vicT.sh; /* the first timeline kept its own start */
+    for (const ch of CHAPTERS) { const o = ch.opp; if (!o || !(((st[o.from[0]] || 0) >= o.from[1])) || (st[ch.d] || 0) >= o.to) continue; if (T[ch.d] == null) { T[ch.d] = sh; if (H.saveS) H.saveS(); continue; }
+      const n = Math.min(o.beats.length, sh - T[ch.d]), fl = (S.flags = S.flags || {}); for (let k = 0; k < n; k++) { const b = o.beats[k]; if (fl[b[0]]) continue; fl[b[0]] = 1; if (H.saveS) H.saveS(); if (b[1] && H.radio) setTimeout(() => H.radio(H.disp().label, b[1]), 14000 + k * 6000); } } }
   // the clock: six segments, filled ones in the front's color, drawn in SVG from code
   function clock(n) { let s = '<svg viewBox="-12 -12 24 24" width="40" height="40" aria-hidden="true">'; for (let i = 0; i < 6; i++) { const a0 = (i / 6) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / 6) * Math.PI * 2 - Math.PI / 2, r = 10; s += '<path d="M0 0L' + (r * Math.cos(a0)).toFixed(2) + ' ' + (r * Math.sin(a0)).toFixed(2) + 'A' + r + ' ' + r + ' 0 0 1 ' + (r * Math.cos(a1)).toFixed(2) + ' ' + (r * Math.sin(a1)).toFixed(2) + 'Z" fill="' + (i < n ? '#fb923c' : '#13244a') + '" stroke="#0b1630" stroke-width="1"/>'; } return s + '</svg>'; }
   function html(esc) { const e = esc || ((x) => x); return '<div class="frBoard"><b>WHAT\'S MOVING IN THE CITY</b>' + FRONTS.map((f, d) => { const c = (S.fronts || {})[d]; if (!c || c.sh < 0) return ''; return '<div class="frRow">' + clock(c.n) + '<span><b>' + e(f.name) + '</b> ' + c.n + ' of 6' + (c.doom ? ' · it got there ' + (c.doom > 1 ? c.doom + ' times' : 'once') : '') + '<small>' + (c.n >= 4 ? 'Close. Clear the calls it feeds on, or look into what dispatch passed on.' : c.n >= 2 ? 'Moving. There is something on the map to look into.' : 'Quiet, for now.') + '</small></span></div>'; }).join('') + '</div>'; }
   const miniDots = (dot) => { if (cueAt) dot(cueAt.x, cueAt.y, cueAt.col, 3); }, marks = (add) => { if (cueAt) add('lead', cueAt.x, cueAt.y, cueAt.label, cueAt.col, true); };
-  return { vicTick, tick, html, miniDots, marks, bump, look, clock, FRONTS, BACK, SHIFT, state: (d) => C(d == null ? did() : d) };
+  return { oppTick, tick, html, miniDots, marks, bump, look, clock, FRONTS, BACK, SHIFT, state: (d) => C(d == null ? did() : d) };
 }

@@ -1,3 +1,4 @@
+import { played } from './nodes.js';
 // The case file: everything you have seen and heard on duty, searchable. Field notes from the story, your radio log,
 // your call reports, the ledger pages you found and the quest items you carry all go into one archive. You work the
 // Lassiter file by searching it the way a detective searches old reports: type a word, read the first five hits,
@@ -60,9 +61,9 @@ export function installCasefile(H) {
   // the archive, built from what this player has actually seen; rebuilt only when it might have changed
   let memo = null, memoKey = '';
   function entries() {
-    const key = JSON.stringify(S.story) + '|' + Object.keys(S.flags || {}).length + '|' + Object.keys(S.clues || {}).length + '|' + Object.keys(S.qitems || {}).length + '|' + (S.rlog || []).length + '|' + (S.clog || []).length + '|' + (S.olog || []).length + '|' + (S.evid || []).length + '|' + ((S.court && S.court.hist) || []).length + '|' + (S.journal || []).length + '|b' + bVer;
+    const key = JSON.stringify(S.story) + JSON.stringify(S.nodes || 0) + '|' + Object.keys(S.flags || {}).length + '|' + Object.keys(S.clues || {}).length + '|' + Object.keys(S.qitems || {}).length + '|' + (S.rlog || []).length + '|' + (S.clog || []).length + '|' + (S.olog || []).length + '|' + (S.evid || []).length + '|' + ((S.court && S.court.hist) || []).length + '|' + (S.journal || []).length + '|b' + bVer;
     if (memo && key === memoKey) return memo; memoKey = key; const out = [];
-    CHAPTERS.forEach((ch, ci) => { const upto = Math.min(S.story[ch.d] || 0, ch.steps.length); for (let i = 0; i < upto; i++) { const st = ch.steps[i], lines = [];
+    CHAPTERS.forEach((ch, ci) => { for (const i of played(ch, S)) { const st = ch.steps[i], lines = [];
       const add = (L) => (L || []).forEach((x) => { if (!Array.isArray(x)) return; if (x[0] === 'choice') { (x[1] || []).forEach((o) => { if (o.set && S.flags[o.set]) add(o.reply); }); return; } if (typeof x[1] === 'string' && ok(x[2])) lines.push(x); });
       add(st.say); add(st.after);
       lines.forEach((x, j) => out.push({ id: 'st' + ch.d + '.' + i + '.' + j, ord: ci * 1e4 + i * 100 + j, kind: 'Field notes', when: ch.title, src: x[0] === 'narr' ? 'Your notes' : H.nameOf(x[0]), at: st.at, text: x[1] })); } });

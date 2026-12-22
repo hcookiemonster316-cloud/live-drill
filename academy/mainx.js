@@ -3,6 +3,7 @@
 // Each chapter gains a set piece, a turn, a dilemma with two real goods, a quiet beat after a hard one, and Victor
 // Lassiter on screen: a stranger in sunglasses in Central, "Vic" in the Eastside rain, a man watching his sister at the
 // marina, a gray sedan outside the substation, and a long walk past Castillo in Justice Row.
+// In a chapter with leads (nodes.js), a scene that follows up another lead names it ({ wait: flag }) and waits for it.
 // Loop: the city remembers what you chose (flags read later in the same chapter and in the next), and every scene is
 // set at a place you already drive to.
 
@@ -163,7 +164,7 @@ export const MAIN_PRE = {
 // more scenes per chapter (Phase 8, step 3, second pass): merged into MAIN_PRE below, before or after a step's own scenes
 export const MAIN_MORE = {
   '1|Respond to the disturbance at the Eastgate Motel': { pos: 'start', scenes: [
-    { at: "Big Earl's Auto", who: 'earl', goal: 'Go back to Big Earl\'s Auto after closing', say: [
+    { at: "Big Earl's Auto", wait: 'n1earl', who: 'earl', goal: 'Go back to Big Earl\'s Auto after closing', say: [
       ['narr', 'Big Earl\'s Auto, after closing. The bay door is half down. Earl is sitting on an overturned tire with a flashlight, going through a shoebox of receipts.'],
       ['earl', 'Couldn\'t sleep. Kept thinking about that guy. "How hard is it to swap a plate." You don\'t ask that unless you already know the answer.'],
       ['earl', 'Found it. Four tires, cash, the fourteenth of last month.'], ['earl', 'He wrote a phone number on the warranty card. Who writes a real number on a warranty card?'],
@@ -172,7 +173,7 @@ export const MAIN_MORE = {
         { t: 'Photograph it and leave the card with Earl', set: 'earlPhoto', reply: [['earl', 'Keep it here? Sure. It\'s safe. I\'ve got a dog. Well, I\'ve got a dog\'s bowl. The dog\'s been gone a while.'], ['castillo', '(over the radio) A photo of a card is a picture of evidence. The card is the evidence. Go back tomorrow and get it.']] }], 'Earl'],
       ['earl', 'Sevens with a line through them. My dad did that. He learned it in the Army. Where\'d a car thief learn it?']] } ] },
   '2|Ask Captain Hal about the river#2': { pos: 'end', scenes: [
-    { at: 'River Pawn', who: 'navarro', goal: 'Take the pawnbroker\'s statement at River Pawn', say: [
+    { at: 'River Pawn', wait: 'n2pawn', who: 'navarro', goal: 'Take the pawnbroker\'s statement at River Pawn', say: [
       ['narr', 'River Pawn after hours. The owner, Leonard Faircloth, sixty, cardigan, reading glasses on a chain, has been crying, or is about to.'],
       ['narr', 'He keeps straightening a row of pawned fishing rods that don\'t need straightening.'],
       ['navarro', 'Mr. Faircloth bought eleven items from V. Lassiter over two years.'], ['navarro', 'Every one logged with an ID, the way the law says. He did everything right on paper.'],
@@ -190,7 +191,7 @@ export const MAIN_MORE = {
         { t: '"Why didn\'t you ever tell Castillo?"', set: 'pruittWhy', reply: [['pruitt', 'Because she was doing so well without hearing it. And because I was a coward about it.'], ['pruitt', 'Retired men get to say that out loud. Working men don\'t.']] }], 'Sgt. Pruitt (Ret.)'],
       ['narr', 'The clock above you clunks forward a minute, five minutes behind the rest of the world.']] } ] },
   '1|Check in with Rosa at Rosa\'s Bodega': { pos: 'end', scenes: [
-    { at: 'Sunrise Café', who: 'pike', goal: 'Get Pike a coffee at the Sunrise Café', say: [
+    { at: 'Sunrise Café', wait: 'n1motel', who: 'pike', goal: 'Get Pike a coffee at the Sunrise Café', say: [
       ['narr', 'The Sunrise Café, after the rain. Pike is in a booth with his hands wrapped around a coffee he hasn\'t touched. His uniform is still damp at the shoulders.'],
       ['pike', 'At the motel. Room twelve. I was going to knock and go in. Just like that. If you hadn\'t stopped me.', { if: 'plannedMotel' }],
       ['pike', 'At the motel. I knocked and went in. And he ran out the back, right into that car.', { if: 'pikeLed' }], ['pike', 'That\'s on me. That whole sedan is on me.', { if: 'pikeLed' }],
@@ -207,7 +208,7 @@ export const MAIN_MORE = {
         { t: '"Why does nothing happen until it does?"', set: 'bramRiver', reply: [['bramlett', 'The river. It\'s calm for eleven months. Then one night it comes up nine feet and you learn who your neighbors are. Same with people.']] }], 'Ofc. Bramlett'],
       ['whitfield', '(over the radio) Bramlett. Inside voice.']] } ] },
   '2|Ask Captain Hal about the river': { pos: 'start', scenes: [
-    { at: 'Riverside School', who: 'johnson', goal: 'Stop by Ms. Johnson\'s crossing at Riverside School', say: [
+    { at: 'Riverside School', wait: 'benoitSeen', who: 'johnson', goal: 'Stop by Ms. Johnson\'s crossing at Riverside School', say: [
       ['narr', 'Riverside School, 7:45. Ms. Johnson in her orange vest, stop sign up, a river of kids flowing across in front of her.'],
       ['johnson', 'Mrs. Benoit called me from the hospital. On the hospital phone.'], ['johnson', 'She wanted me to know she\'s going to be "back on her porch by Thanksgiving, waving like a fool."'],
       ['johnson', 'You know how many people walk past a house with three newspapers on the porch?'], ['johnson', 'I\'ve thought about that all week. You don\'t walk past. Neither does Toby. That\'s the whole city, right there.'],
@@ -278,7 +279,7 @@ export const MAIN_MORE = {
 
   // ---------- Chapter 3, Everything Has a Serial Number: the welfare check; the river with Whitfield ----------
   '2|Check the pawn records at River Pawn': { pos: 'start', scenes: [
-    { at: 'Willow Street', who: 'toby', goal: 'Do the welfare check on Mrs. Benoit on Willow Street', say: [
+    { at: 'Willow Street', wait: 'n2school', set: 'benoitSeen', who: 'toby', goal: 'Do the welfare check on Mrs. Benoit on Willow Street', say: [
       ['narr', 'Willow Street, mid-morning. Three newspapers on the porch, still in their sleeves. The mailbox is full. Toby the mail carrier is waiting on the sidewalk with his bag clutched to his chest.'],
       ['toby', 'I knocked. Nothing. She always waves from the window at 10:40. Always. Ten years.'],
       ['narr', 'You knock, announce yourself, and wait. Then you hear it: from somewhere inside, very faint, a voice. "...Hello? ...Help."'],

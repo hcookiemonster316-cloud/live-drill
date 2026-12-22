@@ -71,6 +71,7 @@
    "tcourt",
    "tfronts",
    "tlassiter",
+   "tnodes",
    "tsqboard",
    "tsqquote",
    "ttale",
@@ -359,7 +360,8 @@
   "learnflow.js": [
    "t87",
    "t88",
-   "tchapter"
+   "tchapter",
+   "tnodes"
   ],
   "leftflares.js": [
    "tweather"
@@ -379,6 +381,7 @@
    "tlook"
   ],
   "mainx.js": [
+   "tnodes",
    "trewrite"
   ],
   "memory.js": [
@@ -426,6 +429,9 @@
   ],
   "nightrun.js": [
    "tnight"
+  ],
+  "nodes.js": [
+   "tnodes"
   ],
   "offduty.js": [
    "tpersona"
@@ -540,6 +546,7 @@
    "trecall"
   ],
   "recap.js": [
+   "tnodes",
    "trecap"
   ],
   "record.js": [
@@ -620,6 +627,7 @@
    "tstepfit"
   ],
   "story.js": [
+   "tnodes",
    "tquestrp",
    "trewrite"
   ],
