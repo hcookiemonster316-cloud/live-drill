@@ -217,7 +217,7 @@ import { installFailure } from './failure.js';
 import { installLifeday } from './lifeday.js';
 import { installCastbook } from './castbook.js';
 import { installPractice } from './practice.js';
-import { boardHTML } from './board.js';
+import { boardHTML, qFit } from './board.js';
 import { installStage } from './stage.js';
 import { installTeach } from './teach.js';
 import { installSeasons } from './seasons.js';
@@ -1786,7 +1786,7 @@ function quiet(me) { if (ATTRACT) return true; if (IA && IA.lookOn()) return fal
   return !((me !== 'banner' && bannerOn) || (me !== 'trophy' && trBusy) || (me !== 'lore' && loreBusy) || (me !== 'loot' && looting)); }
 function banner(icon, title, sub, secret) { if (bannerQ.some((b) => b[1] === title)) return; bannerQ.push([icon, title, sub, secret]); pumpBanner(); }
 function pumpBanner() {
-  if (bannerOn || !bannerQ.length) return; if (stageBusy() || !quiet('banner') || loreFirst()) { if (!bannerPoll) bannerPoll = setTimeout(() => { bannerPoll = 0; pumpBanner(); }, 600); return; }
+  if (bannerOn || !bannerQ.length) return; if (stageBusy() || !quiet('banner') || loreFirst() || fullPanel()) { if (!bannerPoll) bannerPoll = setTimeout(() => { bannerPoll = 0; pumpBanner(); }, 600); return; }
   const [icon, title, sub, secret] = BANCUR = bannerQ.shift(), el = $('banner'); bannerOn = true;
   el.className = 'banner' + (secret ? ' secret' : ''); el.innerHTML = '<span>' + icon + '</span><div><b>' + esc(title) + '</b><small>' + esc(sub || '') + '</small></div>'; el.hidden = false;
   clearTimeout(bannerT); bannerT = setTimeout(() => { el.hidden = true; bannerOn = false; setTimeout(pumpBanner, 2600); /* a breath between banners: back to back they read as noise */ }, 4200);
@@ -2589,7 +2589,7 @@ function dialogue(lines, done, opts) { if (IA && IA.defer(lines, done, opts)) re
       if (SCENE_C && !q.exam) q = Object.assign({}, q, { stem: inScene(q.stem) }); // on a call the question is asked as a person would (item 292)
       if (q.rc) { body.innerHTML = '<div class="dlgTxt dlgRc"><small class="dlgQs"></small>' + RC.html(q, esc) + (q.rc.kind === 'tiles' || q.rc.kind === 'order' ? '<div class="qAct"><button type="button" id="qGo" disabled>Check</button></div>' : '') + '</div>'; body.querySelector('.dlgRc').addEventListener('click', (e) => e.stopPropagation()); RC.wire(q, body, (ok) => { picked = [ok ? 0 : 1]; RC.after(q, ok); finish(); }); } else
       body.innerHTML = '<div class="dlgTxt' + (String(q.stem || '').length + Math.max(0, ...(q.opts || []).map((o) => String(o.t || o || '').length)) * 2 > 230 ? ' qLong' : '') + '"><small class="dlgQs"></small><p class="dlgQ">' + esc(q.stem) + '</p>' /* a long question sets tighter on the shortest phones (mobile rec 176) */ + (q.multi ? '<em class="dlgHint">Select ' + (Array.isArray(q.c) ? q.c.length : 'all') + ' that apply, then confirm.</em>' : '') + (BD ? BD.scene : '') + '<div class="dlgOpts q' + (BD ? ' bd' : '') + '">' + q.opts.map((o, k) => '<button type="button" data-k="' + k + '" style="--d:' + (k * 50) + 'ms">' + (BD ? BD.opt(o, k) : '<span class="kk">' + 'ABCDEF'[k] + '</span><span class="ot">' + esc(o) + '</span>') + '</button>').join('') + '</div>' + (q.multi ? '<div class="dlgConfirm"><button type="button" id="dlgOk" disabled>Confirm</button></div>' : '') + '</div>';
-      setChoiceMode(true); log(c.name, q.stem, speakerStyle(sp, portraitLook(sp)).col);
+      setChoiceMode(true); qFit(panel, body); log(c.name, q.stem, speakerStyle(sp, portraitLook(sp)).col);
       // Field Notes: once a shift, cross out two wrong answers
       if (hasSk('inv2') && !q.multi && !q.act && !S.fto && NOTEBK > 0 && q.opts.length >= 3) { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'dlgNotes'; nb.textContent = '📒 Check my notes'; body.querySelector('.dlgTxt').appendChild(nb);
         nb.onclick = (e) => { e.stopPropagation(); NOTEBK--; nb.remove(); let cut = 0; const live0 = body.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])').length; body.querySelectorAll('.dlgOpts.q [data-k]').forEach((b) => { const k = +b.dataset.k; if (k !== q.c && cut < Math.min(2, live0 - 2) && !b.disabled) { /* notes never strike down to the answer alone (sweep) */ b.disabled = true; b.classList.add('no'); cut++; } }); toast('Your notes rule out ' + cut + ' answer' + (cut === 1 ? '' : 's') + '.'); }; }
@@ -5482,8 +5482,12 @@ const TIER = { b: ['Bronze', '#cd7f32'], s: ['Silver', '#c9d2dd'], g: ['Gold', '
 let trT = 3, trQ = [], trBusy = false, TRCUR = null; /* TRCUR: the trophy on screen and when it came up: a talk that starts sends it back to wait (transitions) */
 // a quarter of the trophies every half second (the same two-second cycle, no 0.8 ms burst in one frame)
 let trK = 0; function trophyCheck(dt) { trT -= dt; if (trT > 0 || ATTRACT) return; trT = .5; S.trophies = S.trophies || {}; let got = false; const k = trK++ & 3; TROPHIES.forEach((t, i) => { if ((i & 3) !== k) return; if (S.trophies[t[0]]) return; let ok = false; try { ok = !!t[4](); } catch (e) {} if (ok) { S.trophies[t[0]] = Date.now(); trQ.push(t); got = true; } }); if (got) { saveS(); trophyToast(); } }
+// a full panel opens (case file, board, settings, the map): a trophy or banner on screen steps back and waits until it closes (story shot cold_casefile)
+const fullPanel = () => !$('modal').hidden || !fe().hidden || !!(FMAP && FMAP.on);
+function panelHold() { if (!fullPanel()) return; const tt = $('trToast'); if (tt && !tt.hidden) { tt.classList.remove('in'); tt.hidden = true; if (TRCUR) trQ.unshift(TRCUR[0]); TRCUR = null; } if (bannerOn && BANCUR) { clearTimeout(bannerT); $('banner').hidden = true; bannerOn = false; bannerQ.unshift(BANCUR); BANCUR = null; setTimeout(pumpBanner, 600); } }
+{ const mo = new MutationObserver(panelHold); ['modal', 'fe'].forEach((id) => { const e = $(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden'] }); }); new MutationObserver((r) => { if (r.some((x) => [...x.addedNodes].some((n) => n.classList && n.classList.contains('fmap')))) panelHold(); }).observe(document.body, { childList: true }); }
 function trophyToast() {
-  if (trBusy || !trQ.length) return; if (!quiet('trophy') || loreFirst() || stageBusy() || !$('modal').hidden || !$('dlg').hidden || (WV && WV.busy('#trToast:not([hidden])'))) { setTimeout(trophyToast, 900); return; } /* one queue: a trophy waits for any other card (PLANSYS 97) */ trBusy = true; const t = trQ.shift(), [tn, col] = TIER[t[3]], el = $('trToast'); TRCUR = [t, performance.now()];
+  if (trBusy || !trQ.length) return; if (!quiet('trophy') || loreFirst() || stageBusy() || fullPanel() || !$('dlg').hidden || (WV && WV.busy('#trToast:not([hidden])'))) { setTimeout(trophyToast, 900); return; } /* one queue: a trophy waits for any other card (PLANSYS 97) */ trBusy = true; const t = trQ.shift(), [tn, col] = TIER[t[3]], el = $('trToast'); TRCUR = [t, performance.now()];
   el.innerHTML = '<span class="trCup" style="--c:' + col + '">🏆</span><div><small>Trophy unlocked · ' + tn + '</small><b>' + esc(t[1]) + '</b><em>' + esc(t[2]) + '</em></div>'; el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   if (S.sound) [784, 988, 1175, 1568].forEach((f, i) => beep(f, .4, 'sine', .03, i * .07));
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => { el.hidden = true; trBusy = false; /* a run of trophies leaves a gap so a waiting lore card or banner gets its turn */ if (loreQ.length || bannerQ.length) setTimeout(trophyToast, 1200); else trophyToast(); }, 450); }, 4200);

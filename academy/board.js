@@ -126,3 +126,8 @@ export function workSceneHTML(tabs, cur, esc) {
     tabs.map(([k, t, off], i) => { const p = WORK_PIN[k] || [60 + i * 50, 60]; return '<button type="button" class="bdPin' + (k === cur ? ' on' : '') + '" data-wt="' + k + '"' + (off ? ' disabled' : '') + ' style="left:' + (p[0] / 4) + '%;top:' + (p[1] / 1.5) + '%" aria-label="' + esc(t) + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
 }
 
+// the rare long question with a board on the shortest phones (mobile rec 176): it fits, not scrolls. Measured after the
+// question lands (a frame, then once more at 0.35 s for late fonts), only on an upright screen under 700 px: step 1 caps
+// the board at 44 px, step 2 sets the stem and the answers a size smaller (answers stay 44 px tall), step 3 folds the
+// board away (each answer keeps its number and its control's icon). At most three layout reads per question.
+export function qFit(panel, body) { if (!panel || !body) return; const run = () => { panel.classList.remove('qf1', 'qf2', 'qf3'); if (innerHeight >= 700 || innerWidth > innerHeight || !body.querySelector('.dlgOpts.q')) return; for (const k of ['qf1', 'qf2', 'qf3']) { if (body.scrollHeight <= body.clientHeight + 2) return; if (k !== 'qf2' && !body.querySelector('.dlgBoard')) continue; panel.classList.add(k); } }; requestAnimationFrame(run); setTimeout(run, 350); }
