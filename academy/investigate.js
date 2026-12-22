@@ -198,7 +198,7 @@ export function installInvestigate(H) {
 // cold cases: open investigations wait for a call back from someone you left a card with
 export function installColdCases(H, INV) {
   const S = H.S; let t = 240 + Math.random() * 200;
-  const list = () => (S.cold = S.cold || []);
+  const list = () => { if (S.cold && !Array.isArray(S.cold)) { S.coldRec = S.coldRec || S.cold; S.cold = []; } return (S.cold = S.cold || []); }; /* a save from 539d789 kept the Records files here; they live in S.coldRec */
   function add(c, sp) { const L = list(), myst = Math.random() < .3 ? ODD[Math.floor(Math.random() * ODD.length)] : null;
     L.push({ t: c.title, w: c.where, d: H.did(), at: Date.now(), sp: { base: sp.base, k: sp.k, cul: sp.cul, dec: sp.dec, win: sp.win, seed: sp.seed, doors: [], w1: sp.w1, w2: sp.w2 }, cards: (sp.cards || []).slice(0, 4), myst, done: 0 }); if (L.length > 12) L.shift();
     H.caseNote('Open case: ' + c.title + ' at ' + c.where + '.' + (myst ? ' Left behind: ' + myst + '.' : '')); H.stat('invOpen'); }

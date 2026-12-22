@@ -63,8 +63,9 @@ export const COLD = [
 ];
 
 export function installColdCases(H) {
-  const S = H.S, rnd = (a) => a[Math.floor(Math.random() * a.length)];
-  const st = (id) => { const C = (S.cold = S.cold || {}); return (C[id] = C[id] || { c: [], open: 0, done: 0 }); };
+  const S = H.S; if (S.cold && !Array.isArray(S.cold)) { S.coldRec = S.coldRec || S.cold; S.cold = []; } /* a save from 539d789 */
+  const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+  const st = (id) => { const C = (S.coldRec = S.coldRec || {}); /* S.cold is investigate.js's list of unsolved calls */ return (C[id] = C[id] || { c: [], open: 0, done: 0 }); };
   const nFacts = () => Object.keys(S.facts || {}).length;
   const BACK = ['You write it down and put the cap back on your pen.', 'You photograph it, then the label, then the room.', 'You read it twice. Then you write down where you read it.'];
   // a file comes out of the drawer as you learn; the clocked one starts its clock when it does
