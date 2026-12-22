@@ -247,7 +247,7 @@ export function installPolish(H) {
     return false;
   }
   // gamepad: polled each frame
-  const padPrev = {}; let padMove = 0, padDrv = 0;
+  const padPrev = {}; let padMove = 0, padDrv = '', padWalk = '';
   // no gamepad polling until one is plugged in (getGamepads ran every frame for everyone)
   let padOn = false; try { addEventListener('gamepadconnected', () => { padOn = true; }); addEventListener('gamepaddisconnected', () => { try { padOn = [...navigator.getGamepads()].some((g) => g && g.connected); } catch (e) {} }); } catch (e) {}
   function pad(dt) {
@@ -264,8 +264,14 @@ export function installPolish(H) {
       return; }
     edge(12); edge(13);
     if (cardBusy) { if (edge(0)) { const c = document.querySelector('.tCard'); if (c) c.click(); } return; }
-    if (H.keyDrive && H.inCar && H.inCar()) { const kk = (up ? 1 : 0) + (dn ? 2 : 0) + (lf ? 4 : 0) + (rt ? 8 : 0); if (kk !== padDrv) { padDrv = kk; H.keyDrive(up, dn || btn(6), lf ? -1 : rt ? 1 : 0); } } /* the pad drives the car the same way: stick up the gas, down (or LT) the brake, sideways steers */
-    else { padDrv = 0; padMove -= dt; } if (!(H.inCar && H.inCar()) && (up || dn || lf || rt) && padMove <= 0) { padMove = .16; let x = 0, y = 0; if (up) { x -= 1; y -= 1; } if (dn) { x += 1; y += 1; } if (lf) { x -= 1; y += 1; } if (rt) { x += 1; y -= 1; } const m = Math.hypot(x, y) || 1; H.move(x / m * 1.4, y / m * 1.4); }
+    // analog (desktop rec 143): the left stick past a 0.15 radial dead zone, on a x^1.6 curve. On foot it walks where it
+    // points at the speed it's tilted (keyWalk, frame by frame, no hops); in the car RT is the gas and LT the brake by
+    // how far they're pulled (the stick's up and down too), the stick's sideways the wheel. The game is told only when
+    // the input changes by a step (a twentieth of travel), so a pad at rest costs nothing.
+    { const r = Math.hypot(ax, ay), m = r < .15 ? 0 : Math.pow(Math.min(1, (r - .15) / .85), 1.6), tv = (i) => (gp.buttons[i] ? +gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0) : 0), q = (v) => Math.round(v * 20) / 20;
+      if (H.keyDrive && H.inCar && H.inCar()) { const gas = q(Math.max(tv(7), btn(12) ? 1 : 0, ay < -.15 ? m : 0)), brk = tv(6) > .2 || btn(13) || ay > .5 ? 1 : 0, st = lf ? -1 : rt ? 1 : 0, kk = gas + ',' + brk + ',' + st; if (kk !== padDrv) { padDrv = kk; H.keyDrive(gas, brk, st); } }
+      else { padDrv = 0; const dx = (btn(15) ? 1 : 0) - (btn(14) ? 1 : 0), dy = (btn(13) ? 1 : 0) - (btn(12) ? 1 : 0), sx = m ? ax / r * m : dx, sy = m ? ay / r * m : dy, wx = sx + sy, wy = sy - sx, mm = Math.min(1, Math.hypot(sx, sy)), kk = q(wx) + ',' + q(wy);
+        if (kk !== padWalk) { const was = padWalk; padWalk = mm ? kk : ''; if (mm && H.keyWalk && H.keyWalk(wx, wy, mm)) {} else if (!mm && was) { if (!(H.keyWalk && H.keyWalk(0, 0)) && H.stopWalk) H.stopWalk(); } else if (mm) { padMove -= dt; if (padMove <= 0) { padMove = .16; H.move(wx / (Math.hypot(wx, wy) || 1) * 1.4, wy / (Math.hypot(wx, wy) || 1) * 1.4); padWalk = ''; } } } } }
     if (edge(0)) H.use(); if (edge(2)) H.journal(); if (edge(3)) key('p'); if (edge(9)) key('Escape'); edge(1);
   }
 

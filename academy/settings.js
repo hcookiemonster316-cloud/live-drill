@@ -50,7 +50,7 @@ export function installSettings(H) {
       '<label>Scene feedback' + seg('sceneFb', [[false, 'Off'], [true, 'On']]) + '<small>After a scene, one tap: felt good or felt off. Kept in the playtest log.</small></label>' +
       '<label>Something-new marks' + seg('newMarks', [[true, 'On'], [false, 'Off']]) + '<small>A speech mark over a regular who has something new to tell you.</small></label>' +
       '<label>Next goals on screen' + seg('goalHud', [[true, 'On'], [false, 'Off']]) + '<small>Your three closest goals, under the shift orders. Tap one to make it your focus.</small></label>' +
-      '<label>Directions on the radio' + seg('spokenDir', [[false, 'Off'], [true, 'On']]) + '</label>' +
+      '<label>Directions on the radio' + seg('spokenDir', [[false, 'Off'], [true, 'On']]) + '</label>' + (matchMedia('(pointer:coarse)').matches ? '<label>Drive with' + seg('drivePad', [[false, 'Tap the road'], [true, 'Thumb pad']]) + '<small class="setNote">The pad: turn left or right at the next corner with your left thumb, brake and gas with your right.</small></label>' : '') +
       '<label>Hold to confirm arrests and force' + seg('holdCommit', [[true, 'On'], [false, 'Off']]) + '</label>' +
       '<label>Dialogue flow' + seg('dlgFlow', [[true, 'Smart'], [false, 'Classic']]) + '</label>' +
       '<label>Short lines' + seg('dlgAuto', [['short', 'Continue on their own'], ['tap', 'Wait for a tap']]) + '</label>' +
