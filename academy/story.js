@@ -137,7 +137,7 @@ const SEDAN = [
         { t: '"Still on the boat. Hal only saw one load."', if: 'n2marina', reply: [['castillo', 'He saw them come off. Into a car. Then where?'], ['choice', [
           { t: '"Somewhere with an orange gate pass. A storage lot."', set: 'sawStorage', reply: [['castillo', 'Yes.']] },
           { t: '"Wherever the car went. We find the car."', reply: [['castillo', 'The car goes where the gate pass goes. Lock-It.']] }], 'She waits.', { noQuiet: 1 }]] }], 'Castillo doesn\'t answer for you.'],
-      ['pike', 'I was going to say storage. I was. Ask anyone.', { if: 'sawStorage' }], ['pike', 'Lock-It. I\'d have gotten there. Probably.', { unless: 'sawStorage' }], ['castillo', 'Industrial Park. Bring your flashlight, Pike. And bring your patience. Mostly the patience.']], reward: { rp: 250, loot: 'r' } }
+      ['pike', 'I was going to say storage. I was. Ask anyone.', { if: 'sawStorage' }], ['pike', 'Lock-It. I\'d have gotten there. Eventually.', { unless: 'sawStorage' }], ['castillo', 'Industrial Park. Bring your flashlight, Pike. And bring your patience. Mostly the patience.']], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'Clear Every Corner', sub: 'Industrial Park · 2200 hrs',
     opp: { from: [2, 5], to: 2, beats: [['vicMoved1', 'Industrial Park, Lock-It Storage\'s night guard logged a gray car at the gate. No plate read.'], ['vicMoved2', 'Lock-It\'s guard again. Says somebody was loading boxes out of a unit before dawn. He stayed in the booth.'], ['vicMoved3', 'Riverside Marina reports slip nine hosed down end to end overnight. Captain Hal says nobody washes a boat they never use.']] }, steps: [
