@@ -184,7 +184,7 @@ const SEDAN = [
     { at: 'County Courthouse', inside: true, node: 'Arrest', goal: 'Make the arrest at the County Courthouse', who: 'lassiter', say: [['narr', 'Castillo stops you at the metal detectors. Lassiter is at the bond window, forty feet in.'], ['castillo', '(quietly, at your shoulder) Is he running?'], /* journey 96: the cadet calls it */
       ['choice', [
         { t: '"He\'s running. Today. We take him in here, now."', set: 'saidRun', reply: [['castillo', 'Why now and not outside?'], ['choice', [
-          { t: '"He emptied his desk at Ray\'s. Took his mother\'s picture."', if: 'n4ray', set: 'runClue', reply: [['castillo', 'A man doesn\'t take that picture to lunch. Good.']] },
+          { t: '"He took his mother\'s picture home from Ray\'s desk."', if: 'n4ray', set: 'runClue', reply: [['castillo', 'Nobody takes that picture home for a weekend. Good.']] },
           { t: '"He asked Greer about the Jacksonville bus."', if: 'n4greer', set: 'runClue', reply: [['castillo', 'Outside, he has a bus. Good.']] },
           { t: '"He told Wells not today. He checked the van."', if: 'n4wells', set: 'runClue', reply: [['castillo', 'Checking the exits. Good.']] },
           { t: '"He told Rosa he won\'t need this neighborhood after this week."', if: 'reportedThreat', set: 'runClue', reply: [['castillo', 'You wrote that down two districts ago. Good.']] },
