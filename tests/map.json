@@ -308,6 +308,7 @@
    "treport"
   ],
   "holding.js": [
+   "tkeydrive",
    "tstack"
   ],
   "hooks.js": [
@@ -351,6 +352,7 @@
   ],
   "layers.js": [
    "tesc",
+   "tkeydrive",
    "tkeywalk",
    "tpedtap"
   ],

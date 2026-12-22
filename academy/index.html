@@ -10,7 +10,7 @@
 <!-- every game module and the study data start downloading at once, instead of one after another -->
 <link rel="modulepreload" href="game.js" fetchpriority="high"><link rel="modulepreload" href="build.js"><link rel="modulepreload" href="callx.js"><link rel="modulepreload" href="citizens.js">
 <link rel="modulepreload" href="academy.js"><link rel="modulepreload" href="hasclass.js"><link rel="modulepreload" href="backnav.js"><link rel="modulepreload" href="layers.js"><link rel="modulepreload" href="veil.js"><link rel="modulepreload" href="trophies.js"><link rel="modulepreload" href="winguard.js"><link rel="modulepreload" href="talkstate.js"><link rel="modulepreload" href="talkfit.js"><link rel="modulepreload" href="callplay.js"><link rel="modulepreload" href="uiscale.js"><link rel="modulepreload" href="stepfit.js"><link rel="modulepreload" href="callops.js"><link rel="modulepreload" href="personsheet.js"><link rel="modulepreload" href="inputword.js"><link rel="modulepreload" href="nearuse.js"><link rel="modulepreload" href="sheets.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="grammar.js"><link rel="modulepreload" href="ladders.js"><link rel="modulepreload" href="lines.js"><link rel="modulepreload" href="weave.js"><link rel="modulepreload" href="talk2.js"><link rel="modulepreload" href="medal.js"><link rel="modulepreload" href="landmark.js"><link rel="modulepreload" href="keeper.js"><link rel="modulepreload" href="termtime.js"><link rel="modulepreload" href="interact.js">
-<link rel="modulepreload" href="data.js"><link rel="modulepreload" href="nodes.js"><link rel="modulepreload" href="minimap.js"><link rel="modulepreload" href="portraitpx.js"><link rel="modulepreload" href="gametext.js">
+<link rel="modulepreload" href="data.js"><link rel="modulepreload" href="nodes.js"><link rel="modulepreload" href="keydrive.js"><link rel="modulepreload" href="minimap.js"><link rel="modulepreload" href="portraitpx.js"><link rel="modulepreload" href="gametext.js">
 <link rel="modulepreload" href="pixelfolk.js">
 <link rel="modulepreload" href="folkcast.js">
 <link rel="modulepreload" href="fadata.js">
@@ -1854,6 +1854,22 @@ body.phLand #dlg .dlgBody .dlgTxt p{min-height:0}
 body.phLand #dlg .dlgBoard{max-height:20vh;margin:4px 0}
 body.phLand #dlg .dlgOpts{gap:6px}
 /* sideways, the talk's controls sit in the left column under the name, in the flow (they were pinned over a two-line name and its role) */ body.phLand #dlg .dlgPanel{grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-areas:"port body" "plate body" "ctl body"!important}body.phLand #dlg .dlgCtl{position:static!important;grid-area:ctl;align-self:end;max-width:none!important;gap:4px;margin:0;pointer-events:auto}body.phLand #dlg .dlgPlate b{font-size:1.02rem;line-height:1.15}body.phLand #dlg .dlgPlate small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}body.phLand #dlg .dlgCtl{flex-wrap:nowrap}body.phLand #dlg .dlgPort,body.phLand #dlg .dlgCv{width:60px!important;height:60px!important}body.phLand #dlg .dlgPlate b{font-size:.95rem} /* the left column stays as short as it was before the controls joined it: the radio row above the panel keeps its room */body.phLand #dlg .dlgCtl button{min-width:0;padding-left:5px;padding-right:5px}
+/* a conversation on a sideways phone is a right-hand column (mobile rec 160): the line, the choices and the controls in
+   52% of the width at full height, the scene in the other half; the stage's camera frames the cast in that half (the
+   set's window from x 40 to 370 at full height, set on the floor: partner, you and the one you're talking to), and on the
+   street the camera slides the same way (game.js SIDEDLG). The radio and the narration sit over the scene's sky, the narration under the radio */
+body.phLand.dlgOn{--sideW:calc(52vw - var(--safe-r,0px))}
+body.phLand.dlgOn #dlg .dlgPanel{left:auto!important;right:calc(8px + var(--safe-r,0px))!important;top:calc(8px + var(--safe-t,0px))!important;bottom:calc(14px + var(--safe-b,0px))!important;width:calc(var(--sideW) - 12px)!important;max-width:none!important;max-height:none!important;transform:none!important;grid-template-columns:52px minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-areas:"port plate" "ctl ctl" "body body"!important;column-gap:10px!important;row-gap:6px!important;align-content:start;padding:10px 12px!important;box-sizing:border-box}
+body.phLand.dlgOn #dlg .dlgPort{width:52px!important;height:52px!important;grid-area:port}
+body.phLand.dlgOn #dlg .dlgPlate{grid-area:plate;align-self:center;min-width:0}
+body.phLand.dlgOn #dlg .dlgCtl{grid-area:ctl;align-self:start;justify-self:start;flex-wrap:nowrap!important;overflow-x:auto;max-width:100%!important}
+body.phLand.dlgOn #dlg .dlgBody{grid-area:body;max-height:none!important;min-height:0;align-self:stretch;overflow-y:auto}
+body.phLand.dlgOn .dlg.on .dlgBar{height:0!important}
+body.phLand.dlgOn .dlgKick{left:calc(8px + var(--safe-l,0px));right:auto;width:calc(100vw - var(--sideW) - 24px);top:calc(4px + var(--safe-t,0px));bottom:auto;text-align:left}
+body.phLand.dlgOn .dlgRadio{left:calc(8px + var(--safe-l,0px));transform:none;width:calc(100vw - var(--sideW) - 24px - var(--safe-l,0px));top:calc(22px + var(--safe-t,0px))!important;font-size:.86em}body.phLand.dlgOn:has(.dlgRadio .drRow) .sceneCap{top:calc(var(--drH,104px) + 30px + var(--safe-t,0px))}
+body.phLand.dlgOn .sceneCap{left:calc(8px + var(--safe-l,0px));width:calc(100vw - var(--sideW) - 24px - var(--safe-l,0px));top:calc(20px + var(--safe-t,0px));transform:translate(0,8px);font-size:.88rem;line-height:1.3;padding:6px 10px}
+body.phLand.dlgOn .sceneCap.on{transform:none}
+body.phLand.dlgOn .brief.stage .bfCv{position:absolute;left:0;top:auto;bottom:0;width:calc(100vw - var(--sideW));height:min(100vh,calc((100vw - var(--sideW)) * 270 / 330));object-fit:cover;object-position:26.7% 100%}
 /* PMPD Connect on a sideways phone (mobile recs 44, 32): the header is one 44 px line (no search row, no subtitle), the
    footer one line, the title smaller, so the menu shows rows of tiles instead of one */
 @media (orientation:landscape) and (max-height:500px){.ix .ixTop{display:flex!important;align-items:center;padding:4px calc(12px + var(--safe-r,0px)) 4px calc(12px + var(--safe-l,0px));min-height:44px;gap:12px}
@@ -1999,6 +2015,7 @@ body.phHud .objBar span{flex:1 1 0}
 body.phHud .objBar b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.86rem}
 body.phHud .objBar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.phHud .objBar .objCall{margin-left:auto;min-height:32px;font-size:.76rem}
+/* a step with a call button on a phone (story shot tnodes_track): the button takes its own row under the step, so the case title and the step read in full */ body.phHud .objBar:has(.objCall) span{flex:1 1 calc(100% - 96px)}body.phHud .objBar:has(.objCall) b{-webkit-line-clamp:3}body.phHud .objBar:has(.objCall) small{white-space:normal}body.phHud .objBar .objCall{order:5;margin-left:28px;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the pause menu: one scroll (the tiles scrolled inside a scroll, and the last row hid under the footer), and the
    Resume glow stays off the heading under it */
 @media (max-width:640px),(max-height:560px){.pmBox .pmSecs{max-height:none;overflow:visible}.ixPanel .ixBody{padding-bottom:calc(20px + var(--safe-b,0px))}}

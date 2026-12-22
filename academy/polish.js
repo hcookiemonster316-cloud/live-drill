@@ -219,7 +219,7 @@ export function installPolish(H) {
   // own bindings; Esc or the button closes it
   function keySheet() {
     const el = H.fe(); el.hidden = false; el.className = 'fe menuBg'; const K = (a) => '<kbd>' + H.esc(keyOf(a).toUpperCase()) + '</kbd>', k = (...x) => x.map((y) => '<kbd>' + y + '</kbd>').join(' ');
-    const G = [['On the street', [[K('up') + K('left') + K('down') + K('right') + ' or arrows', 'Walk (and steer the car on the course)'], [K('use'), 'Talk to or use what you\'re standing at'], [K('eye'), 'Officer\'s eye: see the details (three a shift)'], [K('look'), 'Look closely: slow down and notice people, plates, exits'], [k('C'), 'Get in or out of the car'], [k('R'), 'Radio log'], [k('X'), 'Status: available or busy'], [k('M'), 'City map'], [k('F'), 'Back to your officer'], [k('K'), 'Locker'], [K('journal'), 'Field journal'], [K('photo'), 'Photo mode'], [k('Esc'), 'Pause menu']]],
+    const G = [['On the street', [[K('up') + K('left') + K('down') + K('right') + ' or arrows', 'Walk'], [K('up') + ' ' + K('down') + ' ' + K('left') + K('right'), 'In the car: gas, brake (hold to back up), turn at the next corner'], [k('Shift'), 'In the car: brake'], [K('use'), 'Talk to or use what you\'re standing at'], [K('eye'), 'Officer\'s eye: see the details (three a shift)'], [K('look'), 'Look closely: slow down and notice people, plates, exits'], [k('C'), 'Get in or out of the car'], [k('R'), 'Radio log'], [k('X'), 'Status: available or busy'], [k('M'), 'City map'], [k('F'), 'Back to your officer'], [k('K'), 'Locker'], [K('journal'), 'Field journal'], [K('photo'), 'Photo mode'], [k('Esc'), 'Pause menu']]],
       ['A call comes in', [[k('Enter'), 'Respond'], [k('G'), 'Ask dispatch to say again'], [k('H'), 'Request backup']]],
       ['Talking', [[k('Space') + ' ' + k('Enter'), 'Next line'], [k('1') + '–' + k('6'), 'Pick a choice (A to F in a question)'], [k('↑') + k('↓'), 'Move between choices'], [K('log'), 'Conversation log'], [k('Esc'), 'Walk away']]],
       ['De-escalation', [[k('1') + '–' + k('4'), 'Say it'], [k('Q') + k('W') + k('E'), 'Your voice: calm, firm, loud']]],
@@ -233,19 +233,21 @@ export function installPolish(H) {
   // and stops the moment the last key comes up
   const HELD = new Map(); let walkT = 0, walkG = 0;
   const walkStop = () => { HELD.clear(); clearInterval(walkT); walkT = 0; clearTimeout(walkG); };
-  function walkStep() { if (!HELD.size || !H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) { const had = HELD.size; walkStop(); if (had && H.stopWalk) H.stopWalk(); return; } let x = 0, y = 0; HELD.forEach((v) => { x += v[0]; y += v[1]; }); const m = Math.max(Math.abs(x), Math.abs(y)); if (!m) { if (H.keyWalk) H.keyWalk(0, 0); return; } if (H.keyWalk && H.keyWalk(x / m, y / m)) return; H.move(x / m, y / m); } /* on foot the held heading walks frame by frame (game.js keyWalk); in the car, a hop at a time */
-  try { addEventListener('keyup', (e) => { const k = (e.key || '').toLowerCase(); if (!HELD.has(k)) return; HELD.delete(k); if (!HELD.size) { walkStop(); if (H.keyWalk && H.keyWalk(0, 0)) return; if (H.stopWalk) H.stopWalk(); } else { clearTimeout(walkG); walkG = setTimeout(walkStep, 70); } }); /* released: the walk eases to a stop (90 ms); one key of two up: the heading turns after 70 ms, so letting go of both a few ms apart is no twitch */ addEventListener('blur', () => { if (HELD.size) { walkStop(); if (H.stopWalk) H.stopWalk(); } }); } catch (e) {}
+  const drv = () => { let g = 0, b = 0, s = 0; HELD.forEach((v, k) => { if (k === 'shift') { b = 1; return; } const t = v[0] + v[1]; if (t < 0) g = 1; else if (t > 0) b = 1; else s += v[0] < 0 ? -1 : 1; }); return [g, b, Math.sign(s)]; }; /* in the car the same keys are the pedals and the wheel: up the gas, down the brake, left and right steer */
+  function walkStep() { if (!HELD.size || !H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) { const had = HELD.size; walkStop(); if (had && H.stopWalk) H.stopWalk(); return; } if (H.keyDrive && H.inCar && H.inCar()) { const [g, b, s] = drv(); if (H.keyDrive(g, b, s)) return; } let x = 0, y = 0; HELD.forEach((v) => { x += v[0]; y += v[1]; }); const m = Math.max(Math.abs(x), Math.abs(y)); if (!m) { if (H.keyWalk) H.keyWalk(0, 0); return; } if (H.keyWalk && H.keyWalk(x / m, y / m)) return; H.move(x / m, y / m); } /* on foot the held heading walks frame by frame (game.js keyWalk); in the car, a hop at a time */
+  try { addEventListener('keyup', (e) => { const k = (e.key || '').toLowerCase(); if (!HELD.has(k)) return; HELD.delete(k); if (!HELD.size) { walkStop(); if (H.keyDrive && H.inCar && H.inCar() && H.keyDrive(0, 0, 0)) return; if (H.keyWalk && H.keyWalk(0, 0)) return; if (H.stopWalk) H.stopWalk(); } else if (H.inCar && H.inCar()) walkStep(); else { clearTimeout(walkG); walkG = setTimeout(walkStep, 70); } }); /* released: the walk eases to a stop (90 ms); one key of two up: the heading turns after 70 ms, so letting go of both a few ms apart is no twitch */ addEventListener('blur', () => { if (HELD.size) { walkStop(); if (H.stopWalk) H.stopWalk(); } }); } catch (e) {}
   function onKey(e) {
     if (e.key === 'F1' || e.key === '?') { if (!H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden) return false; e.preventDefault(); keySheet(); return true; }
     if (e.target.closest && e.target.closest('input,textarea')) return false; const k = (e.key || '').toLowerCase();
     if (!H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) return false;
     const mv = { [keyOf('up')]: [-1, -1], [keyOf('down')]: [1, 1], [keyOf('left')]: [-1, 1], [keyOf('right')]: [1, -1], arrowup: [-1, -1], arrowdown: [1, 1], arrowleft: [-1, 1], arrowright: [1, -1] }[k];
+    if (k === 'shift' && H.inCar && H.inCar()) { HELD.set(k, [0, 0]); walkStep(); if (!walkT) walkT = setInterval(walkStep, 140); return true; } /* Shift: the brake */
     if (mv) { e.preventDefault(); HELD.set(k, mv); walkStep(); if (!walkT) walkT = setInterval(walkStep, 140); return true; }
     if (k === keyOf('use')) { H.use(); return true; } if (k === keyOf('journal')) { H.journal(); return true; }
     return false;
   }
   // gamepad: polled each frame
-  const padPrev = {}; let padMove = 0;
+  const padPrev = {}; let padMove = 0, padDrv = 0;
   // no gamepad polling until one is plugged in (getGamepads ran every frame for everyone)
   let padOn = false; try { addEventListener('gamepadconnected', () => { padOn = true; }); addEventListener('gamepaddisconnected', () => { try { padOn = [...navigator.getGamepads()].some((g) => g && g.connected); } catch (e) {} }); } catch (e) {}
   function pad(dt) {
@@ -262,7 +264,8 @@ export function installPolish(H) {
       return; }
     edge(12); edge(13);
     if (cardBusy) { if (edge(0)) { const c = document.querySelector('.tCard'); if (c) c.click(); } return; }
-    padMove -= dt; if ((up || dn || lf || rt) && padMove <= 0) { padMove = .16; let x = 0, y = 0; if (up) { x -= 1; y -= 1; } if (dn) { x += 1; y += 1; } if (lf) { x -= 1; y += 1; } if (rt) { x += 1; y -= 1; } const m = Math.hypot(x, y) || 1; H.move(x / m * 1.4, y / m * 1.4); }
+    if (H.keyDrive && H.inCar && H.inCar()) { const kk = (up ? 1 : 0) + (dn ? 2 : 0) + (lf ? 4 : 0) + (rt ? 8 : 0); if (kk !== padDrv) { padDrv = kk; H.keyDrive(up, dn || btn(6), lf ? -1 : rt ? 1 : 0); } } /* the pad drives the car the same way: stick up the gas, down (or LT) the brake, sideways steers */
+    else { padDrv = 0; padMove -= dt; } if (!(H.inCar && H.inCar()) && (up || dn || lf || rt) && padMove <= 0) { padMove = .16; let x = 0, y = 0; if (up) { x -= 1; y -= 1; } if (dn) { x += 1; y += 1; } if (lf) { x -= 1; y += 1; } if (rt) { x += 1; y -= 1; } const m = Math.hypot(x, y) || 1; H.move(x / m * 1.4, y / m * 1.4); }
     if (edge(0)) H.use(); if (edge(2)) H.journal(); if (edge(3)) key('p'); if (edge(9)) key('Escape'); edge(1);
   }
 
