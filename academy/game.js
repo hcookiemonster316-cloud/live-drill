@@ -1391,7 +1391,7 @@ if (S.cfg && S.cfg.dlgAuto == null) S.cfg.dlgAuto = 'short'; if (S.cfg && S.cfg.
 const UISC = installUiScale({ S, changed: () => { try { placeTop(); } catch (e) {} } }); // uiscale.js
 const LAYERS = installLayers({ photo: () => !!PHOTO, photoExit: () => photoExit(), pauseOpen: () => !fe().hidden && PAUSED_BY_MENU && !!fe().querySelector('.pmBox'), pauseClose: () => pauseMenu.close && pauseMenu.close(), sound: (k) => { if (k !== 'no') feSound('back'); } }); /* one Esc, one layer (layers.js) */
 installBackNav({ toast: (m) => toast(m), live: () => !!W && !ATTRACT && $('start').hidden, mapOpen: () => FMAP.on, pauseOpen: () => !fe().hidden && PAUSED_BY_MENU }); // backnav.js
-const PH = installPhoneHud({ toast: (m) => jot(m), cases: () => POL.caseFiles(), cam: () => cam, P: () => P });
+const PH = installPhoneHud({ buzz: () => PREM.buzz('tap'), toast: (m) => jot(m), cases: () => POL.caseFiles(), cam: () => cam, P: () => P });
 /* one rule database for what people say (dialogue plan item 26): the world as a speaker sees it right now */
 const LN = makeLines(S);
 const AWAY_D = S.lastSeen ? (Date.now() - S.lastSeen) / 864e5 : 0; /* days since your last session, taken before this one starts counting (item 29) */

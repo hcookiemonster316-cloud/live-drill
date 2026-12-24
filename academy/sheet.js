@@ -26,7 +26,7 @@ export function installSheet(H) {
     document.addEventListener('pointerdown', (e) => { if (st !== 'closed' && el && !el.contains(e.target) && e.target.id === 'view') set('closed'); }, true);
     return el;
   }
-  function set(s) { if (s === st) return; st = s; el.dataset.st = s; el.querySelector('.shGrip').setAttribute('aria-expanded', String(s !== 'closed')); body.classList.toggle('sheetOpen', s !== 'closed'); if (s !== 'closed') unfold(); if (H.tick) H.tick(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) {} }
+  function set(s) { if (s === st) return; st = s; el.dataset.st = s; el.querySelector('.shGrip').setAttribute('aria-expanded', String(s !== 'closed')); body.classList.toggle('sheetOpen', s !== 'closed'); if (s !== 'closed') unfold(); if (H.tick) H.tick(); if (H.buzz) H.buzz(); }
   function show(k) { tab = k; el.querySelectorAll('.shTabs [data-t]').forEach((b) => { const on = b.dataset.t === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); el.querySelectorAll('.shPane').forEach((p) => { p.hidden = p.dataset.p !== k; }); unfold(); }
   // in the sheet the panels are open: the orders list shows, the tracker isn't folded
   function unfold() { const o = $('orders'), q = $('qTrack'), gh = $('goalHud'); if (gh && gh.closest('#hSheet') && !gh.classList.contains('open')) gh.classList.add('open'); if (o && o.closest('#hSheet') && !o.classList.contains('open')) o.classList.add('open'); if (q && q.closest('#hSheet') && q.classList.contains('min')) q.classList.remove('min'); }
