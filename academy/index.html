@@ -2182,6 +2182,8 @@ body.phHud .hSheet .qTrack .qtLeads a{min-height:44px;display:inline-flex;align-
 body.phHud.sheetOpen :is(#objBar,.offHud,.carHud,.ptt,.pttW,.abil,#actBtn,#lookBtn,.actBtn,.lookBtn){visibility:hidden}
 body.phHud:is(.ctxCall,.phDrive,.dlgOpen,.footOn,.phClean,.cine,.photo,.attract,.tpOn,.callCardOn,.laneCard,.introOn) .hSheet[data-st=closed]{opacity:0!important;pointer-events:none!important}
 body.phHud .hSheet{transition:opacity .3s,transform .18s}
+body.phHud:not(.phLand).laneToast :is(.ctChip,.carTalk:not(.on)){opacity:0!important;pointer-events:none!important;transition:none} /* a short phone: a partner's chip waits while a toast is up (one new thing at a time) */
+body.phLand .banner small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden}body.phLand .banner b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* sideways the banner is two lines at most, clear of the buttons under it */
 </style>
 </head>
 <body>
