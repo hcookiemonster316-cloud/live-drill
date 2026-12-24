@@ -183,10 +183,11 @@ export function installPolish(H) {
   // district again (item 10, 2026-12-17)
   function cardSub(sub, dn) { return String(sub || '').split(' · ').filter((p) => p && p !== dn && !/\b(Unit|Lesson)\s*\d/i.test(p)).join(' · '); }
   function chapterCards() {
-    if (cardBusy || !H.ready() || H.cine() || H.paused() || H.inside) return; const W = H.W; if (!W) return;
+    const onCall = () => typeof document !== 'undefined' && document.body.classList.contains('onCall'); /* a chapter title never plays over a call you're on (time and place): it waits for the call to clear */
+    if (cardBusy || !H.ready() || H.cine() || H.paused() || H.inside || onCall()) return; const W = H.W; if (!W) return;
     const d = W.did, ch = H.CHAPTERS.find((c) => c.d === d); if (!ch || !S.unlocked || S.unlocked.indexOf(d) < 0) return;
     const at = (S.story || {})[d] || 0; if (at >= ch.steps.length) return; const key = 'ch' + d; if (S.cards[key]) return;
-    S.cards[key] = Date.now(); H.saveS(); const tc = () => titleCard('CHAPTER ' + (d + 1) + ' · ' + H.dname(d).toUpperCase(), ch.title, cardSub(ch.sub, H.dname(d))); if (H.want) { cardBusy = true; H.want('story', () => { cardBusy = false; tc(); }, { key: 'chapter' + d }); } else tc(); // waits its turn (item 53)
+    S.cards[key] = Date.now(); H.saveS(); const tc = () => titleCard('CHAPTER ' + (d + 1) + ' · ' + H.dname(d).toUpperCase(), ch.title, cardSub(ch.sub, H.dname(d))); if (H.want) { cardBusy = true; H.want('story', () => { cardBusy = false; if (onCall()) { delete S.cards[key]; return; } tc(); }, { key: 'chapter' + d, drop: () => { cardBusy = false; delete S.cards[key]; } }); } else tc(); // waits its turn (item 53)
   }
   function recap() {
     recapDone = true; const last = S.lastSeen || 0; if (!last || Date.now() - last < 30 * 60000) return; const A = H.activeQ(), lines = [];
