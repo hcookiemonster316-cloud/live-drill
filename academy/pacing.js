@@ -61,7 +61,7 @@ export function installPacing(H) {
   // beat, so two never land together; payoffs (pay) only need PAYGAP after another payoff. key drops a duplicate.
   const BQ = [], GAP = 8, PAYGAP = 1.4; let bLast = -1e9, pLast = -1e9, bClock = 0;
   function beat(fn, o) { o = o || {}; if (o.key && BQ.some((b) => b.key === o.key)) return; BQ.push({ fn, at: bClock + (o.after || 0), any: !!o.any, pay: !!o.pay, key: o.key || null }); }
-  function beatTick(dt) { bClock += dt; for (let i = 0; i < BQ.length; i++) { const b = BQ[i]; if (b.at > bClock) continue; if (b.pay ? bClock - pLast < PAYGAP : bClock - bLast < GAP) continue; if (!b.any && !H.free()) continue;
+  function beatTick(dt) { bClock += dt; for (let i = 0; i < BQ.length; i++) { const b = BQ[i]; if (b.at > bClock) continue; if (b.pay ? bClock - pLast < PAYGAP : bClock - bLast < GAP) continue; if (!b.any && (!H.free() || (H.onCall && H.onCall()))) continue; /* never on a call: driving there and arriving are yours, and answer at once */
       BQ.splice(i, 1); if (b.pay) pLast = bClock; else bLast = bClock; try { b.fn(); } catch (e) {} return; } }
   function tick(dt) { beatTick(dt);
     // a call left on the card (pacing rule: never leave the player stuck): halfway to it going to another unit, dispatch
