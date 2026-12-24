@@ -267,5 +267,26 @@ MB.marks = (add) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefine
 function saraTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc, P = S && S.sara; if (!P || P.done || !pc || !pc.late || !pc.W || pc.W.did !== P.d || mock()) return; const st = saraStage(S, P.d);
   if (!st || P.told === P.stage) return; P.told = P.stage; H.saveS(); H.PACE.beat(() => pc.late.radio('Dispatch', st === 'analyze' ? 'About ' + P.at + ': the reports are on your case file when you get a minute. See what they share.' : 'Your project at ' + P.at + ': the numbers are in. Case file, front board.'), { key: 'sara' }); }
 
-export function installMechB(H) { MB.H = H; LH.review = review; if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} }, 15000);
+// ------------------------------------------------------------------ items 76, 107, 108 (mech-d): hooks; the words are in mechd.js
+// 76: every arrest on a call asks the Miranda question once he is in the back seat (warrant service and pursuits ask
+// their own). The answer goes to the court case through mirSet/mirTake, so the court reads it whichever flow asked.
+let MIRP = null, MD = null; const md = () => (MD ? Promise.resolve(MD) : import('./mechd.js').then((m) => (MD = m)));
+MB.mirSet = (v) => { MIRP = { v, t: Date.now() }; };
+MB.mirTake = () => { const m = MIRP; MIRP = null; return m && Date.now() - m.t < 6e5 ? m.v : undefined; };
+MB.mir = (c) => { if (!c || c.ops || c.pursuit || /^Pursuit/.test(c.title || '')) return []; let D = null;
+  return [['wait', (res, resume) => { md().then((m) => { D = m; resume(); }).catch(resume); }], ['fx', () => (D ? D.miranda(MB.H, c) : [])]]; };
+// 107: a regular who told you something a shift ago may check whether you listened (once a shift, at most). The check
+// takes that talk through the weave's 'talk' beat, the same way a text or a birthday does.
+function memTalk(r, sid) { const H = MB.H, S = H && H.S, n = r && r.n, pc = window.__pc; if (!S || !n || n.cat || !pc || !pc.MEM) return null;
+  if (!MD) { if ((S.heart || {})[n.id] >= 2) md().catch(() => {}); return null; }
+  if (!MD.has(n.id) || ((S.heart || {})[n.id] == null ? -1 : S.heart[n.id]) < 2) return null; const M = (S.mq = S.mq || {}), m = M[n.id], now = pc.MEM.shiftNo;
+  if (!m) { M[n.id] = { sh: now, miss: 0 }; H.saveS(); return null; } /* they told you this shift; they ask on a later one */
+  if (m.done || now <= m.sh || S.mqSh === now || (mock() && !opt('memq')) || (!opt('memq') && Math.random() > .45)) return null;
+  return MD.memq(H, n, sid); }
+MB.memTalk = memTalk; MB.mdReady = () => !!MD;
+// 108: the trust ladder on each regular's journal card: what each step of trust brings, the next one named, the rest grey
+const LAD = [[1, 'Tips on the street'], [2, 'The detail a caller gets wrong'], [3, 'A gift and their family story'], [5, 'A lead for your case file'], [6, 'What they don\'t tell people']];
+MB.lad = (n, f) => { const nx = LAD.find((s) => f < s[0]); return '<span class="tLad" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0;font-size:.68rem">' + LAD.map((s) => '<span class="tl" style="padding:1px 6px;border-radius:8px;border:1px solid ' + (f >= s[0] ? '#f5b80088;color:#f5d36b' : s === nx ? '#a5b0c7;color:#eef2fa' : '#13244a;color:#a5b0c766') + '">' + (f >= s[0] ? '✓ ' : s === nx ? 'Next · ' : '') + s[1] + ' · ' + s[0] + '💛</span>').join('') + '</span>'; };
+
+export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} }, 15000);
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } const sb = e.target && e.target.closest && e.target.closest('[data-sara]'); if (sb) { try { window.__pc.closeModal(); } catch (er) {} const d = +sb.dataset.sara; whenFree(() => import('./sara.js').then((m) => m.openSara(MB.H, d)).catch(() => {})); } }); return MB; }

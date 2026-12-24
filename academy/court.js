@@ -14,7 +14,7 @@ const AGO = ['this morning', 'last shift', 'two shifts ago', 'three shifts ago']
 export function installCourt(H) {
   const S = H.S, C = () => (S.court = S.court || { pend: [], hist: [] });
   // a pursuit arrest files a case: what the report got wrong comes with it
-  function file(o) { const c = C(); c.pend.push({ how: LAW[o.how] || o.how === 'arrest' ? o.how : 'sticks', les: o.les, miss: o.miss || [], x: o.x, y: o.y, did: o.did, title: o.title || '', ordered: !!o.ordered, wrong: o.wrong | 0, filed: !!o.filed, proc: o.procOk | 0, bwc: o.bwc !== false, where: o.where || 'the east side', mir: o.mir, gun: o.gun || null, sh: H.shift(), due: H.shift() + 2, t: Date.now() }); while (c.pend.length > 3) c.pend.shift(); H.saveS(); }
+  function file(o) { const c = C(); c.pend.push({ how: LAW[o.how] || o.how === 'arrest' ? o.how : 'sticks', les: o.les, miss: o.miss || [], x: o.x, y: o.y, did: o.did, title: o.title || '', ordered: !!o.ordered, wrong: o.wrong | 0, filed: !!o.filed, proc: o.procOk | 0, bwc: o.bwc !== false, where: o.where || 'the east side', mir: o.mir != null ? o.mir : MB.mirTake(), gun: o.gun || null, sh: H.shift(), due: H.shift() + 2, t: Date.now() }); while (c.pend.length > 3) c.pend.shift(); H.saveS(); }
   let wait = -1;
   function onShift() { if (C().pend.some((p) => p.due <= H.shift())) wait = 16; } /* after the shift briefing settles */
   let kq = null; // the defense attorney, waiting on the steps after court
