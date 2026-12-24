@@ -22,7 +22,7 @@ const PORT = process.env.PORT || 8765;
     const bs = [...document.querySelectorAll('.saG .ggOpts button')], ls = bs.map((x) => x.textContent.length); return { top, cnt: n[top], opts: bs.map((x) => x.textContent), spread: Math.max(...ls) - Math.min(...ls), rows: rows.length }; });
   console.log('scan', JSON.stringify(scan)); if (scan.cnt !== 4 || scan.rows !== 8) errs.push('the scan log does not hold one pattern four times in eight');
   if (scan.opts.indexOf(scan.top) < 0) errs.push('the repeating problem is not an option');
-  await a.evaluate((top) => { const w = [...document.querySelectorAll('.saG .ggOpts button')].find((x) => x.textContent !== top); w.click(); }, scan.top); await a.waitForTimeout(1200);
+  await a.evaluate((top) => { const w = [...document.querySelectorAll('.saG .ggOpts button')].find((x) => x.textContent !== top); w.click(); }, scan.top); await a.waitForFunction(() => [...document.querySelectorAll('.saG .ggOpts button')].every((x) => !x.disabled), null, { timeout: 5000 }).catch(() => {}); /* the buttons come back after the hint */
   const again = await a.evaluate(() => ({ out: document.querySelector('.saG .ggOut').textContent, en: [...document.querySelectorAll('.saG .ggOpts button')].every((x) => !x.disabled), st: window.__pc.S.sara }));
   if (!again.out || !again.en || again.st) errs.push('a wrong scan pick did not come back for another try: ' + JSON.stringify(again));
   await a.evaluate((top) => [...document.querySelectorAll('.saG .ggOpts button')].find((x) => x.textContent === top).click(), scan.top); await a.waitForTimeout(400);
@@ -33,9 +33,9 @@ const PORT = process.env.PORT || 8765;
   if ((await open()) !== 'wait') errs.push('the analysis opened in the same shift');
   // 3) next shift: analyze (the cause) and respond (the fix)
   await a.evaluate(() => { window.__pc.S.mem.shift++; }); { const o = await open(); if (o !== 'open') { errs.push('no analysis the next shift: ' + o + ' ' + JSON.stringify(await a.evaluate(() => window.__pc.S.sara))); console.log(errs.join('\n')); } }
-  await a.waitForSelector('.saG.in blockquote');
+  await a.waitForSelector('.saG.in blockquote', { timeout: 8000 }).catch(async () => { console.log('no analysis sheet', JSON.stringify(await a.evaluate(() => ({ sa: window.__pc.S.sara, sh: window.__pc.MEM.shiftNo, g: [...document.querySelectorAll('.saG')].map((x) => x.className + ' ' + x.innerText.slice(0, 80)), html: (() => { const h = document.createElement('div'); h.innerHTML = window.__pc.UC.FR.html(); return h.innerText.slice(-200); })() })))); });
   const C = await a.evaluate(async () => { const m = await import('./sara.js'); return m.CASES[window.__pc.W.did] || m.CASES[0]; });
-  await a.evaluate((t) => [...document.querySelectorAll('.saG .ggOpts button')].find((x) => x.textContent === t).click(), C.find[0]); await a.waitForTimeout(1700);
+  await a.evaluate((t) => [...document.querySelectorAll('.saG .ggOpts button')].find((x) => x.textContent === t).click(), C.find[0]); await a.waitForFunction((t) => [...document.querySelectorAll('.saG .ggOpts button')].some((x) => x.textContent === t), C.resp[0], { timeout: 6000 }).catch(() => {}); /* the response step follows the finding */
   if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT.replace('.png', '_respond.png') });
   await a.evaluate((t) => [...document.querySelectorAll('.saG .ggOpts button')].find((x) => x.textContent === t).click(), C.resp[0]); await a.waitForTimeout(400);
   const s2 = await a.evaluate(() => window.__pc.S.sara); if (s2.stage !== 'assess' || s2.resp !== 0 || s2.cause !== 0) errs.push('the plan was not set: ' + JSON.stringify(s2));
