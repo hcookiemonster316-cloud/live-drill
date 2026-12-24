@@ -20,8 +20,9 @@ const { chromium } = require('playwright');
   const g = await a.evaluate(() => ({ row: window.__c.gunRow, p: window.__c.gunProc, xp: window.__pc.S.xp - window.__xp0, ev: (window.__pc.S.evid || []).filter((e) => e.k === 'gun').length, stamp: document.querySelector('.ggStamp').textContent }));
   console.log('gun', JSON.stringify(g));
   if (!g.row || g.row[2] !== 8 || g.row[1] !== 'Found firearm') errs.push('one slip should score 8 of 10: ' + JSON.stringify(g.row));
-  if (g.xp < 15) errs.push('processing the gun paid no RP'); if (!g.ev) errs.push('the gun is not in the case file');
+  if (!g.ev) errs.push('the gun is not in the case file');
   await a.click('.ggLeave'); await a.waitForFunction(() => window.__done === 1, null, { timeout: 3000 }).catch(() => errs.push('the scene did not resume'));
+  const xp = await a.evaluate(() => window.__pc.S.xp - window.__xp0); console.log('rp', xp); if (xp < 15) errs.push('processing the gun paid no RP');
   const lead = await a.waitForFunction(() => (window.__pc.S.olog || []).concat(window.__pc.S.cf && window.__pc.S.cf.olog || []).some((x) => /Serial trace/.test(JSON.stringify(x))) || /Serial trace/.test(JSON.stringify(window.__pc.S)), null, { timeout: 3000 }).then(() => true).catch(() => false);
   if (!lead) errs.push('the stolen gun\'s serial opened no lead');
   // stepping away resumes the scene and scores what was done

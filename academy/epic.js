@@ -258,7 +258,7 @@ export function installEpic(H) {
       if (n >= 3 || (n && n === left)) { ok.forEach((v, k) => { if (v) st.lock[k] = 1; }); const all = nLock() === F.length, fair = st.tries - (st.lastT || 0) <= 2; st.lastT = st.tries; st.stamp = n;
         /* a confirmed set is a moment (mechanics item 71): the stamp, the hook, a buzz, and RP that only a fair read earns */
         try { const m = typeof window !== 'undefined' && window.__pc && window.__pc.music; if (S.sound && m && m.isOn && m.isOn()) m.sting(all ? 'leadOpen' : 'lead'); else { H.beep(660, .1, 'triangle', .05); setTimeout(() => H.beep(990, .14, 'triangle', .05), 110); } } catch (e) {}
-        try { H.comfort().buzz(all ? 'event' : 'moment'); } catch (e) {} H.stat('reconSet'); H.award(fair ? 12 : 4, 'investigation: ' + n + ' confirmed together'); css(); return true; } return false; };
+        try { H.comfort().buzz(all ? 'event' : 'moment'); } catch (e) {} H.stat('reconSet'); st.rp = (st.rp || 0) + (fair ? 12 : 4); css(); /* paid when the sheet closes, so a promotion never lands on top of it */ return true; } return false; };
     const draw = (flash) => { const all = nLock() === F.length;
       H.openModal('<div class="sceneHead"><b>PIECE IT TOGETHER · ' + esc(sc.title.toUpperCase()) + '</b><h2>What happened here?</h2><p>Fill it in from what you saw. Each time three answers are right, they lock in. Nobody tells you which one is wrong.</p></div>' +
         '<div class="rcSaw">' + sc.items.filter((it) => it[2]).map((it) => '<span><i>' + it[0] + '</i>' + esc(it[1]) + '</span>').join('') + '</div>' +
@@ -269,9 +269,10 @@ export function installEpic(H) {
       const lv = H.$('rcLeave'); if (lv) lv.onclick = () => leave(); H.$('rcFile').onclick = () => finish(); };
     const row = (open) => { const n = nLock(), sc10 = Math.max(0, Math.min(10, Math.round((st.found - st.wrong * .5) / st.real * 3 + n / F.length * 6 + (!open && st.tries <= 2 ? 1 : 0))));
       return ['🔎', 'Scene work', sc10, 10, st.found + ' of ' + st.real + ' clues' + (st.wrong ? ', ' + st.wrong + ' red herring' + (st.wrong > 1 ? 's' : '') : '') + ' · ' + (open ? n + ' of ' + F.length + ' confirmed, left open on the board' : 'pieced together' + (st.tries <= 1 ? ' first try' : ''))]; };
-    const leave = () => { const R = RC(); R.open = R.open.filter((o) => o !== st.ref); st.ref = { id: sc.id, v: sc.v || 0, where: st.where, who: st.who, x: st.x, y: st.y, found: st.found, real: st.real, wrong: st.wrong, pick: st.pick, lock: st.lock, ord: st.ord, tries: st.tries, t: Date.now() };
+    const pay = () => { if (st.rp) { const n = st.rp; st.rp = 0; setTimeout(() => H.award(n, 'investigation: confirmed sets on the sheet'), 400); } };
+    const leave = () => { pay(); const R = RC(); R.open = R.open.filter((o) => o !== st.ref); st.ref = { id: sc.id, v: sc.v || 0, where: st.where, who: st.who, x: st.x, y: st.y, found: st.found, real: st.real, wrong: st.wrong, pick: st.pick, lock: st.lock, ord: st.ord, tries: st.tries, t: Date.now() };
       R.open.push(st.ref); while (R.open.length > 5) R.open.shift(); H.saveS(); H.toast('🔎 Left open on the mystery board. Come back to it any time.'); done([row(true)]); };
-    const finish = () => { const R = RC(); if (st.ref) R.open = R.open.filter((o) => o.t !== st.ref.t); R.solved++; H.saveS(); H.stat('investigate'); if (st.tries <= 1 && !st.wrong) H.stat('invPerfect');
+    const finish = () => { pay(); const R = RC(); if (st.ref) R.open = R.open.filter((o) => o.t !== st.ref.t); R.solved++; H.saveS(); H.stat('investigate'); if (st.tries <= 1 && !st.wrong) H.stat('invPerfect');
       if (H.watch) H.watch(sc.title, st.where); if (H.memNote && st.where) H.memNote('solved', { who: st.who, where: st.where, x: st.x, y: st.y }); done([row(false)]); };
     draw();
   }

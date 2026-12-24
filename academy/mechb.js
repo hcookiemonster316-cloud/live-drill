@@ -87,10 +87,10 @@ function gun(c, T, done) {
     q('p').textContent = 'Serial check: ' + trace.line;
     try { const m = window.__pc && window.__pc.music; if (H.S.sound && m && m.isOn && m.isOn()) m.sting('lead'); else { H.beep(523, .12, 'triangle', .05); setTimeout(() => H.beep(784, .2, 'triangle', .05), 120); } } catch (e) {}
     H.PREM.buzz('moment'); H.stat('gunProc'); if (clean) H.stat('gunClean');
-    H.award(clean ? 30 : 15, 'procedure: a found firearm made safe and processed');
     H.CASE.evid('gun', 'Found firearm at ' + (c.where || 'the scene') + ': photographed in place, made safe, bagged and tagged. Serial: ' + trace.line, 'Your property report', c.where || '');
-    if (trace.lead) { H.CASE.note('Serial trace: ' + trace.line); setTimeout(() => H.award(8, 'a lead from the serial trace'), 900); }
-    H.saveS(); q('.ggLeave').onclick = () => close(done); }
+    if (trace.lead) H.CASE.note('Serial trace: ' + trace.line);
+    H.saveS(); /* RP lands once you are back in the scene, so a promotion never covers the stamp */
+    q('.ggLeave').onclick = () => close(() => { H.award(clean ? 30 : 15, 'procedure: a found firearm made safe and processed'); if (trace.lead) setTimeout(() => H.award(8, 'a lead from the serial trace'), 900); done(); }); }
 }
 // what the serial comes back as, from the truth the call planted
 function traceOf(c, T) { const w = (T && T.what) || '';
