@@ -212,6 +212,7 @@
    "tcons",
    "tcourt",
    "tinvest",
+   "tkbplay",
    "tpass3",
    "trecon"
   ],
@@ -357,6 +358,9 @@
    "tcallvoice",
    "tinvest"
   ],
+  "items.js": [
+   "tkbplay"
+  ],
   "judge.js": [
    "tmechb"
   ],
@@ -371,6 +375,7 @@
    "tthumbpad"
   ],
   "keymap.js": [
+   "tkbplay",
    "trebind"
   ],
   "knowhow.js": [
@@ -427,6 +432,9 @@
   ],
   "lookclose.js": [
    "tlook"
+  ],
+  "lorecard.js": [
+   "tkbplay"
   ],
   "mainx.js": [
    "tnodes",
@@ -499,6 +507,7 @@
    "toffm"
   ],
   "offtime.js": [
+   "tkbplay",
    "tofftime",
    "tpromo"
   ],
@@ -702,6 +711,9 @@
   "spend.js": [
    "tspend"
   ],
+  "splash.js": [
+   "tkbplay"
+  ],
   "squadroom.js": [
    "tcasereview",
    "tnotes",
@@ -837,6 +849,7 @@
    "tflags",
    "tgrammar",
    "tinvest",
+   "tkbplay",
    "tkeydrive",
    "tkeys",
    "tlanes",

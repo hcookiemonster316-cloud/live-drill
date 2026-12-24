@@ -286,11 +286,15 @@ function reveal0(item, where, opts) {
     const open = () => { if (stage) return; stage = 1; el.classList.add('open'); burst(); if (opts.sound) opts.sound(R.notes); setTimeout(() => { stage = 2; el.classList.add('shown'); if (big) burst(); }, 450); };
     setTimeout(() => el.classList.add('in'), 20);
     const auto = setTimeout(open, { c: 1100, u: 1400, r: 1800, e: 2200, l: 2600 }[item.r]);
+    // keyboard (desktop rec 461): Enter or Space opens the box and then takes the first button (it gets focus once
+    // shown); Esc puts it in the locker
+    const key = (e) => { if (!el.isConnected) { removeEventListener('keydown', key, true); return; } if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); if (stage < 2) { clearTimeout(auto); open(); return; } const b = e.key === 'Escape' ? el.querySelector('[data-a="keep"]') : (el.contains(document.activeElement) && document.activeElement.closest('[data-a]')) || el.querySelector('[data-a]'); if (b) b.click(); };
+    addEventListener('keydown', key, true); setTimeout(() => { const f = () => { if (!el.isConnected) return; if (stage < 2) { setTimeout(f, 150); return; } const b = el.querySelector('[data-a]'); if (b) b.focus({ preventScroll: true }); }; f(); }, 300);
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-a]');
       if (!b) { clearTimeout(auto); open(); return; }
       if (stage < 2) return;
-      cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.remove(), 250); done(b.dataset.a);
+      removeEventListener('keydown', key, true); cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.remove(), 250); done(b.dataset.a);
     });
   });
 }
