@@ -35,11 +35,11 @@ export function installRewards(H) {
     H.saveS();
   }
   // what paid, on the meter it filled (the 500-mechanics audit: RP and pay rose with nothing saying why). One short line
-  // sits on the rank line of the ID card, where the RP and the pay already show: "+15 RP · $6 · small talk". A second
+  // sits over the ID card's progress bar, where the RP and the pay already show: "+15 RP · $6 · small talk". A second
   // award within two seconds adds to it instead of stacking; it fades on its own. Not a toast: nothing else moves.
   let RWL = null, rwT = 0, rwSum = 0, rwAt = 0;
   function rwLine(xp, why) { if (!(xp > 0) || /service record/i.test(why || '')) return; const host = document.getElementById('hRank'), card = host && host.closest('.hCard'); if (!card || !card.getClientRects().length) return;
-    if (!RWL || !RWL.isConnected) { RWL = document.createElement('small'); RWL.className = 'rwLine'; RWL.setAttribute('aria-live', 'polite'); document.body.appendChild(RWL); } { const r = card.getBoundingClientRect(); RWL.style.left = Math.round(r.left + 10) + 'px'; RWL.style.top = Math.round(r.bottom - 8) + 'px'; } /* hung from the card's lower edge (the card clips its own children) */
+    if (!RWL || !RWL.isConnected || RWL.parentNode !== card) { if (RWL) RWL.remove(); RWL = document.createElement('small'); RWL.className = 'rwLine'; RWL.setAttribute('aria-live', 'polite'); card.appendChild(RWL); } /* inside the card, over its progress bar: on the meter it fills, over nothing else */
     const now = performance.now(); rwSum = now - rwAt < 2000 ? rwSum + xp : xp; rwAt = now; const src = String(why || '').split(' · ')[0].replace(/^[^A-Za-z0-9]+/, '').slice(0, 34);
     RWL.textContent = '+' + rwSum + ' RP · $' + Math.round(rwSum * .4) + (src ? ' · ' + src : ''); RWL.classList.remove('on'); void RWL.offsetWidth; RWL.classList.add('on'); clearTimeout(rwT); rwT = setTimeout(() => RWL && RWL.classList.remove('on'), 2800); }
   function onAward(xp, why) { add(trackOf(why), xp); rwLine(xp, why); }
