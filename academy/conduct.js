@@ -111,13 +111,17 @@ export const TEMPT = [
     right: [{ t: 'Get coffee and stay on the street', say: 'Coffee. Then back out there.', reply: '' },
       { t: '"Sarge, I\'m running on empty."', say: '(over the radio) Sarge, I\'m fading. Can I take my break now?', reply: '(over the radio) Take it. Thanks for saying so.' }],
     wrong: { t: 'Park behind the warehouse and sleep an hour', say: 'Just an hour.', reply: '', lure: 'An hour of sleep. Dispatch called you twice.', clock: -60 },
-    seen: .35, later: .4, what: 'Slept on duty and missed two radio calls.', epi: 'sleep' }
+    seen: .35, later: .4, what: 'Slept on duty and missed two radio calls.', epi: 'sleep' },
+  // free for the uniform (mechanics item 110): a regular's coffee or the food truck's taco, taken because of the badge
+  { id: 'freebie', re: /(?!)/, kind: 'corruption', sev: 1, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 },
+    seen: .35, later: .3, what: 'Accepted free food for the uniform from a business on your beat.', epi: 'gift' }
 ];
 
 // for the hearing: who complained, and what they have (what you see if you ask to review it first)
 export const EVIDENCE = {
   bribe: ['the driver\'s employer, who reviewed his dashcam', 'The dashcam video: the license, the folded bill behind it, your hand, the wave goodbye. Eleven seconds.'],
   cash: ['the owner of the property', 'The owner\'s bank withdrawal slip says three hundred and eighty dollars. Your property log says three hundred and forty.'],
+  freebie: ['a customer in line behind you', 'A customer\'s post: a photo of you at the counter, wallet still in your pocket, and "Must be nice."'],
   gift: ['another business owner on your beat', 'A photo of you taking the gift card at the counter, and a text from the owner: "Officer\'s taken care of now."'],
   friend: ['the caller', 'The caller\'s statement and phone video: you talking to the subject, then the subject walking away. The call was cleared as gone on arrival.'],
   report: ['the fleet supervisor', 'Your signed report says the check was done. The fleet\'s GPS log shows the car never stopped long enough to do it.'],

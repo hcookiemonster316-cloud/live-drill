@@ -5,7 +5,7 @@
 // Ladder: the journal's People tab shows each known regular's steps, the reached ones checked and the next one named.
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
-  await a.goto('http://localhost:8765/academy/?mock&skiptitle&calm&seed=7&memq');
+  await a.goto('http://localhost:8765/academy/?mock&skiptitle&calm&seed=7&memq&freebie&cards');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
   await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(1200);
@@ -35,6 +35,17 @@ const { chromium } = require('playwright');
   console.log('memq', JSON.stringify(mq)); if (mq.npc !== 4) errs.push('remembering gave no heart: ' + mq.npc); if (!mq.done) errs.push('the check was not marked done');
   // once a shift: talking again does not ask again
   const again = await a.evaluate(async () => { const m = await import('./mechb.js'); return !!m.MB.memTalk(window.__r, 'x'); }); if (again) errs.push('asked twice in one shift');
+  // 4) free for the uniform: Dot offers, you pay anyway: standing, a heart, the record says paid
+  await a.evaluate(() => { const pc = window.__pc, S = pc.S; pc.closeModal(); delete S.mqSh; delete S.fbSh; S.fb = {}; S.npc.dot = 2; window.__st0 = pc.COND.standing ? pc.COND.standing() : 0; const n = pc.NPCS.find((x) => x.id === 'dot'); pc.npcTalk({ n, x: pc.P.x, y: pc.P.y, ph: 0 }); });
+  const fb = await pickOpt(/pay full price anyway/); if (fb !== true) errs.push('Dot did not offer it on the house: ' + fb); await finish(); await a.waitForTimeout(800);
+  const fr = await a.evaluate(() => ({ fb: window.__pc.S.fb.dot, npc: window.__pc.S.npc.dot, st: (window.__pc.COND.standing ? window.__pc.COND.standing() : 0) - window.__st0 }));
+  console.log('freebie', JSON.stringify(fr)); if (fr.fb !== 'paid' || fr.npc !== 3) errs.push('paying for the coffee did not count: ' + JSON.stringify(fr));
+  // 5) a resource card on a domestic, and next shift's follow-up with a tip
+  await a.evaluate(async () => { const pc = window.__pc, m = await import('./mechb.js'), sid = pc.sayAs('t_caller', { name: 'The caller', icon: '🧑', role: 'Caller' }); pc.closeModal(); window.__c2 = { where: 'Elm St', title: 'Domestic' };
+    pc.dialogue(m.MB.card(window.__c2, 'domestic', () => sid, () => true), () => {}, { kicker: 'CALL' }); });
+  const cd = await pickOpt(/crisis line card/); if (cd !== true) errs.push('no resource card choice on the domestic: ' + cd); await a.waitForTimeout(300); if (process.env.SHOT4) await a.screenshot({ path: process.env.SHOT4 }); await finish();
+  const cards = await a.evaluate(async () => { const S = window.__pc.S, m = await import('./mechb.js'), d = await import('./mechd.js'); const n = (S.rcards || []).length; if (n) S.rcards[n - 1].sh = -5; d.cardFollow(m.MB.H); return n; });
+  if (cards !== 1) errs.push('the right card was not recorded'); const back = await a.waitForFunction(() => (window.__pc.S.stat || {}).cardBack, null, { timeout: 15000 }).then(() => true).catch(() => false); if (!back) errs.push('the card never came back as a follow-up');
   // 3) the trust ladder on the journal card
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.journal(); }); await a.waitForTimeout(300);
   await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-j="cast"]'); if (t) t.click(); }); await a.waitForTimeout(400);

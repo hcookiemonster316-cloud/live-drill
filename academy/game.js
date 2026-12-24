@@ -4178,7 +4178,7 @@ function streetLife(e) {
     const tk = TRUCK[(S.truckN = ((S.truckN || 0) + 1)) % TRUCK.length];
     dialogue([[id, tk.a], ['choice', [
       { t: tk.pay[0], trust: 1, reply: [[id, tk.pay[1]]], fx: () => { if (!e.tipped) { e.tipped = true; award(6, 'integrity'); queueLoot(e.name, .45, 'c'); } S.flags.paidTruck = Date.now(); } },
-      { t: tk.free[0], reply: [[id, tk.free[1]], ['narr', 'It is a very good taco. Somewhere, Sgt. Castillo frowns and does not know why.']], fx: () => { if (!e.tipped) { e.tipped = true; queueLoot(e.name, .35, 'c'); } S.flags.freeTaco = Date.now(); } },
+      { t: tk.free[0], reply: [[id, tk.free[1]], ['narr', 'It is a very good taco. Somewhere, Sgt. Castillo frowns and does not know why.']], fx: () => { S.flags.freeTaco = Date.now(); COND.wrong('freebie'); } },
       { t: tk.no[0], reply: [[id, tk.no[1]]] }]]], null, { focus: [e.x, e.y], kicker: 'STREET LIFE' }); }
 }
 // two verbs for anyone on the street (interaction rec 31, Red Dead's greet and antagonize, made into policy): check on

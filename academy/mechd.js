@@ -75,3 +75,50 @@ export function memq(H, n, sid) {
   const opts = sh([{ t: q[3], ok: 1, fx: right, reply: [[sid, q[6], { expr: 'laugh' }]] }].concat([q[4], q[5]].map((t) => ({ t, fx: wrong, reply: [[sid, 'Not quite. ' + q[3] + '. That\'s okay. You hear a lot of stories out here.', { expr: 'calm' }]] }))));
   return [[sid, q[2]], ['choice', opts, n.name.split(' ')[0] + ' wants to know if you were listening']];
 }
+
+// ------------------------------------------------------------------ item 110: free for the uniform
+// A regular who sells food offers it on the house, once, when you know each other. Paying or declining earns standing and
+// their respect; taking it is a small conduct note (conduct.js 'freebie'), so the habit is learned without a lecture.
+// Loop: drive the city -> the people you know -> your career grows. Reads conduct.js; feeds standing, their trust and the
+// conduct ladder.
+export const FREE = {
+  delgado: 'Hot dog, mustard on the left. For you? On the house. Put the wallet away.', dot: 'Cream and two sugars. Today it\'s on me, hon. Don\'t argue with me.',
+  lupe: 'Number four, extra rice, no onions. No charge for the badge, okay?', rosa: 'Take a sandwich with that water. No money. Not from you.',
+  carmen: 'Sit, eat. A plate for you, free. You look out for us, I feed you.', priya: 'One five, on the house. Cops eat free at my window.',
+  mo: 'Coffee and the last egg salad. On the house, officer. I insist.', bobby: 'Cold soda? Free for the uniform. Rose always did that.' };
+const FREE_OK = ['By the book, huh? Good. I\'ll remember that.', 'Rules. Okay. I respect that more than you know.', 'Most of them take it. You didn\'t. Good.'];
+export function freebie(H, n, sid, now, allow) {
+  const S = H.S, p = pc(), F = (S.fb = S.fb || {}), f = (S.npc || {})[n.id] || 0; if (!allow || !FREE[n.id] || f < 1 || F[n.id] || S.fbSh === now || S.mqSh === now || (allow !== 'force' && Math.random() > .3 && !/[?&]freebie\b/.test(location.search))) return null;
+  S.fbSh = now; H.saveS(); const first = n.name.split(' ')[0];
+  const good = (k) => () => { F[n.id] = k; if (p.COND && p.COND.bump) p.COND.bump(1); if (p.trustSet) p.trustSet(n.id, f + 1); H.stat('freeDecl'); if (H.PREM) H.PREM.buzz('ok'); H.PACE.beat(() => H.award(8, 'integrity: no gifts for the badge'), { after: .9, pay: true, any: true }); H.saveS(); };
+  return [[sid, FREE[n.id]], ['choice', sh([
+    { t: 'Thank them, and pay full price anyway', fx: good('paid'), reply: [[sid, FREE_OK[(f + n.id.length) % 3], { expr: 'proud' }]] },
+    { t: 'Decline it politely, and say why', fx: good('no'), reply: [[sid, FREE_OK[(f + n.id.length + 1) % 3], { expr: 'proud' }]] },
+    { t: 'Take it. It\'s only a little thing', fx: () => { F[n.id] = 'took'; if (p.COND && p.COND.wrong) p.COND.wrong('freebie'); H.stat('freeTook'); H.saveS(); },
+      reply: [[sid, 'Anytime. And if I ever need you fast, you\'ll come, right?'], ['narr', 'It\'s good. It\'s also a gift for the badge, and gifts get remembered.']] }]), first + ' won\'t take your money']];
+}
+
+// ------------------------------------------------------------------ item 111: resource cards
+// On a call where someone needs more than tonight (the domestic, the man sleeping in the doorway, the scam victim), you
+// hand them a card from your pocket before you leave. The right card is kept; next shift you hear how it went, and the
+// person you helped sends something back (a tip for your case file).
+// Loop: take a call -> choose how to handle it -> the city remembers. Reads the call's family (patrolcalls.js) and who is
+// on scene; feeds block trust, the case file and the follow-up on the radio (memory of the call).
+export const CARDS = { shelter: ['🏠', 'The shelter card: beds on Pine Street', 'A bed, a shower, and nobody asking why.'], crisis: ['📞', 'The crisis line card: answered all night', 'Somebody picks up at three in the morning. Every time.'],
+  legal: ['⚖️', 'The legal aid card: free help with papers', 'A lawyer who works for free and calls you back.'], food: ['🥫', 'The food bank card: groceries, no forms', 'Groceries on Tuesdays and Saturdays. Nobody checks why.'] };
+export const NEED = { domestic: ['crisis', 'C', 'someone from the domestic', 'called the hotline last night. They\'re somewhere safe now, and they asked dispatch to tell you.', 'The hotline counselor passed along a note: the car that keeps sitting outside the old place belongs to someone with a warrant.'],
+  intox: ['shelter', 'O', 'the person from the bench', 'checked into the Pine Street shelter and slept the whole night. The desk says they asked for you by description.', 'They told the shelter desk who has been selling to the kids by the bus stop. They sent it to you.'],
+  trespass: ['shelter', 'O', 'the person from the trespass call', 'took a bed at the shelter instead of the doorway. The owner says the step has been clear since.', 'They told a shelter worker which empty building people have been breaking into. It\'s in your case file.'],
+  fraud: ['legal', 'C', 'the scam victim', 'went to legal aid. The account was frozen in time and most of the money came back.', 'Legal aid matched the scammer\'s number to two other reports. The number is in your case file now.'],
+  neighbors: ['legal', 'C', 'one of the neighbors', 'took the mediation appointment through legal aid. The fence question is settled on paper.', 'The neighbor called back with the plate of the car that was dumping trash on the corner.'],
+  shoplift: ['food', 'O', 'the person from the shoplifting call', 'went to the food bank Saturday. The store manager says they came back in to pay what they owed.', 'They told the food bank volunteer who is fencing stolen formula behind the laundromat. It\'s in your case file.'] };
+export function card(H, c, fam, sid) {
+  const N = NEED[fam]; if (!N) return []; const S = H.S, p = pc(), right = N[0];
+  const pickC = (k) => () => { (S.stat = S.stat || {}); if (k !== right) { H.stat('cardMiss'); return; } H.stat('cardRight'); const L = (S.rcards = S.rcards || []); L.push({ fam, at: c.where || 'the address', sh: p.MEM ? p.MEM.shiftNo : 0, d: p.W ? p.W.did : 0 }); while (L.length > 6) L.shift();
+    if (p.blockTrust) p.blockTrust(1); if (H.PREM) H.PREM.buzz('ok'); H.saveS(); };
+  return [['narr', 'Before you go, you reach for the cards in your vest pocket. One of them fits tonight.'], ['choice', sh(Object.keys(CARDS).map((k) => ({ t: CARDS[k][1], fx: pickC(k),
+    reply: k === right ? [[sid, 'Okay. ...Okay. I\'ll keep this one.', { expr: 'calm' }], ['narr', CARDS[k][2] + ' It goes in a pocket, not the trash.']] : [[sid, 'Thanks. I don\'t think this one\'s for me, though.', { expr: 'calm' }]] }))), 'A card for what comes next']];
+}
+// next shift: how it went, and what they sent back
+export function cardFollow(H) { const S = H.S, p = pc(), now = p.MEM ? p.MEM.shiftNo : 0, k = (S.rcards || []).find((x) => !x.told && now > x.sh && (!p.W || p.W.did === x.d)); if (!k) return false; const N = NEED[k.fam]; if (!N) { k.told = 1; return false; }
+  k.told = 1; H.saveS(); H.PACE.beat(() => { p.late.radio('Dispatch', 'About ' + N[2] + ' on ' + k.at + ': they ' + N[3]); H.CASE.note('From ' + N[2] + ' you gave a card to: ' + N[4]); H.stat('cardBack'); setTimeout(() => H.award(12, 'a card you handed out came back as a tip'), 1200); }, { key: 'card' }); return true; }

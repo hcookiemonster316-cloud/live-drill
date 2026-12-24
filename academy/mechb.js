@@ -276,17 +276,24 @@ MB.mirTake = () => { const m = MIRP; MIRP = null; return m && Date.now() - m.t <
 MB.mir = (c) => { if (!c || c.ops || c.pursuit || /^Pursuit/.test(c.title || '')) return []; let D = null;
   return [['wait', (res, resume) => { md().then((m) => { D = m; resume(); }).catch(resume); }], ['fx', () => (D ? D.miranda(MB.H, c) : [])]]; };
 // 107: a regular who told you something a shift ago may check whether you listened (once a shift, at most). The check
-// takes that talk through the weave's 'talk' beat, the same way a text or a birthday does.
+// takes that talk through the weave's 'talk' beat, the same way a text or a birthday does. 110: on a shift without one,
+// a regular who sells food may offer it free for the uniform (mechd.js freebie).
 function memTalk(r, sid) { const H = MB.H, S = H && H.S, n = r && r.n, pc = window.__pc; if (!S || !n || n.cat || !pc || !pc.MEM) return null;
-  if (!MD) { if ((S.heart || {})[n.id] >= 2) md().catch(() => {}); return null; }
-  if (!MD.has(n.id) || ((S.heart || {})[n.id] == null ? -1 : S.heart[n.id]) < 2) return null; const M = (S.mq = S.mq || {}), m = M[n.id], now = pc.MEM.shiftNo;
+  if (!MD) { if ((S.npc || {})[n.id] >= 1) md().catch(() => {}); return null; } const now = pc.MEM.shiftNo;
+  return memAsk(H, S, n, sid, now) || MD.freebie(H, n, sid, now, mock() ? opt('freebie') : 1); }
+function memAsk(H, S, n, sid, now) { if (!MD.has(n.id) || ((S.heart || {})[n.id] == null ? -1 : S.heart[n.id]) < 2) return null; const M = (S.mq = S.mq || {}), m = M[n.id];
   if (!m) { M[n.id] = { sh: now, miss: 0 }; H.saveS(); return null; } /* they told you this shift; they ask on a later one */
   if (m.done || now <= m.sh || S.mqSh === now || (mock() && !opt('memq')) || (!opt('memq') && Math.random() > .45)) return null;
   return MD.memq(H, n, sid); }
+// 111: a resource card before you leave a call where someone needs more than tonight (the words and the follow-up in mechd.js)
+const CARD_FAMS = new Set(['domestic', 'intox', 'trespass', 'fraud', 'neighbors', 'shoplift']);
+MB.card = (c, fam, whoF, ok) => { const S = MB.H && MB.H.S; if (!S || !CARD_FAMS.has(fam) || (mock() && !opt('cards')) || (((S.stat || {}).cardRight || 0) >= 3 && Math.random() < .4)) return []; let D = null;
+  return [['wait', (res, resume) => { if (!ok()) { resume(); return; } md().then((m) => { D = m; resume(); }).catch(resume); }], ['fx', () => (D && ok() ? D.card(MB.H, c, fam, whoF(D.NEED[fam][1])) : [])]]; };
+function cardTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !(S.rcards || []).some((x) => !x.told) || !pc || !pc.late || !pc.MEM || (mock() && !opt('cards'))) return; if (!MD) { md().catch(() => {}); return; } MD.cardFollow(H); }
 MB.memTalk = memTalk; MB.mdReady = () => !!MD;
 // 108: the trust ladder on each regular's journal card: what each step of trust brings, the next one named, the rest grey
 const LAD = [[1, 'Tips on the street'], [2, 'The detail a caller gets wrong'], [3, 'A gift and their family story'], [5, 'A lead for your case file'], [6, 'What they don\'t tell people']];
 MB.lad = (n, f) => { const nx = LAD.find((s) => f < s[0]); return '<span class="tLad" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0;font-size:.68rem">' + LAD.map((s) => '<span class="tl" style="padding:1px 6px;border-radius:8px;border:1px solid ' + (f >= s[0] ? '#f5b80088;color:#f5d36b' : s === nx ? '#a5b0c7;color:#eef2fa' : '#13244a;color:#a5b0c766') + '">' + (f >= s[0] ? '✓ ' : s === nx ? 'Next · ' : '') + s[1] + ' · ' + s[0] + '💛</span>').join('') + '</span>'; };
 
-export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} }, 15000);
+export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} try { cardTick(); } catch (e) {} }, 15000);
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } const sb = e.target && e.target.closest && e.target.closest('[data-sara]'); if (sb) { try { window.__pc.closeModal(); } catch (er) {} const d = +sb.dataset.sara; whenFree(() => import('./sara.js').then((m) => m.openSara(MB.H, d)).catch(() => {})); } }); return MB; }

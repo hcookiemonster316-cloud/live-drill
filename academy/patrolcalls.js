@@ -39,6 +39,7 @@ function famScene(F) {
       if (gunFound(T) && MB.gun) K.lines.push(['wait', (res, resume) => (K.st.climaxOk ? MB.gun(c, T, resume) : resume())]); /* a found gun, made safe by hand (mechanics item 74) */
       K.reveal({ [T.id]: lines(T.reveal) });
       K.choice(T.end.prompt, opts(T.end.opts), 'resolve');
+      if (MB.card) MB.card(c, F.id, who, () => K.st.climaxOk).forEach((l) => K.lines.push(l)); /* a resource card for what comes next (mechanics item 111) */
       K.close(T.closer ? ROLE[T.closer] : ROLE.C, { [T.id]: T.close });
     } };
 }
