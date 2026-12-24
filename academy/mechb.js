@@ -203,7 +203,7 @@ function survey(d) { const H = MB.H, S = H.S, pc = window.__pc, sh = pc.MEM ? pc
     const ok = right.length - wrong.length >= 2; q('.ggOpts').innerHTML = ''; q('.svGo').remove(); q('.ggLeave').textContent = 'Back to patrol';
     q('p').innerHTML = right.length + ' of ' + (right.length + missed.length) + ' found' + (wrong.length ? ' · ' + H.esc(wrong.map((x) => x[3]).join(' ')) : '') + (missed.length ? '<br>Missed: ' + H.esc(missed.map((x) => x[1].toLowerCase()).join('; ')) + '.' : '');
     q('.ggOut').innerHTML = ok ? '<span class="ggStamp">REPORTED · FIXES ORDERED</span>' : 'Not enough here to order fixes. Try another block next shift.';
-    if (ok) { S.prevent = S.prevent || {}; S.prevent[d] = sh; (S.svFix = S.svFix || []).push({ d, sh, fix: right.map((x) => x[3]) }); while (S.svFix.length > 6) S.svFix.shift();
+    if (ok) { S.prevent = S.prevent || {}; S.prevent[d] = sh; { const Pl = pc.P, L = (pc.W ? pc.W.lots : []).filter((l) => l.name && l.door).sort((u, v) => Math.hypot(u.door[0] - Pl.x, u.door[1] - Pl.y) - Math.hypot(v.door[0] - Pl.x, v.door[1] - Pl.y))[0]; (S.svFix = S.svFix || []).push({ d, sh, fix: right.map((x) => x[3]), at: L ? L.name : null, x: L ? L.door[0] + .5 : null, y: L ? L.door[1] + .5 : null }); } /* where, so the fixes show on the map */ while (S.svFix.length > 6) S.svFix.shift();
       H.CASE.note('Prevention survey: reported ' + right.map((x) => x[1].toLowerCase()).join('; ') + '.'); H.stat('survey'); H.saveS();
       try { pc.UC.FR.bump(d, -1, 'your survey'); } catch (e) {} try { pc.blockTrust(1); } catch (e) {} H.PREM.buzz('moment');
       q('.ggLeave').onclick = () => { close(); H.award(5 * right.length, 'community: a prevention survey'); }; } else H.saveS(); };
@@ -220,5 +220,24 @@ function tone() { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' &
   const v = (t == null ? 0 : (t - 50) / 40) + (pv != null && sh - pv <= 3 ? .35 : 0); return Math.max(-1, Math.min(1, Math.abs(v) < .2 ? 0 : v)); }
 MB.tone = tone;
 
-export function installMechB(H) { MB.H = H; LH.review = review; if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} }, 15000);
-  if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } }); return MB; }
+// ------------------------------------------------------------------ item 171: the problem-solving project (sara.js, lazy)
+// The front board's second button, once you've done a prevention survey somewhere: scan, analyze and respond, assess.
+// What stays loaded is small: the button, the call mix it quiets, the ID card line, the map marks and one nudge a stage.
+const saraSh = () => (typeof window !== 'undefined' && window.__pc && window.__pc.MEM ? window.__pc.MEM.shiftNo : 0);
+function saraStage(S, d) { const P = S.sara; if (!P || P.d !== d || P.done) return 'scan'; const sh = saraSh(); if (P.stage === 'analyze') return sh > P.sh ? 'analyze' : null; if (P.stage === 'assess') return sh >= P.sh + 2 ? 'assess' : null; return null; }
+MB.saraBtn = (d, e) => { const S = MB.H && MB.H.S; if (!S || !Object.keys(S.survey || {}).length) return ''; const P = S.sara, live = P && !P.done, st = saraStage(S, d);
+  if (live && P.d !== d) return ''; if (!st) return '<small class="saWait">Problem-solving project: ' + e(P.stage === 'analyze' ? 'look for the cause next shift' : 'the numbers come back in ' + Math.max(1, P.sh + 2 - saraSh()) + ' shift' + (P.sh + 2 - saraSh() > 1 ? 's' : '')) + '</small>';
+  return '<button type="button" class="ghost frSurvey" data-sara="' + d + '">' + e(st === 'scan' ? 'Start a problem-solving project' : st === 'analyze' ? 'Project: look for the cause' : 'Project: did it work?') + '</button>'; };
+// the calls a solved project stopped: dispatch passes them over in that district (a plan in place quiets them while it runs)
+MB.quiet = () => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return null; const d = pc.W.did, out = [];
+  for (const w of (S.sara && S.sara.won) || []) if (w.d === d) out.push(w.fam); const P = S.sara; if (P && !P.done && P.stage === 'assess' && P.d === d && P.resp !== 1 && saraSh() - P.sh <= (P.resp === 0 ? 9 : 1)) out.push(P.fam); return out.length ? out : null; };
+MB.id = () => { const S = MB.H && MB.H.S, n = ((S && S.sara && S.sara.won) || []).length; return n ? ' · 🧩 ' + n + ' problem' + (n > 1 ? 's' : '') + ' solved' : ''; };
+// the map: what your surveys got fixed and the spots your projects turned around, in the district you're in
+MB.marks = (add) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return; const d = pc.W.did;
+  for (const f of S.svFix || []) if (f.d === d && f.done && f.x != null) add('note', f.x, f.y, 'Fixed: ' + f.fix[0] + (f.fix.length > 1 ? ' and ' + (f.fix.length - 1) + ' more' : ''), '#86efac');
+  const W = (S.sara && S.sara.won) || []; for (const w of W) if (w.d === d) { const l = pc.W.lots.find((x) => x.name === w.at && x.door); if (l) add('note', l.door[0] + .5, l.door[1] + .5, 'Problem solved: ' + w.fix, '#86efac'); } };
+function saraTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc, P = S && S.sara; if (!P || P.done || !pc || !pc.late || !pc.W || pc.W.did !== P.d || mock()) return; const st = saraStage(S, P.d);
+  if (!st || P.told === P.stage) return; P.told = P.stage; H.saveS(); H.PACE.beat(() => pc.late.radio('Dispatch', st === 'analyze' ? 'About ' + P.at + ': the reports are on your case file when you get a minute. See what they share.' : 'Your project at ' + P.at + ': the numbers are in. Case file, front board.'), { key: 'sara' }); }
+
+export function installMechB(H) { MB.H = H; LH.review = review; if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} }, 15000);
+  if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } const sb = e.target && e.target.closest && e.target.closest('[data-sara]'); if (sb) { try { window.__pc.closeModal(); } catch (er) {} const d = +sb.dataset.sara; import('./sara.js').then((m) => m.openSara(MB.H, d)).catch(() => {}); } }); return MB; }

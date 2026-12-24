@@ -423,7 +423,8 @@
   ],
   "lives.js": [
    "t82",
-   "tnodes2"
+   "tnodes2",
+   "tsara"
   ],
   "lookclose.js": [
    "tlook"
@@ -456,6 +457,7 @@
    "tquotes",
    "trecon",
    "treps",
+   "tsara",
    "tsys9",
    "tweave",
    "tweb",
