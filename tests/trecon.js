@@ -20,6 +20,9 @@ const OUT = process.argv[2] || 'tests/out';
   // four right: all four lock at once
   await set([null, null, 0, 0, 1, 1]); n = await locked(); console.log('4 right ->', n); if (n !== 3) errs.push('the third right answer should lock three, got ' + n); /* the fourth waits for two more */
   await a.waitForTimeout(300); await a.screenshot({ path: OUT + '/trecon_sheet.png' });
+  // a confirmed set is a moment (mechanics item 71): the stamp shows, it pays RP, and it is counted
+  const lk = await a.evaluate(() => ({ stamp: (document.querySelector('.rcStamp') || {}).textContent || '', sets: (window.__pc.S.stat || {}).reconSet || 0 })); console.log('lock moment', JSON.stringify(lk));
+  if (!/CONFIRMED/.test(lk.stamp)) errs.push('no stamp on a confirmed set'); if (!lk.sets) errs.push('a confirmed set was not counted');
   // the last two, both right, close it
   await a.evaluate(() => { document.querySelectorAll('[data-rc]').forEach((el) => { el.value = '0'; el.dispatchEvent(new Event('change')); }); }); n = await locked(); console.log('6 right ->', n); if (n !== 6) errs.push('last two did not lock');
   await a.click('#rcFile'); await a.waitForFunction(() => window.__rows); const r1 = await a.evaluate(() => window.__rows[0]); console.log('row', JSON.stringify(r1)); if (!r1 || r1[0] !== '🔎' || r1[2] < 6) errs.push('scene row missing or low: ' + JSON.stringify(r1));

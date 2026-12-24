@@ -1,0 +1,121 @@
+// Story and systems mechanics from the 500-item list (mech-b, 2026-12-24), one host for all of them so game.js (at its
+// size cap) carries a single install line. Other modules reach them through MB (callplay.js, patrolcalls.js, epic.js).
+//
+// Item 74, found firearm procedure. A found gun on a call (the backpack on the bench, the pistol under a stolen car's
+// seat) is made safe and processed with your hands: clear the space, glove up and photograph it where it lies, pick it
+// up muzzle safe with the finger indexed, then the unload steps from Lesson 3.3 (safety, magazine, rack, lock and look),
+// then bag, tag and run the serial. Steps are tapped in order; a slip costs the evidence score, never the call.
+// Loop: take a call -> choose how to handle it -> the city remembers. Reads the call's gun truth (patrolfam.js) and the
+// facts it rests on (facts_fa.json, Lessons 1.1 and 3.3); feeds the debrief (a Found firearm row via epic.js afterCall),
+// the case file (the evidence and the serial trace, which can open a lead) and RP on the Arrests & Procedure track.
+//
+// Item 112, neighbors as witnesses. On a call where someone saw something, a regular whose home or shop is that kind of
+// place (Ruth on her porch at the houses, Dot at the diner) comes over. How much they say is their trust in you: at two
+// hearts they give you the one detail the caller is about to get wrong; at five they also know where the person goes,
+// which is a lead in your case file. Below two they watch and go back inside.
+// Loop: take a call -> the people you know pay it back. Reads S.npc (hearts) and the witness sheet (witness.js); feeds
+// the statement check (the caught piece), the case file and RP.
+// Cheap: everything here runs once per call or per tap; nothing per frame.
+export const MB = {};
+const rnd = (a) => a[(Math.random() * a.length) | 0];
+const mock = () => typeof location !== 'undefined' && /[?&]mock\b/.test(location.search);
+const opt = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search);
+let CSS = false;
+export function css() { if (CSS || typeof document === 'undefined') return; CSS = true; const s = document.createElement('style'); s.textContent =
+  '.gunG{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,9,20,.72);opacity:0;transition:opacity .2s}.gunG.in{opacity:1}' +
+  '.gunG .ggBox{width:min(560px,94vw);max-height:92vh;overflow:auto;background:#0b1630;border:1px solid #13244a;border-radius:16px;padding:14px 16px;color:#eef2fa;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
+  '.gunG small{letter-spacing:.14em;color:#f5b800;font-size:.72rem}.gunG h3{margin:2px 0 4px;font-size:1.15rem}.gunG p{margin:0 0 8px;color:#a5b0c7;font-size:.88rem}' +
+  '.gunG svg{display:block;width:100%;height:auto;border-radius:10px;background:#1a2236}.gunG .ggDone{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;min-height:24px}' +
+  '.gunG .ggDone span{font-size:.74rem;padding:3px 8px;border-radius:99px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#bbf7d0;animation:ggIn .3s ease-out}' +
+  '.gunG .ggOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gunG .ggOpts button{font:inherit;font-size:.86rem;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(245,184,0,.35);background:#13244a;color:#eef2fa;min-height:44px;cursor:pointer}' +
+  '.gunG .ggOpts button.no{animation:ggNo .35s}.gunG .ggOpts button.hint{border-color:#f5b800;box-shadow:0 0 0 2px rgba(245,184,0,.35)}.gunG .ggOut{min-height:1.3em;font-size:.86rem;color:#fde68a;margin:6px 0}' +
+  '.gunG .ggAct{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.gunG .ggAct button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#f5b800;color:#0b1630;font-weight:700;min-height:40px}.gunG .ggAct .ghost{background:transparent;color:#a5b0c7;border:1px solid #334}' +
+  '.gunG .ggStamp{font-weight:800;letter-spacing:.12em;color:#86efac;border:2px solid #86efac;border-radius:8px;padding:4px 10px;display:inline-block;transform:rotate(-4deg);animation:ggStamp .45s cubic-bezier(.2,1.6,.4,1)}' +
+  '.gunG .mag{transition:transform .5s cubic-bezier(.5,0,.8,.6),opacity .5s}.gunG .slide{transition:transform .25s}.gunG .round{opacity:0}.gunG .round.go{animation:ggRound .7s ease-out forwards}.gunG .bag{opacity:0;transition:opacity .4s}' +
+  '@keyframes ggNo{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@keyframes ggIn{from{transform:scale(.6);opacity:0}}@keyframes ggStamp{from{transform:scale(2.2) rotate(-4deg);opacity:0}}' +
+  '@keyframes ggRound{0%{opacity:1;transform:none}100%{opacity:1;transform:translate(60px,-30px) rotate(200deg)}}' +
+  '@media (prefers-reduced-motion:reduce){.gunG *{animation:none!important;transition:none!important}}' +
+  '.rcSheet.rcBig{position:relative}.rcSheet .rcStamp{position:absolute;right:6px;top:-6px;font-weight:800;letter-spacing:.12em;color:#86efac;border:2px solid #86efac;border-radius:8px;padding:2px 8px;background:rgba(11,22,48,.85);transform:rotate(-5deg);animation:ggStamp .45s cubic-bezier(.2,1.6,.4,1);pointer-events:none}';
+  document.head.appendChild(s); }
+
+// ------------------------------------------------------------------ item 74: the found firearm, step by step
+// [key, what you tap, what a slip there means (said after a wrong tap that skipped it)]
+export const GUN_STEPS = [
+  ['clear', 'Move people back and keep the space clear', 'People first. Nobody near it while you work.'],
+  ['photo', 'Glove up and photograph it where it lies', 'Where it lay is evidence. Photograph before it moves.'],
+  ['muzzle', 'Pick it up muzzle safe, finger indexed', 'Treat it as loaded: muzzle safe, finger off the trigger.'],
+  ['safety', 'Engage the safety, if it has one', 'Unloading starts with the safety, if it has one.'],
+  ['mag', 'Press the release and let the magazine drop', 'The magazine comes out before you work the slide.'],
+  ['rack', 'Rack the slide to eject the chambered round', 'There can still be one in the chamber. Rack it out.'],
+  ['lock', 'Lock the slide back, then look and feel', 'Lock it open and check the chamber and well, by eye and by touch.'],
+  ['bag', 'Bag it, tag it and run the serial', 'It is evidence until the paperwork says otherwise.']];
+// does this truth have a found gun to process (the 'safe' choice), and did the player handle the moment right
+export const gunFound = (T) => !!(T && T.gun && T.alt && (T.alt.opts || []).some((o) => o.key === 'safe'));
+const PISTOL = '<svg viewBox="0 0 300 120" aria-hidden="true"><defs><linearGradient id="ggSl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b93a7"/><stop offset=".35" stop-color="#4b5266"/><stop offset="1" stop-color="#2a3042"/></linearGradient>' +
+  '<linearGradient id="ggFr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#454b5c"/><stop offset="1" stop-color="#1c2131"/></linearGradient></defs>' +
+  '<rect x="0" y="92" width="300" height="28" fill="#24304a"/><ellipse cx="150" cy="100" rx="96" ry="6" fill="rgba(8,14,30,.55)"/>' +
+  '<g class="pist" stroke="rgba(12,16,28,.5)" stroke-width="1.5"><path class="mag" d="M98 56h22l6 44h-22z" fill="#30364a"/><path d="M82 46h70l-4 10h-20l-6 10h-12l6 30h-26l-6-36z" fill="url(#ggFr)"/>' +
+  '<path d="M126 56c4 8 10 10 18 8" fill="none" stroke="#141826" stroke-width="3"/>' +
+  '<g class="slide"><rect x="80" y="30" width="134" height="18" rx="3" fill="url(#ggSl)"/><path d="M84 32h126" stroke="#c9cfdc" stroke-width="1.2" opacity=".7"/><rect x="150" y="34" width="22" height="7" rx="1" fill="#141826"/><path d="M88 36v8M93 36v8M98 36v8" stroke="#22283a"/></g>' +
+  '<rect class="round" x="160" y="34" width="9" height="5" rx="2" fill="#d4a537"/></g>' +
+  '<rect class="bag" x="62" y="20" width="176" height="86" rx="8" fill="rgba(200,220,255,.16)" stroke="#e5e7eb" stroke-dasharray="4 3"/>' +
+  '<text class="bag" x="74" y="100" fill="#f5b800" font-size="10" font-family="Meridian Text,sans-serif">EVIDENCE · FOUND PROPERTY</text></svg>';
+function gun(c, T, done) {
+  const H = MB.H; if (!H || typeof document === 'undefined' || (mock() && !opt('gunproc'))) { done(); return; }
+  css(); const el = document.createElement('div'); el.className = 'gunG'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Process the found firearm');
+  const order = GUN_STEPS.map((s) => s[0]), shuffled = GUN_STEPS.slice().sort(() => Math.random() - .5);
+  el.innerHTML = '<div class="ggBox"><small>FOUND FIREARM · HANDS ON</small><h3>Make it safe, then make it evidence</h3><p>Tap each step in the order your training says. Treat it as loaded the whole time.</p>' + PISTOL +
+    '<div class="ggDone" aria-live="polite"></div><div class="ggOut"></div><div class="ggOpts">' + shuffled.map((s) => '<button type="button" data-g="' + s[0] + '">' + H.esc(s[1]) + '</button>').join('') + '</div>' +
+    '<div class="ggAct"><button type="button" class="ghost ggLeave">Step away</button></div></div>';
+  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+  let at = 0, slips = 0, miss = 0, slip0 = -1, live = true; const out = el.querySelector('.ggOut'), dn = el.querySelector('.ggDone'), q = (s) => el.querySelector(s);
+  const show = (k) => { if (k === 'mag') { q('.mag').style.transform = 'translateY(44px)'; q('.mag').style.opacity = '0'; } if (k === 'rack') { const r = q('.round'); r.classList.add('go'); q('.slide').style.transform = 'translateX(-14px)'; setTimeout(() => { if (live && at < 7) q('.slide').style.transform = ''; }, 260); }
+    if (k === 'lock') q('.slide').style.transform = 'translateX(-14px)'; if (k === 'bag') el.querySelectorAll('.bag').forEach((b) => { b.style.opacity = 1; }); };
+  const close = (fin) => { if (!live) return; live = false; document.removeEventListener('keydown', key); el.classList.remove('in'); setTimeout(() => el.remove(), 220); fin(); };
+  const key = (e) => { if (e.key === 'Escape') leave(); }; document.addEventListener('keydown', key);
+  const leave = () => close(() => { c.gunProc = { at, slips, left: 1 }; c.gunRow = ['🧤', 'Found firearm', Math.min(4, at), 10, 'You stepped away at step ' + (at + 1) + ' of 8. Another unit finished it.']; done(); });
+  q('.ggLeave').onclick = leave;
+  el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { if (!live || b.disabled) return; const k = b.dataset.g;
+    if (k === order[at]) { b.disabled = true; b.style.visibility = 'hidden'; el.querySelectorAll('.hint').forEach((x) => x.classList.remove('hint')); miss = 0; const s = GUN_STEPS[at]; dn.insertAdjacentHTML('beforeend', '<span>' + (at + 1) + '. ' + H.esc(s[1].split(',')[0]) + '</span>'); show(k); at++;
+      H.beep(392 * Math.pow(2, at / 12), .09, 'triangle', .045); H.PREM.buzz('touch'); out.textContent = '';
+      if (at === order.length) finish(); return; }
+    slips++; miss++; if (slip0 < 0) slip0 = at; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); H.beep(196, .12, 'sine', .04); H.PREM.buzz('confirm'); out.textContent = 'Not yet. ' + GUN_STEPS[at][2];
+    if (miss >= 2) { const h = el.querySelector('[data-g="' + order[at] + '"]'); if (h) h.classList.add('hint'); } });
+  function finish() { const score = Math.max(2, 10 - slips * 2), clean = slips === 0, trace = traceOf(c, T);
+    c.gunProc = { at, slips, score }; c.gunRow = ['🧤', 'Found firearm', score, 10, clean ? 'Made safe and bagged by the book, every step in order. The serial ran: ' + trace.short : slips + ' tap' + (slips > 1 ? 's' : '') + ' out of order. ' + GUN_STEPS[Math.max(0, slip0)][2]];
+    q('.ggOpts').innerHTML = ''; q('.ggLeave').textContent = 'Back to the scene'; out.innerHTML = '<span class="ggStamp">' + (clean ? 'SAFE · BAGGED · TRACED' : 'SAFE · BAGGED') + '</span>';
+    q('p').textContent = 'Serial check: ' + trace.line;
+    try { const m = window.__pc && window.__pc.music; if (H.S.sound && m && m.isOn && m.isOn()) m.sting('lead'); else { H.beep(523, .12, 'triangle', .05); setTimeout(() => H.beep(784, .2, 'triangle', .05), 120); } } catch (e) {}
+    H.PREM.buzz('moment'); H.stat('gunProc'); if (clean) H.stat('gunClean');
+    H.award(clean ? 30 : 15, 'procedure: a found firearm made safe and processed');
+    H.CASE.evid('gun', 'Found firearm at ' + (c.where || 'the scene') + ': photographed in place, made safe, bagged and tagged. Serial: ' + trace.line, 'Your property report', c.where || '');
+    if (trace.lead) { H.CASE.note('Serial trace: ' + trace.line); setTimeout(() => H.award(8, 'a lead from the serial trace'), 900); }
+    H.saveS(); q('.ggLeave').onclick = () => close(done); }
+}
+// what the serial comes back as, from the truth the call planted
+function traceOf(c, T) { const w = (T && T.what) || '';
+  if (/stolen/.test(w)) return { lead: 1, short: 'stolen in an Eastside burglary.', line: 'reported stolen in an Eastside burglary two weeks ago. The detective gets your report tonight.' };
+  if (/guard/.test(w)) return { lead: 0, short: 'registered, no record.', line: 'registered to a licensed security guard, no record. It waits in property for him with proof of ownership.' };
+  return { lead: 0, short: 'no record.', line: 'no record. It goes to property as found.' }; }
+MB.gun = gun;
+
+// ------------------------------------------------------------------ item 112: the neighbors you know see things
+// a regular whose home is this kind of place, in this district, ranked by trust; [] when nobody fits
+function neighborFor(c) { const pc = typeof window !== 'undefined' && window.__pc, all = (pc && pc.NPCS) || [], S = MB.H && MB.H.S; if (!S || !c || !c.kind) return null;
+  const d = pc && pc.W ? pc.W.did : null, fits = all.filter((n) => !n.cat && n.home === c.kind && (d == null || n.d === d));
+  if (!fits.length) return null; fits.sort((a, b) => ((S.npc || {})[b.id] || 0) - ((S.npc || {})[a.id] || 0)); return fits[0]; }
+const first = (n) => { const nm0 = String(n.name).replace(/\s*\(.*\)/, ''), p = nm0.replace(/^(Mr|Mrs|Ms|Dr|Sgt|Grandma|Old)\.?\s+/, '').split(' '); return /^(Mr|Mrs|Ms|Dr|Sgt)\.?$/.test(nm0.split(' ')[0]) ? nm0 : p[0]; };
+// lines that go before the caller's statement: the neighbor's own account, as much as their trust allows
+function neighbor(c, s) { const H = MB.H; if (!H || !s || !s.fix || c.nbw) return null; const n = neighborFor(c); if (!n) return null;
+  const h = (H.S.npc || {})[n.id] || 0, nm = first(n); c.nbw = { id: n.id, h };
+  if (h < 2) return [['narr', rnd([nm + ' watches from across the way, then goes back inside.', nm + ' looks over, sees the uniform, and finds something else to do.', nm + ' was out here a minute ago. Not now.'])]];
+  const fix = String(s.fix), F = fix.charAt(0).toUpperCase() + fix.slice(1);
+  const out = [['narr', rnd([nm + ' comes over before you can start.', nm + ' waves you down on the way in.', nm + ' is already walking over.'])],
+    [n.id, rnd(['I saw some of it. ' + F + '. I\'m sure of that much.', 'I was right there. ' + F + ', I\'d swear to it.', 'Write this down. ' + F + '. I had a good look.', F + '. I saw that part clear as day.']), { ks: { topic: 'witness' } }]];
+  if (h >= 5) { const spot = rnd(['behind the laundromat', 'by the bus shelter on Bay St', 'past the corner store', 'through the lot off Oak Ave']);
+    out.push([n.id, rnd(['And I\'ve seen that one before. Cuts through ' + spot + ' most nights.', 'Same one as last week, I think. Goes ' + spot + ' after dark.', 'They come by here a lot. Always ' + spot + '.'])],
+      ['fx', () => { H.CASE.note(n.name + ' saw it at ' + (c.where || 'the scene') + ': ' + fix + ', and has seen them before, ' + spot + '.'); H.CASE.evid('witness', n.name + ': "' + F + '." Seen before ' + spot + '.', n.name, c.where || ''); H.stat('nbLead'); H.award(8, 'a lead from a neighbor who trusts you'); return []; }]); }
+  H.stat('nbWit'); return out; }
+MB.neighbor = neighbor;
+
+export function installMechB(H) { MB.H = H; return MB; }

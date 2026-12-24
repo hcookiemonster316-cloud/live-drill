@@ -2,6 +2,7 @@
 // chapter endings, the Ledger mystery board, the rival, graduation and credits, district reputation, crime-scene
 // investigations, report writing, secret trophies, squad nights, category leaderboards, loading art, display options.
 import { tapw } from './inputword.js';
+import { css } from './mechb.js';
 import { RADIO_SCENES } from './heart.js';
 import { ENDING_FLAGS, ENDINGS, REFLECT, CLUES, SCENES, REPORT, CHATTER, WX_CALLS, TIPS2 } from './epicdata.js';
 
@@ -221,6 +222,7 @@ export function installEpic(H) {
   // ================= 11 + 12. after a call: investigate the scene or write the report =================
   function afterCall(c, done) {
     const crash = SCENES.find((s) => s.call && s.call.test(c.title || '')), said = (c.title || '') + ' ' + (c.text || ''), sc = crash || SCENES.find((s) => !s.call && s.kind.test(c.kind || 'street') && (!SCENE_FIT[s.id] || SCENE_FIT[s.id].test(said)));
+    if (c.gunRow) { const d0 = done; done = (rows) => d0([c.gunRow].concat(rows || [])); } /* the found firearm's row (mechanics item 74) */
     if (sc && (crash ? Math.random() < .5 : c.prio <= 2 && Math.random() < .35)) return investigate(variant(sc), c, done);
     if (Math.random() < .3) return report(c, done);
     done([]);
@@ -253,11 +255,14 @@ export function installEpic(H) {
     st.ord = st.ord || F.map((f) => f[1].map((_, i) => i).sort(() => Math.random() - .5)); /* options in a fixed shuffled order per scene visit */
     const nLock = () => st.lock.filter(Boolean).length;
     const check = () => { const ok = F.map((f, k) => !st.lock[k] && st.pick[k] === f[2]), n = ok.filter(Boolean).length, left = F.length - nLock();
-      if (n >= 3 || (n && n === left)) { ok.forEach((v, k) => { if (v) st.lock[k] = 1; }); H.sting && H.sting('set'); H.beep(660, .1, 'triangle', .05); setTimeout(() => H.beep(990, .14, 'triangle', .05), 110); return true; } return false; };
+      if (n >= 3 || (n && n === left)) { ok.forEach((v, k) => { if (v) st.lock[k] = 1; }); const all = nLock() === F.length, fair = st.tries - (st.lastT || 0) <= 2; st.lastT = st.tries; st.stamp = n;
+        /* a confirmed set is a moment (mechanics item 71): the stamp, the hook, a buzz, and RP that only a fair read earns */
+        try { const m = typeof window !== 'undefined' && window.__pc && window.__pc.music; if (S.sound && m && m.isOn && m.isOn()) m.sting(all ? 'leadOpen' : 'lead'); else { H.beep(660, .1, 'triangle', .05); setTimeout(() => H.beep(990, .14, 'triangle', .05), 110); } } catch (e) {}
+        try { H.comfort().buzz(all ? 'event' : 'moment'); } catch (e) {} H.stat('reconSet'); H.award(fair ? 12 : 4, 'investigation: ' + n + ' confirmed together'); css(); return true; } return false; };
     const draw = (flash) => { const all = nLock() === F.length;
       H.openModal('<div class="sceneHead"><b>PIECE IT TOGETHER · ' + esc(sc.title.toUpperCase()) + '</b><h2>What happened here?</h2><p>Fill it in from what you saw. Each time three answers are right, they lock in. Nobody tells you which one is wrong.</p></div>' +
         '<div class="rcSaw">' + sc.items.filter((it) => it[2]).map((it) => '<span><i>' + it[0] + '</i>' + esc(it[1]) + '</span>').join('') + '</div>' +
-        '<ol class="rcSheet">' + F.map((f, k) => { const parts = f[0].split('___'); return '<li class="' + (st.lock[k] ? 'ok' + (flash && flash[k] ? ' new' : '') : '') + '">' + esc(parts[0]) + (st.lock[k] ? '<b>' + esc(f[1][f[2]]) + '</b>' : '<select data-rc="' + k + '"><option value="-1">choose</option>' + st.ord[k].map((i) => '<option value="' + i + '"' + (st.pick[k] === i ? ' selected' : '') + '>' + esc(f[1][i]) + '</option>').join('') + '</select>') + esc(parts[1] || '') + '</li>'; }).join('') + '</ol>' +
+        '<ol class="rcSheet rcBig">' + (flash && st.stamp ? '<span class="rcStamp" aria-live="polite">CONFIRMED · ' + st.stamp + '</span>' : '') + F.map((f, k) => { const parts = f[0].split('___'); return '<li class="' + (st.lock[k] ? 'ok' + (flash && flash[k] ? ' new' : '') : '') + '">' + esc(parts[0]) + (st.lock[k] ? '<b>' + esc(f[1][f[2]]) + '</b>' : '<select data-rc="' + k + '"><option value="-1">choose</option>' + st.ord[k].map((i) => '<option value="' + i + '"' + (st.pick[k] === i ? ' selected' : '') + '>' + esc(f[1][i]) + '</option>').join('') + '</select>') + esc(parts[1] || '') + '</li>'; }).join('') + '</ol>' +
         '<div class="rcFoot"><span>' + nLock() + ' of ' + F.length + ' confirmed</span></div>' +
         '<div class="qAct">' + (all ? '' : '<button type="button" class="ghost" id="rcLeave">Leave it open</button>') + '<button type="button" id="rcFile"' + (all ? '' : ' disabled') + '>' + (all ? 'File it' : 'Lock in all six to file') + '</button></div>');
       document.querySelectorAll('[data-rc]').forEach((el) => el.onchange = () => { st.pick[+el.dataset.rc] = +el.value; if (st.pick.every((p, k) => st.lock[k] || p >= 0)) st.tries++; const before = st.lock.slice(); if (check()) draw(st.lock.map((v, k) => v && !before[k])); });

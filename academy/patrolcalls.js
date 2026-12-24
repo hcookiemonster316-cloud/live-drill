@@ -1,4 +1,5 @@
 import { FAMILIES, GUN_TOPIC } from './patrolfam.js';
+import { MB, gunFound } from './mechb.js';
 // The everyday patrol calls as scenes, how dispatch mixes them with the firearms calls, and how they're staged on the
 // street (owner, 2026-12-21: "the firearm related calls are fine but I'd also like to get other types of calls with
 // variety"). Since the switch to the Firearms chapter almost every call was a gun call; now dispatch sends gun calls
@@ -35,6 +36,7 @@ function famScene(F) {
       if (T.think) K.think(T.think);
       const alt = { prompt: T.alt.prompt, opts: opts(T.alt.opts) };
       K.climax(T.gun ? { before: lines(T.before), right: lines(T.right), wrong: lines(T.wrong), alt } : { before: lines(T.before), alt, debriefOnly: 1 });
+      if (gunFound(T) && MB.gun) K.lines.push(['wait', (res, resume) => (K.st.climaxOk ? MB.gun(c, T, resume) : resume())]); /* a found gun, made safe by hand (mechanics item 74) */
       K.reveal({ [T.id]: lines(T.reveal) });
       K.choice(T.end.prompt, opts(T.end.opts), 'resolve');
       K.close(T.closer ? ROLE[T.closer] : ROLE.C, { [T.id]: T.close });

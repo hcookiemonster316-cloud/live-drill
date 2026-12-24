@@ -1,5 +1,6 @@
 import { LADDERS, ladderLines, ladderSum } from './ladders.js';
 import { OPSCENE, PURSHEET, WHAT } from './callops.js';
+import { MB } from './mechb.js';
 // Calls written as scenes (owner, 2026-12-20: calls "often do not make sense or get off track of what's going on...
 // the dialogue options don't always fit the situation. It's very repetitive."). A call used to be stitched at run time
 // from about twenty-five separate pieces, each drawing a line from its own pool, with three textbook questions in the
@@ -398,7 +399,7 @@ export function installCallPlay(H) {
       c, T, P, st, lines, pick, mood, knows: (k) => TS.knows(k) || st.known.has(k),
       narr: (pool, o) => { const l = L('narr', pick('narr' + lines.length, pool), o); if (l[1].trim()) lines.push(l); }, /* an empty pick never becomes a line */
       dsp: () => { const d = H.dispatcher(), w = H.wit && H.wit(); lines.push(L(d.id, '(over the radio) ' + pick('dsp', ['Copy, {cs}. ', 'Copy. ', '{cs}, copy. ', 'Copy, on scene. ']) + (w ? w.dsp(c) : c.text))); }, /* with the description, on a call that will have a statement (witness.js) */
-      stmt: (who, o) => { const w = H.wit && H.wit(); if (w) lines.push(w.statement(c, who.id || who, o.v, o)); }, ded: () => { const w = H.wit && H.wit(), d = w && w.deduction(c, T.ded); if (d) lines.push(...d); },
+      stmt: (who, o) => { const w = H.wit && H.wit(); if (!w) return; const sl = w.statement(c, who.id || who, o.v, o), nb = MB.neighbor && MB.neighbor(c, sl[1]); if (nb) nb.forEach((l) => lines.push(l)); lines.push(sl); }, /* a regular who saw it too (mechanics item 112) */ ded: () => { const w = H.wit && H.wit(), d = w && w.deduction(c, T.ded); if (d) lines.push(...d); },
       read: (who) => { if (c.wplan === 'stmt' && T.seen) K.stmt(who, { v: { nervous: 'shaken', angry: 'annoyed' }[st.mood] || 'chatty' }); else if (c.wplan === 'ded') K.ded(); },
       minis: () => { const m = H.minis ? H.minis(c) : null; if (m && m.length) lines.push(...m); },
       say: (who, m, o) => { const pool = m[st.mood] || m.any || m.calm || Object.values(m)[0], l = L(who, pick('say' + lines.length, pool), o); if (l[1].trim()) lines.push(l); },
