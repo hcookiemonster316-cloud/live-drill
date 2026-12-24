@@ -1,7 +1,8 @@
 // Smooth driving (desktop rec 438): driving the cruiser yourself (keys, the thumb pad or a game pad) earns a Driving
 // score for the shift, the way a field training officer grades the ride. Loop: drive the city -> the score shows on the
-// cruiser panel as you drive -> the shift report reads it back (weave's 'end') and a smooth shift pays RP (award, which
-// also feeds the season and the payslip) -> your career grows. It rewards how you drive, never how fast: credit comes per
+// cruiser panel as you drive -> the shift report reads it back (weave's 'end'), a smooth shift pays RP (award, which
+// also feeds the season and the payslip; the RP flies to the rank line) and a smooth, safe one is a commendation in the
+// career file with a point of standing (conduct.js, which gates the specialty units) -> your career grows. It rewards how you drive, never how fast: credit comes per
 // stretch of road driven without a hard stop or a curb strike and per stop made by easing off, so the slow cadet earns
 // exactly what the fast one does; a hard stop from speed (brake mashed instead of easing off early), a curb strike and
 // pumping gas and brake cost points. The click route and the "To call" route drive themselves: they neither earn nor cost.
@@ -16,10 +17,15 @@ export function installSmoothDrive(h) { H = h; return { tick, rec, reportRow }; 
 function bump(n, why) { const r = rec(), s0 = r.s; r.s = Math.max(0, Math.min(100, r.s + n)); if (r.s === s0 && n > 0) return; ping(n, why); show(true);
   if (H.S.sound !== false && H.beep) { if (n > 0) { H.beep(660, .05, 'triangle', .02); H.beep(990, .07, 'triangle', .02, .06); } else { H.beep(150, .09, 'sine', .05); H.beep(110, .07, 'triangle', .03, .05); } }
   if (n < 0 && H.buzz) H.buzz();
-  if (n > 0 && !r.paid && r.s >= 90 && r.d >= 60) { r.paid = 1; if (H.award) setTimeout(() => H.award(15, 'smooth, safe driving'), 500); } /* once a shift: a smooth ride over a real distance pays */ }
+  if (n > 0 && !r.paid && r.s >= 90 && r.d >= 60) { r.paid = 1; if (H.award) setTimeout(() => { H.award(15, 'smooth, safe driving'); ping(15, 'RP · smooth ride', document.getElementById('hRank')); }, 500); } /* once a shift: a smooth ride over a real distance pays, and the RP flies to the rank line it fills */ }
+// end of watch: a shift driven smoothly and safely (90 or more over 60 tiles, no hard stop, no curb) is a commendation in
+// your career file and a point of standing (conduct.js; standing gates the specialty units), up to five points in all
+function commend(r) { if (r.cm || r.s < 90 || r.d < 60 || r.hard || r.curbs) return ''; const C = H.cond && H.cond(); if (!C || !C.state) return ''; r.cm = 1; const S = H.S; S.drvStand = S.drvStand || 0;
+  const pt = S.drvStand < 5 ? 1 : 0; if (pt) { S.drvStand++; C.bump(1); } C.state.file.push({ id: 'drive', kind: 'record', sev: 0, what: 'Commended for smooth, safe driving: a ' + r.s + ' ride, no hard stops, no curbs.', owned: true, ans: 'owned', out: 'Commendation', sh: r.k, when: Date.now() });
+  return ' · commendation in your file' + (pt ? ', +1 standing' : ''); }
 // the event answers back where you look: a chip rises from the car (the middle of the screen, the camera follows it) and
 // flies to the Driving row it changes; green for smooth, amber for a hard stop or a curb
-function ping(n, why) { const to = (SD.pad && !SD.pad.hidden && SD.pad.offsetParent ? SD.pad : SD.el && SD.el.offsetParent ? SD.el : null); const c = document.createElement('div'); c.className = 'drvPing ' + (n > 0 ? 'up' : 'dn'); c.textContent = (n > 0 ? '+' : '−') + Math.abs(n) + ' ' + why; document.body.appendChild(c);
+function ping(n, why, at) { const to = (at && at.offsetParent ? at : null) || (SD.pad && !SD.pad.hidden && SD.pad.offsetParent ? SD.pad : SD.el && SD.el.offsetParent ? SD.el : null); const c = document.createElement('div'); c.className = 'drvPing ' + (n > 0 ? 'up' : 'dn'); c.textContent = (n > 0 ? '+' : '−') + Math.abs(n) + ' ' + why; document.body.appendChild(c);
   const x0 = innerWidth / 2, y0 = innerHeight * .42; c.style.left = x0 + 'px'; c.style.top = y0 + 'px';
   if (to && c.animate && H.S.cfg.motion !== false) { const r = to.getBoundingClientRect(), dx = r.left + r.width / 2 - x0, dy = r.top + r.height / 2 - y0; c.animate([{ transform: 'translate(-50%,-50%) scale(.8)', opacity: 0 }, { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: .6 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.5)', opacity: .2 }], { duration: 1300, easing: 'cubic-bezier(.3,.7,.4,1)' }).onfinish = () => { c.remove(); if (to) { to.classList.remove('drvHit'); void to.offsetWidth; to.classList.add('drvHit'); } }; }
   else setTimeout(() => c.remove(), 1400); }
@@ -45,4 +51,4 @@ function tick(dt, top, KD) { if (!SD.wv && H.WV && H.WV()) { SD.wv = 1; H.WV().o
 // the shift report's line (weave 'end'): the score, what made it, and the one thing to work on
 function reportRow() { const r = H.S.drv, sh = (H.S.stat && H.S.stat.shifts) || 0; if (!r || (r.k !== sh && r.k !== sh - 1) || r.d < 8) return ''; /* the report counts the shift just before it reads this */ if (r.s >= 90 && !r.told && H.S.stat) H.S.stat.smoothShifts = (H.S.stat.smoothShifts || 0) + 1; r.told = 1;
   const tip = r.hard >= r.curbs && r.hard ? 'Ease off the gas earlier and let the car roll down; save the hard brake for a real hazard.' : r.curbs ? 'Slow before the corner and swing wide; the rear wheels cut inside.' : r.flips ? 'Pick gas or brake and hold it: pumping both rocks your partner and the car.' : 'Steady hands. That is how you drive a cruiser.';
-  return '<div class="drvRow"><b>🛞 Driving · ' + r.s + ' · ' + L(r.s) + '</b><small>' + r.stops + ' smooth stop' + (r.stops === 1 ? '' : 's') + ' · ' + r.hard + ' hard · ' + r.curbs + ' curb' + (r.curbs === 1 ? '' : 's') + (r.paid ? ' · +RP for a smooth ride' : '') + '</small><p>' + tip + '</p></div>'; }
+  return '<div class="drvRow"><b>🛞 Driving · ' + r.s + ' · ' + L(r.s) + '</b><small>' + r.stops + ' smooth stop' + (r.stops === 1 ? '' : 's') + ' · ' + r.hard + ' hard · ' + r.curbs + ' curb' + (r.curbs === 1 ? '' : 's') + (r.paid ? ' · +RP for a smooth ride' : '') + commend(r) + '</small><p>' + tip + '</p></div>'; }
