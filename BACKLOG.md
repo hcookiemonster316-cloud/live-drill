@@ -1,0 +1,43 @@
+# Patrol City backlog: unfinished owner requests
+
+The owner's call (2026-12-24): "You will eventually have to go back to finish the previous tasks so don't forget them." This file is the durable record, because working folders outside the repo can be wiped. Every worker reads it, updates it when an item finishes, and goes back to it once the current list (the 500 mechanics) is done. Keep the owner's rules in CLAUDE.md for every item.
+
+## Current priority
+1. **500 mechanics and systems** (owner: "Implement the list", 2026-12-24). Doc: https://claude.ai/artifact/6G94FiYnKnWRe9WLjvbZUE.
+   - Done: 421–423, 341, 301.
+   - In progress: Top 25, then the sections, split between the story/systems worker and the polish worker.
+
+## Earlier lists still unfinished (go back to these next, highest impact first)
+2. **500 for making the game feel alive** (2026-12-20): https://claude.ai/artifact/VAP5UG8p1kQyeAg52ePuFQ.
+   - About 82 of the ~84 core items are left. Done: 96 (promises) and 97 in part; the "a waiting tip opens the conversation" part of 97 is not built yet.
+   - Keep facts as the gate.
+3. **500 for the player's journey** (2026-12-20): https://claude.ai/artifact/YMqzHwU5oDGw42Z9HsaS66.
+   - About half is done. Six groups are partly done. Skip #237 (owner's call).
+4. **500 for mobile players**: https://claude.ai/artifact/PxDpuxXtMoCWDJaR6Gb76D.
+   - About 70 are done.
+   - The high-impact items 117, 153, 178, 90 and 91 were finished 2026-12-24; the rest are lower impact, best first.
+   - Device-only checks for the owner: iPhone buzz (297), home-indicator inset (156), pinch spring-back (277), iOS icon (393).
+5. **500 for desktop players**: https://claude.ai/artifact/JfSHvJAkP9zsS3AKPDPRtK.
+   - About 35 are done.
+   - Next: 78 (rebind every key), 461 (play end to end on the keyboard), the rest of 438 (lean in turns, tyre chirp, camera lead, plus a cadet playtest rating), 144 (gamepad on the driving course, which is currently off), 76, 176.
+6. **500 for keeping the cinematic feel**: https://claude.ai/artifact/VHF1pxsmBJykB5x3JMfTuk. Partly done.
+7. **500 for smoothness and sharpness**: https://claude.ai/artifact/9LEdF94jkPjECLEeoQfba5. Partly done.
+8. **The earlier lists:**
+   - 100 Recommendations: https://claude.ai/artifact/8QS5M429qcfZ52gx7AZsgD
+   - 200 Optimization: https://claude.ai/artifact/2fqetAbeKVrKi6ZxpaY1fa
+   - Web Game Compression and Speed research: https://claude.ai/artifact/FKBXzFoNN3kHS38DMKCtm2
+   - Dialogue Mechanics: https://claude.ai/artifact/Vr1tpSb9WPKt6HBXfnT2yL
+   - Interaction Mechanics: https://claude.ai/artifact/G3ZWihv5vzqz7XEzV5nEDa
+
+   Check what's left in each against the code before building.
+
+The status files for lists 2–7 were lost when the workspace was replaced on 2026-12-24. Rebuild each one by auditing the code against its doc before resuming that list.
+
+## Smaller open items
+- **The vantage-point fog test:** `tworld` ("vantage point did not lift the fog") fails intermittently.
+- **Opposition beats:** they pass through `PACE.beat`, but measure the first-minute pace on a non-mock run, since `?mock` skips the opening spacing.
+
+## Waiting on the owner (act only when they answer)
+- Should the Driving score count toward a unit bar (a new Traffic unit or an existing one)?
+- Should 0600 be brighter? It's half-dark on purpose.
+- The phone seam the owner saw on their own phone can't be reproduced here. Wait for another report.
