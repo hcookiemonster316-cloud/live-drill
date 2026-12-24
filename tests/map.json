@@ -45,6 +45,7 @@
    "tdialog",
    "tincident",
    "tlook",
+   "tmechb",
    "tpartnercmd",
    "tscenes",
    "tstmt"
@@ -416,6 +417,10 @@
    "tnodes",
    "trewrite"
   ],
+  "mechb.js": [
+   "tmechb",
+   "trecon"
+  ],
   "memory.js": [
    "t94",
    "t95",
@@ -511,6 +516,7 @@
   "patrolcalls.js": [
    "tconsist",
    "tfronts",
+   "tmechb",
    "tstmt"
   ],
   "patrolfam.js": [
@@ -858,6 +864,9 @@
    "ttrans",
    "tweave",
    "tworld3"
+  ],
+  "witness.js": [
+   "tmechb"
   ],
   "world.js": [
    "tbike",
