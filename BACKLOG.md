@@ -6,7 +6,7 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
 
 ## Current priority
 1. **500 mechanics and systems** (owner: "Implement the list", 2026-12-24). Doc: https://claude.ai/artifact/6G94FiYnKnWRe9WLjvbZUE.
-   - Done: 421–423, 341, 301; polish5: 1 (tap a meter), 38 (Approach row), 429 (verified), 6 (pursuit win), 196 (light).
+   - Done: 421–423, 341, 301; polish5: 1 (tap a meter), 38 (Approach row), 429 (verified), 6 (pursuit win), 196 (light), 226 (radio discipline), 41 (street work counts), 43 (hazard flags), 9, 19; audited as already built 3, 4, 8, 13, 21, 23; skipped 24.
    - In progress: Top 25, then the sections, split between the story/systems worker and the polish worker.
 
 ## Earlier lists still unfinished (go back to these next, highest impact first)
