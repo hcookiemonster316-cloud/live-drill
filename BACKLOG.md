@@ -34,10 +34,10 @@ The owner's call (2026-12-24): "You will eventually have to go back to finish th
 The status files for lists 2–7 were lost when the workspace was replaced on 2026-12-24. Rebuild each one by auditing the code against its doc before resuming that list.
 
 ## Smaller open items
+- **Driving is a fun side minigame** (owner's call, 2026-12-24: "the driving is basically just a fun minigame that most players probably won't use"). It doesn't count toward a unit bar. Keep driving items light and low priority: nothing important should depend on driving yourself.
 - **The vantage-point fog test:** `tworld` ("vantage point did not lift the fog") fails intermittently.
 - **Opposition beats:** they pass through `PACE.beat`, but measure the first-minute pace on a non-mock run, since `?mock` skips the opening spacing.
 
 ## Waiting on the owner (act only when they answer)
-- Should the Driving score count toward a unit bar (a new Traffic unit or an existing one)?
 - Should 0600 be brighter? It's half-dark on purpose.
 - The phone seam the owner saw on their own phone can't be reproduced here. Wait for another report.
