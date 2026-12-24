@@ -36,7 +36,7 @@ export function openQual(H, done) {
     const cv = body.querySelector('.qCv'), g = cv.getContext('2d'), out = body.querySelector('.ggOut'), jamB = body.querySelector('.qJam'), left = body.querySelector('.qLeft'); let n = 0, t0 = performance.now(), jam = st.jam ? 2 + ((Math.random() * 3) | 0) : -1, jammed = false, hits = [], ph = Math.random() * 6, last = 0;
     const R = 120 * st.r, CX = 260, CY = 150;
     const sight = (now) => { const s = (now - t0) / 1000, sway = 1 + Math.max(0, s - 3) * .12, a = R * .55 * sway; return [CX + Math.sin(s * 1.7 + ph) * a * .6 + Math.sin(s * 4.3) * a * .18, CY + Math.cos(s * 1.3 + ph) * a * .5 + Math.sin(s * 3.1 + 1) * a * .16]; };
-    function draw(now) { g.clearRect(0, 0, 520, 300); g.fillStyle = '#e8dcc0'; g.beginPath(); g.ellipse(CX, CY + 10, R * .82, R * 1.18, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(12,16,28,.5)'; g.lineWidth = 2; g.stroke(); /* paper target, lit from the upper left */
+    function draw(now) { g.clearRect(0, 0, 520, 300); g.fillStyle = '#e8dcc0'; g.beginPath(); g.ellipse(CX, CY + 4, R * .82, R * 1.1, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(12,16,28,.5)'; g.lineWidth = 2; g.stroke(); /* paper target, lit from the upper left */
       g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(CX - R * .3, CY - R * .5, R * .3, R * .35, -.5, 0, 7); g.fill();
       [[.75, '#7a6a4e'], [.5, '#7a6a4e'], [.25, '#7a6a4e']].forEach(([f, c]) => { g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath(); g.ellipse(CX, CY, R * .8 * f, R * f, 0, 0, 7); g.stroke(); });
       g.fillStyle = '#1e293b'; hits.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); });
@@ -48,7 +48,7 @@ export function openQual(H, done) {
       const [sx, sy] = sight(now), dx = (sx - CX) / (R * .8), dy = (sy - CY) / R, d = Math.hypot(dx, dy), p = d < .25 ? 5 : d < .5 ? 4 : d < .75 ? 3 : d < 1.05 ? 2 : 0; hits.push([sx, sy]); pts += p; n++; shots.push(p);
       H.beep(90, .07, 'square', .05); H.PREM.buzz('touch'); out.textContent = p === 5 ? 'X ring.' : p ? p + ' points.' : 'Off the paper.'; t0 -= 0; if (n >= st.n) setTimeout(end, 350); };
     jamB.onclick = () => { if (!jammed) return; jammed = false; jamB.hidden = true; out.textContent = 'Cleared. Back on target.'; H.beep(600, .05, 'triangle', .03); if (H.stat) H.stat('qualJam'); };
-    cv.onpointerdown = (e) => { e.preventDefault(); fire(); };
+    cv.onpointerdown = (e) => { e.preventDefault(); if (fire) fire(); };
     let ended = false; function end() { if (ended) return; ended = true; fire = null; cancelAnimationFrame(raf); for (let i = n; i < st.n; i++) shots.push(0); si++; if (si < STR.length) setTimeout(line, 700); else result(); } }
   function result() { const max = STR.reduce((a, s) => a + s.n * 5, 0), pct = Math.round(pts / max * 100), b = badgeFor(pct), Q = (S.qual = S.qual || { hist: [] });
     Q.m = monthKey(); Q.hist.push([Q.m, pct]); if (Q.hist.length > 12) Q.hist.shift();

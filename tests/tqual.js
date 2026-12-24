@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   if (!jam) errs.push('the second string had no malfunction to clear');
   if (!end.q || !end.q.hist || !end.q.hist.length) errs.push('the course was not recorded');
   if (end.q && end.q.b) { const c0 = await a.evaluate(() => window.__pc.S.cash); await a.click('.qualG .ggLeave'); await a.waitForTimeout(400); const c1 = await a.evaluate(() => window.__pc.S.cash); if (c1 <= c0) errs.push('no qualification pay');
-    await a.evaluate(() => window.__pc.idCard()); await a.waitForTimeout(300); const id = await a.evaluate(() => document.body.innerText); if (id.indexOf(end.q.b) < 0) errs.push('the badge is not on the ID card'); }
+    await a.evaluate(() => window.__pc.idCard()); await a.waitForTimeout(600); const id = await a.evaluate(() => document.getElementById('modal').innerText); if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT.replace('.png', '_id.png') }); console.log('id card', id.replace(/\s+/g, ' ').slice(0, 300)); if (id.indexOf(end.q.b) < 0) errs.push('the badge is not on the ID card'); }
   else if (!end.q || !end.q.rem) errs.push('a miss did not book the remedial');
   const ht = await a.evaluate(async () => { const m = await import('./howto.js'); return !!m.MECHANICS.qual && m.HOWTO.flatMap(([, l]) => l).some((e) => e[0] === 'qual'); }); if (!ht) errs.push('no How to Play page for qualification');
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
