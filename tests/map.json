@@ -133,6 +133,7 @@
    "tinvest",
    "tmend",
    "toffm",
+   "tpurwin",
    "tquotes",
    "treplay"
   ],
@@ -586,6 +587,7 @@
    "t63",
    "t73",
    "thaptics",
+   "tpurwin",
    "treportfill"
   ],
   "qual.js": [
@@ -634,6 +636,9 @@
    "tsource",
    "tweave",
    "tweb"
+  ],
+  "safewins.js": [
+   "tpurwin"
   ],
   "sagas.js": [
    "tfinal",
@@ -828,6 +833,7 @@
    "tnopop",
    "tpart",
    "tpartnercmd",
+   "tpurwin",
    "treps",
    "trewrite",
    "trules",

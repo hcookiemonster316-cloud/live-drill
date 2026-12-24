@@ -579,3 +579,17 @@ export const approachTable = (G) => { const isNight = (h) => G.isNight(h), hourN
     { t: 'Hang back and watch it for a minute', eff: 'observe', reply: [['castillo', '(over the radio) Good. Where is it headed? Who is inside?']] },
     { t: 'Pull right up behind it', eff: 'contact', reply: [['castillo', '(over the radio) Okay. Leave yourself room, and tell dispatch where you are.']] }] }
 ]; };
+
+// the pursuit's decisions (moved from game.js): the scene adds its own risks (rain, a crowded hour, the dark), and the
+// reason you terminate for has to match what's in front of you. Reads the weather and the clock. Each option: [text,
+// kind, judgement points]; 'term' and 'air' are the policy answers
+export const pursuitTable = (G) => { const FX = new Proxy({}, { get: (o, k) => (G.FX || {})[k] }), hourNow = () => G.hourNow(); return {
+  scene: () => { const h = hourNow(), out = []; if (FX.rain || FX.storm) out.push({ at: 11, text: 'Rain is sheeting off the windshield. The car ahead fishtails at the light.', opts: [['Terminate: wet road, the risk outweighs a stolen car', 'term', 20], ['Stay on it, the rain slows him down too', 'go', 2], ['Speed up and end it before he crashes', 'bad', 0]] });
+  else if (h >= 16 && h < 19) out.push({ at: 11, text: 'Rush hour. Both lanes are packed and people are crossing against the light.', opts: [['Terminate: too many people, broadcast the plate', 'term', 20], ['Weave through and stay with him', 'bad', 0], ['Keep following, siren on, at a distance', 'go', 4]] });
+  else if (h >= 22 || h < 5) out.push({ at: 11, text: 'He kills his headlights on a dark road.', opts: [['Terminate: you can\'t see what he\'ll hit. Call it in', 'term', 20], ['Light him up with your spotlight and close in', 'bad', 0], ['Hang back and follow the sound', 'go', 3]] });
+  return out; },
+  DEC: [
+  { at: 7, text: 'The car swerves toward Pinecrest Elementary. School is letting out.', opts: [['Terminate the pursuit and broadcast the plate and direction', 'term', 20], ['Stay with it, lights and siren, and keep calling it out', 'go', 4], ['Close the gap to end it before the school', 'bad', 0]] },
+  { at: 15, text: 'Air One is overhead and has eyes on the vehicle.', opts: [['Back off and let Air One track it', 'air', 20], ['Stay on its bumper so you don\'t lose it', 'bad', 0], ['Try to box it in with your car alone', 'bad', 0]] }
+]
+}; };

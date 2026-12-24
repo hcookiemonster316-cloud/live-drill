@@ -256,6 +256,9 @@ const BASE = { title: ['Port Meridian', 72], day: ['Day Watch', 100], night: ['N
 // each voice, the first voice loudest. Played live by music.sting over the score (they must land on the moment, with no
 // file to wait for); check their levels with tools/render-sting.js.
 export const STINGS = {
+  // the safe call (mechanics item 6): ending a risky pursuit resolves. End of Watch's first sigh (G, F#, down to D) on
+  // strings, slow, settling on a G major chord with a soft bell: the chase lets go, and that is the win
+  stand: { voices: ['strings', 'rhodes'], v: .055, bell: [[79, 1.15, 1.6]], notes: [[67, 0, .55], [66, .42, .3], [62, .72, .8], [55, 1.1, 1.8], [59, 1.1, 1.8], [62, 1.1, 1.8], [67, 1.1, 1.6]] },
   // a lead closes: the hook's first bar, quick and high (A, up to D, the C-D-C turn, back to A) over a low D so it lands
   lead: { voices: ['vibes', 'rhodes'], v: .065, notes: [[69, 0, .3], [74, .11, .22], [72, .2, .1], [74, .25, .1], [72, .3, .16], [69, .4, .8], [62, .4, 1]] },
   // enough leads point somewhere: the same bar, then the hook's answer (G-A, down to E) settles on D, a D minor chord rings
