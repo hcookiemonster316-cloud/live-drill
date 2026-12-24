@@ -1820,10 +1820,15 @@ body.cine .hoverTag,body.cine .hoverRing,body.photo .hoverTag,body.photo .hoverR
 /* the story column on wide screens (desktop rec 176, uiscale.js column): one navy glass column on the right under the
    minimap, lit from the upper left; its panels flow inside it and it scrolls on its own; the radio button and the zoom
    buttons step left of it */
+/* ultrawide framing (desktop rec 177, uiscale.js frame): the HUD inside a centred 16:9 frame; --fxu is the inset */
+body.hudFrame .hTop{left:calc(8px + var(--fxu,0px));right:calc(8px + var(--fxu,0px))}
+body.hudFrame :is(#radio,.orders,#goalHud,.offHud,.carHud){left:calc(8px + var(--fxu,0px))!important}
+body.hudFrame :is(.mini,.hExp,.qTrack,.zoom,.ptt,.pttW){right:calc(8px + var(--fxu,0px))!important}
+body.hudFrame.wideCol #hCol{right:calc(8px + var(--fxu,0px))}body.hudFrame.wideCol :is(.ptt,.zoom,.pttW){right:calc((var(--colW,330px) + 16px) / var(--ui,1) + var(--fxu,0px))!important}
 #hCol[hidden]{display:none}
 body.wideCol #hCol{position:fixed;right:8px;width:calc(var(--colW,330px) / var(--ui,1));box-sizing:border-box;zoom:var(--ui,1.16);z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px 9px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:8px;background:linear-gradient(160deg,rgba(38,52,82,.86),rgba(12,20,40,.9) 45%,rgba(8,13,26,.92));border:1px solid rgba(148,163,184,.22);box-shadow:inset 1px 1px 0 rgba(255,255,255,.1),0 14px 34px -14px #000} /* no backdrop blur: a blurred panel is re-blurred every frame the street moves under it */
 body.wideCol #hCol>*{position:static!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;max-width:none!important;zoom:1!important;margin:0!important;flex:none}
-body.wideCol #hCol>[hidden]{display:none!important}
+body.wideCol #hCol>[hidden]{display:none!important}body.wideCol #hCol .qtFacts{flex-wrap:wrap;row-gap:3px} /* the facts line wraps in the column instead of running past it */
 body.wideCol #hCol>#radio{order:2;background:none!important;border-left:2px solid var(--mdtDim,rgba(201,210,220,.4))!important;padding:4px 8px}body.wideCol #hCol>#qTrack{order:1}body.wideCol #hCol>#orders{order:3}body.wideCol #hCol>#goalHud{order:4}
 body.wideCol :is(.ptt,.zoom,.pttW){right:calc((var(--colW,330px) + 16px) / var(--ui,1))!important}
 body.cine #hCol,body.attract #hCol,body.photo #hCol{display:none!important}

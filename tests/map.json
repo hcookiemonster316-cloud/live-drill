@@ -620,6 +620,9 @@
   "sergeant.js": [
    "tsergeant"
   ],
+  "settings.js": [
+   "tultrawide"
+  ],
   "shared.js": [
    "tnotes"
   ],
@@ -752,6 +755,7 @@
    "ttrafficdir"
   ],
   "uiscale.js": [
+   "tultrawide",
    "twidecol"
   ],
   "unitcalls.js": [

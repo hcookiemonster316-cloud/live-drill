@@ -15,7 +15,13 @@ export function installUiScale(H) {
     const auto = Math.max(1, Math.min(2, Math.min(w / 1280, h / 720) * .92));
     return Math.max(.8, Math.min(auto * user, w / 1100, h / 620));
   }
-  function apply() { const v = value().toFixed(3); if (v === last) return; last = v; root.style.setProperty('--ui', v); try { H.changed && H.changed(+v); } catch (e) {} }
+  // ultrawide framing (desktop rec 177): wider than 2.1:1, the HUD sits inside a centred 16:9 frame (2560 wide at 1440
+  // tall) so the clock and the ID card stay near the street you're watching; the world still fills the screen. Settings
+  // > HUD on wide screens: Screen edges puts it back. --fxu is the frame's inset in the HUD's own zoomed px.
+  let lastF = '';
+  function frame(v) { const w = innerWidth, h = innerHeight, on = hover() && w / h > 2.1 && !(H.S.cfg && H.S.cfg.hudEdge), fx = on ? Math.round((w - h * 16 / 9) / 2) : 0, k = on + '|' + fx + '|' + v; if (k === lastF) return false; lastF = k;
+    document.body.classList.toggle('hudFrame', on); root.style.setProperty('--fxu', (on ? (fx / v).toFixed(1) : 0) + 'px'); return true; }
+  function apply() { const v = value().toFixed(3), fr = frame(+v); if (v === last && !fr) return; last = v; root.style.setProperty('--ui', v); try { H.changed && H.changed(+v); } catch (e) {} }
   // the story column (desktop rec 176): on a wide screen (1760 px and up, 16:9 or wider, a mouse) the Cases panel, the
   // radio log, the shift orders and the goals stop floating over the street in separate boxes: they stack in one 340 px
   // column on the right under the minimap (navy glass, lit from the upper left), which scrolls on its own, and the camera

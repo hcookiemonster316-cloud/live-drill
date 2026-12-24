@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'); const C = require('./_calls.js');
 (async () => { const errs = [], b = await chromium.launch();
   const look = (a) => a.evaluate(() => { const r = (q) => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; const x = e.getBoundingClientRect(); return [x.left, x.top, x.right, x.bottom].map(Math.round); }; const ov = (A, B) => A && B && Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > 2 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > 2;
-    const col = r('#hCol'), mid = [innerWidth / 6, 0, innerWidth * 5 / 6, innerHeight], panels = ['#radio', '#orders', '#qTrack'].map((q) => [q, r(q), document.querySelector(q).parentNode.id]);
+    const col = r('#hCol'), fx = document.body.classList.contains('hudFrame') ? (innerWidth - innerHeight * 16 / 9) / 2 : 0, fw = innerWidth - 2 * fx, mid = [fx + fw / 6, 0, fx + fw * 5 / 6, innerHeight] /* on an ultrawide the HUD's frame (desktop rec 177) is the screen it frames */, panels = ['#radio', '#orders', '#qTrack'].map((q) => [q, r(q), document.querySelector(q).parentNode.id]);
     return { on: document.body.classList.contains('wideCol'), cx: window.__pc.SIDEDLG.to, col, inCol: panels.filter((p) => p[2] === 'hCol').map((p) => p[0]), mid: panels.filter((p) => ov(p[1], mid)).map((p) => p[0]),
       hit: ['.mini', '#hExp', '.ptt', '.zoom'].concat([...document.querySelectorAll('.hTop > *')].map((e, i) => '.hTop > :nth-child(' + (i + 1) + ')')).filter((q) => ov(r(q), col)), scroll: col ? getComputedStyle(document.getElementById('hCol')).overflowY : '' }; });
   for (const [w, h, want] of [[1920, 1080, 1], [3440, 1440, 1], [1600, 900, 0]]) {
