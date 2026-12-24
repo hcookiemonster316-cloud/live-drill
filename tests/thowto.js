@@ -16,6 +16,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const menuSrc = fs.readFileSync(path.join(__dirname, '..', 'academy', 'game.js'), 'utf8');
   const mech = await a.evaluate(() => { const HT = window.__pc.late.HOWTO, all = HT.all(), out = [], M = HT.MECHANICS || {}; if (!Object.keys(M).length) out.push('no mechanic registry');
     for (const k in M) { const [pg, tile] = M[k], e = all.find((x) => x.k === pg); if (!e) { out.push('no How to Play page for ' + k); continue; } if (!e.what || !e.how || !e.why) out.push(k + ' is missing what, how or why'); if (!HT.gets(pg)) out.push(k + ' does not say what it gets you'); }
+    const pages = new Set(Object.values(M).map((r) => r[0])); all.forEach((e) => { if (!pages.has(e.k)) out.push('How to Play page with no registry row: ' + e.k); }); /* every page is a registered mechanic (item 422) */
     return { out, tiles: Object.values(M).map((r) => r[1]).filter(Boolean), keys: Object.keys(M) }; });
   mech.out.forEach((m) => errs.push(m)); mech.tiles.forEach((t) => { if (menuSrc.indexOf("['" + t + "', () =>") < 0) errs.push('registry names a menu tile that does not exist: ' + t); });
   ['Daily Challenges', 'Weekend PT Meet', 'Uniform Inspection', 'Leaderboards', 'Other Lives', 'Mystery Board', 'The Gazette', 'Trophies', 'Specialty Units', 'Locker'].forEach((t) => { if (mech.tiles.indexOf(t) < 0) errs.push('menu tile with no page: ' + t); });
