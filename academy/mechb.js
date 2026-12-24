@@ -169,4 +169,47 @@ function qualTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'unde
 function openQ() { const H = MB.H, S = H.S; if (S.qual && S.qual.rem) { S.qual.remSh = window.__pc.MEM ? window.__pc.MEM.shiftNo : 0; }
   import('./qual.js').then((m) => { css(); m.openQual(H, () => {}); }).catch(() => {}); }
 MB.qual = openQ;
-export function installMechB(H) { MB.H = H; LH.review = review; if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} }, 15000); return MB; }
+// ------------------------------------------------------------------ items 172 and 175: a prevention survey pushes the front
+// From the case file's front board (one button, only in the district you're in, once a shift): a block drawn as a
+// survey sheet. Mark what invites trouble (a dead light, a hedge over the windows, a broken latch, a dumpster against
+// the fence) and leave what helps (a bench facing the street, a bike rack in view of the counter). Report it: two or more
+// right marks push the district's front back a step (the same clock calls and portents fill), block trust goes up, the
+// fixes are done by next shift (dispatch says so), and for three shifts the call mix leans toward people asking for help
+// (patrolcalls.js cityTone, item 173). Loop: the city remembers. Reads fronts.js; feeds the front clock, block trust, the
+// case file, RP and the call mix.
+export const SPOTS = [['light', 'The light over the side door is out', 1, 'a new light over the side door'], ['hedge', 'The hedge has grown over the front windows', 1, 'the hedge trimmed below the windows'],
+  ['latch', 'The back gate\'s latch is broken', 1, 'a new latch on the back gate'], ['dump', 'A dumpster is pushed against the fence', 1, 'the dumpster moved off the fence'],
+  ['alley', 'The alley has no line of sight from the street', 1, 'a mirror at the alley mouth'], ['bench', 'A bench faces the street', 0, 'A bench means somebody watching the street. That helps.'],
+  ['rack', 'The bike rack is in view of the counter', 0, 'A rack the clerk can see is a rack nobody works on.'], ['plant', 'Low planters line the sidewalk', 0, 'Low planters keep sight lines open. Those help.']];
+function survey(d) { const H = MB.H, S = H.S, pc = window.__pc, sh = pc.MEM ? pc.MEM.shiftNo : 0; if ((S.survey = S.survey || {})[d] === sh) return; css();
+  const pick = SPOTS.filter((x) => x[2]).sort(() => Math.random() - .5).slice(0, 4).concat(SPOTS.filter((x) => !x[2]).sort(() => Math.random() - .5).slice(0, 2)).sort(() => Math.random() - .5), mark = {};
+  const el = document.createElement('div'); el.className = 'gunG svG'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Prevention survey');
+  el.innerHTML = '<div class="ggBox"><small>PREVENTION SURVEY · ' + H.esc(String(pc.W && pc.W.D ? pc.W.D.name : 'your beat').toUpperCase()) + '</small><h3>What on this block invites trouble?</h3><p>Mark what makes it easy to hide, get in or go unseen. Leave what helps.</p><div class="ggOpts">' +
+    pick.map((x) => '<button type="button" data-sv="' + x[0] + '" aria-pressed="false">' + H.esc(x[1]) + '</button>').join('') + '</div><div class="ggOut"></div><div class="ggAct"><button type="button" class="ghost ggLeave">Not now</button><button type="button" class="svGo">Report it</button></div></div>';
+  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+  const q = (x) => el.querySelector(x), close = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 220); };
+  el.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { const k = b.dataset.sv; mark[k] = !mark[k]; b.setAttribute('aria-pressed', String(!!mark[k])); b.style.borderColor = mark[k] ? '#f5b800' : ''; b.style.background = mark[k] ? '#2a3a66' : ''; H.beep(mark[k] ? 660 : 440, .05, 'triangle', .03); H.PREM.buzz('touch'); });
+  q('.ggLeave').onclick = close;
+  q('.svGo').onclick = () => { const right = pick.filter((x) => x[2] && mark[x[0]]), wrong = pick.filter((x) => !x[2] && mark[x[0]]), missed = pick.filter((x) => x[2] && !mark[x[0]]); S.survey[d] = sh;
+    const ok = right.length - wrong.length >= 2; q('.ggOpts').innerHTML = ''; q('.svGo').remove(); q('.ggLeave').textContent = 'Back to patrol';
+    q('p').innerHTML = right.length + ' of ' + (right.length + missed.length) + ' found' + (wrong.length ? ' · ' + H.esc(wrong.map((x) => x[3]).join(' ')) : '') + (missed.length ? '<br>Missed: ' + H.esc(missed.map((x) => x[1].toLowerCase()).join('; ')) + '.' : '');
+    q('.ggOut').innerHTML = ok ? '<span class="ggStamp">REPORTED · FIXES ORDERED</span>' : 'Not enough here to order fixes. Try another block next shift.';
+    if (ok) { S.prevent = S.prevent || {}; S.prevent[d] = sh; (S.svFix = S.svFix || []).push({ d, sh, fix: right.map((x) => x[3]) }); while (S.svFix.length > 6) S.svFix.shift();
+      H.CASE.note('Prevention survey: reported ' + right.map((x) => x[1].toLowerCase()).join('; ') + '.'); H.stat('survey'); H.saveS();
+      try { pc.UC.FR.bump(d, -1, 'your survey'); } catch (e) {} try { pc.blockTrust(1); } catch (e) {} H.PREM.buzz('moment');
+      q('.ggLeave').onclick = () => { close(); H.award(5 * right.length, 'community: a prevention survey'); }; } else H.saveS(); };
+}
+MB.survey = survey;
+// once a shift: the fixes from last shift's survey are done, and the call mix's lean is said on the air (item 173)
+let toneSh = -1;
+function cityTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.late || !pc.W || mock()) return; const sh = pc.MEM ? pc.MEM.shiftNo : 0, d = pc.W.did;
+  const f = (S.svFix || []).find((x) => x.d === d && x.sh < sh && !x.done); if (f) { f.done = 1; H.saveS(); H.PACE.beat(() => pc.late.radio('Dispatch', 'Public works says ' + f.fix.slice(0, 2).join(' and ') + ' went in on your beat. Thanks for the survey.'), { key: 'svfix' }); return; }
+  if (toneSh === sh) return; const tn = tone(); if (Math.abs(tn) < .5) return; toneSh = sh;
+  H.PACE.beat(() => pc.late.radio('Dispatch', tn > 0 ? rnd(['Your district\'s been calling for help more than for trouble lately. Nice to hear.', 'Mostly folks asking for a hand on your beat tonight. That\'s your doing.']) : rnd(['Lot of trouble calls out of your district lately. People there stopped expecting much.', 'Your beat\'s been noisy. Disturbances, mostly. Somebody should check on those blocks.'])), { key: 'tone' }); }
+// how the district feels about you, -1 (neglected) to 1 (trusting): block trust, plus prevention work there lately
+function tone() { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return 0; const d = pc.W.did, t = (S.trust || {})[d], pv = (S.prevent || {})[d], sh = pc.MEM ? pc.MEM.shiftNo : 0;
+  const v = (t == null ? 0 : (t - 50) / 40) + (pv != null && sh - pv <= 3 ? .35 : 0); return Math.max(-1, Math.min(1, Math.abs(v) < .2 ? 0 : v)); }
+MB.tone = tone;
+
+export function installMechB(H) { MB.H = H; LH.review = review; if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} }, 15000);
+  if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } }); return MB; }

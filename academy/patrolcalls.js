@@ -47,6 +47,8 @@ export const PATROL_SCENES = FAMILIES.map(famScene);
 FAMILIES.forEach((F) => F.truths.forEach((T) => { if (T.gun) T.topic = GUN_TOPIC; }));
 // every dispatch entry, tagged with its family
 export const PATROL_CALLS = [].concat(...FAMILIES.map((F) => F.calls.map((c) => Object.assign(c.slice(0, 4), { fam: F.id }))));
+// the families a trusting district calls you for, and the ones a neglected one does (item 173)
+export const HELP = new Set(['found', 'lostkid', 'elder', 'medical', 'animal', 'fraud', 'juvenile']), TROUBLE = new Set(['domestic', 'shoplift', 'vandal', 'trespass', 'neighbors', 'party', 'intox', 'suspect', 'hitrun', 'alarm']);
 const GUNFAM = new Set(FAMILIES.filter((F) => F.truths.some((T) => T.gun)).map((F) => F.id));
 
 // ---------------------------------------------------------------- dispatch: the mix
@@ -63,9 +65,10 @@ export function installCallMix(H) {
     let pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && m.last.indexOf(c.fam) < 0 && fitsHour(c, night) && fitsPlace(c));
     if (!pool.length) pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && fitsHour(c, night) && fitsPlace(c)); if (!pool.length) return null;
     const seen = S.cmixSeen = S.cmixSeen || {}, age = (f) => (seen[f] == null ? -1e9 : seen[f]), oldest = Math.min(...pool.map((c) => age(c.fam)));
-    let cand = pool.filter((c) => age(c.fam) <= oldest + 3); { const fed = H.fed ? H.fed() : null, ff = fed && pool.filter((c) => fed.indexOf(c.fam) >= 0); if (ff && ff.length && Math.random() < .35) cand = ff; } /* a front that got where it was going sends more of what fed it (fronts.js) */ const c = rnd(cand.length ? cand : pool); seen[c.fam] = (S.cmixN = (S.cmixN || 0) + 1); return c.slice ? Object.assign(c.slice(), { fam: c.fam }) : c; }
+    let cand = pool.filter((c) => age(c.fam) <= oldest + 3); { const tone = cityTone(), want = tone > 0 ? HELP : TROUBLE, tp = pool.filter((c) => want.has(c.fam)); if (tone && tp.length && Math.random() < Math.abs(tone) * .5) cand = tp.filter((c) => age(c.fam) <= oldest + 6).length ? tp.filter((c) => age(c.fam) <= oldest + 6) : tp; } /* the city you made sets the mix (mechanics item 173) */ { const fed = H.fed ? H.fed() : null, ff = fed && pool.filter((c) => fed.indexOf(c.fam) >= 0); if (ff && ff.length && Math.random() < .35) cand = ff; } /* a front that got where it was going sends more of what fed it (fronts.js) */ const c = rnd(cand.length ? cand : pool); seen[c.fam] = (S.cmixN = (S.cmixN || 0) + 1); return c.slice ? Object.assign(c.slice(), { fam: c.fam }) : c; }
   // the call needs a place of its kind in this district (a kiosk theft at the mall, never on a residential block)
   const fitsPlace = (c) => { const k = c[2]; if (k === 'any') return true; if (k === 'parking') return !H.parking || H.parking() > 0; const ks = H.kinds ? H.kinds() : null; return !ks || ks.indexOf(k) >= 0; };
+  const cityTone = () => (MB.tone ? MB.tone() : 0); /* mechb.js: block trust and prevention work */
   const fitsHour = (c, night) => !(night && /skateboarding|ice cream|at the park/i.test(c[0])) && !(!night && /past midnight/i.test(c[0]));
   // the base pick: a gun call from the lesson's list while the share is under target (and by chance a little over it),
   // otherwise an everyday call
@@ -74,7 +77,7 @@ export function installCallMix(H) {
   // a priority-one call the storyteller asked for: half the time an everyday emergency
   function hot(gunP1) { if (gunP1 && gunShare() < TARGET && Math.random() < .5) return gunP1; const c = patrol(true); return c || gunP1; }
   const recent = (f) => M().last.slice(-3).indexOf(f) >= 0;
-  return { pick, hot, sent, gunShare, recent, fitsPlace, patrol, isGun: (c) => !!(c && H.isGun && H.isGun(c)), GUNFAM, FAMILIES };
+  return { pick, hot, sent, gunShare, recent, fitsPlace, patrol, cityTone, isGun: (c) => !!(c && H.isGun && H.isGun(c)), GUNFAM, FAMILIES };
 }
 
 // the minimap and card icon for each family (incident.js family(): the game's own icon set)

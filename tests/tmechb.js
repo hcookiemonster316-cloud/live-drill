@@ -58,6 +58,16 @@ const { chromium } = require('playwright');
   console.log('quotes', qt.length, qt[0] && JSON.stringify(qt[0].opts.map((o) => [o.v, o.t.slice(0, 60)])));
   if (!qt.length) errs.push('no court law fact can be quoted');
   qt.forEach((r) => { const ex = r.opts.filter((o) => o.v === 2); if (ex.length !== 1 || ex[0].t.replace(/[".]/g, '') !== r.fact.replace(/[".]/g, '')) errs.push(r.id + ': the exact quote is not the fact'); const L = r.opts.map((o) => o.t.length); if (Math.max(...L) - Math.min(...L) > Math.max(...L) * .35) errs.push(r.id + ': quote options differ in length'); if (new Set(r.opts.map((o) => o.t)).size !== r.opts.length) errs.push(r.id + ': two quote options are the same'); });
-  const ht = await a.evaluate(async () => { const m = await import('./howto.js'), all = m.HOWTO.flatMap(([, l]) => l); return ['gunproc', 'nbwit', 'recon', 'pstrength', 'dueday', 'quote'].filter((k) => !all.some((e) => e[0] === k) || !m.MECHANICS[k]); });
+  // 6) the call mix follows the city (173) and a prevention survey pushes the front back (172, 175)
+  const tn = await a.evaluate(async () => { const m = await import('./mechb.js'), S = window.__pc.S, d = window.__pc.W.did; S.trust = S.trust || {}; const t0 = S.trust[d]; S.trust[d] = 90; const hi = m.MB.tone(); S.trust[d] = 10; const lo = m.MB.tone(); S.trust[d] = 50; const mid = m.MB.tone(); S.trust[d] = t0; return { hi, lo, mid }; });
+  console.log('tone', JSON.stringify(tn)); if (!(tn.hi > .5 && tn.lo < -.5 && tn.mid === 0)) errs.push('the city tone does not follow trust: ' + JSON.stringify(tn));
+  await a.evaluate(async () => { const m = await import('./mechb.js'), S = window.__pc.S, d = window.__pc.W.did; S.fronts = S.fronts || {}; window.__pc.UC.FR.tick(); const c = S.fronts[d]; if (c) c.n = 3; window.__fr0 = c ? c.n : null; m.MB.survey(d); });
+  await a.waitForSelector('.svG.in [data-sv]'); const bad = await a.evaluate(async () => { const m = await import('./mechb.js'), yes = new Set(m.SPOTS.filter((x) => x[2]).map((x) => x[0])); document.querySelectorAll('.svG [data-sv]').forEach((b) => { if (yes.has(b.dataset.sv)) b.click(); }); return [...document.querySelectorAll('.svG [data-sv]')].length; });
+  if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT.replace('.png', '_survey.png') });
+  await a.click('.svG .svGo'); await a.waitForTimeout(300);
+  const sv = await a.evaluate(() => { const S = window.__pc.S, d = window.__pc.W.did; return { n: (S.fronts[d] || {}).n, was: window.__fr0, prev: (S.prevent || {})[d] != null, stamp: !!document.querySelector('.svG .ggStamp'), fix: (S.svFix || []).length }; });
+  console.log('survey', bad, JSON.stringify(sv)); if (!sv.stamp || !sv.prev || !sv.fix) errs.push('a good survey did not order fixes: ' + JSON.stringify(sv)); if (sv.was != null && sv.n !== sv.was - 1) errs.push('the survey did not push the front back');
+  await a.click('.svG .ggLeave'); await a.waitForTimeout(300);
+  const ht = await a.evaluate(async () => { const m = await import('./howto.js'), all = m.HOWTO.flatMap(([, l]) => l); return ['gunproc', 'nbwit', 'recon', 'pstrength', 'dueday', 'quote', 'mixcity', 'survey'].filter((k) => !all.some((e) => e[0] === k) || !m.MECHANICS[k]); });
   if (ht.length) errs.push('How to Play is missing ' + ht.join(', '));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

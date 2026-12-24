@@ -276,6 +276,7 @@
   ],
   "fronts.js": [
    "tfronts",
+   "tmechb",
    "tunitcalls"
   ],
   "fullmap.js": [
