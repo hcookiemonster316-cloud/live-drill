@@ -255,6 +255,16 @@ export const CHAPTERS = [
       ['hattie', 'And the clinic tried to withdraw eleven of them at one this morning. You can\'t un-file a lie. I keep both copies.', { if: 's4a' }]], quiz: { les: 19, n: 2 } },
     { at: 'County Courthouse', inside: true, goal: 'Find Lena Voss at the County Courthouse', who: 'voss', say: [
       ['narr', 'Her tow truck is double-parked out front. She didn\'t plan on staying.', { if: 's4b' }],
+      ['narr', 'Castillo stops you at the metal detectors. Voss is at the far end of the hall, forty feet in.', { if: 'yardWarrant' }], ['castillo', '(quietly, at your shoulder) Is she leaving today?', { if: 'yardWarrant' }], /* chapter 5's call at the door, as in The Gray Sedan */
+      ['choice', [
+        { t: '"Voss is leaving today. We take her in here, now."', set: 'sSaid4', reply: [['castillo', 'What makes you sure?'], ['choice', [
+          { t: '"Her tow truck is double-parked out front."', if: 's4b', set: 'sClue4', reply: [['castillo', 'Nobody double-parks to stay. Good.']] },
+          { t: '"The clinic tried to withdraw eleven claims at one in the morning."', if: 's4a', set: 'sClue4', reply: [['castillo', 'They\'re closing the books. Good.']] },
+          { t: '"A carrier hauled four sedans out of her lot after midnight."', if: 's3a', set: 'sClue4', reply: [['castillo', 'She\'s been thinning it out for days. Good.']] },
+          { t: '"She can\'t tow her way out of a courthouse."', reply: [['castillo', 'True. Tell me what she did that says today.'], ['narr', 'You count it off. She nods at the second one.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"She\'s third generation. She won\'t leave the yard."', reply: [['castillo', 'The yard is evidence now. She knows that better than we do.'], ['choice', [
+          { t: '"Then now, before she gets back to the truck."', set: 'sSaid4', reply: [['castillo', 'Yes.']] },
+          { t: '"We can stop the truck on the road."', reply: [['castillo', 'Outside she has a tow truck. In here she has a deputy. Here.']] }], 'She waits.', { noQuiet: 1 }]] }], { if: 'yardWarrant' }],
       ['voss', 'Officer. My father had a yard on this street once.'], ['voss', 'Then a company from Atlanta bought the city contract. He sat in a chair for nine years.'],
       ['voss', 'I got the contract back. You know how? By being first.'],
       ['voss', 'You asked me who called me, that first morning. Nobody had ever asked.', { if: 'askedVoss' }],
@@ -289,6 +299,7 @@ export const CHAPTERS = [
       ['castillo', 'Every time I asked what it meant, you told me why, with things you\'d found. Not once on a feeling.', { if: ['sClue0', 'sClue1', 'sClue2'] }],
       ['castillo', 'A staged crash, a ring, the billing, Voss. You called each one before the paper did.', { if: ['sSaid0', 'sSaid1', 'sSaid2', 'sSaid3'] }],
       ['tito', '(on your work cell) The collar receipt was in the indictment. They gave me the injury before the crash. Everybody laughed. Not in a good way.', { if: 'braceReceipt' }],
+      ['castillo', 'You called it at the metal detectors and you had reasons. Write that down somewhere.', { if: ['sSaid4', 'sClue4'] }],
       ['castillo', 'The report is what happened. Everything else is a story somebody wants to sell you.'],
       ['@think', 'Short black stripe from the bus. Clean pavement under the sedan. It was always right there.']], reward: { rp: 500, loot: 'l' } }
   ] }

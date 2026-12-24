@@ -310,6 +310,16 @@ export const CHAPTERS = [
       ['hattie', 'Her lawyer tried to seal this at one in the morning. I hadn\'t gone home yet. Funny how that works.', { if: 'f4a' }]], quiz: { les: 19, n: 2 },
       after: [['hattie', 'Go on, honey. Do it so nobody can say you didn\'t.']] },
     { at: 'County Courthouse', inside: true, goal: 'Find Celeste Varga at the County Courthouse', who: 'varga', say: [
+      ['narr', 'Castillo stops you at the metal detectors. Varga is at the far end of the hall, forty feet in.', { if: 'warrantFire' }], ['castillo', '(quietly, at your shoulder) Is she leaving today?', { if: 'warrantFire' }], /* chapter 5's call at the door, as in The Gray Sedan */
+      ['choice', [
+        { t: '"Varga is leaving today. We take her in here, now."', set: 'fSaid4', reply: [['castillo', 'What makes it today?'], ['choice', [
+          { t: '"Her driver is at the loading dock with the engine running."', if: 'f4b', set: 'fClue4', reply: [['castillo', 'A car at the back door. Good.']] },
+          { t: '"Her lawyer tried to seal the file at one in the morning."', if: 'f4a', set: 'fClue4', reply: [['castillo', 'People staying put don\'t hide the paper at one a.m. Good.']] },
+          { t: '"Boone tried to call a number that isn\'t his lawyer\'s."', if: 'f4c', set: 'fClue4', reply: [['castillo', 'Somebody warning somebody. Good.']] },
+          { t: '"She can\'t drive away from a metal detector."', reply: [['castillo', 'True. Tell me what she did this morning.'], ['narr', 'You go through it. She checks her watch once, then nods.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"She\'s filing an appeal. She\'s staying for the ruling."', reply: [['castillo', 'People who file at two in the morning don\'t plan to wait for a ruling.'], ['choice', [
+          { t: '"Then we go in now, before the car."', set: 'fSaid4', reply: [['castillo', 'Yes.']] },
+          { t: '"Let her come out to us."', reply: [['castillo', 'Outside she has a driver. In here she has a metal detector. Here.']] }], 'She waits.', { noQuiet: 1 }]] }], { if: 'warrantFire' }],
       ['varga', 'Cadet. Dana\'s cadet. I wondered which of you it would be.'],
       ['varga', 'You still have my card. Everybody keeps the card.', { if: 'vargaCard', unless: 'fCardLog' }],
       ['varga', 'You logged my card. In an evidence envelope. I heard. I was almost proud of you.', { if: 'fCardLog' }],
@@ -349,6 +359,7 @@ export const CHAPTERS = [
       ['castillo', 'You named it in Central. Clearing lots. You were right on day one.', { if: 'fSaid0', unless: ['fClue0', 'fClue1', 'fClue2'] }],
       ['castillo', 'Boone, Shaw, the warehouse. You called each one before the paper did.', { if: ['fSaid1', 'fSaid2', 'fSaid3'] }],
       ['tasha', '(on your work cell) Saw it on the news. Forty keys. I told you I know that smell.', { if: 'f0tasha' }],
+      ['castillo', 'You read the room at the door, and you were right about her. That\'s the last piece.', { if: ['fSaid4', 'fClue4'] }],
       ['castillo', 'Fire is the cheapest way to change who owns a neighborhood. Paper is the only way to change it back.'],
       ['@think', 'Paper. Statements, receipts, a carbon copy, a warrant signed at 3:55.']], reward: { rp: 500, loot: 'l' } }
   ] }

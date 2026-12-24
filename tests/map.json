@@ -473,6 +473,7 @@
   "pacing.js": [
    "t101",
    "topening",
+   "tpacebeat",
    "ttrafficdir"
   ],
   "paper.js": [

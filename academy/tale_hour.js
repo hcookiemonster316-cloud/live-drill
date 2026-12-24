@@ -235,6 +235,16 @@ export const CHAPTERS = [
       ['hattie', 'And a new motion to dismiss at one this morning. Chain of custody. They always say chain of custody.', { if: 'h4a' }],
       ['hattie', 'Your bag\'s chain reads clean, though. Every minute signed for. They\'ll lose that one.', { if: ['h4a', 'bagChain'] }]], quiz: { les: 19, n: 2 } },
     { at: 'County Courthouse', inside: true, goal: 'Find Ashford Kade at the County Courthouse', who: 'kade', say: [
+      ['narr', 'Castillo stops you at the metal detectors. Kade is at the far end of the hall, forty feet in.', { if: 'noraPath' }], ['castillo', '(quietly, at your shoulder) Is he leaving today?', { if: 'noraPath' }], /* chapter 5's call at the door, as in The Gray Sedan */
+      ['choice', [
+        { t: '"Kade is leaving today. We take him in here, now."', set: 'hSaid4', reply: [['castillo', 'Why not wait for him on the steps?'], ['choice', [
+          { t: '"He asked the front desk which floor we\'d be on."', if: 'h4b', set: 'hClue4', reply: [['castillo', 'A man checking the exits. Good.']] },
+          { t: '"New counsel filed to dismiss at one in the morning."', if: 'h4a', set: 'hClue4', reply: [['castillo', 'He\'s cleaning up before he goes. Good.']] },
+          { t: '"He sent lilies to the jail. He\'s settling accounts."', if: 'h4c', set: 'hClue4', reply: [['castillo', 'Lilies before a trip. Good.']] },
+          { t: '"Every door in here has a deputy on it."', reply: [['castillo', 'True. Tell me what he did that says he\'s going.'], ['narr', 'You lay it out. She doesn\'t argue.']] }], 'She waits.', { noQuiet: 1 }]] },
+        { t: '"He\'s too careful to run. We can wait for him outside."', reply: [['castillo', 'Careful men leave the day the paper turns. Today it turned.'], ['choice', [
+          { t: '"In here, then, while he\'s still at the window."', set: 'hSaid4', reply: [['castillo', 'Yes.']] },
+          { t: '"The steps are less public."', reply: [['castillo', 'Outside he has a car and a crowd. In here he has a deputy. Here.']] }], 'She waits.', { noQuiet: 1 }]] }], { if: 'noraPath' }],
       ['kade', 'Officer. I sent flowers to the boy\'s mother. Did she like them? Lilies. People like lilies.'],
       ['kade', 'I asked the front desk which floor you\'d be on. They\'re very helpful here.', { if: 'h4b' }],
       ['kade', 'Here\'s what I know about you. You\'re a cadet. You have loans. Your sergeant can\'t protect you forever.'],
@@ -269,6 +279,7 @@ export const CHAPTERS = [
       ['castillo', 'Every time I asked what it meant, you told me why, with something you\'d found. That\'s an investigator.', { if: ['hClue0', 'hClue1', 'hClue2'] }],
       ['castillo', 'Inside job, Kade, silence, the hour. You named each one before the paper caught up.', { if: ['hSaid0', 'hSaid1', 'hSaid2', 'hSaid3'] }],
       ['castillo', 'You wrote up your own mistake at the motel. The defense read it out loud. It didn\'t hurt us. It helped.', { if: 'suvWrote' }],
+      ['castillo', 'At the courthouse you knew he was going, and why. I don\'t have to teach you that one.', { if: ['hSaid4', 'hClue4'] }],
       ['castillo', 'Evidence is only as good as the last hand that held it. Make sure yours is the hand nobody can question.'],
       ['@think', '0200 OUT. 0300 IN. One blank line, and a kid learning to walk.']], reward: { rp: 500, loot: 'l' } }
   ] }
