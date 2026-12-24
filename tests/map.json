@@ -527,6 +527,7 @@
   ],
   "phonehud.js": [
    "trotate",
+   "tsheet",
    "ttablet",
    "ttopslot"
   ],
@@ -633,6 +634,9 @@
   ],
   "shared.js": [
    "tnotes"
+  ],
+  "sheet.js": [
+   "tsheet"
   ],
   "shiftarc.js": [
    "tarc",

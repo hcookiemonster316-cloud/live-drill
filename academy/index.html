@@ -50,7 +50,7 @@
 <link rel="modulepreload" href="city.js"><link rel="modulepreload" href="incident.js">
 <link rel="modulepreload" href="sagas.js">
 <link rel="modulepreload" href="tales.js">
-<link rel="modulepreload" href="districts.js"><link rel="modulepreload" href="sidex.js"><link rel="modulepreload" href="mainx.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="dispatchseat.js"><link rel="modulepreload" href="squadroom.js"><link rel="modulepreload" href="citylog.js"><link rel="modulepreload" href="memory.js"><link rel="modulepreload" href="finale.js"><link rel="modulepreload" href="calendar.js"><link rel="modulepreload" href="groups.js"><link rel="modulepreload" href="path.js"><link rel="modulepreload" href="pacing.js"><link rel="modulepreload" href="subjects.js"><link rel="modulepreload" href="phonehud.js"><link rel="modulepreload" href="heart.js"><link rel="modulepreload" href="patrolops.js"><link rel="modulepreload" href="learnflow.js"><link rel="modulepreload" href="variety.js">
+<link rel="modulepreload" href="districts.js"><link rel="modulepreload" href="sidex.js"><link rel="modulepreload" href="mainx.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="dispatchseat.js"><link rel="modulepreload" href="squadroom.js"><link rel="modulepreload" href="citylog.js"><link rel="modulepreload" href="memory.js"><link rel="modulepreload" href="finale.js"><link rel="modulepreload" href="calendar.js"><link rel="modulepreload" href="groups.js"><link rel="modulepreload" href="path.js"><link rel="modulepreload" href="pacing.js"><link rel="modulepreload" href="subjects.js"><link rel="modulepreload" href="phonehud.js"><link rel="modulepreload" href="sheet.js"><link rel="modulepreload" href="heart.js"><link rel="modulepreload" href="patrolops.js"><link rel="modulepreload" href="learnflow.js"><link rel="modulepreload" href="variety.js">
 <link rel="modulepreload" href="npcgen.js">
 <link rel="modulepreload" href="offduty.js">
 <link rel="modulepreload" href="onboard.js">
@@ -2157,6 +2157,30 @@ body.dlgRot #dlg .dlgPanel{animation:dlgRotIn .2s ease-out}@keyframes dlgRotIn{f
 body.phHud,body.phLand{--t-body:16px;--t-line:17px;--t-small:13px;--t-label:12px;--t-head:22px}
 body.phHud .hChips .qtHead :is(span,em,i,b){font-size:var(--t-label)}
 body.phHud:not(.ts-l):not(.ts-xl):not(.sub-l):not(.sub-xl) #dlg .dlgPanel:not(.dlgChoice) .dlgBody .dlgTxt p{font-size:var(--t-line)}body.phHud:not(.ts-l):not(.ts-xl) #dlg .dlgPanel:not(.qf2):not(:has(.qLong)) .dlgOpts:not(.q) [data-k]{font-size:var(--t-body)}body.phHud #dlg .dlgPlate small{font-size:var(--t-small)}
+
+/* the bottom sheet for Orders, Cases and Goals on an upright phone (mobile recs 90, 91, sheet.js) */
+.hSheet[hidden]{display:none}
+body.phHud .hSheet{position:fixed;z-index:6;left:6px;bottom:calc(var(--obB,140px) + 4px);transform:translateY(var(--shDrag,0px));transition:transform .18s}
+body.phHud .hSheet .shGrip{display:flex;align-items:center;gap:8px;min-height:40px;max-width:calc(100vw - 120px);padding:4px 12px 4px 10px;border-radius:12px;border:1px solid var(--mdtEdge,rgba(148,163,184,.35));background:var(--mdtPanel,rgba(13,15,19,.9));color:#e3e8ee;font:700 var(--t-label) 'Meridian Text',system-ui;letter-spacing:.04em;box-shadow:0 8px 20px -10px #000;touch-action:none}
+body.phHud .hSheet .shSum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.phHud .hSheet .shHandle{display:none}body.phHud .hSheet .shArr{color:var(--mdt,#f5b800);font-size:var(--t-small)}
+body.phHud .hSheet .shTabs,body.phHud .hSheet .shBody{display:none}
+body.phHud .hSheet:not([data-st=closed]){left:0;right:0;bottom:var(--hBotH,64px);height:50dvh;display:flex;flex-direction:column;padding:0 10px 10px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,rgba(29,31,35,.97),rgba(13,15,19,.97));border:1px solid rgba(255,255,255,.12);border-bottom:0;box-shadow:0 -16px 40px -12px #000;z-index:12;animation:shUp .22s cubic-bezier(.2,1.1,.4,1)}
+body.phHud .hSheet[data-st=full]{height:calc(90dvh - var(--hBotH,64px))}
+@keyframes shUp{from{transform:translateY(40px);opacity:.4}}
+body.phHud .hSheet:not([data-st=closed]) .shGrip{max-width:none;width:100%;min-height:44px;border:0;background:none;box-shadow:none;justify-content:center;flex-direction:column;gap:3px;padding:6px 0 2px}
+body.phHud .hSheet:not([data-st=closed]) .shHandle{display:block;width:44px;height:5px;border-radius:3px;background:rgba(201,210,220,.45)}
+body.phHud .hSheet:not([data-st=closed]) .shArr{display:none}body.phHud .hSheet:not([data-st=closed]) .shSum{color:#94a3b8}
+body.phHud .hSheet:not([data-st=closed]) .shTabs{display:flex;gap:6px;margin:4px 0 8px}
+body.phHud .hSheet .shTabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(201,210,220,.25);background:rgba(255,255,255,.04);color:#cbd5e1;font:800 var(--t-small) 'Meridian',system-ui;letter-spacing:.08em;text-transform:uppercase}
+body.phHud .hSheet .shTabs button.on{border-color:var(--steel);color:#fff;background:rgba(201,210,220,.12)}
+body.phHud .hSheet:not([data-st=closed]) .shBody{display:block;flex:1;overflow-y:auto;overscroll-behavior:contain}
+body.phHud .hSheet .shPane>*{position:static!important;width:auto!important;max-width:none!important;top:auto!important;left:auto!important;right:auto!important;zoom:1!important;opacity:1!important;pointer-events:auto!important;font-size:var(--t-small)}
+body.phHud .hSheet .shPane[hidden]{display:none}
+body.phHud .hSheet .qTrack .qtLeads a{min-height:44px;display:inline-flex;align-items:center}
+body.phHud.sheetOpen :is(#objBar,.offHud,.carHud,.ptt,.pttW,.abil,#actBtn,#lookBtn,.actBtn,.lookBtn){visibility:hidden}
+body.phHud:is(.ctxCall,.phDrive,.dlgOpen,.footOn,.phClean,.cine,.photo,.attract,.tpOn,.callCardOn,.laneCard,.introOn) .hSheet[data-st=closed]{opacity:0!important;pointer-events:none!important}
+body.phHud .hSheet{transition:opacity .3s,transform .18s}
 </style>
 </head>
 <body>

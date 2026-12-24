@@ -1,10 +1,11 @@
+import { installSheet } from './sheet.js';
 // Phone HUD: on a portrait phone the HUD gets out of the way of the city.
 // - one slim status strip on top; the radio is a one-line ticker that fades out after a few seconds (tap it for the full log)
 // - shift orders, cases and the combo sit together in one row of chips instead of three floating cards
 // - everything you press lives at the bottom, in thumb reach; Locker and Sound move into the Menu, pinch replaces the zoom buttons
 // - tap the clock for Clean view: only the city, the objective and the action bar
 export function installPhoneHud(H) {
-  const $ = (id) => document.getElementById(id), body = document.body;
+  const $ = (id) => document.getElementById(id), body = document.body, SH = installSheet({ buzz: () => H.buzz && H.buzz(), tick: () => H.tick && H.tick() });
   // a phone held upright, or a phone turned sideways (short and touch-first): the landscape phone got the desktop HUD,
   // which collided with itself at 844x390 (mobile recs 6, 154); it shares the phone HUD with a side rail (phLand)
   const mq = matchMedia('(max-width:620px) and (orientation:portrait), (max-height:500px) and (orientation:landscape) and (pointer:coarse)'), mqL = matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
@@ -16,10 +17,12 @@ export function installPhoneHud(H) {
   const apply = () => {
     { const f = ff(), port = innerHeight >= innerWidth; body.classList.toggle('ffPhone', f === 'phone'); body.classList.toggle('ffTablet', f === 'tablet'); body.classList.toggle('ffDesk', f === 'desk'); body.classList.toggle('portrait', port); body.classList.toggle('landscape', !port); H.formFactor = f; }
     const on = mq.matches; body.classList.toggle('phHud', on); body.classList.toggle('phLand', on && mqL.matches);
+    const up = on && !mqL.matches; /* upright: orders, cases and goals live in the bottom sheet (sheet.js, mobile recs 90, 91) */
     if (on) {
       if (!wrap) { wrap = document.createElement('div'); wrap.id = 'hChips'; wrap.className = 'hChips'; body.appendChild(wrap); }
-      ['orders', 'goalHud', 'qTrack', 'hCombo'].forEach((id) => { const e = $(id); if (e && e.parentNode !== wrap) { e.style.top = ''; wrap.appendChild(e); } });
-    } else if (wrap) [...wrap.children].forEach((e) => body.insertBefore(e, wrap));
+      SH.adopt(up, (e) => wrap.appendChild(e));
+      (up ? ['hCombo'] : ['orders', 'goalHud', 'qTrack', 'hCombo']).forEach((id) => { const e = $(id); if (e && e.parentNode !== wrap) { e.style.top = ''; wrap.appendChild(e); } });
+    } else { SH.adopt(false, (e) => body.appendChild(e)); if (wrap) [...wrap.children].forEach((e) => body.insertBefore(e, wrap)); }
     try { body.classList.toggle('phClean', on && localStorage.getItem('patrolcity:clean') === '1'); } catch (e) {}
   };
   // turning the phone mid-conversation (mobile rec 153): the box crossfades into its new layout in 200 ms instead of
@@ -74,9 +77,9 @@ export function installPhoneHud(H) {
   // sits above whatever is stacked at the bottom left (objective, morale, the car panel), never on it. Measured from
   // ResizeObserver callbacks and twice a second while the phone HUD is on (a few rect reads), never per frame.
   const top = document.querySelector('.hTop'), sv = $('saving'), me = document.querySelector('.hMe');
-  let topB = -1, stH = -1, objH = -1, miniL = 0, drvT = -1e9; const measure = () => { if (!body.classList.contains('phHud') || document.hidden) return;
+  let topB = -1, stH = -1, objH = -1, obB = -1, miniL = 0, drvT = -1e9; const measure = () => { if (!body.classList.contains('phHud') || document.hidden) return;
     if (top) { let b = 0; for (const c of top.children) { const r = c.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); } b = Math.round(b); if (b && b !== topB) { topB = b; body.style.setProperty('--hTopB', b + 'px'); } }
-    { const ob = $('objBar'), hb = document.querySelector('.hBot'); let y = innerHeight - 70; if (ob && !ob.hidden && ob.getClientRects().length && getComputedStyle(ob).visibility !== 'hidden') y = ob.getBoundingClientRect().top; else if (body.classList.contains('phLand')) y = innerHeight - 6; else if (hb && hb.getClientRects().length) y = hb.getBoundingClientRect().top; /* sideways, the bar is a rail at the side: nothing stands under the stack */ const oh = Math.round(innerHeight - y); if (oh > 0 && oh !== objH) { objH = oh; body.style.setProperty('--objH', oh + 'px'); } } /* the bottom-left stack stands on the objective bar, however many lines it has */
+    { const ob = $('objBar'), hb = document.querySelector('.hBot'); if (hb && hb.getClientRects().length) { const hh = Math.round(innerHeight - hb.getBoundingClientRect().top) + 'px'; if (body.style.getPropertyValue('--hBotH') !== hh) body.style.setProperty('--hBotH', hh); } let y = innerHeight - 70; if (ob && !ob.hidden && ob.getClientRects().length && getComputedStyle(ob).visibility !== 'hidden') { y = ob.getBoundingClientRect().top; const ob2 = Math.round(innerHeight - y); if (ob2 !== obB) { obB = ob2; body.style.setProperty('--obB', ob2 + 'px'); } const gp = SH.el && !SH.el.hidden && SH.state === 'closed' && SH.el.querySelector('.shGrip'); if (gp && gp.getClientRects().length && getComputedStyle(SH.el).visibility !== 'hidden' && +getComputedStyle(SH.el).opacity > .05) y = Math.min(y, gp.getBoundingClientRect().top); } /* the grip sits on the step bar; the stack stands on the grip */ else if (body.classList.contains('phLand')) y = innerHeight - 6; else if (hb && hb.getClientRects().length) { y = hb.getBoundingClientRect().top; const ob2 = Math.round(innerHeight - y); if (ob2 !== obB) { obB = ob2; body.style.setProperty('--obB', ob2 + 'px'); } const gp = SH.el && !SH.el.hidden && SH.state === 'closed' && SH.el.querySelector('.shGrip'); if (gp && gp.getClientRects().length && +getComputedStyle(SH.el).opacity > .05) y = Math.min(y, gp.getBoundingClientRect().top); } /* sideways, the bar is a rail at the side: nothing stands under the stack */ const oh = Math.round(innerHeight - y); if (oh > 0 && oh !== objH) { objH = oh; body.style.setProperty('--objH', oh + 'px'); } } /* the bottom-left stack stands on the objective bar, however many lines it has */
     let t = innerHeight; for (const id of ['objBar', 'offHud', 'carHud', 'ptt', 'abil']) { const e = $(id); if (!e || e.hidden || !e.getClientRects().length) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; const r = e.getBoundingClientRect(); if (r.height > 0 && r.top > innerHeight * .4) t = Math.min(t, r.top); }
     const h = Math.round(innerHeight - t); if (h !== stH) { stH = h; body.style.setProperty('--stackH', h + 'px'); }
     { const mn = document.querySelector('.mini'); const l = mn && mn.getClientRects().length ? Math.round(mn.getBoundingClientRect().left) : 0; if (l > 0 && l !== miniL) { miniL = l; body.style.setProperty('--miniL', l + 'px'); } } /* the radio line and the chips stop before the minimap, however wide a phone draws it */
