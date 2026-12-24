@@ -20,14 +20,14 @@ function famScene(F) {
   const callTruths = {}; F.calls.forEach((c) => { if (c[4]) callTruths[c[0]] = c[4]; });
   return { id: F.id, fam: 1, callTruths, inc: F.inc || null, match: F.match, topic: /$^/, who: F.who, truths: F.truths, v: F.v,
     run(K) { const { c, T, P } = K, ROLE = { C: P[roles[0]], O: P[roles[1]] || P[roles[0]] }, W = c.where || 'the address';
-      let n = 0; const who = (w) => (ROLE[w] ? ROLE[w].id : w), txt = (x) => { const v = byT(x, T); return Array.isArray(v) ? K.pick('f' + (n++), v.map((t) => String(t).replace(/\{W\}/g, W))) : String(v == null ? '' : v).replace(/\{W\}/g, W); };
+      const Wat = (m, off, all) => (off === 0 || /[.!?]\s+$|^\W*$/.test(all.slice(0, off)) ? W.charAt(0).toUpperCase() + W.slice(1) : W); /* "block 1000 Main St." opens a sentence with a capital */ let n = 0; const who = (w) => (ROLE[w] ? ROLE[w].id : w), txt = (x) => { const v = byT(x, T); return Array.isArray(v) ? K.pick('f' + (n++), v.map((t) => String(t).replace(/\{W\}/g, Wat))) : String(v == null ? '' : v).replace(/\{W\}/g, Wat); };
       const lines = (ls) => (ls || []).map((l) => (l.length > 2 ? [who(l[0]), txt(l[1]), l[2]] : [who(l[0]), txt(l[1])])).filter((l) => l[1].trim()); /* never a speaker with nothing to say */
       const opts = (os) => os.map((o) => Object.assign({}, o, { t: txt(o.t), reply: lines(o.reply) }));
-      K.narr(byT(F.arrive, T).map((t) => t.replace(/\{W\}/g, W)));
+      K.narr(byT(F.arrive, T).map((t) => t.replace(/\{W\}/g, Wat)));
       K.dsp();
       { const op = (F.open[T.id] || F.open), m = byT(op[K.st.mood] || op.calm, T); K.say(ROLE.C, { any: m }, { learn: 'name', topic: F.id }); }
       const ask = T.ask || F.ask; K.choice(ask.prompt, opts(ask.opts), 'ask');
-      if (T.tell) K.narr(T.tell.map((t) => t.replace(/\{W\}/g, W)), { learn: 'tell' });
+      if (T.tell) K.narr(T.tell.map((t) => t.replace(/\{W\}/g, Wat)), { learn: 'tell' });
       // a witness statement (or a small deduction) where someone saw somebody do something
       if (F.inc && T.seen && c.wplan === 'stmt' && K.stmt) K.stmt(ROLE.C, { v: F.v, lie: c.wlie && T.stmtLie ? Object.assign({}, T.stmtLie, { ok: lines(T.stmtLie.ok) }) : null });
       else if (F.inc && T.seen && c.wplan === 'ded' && K.ded) K.ded();
