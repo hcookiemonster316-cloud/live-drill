@@ -148,6 +148,7 @@
    "tcontra",
    "tcourt",
    "tkeane",
+   "tmechb",
    "tquotes"
   ],
   "cues.js": [
@@ -172,6 +173,7 @@
    "tdlg3",
    "tdlgend",
    "tkeys",
+   "tmechb",
    "tmorale",
    "tnoblack",
    "tpillars",
@@ -253,7 +255,8 @@
   "footchase.js": [
    "tfoot",
    "tfootport",
-   "thide"
+   "thide",
+   "tmechb"
   ],
   "fresh.js": [
    "tfresh"
@@ -379,6 +382,7 @@
    "tpedtap"
   ],
   "learn.js": [
+   "tmechb",
    "tquestrp",
    "tready",
    "tsq",
@@ -419,6 +423,7 @@
   ],
   "mechb.js": [
    "tmechb",
+   "tqual",
    "trecon"
   ],
   "memory.js": [
@@ -507,6 +512,7 @@
   "path.js": [
    "t101",
    "t99",
+   "tmechb",
    "tpexam",
    "tready",
    "ttalk2",
@@ -577,6 +583,9 @@
    "thaptics",
    "treportfill"
   ],
+  "qual.js": [
+   "tqual"
+  ],
   "radioafter.js": [
    "tradio"
   ],
@@ -592,6 +601,7 @@
    "tlate"
   ],
   "recall.js": [
+   "tmechb",
    "trecall"
   ],
   "recap.js": [
