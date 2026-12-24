@@ -6,6 +6,7 @@
 // what you saw. Escape walks away.
 // Loop: take a call -> choose how to handle it. Reads the call and the weather; feeds the call's outcome and radio
 // discipline. Cheap: one small canvas, animated only while it's open.
+import { MB } from './mechb.js';
 const CW = 720, CH = 330, COLS = 7, ROWS = 4, NX = (c) => 60 + c * 100, NY = (r) => 45 + r * 80;
 const id = (c, r) => r * COLS + c, cr = (i) => [i % COLS, Math.floor(i / COLS)];
 const BACKV = document.body;
@@ -26,7 +27,7 @@ export function installFootChase(H) {
     // the suspect: at every corner they take the street that gets them farthest from you (mostly), never straight back
     const sus = { at: id(3, 1), to: id(4, 1), f: 0, prev: id(2, 1) };
     const SP = 96, MY = 112 + (H.fit ? H.fit() : 0), wet = !!o.wet; if (H.scuff) H.scuff(); /* PT counts on the street (PLANSYS 22): your best run time adds pace */
-    let me = { at: id(0, 1), to: null, f: 0, dir: [1, 0], hop: 0 }, want = null, look = false, t = 0, cueT = 5, need = 0, calls = 0, cues = 0, live = true, raf = 0, last = performance.now(), over = false, lookUsed = 0, cutsTaken = 0;
+    let me = { at: id(0, 1), to: null, f: 0, dir: [1, 0], hop: 0 }, want = null, look = false, t = 0, cueT = 5, need = 0, calls = 0, cues = 0, live = true, raf = 0, last = performance.now(), over = false, lookUsed = 0, cutsTaken = 0, walshed = 0;
     const pos = (i) => { const [c, r] = cr(i); return [NX(c), NY(r)]; };
     // the block, painted once: rooftops with vents and AC units, wet or dry alleys, bins, and one streetlight
     const bg = document.createElement('canvas'); bg.width = CW; bg.height = CH; { const b = bg.getContext('2d'); b.fillStyle = '#0d131d'; b.fillRect(0, 0, CW, CH);
@@ -54,7 +55,7 @@ export function installFootChase(H) {
           if (me.to != null) { const L = Math.hypot(pos(me.to)[0] - pos(me.at)[0], pos(me.to)[1] - pos(me.at)[1]); me.f += sp * dt / L; if (me.f >= 1) { me.at = me.to; me.to = null; me.f = 0; H.beep(1200 + Math.random() * 200, .012, 'triangle', .006); } } }
         const [sx, sy] = sPos(), [mx, my] = mPos(), d = Math.hypot(sx - mx, sy - my); if (d < 18) finish(true, 'Out of breath, hands up against the fence. "Okay, okay." ' + (calls ? 'Backup was right behind you because you kept calling it out.' : 'Next time, call it out: nobody knew where you were.'));
         if (t > 32) finish(false, 'Gone over a wall at the end of the block. You broadcast the description and the last direction.');
-        cueT -= dt; if (cueT <= 0) { cueT = 6; need = 3; cues++; callB.classList.add('cue'); } if (need > 0) { need -= dt; if (need <= 0) callB.classList.remove('cue'); } }
+        cueT -= dt; if (cueT <= 0) { cueT = 6; need = 3; cues++; callB.classList.add('cue'); } if (need > 0) { need -= dt; if (need <= 0) { callB.classList.remove('cue'); const lv = MB.ps ? MB.ps('walsh') : 0; if (lv && walshed < lv) { walshed++; calls++; H.radio && H.radio('Ofc. Walsh', ['Foot pursuit, still ' + ['eastbound', 'southbound', 'westbound', 'northbound'][Math.floor(Math.random() * 4)] + ', gray hoodie. I\'ve got the radio. Run.', 'Partner\'s on foot, gray hoodie. I\'ll talk, kid. You run.', 'Still on him, gray hoodie. I\'ve got your radio.'][Math.floor(Math.random() * 3)]); } } } } /* Walsh takes the radio (mechanics item 251) */
       // drawing: blocks, streets, the fences (only while looking), the two runners
       if (PORT) g.setTransform(0, 1, 1, 0, 0, -OFF); g.drawImage(bg, 0, 0);
       if (look) { g.strokeStyle = 'rgba(239,68,68,.9)'; g.lineWidth = 4; g.setLineDash([8, 6]); cuts.forEach(([a, b]) => { const [ax, ay] = pos(a), [bx, by] = pos(b); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }); g.setLineDash([]); const [qx, qy] = pos(sus.to); g.strokeStyle = 'rgba(239,68,68,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(qx, qy, 14, 0, 6.283); g.stroke(); }

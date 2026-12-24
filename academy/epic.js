@@ -222,7 +222,7 @@ export function installEpic(H) {
   // ================= 11 + 12. after a call: investigate the scene or write the report =================
   function afterCall(c, done) {
     const crash = SCENES.find((s) => s.call && s.call.test(c.title || '')), said = (c.title || '') + ' ' + (c.text || ''), sc = crash || SCENES.find((s) => !s.call && s.kind.test(c.kind || 'street') && (!SCENE_FIT[s.id] || SCENE_FIT[s.id].test(said)));
-    if (c.gunRow) { const d0 = done; done = (rows) => d0([c.gunRow].concat(rows || [])); } /* the found firearm's row (mechanics item 74) */
+    if (c.mbRows && c.mbRows.length) { const d0 = done, mine = c.mbRows; done = (rows) => d0(mine.concat(rows || [])); } /* the found firearm's row (74), Park's notes (251) */
     if (sc && (crash ? Math.random() < .5 : c.prio <= 2 && Math.random() < .35)) return investigate(variant(sc), c, done);
     if (Math.random() < .3) return report(c, done);
     done([]);

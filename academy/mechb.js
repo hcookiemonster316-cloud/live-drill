@@ -16,6 +16,8 @@
 // Loop: take a call -> the people you know pay it back. Reads S.npc (hearts) and the witness sheet (witness.js); feeds
 // the statement check (the caught piece), the case file and RP.
 // Cheap: everything here runs once per call or per tap; nothing per frame.
+import { LH } from './learn.js';
+import { NEAR } from './recall.js';
 export const MB = {};
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 const mock = () => typeof location !== 'undefined' && /[?&]mock\b/.test(location.search);
@@ -73,7 +75,7 @@ function gun(c, T, done) {
     if (k === 'lock') q('.slide').style.transform = 'translateX(-14px)'; if (k === 'bag') el.querySelectorAll('.bag').forEach((b) => { b.style.opacity = 1; }); };
   const close = (fin) => { if (!live) return; live = false; document.removeEventListener('keydown', key); el.classList.remove('in'); setTimeout(() => el.remove(), 220); fin(); };
   const key = (e) => { if (e.key === 'Escape') leave(); }; document.addEventListener('keydown', key);
-  const leave = () => close(() => { c.gunProc = { at, slips, left: 1 }; c.gunRow = ['🧤', 'Found firearm', Math.min(4, at), 10, 'You stepped away at step ' + (at + 1) + ' of 8. Another unit finished it.']; done(); });
+  const leave = () => close(() => { c.gunProc = { at, slips, left: 1 }; c.gunRow = ['🧤', 'Found firearm', Math.min(4, at), 10, 'You stepped away at step ' + (at + 1) + ' of 8. Another unit finished it.']; (c.mbRows = c.mbRows || []).push(c.gunRow); done(); });
   q('.ggLeave').onclick = leave;
   el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { if (!live || b.disabled) return; const k = b.dataset.g;
     if (k === order[at]) { b.disabled = true; b.style.visibility = 'hidden'; el.querySelectorAll('.hint').forEach((x) => x.classList.remove('hint')); miss = 0; const s = GUN_STEPS[at]; dn.insertAdjacentHTML('beforeend', '<span>' + (at + 1) + '. ' + H.esc(s[1].split(',')[0]) + '</span>'); show(k); at++;
@@ -82,7 +84,7 @@ function gun(c, T, done) {
     slips++; miss++; if (slip0 < 0) slip0 = at; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); H.beep(196, .12, 'sine', .04); H.PREM.buzz('confirm'); out.textContent = 'Not yet. ' + GUN_STEPS[at][2];
     if (miss >= 2) { const h = el.querySelector('[data-g="' + order[at] + '"]'); if (h) h.classList.add('hint'); } });
   function finish() { const score = Math.max(2, 10 - slips * 2), clean = slips === 0, trace = traceOf(c, T);
-    c.gunProc = { at, slips, score }; c.gunRow = ['🧤', 'Found firearm', score, 10, clean ? 'Made safe and bagged by the book, every step in order. The serial ran: ' + trace.short : slips + ' tap' + (slips > 1 ? 's' : '') + ' out of order. ' + GUN_STEPS[Math.max(0, slip0)][2]];
+    c.gunProc = { at, slips, score }; c.gunRow = ['🧤', 'Found firearm', score, 10, clean ? 'Made safe and bagged by the book, every step in order. The serial ran: ' + trace.short : slips + ' tap' + (slips > 1 ? 's' : '') + ' out of order. ' + GUN_STEPS[Math.max(0, slip0)][2]]; (c.mbRows = c.mbRows || []).push(c.gunRow);
     q('.ggOpts').innerHTML = ''; q('.ggLeave').textContent = 'Back to the scene'; out.innerHTML = '<span class="ggStamp">' + (clean ? 'SAFE · BAGGED · TRACED' : 'SAFE · BAGGED') + '</span>';
     q('p').textContent = 'Serial check: ' + trace.line;
     try { const m = window.__pc && window.__pc.music; if (H.S.sound && m && m.isOn && m.isOn()) m.sting('lead'); else { H.beep(523, .12, 'triangle', .05); setTimeout(() => H.beep(784, .2, 'triangle', .05), 120); } } catch (e) {}
@@ -118,4 +120,42 @@ function neighbor(c, s) { const H = MB.H; if (!H || !s || !s.fix || c.nbw) retur
   H.stat('nbWit'); return out; }
 MB.neighbor = neighbor;
 
-export function installMechB(H) { MB.H = H; return MB; }
+// ------------------------------------------------------------------ item 251: what each partner is good at on calls
+// Walsh takes the radio in a foot chase when you miss a callout (footchase.js); Park writes the scene notes for you
+// (a row in the debrief and an entry in the case file, from callplay.js's close); Castillo watches a tense talk and
+// calls the warning sign early (deesc.js: a longer window on it). Trust 70 turns it on; 85 makes it better.
+// Loop: partners first -> how calls play. Reads S.vpart and S.pmem (partners.js trust); feeds the foot chase's radio
+// discipline, the debrief and case file, and the de-escalation tell window.
+export const STRENGTH = { walsh: ['Takes the radio', 'In a foot chase, if you miss a callout, Walsh makes it for you (twice at 85 trust).'],
+  park: ['Writes the scene notes', 'After a call scene, Park\'s notes land in your case file and the debrief (more detail at 85 trust).'],
+  castillo: ['Calls the warning sign', 'In a tense talk, Castillo calls the warning sign early: a longer window to act on it (longer still at 85 trust).'] };
+function ps(k) { const S = MB.H && MB.H.S; if (!S || S.vpart !== k) return 0; const t = ((S.pmem || {})[k] || { t: 60 }).t; return t >= 85 ? 2 : t >= 70 ? 1 : 0; }
+MB.ps = ps;
+// Park's notes, once per call scene: what the scene turned out to be, in his quick list voice
+function sceneNotes(c, what, good) { const H = MB.H, lv = ps('park'); if (!H || !lv || !c || c.parkN) return; c.parkN = 1; const w = c.where || 'the scene', t = String(what || 'what we found').replace(/\.$/, '');
+  const line = lv === 2 ? rnd(['Times, names, what we saw. ', 'Wrote it all down. Twice. ', 'Got it. All of it. ']) + w + ': ' + t + (good ? '. Clean.' : '. Worth a second look.') : 'Notes from ' + w + ': ' + t + '.';
+  H.CASE.note('Ofc. Park\'s notes. ' + line); (c.mbRows = c.mbRows || []).push(['📝', 'Park\'s notes', 0, 0, line]); H.stat('parkNotes'); H.award(lv === 2 ? 10 : 6, 'case file: Park\'s scene notes'); }
+MB.sceneNotes = sceneNotes;
+
+// ------------------------------------------------------------------ item 302: review on the due day
+// A fact you fixed comes back on a spacing schedule (learn.js SPACING). Answered right on its due day (within a day of
+// coming due) it pays 15 RP and a buzz; a day or more late, 5. Your Path glows with how many are due.
+// Loop: learning as play -> your career grows. Reads learn.js's review timing (LH.review); feeds RP (Study track) and
+// Your Path. Cheap: one call per review answer.
+function review(id, when) { const H = MB.H; if (!H || !when) return; H.stat(when === 2 ? 'rvOnDay' : 'rvLate'); setTimeout(() => { H.award(when === 2 ? 15 : 5, when === 2 ? 'study: a fact reviewed on its due day' : 'study: a late review'); if (when === 2) H.PREM.buzz('confirm'); }, 1800); }
+MB.review = review;
+// ------------------------------------------------------------------ item 305: quote the book in court
+// On redirect, the first law point can be quoted instead of answered: the rule as the book has it, beside the same rule
+// with one word turned (may for must, before for after) or its last clause dropped. Word for word wins the point
+// outright; one word off wins half of it. Loop: learning as play -> the city remembers (the verdict). Reads the fact
+// text (learn.js) and recall.js's near-miss pairs; feeds court.js's law score.
+const NMAP = new Map(); NEAR.forEach(([a, b]) => { NMAP.set(a, b); if (!NMAP.has(b)) NMAP.set(b, a); });
+function quote(q) { const t = q && q.fact; if (!t || t.split(' ').length > 34) return null; const w = t.split(' '), swaps = [];
+  w.forEach((x, i) => { const m = /^([A-Za-z]+)(.*)$/.exec(x); if (m && NMAP.has(m[1].toLowerCase())) swaps.push([i, m]); });
+  if (!swaps.length) return null; const turn = ([i, m]) => { const v = w.slice(), r = NMAP.get(m[1].toLowerCase()); v[i] = (/^[A-Z]/.test(m[1]) ? r.charAt(0).toUpperCase() + r.slice(1) : r) + m[2]; return v.join(' '); };
+  const opts = [{ t: t, v: 2 }, { t: turn(swaps[0]), v: 1 }];
+  if (swaps.length > 1) opts.push({ t: turn(swaps[swaps.length - 1]), v: 1 }); else { const c = t.lastIndexOf(', '); if (c > t.length / 2) opts.push({ t: t.slice(0, c) + '.', v: 1 }); }
+  return { fid: q.fid, opts: opts.map((o) => ({ t: '"' + o.t.replace(/\.$/, '') + '."', v: o.v })).sort(() => Math.random() - .5) }; }
+MB.quote = quote;
+
+export function installMechB(H) { MB.H = H; LH.review = review; return MB; }

@@ -29,6 +29,7 @@ export function installPath(H) {
     return '<div class="ready"><div class="readyTop"><b>' + r.pct + '%</b><span><small>Exam readiness</small><em>' + H.esc(say) + '</em></span></div>' +
       '<span class="readyBar"><span style="width:' + r.pct + '%"></span><i style="left:' + pass + '%"></i></span>' +
       (r.fixed || r.spaced ? '<p class="readyRv">📻 ' + r.fixed + ' missed fact' + (r.fixed === 1 ? '' : 's') + ' fixed by review calls' + (r.spaced ? ' · ' + r.spaced + ' coming back again to lock in' + (r.dueNow ? ' (' + r.dueNow + ' due now)' : '') : '') + '</p>' : '') +
+      (r.dueNow ? '<p class="readyDue" style="color:#fde68a;text-shadow:0 0 8px rgba(245,184,0,.55)">✨ ' + r.dueNow + ' fact' + (r.dueNow === 1 ? ' is' : 's are') + ' due for review today. Answer ' + (r.dueNow === 1 ? 'it' : 'them') + ' on the day for 15 RP each.</p>' : '') + /* due-day glow (mechanics item 302) */
       (H.practiceCard ? H.practiceCard() : '') +
       (weak ? '<p class="finLbl">Work on next</p><ul class="readyWeak">' + weak + '</ul>' : '') + '</div>';
   }

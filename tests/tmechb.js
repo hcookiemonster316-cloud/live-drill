@@ -40,6 +40,24 @@ const { chromium } = require('playwright');
     if (!nb.mid.some((t) => /Navy hoodie/.test(t))) errs.push('a neighbor at three hearts did not give the detail');
     if (nb.hi < 4 || nb.paid < 8 || !nb.ev) errs.push('a neighbor at five hearts gave no lead'); }
   const none = await a.evaluate(async () => { const m = await import('./mechb.js'); return m.MB.neighbor({ kind: 'nowhere-at-all' }, { fix: 'x' }); }); if (none) errs.push('a neighbor came from a place nobody lives');
-  const ht = await a.evaluate(async () => { const m = await import('./howto.js'), all = m.HOWTO.flatMap(([, l]) => l); return ['gunproc', 'nbwit', 'recon'].filter((k) => !all.some((e) => e[0] === k) || !m.MECHANICS[k]); });
+  // 3) partner strengths (item 251): trust turns them on; Park's notes land in the debrief and the case file
+  const ps = await a.evaluate(async () => { const m = await import('./mechb.js'), S = window.__pc.S; S.pmem = S.pmem || {}; const was = S.vpart;
+    S.vpart = 'walsh'; S.pmem.walsh = { t: 60, log: [] }; const w0 = m.MB.ps('walsh'); S.pmem.walsh.t = 75; const w1 = m.MB.ps('walsh');
+    S.vpart = 'park'; S.pmem.park = { t: 90, log: [] }; const p2 = m.MB.ps('park'), c = { where: 'Bay St' }; m.MB.sceneNotes(c, 'a wallet with rent money in it', true); m.MB.sceneNotes(c, 'again', true);
+    const other = m.MB.ps('castillo'); S.vpart = was; return { w0, w1, p2, rows: (c.mbRows || []).length, row: (c.mbRows || [])[0], other }; });
+  console.log('partners', JSON.stringify(ps));
+  if (ps.w0 !== 0 || ps.w1 !== 1 || ps.p2 !== 2) errs.push('partner strength does not follow trust: ' + JSON.stringify(ps));
+  if (ps.rows !== 1 || !/Bay St/.test(ps.row[4])) errs.push('Park\'s notes missing or written twice'); if (ps.other) errs.push('a partner not riding with you helped');
+  // 4) a review on its due day pays more than a late one (item 302)
+  const rv = await a.evaluate(async () => { const Lm = await import('./learn.js'), S = window.__pc.S, now = Date.now(); S.fdue = S.fdue || {}; S.frev = S.frev || {}; S.fdue.F900 = now - 1000; S.frev.F900 = 1; S.fdue.F901 = now - 3 * 864e5; S.frev.F901 = 1;
+    const x0 = S.xp; Lm.record(S, { id: 'q900', fid: 'F900', les: 0 }, true); Lm.record(S, { id: 'q901', fid: 'F901', les: 0 }, true); await new Promise((r) => setTimeout(r, 2600)); return { paid: S.xp - x0, on: (S.stat || {}).rvOnDay, late: (S.stat || {}).rvLate }; });
+  console.log('review', JSON.stringify(rv)); if (rv.on !== 1 || rv.late !== 1 || rv.paid < 20) errs.push('due-day review bonus wrong: ' + JSON.stringify(rv));
+  // 5) quote the book (item 305): the exact rule beside versions one word off, all about the same length
+  const qt = await a.evaluate(async () => { const m = await import('./mechb.js'), ids = ['F40', 'F41', 'F42', 'F43', 'F44', 'F45', 'F46', 'F47', 'F48', 'F51', 'F52', 'F53'], got = [];
+    ids.forEach((id) => { const q = window.__pc.factQ(id), r = m.MB.quote(q); if (r) got.push({ id, fact: q.fact, opts: r.opts }); }); return got; });
+  console.log('quotes', qt.length, qt[0] && JSON.stringify(qt[0].opts.map((o) => [o.v, o.t.slice(0, 60)])));
+  if (!qt.length) errs.push('no court law fact can be quoted');
+  qt.forEach((r) => { const ex = r.opts.filter((o) => o.v === 2); if (ex.length !== 1 || ex[0].t.replace(/[".]/g, '') !== r.fact.replace(/[".]/g, '')) errs.push(r.id + ': the exact quote is not the fact'); const L = r.opts.map((o) => o.t.length); if (Math.max(...L) - Math.min(...L) > Math.max(...L) * .35) errs.push(r.id + ': quote options differ in length'); if (new Set(r.opts.map((o) => o.t)).size !== r.opts.length) errs.push(r.id + ': two quote options are the same'); });
+  const ht = await a.evaluate(async () => { const m = await import('./howto.js'), all = m.HOWTO.flatMap(([, l]) => l); return ['gunproc', 'nbwit', 'recon', 'pstrength', 'dueday', 'quote'].filter((k) => !all.some((e) => e[0] === k) || !m.MECHANICS[k]); });
   if (ht.length) errs.push('How to Play is missing ' + ht.join(', '));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

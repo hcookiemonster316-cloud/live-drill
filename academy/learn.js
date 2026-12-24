@@ -161,6 +161,7 @@ export function pickFacts(S, lessons, n, opts) {
 // spaced review: a missed fact is due again REVIEW_MS after the miss (soon enough to fix it, late enough not to parrot it)
 export const REVIEW_MS = 4 * 60 * 1000;
 // after a missed fact is fixed it comes back three more times, further apart each time, before it counts as locked in
+export const LH = {}; // hooks other modules set: review(factId, when) with when 0 early, 1 late, 2 on its due day
 export const SPACING = [20 * 60 * 1000, 24 * 3600 * 1000, 4 * 24 * 3600 * 1000];
 export function dueReviews(S, lessons) { const fm = S.fmiss || {}, fd = S.fdue || {}, now = Date.now(); const at = (f) => (fm[f.id] ? fm[f.id] + REVIEW_MS : fd[f.id] || Infinity);
   return factList(lessons).filter((f) => (fm[f.id] && now - fm[f.id] >= REVIEW_MS) || (fd[f.id] && now >= fd[f.id])).sort((a, b) => at(a) - at(b)); }
@@ -190,6 +191,7 @@ export function record(S, q, ok) {
   if (q.fid) { S.fseen = S.fseen || {}; S.fseen[q.fid] = Date.now(); S.fmiss = S.fmiss || {}; S.fdue = S.fdue || {}; S.frev = S.frev || {}; const id = q.fid, now = Date.now();
     if (!ok) { S.fmiss[id] = now; delete S.fdue[id]; S.frev[id] = 0; S.fmissEver = S.fmissEver || {}; S.fmissEver[id] = 1; } /* kept for good: New Game+ and teach-back read the facts you once missed */
     else if (S.fmiss[id] || (S.fdue[id] && now >= S.fdue[id])) { // a review that came back right: the next one waits longer
+      { const dueAt = S.fdue[id] || (S.fmiss[id] + REVIEW_MS), when = now < dueAt ? 0 : now - dueAt < 864e5 ? 2 : 1; try { if (LH.review) LH.review(id, when); } catch (e) {} } /* on its due day pays most (mechanics item 302) */
       review = true; delete S.fmiss[id]; const n = (S.frev[id] || 0) + 1; S.frev[id] = n; if (n <= SPACING.length) S.fdue[id] = now + SPACING[n - 1]; else delete S.fdue[id]; S.rvfix = (S.rvfix || 0) + 1; }
     else delete S.fmiss[id]; }
   if (ok && q.fid) { S.facts = S.facts || {}; if (!S.facts[q.fid]) { S.facts[q.fid] = 1; S.newFact = (S.newFact || 0) + 1; } }
