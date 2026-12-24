@@ -6,6 +6,7 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
 
 ## Current priority
 1. **500 mechanics and systems** (owner: "Implement the list", 2026-12-24). Doc: https://claude.ai/artifact/6G94FiYnKnWRe9WLjvbZUE.
+   - polish6: the community board and memorial toasts respect &calm and go through PACE.beat (test tdecorcalm).
    - Done: 421–423, 341, 301; polish5: 1 (tap a meter), 38 (Approach row), 429 (verified), 6 (pursuit win), 196 (light), 226 (radio discipline), 41 (street work counts), 43 (hazard flags), 9, 19; audited as already built 3, 4, 8, 13, 21, 23; skipped 24.
    - In progress: Top 25, then the sections, split between the story/systems worker and the polish worker.
    - mech-c (2026-12-24): tdialog fixed (a question asked again is not a repeated line; Hometown Hero waits for its beat); 171 SARA project; court payoff for the found firearm (74); silhouette target, pay stub and qualification bar (136); judgment sim feeds certs.js (276); case strength on court dates (79); survey fixes on the map and a drawn block on the survey sheet (172).
@@ -23,7 +24,8 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
    - Device-only checks for the owner: iPhone buzz (297), home-indicator inset (156), pinch spring-back (277), iOS icon (393).
 5. **500 for desktop players**: https://claude.ai/artifact/JfSHvJAkP9zsS3AKPDPRtK.
    - About 35 are done.
-   - Next: 78 (rebind every key), 461 (play end to end on the keyboard), the rest of 438 (lean in turns, tyre chirp, camera lead, plus a cadet playtest rating), 144 (gamepad on the driving course, which is currently off), 76, 176.
+   - polish6, 2026-12-24: 78 done (keymap.js: 18 actions rebind, a taken key swaps, test trebind); 461 done (keyboard-only from the boot gate to the evening: studio cards skip on Enter/Esc, the scene ring and report cards take number keys, the lore card, loot box and promotion card take Enter/Esc, a finished talk walks on with Space; test tkbplay; perimeter's corner clicks, the case board and the locker have no keyboard path yet).
+   - Next: the rest of 438 (lean in turns, tyre chirp, camera lead, plus a cadet playtest rating), 144 (gamepad on the driving course, which is currently off), 76, 176.
 6. **500 for keeping the cinematic feel**: https://claude.ai/artifact/VHF1pxsmBJykB5x3JMfTuk. Partly done.
 7. **500 for smoothness and sharpness**: https://claude.ai/artifact/9LEdF94jkPjECLEeoQfba5. Partly done.
 8. **The earlier lists:**

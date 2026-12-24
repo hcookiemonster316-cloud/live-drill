@@ -120,7 +120,7 @@ export function installSplash(X) {
   // wakes its audio a beat after the tap), so the first sound isn't late
   function play(el, done, skip) { let stop = null, over = false; const end = () => { if (over) return; over = true; done(); };
     const host = () => { el.innerHTML = '<button type="button" class="bootSkip">Skip ›</button>'; el.className = 'fe boot spOn'; el.querySelector('.bootSkip').onclick = (e) => { e.stopPropagation(); over = true; if (stop) stop(); skip(); }; };
-    host(); let begun = false; const begin = () => { if (begun || over) return; begun = true; stop = forge(el, () => { if (over) return; host(); stop = sentry(el, end); }); };
+    host(); /* keyboard (desktop rec 461): Enter, Space or Esc press Skip on the studio cards and the advisories after them */ const kk = (e) => { if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return; const sk = el.querySelector('.bootSkip'); if (!sk || el.hidden) { if (over && !sk) removeEventListener('keydown', kk, true); return; } e.preventDefault(); e.stopPropagation(); sk.click(); }; addEventListener('keydown', kk, true); let begun = false; const begin = () => { if (begun || over) return; begun = true; stop = forge(el, () => { if (over) return; host(); stop = sentry(el, end); }); };
     const a = A(); if (a && a.state !== 'running' && a.resume) { try { a.resume().then(begin, begin); } catch (e) { begin(); } setTimeout(begin, 450); } else begin();
     return () => { over = true; if (stop) stop(); }; }
   return { play };
