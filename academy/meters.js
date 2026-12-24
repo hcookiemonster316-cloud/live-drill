@@ -65,8 +65,17 @@ export function installMeters(H) {
     '.mtCard .mtK{display:block;font-size:.6rem;letter-spacing:.14em;color:#f5b800}.mtCard h3{margin:2px 0 6px;font-size:.92rem}.mtCard ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}' +
     '.mtCard li{display:flex;gap:8px;align-items:flex-start}.mtCard li em{flex:none;min-width:64px;font-style:normal;font-weight:800;color:#86efac}.mtCard li.dn em{color:#fca5a5}.mtCard li.dn em::before{content:"▼ ";font-size:.6rem}.mtCard li.up em::before{content:"▲ ";font-size:.6rem}' +
     '.mtCard li span{display:grid;min-width:0}.mtCard li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mtCard li small{color:#a5b0c7;font-size:.66rem}.mtCard .mtNext{margin:7px 0 0;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);color:#fde68a;font-size:.72rem}' +
+    '.ordList>div.pen span{text-decoration:none;position:relative}.ordList>div.pen span::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:var(--soft,#a5b0c7);transform-origin:left;animation:penIn .45s ease-out both}@keyframes penIn{from{transform:scaleX(0)}}.ordHead span.bump{display:inline-block;animation:ordBump .45s cubic-bezier(.2,1.6,.4,1)}@keyframes ordBump{35%{transform:scale(1.35);color:#f5b800}}@media (prefers-reduced-motion:reduce){.ordList>div.pen span::after,.ordHead span.bump{animation:none}}' +
     '.hMe .hId,#hMast,#hExp,#offHud>span[title="Morale"]{cursor:pointer}@keyframes mtIn{from{opacity:0;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.mtCard{animation:none}}';
     document.head.appendChild(s); }
   setTimeout(style, 0);
+  // shift order tick-off (mechanics item 19): when an order completes, the panel redraws; the newly done line gets a pen
+  // stroke drawn across it under the completion chime, and the 0/3 counter bounces. One observer on the orders panel, which
+  // only fires when it redraws
+  let ordDone = -1; const ordEl = $('orders');
+  if (ordEl && typeof MutationObserver !== 'undefined') new MutationObserver(() => { const rows = ordEl.querySelectorAll('.ordList > div'), d = ordEl.querySelectorAll('.ordList > div.ok').length;
+    if (ordDone >= 0 && d > ordDone) { const ok = ordEl.querySelectorAll('.ordList > div.ok'); const fresh = ok[ok.length - 1]; if (fresh) fresh.classList.add('pen'); const sp = ordEl.querySelector('.ordHead span'); if (sp) sp.classList.add('bump');
+      /* the completion chime already plays (game.js); the stroke lands under it */ }
+    ordDone = rows.length ? d : ordDone; }).observe(ordEl, { childList: true });
   return { onAward, open, close, tick, hint, log, get card() { return CARD; } };
 }

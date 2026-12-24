@@ -17,7 +17,7 @@ export function installPolish(H) {
   const GCOL = { S: '#f5b800', A: '#22c55e', B: '#38bdf8', C: '#a78bfa', D: '#94a3b8' };
   // a debrief row: icon, label, score out of max, note. A row with no max is words, not a score (the co-op quote,
   // PLANDLG 88: "it quotes, it never scores"), so it shows no number and no bar.
-  function rowHTML(r, st, cls) { const q = !r[3]; return '<div class="dbfRow' + cls + (q ? ' dbfQuote' : '') + '"' + st + '><i>' + r[0] + '</i><div><b>' + r[1] + (q ? '' : '<span>' + r[2] + '/' + r[3] + '</span>') + '</b>' + (q ? '' : '<u><s style="--w:' + Math.round(r[2] / r[3] * 100) + '%"></s></u>') + '<small>' + esc(r[4]) + '</small></div></div>'; }
+  function rowHTML(r, st, cls) { const q = !r[3], perf = !q && !r[5] && r[3] >= 5 && r[2] >= r[3]; /* perfect-row flourish (mechanics item 9): a scored row at full marks flashes gold with a brass tag */ return '<div class="dbfRow' + cls + (q ? ' dbfQuote' : '') + (perf ? ' perf' : '') + '"' + st + '><i>' + r[0] + '</i><div><b>' + r[1] + (perf ? '<em class="dbfTag">FULL MARKS</em>' : '') + (q ? '' : '<span>' + r[2] + '/' + r[3] + '</span>') + '</b>' + (q ? '' : '<u><s style="--w:' + Math.round(r[2] / r[3] * 100) + '%"></s></u>') + '<small>' + esc(r[4]) + '</small></div></div>'; }
   // results never slam in (transitions, 2026-12-19): a short beat card names how the call closed, then the debrief.
   // Tap skips it; Scene view Off and reduced motion go straight to the debrief.
   function debrief(d, onDone) { if ((S.cfg && (S.cfg.stage === 'off' || S.cfg.motion === false)) || !d || (/[?&]mock\b/.test(location.search) && !/[?&]beats\b/.test(location.search))) return debrief0(d, onDone); /* test runs keep the old timing unless they ask (&beats) */
@@ -57,6 +57,7 @@ export function installPolish(H) {
       ((d.qs || []).length ? '<div class="dbfQs"><b>What came up</b>' + d.qs.map((q) => '<div class="' + (q.ok ? 'ok' : 'no') + '"><i>' + (q.ok ? '✓' : '✗') + '</i><p>' + esc(q.stem) + (!q.ok && q.fact ? '<small>' + esc(q.fact) + '</small>' : '') + '</p></div>').join('') + '</div>' : '') +
       '<div class="dbfXp">+' + d.xp + ' RP' + (g === 'S' ? ' <b>+25 S-rank bonus</b>' : '') + '</div><div class="qAct"><button type="button" id="mDone">Back in service</button></div></div>');
     H.$('mDone').onclick = () => { H.setMood(null); if (g === 'S') H.award(25, 'S-rank call'); onDone && onDone(g); };
+    if (!reduce && S.sound !== false && H.beep) rowsShown.forEach((r, k) => { if (r[3] >= 5 && !r[5] && r[2] >= r[3]) setTimeout(() => { if (document.querySelector('.dbf')) { H.beep(784, .06, 'triangle', .025); H.beep(1175, .09, 'triangle', .02, .06); } }, k * 120 + 300 + 380); }); /* each full-marks row answers as it lands */
     if (slam) { const box = document.querySelector('.dbfGrade'), num = box && box.querySelector('n'), t0 = performance.now(), run = slam - 250; let last = -1, k = 0;
       const step = (now) => { if (!box || !box.isConnected) return; const e = Math.min(1, (now - t0) / run), v = Math.round(score * (1 - Math.pow(1 - e, 2))); if (v !== last) { last = v; num.textContent = v; if (++k % 3 === 0 && H.tick) H.tick(Math.min(20, k / 3)); } if (e < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
