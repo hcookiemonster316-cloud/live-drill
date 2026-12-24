@@ -265,7 +265,7 @@ export const MECHANICS = {
   quote: ['quote', null, 'the court verdict', 'how well you know the rule word for word'],
   qual: ['qual', null, 'the Safety facts and the fundamentals', 'your ID card and your pay'],
   mixcity: ['mixcity', null, 'the calls dispatch sends', 'block trust and prevention work'], survey: ['survey', null, 'the front clock, block trust and the call mix', 'what you notice on a block'], sara: ['sara', null, 'the call mix, the front clock, block trust, the ID card and the Gazette', 'the front and your beat\'s call log'],
-  judge: ['judge', null, 'the Deadly Force facts and their review', 'your RP'],
+  judge: ['judge', null, 'the Deadly Force facts and their review', 'your RP, a certification and court'],
   knowhow: ['knowhow', null, 'tense talks, the officer\'s eye and Uniform Inspection', 'the lessons you master'],
   morale: ['morale', null, 'tense talks and your RP', 'meals, rest, evenings and your partner'],
   battery: ['battery', 'Settings', 'the frame rate', 'your device'] };
@@ -387,7 +387,7 @@ const GETS = {
   mixcity: 'A district that trusts you sends more calls you can help with and fewer disturbances, and dispatch tells you when it turns.',
   sara: 'When the response removes the cause, those calls stop coming in that district for good, the front goes back two steps, block trust rises two, 60 RP, a line on your ID card, a Gazette story and a mark on the map. Naming the problem pays 10 RP, finding the cause 10 more.',
   survey: 'Two or more right marks push the district\'s front back a step, raise block trust, pay 5 RP a mark, get the fixes done by next shift, and lean the call mix toward help for three shifts.',
-  judge: '8 RP for every point (up to 32 for a clean run), and each moment counts as an answer on its Deadly Force fact for mastery and review.',
+  judge: '8 RP for every point (up to 32 for a clean run), and each moment counts as an answer on its Deadly Force fact for mastery and review. Full marks on every scenario earns the Use of Force Decision-Making certification, which the prosecutor cites when your arrests go to court.',
   knowhow: 'Safe hands: Uniform Inspection pays a quarter more. Read the threat: a warning sign in a tense talk gives you a fifth longer to act. Light discipline: one more officer\'s-eye look on every call.',
   morale: 'Steady (70 or more): a tense talk gives you 15% more time, missteps spike less and RP pays 5% more. Under 30: less time (unless you asked for more in Settings), a shorter fuse and 5% less RP.',
   battery: 'A steady 30 frames a second on battery, and a speed report that helps the game run better on your phone.' };

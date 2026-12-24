@@ -91,6 +91,7 @@ function gun(c, T, done) {
     H.PREM.buzz('moment'); H.stat('gunProc'); if (clean) H.stat('gunClean');
     H.CASE.evid('gun', 'Found firearm at ' + (c.where || 'the scene') + ': photographed in place, made safe, bagged and tagged. Serial: ' + trace.line, 'Your property report', c.where || '');
     if (trace.lead) H.CASE.note('Serial trace: ' + trace.line);
+    if (trace.lead && H.COURT && H.COURT.file) { const pc = window.__pc; H.COURT.file({ how: 'arrest', title: 'the stolen pistol', les: 5, filed: true, procOk: clean ? 3 : 1, where: c.where || 'the scene', x: c.x, y: c.y, did: pc && pc.W ? pc.W.did : 0, miss: [], gun: { slips, step: slip0 } }); q('p').textContent += ' You\'ll be called to court on it.'; } /* the found gun goes to court: the property report is the chain of custody (item 74) */
     H.saveS(); /* RP lands once you are back in the scene, so a promotion never covers the stamp */
     q('.ggLeave').onclick = () => close(() => { H.award(clean ? 30 : 15, 'procedure: a found firearm made safe and processed'); if (trace.lead) setTimeout(() => H.award(8, 'a lead from the serial trace'), 900); done(); }); }
 }
@@ -231,7 +232,12 @@ MB.saraBtn = (d, e) => { const S = MB.H && MB.H.S; if (!S || !Object.keys(S.surv
 // the calls a solved project stopped: dispatch passes them over in that district (a plan in place quiets them while it runs)
 MB.quiet = () => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return null; const d = pc.W.did, out = [];
   for (const w of (S.sara && S.sara.won) || []) if (w.d === d) out.push(w.fam); const P = S.sara; if (P && !P.done && P.stage === 'assess' && P.d === d && P.resp !== 1 && saraSh() - P.sh <= (P.resp === 0 ? 9 : 1)) out.push(P.fam); return out.length ? out : null; };
-MB.id = () => { const S = MB.H && MB.H.S, n = ((S && S.sara && S.sara.won) || []).length; return n ? ' · 🧩 ' + n + ' problem' + (n > 1 ? 's' : '') + ' solved' : ''; };
+// the qualification bar worn over the pocket (item 136): a pin with a target and one bar per level, gold, silver, bronze
+export function qualBadge(b, w) { const k = { Expert: [3, '#e3b341', '#7a5a12'], Sharpshooter: [2, '#cbd5e1', '#64748b'], Marksman: [1, '#d08b4a', '#6b3f17'] }[b]; if (!k) return ''; let bars = '';
+  for (let i = 0; i < k[0]; i++) bars += '<rect x="' + (25 + i * 7) + '" y="6" width="4" height="12" rx="1" fill="' + k[1] + '" stroke="' + k[2] + '"/>';
+  return '<svg class="qBadge" viewBox="0 0 48 24" width="' + (w || 40) + '" height="' + ((w || 40) / 2) + '" role="img" aria-label="' + b + ' qualification bar"><rect x="1" y="3" width="46" height="18" rx="4" fill="#13244a" stroke="rgba(12,16,28,.5)" stroke-width="1.5"/>' +
+    '<circle cx="12" cy="12" r="7" fill="none" stroke="' + k[1] + '" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="' + k[1] + '"/><path d="M4 5h40" stroke="rgba(255,255,255,.18)"/>' + bars + '</svg>'; }
+MB.id = () => { const S = MB.H && MB.H.S, n = ((S && S.sara && S.sara.won) || []).length; return (S && S.qual && S.qual.b ? ' ' + qualBadge(S.qual.b, 34) : '') + (n ? ' · 🧩 ' + n + ' problem' + (n > 1 ? 's' : '') + ' solved' : ''); };
 // the map: what your surveys got fixed and the spots your projects turned around, in the district you're in
 MB.marks = (add) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return; const d = pc.W.did;
   for (const f of S.svFix || []) if (f.d === d && f.done && f.x != null) add('note', f.x, f.y, 'Fixed: ' + f.fix[0] + (f.fix.length > 1 ? ' and ' + (f.fix.length - 1) + ' more' : ''), '#86efac');

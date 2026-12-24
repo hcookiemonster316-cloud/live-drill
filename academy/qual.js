@@ -8,8 +8,22 @@
 // Loop: learning as play -> your career grows. Reads the Safety facts (learn.js) and the month; feeds the ID card
 // (S.qual), cash and RP, and spaced review. Loaded only when the range calls you in (mechb.js imports it lazily).
 // Cheap: one small canvas, drawn only while a string is live.
+import { qualBadge } from './mechb.js';
 import { factList, factQ, record } from './learn.js';
 const BADGES = [[90, 'Expert', 60, 40], [80, 'Sharpshooter', 40, 30], [70, 'Marksman', 25, 20]];
+// the qualification target: a silhouette on a paper backer, like the one on a real line (a dark torso and head with
+// light scoring rings), lit from the upper left with the ink outline. Painted once per string into its own canvas.
+export function silhouette(R, CX, CY) { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(520, 300) : Object.assign(document.createElement('canvas'), { width: 520, height: 300 }), g = c.getContext('2d');
+  const bw = R * 1.25, top = Math.max(4, CY - R * 1.25); g.fillStyle = '#d9cba8'; g.fillRect(CX - bw, top - 2, bw * 2, 300 - top + 2); /* the paper backer */
+  const sh = g.createLinearGradient(CX - bw, top, CX + bw, 300); sh.addColorStop(0, 'rgba(255,248,230,.35)'); sh.addColorStop(1, 'rgba(60,70,110,.18)'); g.fillStyle = sh; g.fillRect(CX - bw, top - 2, bw * 2, 300 - top + 2);
+  g.strokeStyle = 'rgba(12,16,28,.5)'; g.lineWidth = 1.5; g.strokeRect(CX - bw + .5, top - 1.5, bw * 2 - 1, 300 - top + 2);
+  const hy = CY - R * 1.0, hr = R * .2; g.fillStyle = '#1d2333'; g.beginPath(); g.ellipse(CX, hy, hr * .85, hr, 0, 0, 7); g.fill(); /* head */
+  g.beginPath(); g.moveTo(CX - hr * .5, hy + hr * .8); g.lineTo(CX + hr * .5, hy + hr * .8); g.lineTo(CX + hr * .6, CY - R * .72); g.lineTo(CX - hr * .6, CY - R * .72); g.fill(); /* neck */
+  g.beginPath(); g.moveTo(CX - R * .3, CY - R * .78); g.quadraticCurveTo(CX - R * 1.0, CY - R * .74, CX - R * 1.02, CY - R * .3); g.lineTo(CX - R * .92, 300); g.lineTo(CX + R * .92, 300); g.lineTo(CX + R * 1.02, CY - R * .3); g.quadraticCurveTo(CX + R * 1.0, CY - R * .74, CX + R * .3, CY - R * .78); g.closePath(); g.fill(); /* shoulders and torso */
+  const hl = g.createRadialGradient(CX - R * .5, CY - R * .7, 2, CX - R * .5, CY - R * .7, R * .9); hl.addColorStop(0, 'rgba(150,170,220,.22)'); hl.addColorStop(1, 'rgba(150,170,220,0)'); g.fillStyle = hl; g.fill(); /* the upper-left key on the cloth */
+  g.strokeStyle = 'rgba(12,16,28,.5)'; g.lineWidth = 2; g.stroke();
+  [[1.0, .35], [.75, .5], [.5, .65], [.25, .8]].forEach(([f, a]) => { g.strokeStyle = 'rgba(232,220,192,' + a + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(CX, CY, R * .8 * f, R * f, 0, 0, 7); g.stroke(); }); /* the scoring rings, light on the dark */
+  g.fillStyle = 'rgba(232,220,192,.7)'; g.font = Math.round(R * .12 + 6) + 'px Meridian, sans-serif'; g.textAlign = 'center'; g.fillText('X', CX, CY + R * .05); return c; }
 const STR = [{ yd: 7, n: 6, t: 9, r: 1 }, { yd: 15, n: 6, t: 12, r: .72, jam: 1 }, { yd: 25, n: 4, t: 12, r: .52 }];
 export const monthKey = () => new Date().toISOString().slice(0, 7);
 export const badgeFor = (pct) => (BADGES.find((b) => pct >= b[0]) || null);
@@ -36,17 +50,16 @@ export function openQual(H, done) {
     const cv = body.querySelector('.qCv'), g = cv.getContext('2d'), out = body.querySelector('.ggOut'), jamB = body.querySelector('.qJam'), left = body.querySelector('.qLeft'); let n = 0, t0 = performance.now(), jam = st.jam ? 2 + ((Math.random() * 3) | 0) : -1, jammed = false, hits = [], ph = Math.random() * 6, last = 0;
     const R = 120 * st.r, CX = 260, CY = 150;
     const sight = (now) => { const s = (now - t0) / 1000, sway = 1 + Math.max(0, s - 3) * .12, a = R * .55 * sway; return [CX + Math.sin(s * 1.7 + ph) * a * .6 + Math.sin(s * 4.3) * a * .18, CY + Math.cos(s * 1.3 + ph) * a * .5 + Math.sin(s * 3.1 + 1) * a * .16]; };
-    function draw(now) { g.clearRect(0, 0, 520, 300); g.fillStyle = '#e8dcc0'; g.beginPath(); g.ellipse(CX, CY + 4, R * .82, R * 1.1, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(12,16,28,.5)'; g.lineWidth = 2; g.stroke(); /* paper target, lit from the upper left */
-      g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(CX - R * .3, CY - R * .5, R * .3, R * .35, -.5, 0, 7); g.fill();
-      [[.75, '#7a6a4e'], [.5, '#7a6a4e'], [.25, '#7a6a4e']].forEach(([f, c]) => { g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath(); g.ellipse(CX, CY, R * .8 * f, R * f, 0, 0, 7); g.stroke(); });
-      g.fillStyle = '#1e293b'; hits.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); });
+    const paper = silhouette(R, CX, CY); /* drawn once a string, not every frame */
+    function draw(now) { g.clearRect(0, 0, 520, 300); g.drawImage(paper, 0, 0);
+      g.fillStyle = '#f4ead2'; g.strokeStyle = 'rgba(12,16,28,.6)'; g.lineWidth = 1; hits.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); g.stroke(); }); /* holes show light through the dark cloth */
       const [sx, sy] = sight(now); g.strokeStyle = '#f5b800'; g.lineWidth = 2; g.beginPath(); g.arc(sx, sy, 9, 0, 7); g.moveTo(sx - 15, sy); g.lineTo(sx + 15, sy); g.moveTo(sx, sy - 15); g.lineTo(sx, sy + 15); g.stroke();
       const s = Math.max(0, st.t - (now - t0) / 1000); g.fillStyle = s < 3 ? '#ef4444' : '#f5b800'; g.fillRect(0, 294, 520 * s / st.t, 6); left.textContent = (st.n - n) + ' left'; }
     const loop = (now) => { if (!live) return; draw(now); if ((now - t0) / 1000 >= st.t) return end(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
     fire = () => { const now = performance.now(); if (!live || n >= st.n || jammed || now - last < 220) return; last = now;
       if (n === jam) { jammed = true; jam = -1; jamB.hidden = false; out.textContent = 'Click. Nothing. Tap, rack.'; H.beep(160, .05, 'square', .03); H.PREM.buzz('confirm'); return; }
       const [sx, sy] = sight(now), dx = (sx - CX) / (R * .8), dy = (sy - CY) / R, d = Math.hypot(dx, dy), p = d < .25 ? 5 : d < .5 ? 4 : d < .75 ? 3 : d < 1.05 ? 2 : 0; hits.push([sx, sy]); pts += p; n++; shots.push(p);
-      H.beep(90, .07, 'square', .05); H.PREM.buzz('touch'); out.textContent = p === 5 ? 'X ring.' : p ? p + ' points.' : 'Off the paper.'; t0 -= 0; if (n >= st.n) setTimeout(end, 350); };
+      H.beep(90, .07, 'square', .05); H.PREM.buzz('touch'); out.textContent = p === 5 ? 'X ring.' : p ? p + ' points.' : 'Off the scoring rings.'; t0 -= 0; if (n >= st.n) setTimeout(end, 350); };
     jamB.onclick = () => { if (!jammed) return; jammed = false; jamB.hidden = true; out.textContent = 'Cleared. Back on target.'; H.beep(600, .05, 'triangle', .03); if (H.stat) H.stat('qualJam'); };
     cv.onpointerdown = (e) => { e.preventDefault(); if (fire) fire(); };
     let ended = false; function end() { if (ended) return; ended = true; fire = null; cancelAnimationFrame(raf); for (let i = n; i < st.n; i++) shots.push(0); si++; if (si < STR.length) setTimeout(line, 700); else result(); } }
@@ -55,7 +68,8 @@ export function openQual(H, done) {
     if (!b) return fail('score', pct);
     const better = !Q.b || BADGES.findIndex((x) => x[1] === Q.b) > BADGES.indexOf(b) || Q.bm !== Q.m; Q.b = b[1]; Q.bm = Q.m; Q.pct = pct; Q.rem = 0; H.saveS();
     q('h3').textContent = b[1].toUpperCase() + ' · ' + pct + '%'; q('.qP').textContent = 'Qualified for the month. The badge goes on your ID card.';
-    body.innerHTML = '<p><span class="ggStamp">' + H.esc(b[1].toUpperCase()) + '</span></p><p>' + shots.filter((x) => x === 5).length + ' in the X ring · ' + shots.filter((x) => !x).length + ' off the paper</p>';
+    body.innerHTML = '<p><span class="ggStamp">' + H.esc(b[1].toUpperCase()) + '</span> ' + qualBadge(b[1], 64) + '</p><p>' + shots.filter((x) => x === 5).length + ' in the X ring · ' + shots.filter((x) => !x).length + ' off the rings</p>' +
+      '<style>.qSlip{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:8px 0;padding:10px 12px;border-radius:8px;background:#f1ead8;color:#1d2333;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px dashed #9a8a66}.qSlip small{grid-column:1/-1;color:#6b5a36;letter-spacing:.12em;font-size:.7rem}.qSlip b{text-align:right}.ggStamp+.qBadge{vertical-align:middle;margin-left:10px}</style><div class="qSlip"><small>PAY STUB · ' + H.esc(String(S.cs || 'Cadet')) + ' · ' + H.esc(monthKey()) + '</small><span>Qualification pay, ' + H.esc(b[1]) + '</span><b>$' + b[2] + '.00</b><span>Range points</span><b>' + b[3] + ' RP</b><span>Worn on the uniform</span><b>' + H.esc(b[1]) + ' bar</b></div>'; /* the pay you earned, on paper */
     q('.ggLeave').textContent = 'Back to patrol'; q('.ggLeave').onclick = () => { close({ b: b[1], pct }); S.cash = (S.cash || 0) + b[2]; H.award(b[3], 'range qualification: ' + b[1]); H.banner('🎯', 'Qualified: ' + b[1], pct + '% on the course. +$' + b[2] + ' qualification pay.'); if (H.stat) H.stat('qual' + b[1]); };
     try { H.PREM.buzz('event'); const m = window.__pc && window.__pc.music; if (S.sound && m && m.isOn && m.isOn()) m.sting('leadOpen'); } catch (e) {} if (better && H.stat) H.stat('qualBest'); }
   function fail(why, pct) { const Q = (S.qual = S.qual || { hist: [] }); Q.rem = 1; H.saveS(); q('h3').textContent = 'Not today'; q('.qP').textContent = '';

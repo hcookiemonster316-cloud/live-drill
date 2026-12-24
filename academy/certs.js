@@ -12,13 +12,14 @@ export const CERTS = [
   { id: 'vo', name: 'Vehicle Operations', icon: '🚓', need: ['brake', 'corner', 'skid', 'back'], what: 'The cruiser is 10% quicker around the city.' },
   { id: 'evo', name: 'Emergency Vehicle Operations', icon: '🚨', need: ['emerg'], what: 'One Code 3 run every shift, even without the skill.' },
   { id: 'night', name: 'Night Operations', icon: '🌙', need: ['night'], what: 'Calls on a night shift pay 15% more.' },
-  { id: 'pursuit', name: 'Pursuit Driving', icon: '🏁', need: ['pursuit'], what: 'Air One gets overhead sooner in your pursuits.' }
+  { id: 'pursuit', name: 'Pursuit Driving', icon: '🏁', need: ['pursuit'], what: 'Air One gets overhead sooner in your pursuits.' },
+  { id: 'judg', name: 'Use of Force Decision-Making', icon: '⚖️', need: ['sim'], what: 'The prosecutor cites it when your arrests go to court: the jury hears you were trained to judge force.' } /* the judgment simulator, every scenario at full marks (mechanics item 276); it needs no driving */
 ];
 
 import { medal, tierOf } from './medal.js';
 export function installCerts(H) {
   const S = H.S, esc = H.esc;
-  const gold = (d) => !!(S.drills && S.drills[d] && S.drills[d].m === 3);
+  const gold = (d) => (d === 'sim' ? !!(S.jsim && S.jsim.all) : !!(S.drills && S.drills[d] && S.drills[d].m === 3));
   const has = (id) => !!(S.certs && S.certs[id]);
   // earned the moment the last gold lands; the drills screen saves medals, and the game checks every few seconds
   function check() { S.certs = S.certs || {}; let got = null;
@@ -28,6 +29,6 @@ export function installCerts(H) {
   const names = { brake: 'Threshold Stop', corner: 'Cornering', skid: 'Wet Curve', back: 'Reverse Serpentine', night: 'Night Road', emerg: 'Code 3', pursuit: 'Pursuit' };
   function card() {
     return '<div class="ctCard"><small>CERTIFICATIONS</small>' + CERTS.map((c) => { const done = has(c.id), n = c.need.filter(gold).length;
-      return '<div class="ctRow' + (done ? ' on' : '') + '"><span class="ctI">' + c.icon + '</span><span class="ctT"><b>' + esc(c.name) + medal(done ? 3 : Math.min(2, tierOf(n, c.need.length)), c.name) + '</b><small>' + esc(done ? c.what : 'Gold on ' + c.need.map((d) => names[d] || d).join(', ') + (c.need.length > 1 ? ' (' + n + ' of ' + c.need.length + ')' : '')) + '</small></span></div>'; }).join('') + '</div>'; }
+      return '<div class="ctRow' + (done ? ' on' : '') + '"><span class="ctI">' + c.icon + '</span><span class="ctT"><b>' + esc(c.name) + medal(done ? 3 : Math.min(2, tierOf(n, c.need.length)), c.name) + '</b><small>' + esc(done ? c.what : c.id === 'judg' ? 'Full marks on every scenario in the judgment simulator' : 'Gold on ' + c.need.map((d) => names[d] || d).join(', ') + (c.need.length > 1 ? ' (' + n + ' of ' + c.need.length + ')' : '')) + '</small></span></div>'; }).join('') + '</div>'; }
   return { has, check, card, CERTS };
 }
