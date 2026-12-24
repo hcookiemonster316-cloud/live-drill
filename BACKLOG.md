@@ -6,7 +6,7 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
 
 ## Current priority
 1. **500 mechanics and systems** (owner: "Implement the list", 2026-12-24). Doc: https://claude.ai/artifact/6G94FiYnKnWRe9WLjvbZUE.
-   - Done: 421–423, 341, 301.
+   - Done: 421–423, 341, 301; polish5: 1 (tap a meter), 38 (Approach row), 429 (verified), 6 (pursuit win), 196 (light).
    - In progress: Top 25, then the sections, split between the story/systems worker and the polish worker.
 
 ## Earlier lists still unfinished (go back to these next, highest impact first)
@@ -39,6 +39,9 @@ The status files for lists 2–7 were lost when the workspace was replaced on 20
 - **Driving is a fun side minigame** (owner's call, 2026-12-24: "the driving is basically just a fun minigame that most players probably won't use"). It doesn't count toward a unit bar. Keep driving items light and low priority: nothing important should depend on driving yourself.
 - **The vantage-point fog test:** `tworld` ("vantage point did not lift the fog") fails intermittently.
 - **Opposition beats:** they pass through `PACE.beat`, but measure the first-minute pace on a non-mock run, since `?mock` skips the opening spacing.
+
+## Owner answers
+- 2026-12-24 14:13 ET: driving yourself is a fun minigame most players won't use. The Driving score counts toward no unit bar (the drive commendation no longer gives standing, e0e0c6b); nothing important may depend on driving yourself; driving items go last and stay light.
 
 ## Waiting on the owner (act only when they answer)
 - Should 0600 be brighter? It's half-dark on purpose.
