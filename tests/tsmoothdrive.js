@@ -22,9 +22,9 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
     const row = await a.evaluate(() => { const e = document.querySelector('#carHud .chDrv'); return e && !e.hidden && e.offsetParent ? e.innerText : null; }); console.log('panel: ' + row); if (!row || !row.includes(String(s2.s))) errs.push('the cruiser panel does not show the score');
     await a.screenshot({ path: 'w_smooth_panel.png' });
     const rep = await a.evaluate(() => { const W = window.__pc.WV(); return W ? W.emit('end').join('') : ''; }); console.log('report has drv: ' + rep.includes('drvRow') + ' ' + rep.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200)); if (!rep.includes('drvRow')) errs.push('the shift report has no Driving line'); if (!/Ease off the gas earlier/.test(rep)) errs.push('no tip for the hard stop');
-    // a smooth, safe shift: the report says so, a commendation goes in the career file and standing rises a point
+    // a smooth, safe shift: the report says so, a commendation goes in the career file, and standing does not move (owner's call, 2026-12-24: the Driving score counts toward no unit bar)
     const cm = await a.evaluate(() => { const pc = window.__pc, S = pc.S, c0 = (S.cond && S.cond.standing) || 70, f0 = ((S.cond && S.cond.file) || []).length; Object.assign(S.drv, { s: 94, d: 80, hard: 0, curbs: 0, cm: 0 }); const rep = pc.WV().emit('end').join(''); return { rep: rep.includes('commendation in your file'), st: S.cond.standing - c0, file: S.cond.file.length - f0, last: (S.cond.file[S.cond.file.length - 1] || {}).what }; });
-    console.log('commendation: ' + JSON.stringify(cm)); if (!cm.rep || cm.st !== 1 || cm.file !== 1) errs.push('a smooth, safe shift was not commended (' + JSON.stringify(cm) + ')');
+    console.log('commendation: ' + JSON.stringify(cm)); if (!cm.rep || cm.st !== 0 || cm.file !== 1) errs.push('a smooth, safe shift was not commended (' + JSON.stringify(cm) + ')');
   }
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0);
 })();

@@ -2,27 +2,29 @@
 // score for the shift, the way a field training officer grades the ride. Loop: drive the city -> the score shows on the
 // cruiser panel as you drive -> the shift report reads it back (weave's 'end'), a smooth shift pays RP (award, which
 // also feeds the season and the payslip; the RP flies to the rank line) and a smooth, safe one is a commendation in the
-// career file with a point of standing (conduct.js, which gates the specialty units) -> your career grows. It rewards how you drive, never how fast: credit comes per
+// career file (no standing: the Driving score counts toward no unit bar, owner's call 2026-12-24) -> your career grows. It rewards how you drive, never how fast: credit comes per
 // stretch of road driven without a hard stop or a curb strike and per stop made by easing off, so the slow cadet earns
 // exactly what the fast one does; a hard stop from speed (brake mashed instead of easing off early), a curb strike and
 // pumping gas and brake cost points. The click route and the "To call" route drive themselves: they neither earn nor cost.
 // Optimization pass: read ten times a second from keyDriveTick's own numbers (no per-frame work of its own), the panel row
 // is built once and only its bar and number move, and a value is written only when it changes.
-let H = null;
+import { installLanes } from './lanes.js';
+let H = null, LN = null;
 const SD = { v: 0, t: 0, brk: 0, brkT: 0, brkV: 0, hard: 0, top: 0, peak: 0, lastGas: -1e9, lastBrk: -1e9, flip: 0, curbs: -1, d: 0, el: null, num: null, bar: null, pad: null, shown: '' };
 const L = (s) => s >= 90 ? 'Smooth' : s >= 75 ? 'Steady' : s >= 55 ? 'Jerky' : 'Rough';
 // the shift's record: S.drv = { k: shift key, s: score, d: tiles driven yourself, stops: smooth stops, hard, curbs, flips, paid }
 function rec() { const S = H.S, k = (S.stat && S.stat.shifts) || 0; if (!S.drv || S.drv.k !== k) S.drv = { k, s: 80, d: 0, run: 0, stops: 0, hard: 0, curbs: 0, flips: 0, paid: 0 }; return S.drv; }
-export function installSmoothDrive(h) { H = h; return { tick, rec, reportRow }; }
+export function installSmoothDrive(h) { H = h; LN = installLanes(h, { bump: (n, w) => bump(n, w), row: () => { if (!SD.el) show(true); return SD.el; }, pad: () => SD.pad }); return { tick, rec, reportRow, get LN() { return LN; } }; }
 function bump(n, why) { const r = rec(), s0 = r.s; r.s = Math.max(0, Math.min(100, r.s + n)); if (r.s === s0 && n > 0) return; ping(n, why); show(true);
   if (H.S.sound !== false && H.beep) { if (n > 0) { H.beep(660, .05, 'triangle', .02); H.beep(990, .07, 'triangle', .02, .06); } else { H.beep(150, .09, 'sine', .05); H.beep(110, .07, 'triangle', .03, .05); } }
   if (n < 0 && H.buzz) H.buzz();
   if (n > 0 && !r.paid && r.s >= 90 && r.d >= 60) { r.paid = 1; if (H.award) setTimeout(() => { H.award(15, 'smooth, safe driving'); ping(15, 'RP · smooth ride', document.getElementById('hRank')); }, 500); } /* once a shift: a smooth ride over a real distance pays, and the RP flies to the rank line it fills */ }
 // end of watch: a shift driven smoothly and safely (90 or more over 60 tiles, no hard stop, no curb) is a commendation in
-// your career file and a point of standing (conduct.js; standing gates the specialty units), up to five points in all
-function commend(r) { if (r.cm || r.s < 90 || r.d < 60 || r.hard || r.curbs) return ''; const C = H.cond && H.cond(); if (!C || !C.state) return ''; r.cm = 1; const S = H.S; S.drvStand = S.drvStand || 0;
-  const pt = S.drvStand < 5 ? 1 : 0; if (pt) { S.drvStand++; C.bump(1); } C.state.file.push({ id: 'drive', kind: 'record', sev: 0, what: 'Commended for smooth, safe driving: a ' + r.s + ' ride, no hard stops, no curbs.', owned: true, ans: 'owned', out: 'Commendation', sh: r.k, when: Date.now() });
-  return ' · commendation in your file' + (pt ? ', +1 standing' : ''); }
+// your career file. No standing (owner's call, 2026-12-24: the Driving score counts toward no unit bar; driving yourself
+// is a fun extra, so nothing important depends on it)
+function commend(r) { if (r.cm || r.s < 90 || r.d < 60 || r.hard || r.curbs) return ''; const C = H.cond && H.cond(); if (!C || !C.state) return ''; r.cm = 1;
+  C.state.file.push({ id: 'drive', kind: 'record', sev: 0, what: 'Commended for smooth, safe driving: a ' + r.s + ' ride, no hard stops, no curbs.', owned: true, ans: 'owned', out: 'Commendation', sh: r.k, when: Date.now() });
+  return ' · commendation in your file'; }
 // the event answers back where you look: a chip rises from the car (the middle of the screen, the camera follows it) and
 // flies to the Driving row it changes; green for smooth, amber for a hard stop or a curb
 function ping(n, why, at) { const to = (at && at.offsetParent ? at : null) || (SD.pad && !SD.pad.hidden && SD.pad.offsetParent ? SD.pad : SD.el && SD.el.offsetParent ? SD.el : null); const c = document.createElement('div'); c.className = 'drvPing ' + (n > 0 ? 'up' : 'dn'); c.textContent = (n > 0 ? '+' : '−') + Math.abs(n) + ' ' + why; document.body.appendChild(c);
@@ -47,6 +49,7 @@ function tick(dt, top, KD) { if (!SD.wv && H.WV && H.WV()) { SD.wv = 1; H.WV().o
   if (SD.flip >= 3) { SD.flip = 0; r.flips++; r.run = 0; bump(-2, 'Gas, brake, gas'); }
   // a stop made by easing off: from a real speed down to a standstill with no hard stop on the way, gas released by you
   SD.peak = Math.max(SD.peak, v); if (v < .05) { if (SD.peak > top * .4 && !SD.hard && !KD.gas) { r.stops++; bump(1, 'Smooth stop'); } SD.peak = 0; SD.hard = 0; }
+  if (LN) LN.tick(dtt, top, KD); /* Code 3: clear the crossing lane by lane (lanes.js) */
   show(false); }
 // the shift report's line (weave 'end'): the score, what made it, and the one thing to work on
 function reportRow() { const r = H.S.drv, sh = (H.S.stat && H.S.stat.shifts) || 0; if (!r || (r.k !== sh && r.k !== sh - 1) || r.d < 8) return ''; /* the report counts the shift just before it reads this */ if (r.s >= 90 && !r.told && H.S.stat) H.S.stat.smoothShifts = (H.S.stat.smoothShifts || 0) + 1; r.told = 1;
