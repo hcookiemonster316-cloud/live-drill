@@ -201,7 +201,7 @@ export function installEpic(H) {
   let repT = 3, tipT = 90;
   function repTick(dt) {
     repT -= dt; if (repT > 0 || !H.W || busy) return; repT = 3; const d = H.W.did, r = repOf(d), prev = S.repSeen[d] == null ? r.idx : S.repSeen[d];
-    if (r.idx > prev && !H.cine()) { S.repSeen[d] = r.idx; H.saveS(); H.sting('set'); H.banner('🏙️', H.dname(d) + ': ' + r.name, ['', '', 'Locals will radio you tips about hidden places.', 'Calls here pay 10% more RP.', 'Hometown Hero! The district is throwing you a celebration.'][r.idx]); if (r.idx === 4) setTimeout(() => hero(d), 4000); }
+    if (r.idx > prev && !H.cine()) { S.repSeen[d] = r.idx; H.saveS(); H.sting('set'); H.banner('🏙️', H.dname(d) + ': ' + r.name, ['', '', 'Locals will radio you tips about hidden places.', 'Calls here pay 10% more RP.', 'Hometown Hero! The district is throwing you a celebration.'][r.idx]); if (r.idx === 4) { const PC = typeof window !== 'undefined' && window.__pc; if (PC && PC.PACE) PC.PACE.beat(() => hero(d), { after: 4, key: 'hero' + d }); else setTimeout(() => hero(d), 4000); } } /* through the pacing beat: never opened over a call (tdialog caught it stuck under a scene) */
     else if (S.repSeen[d] == null) { S.repSeen[d] = r.idx; H.saveS(); }
     if (r.idx >= 2) { tipT -= 3; if (tipT <= 0 && !H.cine() && !H.inside && H.ready()) { tipT = 150 + Math.random() * 120; tip(d); } }
   }
