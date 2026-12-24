@@ -147,6 +147,7 @@ export const HOWTO = [
     ['ptmeet', '🏟', 'Weekend PT Meet', 'On weekends, every PT workout adds to your shift\'s total, and the day, mid and night shifts race each other.', 'Do PT on a weekend shift. The Weekend PT Meet tile shows the standings.', 'A shift that trains together works together.'],
     ['inspection', '👔', 'Uniform inspection', 'Once a day: get every item ready, then stand inspection with Sgt. Castillo.', 'Open Uniform Inspection, prep each item, then stand.', 'Attention to detail starts with your own uniform.'],
     ['qual', '🎯', 'Monthly qualification', 'Once a month the range master calls you in: three safety checks, then a sim course of fire at 7, 15 and 25 yards against the clock.', 'Answer the safety checks, then press when the front sight settles in the middle. If the pistol clicks, tap, rack and keep going. Miss the line and you get a remedial session next shift.', 'Qualifying keeps the safety rules and the fundamentals sharp. The course is a training sim, never live fire.'],
+    ['judge', '🖥', 'The judgment simulator', 'Every few shifts the sim room calls you in: a scenario on the big screen, two moments, and you choose to talk, wait, take cover or act.', 'Choose what the deadly force law allows and what the moment needs. The debrief quotes the rule each moment turned on.', 'Restraint when it is right scores highest. Deadly force scores only when the danger of death or great bodily harm is real and now. It is a training screen: sim rounds only.'],
     ['leaderboards', '📊', 'Leaderboards and class standing', 'Weekly boards shared with everyone playing: S-rank calls, lore found, friends, clues, Rec Room wins. Class Standing hands out awards every Monday.', 'Open Leaderboards or Class Standing from the menu.', 'You\'re measured against your class. Measure yourself against your last week.']]]
 ];
 
@@ -261,6 +262,7 @@ export const MECHANICS = {
   quote: ['quote', null, 'the court verdict', 'how well you know the rule word for word'],
   qual: ['qual', null, 'the Safety facts and the fundamentals', 'your ID card and your pay'],
   mixcity: ['mixcity', null, 'the calls dispatch sends', 'block trust and prevention work'], survey: ['survey', null, 'the front clock, block trust and the call mix', 'what you notice on a block'],
+  judge: ['judge', null, 'the Deadly Force facts and their review', 'your RP'],
   knowhow: ['knowhow', null, 'tense talks, the officer\'s eye and Uniform Inspection', 'the lessons you master'],
   morale: ['morale', null, 'tense talks and your RP', 'meals, rest, evenings and your partner'],
   battery: ['battery', 'Settings', 'the frame rate', 'your device'] };
@@ -379,6 +381,7 @@ const GETS = {
   qual: 'A badge on your ID card for the month: Expert (90%) $60 and 40 RP, Sharpshooter (80%) $40 and 30 RP, Marksman (70%) $25 and 20 RP.',
   mixcity: 'A district that trusts you sends more calls you can help with and fewer disturbances, and dispatch tells you when it turns.',
   survey: 'Two or more right marks push the district\'s front back a step, raise block trust, pay 5 RP a mark, get the fixes done by next shift, and lean the call mix toward help for three shifts.',
+  judge: '8 RP for every point (up to 32 for a clean run), and each moment counts as an answer on its Deadly Force fact for mastery and review.',
   knowhow: 'Safe hands: Uniform Inspection pays a quarter more. Read the threat: a warning sign in a tense talk gives you a fifth longer to act. Light discipline: one more officer\'s-eye look on every call.',
   morale: 'Steady (70 or more): a tense talk gives you 15% more time, missteps spike less and RP pays 5% more. Under 30: less time (unless you asked for more in Settings), a shorter fuse and 5% less RP.',
   battery: 'A steady 30 frames a second on battery, and a speed report that helps the game run better on your phone.' };

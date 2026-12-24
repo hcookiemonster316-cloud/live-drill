@@ -354,6 +354,9 @@
    "tcallvoice",
    "tinvest"
   ],
+  "judge.js": [
+   "tmechb"
+  ],
   "keeper.js": [
    "tlighthouse",
    "tphonehud"

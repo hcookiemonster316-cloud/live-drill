@@ -32,7 +32,7 @@ export function css() { if (CSS || typeof document === 'undefined') return; CSS 
   '.gunG .ggOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gunG .ggOpts button{font:inherit;font-size:.86rem;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(245,184,0,.35);background:#13244a;color:#eef2fa;min-height:44px;cursor:pointer}' +
   '.gunG .ggOpts button.no{animation:ggNo .35s}.gunG .ggOpts button.hint{border-color:#f5b800;box-shadow:0 0 0 2px rgba(245,184,0,.35)}.gunG .ggOut{min-height:1.3em;font-size:.86rem;color:#fde68a;margin:6px 0}' +
   '.gunG .ggAct{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.gunG .ggAct button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#f5b800;color:#0b1630;font-weight:700;min-height:40px}.gunG .ggAct .ghost{background:transparent;color:#a5b0c7;border:1px solid #334}' +
-  '.gunG .ggStamp{font-weight:800;letter-spacing:.12em;color:#86efac;border:2px solid #86efac;border-radius:8px;padding:4px 10px;display:inline-block;transform:rotate(-4deg);animation:ggStamp .45s cubic-bezier(.2,1.6,.4,1)}' +
+  '.gunG .ggStamp{font-weight:800;letter-spacing:.12em;color:#86efac;border:2px solid #86efac;border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 0 2px 8px;transform:rotate(-4deg);transform-origin:left center;animation:ggStamp .45s cubic-bezier(.2,1.6,.4,1)}' +
   '.gunG .mag{transition:transform .5s cubic-bezier(.5,0,.8,.6),opacity .5s}.gunG .slide{transition:transform .25s}.gunG .round{opacity:0}.gunG .round.go{animation:ggRound .7s ease-out forwards}.gunG .bag{opacity:0;transition:opacity .4s}' +
   '@keyframes ggNo{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@keyframes ggIn{from{transform:scale(.6);opacity:0}}@keyframes ggStamp{from{transform:scale(2.2) rotate(-4deg);opacity:0}}' +
   '@keyframes ggRound{0%{opacity:1;transform:none}100%{opacity:1;transform:translate(60px,-30px) rotate(200deg)}}' +
@@ -164,8 +164,17 @@ MB.quote = quote;
 let qOff = -1;
 function qualTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.late || (mock() && !opt('qual'))) return;
   const sh = pc.MEM ? pc.MEM.shiftNo : 0, Q = S.qual || {}, month = new Date().toISOString().slice(0, 7), due = Q.m !== month || (Q.rem && Q.remSh !== sh);
-  if (!due || qOff === sh || Object.keys(S.facts || {}).filter((k) => { const f = pc.L && pc.L.factById ? pc.L.factById(k) : null; return f && f.les === 0; }).length < 3) return;
+  if (!due) return judgeTick(S, pc, sh); if (qOff === sh || Object.keys(S.facts || {}).filter((k) => { const f = pc.L && pc.L.factById ? pc.L.factById(k) : null; return f && f.les === 0; }).length < 3) return;
   qOff = sh; H.PACE.beat(() => pc.late.ackChip('🎯 Range: qualify for the month', () => openQ()), { key: 'qual' }); }
+// item 276: the judgment simulator's invite, every third shift once two Deadly Force facts are known (never the shift the
+// range calls), rotating its scenarios; judge.js loads only when you take it
+let jOff = -1;
+function judgeTick(S, pc, sh) { const J = S.jsim || {}; if (jOff === sh || qOff === sh || (J.sh != null && sh - J.sh < 3)) return;
+  if (Object.keys(S.facts || {}).filter((k) => { const f = pc.L && pc.L.factById ? pc.L.factById(k) : null; return f && f.les === 1; }).length < 2) return;
+  jOff = sh; MB.H.PACE.beat(() => pc.late.ackChip('🖥 Sim room: a judgment scenario', () => openJ()), { key: 'jsim' }); }
+function openJ(id) { const H = MB.H, S = H.S, pc = window.__pc; S.jsim = S.jsim || { best: {} }; S.jsim.sh = pc.MEM ? pc.MEM.shiftNo : 0;
+  import('./judge.js').then((m) => { css(); const n = S.jsim.n || 0, sim = (id && m.SIMS.find((x) => x.id === id)) || m.SIMS[n % m.SIMS.length]; m.openJudge(H, sim, () => {}); }).catch(() => {}); }
+MB.judge = openJ;
 function openQ() { const H = MB.H, S = H.S; if (S.qual && S.qual.rem) { S.qual.remSh = window.__pc.MEM ? window.__pc.MEM.shiftNo : 0; }
   import('./qual.js').then((m) => { css(); m.openQual(H, () => {}); }).catch(() => {}); }
 MB.qual = openQ;

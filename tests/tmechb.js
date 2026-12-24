@@ -68,6 +68,14 @@ const { chromium } = require('playwright');
   const sv = await a.evaluate(() => { const S = window.__pc.S, d = window.__pc.W.did; return { n: (S.fronts[d] || {}).n, was: window.__fr0, prev: (S.prevent || {})[d] != null, stamp: !!document.querySelector('.svG .ggStamp'), fix: (S.svFix || []).length }; });
   console.log('survey', bad, JSON.stringify(sv)); if (!sv.stamp || !sv.prev || !sv.fix) errs.push('a good survey did not order fixes: ' + JSON.stringify(sv)); if (sv.was != null && sv.n !== sv.was - 1) errs.push('the survey did not push the front back');
   await a.click('.svG .ggLeave'); await a.waitForTimeout(300);
-  const ht = await a.evaluate(async () => { const m = await import('./howto.js'), all = m.HOWTO.flatMap(([, l]) => l); return ['gunproc', 'nbwit', 'recon', 'pstrength', 'dueday', 'quote', 'mixcity', 'survey'].filter((k) => !all.some((e) => e[0] === k) || !m.MECHANICS[k]); });
+  // 7) the judgment simulator (276): the lawful, proportionate choice at each moment scores; the rule is quoted
+  await a.evaluate(async () => { const m = await import('./mechb.js'); m.MB.judge('car'); }); await a.waitForSelector('.judgeG.in [data-j]', { timeout: 8000 });
+  for (let i = 0; i < 2; i++) { await a.evaluate(async () => { const J = await import('./judge.js'), sim = J.SIMS.find((x) => x.id === 'car'), h = document.querySelector('.judgeG h3').textContent, b = sim.beats.find((x) => x[0] === h); const best = b[1].find((o) => o[1] === 2)[0]; [...document.querySelectorAll('.judgeG [data-j]')].find((x) => x.textContent === best).click(); });
+    await a.waitForFunction((i) => i ? !!document.querySelector('.judgeG .ggStamp') : !!document.querySelector('.judgeG .qBody:not([data-lock]) [data-j]') && /runs between/.test(document.querySelector('.judgeG h3').textContent), i, { timeout: 8000 }).catch(() => {}); }
+  if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT.replace('.png', '_judge.png') });
+  const jd = await a.evaluate(() => ({ st: (document.querySelector('.judgeG .ggStamp') || {}).textContent, best: ((window.__pc.S.jsim || {}).best || {}).car, cite: /deadly force/i.test(document.querySelector('.judgeG').innerText) }));
+  console.log('judge', JSON.stringify(jd)); if (jd.st !== '4 OF 4' || jd.best !== 4 || !jd.cite) errs.push('the judgment sim did not score or quote: ' + JSON.stringify(jd));
+  await a.click('.judgeG .ggLeave');
+  const ht = await a.evaluate(async () => { const m = await import('./howto.js'), all = m.HOWTO.flatMap(([, l]) => l); return ['gunproc', 'nbwit', 'recon', 'pstrength', 'dueday', 'quote', 'mixcity', 'survey', 'judge'].filter((k) => !all.some((e) => e[0] === k) || !m.MECHANICS[k]); });
   if (ht.length) errs.push('How to Play is missing ' + ht.join(', '));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
