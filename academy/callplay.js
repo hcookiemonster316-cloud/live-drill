@@ -561,18 +561,21 @@ export function installCallPlay(H) {
 export function sceneFits(id, stem, scenes) { const sc = scenes.find((x) => x.id === id); if (!sc) return false; const AV = /\b(range|lane|qualif\w*|recoil|sights?|practice|drill|instructor|cadet|recruit|holster(ing)?|course of fire|armorer)\b/i; return sc.topic.test(stem) && !(sc.avoid || AV).test(stem);
 }
 
-// how you drive in (moved from game.js): each fits a lesson and a call; reads the hour
+// how much each way in pays on the call (moved from game.js); the debrief's Approach row reads it to name the way that fits
+export const APPROACH_BONUS = { quiet: 1.25, smart: 1.2, neighbors: 1.1, observe: 1.2, loud: .9, front: .85, direct: 1, contact: .95 };
+// how you drive in (moved from game.js): each fits a lesson and a call; reads the hour. why: what the debrief says when
+// you chose another way (mechanics item 38: the Approach row names the moment and what would have fit)
 export const approachTable = (G) => { const isNight = (h) => G.isNight(h), hourNow = () => G.hourNow(); const FX = new Proxy({}, { get: (o, k) => (G.FX || {})[k] }); return [
-  { les: [10, 11], fit: (c) => c.prio === 1, q: 'Running code to this one. How do you drive it?', opts: [
+  { les: [10, 11], fit: (c) => c.prio === 1, q: 'Running code to this one. How do you drive it?', why: 'Not every driver hears a siren. Stopping at each intersection is what gets you there.', opts: [
     { t: 'Lights and siren, slowing at every intersection', eff: 'smart', reply: [['velvet', ['(over the radio) Copy, emergency response. Clear each intersection.', '(over the radio) Copy, running code. Every intersection, all the way stopped if you have to.']]] },
     { t: 'Lights and siren, holding your speed through lights', eff: 'front', trust: -1, reply: [['castillo', ['(over the radio) Your siren isn\'t a shield. Not everyone hears it. Slow down at the intersections.', '(over the radio) Windows up, radio on. They won\'t hear you. Slow at every light.']]] }] },
-  { les: [1, 2, 3, 9], fit: () => !!FX.rain || isNight(hourNow()), q: 'Wet, dark streets on the way. How do you drive in?', opts: [
+  { les: [1, 2, 3, 9], fit: () => !!FX.rain || isNight(hourNow()), q: 'Wet, dark streets on the way. How do you drive in?', why: 'Wet, dark roads need more room to stop, and six seconds gives you that room.', opts: [
     { t: 'Slow it down and leave six seconds to the car ahead', eff: 'smart', reply: [['castillo', ['(over the radio) Good. Bad weather, six seconds.', '(over the radio) Six seconds. Good.', '(over the radio) Good. Wet road, long gap.']]] },
     { t: 'Keep your speed, it\'s only a few blocks away', eff: 'direct', reply: [['velvet', ['(over the radio) Copy, en route.', '(over the radio) Copy. Show you en route.', '(over the radio) En route, copy.']]] }] },
-  { les: [0, 4, 5, 6, 7, 8], fit: (c) => (c.prio || 3) >= 3, q: 'The car sat all shift. Before you roll?', opts: [
+  { les: [0, 4, 5, 6, 7, 8], fit: (c) => (c.prio || 3) >= 3, q: 'The car sat all shift. Before you roll?', why: 'A car that sat all shift can have a soft tire or a leak. Thirty seconds finds it first.', opts: [
     { t: 'Quick walk-around: tires, leaks, lights', eff: 'smart', reply: [['castillo', ['(over the radio) Good habit. Thirty seconds now saves the shift.', '(over the radio) Good. Tires, leaks, lights. Every time.', '(over the radio) Good.']]] },
     { t: 'Jump in and go, it was fine this morning', eff: 'direct', reply: [['velvet', ['(over the radio) Copy, en route.', '(over the radio) Copy. Show you en route.', '(over the radio) En route, copy.']]] }] },
-  { les: [1, 3, 11], fit: (c) => /vehicle|car\b|truck|van\b|driver|plate|tag\b|bolo|stolen|speed|reckless|swerv|weav|follow/i.test((c.title || '') + ' ' + (c.text || '')) && !/stockroom|inside|apartment|house|store/i.test(c.text || ''), q: 'The car you\'re looking for hasn\'t seen you yet.', opts: [
+  { les: [1, 3, 11], fit: (c) => /vehicle|car\b|truck|van\b|driver|plate|tag\b|bolo|stolen|speed|reckless|swerv|weav|follow/i.test((c.title || '') + ' ' + (c.text || '')) && !/stockroom|inside|apartment|house|store/i.test(c.text || ''), q: 'The car you\'re looking for hasn\'t seen you yet.', why: 'A minute of watching tells you where it\'s headed and who is inside before they know you\'re there.', opts: [
     { t: 'Hang back and watch it for a minute', eff: 'observe', reply: [['castillo', '(over the radio) Good. Where is it headed? Who is inside?']] },
     { t: 'Pull right up behind it', eff: 'contact', reply: [['castillo', '(over the radio) Okay. Leave yourself room, and tell dispatch where you are.']] }] }
 ]; };

@@ -3,6 +3,7 @@
 // case files and the Academy Season track. Everything here is cosmetic or presentational; no live fire anywhere.
 import { ROUTINE4 } from './act2.js';
 import { VOICES } from './voices.js';
+import { APPROACH_BONUS } from './callplay.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
 export function installPolish(H) {
   const S = H.S, esc = H.esc;
@@ -22,11 +23,20 @@ export function installPolish(H) {
   function debrief(d, onDone) { if ((S.cfg && (S.cfg.stage === 'off' || S.cfg.motion === false)) || !d || (/[?&]mock\b/.test(location.search) && !/[?&]beats\b/.test(location.search))) return debrief0(d, onDone); /* test runs keep the old timing unless they ask (&beats) */
     const el = document.createElement('div'); el.className = 'beatCard'; el.innerHTML = '<small>' + esc(d.prio === 1 ? 'PRIORITY 1' : d.prio === 2 ? 'PRIORITY 2' : 'ROUTINE') + '</small><b>' + esc(d.title || 'Call') + '</b><i>' + (!d.n || d.right / d.n >= .6 ? 'CLEARED' : 'ON RECORD') + '</i>'; /* the card agrees with how it went */ document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on')); if (H.gEvent) H.gEvent('beat-card', 'results'); let gone = false; const go = () => { if (gone) return; gone = true; el.classList.add('out'); setTimeout(() => el.remove(), 260); debrief0(d, onDone); }; el.onclick = go; setTimeout(go, 750); }
+  // the Approach row explains itself (mechanics item 38): it names the moment (the way in, by its question), what you
+  // chose, and when that wasn't the best fit, the way that would have fit and why. A miss is remembered, so the next
+  // time the same question comes up the debrief can say you learned it
+  const qt = (t) => (/^["“]/.test(t) ? t : '“' + t + '”').replace(/([.?!])(["”])$/, '$2');
+  function apxNote(d) { const a = d.apx, B = (o) => APPROACH_BONUS[o.eff] || 1; if (!a || !a.opts) return d.approach === 'good' ? 'Right for this call.' : d.approach === 'ok' ? 'Workable here.' : 'A different way in fits this call better.';
+    const norm = (t) => String(t || '').replace(/^["“]|["”]$/g, '').trim(), ch = a.opts.find((o) => d.eff && o.eff === d.eff) || a.opts.find((o) => norm(o.t) === norm(d.pick0)), best = a.opts.slice().sort((x, y) => B(y) - B(x))[0], key = a.q.slice(0, 40), seen = (S.apxMiss = S.apxMiss || {});
+    if (ch && B(ch) >= B(best)) { const was = seen[key]; delete seen[key]; return 'On the way in, you chose ' + qt(ch.t) + '. Right for this call.' + (was ? ' Last time you went another way; this one stuck.' : ''); }
+    seen[key] = (seen[key] || 0) + 1; const keys = Object.keys(seen); if (keys.length > 12) delete seen[keys[0]];
+    return (ch ? 'On the way in, you chose ' + qt(ch.t) + '. Workable. ' : a.q + ' No way in was chosen. ') + 'What fits here: ' + qt(best.t) + '. ' + (a.why || ''); }
   function debrief0(d, onDone) {
     const acc = d.n ? d.right / d.n : 1, rows = [
       ['🧠', 'By the book', Math.round(acc * 55), 55, d.right + ' of ' + d.n + ' right'],
       ['⏱️', 'Response', d.fast ? 15 : d.resp < 90 ? 8 : 3, 15, d.fast ? 'Fast response' : 'Arrived in ' + Math.max(1, Math.round(d.resp / 60 * 45 / 60)) + ' min (game time)'],
-      d.approach === undefined ? null : ['🎯', 'Approach', d.approach === 'good' ? 10 : d.approach === 'ok' ? 5 : 0, 10, (d.pick0 ? ('You opened with ' + (/^"/.test(d.pick0) ? d.pick0 : '“' + d.pick0 + '”') + '. ').replace(/([.?!])(["”])\. $/, '$1$2 ') : '') + (d.approach === 'good' ? 'Right for this call.' : d.approach === 'ok' ? 'Workable here.' : 'A different opening fits this call better.')],
+      d.approach === undefined ? null : ['🎯', 'Approach', d.approach === 'good' ? 10 : d.approach === 'ok' ? 5 : 0, 10, apxNote(d)],
       ['🤝', 'Community', (d.wrap === 'case' || d.wrap === 'resources' ? 10 : 3) + (d.calm ? 5 : 0), 15, d.wrap === 'case' ? 'Left a case number' : d.wrap === 'resources' ? 'Connected them with resources' : 'Cleared quickly' + (d.calm ? ' · kept it calm' : '')]
     ].filter(Boolean);
     (d.extra || []).forEach((r) => rows.push(r));
