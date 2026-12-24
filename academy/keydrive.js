@@ -1,8 +1,10 @@
 // walking and driving on the keys (desktop recs 31, 32), moved out of game.js (its 1.1 MB split line): installKeyDrive(H) wires the
 // game's host in; game.js calls keyDrive from the keys (polish.js) and keyDriveTick from update().
 import { T } from './world.js';
+import { installSmoothDrive } from './smoothdrive.js';
+let SDM = null;
 let H = null;
-export function installKeyDrive(h) { H = h; if (matchMedia("(pointer:coarse)").matches) setTimeout(thumbPad, 1500); return { KD, keyDrive, keyDriveTick, KW, keyWalk, keyWalkTick }; }
+export function installKeyDrive(h) { H = h; SDM = installSmoothDrive(h); if (matchMedia("(pointer:coarse)").matches) setTimeout(thumbPad, 1500); return { KD, keyDrive, keyDriveTick, KW, keyWalk, keyWalkTick }; }
 // driving on the keys (desktop rec 32): the cruiser answers the keys the way it answers the road. W or Up is the gas,
 // S or Down the brake (held at a standstill, it backs up slowly), Shift brakes too; A/D or Left/Right steer: the car
 // takes the next opening on that side (a tap holds the turn for 0.9 s), swinging through the intersection on the arc
@@ -40,6 +42,7 @@ export function keyDriveTick(dt, top) {
   { const c = KD.lane != null ? KD.lane : kdLane(nx, ny, KD.h), lim = Math.max(Math.abs(KD.v), now < (KD.ul || 0) ? .6 : 0) * dt * 1.15; if (KD.lane != null && Math.abs(c - (F[0] ? ny : nx)) < .01) KD.lane = null; if (F[0]) { const d = c - ny; ny += Math.max(-lim, Math.min(lim, d * Math.min(1, dt * (3 + Math.abs(KD.v) * 1.2)))); } else { const d = c - nx; nx += Math.max(-lim, Math.min(lim, d * Math.min(1, dt * (3 + Math.abs(KD.v) * 1.2)))); } } /* the lane: an ease toward its centre that can't outrun the car (no sliding sideways) */
   if (okT(Math.floor(nx), Math.floor(ny))) { H.P.x = nx; H.P.y = ny; } else KD.v = 0;
   H.P.dir = KD.h; H.P.vel = Math.abs(KD.v); H.P.moving = Math.abs(KD.v) > .03; H.curbHop(Math.abs(v0)); if (H.S.cfg.motion !== false) H.P.pitch = (H.P.pitch || 0) * Math.exp(-dt * 5) + Math.max(-1, Math.min(1, (Math.abs(v0) - Math.abs(KD.v)) / Math.max(dt, .001) / 9)) * (1 - Math.exp(-dt * 5));
+  KD.top = top; if (SDM && !H.RING() && !H.scene()) SDM.tick(dt, top, KD); /* the Driving score (smoothdrive.js) reads what this tick just did */
   if (!KD.on && KD.v === 0) { KD.drive = false; H.P.moving = false; } }
 
 // walking on the keys (desktop rec 31): the held keys are one heading, snapped to the street axis it is within 20 degrees

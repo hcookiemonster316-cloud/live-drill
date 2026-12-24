@@ -344,6 +344,7 @@
   ],
   "keydrive.js": [
    "tkeydrive",
+   "tsmoothdrive",
    "tthumbcall",
    "tthumbpad"
   ],
@@ -378,6 +379,9 @@
   ],
   "leftflares.js": [
    "tweather"
+  ],
+  "life.js": [
+   "tsmoothdrive"
   ],
   "lifeday.js": [
    "tlife"
@@ -625,6 +629,9 @@
   "sidex.js": [
    "trewrite"
   ],
+  "smoothdrive.js": [
+   "tsmoothdrive"
+  ],
   "special.js": [
    "tposts",
    "tspecial"
@@ -738,6 +745,9 @@
   "trafficdir.js": [
    "ttrafficdir"
   ],
+  "uiscale.js": [
+   "twidecol"
+  ],
   "unitcalls.js": [
    "tcold",
    "tunitcalls",
@@ -762,6 +772,7 @@
    "tfitcall",
    "tgrammar",
    "tinvest",
+   "tkeydrive",
    "tlastfact",
    "tnopop",
    "tpart",
@@ -811,6 +822,7 @@
    "tdlg3",
    "tmq",
    "tping",
+   "tsmoothdrive",
    "tsys9",
    "ttalk2",
    "ttrans",

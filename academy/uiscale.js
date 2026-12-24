@@ -16,6 +16,19 @@ export function installUiScale(H) {
     return Math.max(.8, Math.min(auto * user, w / 1100, h / 620));
   }
   function apply() { const v = value().toFixed(3); if (v === last) return; last = v; root.style.setProperty('--ui', v); try { H.changed && H.changed(+v); } catch (e) {} }
+  // the story column (desktop rec 176): on a wide screen (1760 px and up, 16:9 or wider, a mouse) the Cases panel, the
+  // radio log, the shift orders and the goals stop floating over the street in separate boxes: they stack in one 340 px
+  // column on the right under the minimap (navy glass, lit from the upper left), which scrolls on its own, and the camera
+  // keeps you in the middle of the street that's left (game.js reads body.dataset.cx). The panels move into the column
+  // (the same way the phone HUD gathers its chips), so each keeps its own markup and listeners. Checked on resize only.
+  const COLQ = ['qTrack', 'radio', 'orders', 'goalHud']; let col = null;
+  function column() { const w = innerWidth, h = innerHeight, on = hover() && w >= 1760 && w / h >= 1.76 && !document.body.classList.contains('phHud'); const B = document.body;
+    if (on && on === B.classList.contains('wideCol')) { const cw = Math.round(Math.min(340, w / 6 - 12)); B.style.setProperty('--colW', cw + 'px'); B.dataset.cx = String(Math.round(cw / 2)); return; } if (on === B.classList.contains('wideCol')) return; B.classList.toggle('wideCol', on); const cw = Math.round(Math.min(340, w / 6 - 12)); B.style.setProperty('--colW', cw + 'px'); B.dataset.cx = on ? String(Math.round(cw / 2)) : ''; /* 340 px, but never into the street's centre two-thirds */
+    if (on) { if (!col) { col = document.createElement('div'); col.id = 'hCol'; col.className = 'hCol'; col.setAttribute('aria-label', 'Radio, orders and cases'); B.appendChild(col); } COLQ.forEach((id) => { const e = document.getElementById(id); if (e && e.parentNode !== col) { e.style.top = ''; col.appendChild(e); } }); col.hidden = false; colTop(); watch(); }
+    else if (col) { [...col.children].forEach((e) => B.insertBefore(e, col)); col.hidden = true; } }
+  function colTop() { if (!col || col.hidden) return; const z = parseFloat(getComputedStyle(col).zoom) || 1; let b = 0; ['hExp', 'mini'].forEach((id) => { const e = document.getElementById(id) || document.querySelector('.' + id); if (e && e.getClientRects().length) b = Math.max(b, e.getBoundingClientRect().bottom); }); col.style.top = Math.round(((b || 320) + 10) / z) + 'px'; col.style.maxHeight = Math.round((innerHeight - (b || 320) - 18) / z) + 'px'; } /* as tall as its panels, never past the screen */
+  let RO = null; const watch = () => { if (RO || typeof ResizeObserver !== 'function') return; RO = new ResizeObserver(() => colTop()); ['hExp', 'mini'].forEach((id) => { const e = document.getElementById(id) || document.querySelector('.' + id); if (e) RO.observe(e); }); document.querySelectorAll('.hTop > *').forEach((e) => RO.observe(e)); }; /* the minimap and the status card settle after boot: the column follows them, no polling */
+  addEventListener('resize', () => { column(); colTop(); }); setTimeout(() => { column(); if (col && !col.hidden) watch(); }, 0);
   addEventListener('resize', apply); apply();
   return { apply, get value() { return +last || 1; } };
 }

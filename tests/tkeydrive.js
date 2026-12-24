@@ -7,6 +7,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
 (async () => {
   const errs = [], b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1366, height: 768 } })).newPage(); a.on('pageerror', (e) => errs.push(e.message));
   await C.boot(a, { cfg: { sound: false } }, '&seed=34&calm');
+  await a.evaluate(() => { window.__pc.VAR.wantPair = () => false; }); /* "two calls holding" (a 22% roll on any dispatch) opened over the drive about half the time: it has its own tests; this one drives */
   await a.evaluate(() => { new MutationObserver(() => { const k = document.querySelector('.lorePop [data-a="ok"]'); if (k) k.click(); }).observe(document.body, { childList: true, subtree: true }); });
   await a.evaluate(() => { const pc = window.__pc, c = pc.late.pcar; pc.P.x = c.x; pc.P.y = c.y; pc.P.path.length = 0; }); await a.keyboard.press('c'); await a.waitForFunction(() => window.__pc.P.inCar, null, { timeout: 5000 }).catch(() => errs.push('could not get in the car'));
   await a.waitForTimeout(400); await C.clear(a);
