@@ -93,7 +93,7 @@ export function installAcademy(H) {
     const grade = perfect ? 'Outstanding' : ok >= 5 ? 'Satisfactory' : ok >= 3 ? 'Needs work' : 'Unsatisfactory';
     H.dialogue([['narr', 'Attention! Sgt. Castillo walks the line slowly. She stops in front of you.']].concat(notes).concat([['castillo', perfect ? 'Outstanding, cadet. This is what the public deserves to see. Carry on.' : 'Fix what I told you. I\'ll be back tomorrow.']]), () => {
       S.insp.day = dayKey(); S.insp.last = grade; H.saveS(); H.stat('insp'); if (perfect) { H.stat('inspPerfect'); H.queueLoot('Perfect inspection', 1, 'r'); }
-      H.award({ Outstanding: 120, Satisfactory: 70, 'Needs work': 30, Unsatisfactory: 10 }[grade], 'inspection · ' + grade); H.banner('🎖️', 'Inspection: ' + grade, ok + ' of ' + list.length + ' items squared away.'); }, { kicker: 'ROLL CALL · UNIFORM INSPECTION' });
+      H.award(Math.round({ Outstanding: 120, Satisfactory: 70, 'Needs work': 30, Unsatisfactory: 10 }[grade] * (H.perk && H.perk('safe') ? 1.25 : 1)), 'inspection · ' + grade + (H.perk && H.perk('safe') ? ' · safe hands' : '')); H.banner('🎖️', 'Inspection: ' + grade, ok + ' of ' + list.length + ' items squared away.'); }, { kicker: 'ROLL CALL · UNIFORM INSPECTION' });
   }
 
   // ---------- class standing ----------

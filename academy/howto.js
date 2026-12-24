@@ -92,6 +92,8 @@ export const HOWTO = [
     ['court', '⚖️', 'Court', 'Arrests go to court. The defense will test your report, your body camera and your record.', 'Write the report true, keep your camera on, and when a witness says something false, answer with your own record.', 'A case is only as good as the paperwork and footage behind it.']]],
   ['Your cadet', [
     ['offduty', '🌙', 'Off duty', 'Your evenings are yours: dinner with your partner, the study group, fishing. The rules still apply.', 'Off-duty conduct goes on the same discipline ladder as on-duty conduct.', 'What you do with an evening comes up on the next shift.'],
+    ['knowhow', '🧠', 'Know-how perks', 'Master a lesson and you get a perk on the street, named on a banner the moment it\'s yours. In Firearms: Safety is Safe hands, Deadly Force is Read the threat, Flashlight is Light discipline.', 'Get a lesson right often enough to earn its mastery star. The perk turns on by itself.', 'Knowing the book is gear nobody can take off you.'],
+    ['morale', '😄', 'Morale is your composure', 'Morale, beside the daily chip, is how steady you are. It drains slowly on duty and comes back with a meal, a workout, an evening off, a breather after a hard call and a partner\'s story heard to the end.', 'Look after it like gear. At 70 or more you\'re steady; under 30 you\'re running on empty, and the tense talk says so under Your voice.', 'Tired officers make tired decisions. Looking after yourself is part of the job.'],
     ['squadshelf', '🏆', 'Your squad\'s shelf', 'The squad room shelf fills with what your squad does together: backups, routing, evidence runs, shared clues.', 'Partner of the week rides along on co-op calls; the dispatch seat sends real calls to the units on shift.', 'Bronze, silver and brass on the shelf.'],
     ['signoff', '📻', 'Your sign-off', 'Pick how you end a radio call in Settings. Your partner and other units start to pick it up.', 'Your style shows in how people talk to you.', 'You hear it come back on the radio.'],
     ['fto', '🎓', 'New Game+: the training officer', 'After graduation you can start again as a training officer, with a trainee who asks about the things you once got wrong.', 'The city keeps what it knew about you.', 'The final exam opens with people you helped, and graduation calls the roll of them.'],
@@ -244,6 +246,8 @@ export const MECHANICS = {
   castbook: ['castbook', 'Field Journal', 'the journal', 'friendships and the story'],
   goals: ['goals', null, 'your shift orders', 'your cases, chapter and rank'],
   settings: ['settings', 'Settings', 'how the game plays', 'your device and needs'],
+  knowhow: ['knowhow', null, 'tense talks, the officer\'s eye and Uniform Inspection', 'the lessons you master'],
+  morale: ['morale', null, 'tense talks and your RP', 'meals, rest, evenings and your partner'],
   battery: ['battery', 'Settings', 'the frame rate', 'your device'] };
 // what each mechanic gets you, shown under Why (owner's rule, 2026-12-24)
 const GETS = {
@@ -351,6 +355,8 @@ const GETS = {
   castbook: 'Each person\'s want, fear, secret and where their story is going, as you earn them.',
   goals: 'A focus for the shift: tap a goal and it becomes a shift order, which pays 60 RP when done.',
   settings: 'The game played your way: text speed, captions, controls, colors, timers and challenge, with the same facts in every mode.',
+  knowhow: 'Safe hands: Uniform Inspection pays a quarter more. Read the threat: a warning sign in a tense talk gives you a fifth longer to act. Light discipline: one more officer\'s-eye look on every call.',
+  morale: 'Steady (70 or more): a tense talk gives you 15% more time, missteps spike less and RP pays 5% more. Under 30: less time (unless you asked for more in Settings), a shorter fuse and 5% less RP.',
   battery: 'A steady 30 frames a second on battery, and a speed report that helps the game run better on your phone.' };
 const LINKS = {
   calls: 'Feeds your trust on the block, your RP, the case file and what people remember. Reads the facts you study and the shift\'s arc.',

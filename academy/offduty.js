@@ -47,14 +47,19 @@ export function installOffDuty(H) {
     else { H.radio(H.S.cs, 'Back in service.'); H.banner('🚓', 'Back on duty', 'Dispatch knows you\'re available.'); }
     hud();
   }
+  let hudH = '';
   function hud() { const el = H.$('offHud'); if (!el) return; const car = H.P.inCar && !H.inside; el.style.bottom = 'calc(' + (car ? 236 : 150) + 'px + var(--safe-b))'; el.classList.toggle('car', !!car); el.hidden = H.inside && !S.offDuty;
-    el.innerHTML = (S.offDuty ? '<b>🧢 Off duty</b>' : '') + (H.daily ? '<span class="dChip">' + H.daily() + '</span>' : '') + '<span title="Morale">' + (S.morale >= 70 ? '😄' : S.morale >= 40 ? '🙂' : '😮‍💨') + ' Morale ' + Math.round(S.morale) + '</span>'; el.classList.toggle('low', S.morale < 30); el.onclick = () => { if (H.dailyCard) H.dailyCard(); }; }
+    { const h = (S.offDuty ? '<b>🧢 Off duty</b>' : '') + (H.daily ? '<span class="dChip">' + H.daily() + '</span>' : '') + '<span title="Morale">' + (S.morale >= 70 ? '😄' : S.morale >= 40 ? '🙂' : '😮‍💨') + ' Morale ' + Math.round(S.morale) + '</span>'; if (h !== hudH || !el.firstChild) { hudH = h; el.innerHTML = h; } } /* written only when it changes: it was a fresh layout every second (item 341's speed pass) */ el.classList.toggle('low', S.morale < 30); el.onclick = () => { if (H.dailyCard) H.dailyCard(); }; }
   function tick(dt) {
     if (!S.offDuty && !H.paused()) S.morale = Math.max(0, S.morale - dt / 90);
     if (S.morale < 30 && !lowSaid) { lowSaid = true; H.toast('😮‍💨 Morale is low. Take a break: go off duty (Menu) and eat, fish or see a game.'); } if (S.morale > 45) lowSaid = false;
     mT -= dt; if (mT <= 0) { mT = 1; hud(); }
   }
   const rpMult = () => (S.morale >= 70 ? 1.05 : S.morale < 30 ? .95 : 1);
+  // composure (mechanics item 341): morale is how steady you are in a tense talk. Steady (70 or more) gives the talk a little
+  // more time and takes the edge off a misstep; running on empty (under 30) does the reverse, but never takes away time
+  // the player asked for in Settings (assists never cut). Reads S.morale; feeds deesc.js (its timers and tension spikes).
+  const comp = () => { const m = S.morale == null ? 70 : S.morale, asked = +(S.cfg && S.cfg.timeX) > 1; return m >= 70 ? { k: 'steady', m, time: 1.15, spike: .8 } : m < 30 ? { k: 'empty', m, time: asked ? 1 : .9, spike: 1.15 } : { k: null, m, time: 1, spike: 1 }; };
 
   // ---------- activities ----------
   function run(a) {
@@ -144,7 +149,7 @@ export function installOffDuty(H) {
   const arcReady = (id) => { const A = ARCS[id]; if (!A) return false; const done = S.arcs[id] || 0; return done < 5 && (S.npc[id] || 0) >= done + 1; };
 
   return {
-    setup, toggle, tick, rpMult, run, arcOption, arcReady, hud, mood,
+    setup, toggle, tick, rpMult, comp, run, arcOption, arcReady, hud, mood,
     get acts() { return acts.filter(showable); }, get all() { return acts; },
     draw(now) { acts.forEach((a) => { if (!showable(a) || Math.hypot(H.P.x - a.x, H.P.y - a.y) > 11) return; /* markers only nearby: the map stays clear around you */ const [sx, sy] = H.iso(a.x, a.y); H.bubble(sx, sy - 36, a.icon, a.col, now); if (Math.hypot(H.P.x - a.x, H.P.y - a.y) < 4) H.label(sx, sy - 60, a.label, '#e2e8f0'); }); }
   };

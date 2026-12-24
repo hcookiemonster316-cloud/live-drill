@@ -171,6 +171,7 @@
    "tdlg3",
    "tdlgend",
    "tkeys",
+   "tmorale",
    "tnoblack",
    "tpillars",
    "tposts",
@@ -358,6 +359,9 @@
    "tthumbcall",
    "tthumbpad"
   ],
+  "knowhow.js": [
+   "tknowhow"
+  ],
   "landmark.js": [
    "tworld"
   ],
@@ -464,6 +468,7 @@
    "tnodes2"
   ],
   "offduty.js": [
+   "tmorale",
    "tpersona"
   ],
   "offenders.js": [
