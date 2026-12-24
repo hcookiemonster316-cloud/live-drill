@@ -2,6 +2,8 @@
 
 The owner's call (2026-12-24): "You will eventually have to go back to finish the previous tasks so don't forget them." This file is the durable record, because working folders outside the repo can be wiped. Every worker reads it, updates it when an item finishes, and goes back to it once the current list (the 500 mechanics) is done. Keep the owner's rules in CLAUDE.md for every item.
 
+Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and backlog are complete." When a worker finishes its share of the current list, it moves straight on to the backlog below, in order, without waiting to be asked.
+
 ## Current priority
 1. **500 mechanics and systems** (owner: "Implement the list", 2026-12-24). Doc: https://claude.ai/artifact/6G94FiYnKnWRe9WLjvbZUE.
    - Done: 421–423, 341, 301.
