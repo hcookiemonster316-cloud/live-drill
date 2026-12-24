@@ -1594,10 +1594,10 @@ body.flashback canvas{filter:sepia(.7) contrast(1.06) brightness(.92) saturate(.
 /* ---- phone HUD (portrait phones; body.phHud set by phonehud.js) ---- */
 body.phHud .hTop{top:calc(6px + var(--safe-t));left:6px;right:6px;gap:6px}
 body.phHud .hMe{padding:3px 10px 3px 3px;gap:7px}
-body.phHud .hRing{width:34px;height:34px}body.phHud .hRing span{width:27px;height:27px;font-size:.62rem}
-body.phHud .hId b{font-size:.9rem}body.phHud #hUnit{display:none}body.phHud #hRank{font-size:.62rem}
-body.phHud .hShift{padding:4px 12px 4px 10px;cursor:pointer;min-width:0}body.phHud #hClock{font-size:.84rem}body.phHud #hDist{font-size:.62rem}body.phHud #hOn{display:none}
-body.phHud #radio{top:calc(54px + var(--safe-t));left:6px;max-width:calc(100% - 104px);font-size:.72rem;line-height:1.3;padding:4px 9px;pointer-events:auto;cursor:pointer;opacity:0;transform:translateY(-4px);transition:opacity .5s,transform .5s}
+body.phHud .hRing{width:34px;height:34px}body.phHud .hRing span{width:27px;height:27px;font-size:var(--t-label)}
+body.phHud .hId b{font-size:var(--t-body)}body.phHud #hUnit{display:none}body.phHud #hRank{font-size:var(--t-label)}
+body.phHud .hShift{padding:4px 12px 4px 10px;cursor:pointer;min-width:0}body.phHud #hClock{font-size:var(--t-small)}body.phHud #hDist{font-size:var(--t-label)}body.phHud #hOn{display:none}
+body.phHud #radio{top:calc(54px + var(--safe-t));left:6px;max-width:calc(100% - 104px);font-size:var(--t-small);line-height:1.3;padding:4px 9px;pointer-events:auto;cursor:pointer;opacity:0;transform:translateY(-4px);transition:opacity .5s,transform .5s}
 body.phHud #radio.fresh{opacity:1;transform:none}
 body.phHud #radio div{display:none}body.phHud #radio div:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body.phHud .mini{top:calc(54px + var(--safe-t));right:8px;width:84px;height:84px}
@@ -1606,8 +1606,8 @@ body.phHud .hExp{display:none}
 body.phHud .hChips{position:fixed;left:6px;right:100px;top:calc(98px + var(--safe-t));z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;pointer-events:none}
 body.phHud .hChips>*{position:static!important;pointer-events:auto;transform:none}
 body.phHud .hChips .orders{width:auto}body.phHud .hChips .orders.open{width:min(250px,calc(100vw - 112px))}
-body.phHud .ordHead,body.phHud .qtHead{padding:5px 9px;gap:8px;min-height:30px}body.phHud .ordHead b{font-size:.6rem}body.phHud .ordHead span,body.phHud .qtHead b{font-size:.72rem}
-body.phHud .hChips .qTrack{width:auto;font-size:.7rem}body.phHud .hChips .qTrack:not(.min){width:min(250px,calc(100vw - 112px))}
+body.phHud .ordHead,body.phHud .qtHead{padding:5px 9px;gap:8px;min-height:30px}body.phHud .ordHead b{font-size:var(--t-label)}body.phHud .ordHead span,body.phHud .qtHead b{font-size:var(--t-small)}
+body.phHud .hChips .qTrack{width:auto;font-size:var(--t-label)}body.phHud .hChips .qTrack:not(.min){width:min(250px,calc(100vw - 112px))}
 body.phHud .hChips .hCombo{align-self:center}
 body.phHud .hBot{left:6px;right:6px;bottom:calc(6px + var(--safe-b));gap:5px}
 body.phHud .hBot button{min-height:50px}
@@ -1615,7 +1615,7 @@ body.phHud #bLock,body.phHud #bSnd,body.phHud #bMe{display:none!important}
 body.phHud .hBot button.bX{flex:1.25}
 body.phHud .objBar{left:6px;right:6px;transform:none;max-width:none;top:auto;bottom:calc(64px + var(--safe-b))}
 body.phHud .carHud{left:6px;bottom:calc(118px + var(--safe-b))}body.phHud .offHud{left:6px;bottom:calc(118px + var(--safe-b))!important}body.phHud .offHud.car{bottom:calc(196px + var(--safe-b))!important}
-body.phHud .ordHead b{font-size:0}body.phHud .ordHead b::after{content:'Orders';font-size:.6rem}body.phHud .qtHead span .pcIco,body.phHud .qtHead span i{display:none}
+body.phHud .ordHead b{font-size:0}body.phHud .ordHead b::after{content:'Orders';font-size:var(--t-label)}body.phHud .qtHead span .pcIco,body.phHud .qtHead span i{display:none}
 body.phHud .ptt{right:8px;bottom:calc(116px + var(--safe-b));width:48px;height:48px}
 body.phHud .pttW{right:8px;bottom:calc(172px + var(--safe-b))}
 body.phHud .abil{left:auto;right:64px;bottom:calc(116px + var(--safe-b));grid-auto-flow:column}
@@ -1628,7 +1628,7 @@ body.phClean .hShift::after{content:'Clean view';display:block;font-size:.56rem;
 /* a lore card that arrived mid-conversation waits behind the open dialog instead of covering its buttons */
 body.modalOpen .lorePop{visibility:hidden;pointer-events:none}
 .ccQ{margin:6px 0 2px;padding:6px 9px;border-left:2px solid rgba(201,210,220,.6);background:rgba(255,255,255,.04);border-radius:0 8px 8px 0;font-style:italic;font-size:.76rem;line-height:1.35;color:var(--g1)}
-body.phHud .ccQ{font-size:.72rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.phHud .ccQ{font-size:var(--t-small);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 body.phHud.callCardOn .ptt,body.phHud.callCardOn .abil{bottom:calc(var(--ccH,150px) + 70px + var(--safe-b))}body.phHud.callCardOn .pttW{bottom:calc(var(--ccH,150px) + 126px + var(--safe-b))}
 body.phHud.callCardOn .offHud,body.phHud.callCardOn .objBar{visibility:hidden}
 .stBadge svg{width:36px;height:36px;margin-top:-6px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.35))}
@@ -1732,9 +1732,9 @@ body.phHud:not(.phLand) .pmResume{position:fixed;left:calc(12px + var(--safe-l,0
 body.phHud:not(.phLand) .pmBox,body.phHud:not(.phLand) .ixBody:has(.pmResume){padding-bottom:84px}body.phHud:not(.phLand) .ixBody:has(.pmResume){scroll-padding-bottom:84px}
 body.phHud .banner,body.phHud .trToast{top:calc(var(--hTopB,48px) + 6px)!important;left:6px!important;right:auto;max-width:calc(100% - 104px)!important;min-width:0!important;width:auto}
 body.phHud .banner{transform:none;animation:phLane .35s cubic-bezier(.2,1.3,.4,1)}
-body.phHud .banner span{font-size:1.4rem}
-body.phHud .banner b{font-size:.95rem}
-body.phHud .banner small{font-size:.76rem}
+body.phHud .banner span{font-size:var(--t-head)}
+body.phHud .banner b{font-size:var(--t-body)}
+body.phHud .banner small{font-size:var(--t-small)}
 body.phHud .trToast{transform:translateY(-10px);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}
 body.phHud .trToast.in{transform:none;opacity:1}
 body.phHud #toast:not(.low){top:calc(var(--hTopB,48px) + 6px);left:6px;right:auto;transform:none;max-width:calc(100% - 104px);width:max-content;text-align:left;animation:phLane .3s ease-out}
@@ -1848,8 +1848,8 @@ body.phLand .hTop{right:var(--rail);left:calc(6px + var(--safe-l,env(safe-area-i
 body.phLand #hRank{max-width:240px}
 body.phLand .mini{top:calc(6px + var(--safe-t));right:calc(6px + var(--safe-r,env(safe-area-inset-right,0px)));width:60px;height:60px}
 body.phLand .hBot{position:fixed;left:auto!important;right:calc(6px + var(--safe-r,env(safe-area-inset-right,0px)))!important;top:calc(72px + var(--safe-t));bottom:calc(6px + var(--safe-b))!important;transform:none!important;width:60px!important;max-width:none;margin:0;padding:4px;flex-direction:column;justify-content:space-between;gap:4px!important}
-body.phLand .hBot button{width:auto!important;height:auto!important;min-height:0!important;flex:1 1 0;padding:2px!important;font-size:.5rem!important;letter-spacing:.04em}
-body.phLand .hBot button i{font-size:1.05rem}
+body.phLand .hBot button{width:auto!important;height:auto!important;min-height:0!important;flex:1 1 0;padding:2px!important;font-size:var(--t-label)!important;letter-spacing:.04em}
+body.phLand .hBot button i{font-size:var(--t-line)}
 body.phLand .hBot button.bX{flex:1.2 1 0}
 body.phLand .objBar{left:calc(6px + var(--safe-l,env(safe-area-inset-left,0px)));right:auto;width:min(460px,calc(100% - var(--rail) - 70px));bottom:calc(6px + var(--safe-b))}
 body.phLand #radio{max-width:min(420px,calc(100% - var(--rail) - 12px))}body.phLand.callCardOn #radio{max-width:min(420px,calc(100% - var(--rail) - min(380px,100% - var(--rail) - 12px) - 36px))} /* with the call card up, the radio lines wrap short of it instead of running under it */
@@ -1881,11 +1881,11 @@ body.phLand #dlg .dlgPanel{grid-template-columns:minmax(150px,30%) minmax(0,1fr)
 body.phLand #dlg .dlgBody{max-height:calc(100dvh - 5vh - 40px - var(--safe-b,0px));overflow-y:auto;overscroll-behavior:contain}
 body.phLand #dlg .dlgPlate{align-self:start}
 body.phLand #dlg .dlgCtl{top:auto!important;bottom:10px;left:12px;right:auto!important;max-width:calc(30% - 4px);flex-wrap:wrap}
-body.phLand #dlg .dlgOpts [data-k]{min-height:42px;padding-top:6px;padding-bottom:6px;font-size:.9rem}
+body.phLand #dlg .dlgOpts [data-k]{min-height:42px;padding-top:6px;padding-bottom:6px;font-size:var(--t-body)}
 body.phLand #dlg .dlgBody .dlgTxt p{min-height:0}
 body.phLand #dlg .dlgBoard{max-height:20vh;margin:4px 0}
 body.phLand #dlg .dlgOpts{gap:6px}
-/* sideways, the talk's controls sit in the left column under the name, in the flow (they were pinned over a two-line name and its role) */ body.phLand #dlg .dlgPanel{grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-areas:"port body" "plate body" "ctl body"!important}body.phLand #dlg .dlgCtl{position:static!important;grid-area:ctl;align-self:end;max-width:none!important;gap:4px;margin:0;pointer-events:auto}body.phLand #dlg .dlgPlate b{font-size:1.02rem;line-height:1.15}body.phLand #dlg .dlgPlate small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}body.phLand #dlg .dlgCtl{flex-wrap:nowrap}body.phLand #dlg .dlgPort,body.phLand #dlg .dlgCv{width:60px!important;height:60px!important}body.phLand #dlg .dlgPlate b{font-size:.95rem} /* the left column stays as short as it was before the controls joined it: the radio row above the panel keeps its room */body.phLand #dlg .dlgCtl button{min-width:0;padding-left:5px;padding-right:5px}
+/* sideways, the talk's controls sit in the left column under the name, in the flow (they were pinned over a two-line name and its role) */ body.phLand #dlg .dlgPanel{grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-areas:"port body" "plate body" "ctl body"!important}body.phLand #dlg .dlgCtl{position:static!important;grid-area:ctl;align-self:end;max-width:none!important;gap:4px;margin:0;pointer-events:auto}body.phLand #dlg .dlgPlate b{font-size:var(--t-line);line-height:1.15}body.phLand #dlg .dlgPlate small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}body.phLand #dlg .dlgCtl{flex-wrap:nowrap}body.phLand #dlg .dlgPort,body.phLand #dlg .dlgCv{width:60px!important;height:60px!important}body.phLand #dlg .dlgPlate b{font-size:var(--t-body)} /* the left column stays as short as it was before the controls joined it: the radio row above the panel keeps its room */body.phLand #dlg .dlgCtl button{min-width:0;padding-left:5px;padding-right:5px}
 /* the long question with a board on the shortest phones fits (mobile rec 176, board.js qFit) */ #dlg .dlgPanel.dlgChoice.qf1 .dlgTxt .dlgBoard{max-height:44px}#dlg .dlgPanel.dlgChoice.qf2 .dlgTxt .dlgQ{font-size:.8rem;line-height:1.2;margin-bottom:3px}#dlg .dlgPanel.dlgChoice.qf2 .dlgTxt .dlgOpts.q button{font-size:.76rem;line-height:1.15;padding-top:3px;padding-bottom:3px;min-height:44px}#dlg .dlgPanel.dlgChoice.qf3:not(.bdOpen) .dlgTxt .dlgBoard{display:none}#dlg .dlgQ .bdShow{display:inline-block;margin-left:6px;padding:2px 10px;min-height:28px;border-radius:14px;border:1px solid rgba(245,184,0,.6);background:rgba(245,184,0,.12);color:#f5b800;font:700 .72rem 'Meridian Text',system-ui;vertical-align:middle;cursor:pointer}
 /* the case tracker folded (phones fold it by default): the case you're on still shows its open leads as one row of chips
    under the header, tap to follow (story worker's report, 2026-12-21); a case without leads stays folded to the header */
@@ -1927,8 +1927,8 @@ body.phLand.dlgOn #dlg .dlgCtl{grid-area:ctl;align-self:start;justify-self:start
 body.phLand.dlgOn #dlg .dlgBody{grid-area:body;max-height:none!important;min-height:0;align-self:stretch;overflow-y:auto}
 body.phLand.dlgOn .dlg.on .dlgBar{height:0!important}
 body.phLand.dlgOn .dlgKick{left:calc(8px + var(--safe-l,0px));right:auto;width:calc(100vw - var(--sideW) - 24px);top:calc(4px + var(--safe-t,0px));bottom:auto;text-align:left}
-body.phLand.dlgOn .dlgRadio{left:calc(8px + var(--safe-l,0px));transform:none;width:calc(100vw - var(--sideW) - 24px - var(--safe-l,0px));top:calc(22px + var(--safe-t,0px))!important;font-size:.86em}body.phLand.dlgOn:has(.dlgRadio .drRow) .sceneCap{top:calc(var(--drH,104px) + 30px + var(--safe-t,0px))}
-body.phLand.dlgOn .sceneCap{left:calc(8px + var(--safe-l,0px));width:calc(100vw - var(--sideW) - 24px - var(--safe-l,0px));top:calc(20px + var(--safe-t,0px));transform:translate(0,8px);font-size:.88rem;line-height:1.3;padding:6px 10px}
+body.phLand.dlgOn .dlgRadio{left:calc(8px + var(--safe-l,0px));transform:none;width:calc(100vw - var(--sideW) - 24px - var(--safe-l,0px));top:calc(22px + var(--safe-t,0px))!important;font-size:var(--t-small)}body.phLand.dlgOn:has(.dlgRadio .drRow) .sceneCap{top:calc(var(--drH,104px) + 30px + var(--safe-t,0px))}
+body.phLand.dlgOn .sceneCap{left:calc(8px + var(--safe-l,0px));width:calc(100vw - var(--sideW) - 24px - var(--safe-l,0px));top:calc(20px + var(--safe-t,0px));transform:translate(0,8px);font-size:var(--t-small);line-height:1.3;padding:6px 10px}
 body.phLand.dlgOn .sceneCap.on{transform:none}
 body.phLand.dlgOn .brief.stage .bfCv{position:absolute;left:0;top:auto;bottom:0;width:calc(100vw - var(--sideW));height:min(100vh,calc((100vw - var(--sideW)) * 270 / 330));object-fit:cover;object-position:26.7% 100%}
 /* PMPD Connect on a sideways phone (mobile recs 44, 32): the header is one 44 px line (no search row, no subtitle), the
@@ -2073,9 +2073,9 @@ body.phHud.footOn :is(.trToast,.banner,#toast){opacity:0!important}
 /* the objective: the whole name on two lines, the call link readable on its own row */
 body.phHud .objBar{flex-wrap:wrap;row-gap:4px}
 body.phHud .objBar span{flex:1 1 0}
-body.phHud .objBar b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.86rem}
+body.phHud .objBar b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:var(--t-small)}
 body.phHud .objBar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.phHud .objBar .objCall{margin-left:auto;min-height:32px;font-size:.76rem}
+body.phHud .objBar .objCall{margin-left:auto;min-height:32px;font-size:var(--t-small)}
 /* a step with a call button on a phone (story shot tnodes_track): the button takes its own row under the step, so the case title and the step read in full */ body.phHud .objBar:has(.objCall) span{flex:1 1 calc(100% - 96px)}body.phHud .objBar:has(.objCall) b{-webkit-line-clamp:3}body.phHud .objBar:has(.objCall) small{white-space:normal}body.phHud .objBar .objCall{order:5;margin-left:28px;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the pause menu: one scroll (the tiles scrolled inside a scroll, and the last row hid under the footer), and the
    Resume glow stays off the heading under it */
@@ -2112,7 +2112,7 @@ body.calm .actBtn.pulse,body.calm .actBtn.pulse .abRing{animation:none}
 body.phLand.callCardOn .actBtn{bottom:calc(6px + var(--safe-b,0px))}body.phLand.callCardOn .lookBtn{left:calc(169px + var(--safe-x,0px));bottom:calc(80px + var(--safe-b,0px))}body.phLand.callCardOn #lookTally{bottom:calc(136px + var(--safe-b,0px))}body.phLand.callCardOn #lookCap{bottom:calc(174px + var(--safe-b,0px))}@media (max-height:620px) and (orientation:portrait){body.phHud.callCardOn .lookBtn{right:calc(64px + var(--safe-x,0px));bottom:calc(var(--ccH,150px) + 70px + var(--safe-b,0px))}} /* short screens: Look closely stays with a call card up (the action button answers the card; Look still looks): sideways it sits over the action button, clear of the radio button beside the card; on a short phone held upright it sits in the radio button's row (tphonehud) */
 /* the home indicator zone (mobile rec 156): sideways, nothing you press sits within 21 px of the bottom edge plus its inset */ body.phLand{--hbar:calc(22px + var(--safe-b,0px))}body.phLand .hBot{bottom:var(--hbar)!important}body.phLand .ptt,body.phLand .abil,body.phLand.callCardOn .ptt,body.phLand.callCardOn .abil{bottom:var(--hbar)!important}body.phLand.callCardOn .ptt,body.phLand.callCardOn .abil{right:calc(var(--rail) + min(380px,100% - var(--rail) - 12px) + 28px)!important} /* raised clear of the indicator, it steps left of the call card's corner */body.phLand .actBtn,body.phLand.callCardOn .actBtn{bottom:var(--hbar)}body.phLand .lookBtn{bottom:calc(var(--hbar) + 8px)}body.phLand .objBar,body.phLand #callCard{bottom:var(--hbar)}
 /* the arrival beat (tframe): the action and Look buttons, the Look tally and caption and the waiting-word chips step aside while the ring is open, with the rest of the HUD */ body.ringOn :is(.actBtn,.lookBtn,#lookTally,#lookCap,.wordChip){opacity:0!important;pointer-events:none!important}
-/* a phone type floor (mobile recs 115, 116): nothing on the phone HUD, the talk or a card under 12 px; the action bar's names read at 12 px */ body.phHud :is(#hDist,#hMastN,#hRank,#hPtn>b,#offHud>span,.hBot button>span,.hBot button>em,.hBot button>small,#actBtn>.abV,#actBtn>.abT,#lookBtn>small,#dlg .dlgKick,#dlg .dlgPlate small,#dlg .dlgCtl .dlgLeave,#dlg .kk,.sceneHead>b,.rides button>small,#radio b,#radio small,#dlgRadio .drRow b,#dlg .dlgCut){font-size:12px!important}body.phHud .hBot button>:is(span,em,small){letter-spacing:.02em}
+/* a phone type floor (mobile recs 115, 116): nothing on the phone HUD, the talk or a card under 12 px; the action bar's names read at 12 px */ body.phHud :is(#hDist,#hMastN,#hRank,#hPtn>b,#offHud>span,.hBot button>span,.hBot button>em,.hBot button>small,#actBtn>.abV,#actBtn>.abT,#lookBtn>small,#dlg .dlgKick,#dlg .dlgPlate small,#dlg .dlgCtl .dlgLeave,#dlg .kk,.sceneHead>b,.rides button>small,#radio b,#radio small,#dlgRadio .drRow b,#dlg .dlgCut){font-size:var(--t-label)!important}body.phHud .hBot button>:is(span,em,small){letter-spacing:.02em}
 /* a choice on a stage, on a wide screen (owner: the card covered people's legs): the card widens and its choices sit two by two, so it is about 280 px tall instead of 400, and the stage camera tilts the rest of the way (storycine.js) */ @media (min-width:1100px) and (hover:hover){body.stageOn #dlg .dlgPanel.dlgChoice{width:min(1040px,calc(100% - 40px));bottom:calc(3vh + 8px + var(--safe-b))}body.stageOn #dlg .dlgPanel.dlgChoice .dlgOpts:not(.q){display:grid;grid-template-columns:1fr 1fr;gap:8px}body.stageOn #dlg .dlgPanel.dlgChoice .dlgOpts:not(.q)>:not([data-k]){grid-column:1/-1}}
 
 /* Look closely (lookclose.js): the street dims outside the radius, details get a soft outline and our icon */
@@ -2152,6 +2152,11 @@ body.phHud #dlg .dlgOpts.q{gap:8px!important}body.phHud #dlg .dlgOpts.q button{m
 body.phHud #dlg .dlgOpts.q button:active{transform:scale(.985);background:rgba(157,176,195,.2)!important;transition:transform .05s}
 @media (max-width:340px){#dlg .dlgOpts.q .kk{width:20px;height:20px;font-size:.68rem}}
 body.dlgRot #dlg .dlgPanel{animation:dlgRotIn .2s ease-out}@keyframes dlgRotIn{from{opacity:.25}to{opacity:1}}@media (prefers-reduced-motion:reduce){body.dlgRot #dlg .dlgPanel{animation:none}} /* turning the phone mid-talk: a 200 ms crossfade into the new layout (phonehud.js turned) */
+/* one type scale for phones (mobile rec 117): every phone-scoped rule sizes its text with these; tests/ttypescale.js
+   fails on a hard-coded size in a phone rule */
+body.phHud,body.phLand{--t-body:16px;--t-line:17px;--t-small:13px;--t-label:12px;--t-head:22px}
+body.phHud .hChips .qtHead :is(span,em,i,b){font-size:var(--t-label)}
+body.phHud:not(.ts-l):not(.ts-xl):not(.sub-l):not(.sub-xl) #dlg .dlgPanel:not(.dlgChoice) .dlgBody .dlgTxt p{font-size:var(--t-line)}body.phHud:not(.ts-l):not(.ts-xl) #dlg .dlgPanel:not(.qf2):not(:has(.qLong)) .dlgOpts:not(.q) [data-k]{font-size:var(--t-body)}body.phHud #dlg .dlgPlate small{font-size:var(--t-small)}
 </style>
 </head>
 <body>
