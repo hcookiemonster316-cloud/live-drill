@@ -37,12 +37,14 @@ export function installRewards(H) {
   // what paid, on the meter it filled (the 500-mechanics audit: RP and pay rose with nothing saying why). One short line
   // sits over the ID card's progress bar, where the RP and the pay already show: "+15 RP · $6 · small talk". A second
   // award within two seconds adds to it instead of stacking; it fades on its own. Not a toast: nothing else moves.
-  let RWL = null, rwT = 0, rwSum = 0, rwAt = 0;
+  let RWL = null, rwT = 0, rwSum = 0, rwAt = 0, rwH = 0;
   function rwLine(xp, why) { if (!(xp > 0) || /service record/i.test(why || '')) return; const host = document.getElementById('hRank'), card = host && host.closest('.hCard'); if (!card || !card.getClientRects().length) return;
     if (!RWL || !RWL.isConnected || RWL.parentNode !== card) { if (RWL) RWL.remove(); RWL = document.createElement('small'); RWL.className = 'rwLine'; RWL.setAttribute('aria-live', 'polite'); card.appendChild(RWL); } /* inside the card, over its progress bar: on the meter it fills, over nothing else */
     const now = performance.now(); rwSum = now - rwAt < 2000 ? rwSum + xp : xp; rwAt = now; const src = String(why || '').split(' · ')[0].replace(/^[^A-Za-z0-9]+/, '').slice(0, 34);
-    RWL.textContent = '+' + rwSum + ' RP · $' + Math.round(rwSum * .4) + (src ? ' · ' + src : ''); RWL.classList.remove('on'); void RWL.offsetWidth; RWL.classList.add('on'); clearTimeout(rwT); rwT = setTimeout(() => RWL && RWL.classList.remove('on'), 2800); }
-  function onAward(xp, why) { add(trackOf(why), xp); rwLine(xp, why); }
+    const hn = MT ? MT.hint() : '', head = '+' + rwSum + ' RP · $' + Math.round(rwSum * .4); RWL.textContent = head + (src ? ' · ' + src : ''); clearTimeout(rwH); if (hn) rwH = setTimeout(() => { if (RWL) RWL.textContent = head + ' · ' + hn; }, 1300); /* what paid first, then once: the card is a tap away (meters.js) */ RWL.classList.remove('on'); void RWL.offsetWidth; RWL.classList.add('on'); clearTimeout(rwT); rwT = setTimeout(() => RWL && RWL.classList.remove('on'), 2800); }
+  function onAward(xp, why) { add(trackOf(why), xp); if (MT) MT.onAward(xp, why); rwLine(xp, why); }
+  // tap a meter to see what filled it (meters.js, mechanics item 1): loaded right after boot, never in it
+  let MT = null; setTimeout(() => import('./meters.js').then((m) => { MT = m.installMeters(H); }).catch(() => {}), 0);
   // doing different kinds of things in one day pays: three kinds, five kinds, eight kinds
   function variety(kind) {
     const v = S.vary && S.vary.d === today() ? S.vary : (S.vary = { d: today(), k: {}, paid: 0 }); if (v.k[kind]) return; v.k[kind] = 1; const n = Object.keys(v.k).length;
@@ -155,5 +157,5 @@ export function installRewards(H) {
   function tick(dt) { t -= dt; if (t > 0) return; t = .25; overlookTick(); noteTick(); cacheTick(); }
 
   const trackName = (k) => (TRACKS.find((t) => t[0] === k) || [0, 0, k])[2];
-  return { neglected, onAward, add, panel, rumor, draw, miniDots, tick, readNote, notes, caches, marks, overlooks, trackOf, trackName, trackIds: () => TRACKS.map((t) => t[0]) };
+  return { get MT() { return MT; }, neglected, onAward, add, panel, rumor, draw, miniDots, tick, readNote, notes, caches, marks, overlooks, trackOf, trackName, trackIds: () => TRACKS.map((t) => t[0]) };
 }
