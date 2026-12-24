@@ -37,6 +37,7 @@ export function css() { if (CSS || typeof document === 'undefined') return; CSS 
   '@keyframes ggNo{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@keyframes ggIn{from{transform:scale(.6);opacity:0}}@keyframes ggStamp{from{transform:scale(2.2) rotate(-4deg);opacity:0}}' +
   '@keyframes ggRound{0%{opacity:1;transform:none}100%{opacity:1;transform:translate(60px,-30px) rotate(200deg)}}' +
   '@media (prefers-reduced-motion:reduce){.gunG *{animation:none!important;transition:none!important}}' +
+  '.svBlock{margin:0 0 8px}.svBlock .svP.on{filter:drop-shadow(0 0 3px #f5b800)}' +
   '.rcSheet.rcBig{position:relative}.rcSheet .rcStamp{position:absolute;right:6px;top:-6px;font-weight:800;letter-spacing:.12em;color:#86efac;border:2px solid #86efac;border-radius:8px;padding:2px 8px;background:rgba(11,22,48,.85);transform:rotate(-5deg);animation:ggStamp .45s cubic-bezier(.2,1.6,.4,1);pointer-events:none}';
   document.head.appendChild(s); }
 
@@ -191,14 +192,32 @@ export const SPOTS = [['light', 'The light over the side door is out', 1, 'a new
   ['latch', 'The back gate\'s latch is broken', 1, 'a new latch on the back gate'], ['dump', 'A dumpster is pushed against the fence', 1, 'the dumpster moved off the fence'],
   ['alley', 'The alley has no line of sight from the street', 1, 'a mirror at the alley mouth'], ['bench', 'A bench faces the street', 0, 'A bench means somebody watching the street. That helps.'],
   ['rack', 'The bike rack is in view of the counter', 0, 'A rack the clerk can see is a rack nobody works on.'], ['plant', 'Low planters line the sidewalk', 0, 'Low planters keep sight lines open. Those help.']];
+// the block the survey sheet is about, drawn in code: a corner store with its side door, windows, back gate, fence and
+// alley, the street in front. Each spot on the sheet has its place here and its number; marking one rings it in gold.
+// Lit from the upper left, ink outline, nothing borrowed. Only the spots this sheet asks about are drawn.
+const SVSPOT = { light: [150, 52], hedge: [92, 96], latch: [262, 70], dump: [300, 108], alley: [228, 120], bench: [72, 150], rack: [170, 150], plant: [120, 166] };
+function blockSVG(keys) { const k = new Set(keys), ink = 'stroke="rgba(12,16,28,.5)" stroke-width="1.5"', part = (x, svg) => (k.has(x) ? '<g class="svP" data-p="' + x + '">' + svg + '</g>' : '');
+  return '<svg class="svBlock" viewBox="0 0 340 190" aria-hidden="true"><defs><linearGradient id="svW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9b48e"/><stop offset="1" stop-color="#8d7a5c"/></linearGradient></defs>' +
+    '<rect width="340" height="190" fill="#24304a"/><rect y="136" width="340" height="54" fill="#3a4560"/><rect y="132" width="340" height="6" fill="#59647d"/>' +
+    '<path d="M40 40h170v92H40z" fill="url(#svW)" ' + ink + '/><path d="M40 40h170l-6-10H46z" fill="#e2d2ae" ' + ink + '/><rect x="60" y="78" width="60" height="34" fill="#2a3b5e" ' + ink + '/><rect x="140" y="62" width="22" height="50" fill="#4b3a2a" ' + ink + '/>' +
+    '<path d="M210 60h110M210 60v72M320 60v72" fill="none" stroke="#8c94a8" stroke-width="2"/><path d="M214 66h102M214 84h102M214 102h102M214 120h102" stroke="#6b7387" stroke-width="1"/>' +
+    part('light', '<circle cx="151" cy="56" r="5" fill="#3b4357" ' + ink + '/><path d="M146 52h10" stroke="#1d2333" stroke-width="2"/>') +
+    part('hedge', '<path d="M54 116c0-26 14-38 36-38s38 12 36 38z" fill="#2f6b3e" ' + ink + '/><path d="M64 98c8-8 22-10 34-4" stroke="#4c9a5e" stroke-width="2" fill="none"/>') +
+    part('latch', '<rect x="250" y="64" width="26" height="68" fill="none" stroke="#a5acbc" stroke-width="2.5"/><path d="M276 92l8 6" stroke="#f59e0b" stroke-width="3"/>') +
+    part('dump', '<path d="M284 98h34v32h-34z" fill="#2f5d4c" ' + ink + '/><path d="M282 98h38l-4-8h-30z" fill="#3f7a63" ' + ink + '/>') +
+    part('alley', '<path d="M210 132l18-72h12l-6 72z" fill="#141a29" opacity=".85"/>') +
+    part('bench', '<path d="M54 148h36v5H54zM58 153v8M86 153v8M54 142h36v3H54z" fill="#8a6a44" ' + ink + '/>') +
+    part('rack', '<path d="M156 160v-12a6 6 0 0 1 12 0v12M172 160v-12a6 6 0 0 1 12 0v12" fill="none" stroke="#a5acbc" stroke-width="2.5"/>') +
+    part('plant', '<path d="M104 160h32v10h-32z" fill="#6b5a44" ' + ink + '/><path d="M108 160c2-6 8-8 12-4 4-6 10-4 12 4" fill="#3f8a52"/>') +
+    keys.map((x, i) => (SVSPOT[x] ? '<g class="svN" data-p="' + x + '"><circle cx="' + SVSPOT[x][0] + '" cy="' + (SVSPOT[x][1] - 22) + '" r="8" fill="#0b1630" stroke="#f5b800" stroke-width="1.5"/><text x="' + SVSPOT[x][0] + '" y="' + (SVSPOT[x][1] - 18.5) + '" text-anchor="middle" font-size="10" fill="#f5b800" font-family="Meridian, sans-serif">' + (i + 1) + '</text></g>' : '')).join('') + '</svg>'; }
 function survey(d) { const H = MB.H, S = H.S, pc = window.__pc, sh = pc.MEM ? pc.MEM.shiftNo : 0; if ((S.survey = S.survey || {})[d] === sh) return; css();
   const pick = SPOTS.filter((x) => x[2]).sort(() => Math.random() - .5).slice(0, 4).concat(SPOTS.filter((x) => !x[2]).sort(() => Math.random() - .5).slice(0, 2)).sort(() => Math.random() - .5), mark = {};
   const el = document.createElement('div'); el.className = 'gunG svG'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Prevention survey');
-  el.innerHTML = '<div class="ggBox"><small>PREVENTION SURVEY · ' + H.esc(String(pc.W && pc.W.D ? pc.W.D.name : 'your beat').toUpperCase()) + '</small><h3>What on this block invites trouble?</h3><p>Mark what makes it easy to hide, get in or go unseen. Leave what helps.</p><div class="ggOpts">' +
-    pick.map((x) => '<button type="button" data-sv="' + x[0] + '" aria-pressed="false">' + H.esc(x[1]) + '</button>').join('') + '</div><div class="ggOut"></div><div class="ggAct"><button type="button" class="ghost ggLeave">Not now</button><button type="button" class="svGo">Report it</button></div></div>';
+  el.innerHTML = '<div class="ggBox"><small>PREVENTION SURVEY · ' + H.esc(String(pc.W && pc.W.D ? pc.W.D.name : 'your beat').toUpperCase()) + '</small><h3>What on this block invites trouble?</h3><p>Mark what makes it easy to hide, get in or go unseen. Leave what helps.</p>' + blockSVG(pick.map((x) => x[0])) + '<div class="ggOpts">' +
+    pick.map((x, i) => '<button type="button" data-sv="' + x[0] + '" aria-pressed="false"><b style="color:#f5b800">' + (i + 1) + '</b> ' + H.esc(x[1]) + '</button>').join('') + '</div><div class="ggOut"></div><div class="ggAct"><button type="button" class="ghost ggLeave">Not now</button><button type="button" class="svGo">Report it</button></div></div>';
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
   const q = (x) => el.querySelector(x), close = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 220); };
-  el.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { const k = b.dataset.sv; mark[k] = !mark[k]; b.setAttribute('aria-pressed', String(!!mark[k])); b.style.borderColor = mark[k] ? '#f5b800' : ''; b.style.background = mark[k] ? '#2a3a66' : ''; H.beep(mark[k] ? 660 : 440, .05, 'triangle', .03); H.PREM.buzz('touch'); });
+  el.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { const k = b.dataset.sv; mark[k] = !mark[k]; b.setAttribute('aria-pressed', String(!!mark[k])); b.style.borderColor = mark[k] ? '#f5b800' : ''; b.style.background = mark[k] ? '#2a3a66' : ''; el.querySelectorAll('.svBlock [data-p="' + k + '"]').forEach((g) => { g.classList.toggle('on', !!mark[k]); const c = g.querySelector('circle'), t = g.querySelector('text'); if (c && t) { c.setAttribute('fill', mark[k] ? '#f5b800' : '#0b1630'); t.setAttribute('fill', mark[k] ? '#0b1630' : '#f5b800'); } }); /* the spot rings on the picture */ H.beep(mark[k] ? 660 : 440, .05, 'triangle', .03); H.PREM.buzz('touch'); });
   q('.ggLeave').onclick = close;
   q('.svGo').onclick = () => { const right = pick.filter((x) => x[2] && mark[x[0]]), wrong = pick.filter((x) => !x[2] && mark[x[0]]), missed = pick.filter((x) => x[2] && !mark[x[0]]); S.survey[d] = sh;
     const ok = right.length - wrong.length >= 2; q('.ggOpts').innerHTML = ''; q('.svGo').remove(); q('.ggLeave').textContent = 'Back to patrol';

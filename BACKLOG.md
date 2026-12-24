@@ -8,6 +8,8 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
 1. **500 mechanics and systems** (owner: "Implement the list", 2026-12-24). Doc: https://claude.ai/artifact/6G94FiYnKnWRe9WLjvbZUE.
    - Done: 421–423, 341, 301; polish5: 1 (tap a meter), 38 (Approach row), 429 (verified), 6 (pursuit win), 196 (light), 226 (radio discipline), 41 (street work counts), 43 (hazard flags), 9, 19; audited as already built 3, 4, 8, 13, 21, 23; skipped 24.
    - In progress: Top 25, then the sections, split between the story/systems worker and the polish worker.
+   - mech-c (2026-12-24): tdialog fixed (a question asked again is not a repeated line; Hometown Hero waits for its beat); 171 SARA project; court payoff for the found firearm (74); silhouette target, pay stub and qualification bar (136); judgment sim feeds certs.js (276); case strength on court dates (79); survey fixes on the map and a drawn block on the survey sheet (172).
+   - Below the bar, still open: the qualification bar on the uniform sprite itself (pixelfolk); the judgment sim's figures are simple SVG shapes; the survey's fixes and a solved SARA spot are map marks only, nothing new drawn in the world (a new light, a mended fence); the main arrest flow has no Miranda chip (only warrant arrests record Miranda timing; item 76).
 
 ## Earlier lists still unfinished (go back to these next, highest impact first)
 2. **500 for making the game feel alive** (2026-12-20): https://claude.ai/artifact/VAP5UG8p1kQyeAg52ePuFQ.
