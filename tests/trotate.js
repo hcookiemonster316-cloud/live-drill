@@ -1,0 +1,17 @@
+// covers academy/phonehud.js (mobile rec 153): turning a phone at a choice keeps the same choices, visible and
+// selectable in both orientations, keeps the focused one focused, crossfades (body.dlgRot for 400 ms, during which the
+// line timer waits), and the box takes the sideways layout (the right-hand column) and back.
+const { chromium } = require('playwright'); const C = require('./_calls.js');
+(async () => { const errs = [], b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 412, height: 915 }, screen: { width: 412, height: 915 }, isMobile: true, hasTouch: true })).newPage(); a.on('pageerror', (e) => errs.push(e.message));
+  await C.boot(a, { cfg: { sound: false, callCine: false } }, '&seed=9&calm');
+  await a.evaluate(() => { window.__done = 0; window.__pc.dialogue([['castillo', 'Before we roll: how do you want to handle the man by the fountain?'], ['choice', [{ t: 'Walk up and say hello first.' }, { t: 'Watch him from the car a minute.' }, { t: 'Ask dispatch for a records check.' }], 'Your call']], () => { window.__done = 1; }); });
+  for (let i = 0; i < 10; i++) { if (await a.evaluate(() => document.querySelectorAll('#dlg .dlgOpts [data-k]').length >= 3)) break; await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(400); }
+  const look = () => a.evaluate(() => { const bs = [...document.querySelectorAll('#dlg .dlgOpts [data-k]')]; return { t: bs.map((x) => x.innerText.trim()), vis: bs.every((x) => { const r = x.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight + 1 && r.top >= -1 && h && h.closest('[data-k]') === x; }), foc: bs.indexOf(document.activeElement), land: document.body.classList.contains('phLand'), rot: document.body.classList.contains('dlgRot') }; });
+  await a.evaluate(() => { const bs = document.querySelectorAll('#dlg .dlgOpts [data-k]'); if (bs[1]) bs[1].focus(); });
+  const p0 = await look(); await a.setViewportSize({ width: 915, height: 412 }); await a.waitForTimeout(120); const mid = await look(); await a.waitForTimeout(500); const p1 = await look(); await a.screenshot({ path: 'w_rotate_side.png' });
+  await a.setViewportSize({ width: 412, height: 915 }); await a.waitForTimeout(600); const p2 = await look(); await a.screenshot({ path: 'w_rotate_up.png' });
+  console.log(JSON.stringify({ p0, mid: mid.rot, p1, p2 }));
+  if (p0.t.length < 3) errs.push('no choice came up'); if (JSON.stringify(p1.t) !== JSON.stringify(p0.t) || JSON.stringify(p2.t) !== JSON.stringify(p0.t)) errs.push('the choices changed on turning'); if (!p1.vis) errs.push('sideways, a choice is off screen or covered'); if (!p2.vis) errs.push('upright again, a choice is off screen or covered'); if (!p1.land || p2.land) errs.push('the layout did not follow the turn'); if (!mid.rot) errs.push('no crossfade hold while turning'); if (p1.rot) errs.push('the hold did not end'); if (p0.foc === 1 && p1.foc !== 1) errs.push('focus was lost'); if (await a.evaluate(() => window.__done)) errs.push('the talk advanced');
+  await a.evaluate(() => document.querySelectorAll('#dlg .dlgOpts [data-k]')[0].click()); await a.waitForTimeout(800); if (!(await a.evaluate(() => document.getElementById('dlg').hidden || window.__done))) errs.push('a choice was not selectable after turning');
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0);
+})();

@@ -2143,6 +2143,15 @@ body.phHud #lookTally.bump{animation:lkBumpL .35s cubic-bezier(.2,1.6,.4,1)}body
 .wordChip{position:fixed;left:50%;top:calc(var(--hTopB,70px) + 48px);transform:translateX(-50%) translateY(-6px);z-index:9;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(11,22,48,.94);border:1px solid rgba(245,184,0,.7);color:#fef3c7;font:600 .78rem 'Meridian Text',system-ui;box-shadow:0 8px 22px -8px #000;opacity:0;transition:opacity .25s,transform .25s}
 .wordChip.pageChip{top:calc(var(--hTopB,70px) + 92px)}body.laneCard .wordChip,body.laneTalk .wordChip,body.callCardOn .wordChip,body.modalOpen .wordChip{opacity:0;pointer-events:none;transition:none}body.laneToast .pageChip{opacity:0;pointer-events:none} /* a new page waits for the toast to go: one new thing at a time */body.callCardOn>.ctChip.in{opacity:0;pointer-events:none;transition:none}.wordChip.in{opacity:1;transform:translateX(-50%)}.wordChip i{font-style:normal;display:grid;place-items:center;width:18px;height:18px}.wordChip b{color:#f5b800}
 body.cine .wordChip,body.photo .wordChip,body.dlgOn .wordChip{opacity:0;pointer-events:none}
+
+/* answers big enough to hit while reading (mobile rec 178): on a phone every answer row is 48 px or more (52 with room),
+   8 px apart, the whole row the target, and a press answers back on pointerdown; on the narrowest phones the letter
+   badge is 20 px. Comes last so the fitting steps above keep their size cuts but never go under 48. */
+body.phHud #dlg .dlgOpts.q{gap:8px!important}body.phHud #dlg .dlgOpts.q button{min-height:48px!important}
+@media (min-height:700px){body.phHud #dlg .dlgOpts.q button{min-height:52px!important}}
+body.phHud #dlg .dlgOpts.q button:active{transform:scale(.985);background:rgba(157,176,195,.2)!important;transition:transform .05s}
+@media (max-width:340px){#dlg .dlgOpts.q .kk{width:20px;height:20px;font-size:.68rem}}
+body.dlgRot #dlg .dlgPanel{animation:dlgRotIn .2s ease-out}@keyframes dlgRotIn{from{opacity:.25}to{opacity:1}}@media (prefers-reduced-motion:reduce){body.dlgRot #dlg .dlgPanel{animation:none}} /* turning the phone mid-talk: a 200 ms crossfade into the new layout (phonehud.js turned) */
 </style>
 </head>
 <body>

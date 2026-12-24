@@ -13,6 +13,9 @@
   "actbtn.js": [
    "tinteract"
   ],
+  "board.js": [
+   "tquizrows"
+  ],
   "brief.js": [
    "tbrief",
    "topus"
@@ -523,6 +526,7 @@
    "ttoday"
   ],
   "phonehud.js": [
+   "trotate",
    "ttablet",
    "ttopslot"
   ],

@@ -22,7 +22,12 @@ export function installPhoneHud(H) {
     } else if (wrap) [...wrap.children].forEach((e) => body.insertBefore(e, wrap));
     try { body.classList.toggle('phClean', on && localStorage.getItem('patrolcity:clean') === '1'); } catch (e) {}
   };
-  mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply); { const mo = matchMedia('(orientation:portrait)'); mo.addEventListener ? mo.addEventListener('change', apply) : mo.addListener(apply); } apply();
+  // turning the phone mid-conversation (mobile rec 153): the box crossfades into its new layout in 200 ms instead of
+  // jumping, keeps where its choices were scrolled and which one had focus, and the line waits (game.js holds the line
+  // timer while body.dlgRot is on) for 400 ms so nothing advances while you turn
+  const turned = () => { const d = $('dlg'); if (!d || d.hidden) { apply(); return; } const pn = d.querySelector('.dlgPanel'), st = pn ? pn.scrollTop : 0, opts = [...d.querySelectorAll('.dlgOpts [data-k]')], fi = opts.indexOf(document.activeElement);
+    body.classList.add('dlgRot'); apply(); requestAnimationFrame(() => { const p2 = d.querySelector('.dlgPanel'); if (p2) p2.scrollTop = st; const o2 = [...d.querySelectorAll('.dlgOpts [data-k]')]; if (fi >= 0 && o2[fi]) o2[fi].focus({ preventScroll: true }); }); clearTimeout(turned.t); turned.t = setTimeout(() => body.classList.remove('dlgRot'), 400); };
+  mq.addEventListener ? mq.addEventListener('change', turned) : mq.addListener(turned); { const mo = matchMedia('(orientation:portrait)'); mo.addEventListener ? mo.addEventListener('change', turned) : mo.addListener(turned); } apply();
 
   // a banner or trophy never covers the status cards (polish 4): on a wide screen they sit in the gap between the ID card and
   // the clock; where that gap is narrower than the card (an iPad mini upright, a narrow desktop window) the card rises
