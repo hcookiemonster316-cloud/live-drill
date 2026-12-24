@@ -18,5 +18,6 @@ const { chromium } = require('playwright');
   // photo wall and exam notes
   await clear(); await a.evaluate(() => { const pc = window.__pc; pc.S.wall = [{ src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', sh: 1, d: 'Central District' }]; pc.CAL.left = () => 2; pc.late.SROOM.open(); });
   await a.waitForSelector('#modal:not([hidden]) .srWall figure', { timeout: 4000 }).catch(() => errs.push('the photo wall did not show'));
+  for (let r = 0; r < 10 && await a.evaluate(() => { const v = document.querySelector('.rv [data-a="keep"]'); if (v) v.click(); return !!document.querySelector('.rv'); }); r++) await a.waitForTimeout(300); /* a loot reveal held through the scene lands when it ends: keep it first, as a player would */
   const nb = await a.$('.srNotes [data-n]'); if (!nb) errs.push('no notes before the exam'); else { await nb.click(); await a.waitForTimeout(300); const sent = await a.evaluate(() => Object.keys(window.__pc.S.exNotes || {}).length); if (sent !== 1) errs.push('the note was not left'); }
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
