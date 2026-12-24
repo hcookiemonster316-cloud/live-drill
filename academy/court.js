@@ -8,6 +8,7 @@ import { MB } from './mechb.js';
 const LAW = { term: ['F40', 'F41', 'F42'], air: ['F46', 'F47', 'F48'], lost: ['F43', 'F44', 'F45'], sticks: ['F51', 'F52', 'F53'] };
 const MISS = { cover: ['You walked up to that car without cover. Before you knew who was inside.', 'walked up without cover'], cuffs: ['The cuffs weren\'t double-locked. My client\'s wrist was bruised by the time he got to the jail.', 'didn\'t double-lock the cuffs'], search: ['You didn\'t search my client at the scene. So how do we know what was on him and what wasn\'t?', 'skipped the search'] };
 const HOW = { arrest: 'you made the arrest', term: 'you terminated the pursuit', air: 'you handed the pursuit to Air One', lost: 'you lost sight and broadcast the description', sticks: 'it ended on stop sticks' };
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const AGO = ['this morning', 'last shift', 'two shifts ago', 'three shifts ago'];
 
 export function installCourt(H) {
@@ -95,6 +96,19 @@ export function installCourt(H) {
   }
   // two questions from the lesson the call was about (the prosecutor needs the law that fits what happened)
   function lawFor(p) { const out = []; for (let i = 0; i < 8 && out.length < 2; i++) { const id = H.lessonQ ? H.lessonQ(p.les) : null; if (id && out.indexOf(id) < 0 && H.factQ(id)) out.push(id); } return out.length ? out : LAW.sticks.filter((id) => H.factQ(id)).slice(0, 2); }
-  const threads = () => C().pend.map((p) => ({ icon: '⚖️', text: p.gun ? 'Court date: the stolen pistol from ' + p.where : p.how === 'arrest' ? 'Court date: the arrest at ' + p.where : 'Court date: the pursuit arrest near ' + p.where, sub: p.due <= H.shift() ? 'You\'ll be called this shift' : 'Subpoena for a later shift', why: p.how === 'arrest' ? ((p.miss || []).length ? 'The defense will ask why you ' + MISS[p.miss[0]][1] + '.' : 'Every step of the arrest was by the book.') : p.filed ? (p.wrong ? 'Your report doesn\'t match the radio log in ' + p.wrong + ' place' + (p.wrong > 1 ? 's' : '') + '.' : 'Your report matches the radio log.') : 'No report was filed.' }));
-  return { file, onShift, tick, testify, threads, LAW, get waiting() { return wait; } };
+  // case strength (mechanics item 79): what the prosecutor will see before you take the stand, part by part, from the
+  // same file the verdict reads. Red is a weak spot; the law answers on the stand decide the rest.
+  function strength(p) { const parts = [], a = p.how === 'arrest';
+    parts.push(['Report', !p.filed ? 0 : a ? ((p.miss || []).length ? 1 : 2) : p.wrong ? 1 : 2, !p.filed ? 'none filed' : a ? ((p.miss || []).length ? 'the defense will ask why you ' + MISS[p.miss[0]][1] : 'by the book') : p.wrong ? 'differs from the radio log' : 'matches the radio log']);
+    parts.push(['Procedure', p.proc >= 3 ? 2 : 1, p.proc >= 3 ? 'clean' : 'steps missed on scene']);
+    parts.push(['Footage', p.bwc === false ? 0 : 2, p.bwc === false ? 'no body camera' : 'body camera rolling']);
+    if (p.mir != null) parts.push(['Statements', p.mir === 0 ? 0 : 2, p.mir === 0 ? 'questioned before the warning' : 'taken properly']);
+    if (p.gun) parts.push(['Evidence', p.gun.slips ? 1 : 2, p.gun.slips ? 'one step out of order' : 'chain of custody holds']);
+    if (a && (S.certs || {}).judg) parts.push(['Training', 2, 'Use of Force certified']);
+    const pred = Math.min(2, (S.courses && S.courses.reports && p.filed ? 1 : 0) + (a ? ((p.miss || []).length ? 1 : 2) : !p.filed ? 0 : p.wrong ? 1 : 2)) + (p.proc >= 3 ? 1 : 0) - (p.mir === 0 ? 2 : 0) + (p.gun ? (p.gun.slips ? 0 : 1) : 0) + (a && (S.certs || {}).judg ? 1 : 0);
+    return { parts, pred, word: pred >= 3 ? 'Strong' : pred >= 2 ? 'Fair' : 'Weak' }; }
+  const gauge = (p) => { const g = strength(p), col = ['#ef4444', '#f59e0b', '#22c55e']; return '<div class="ctStr" style="margin:4px 0 0;font-size:.74rem"><b style="color:' + col[g.pred >= 3 ? 2 : g.pred >= 2 ? 1 : 0] + '">' + g.word + ' case</b> · ' +
+    g.parts.map((x) => '<span title="' + esc(x[2]) + '" style="display:inline-block;margin:2px 4px 0 0;padding:1px 7px;border-radius:99px;border:1px solid ' + col[x[1]] + ';color:' + (x[1] ? '#eef2fa' : '#fecaca') + '">' + esc(x[0]) + ': ' + esc(x[2]) + '</span>').join('') + '<br><small style="color:#a5b0c7">The law questions on the stand decide the rest.</small></div>'; };
+  const threads = () => C().pend.map((p) => ({ gauge: gauge(p), icon: '⚖️', text: p.gun ? 'Court date: the stolen pistol from ' + p.where : p.how === 'arrest' ? 'Court date: the arrest at ' + p.where : 'Court date: the pursuit arrest near ' + p.where, sub: p.due <= H.shift() ? 'You\'ll be called this shift' : 'Subpoena for a later shift', why: p.how === 'arrest' ? ((p.miss || []).length ? 'The defense will ask why you ' + MISS[p.miss[0]][1] + '.' : 'Every step of the arrest was by the book.') : p.filed ? (p.wrong ? 'Your report doesn\'t match the radio log in ' + p.wrong + ' place' + (p.wrong > 1 ? 's' : '') + '.' : 'Your report matches the radio log.') : 'No report was filed.' }));
+  return { file, onShift, tick, testify, threads, strength, LAW, get waiting() { return wait; } };
 }
