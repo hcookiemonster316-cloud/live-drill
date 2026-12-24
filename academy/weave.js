@@ -60,7 +60,7 @@ export function installWeave(H) {
   // waits past its expiry is dropped and logged. "Running" lasts until the screen is clear again (the overlays close).
   // Event-driven: one timer while something waits, nothing per frame.
   const MQK = ['scene', 'call', 'debrief', 'story', 'case', 'incident', 'orders', 'lore', 'toast'], GAP = 1500;
-  const MQO = ['#modal:not([hidden])', '#dlg:not([hidden])', '.brief', '.tCard', '.lorePop', '#chCard:not([hidden])', '.cn', '.deBox'];
+  const MQO = ['#modal:not([hidden])', '#dlg:not([hidden])', '.brief', '.tCard', '.lorePop', '#chCard:not([hidden])', '.cn', '.deBox', '.fmap.in']; /* the full map too: nothing opens over the map (a chapter card landed on it, over its Undo bar) */
   const MQ = { list: [], on: null, end: 0, last: null, t: 0, log: [] };
   const shown = () => { for (const q of MQO) { const e = document.querySelector(q); if (e && (e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'))) return q; } return null; };
   function want(kind, run, o) { o = o || {}; const r = MQK.indexOf(kind); const it = { kind, r: r < 0 ? MQK.length : r, run, key: o.key || null, exp: Date.now() + (o.expires || 90000), at: Date.now(), drop: o.drop || null };
