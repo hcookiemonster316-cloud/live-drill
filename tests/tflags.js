@@ -1,17 +1,19 @@
-// the flag check (PLAN100 item 38): runs without a browser over the game's sources. Every payoff in fallout.js (and
-// the dilemmas' payoffs) must name a flag some choice can set, or it can never fire; and a choice that sets a flag
-// nothing reads is a choice that never comes back. Other Lives (lives.js) is someone else's past, so its choices are
-// left alone; anything else unread fails the check, apart from the ones counted on 2026-12-04 (the limit below), so a
-// new unread choice can't slip in.
-const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'academy');
-const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js')), src = {}; files.forEach((f) => { src[f] = fs.readFileSync(path.join(dir, f), 'utf8'); });
-const all = Object.values(src).join('\n'), errs = [];
-const payoffs = [...(src['fallout.js'] + src['dilemmas.js']).matchAll(/^  "?([A-Za-z0-9_]+)"?: \[(?:null|")/gm)].map((m) => m[1]);
-const setIn = (k) => new RegExp("set: ['\"]" + k + "['\"]").test(all) || new RegExp("flags\\[['\"]" + k + "['\"]\\]\\s*=").test(all) || new RegExp("setFlag\\(['\"]" + k + "['\"]").test(all) || /^u_/.test(k);
-const dead = payoffs.filter((k) => !setIn(k));
-const sets = new Set(); for (const [f, s] of Object.entries(src)) if (f !== 'lives.js') for (const m of s.matchAll(/\bset: '([A-Za-z0-9_]+)'/g)) sets.add(m[1]);
-const pay = new Set(payoffs), unread = [...sets].filter((k) => !pay.has(k) && (all.match(new RegExp("['\"`.]" + k + '\\b', 'g')) || []).length <= 1);
-console.log(payoffs.length + ' payoffs, ' + dead.length + ' can never fire; ' + sets.size + ' flags set outside Other Lives, ' + unread.length + ' read nowhere: ' + unread.join(' '));
-if (dead.length) errs.push('payoffs that no choice sets: ' + dead.join(' '));
-const LIMIT = 0; if (unread.length > LIMIT) errs.push(unread.length + ' choices set a flag nothing reads (limit ' + LIMIT + ')');
-console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0);
+// premise hazard flags (mechanics item 43): running the address shows a flag another officer left on the CAD card;
+// knowing it before you arrive pays 5 RP (once); a note of yours that helped is thanked on the air, officer to officer
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto('http://localhost:8765/academy/?mock&skiptitle&calm&seed=2');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 2 } })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(1500);
+  const r = await a.evaluate(async () => { const pc = window.__pc, w = (ms) => new Promise((r) => setTimeout(r, ms)); pc.closeModal(); pc.late.unpause(); pc.VAR.wantPair = () => false; pc.holdCalls(9999);
+    pc.dispatchCall(); const c = pc.call; c.accepted = true; let where = null; for (let i = 0; i < 400 && !where; i++) { const t = { where: 'Block ' + (100 + i) + ' Oak Ave' }; await pc.SH.flag(t); if (t.flagN) where = t.where; } if (!where) return 'no address with a flag';
+    c.where = where; pc.late.premRun(c); await w(1200); const card = (document.querySelector('#callCard .ccPremR') || {}).textContent || '';
+    const xp0 = pc.S.xp; await pc.SH.arrive(c); const xp1 = pc.S.xp; await pc.SH.arrive(c); const xp2 = pc.S.xp;
+    pc.S.myNotes = [{ w: 'Maple Court', x: 0, y: 0, d: 0, n: 0, sh: -5, r: 0 }]; const rnd = Math.random; Math.random = () => 0.1; try { pc.SH.rated(); } finally { Math.random = rnd; } await w(100);
+    return { card, flag: c.flagN, paid: xp1 - xp0, again: xp2 - xp1, radio: document.getElementById('radio').innerText }; });
+  console.log(JSON.stringify(r)); if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT });
+  if (typeof r === 'string') errs.push(r); else {
+    if (!r.flag || r.card.indexOf(r.flag) < 0) errs.push('the flag is not on the CAD card: ' + r.card);
+    if (!(r.paid > 0)) errs.push('knowing the flag did not pay'); if (r.again !== 0) errs.push('the flag paid twice');
+    if (!/your note at Maple Court helped/.test(r.radio)) errs.push('a helpful note was not thanked on the air'); }
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

@@ -30,7 +30,14 @@ export function installLife(H) {
   }
   const showable = (a) => { const P = H.P; if (H.inside) return false; if (a.carOnly) { const c = P.inCar ? P : H.pcar; return !!c && Math.hypot(c.x - a.x, c.y - a.y) < 7; } return Math.hypot(P.x - a.x, P.y - a.y) < a.r; };
   const fact = (les) => H.L.pickFacts(S, les, 1)[0];
-  const done = (a, rp, why) => { acts = acts.filter((x) => x !== a); H.award(rp, why); H.stat('self'); H.stat('self_' + a.kind); H.ord && H.ord('self'); };
+  // work you chose from the street counts like a call (mechanics item 41): it goes in the call history (the map's recent
+  // calls layer) and, when it's the kind of trouble the district's front feeds on, it pushes that front's clock back
+  // (fronts.js reads S.doneCalls), the same as a dispatched call cleared well
+  const FEEDS = { lamp: 'vandal', house: 'prowler', kid: 'neighbors' }, PLATE = { stolen: 'suspect', abandoned: 'abandoned' };
+  function asCall(a) { const W = H.W; if (!W) return; const sc = a.kind === 'plate' ? PLATE[a.st] : FEEDS[a.kind], where = a.where || (a.lot && a.lot.name) || (H.whereAt ? H.whereAt(a.x, a.y).replace(/^near /, '') : a.label);
+    if (sc) (S.doneCalls = (S.doneCalls || []).slice(-11)).push({ sc, t: 'self_' + a.kind, good: true, where, x: a.x, y: a.y, at: Date.now(), self: 1 });
+    S.callSpots = S.callSpots || {}; const cs = (S.callSpots[W.did] = S.callSpots[W.did] || []); cs.push([Math.round(a.x), Math.round(a.y), (S.mem && S.mem.shift) || 0, /* the shift number memory.js counts (MEM.shiftNo) */ ('Self-initiated: ' + (a.kind === 'plate' ? 'plate run' : a.label)).slice(0, 40), where || '']); if (cs.length > 40) cs.shift(); }
+  const done = (a, rp, why) => { acts = acts.filter((x) => x !== a); asCall(a); H.award(rp, why); H.stat('self'); H.stat('self_' + a.kind); H.ord && H.ord('self'); };
   function run(a) {
     const id = (k, o) => H.sayAs(k, o), V = H.dialogue, focus = { focus: [a.x, a.y], kicker: 'SELF-INITIATED · ' + a.label.toUpperCase() };
     if (a.kind === 'plate') {

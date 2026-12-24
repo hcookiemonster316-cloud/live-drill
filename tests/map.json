@@ -405,6 +405,7 @@
    "tweather"
   ],
   "life.js": [
+   "tselfwork",
    "tsmoothdrive"
   ],
   "lifeday.js": [
@@ -666,6 +667,7 @@
    "tultrawide"
   ],
   "shared.js": [
+   "tflags",
    "tnotes"
   ],
   "sheet.js": [
@@ -825,6 +827,7 @@
    "tdlg3",
    "tdlgend",
    "tfitcall",
+   "tflags",
    "tgrammar",
    "tinvest",
    "tkeydrive",
@@ -840,6 +843,7 @@
    "treps",
    "trewrite",
    "trules",
+   "tselfwork",
    "tthumbcall",
    "tvo",
    "tways"
