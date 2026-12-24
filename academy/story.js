@@ -225,6 +225,10 @@ import { TALE } from './tale.js';
 export const VTALE = TALE === 'sedan' ? null : await import('./tale_' + TALE + '.js').catch(() => null); // a story that fails to load falls back to The Gray Sedan
 export const CHAPTERS = VTALE ? VTALE.CHAPTERS : SEDAN;
 export const MAIN_TITLE = VTALE ? VTALE.TITLE : 'The Gray Sedan';
+// what a deduction pays (owner's rule, 2026-12-24: a mechanic yields something): naming the case right pays a little RP,
+// and a reason only your own legwork could give pays more, once each (applyChoice in game.js reads o.rp). A feeling pays nothing.
+{ const NAMED = /Said\d$|^said(Shopping|Carry|Nine|Run)$/, WHY = /Clue\d?$|^threeClues0?$/; const tag = (L) => (L || []).forEach((l) => { if (!Array.isArray(l) || l[0] !== 'choice') return; l[1].forEach((o) => { if (!o) return; if (o.set && WHY.test(o.set) && o.if && !o.rp) { o.rp = 25; o.why = 'a reason you found'; } else if (o.set && NAMED.test(o.set) && !o.rp) { o.rp = 15; o.why = 'you named it'; } tag(o.reply); }); });
+  CHAPTERS.forEach((c) => c.steps.forEach((st) => { tag(st.say); tag(st.after); (st.pre || []).forEach((p) => tag(p.say)); })); }
 if (VTALE) { Object.assign(CAST, VTALE.CAST || {}); for (let i = LORE.length - 1; i >= 0; i--) if ((VTALE.LORE_OUT || ['graysedan', 'lassiter']).indexOf(LORE[i].id) >= 0) LORE.splice(i, 1); (VTALE.LORE || []).forEach((l) => LORE.push(l)); }
 export const SIDE = [
   { id: 'wallet', d: 0, title: 'Finders, Keepers, Reporters', giver: 'dot', req: [0, 1], blurb: 'Dot found a wallet in booth 4 of the Night Owl Diner.',

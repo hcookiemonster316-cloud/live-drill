@@ -11,6 +11,13 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   await a.waitForSelector('.htList .htE', { timeout: 4000 }).catch(() => errs.push('How to Play did not open'));
   // every section has entries; every entry with a video has its files
   const secs = await a.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('.htTabs [data-s]')) { b.click(); await new Promise((r) => setTimeout(r, 50)); out.push([b.dataset.s, document.querySelectorAll('.htList .htE').length]); } return out; });
+  // every mechanic has its page (owner's rule, 2026-12-24): the investigation's mechanics each need an entry with what,
+  // how and why, and a line on what it gets you. Add a mechanic, add it here.
+  const MECH = ['actbtn', 'lookclose', 'cues', 'witness', 'unitcalls', 'fronts', 'nodemap', 'opposition', 'coldcases', 'sagas', 'checkin', 'lorecards', 'ledger', 'leads', 'topics', 'sidecases'];
+  const GOT = ['actbtn', 'lookclose', 'cues', 'witness', 'unitcalls', 'fronts', 'nodemap', 'opposition', 'coldcases', 'sagas', 'checkin', 'lorecards'];
+  const mech = await a.evaluate(([M, G]) => { const all = window.__pc.late.HOWTO.all(), out = []; M.forEach((k) => { const e = all.find((x) => x.k === k); if (!e) out.push('no How to Play entry for ' + k); else if (!e.what || !e.how || !e.why) out.push(k + ' is missing what, how or why'); });
+    for (const k of G) { const b = document.querySelector('.htTabs [data-s="Cases and clues"]'); if (b) b.click(); const el = document.querySelector('.htE[data-k="' + k + '"]'); if (!el) { out.push(k + ' is not listed'); continue; } if (!/What it gets you/.test(el.innerHTML)) out.push(k + ' does not say what it gets you'); } return out; }, [MECH, GOT]);
+  mech.forEach((m) => errs.push(m)); console.log('mechanics', MECH.length, mech.length ? mech : 'all have pages');
   console.log('sections', JSON.stringify(secs)); secs.forEach(([s, n]) => { if (n < 3) errs.push(s + ' has only ' + n + ' entries'); });
   const vids = await a.evaluate(() => window.__pc.late.HOWTO.all().filter((e) => e.vid).map((e) => e.vid)); vids.forEach((v) => ['mp4', 'jpg', 'vtt'].forEach((x) => { if (!fs.existsSync(path.join(__dirname, '..', 'academy', 'howto', v + '.' + x))) errs.push('missing howto/' + v + '.' + x); })); console.log('videos', vids.length);
   // search across sections, open the entry, the video loads and plays
