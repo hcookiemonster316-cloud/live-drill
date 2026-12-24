@@ -158,4 +158,15 @@ function quote(q) { const t = q && q.fact; if (!t || t.split(' ').length > 34) r
   return { fid: q.fid, opts: opts.map((o) => ({ t: '"' + o.t.replace(/\.$/, '') + '."', v: o.v })).sort(() => Math.random() - .5) }; }
 MB.quote = quote;
 
-export function installMechB(H) { MB.H = H; LH.review = review; return MB; }
+// ------------------------------------------------------------------ item 136: the monthly range qualification
+// Once a month (and the shift after a miss, for the remedial), once you know three Safety facts, the range master's
+// invite comes as one chip through the beat queue, never on a call. qual.js loads only when you take it.
+let qOff = -1;
+function qualTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.late || (mock() && !opt('qual'))) return;
+  const sh = pc.MEM ? pc.MEM.shiftNo : 0, Q = S.qual || {}, month = new Date().toISOString().slice(0, 7), due = Q.m !== month || (Q.rem && Q.remSh !== sh);
+  if (!due || qOff === sh || Object.keys(S.facts || {}).filter((k) => { const f = pc.L && pc.L.factById ? pc.L.factById(k) : null; return f && f.les === 0; }).length < 3) return;
+  qOff = sh; H.PACE.beat(() => pc.late.ackChip('🎯 Range: qualify for the month', () => openQ()), { key: 'qual' }); }
+function openQ() { const H = MB.H, S = H.S; if (S.qual && S.qual.rem) { S.qual.remSh = window.__pc.MEM ? window.__pc.MEM.shiftNo : 0; }
+  import('./qual.js').then((m) => { css(); m.openQual(H, () => {}); }).catch(() => {}); }
+MB.qual = openQ;
+export function installMechB(H) { MB.H = H; LH.review = review; if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} }, 15000); return MB; }

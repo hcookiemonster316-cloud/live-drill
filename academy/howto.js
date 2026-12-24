@@ -144,6 +144,7 @@ export const HOWTO = [
     ['pt', '🏃', 'PT and the PT test', 'A daily workout, and a weekly PT test graded Pass, Good or Excellent.', 'Open PT from the menu.', 'Fitness is part of the job. The academy tests it.'],
     ['ptmeet', '🏟', 'Weekend PT Meet', 'On weekends, every PT workout adds to your shift\'s total, and the day, mid and night shifts race each other.', 'Do PT on a weekend shift. The Weekend PT Meet tile shows the standings.', 'A shift that trains together works together.'],
     ['inspection', '👔', 'Uniform inspection', 'Once a day: get every item ready, then stand inspection with Sgt. Castillo.', 'Open Uniform Inspection, prep each item, then stand.', 'Attention to detail starts with your own uniform.'],
+    ['qual', '🎯', 'Monthly qualification', 'Once a month the range master calls you in: three safety checks, then a sim course of fire at 7, 15 and 25 yards against the clock.', 'Answer the safety checks, then press when the front sight settles in the middle. If the pistol clicks, tap, rack and keep going. Miss the line and you get a remedial session next shift.', 'Qualifying keeps the safety rules and the fundamentals sharp. The course is a training sim, never live fire.'],
     ['leaderboards', '📊', 'Leaderboards and class standing', 'Weekly boards shared with everyone playing: S-rank calls, lore found, friends, clues, Rec Room wins. Class Standing hands out awards every Monday.', 'Open Leaderboards or Class Standing from the menu.', 'You\'re measured against your class. Measure yourself against your last week.']]]
 ];
 
@@ -256,6 +257,7 @@ export const MECHANICS = {
   pstrength: ['pstrength', null, 'the foot chase, the debrief and the tense talk', 'your partner\'s trust'],
   dueday: ['dueday', null, 'Your Path and your RP', 'the facts you missed'],
   quote: ['quote', null, 'the court verdict', 'how well you know the rule word for word'],
+  qual: ['qual', null, 'the Safety facts and the fundamentals', 'your ID card and your pay'],
   knowhow: ['knowhow', null, 'tense talks, the officer\'s eye and Uniform Inspection', 'the lessons you master'],
   morale: ['morale', null, 'tense talks and your RP', 'meals, rest, evenings and your partner'],
   battery: ['battery', 'Settings', 'the frame rate', 'your device'] };
@@ -371,6 +373,7 @@ const GETS = {
   pstrength: 'Walsh: a missed callout made for you (twice at 85). Park: his notes in your case file and debrief, 6 RP a call (10 at 85). Castillo: 15% longer on a warning sign (30% at 85).',
   dueday: '15 RP for a review answered on its due day, 5 when it comes a day or more late, and the readiness meter moves.',
   quote: 'Word for word wins the law point outright (the same as a right answer); one word off wins half of it. The Law row in the court debrief says which.',
+  qual: 'A badge on your ID card for the month: Expert (90%) $60 and 40 RP, Sharpshooter (80%) $40 and 30 RP, Marksman (70%) $25 and 20 RP.',
   knowhow: 'Safe hands: Uniform Inspection pays a quarter more. Read the threat: a warning sign in a tense talk gives you a fifth longer to act. Light discipline: one more officer\'s-eye look on every call.',
   morale: 'Steady (70 or more): a tense talk gives you 15% more time, missteps spike less and RP pays 5% more. Under 30: less time (unless you asked for more in Settings), a shorter fuse and 5% less RP.',
   battery: 'A steady 30 frames a second on battery, and a speed report that helps the game run better on your phone.' };
