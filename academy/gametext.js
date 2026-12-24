@@ -69,3 +69,12 @@ export const BK_UNITS = { any: ['2-Baker-14', 'takes cover and watches hands'], 
 // what a person says when you come back after "I'll check on you later" (alive 96): kept, and kept late
 export const CHECK_KEPT = ['You said you\'d come by. You did.', 'Look at that. You actually came back.', 'Hey. You said later, and here you are.', 'Huh. Most people say that and don\'t mean it.', 'You checked on me. I noticed.', 'Back like you said. Okay. I like that.'];
 export const CHECK_LATE = ['Thought you\'d forgotten me.', 'There you are. "Later" took a while.', 'You said you\'d check on me. That was a few days ago.', 'Oh, now you come by.', 'I waited on that "later" for a bit. It\'s fine.', 'Took you long enough. I\'m still here, though.'];
+
+// the CAD card's call type (mechanics audit, 2026-12-24): named from the call itself, never from the lesson it trains, so a
+// raccoon in the kitchen reads ANIMAL CALL and not USE OF DEADLY FORCE. First match wins; the fallback is the generic CAD type.
+const CAD_TYPES = [[/man with a gun|active shooter|barricaded|armed/i, 'WEAPONS CALL'], [/resisting|use-of-force/i, 'ARREST / FORCE REVIEW'], [/range|qualif|firearm|holster|weapon (check|safety)|pistol|armory|drill|squib|malfunction|reload|unsecured gun/i, 'RANGE / FIREARMS'], [/raccoon|dog|cat\b|animal|snake|gator|alligator|horse|bird|bees?\b|hive|possum|stray/i, 'ANIMAL CALL'],
+  [/welfare|check on|elderly|wellness|hot car|locked in/i, 'WELFARE CHECK'], [/fender|bender|crash|collision|traffic|vehicle|car\b|driver|speed|parked|tow|hit.and.run|dui|signal/i, 'TRAFFIC'], [/fire|smoke|burn/i, 'FIRE / SMOKE'], [/medical|collapse|unresponsive|injur|overdose|breathing|hurt|faint|overheat|heat stroke|slip and fall|fell\b/i, 'MEDICAL ASSIST'], [/power line|flood|downed|sinkhole|debris|tree down|hazard/i, 'HAZARD'],
+  [/alarm/i, 'ALARM'], [/theft|stolen|shoplift|burglar|break.in|robbery|purse|wallet|missing property/i, 'THEFT / BURGLARY'], [/missing|lost child|runaway|wander/i, 'MISSING PERSON'],
+  [/fight|disturb|argument|noise|loud|yelling|party|dispute|neighbor/i, 'DISTURBANCE'],
+  [/suspicious|prowler|loiter|trespass|lurking/i, 'SUSPICIOUS'], [/found|lost and found|property/i, 'FOUND PROPERTY']];
+export const cadType = (t) => { const s = String(t || ''); for (const [re, k] of CAD_TYPES) if (re.test(s)) return k; return 'CALL FOR SERVICE'; };

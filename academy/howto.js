@@ -120,12 +120,45 @@ export const HOWTO = [
     ['coldcases', '🗄', 'Cold cases in Records', 'As you learn, Navarro pulls an old file from the drawer and texts you. Each is a different kind of puzzle.', 'Its three clues wait at named places in the city as soft cues. With all three, the case file offers Lay it out for Navarro: pick the read that fits.', 'Old cases close when someone reads every page.'],
     ['sagas', '📚', 'Story arcs', 'Some side cases run across districts: a badge lost in a fire, a missing transcript page, a ledger from 1987, county files that keep vanishing.', 'Each plays as its own kind of mystery. At its key moment you name what the evidence says.', 'The record is the case. Find what\'s missing from it.'],
     ['checkin', '🤝', 'I\'ll check on you later', 'Saying it as you leave is a promise. It goes in your ledger.', 'Come back on a later shift, within two, and they notice. Come back late and they notice that too.', 'Small promises kept are how a block learns to trust you.'],
-    ['lorecards', '📜', 'New pages', 'When you find something about the city\'s past, a "new page" chip appears. Nothing opens until you tap it.', 'Tap the chip to read the page; it stays in the journal.', 'Knowing a place\'s history is how you understand its people.']]]
+    ['lorecards', '📜', 'New pages', 'When you find something about the city\'s past, a "new page" chip appears. Nothing opens until you tap it.', 'Tap the chip to read the page; it stays in the journal.', 'Knowing a place\'s history is how you understand its people.']]],
+  // the rest of the menu (mechanics audit, 2026-12-24): every tile and every system has its page
+  ['Academy and career', [
+    ['skills', '🌳', 'Skills', 'A skill tree with four branches. A point comes with every promotion and every story chapter.', 'Open Training and Causes and spend a point. Each skill adds a choice, a tool, or a way the city treats you.', 'Training is how a cadet becomes a particular kind of officer.'],
+    ['builds', '🧭', 'What kind of officer you are', 'Nobody picks a class. Your skills, your gear and how you keep handling calls add up, and once one side leads you become that kind of officer.', 'Keep playing your way. The ID card shows the build once it shows in your work.', 'People notice how you work long before they read your file.'],
+    ['gear', '🎒', 'Gear and the locker', 'Duty gear, uniforms and finds go in your locker. Some gear changes what you notice or how people read you.', 'Open the Locker from the menu and wear what fits the shift.', 'The right tool for the job, checked before the shift.'],
+    ['trophies', '🏆', 'Trophies', 'Bronze, silver, gold and platinum trophies for things you did on the job.', 'They unlock on their own. Your Path lists the ones you have and hints at the rest.', 'A record of the habits you built.'],
+    ['rival', '🎖', 'Cadet Vance and the Rec Room', 'Devin Vance is the classmate who wants your spot. His rivalry runs one chapter per district. Between calls, the Rec Room has mini games with other cadets.', 'Take his challenges when he offers them. Play the Rec Room from the menu.', 'A rival you respect makes you better.'],
+    ['gazette', '📰', 'The Gazette', 'The city paper writes about what you actually did: your calls, your cases, a quote from someone you helped.', 'Open The Gazette from the menu after a shift.', 'Your work is public. Do it so the paper can print every word.'],
+    ['otherlives', '🎭', 'Other Lives', 'Short playable chapters from someone else\'s side of the job, and flashbacks told by the people who lived them. They open as you reach their part of the story.', 'Open Other Lives from the menu and pick an open chapter.', 'Every call has another side. Seeing it changes how you walk up.'],
+    ['mystery', '🧩', 'The Mystery Board', 'Torn ledger pages are hidden around the city. A sparkle by a door means one is close. The board pins every page you find.', 'Pick up pages as you patrol. Three in a district open the next part of the Ledger.', 'A case comes together from small pieces nobody else picked up.'],
+    ['daily', '📆', 'Daily Challenges', 'Three small goals each day, like two traffic stops or ten right answers.', 'Open Daily Challenges to see today\'s three; they count on their own as you play.', 'Small reps, every day.'],
+    ['pt', '🏃', 'PT and the PT test', 'A daily workout, and a weekly PT test graded Pass, Good or Excellent.', 'Open PT from the menu.', 'Fitness is part of the job. The academy tests it.'],
+    ['ptmeet', '🏟', 'Weekend PT Meet', 'On weekends, every PT workout adds to your shift\'s total, and the day, mid and night shifts race each other.', 'Do PT on a weekend shift. The Weekend PT Meet tile shows the standings.', 'A shift that trains together works together.'],
+    ['inspection', '👔', 'Uniform inspection', 'Once a day: get every item ready, then stand inspection with Sgt. Castillo.', 'Open Uniform Inspection, prep each item, then stand.', 'Attention to detail starts with your own uniform.'],
+    ['leaderboards', '📊', 'Leaderboards and class standing', 'Weekly boards shared with everyone playing: S-rank calls, lore found, friends, clues, Rec Room wins. Class Standing hands out awards every Monday.', 'Open Leaderboards or Class Standing from the menu.', 'You\'re measured against your class. Measure yourself against your last week.']]]
 ];
 
 // how-to shows connections (PLANSYS 96): what each system feeds and what it reads, so the game reads as one system
+// the mechanic registry (mechanics audit items 421-423): every mechanic, the How to Play page that explains it, the menu tile
+// that opens it (if any), and two systems it feeds or reads. tests/thowto.js fails if a mechanic here has no page or no
+// "What it gets you" line, or if a menu tile has no mechanic. Add a mechanic: add its row, its page and its GETS line.
+export const MECHANICS = {
+  actbtn: ['actbtn', null, 'every nearby person and cue', 'Look closely'], lookclose: ['lookclose', null, 'the next conversation', 'the case file'], cues: ['cues', null, 'cold cases and fronts', 'the case file'],
+  witness: ['witness', null, 'block trust', 'the debrief'], unitcalls: ['unitcalls', null, 'the radio', 'block trust'], fronts: ['fronts', null, 'the calls you clear', 'block trust'],
+  nodemap: ['nodemap', null, 'the case tracker', 'the ending'], opposition: ['opposition', null, 'the radio', 'the next scenes'], coldcases: ['coldcases', null, 'the facts you learn', 'the case file'],
+  sagas: ['sagas', null, 'the main story', 'the journal'], checkin: ['checkin', null, 'your ledger', 'their trust'], lorecards: ['lorecards', null, 'the journal', 'what regulars say'],
+  skills: ['skills', 'Training and Causes', 'promotions and chapters', 'every scene'], builds: ['builds', 'ID Card', 'your skills and gear', 'how calls play'], gear: ['gear', 'Locker', 'your stats', 'how people read you'],
+  trophies: ['trophies', 'Trophies', 'your stats', 'Your Path'], rival: ['rival', null, 'the side cases', 'Class Standing'], gazette: ['gazette', 'The Gazette', 'your calls and cases', 'what people quote'],
+  otherlives: ['otherlives', 'Other Lives', 'the story', 'what people say'], mystery: ['mystery', 'Mystery Board', 'the clues you find', 'the Ledger'], daily: ['daily', 'Daily Challenges', 'your stats', 'your RP'],
+  pt: ['pt', 'PT', 'your RP', 'the PT Meet'], ptmeet: ['ptmeet', 'Weekend PT Meet', 'PT', 'your shift\'s standing'], inspection: ['inspection', 'Uniform Inspection', 'your RP', 'Castillo'],
+  leaderboards: ['leaderboards', 'Leaderboards', 'your stats', 'Class Standing'], units: ['units', 'Specialty Units', 'your rank and standing', 'the calls you get'] };
 // what each investigation mechanic gets you, shown under Why (owner's rule, 2026-12-24)
 const GETS = {
+  skills: 'A new choice, tool or ability with every point, and the officer you become.', builds: 'Calls that play to your strength: a Talker reads people before choosing, and so on.', gear: 'What you notice and how people read you change with what you wear.',
+  trophies: 'The trophy toast, the record on Your Path, and the medals beside them.', rival: 'Vance\'s own story across five districts, and the Rec Room Champion award at Class Standing.', gazette: 'Your work in print, quoted back to you by the people in it.',
+  otherlives: '80 RP for each chapter, and lines people say only once you know their side.', mystery: 'Each district\'s three pages open the next part of the Ledger, ending at Justice Plaza.', daily: '60 RP and $40 for each challenge, and a rare find for all three.',
+  pt: '60 RP a workout; the weekly test pays 90 to 220 RP by grade.', ptmeet: 'Your shift\'s place in the weekend standings, on top of the PT pay.', inspection: '10 to 120 RP by grade, once a day.',
+  leaderboards: 'Weekly awards at Class Standing (Top Performer, Top Gun Academic, Rec Room Champion, Squad of the Week).', units: 'A unit\'s own calls, ride, music and career rungs once you earn its tryout.',
   drivekeys: 'Driving yourself on the keys earns the Driving score: RP for a smooth ride and a commendation in your file.', gamepad: 'The Driving score, the same as the keys: easing the triggers is the surest way to a high one.',
   thumbpad: 'The pad earns the Driving score when you drive. To call answers the card at once, so the call stays yours (an unanswered one goes to another unit); the route drives itself and earns no score.',
   drivescore: '15 RP once a shift at 90 over a real distance, flying to your rank line; a shift at 90 or more with no hard stop and no curb is a commendation in your career file and a point of standing (up to five), and standing opens the specialty units.',
@@ -178,5 +211,5 @@ export function installHowTo(H) {
     document.querySelectorAll('.htTabs [data-s]').forEach((b) => { b.onclick = () => { sec = b.dataset.s; document.querySelector('.htQ').value = ''; paint(''); }; });
     const qi = document.querySelector('.htQ'); qi.oninput = () => paint(qi.value); qi.onkeydown = (e) => e.stopPropagation();
     document.getElementById('mClose').onclick = () => H.closeModal(); paint(''); if (pick) { const el = document.querySelector('.htE[data-k="' + pick.k + '"]'); if (el) { el.querySelector('.htH').click(); el.scrollIntoView({ block: 'start' }); } } H.stat && H.stat('howto'); }
-  return { open, all };
+  return { open, all, gets: (k) => GETS[k] || null, MECHANICS };
 }

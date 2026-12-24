@@ -11,13 +11,16 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   await a.waitForSelector('.htList .htE', { timeout: 4000 }).catch(() => errs.push('How to Play did not open'));
   // every section has entries; every entry with a video has its files
   const secs = await a.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('.htTabs [data-s]')) { b.click(); await new Promise((r) => setTimeout(r, 50)); out.push([b.dataset.s, document.querySelectorAll('.htList .htE').length]); } return out; });
-  // every mechanic has its page (owner's rule, 2026-12-24): the investigation's mechanics each need an entry with what,
-  // how and why, and a line on what it gets you. Add a mechanic, add it here.
-  const MECH = ['actbtn', 'lookclose', 'cues', 'witness', 'unitcalls', 'fronts', 'nodemap', 'opposition', 'coldcases', 'sagas', 'checkin', 'lorecards', 'ledger', 'leads', 'topics', 'sidecases', 'drivekeys', 'gamepad', 'thumbpad', 'drivescore'];
-  const GOT = ['actbtn', 'lookclose', 'cues', 'witness', 'unitcalls', 'fronts', 'nodemap', 'opposition', 'coldcases', 'sagas', 'checkin', 'lorecards'];
-  const mech = await a.evaluate(([M, G]) => { const all = window.__pc.late.HOWTO.all(), out = []; M.forEach((k) => { const e = all.find((x) => x.k === k); if (!e) out.push('no How to Play entry for ' + k); else if (!e.what || !e.how || !e.why) out.push(k + ' is missing what, how or why'); });
-    for (const k of G) { const b = document.querySelector('.htTabs [data-s="Cases and clues"]'); if (b) b.click(); const el = document.querySelector('.htE[data-k="' + k + '"]'); if (!el) { out.push(k + ' is not listed'); continue; } if (!/What it gets you/.test(el.innerHTML)) out.push(k + ' does not say what it gets you'); } return out; }, [MECH, GOT]);
-  mech.forEach((m) => errs.push(m)); console.log('mechanics', MECH.length, mech.length ? mech : 'all have pages');
+  // every mechanic has its page (owner's rule, 2026-12-24; mechanics audit 421-423): each row of the registry (howto.js
+  // MECHANICS) has a page with what, how and why, a "What it gets you" line that shows, and its menu tile really exists
+  const menuSrc = fs.readFileSync(path.join(__dirname, '..', 'academy', 'game.js'), 'utf8');
+  const mech = await a.evaluate(() => { const HT = window.__pc.late.HOWTO, all = HT.all(), out = [], M = HT.MECHANICS || {}; if (!Object.keys(M).length) out.push('no mechanic registry');
+    for (const k in M) { const [pg, tile] = M[k], e = all.find((x) => x.k === pg); if (!e) { out.push('no How to Play page for ' + k); continue; } if (!e.what || !e.how || !e.why) out.push(k + ' is missing what, how or why'); if (!HT.gets(pg)) out.push(k + ' does not say what it gets you'); }
+    return { out, tiles: Object.values(M).map((r) => r[1]).filter(Boolean), keys: Object.keys(M) }; });
+  mech.out.forEach((m) => errs.push(m)); mech.tiles.forEach((t) => { if (menuSrc.indexOf("['" + t + "', () =>") < 0) errs.push('registry names a menu tile that does not exist: ' + t); });
+  ['Daily Challenges', 'Weekend PT Meet', 'Uniform Inspection', 'Leaderboards', 'Other Lives', 'Mystery Board', 'The Gazette', 'Trophies', 'Specialty Units', 'Locker'].forEach((t) => { if (mech.tiles.indexOf(t) < 0) errs.push('menu tile with no page: ' + t); });
+  const shown = await a.evaluate(async () => { const b = document.querySelector('.htTabs [data-s="Cases and clues"]'); if (b) b.click(); await new Promise((r) => setTimeout(r, 60)); const el = document.querySelector('.htE[data-k="nodemap"]'); return !!el && /What it gets you/.test(el.innerHTML); }); if (!shown) errs.push('"What it gets you" does not show on a page');
+  console.log('mechanics', mech.keys.length);
   console.log('sections', JSON.stringify(secs)); secs.forEach(([s, n]) => { if (n < 3) errs.push(s + ' has only ' + n + ' entries'); });
   const vids = await a.evaluate(() => window.__pc.late.HOWTO.all().filter((e) => e.vid).map((e) => e.vid)); vids.forEach((v) => ['mp4', 'jpg', 'vtt'].forEach((x) => { if (!fs.existsSync(path.join(__dirname, '..', 'academy', 'howto', v + '.' + x))) errs.push('missing howto/' + v + '.' + x); })); console.log('videos', vids.length);
   // search across sections, open the entry, the video loads and plays
