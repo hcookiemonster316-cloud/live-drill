@@ -123,11 +123,13 @@ export function installEchoes(H) {
   // walking past: the memorial and the board speak once a shift each
   let wT = 0;
   function walkBy(dt, P) {
-    wT -= dt; if (wT > 0 || H.inside()) return; wT = 1.5; const W = H.W(), d = decorFor(W), did = H.did(), sh = H.shiftKey(); S.seenDecor = S.seenDecor || {};
-    if (d.mem && Math.hypot(d.mem[0] - P.x, d.mem[1] - P.y) < 2.6 && S.seenDecor['m' + did] !== sh) { S.seenDecor['m' + did] = sh; H.saveS();
-      const who = NAMES[did % NAMES.length], belt = (S.beltTalk || {})[did];
-      H.toast(belt ? '🕯 Fresh flowers for ' + who + ', and a new note tucked in them: "Thank you for teaching the kids to buckle up."' : '🕯 A memorial for ' + who + ', killed in a crash at this corner. Somebody brings fresh flowers every week.'); }
-    if (d.board && Math.hypot(d.board[0] - P.x, d.board[1] - P.y) < 2.4 && S.seenDecor['b' + did] !== sh) { S.seenDecor['b' + did] = sh; H.saveS(); const f = flyers(); H.toast('📌 Community board: ' + f[0]); }
+    wT -= dt; if (wT > 0 || H.inside() || (H.calm && H.calm())) return; wT = 1.5; const W = H.W(), d = decorFor(W), did = H.did(), sh = H.shiftKey(); S.seenDecor = S.seenDecor || {}; /* &calm holds them: they're the city's own interruptions */
+    // through the pacing director's beat queue (owner's pacing rule, 2026-12-24): never on top of another beat; dropped
+    // if you've walked on by the time it's free, so it can speak the next time you pass
+    const say = (k, at, txt) => { const go = () => { if (S.seenDecor[k] === sh) return; const p = H.P ? H.P() : P; if (p && Math.hypot(at[0] - p.x, at[1] - p.y) > 6) return; S.seenDecor[k] = sh; H.saveS(); H.toast(txt()); }; if (H.beat) H.beat(go, { key: 'decor' + k }); else go(); };
+    if (d.mem && Math.hypot(d.mem[0] - P.x, d.mem[1] - P.y) < 2.6 && S.seenDecor['m' + did] !== sh) say('m' + did, d.mem, () => { const who = NAMES[did % NAMES.length], belt = (S.beltTalk || {})[did];
+      return belt ? '🕯 Fresh flowers for ' + who + ', and a new note tucked in them: "Thank you for teaching the kids to buckle up."' : '🕯 A memorial for ' + who + ', killed in a crash at this corner. Somebody brings fresh flowers every week.'; });
+    if (d.board && Math.hypot(d.board[0] - P.x, d.board[1] - P.y) < 2.4 && S.seenDecor['b' + did] !== sh) say('b' + did, d.board, () => '📌 Community board: ' + flyers()[0]);
   }
   return { decor: () => decorFor(H.W()), report, tick, onShift, draw: (list, vis, ctx, observes) => { draw(list, vis, ctx, observes); drawDecor(list, vis, ctx); }, afterCall, settled, walkBy, flyers, get fixes() { return S.fixes; }, get callers() { return S.callers; } };
 }

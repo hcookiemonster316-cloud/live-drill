@@ -1281,7 +1281,7 @@ const SC = installStoryCine({ S, swish: () => { if (!S.sound) return; beep(520, 
 const BRIEF = installBriefing({ S, esc, audio: () => audio(), cueLoad: (a, n, v) => fetchDecode(a, n, v), boom: () => boom(), chirp: () => chirp(), castLook: (id) => castLook(id), districts: () => DISTRICTS, save: () => saveS(),
   addressed: () => (S.lname ? 'Cadet ' + S.lname : 'Cadet'), musicStop: () => music.stop() });
 // echoes you can see: road hazards you report get fixed and stay fixed
-const ECHO = installEchoes({ S, T, N, TW, TH, W: () => W, shiftKey: () => MEM.shiftNo, saveS: () => saveS(), radio: (w, m) => radio(w, m), toast: (t) => jot(t), iso, hiCanvas, did: () => W.did, inside: () => !!inside, nearName: (x, y) => nearName(x, y) });
+const ECHO = installEchoes({ S, T, N, TW, TH, W: () => W, shiftKey: () => MEM.shiftNo, saveS: () => saveS(), radio: (w, m) => radio(w, m), toast: (t) => jot(t), calm: () => CALM, beat: (f, o) => PACE.beat(f, o), P: () => P, iso, hiCanvas, did: () => W.did, inside: () => !!inside, nearName: (x, y) => nearName(x, y) });
 // every cadet sees a different city: one rotating thread per cadet, built from your calls (replay.js)
 /* the city thread (replay.js) loads right after boot, not in it: it is first needed when a call clears */ let RPLM = null; const RPL_P = import('./replay.js').then((m) => (RPLM = m.installReplay({ S, saveS: () => saveS(), radio: (w, m) => radio(w, m), toast: (t) => jot(t), banner: (...a) => banner(...a), caseNote: (t) => CASE.note(t), free: () => streetFree(true),
   dialogue: (l, d) => dialogue(l, d), award: (n, w) => award(n, w), trust: (d, n) => { S.trust[d] = Math.max(0, Math.min(100, (S.trust[d] == null ? 50 : S.trust[d]) + n)); }, stat: (k) => stat(k), sting: (k) => { if (S.sound && music && music.sting) music.sting(k); }, wrong: (id) => COND.wrong(id) })));
@@ -2747,7 +2747,7 @@ function dialogue(lines, done, opts) { if (IA && IA.defer(lines, done, opts)) re
   const keys = (e) => {
     if (box.hidden || !alive) return; const typing = e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]');
     if (!$('modal').hidden || !fe().hidden || document.querySelector('.tCard,.backV')) return; /* a card or menu on top owns the keys: nothing picks a choice you can't see (desktop rec 2) */
-    if (!logBox.hidden) { if (e.key === 'Escape' || (!typing && (e.key || '').toLowerCase() === ((S.cfg.keys || {}).log || 'l'))) { logBox.hidden = true; e.preventDefault(); } return; } /* the log's search field can take an L (desktop rec 11) */
+    if (!logBox.hidden) { if (e.key === 'Escape' || (!typing && (e.key || '').toLowerCase() === 'l')) { logBox.hidden = true; e.preventDefault(); } return; } /* the log's search field can take an L (desktop rec 11) */
     if (typing) return;
     if (e.key === 'Escape') { walkAway(); e.preventDefault(); return; }
     const opt = [...box.querySelectorAll('.dlgOpts [data-k]:not([disabled])')];
@@ -2755,7 +2755,7 @@ function dialogue(lines, done, opts) { if (IA && IA.defer(lines, done, opts)) re
     const b = box.querySelector('[data-k="' + (parseInt(e.key, 10) - 1) + '"]') || (/^[a-f]$/i.test(e.key) ? box.querySelector('.dlgOpts.q [data-k="' + ('abcdef'.indexOf(e.key.toLowerCase())) + '"]') : null);
     if (b && !b.disabled) { b.click(); e.preventDefault(); return; }
     if (e.key === 'Enter' && opt.indexOf(document.activeElement) >= 0) { document.activeElement.click(); e.preventDefault(); return; }
-    if ((e.key || '').toLowerCase() === ((S.cfg.keys || {}).log || 'l')) { openLog(); e.preventDefault(); return; }
+    if ((e.key || '').toLowerCase() === 'l') { openLog(); e.preventDefault(); return; }
     if ((e.key === ' ' || e.key === 'Enter') && box.onclick) { e.preventDefault(); click(); }
   };
   addEventListener('keydown', keys);
@@ -3685,7 +3685,7 @@ function eyeUse() { if (!W || inside || paused || scene || CUT) return; if (S.ey
   const mark = (x, y, c) => { PINGS.push({ x, y, t: tn, c }); n++; }; observes.forEach((o) => { if (Math.hypot(o.x - P.x, o.y - P.y) < 12) { o.seen = true; mark(o.x, o.y, '#a855f7'); } }); FX.caches.forEach((c) => { if (Math.hypot(c.x - P.x, c.y - P.y) < 10) { c.shown = true; mark(c.x, c.y, '#fde047'); } }); infos.forEach((i) => { if (Math.hypot(i.x - P.x, i.y - P.y) < 12) mark(i.x, i.y, '#93c5fd'); });
   document.body.classList.remove('eyeOn'); void document.body.offsetWidth; document.body.classList.add('eyeOn'); setTimeout(() => document.body.classList.remove('eyeOn'), 2700); beep(320, .3, 'sine', .03); beep(640, .25, 'sine', .02, .1); PREM.buzz('tap'); stat('eye');
   ME_SAY = { t: n ? (n === 1 ? 'There. One thing.' : n + ' things worth a look.') : 'Nothing here. Good to know.', until: tn + 2600 }; }
-{ const b = document.getElementById('hEye'); if (b) b.onclick = (e) => { e.stopPropagation(); eyeUse(); }; eyeHud(); addEventListener('keydown', (e) => { if ((e.key || '').toLowerCase() === POL.keyOf('eye') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target && e.target.closest && e.target.closest('input,textarea,select')) && $('dlg').hidden && $('modal').hidden && fe().hidden && !BODYCL.contains('deOn') && !document.querySelector('.tCard,.backV')) eyeUse(); }); } /* its own key (Q, rebindable): E was both Talk and the eye, so every interact spent a charge (desktop rec 3) */
+{ const b = document.getElementById('hEye'); if (b) b.onclick = (e) => { e.stopPropagation(); eyeUse(); }; eyeHud(); addEventListener('keydown', (e) => { if ((e.key || '').toLowerCase() === 'q' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target && e.target.closest && e.target.closest('input,textarea,select')) && $('dlg').hidden && $('modal').hidden && fe().hidden && !BODYCL.contains('deOn') && !document.querySelector('.tCard,.backV')) eyeUse(); }); } /* its own key (Q, rebindable): E was both Talk and the eye, so every interact spent a charge (desktop rec 3) */
 // directions on the radio (interaction recs 22 and 76, Ghost of Tsushima's wind, Odyssey's exploration mode): turn it on
 // and dispatch talks you there instead of only the arrow: "Head north two blocks, then right at the church." Each turn
 // is called as you reach it. Reads the route; feeds the radio. Cheap: the route is read once into a few turns.
@@ -5554,7 +5554,7 @@ function pauseMenu() {
 }
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (document.querySelector('.brief')) return; /* Escape skips the cutscene; it never also opens the pause menu behind it */ { const gc = document.querySelector('.gradCred .icSkip'); if (gc) { gc.click(); return; } } /* and closes the credits */ if (PHOTO) { photoExit(); return; } const el = fe(); if (!el.hidden && PAUSED_BY_MENU && pauseMenu.close) { pauseMenu.close(); return; } if (!$('modal').hidden) { const m = $('modal'), b = m.querySelector('#mClose,#mDone') || [...m.querySelectorAll('button')].find((x) => x.offsetParent && /^\s*(✕|×)?\s*(close|done|back|not now|later|cancel|hit the street)\b/i.test(x.textContent)); if (b) { e.preventDefault(); b.click(); } return; } /* Esc steps back out of the card on top, through its own close button so whatever it was waiting for still happens; a card that needs an answer keeps it (desktop rec 35) */ if (!$('dlg').hidden) return; pauseMenu(); }
-  if ((e.key || '').toLowerCase() === ((S.cfg.keys || {}).photo || 'p') && !(e.target.closest && e.target.closest('input,textarea')) && !ATTRACT && $('modal').hidden && fe().hidden) { if (PHOTO) photoExit(); else photoMode(); }
+  if ((e.key || '').toLowerCase() === 'p' && !(e.target.closest && e.target.closest('input,textarea')) && !ATTRACT && $('modal').hidden && fe().hidden) { if (PHOTO) photoExit(); else photoMode(); }
 });
 // ---- loading screen between districts ----
 const LDREADY = []; const DEVSLOW = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && navigator.maxTouchPoints > 0); // loading-card history: how long each took and whether it reached ready (G7)

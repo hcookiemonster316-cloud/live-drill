@@ -58,7 +58,7 @@ export function installInteract(G) {
     hold: G.toastHold, tell: (c) => (G.cpOK(c) ? G.CPL.tellOf(c) : null), /* only a call that plays as one scene (callplay.js) has a tell */ ping: (x, y, c) => G.PINGS.push({ x, y, t: now(), c }), trust: G.blockTrust, award: G.award, key: () => G.POL.keyOf('look') || 'v' };
   const loadLook = () => lookP || (lookP = import('./lookclose.js').then((m) => { LMOD = m; return (LOOK = m.installLookClose(lookHost)); }));
   function toggleLook() { if (LOOK) LOOK.toggle(); else loadLook().then((L) => L.toggle()); }
-  addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return; if ((e.key || '').toLowerCase() !== (G.POL.keyOf('look') || 'v')) return; if (!(LOOK && LOOK.on) && !street()) return; e.preventDefault(); toggleLook(); }); /* V: Look closely */
+  addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return; if ((e.key || '').toLowerCase() !== 'v') return; if (!(LOOK && LOOK.on) && !street()) return; e.preventDefault(); toggleLook(); }); /* V: Look closely */
   // ---- flaggers, the regular who waves, "wants a word": cues.js installAsks, loaded with the cues
   const flag = { n: 80 + Math.random() * 60, p: null }; let ASK = null;
   const flagTick = (dt) => { if (ASK) ASK.flagTick(dt); }, flagTalk = (p, f) => { if (ASK) ASK.flagTalk(p, f); }, defer = (lines, done, opts) => !!ASK && ASK.defer(lines, done, opts);

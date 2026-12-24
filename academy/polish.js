@@ -4,6 +4,7 @@
 import { ROUTINE4 } from './act2.js';
 import { VOICES } from './voices.js';
 import { APPROACH_BONUS } from './callplay.js';
+import { installKeyMap } from './keymap.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
 export function installPolish(H) {
   const S = H.S, esc = H.esc;
@@ -203,8 +204,7 @@ export function installPolish(H) {
   }
 
   // ================= 8. ACCESSIBILITY AND CONTROLS =================
-  const ACTIONS = [['up', 'Move up', 'w'], ['down', 'Move down', 's'], ['left', 'Move left', 'a'], ['right', 'Move right', 'd'], ['use', 'Talk / interact', 'e'], ['eye', 'Officer\'s eye', 'q'], ['look', 'Look closely', 'v'], ['journal', 'Field journal', 'j'], ['photo', 'Photo mode', 'p'], ['log', 'Conversation log', 'l']];
-  const keyOf = (a) => ((S.cfg.keys || {})[a] || (ACTIONS.find((x) => x[0] === a) || [])[2] || '').toLowerCase();
+  const KM = installKeyMap(H), ACTIONS = KM.ACTIONS, keyOf = KM.keyOf; /* every key rebinds (desktop rec 78, keymap.js) */
   function applyA11y() {
     const b = document.body; b.classList.remove('ts-l', 'ts-xl', 'ts-xxl', 'cm-deut', 'cm-prot', 'cm-trit', 'cm-hc', 'fontA');
     if (S.cfg.tsize === 'large') b.classList.add('ts-l'); if (S.cfg.tsize === 'xl') b.classList.add('ts-xl'); if (S.cfg.tsize === 'xxl') b.classList.add('ts-xl', 'ts-xxl'); b.classList.toggle('solidBox', !!S.cfg.solidBox); /* dialogue plan item 54 */ b.classList.toggle('lineAir', !!S.cfg.lineAir); b.classList.toggle('wideFont', !!S.cfg.wideFont); b.classList.toggle('dimBack', !!S.cfg.dimBack); b.classList.toggle('nameBig', !!S.cfg.nameBig); b.classList.toggle('shapeTone', S.cfg.shapeTone !== false); b.classList.toggle('thumbOpts', !!S.cfg.thumb); /* reading comfort, size by part, shapes not only colors, thumb reach (dialogue plan items 189, 204, 205, 207) */
@@ -216,23 +216,24 @@ export function installPolish(H) {
   }
   // the colour modes daltonize the world view: colours a player can't tell apart are shifted into ones they can
   function controlsPanel(back) {
-    const el = H.fe(); el.hidden = false; el.className = 'fe menuBg'; let listen = null;
+    const el = H.fe(); el.hidden = false; el.className = 'fe menuBg'; let listen = null, swapped = '';
     const draw = () => {
-      el.innerHTML = '<div class="feCard"><div class="feHead"><span>Options</span><h2>Controls</h2></div><div class="kbList">' + ACTIONS.map(([a, t]) => '<button type="button" data-a="' + a + '" class="' + (listen === a ? 'on' : '') + '"><span>' + t + '</span><kbd>' + (listen === a ? 'Press a key…' : esc(keyOf(a).toUpperCase() || '—')) + '</kbd></button>').join('') +
-        '</div><p class="lkSum">Arrow keys always move. Esc pauses. In conversations: Space or Enter continues, 1 to 6 picks a choice, arrows move between choices.<br>🎮 Gamepad: left stick or d-pad to move, A to talk or continue, B to back out, X for the journal, Y for photo mode, Start to pause.</p>' +
+      const grp = []; ACTIONS.forEach((x) => { let g = grp.find((y) => y[0] === x[3]); if (!g) grp.push(g = [x[3], []]); g[1].push(x); });
+      el.innerHTML = '<div class="feCard kbCard"><div class="feHead"><span>Options</span><h2>Controls</h2></div>' + (swapped ? '<p class="kbSwap" role="status">' + esc(swapped) + '</p>' : '') + '<div class="kbCols">' + grp.map(([g, xs]) => '<section><h3 class="ksH">' + esc(g) + '</h3><div class="kbList">' + xs.map(([a, t]) => '<button type="button" data-a="' + a + '" class="' + (listen === a ? 'on' : '') + '" aria-label="' + esc(t) + ': ' + (listen === a ? 'press a key' : esc(keyOf(a).toUpperCase())) + '"><span>' + esc(t) + '</span><kbd>' + (listen === a ? 'Press a key…' : esc(keyOf(a).toUpperCase() || '—')) + '</kbd></button>').join('') + '</div></section>').join('') + '</div>' +
+        '<p class="lkSum">Arrow keys always move. Esc pauses. In conversations: Space or Enter continues, 1 to 6 picks a choice, arrows move between choices.<br>🎮 Gamepad: left stick or d-pad to move, A to talk or continue, B to back out, X for the journal, Y for photo mode, Start to pause.</p>' +
         '<div class="feBtns"><button type="button" class="feBtn ghost" id="kbReset">Reset to default</button><button type="button" class="feBtn" id="kbBack">Back</button></div></div>';
-      el.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { listen = b.dataset.a; draw(); });
-      H.$('kbReset').onclick = () => { S.cfg.keys = {}; H.saveS(); draw(); }; H.$('kbBack').onclick = () => { removeEventListener('keydown', grab, true); back ? back() : (el.hidden = true); };
+      el.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { listen = b.dataset.a; swapped = ''; draw(); el.querySelector('[data-a="' + listen + '"]').focus({ preventScroll: true }); });
+      H.$('kbReset').onclick = () => { S.cfg.keys = {}; swapped = 'Every key is back to its default.'; H.saveS(); draw(); }; H.$('kbBack').onclick = () => { removeEventListener('keydown', grab, true); back ? back() : (el.hidden = true); };
     };
-    const grab = (e) => { if (!listen) return; e.preventDefault(); e.stopPropagation(); const k = e.key.length === 1 ? e.key.toLowerCase() : null; if (k && k !== ' ') { S.cfg.keys = S.cfg.keys || {}; Object.keys(S.cfg.keys).forEach((a) => { if (S.cfg.keys[a] === k) delete S.cfg.keys[a]; }); S.cfg.keys[listen] = k; H.saveS(); } listen = null; draw(); };
+    const grab = (e) => { if (!listen) return; e.preventDefault(); e.stopPropagation(); const k = (e.key || '').toLowerCase(), a = listen; listen = null; if (e.key !== 'Escape') { const r = KM.bind(a, k); if (r === false) swapped = (e.key.length === 1 ? '"' + e.key + '"' : e.key) + ' stays where it is. Pick a letter or a symbol key.'; else if (r !== true) swapped = KM.label(r) + ' moved to ' + keyOf(r).toUpperCase() + ', since ' + k.toUpperCase() + ' went to ' + KM.label(a) + '.'; else swapped = KM.label(a) + ' is on ' + k.toUpperCase() + ' now.'; if (S.sound !== false && H.sting) try { H.sting(r === false ? 'fail' : 'accept'); } catch (x) {} } draw(); const b = el.querySelector('[data-a="' + a + '"]'); if (b) b.focus({ preventScroll: true }); };
     addEventListener('keydown', grab, true); draw();
   }
   // every key in one sheet (desktop rec 34): F1 or ? over the paused street, grouped by the moment you're in, with your
   // own bindings; Esc or the button closes it
   function keySheet() {
     const el = H.fe(); el.hidden = false; el.className = 'fe menuBg'; const K = (a) => '<kbd>' + H.esc(keyOf(a).toUpperCase()) + '</kbd>', k = (...x) => x.map((y) => '<kbd>' + y + '</kbd>').join(' ');
-    const G = [['On the street', [[K('up') + K('left') + K('down') + K('right') + ' or arrows', 'Walk'], [K('up') + ' ' + K('down') + ' ' + K('left') + K('right'), 'In the car: gas, brake (hold to back up), turn at the next corner'], [k('Shift'), 'In the car: brake'], [K('use'), 'Talk to or use what you\'re standing at'], [K('eye'), 'Officer\'s eye: see the details (three a shift)'], [K('look'), 'Look closely: slow down and notice people, plates, exits'], [k('C'), 'Get in or out of the car'], [k('R'), 'Radio log'], [k('X'), 'Status: available or busy'], [k('M'), 'City map'], [k('F'), 'Back to your officer'], [k('K'), 'Locker'], [K('journal'), 'Field journal'], [K('photo'), 'Photo mode'], [k('Esc'), 'Pause menu']]],
-      ['A call comes in', [[k('Enter'), 'Respond'], [k('G'), 'Ask dispatch to say again'], [k('H'), 'Request backup']]],
+    const G = [['On the street', [[K('up') + K('left') + K('down') + K('right') + ' or arrows', 'Walk'], [K('up') + ' ' + K('down') + ' ' + K('left') + K('right'), 'In the car: gas, brake (hold to back up), turn at the next corner'], [k('Shift'), 'In the car: brake'], [K('use'), 'Talk to or use what you\'re standing at'], [K('eye'), 'Officer\'s eye: see the details (three a shift)'], [K('look'), 'Look closely: slow down and notice people, plates, exits'], [K('car'), 'Get in or out of the car'], [K('radio'), 'Radio log'], [K('status'), 'Status: available or busy'], [K('map'), 'City map'], [K('me'), 'Back to your officer'], [K('locker'), 'Locker'], [K('journal'), 'Field journal'], [K('photo'), 'Photo mode'], [k('Esc'), 'Pause menu']]],
+      ['A call comes in', [[k('Enter'), 'Respond'], [K('again'), 'Ask dispatch to say again'], [K('backup'), 'Request backup']]],
       ['Talking', [[k('Space') + ' ' + k('Enter'), 'Next line'], [k('1') + '–' + k('6'), 'Pick a choice (A to F in a question)'], [k('↑') + k('↓'), 'Move between choices'], [K('log'), 'Conversation log'], [k('Esc'), 'Walk away']]],
       ['De-escalation', [[k('1') + '–' + k('4'), 'Say it'], [k('Q') + k('W') + k('E'), 'Your voice: calm, firm, loud']]],
       ['Cards and menus', [[k('Enter'), 'The card\'s main button'], [k('Tab'), 'Next button'], [k('Esc'), 'Close or step back']]]];
@@ -252,10 +253,10 @@ export function installPolish(H) {
     if (e.key === 'F1' || e.key === '?') { if (!H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden) return false; e.preventDefault(); keySheet(); return true; }
     if (e.target.closest && e.target.closest('input,textarea')) return false; const k = (e.key || '').toLowerCase();
     if (!H.$('dlg').hidden || !H.$('modal').hidden || !H.fe().hidden || cardBusy) return false;
-    const mv = { [keyOf('up')]: [-1, -1], [keyOf('down')]: [1, 1], [keyOf('left')]: [-1, 1], [keyOf('right')]: [1, -1], arrowup: [-1, -1], arrowdown: [1, 1], arrowleft: [-1, 1], arrowright: [1, -1] }[k];
+    const mv = { w: [-1, -1], s: [1, 1], a: [-1, 1], d: [1, -1], /* the defaults: keymap.js turns a rebound key into these */ arrowup: [-1, -1], arrowdown: [1, 1], arrowleft: [-1, 1], arrowright: [1, -1] }[k];
     if (k === 'shift' && H.inCar && H.inCar()) { HELD.set(k, [0, 0]); walkStep(); if (!walkT) walkT = setInterval(walkStep, 140); return true; } /* Shift: the brake */
     if (mv) { e.preventDefault(); HELD.set(k, mv); walkStep(); if (!walkT) walkT = setInterval(walkStep, 140); return true; }
-    if (k === keyOf('use')) { H.use(); return true; } if (k === keyOf('journal')) { H.journal(); return true; }
+    if (k === 'e') { H.use(); return true; } if (k === 'j') { H.journal(); return true; }
     return false;
   }
   // gamepad: polled each frame

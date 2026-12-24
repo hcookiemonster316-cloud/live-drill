@@ -200,6 +200,7 @@
   ],
   "echoes.js": [
    "tdecor",
+   "tdecorcalm",
    "techo",
    "tpass3"
   ],
@@ -284,6 +285,7 @@
    "tcitymap",
    "tcovered",
    "tesc",
+   "trebind",
    "tworld",
    "tworld2",
    "tworld5"
@@ -367,6 +369,9 @@
    "tsmoothdrive",
    "tthumbcall",
    "tthumbpad"
+  ],
+  "keymap.js": [
+   "trebind"
   ],
   "knowhow.js": [
    "tknowhow"
@@ -575,6 +580,7 @@
    "tesc",
    "tperfrow",
    "tptn",
+   "trebind",
    "treport",
    "tsweep",
    "ttrans"

@@ -56,6 +56,7 @@
 <link rel="modulepreload" href="onboard.js">
 <link rel="modulepreload" href="people2.js">
 <link rel="modulepreload" href="polish.js">
+<link rel="modulepreload" href="keymap.js">
 <link rel="modulepreload" href="safe.js">
 <link rel="modulepreload" href="score.js">
 <link rel="modulepreload" href="sidequests.js">
@@ -1292,6 +1293,7 @@ body>*{transition:opacity .35s}body.cnOn>:not(#view):not(.cn):not(script){opacit
 .wrList button.on{background:var(--steel);color:var(--deep);border-color:transparent}.wrList button i{width:14px;height:14px;border-radius:4px}
 /* ===== controls ===== */
 .kbList{display:grid;gap:6px;margin:6px 0}.kbList button{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-weight:700}
+.kbCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:4px 16px;max-height:62vh;overflow:auto}.kbCols .ksH{margin:10px 0 4px;font:800 .72rem 'Meridian',system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--steel)}.kbCard{max-width:760px}.kbCols .kbList button span{text-align:left}.kbSwap{margin:4px 0 6px;padding:8px 12px;border-radius:10px;background:rgba(245,184,0,.1);border:1px solid rgba(245,184,0,.35);color:var(--ink);font-size:.86rem}
 .kbList button.on{border-color:var(--steel);background:rgba(201,210,220,.12)}.kbList kbd{min-width:34px;padding:3px 8px;border-radius:6px;background:#0b1222;border:1px solid rgba(255,255,255,.2);font:800 .8rem ui-monospace,monospace;color:var(--steel);text-align:center}
 /* ===== accessibility ===== */
 html.ts-l{font-size:112%}html.ts-xl{font-size:126%}
