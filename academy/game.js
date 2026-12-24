@@ -47,7 +47,7 @@ import { LORE_PEOPLE, LORE_PLACES } from './people2.js';
 import { VOICES, ANYONE } from './voices.js';
 import { installLife } from './life.js';
 import { installMinimap } from './minimap.js';
-import { ICON, CALLER_BY, SWEEP, SGTSAY, LOVES, INTENT, PM_ICON, UPLACE } from './gametext.js';
+import { ICON, CALLER_BY, SWEEP, SGTSAY, LOVES, INTENT, PM_ICON, UPLACE, STAFF_WHO, TIPS, WARN, BK_UNITS } from './gametext.js';
 import { drawPixelPortrait, portraitFlat } from './portraitpx.js';
 import { installOffDuty } from './offduty.js';
 import { installAcademy } from './academy.js';
@@ -2243,7 +2243,6 @@ function cineSpeaker(id, other, choosing) { if (!CINE.on || CINE.list || choosin
 let ARR_T = 0;
 // Castillo's warnings (rec 167): before a kind of call that goes wrong in a known way, one line from her on the radio.
 // Each kind at most once every three shifts. Reads the call title and the shift count; feeds the fact checks after.
-const WARN = [[/weapon|gun|knife|armed|shots/i, 'gun', 'This is how these go: watch the hands, not the face. Hands kill.'], [/domestic|family fight|couple|argument/i, 'dv', 'Domestics turn fast. Separate them, and don\'t stand between anybody and a kitchen.'], [/pursuit|fled|fleeing/i, 'pur', 'Pursuits end two ways. Make sure yours ends the boring way.'], [/robbery|burglary in progress|break-in/i, 'rob', 'Don\'t run in. Wait for cover. He might still be inside.'], [/crash|collision|wreck/i, 'crash', 'Park upstream, lights on. The second crash is the one that gets us.']];
 // captions on key words (rec 152): plates, times and street addresses said in a conversation go into the case notebook
 // as they're said, with a small mark, so the player doesn't have to write them down. Each value once.
 const KEYW = /\b([A-Z]{2,3}[- ]?\d{3,4}|\d{1,2}:\d{2}\s?(?:a\.m\.|p\.m\.|am|pm)?|\d{2,5} [A-Z][a-z]+ (?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Court|Ct|Way|Boulevard|Blvd))\b/g; const KEYSEEN = new Set();
@@ -3898,7 +3897,6 @@ function ptKeys(L) { const k = S.vpart; if ((k !== 'walsh' && k !== 'park') || !
 const sayAs = (id, o) => { TEMP[id] = { name: o.name, icon: o.icon || '💬', role: o.role || '' }; if (o.look) PLOOK[id] = o.look; else delete PLOOK[id]; return id; };
 // who calls depends on where the call is: residents at homes, staff at businesses, workers at the yards
 // the person you meet inside a place, when they aren't a named regular
-const STAFF_WHO = { houses: ['Homeowner', '🏡'], apartments: ['Building manager', '🔧'], church: ['Church volunteer', '⛪'], school: ['Front office', '🏫'], hq: ['Desk sergeant', '🗂️'], substation: ['Duty officer', '🚓'], dispatch: ['Dispatcher', '🎧'], records: ['Records clerk', '📁'], bank: ['Teller', '💵'], diner: ['Waitress', '☕'], store: ['Store clerk', '🧾'], gas: ['Night clerk', '🧾'], pawn: ['Pawn clerk', '💍'], motel: ['Front desk', '🛎️'], autoshop: ['Mechanic', '🔧'], firestation: ['Firefighter', '🧑‍🚒'], warehouse: ['Shift supervisor', '📦'], storage: ['Rental clerk', '🔐'], courthouse: ['Court clerk', '🗂️'], jail: ['Booking deputy', '🧾'], office: ['Receptionist', '📞'] };
 
 const CALLER = CALLER_BY.street, callerFor = (c) => rnd(CALLER_BY[c.kind] || ((LANDMARKS[c.kind] || {}).name ? [['Manager', '📋'], ['Employee', '🧾']] : CALLER));
 function sceneEnd(kind, x, y) { stat('scenes'); }
@@ -4924,7 +4922,6 @@ function requestBackup(c, n) { c.backup = true; c.bkT = performance.now(); if (n
   setTimeout(() => { if (!c.backup || c.aiBk || call !== c) return; const taken = Object.keys(others).some((k) => others[k].a && String(others[k].a).indexOf(myUid) === 0); if (!taken) aiBackup(c, n || 'any'); }, 7000); }
 // backup that shows up and does something: a marked unit drives across the map to your call, lights on, and when it
 // is there before you start, it joins the scene with a job that fits the unit (cover, a perimeter, the dog, a talker)
-const BK_UNITS = { any: ['2-Baker-14', 'takes cover and watches hands'], k9: ['4-King-7 (K9)', 'sets up a perimeter with the dog'], swat: ['SWAT 2', 'holds the perimeter and the exits'], neg: ['Crisis Negotiator Ruiz', 'takes over the talking, slow and calm'], brt: ['Behavioral Resource Team', 'brings the counselor to the door'], det: ['Detective Moss', 'starts canvassing the neighbors'], marine: ['Marine 1', 'covers the waterfront side'], sro: ['School Resource Officer Diaz', 'knows the kids by name'], hoi: ['Homeless Initiative team', 'brings a bed for tonight and a ride'] };
 function aiBackup(c, n) { const u = BK_UNITS[n] || BK_UNITS.any, end = nearest(Math.floor(c.x), Math.floor(c.y), roadPass); if (!end) return; let start = null;
   for (let k = 0; k < 40 && !start; k++) { const a = Math.random() * 6.283, x = Math.floor(c.x + Math.cos(a) * 18), y = Math.floor(c.y + Math.sin(a) * 18); if (x > 1 && y > 1 && x < N - 2 && y < N - 2 && roadPass(x, y)) start = [x, y]; }
   if (!start) return; const car0 = { x: start[0] + .5, y: start[1] + .5, path: [], sp: 5.2, dir: 0, bk: true, on: true, v: { kind: n === 'swat' ? 'armored' : n === 'k9' ? 'suv' : 'sedan', body: '#111418', side: '#111418', doors: '#f2f2f2', bar: 'full', push: true, text: 'POLICE' } };
@@ -5571,7 +5568,6 @@ addEventListener('keydown', (e) => {
   if ((e.key || '').toLowerCase() === ((S.cfg.keys || {}).photo || 'p') && !(e.target.closest && e.target.closest('input,textarea')) && !ATTRACT && $('modal').hidden && fe().hidden) { if (PHOTO) photoExit(); else photoMode(); }
 });
 // ---- loading screen between districts ----
-const TIPS = ['Walk around your car before every shift. Tires, leaks, lights.', 'Regulars remember how you treat them. So does the city.', 'Side cases change the main story in ways you won\'t see coming.', 'Code 3 gets you there faster, but it costs you later.', 'Press P (or Menu › Photo Mode) for photo mode. Port Meridian is photogenic at 1900 hrs.', 'Equip gear in the Locker. The right boots matter more than you think.', 'Answer streaks multiply your RP. Keep the fire going.', 'Midshift sees both Day and Night units on the street.', 'Exhibit A does not come when called. Exhibit A comes when ready.'];
 const LDREADY = []; const DEVSLOW = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && navigator.maxTouchPoints > 0); // loading-card history: how long each took and whether it reached ready (G7)
 function travel(did, then) {
   if (FAST && !/[?&]cards\b/.test(location.search)) { load(did); if (then) then(); return; } /* &cards: tests keep the loading card (G7) */
