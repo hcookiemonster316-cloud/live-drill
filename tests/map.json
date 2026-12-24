@@ -472,6 +472,7 @@
   ],
   "pacing.js": [
    "t101",
+   "topening",
    "ttrafficdir"
   ],
   "paper.js": [
@@ -587,6 +588,7 @@
    "t75",
    "t76",
    "tdecor",
+   "tpaid",
    "tpass3",
    "tweave"
   ],
@@ -778,12 +780,14 @@
    "tinvest",
    "tkeydrive",
    "tlastfact",
+   "tlook",
    "tnopop",
    "tpart",
    "tpartnercmd",
    "treps",
    "trewrite",
    "trules",
+   "tthumbcall",
    "tvo",
    "tways"
   ],

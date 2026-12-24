@@ -34,7 +34,15 @@ export function installRewards(H) {
       setTimeout(() => { H.award(15 + up * 5, 'service record'); if (up % 3 === 0) H.queueLoot(t[2] + ' level ' + up, 1, up >= 9 ? 'r' : 'u'); }, 600); H.stat('svcUp'); }
     H.saveS();
   }
-  function onAward(xp, why) { add(trackOf(why), xp); }
+  // what paid, on the meter it filled (the 500-mechanics audit: RP and pay rose with nothing saying why). One short line
+  // sits on the rank line of the ID card, where the RP and the pay already show: "+15 RP · $6 · small talk". A second
+  // award within two seconds adds to it instead of stacking; it fades on its own. Not a toast: nothing else moves.
+  let RWL = null, rwT = 0, rwSum = 0, rwAt = 0;
+  function rwLine(xp, why) { if (!(xp > 0) || /service record/i.test(why || '')) return; const host = document.getElementById('hRank'), card = host && host.closest('.hCard'); if (!card || !card.getClientRects().length) return;
+    if (!RWL || !RWL.isConnected) { RWL = document.createElement('small'); RWL.className = 'rwLine'; RWL.setAttribute('aria-live', 'polite'); document.body.appendChild(RWL); } { const r = card.getBoundingClientRect(); RWL.style.left = Math.round(r.left + 10) + 'px'; RWL.style.top = Math.round(r.bottom - 8) + 'px'; } /* hung from the card's lower edge (the card clips its own children) */
+    const now = performance.now(); rwSum = now - rwAt < 2000 ? rwSum + xp : xp; rwAt = now; const src = String(why || '').split(' · ')[0].replace(/^[^A-Za-z0-9]+/, '').slice(0, 34);
+    RWL.textContent = '+' + rwSum + ' RP · $' + Math.round(rwSum * .4) + (src ? ' · ' + src : ''); RWL.classList.remove('on'); void RWL.offsetWidth; RWL.classList.add('on'); clearTimeout(rwT); rwT = setTimeout(() => RWL && RWL.classList.remove('on'), 2800); }
+  function onAward(xp, why) { add(trackOf(why), xp); rwLine(xp, why); }
   // doing different kinds of things in one day pays: three kinds, five kinds, eight kinds
   function variety(kind) {
     const v = S.vary && S.vary.d === today() ? S.vary : (S.vary = { d: today(), k: {}, paid: 0 }); if (v.k[kind]) return; v.k[kind] = 1; const n = Object.keys(v.k).length;

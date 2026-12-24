@@ -56,6 +56,9 @@ export function installPacing(H) {
   let last = '';
   function say(text) { last = text; const pt = H.partner(), who = pt ? (pt.p.name || 'Partner').replace(/^Ofc\. /, '') : 'Castillo'; H.radio(who, text); if (H.objectiveFlash) H.objectiveFlash(); }
   function tick(dt) {
+    // a call left on the card (pacing rule: never leave the player stuck): halfway to it going to another unit, dispatch
+    // asks once, on the radio, in the dispatcher's plain words; the card gives one soft pulse. No pop-up.
+    { const c = H.call && H.call(); if (c && !c.accepted && !c.nudged && H.clock() - c.t0 > H.callWait() * .5) { c.nudged = 1; H.radio('Dispatch', rnd([S.cs + ', you still with me? ' + c.title + ' at ' + c.where + ' is holding for you.', S.cs + ', that ' + String(c.title).toLowerCase() + ' at ' + c.where + ' is still waiting on a unit.', S.cs + ', can you take ' + c.where + '? It\'s been holding a while.'])); const el = document.getElementById('callCard'); if (el) { el.classList.remove('ccNudge'); void el.offsetWidth; el.classList.add('ccNudge'); } } }
     if (due > 0) { due -= dt; if (due <= 0) { if (H.free()) breather(); else due = 4; } }
     if (cool > 0) cool -= dt;
     if (!H.free()) return; const a = H.activeQ(), k = (a ? a.title + '#' + a.i : 'none') + '|' + H.did() + '|' + (S.track || '');
@@ -84,5 +87,16 @@ export function installPacing(H) {
     if (m.k === 'hot') { grades.length = 0; setTimeout(() => H.radio('Dispatch', "You're on a roll. This next one's a priority, and it's yours."), 400); return { k: 'hot', prio: 1 }; }
     if (m.k === 'review') { setTimeout(() => say(m.late ? 'Heads up. This one\'s the kind that tripped you up last time. Same rules apply out here.' : 'This one\'s like the one you missed earlier. Slow down and get it right this time.'), 2500); return m; }
     return m; }
-  return { pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free() }; } };
+  // ---------- the shift's opening (owner's rules, 2026-12-24: pacing, one thing at a time) ----------
+  // the first minute of a shift used to land six radio lines in four seconds (the weather twice, the rush, a lane
+  // closure, the sergeant, the academy calendar) on top of the toasts and the first call. Now the ambient radio of the
+  // first minute comes one line at a time, OPEN_GAP apart, in the order it was said (and the first 15 s of toasts share the
+  // same lane); anything to do with a call (your
+  // callsign in it, you speaking, a call you've taken) goes straight through, and after the first minute nothing waits.
+  const OPEN_GAP = 5200, OPEN_MS = 60000, OQ = []; let oLast = -1e9, oT = 0, oBy = false, oBoot = 0;
+  function hold(who, msg, tst) { if (oBy || !H.t0 || H.t0() === 0) return false; /* t0 0: tests on ?mock without &quiet, which get every line at once, as the 20 s quiet window does */ const now = performance.now(), t0 = H.t0() > 0 ? H.t0() : (oBoot || (oBoot = now)); if (now - t0 > (tst ? 15000 : OPEN_MS)) return false; /* a toast waits only in the first 15 s, before you've had time to do anything it would answer */ /* lines said while the shift loads, before its clock starts, count as its opening too */ if (who === S.cs || (typeof msg === 'string' && msg.indexOf(S.cs) >= 0) || (H.onCall && H.onCall())) { oLast = now; if (oT) { clearTimeout(oT); oT = setTimeout(openPump, OPEN_GAP); } return false; } /* a call's line goes now, and the queue steps back from it */
+    const chip = () => { const c = document.querySelector('.wordChip, .lorePop'); return !!(c && c.getClientRects().length && getComputedStyle(c).opacity > .5); }; /* a chip already up holds a toast: one new thing on screen at a time */
+    if (!OQ.length && now - oLast >= OPEN_GAP && !(tst && chip())) { oLast = now; return false; } if (OQ.length >= 6) OQ.shift(); OQ.push([who, msg, tst]); if (!oT) oT = setTimeout(openPump, Math.max(200, OPEN_GAP - (now - oLast))); return true; }
+  function openPump() { oT = 0; const nx = OQ[0]; if (!nx) return; if (nx[2]) { const c = document.querySelector('.wordChip, .lorePop'); if (c && c.getClientRects().length && getComputedStyle(c).opacity > .5 && performance.now() - oLast < 20000) { oT = setTimeout(openPump, 1500); return; } } const it = OQ.shift(); oLast = performance.now(); oBy = true; try { if (it[2]) H.toast(it[1]); else H.radio(it[0], it[1]); } finally { oBy = false; } if (OQ.length) oT = setTimeout(openPump, OPEN_GAP); }
+  return { hold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free() }; } };
 }

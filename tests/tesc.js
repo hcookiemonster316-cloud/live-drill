@@ -30,6 +30,9 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   // a conversation: its log closes first, then a card above it closes without touching it
   await a.evaluate(() => { window.__dlgDone = 0; window.__pc.dialogue([['castillo', 'Stay a minute. I want to go over the stop you made on Harbor before you head out.'], ['castillo', 'One more thing about the paperwork, and then you can go back out.'], ['castillo', 'Okay. That is all I had for you today. Go.']], () => { window.__dlgDone = 1; }); }); await a.waitForSelector('#dlg:not([hidden])');
   await step('conversation log', () => a.evaluate(() => { const b = document.querySelector('#dlg [data-c="log"]'); if (b) b.click(); }), { log: false, dlg: true });
+  // the card goes over a conversation that is still open: on CI the three test lines had sometimes run out by now (the
+  // card then opened over nothing, and Esc rightly left no conversation); start it again if so, then test the Esc
+  await a.evaluate(() => { if (document.getElementById('dlg').hidden) { console.log('tesc: the conversation had ended; opening it again'); window.__dlgDone = 0; window.__pc.dialogue([['castillo', 'Before you go: one more thing about that stop on Harbor.'], ['castillo', 'Okay. That is all. Go.']], () => { window.__dlgDone = 1; }); } }); await a.waitForSelector('#dlg:not([hidden])');
   await step('card over a conversation', () => a.evaluate(() => window.__pc.motorPool()), { modal: false, dlg: true });
   await a.evaluate(() => { for (let i = 0; i < 6 && !window.__dlgDone; i++) document.getElementById('dlg').click(); }); await a.waitForTimeout(600); for (let i = 0; i < 6; i++) { if (await a.evaluate(() => document.getElementById('dlg').hidden)) break; await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(400); }
   // a title card
