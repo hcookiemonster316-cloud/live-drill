@@ -638,7 +638,8 @@
    "tweb"
   ],
   "safewins.js": [
-   "tpurwin"
+   "tpurwin",
+   "tradiodisc"
   ],
   "sagas.js": [
    "tfinal",
@@ -835,6 +836,7 @@
    "tpart",
    "tpartnercmd",
    "tpurwin",
+   "tradiodisc",
    "treps",
    "trewrite",
    "trules",
@@ -881,6 +883,7 @@
    "tdlg3",
    "tmq",
    "tping",
+   "tradiodisc",
    "tsmoothdrive",
    "tsys9",
    "ttalk2",

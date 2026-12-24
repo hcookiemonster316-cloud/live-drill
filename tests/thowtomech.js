@@ -3,7 +3,7 @@
 // score (the case tracker's lead chips are Story7's nodemap). Each has what, how and why and a What it gets you line,
 // and the menu's search finds it. thowto.js's MECH list has these keys too.
 const { chromium } = require('playwright'); const C = require('./_calls.js');
-const NEED = { drivekeys: [/Driving score/, 'Driving on the keys'], gamepad: [/Driving score/, 'game pad'], thumbpad: [/stays yours/, 'To call'], drivescore: [/RP.*commendation.*standing/s, 'Driving score'] };
+const NEED = { drivekeys: [/Driving score/, 'Driving on the keys'], gamepad: [/Driving score/, 'game pad'], thumbpad: [/stays yours/, 'To call'], drivescore: [/RP.*commendation(?![\s\S]*\bpoint of standing)/s, 'Driving score'] /* no standing from the Driving score (owner's call, 2026-12-24) */ };
 (async () => { const errs = [], b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1100, height: 760 } })).newPage(); a.on('pageerror', (e) => errs.push(e.message));
   await C.boot(a, { cfg: { sound: false, callCine: false } }, '&seed=9&calm');
   await a.evaluate(() => document.getElementById('bPause').click()); await a.waitForTimeout(400); await a.evaluate(() => { const t = [...document.querySelectorAll('.pmT')].find((x) => /How to Play/.test(x.textContent)); if (t) t.click(); }); await a.waitForSelector('.htQ', { timeout: 4000 }).catch(() => errs.push('How to Play did not open'));

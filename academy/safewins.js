@@ -4,6 +4,11 @@
 //   Mechanics item 6, ending a pursuit lands as a win: terminating a risky pursuit (or handing it to Air One) plays a
 //   calm resolve from "End of Watch", the sergeant says "Good call" on the air, the debrief shows the risk you took off
 //   the street as a number, and the first few are a commendation and a point of standing in your career file.
+//   Mechanics item 226, status that counts (radio discipline): every status you key this shift is counted: en route
+//   (Respond), on scene (the key-up card), acknowledging traffic (the chip under the radio) and back in service. A clean
+//   one says so where you pressed it ("Sent · 6 clean"); a muddled or missed on-scene call counts against you. Keep it at
+//   85% or better over four or more and backup rolls sooner and from closer; dispatch reads the tally back at end of
+//   watch. Weave events and two lines in game.js; nothing per frame.
 export function installSafeWins(H) {
   const S = H.S;
   // the sim's crash odds if the chase had gone on, out of 100: a base, plus each hazard the chase ran into (the school
@@ -26,5 +31,15 @@ export function installSafeWins(H) {
       C.state.file.push({ id: 'purwin', kind: 'record', sev: 0, what: 'Commended for ending a pursuit when the risk outweighed the offense' + (how === 'air' ? ' (handed to Air One)' : '') + '.', owned: true, ans: 'owned', out: 'Commendation', when: Date.now() });
       rows.push(['📁', 'Career file', 0, 0, 'Commendation for a safe call' + (pt ? ', +1 standing' : ''), true]); }
     H.saveS(); }
-  return { pur, risk };
+  // radio discipline: this shift's statuses
+  const RD = () => { const sh = H.shiftNo(); return S.rdisc && S.rdisc.sh === sh ? S.rdisc : (S.rdisc = { sh, ok: 0, n: 0, miss: 0 }); };
+  function st(ok, what) { const r = RD(); r.n++; if (ok) r.ok++; else r.miss++; if (ok && what === 'ack') { const c = document.querySelector('.ackChip.sent'); if (c) c.textContent = 'Sent · ' + r.ok + ' clean'; } }
+  const sharp = () => { const r = RD(); return r.n >= 4 && r.ok / r.n >= .85; };
+  // backup: how long dispatch waits for a classmate before a department unit rolls, and how far out that unit starts
+  const bkWait = () => (sharp() ? 4000 : 7000), bkFar = () => (sharp() ? 12 : 18);
+  const READ = [['Clean traffic all shift, {cs}. Your backup rolled faster for it.', 'That\'s how the channel should sound. Backup knew where you were every time.'], ['Mostly clean, {cs}. Location first, every time, and backup gets there sooner.', 'A few muddled ones. Say where you are first; it gets you help faster.']];
+  function endRow() { const r = S.rdisc; if (!r || r.n < 3) return ''; const pc = Math.round(r.ok / r.n * 100), good = pc >= 85, L = READ[good ? 0 : 1], line = L[(r.n + r.ok) % 2].replace('{cs}', S.cs || 'Cadet');
+    return '<div class="drvRow"><b>📻 Radio discipline · ' + r.ok + ' of ' + r.n + ' statuses clean (' + pc + '%)</b><small>En route, on scene, copies and back in service</small><p>Dispatch: ' + line.replace(/</g, '&lt;') + '</p></div>'; }
+  function weave(WV) { WV.on('accept', () => st(1, 'en route')); WV.on('ack', () => st(1, 'ack')); WV.on('call', () => st(1, 'clear')); WV.on('end', endRow); }
+  return { pur, risk, st, weave, bkWait, bkFar, sharp, get rd() { return RD(); } };
 }
