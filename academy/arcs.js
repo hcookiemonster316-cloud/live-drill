@@ -274,7 +274,7 @@ export function installArcs(H) {
   // ---------- the pieces (owner's call: pieces along the way, the full picture only at the end): every answer the
   // main story has given you so far, in the order you found them, and the line that connects them left blank until the
   // last chapter's turning point has landed. Shown in the case file under the board.
-  const PICTURE = { sedan: 'Vic Lassiter ran stolen cars out of a bond runner\'s job, used a nineteen-year-old named Danny to drive them, and paid for silence with two folded bills. Castillo knew his face from week nine, 2003, and that is why she let you make the arrest.',
+  const PICTURE = { sedan: 'Vic Lassiter ran stolen cars out of a bond runner\'s job, used Rosa\'s grandson Danny to drive them, and paid for silence with two folded bills. Castillo knew his face from week nine, 2003, and that is why she let you make the arrest.',
     fire: 'Celeste Varga bought the lots nobody wanted by burning them, Gideon Pell wrote the offers and the findings on the same cream paper, and Owen Shaw signed "electrical" because she was told to.',
     hour: 'The hour missing from the evidence log was bought by Ashford Kade for a rich man\'s son, through a florist\'s courier and a clerk who was afraid, and the man in the gray coat carried the money.',
     staged: 'Lena Voss staged the crashes, Dr. Haller billed the necks, and the tow that always arrived first was the whole business: the cars, the clinic and the drivers were one ring with one ledger.' };
