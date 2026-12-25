@@ -471,6 +471,7 @@
    "tbalance",
    "tcallback",
    "tcons",
+   "tcore11",
    "tcourt",
    "tdilemma",
    "tdlgend",
@@ -555,6 +556,7 @@
    "tletter"
   ],
   "partners.js": [
+   "tcore11",
    "tmood",
    "tpart",
    "tpartend",
@@ -624,6 +626,7 @@
    "tbalance",
    "tccard",
    "tcore10",
+   "tcore11",
    "tcore9",
    "tdlgend",
    "tesc",
@@ -901,6 +904,7 @@
    "tcliff",
    "tcons",
    "tcore10",
+   "tcore11",
    "tcore9",
    "tcourt",
    "tdlg3",

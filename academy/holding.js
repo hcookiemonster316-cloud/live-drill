@@ -6,6 +6,7 @@
 // grades the priority call you made.
 // Loop: take a call, choose how to handle it, the city remembers. Reads dispatch (the next call is built by the same
 // dispatcher, so it reuses every call source); feeds the debrief (a Priority row) and the block's trust (late arrivals).
+import { MB } from './mechb.js';
 const MAX = 3;
 const HELD_R = ['{cs}, when you clear, one more holding: {p}, {t} at {w}.', '{cs}, you have one holding when you clear. {p}, {t}, {w}.', 'Copy your status, {cs}. Holding for you: {p}, {t} at {w}.', '{cs}, adding to your list. {p}, {t} at {w}.', 'Another one holding, {cs}. {p}, {t} at {w}.'];
 const SORTED = ['Caller at {w} called back. They worked it out. Canceling the {t}.', 'Disregard the {t} at {w}. Caller says it settled down on its own.', 'The {t} at {w} is canceled. Caller called back, all good now.', 'Scratch {w}. Caller says never mind, it sorted itself out.', '{w} called back to cancel. They handled it themselves.'];
@@ -15,7 +16,7 @@ const TAKEN = ['{u} is taking the {t} at {w}. It couldn\'t wait any longer.', 'S
 const WAIT_S = ['Oh good, you came. I know you guys are slammed.', 'Thanks for coming. I figured you were busy.', 'There you are. Wasn\'t sure anybody was coming.', 'Hey. Thanks. I saw two of you go flying by earlier.', 'Okay, good. I was about to call again.'];
 const WAIT_L = ['Took a while. I called almost an hour ago.', 'I called a long time ago, you know that?', 'Finally. I was starting to think nobody was coming.', 'An hour. I waited an hour out here.', 'I called twice. The lady said you were on your way the first time.'];
 export function installHolding(H) {
-  const S = H.S; let list = [], acc = 0, nextHold = 70 + Math.random() * 40, offering = false;
+  const S = H.S; let lastHO = null, list = [], acc = 0, nextHold = 70 + Math.random() * 40, offering = false;
   const fill = (s, c, extra) => s.replace(/\{cs\}/g, S.cs || 'Unit').replace(/\{t\}/g, (c.title || 'call').toLowerCase()).replace(/\{w\}/g, c.where || 'that address').replace(/\{p\}/g, pl(c)).replace(/\{u\}/g, (extra && extra.u) || 'another unit');
   const pl = (c) => c.prio === 1 ? 'Priority 1' : c.prio === 2 ? 'Priority 2' : 'Routine';
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -38,10 +39,10 @@ export function installHolding(H) {
     const take = (c) => { offering = false; c.waited = Math.round(now - c.held); const others = all.filter((x) => x !== c); const right = c.prio === best;
       c.prioRow = others.length ? (right ? ['🗂️', 'Priority', 10, 10, 'Took the ' + pl(c).toLowerCase() + ' first with ' + others.length + ' holding'] : ['🗂️', 'Priority', 3, 10, 'Took a ' + pl(c).toLowerCase() + ' while a ' + pl({ prio: best }).toLowerCase() + ' was holding']) : null;
       if (others.length) H.stat(right ? 'prioRight' : 'prioWrong');
-      const u = units(); others.forEach((o) => H.other(o, u, c)); H.give(c); };
+      const u = units(); others.forEach((o) => H.other(o, u, c)); lastHO = others.length ? { others, u } : null; H.give(c); };
     if (all.length === 1) { H.radio(H.dispatcher(), (S.cs || 'Unit') + ', your holding call: ' + pl(all[0]).toLowerCase() + ', ' + all[0].title.toLowerCase() + ' at ' + all[0].where + '.'); take(all[0]); return; }
     const mins = (c) => { const m = Math.round(now - c.held); return m < 5 ? 'just came in' : 'waiting ' + m + ' min'; };
-    H.dialogue([[H.dispatcherId(), '(over the radio) ' + (S.cs || 'Unit') + ', you\'re clear. ' + all.length + ' holding for you.'], ['choice', all.slice().sort((a, b) => a.prio - b.prio).map((c) => ({ t: pl(c) + ' · ' + c.title + ' at ' + c.where + ' (' + mins(c) + ')', fx: () => take(c) })), 'Take one. ' + (all.length === 2 ? 'Another unit takes the other.' : 'Other units split the rest.')]], null, { kicker: all.length + ' CALLS HOLDING', noLeave: true }); }
+    H.dialogue([[H.dispatcherId(), '(over the radio) ' + (S.cs || 'Unit') + ', you\'re clear. ' + all.length + ' holding for you.'], ['choice', all.slice().sort((a, b) => a.prio - b.prio).map((c) => ({ t: pl(c) + ' · ' + c.title + ' at ' + c.where + ' (' + mins(c) + ')', fx: () => take(c), reply: [['fx', () => (lastHO && MB.handoff ? MB.handoff(lastHO.others, lastHO.u) || [] : [])]] /* a note for the unit taking the rest (core11.js, item 51) */ })), 'Take one. ' + (all.length === 2 ? 'Another unit takes the other.' : 'Other units split the rest.')]], null, { kicker: all.length + ' CALLS HOLDING', noLeave: true }); }
   // the caller you chose mentions the wait
   function waitLine(c) { if (!c || !(c.waited >= 20)) return null; return c.waited >= 45 ? rnd(WAIT_L) : rnd(WAIT_S); }
   function row(c) { return c && c.prioRow ? [c.prioRow] : []; }

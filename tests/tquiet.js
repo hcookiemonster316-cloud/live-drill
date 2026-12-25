@@ -20,6 +20,11 @@ const { chromium } = require('playwright');
   // never 90 seconds without a choice: a quiet patrol gets something to act on close by
   for (let i = 0; i < 20; i++) { if (await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.lorePop [data-a="ok"]').forEach((x) => x.click()); /* a page the cadet opened from the chip */ const d = document.getElementById('dlg'); if (!d.hidden) d.click(); if (pc.curCall) pc.dropCall(); return pc.free; })) break; await a.waitForTimeout(300); } // wait for a free street (a slow machine may still be showing something)
   const why = await a.evaluate(() => JSON.stringify(window.__pc.dbg())); console.log('before the guard', why);
+  // a radio talk that opened on its own clock (a dispatcher check-in, a story hook on the air) is not what this checks:
+  // say what it was, then click it closed, as a player would, before asking the guard
+  const open0 = await a.evaluate(async () => { const d = document.getElementById('dlg'), w = (ms) => new Promise((r) => setTimeout(r, ms)); if (!d || d.hidden) return null; const t = (d.innerText || '').replace(/\s+/g, ' ').slice(0, 160);
+    for (let i = 0; i < 40 && !d.hidden; i++) { const o = d.querySelector('.dlgOpts button:not([disabled])'); if (o) o.click(); else d.click(); await w(150); } return { t, closed: d.hidden }; });
+  if (open0) { console.log('a talk was open before the guard:', JSON.stringify(open0)); await a.waitForTimeout(600); }
   const bg = await a.evaluate(() => { const pc = window.__pc; pc.dropCall(); pc.closeModal(); pc.quietTest.set0(-1e9); /* a quiet patrol: no call waiting (on a slow machine one may already be dispatched) */ pc.lastBeat = performance.now() - 80000; const n0 = pc.observes ? pc.observes.length : -1; const r = pc.beatGuard(); const again = pc.beatGuard(); return { r, again }; });
   console.log('beat guard', JSON.stringify(bg)); if (!bg.r || bg.again) errs.push('the quiet-patrol guard did not offer something (once): ' + JSON.stringify(bg));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

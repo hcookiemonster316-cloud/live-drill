@@ -5,6 +5,8 @@
 // call, so it's a real pick. Reads the call's rules (talkstate intent), partners.js and the premise row; feeds the
 // ways choice (game.js waysChoice), the first question, partner trust and the debrief's Prep row (polish.js).
 // Loaded by mechb.js the first time a taken call's CAD card draws; nothing runs on a timer.
+import { INTENT } from './gametext.js';
+const EFF = { quiet: 'talk', observe: 'observe', direct: 'enforce' }; // the three ways' badges (game.js waysChoice opt.eff) -> the way
 const pc = () => (typeof window !== 'undefined' ? window.__pc : null);
 // what the callback tells you, by the person's state (the same four intents the scene rolls: gametext.js INTENT)
 const HEARD = {
@@ -60,25 +62,26 @@ export function scene(H, c, lines) {
   if (c.prep === 'ask' && c.prepRead) { const ch = lines.find((x) => x[0] === 'choice' && Array.isArray(x[1]) && x[1].some((o) => o && o.good) && x[1].some((o) => o && !o.good)); if (ch) ch[1] = ch[1].map((o) => (o && o.good ? Object.assign({}, o, { read: true }) : o)); }
   if (c.prep === 'plan') { const q = lines.find((x) => x[0] === 'q' && x[1] && !x[1].multi && Array.isArray(x[1].opts) && x[1].opts.length > 2); if (q) { const o = Object.assign({}, q[1]), w = o.opts.findIndex((v, i) => i !== o.c); o.opts = o.opts.slice(); o.opts.splice(w, 1); if (w < o.c) o.c--; o.planned = 1; q[1] = o; if (H.S.prepNote) H.S.prepNote.cut = 1; } }
 }
-// a suggestion from your partner (item 60): on a Priority 1 or 2 call written as a scene, once a shift, your partner
+// a suggestion from your partner (item 60): on a Priority 1 or 2 call (written as a scene, or the three ways), once a shift, your partner
 // names one way through the scene's first real choice. A partner who trusts you (60+) names the one that fits; one who
 // doesn't yet is guessing. Take it when it's right and they trust you more for listening; pass on a wrong one and get it
 // right yourself and they trust you more for seeing it. Taking a wrong one costs nothing past the choice itself.
 // Their face nods on the shift card (juice2.js) when it pays. Reads partners.js and the scene; feeds partner trust.
 const SUG = {
   walsh: (t) => '(low) If it were me: ' + t + ' Your call, though.',
-  park: (t) => '(whispering) Um. Maybe ' + t + ' I think? You decide.',
+  park: (t) => '(whispering) Um. Maybe ' + t.replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()) + ' I think? You decide.',
   castillo: (t) => '(over the radio) Suggestion: ' + t + ' It\'s yours to make.'
 };
 export function suggest(H, c, lines) {
   const S = H.S, p = partner(), P = pc(); if (!c || !(c.prio <= 2) || !p || !P || !P.MEM || (S.calls || 0) < 6 || S.ptSugSh === P.MEM.shiftNo) return;
-  const i = lines.findIndex((x) => x[0] === 'choice' && Array.isArray(x[1]) && x[1].length >= 2 && x[1].some((o) => o && o.good) && x[1].some((o) => o && !o.good && !o.bye)); if (i < 0) return;
-  const opts = lines[i][1].filter(Boolean), tr = P.PART ? P.PART.trust(p.k) : 60, good = opts.filter((o) => o.good), pk = tr >= 60 ? good[0] : opts[Math.floor(Math.random() * opts.length)];
-  const said = String(pk.t || '').replace(/^[^\w"“]+/, '').replace(/\s+/g, ' ').trim(); if (!said) return; S.ptSugSh = P.MEM.shiftNo;
-  lines.splice(i, 0, [p.id, (SUG[p.k] || SUG.walsh)(said.length > 70 ? said.slice(0, 67).replace(/\s\S*$/, '') + '…' : said)]);
+  let i = lines.findIndex((x) => x[0] === 'choice' && Array.isArray(x[1]) && x[1].length >= 2 && x[1].some((o) => o && o.good) && x[1].some((o) => o && !o.good && !o.bye)), wk = null;
+  if (i < 0) { /* a call that isn't written as a scene: the three ways (game.js waysChoice), where the way that fits is the person's read */ const it = c.rules && c.rules.intent, best = it && INTENT[it] && INTENT[it].best; i = best ? lines.findIndex((x) => x[0] === 'choice' && Array.isArray(x[1]) && x[1].filter((o) => o && o.eff).length >= 3) : -1; if (i < 0) return; wk = (o) => !!o && EFF[o.eff] === best; }
+  const isG = wk || ((o) => !!o && !!o.good), opts = lines[i][1].filter((o) => o && (!wk || o.eff)), tr = P.PART ? P.PART.trust(p.k) : 60, good = opts.filter(isG), pk = tr >= 60 ? good[0] : opts[Math.floor(Math.random() * opts.length)]; if (!pk) return;
+  const said = String(pk.t || '').replace(/^[^\w"“]+/, '').replace(/\s+/g, ' ').trim(); if (!said) return; S.ptSugSh = P.MEM.shiftNo; const said1 = /[.!?"”…]$/.test(said) ? said : said + '.';
+  lines.splice(i, 0, [p.id, (SUG[p.k] || SUG.walsh)(said.length > 70 ? said.slice(0, 67).replace(/\s\S*$/, '') + '…' : said1)]);
   const where = c.where || 'that call', pay = (w) => { try { P.PART.remember(null, null, { tone: w }); P.VAR.ptFace(true); } catch (e) {} };
   lines[i + 1][1] = lines[i + 1][1].map((o) => (!o ? o : Object.assign({}, o, { fx: (...a) => { const r = o.fx ? o.fx(...a) : undefined; H.stat(o === pk ? 'ptSugTook' : 'ptSugPassed');
-    if (o === pk && pk.good) pay('took my read at ' + where); else if (o !== pk && o.good && !pk.good) pay('saw it better than I did at ' + where); return r; } })));
+    if (o === pk && isG(pk)) pay('took my read at ' + where); else if (o !== pk && isG(o) && !isG(pk)) pay('saw it better than I did at ' + where); return r; } })));
 }
 // the debrief's Prep row (informs, never scores): what the move bought you
 export function note(S) {

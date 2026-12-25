@@ -9,11 +9,11 @@ import { cadType } from './gametext.js';
 export const TYPES = [['WEAPONS CALL', '⚠️'], ['ARREST / FORCE REVIEW', '⚖️'], ['RANGE / FIREARMS', '🎯'], ['ANIMAL CALL', '🐾'], ['WELFARE CHECK', '🏠'], ['TRAFFIC', '🚦'], ['FIRE / SMOKE', '🔥'], ['MEDICAL ASSIST', '🩹'], ['HAZARD', '🚧'], ['ALARM', '🔔'], ['THEFT / BURGLARY', '🧳'], ['MISSING PERSON', '🔍'], ['DISTURBANCE', '📣'], ['SUSPICIOUS', '👀'], ['FOUND PROPERTY', '📦'], ['CALL FOR SERVICE', '📞']];
 const RANK = 'DCBAS';
 // after the grade lands: returns { k, isNew, n, full } so the debrief can say it, or null for a call with no kind
-export function record(S, d, g, day) {
+export function record(S, d, g, day, q) {
   if (!d || !d.title) return null; const k = cadType(d.title); if (!TYPES.some((t) => t[0] === k)) return null;
   const C = (S.ccard = S.ccard || {}), e = C[k], isNew = !e, ch = d.loop && d.loop.chose ? String(d.loop.chose).replace(/\s+/g, ' ').slice(0, 90) : '';
   const best = !e || RANK.indexOf(g) > RANK.indexOf(e.g) ? g : e.g;
-  C[k] = { n: (e ? e.n : 0) + 1, g: best, last: { t: String(d.title).slice(0, 70), w: String(d.where || '').slice(0, 40), ch, g, day: day || 0 } };
+  C[k] = { n: (e ? e.n : 0) + 1, a: (e ? e.a || 0 : 0) + (g === 'S' || g === 'A' ? 1 : 0), h: e ? e.h || 0 : 0, g: best, /* a: clears at A or better (three bring the harder variant, core11.js); h: harder ones handled */ last: { t: String(d.title).slice(0, 70), w: String(d.where || '').slice(0, 40), ch, g, day: day || 0, q: q ? { t: String(q.t).slice(0, 150), who: String(q.who).slice(0, 40), felt: q.felt } : null } }; /* item 57: the person's words ride on the card */
   const n = Object.keys(C).length, full = n === TYPES.length && !S.ccardFull; if (full) S.ccardFull = 1;
   return { k, isNew, n, full, better: !isNew && best !== e.g ? best : null };
 }
@@ -36,5 +36,5 @@ export function html(S, esc) {
   return '<div class="jLedger ccCard"><b>Call cards · ' + n + ' of ' + TYPES.length + '</b><small class="ccHint">' + (n < TYPES.length ? 'Every kind of call you clear stamps its square. A first stamp pays 10 RP.' : 'Every kind stamped. Chase the gold corners.') + '</small><div class="ccGrid">' +
     TYPES.map(([k, ic]) => { const e = C[k]; if (!e) return '<div class="ccSq off" title="Not cleared yet"><i>' + ic + '</i><span>' + esc(k.toLowerCase()) + '</span><em>?</em></div>';
       const L = e.last || {}, gold = e.g === 'S' || e.g === 'A';
-      return '<details class="ccSq' + (gold ? ' gold' : '') + '"><summary><i>' + ic + '</i><span>' + esc(k.toLowerCase()) + '</span><em>' + e.n + ' · ' + esc(e.g) + '</em></summary><div class="ccBack"><b>' + esc(L.t || '') + '</b><small>' + esc(L.w || '') + (L.day ? ' · day ' + L.day : '') + '</small>' + (L.ch ? '<p>' + esc(L.ch) + '</p>' : '') + '<u>Grade ' + esc(L.g || e.g) + ' · best ' + esc(e.g) + '</u></div></details>'; }).join('') + '</div></div>';
+      return '<details class="ccSq' + (gold ? ' gold' : '') + '"><summary><i>' + ic + '</i><span>' + esc(k.toLowerCase()) + '</span><em>' + e.n + ' · ' + esc(e.g) + (e.h ? ' ' + '★'.repeat(Math.min(3, e.h)) : '') + '</em></summary><div class="ccBack"><b>' + esc(L.t || '') + '</b><small>' + esc(L.w || '') + (L.day ? ' · day ' + L.day : '') + '</small>' + (L.ch ? '<p>' + esc(L.ch) + '</p>' : '') + (L.q ? '<q>' + esc(L.q.t) + '</q><small>' + esc(L.q.who + ' · ' + L.q.felt) + '</small>' : '') + '<u>Grade ' + esc(L.g || e.g) + ' · best ' + esc(e.g) + '</u></div></details>'; }).join('') + '</div></div>';
 }
