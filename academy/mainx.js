@@ -117,7 +117,7 @@ export const MAIN_PRE = {
       ['castillo', 'You asked what I\'d want them to say. "She was fair, and she stayed." Today\'s the "fair" part.', { if: 'castilloSay' }],
       ['castillo', 'Twice as careful, Gwen would say. I\'ve read that warrant four times this morning.', { if: 'castilloInes' }],
       ['castillo', 'Thank you for the other night. In the lot. You didn\'t have to sit there.', { if: 'photoStay' }],
-      ['castillo', 'You said you would have done the same. I thought about that all night. I hope it\'s true, and I hope you never find out.', { if: 'photoSame' }],
+      ['castillo', 'You said whatever it was, I did it right. You hadn\'t even heard it yet. I thought about that all night.', { if: 'photoSame' }],
       ['castillo', 'The phone warrant came back. Every message is in the file. Nobody can say we cut a corner.', { if: 'phoneWarrant' }],
       ['beat', { ms: 1400 }],
       ['choice', [
@@ -186,7 +186,7 @@ export const MAIN_MORE = {
       ['narr', 'Founders Park. An old man on the bench under the depot clock, feeding pigeons from a paper bag and checking his watch against the clock every few minutes. It\'s five minutes slow. It has always been five minutes slow.'],
       ['pruitt', 'Castillo\'s cadet. I can tell by the boots. She makes them shine them twice. I taught her that. Somebody taught me.'],
       ['pruitt', 'I ran the academy\'s field week in 2003. Her class. You know what I remember?'], ['pruitt', 'Two cadets who sat together at every lunch. Thick as thieves. Then one Friday, one of them was carrying a box to his car.'],
-      ['pruitt', 'I walked him out. Victor. He didn\'t cry. He said, "Tell her I don\'t blame her." I never told her.'], ['pruitt', 'I should have. It\'s been twenty-three years.'],
+      ['pruitt', 'I walked him out. Victor. He didn\'t cry. He said, "Tell her I don\'t blame her." I never told her.', { intro: 1 }], ['pruitt', 'I should have. It\'s been twenty-three years.'],
       ['choice', [{ t: '"What was Victor like back then?"', set: 'pruittVic', reply: [['pruitt', 'The best driver in the class. Funny. Generous. He bought everybody\'s coffee on Mondays.'], ['pruitt', 'Then he cheated on one exam, and everything good about him went into the box with his books.']] },
         { t: '"Why didn\'t you ever tell Castillo?"', set: 'pruittWhy', reply: [['pruitt', 'Because she was doing so well without hearing it. And because I was a coward about it.'], ['pruitt', 'Retired men get to say that out loud. Working men don\'t.']] }], 'Sgt. Pruitt (Ret.)'],
       ['narr', 'The clock above you clunks forward a minute, five minutes behind the rest of the world.']] } ] },
@@ -238,7 +238,7 @@ export const MAIN_MORE = {
   '0|Walk to Founders Plaza and meet the locals': { pos: 'end', scenes: [
     { at: 'Patrol HQ', who: 'pike', inside: true, goal: 'Gear up with Cadet Pike in the HQ locker room', say: [
       ['narr', 'The HQ locker room smells like gun oil and burnt coffee. Cadet Pike is standing on a bench, trying to read the duty roster taped above the lockers.'],
-      ['pike', 'You\'re with Castillo? On day one? I got Records. I got a chair.'], ['pike', 'A chair, and a man named Gary who eats tuna at his desk.'],
+      ['pike', 'You\'re with Castillo? On day one? I got Records. I got a chair.', { unless: 'chany' }], ['pike', 'You\'re with Castillo downtown now? Lucky. I got Records again. I got a chair.', { if: 'chany' }], ['pike', 'A chair, and a man named Gary who eats tuna at his desk.'],
       ['pike', 'Okay, real talk. Castillo flunked three cadets last year. Three.'], ['pike', 'One of them cried in the parking lot. It was me. I\'m the one who cried. I came back.'],
       ['narr', 'He hops down and straightens the name plate on your locker, which was already straight.'],
       ['choice', [{ t: '"What did she flunk you for?"', set: 'pikeFlunk', reply: [['pike', 'I ran a plate before I told dispatch where I was.'], ['pike', 'She said, "If something happens to you, nobody knows where to start looking." I think about that every day.']] },
@@ -343,10 +343,10 @@ export const MAIN_MORE = {
       ['castillo', 'Sit down. I\'m not going to talk about it. I just don\'t want to sit here alone.'],
       ['beat', { ms: 1600 }],
       ['castillo', 'We used to split a pizza every Friday. Pepperoni on his half.'], ['castillo', 'He picked the mushrooms off mine because he thought I didn\'t like them. I liked them.'],
-      ['castillo', 'Week nine he slid the answers under my door. I could have thrown them away and said nothing.'], ['castillo', 'I reported him. Both things were true. I was his friend, and I reported him.'],
+      ['castillo', 'Week nine, something happened. I did what the job says to do about it.'], ['castillo', 'I\'ll tell you the rest when this is over. All of it. Not tonight.'],
       ['choice', [{ t: 'Say nothing, and stay', set: 'photoStay', reply: [['narr', 'You sit. The dome light hums. After a while she turns it off, and you both watch the rail yard lights blink in the dark.']] },
-        { t: '"I\'d have done the same."', set: 'photoSame', reply: [['castillo', 'I hope you never have to find out. Most people don\'t. You might.'], ['castillo', 'If you do, do it the same way. Then go sit in a car with somebody.']] }], 'Castillo'],
-      ['castillo', 'Okay. Tomorrow we go to Justice Row. Go home. Sleep. That\'s an order, and it\'s the nicest one I\'ll give you.']] } ] },
+        { t: '"Whatever it was, you did it right."', set: 'photoSame', reply: [['castillo', 'I hope you never have to find out. Most people don\'t. You might.'], ['castillo', 'If you do, do it the same way. Then go sit in a car with somebody.']] }], 'Castillo'],
+      ['castillo', 'Okay. Tomorrow we go to Justice Row.', { if: 'chall' }], ['castillo', 'Okay. Justice Row waits until the rest of this is in.', { unless: 'chall' }], ['castillo', 'Go home. Sleep. That\'s an order, and it\'s the nicest one I\'ll give you.']] } ] },
 
   // ---------- Chapter 5, By the Book: first appearance ----------
   '4|Meet everyone at Justice Plaza': { pos: 'start', scenes: [

@@ -635,6 +635,12 @@ nine, 2003) all come at or after the last chapter.
 and nothing is left open; then in the game it checks the last chapter waits for the others, opens when they're done, and
 the pieces view shows the pieces with the connection blank.
 
-Still to do (main story text, not the arc layer): the chapters' own dialogue in places assumes the chapter before it
-(Castillo saying "Vic" in Chapter 2 as if Chapter 1 came first); those lines need a version for a player who arrives in a
-different order.
+**The chapters' own words read the save.** Every chapter but the last can come first, so its lines don't treat another
+chapter's discovery as known: a line that names one (Vic, Lock-It, slip nine, Boone, Kade, Voss...) is gated on that chapter
+(`{ if: 'chd1' }`), is the version for a cadet who hasn't played it (`{ unless: 'chd1' }`), or introduces it in its own
+words. The game sets `chd<d>` when chapter d closes, `chany` once any chapter but the last is done, and `chall` once all of
+them are (arcs.js). Castillo's welcome, "Good first shift" and Pike's "day one" have a version for a cadet who has worked
+another district; "Riverside's next" has one for a cadet who already did Riverside; "Tomorrow, Justice Row" only plays once
+every other chapter is in. Castillo's week-nine story waits for the last chapter ("I'll tell you the rest when this is
+over"). `tests/tchorder.js` reads every tale's chapters (each lead from the same start, each option from the same start)
+and fails on a line that assumes another chapter, a "first" line, or an "X is next" line that doesn't read the save.

@@ -31,7 +31,7 @@ export const CHAPTERS = [
   { d: 0, title: 'Dismissed', sub: 'Central District · 0600 hrs', nodes: { leads: [1, 2, 3], need: 3 },
     opp: { from: [0, 1], to: 4, beats: [['h0a', 'Central units, Founders Plaza reports an orange bike cut loose from the rack overnight and left leaning on the fountain. Nothing taken.'], ['h0b', 'Central, Records reports a second login to the evidence system at three this morning, through the county IT contract.'], ['h0c', 'Central, the State Attorney\'s office logged a records request on the Lyle file. Requested by AK Consulting.']] }, steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [
-      ['castillo', 'Castillo. You\'re with me this term.'],
+      ['castillo', 'Castillo. You\'re with me this term.', { unless: 'chany' }], ['castillo', 'Castillo. Central now. You\'re still with me this term.', { if: 'chany' }],
       ['narr', 'There\'s a case folder on her desk with DISMISSED stamped across it in red. She hasn\'t put it away. She looks like she won\'t.'],
       ['castillo', 'Hit-and-run on Main, three months ago. A kid on a bike. We had the car, the paint, everything. A judge threw it out.'],
       ['@think', 'She\'s not angry at the judge. She\'s angry at something closer.'],
@@ -88,12 +88,12 @@ export const CHAPTERS = [
       ['castillo', 'You waited for the formal request. Eight days. That printout will survive a defense attorney.', { if: 'kevinProper' }],
       ['castillo', 'Kevin looked without a request. We know a name now, and we can\'t use how we learned it.', { if: 'kevinPeek' }],
       ['castillo', 'Somebody read that log at three this morning. They know we\'re looking.', { if: 'h0b' }],
-      ['castillo', 'Finish your district final. Then Eastside. The SUV was fixed somewhere.']], reward: { rp: 150, loot: 'u' } }
+      ['castillo', 'Finish your district final. Then Eastside. The SUV was fixed somewhere.', { unless: 'chd1' }], ['castillo', 'Finish your district final. Eastside already told us who fixed that SUV, and who paid.', { if: 'chd1' }]], reward: { rp: 150, loot: 'u' } }
   ] },
   { d: 1, title: 'Graphite', sub: 'Eastside · 1400 hrs', nodes: { leads: [1, 2, 3], need: 3 },
     opp: { from: [0, 5], to: 4, beats: [['h1a', 'Eastside, a flatbed driver asked the Eastgate Motel clerk about the graphite SUV in the back row at four this morning. Clerk sent him off.'], ['h1b', 'Eastside, Big Earl\'s reports a caller offering five hundred dollars cash for old work orders. Earl declined.'], ['h1c', 'Eastside, Rosa\'s Bodega reports another large order of white lilies. Delivery to Riverside.']] }, steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
-      ['castillo', 'The SUV belongs to Preston Lyle. His father owns half the Riverwalk. Somebody fixed that front bumper fast.'],
+      ['castillo', 'Three months ago a bike messenger named Jojo was hit on Main and left in the road. A judge threw the case out.', { unless: 'chd0' }], ['castillo', 'The SUV belongs to Preston Lyle. His father owns half the Riverwalk. Somebody fixed that front bumper fast.', { intro: 1 }],
       ['castillo', 'Every body shop on this side of town knows Earl. The SUV sits at the Eastgate Motel now. And Rosa hears everything on that block.'],
       ['castillo', 'You said somebody inside let somebody in. Out here we find who paid for it.', { if: 'hSaid0' }]] },
     { at: 'Big Earl\'s Auto', inside: true, node: 'Earl\'s', set: 'h1earl', goal: 'Ask Big Earl about a graphite SUV', who: 'earl', npc: 'earl', say: [
@@ -104,7 +104,7 @@ export const CHAPTERS = [
       ['earl', 'You saw it at the motel? New bumper, new headlight. Mine. Good work on a bad job.', { if: 'h1suv' }],
       ['earl', 'Somebody called last night offering five hundred for my old orders. I said I keep them. Now I know why he wanted them.', { if: 'h1b' }],
       ['@think', 'A man in a nice suit. Rosa\'s lily man?', { if: 'h1rosa' }],
-      ['@think', 'Orange paint. Jojo\'s bike is orange.']], quiz: { les: 4, n: 2 } },
+      ['@think', 'Orange paint. Jojo\'s bike is orange.', { if: 'chd0' }], ['@think', 'Orange paint. A bike messenger\'s bike, maybe. Jojo\'s.', { unless: 'chd0' }]], quiz: { les: 4, n: 2 } },
     { at: 'Eastgate Motel', node: 'Motel', set: 'h1suv', goal: 'Look at the graphite SUV in the Eastgate Motel lot', who: 'castillo', say: [
       ['narr', 'A flatbed idles at the motel entrance. Its driver is on the phone, watching the back row.', { if: 'h1a' }],
       ['narr', 'The graphite Calder is parked in the back row, nose to the fence. New bumper, new headlight, an old scrape on the passenger door.'],
@@ -137,19 +137,19 @@ export const CHAPTERS = [
       ['castillo', 'You kept your hands off that SUV. Good. That car is going to be in court.', { if: 'suvPlain' }],
       ['castillo', 'You opened the SUV. Kade\'s card is now something we can\'t mention. He\'ll know we can\'t.', { if: 'suvOpen' }],
       ['castillo', 'You wrote it up yourself, before anybody asked. That\'s the only fix there is.', { if: 'suvWrote' }],
-      ['castillo', 'Your final here first. Then Riverside. Jojo is in rehab there. Go see him.']], reward: { rp: 200, loot: 'u' } }
+      ['castillo', 'Your final here first. Then Riverside. Jojo is in rehab there. Go see him.', { unless: 'chd2' }], ['castillo', 'Your final here first. Jojo will want to hear about that bumper.', { if: 'chd2' }]], reward: { rp: 200, loot: 'u' } }
   ] },
   { d: 2, title: 'Parallel Bars', sub: 'Riverside · 1800 hrs', nodes: { leads: [1, 2, 3], need: 2 } /* any two of three */,
     opp: { from: [1, 5], to: 4, beats: [['h2a', 'Riverside, Community Church reports a second envelope left at the door overnight. Unopened. Father Miguel is holding it.'], ['h2b', 'Riverside units, a man in a dark suit has sat on the same Riverwalk bench across from the park three mornings running.'], ['h2c', 'Riverside, the rehab center says a caller asked for Jojo Reyes-Park\'s discharge date. Gave no name.']] }, steps: [
     { at: 'Riverside Park', goal: 'Visit Jojo at Riverside Park', who: 'jojo', say: [
-      ['narr', 'Jojo is walking the path with a cane and a physical therapist. Eleven steps, then he rests. He doesn\'t like you watching him rest.'],
-      ['jojo', 'Marcus says there\'s a new cop on my case. Is it open again? Just tell me if it\'s open.'],
+      ['narr', 'Jojo Reyes-Park, hit on Main three months ago and left in the road, walks the rehab path with a cane and a therapist.', { intro: 1 }], ['narr', 'Eleven steps, then he rests. He doesn\'t like you watching him rest.'],
+      ['jojo', 'Marcus says there\'s a new cop on my case. Is it open again? Just tell me if it\'s open.', { intro: 1 }],
       ['choice', [
         { t: '"Truth is, it\'s not open yet. I\'m working it."', set: 'jojoTruth', npc: { jojo: 1 }, reply: [['jojo', 'Not yet. Okay. Not yet is better than never.'], ['narr', 'He takes twelve steps this time.']] },
         { t: '"It\'s as good as reopened."', set: 'jojoLie', reply: [['jojo', 'Really? I\'m going to tell my mom.'], ['@think', 'I just handed him something I don\'t have.']] }]]], quiz: { les: 9, n: 2 },
       after: [['jojo', 'Father Miguel has something of my mom\'s. Ask him. And Sam from Station 3 rode with me that night. I don\'t remember. He does.'], ['castillo', '(over the radio) And somebody keeps sitting on the Riverwalk. Any two. Then come in.']] },
     { at: 'Community Church', inside: true, node: 'Church', set: 'h2church', goal: 'Talk to Father Miguel about the lilies', who: 'miguel', npc: 'miguel', say: [
-      ['miguel', 'The lilies came to Jojo\'s mother. No card.'], ['miguel', 'Then an envelope with ten thousand dollars and a note: For the hospital. Please accept with no conditions.'],
+      ['miguel', 'Lilies came to Jojo\'s mother. White ones, every one a florist had. No card.', { intro: 1 }], ['miguel', 'Then an envelope with ten thousand dollars and a note: For the hospital. Please accept with no conditions.'],
       ['miguel', 'She brought it to me. She didn\'t know what to do. I told her money with no conditions always has one.'],
       ['narr', 'He hands you the envelope in a plastic sleeve. He has already written down when it arrived and who touched it.'],
       ['miguel', 'And a second one, last night, on the step. I haven\'t opened it. I thought you\'d want it the way it came.', { if: 'h2a' }],
@@ -158,7 +158,7 @@ export const CHAPTERS = [
       ['narr', 'A man in a dark suit and a red tie is sitting on a bench across from the park, reading a newspaper he isn\'t reading.'],
       ['narr', 'Third morning on the same bench. Same page of the same paper.', { if: 'h2b' }],
       ['@think', 'The man at the curb in Marcus\'s photos. Same suit.', { if: 'marcusPics' }],
-      ['castillo', 'That\'s Kade. He wants us to see him. Don\'t give him a reason to file a complaint.'],
+      ['castillo', 'That\'s Kade. He wants us to see him. Don\'t give him a reason to file a complaint.', { if: 'chd1' }], ['castillo', 'Ashford Kade. Calls himself a consultant. He wants us to see him. Don\'t give him a reason to complain.', { unless: 'chd1' }],
       ['@think', 'He\'s not hiding. Hiding is for people who are scared.']], quiz: { les: 13, n: 2 } },
     { at: 'Fire Station 3', inside: true, node: 'Station 3', set: 'h2sam', goal: 'Ask Sam what he saw the night Jojo was hit', who: 'sam', npc: 'sam', say: [
       ['sam', 'I rode in back with him. He kept saying the same thing. The man got out. The man got out.'],
@@ -168,7 +168,7 @@ export const CHAPTERS = [
       ['@think', 'A dark suit. The same man on the bench.', { if: 'h2bench' }]] },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Riverside Substation', who: 'castillo', pre: [{ at: 'Riverside Park', onlyIf: 'jojoLie', set: 'jojoFixed', goal: 'Go back and tell Jojo the truth', who: 'jojo', say: [['jojo', 'You came back. ...It\'s not open, is it.'], ['jojo', 'I told my mom. She cried. Good crying.'], ['jojo', 'Okay. Not yet. I can do not yet. Just don\'t do that again.']] }] /* journey 210: a lie adds going back */, say: [
       ['castillo', 'Somebody asked the rehab center when Jojo goes home. No name. There\'s a car outside his door tonight.', { if: 'h2c' }],
-      ['castillo', 'What\'s Kade doing out here?'], /* journey 96 */
+      ['castillo', 'What\'s Kade doing out here?', { if: 'h2bench' }], ['castillo', 'Ashford Kade, the man in the suit on the Riverwalk bench. What\'s he doing out here?', { unless: 'h2bench', intro: 1 }], /* journey 96 */
       ['choice', [
         { t: '"Buying silence. Flowers, then money, then watching."', set: 'hSaid2', reply: [['castillo', 'Watching for what?'], ['choice', [
           { t: '"To see who comes. He sat across from the park every morning."', if: 'h2bench', set: 'hClue2', reply: [['castillo', 'So now he knows it\'s us. Good that you know he knows.']] },
@@ -183,12 +183,12 @@ export const CHAPTERS = [
       ['castillo', 'You told Jojo the truth. He\'s going to be the most important witness we have. He needs to trust us.', { if: 'jojoTruth' }],
       ['castillo', 'You told Jojo it\'s reopened. It isn\'t. When he finds out, he\'ll find out from someone else.', { if: 'jojoLie', unless: 'jojoFixed' }],
       ['castillo', 'You went back and told Jojo the truth. Late is still better than never.', { if: 'jojoFixed' }],
-      ['castillo', 'And the clock started. Lyle\'s new lawyer wants the bag sent to an outside lab. Hearing in three shifts. After that it isn\'t only ours.'], ['castillo', 'Get through this district\'s final. Industrial Park is where the bag lives.']], reward: { rp: 250, loot: 'r' } }
+      ['castillo', 'And the clock started. Lyle\'s new lawyer wants the bag sent to an outside lab. Hearing in three shifts. After that it isn\'t only ours.', { if: 'chd0' }], ['castillo', 'And the clock started. The driver\'s new lawyer wants the paint-chip bag sent to an outside lab. Hearing in three shifts.', { unless: 'chd0' }], ['castillo', 'Get through this district\'s final. Industrial Park is where the bag lives.', { unless: 'chd3' }], ['castillo', 'Get through this district\'s final. Industrial Park already showed us what happened to that bag.', { if: 'chd3' }]], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'The Missing Hour', sub: 'Industrial Park · 2200 hrs',
     opp: { from: [2, 5], to: 2, beats: [['h3a', 'Industrial, County Evidence Storage reports a caller asking which tech works nights now. He hung up when asked his name.'], ['h3b', 'Industrial, the property room logged a defense request to move the Lyle bag to an outside lab. Hearing is tomorrow.'], ['h3c', 'Industrial, a dark sedan has parked outside County Evidence Storage two nights running. No plate light.']] }, steps: [
     { at: 'County Evidence Storage', inside: true, goal: 'Find Nora Bramley at County Evidence Storage', who: 'nora', say: [
-      ['narr', 'Rows of steel shelves and brown bags. Nora Bramley is at the intake window, labeling a bag with hands that won\'t stay still.'],
+      ['narr', 'County Evidence Storage. The paint chips from a hit-and-run on Main came back from the lab as something else. The bag lives here.', { unless: 'chd0' }], ['narr', 'Rows of steel shelves and brown bags. Nora Bramley is at the intake window, labeling a bag with hands that won\'t stay still.'],
       ['nora', 'You\'re here about the paint chips. I knew somebody would come. I didn\'t think it would take three months.'],
       ['narr', 'Across the street, a dark sedan with no plate light. Nora won\'t look at the window.', { if: 'h3c' }],
       ['nora', 'He called again last night. Asked who works nights now. I hung up. My hands haven\'t stopped since.', { if: 'h3a' }],
@@ -202,16 +202,16 @@ export const CHAPTERS = [
       ['castillo', 'This bag is now evidence of two crimes. How you handle it in the next five minutes decides whether either one survives.'],
       ['castillo', 'The defense wants it moved to their lab tomorrow. Tonight is the last night it\'s only ours.', { if: 'h3b' }],
       ['choice', [
-        { t: 'Photograph it as found, re-seal it in a new bag, log every step with Castillo witnessing', set: 'bagChain', reply: [['narr', 'Photo, new bag, new seal number, two signatures, the time. Then the same for Earl\'s sanding dust.'], ['castillo', 'That\'s a chain of custody. No gaps. Not even a minute.']] },
+        { t: 'Photograph it as found, re-seal it in a new bag, log every step with Castillo witnessing', set: 'bagChain', reply: [['narr', 'Photo, new bag, new seal number, two signatures, the time.'], ['narr', 'Then the same for Earl\'s sanding dust.', { if: 'chd1' }], ['castillo', 'That\'s a chain of custody. No gaps. Not even a minute.']] },
         { t: 'Open it to see what\'s inside now', set: 'bagOpen', reply: [['narr', 'You slit the tape. Plain gray paint chips, nothing like orange.'], ['castillo', 'You just added your own gap to the chain. Log it. All of it. Then we hope.']] }]]], quiz: { les: 18, n: 3 } },
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Industrial Substation', who: 'castillo', say: [
-      ['castillo', 'Nora reported herself. Her statement names the man on the phone, and the photographer, and the hour. That\'s Kade.', { if: 'noraPath' }],
-      ['castillo', 'Nora lawyered up. She was the only one who heard Kade\'s voice. We\'ll get him a harder way.', { if: 'noraCuff' }],
-      ['castillo', 'The bag and Earl\'s dust are sealed and logged. If the dust is orange, the case lives.', { if: 'bagChain' }],
+      ['castillo', 'Nora reported herself. Her statement names the man on the phone, and the photographer, and the hour. That\'s Kade.', { if: 'noraPath', intro: 1 }],
+      ['castillo', 'Nora lawyered up. She was the only one who heard the caller. My money\'s on a fixer named Ashford Kade.', { if: 'noraCuff', intro: 1 }],
+      ['castillo', 'The bag and Earl\'s dust are sealed and logged. If the dust is orange, the case lives.', { if: ['bagChain', 'chd1'] }], ['castillo', 'The bag is sealed and logged. No gaps. Whatever is inside it now, the chain holds.', { if: 'bagChain', unless: 'chd1' }],
       ['castillo', 'You opened the bag. The defense will say we did the swap. Write the truth in the report and let them say it.', { if: 'bagOpen' }],
       ['castillo', 'Who paid for the hour?'], /* journey 96 */
       ['choice', [
-        { t: '"Kade. Nora\'s caller, Earl\'s customer, the lilies."', set: 'hSaid3', reply: [['castillo', 'Which of those can a jury hold?'], ['choice', [
+        { t: '"Kade. Nora\'s caller, and the man paying for quiet."', set: 'hSaid3', reply: [['castillo', 'Which of those can a jury hold?'], ['choice', [
           { t: '"Nora\'s own statement. She named the hour and the voice."', if: 'noraPath', set: 'hClue3', reply: [['castillo', 'A witness who came forward. That\'s the one.']] },
           { t: '"The work order. KADE, in Earl\'s handwriting."', if: 'h1earl', set: 'hClue3', reply: [['castillo', 'Paper from before anybody was looking. Good.']] },
           { t: '"Sam\'s run report. A dark suit drove the driver home."', if: 'h2sam', set: 'hClue3', reply: [['castillo', 'Written that night, by a firefighter. Good.']] },
@@ -219,7 +219,7 @@ export const CHAPTERS = [
         { t: '"Nora. She opened the door."', reply: [['castillo', 'She opened it. Who was on the phone?'], ['choice', [
           { t: '"The man who knew about her daughter\'s bills. Kade."', set: 'hSaid3', reply: [['castillo', 'Yes.']] },
           { t: '"The photographer."', reply: [['castillo', 'Photographers don\'t know your medical bills. Kade does.']] }], 'She waits.', { noQuiet: 1 }]] }], 'Castillo doesn\'t answer for you.'],
-      ['castillo', 'Last district final. Then Justice Row, where the hour gets answered for.']], reward: { rp: 300, loot: 'r' } }
+      ['castillo', 'Last district final. Then Justice Row, where the hour gets answered for.', { if: 'chall' }], ['castillo', 'This district\'s final. Justice Row waits until every other piece of this is in.', { unless: 'chall' }]], reward: { rp: 300, loot: 'r' } }
   ] },
   { d: 4, title: 'Chain of Custody', sub: 'Justice Row · 0200 hrs',
     opp: { from: [3, 3], to: 3, beats: [['h4a', 'Justice Row, new counsel for Preston Lyle filed a motion to dismiss at one this morning. Grounds: chain of custody.'], ['h4b', 'Justice Row, a man in a dark suit asked the courthouse front desk which floor the cadet\'s case is on.'], ['h4c', 'Justice Row, the jail reports a delivery of white lilies for an inmate. Refused.']] }, steps: [

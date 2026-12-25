@@ -18,6 +18,7 @@
    "tanswer"
   ],
   "arcs.js": [
+   "tchorder",
    "tdistorder",
    "tfacfolk",
    "ttalearc"
@@ -490,6 +491,7 @@
    "tkbplay"
   ],
   "mainx.js": [
+   "tchorder",
    "tnodes",
    "trewrite"
   ],
@@ -843,6 +845,7 @@
    "tradio11"
   ],
   "story.js": [
+   "tchorder",
    "tdistorder",
    "tnodes",
    "tnodes2",
@@ -877,16 +880,19 @@
    "ttale"
   ],
   "tale_fire.js": [
+   "tchorder",
    "tnodes",
    "trewrite",
    "ttale"
   ],
   "tale_hour.js": [
+   "tchorder",
    "tnodes",
    "trewrite",
    "ttale"
   ],
   "tale_staged.js": [
+   "tchorder",
    "tnodes",
    "trewrite",
    "ttale"

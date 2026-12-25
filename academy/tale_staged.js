@@ -33,7 +33,7 @@ export const CHAPTERS = [
   { d: 0, title: 'First on Scene', sub: 'Central District · 0600 hrs', nodes: { leads: [3, 4, 5], need: 2 } /* any two of three */,
     opp: { from: [0, 3], to: 6, beats: [['s0a', 'Central, Voss Towing released the silver sedan from Founders Plaza to its driver at five this morning. Paid cash.'], ['s0b', 'Central units, rear-end crash at Main and Fourth, no injuries at scene. A Voss truck was there before the call went out.'], ['s0c', 'Central, Transit Authority took the Route 9 driver off his route this morning pending review of the plaza crash.']] }, steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [
-      ['castillo', 'Castillo. You\'re mine for the term. Sit.'],
+      ['castillo', 'Castillo. You\'re mine for the term. Sit.', { unless: 'chany' }], ['castillo', 'Central, at last. You\'re still mine for the term. Sit.', { if: 'chany' }],
       ['castillo', 'Before you ever write a crash report, understand this: the report is what happened. Not what anybody says happened.'],
       ['@think', 'That sounds obvious. She said it like it isn\'t.'],
       ['castillo', 'Show me you know how to look at a car before you look at a driver.']], quiz: { les: 0, n: 2 },
@@ -99,12 +99,12 @@ export const CHAPTERS = [
       ['castillo', 'You asked Voss who called her. She didn\'t like that. Good.', { if: 'askedVoss' }],
       ['castillo', 'You let a tow nobody called take the evidence away. The sedan is in her yard now, not ours.', { if: 'letVoss' }],
       ['castillo', 'And Walt\'s bus camera. Keep that drive in the evidence locker, not your pocket.', { if: 'busVideo' }],
-      ['castillo', 'Final first, then Eastside. Navarro says Big Earl fixed two of those cars.']], reward: { rp: 150, loot: 'u' } }
+      ['castillo', 'Final first, then Eastside. Navarro says Big Earl fixed two of those cars.', { unless: 'chd1' }], ['castillo', 'Final first. Earl already showed us what those repair bills pay for.', { if: 'chd1' }]], reward: { rp: 150, loot: 'u' } }
   ] },
   { d: 1, title: 'Round Up', sub: 'Eastside · 1400 hrs', nodes: { leads: [1, 2, 3], need: 3 },
     opp: { from: [0, 7], to: 4, beats: [['s1a', 'Eastside, the Eastgate Motel says room 14 was paid through Sunday by a third party. Cash, at the desk.'], ['s1b', 'Eastside, the Fuel Depot reports the camera over pump three was knocked off its mount overnight.'], ['s1c', 'Eastside, Big Earl\'s reports three messages overnight from an insurance adjuster named Kip. Earl wanted it on record.']] }, steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', pre: [{ at: 'Substation', inside: true, onlyIf: 'tookWord', set: 'suppFiled', goal: 'File the supplement on the bus crash', who: 'duarte', say: [['duarte', 'Cadet. Castillo says you owe a supplement. Desk\'s free.'], ['narr', 'You write what you left out. The cut-in. No reason to brake. No skid marks from the sedan.'], ['duarte', 'Late. But true. Sign it.']] }] /* journey 210: a report written the easy way adds fixing it */, say: [
-      ['castillo', 'Insurance fraud needs a body shop that writes big numbers. Earl\'s shop wrote two of them.'],
+      ['castillo', 'Somebody is staging crashes: a car cuts in front of a bus and brakes for nothing. Swoop and squat. A clinic bills the necks.', { unless: 'chd0' }], ['castillo', 'Insurance fraud needs a body shop that writes big numbers. Earl\'s shop wrote two of them.'],
       ['castillo', 'I\'ve known Earl fifteen years. Go anyway. Especially because I know him.'],
       ['castillo', 'The squat car\'s registered to a room at the Eastgate Motel. The Fuel Depot sees every car before rush hour.'], ['castillo', 'All three, any order.'],
       ['castillo', 'You called it a crash on purpose. Now find out who plans them.', { if: 'sSaid0' }]] },
@@ -134,7 +134,7 @@ export const CHAPTERS = [
       ['mo', 'Somebody knocked my camera off last night. I saved last week first. I always save first.', { if: 's1b' }],
       ['narr', 'He offers you last week\'s pump three footage on a thumb drive.', { if: 's1b' }],
       ['mo', 'The kid in the sedan? Nineteen, maybe. Looks like he never sleeps.', { if: 's1tito' }]], quiz: { les: 7, n: 2 } },
-    { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', pre: [{ at: 'Eastgate Motel', onlyIf: 'titoTalk', set: 'braceReceipt', goal: 'Tito left something at the motel desk', who: 'duarte', say: [['duarte', 'Cadet. The night clerk was holding this for you. Your name\'s spelled wrong.'], ['narr', 'Inside the envelope, a receipt.'], ['narr', 'Meridian Wellness Clinic. One cervical collar, issued to Tito Marsh. Dated the day before the plaza crash.'], ['@think', 'They gave him the injury before he had the crash.']] }] /* journey 210: going easy on Tito brings the receipt */, say: [
+    { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', pre: [{ at: 'Eastgate Motel', onlyIf: 'titoTalk', set: 'braceReceipt', goal: 'Tito left something at the motel desk', who: 'duarte', say: [['duarte', 'Cadet. The night clerk was holding this for you. Your name\'s spelled wrong.'], ['narr', 'Inside the envelope, a receipt.'], ['narr', 'Meridian Wellness Clinic. One cervical collar, issued to Tito Marsh. Dated the day before the plaza crash.', { if: 'chd0' }], ['narr', 'Meridian Wellness Clinic. One cervical collar, issued to Tito Marsh. Dated the day before his crash at Founders Plaza.', { unless: 'chd0' }], ['@think', 'They gave him the injury before he had the crash.']] }] /* journey 210: going easy on Tito brings the receipt */, say: [
       ['castillo', 'What is this?'], /* journey 96 */
       ['choice', [
         { t: '"A ring. A swoop car, a squat car, a time and a place."', set: 'sSaid1', reply: [['castillo', 'Show me the plan.'], ['choice', [
@@ -152,7 +152,7 @@ export const CHAPTERS = [
       ['castillo', 'You told a witness to keep committing fraud to keep his business. If that\'s ever read in court, Earl goes down with them.', { if: 'earlRound' }],
       ['castillo', 'The kid didn\'t talk, but he didn\'t run. That door wasn\'t shut all the way.', { if: 'titoTalk' }],
       ['castillo', 'The kid\'s gone. Scared people run. You made him scared of the wrong person.', { if: 'titoPress' }],
-      ['castillo', 'Get the district final done. Riverside next. The next staged crash will be in the rain. They like rain.']], reward: { rp: 200, loot: 'u' } }
+      ['castillo', 'Get the district final done. Riverside next. The next staged crash will be in the rain. They like rain.', { unless: 'chd2' }], ['castillo', 'Get the district final done. Riverside already showed us what they do in the rain.', { if: 'chd2' }]], reward: { rp: 200, loot: 'u' } }
   ] },
   { d: 2, title: 'Same Three Injuries', sub: 'Riverside · 1800 hrs', nodes: { leads: [1, 2, 3], need: 2 } /* any two of three */,
     opp: { from: [1, 5], to: 4, beats: [['s2a', 'Riverside, the three passengers from the Willow Street crash all checked in at Meridian Wellness this morning. A lawyer drove them.'], ['s2b', 'Riverside units, the Voss wrecker at the marina boat ramp is gone. Tire tracks only.'], ['s2c', 'Riverside, River Market\'s manager reports a man asked to buy the delivery van\'s dash camera. Cash. She said no.']] }, steps: [
@@ -160,7 +160,7 @@ export const CHAPTERS = [
       ['narr', 'Rain on the windshield. A delivery van has rear-ended a black SUV on Willow. Three passengers out of the SUV, all holding their necks. The van driver is crying.'],
       ['narr', 'An orange tow truck is already parked half a block up, lights off, waiting.'],
       ['@think', 'They didn\'t even wait for the rain to stop. They waited for it to start.'],
-      ['castillo', 'Work it like any crash. Measure, photograph, statements. Then we talk about the tow truck.']], quiz: { les: 9, n: 2 },
+      ['castillo', 'Somebody\'s been staging crashes for the insurance money. Watch who shows up before anyone calls.', { unless: ['chd0', 'chd1'] }], ['castillo', 'Work it like any crash. Measure, photograph, statements. Then we talk about the tow truck.']], quiz: { les: 9, n: 2 },
       after: [['castillo', 'Station 3 runs these calls. Hal sees everything at the marina. And the van driver works for River Market. Any two.']] },
     { at: 'Fire Station 3', inside: true, node: 'Station 3', set: 's2sam', goal: 'Ask Firefighter Sam about the EMS runs', who: 'sam', npc: 'sam', say: [
       ['sam', 'We\'ve run eleven of these this year. Every passenger has the same three things: neck strain, back strain, a headache.'],
@@ -171,7 +171,7 @@ export const CHAPTERS = [
         { t: 'Request them through the department\'s records process', set: 'samProper', npc: { sam: 1 }, reply: [['sam', 'Slow way it is. Two weeks. They\'ll hold up, though.'], ['narr', 'The request goes in with a case number. Two weeks later, a stamped envelope.']] },
         { t: '"Slip me copies tonight."', set: 'samFavor', reply: [['sam', '...Yeah. Okay. Don\'t tell anyone where you got them.'], ['@think', 'Medical records. Off the books. That is going to come up.']] }]]], quiz: { les: 11, n: 2 } },
     { at: 'Riverside Marina', node: 'Marina', set: 's2hal', goal: 'Find out why a Voss truck is at the marina', who: 'hal', npc: 'hal', say: [
-      ['hal', 'Voss keeps a second wrecker here, by the boat ramp. Says it\'s for boats. It\'s never towed a boat.'],
+      ['hal', 'Voss Towing keeps a second wrecker here, by the boat ramp. Says it\'s for boats. It\'s never towed a boat.', { intro: 1 }],
       ['hal', 'It\'s got a police scanner in it and a list of crash corners taped to the dash.'], ['hal', 'I saw it when I walked by. Didn\'t open anything.'],
       ['narr', 'Through the window, plain as day from the dock: a laminated list. MAIN & 4TH. WILLOW & BAY. GATOR GAS.', { unless: 's2b' }],
       ['hal', 'It left last night. But I took a picture from the dock the day before. Here. Old habit.', { if: 's2b' }],
@@ -197,13 +197,13 @@ export const CHAPTERS = [
       ['castillo', 'And a van camera somebody tried to buy. River Market keeps the original. We have the copy.', { if: 's2van' }],
       ['castillo', 'Sam\'s records came the slow way. Stamped, logged, clean.', { if: 'samProper' }],
       ['castillo', 'Sam\'s records came in a grocery bag. Any lawyer will ask how. And Sam could lose his job.', { if: 'samFavor' }],
-      ['castillo', 'The wrecker\'s gone from the marina. She\'s moving things. Industrial Park is where Voss keeps the cars between crashes.', { if: 's2b' }],
-      ['castillo', 'Close out your final here. Industrial Park is where Voss keeps the cars between crashes.', { unless: 's2b' }]], reward: { rp: 250, loot: 'r' } }
+      ['castillo', 'The Voss Towing wrecker\'s gone from the marina. They\'re moving things. Industrial Park is where they keep the cars between crashes.', { if: 's2b', intro: 1 }],
+      ['castillo', 'Close out your final here. Industrial Park is where Voss Towing keeps the cars between crashes.', { unless: 's2b', intro: 1 }]], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'The Yard', sub: 'Industrial Park · 2200 hrs',
     opp: { from: [2, 5], to: 2, beats: [['s3a', 'Industrial, Rusty\'s Scrap reports a car carrier loading silver sedans out of the Voss back lot after midnight.'], ['s3b', 'Industrial, a black SUV has been parked at the Big Rig Truck Stop since dusk. Driver hasn\'t gotten out.'], ['s3c', 'Industrial, the Eastgate Motel reports room 14 empty this morning. Bag gone. Rent paid.']] }, steps: [
     { at: 'Rusty\'s Scrap & Salvage', goal: 'Ask Rusty about the yard next door', who: 'rusty', npc: 'rusty', say: [
-      ['rusty', 'Voss rents the back lot from me. I don\'t ask. She pays in cash and on time.'],
+      ['narr', 'Staged crashes all over the city: a car brakes for nothing, a clinic bills the necks, and the same tow is always first.', { unless: ['chd0', 'chd1', 'chd2'] }], ['rusty', 'Lena Voss, from Voss Towing, rents the back lot from me. I don\'t ask. She pays in cash and on time.', { intro: 1 }],
       ['rusty', 'Funny thing. She buys bumpers with the dents already in them. Who buys a dented bumper?'],
       ['narr', 'From Rusty\'s side of the fence you can see a row of sedans, all silver, all with crumpled trunks.', { unless: 's3a' }],
       ['narr', 'From Rusty\'s side of the fence you can see three sedans where there were seven. Fresh carrier ruts in the mud.', { if: 's3a' }],
@@ -219,8 +219,8 @@ export const CHAPTERS = [
       ['dee', 'That kid tore out of here like his life depended on it. SUV right behind him.'],
       ['dee', 'That SUV sat in my lot since dusk. Never bought a thing. Just waited for him.', { if: 's3b' }],
       ['choice', [
-        { t: 'Pursue both vehicles through the rain', set: 'chaseRain', reply: [['narr', 'Wet asphalt, a sixty-mile curve. The SUV spins out. Tito\'s sedan clips a guardrail. You come within a car length of the same rail.'], ['castillo', 'Everybody lived. That\'s luck, not policy. We terminate in this.']] },
-        { t: 'Terminate, broadcast both plates and directions', set: 'endChase', reply: [['narr', 'You back off and call it. Saito boxes the SUV at the bridge. Tito pulls into the substation lot himself, shaking.'], ['tito', 'I didn\'t know where else to go.']] }]]], quiz: { les: 17, n: 2 } },
+        { t: 'Pursue both vehicles through the rain', set: 'chaseRain', reply: [['narr', 'Wet asphalt, a sixty-mile curve. The SUV spins out. The kid\'s sedan clips a guardrail. You come within a car length of the same rail.'], ['castillo', 'Everybody lived. That\'s luck, not policy. We terminate in this.']] },
+        { t: 'Terminate, broadcast both plates and directions', set: 'endChase', reply: [['narr', 'You back off and call it. Saito boxes the SUV at the bridge. The kid pulls into the substation lot himself, shaking.'], ['tito', 'I didn\'t know where else to go.']] }]]], quiz: { les: 17, n: 2 } },
     { at: 'Substation', inside: true, goal: 'Talk to Tito at the Substation', who: 'tito', say: [
       ['tito', 'You were nice to me at the motel. I remembered that.', { if: 'titoTalk' }],
       ['tito', 'You yelled at me at the motel. ...I\'m here anyway. I don\'t have anywhere else.', { if: 'titoPress' }],
@@ -236,10 +236,10 @@ export const CHAPTERS = [
           { t: '"Her tow beat the call at the plaza by six minutes."', if: 's0velvet', set: 'sClue3', reply: [['castillo', 'Velvet\'s tape. Good.']] },
           { t: '"The yard. Dented bumpers she bought on purpose."', if: 'yardWarrant', set: 'sClue3', reply: [['castillo', 'With a warrant behind it. Good.']] },
           { t: '"Tito says so."', reply: [['castillo', 'A scared nineteen-year-old. A jury wants more. Find it.']] }], 'She waits.', { noQuiet: 1 }]] },
-        { t: '"Dr. Haller. The clinic is where the money is."', reply: [['castillo', 'Haller bills. Who tells Tito where to brake?'], ['choice', [
+        { t: '"The doctor. The clinic is where the money is."', reply: [['castillo', 'The clinic bills. Who tells Tito where to brake?'], ['choice', [
           { t: '"The texts. LENA. It\'s Voss."', set: 'sSaid3', reply: [['castillo', 'Yes.']] },
           { t: '"The man in the SUV."', reply: [['castillo', 'He drives for her. Voss runs it.']] }], 'She waits.', { noQuiet: 1 }]] }], 'Castillo doesn\'t answer for you.'],
-      ['castillo', 'Pass your final. Then Justice Row.']], reward: { rp: 300, loot: 'r' } }
+      ['castillo', 'Pass your final. Then Justice Row.', { if: 'chall' }], ['castillo', 'Pass your final. Justice Row waits until every other piece of this is in.', { unless: 'chall' }]], reward: { rp: 300, loot: 'r' } }
   ] },
   { d: 4, title: 'Totaled', sub: 'Justice Row · 0200 hrs',
     opp: { from: [3, 4], to: 3, beats: [['s4a', 'Justice Row, Meridian Wellness Clinic filed to withdraw eleven pending claims at one this morning.'], ['s4b', 'Justice Row, an orange Voss tow truck is double-parked outside the County Courthouse.'], ['s4c', 'Justice Row, the jail reports Dr. Haller asked whether a plea deal comes with a different cell block.']] }, steps: [

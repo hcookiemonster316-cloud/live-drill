@@ -288,6 +288,7 @@ export function installArcs(H) {
     CHAPTERS.forEach((c) => { if (ev[c.d] || ((S.story || {})[c.d] || 0) < c.steps.length) return; ev[c.d] = 1; top = Math.max(top, c.d);
       if (first) return; /* a save from before hooks: the chapters already closed pay nothing now, and only the newest one's hook opens */
       closeChapter(HK, c.d, Object.keys(ev).map(Number), TALE || 'sedan').out.forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 8, pay: true }); }); /* any district order: a hook whose chapter was already played is answered now */ });
+    { const fl = S.flags = S.flags || {}, done = others().filter(chDone); done.forEach((c) => { fl['chd' + c.d] = 1; }); if (done.length) fl.chany = 1; if (done.length === others().length) fl.chall = 1; } /* the chapters' own lines read these (any district order): chd<d> once chapter d is done, chany once any chapter but the last is, chall once all of them are (tests/tchorder.js) */
     endingGate();
     if (first && top >= 0) { const k = chHook(top); if (k) HK.open(k); } if (top >= 0 && H.saveS) H.saveS(); }
   // the chapter's end card says its hook (the card is game.js's; the line under "Next" is ours)

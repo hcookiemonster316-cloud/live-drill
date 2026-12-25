@@ -33,7 +33,7 @@ export const CHAPTERS = [
   { d: 0, title: 'Smoke Downtown', sub: 'Central District · 0600 hrs', nodes: { leads: [1, 2, 3, 4], need: 3 } /* journey 98: any three of the four */,
     opp: { from: [0, 1], to: 5, beats: [['f0a', 'Central units, small fire in a dumpster behind the Transit Center overnight. Out on arrival. Fire is calling it a nuisance.'], ['f0b', 'Central, parking enforcement saw a white work truck idling on Palmetto Row at two, no lights. Gone before anyone got to it.'], ['f0c', 'Central, that prepaid number called in a fire on Elm last night. Engine found smoke four minutes after the call.']] }, steps: [
     { at: 'Patrol HQ', inside: true, goal: 'Report to Sgt. Castillo inside Patrol HQ', who: 'castillo', say: [
-      ['castillo', 'You\'re my new cadet. Sergeant Castillo. Sit, but don\'t get comfortable.'],
+      ['castillo', 'You\'re my new cadet. Sergeant Castillo. Sit, but don\'t get comfortable.', { unless: 'chany' }], ['castillo', 'Central, finally. You\'ve worked a district already. Sit, but don\'t get comfortable. Downtown is mine.', { if: 'chany' }],
       ['narr', 'She slides a printout across the desk without looking at it. Three addresses, three dates, three small fires.'],
       ['castillo', 'Dumpster behind the Night Owl. A shed on Palmetto Row. A car on a lot nobody\'s parked on in a year.'],
       ['castillo', 'Fire department calls them nuisance fires. Kids, cigarettes, bad luck.'],
@@ -106,12 +106,12 @@ export const CHAPTERS = [
       ['castillo', 'Dot told the whole block you paid for a coffee she gave you. Cheapest reputation you\'ll ever buy.', { if: 'paidDot' }],
       ['castillo', 'Dot says you pushed her coffee back across the counter. She\'s offended. She also likes you now. Both can be true.', { if: 'declinedCoffee' }],
       ['castillo', 'And a nurse who knows what gas smells like on a coat. Keep that.', { if: 'f0tasha' }],
-      ['castillo', 'Learn Central. You sit the district final Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.']], reward: { rp: 150, loot: 'u' } }
+      ['castillo', 'Learn Central. You sit the district final Thursday. Then we go to Eastside. Varga has offers out on Maple Court too.', { unless: 'chd1' }], ['castillo', 'Learn Central. You sit the district final Thursday. Maple Court already showed us what her offers turn into.', { if: 'chd1' }]], reward: { rp: 150, loot: 'u' } }
   ] },
   { d: 1, title: 'Maple Court', sub: 'Eastside · 1400 hrs', nodes: { leads: [2, 3, 4], need: 3 },
     opp: { from: [0, 6], to: 5, beats: [['f1a', 'Eastside, a neighbor on Maple Court reports a smell of gasoline at a second vacant unit. Engine checked. Nothing burning.'], ['f1b', 'Eastside, Big Earl\'s says a white F-250 was dropped off overnight for a full detail, cab and bed. Earl wanted it noted.'], ['f1c', 'Eastside, Coach Reyes reports a group of neighbors gathering outside Dez\'s building. No disturbance yet.']] }, steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
-      ['castillo', 'Vacant unit on Maple Court burned at three this morning. Fire got into the attic of the unit next door.'],
+      ['castillo', 'Vacant unit on Maple Court burned at three this morning. Fire got into the attic of the unit next door.', { intro: 1 }],
       ['castillo', 'Next door is Ruth\'s.'],
       ['castillo', 'You called it clearing lots. This one wasn\'t empty.', { if: 'fSaid0' }],
       ['narr', 'She doesn\'t say anything else. She\'s already got her keys out.']] },
@@ -146,7 +146,7 @@ export const CHAPTERS = [
       ['earl', 'White F-250, yeah. Boone Tackett. Does property for some company. Brings me three trucks a month.'],
       ['earl', 'Last month he paid me forty bucks to grind the logo off the door. Said they were rebranding.'],
       ['earl', 'And it\'s in my back bay right now. He wants it detailed, cab and bed.', { if: 'f1b' }], ['earl', 'I haven\'t touched it. I figured you\'d want the bed first.', { if: 'f1b' }],
-      ['@think', 'VH Property Svcs on Rosa\'s receipt. Varga Holdings.', { if: 'f1rosa' }],
+      ['@think', 'VH Property Svcs on Rosa\'s receipt. Varga Holdings.', { if: ['f1rosa', 'chd0'] }], ['@think', 'VH Property Svcs on Rosa\'s receipt. The same company Boone drives for.', { if: 'f1rosa', unless: 'chd0' }],
       ['narr', 'Earl keeps wiping the same clean wrench.'],
       ['earl', 'Look. He\'s my biggest customer. If this comes back on me, I lose the shop.'],
       ['choice', [
@@ -155,7 +155,7 @@ export const CHAPTERS = [
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', pre: [{ at: 'Eastside Community Center', inside: true, onlyIf: 'dezHeard', set: 'lockSticker', goal: 'Coach Reyes says Dez remembered something', who: 'reyes', npc: 'reyes', say: [['reyes', 'He couldn\'t sleep. He kept drawing the truck on a napkin. Look at the back window.'], ['dez', 'There was a sticker. Orange. A padlock. Lock-It, I think. Like the storage place.'], ['reyes', 'You asked him first instead of cuffing him. So he kept thinking.'], ['castillo', '(over the radio) Bag the napkin.']] }] /* journey 210: hearing Dez out brings the sticker, and chapter 4 reads it */, say: [
       ['castillo', 'Who\'s setting them?'], /* journey 96: the cadet names him */
       ['choice', [
-        { t: '"Boone Tackett. Varga\'s property man."', set: 'fSaid1', reply: [['castillo', 'Show me.'], ['choice', [
+        { t: '"Boone Tackett. He does property for VH."', set: 'fSaid1', reply: [['castillo', 'Show me.'], ['choice', [
           { t: '"The receipt says VH. Earl says Boone drives for them."', if: ['f1rosa', 'f1earl'], set: 'fClue1', reply: [['castillo', 'Paper on both ends. Good.']] },
           { t: '"Dez saw a big man with keys. So did Rosa."', if: ['dezHeard', 'f1rosa'], set: 'fClue1', reply: [['castillo', 'Two people who\'d never met, same keys. Good.']] },
           { t: '"Earl ground the logo off. Marcus saw half a V."', if: ['f1earl', 'marcusStatement'], set: 'fClue1', reply: [['castillo', 'Half a logo in one district, the grinder in the other. Good.']] },
@@ -173,17 +173,17 @@ export const CHAPTERS = [
       ['castillo', 'You told Earl the truth when a lie was easier. He\'ll remember that when it counts.', { if: 'earlHonest' }],
       ['castillo', 'And a storage sticker on a napkin. Lock-It. We\'ll want that.', { if: 'lockSticker' }],
       ['@think', 'Ruth\'s porch rail. She kept touching it.'],
-      ['castillo', 'Close out your district final first. Then Riverside. Fire Station 3 will want to see what\'s left of that attic.']], reward: { rp: 200, loot: 'u' } }
+      ['castillo', 'Close out your district final first. Then Riverside. Fire Station 3 will want to see what\'s left of that attic.', { unless: 'chd2' }], ['castillo', 'Close out your district final first. Fire Station 3 already read that attic. Now we know who carried the can.', { if: 'chd2' }]], reward: { rp: 200, loot: 'u' } }
   ] },
   { d: 2, title: 'What the Fire Said', sub: 'Riverside · 1800 hrs', nodes: { leads: [1, 2, 3], need: 3 },
     opp: { from: [1, 6], to: 4, beats: [['f2a', 'Riverside, the marina office says the boat in slip nine sold this morning. Cash buyer. Owner is Owen Shaw.'], ['f2b', 'Riverside, the fire marshal\'s office amended the Palmetto Row fire report overnight. Reason given: clerical.'], ['f2c', 'Riverside, Varga Holdings counsel requested Fire Station 3\'s Maple Court file at six this morning.']] }, steps: [
     { at: 'Fire Station 3', inside: true, goal: 'See Firefighter Sam at Fire Station 3', who: 'sam', npc: 'sam', say: [
       ['sam', 'Fire talks if you let it. Look here.'],
-      ['narr', 'He lays a charred floorboard from Maple Court on the bay floor. The burn is deepest at the bottom, in a long puddle shape.'],
+      ['narr', 'He lays a charred floorboard from Maple Court on the bay floor. The burn is deepest at the bottom, in a long puddle shape.', { if: 'chd1' }], ['narr', 'He lays a charred floorboard on the bay floor. A vacant unit on Maple Court, Eastside. The burn is deepest at the bottom, in a puddle shape.', { unless: 'chd1' }],
       ['sam', 'Fire climbs. It burns up and out. When the floor burns worst, something was poured on the floor.'],
-      ['sam', 'Funny thing. The inspector signed this one off as electrical. Same guy signed off the shed on Palmetto Row.'],
+      ['sam', 'Funny thing. The inspector signed this one off as electrical. Same guy signed off a shed fire on Palmetto Row, downtown.', { intro: 1 }],
       ['@think', 'A wiring fire that starts in a puddle.']], quiz: { les: 9, n: 2 },
-      after: [['sam', 'Owen Shaw. Deputy inspector. He keeps a boat at the marina. Go easy. He used to be good.'], ['sam', 'Miss Pearl at the Bayou has watched this river burn before. And Varga cuts a ribbon on the Riverwalk today.'], ['sam', 'I\'ll have the lab back by the time you\'ve seen all three.']] },
+      after: [['sam', 'Owen Shaw. Deputy inspector. He keeps a boat at the marina. Go easy. He used to be good.'], ['sam', 'Miss Pearl at the Bayou has watched this river burn before. And Varga cuts a ribbon on the Riverwalk today.', { if: 'chd0' }], ['sam', 'Miss Pearl at the Bayou has watched this river burn before. And a developer, Celeste Varga, cuts a ribbon on the Riverwalk today.', { unless: 'chd0' }], ['sam', 'I\'ll have the lab back by the time you\'ve seen all three.']] },
     { at: 'Bayou Senior Apartments', inside: true, node: 'Pearl', set: 'f2pearl', goal: 'Visit Miss Pearl at the Bayou Senior Apartments', who: 'pearl', npc: 'pearl', say: [
       ['pearl', 'Sit. You\'re too tall to talk to standing up.'],
       ['narr', 'She has a shoebox of newspaper clippings on her lap before you\'ve finished explaining. She already knew why you came.'],
@@ -239,12 +239,12 @@ export const CHAPTERS = [
       ['narr', 'Dez is released at four in the afternoon. Nobody claps. He lost his job at the skate shop while he sat in a cell.', { if: 'dezArrested' }],
       ['sam', 'Good thing you didn\'t lock that skater kid up. His clothes are clean. He was telling the truth.', { if: 'dezHeard' }],
       ['castillo', '(over the radio) Logged that card? Good. She\'ll hear about it.', { if: 'fCardLog' }],
-      ['castillo', '(over the radio) Boone\'s truck pings at a storage place in Industrial Park every night. Get your district final behind you. Then we go look.']], reward: { rp: 250, loot: 'r' } }
+      ['castillo', '(over the radio) Boone\'s truck pings at a storage place in Industrial Park every night. Get your district final behind you. Then we go look.', { if: 'chd1', unless: 'chd3' }], ['castillo', '(over the radio) Somebody runs the gas to these fires in a white truck. It pings at a storage place in Industrial Park every night.', { unless: ['chd1', 'chd3'] }], ['castillo', '(over the radio) Industrial Park already opened his storage unit for us. Get your district final behind you.', { if: 'chd3' }]], reward: { rp: 250, loot: 'r' } }
   ] },
   { d: 3, title: 'The Unit at the End of the Row', sub: 'Industrial Park · 2200 hrs',
     opp: { from: [2, 5], to: 2, beats: [['f3a', 'Industrial units, Lock-It Storage reports a white truck at unit 31 for forty minutes at one this morning. Gone before patrol arrived.'], ['f3b', 'Industrial, Lock-It\'s night guard says unit 31 has a second padlock on it today.'], ['f3c', 'Industrial, Coastline Freight reports a man with a ring of keys walking the loading dock after hours. Varga Holdings property.']] }, steps: [
     { at: 'Substation', inside: true, goal: 'Meet Castillo at the Industrial Park Substation', who: 'castillo', say: [
-      ['castillo', 'Lock-It Storage. Boone rents unit thirty-one under a company name. He\'s there every night around one.'],
+      ['castillo', 'Lock-It Storage. Boone rents unit thirty-one under a company name. He\'s there every night around one.', { if: 'chd1' }], ['castillo', 'Lock-It Storage. A man named Boone Tackett rents unit thirty-one under a company name. White truck. There every night around one.', { unless: 'chd1' }],
       ['castillo', 'Lock-It. The sticker Dez drew on a napkin. Same place.', { if: 'lockSticker' }],
       ['castillo', 'He was there last night, forty minutes. Whatever he moved, he moved.', { if: 'f3a' }],
       ['castillo', 'We go look. We don\'t touch anything we don\'t have a right to touch.'],
@@ -257,9 +257,9 @@ export const CHAPTERS = [
       ['carl', 'Master key. I can pop that door right now. Nobody would ever know.'],
       ['choice', [
         { t: 'Wait for a warrant. Watch the door till then', set: 'warrantFire', reply: [['narr', 'Castillo calls the on-call judge at 2:40. The warrant is signed at 3:55. You watch the dented door for an hour and fifteen minutes.'], ['castillo', 'Longest hour of police work there is. Also the most important.']] },
-        { t: 'Let Carl open it', set: 'carlOpened', reply: [['narr', 'The door rattles up. Gas cans. A map of Maple Court with four units circled. A key ring with a Varga Holdings tag.'], ['castillo', 'Close it. Right now.'], ['castillo', 'Everything in there just became evidence nobody can ever use. Including us.']] }]],
-      ['narr', 'With the warrant, the door goes up on camera. Six gas cans. A map of Maple Court with four units circled. A key ring with a Varga Holdings tag.', { if: 'warrantFire', unless: 'f3a' }],
-      ['narr', 'With the warrant, the door goes up on camera. Four gas cans, two clean squares in the dust. A map of Maple Court with four units circled. A key ring with a Varga Holdings tag.', { if: ['warrantFire', 'f3a'] }],
+        { t: 'Let Carl open it', set: 'carlOpened', reply: [['narr', 'The door rattles up. Gas cans. A map of Maple Court with four units circled. A key ring with a Varga Holdings tag.', { intro: 1 }], ['castillo', 'Close it. Right now.'], ['castillo', 'Everything in there just became evidence nobody can ever use. Including us.']] }]],
+      ['narr', 'With the warrant, the door goes up on camera. Six gas cans. A map of Maple Court with four units circled. A key ring with a Varga Holdings tag.', { if: 'warrantFire', unless: 'f3a', intro: 1 }],
+      ['narr', 'With the warrant, the door goes up on camera. Four gas cans, two clean squares in the dust. A map of Maple Court with four units circled. A key ring with a Varga Holdings tag.', { intro: 1, if: ['warrantFire', 'f3a'] }],
       ['@think', 'Two cans gone. He took them somewhere last night.', { if: 'f3a' }]], quiz: { les: 18, n: 3 } },
     { at: 'Coastline Freight', goal: 'Respond to the warehouse fire at Coastline Freight', who: 'gerald', npc: 'gerald', say: [
       ['velvet', '(over the radio) All units, structure fire, Coastline Freight warehouse, Varga Holdings property. Caller says a worker is still inside.'],
@@ -275,7 +275,7 @@ export const CHAPTERS = [
     { at: 'Substation', inside: true, goal: 'Report back to Castillo at the Substation', who: 'castillo', say: [
       ['castillo', 'Boone\'s in custody. He hasn\'t said a word, and he won\'t. He\'s more afraid of her than of us.', { if: 'radioBoone' }],
       ['castillo', 'Boone\'s gone to ground. We\'ll get him. It\'ll just cost us a week we didn\'t have.', { if: 'chasedBoone' }],
-      ['castillo', 'Why would she burn her own warehouse?'], /* journey 96 */
+      ['castillo', 'Varga Holdings is Celeste Varga. Developer. She owns that warehouse, and the lots that keep burning.', { unless: ['chd0', 'chd2'] }], ['castillo', 'Why would she burn her own warehouse?'], /* journey 96 */
       ['choice', [
         { t: '"Insurance, and nothing left to subpoena."', set: 'fSaid3', reply: [['castillo', 'What was in there worth burning?'], ['choice', [
           { t: '"Two cans left unit 31 the night before. They went somewhere."', if: 'f3a', set: 'fClue3', reply: [['castillo', 'Yes. Good.']] },
@@ -289,10 +289,10 @@ export const CHAPTERS = [
       ['shaw', 'I wrote two reports on Maple Court. The real one\'s in my truck. Here.', { if: 'shawRoom' }],
       ['narr', 'A carbon copy, his handwriting. Low burn pattern, possible accelerant, recommend lab. Crossed out and rewritten: electrical.', { if: 'shawRoom' }],
       ['shaw', 'She paid off my boat. I told myself it was a loan. Ask me anything. I\'ll say it in court.', { if: 'shawRoom' }],
-      ['castillo', 'Shaw\'s union lawyer called. He won\'t say a word without a deal. You pushed him into a corner, and he stayed there.', { unless: 'shawRoom' }],
+      ['castillo', 'Shaw\'s union lawyer called. He won\'t say a word without a deal. You pushed him into a corner, and he stayed there.', { if: 'chd2', unless: 'shawRoom' }], ['castillo', 'He left a card. Deputy fire inspector, Riverside. He\'ll talk to you and nobody else, he says. Not yet.', { unless: ['chd2', 'shawRoom'] }],
       ['castillo', 'You told a man to admit a felony on his own boat. Nobody does that. People talk when they\'re given somewhere to go.', { if: 'shawPushed' }],
       ['castillo', 'You threatened him with his chief. His chief signed the same reports. Never threaten with something you don\'t control.', { if: 'shawThreat' }],
-      ['castillo', 'One district final between you and Justice Row. That\'s where we find out what all of this is worth.']], reward: { rp: 300, loot: 'r' } }
+      ['castillo', 'One district final between you and Justice Row. That\'s where we find out what all of this is worth.', { if: 'chall' }], ['castillo', 'One district final, then the rest of the case. Justice Row waits until every piece of it is in.', { unless: 'chall' }]], reward: { rp: 300, loot: 'r' } }
   ] },
   { d: 4, title: 'The Whole Truth', sub: 'Justice Row · 0200 hrs',
     opp: { from: [3, 4], to: 3, beats: [['f4a', 'Justice Row, Varga Holdings counsel filed an emergency motion at one this morning to seal the Maple Court rezoning file.'], ['f4b', 'Justice Row, a silver sedan with a driver is idling at the courthouse loading dock, engine running.'], ['f4c', 'Justice Row, the jail says Tackett asked to call a number that isn\'t his lawyer\'s. Request denied.']] }, steps: [
