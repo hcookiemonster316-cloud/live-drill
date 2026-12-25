@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     pc.INV.run(c, 'mk1', { n: 0, right: 0 }, (o) => { window.__mkOut = o; }); return pc.S.xp; });
   await a.waitForSelector('#ivTabs', { timeout: 6000 }).catch(() => errs.push('the investigation did not open'));
   await a.evaluate(() => [...document.querySelectorAll('#ivBody .woOpt')].find((x) => /Separate them/.test(x.innerText)).click()); await a.waitForTimeout(200);
-  for (let w = 0; w < 2; w++) { await a.evaluate(() => [...document.querySelectorAll('#ivBody .woOpt')].find((x) => /Start wherever/.test(x.innerText)).click()); await a.waitForTimeout(200); await a.evaluate(() => { const m = document.querySelector('#ivBack [data-q="move"]'); if (m) m.click(); document.getElementById('woNext').click(); }); await a.waitForTimeout(250); }
+  for (let w = 0; w < 2; w++) { await a.evaluate(() => { { const e = document.querySelector('#ivBody [data-e="rap"]'); if (e) { e.click(); document.getElementById('mkEngOn').click(); } } /* Engage first (PEACE, mechk.js) */ [...document.querySelectorAll('#ivBody .woOpt')].find((x) => /Start wherever/.test(x.innerText)).click(); }); await a.waitForTimeout(200); await a.evaluate(() => { const m = document.querySelector('#ivBack [data-q="move"]'); if (m) m.click(); const cl = document.getElementById('mkClo'); if (cl) cl.click(); document.getElementById('woNext').click(); }); await a.waitForTimeout(250); }
   // ---------- 82: the weigh panel, one witness at a time ----------
   const p1 = await a.waitForSelector('.mkView', { timeout: 5000 }).catch(() => null); if (!p1) errs.push('no weigh panel after both witnesses talked');
   else {
@@ -46,6 +46,11 @@ const { chromium } = require('playwright'); const fs = require('fs');
     if (!v.w2 || v.w2.st !== true) errs.push('the passer-by close up in daylight was not a strong view: ' + JSON.stringify(v));
     if (!chips.some((c) => /weak view/.test(c)) || !chips.some((c) => /strong view/.test(c))) errs.push('the chips do not carry the weight: ' + JSON.stringify(chips));
   }
+  // ---------- 88: the five stages lit, and what rapport and the read-back added ----------
+  { const pz = await a.evaluate(() => ({ on: document.querySelectorAll('.mkPeace span.on').length, chips: [...document.querySelectorAll('.ivChip')].map((c) => c.textContent) }));
+    if (pz.on !== 5) errs.push('the five interview stages are not all lit after plan, engage, account, closure and evaluate: ' + pz.on);
+    if (!pz.chips.some((c) => /read-back/.test(c))) errs.push('a read-back after rapport added nothing: ' + JSON.stringify(pz.chips));
+    const hat = await a.evaluate(() => { const H = { none: 'No hat', cap: 'Ball cap', beanie: 'Beanie' }; return H[window.__mkc.inv.cul.hat]; }); if (!pz.chips.some((c) => c.startsWith(hat))) errs.push('rapport and an open question did not earn the hat: ' + hat); }
   // ---------- 96: a dotted string between two notes that agree ----------
   await a.evaluate(() => document.querySelector('#ivTabs [data-t="door"]').click()); await a.waitForTimeout(150);
   await a.evaluate(() => { const i = window.__mkc.inv.doors.findIndex((d) => d.r === 'saw'); document.querySelector('.ivDoor[data-i="' + i + '"]').click(); }); await a.waitForTimeout(300);

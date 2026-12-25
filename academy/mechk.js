@@ -12,6 +12,8 @@
 // Item 96, links the notes suggest. When two notes from different sources say the same thing, a dotted string runs
 // between their chips, one at a time. Confirm it if both sources stand on their own; cut it if they only agree because of
 // a rumor, a leading question or the wrong person on camera. A right call pays and counts toward the Observer build.
+import { dcast } from './districts.js';
+import { MB } from './mechb.js';
 const R = (a, s) => a[Math.floor((s == null ? Math.random() : s) * a.length) % a.length];
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 export const insight = (S, n) => { S.insight = (S.insight | 0) + n; }; // read by builds.js for the Observer build
@@ -121,7 +123,7 @@ export function lift(el, X) { const { H, sp, c, K, esc } = X; if (!el) return; i
       if (dust >= 14) { stage = 1; base(); g.fillStyle = 'rgba(30,41,59,.25)'; g.fillRect(60, 22, 180, 112); ridge(.9); if (H.tone) { H.tone(660, .06, 'triangle', .03); H.tone(880, .1, 'triangle', .03, .07); } say.textContent = 'Ridges. Lay the tape: tap the print once.'; } }
     else if (stage === 2) path.push([x, y, performance.now()]); };
   cv.onpointerup = () => { down = false; if (stage !== 2 || path.length < 4) return; const xs = path.map((p) => p[0]), ys = path.map((p) => p[1]), span = Math.max(...xs) - Math.min(...xs), wob = Math.max(...ys) - Math.min(...ys);
-    let back = 0, pause = 0; for (let i = 1; i < path.length; i++) { if (path[i][0] < path[i - 1][0] - 2) back++; if (path[i][2] - path[i - 1][2] > 260) pause++; }
+    let back = 0, pause = 0; for (let i = 1; i < path.length; i++) { if (path[i][0] < path[i - 1][0] - 2) back++; if (path[i][2] - path[i - 1][2] > 600) pause++; /* a real stop, not a dropped frame on a slow phone */ }
     if (span < 120) { say.textContent = 'Drag all the way across, edge to edge.'; return; }
     const clean = wob < 34 && back <= 1 && !pause; stage = 3; sp.print = clean ? 1 : 0; base(); if (clean) { g.fillStyle = '#f8fafc'; g.fillRect(70, 30, 160, 96); ridge(1); } else { g.fillStyle = '#f8fafc'; g.fillRect(70, 30, 160, 96); g.save(); g.translate(14, 6); g.scale(1.15, .8); ridge(.45); g.restore(); }
     if (clean) { if (H.award) H.award(8, 'a clean lift'); if (H.evid) H.evid('Print', 'Latent print lifted from ' + K.where + ' at ' + c.where + ', on the card and sealed', 'Your lift'); if (H.tone) { H.tone(784, .08, 'triangle', .04); H.tone(1175, .16, 'triangle', .04, .09); } if (H.buzz) H.buzz('ok'); }
@@ -151,3 +153,50 @@ export function css2() { if (CSS2 || typeof document === 'undefined') return; CS
   '.mkSk{display:flex;gap:10px;align-items:center;margin:6px 0 10px;padding:8px;border:1px dashed #64748b;border-radius:10px;background:#f8fafc0d}.mkSkPic{width:64px;height:86px;flex:none;background:#e2e8f0;border-radius:6px;image-rendering:pixelated}.mkSkPic canvas{width:100%;height:100%;image-rendering:pixelated}' +
   '.mkSk small{color:#f5b800;font-size:.68rem;letter-spacing:.06em}.mkSkF{display:flex;gap:6px;font-size:.8rem}.mkSkF span{width:76px;color:#a5b0c7}.mkSkF.guess b{color:#94a3b8;font-weight:400;font-style:italic}.mkSk p{margin:3px 0 0;font-size:.78rem;color:#cbd5e1}';
   document.head.appendChild(s); }
+
+// ---------------------------------------------------------------- 88: the interview in five stages (PEACE)
+// Plan (separate them or not), Engage (how you open with each one), Account (how you ask), Closure (read it back and
+// ask what's missing), Evaluate (weigh what they saw, item 82). A strip over the witness tab lights each stage as you do
+// it. Rapport when you engage, an open question for the account and a read-back at closure each earn a detail you'd
+// otherwise not have; pressure earns nothing. Reads the investigation's witnesses and talkstate's want/fear for them
+// (shaken, in a hurry); feeds the notes, the BOLO and RP.
+const STAGES = [['plan', 'Plan'], ['eng', 'Engage'], ['acc', 'Account'], ['clo', 'Closure'], ['eva', 'Evaluate']];
+export function peace(sp, sep, asked) { const on = { plan: sep !== null, eng: !!(sp.eng && Object.keys(sp.eng).length), acc: Object.keys(asked || {}).length > 0, clo: !!(sp.clo && Object.keys(sp.clo).length), eva: !!(sp.view && Object.keys(sp.view).length) };
+  return '<div class="mkPeace" aria-label="Interview stages">' + STAGES.map(([k, t], i) => '<span class="' + (on[k] ? 'on' : '') + '">' + (i + 1) + ' ' + t + '</span>').join('') + '</div>'; }
+const ENG = [['rap', '"Are you hurt? Take a breath. I\'m listening when you\'re ready."', 'Build rapport'], ['cut', '"I need a description. What did the person look like?"', 'Straight to it'], ['deal', '"Help me out here, and this goes a lot faster for you."', 'Lean on them']];
+export function engage(body, X) { const { H, sp, k, nm, esc, done } = X, w1 = k === 'w1';
+  body.innerHTML = '<p class="ivSay"><b>' + esc(nm) + '</b> ' + (w1 ? 'is still shaking, arms crossed.' : 'keeps glancing at the bus schedule.') + ' How do you open?</p>' + ENG.slice().sort(() => Math.random() - .5).map(([o, t, lab]) => '<button type="button" class="woOpt" data-e="' + o + '">' + esc(t) + '<small class="wlv">' + lab + '</small></button>').join('');
+  body.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => { const o = b.dataset.e; (sp.eng = sp.eng || {})[k] = o; if (H.stat) H.stat('peaceEng'); if (H.beep) H.beep();
+    const say = o === 'rap' ? (w1 ? 'Okay. ...Okay. Thank you. I can do this.' : 'I\'ve got a few minutes. Thanks for asking first.') : o === 'cut' ? (w1 ? 'I... yeah. Okay.' : 'Sure. Quickly.') : (w1 ? 'Faster for me? I\'m the one who got robbed.' : 'I\'m doing you a favor, officer.');
+    if (o === 'rap' && H.tone) { H.tone(587, .06, 'triangle', .03); H.tone(740, .1, 'triangle', .03, .07); }
+    body.innerHTML = '<p class="ivSay"><b>' + esc(nm) + ':</b> “' + esc(say) + '”</p><button type="button" id="mkEngOn">Go on</button>'; body.querySelector('#mkEngOn').onclick = done; }; }); }
+// what rapport and an open question add, and what a read-back adds, per witness
+export const EXTRA = { w1: { acc: 'hat', clo: 'bag' }, w2: { acc: 'dir', clo: 'top' } };
+export function closure(el, X) { const { H, sp, k, nm, esc, note, ROWS, drawNotes } = X; if (!el || (sp.clo || {})[k]) return;
+  el.innerHTML = '<button type="button" class="woOpt" id="mkClo">' + esc('"Let me read that back to you. Did I miss anything?"') + '<small class="wlv">Closure</small></button>';
+  el.querySelector('#mkClo').onclick = () => { (sp.clo = sp.clo || {})[k] = 1; const r = EXTRA[k].clo, v = sp.cul[r], good = sp.eng && sp.eng[k] === 'rap'; let say;
+    if (good) { note(r, v, nm.split(' ').pop() + ', read-back'); say = 'That\'s right. Oh, and ' + ROWS.find((x) => x[0] === r)[2][v].toLowerCase() + '. I forgot that.'; if (H.award) H.award(3, 'a read-back that paid'); if (H.tone) { H.tone(659, .07, 'triangle', .03); H.tone(988, .12, 'triangle', .03, .08); } }
+    else say = 'That\'s it. That\'s all I\'ve got.'; if (H.stat) H.stat('peaceClose');
+    el.innerHTML = '<p class="ivSay"><b>' + esc(nm) + ':</b> “' + esc(say) + '”</p>'; if (drawNotes) drawNotes(); }; }
+
+let CSS3 = false;
+export function css3() { if (CSS3 || typeof document === 'undefined') return; CSS3 = true; const s = document.createElement('style'); s.textContent =
+  '.mkPeace{display:flex;gap:4px;margin:0 0 6px;flex-wrap:wrap}.mkPeace span{font-size:.68rem;letter-spacing:.04em;padding:2px 7px;border-radius:999px;border:1px solid #334155;color:#64748b}.mkPeace span.on{border-color:#f5b800;color:#fde68a;background:#3b2f0b}';
+  document.head.appendChild(s); }
+
+// ---------------------------------------------------------------- 90: the alibi, checked by phone
+// The person your BOLO got stopped says where they were. One chip: have dispatch call the place. The answer comes over
+// the radio after your next call, in your district dispatcher's voice. A broken alibi is a lead for the case file (and
+// the court date, if a lineup follows); a confirmed one clears someone fast, and the case goes back to cold, not shut.
+// Reads the BOLO's outcome and the district's dispatcher (districts.js); feeds the case file, RP and the cold cases.
+const SPOTS = ['Pho 88', 'Suds Laundromat', 'the Corner Market', 'Hair by Jolene', 'the Auto Glass shop'];
+export function alibiOffer(H, c, sp, out) { const p = pc(), S = H.S, M = MB.H; if (!M || !M.PACE || !M.ackChip) return; const place = SPOTS[Math.floor((sp.seed || Math.random()) * SPOTS.length) % SPOTS.length];
+  S.alibi = { out, place, w: c.where, t: c.title, st: 'offer', n: 0, he: sp.cul && sp.cul.sex === 'f' ? 'she' : 'he' };
+  M.PACE.beat(() => M.ackChip('📞 The person stopped says ' + S.alibi.he + ' was at ' + place + ': have dispatch check', () => { const A = S.alibi; if (!A || A.st !== 'offer') return; A.st = 'asked'; A.n = 0; const d = dsp(); if (p.late && p.late.radio) p.late.radio(d, 'Copy. I\'ll call ' + place + '. I\'ll get back to you after your next call.'); if (H.stat) H.stat('alibiAsk'); }), { key: 'alibi' }); }
+const dsp = () => { try { return dcast(pc().W.did).disp.short; } catch (e) { return 'Dispatch'; } };
+export function alibiReply(H) { const p = pc(), S = H.S, A = S.alibi; if (!A || A.st !== 'asked' || A.n < 1) return false; A.st = 'done'; const d = dsp(), broke = A.out === 'solved';
+  const line = broke ? A.place + '\'s manager says ' + A.he + ' left before one and never came back. The alibi doesn\'t hold.' : A.place + ' confirms it: on the clock all afternoon, on their camera at the register. They\'ve been released, with an apology.';
+  if (p.late && p.late.radio) p.late.radio(d, line);
+  if (H.award) H.award(broke ? 12 : 6, broke ? 'an alibi that broke' : 'the wrong person cleared fast');
+  const C = p.CASE || H.CASE; if (C && C.evid) C.evid('Statement', (broke ? 'Alibi broken: ' : 'Alibi confirmed: ') + A.place + ', for ' + A.t.toLowerCase() + ' at ' + A.w + '. ' + line, d + ', by phone', A.w);
+  if (H.stat) H.stat(broke ? 'alibiBroke' : 'alibiHeld'); if (H.saveS) H.saveS(); return true; }

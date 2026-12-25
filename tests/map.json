@@ -80,6 +80,9 @@
    "tconvo",
    "tvoice"
   ],
+  "casechain.js": [
+   "tmechk2"
+  ],
   "casefile.js": [
    "tcold",
    "tcourt",
@@ -210,6 +213,9 @@
    "ttalk2",
    "tuof",
    "tvoiceladder"
+  ],
+  "desk.js": [
+   "tmechk2"
   ],
   "dilemmas.js": [
    "tdilemma"
@@ -489,11 +495,13 @@
   ],
   "mechb.js": [
    "tmechb",
+   "tmechk2",
    "tqual",
    "trecon"
   ],
   "mechk.js": [
-   "tmechk"
+   "tmechk",
+   "tmechk2"
   ],
   "memory.js": [
    "t94",
@@ -517,6 +525,7 @@
    "tmeche",
    "tmechf",
    "tmechi",
+   "tmechk2",
    "tphotos",
    "tprep",
    "tquotes",
@@ -583,6 +592,7 @@
    "tmechf",
    "tmechg",
    "tmechh",
+   "tmechk2",
    "topening",
    "tpacebeat",
    "ttrafficdir"
@@ -734,6 +744,7 @@
   ],
   "rumors.js": [
    "tcues",
+   "tmechk2",
    "trumors",
    "tsource",
    "tweave",
@@ -984,6 +995,7 @@
    "tmechi",
    "tmechj",
    "tmechk",
+   "tmechk2",
    "tnopop",
    "tpart",
    "tpartnercmd",
@@ -1039,6 +1051,7 @@
    "t70",
    "t73",
    "tdlg3",
+   "tmechk2",
    "tmq",
    "tping",
    "tradio12",
