@@ -147,6 +147,12 @@ export const HOOKS = {
 
   // ---------- quest steps ----------
   // a stakeout watched through: the faces have names, and they didn't see you (d is the district)
+  // meet the family (family.js, mech-i): the family member's hook, one per regular (keyed fam + the regular's place in
+  // friends.js FAMILY); the story's last part pays it (offduty.js 'fam:<id>'), or word reaches the squad room on its own
+  fam: { from: 'family', q: (o) => (o.fam ? o.fam : 'Someone\'s family') + ' hinted at something ' + (o.name || 'a regular') + ' hasn\'t told you yet. Go and hear it.',
+    up: (o) => (o.name || 'One of your regulars') + ' asked at the front desk whether you\'d be by this week.', pay: (o) => (o.id ? ['fam:' + o.id] : []),
+    a: (S, br, o) => 'What ' + (o.fam || 'the family') + ' hinted at came true, and ' + (o.name || 'they') + ' told you first.',
+    end: { after: 8, a: (S, br, o) => 'Word reached the squad room: what ' + (o.fam || 'a regular\'s family') + ' hinted at happened. Stop by ' + (o.name || 'them') + ' and hear it.' } },
   st: { from: 'stakeout', q: (o) => 'You put names to faces: ' + o.names + '. They didn\'t see you. What do they do next?', up: (o) => o.names + ': seen again on ' + o.at + '\'s block last night. Same car, same hour.', pay: (o) => ['front' + o.d + 'brk', 'front' + o.d + 'back'], a: (S, br, o) => o.names + ': the same faces, and you knew them on sight.', end: { after: 5, a: (S, br, o) => 'Still around, and still careful: ' + o.names + '. They\'ve started looking hard at parked cars.' } },
   // the protection detail: each stage ends on the pressure that comes for the witness before the next shift (protect.js)
   pd1: { from: 'detail:1', q: 'Mrs. Alma Reyes locks the door behind you. Across the green, a car is parked with its engine running and nobody getting out.', up: 'Alma Reyes called dispatch at 2:10 a.m.: a car idling outside her house, lights off. It left before the unit got there.', radio: 'Justice Row, the witness on Magnolia Terrace asked for you by name. She says the car came back.', pay: ['detail:2', 'detail:quit'], a: 'The idling car was a man in a gray coat, waiting to be seen. Seen, he left.', sure: 'the detail\'s next stage, or its end' },
@@ -161,7 +167,7 @@ export const frontHook = (d, k) => ({ brk: 'fb', lost: 'fl', back: 'fk' })[k] + 
 export function installHooks(H, E, sh) {
   const S = H.S, led = () => (E().hk = E().hk || {}), val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
   // the ledger keys a hook by its id, or id:district for one that can open in more than one place (a stakeout)
-  const key = (id, o) => (o && o.d != null && id === 'st' ? id + o.d : id), def = (k) => HOOKS[k] || HOOKS[k.replace(/\d+$/, '')];
+  const key = (id, o) => (o && o.d != null && (id === 'st' || id === 'fam') ? id + o.d : id), def = (k) => HOOKS[k] || HOOKS[k.replace(/\d+$/, '')];
   // the people and the briefing read flags (fallout.js): a hook is a flag with its own lines, set where it opens and
   // cleared when it's paid, so nobody brings it up after the answer
   function wire(k, h, o) { const fk = 'hk_' + k, who = h.who, up = val(h.up, o || {}); FALLOUT[fk] = [who ? who[0] : null, who ? who[1] : null, up || null];

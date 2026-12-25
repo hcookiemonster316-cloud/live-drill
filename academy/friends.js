@@ -90,4 +90,15 @@ for (const k in ARCX) { const A = ARCS[k]; if (!A || A.grown) continue; A.parts 
 // it, gives a heart, puts a rung above Best friends on their trust ladder (Family friend) and brings the family member
 // to your graduation. [name, who they are to the regular, icon]. Nothing you already had is held back.
 export const FAMILY = { delgado: ['Marisol', 'his daughter', '🩺'], dot: ['Josie', 'her granddaughter', '🍰'], rosa: ['Abuela Pilar', 'her mother', '🕯️'], reyes: ['Lorna', 'his wife', '🧤'], hal: ['Peg', 'his daughter', '🧭'],
-  gus: ['Everett', 'his son', '🎣'], lupe: ['Yesenia', 'her daughter', '🌮'], rusty: ['Darlene', 'his wife', '🧾'], ray: ['Noreen', 'his sister', '📞'], hattie: ['Clarence', 'her husband', '🎩'] };
+  gus: ['Everett', 'his son', '🎣'], lupe: ['Yesenia', 'her daughter', '🌮'], rusty: ['Darlene', 'his wife', '🧾'], ray: ['Noreen', 'his sister', '📞'], hattie: ['Clarence', 'her husband', '🎩'],
+  // the other forty-nine (famx.js holds their scenes; mech-i, 2026-12-25)
+  pruitt: ['Abby', 'his granddaughter', '🐦'], marcus: ['Keisha', 'his sister', '🚲'], okafor: ['Emeka', 'her son', '📚'], kevin: ['Bev', 'his mom', '📻'], earl: ['Wendell', 'his brother', '🔧'],
+  kim: ['Grace', 'his daughter', '🧺'], ruth: ['Dennis', 'her grandson', '🍋'], dez: ['Renée', 'his mom', '🛹'], bobby: ['Junie', 'his daughter', '🛶'], johnson: ['Andre', 'her son', '🚒'],
+  miguel: ['Lucía', 'his sister', '⛪'], sam: ['Gina', 'his wife', '🍲'], gerald: ['Linda', 'his wife', '🏠'], dee: ['Lonnie', 'her husband', '🚛'], carl: ['Bernadette', 'his sister', '🔦'],
+  moore: ['Nadine', 'his wife', '📜'], barnes: ['Celeste', 'his daughter', '⚖️'], ramos: ['Teresa', 'his wife', '🚐'], shonda: ['DeShawn', 'her brother', '♻️'], walt: ['June', 'his wife', '🚌'],
+  tasha: ['Monique', 'her daughter', '🩺'], leon: ['Gloria', 'his wife', '🖍️'], carmen: ['Luisito', 'her grandson', '🍳'], priya: ['Meera', 'her aunt', '🫖'], hollis: ['Odessa', 'his sister', '♟️'],
+  mo: ['Leila', 'his wife', '⛽'], bea: ['Ernesto', 'her brother', '🍩'], lewis: ['Doris', 'his wife', '✉️'], andy: ['Shirley', 'his wife', '🧩'], sunny: ['Grady', 'their brother', '🌱'],
+  jamal: ['Auntie Pam', 'his aunt', '🎧'], ines: ['Rafa', 'her husband', '🐾'], pearl: ['Lorraine', 'her great-niece', '🖼️'], nash: ['Tina', 'his wife', '⚾'], cora: ['Benny', 'their nephew', '🍦'],
+  eli: ['Nora', 'his daughter', '🪵'], toby: ['Sheila', 'his wife', '📬'], tess: ['Wade', 'her brother', '🔑'], hector: ['Teo', 'his grandson', '🛠️'], ivy: ['Rosie', 'her granddaughter', '🐝'],
+  wanda: ['Phyllis', 'her sister', '🔭'], pat: ['Gene', 'her husband', '🥧'], lou: ['Arlene', 'his sister', '🔩'], alvarez: ['Arturo', 'her husband', '🖋️'], nico: ['Rubén', 'his father', '☕'],
+  greer: ['Leonard', 'her husband', '📝'], felix: ['Rosalind', 'his mother', '🗂️'], ada: ['Bernard', 'her brother', '📖'], booker: ['Gwen', 'his daughter', '🎖️'] };

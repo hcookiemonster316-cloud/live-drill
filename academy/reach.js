@@ -29,6 +29,9 @@ export function installReach(H) {
     // the call card (mechanics items 48, 62): a kind of call you haven't cleared yet; as your call for the shift, dispatch
     // leans toward the kinds still blank on your card (patrolcalls.js reads S.focusK through mechb.js)
     { const n = Object.keys(S.ccard || {}).length; if ((S.calls || 0) >= 6 && n >= 1 && n < 16) out.push({ k: 'cc', icon: '🗂', title: 'Call cards', sub: 'Clear a kind of call you haven\'t yet (' + n + ' of 16). Dispatch leans that way', pct: n / 16 * .9, here: true, test: () => Object.keys(S.ccard || {}).length > n }); }
+    // a weekly check-in that's due today (meche.js item 117; mech-e's note, mech-i): one knock does it, so it can be the shift's focus
+    { const day = ((((S.cal && S.cal.day) || 1) - 1) % 7 + 7) % 7, sh = () => ((window.__pc || {}).MEM || {}).shiftNo; for (const id in S.welf || {}) { const w = S.welf[id], r = (H.regs() || []).find((x) => x.n.id === id); if (!w || w.off || w.day !== day || !r || w.last === sh()) continue;
+      const s0 = sh(); out.push({ k: 'welf:' + id, icon: '🏠', title: 'Check in on ' + r.n.name, sub: 'It\'s their day. Their door is on your map', pct: .8, here: true, test: () => (S.welf[id] || {}).last === s0 }); } }
     // the district Final Call
     const m = H.mastery(did); if (m && m.facts && m.facts.total) { const left = m.facts.total - m.facts.done; if (left > 0 && left <= 12) out.push({ k: 'final:' + did, icon: '🎓', title: dn + ' Final Call', sub: left + ' fact' + (left > 1 ? 's' : '') + ' to go', pct: m.facts.done / m.facts.total, here: true, test: () => { const x = H.mastery(did); return x.facts.done >= x.facts.total; } }); }
     // the next rank

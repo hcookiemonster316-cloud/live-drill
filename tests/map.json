@@ -136,6 +136,7 @@
    "tinvest",
    "tmechd",
    "tmechg",
+   "tmechi",
    "tmend",
    "toffm",
    "tpurwin",
@@ -480,6 +481,7 @@
    "tlighthouse",
    "tmeche",
    "tmechf",
+   "tmechi",
    "tphotos",
    "tprep",
    "tquotes",
@@ -520,6 +522,7 @@
   ],
   "offduty.js": [
    "tmechh",
+   "tmechi",
    "tmorale",
    "tpersona"
   ],
@@ -658,7 +661,8 @@
   ],
   "reach.js": [
    "tgoalhud",
-   "tlate"
+   "tlate",
+   "tmechi"
   ],
   "recall.js": [
    "tmechb",
@@ -680,6 +684,7 @@
    "tanswer",
    "tdecor",
    "tkbgaps",
+   "tmechi",
    "tmeters",
    "tpaid",
    "tpass3",
@@ -914,6 +919,7 @@
    "tmechf",
    "tmechg",
    "tmechh",
+   "tmechi",
    "tnopop",
    "tpart",
    "tpartnercmd",

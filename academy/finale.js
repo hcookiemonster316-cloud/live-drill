@@ -19,7 +19,7 @@ export function installFinale(H) {
     Object.keys(PWHY).forEach((k) => { const o = PC[k] && PC[k].out, w = o && PWHY[k][o]; if (w) add(PNAME[k], '👮', w); });
     (H.sagasDone ? H.sagasDone() : []).forEach((s) => add(s.name, '📜', 'you saw "' + s.title + '" through to the end'));
     Object.keys(S.arcs || {}).filter((id) => S.arcs[id] >= 5).forEach((id) => { const n = (H.NPCS || []).find((x) => x.id === id); if (n) add(n.name, n.icon || '⭐', 'you were there for the whole story'); });
-    Object.keys(S.fam || {}).forEach((id) => { const F = FAMILY[id], n = (H.NPCS || []).find((x) => x.id === id); if (F && n) add(F[0] + ', ' + F[1].replace(/^(his|her) /, n.name + '\'s '), F[2], 'came with ' + n.name + ', because you met the family'); }); // mechanics item 122
+    Object.keys(S.fam || {}).forEach((id) => { const F = FAMILY[id], n = (H.NPCS || []).find((x) => x.id === id); if (F && n) add(F[0] + ', ' + F[1].replace(/^(his|her|their) /, n.name + '\'s '), F[2], 'came with ' + n.name + ', because you met the family'); }); // mechanics item 122
     if (S.offN && S.offN.study >= 3) add('Cadets Navarro and Pike', '📚', 'your study group, ' + S.offN.study + ' evenings of flash rounds');
     const deeds = (H.MEM && H.MEM.deeds) || [];
     deeds.slice().reverse().forEach((d) => { if (!d.who) return; if (d.k === 'kept') add(d.who, '🏠', 'you kept your word'); else if (d.k === 'help') add(d.who, '🤝', 'you helped at ' + (d.where || 'her door')); else if (d.k === 'deeswin') add(d.who, '☕', 'you talked someone down'); });

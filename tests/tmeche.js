@@ -58,12 +58,12 @@ const { chromium } = require('playwright');
   console.log('skill', JSON.stringify(kr)); if (kr.wk == null || !kr.row) errs.push('the friend\'s help was not recorded');
   const again = await a.evaluate(async () => { const m = await import('./meche.js'); return m.skillFor(window.__pc.S, 'hitrun'); }); if (again) errs.push('the same friend was offered twice in a week');
   // 6) a ride-along: Dot asks at five hearts; next shift she reacts after two calls, then the ride ends with a heart
-  await a.evaluate(() => { const S = window.__pc.S; S.npc.dot = 5; S.ride = {}; delete S.peSh; }); await talkTo('dot');
+  await a.evaluate(() => { const S = window.__pc.S; S.npc.dot = 5; S.rideA = {}; delete S.peSh; }); await talkTo('dot');
   const rd = await pickOpt(/Say yes/); if (rd !== true) errs.push('Dot did not ask to ride along: ' + rd); await finish();
-  await a.evaluate(async () => { const S = window.__pc.S, m = await import('./meche.js'), H = (await import('./mechb.js')).MB.H; S.ride.dot.sh = -1; m.onCall(H, { title: 'x' }, { n: 3, right: 3 }); m.onCall(H, { title: 'y' }, { n: 3, right: 1 }); });
+  await a.evaluate(async () => { const S = window.__pc.S, m = await import('./meche.js'), H = (await import('./mechb.js')).MB.H; S.rideA.dot.sh = -1; m.onCall(H, { title: 'x' }, { n: 3, right: 3 }); m.onCall(H, { title: 'y' }, { n: 3, right: 1 }); });
   let rdone = false; const rEnd = Date.now() + 90000; while (!rdone && Date.now() < rEnd) { await finish(); await a.waitForTimeout(700); rdone = await a.evaluate(() => { const pc = window.__pc; if (!document.getElementById('modal').hidden) pc.closeModal(); return !!(pc.S.stat || {}).rideDone; }); }
   await a.waitForTimeout(500); if (process.env.SHOT5) await a.screenshot({ path: process.env.SHOT5 }); await finish();
-  const rr2 = await a.evaluate(() => ({ npc: window.__pc.S.npc.dot, st: window.__pc.S.ride.dot.st })); console.log('ride', JSON.stringify(rr2)); if (!rdone || rr2.npc !== 6 || rr2.st !== 'done') errs.push('the ride-along did not end with a heart: ' + JSON.stringify(rr2));
+  const rr2 = await a.evaluate(() => ({ npc: window.__pc.S.npc.dot, st: window.__pc.S.rideA.dot.st })); console.log('ride', JSON.stringify(rr2)); if (!rdone || rr2.npc !== 6 || rr2.st !== 'done') errs.push('the ride-along did not end with a heart: ' + JSON.stringify(rr2));
   // 7) Your Path names the regular here who is one heart from their next step (item 108)
   const ps = await a.evaluate(() => { const pc = window.__pc; pc.S.npc.marcus = 4; const st = pc.PATH.nextStep(); return st && st.t + ' | ' + st.s; }); console.log('path', ps);
   if (/^Learn/.test(ps || '') && !/one heart from/.test(ps)) errs.push('Your Path does not name the regular one heart from their next step: ' + ps);

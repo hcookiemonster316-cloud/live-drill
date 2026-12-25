@@ -9,6 +9,7 @@
 // friends.js stories and S.npc; feeds the trust ladder, graduation and the People track.
 // Cheap: the lines are built only when the talk opens; nothing per frame.
 import { FAMILY } from './friends.js';
+import { SCENEX, LOOKX } from './famx.js'; // the other forty-nine regulars (mech-i)
 
 // [where it happens, what the family member says once introduced, the regular's introduction, two ways to answer, the hook]
 // each way: [what you say, their reply]. The hook is what the story's last part pays off.
@@ -55,17 +56,19 @@ const SCENE = {
     'She\'s going to pretend she doesn\'t want a party. Come anyway. Sit where she can see you.']
 };
 
-// how they look on the stage: [shirt, pants, hair, age]; skin comes from the regular, so family reads as family
-const LOOK = { delgado: ['#1e3a8a', '#1e3a8a', '#2b1d14', 'adult'], dot: ['#f9a8d4', '#1f2937', '#d8b46a', 'teen'], rosa: ['#4b5563', '#3f3f46', '#e5e7eb', 'elder'], reyes: ['#7f1d1d', '#27272a', '#3b2a20', 'middle'],
-  hal: ['#1d4ed8', '#334155', '#8b6b4a', 'middle'], gus: ['#57534e', '#44403c', '#6b4f3a', 'middle'], lupe: ['#f97316', '#1e3a8a', '#1f1610', 'teen'], rusty: ['#a16207', '#3f3f46', '#c7c7c7', 'senior'],
-  ray: ['#6d28d9', '#27272a', '#4a3426', 'middle'], hattie: ['#374151', '#1f2937', '#d1d5db', 'senior'] };
+// how they look on the stage: [shirt, pants, hair, age, hair style (pixelfolk HS), top]; skin comes from the regular, so family reads as family
+const LOOK = { delgado: ['#1e3a8a', '#1e3a8a', '#2b1d14', 'adult', 3, 'tee'], dot: ['#f9a8d4', '#1f2937', '#d8b46a', 'teen', 4, 'tee'], rosa: ['#4b5563', '#3f3f46', '#e5e7eb', 'elder', 3, 'dress'], reyes: ['#7f1d1d', '#27272a', '#3b2a20', 'middle', 4, 'hoodie'],
+  hal: ['#1d4ed8', '#334155', '#8b6b4a', 'middle', 6, 'jacket'], gus: ['#57534e', '#44403c', '#6b4f3a', 'middle', 0, 'button'], lupe: ['#f97316', '#1e3a8a', '#1f1610', 'teen', 4, 'tee'], rusty: ['#a16207', '#3f3f46', '#c7c7c7', 'senior', 6, 'button'],
+  ray: ['#6d28d9', '#27272a', '#4a3426', 'middle', 5, 'button'], hattie: ['#374151', '#1f2937', '#d1d5db', 'senior', 7, 'jacket'] };
+Object.assign(SCENE, SCENEX); Object.assign(LOOK, LOOKX);
 const hash = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 997; };
 
 // the talk option for a regular whose family you haven't met: null when there's nothing to meet
 export function famOption(H, n) {
   const S = H.S, F = FAMILY[n.id], X = SCENE[n.id]; if (!F || !X || (S.fam || {})[n.id]) return null;
-  const fid = H.sayAs ? H.sayAs('fam_' + n.id, { name: F[0], icon: F[2], role: (n.name || '') + '\'s ' + F[1].replace(/^(his|her) /, ''), look: LOOK[n.id] && { ph: hash(n.id + 'fam'), age: LOOK[n.id][3], shirt: LOOK[n.id][0], pants: LOOK[n.id][1], hair: LOOK[n.id][2], hat: 'none', skin: (n.look || {}).skin || '#c68e63' } }) || 'fam_' + n.id : 'narr';
+  const fid = H.sayAs ? H.sayAs('fam_' + n.id, { name: F[0], icon: F[2], role: (n.name || '') + '\'s ' + F[1].replace(/^(his|her|their) /, ''), look: LOOK[n.id] && { ph: hash(n.id + 'fam'), age: LOOK[n.id][3], shirt: LOOK[n.id][0], pants: LOOK[n.id][1], hair: LOOK[n.id][2], hs: LOOK[n.id][4], top: LOOK[n.id][5], kid: !!LOOK[n.id][6], hat: 'none', skin: (n.look || {}).skin || '#c68e63' } }) || 'fam_' + n.id : 'narr';
   const done = () => { (S.fam = S.fam || {})[n.id] = { sh: (window.__pc && window.__pc.MEM) ? window.__pc.MEM.shiftNo : 0, hook: 1 }; H.saveS(); H.stat('famMet');
+    { const AR = window.__pc && window.__pc.UC && window.__pc.UC.AR; if (AR && AR.hooks) AR.hooks.open('fam', { d: Object.keys(FAMILY).indexOf(n.id), id: n.id, fam: F[0], name: n.name || '' }); } /* the hook goes in the ledger (cliff.js); the last part pays it */
     const p = window.__pc || {}; if (p.trustSet && (S.npc[n.id] || 0) < 6) p.trustSet(n.id, (S.npc[n.id] || 0) + 1);
     const pay = () => { H.award(30, 'met ' + F[0] + ', ' + (n.name || '') + '\'s family'); H.banner(F[2], 'Family friend', F[0] + ' knows your name now. ' + (n.name || 'They') + '\'s whole story is open.'); };
     if (p.PACE && p.PACE.beat) p.PACE.beat(pay, { after: .8, pay: true, any: true }); else pay(); };

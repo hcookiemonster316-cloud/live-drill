@@ -150,7 +150,7 @@ export function installOffDuty(H) {
     const A = ARCS[n.id]; if (!A) return null; const done = S.arcs[n.id] || 0; if (done >= 5) return null; const f = S.npc[n.id] || 0; if (FAMILY[n.id] && f >= 3) famLoad();
     if (famFirst(n.id)) { if (f < 5 || !FAMM || !FAMM.famOption) return null; return FAMM.famOption(H, n); }
     if (f < done + 1) return null;
-    return { t: '💛 ' + A.title + (done ? ' (part ' + (done + 1) + ')' : ''), reply: [['fx', () => { if (H.mood) H.mood('friend'); }]].concat(A.parts[done]).concat([['fx', () => { S.arcs[n.id] = done + 1; H.saveS(); H.stat('arcParts'); if (done + 1 >= 5) { H.stat('arcs'); H.award(200, A.title + ' complete'); H.queueLoot('From ' + n.name, 1, 'e'); H.banner('💛', A.title, 'Story complete. ' + n.name + ' won\'t forget it.'); } else H.award(40, A.title); }]]) };
+    return { t: '💛 ' + A.title + (done ? ' (part ' + (done + 1) + ')' : ''), reply: [['fx', () => { if (H.mood) H.mood('friend'); }]].concat(A.parts[done]).concat([['fx', () => { S.arcs[n.id] = done + 1; H.saveS(); H.stat('arcParts'); if (done + 1 >= 5) { H.stat('arcs'); if ((S.fam || {})[n.id]) { const AR = window.__pc && window.__pc.UC && window.__pc.UC.AR; if (AR && AR.hooks) AR.hooks.event('fam:' + n.id); } /* the family's hook, paid (cliff.js) */ H.award(200, A.title + ' complete'); H.queueLoot('From ' + n.name, 1, 'e'); H.banner('💛', A.title, 'Story complete. ' + n.name + ' won\'t forget it.'); } else H.award(40, A.title); }]]) };
   }
   const arcReady = (id) => { const A = ARCS[id]; if (!A) return false; const done = S.arcs[id] || 0; return done < 5 && (S.npc[id] || 0) >= (famFirst(id) ? 5 : done + 1); };
 

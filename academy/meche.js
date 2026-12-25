@@ -20,6 +20,8 @@
 // tells you they finished the program, and their arc leans toward turning it around (a tipster who asks for you).
 // Reads offenders.js (S.reps) and how you handled the call; feeds their arc, the radio and RP.
 // Cheap: built when a talk or call opens; the street is dressed once per district load, nothing per frame.
+import { FALLOUT } from './fallout.js'; // introductions come back (mech-i): the briefing and the person you helped
+import { TALE_MEMORY } from './tales.js';
 const sh = (a) => a.slice().sort(() => Math.random() - .5);
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const opt = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search);
@@ -84,6 +86,16 @@ export const PAIRS = [
   ['shonda', 'gerald', 'My forklift man quit. I\'ve got bales stacked to the roof and a buyer waiting.', 'Introduce her to Gerald from the warehouse', 'Running the lift at Green Bin on Saturdays. Shonda says I\'m the fastest she\'s had.', 'Recycling Yard Clears Its Backlog'],
   ['ray', 'barnes', 'I\'ve got a client who can\'t afford a lawyer, and his hearing\'s Monday. He\'s a good kid.', 'Introduce him to Attorney Barnes', 'Took Ray\'s client pro bono. Charges dropped. Don\'t spread it around. I have a reputation.', 'A Free Lawyer for a Kid in Trouble']];
 const PBY = Object.fromEntries(PAIRS.map((p) => [p[0], p]));
+// what the one you helped says the next time you meet, once the introduction worked out (fallout.js flag intro_<id>);
+// the briefing has the Gazette's headline (PAIRS[5]) and that both of them named a cadet
+const INTRO_SAY = { ruth: 'The Buick runs. I drove it to the watch meeting. Harold was speechless for the first time in nine years.',
+  dez: 'Coach Reyes has me jumping rope for an hour a day. My arms hate you. Thanks, officer.', okafor: 'The children call him Sergeant Story now. He does the voices. The pigeon voice is alarming.',
+  marcus: 'Kevin fixed the phone, then lectured me about tabs for twenty minutes. Worth it. I\'m getting jobs again.', johnson: 'The children haven\'t stopped talking about the engine. Sam let every one of them wear the helmet.',
+  gus: 'Saturdays I teach the kids to cast now. Bobby pays me in bait. I\'m back on the pier because of you.', lupe: 'Dee\'s truck pulls up Tuesday and Friday like a clock. My salsa has never been better.',
+  shonda: 'Gerald stacks bales like he\'s playing chess. And he talks to the forklift. I don\'t ask.', ray: 'Barnes got my kid\'s charges dropped. Don\'t tell him I said thank you. I have a reputation too.' };
+for (const p of PAIRS) { const k = 'intro_' + p[0]; FALLOUT[k] = [p[0], INTRO_SAY[p[0]], 'The Gazette ran it: "' + p[5] + '." Both of them told the reporter a cadet made the introduction.'];
+  const M = (TALE_MEMORY[p[0]] = TALE_MEMORY[p[0]] || []); if (!M.some((m) => m[0] === 'flag:' + k)) M.unshift(['flag:' + k, INTRO_SAY[p[0]]]); }
+const introFlag = (S, id, now) => { const k = 'intro_' + id; (S.flags = S.flags || {})[k] = Date.now(); (S.flagSh = S.flagSh || {})[k] = now; (S.flagWhy = S.flagWhy || {})[k] = PBY[id][3]; };
 function introAsk(H, n, sid, now) { const p = PBY[n.id], S = H.S, I = (S.intro = S.intro || {}); if (!p || I[n.id] || hearts(S, n.id) < 2 || hearts(S, p[1]) < 2) return null;
   const g = npc(p[1]); if (!g) return null; const gn = first(g);
   const set = (v) => () => { I[n.id] = { st: v, sh: now }; H.stat(v === 'met' ? 'introMade' : 'introSkip'); if (v === 'met' && H.PREM) H.PREM.buzz('ok'); H.saveS(); };
@@ -128,13 +140,13 @@ function dress(H) { const p = pc(), W = p.W, S = H.S; if (!W || !W.lots || W._me
   for (const id in S.want || {}) { const r = S.want[id], w = WBY[id], n = npc(id); if (!r || r.st !== 'done' || !w || !w[4] || !n || n.d !== W.did) continue; const l = W.lots.find((q) => q.kind === n.home && q.door); if (!l) continue;
     for (const [dx, dy] of [[1.6, 1.3], [-1.4, 1.4], [1.4, -1.4], [2.4, 0], [0, 2.4]]) { const x = l.door[0] + dx, y = l.door[1] + dy; if (W.walkable && !W.walkable(Math.floor(x), Math.floor(y))) continue; const o = { x, y, t: w[4], dress: 1, meW: id }; if (w[4] === 'lamp') { o.on = 1; lamp = 1; } if (w[4] === 'flowers') o.c = '#f5b800'; W.props.push(o); r.x = x; r.y = y; break; } }
   if (lamp) W._lights = null; }
-export function tick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!p.late) return; let did = 0; dress(H); welfTick(H); bwTick(H); holTick(H);
-  { const id = rider(S), r = id && S.ride[id], n = id && npc(id); if (r && !r.hi && n) { r.hi = 1; did = 1; H.saveS(); H.PACE.beat(() => { if (p.toast) p.toast('🚓 ' + first(n) + ' is riding with you this shift.'); H.stat('rideStart'); }, { key: 'rideHi' }); } else if (r && r.hi && now > r.sh) rideEnd(H, id); }
+export function tick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!p.late) return; let did = 0; dress(H); welfTick(H); bwTick(H); holTick(H); if (rider(S)) seat(H);
+  { const id = rider(S), r = id && rides(S)[id], n = id && npc(id); if (r && !r.hi && n) { r.hi = 1; did = 1; H.saveS(); H.PACE.beat(() => { if (p.toast) p.toast('🚓 ' + first(n) + ' is riding with you this shift.'); H.stat('rideStart'); }, { key: 'rideHi' }); } else if (r && r.hi && now > r.sh) rideEnd(H, id); }
   for (const id in S.want || {}) { const r = S.want[id]; if (r.st !== 'filed' || now <= r.sh || !W || W.did !== r.d || did) continue; did = 1; const w = WBY[id], n = npc(id); if (!w || !n) { r.st = 'done'; continue; }
     r.st = 'done'; r.dsh = now; H.saveS(); H.PACE.beat(() => { W._meD = 0; dress(H); const f = hearts(S, id); if (p.trustSet) p.trustSet(id, f + 1); H.stat('wantDone'); gz(S, 'Done on the Corner', n.name + ' got ' + w[2] + '. They asked a cadet, and the cadet asked the right office.'); H.saveS();
       p.late.radio('Dispatch', 'Word from the city: ' + n.name + ' got ' + w[2] + '. They asked us to tell you thanks.'); if (H.PREM) H.PREM.buzz('moment'); setTimeout(() => H.award(20, 'helped ' + first(n) + ' get ' + w[2]), 1200); }, { key: 'want' }); }
   for (const id in S.intro || {}) { const r = S.intro[id]; if (r.st !== 'met' || now <= r.sh || did) continue; did = 1; const pr = PBY[id], a = npc(id), b = pr && npc(pr[1]); if (!a || !b) { r.st = 'done'; continue; }
-    r.st = 'done'; H.saveS(); H.PACE.beat(() => { [id, pr[1]].forEach((k) => { if (p.trustSet) p.trustSet(k, hearts(S, k) + 1); }); H.stat('introDone'); gz(S, pr[5], first(a) + ' and ' + first(b) + ' met through a cadet on the beat. Both say it\'s working out.'); H.saveS();
+    r.st = 'done'; introFlag(S, id, now); H.saveS(); H.PACE.beat(() => { [id, pr[1]].forEach((k) => { if (p.trustSet) p.trustSet(k, hearts(S, k) + 1); }); H.stat('introDone'); gz(S, pr[5], first(a) + ' and ' + first(b) + ' met through a cadet on the beat. Both say it\'s working out.'); H.saveS();
       if (p.toast) p.toast('🤝 ' + first(a) + ' and ' + first(b) + ' hit it off. Both of them trust you more.'); if (H.PREM) H.PREM.buzz('moment'); setTimeout(() => H.award(15, 'introduced ' + first(a) + ' to ' + first(b)), 1200); }, { key: 'intro' }); }
   for (const id in S.reps || {}) { const r = S.reps[id]; if (!r.ref || !r.ref.fair || r.ref.told || r.done || now <= r.ref.sh || r.st !== 2 || did) continue; did = 1; const F = REFER[id]; if (!F) continue;
     r.ref.told = 1; r.st = 3; H.saveS(); H.PACE.beat(() => { p.late.radio('Dispatch', F[2]); H.stat('referWorked'); if (H.PREM) H.PREM.buzz('ok'); setTimeout(() => H.award(20, 'a second chance that worked'), 1200); }, { key: 'refer' }); }
@@ -202,16 +214,34 @@ export const RIDE = {
   lupe: ['Can I ride with you one shift? My lunch crowd talks about you, and I want to see for myself.', 'They\'re right about you. I\'ll be telling everyone at the Lunch Pail, so get used to it.'],
   hattie: ['Honey, I stamp what you people do all day. Let me ride once and see it before it\'s paper.', 'Your reports are going to read differently to me now. I know there\'s a person behind every one.'] };
 const RIDE_REACT = { g: ['That went well, didn\'t it? I could tell by how you breathed after.', 'You made that look easy. I don\'t think it was easy.', 'Nobody yelled. I expected yelling.'], b: ['That one\'s going to stay with you, huh. It\'s okay. I won\'t talk.', 'You can\'t fix everything in one stop. My mother used to say that.', 'Hard one. You did what you could. I saw.'] };
-function rideAsk(H, n, sid, now) { const q = RIDE[n.id], S = H.S, R = (S.ride = S.ride || {}); if (!q || hearts(S, n.id) < 5 || R[n.id] || Object.values(R).some((r) => r.st === 'yes')) return null;
+// ride-alongs live in S.rideA: S.ride is the ride you patrol on (car, bike, horse; game.js RIDE). A save from before
+// mech-i kept the ride-alongs in S.ride, which broke both: they move over once, and the ride goes back to the car.
+export function rides(S) { if (S.ride && typeof S.ride === 'object') { S.rideA = Object.assign(S.rideA || {}, S.ride); delete S.ride; } return (S.rideA = S.rideA || {}); }
+function rideAsk(H, n, sid, now) { const q = RIDE[n.id], S = H.S, R = rides(S); if (!q || hearts(S, n.id) < 5 || R[n.id] || Object.values(R).some((r) => r.st === 'yes')) return null;
   const set = (v) => () => { R[n.id] = { st: v, sh: now + 1, calls: 0 }; H.stat(v === 'yes' ? 'rideYes' : 'rideNo'); if (v === 'yes' && H.PREM) H.PREM.buzz('ok'); H.saveS(); };
   return [[sid, q[0]], ['choice', sh([
     { t: 'Say yes. Next shift, the seat is theirs', fx: set('yes'), reply: [[sid, 'Really? Okay. I\'ll be at HQ early. Don\'t leave without me.', { expr: 'laugh' }]] },
     { t: 'Say not yet, maybe once things settle', fx: set('later'), reply: [[sid, 'Sure. Whenever. The offer stands.', { expr: 'calm' }]] }]), first(n) + ' wants to ride along']]; }
-export function rider(S) { const now = now0(); for (const id in S.ride || {}) { const r = S.ride[id]; if (r.st === 'yes' && now >= r.sh) return id; } return null; }
-export function onCall(H, c, res) { const S = H.S, id = rider(S), p = pc(); if (!id || !c || c.ops) return; const r = S.ride[id], n = npc(id); if (!n || r.calls >= 3) return; r.calls++; H.saveS();
+// the rider is in the passenger seat where you can see them (mech-e's note, mech-i): a head through the cruiser's glass
+// beside your silhouette at the wheel, their hair and face lit, yours dark under the cap. One draw item pushed through
+// the rewards layer's draw (no change to game.js), built once; nothing drawn unless a ride-along is on and you're in the car.
+// Glass spots per facing (world units from the car's foot): front views (0, 1) show the passenger on your left of the
+// windshield, rear views (2, 3) on the right of the back glass. [passenger x, driver x, head y]
+const SEAT = [[2.5, 7, -11], [-6, -1.5, -11], [4, -2, -10], [0, -6, -10]];
+let seatOn = 0;
+function seat(H) { const p = pc(); if (seatOn || !p.REW || !p.P) return; seatOn = 1; const R = p.REW, d0 = R.draw.bind(R), P = p.P;
+  const it = { d: 0, f: null }; let ctx = null, lk = null, rid = null;
+  const head = (g, x, y, hair, face) => { g.fillStyle = face; g.fillRect(x - 1.5, y, 3, 2.6); g.fillStyle = hair; g.fillRect(x - 1.7, y - .9, 3.4, 1.3); };
+  it.f = () => { const q = P._q; if (!q || !ctx) return; const s = SEAT[(P.dir | 0) & 3], g = ctx, x = q[0], y = q[1], ga = g.globalAlpha; g.globalAlpha = ga * .88;
+    head(g, x + s[1], y + s[2], '#16213d', '#2a2f3a'); head(g, x + s[0], y + s[2], lk.hair || '#2b1d14', lk.skin || '#c68e63'); /* you, dark under the cap; the rider, lit by the glass */
+    g.globalAlpha = ga * .35; g.fillStyle = '#cfe3f5'; g.fillRect(x + Math.min(s[0], s[1]) - 2, y + s[2] - 1.4, Math.abs(s[0] - s[1]) + 4, .5); g.globalAlpha = ga; }; /* the glass's sheen across both */
+  R.draw = (list, vis, c, now) => { d0(list, vis, c, now); const S = H.S, id = rider(S); if (!id || !P.inCar || P.boat || (S.ride && S.ride !== 'car') || (typeof p.inside === 'function' ? p.inside() : p.inside)) return;
+    if (id !== rid) { rid = id; lk = (npc(id) || {}).look || {}; } ctx = c; it.d = P.x + P.y + .02; list.push(it); }; }
+export function rider(S) { const now = now0(); const R = rides(S); for (const id in R) { const r = R[id]; if (r.st === 'yes' && now >= r.sh) return id; } return null; }
+export function onCall(H, c, res) { const S = H.S, id = rider(S), p = pc(); if (!id || !c || c.ops) return; const r = rides(S)[id], n = npc(id); if (!n || r.calls >= 3) return; r.calls++; H.saveS();
   const good = !res || !res.n || res.right / res.n >= .6, L = RIDE_REACT[good ? 'g' : 'b'], line = L[(r.calls - 1) % L.length];
   const k = r.calls; H.PACE.beat(() => { if (p.dlg) p.dlg([[id, '(from the passenger seat) ' + line]]); if (k >= 2) rideEnd(H, id); }, { after: 1.5, key: 'rideRx' + k }); }
-function rideEnd(H, id) { const S = H.S, r = S.ride[id], n = npc(id), p = pc(); if (!r || r.st !== 'yes' || !n) return; r.st = 'done'; H.saveS();
+function rideEnd(H, id) { const S = H.S, r = rides(S)[id], n = npc(id), p = pc(); if (!r || r.st !== 'yes' || !n) return; r.st = 'done'; H.saveS();
   H.PACE.beat(() => { if (p.trustSet) p.trustSet(id, hearts(S, id) + 1); H.stat('rideDone'); gz(S, 'Riding Along on the Beat', n.name + ' spent a shift in the passenger seat of a cadet\'s cruiser and came back with stories.'); H.saveS();
     if (p.dlg) p.dlg([['narr', 'You drop ' + first(n) + ' off where you picked them up. They don\'t get out right away.'], [id, RIDE[id][1], { expr: 'laugh' }]]); if (H.PREM) H.PREM.buzz('moment'); setTimeout(() => H.award(25, first(n) + ' rode along'), 1500); }, { after: 4, key: 'rideEnd' }); }
 
@@ -266,7 +296,7 @@ function welfTick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!W) r
 // Loop: drive the city -> the people you know -> the city remembers. Reads block trust and their hearts; feeds the case
 // file, the district's front (fronts.js) and RP.
 export const SHOPS = { delgado: 'cart', kim: 'laundromat', earl: 'bay', bobby: 'bait shop', rosa: 'bodega', lupe: 'diner', mo: 'station', bea: 'bakery', shonda: 'yard', dot: 'diner' };
-const TIPS = [['A man tried every car door behind the {s} around closing.', 'He wore a gray hoodie and left on a bike with a milk crate on the back. A lead in your case file.'],
+export const TIPS = [['A man tried every car door behind the {s} around closing.', 'He wore a gray hoodie and left on a bike with a milk crate on the back. A lead in your case file.'],
   ['Two guys sat in a car across from the {s} for an hour, watching the bank.', 'Silver sedan, a dent in the back door. They pulled off when a patrol car passed. It\'s in your case file.'],
   ['Somebody paid at the {s} with a fifty that felt wrong.', 'Same face came in twice this week. I kept the bill in an envelope. It\'s going in your case file.'],
   ['A kid was crying out behind the {s} and wouldn\'t say why.', 'She said her uncle\'s friend keeps waiting for her after school. Write that down. Please.'],
@@ -278,10 +308,33 @@ function bwAsk(H, n, sid, now) { const s = SHOPS[n.id], S = H.S, B = (S.bw = S.b
 function bwTick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!W || S.bwSh === now || (/[?&]mock\b/.test(location.search) && !opt('people'))) return; for (const id in S.bw || {}) { const r = S.bw[id], n = npc(id); if (!r || r.off || !n || n.d !== W.did || now <= r.sh || r.last === now) continue; if (!opt('people') && Math.random() > .5) { r.last = now; H.saveS(); return; }
   const l = lotOf(W, n); if (!l) continue; const t = TIPS[(r.tips + id.length) % TIPS.length], s = SHOPS[id]; S.bwSh = now; r.last = now; H.saveS();
   H.PACE.beat(() => { if (p.toast) p.toast('📱 ' + first(n) + ' (business watch): ' + t[0].replace('{s}', s)); spot(H, { k: 'bw' + id + now, d: W.did, x: l.door[0] + .5, y: l.door[1] + .5, label: 'Watch tip: ' + first(n), fn: () => bwVisit(H, id, t) }); }, { key: 'bwTip' }); return; } }
-function bwVisit(H, id, t) { const S = H.S, r = S.bw[id], n = npc(id), p = pc(); if (!r || !n || !p.dlg) return; r.tips++; H.saveS();
-  p.dlg([[id, 'You came. Good. ' + t[1]]], () => { H.CASE.note('Business watch, ' + n.name + ': ' + t[0].replace('{s}', SHOPS[id]) + ' ' + t[1].replace(/ (A lead in|It\'s in|It\'s going in) your case file\.$/, '')); H.stat('bwTip'); if (H.PREM) H.PREM.buzz('ok');
+// a watch tip is a scene you start yourself (mech-e's note, mech-i): the owner tells it on the spot, and you choose how
+// to work it. Two lawful ways that pay different things (prevention on the block, or evidence for the case file) and a
+// shrug that pays nothing; it counts like a call (the map's recent calls, the front's clock), the same as other street work.
+// Per tip: [the call type it feeds, [prevent: what you say, what happens], [evidence: what you say, what happens], [the shrug, their reply]]
+const BWS = [['suspect', ['Walk the lot and try the car doors with them', 'Two cars unlocked. You leave a courtesy card on each windshield. The block notices a cadet on foot at closing.'],
+    ['Ask to see their camera from around closing', 'The camera caught him: gray hoodie, the milk crate, a sticker on the bike\'s frame. A description, not a feeling.'], ['Tell them it was probably nothing', 'Probably. That\'s what everybody says until it isn\'t.']],
+  ['suspect', ['Stand where they can see a cadet for a while', 'You stand across from the bank with a coffee for twenty minutes. The silver sedan doesn\'t come back.'],
+    ['Write down the plate and the dent for the detectives', 'Partial plate, the dent, the time, the direction. The detectives write back an hour later: that car is in another report.'], ['Say there\'s no law against parking', 'There isn\'t. There\'s no law against noticing, either.']],
+  ['fraud', ['Show them how to check bills at the register', 'You show the light, the strip and the feel. They check the next three bills out loud, proud of themselves.'],
+    ['Take the envelope and log the bill as evidence', 'You glove up, bag it, and write the time and their name on the seal. It goes to the Secret Service liaison.'], ['Tell them to just spend it', 'That\'s a crime, officer. I thought you\'d know that.']],
+  ['juvenile', ['Walk her route after school with them', 'You walk it with the owner at three-fifteen. A man by the corner store leaves when he sees the uniform.'],
+    ['Call the school resource officer and the hotline', 'The school resource officer knows the name. A counselor will be there tomorrow. It\'s on the record now, where it belongs.'], ['Say kids cry about all kinds of things', 'They do. Not like that.']],
+  ['welfare', ['Bring him a blanket and a coffee from the shop', 'He takes the coffee with both hands. He gives you his name and says the cold is the worst part.'],
+    ['Call the veterans outreach line with him', 'Outreach has a bed at the Harbor shelter tonight. He says he\'ll go if you write the address down. You do.'], ['Move him along', 'He goes. He\'ll be cold somewhere else now.']]];
+export const bwOpen = (H, id, t) => bwVisit(H, id, t); // tests open a tip's scene directly
+function bwVisit(H, id, t) { const S = H.S, r = S.bw[id], n = npc(id), p = pc(), W = p.W; if (!r || !n || !p.dialogue) return; const ti = TIPS.indexOf(t), B = BWS[ti >= 0 ? ti : 0], shop = SHOPS[id];
+  const note = (x) => H.CASE.note('Business watch, ' + n.name + ': ' + t[0].replace('{s}', shop) + ' ' + x);
+  const counts = (good) => { if (!W) return; const l = lotOf(W, n), x = l ? l.door[0] : 0, y = l ? l.door[1] : 0; if (good) (S.doneCalls = (S.doneCalls || []).slice(-11)).push({ sc: B[0], t: 'self_bw', good: true, where: n.name + '\'s ' + shop, x, y, at: Date.now(), self: 1 });
+    S.callSpots = S.callSpots || {}; const cs = (S.callSpots[W.did] = S.callSpots[W.did] || []); cs.push([Math.round(x), Math.round(y), (S.mem && S.mem.shift) || 0, 'Self-initiated: watch tip', n.name]); if (cs.length > 40) cs.shift(); H.stat('self'); H.stat('self_bw'); };
+  const pay = (way) => { r.tips++; H.saveS(); H.stat('bwTip'); H.stat('bw_' + way); if (H.PREM) H.PREM.buzz(way === 'shrug' ? 'warn' : 'ok'); counts(way !== 'shrug'); if (way === 'shrug') return;
+    if (way === 'prevent') { if (p.blockTrust) p.blockTrust(1); } else note(B[2][1]);
     const all = Object.values(S.bw).reduce((a, x) => a + (x.tips || 0), 0); if (all % 2 === 0) { try { p.UC.FR.bump(n.d, -1, 'the business watch'); } catch (e) {} }
-    H.PACE.beat(() => H.award(10, 'a business watch tip, checked out'), { after: .8, pay: true, any: true }); }); }
+    H.PACE.beat(() => H.award(way === 'evidence' ? 15 : 12, way === 'evidence' ? 'a watch tip, worked into evidence' : 'a watch tip, worked on the block'), { after: .8, pay: true, any: true }); };
+  p.dialogue([['narr', 'You pull up at the ' + shop + '. ' + first(n) + ' is already at the door, phone still in hand.'], [id, 'You came. Good. ' + t[1].replace(/ (A lead in|It\'s in|It\'s going in) your case file\.$/, '').replace(/ Write that down\. Please\.$/, '')],
+    ['choice', sh([{ t: B[1][0], fx: () => pay('prevent'), reply: [['narr', B[1][1]], [id, 'That. That\'s why I called you.', { expr: 'proud' }]] },
+      { t: B[2][0], fx: () => pay('evidence'), reply: [['narr', B[2][1]], [id, 'Good. Put my name on it if it helps.', { expr: 'calm' }]] },
+      { t: B[3][0], fx: () => pay('shrug'), reply: [[id, B[3][1], { expr: 'worried' }]] }]), 'How do you work it?']], () => {}, { kicker: 'SELF-INITIATED · WATCH TIP' }); }
 
 // ------------------------------------------------------------------ item 131: a kind no
 // A regular who knows you (two hearts) asks for something a cadet can't do: run a plate, look up an address, check a

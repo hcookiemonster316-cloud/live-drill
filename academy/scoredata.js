@@ -268,6 +268,14 @@ export const STINGS = {
   // a turning point lands (arcs.js): the hook's whole first phrase on brass, broad, then its answer climbs (G-A-B) and
   // the band lands on a D major chord with a bell on top: the arc is over and something changed for good
   climax: { voices: ['brass', 'strings', 'rhodes'], v: .064, bell: [[86, 2.05, 2], [78, 2.05, 2]], notes: [[69, 0, .6], [74, .22, .36], [72, .38, .14], [74, .46, .14], [72, .54, .24], [69, .7, .4], [67, 1.02, .2], [69, 1.16, .2], [71, 1.3, .2], [74, 1.48, .5], [50, 2.05, 2.6], [62, 2.05, 2.6], [66, 2.05, 2.6], [69, 2.05, 2.6], [74, 2.05, 2.4]] },
+  // the Hornets' final whistle (mechf.js, mech-i): a win is the hook turned major (A, up to D, the C#-D-C# turn, A),
+  // then its answer climbs (F#-A, up to D) and the gym lands on a D major chord, brass over marimba with a bell on top
+  hornets: { voices: ['brass', 'marimba'], v: .058, bell: [[86, 1.2, 1.3]], notes: [[69, 0, .18], [74, .12, .18], [73, .24, .1], [74, .3, .12], [73, .36, .14], [69, .46, .3], [66, .8, .14], [69, .92, .14], [74, 1.04, .5], [50, 1.2, 1.4], [62, 1.2, 1.4], [66, 1.2, 1.4], [69, 1.2, 1.3]] },
+  // a loss the kids played well: the same opening, minor and unhurried on Rhodes and vibes, settling on D minor; it still resolves
+  hornetsLoss: { voices: ['rhodes', 'vibes'], v: .06, notes: [[69, 0, .3], [74, .2, .3], [72, .4, .2], [69, .6, .5], [62, .95, 1.4], [65, .95, 1.4], [69, .95, 1.4]] },
+  // Coffee with a Cop: the table opens on the coffee tune's lilt (E dorian, as in "Coffee and a Cruiser"), warm on Rhodes
+  // and vibes, coming home to an E minor chord
+  coffee: { voices: ['rhodes', 'vibes'], v: .05, notes: [[64, 0, .3], [67, .22, .2], [69, .4, .3], [71, .62, .24], [69, .84, .2], [67, 1, .3], [66, 1.2, .2], [64, 1.36, .9], [52, 1.36, 1.6], [59, 1.36, 1.6], [67, 1.36, 1.5]] },
   // a turning point lost: the same hook turned minor and slow (Lassiter's motif: A, D, C-D-C, back to A, low), then it
   // settles on an open fifth with no third, so it resolves without comfort
   climaxLost: { voices: ['strings', 'rhodes'], v: .058, notes: [[57, 0, .7], [62, .36, .4], [60, .62, .2], [62, .76, .2], [60, .9, .3], [57, 1.12, 1], [38, 1.9, 2.6], [45, 1.9, 2.6], [50, 1.9, 2.6], [57, 1.9, 2.2]] }
