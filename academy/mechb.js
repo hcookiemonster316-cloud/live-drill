@@ -74,8 +74,8 @@ function gun(c, T, done) {
   let at = 0, slips = 0, miss = 0, slip0 = -1, live = true; const out = el.querySelector('.ggOut'), dn = el.querySelector('.ggDone'), q = (s) => el.querySelector(s);
   const show = (k) => { if (k === 'mag') { q('.mag').style.transform = 'translateY(44px)'; q('.mag').style.opacity = '0'; } if (k === 'rack') { const r = q('.round'); r.classList.add('go'); q('.slide').style.transform = 'translateX(-14px)'; setTimeout(() => { if (live && at < 7) q('.slide').style.transform = ''; }, 260); }
     if (k === 'lock') q('.slide').style.transform = 'translateX(-14px)'; if (k === 'bag') el.querySelectorAll('.bag').forEach((b) => { b.style.opacity = 1; }); };
-  const close = (fin) => { if (!live) return; live = false; document.removeEventListener('keydown', key); el.classList.remove('in'); setTimeout(() => el.remove(), 220); fin(); };
-  const key = (e) => { if (e.key === 'Escape') leave(); }; document.addEventListener('keydown', key);
+  const close = (fin) => { if (!live) return; live = false; document.removeEventListener('keydown', key, true); el.classList.remove('in'); setTimeout(() => el.remove(), 220); fin(); };
+  const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); leave(); } }; document.addEventListener('keydown', key, true); /* capture: the sheet is on top, so its Escape comes before the pause menu's */
   const leave = () => close(() => { c.gunProc = { at, slips, left: 1 }; c.gunRow = ['🧤', 'Found firearm', Math.min(4, at), 10, 'You stepped away at step ' + (at + 1) + ' of 8. Another unit finished it.']; (c.mbRows = c.mbRows || []).push(c.gunRow); done(); });
   q('.ggLeave').onclick = leave;
   el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { if (!live || b.disabled) return; const k = b.dataset.g;

@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   // first: click that talk until it closes, so the gun sheet gets the keys)
   for (let i = 0; i < 12; i++) { const open = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return false; const o = d.querySelector('.dlgOpts [data-k]'); if (o) o.click(); else d.click(); return true; }); if (!open && i > 4) break; await a.waitForTimeout(250); }
   await a.evaluate(async () => { const m = await import('./mechb.js'), F = await import('./patrolfam.js'), T = F.FAMILIES.flatMap((f) => f.truths).find((t) => t.gun && /guard/.test(t.what)); window.__c2 = { where: 'the park' }; window.__done2 = 0; m.MB.gun(window.__c2, T, () => { window.__done2 = 1; }); });
-  await a.waitForSelector('.gunG.in'); await a.click('[data-g="clear"]'); await a.waitForSelector('.gunG .ggDone span'); /* the step has landed before the key */ await a.keyboard.press('Escape'); await a.waitForTimeout(300);
+  await a.waitForSelector('.gunG.in'); await a.click('[data-g="clear"]'); await a.waitForSelector('.gunG .ggDone span'); /* the step has landed before the key */ await a.keyboard.press('Escape'); await a.waitForFunction(() => window.__done2 && !document.querySelector('.gunG'), null, { timeout: 4000 }).catch(() => {});
   const away = await a.evaluate(() => ({ d: window.__done2, row: window.__c2.gunRow, open: !!document.querySelector('.gunG') })); console.log('away', JSON.stringify(away));
   if (!away.d || away.open || !away.row || !/stepped away/.test(away.row[4])) errs.push('stepping away did not resume the scene: ' + JSON.stringify(away));
   // 2) neighbors: Dot at the diner, by hearts
