@@ -271,6 +271,13 @@ export function installArcs(H) {
     if (ready && !q.pieces && !started) { q.pieces = Date.now(); if (H.beat) H.beat(() => H.jot('🧩 Every piece of the case is in your hands. ' + DISTRICTS[LASTCH.d].name + ' is where they come together.'), { after: 10, key: 'pieces' }); if (H.saveS) H.saveS(); }
     if (!started && !ready) st.need = 'pieces'; else if (st.need === 'pieces') delete st.need; }
   endingGate();
+  // ---------- the story's iconic items (STORYARCS.md section 4): they live in Quest Items once the moment that makes them happens ----------
+  const ITEMS = [['rosanote', () => (TALE || 'sedan') === 'sedan' && (S.flags || {}).reportedThreat, { icon: '📝', name: 'Rosa\'s Dated Note', text: 'What the man in sunglasses said at Rosa\'s counter, in your notebook with the date, because she told you to write the date. It comes back.' }],
+    ['lcard', () => (TALE || 'sedan') === 'sedan' && (S.flags || {}).heardOffer, { icon: '🪪', name: 'Lassiter\'s Card', text: 'His business card with two folded bills behind it, offered on the courthouse steps. Evidence, logged or not, and the defense will ask.' }],
+    ['searchcar', () => (TALE || 'sedan') === 'sedan' && landed('arc4'), { icon: '🚗', name: 'The Gray Sedan', text: 'Seized at the courthouse, held through the trial, then handed to the academy. Cadets learn to search a car on it now. The hubcap is still missing.' }],
+    ['rozlog', () => landed('light'), { icon: '📓', name: 'Roz\'s Log', text: 'The keeper\'s log from the Port Meridian Light. Your name is in it, once for every night you answered the beam.' }]];
+  ITEMS.forEach(([k, , it]) => { QITEMS[k] = QITEMS[k] || it; });
+  function items() { const q = S.qitems = S.qitems || {}, kept = S.qkept || {}; ITEMS.forEach(([k, ok, it]) => { if (q[k] || kept[k] || !ok()) return; q[k] = Date.now(); if (H.saveS) H.saveS(); if (H.beat) H.beat(() => H.jot(it.icon + ' Quest item: ' + it.name), { after: 6, key: 'qi' + k }); }); }
   // ---------- the pieces (owner's call: pieces along the way, the full picture only at the end): every answer the
   // main story has given you so far, in the order you found them, and the line that connects them left blank until the
   // last chapter's turning point has landed. Shown in the case file under the board.
@@ -289,7 +296,7 @@ export function installArcs(H) {
       if (first) return; /* a save from before hooks: the chapters already closed pay nothing now, and only the newest one's hook opens */
       closeChapter(HK, c.d, Object.keys(ev).map(Number), TALE || 'sedan').out.forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 8, pay: true }); }); /* any district order: a hook whose chapter was already played is answered now */ });
     { const fl = S.flags = S.flags || {}, done = others().filter(chDone); done.forEach((c) => { fl['chd' + c.d] = 1; }); if (done.length) fl.chany = 1; if (done.length === others().length) fl.chall = 1; } /* the chapters' own lines read these (any district order): chd<d> once chapter d is done, chany once any chapter but the last is, chall once all of them are (tests/tchorder.js) */
-    endingGate();
+    endingGate(); items();
     if (first && top >= 0) { const k = chHook(top); if (k) HK.open(k); } if (top >= 0 && H.saveS) H.saveS(); }
   // the chapter's end card says its hook (the card is game.js's; the line under "Next" is ours)
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') { const m = document.getElementById('modal'); if (m) new MutationObserver(() => { const el = m.querySelector('.chEnd .chNext:not([data-hk])'); if (!el) return; el.dataset.hk = 1; chapters();

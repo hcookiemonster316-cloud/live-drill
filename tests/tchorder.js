@@ -21,6 +21,7 @@ const FIRST = /\b(first shift|first day|day one|my new cadet)\b/i, NEXT = /\b(ne
 (async () => { const errs = [], St = await mod('story.js'), Mx = await mod('mainx.js'), D = (await mod('data.js')).DISTRICTS;
   const tales = { sedan: St.CHAPTERS };
   for (const k in Mx.MAIN_PRE) { const j = k.indexOf('|'), ch = St.CHAPTERS.find((c) => c.d === +k.slice(0, j)), st = ch && ch.steps.find((x) => x.goal === k.slice(j + 1)); if (st && !st._pre) { st._pre = 1; st.pre = Mx.MAIN_PRE[k].concat(st.pre || []); } }
+  (await mod('sagas.js')).MAIN_ADDS.forEach((m) => { const st = St.CHAPTERS.flatMap((c) => c.steps).find((x) => x.goal === m.goal); if (st && m.add) st.say = m.pre ? m.add.concat(st.say || []) : (st.say || []).concat(m.add); }); /* the sagas' additions, as game.js applies them */
   for (const t of ['fire', 'hour', 'staged']) tales[t] = (await mod('tale_' + t + '.js')).CHAPTERS;
   let lines = 0, leadKnow = {};
   for (const tale in tales) { const CH = tales[tale], last = CH.reduce((m, c) => (c.d > m.d ? c : m), CH[0]), flagCh = {};
