@@ -45,4 +45,4 @@ const { chromium } = require('playwright');
   console.log('after Esc:', lt); if (!/Press Esc again to leave/.test(lt)) errs.push('after Esc the leave button said: ' + lt);
   await a.waitForTimeout(2500); const lb = await a.evaluate(() => { const b = [...document.querySelectorAll('#dlg button')].find((x) => /Leave/.test(x.textContent)); if (!b) return null; const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
   if (lb) { await a.mouse.click(lb[0], lb[1]); await a.waitForTimeout(150); lt = await a.evaluate(() => { const b = document.querySelector('#dlg button.arm'); return b ? b.textContent : ''; }); console.log('after click:', lt); if (!/Click again to leave/.test(lt)) errs.push('after a click the leave button said: ' + lt); } else errs.push('no leave button to click');
-  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS'); await b.close(); process.exit(errs.length ? 1 : 0); })();
+  console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

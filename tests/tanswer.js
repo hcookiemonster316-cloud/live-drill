@@ -23,4 +23,4 @@ const { chromium } = require('playwright');
   // the modules that answer through it
   const fs = require('fs'), path = require('path'), src = (f) => fs.readFileSync(path.join(__dirname, '..', 'academy', f), 'utf8');
   [['actbtn.js', /answer\(w >= 3 \? 'medium'/], ['mechb.js', /answer\('medium'/], ['replay.js', /answer\('huge'\)/], ['coldcases.js', /answer\('huge'/], ['knowhow.js', /answer\('big'\)/]].forEach(([f, re]) => { if (!re.test(src(f))) errs.push(f + ' does not answer through the tiers'); });
-  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS'); await b.close(); process.exit(errs.length ? 1 : 0); })();
+  console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

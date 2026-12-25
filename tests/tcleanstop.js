@@ -20,4 +20,4 @@ const { chromium } = require('playwright');
   const h = await run('clean', ['tag'], 'ok'); console.log('half', JSON.stringify(h)); if (h.sweep || h.thanks || h.bt) errs.push('a stop with one run skipped still got the clean ending');
   await a.waitForTimeout(400);
   const f = await run('suspended', ['tag', 'lic'], 'lic'); console.log('flag', JSON.stringify(f)); if (f.sweep || f.thanks || f.bt) errs.push('a flagged stop got the clean ending');
-  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS'); await b.close(); process.exit(errs.length ? 1 : 0); })();
+  console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
