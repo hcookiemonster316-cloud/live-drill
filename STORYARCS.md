@@ -54,7 +54,7 @@ what one choice can change.
 |---|---|---|---|
 | 1. Cadet | Chapters 1-2, ranks 0-1 | One person's opinion, one line later | Paying Delgado for the hot dog; Lassiter quotes it at the arrest |
 | 2. Field training | Chapters 3-5 | One person's life, one case | Bringing Danny Ortega home or talking hard to him sets his fate |
-| 3. Patrol | After graduation, ranks 2-3 | A place and a faction | Breaking the Linings keeps Palmetto Row's pharmacy open; letting the clock run closes it |
+| 3. Patrol | After graduation, ranks 2-3 | A place and a faction | Breaking the Linings keeps the downtown pharmacy open; letting the clock run closes it |
 | 4. Unit work | Ranks 3-5, an earned unit | A district's balance | The Co-op becomes an ally; the Back Row turns or finds a new buyer |
 | 5. Senior years | Rank 6 and up | The player, and who comes after | Field Training Officer: Castillo hands you a cadet of your own |
 
@@ -96,8 +96,8 @@ Every arc has rising action, an ebb (a breath where the player sees the cost or 
     Danny ran with stop taking cars, two of them walk into the Eastside substation, and the car-ring clock fills at
     half pace from then on. If you talked hard to Danny, it **holds**: the drivers go quiet and wait for a new buyer
     (Arc V), and the clock keeps its pace.
-  - **Person:** Danny Ortega. Brought home: he works the bays at Big Earl's (a sign at Earl's, "EARL'S · + DANNY O.";
-    Earl and Rosa both mention it). Talked hard to: he takes a plea, eleven months in county (Rosa puts his photo in
+  - **Person:** Danny Ortega. Brought home: he works Rosa's register after his classes and learns brakes at Earl's on
+    Saturdays (a sign at Rosa's, "ROSA & DANNY · OPEN LATE"; Earl and Rosa both mention it). Talked hard to: he takes a plea, eleven months in county (Rosa puts his photo in
     her window, "DANNY · COME HOME"). A later arc can bring him back; nobody treats him as free before then.
   - **Item:** the gray sedan itself. Seized, then given to the academy motor pool as the car every new cadet learns
     to search. It's in the Gazette and on the ID card's case line.
@@ -173,7 +173,7 @@ harder (the clock starts at one) but the ending is the best one the district has
 
 | District | Faction (front) | Turf | Broken | Ground lost | Taken back |
 |---|---|---|---|---|---|
-| Central | The Linings (strip crew) | Palmetto Row | "OPEN LATE" | "PHARMACY · CLOSED" | "REOPENED · NEW OWNER" |
+| Central | The Linings (strip crew) | the pharmacy counter at Downtown Urgent Care | "PHARMACY · OPEN LATE" | "PHARMACY · CLOSED" | "PHARMACY · REOPENED" |
 | Eastside | The Back Row (car ring) | Eastside Plaza | "LIT ALL NIGHT" | "LOT FENCED · NO PARKING" | "GATE OPEN · LIT" |
 | Riverside | Kittredge Bay Partners (squeeze) | Hook, Line & Sinker | "CO-OP · NOT FOR SALE" | "SOLD · CONDOS SOON" | "CO-OP · BOUGHT BACK" |
 | Industrial Park | The Spool Men (copper) | Eastline Rail Yard | "CROSSING · LOCKED BOXES" | "CROSSING · FLAGMAN ONLY" | "CROSSING · REWIRED" |
@@ -227,7 +227,7 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
 | Faction | Leader | Wants | Fears | Turf | Look |
 |---|---|---|---|---|---|
 | The Back Row | Vic Lassiter, then Sonny Wexler | Cars nobody is looking for | A lit lot; kids who talk | Eastside Plaza, Eastgate Motel | No hubcaps; sunglasses at night; gray |
-| The Linings | Odessa Marlow, who counts out loud | A strip with blind spots | Clerks who know their faces | Palmetto Row | Foil-lined bags; silver |
+| The Linings | Odessa Marlow, who counts out loud | A strip with blind spots | Clerks who know their faces | the downtown strip, the urgent care pharmacy | Foil-lined bags; silver |
 | Kittredge Bay Partners | Preston Kittredge | The waterfront, cleared | A co-op with a lawyer | Hook, Line & Sinker, the docks | A sanded-off heron logo; navy and teal |
 | The Spool Men | Wade Ormond, the Foreman | Copper, quietly | Locked boxes and a watchman who calls | Eastline Rail Yard, Rusty's Scrap | Box truck; copper orange |
 | The Gray Coats | Mr. Lisle, who sends flowers | Cases that fall apart | A witness who stays | Gavel Green, the courthouse steps | A gray coat; white lilies |
@@ -249,7 +249,7 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
   Mr. Lisle. Each recurs at least once per arc after the one that introduced them, and their next line reads their
   fate from `S.ever.who`.
 - **Places**: Founders Plaza and the depot clock (five minutes slow), Eastside Plaza's back row, Rosa's Bodega, Lock-It
-  Storage, the Port Meridian Light, the courthouse bond window, Palmetto Row, Hook, Line & Sinker, Eastline crossing,
+  Storage, the Port Meridian Light, the courthouse bond window, the downtown pharmacy counter, Hook, Line & Sinker, Eastline crossing,
   Gavel Green. Each one's sign changes when its arc ends.
 - **Items**: the gray sedan (seized, then the academy's search car), Lassiter's card with two folded bills (evidence),
   Rosa's dated note, the depot clock's winding key, Mrs. Fairley's ledger, Roz's log. Items live in Quest Items and
@@ -369,7 +369,7 @@ them is a choice to break policy or the law; `conduct.js` and the policy spine d
 
 **Small choices, big consequences.** Small-seeming choices that pay off shifts or arcs later:
 - Paying Delgado's two dollars (Chapter 1). Delgado tells the whole plaza you're honest. Many shifts later, when the
-  Linings are breaking, the Palmetto Row clerks bring their photos to you first, because the plaza says you pay.
+  Linings are breaking, the clerks on the downtown strip bring their photos to you first, because the plaza says you pay.
 - Asking Captain Hal about slip nine (Chapter 3). When the co-op votes, Hal brings the vote to you first; if the
   co-op sells anyway, he keeps one slip for the oldest boat and says it's because you asked.
 - Bringing Danny home (Chapter 4). When the Back Row breaks, it's Danny who tells Earl which garage, and Earl who
@@ -415,7 +415,7 @@ world, and a replay with different choices plays out as a different city.
 wrote down Rosa's warning two chapters earlier.
 
 ```
-Rail yard:  "Your grandmother asked me..." ──► A. Danny at Earl's ── Back Row SPLITS ─► Eastside front at half pace;
+Rail yard:  "Your grandmother asked me..." ──► A. Danny home, at Rosa's register ── Back Row SPLITS ─► Eastside front at half pace;
                                                                                         Arc V closed (no buyer)
             "You're in real trouble..." ──┬─► B. Rosa wrote the date ── Danny in county, Rosa's window
                                           │      "DANNY · COME HOME"; Back Row HOLDS ─► Arc V opens (Sonny)

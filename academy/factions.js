@@ -9,18 +9,18 @@
 
 // d: its district; front: the fronts.js index it drives; col: its color on the board and the map
 export const FACTIONS = {
-  linings: { name: 'The Linings', d: 0, front: 0, icon: '🛍️', col: '#cbd5e1', leader: 'Odessa Marlow', tell: 'counts out loud, like a drill', want: 'a strip with blind spots', fear: 'clerks who know their faces', turf: 'Palmetto Row' },
+  linings: { name: 'The Linings', pl: 1, d: 0, front: 0, icon: '🛍️', col: '#cbd5e1', leader: 'Odessa Marlow', tell: 'counts out loud, like a drill', want: 'a strip with blind spots', fear: 'clerks who know their faces', turf: 'the downtown strip' },
   backrow: { name: 'The Back Row', d: 1, front: 1, icon: '🚗', col: '#94a3b8', leader: 'Victor Lassiter', tell: 'sunglasses at night, no hubcaps', want: 'cars nobody is looking for', fear: 'a lit lot and kids who talk', turf: 'Eastside Plaza' },
-  kittredge: { name: 'Kittredge Bay Partners', d: 2, front: 2, icon: '⚓', col: '#38bdf8', leader: 'Preston Kittredge', tell: 'a heron logo, sanded off', want: 'the waterfront, cleared', fear: 'a co-op with a lawyer', turf: 'Hook, Line & Sinker' },
-  spool: { name: 'The Spool Men', d: 3, front: 3, icon: '🔌', col: '#f59e0b', leader: 'Wade Ormond', tell: 'a box truck, and they wave', want: 'copper, quietly', fear: 'locked boxes and a watchman who calls', turf: 'Eastline Rail Yard' },
-  graycoats: { name: 'The Gray Coats', d: 4, front: 4, icon: '⚖️', col: '#64748b', leader: 'Mr. Lisle', tell: 'a gray coat, white lilies', want: 'cases that fall apart', fear: 'a witness who stays', turf: 'Gavel Green' }
+  kittredge: { name: 'Kittredge Bay Partners', pl: 1, d: 2, front: 2, icon: '⚓', col: '#38bdf8', leader: 'Preston Kittredge', tell: 'a heron logo, sanded off', want: 'the waterfront, cleared', fear: 'a co-op with a lawyer', turf: 'Hook, Line & Sinker' },
+  spool: { name: 'The Spool Men', pl: 1, d: 3, front: 3, icon: '🔌', col: '#f59e0b', leader: 'Wade Ormond', tell: 'a box truck, and they wave', want: 'copper, quietly', fear: 'locked boxes and a watchman who calls', turf: 'Eastline Rail Yard' },
+  graycoats: { name: 'The Gray Coats', pl: 1, d: 4, front: 4, icon: '⚖️', col: '#64748b', leader: 'Mr. Lisle', tell: 'a gray coat, white lilies', want: 'cases that fall apart', fear: 'a witness who stays', turf: 'Gavel Green' }
 };
 export const BY_FRONT = Object.keys(FACTIONS).reduce((o, k) => { o[FACTIONS[k].front] = k; return o; }, {});
 export const STATES = { rising: 'Rising', holding: 'Holding', split: 'Split', broken: 'Broken', risen: 'Risen', ally: 'On your side' };
 // what dispatch says about a faction's people, once a shift in its district, by its state (the members act differently)
 export const TALK = {
-  linings: { broken: ['The strip says the crew with the lined bags hasn\'t been back since the pharmacy stayed open.', 'Palmetto Row reports a quiet night. Store managers are sharing photos with each other now.'],
-    risen: ['The strip crew hit two stores before noon. They don\'t bother hiding the bags anymore.', 'Palmetto Row\'s clerks are asking for a unit at closing. The crew is walking in in daylight.'] },
+  linings: { broken: ['The strip says the crew with the lined bags hasn\'t been back since the pharmacy stayed open.', 'The downtown strip reports a quiet night. Store managers are sharing photos with each other now.'],
+    risen: ['The strip crew hit two stores before noon. They don\'t bother hiding the bags anymore.', 'The strip\'s clerks are asking for a unit at closing. The crew is walking in in daylight.'] },
   backrow: { split: ['Eastside, two of the young men from the motel came by the substation asking about the job fair. They said Danny sent them.', 'Big Earl says two kids he used to chase off his lot asked for work. He put one on tires.'],
     holding: ['Eastside, the kids who used to hang by room 12 haven\'t been around. Nobody\'s buying cars, sounds like. Yet.', 'Eastgate Motel says the back rooms are empty this week. The regulars there are waiting on something.'],
     broken: ['Eastside Plaza\'s back row stayed full all night. Every car still there this morning.', 'Eastside, no stolen car reports from the plaza lot overnight. The light\'s doing its job.'],
