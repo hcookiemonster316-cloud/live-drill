@@ -27,8 +27,9 @@ export function runMissing(H, mp, n, hookQ, done) {
       (r) => { mp.r1 = q ? ((r && r.right) || 0) : 1; const hk = hookQ('mp1'); if (hk) run([['narr', hk]], () => done()); else done(); }); return; }
   run([['narr', 'Hour three. Where would a man who forgets go, on a morning like this one?'],
     ['choice', PLACES.map((p) => ({ t: p[1], fx: () => { mp.at = p[0]; mp.right = p[2]; } })), 'Where he\'d go']],
-    () => { mp.out = mp.right && !mp.wait ? 'found' : 'late'; run(mp.out === 'found' ? [['narr', 'The Transit Center, platform two. An old man in slippers and a conductor\'s cap is standing at the closed ticket window, waiting to open it.'], ['narr', 'You sit down next to him and ask what time the train comes. He tells you, exactly, for 1962.']]
-      : [['narr', mp.at + ' is empty of him. Then the radio: a unit has found an elderly man at the old depot, cold, frightened, asking for his sister.']], () => done()); });
+    () => { mp.out = mp.right && !mp.wait ? 'found' : 'late'; const fin = () => run(mp.out === 'found' ? [['narr', 'The Transit Center, platform two. An old man in slippers and a conductor\'s cap is standing at the closed ticket window, waiting to open it.'], ['narr', 'You sit down next to him and ask what time the train comes. He tells you, exactly, for 1962.']]
+      : [['narr', mp.at + ' is empty of him. Then the radio: a unit has found an elderly man at the old depot, cold, frightened, asking for his sister.']], () => done());
+      if (mp.out === 'found' && typeof document !== 'undefined') import('./mechl.js').then((m) => m.elderGrid(H, mp, fin)).catch(fin); else fin(); }); /* the search grid at the depot first (mechanics item 78, mechl.js) */
 }
 
 export function missingClimax(mp) { const found = mp.out === 'found';

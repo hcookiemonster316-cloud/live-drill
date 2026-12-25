@@ -55,7 +55,7 @@ const CSS2 = '.luG .luTop{display:flex;gap:10px;align-items:center;margin:0 0 8p
   '@keyframes luFlip{from{transform:rotateY(70deg);opacity:.2}}';
 let CSSON = false;
 // who shows it and what the witness hears first: one right way each, the other two sound reasonable
-const WHO = (S) => { const cadet = S && S.ever && S.ever.a6 ? 'Cadet Brandt' : 'Cadet Teague'; /* the cadet you mentor (arc6.js), once you have one */ return [['blind', cadet + ', who doesn\'t know which one is the suspect', cadet], ['you', 'You, since you know this case better than anyone', 'You'], ['det', 'Det. Sgt. Rourke, who has the suspect in her office', 'Det. Sgt. Rourke']]; };
+const WHO = (S) => { const a6 = S && S.ever && S.ever.a6, cadet = a6 ? 'Cadet Brandt' : 'Officer Pike'; /* the cadet you mentor (arc6.js) once you have one; before that Pike, from your academy class (squadroom.js) */ return [['blind', cadet + (a6 ? ', who doesn\'t know which one is the suspect' : ', your classmate, who doesn\'t know the case'), cadet], ['you', 'You, since you know this case better than anyone', 'You'], ['det', 'Det. Sgt. Rourke, who has the suspect in her office', 'Det. Sgt. Rourke']]; };
 const SAY = (x) => [['may', '"' + cap(x.he) + ' may or may not be here. You don\'t have to pick."'], ['caught', '"We caught ' + x.him + ' today. Take your time and find ' + x.him + '."'], ['close', '"Look at all six and pick the one closest to ' + x.him + '."']];
 const NOPE = ['No.', 'Not that one.', 'No. The face is wrong.', 'I don\'t think so.', 'No. Older than that.'];
 
