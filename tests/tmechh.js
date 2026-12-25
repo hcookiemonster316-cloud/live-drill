@@ -44,4 +44,4 @@ const { chromium } = require('playwright');
     const H = { S: pc.S, saveS: () => {}, stat: () => {}, award: () => {}, PACE: pc.PACE }, L = m.talk ? null : null; const n = gen[0].n; return import('./meche.js').then(() => { const out = m.greetFor ? m.greetFor(H, n, 'x', 9) : null; return out ? out[0][1].map((o) => o.t).join(' / ') : 'no greetFor'; }); }));
   if (/^few|^no/.test(gr)) errs.push('greet by name: ' + gr);
   else { const names = await a.evaluate(() => window.__pc.regs.filter((r) => /^g:/.test(r.n.id)).slice(0, 3).map((r) => r.n.name.split(' ')[0])); if (names.filter((nm) => gr.indexOf(nm) >= 0).length < 2) errs.push('greet by name did not use the generated people you met: ' + gr + ' vs ' + names); }
-  console.log(errs.length ? 'FAIL ' + errs.join(' / ') : 'PASS'); await b.close(); process.exit(errs.length ? 1 : 0); })();
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
