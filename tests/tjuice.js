@@ -54,4 +54,10 @@ const { chromium } = require('playwright');
   const ch = await a.evaluate(async () => { const m = await import('./mechb.js'), pc = window.__pc; pc.S.story[0] = 2; await new Promise((r) => setTimeout(r, 1500)); m.MB.ju.chStrip(); const o = document.getElementById('objBar'); const r = { hid: o.hidden, n: o.querySelectorAll('.chSeg b').length, on: o.querySelectorAll('.chSeg b.on').length };
     pc.S.story[0] = 3; m.MB.ju.chStrip(); r.on2 = o.querySelectorAll('.chSeg b.on').length; r.shim = !!o.querySelector('.chSeg.shim'); return r; });
   console.log('chapter', JSON.stringify(ch)); if (!(ch.n > 2 && ch.on === 2 && ch.on2 === 3 && ch.shim)) errs.push('the chapter strip did not light its next segment with a shimmer: ' + JSON.stringify(ch));
+  // 10: caught it; 12: a block trust rise sends a wide ripple; 25: the eye's details pop in turn
+  const ct = await a.evaluate(async () => { const m = await import('./mechb.js'), pc = window.__pc, c = { accepted: true, bwcOff: 1 }; window.__aw = []; m.MB.ju.caught(c); const t0 = !!document.querySelector('.jCaught'); c.bwcOff = 0; m.MB.ju.caught(c); const t1 = !!document.querySelector('.jCaught'); m.MB.ju.caught(c);
+    const d = pc.W.did; pc.S.btrust = pc.S.btrust || {}; pc.S.btrust[d] = pc.S.btrust[d] || {}; m.MB.ju.ripple(); const n0 = pc.PINGS.length; pc.S.btrust[d]['1,1'] = (pc.S.btrust[d]['1,1'] || 0) + 1; m.MB.ju.ripple(); const big = pc.PINGS.slice(n0).filter((p) => p.r === 210).length;
+    return { t0, t1, rows: (c.mbRows || []).map((r) => r[1]), aw: window.__aw.filter((x) => /caught it/.test(x[1])).length, big }; });
+  console.log('caught', JSON.stringify(ct)); if (ct.t0 || !ct.t1 || ct.rows.join() !== 'Caught it' || ct.aw !== 1) errs.push('caught it did not tag once: ' + JSON.stringify(ct)); if (ct.big !== 1) errs.push('a trust rise sent no ripple');
+  if (!/PINGS\.push\(\{ x, y, t: tn \+ n \* 140/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'academy', 'game.js'), 'utf8'))) errs.push('the eye no longer pops its details in turn');
   console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

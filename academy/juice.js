@@ -5,6 +5,8 @@
 //      since the last payday by where it came from, counting up line by line, then pays certification pay ($10 each).
 //   26 End of watch walk: before the grade lands, the shift's ledger walks past as a line of icons, each with a tick.
 //   27 Silence after a heavy call: the score drops out for two seconds, then comes back and resolves.
+//   10 Caught it: rolled up with the camera dark and turned it on before contact: a tag off the REC chip, 4 RP, a debrief row.
+//   12 Trust ripple: a block's trust rises and a wide green wave rolls out from you.
 //   31 Chapter bar: a segment per story step under the objective; a finished step lights its segment with a shimmer.
 // Loop: drive the city (stamps) and your career grows (pay). Reads S.inside (game.js enterBuilding), S.ledger
 // (weave.js award), certs, termtime's payday; feeds RP, the wallet, the stamp book and the Regular Customer trophy's
@@ -41,6 +43,7 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   '.chSeg{position:absolute;left:12px;right:12px;bottom:3px;height:3px;display:flex;gap:2px;border-radius:2px;overflow:hidden;pointer-events:none}.chSeg b{flex:1;background:rgba(255,255,255,.16);border-radius:2px}.chSeg b.on{background:#e3b341}' +
   '.chSeg b.new{animation:chN .7s ease-out}.chSeg.shim::after{content:"";position:absolute;top:0;bottom:0;width:34%;left:-34%;background:linear-gradient(90deg,transparent,rgba(255,244,200,.95),transparent);animation:chS 1s ease-out forwards}' +
   '@keyframes chS{to{left:100%}}@keyframes chN{from{background:#fff8d6}}' +
+  '.jCaught{position:fixed;z-index:60;transform:translate(-50%,-100%);padding:4px 10px;border-radius:999px;background:#14361f;border:1.5px solid #86efac;color:#dcfce7;font:700 13px Meridian,sans-serif;pointer-events:none;animation:jCg 1.8s ease-out forwards}@keyframes jCg{0%{opacity:0;margin-top:8px}15%{opacity:1;margin-top:0}75%{opacity:1}to{opacity:0;margin-top:-22px}}' +
   '@media (prefers-reduced-motion: reduce){.chSeg.shim::after{animation:none;opacity:0}.ewLine>i,.ewLine>i.on{transition:none;transform:none}.jStamp{animation:none;transform:rotate(-12deg);opacity:1}.paySlip .pr{transition:none}}';
   document.head.appendChild(s); }
 const thunk = () => { if (!S.sound || !H.beep) return; H.beep(96, .09, 'square', .05); H.beep(64, .14, 'sine', .06, .02); H.beep(1400, .02, 'triangle', .015, .05); };
@@ -113,5 +116,21 @@ function chStrip() { const el = document.getElementById('objBar'), p = pc(); if 
   if (grew) { const b = s.children[i - 1]; if (b) { b.classList.add('new'); } s.classList.remove('shim'); void s.offsetWidth; s.classList.add('shim'); if (S.sound && H.beep) { H.beep(784, .06, 'triangle', .025); H.beep(1175, .1, 'triangle', .022, .08); } } }
 function chWatch() { const el = document.getElementById('objBar'); if (!el || chObs) return; chObs = new MutationObserver(() => { chObs.disconnect(); try { chStrip(); } catch (e) {} chObs.observe(el, { childList: true, attributes: true, attributeFilter: ['hidden', 'class'] }); });
   chObs.observe(el, { childList: true, attributes: true, attributeFilter: ['hidden', 'class'] }); chStrip(); }
-export function installJuice(H0) { H = H0; S = H.S; try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} }, 1000);
-  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { chWatch(); } catch (e) {} try { payCheck(); } catch (e) {} return { book, slip, stampCheck, payCheck, walk, hush, chStrip }; }
+// ---------------------------------------------------------------- 10: "Caught it"
+// One step from a mistake and you caught it: you rolled up with the camera dark, and switched it on before contact (the
+// call card still up, game.js clears the miss). A small "Caught it" tag rises off the REC chip, 4 RP, and the call's
+// debrief says so. Read once a second from the call the game already keeps; no new hook.
+let cwCall = null;
+function caught(c0) { const p = pc(), c = c0 || (p && p.call); if (!c || !c.accepted) { cwCall = null; return; } if (c.bwcOff === 1) { cwCall = c; return; }
+  if (cwCall !== c || c.bwcOff !== 0 || c.caught) return; c.caught = 1; cwCall = null; css(); const b = document.getElementById('hBwc'), t = document.createElement('div'); t.className = 'jCaught'; t.textContent = '✋ Caught it';
+  const r = b && b.getBoundingClientRect(); t.style.left = Math.round(r && r.width ? r.left + r.width / 2 : innerWidth / 2) + 'px'; t.style.top = Math.round(r && r.height ? r.top - 8 : innerHeight * .3) + 'px'; document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
+  answer('small', b || t); (c.mbRows = c.mbRows || []).push(['✋', 'Caught it', 0, 0, 'The camera was dark when you rolled up; you turned it on before contact.']); if (H.award) H.award(4, 'caught it: camera on before contact'); if (H.stat) H.stat('caughtIt'); }
+// ---------------------------------------------------------------- 12: trust ripple on the block
+// When a block's trust rises, a wide soft green wave rolls out from where you stand (the game's own ping rings, at block
+// size) with a warm two-note chime; the block's dressing (flower boxes, porch lights) still changes at its tiers
+// (record.js). Read once a second from S.btrust.
+let btSum = null, btD = -1;
+function ripple() { const p = pc(); if (!p || !p.W || !p.P || !p.PINGS) return; const d = p.W.did, B = (S.btrust || {})[d] || {}; let t = 0; for (const k in B) t += B[k];
+  if (btD !== d) { btD = d; btSum = t; return; } if (t > btSum) { p.PINGS.push({ x: p.P.x, y: p.P.y, t: performance.now(), c: '#86efac', r: 210 }); if (S.sound && H.beep) { H.beep(523, .12, 'sine', .025); H.beep(784, .18, 'sine', .022, .12); } } btSum = t; }
+export function installJuice(H0) { H = H0; S = H.S; try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} try { caught(); } catch (e) {} try { ripple(); } catch (e) {} }, 1000);
+  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { chWatch(); } catch (e) {} try { payCheck(); } catch (e) {} return { book, slip, stampCheck, payCheck, walk, hush, chStrip, caught, ripple }; }
