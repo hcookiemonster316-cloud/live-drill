@@ -27,6 +27,8 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
    - Below the bar from mech-e: the ride-along regular isn't drawn in the cruiser's passenger seat; business-watch tips are door visits, not full self-started call scenes; check-ins don't feed the shift orders or rarefinds; introductions don't feed fallout.js.
    - Below the bar, still open: the qualification bar on the uniform sprite itself (pixelfolk); the judgment sim's figures are simple SVG shapes; the survey's fixes and a solved SARA spot are map marks only, nothing new drawn in the world (a new light, a mended fence). Still below the bar from mech-d: the trust ladder does not yet feed Your Path's next step (108); people helped with a resource card don't become new regulars (111).
 
+1b. **Story arcs that escalate** (owner's call, 2026-12-25, 06:19 ET): expand the main and side quests into longer stories with many arcs. Each arc starts small, raises the stakes, ebbs and flows, and ends on a climax that changes the game forever (a place, a faction, a person or the player). More emphasis on iconic factions, people, places and items. Plan lives in `STORYARCS.md`. A dedicated story-arcs worker owns this.
+
 ## Earlier lists still unfinished (go back to these next, highest impact first)
 2. **500 for making the game feel alive** (2026-12-20): https://claude.ai/artifact/VAP5UG8p1kQyeAg52ePuFQ.
    - About 82 of the ~84 core items are left. Done: 96 (promises) and 97 in part; the "a waiting tip opens the conversation" part of 97 is not built yet.
