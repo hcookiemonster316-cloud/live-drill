@@ -1,6 +1,6 @@
 import { RES } from './world.js';
 import { pixelSign } from './pixelsign.js'; // the sprite scale, so small sprites are painted at the size they show
-// Rewards for everything you do: a Service Record with ten tracks that level up from any activity, a daily variety
+// Rewards for everything you do: a Service Record with eleven tracks that level up from any activity, a daily variety
 // bonus, overlooks that reveal the map around them, rumors that point you at undiscovered history, and a shimmer at
 // places with a story you haven't found yet. Cheap per frame: overlook/rumor spots are computed once per district.
 const TRACKS = [
@@ -8,6 +8,7 @@ const TRACKS = [
   ['patrol', '🧭', 'Patrol', /patrol|sharp eyes|shift order|daily challenge|order/i],
   ['pursuit', '🚨', 'Pursuits', /pursuit/i],
   ['arrest', '🔗', 'Arrests & Procedure', /arrest|procedure|warrant|booking|investigation/i],
+  ['people', '💛', 'People', /greet|by name|letter|commendation from|helper|interpret|vouch|family|read to|introduc|apolog|regular|check-in|business watch|dispatch has|got to know/i], // the people you know by name (mechanics 116, mech-g)
   ['community', '🤝', 'Community', /de-escalat|citizen|small talk|community|friend|morale|integrity|hometown|thank|beat issue|meeting/i],
   ['fitness', '💪', 'Fitness', /\bpt\b|workout|run|inspection|cadence|fitness|gym/i],
   ['team', '🛡️', 'Teamwork', /co-op|squad|ride-along|mutual aid|arena|backup|bowl|relay|bolo|gauntlet|spot the change|dispatch desk|commend|district incident/i],

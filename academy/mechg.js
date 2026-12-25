@@ -1,0 +1,82 @@
+// People mechanics from the 500-item list, part four (mech-g, 2026-12-25). Loaded after your first call of a session
+// (or when a thank-you chip is tapped), never at boot; mechb.js holds the small hooks (roll call's screen, the squad
+// room's mailbox, the de-escalation helper) and this file holds the words.
+//
+// Item 120, commendations and complaints. A call you handled well can send a resident's letter to HQ; one you handled
+// badly can send a complaint. Your sergeant reads it at the next roll call, on the briefing room screen. A commendation
+// pays standing (conduct.js), RP and a pin on the squad room board; a complaint never costs you anything, it comes with
+// what would have helped, written from the procedural justice pillar you've been weakest on (S.pj). Loop: take a call
+// -> the city remembers -> your career grows. Reads the call's result and S.pj; feeds roll call, standing and the
+// squad room.
+//
+// Item 125, letters at the HQ mailbox. People you helped write to you, about the specific thing you did (the case
+// number, the help line, the interpreter, kneeling to a child's height). They arrive on the next shift in the squad
+// room's mailbox, are kept there to read again, and count on the graduation reel. Reads the call (c.wrap, c.kneel,
+// c.interpBy, c.readRight) and its caller; feeds the squad room, the People track and the reel.
+//
+// Item 134, thank the helper. When someone on scene helped you talk a person down, a "Thank them" chip comes after the
+// scene. Thanked, they tell you their name, and on a later tense call they may turn up and help again (deesc.js reads
+// S.helpers through MB.helper). Reads deesc.js's third person; feeds the next de-escalation and the People track.
+// Cheap: everything is built when a call ends or a chip is tapped; nothing per frame.
+const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
+const opt = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search);
+const now0 = () => { const p = pc(); return p.MEM ? p.MEM.shiftNo : 0; };
+const pick = (a, k) => a[Math.abs(k | 0) % a.length];
+const hash = (s) => { let h = 0; for (const ch of String(s || '')) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+
+// ------------------------------------------------------------------ items 120 and 125: the call, in their words
+// what you did that they noticed, most specific first: [the thing, said to you, said about you to HQ]
+function deed(c) {
+  if (c.interpBy === 'line') return ['You called someone who spoke my language. Nobody ever did that before.', 'got an interpreter on the phone so I could tell it right'];
+  if (c.kneel) return ['You got down to my son\'s height to talk to him. He still does it to his stuffed bear.', 'got down on one knee to talk to my son'];
+  if (c.wrap === 'resources') return ['That number you left me. I called it. They had a bed that night.', 'left me a number that actually helped'];
+  if (c.wrap === 'case') return ['You gave me a case number and said someone would call. Someone called.', 'took the report properly and gave me a case number'];
+  if (c.readRight) return ['You could tell I was scared before I said a word.', 'saw I was scared and slowed down'];
+  return ['You let me tell the whole thing before you said anything.', 'let me finish before deciding anything'];
+}
+const LETTER = [
+  (d, w, cs) => cs + ', you came out to ' + w + '. ' + d,
+  (d, w, cs) => 'Officer ' + cs + '. It\'s me, from ' + w + '. ' + d + ' I told my sister.',
+  (d, w) => 'I\'m not good at letters. ' + w + ', the other day. ' + d + ' That\'s all. Thank you.',
+  (d, w) => 'This is about ' + w + ', in case you get a lot of these. ' + d];
+const CMD = [
+  (d, w, cs) => 'To the sergeant. The officer at ' + w + ', ' + cs + ', ' + d + '. Put that in their file.',
+  (d, w) => 'I\'ve called the police twice in my life. The one at ' + w + ' ' + d + '. Please tell them.'];
+// a complaint is written from the pillar you've been weakest on: [what they wrote, what would have helped]
+const CPL = {
+  voice: ['The officer at {w} didn\'t let me finish one sentence.', 'Let them tell it start to finish before you decide anything.'],
+  neutral: ['Nobody at {w} told me why. Not once.', 'Say what you\'re doing and why, out loud, before you do it.'],
+  respect: ['The officer at {w} talked to me like I was nothing.', 'A name, a thanks, a softer ask. Three seconds each.'],
+  motive: ['I don\'t think anyone at {w} cared what happened to me.', 'Tell them what happens next for them, then make it happen.']};
+function weakest(S) { const P = S.pj; if (!P || !P.n) return ['voice', 'neutral', 'respect', 'motive'][now0() % 4]; return ['voice', 'neutral', 'respect', 'motive'].sort((a, b) => (P[a] || 0) - (P[b] || 0))[0]; }
+
+export function onCall(H, c, res) { const S = H.S, now = now0(); if (!c || c.ops || !res || !res.n || res.n < 2) return; const M = (S.mail = S.mail || { q: [], box: [], cmd: 0, cpl: 0 }); M.q = M.q || []; M.box = M.box || [];
+  if (M.sh === now) return; /* one letter a shift at most, so the mailbox stays a treat */
+  const r = res.right / res.n, who = c.vcn || null, w = c.where || 'the call', cs = S.cs || 'Cadet', force = opt('mail'), k = hash(w + now);
+  if (r >= .8) { const d = deed(c);
+    if (!M.q.some((x) => x.k === 'c') && (force ? opt('mailc') : Math.random() < .25)) { M.q.push({ k: 'c', sh: now, who, w, scr: ['Letter to HQ', '"' + pick(CMD, k)(d[1], w, cs) + '"' + (who ? ' ' + who : ''), 'Somebody took the time to write. That goes in your file.'] }); M.sh = now; H.saveS(); return; }
+    if (force || Math.random() < .3) { M.box.push({ who: who || 'Someone you helped', icon: c.vci || '✉', w, t: pick(LETTER, k)(d[0], w, cs), sh: now, n: 1 }); while (M.box.length > 24) M.box.shift(); M.sh = now; H.saveS(); }
+    return; }
+  if (r < .5 && !M.q.some((x) => x.k === 'x') && (force ? opt('mailx') : Math.random() < .35)) { const pl = weakest(S), C = CPL[pl]; M.q.push({ k: 'x', sh: now, who, w, pl, scr: ['Complaint', '"' + C[0].replace('{w}', w) + '"', 'A complaint. What would have helped: ' + C[1].charAt(0).toLowerCase() + C[1].slice(1)] }); M.sh = now; H.saveS(); } }
+
+// read out at roll call (the screen showed it): a commendation pays, a complaint leaves the fix in your notebook
+export function readOut(H, x) { const S = H.S, p = pc(), M = S.mail; if (!M || !x) return;
+  if (x.k === 'c') { M.cmd = (M.cmd || 0) + 1; (M.pins = M.pins || []).push([x.who || 'A resident', x.w, now0()]); while (M.pins.length > 6) M.pins.shift(); try { p.COND.bump(1); } catch (e) {} H.stat('commended'); H.saveS();
+    H.PACE.beat(() => { H.award(12, 'a commendation from a resident'); if (H.PREM) H.PREM.buzz('ok'); if (p.toast) p.toast('🏅 A resident\'s commendation: +1 standing. It\'s pinned on the squad room board.'); }, { after: 2.5, pay: true, any: true }); }
+  else { M.cpl = (M.cpl || 0) + 1; H.stat('complained'); H.saveS(); const C = CPL[x.pl] || CPL.voice;
+    H.PACE.beat(() => { if (p.toast) p.toast('📓 From the complaint about ' + x.w + ': ' + C[1]); }, { after: 2.5, any: true }); } }
+
+// ------------------------------------------------------------------ item 134: thank the helper
+// [what you say, what they say back (with the name they give), their name]
+const THX = {
+  citation: [['"Ma\'am, thank you. You made that a lot easier for him."', 'He listens to me. Mostly. I\'m Lorena, by the way. Lorena Pratt.', 'Lorena'], '💁'],
+  smoke: [['"Thank you for staying on the phone. She came out because of you."', '(on speaker) She\'s stubborn. I\'m Marcus, her grandson. Call me if she does it again.', 'Marcus'], '📱']};
+const GENERIC = [['"Thank you. You helped more than you know."', 'I just didn\'t want anybody hurt. I\'m Dee. I live right there.', 'Dee'], '🧑'];
+export function thank(H, pid, who) { const S = H.S, p = pc(), T = THX[pid] || GENERIC, now = now0(), sid = p.sayAs ? p.sayAs('helper_' + pid, { name: T[0][2], icon: T[1], role: 'Helped you on a call' }) : 'narr';
+  const Hs = (S.helpers = S.helpers || {}); Hs[pid] = { name: T[0][2], icon: T[1], who, sh: now, d: p.W ? p.W.did : 0, back: 0 }; H.stat('thankedHelper'); H.saveS();
+  if (p.dlg) p.dlg([['@you', T[0][0].replace(/"/g, '')], [sid, T[0][1], { expr: 'laugh' }]], () => { H.PACE.beat(() => { H.award(6, 'thanked a helper'); if (p.toast) p.toast('🤝 ' + T[0][2] + ' will remember you. People who are thanked help again.'); }, { after: .9, pay: true, any: true }); }); }
+export function helped(H, id, ok) { const S = H.S, p = pc(), h = (S.helpers || {})[id]; if (!h) return; h.back = (h.back || 0) + 1; h.sh = now0(); H.saveS(); if (!ok) return; H.stat('helperBack');
+  H.PACE.beat(() => { H.award(10, 'a helper came back'); if (p.toast) p.toast('🤝 ' + h.name + ' came back when it counted.'); }, { after: 1.2, pay: true, any: true }); }
+// the squad room shows the mailbox: the first read of each letter pays a little, and the room keeps them to read again
+export function mailRead(H) { const S = H.S, p = pc(), M = S.mail, now = now0(); if (!M) return; let n = 0; for (const x of M.box || []) if (x.n && x.sh < now) { x.n = 0; n++; } if (!n) return; H.stat('lettersRead', n); H.saveS();
+  H.PACE.beat(() => { H.award(Math.min(15, 5 * n), n > 1 ? 'thank-you letters' : 'a thank-you letter'); if (H.PREM) H.PREM.buzz('ok'); }, { after: .6, pay: true, any: true }); }
