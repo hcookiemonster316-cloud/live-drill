@@ -29,7 +29,7 @@ export function runStage(H, pd, n, hookQ, done) {
       [A, 'The State Attorney said a car would come by. I\'m Alma Reyes. I saw what I saw at the Moreno warehouse, and I\'m going to say it.', { ks: { topic: 'testify', learn: 'alma:will' } }],
       [A, 'My son says drop it. He worries. I don\'t. Mostly.', { ks: { topic: 'testify' } }],
       ['choice', [{ t: 'Walk the house with her: doors, windows, the back gate', fx: () => { pd.safe = (pd.safe || 0) + 1; pd.gate = 1; }, reply: [['narr', 'The back gate\'s latch is off. Its screws are in the grass, as if somebody pulled them by hand.'], [A, 'I never go back there. I didn\'t know.'], ['@think', 'Somebody did. It goes in the report, and the landlord fixes it today.']] },
-        { t: 'Tell her to keep the curtains shut and dial 911 for anything', reply: [[A, 'That\'s what the letter from the State Attorney said. Word for word.'], ['@think', 'True, and not much of a plan.']] },
+        { t: '"Keep the curtains shut, and call 911 for anything."', reply: [[A, 'That\'s what the letter from the State Attorney said. Word for word.'], ['@think', 'True, and not much of a plan.']] },
         { t: 'Give her your own cell: call you, not 911', fx: () => { pd.tempt = 1; pd.safe = (pd.safe || 0) - 1; }, reply: [['narr', 'She writes it on the fridge. At 2 a.m. it rings in your locker, and nothing goes on the log.']] }].sort(() => Math.random() - .5), 'Where do you start?'],
       ['@think', 'A safety plan is only as good as what she remembers at 2 a.m.']].concat(q ? [['q', q, 'castillo']] : []),
       (r) => { pd.r1 = q ? ((r && r.right) || 0) : 1; const hq = hookQ('pd1'); if (hq) run([['narr', hq]], () => done()); else done(); }); return; }
@@ -54,7 +54,7 @@ export function runStage(H, pd, n, hookQ, done) {
   const finish = (r) => { pd.r3 = Q.length ? ((r && r.right) || 0) : 1; pd.out = pd.quit ? 'lost' : pd.r3 >= 1 && !pd.tempt && pd.cover === 'juror' ? 'kept' : 'cost'; done(); };
   if (!shaky) { run([['narr', 'Eight o\'clock. Alma is on her step in her church coat, holding her purse with both hands. The lilies are in the trash can by the curb.'], [A, 'I\'m ready. Don\'t ask me if I\'m sure.', { ks: { topic: 'court' } }]].concat(inside), finish); return; }
   run([['narr', 'Eight o\'clock. Alma is in the doorway, still in her house shoes. The lilies are on the mat.'], [A, 'He was on my porch at four. On my porch. I\'m not going. I\'m sorry.', { ks: { topic: 'court' } }],
-    ['choice', [{ t: 'Tell her the truth: no promises, but you\'ll walk every step', fx: () => { if (!(pd.r1 && !pd.tempt)) pd.quit = 1; } },
+    ['choice', [{ t: '"I can\'t promise. I\'ll walk every step with you."', fx: () => { if (!(pd.r1 && !pd.tempt)) pd.quit = 1; } },
       { t: 'Remind her she\'s under subpoena and has to go', fx: () => { pd.quit = 1; }, reply: [[A, 'Then arrest me. I\'m not going out that door.']] }].sort(() => Math.random() - .5), 'She\'s shaking']],
     () => { if (pd.quit) { run([[A, 'I can\'t. Tell them I\'m sorry.']], () => finish({ right: 0 })); return; }
       run([[A, '...Every step. You said it. Get my coat.'], ['narr', 'She changes her shoes. Her hands stop shaking somewhere around the second one.']].concat(inside), finish); }); }

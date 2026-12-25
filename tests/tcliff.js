@@ -11,8 +11,8 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
 (async () => { const errs = [];
   const HK = await mod('cliff.js'), PD = await mod('protect.js'), H = HK.HOOKS;
   // ---------- the table ----------
-  const PRODUCERS = new Set(['sedan3', 'arc4', 'detail:1', 'detail:2', 'detail:3', 'detail:quit', 'trial:1', 'trial:2']); for (let d = 0; d < 5; d++) { PRODUCERS.add('ch:' + d); ['brk', 'lost', 'back'].forEach((k) => PRODUCERS.add('front' + d + k)); }
-  const o0 = { d: 1, at: 'Eastside Plaza', names: 'Sonny Wexler, who drives the tow truck' }, val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
+  const PRODUCERS = new Set(['sedan3', 'arc4', 'detail:1', 'detail:2', 'detail:3', 'detail:quit', 'trial:1', 'trial:2', 'inf:1', 'inf:2', 'arc5:1', 'arc5:2']); for (let d = 0; d < 5; d++) { PRODUCERS.add('ch:' + d); ['brk', 'lost', 'back'].forEach((k) => PRODUCERS.add('front' + d + k)); }
+  const o0 = { d: 1, at: 'Eastside Plaza', names: 'Sonny Wexler, who drives the tow truck', who: 'Marco Diaz', fac: 'backrow', check: 'It checked out.' }, val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
   for (const k in H) { const h = H[k], q = val(h.q, o0), up = val(h.up, o0), pay = val(h.pay, o0) || [];
     if (!q || q.length < 20) errs.push(k + ': no pull forward where it opens'); if (!up && !h.gz && !h.radio && !h.who) errs.push(k + ': nothing picks it up next shift');
     if (!pay.length && !h.end) errs.push(k + ': never paid off (no payer and no payoff of its own)'); if (!h.end && !h.sure) errs.push(k + ': no payoff of its own and no reason the story always reaches its payer');
@@ -23,12 +23,12 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
   for (let d = 0; d < 5; d++) ['brk', 'lost', 'back'].forEach((k) => { if (!H[HK.frontHook(d, k)]) errs.push('front ' + d + ' ' + k + ' leaves no hook'); });
   // ---------- the ledger: open every hook, play shifts forward; the sure ones get their payers; nothing stays open ----------
   { let s = 0; const S = { flags: {}, flagSh: {}, ever: {} }, said = [], Hh = { S, saveS() {}, beat: (f) => f(), radio: (w, t) => said.push(t), disp: () => ({ label: 'Dispatch' }) }, L = HK.installHooks(Hh, () => S.ever, () => s);
-    Object.keys(H).forEach((k) => L.open(k, k === 'st' ? o0 : undefined)); const n0 = L.openList().length; if (n0 !== Object.keys(H).length) errs.push('ledger opened ' + n0 + ' of ' + Object.keys(H).length);
+    Object.keys(H).forEach((k) => L.open(k, k === 'st' || /^inf/.test(k) ? o0 : undefined)); const n0 = L.openList().length; if (n0 !== Object.keys(H).length) errs.push('ledger opened ' + n0 + ' of ' + Object.keys(H).length);
     if (!S.flags.hk_sed0 || S.flagSh.hk_sed0 !== 0) errs.push('a hook did not leave its flag for the briefing');
     for (s = 1; s < 12; s++) L.onShift(); const left = L.openList(); left.forEach((k) => { const h = H[k] || H[k.replace(/\d+$/, '')]; if (!h.sure) errs.push(k + ' still open after eleven shifts'); });
     if (!S.ever.hk.sed0.up) errs.push('the next shift did not pick a hook up'); if (!(S.gzB || []).length) errs.push('no hook reached the Gazette');
-    ['ch:0', 'ch:1', 'ch:2', 'ch:3', 'ch:4', 'sedan3', 'detail:2', 'detail:3', 'trial:2'].forEach((e) => L.event(e)); const ans = L.event('arc4', { v: 'plea', ray: 'betray' });
-    if (!ans.some((a) => /plea/.test(a)) || !ans.some((a) => /defense/.test(a))) errs.push('the trial\'s answers do not follow its branch: ' + ans);
+    ['ch:0', 'ch:1', 'ch:2', 'ch:3', 'ch:4', 'sedan3', 'detail:2', 'detail:3', 'trial:2', 'inf:2', 'arc5:2'].forEach((e) => L.event(e)); const ans = L.event('arc4', { v: 'plea', ray: 'betray' });
+    if (!ans.some((a) => /plea/.test(a)) || !ans.some((a) => /2003/.test(a))) errs.push('the trial\'s answers do not follow its branch: ' + ans);
     const still = L.openList(); if (still.length) errs.push('hooks never paid: ' + still.join(', ')); if (S.flags.hk_sed0) errs.push('a paid hook kept its flag (people would still bring it up)'); }
   // ---------- the protection detail, three branches ----------
   const play = (picks, right) => new Promise((res) => { const pd = {}; const Hh = { S: { flags: picks.card ? { cardLogged: 1 } : {}, facts: {} }, sayAs: (id) => id, dialogue: (lines, cb) => { let r = 0;
@@ -62,6 +62,24 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     if (tamper.v === 'convicted' || tamper.v === thin.v && tamper.v !== 'walks') errs.push('writing the report after the fact paid: ' + tamper.v); if (once.ray !== 'betray') errs.push('Ray heard once and never checked still held');
     const cC = TR.trialClimax(clean), cW = TR.trialClimax(walks); if (cC.who.lassiter === cW.who.lassiter || cC.place[0].sub === cW.place[0].sub || cC.hook === cW.hook || cW.kind !== 'betrayal') errs.push('two verdicts leave the same city: ' + [cC.who.lassiter, cW.who.lassiter, cW.kind]);
     [cC, cW, TR.trialClimax(thin)].forEach((c) => c.place.forEach((p) => { if (p.sign.length > 14 || p.sub.length > 14) errs.push('a trial sign too long: ' + p.sub); })); }
+  // ---------- the informant: by policy it can pay; off the books it burns; a holding faction feeds a plant ----------
+  { const IN = await mod('informant.js'); const src = (st, re, right) => new Promise((res) => { const inf = { fac: 'backrow', st }; const Hh = { S: { flags: {}, facts: {} }, sayAs: (id) => id, dialogue: (lines, cb) => { let r = 0;
+        for (const l of lines) { if (l[0] === 'choice') { const o = l[1].find((x) => re.some((y) => y.test(x.t))) || l[1][0]; if (o.fx) o.fx(); } else if (l[0] === 'q') r += right; } cb({ right: r }); } };
+      let n = 1, hk = []; const go = () => IN.runInformant(Hh, inf, n, (id) => { hk.push(id); return 'hook'; }, () => { if (n++ < 2) go(); else res([inf, hk]); }); go(); });
+    const by = /sergeant/, [w] = await src('split', [by, /Move on it/], 1), [c] = await src('split', [by, /Verify/], 1), [bt] = await src('holding', [by, /Move on it/], 1), [su, sh2] = await src('holding', [by, /Verify/], 1), [bu] = await src('split', [/twenty dollars/, /Move on it/], 1), [pr] = await src('split', [by, /Promise/], 1);
+    console.log('informant', w.out, c.out, bt.out, su.out, bu.out, pr.out, sh2.join());
+    if (w.out !== 'win' || c.out !== 'cost' || bt.out !== 'betrayed' || su.out !== 'setup') errs.push('informant branches: ' + [w.out, c.out, bt.out, su.out]);
+    if (bu.out !== 'burned' || pr.out !== 'burned') errs.push('a source paid from your pocket or promised a deal still paid: ' + [bu.out, pr.out]); if (sh2.join() !== 'inf1') errs.push('the first meeting did not end on its hook');
+    const kinds = ['win', 'cost', 'betrayed', 'setup', 'burned'].map((k) => IN.infClimax({ fac: 'graycoats', out: k })); if (new Set(kinds.map((x) => x.fac[0][2] + x.title)).size !== 5) errs.push('informant endings repeat');
+    if (kinds[2].kind !== 'betrayal' || kinds[4].kind !== 'loss') errs.push('informant climax kinds: ' + kinds.map((x) => x.kind)); }
+  // ---------- Arc V: Danny weighs what you did; the probation officer is the hard trade; a wire off the books never pays ----------
+  { const A5 = await mod('arc5.js'); const p5 = (S, re, right) => new Promise((res) => { const a5 = {}; const Hh = { S, sayAs: (id) => id, dialogue: (lines, cb) => { let r = 0;
+        for (const l of lines) { if (l[0] === 'choice') { const o = l[1].find((x) => re.some((y) => y.test(x.t))) || l[1][0]; if (o.fx) o.fx(); } else if (l[0] === 'q') r += right; } cb({ right: r }); } };
+      let n = 1; const go = () => A5.runArc5(Hh, a5, n, () => 'hook', () => { if (n++ < 2) go(); else res(a5); }); go(); });
+    const good = { flags: { reportedThreat: 1 }, npc: { rosa: 3 }, ever: { who: {} } };
+    const job = await p5(good, [/glad you're home/, /between you and Danny/], 1), son = await p5({ flags: {}, npc: {}, ever: { who: {} } }, [/years, Danny/, /between you and Danny/], 1), po = await p5(good, [/glad/, /probation officer/], 1), wire = await p5(good, [/wire/, /between you and Danny/], 1);
+    console.log('arc5', job.out, son.out, po.out, wire.out); if (job.out !== 'job' || son.out !== 'sonny' || po.out !== 'trade') errs.push('Arc V branches: ' + [job.out, son.out, po.out]); if (wire.out === 'job') errs.push('a wire off the books still brought Danny to the job');
+    const c1 = A5.arc5Climax(job), c2 = A5.arc5Climax(son); if (c1.place[0].at === c2.place[0].at || c1.who.danny === c2.who.danny || c2.kind !== 'tragedy') errs.push('Arc V endings leave the same city'); }
   // ---------- in the game ----------
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 760 } })).newPage(); a.on('pageerror', (e) => errs.push('page: ' + e.message));
   await a.goto('http://localhost:' + PORT + '/' + ROOT + 'academy/?mock&skiptitle&seed=5&calm');
@@ -70,29 +88,39 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
   await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.UC && window.__pc.UC.AR, null, { timeout: 30000 });
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); pc.late.unpause(); if (pc.VAR) pc.VAR.wantPair = () => false; });
   // the offer: on the air, then a shield at her door
-  let cue = null; for (let i = 0; i < 80 && !cue; i++) { await a.waitForTimeout(1000); cue = await a.evaluate(() => { const pc = window.__pc; document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); if (!document.getElementById('modal').hidden) pc.closeModal(); const C = pc.ia && pc.ia.CUES; const e = pc.S.ever || {}; const c = C && C.list.find((x) => x.id === 'detail'); return c ? { label: c.label, tag: c.tag, pd: e.pd } : null; }); }
+  let cue = null; for (let i = 0; i < 150 && !cue; i++) { await a.waitForTimeout(1000); cue = await a.evaluate(() => { const pc = window.__pc; document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); if (!document.getElementById('modal').hidden) pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) { const o = d.querySelector('.dlgOpts [data-k]') || [...d.querySelectorAll('button')].find((b) => /Leave|▸/.test(b.textContent) && b.getClientRects().length); if (o) o.click(); else d.click(); } if (pc.call && !document.querySelector('.arcCard')) pc.dropCall(); const C = pc.ia && pc.ia.CUES; const e = pc.S.ever || {}; const c = C && C.list.find((x) => x.id === 'detail'); return c ? { label: c.label, tag: c.tag, pd: e.pd } : null; }); }
   if (!cue) errs.push('the protection detail was never offered at Justice Row\'s four'); else { console.log('cue', JSON.stringify(cue)); if (!/Alma Reyes/.test(cue.label)) errs.push('the cue does not name her: ' + cue.label); }
   // the hooks of the chapters already closed: only the newest opens; a chapter end card says its hook
   const ch = await a.evaluate(async () => { const pc = window.__pc, AR = pc.UC.AR, led = AR.hooks.ledger; const before = Object.keys(led).slice(); pc.S.story[4] = 99; pc.openModal('<div class="chEnd"><h2>By the Book</h2><p class="chNext">The story is complete.</p></div>'); await new Promise((r) => setTimeout(r, 300)); const t = (document.querySelector('.chEnd .hkQ') || {}).textContent; pc.closeModal(); return { before, t, sed4: !!led.sed4, sed3: led.sed3 }; });
   console.log('chapters', JSON.stringify(ch)); if (ch.before.join() !== 'sed3') errs.push('an old save opened the wrong chapter hooks: ' + ch.before); if (!/Ray\. Again/.test(ch.t || '')) errs.push('the chapter card does not say its hook: ' + ch.t); if (!ch.sed3 || !ch.sed3.p) errs.push('closing chapter 5 did not pay chapter 4\'s hook');
-  // the detail's turning point, the hard way: its card answers the open detail hook and leaves the next one
-  const tp = await a.evaluate(async () => { const pc = window.__pc, AR = pc.UC.AR, e = AR.ever; await AR.loadPD(); e.pd = { st: 'done', sh: 0, o: 0, out: 'lost', quit: 1, cover: 'juror' }; AR.hooks.open('pd2'); AR.present('detail', true);
-    const card = (document.querySelector('.arcCard') || {}).innerText || ''; pc.closeModal(); const mk = []; AR.marks((k, x, y, t) => mk.push(t));
-    return { card, sign: e.place['4:Magnolia Terrace'], who: e.who.alma, pd2: e.hk.pd2, pdq: e.hk.pdq, fac: (e.fac.graycoats || {}).st, mk, n: (pc.S.fronts[4] || {}).n }; });
-  console.log('turning point', JSON.stringify(Object.assign({}, tp, { card: tp.card.slice(0, 160) })));
+  // the detail's turning point, the hard way, played the way the game plays it: queued, it waits for a quiet street and
+  // no call; while it's up nothing else is dispatched (one big moment at a time), and its rows never say a thing twice
+  await a.evaluate(async () => { const pc = window.__pc, AR = pc.UC.AR, e = AR.ever; await AR.loadPD(); const C = pc.ia.CUES, c0 = C.list.find((x) => x.id === 'detail'); if (c0) C.drop(c0); e.pd = { st: 'done', sh: 0, o: 0, out: 'lost', quit: 1, cover: 'juror' }; AR.hooks.open('pd2'); AR.queue('detail'); e.lastSh = -9; });
+  let tp = null; for (let i = 0; i < 150 && !tp; i++) { await a.waitForTimeout(1000); tp = await a.evaluate(() => { const pc = window.__pc; if (!document.querySelector('.arcCard')) { document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); if (!document.getElementById('modal').hidden) pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) { const o = d.querySelector('.dlgOpts [data-k]') || [...d.querySelectorAll('button')].find((b) => /Leave|▸/.test(b.textContent) && b.getClientRects().length); if (o) o.click(); else d.click(); } /* a street scene plays through, the way a player taps it */ if (pc.call && !document.querySelector('.arcCard')) pc.dropCall(); /* and a call already waiting goes to another unit */ return null; } return 1; }); }
+  if (!tp) { errs.push('the detail\'s turning point never played on a quiet street'); console.log(await a.evaluate(() => { const pc = window.__pc, e = pc.UC.AR.ever, el = document.getElementById('callCard'); return JSON.stringify({ q: e.q, lastSh: e.lastSh, cc: el && !el.hidden, dlg: document.getElementById('dlg').hidden, modal: document.getElementById('modal').hidden, sc: !!(pc.SC && pc.SC.on), PDM: !!pc.UC.AR.PDM, dt: document.getElementById('dlg').innerText.slice(0, 200), opts: document.getElementById('dlg').innerHTML.slice(0, 600) }); })); } else {
+    for (let i = 0; i < 4; i++) { await a.waitForTimeout(1500); const cc = await a.evaluate(() => { const el = document.getElementById('callCard'); return !!(el && !el.hidden && el.getClientRects().length && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'); }); if (cc) { errs.push('a call panel is showing over the turning point\'s card'); break; } }
+    await a.screenshot({ path: '/tmp/tcliff-card.png' }).catch(() => {}); }
+  tp = await a.evaluate(() => { const pc = window.__pc, AR = pc.UC.AR, e = AR.ever; const rows = [...document.querySelectorAll('.arcCard li')].map((x) => x.innerText); const card = (document.querySelector('.arcCard') || {}).innerText || ''; pc.closeModal(); const mk = []; AR.marks((k, x, y, t) => mk.push(t));
+    return { card, rows, sign: e.place['4:Magnolia Terrace'], who: e.who.alma, pd2: e.hk.pd2, pdq: e.hk.pdq, fac: (e.fac.graycoats || {}).st, mk, n: (pc.S.fronts[4] || {}).n }; });
+  console.log('turning point', JSON.stringify(Object.assign({}, tp, { card: tp.card.slice(0, 160), rows: tp.rows.length })));
+  { const W = (t) => new Set(t.toLowerCase().match(/[a-z']{4,}/g) || []); for (let x = 0; x < tp.rows.length; x++) for (let y = x + 1; y < tp.rows.length; y++) { const A = W(tp.rows[x]), B = W(tp.rows[y]), n = [...A].filter((w) => B.has(w)).length; if (n / Math.min(A.size, B.size) > .5) errs.push('two rows on the card say the same thing: ' + tp.rows[x] + ' / ' + tp.rows[y]); } }
   if (!/The Witness Who Left/.test(tp.card)) errs.push('the detail\'s turning point card did not play');
-  if (!tp.pd2 || tp.pd2.by !== 'detail:quit' || !/did not take the stand/.test(tp.card)) errs.push('the card did not answer the open hook');
+  if (!tp.pd2 || tp.pd2.by !== 'detail:quit' || !/second bunch of lilies/.test(tp.card)) errs.push('the card did not answer the open hook');
   if (!tp.pdq || tp.pdq.p || !/Tell the next one to be braver/.test(tp.card)) errs.push('the card did not leave its own hook');
   if (!tp.sign || tp.sign.sign !== 'FOR RENT' || tp.who !== 'moved') errs.push('the street and her fate did not change: ' + JSON.stringify(tp.sign) + tp.who);
   if (!tp.mk.some((t) => /Magnolia Terrace/.test(t))) errs.push('no gold mark at her house');
-  await a.screenshot({ path: '/tmp/tcliff-card.png' }).catch(() => {});
+
   // the trial's turning point: Ray turned and Lassiter walks; it answers the arrest's hook and leaves its own
   const t4 = await a.evaluate(async () => { const pc = window.__pc, AR = pc.UC.AR, e = AR.ever; await AR.loadTR(); e.tr = { st: 'done', v: 'walks', ray: 'betray' }; AR.hooks.open('sedan3'); AR.present('arc4', true);
     const card = (document.querySelector('.arcCard') || {}).innerText || ''; pc.closeModal(); return { card, who: e.who.lassiter, ray: e.who.ray, s3: e.hk.sedan3, w: e.hk.tr4w, fac: (e.fac.graycoats || {}).st, sign: e.place['4:Clerk of Court'] }; });
   console.log('trial card', t4.who, t4.ray, t4.fac, JSON.stringify(t4.sign));
   if (!/Not Guilty/.test(t4.card) || !/A betrayal/.test(t4.card)) errs.push('the trial\'s turning point did not play as a betrayal');
-  if (!t4.s3 || t4.s3.by !== 'arc4' || !/fell apart on cross/.test(t4.card)) errs.push('the trial did not answer the arrest\'s hook');
+  if (!t4.s3 || t4.s3.by !== 'arc4' || !/found its doubt/.test(t4.card)) errs.push('the trial did not answer the arrest\'s hook');
   if (!t4.w || t4.w.p || t4.who !== 'free' || t4.ray !== 'defense') errs.push('the trial left the wrong city: ' + JSON.stringify([t4.w, t4.who, t4.ray]));
+  // the informant's turning point: a plant, and the Back Row gets bolder
+  const ti = await a.evaluate(async () => { const pc = window.__pc, AR = pc.UC.AR, e = AR.ever; await AR.loadIN(); e.inf = { fac: 'backrow', st: 'holding', n: 'done', out: 'betrayed', doc: 1 }; AR.hooks.open('inf1', { who: 'Marco Diaz', fac: 'backrow' }); AR.present('inf:backrow', true);
+    const card = (document.querySelector('.arcCard') || {}).innerText || ''; pc.closeModal(); return { card, fac: (e.fac.backrow || {}).st, inf1: e.hk.inf1, infB: e.hk.infB, cleared: e.inf === null }; });
+  if (!/A Note on the Pillow/.test(ti.card) || !/you moved on it/.test(ti.card) || ti.fac !== 'risen' || !ti.infB || !ti.cleared) errs.push('the informant\'s turning point: ' + JSON.stringify(Object.assign({}, ti, { card: ti.card.slice(0, 120) })));
   // next shift: the briefing picks the new hook up
   const br = await a.evaluate(async () => { const pc = window.__pc, F = await import('/academy/fallout.js'); const Fl = F.installFallout({ S: pc.S, saveS() {}, shiftNo: () => 999 }); return Fl.rows().concat(Fl.rows(), Fl.rows()); });
   if (!br.some((r) => /^hk_/.test(r.k))) errs.push('the briefing did not pick the hook up: ' + JSON.stringify(br));

@@ -119,7 +119,7 @@ Every arc has rising action, an ebb (a breath where the player sees the cost or 
   or stays one more year "to keep an eye on it."
 - Facts gate: Justice Row's lessons, the same ones the arrest asked.
 
-**Arc V. The New Buyer** (Eastside, stage 4). To build.
+**Arc V. The New Buyer** (Eastside, stage 4). Built (`arc5.js`, two stages at Rosa's Bodega, six shifts after the arrest).
 - Opens only if the Back Row **held**. Sonny Wexler, a tow driver who never wears sunglasses, starts buying cars.
 - Climax: Danny (out of county, or at Earl's) chooses between Sonny and the job. Your earlier choices with him are
   what he weighs.
@@ -327,7 +327,7 @@ the order of the "first met" column, so no shift ever introduces two.
 |---|---|---|---|---|
 | **Stakeout** (built, `stakeout.js`) | Park on a faction's turf for part of a shift. Things happen in front of you; you log them, and choose when to act and when to keep watching. Acting early burns the watch. | A faction lead; the front's clock backs up two; the faction learns or doesn't learn your car | Front break climaxes; Arc V (Sonny's first buy) | Patrol, after a front's first portent in a district |
 | **Protection detail** (built, `protect.js`) | Keep one witness safe across two or three shifts: escort, check the house, answer their calls. Pressure arrives from the faction between shifts. | Their testimony; standing with the court; the witness's fate | The Gray Coats; Arc IV (the trial); a loss climax if the witness backs out | Patrol, the first time the Justice Row front reaches four |
-| **Informant** (faction politics) | A member offers to talk. You handle it by policy: documented, through your sergeant, no favors, no cash from your pocket. They may be lying, or feeding the other side. | A split in the faction; a betrayal if you trusted the wrong one | Every faction's split state; a betrayal climax | Rank 2, after a faction reaches "holding" or "split" |
+| **Informant** (faction politics; built, `informant.js`, for the Back Row and the Gray Coats) | A member offers to talk. You handle it by policy: documented, through your sergeant, no favors, no cash from your pocket. They may be lying, or feeding the other side. | A split in the faction; a betrayal if you trusted the wrong one | Every faction's split state; a betrayal climax | Rank 2, after a faction reaches "holding" or "split" |
 | **Manhunt** | A multi-district search for one person, built on the perimeter and K9 lessons. Contain, don't chase. | A capture without a pursuit; the unit's respect | The units (K9, SWAT); a faction leader's fate | Rank 3, a faction leader runs after a break climax |
 | **Missing person** | The first hours: who saw them last, their routine, their phone, the places they go. A clock you can see. | A person found; a family that remembers | People's fates; the Porch Watch ally | Patrol, a regular's family member |
 | **Court case** (built for Arc IV, `trial.js`) | Prepare and testify: your report, your evidence log, a cross-examination where the defense reads your choices back to you. | Conviction quality; policy changes at roll call | Arc IV; every arrest a story makes | After graduation, the first story arrest |
@@ -460,12 +460,24 @@ covered the juror with a thin plan (no house walk, no witness room), or left her
 Lassiter's card logged with Hattie (chapter 5) ─► Hattie opens the witness room at seven: a thin plan still holds
 ```
 
-**The New Buyer, Arc V (to build; opens only from branches B and C).**
+**The New Buyer, Arc V (built; opens only from branches B and C, while the Back Row holds).**
 
 ```
 Danny (from county or from Rosa's) picks the job ─► BACK ROW BROKEN: room 12 goes to a family
 Danny picks Sonny ─► BACK ROW RISEN: Sonny's tow yard on Birch Lane; the crash on Birch Lane (tragedy)
 you bring Danny's case to his probation officer first ─► a hard trade: Danny goes back in, the Back Row breaks
+```
+What Danny weighs (`arc5.js`): Rosa's warning written down with the date (chapter 2), how you talk to him now ("I'm glad
+you're home" counts, "one more car is years" doesn't), Rosa's trust (three hearts), a conviction at the trial, and the
+Eastside question on Friday; two or more and he takes the job. Asking him to wear a wire off the books costs two.
+
+**The informant (built).** A faction that is holding has people loyal enough to feed you a plant; a split one has people
+who want out. Logged through your sergeant, the first tip is small and true either way. The second:
+```
+split + act on it ─► WIN (the faction broken)        split + verify first ─► COST (the meeting moved; the source stays in)
+holding + act on it ─► BETRAYAL (an empty room, a note with your call sign; the faction risen)
+holding + verify first ─► THE SETUP (you saw it coming; the faction splits)
+off the books, cash from your pocket, or a promised deal ─► BURNED (a loss, a conduct note, the faction bolder)
 ```
 
 **Week Nine, Arc VI (to build).** Castillo becomes watch commander, retires to fish with Walsh, or stays on as your

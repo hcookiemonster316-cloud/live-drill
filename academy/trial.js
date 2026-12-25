@@ -54,7 +54,7 @@ export function runTrial(H, tr, n, hookQ, done) {
 export function trialClimax(tr) {
   const v = tr.v || 'plea', bet = tr.ray === 'betray', kind = v === 'convicted' ? (bet ? 'cost' : 'win') : v === 'plea' ? 'trade' : (bet ? 'betrayal' : 'loss');
   const rows = [v === 'convicted' ? ['who', 'Victor Lassiter: convicted on every count. He asked the bailiff for paper and a pen.'] : v === 'plea' ? ['who', 'Victor Lassiter took a plea on the property counts. A year, maybe less, in a halfway house.'] : ['who', 'Victor Lassiter walked out the front door of the courthouse and waved at your car.'],
-    bet ? ['link', 'Ray testified for the defense: "never late once." You heard him once and never checked. Castillo had written "Ray. Again." on the paperwork.'] : ['link', 'Ray told the jury he checked his book because you asked him to. Vic was late, twice that month.'],
+    bet ? ['link', 'Ray testified for the defense: "never late once." You heard him once, two chapters ago, and never checked.'] : ['link', 'Ray told the jury he checked his book because you asked him to. Vic was late, twice that month.'],
     v === 'convicted' ? ['rule', 'Roll call has a new rule for every cadet after you: photograph property before it goes back to its owner.'] : ['rule', 'The evidence log gets a second signature line. Castillo read the memo out at roll call without looking at you.'],
     ['fac', v === 'walks' ? 'The Gray Coats got their patron back. Witnesses on Justice Row will feel it.' : 'The Gray Coats lost the man who paid for the flowers.'],
     ['who', v === 'convicted' ? 'Hattie is retiring, proud. She stamped her last card the day of the verdict.' : 'Hattie is staying one more year, "to keep an eye on it."']];
