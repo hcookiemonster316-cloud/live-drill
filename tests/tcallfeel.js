@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
     r.log.forEach((l) => { if (qt.has(l.text)) { if (l.q) qs++; return; } if (l.stuck) fail.push(t + ': stuck ' + l.stuck); if (l.q) qs++;
       if (RANGE.test(l.text || '')) fail.push(t + ': range line on the street: ' + l.text.slice(0, 90));
       if (/your partner shakes her/i.test(l.text || '')) fail.push(t + ': Walsh called her: ' + l.text.slice(0, 90));
-      if (/Castillo/i.test(l.who) && !/radio|whole district/i.test(l.sub + l.text)) fail.push(t + ': Castillo in person while Walsh rides: ' + l.text.slice(0, 60));
+      if (/Castillo/i.test(l.who) && !/radio|whole district/i.test(l.who + l.sub + l.text)) /* a radio line that ends the scene shows in the box, its plate reading "📻 on the radio" */ fail.push(t + ': Castillo in person while Walsh rides: ' + l.text.slice(0, 60));
       if (/^(No\. Thing is:|Not quite\. The way it works:|Hm\. No\. The book says:)/.test(l.text || '')) fail.push(t + ': reaction and fact in one box: ' + l.text.slice(0, 80));
       if (l.retry && /One more try/.test(l.retry)) fail.push(t + ': system retry line'); });
     r.notes.forEach((x) => { if (String(x).trim().length < 12) fail.push('empty notebook note: ' + x); });

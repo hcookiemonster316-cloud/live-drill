@@ -18,7 +18,8 @@ export function installSettings(H) {
       '<label>Show rank on your uniform and car' + seg('rankShow', [[false, 'Off'], [true, 'On']]) + '</label>' +
       (matchMedia('(hover:hover)').matches ? '<label>HUD on very wide screens' + seg('hudEdge', [[false, 'Centred'], [true, 'Screen edges']]) + '<small class="setNote">Wider than 21:9, the HUD sits in a 16:9 frame in the middle so the clock and your card stay near the street.</small></label>' : '') +
       '<label>Compass bar (marks by direction)' + seg('compass', [[false, 'Off'], [true, 'On']]) + '</label>' +
-      '<label>Shift length' + seg('shiftLen', [['full', 'Full (16 min)'], ['short', 'Short (8 min)']]) + '</label>' +
+      '<label>Shift length' + seg('shiftLen', [['short', 'Short (8 min)'], ['full', 'Full (16 min)'], ['relaxed', 'Relaxed (24 min)']]) + '</label>' +
+      '<label>Break reminder after an hour' + seg('breakRem', [[true, 'On'], [false, 'Off']]) + '</label>' +
       '<label>Text speed' + seg('text', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['instant', 'Instant']]) + '<small class="setHint">Auto reads at about ' + Math.round(170 / (READ_K[S.cfg.text] || 1)) + ' words a minute</small></label>' +
       '<label>Camera shake' + seg('shake', [[true, 'On'], [false, 'Off']]) + '</label>' +
       '<label>Motion effects' + seg('motion', [[true, 'Full'], [false, 'Reduced']]) + '</label>' +

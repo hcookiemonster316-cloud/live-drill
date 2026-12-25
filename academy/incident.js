@@ -59,7 +59,7 @@ export function installIncident(H) {
     X.facade = () => { const w = W(); let best = null, bd = 1e9; for (const b of (w && w.buildings) || []) { const dx = Math.max(b.x - X.ax - .5, 0, X.ax + .5 - (b.x + b.w)), dy = Math.max(b.y - X.ay - .5, 0, X.ay + .5 - (b.y + b.d)), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = b; } }
       if (!best || bd > 25) return [X.ax + .3, X.ay - .7]; const b = best, east = X.ax + .5 >= b.x + b.w && !(X.ay + .5 >= b.y + b.d), cl = (v, lo, hi) => Math.max(lo + .4, Math.min(hi - .4, v));
       const at = east ? [b.x + b.w + .02, cl(X.ay + .5, b.y, b.y + b.d)] : [cl(X.ax + .5, b.x, b.x + b.w), b.y + b.d + .02]; X.bh = b.h || 40; X.face = east ? 1 : 0;
-      if (bd > 1.5) { const fx = east ? Math.floor(at[0]) : Math.floor(at[0]), fy = east ? Math.floor(at[1]) : Math.floor(at[1]); if (walkOK(fx, fy)) { X.ax = fx; X.ay = fy; X.c.x = fx + .5; X.c.y = fy + .5; X.reside(); } } /* the call was put on the street near it: dispatch's address becomes the burning building's door */
+      if (bd > 1.5) { const fx = east ? Math.floor(at[0]) : Math.floor(at[0]), fy = east ? Math.floor(at[1]) : Math.floor(at[1]); if (walkOK(fx, fy)) { if (X.c.ox == null) { X.c.ox = X.c.x; X.c.oy = X.c.y; } /* where dispatch first put it: a premise run matches either spot (game.js premHist) */ X.ax = fx; X.ay = fy; X.c.x = fx + .5; X.c.y = fy + .5; X.reside(); } } /* the call was put on the street near it: dispatch's address becomes the burning building's door */
       return at; };
     X.at = (t, fn) => X.ev.push({ t, fn }); // something that happens t seconds after the call goes out (or when you come near: t < 0 is a distance)
     X.near0 = (d, fn) => X.ev.push({ d, fn });

@@ -1,0 +1,115 @@
+// Shift structure and pacing (mechanics 500, polish13). One lazy host, loaded by polish.js right after boot, so the
+// start screen can carry the shift length. Nothing here runs per frame: a 2 s tick, the weave's events and one
+// MutationObserver on the start screen. Every message goes through pacing.js's beat queue (PACE.beat).
+//
+//  396 + 412  the shift length on the start screen: short (8 min), full (16) or relaxed (24). Calls come at the same
+//             real-time rate, so every length pays the same per minute; the clock and the shift arc stretch to fit.
+//  411        halfway through a clean shift the game saves a checkpoint, so a discipline reload costs half a shift,
+//             never the whole one. Not after a wrong in that shift (a reload would only replay it).
+//  399        after a call clears with nothing pending, a small "Good place to stop" tick under the clock, once a shift,
+//             from 15 minutes of play or the last third of a shift.
+//  417        the end-of-watch report gets a title from the shift's biggest moment (The Morning of the Raccoon); the
+//             career journal keeps it and the Share this shift card uses it.
+//  419        after an hour of play, your partner suggests stretching your legs (Settings can turn it off). Take a real
+//             break (pause or leave the tab for two minutes) and you come back to a morale lift and a line about it.
+//  405        dispatch warns once before the shift's peak; Top off (a chip under the radio) pays 15 RP when the peak
+//             call clears.
+//  409        after the peak call clears, the board holds for a stretch and your partner names someone on your beat to
+//             check on; talking to them in that quiet pays.
+// Loop: the shift (drive, take a call, the city remembers). Reads shiftarc.js, conduct.js, watchlog.js, the weave and
+// the regulars; feeds the clock, the checkpoint, the report, morale, RP and the people on your beat.
+const pc = () => (typeof window !== 'undefined' ? window.__pc : null);
+const rnd = (a) => a[(Math.random() * a.length) | 0];
+export const LEN = { short: [2, 'Short', '8 min'], full: [1, 'Full', '16 min'], relaxed: [.67, 'Relaxed', '24 min'] };
+let CSS = false;
+function css() { if (CSS || typeof document === 'undefined') return; CSS = true; const s = document.createElement('style'); s.textContent =
+  '.stLen{display:flex;gap:6px;margin:2px 0 4px}.stLen button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(15,23,42,.55);color:#cbd5e1;font:600 .82rem/1.2 "Meridian Text",system-ui;text-align:center}' +
+  '.stLen button b{display:block;font:700 .9rem "Meridian",system-ui;color:#e6ebf5}.stLen button.on{border-color:#f5b800;background:rgba(245,184,0,.12)}.stLen button.on b{color:#f5b800}' +
+  '.s13Tick{position:fixed;z-index:30;left:50%;transform:translate(-50%,-4px);padding:3px 10px 3px 8px;border-radius:999px;background:rgba(6,11,24,.82);border:1px solid rgba(52,211,153,.45);color:#d1fae5;font:600 .72rem/1.3 "Meridian Text",system-ui;letter-spacing:.02em;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}' +
+  '.s13Tick.in{opacity:1;transform:translate(-50%,0)}.s13Tick i{font-style:normal;color:#34d399;margin-right:5px}' +
+  '.shTitle{margin:8px 0 2px;text-align:center}.shTitle small{display:block;font:700 .62rem "Meridian",system-ui;letter-spacing:.16em;color:#94a3b8}.shTitle b{display:block;font:800 1.15rem/1.25 "Meridian",system-ui;color:#f5b800;margin-top:2px}';
+  document.head.appendChild(s); }
+
+// ---------- 417: a title from the shift's biggest moment ----------
+// the thing at the heart of the moment, found in its words; the first that matches names the shift
+const NOUN = [[/raccoon/i, 'the Raccoon'], [/skater|skateboard/i, 'the Skater'], [/space heater|smok|fire/i, 'the Smoke'], [/dog|puppy|stray/i, 'the Stray'], [/cat\b|kitten/i, 'the Cat'],
+  [/goat|chicken|horse|cow|alligator|gator|snake/i, 'the Loose Animal'], [/pursuit|fleeing|chase/i, 'the Chase'], [/garage|top deck|rail|bridge/i, 'the High Rail'], [/party|music|noise/i, 'the Loud Party'],
+  [/landlord|tenant|evict/i, 'the Landlord'], [/tree|fence|neighbor/i, 'the Neighbors'], [/warrant/i, 'the Warrant'], [/gun|pistol|firearm|shots/i, 'the Gun'], [/alarm/i, 'the Alarm'],
+  [/missing|lost|playground|memory loss/i, 'the Search'], [/fender|crash|collision|hit and run/i, 'the Crash'], [/graffiti|paint|mural/i, 'the Spray Paint'], [/shoplift|store security|theft|stolen|burglar/i, 'the Stolen Goods'],
+  [/court|judge|testif/i, 'the Testimony'], [/domestic|raised voices/i, 'the Raised Voices'], [/welfare|cold-night|check on/i, 'the Welfare Check'], [/ticket|traffic|red light|speed/i, 'the Traffic Stop'],
+  [/storm|rain|flood|water over/i, 'the Rain'], [/festival|parade|game day/i, 'the Crowd'], [/regular|friend/i, 'an Old Friend']];
+const WHEN = (h) => (h >= 5 && h < 12 ? 'The Morning of ' : h >= 12 && h < 17 ? 'The Afternoon of ' : h >= 17 && h < 21 ? 'The Evening of ' : 'The Night of ');
+export function titleFor(texts, hour) {
+  for (const t of texts) for (const [re, n] of NOUN) if (re.test(t || '')) return WHEN(hour) + n;
+  return texts.length ? WHEN(hour) + 'the Long Watch' : 'A Quiet ' + (hour >= 5 && hour < 17 ? 'Day' : hour >= 17 && hour < 21 ? 'Evening' : 'Night');
+}
+
+export function install(H) {
+  const P = pc(); if (!P || install.done) return; install.done = true; css();
+  const S = H.S; S.cfg = S.cfg || {}; const X = (S.s13 = S.s13 || {}); if (S.cfg.breakRem == null) S.cfg.breakRem = true;
+  const shNo = () => (P.MEM && P.MEM.shiftNo) || 0, stat = (k) => { try { H.stat(k); } catch (e) {} };
+  const radio = (w, m) => { try { P.late.radio(w, m); } catch (e) {} };
+  const ptn = () => { try { const p = P.VAR.partner(); return p && p.p && p.p.name ? p.p.name : 'Sgt. Castillo'; } catch (e) { return 'Sgt. Castillo'; } };
+  const beat = (fn, o) => (P.PACE && P.PACE.beat ? P.PACE.beat(fn, o) : fn());
+  // a small pill under the clock: where the player already looks for time, so a save or a stop reads there
+  function tick(text, ms) { const c = document.getElementById('hClock'); if (!c) return; const r = c.getBoundingClientRect(); if (!r.height) return; const t = document.createElement('div'); t.className = 's13Tick'; t.innerHTML = '<i>✓</i>' + H.esc(text); t.style.top = Math.round(r.bottom + 6) + 'px'; t.style.left = Math.round(r.left + r.width / 2) + 'px'; document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('in')); try { H.buzz && H.buzz('tap'); } catch (e) {} setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, ms || 3600); return t; }
+
+  // ---------- 396 + 412: the shift length on the start screen ----------
+  function lenRow() { const st = document.getElementById('start'); if (!st || st.hidden || st.querySelector('.stLen')) return; const picks = [...st.querySelectorAll('.stS')].find((x) => x.querySelector('[data-s]')); if (!picks) return;
+    const cur = LEN[S.cfg.shiftLen] ? S.cfg.shiftLen : 'full'; const lab = document.createElement('label'); lab.className = 'stL'; lab.textContent = 'Shift length';
+    const row = document.createElement('div'); row.className = 'stLen'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Shift length');
+    row.innerHTML = ['short', 'full', 'relaxed'].map((k) => '<button type="button" data-len="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '"><b>' + LEN[k][1] + '</b>' + LEN[k][2] + '</button>').join('');
+    const note = document.createElement('p'); note.className = 'stNote'; note.textContent = 'Calls come at the same pace on every length, so each pays the same per minute.';
+    picks.after(lab, row, note); row.onclick = (e) => { const b = e.target.closest('[data-len]'); if (!b) return; S.cfg.shiftLen = b.dataset.len; row.querySelectorAll('button').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); try { H.tick && H.tick(1); } catch (er) {} H.saveS(); stat('shiftLen'); }; }
+  { const st = document.getElementById('start'); if (st) { new MutationObserver(lenRow).observe(st, { childList: true, attributes: true, attributeFilter: ['hidden'] }); lenRow(); } }
+
+  // ---------- the weave: calls, the end of watch, talks ----------
+  let hooked = false; function hook() { const w = P.WV && P.WV(); if (!w || !w.on || hooked) return; hooked = true;
+    w.on('shift', () => { X.sh = shNo(); X.stop = 0; X.peakW = 0; X.prep = 0; X.lull = null; H.saveS(); });
+    w.on('accept', (c) => { try { if (c && c.s13ph == null && P.S.arc && P.S.arc.slot != null) c.s13ph = phaseAt(P.S.arc.slot - 1); } catch (e) {} }); /* the slot moved on when dispatch sent it */
+    w.on('call', (c) => { afterCall(c); });
+    w.on('talk', (r) => { const L = X.lull; if (L && r && r.n && r.n.id === L.id && Date.now() < L.until && !L.paid) { L.paid = 1; H.saveS(); beat(() => { H.award(10, 'Used the quiet: checked on ' + L.name); stat('lullPaid'); }, { pay: true, any: true }); } });
+    w.on('end', () => endTitle()); }
+  // the shift arc's phase for a slot (shiftarc.js ARC; the tail never peaks)
+  const ARC = ['calm', 'calm', 'rise', 'rise', 'peak', 'cool', 'cool', 'rise', 'cool'];
+  const phaseAt = (i) => (i < 0 ? 'calm' : i < ARC.length ? ARC[i] : ['cool', 'rise'][(i - ARC.length) % 2]);
+
+  // ---------- 405: the peak warning, and Top off ----------
+  function peakWatch() { const A = P.S.arc; if (!A || X.peakW === shNo() || A.slot !== 4 || P.curCall) return; X.peakW = shNo(); H.saveS();
+    beat(() => { radio('Dispatch', rnd([S.cs + ', heads up: the board is about to fill. If you need fuel or a coffee, now is the time.', S.cs + ', it is about to get busy out there. Top off while you can.'])); stat('peakWarn');
+      try { P.late.ackChip('Top off', () => { X.prep = shNo(); H.saveS(); radio(S.cs, 'Copy. Topping off now.'); stat('peakPrep'); }); } catch (e) {} }, { key: 's13peak' }); }
+  // ---------- 409 + the peak payoff, and 399 ----------
+  function afterCall(c) { if (!c) return; const peak = c.s13ph === 'peak';
+    if (peak && X.prep === shNo() && !c.overtime) { X.prep = -1; beat(() => { H.award(15, 'Topped off before the rush'); radio(ptn().replace(/^Ofc\. /, ''), 'Good thing we filled up before that one.'); stat('prepPaid'); }, { pay: true, any: true, after: 2 }); }
+    if (peak && c.prio === 1 && !X.lull && P.clock < 720 * .8) lull();
+    X.stopDue = 1; }
+  function lull() { const regs = (P.regs || []).filter((r) => r && r.n && !r.n.cat && r.n.name && P.W && Math.hypot(r.x - P.P.x, r.y - P.P.y) < 40), r = regs.sort((a, b) => Math.hypot(a.x - P.P.x, a.y - P.P.y) - Math.hypot(b.x - P.P.x, b.y - P.P.y))[0];
+    try { P.holdCalls(80); } catch (e) {} X.lull = r ? { id: r.n.id, name: r.n.name, until: Date.now() + 150000 } : { id: '', name: '', until: Date.now() + 150000 }; H.saveS(); stat('lull');
+    const at = r && r.lot && r.lot.name ? ' at ' + r.lot.name : ''; const who = ptn().replace(/^Ofc\. /, '');
+    beat(() => radio(who, r ? 'Board\'s quiet for a bit after that. Good time to check on ' + r.n.name + at + '.' : 'Board\'s quiet for a bit after that. Good time to walk the beat and say hello.'), { after: 6, key: 's13lull' }); }
+  // 399: the tick, once a shift, only when nothing is pending: no call, no beat waiting, nothing on screen
+  const T0 = Date.now(); function stopWatch() { if (!X.stopDue || X.stop === shNo()) return; const late = P.clock > 720 * .66, long = Date.now() - T0 > 15 * 60000; if (!late && !long) { X.stopDue = 0; return; }
+    if (P.curCall || !P.free || (P.PACE && P.PACE.beats) || document.querySelector('.ackChip')) return; X.stopDue = 0; X.stop = shNo(); H.saveS();
+    beat(() => { H.saveS(); tick('Saved · good place to stop', 4200); stat('stopTick'); }, { key: 's13stop' }); }
+
+  // ---------- 411: halfway, a checkpoint ----------
+  function halfWatch() { if (X.half === shNo() || P.clock < 360 || P.clock > 700 || P.scene || P.curCall && P.curCall.accepted) return; const k = S.cond || {}; if ((k.pending || []).some((p) => p.sh === shNo())) { X.half = shNo(); return; } /* a wrong this shift: the start of the shift stays the checkpoint */
+    X.half = shNo(); S.ckMid = shNo(); try { P.COND.checkpoint(); } catch (e) {} H.saveS(); stat('halfSave'); beat(() => tick('Halfway · checkpoint saved', 3200), { key: 's13half' }); }
+
+  // ---------- 419: the break reminder ----------
+  let play = 0, last = Date.now(), away = 0, awayAt = 0;
+  function breakWatch() { const now = Date.now(), dt = Math.min(5000, now - last); last = now; const off = document.hidden || P.paused;
+    if (off) { if (!awayAt) awayAt = now; return; } if (awayAt) { away = now - awayAt; awayAt = 0; if (X.brkAsk && away >= 120000 && now - X.brkAsk < 20 * 60000) { X.brkAsk = 0; H.saveS(); const who = ptn().replace(/^Ofc\. /, ''); beat(() => { radio(who, rnd(['Better? Me too. Let\'s go.', 'There you are. Legs work again? Good.'])); try { P.S.morale = Math.min(100, (P.S.morale == null ? 70 : P.S.morale) + 4); } catch (e) {} stat('breakTaken'); }, { after: 3, key: 's13back' }); } }
+    play += dt; if (!S.cfg.breakRem || play < 60 * 60000 || X.brkSaid && now - X.brkSaid < 60 * 60000) return; if (P.curCall || !P.free) return;
+    X.brkSaid = now; X.brkAsk = now; play = 0; H.saveS(); const who = ptn().replace(/^Ofc\. /, ''); beat(() => { radio(who, rnd(['We\'ve been at it an hour. Stretch your legs; the city will keep.', 'An hour in. Get up, walk around, drink some water. I\'ll hold the car.'])); stat('breakAsk'); }, { key: 's13brk' }); }
+
+  // ---------- 417 at end of watch ----------
+  function endTitle() { const J = S.journal || [], e = J[J.length - 1]; if (!e) return ''; const M = (S.moments || []).find((m) => m.at === e.at); const texts = [M && M.text, M && M.why].concat((e.lines || []).slice().reverse()).filter(Boolean).map((l) => String(l).replace(/^\d{4} · /, ''));
+    const hr = (() => { try { return P.hourNow(); } catch (er) { return 12; } })(); const t = titleFor(texts, hr); e.title = t; S.shTitle = { sh: shNo(), t }; H.saveS(); stat('shTitle');
+    setTimeout(() => { const el = document.querySelector('#modal .shTitle'), hd = document.querySelector('#modal .rptHead'); if (el && hd) hd.after(el); }, 0); /* the title goes right under the report's head, where the eye starts */
+    return '<div class="shTitle"><small>THIS SHIFT</small><b>' + H.esc(t) + '</b></div>'; }
+
+  setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); } catch (e) {} }, 2000);
+  const api = { tick, titleFor, lenRow, X, endTitle, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
+  return api;
+}

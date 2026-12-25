@@ -8,7 +8,7 @@ import { APPROACH_BONUS } from './callplay.js';
 import { installKeyMap } from './keymap.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
 export function installPolish(H) {
-  let CC = null; setTimeout(() => import('./callcards.js').then((m) => { CC = m; }).catch(() => {}), 7000); let R11 = null; setTimeout(() => import('./radio11.js').then((m) => { R11 = m; MB.owe = m.owe; m.install(H); }).catch(() => {}), 9000); /* the radio glossary and emergency traffic (items 246, 235) */ /* call cards (items 48, 69): loaded in idle time, read at the debrief and in the journal */
+  let CC = null; setTimeout(() => import('./callcards.js').then((m) => { CC = m; }).catch(() => {}), 7000); import('./shift13.js').then((m) => m.install(H)).catch(() => {}); /* shift structure and pacing (items 396-419): right away, so the start screen carries the shift length */ let R11 = null; setTimeout(() => import('./radio11.js').then((m) => { R11 = m; MB.owe = m.owe; m.install(H); }).catch(() => {}), 9000); /* the radio glossary and emergency traffic (items 246, 235) */ /* call cards (items 48, 69): loaded in idle time, read at the debrief and in the journal */
   const S = H.S, esc = H.esc;
   S.cfg = S.cfg || {}; if (S.cfg.voice == null) S.cfg.voice = 'story'; if (!S.cfg.tsize) S.cfg.tsize = 'normal'; if (!S.cfg.cmode) S.cfg.cmode = 'none'; if (!S.cfg.font) S.cfg.font = 'default';
   S.cards = S.cards || {}; S.caseSets = S.caseSets || {}; S.grades = S.grades || {}; S.titles = S.titles || {};

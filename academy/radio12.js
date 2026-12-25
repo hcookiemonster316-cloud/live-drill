@@ -67,8 +67,8 @@ export function install(host) {
 }
 // ---------- 247: dead spots ----------
 const DEADRE = /garage|warehouse|rail|vault|cellar|basement|storage|freezer|bunker|tunnel|substation/i; let DEAD = null;
-export function deadTick(force) {
-  const P = pc(), inn = P && P.inside, l = inn && inn.lot, nm = l && (l.name || l.kind || ''), dead = !!(force || (nm && DEADRE.test(nm))), el = document.getElementById('radio');
+let FORCED = 0; export function deadTick(force) { if (force === true) FORCED = 1; else if (force === false) FORCED = 0; /* a forced dead spot (tests) holds until it is lifted, so the 1 s tick can't lift it mid-check */
+  const P = pc(), inn = P && P.inside, l = inn && inn.lot, nm = l && (l.name || l.kind || ''), dead = !!(FORCED || (nm && DEADRE.test(nm))), el = document.getElementById('radio');
   if (dead && !DEAD) { DEAD = nm || 'here'; if (el) el.classList.add('r12Dead'); const k = ((P && P.W && P.W.did) || 0) + ':' + DEAD; R().dead = R().dead || {}; if (!R().dead[k]) { R().dead[k] = 1; (S.stat = S.stat || {}).deadSpot = ((S.stat || {}).deadSpot || 0) + 1; H.saveS(); try { P.toast('📶 No signal in ' + DEAD + '. Noted: step out to call in from here.'); H.award(5, 'a dead spot, noted'); } catch (e) {} } }
   else if (!dead && DEAD) { DEAD = null; if (el) el.classList.remove('r12Dead'); }
 }

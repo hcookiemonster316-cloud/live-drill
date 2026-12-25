@@ -551,6 +551,7 @@
    "trecon",
    "treps",
    "tsara",
+   "tshift13",
    "tsys9",
    "tweave",
    "tweb",
@@ -613,6 +614,7 @@
    "tmechk2",
    "topening",
    "tpacebeat",
+   "tshift13",
    "ttrafficdir"
   ],
   "paper.js": [
@@ -1083,6 +1085,7 @@
    "tping",
    "tradio12",
    "tradiodisc",
+   "tshift13",
    "tsmoothdrive",
    "tsys9",
    "ttalk2",

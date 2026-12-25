@@ -274,7 +274,7 @@ export function installConduct(H) {
     const el = document.createElement('div'); el.className = 'endCareer ' + kind; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', kind === 'arrested' ? 'Arrested' : 'Fired');
     el.innerHTML = '<div class="ecStamp">' + (kind === 'arrested' ? 'ARRESTED' : 'FIRED') + '</div><div class="ecBody"><p class="ecWhy">' + esc(E.why) + '</p>' + E.life.map((l) => '<p>' + esc(l) + '</p>').join('') +
       '<p class="ecCs">' + esc(cs) + ' · ' + esc(rk) + ' · ' + H.shiftsServed() + ' shifts served</p><p class="ecKeep">Everything you learned stays with you. Every fact you\'ve mastered carries over.</p>' +
-      '<div class="ecBtns"><button type="button" data-e="reload">Reload the start of that shift</button><button type="button" data-e="new">Start over as a new cadet</button></div></div>';
+      '<div class="ecBtns"><button type="button" data-e="reload">' + (S.ckMid && S.ckMid === shiftNo() ? 'Reload halfway through that shift' : 'Reload the start of that shift') + '</button><button type="button" data-e="new">Start over as a new cadet</button></div></div>';
     document.body.appendChild(el); H.pause(true); setTimeout(() => el.classList.add('on'), 40); setTimeout(() => el.classList.add('body'), 1700);
     el.querySelector('[data-e="reload"]').onclick = () => reload();
     el.querySelector('[data-e="new"]').onclick = () => newCadet();

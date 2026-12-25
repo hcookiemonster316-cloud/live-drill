@@ -683,7 +683,7 @@ function dispatchCall() {
 // the city's own memory of calls here (S.callSpots, kept for the map's recent-calls layer), so the city remembers and
 // tells you. Running it before you arrive is an officer-safety habit; the debrief counts it, and what it finds rides
 // into the scene as a line from your cadet. Loop: take a call. Reads the map's call log; feeds the debrief and the scene.
-function premHist(c) { if (!W || c.x == null) return []; return ((S.callSpots || {})[W.did] || []).filter((p) => Math.hypot(p[0] - c.x, p[1] - c.y) < 2.5 && p[2] < MEM.shiftNo); }
+function premHist(c) { if (!W || c.x == null) return []; return ((S.callSpots || {})[W.did] || []).filter((p) => (Math.hypot(p[0] - c.x, p[1] - c.y) < 2.5 || c.ox != null && Math.hypot(p[0] - c.ox, p[1] - c.oy) < 2.5) && p[2] < MEM.shiftNo); }
 function premRow(c) { if (!c.accepted) return ''; const h = c.premH; if (!h) return '<div class="ccRow ccPremR"><i>PREMISE</i><button type="button" class="ghost" id="ccPrem">Run the address</button></div>';
   return '<div class="ccRow ccPremR"><i>PREMISE</i><div class="ccPrem">' + (h.length ? h.length + ' prior call' + (h.length === 1 ? '' : 's') + ': ' + esc(h.slice(-3).reverse().map((p) => (p[3] || 'call') + ' (' + ((MEM.shiftNo - p[2]) === 1 ? 'last shift' : (MEM.shiftNo - p[2]) + ' shifts ago') + ')').join(', ')) : 'No prior calls at this address.') + (c.flagN ? '<span style="display:block;flex-basis:100%;width:100%"><b style="color:var(--gold,#f5b800)">Hazard flag:</b> ' + esc(c.flagN) + '</span>' : '') + '</div></div>'; }
 function premArrive(c) { if (c.premAt) return; c.premAt = 1; c.premHad = premHist(c).length; const h = Array.isArray(c.premH) ? c.premH : null; if (h && h.length) ME_SAY = { t: (h.length === 1 ? 'Been here before: ' : h.length + ' calls here before. Last: ') + (h[h.length - 1][3] || 'a call').toLowerCase() + '.', until: performance.now() + 3800 }; }
@@ -744,7 +744,7 @@ function update(dt, now) {
   if (!CUT) ctxHud(); // the HUD is out of the shot during a cutscene
   if (paused || CUT) FEEL.drive(0, P, false, true); // the engine goes quiet under a menu or a scene
   if (paused) return;
-  clock += dt * .75 * (S.cfg && S.cfg.shiftLen === 'short' ? 2 : 1); // one real second is 45 game seconds; a 12-hour shift takes 16 minutes (8 on a short shift)
+  clock += dt * .75 * (({ short: 2, relaxed: .67 })[S.cfg && S.cfg.shiftLen] || 1); // one real second is 45 game seconds; a 12-hour shift takes 16 minutes (8 on a short shift)
   rhythmTick(); { const hr = Math.floor(hourNow()); if (hr !== sprHour) { sprHour = hr; const was = NIGHT; relightSprites(); if (was !== NIGHT && NIGHT && !inside) LIFE.nightLamps(); if (was !== NIGHT) radio('Dispatch', NIGHT ? 'All units, sunset. Lights on.' : 'All units, sunrise.'); } }
   const st = ST(), sp = P.boat ? 8 * (1 + gp('drive') / 100) : P.inCar ? (call && call.accepted ? 6.6 : 4.8) * U().ride.speed * (.88 + st.res * .06) * (1 + gp('drive') / 100) * LIFE.carMult() * RIDES[RIDE()].sp * (RIDE() === 'horse' && CITY ? CITY.animalMult() : 1) : (2.9 + st.res * .2) * (1 + gp('speed') / 100); const spB = sp * (clock < BUFF.speedTo ? (BUFF.speedMul || 1.25) : 1) * SPEC.speedMul(P.x, P.y, P.inCar) * (P.inCar && FX.fog ? .8 : 1); /* fog: slow down to what you can see */
   // the cruiser has weight: speed builds over a second, bleeds off near the stop, and the nose dips when braking

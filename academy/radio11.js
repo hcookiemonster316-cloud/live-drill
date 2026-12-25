@@ -24,12 +24,16 @@ export const TERMS = [
 let S = null, H = null, obs = null, etOn = null;
 export function install(host) {
   H = host; S = H.S; S.gloss = S.gloss || {}; S.r11 = S.r11 || {}; const el = document.getElementById('radio'); if (!el || obs) return; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-  obs = new MutationObserver(() => hear(el)); if (Object.keys(S.gloss).length < TERMS.length) obs.observe(el, { childList: true }); setInterval(() => { etTick(); claimTick(); }, 5000); setTimeout(() => import('./radio12.js').then((m) => m.install(H)).catch(() => {}), 4000); /* the rest of Radio (polish12) */
+  obs = new MutationObserver(() => hear(el)); const watch = () => { const full = Object.keys(S.gloss).length >= TERMS.length; if (!full && !watching) { obs.observe(el, { childList: true }); watching = true; } else if (full && watching && MARKED.length) { MARKED.length = 0; } else if (full && watching) { obs.disconnect(); watching = false; } }; watch(); setInterval(() => { etTick(); claimTick(); watch(); }, 5000); /* the watcher stops once the glossary is full, and comes back if it ever isn't (a reset glossary) */ setTimeout(() => import('./radio12.js').then((m) => m.install(H)).catch(() => {}), 4000); /* the rest of Radio (polish12) */
 }
+// the strip is rewritten whole on every radio line (game.js radio), so a line marked a moment ago is marked again
+// while it is still on screen: the next line no longer wipes the underline off the term it was just said in
+const MARKED = []; let watching = false;
 function hear(el) {
+  for (const d of el.children) { const t0 = d.textContent || ''; for (const m of MARKED) if (m[0] === t0 && !d.querySelector('u.r11G')) mark(d, m[1]); }
   const last = el.lastElementChild; if (!last) return; const txt = last.textContent || ''; let n = 0;
-  for (const [k, re] of TERMS) { if (S.gloss[k] || !re.test(txt)) continue; S.gloss[k] = (S.cal && S.cal.day) || 1; n++; mark(last, re); }
-  if (!n) return; const tot = Object.keys(S.gloss).length; if (tot >= TERMS.length && obs) { obs.disconnect(); } /* the glossary is full: stop reading the strip (the optimization pass for polish12's radio work) */ H.saveS(); try { H.beep(990, .04, 'sine', .02); H.beep(1480, .06, 'sine', .015, .06); } catch (e) {}
+  for (const [k, re] of TERMS) { if (S.gloss[k] || !re.test(txt)) continue; S.gloss[k] = (S.cal && S.cal.day) || 1; n++; mark(last, re); MARKED.push([txt, re]); if (MARKED.length > 3) MARKED.shift(); }
+  if (!n) return; const tot = Object.keys(S.gloss).length; if (tot >= TERMS.length && obs && !MARKED.length) { obs.disconnect(); watching = false; } /* the glossary is full: stop reading the strip (the optimization pass for polish12's radio work) */ H.saveS(); try { H.beep(990, .04, 'sine', .02); H.beep(1480, .06, 'sine', .015, .06); } catch (e) {}
   if (tot === TERMS.length) H.award(50, 'the full radio glossary'); else if (tot % 5 === 0 && n) H.award(10, tot + ' radio terms in your glossary');
 }
 // the gold underline, right where the term was said (the next line rewrites the strip, so nothing lingers)
