@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   await setup('holding', 'backrow'); const l2 = await talk(/corner is watched/); const r2 = await a.evaluate(async () => { const pc = window.__pc, M = await import('/academy/facfolk.js'); return { push: pc.S.fronts[1].push, sh: pc.MEM.shiftNo, left: M.LIVE.spots().filter((s) => s.id === 'backrow').length }; });
   console.log('holding', JSON.stringify(r2)); if (r2.push !== r2.sh || r2.left) errs.push('a crew told its corner is watched did not take the night off: ' + JSON.stringify(r2));
   // empty your pockets: the sergeant, and nothing for it
-  await setup('rising', 'backrow'); const l3 = await talk(/empty their pockets/); const t3 = l3.map((x) => x.who + ': ' + (x.text || '')).join(' | ') + ' | ' + (await a.evaluate(() => JSON.stringify((window.__pc.DLG_LOG || []).slice(-8))));
+  await setup('rising', 'backrow'); const l3 = await talk(/Empty your pockets/); const t3 = l3.map((x) => x.who + ': ' + (x.text || '')).join(' | ') + ' | ' + (await a.evaluate(() => JSON.stringify((window.__pc.DLG_LOG || []).slice(-8))));
   console.log('t3', t3); if (!/Castillo[^|]*isn't a reason/i.test(t3) && !/isn't a reason/.test(t3)) errs.push('a search with no reason got no correction: ' + t3.slice(0, 200)); if (/look at/i.test(t3)) errs.push('a search with no reason paid a lead');
   // an ally: a rumor to follow
   const s4 = await setup('ally', 'porch'); const l4 = s4 ? await talk(/How has the block/) : []; if (s4 && !/Ruth wrote it down/.test(l4.map((x) => x.text || '').join(' '))) errs.push('the Porch Watch gave no word on the street');

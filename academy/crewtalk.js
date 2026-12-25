@@ -47,7 +47,7 @@ export function talk(s, FAC, H0, done) { const P = pc(), S = P.S, F = FACTIONS[s
   const deed = ally ? (did('brk') || did('back') ? A.brk : null) : did('lost') ? C.lost : did('brk') || did('back') ? C.brk : null; if (deed) L.push([me, deed, { ks: { topic: 'block' } }]);
   const opts = [{ t: '"How has the block been?"', key: 'ask', fx: () => { pick = 'ask'; } }];
   if (ally) opts.push({ t: '"Thanks for keeping an eye out."', key: 'thank', fx: () => { pick = 'thank'; } });
-  else if (st !== 'split' && st !== 'broken') opts.push({ t: '"Just so you know, this corner is watched."', key: 'watch', fx: () => { pick = 'watch'; } }, { t: 'Tell them to empty their pockets', key: 'search', fx: () => { pick = 'search'; } });
+  else if (st !== 'split' && st !== 'broken') opts.push({ t: '"Just so you know, this corner is watched."', key: 'watch', fx: () => { pick = 'watch'; } }, { t: '"Empty your pockets for me."', key: 'search', fx: () => { pick = 'search'; } });
   opts.push({ t: '"Have a good night."', key: 'bye', fx: () => { pick = 'bye'; } });
   let pick = null; L.push(['choice', opts, name]);
   P.dialogue(L, () => after(), { kicker: kick, ts });
