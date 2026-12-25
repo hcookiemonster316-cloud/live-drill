@@ -34,4 +34,13 @@ const { chromium } = require('playwright');
     return { prep: c.prep, radio, plan: seen.some((x) => /we said in the car|Plan holds/.test(x)), dt: pc.PART.trust('walsh') - t0, seen: seen.slice(0, 6) }; });
   console.log('plan', JSON.stringify(r4));
   if (r4.prep !== 'plan') errs.push('the plan was not recorded'); if (!/Walsh/.test(r4.radio)) errs.push('Walsh did not answer the plan on the radio'); if (!r4.plan) errs.push('no plan line on arrival'); if (!(r4.dt > 0)) errs.push('the plan did not add partner trust');
+  // 5) the partner's suggestion on a tough call: once a shift, named before the first hard choice; taking a right one pays trust
+  const r5 = await a.evaluate(async () => { const pc = window.__pc, w = (ms) => new Promise((r) => setTimeout(r, ms)); pc.closeModal(); pc.S.vpart = 'walsh'; pc.S.ptSugSh = -1; (pc.S.pmem = pc.S.pmem || {}).walsh = Object.assign(pc.S.pmem.walsh || { log: [] }, { t: 70 });
+    let c = null; for (let k = 0; k < 25; k++) { if (pc.curCall) pc.dropCall(); pc.dispatchCall(); await w(120); c = pc.call; if (c && c.prio <= 2 && !c.ops && !c.deesc && !c.pursuit && !/fails to stop|warrant/i.test(c.title)) break; c = null; } if (!c) return 'no priority call';
+    const t0 = pc.PART.trust('walsh'); pc.openCall(); let sug = null, took = null; for (let i = 0; i < 80; i++) { await w(120); const d = document.getElementById('dlg'); if (d.hidden) continue; const txt = (d.querySelector('.dlgTxt') || d).innerText.replace(/\s+/g, ' ');
+      if (!sug && /If it were me: (.+?) Your call/.test(txt)) sug = RegExp.$1.replace(/…$/, '').slice(0, 30);
+      const bs = [...d.querySelectorAll('.dlgOpts:not(.q) button:not([disabled])')]; if (bs.length) { if (sug && took === null) { const b = bs.find((x) => x.innerText.replace(/\s+/g, ' ').indexOf(sug.replace(/^"/, '').slice(0, 20)) >= 0); took = !!b; (b || bs[0]).click(); await w(300); break; } bs[0].click(); continue; } const qb = d.querySelector('.dlgOpts.q button'); if (qb) { qb.click(); const ok = document.getElementById('dlgOk'); if (ok && !ok.disabled) ok.click(); continue; } d.click(); }
+    return { title: c.title, scene: !!c.cplay, sug, took, dt: pc.PART.trust('walsh') - t0, sh: pc.S.ptSugSh === pc.MEM.shiftNo }; });
+  console.log('suggest', JSON.stringify(r5));
+  if (typeof r5 === 'string') errs.push(r5); else if (r5.scene) { if (!r5.sug) errs.push('no partner suggestion on a priority scene'); else if (!r5.took) errs.push('the suggested option was not among the choices'); else if (!(r5.dt > 0)) errs.push('taking a right suggestion did not add trust'); if (!r5.sh) errs.push('the suggestion is not marked for the shift'); }
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

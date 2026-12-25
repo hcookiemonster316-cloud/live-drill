@@ -330,6 +330,7 @@ MB.cad = (c, esc) => { let r = ''; if (c && !PRP && !c.accepted && ((MB.H.S || {
 MB.ccLean = (pool) => { const S = MB.H && MB.H.S; if (!S || S.focusK !== 'cc') return null; const C = S.ccard || {}; return pool.filter((c) => !C[cadType(c[0])]); };
 MB.prepLine = (c) => (PRP && c && c.prep ? PRP.line(MB.H, c) : null);
 MB.prepScene = (c, lines) => { if (PRP && c && c.prep) PRP.scene(MB.H, c, lines); };
+MB.ptSug = (c, lines) => { if (PRP) PRP.suggest(MB.H, c, lines); }; /* your partner's suggestion on a tough call (item 60) */
 MB.prepNote = (S) => (PRP ? PRP.note(S) : null);
 if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-prep]'); if (b && PRP) { e.stopPropagation(); PRP.pick(MB.H, window.__pc.call, b.dataset.prep); } });
 // 121, 124 (mech-f): the evening menu offers at most one of the youth league or a Coffee with a Cop table, only when due
