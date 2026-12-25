@@ -13,7 +13,7 @@
 // count. Both wait while a conversation, call card or modal is up (time and place). Cheap: one check a second that
 // compares a count, one element per stamp.
 import { answer } from './answer.js';
-let H = null, S = null, nIn = -1, held = [];
+let H = null, S = null, nIn = -1, held = [], J2 = null;
 const q = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search), off = (k) => q('mock') && !q(k); /* test runs opt in with &stamps / &payday */
 const pc = () => (typeof window !== 'undefined' && window.__pc) || null;
 const busy = () => { const q = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); }; return q('#dlg:not([hidden])') || q('.modal.open') || q('#modal:not([hidden])') || q('.scBox') || q('.promo') || q('.paySlip') || !!document.querySelector('.ringOn, .callCard.on'); };
@@ -133,4 +133,4 @@ let btSum = null, btD = -1;
 function ripple() { const p = pc(); if (!p || !p.W || !p.P || !p.PINGS) return; const d = p.W.did, B = (S.btrust || {})[d] || {}; let t = 0; for (const k in B) t += B[k];
   if (btD !== d) { btD = d; btSum = t; return; } if (t > btSum) { p.PINGS.push({ x: p.P.x, y: p.P.y, t: performance.now(), c: '#86efac', r: 210 }); if (S.sound && H.beep) { H.beep(523, .12, 'sine', .025); H.beep(784, .18, 'sine', .022, .12); } } btSum = t; }
 export function installJuice(H0) { H = H0; S = H.S; try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} try { caught(); } catch (e) {} try { ripple(); } catch (e) {} }, 1000);
-  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { chWatch(); } catch (e) {} try { payCheck(); } catch (e) {} return { book, slip, stampCheck, payCheck, walk, hush, chStrip, caught, ripple }; }
+  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { chWatch(); } catch (e) {} try { payCheck(); } catch (e) {} import('./juice2.js').then((m) => { J2 = m.installJuice2(H); }).catch(() => {}); return { get j2() { return J2; },  book, slip, stampCheck, payCheck, walk, hush, chStrip, caught, ripple }; }

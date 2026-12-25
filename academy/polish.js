@@ -120,7 +120,7 @@ export function installPolish(H) {
        overheard pairs each wait their own time after one plays; small talk backs off further while the nuisance score
        is high. Urgent lines (urgentBark) skip all of it */
     const cool = (k) => now < (CATT[k] || 0), hold = (k) => { CATT[k] = now + CATCOOL[k] * (k === 'small' && NZ.said > 8 && (NZ.rep + NZ.over) / NZ.said > .3 ? 1.6 : 1); CATN[k] = (CATN[k] || 0) + 1; };
-    for (const r of H.regs) { const d = Math.hypot(r.x - P.x, r.y - P.y); if (d > 3.2 || d < .6) continue; const id = r.n.id; if ((barkCool.get(id) || 0) > now || cool('info')) continue; barkCool.set(id, now + 90000); hold('info'); BARKS.push({ e: r, text: barkLine(r.n), t: 3.4, t0: 3.4 }); H.faceTo(r); if (((S.npc || {})[id] || 0) >= 1 || Math.random() < .3) r.waveT = now + 1600; return; }
+    for (const r of H.regs) { const d = Math.hypot(r.x - P.x, r.y - P.y); if (d > 3.2 || d < .6) continue; const id = r.n.id; if ((barkCool.get(id) || 0) > now || cool('info')) continue; barkCool.set(id, now + 90000); hold('info'); BARKS.push({ e: r, text: barkLine(r.n), t: 3.4, t0: 3.4 }); H.faceTo(r); if (((S.npc || {})[id] || 0) >= 1 || Math.random() < .3) { r.waveT = now + 1600; r._greet = now; } return; }
     /* two passers-by talking to each other as you go by (dialogue plan item 46): a pair within a step of each other,
        both close to you, one line each, the second answering the first; once a minute at most */
     if (BARKS.length) return; /* small talk and pairs never talk over a bubble already up (nuisance fix, item 100) */
