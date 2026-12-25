@@ -25,7 +25,7 @@ export function silhouette(R, CX, CY) { const c = typeof OffscreenCanvas !== 'un
   [[1.0, .35], [.75, .5], [.5, .65], [.25, .8]].forEach(([f, a]) => { g.strokeStyle = 'rgba(232,220,192,' + a + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(CX, CY, R * .8 * f, R * f, 0, 0, 7); g.stroke(); }); /* the scoring rings, light on the dark */
   g.fillStyle = 'rgba(232,220,192,.7)'; g.font = Math.round(R * .12 + 6) + 'px Meridian, sans-serif'; g.textAlign = 'center'; g.fillText('X', CX, CY + R * .05); return c; }
 // Phase I clearance as the book teaches it (Lesson 3.4): finger off and muzzle safe in your workspace, then tap, rack, ready
-const JAM = [['idx', 'Finger off, muzzle safe'], ['tap', 'Tap the magazine'], ['rack', 'Rack the slide'], ['ready', 'Ready: back on target']];
+const JAM = [['idx', 'Finger off, muzzle safe'], ['tap', 'Magazine: tap it home'], ['rack', 'Slide: rack it'], ['ready', 'Ready: back on target']];
 const STR = [{ yd: 7, n: 6, t: 9, r: 1 }, { yd: 15, n: 6, t: 12, r: .72, jam: 1 }, { yd: 25, n: 4, t: 12, r: .52 }];
 export const monthKey = () => new Date().toISOString().slice(0, 7);
 export const badgeFor = (pct) => (BADGES.find((b) => pct >= b[0]) || null);
