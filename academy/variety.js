@@ -1,4 +1,5 @@
 import { dcast } from './districts.js';
+import { MB } from './mechb.js';
 import { timeWords } from './talkfit.js';
 import { ACTS } from './fadata.js'; // the chapter's scene decisions (Chapter 5's are kept in decide.js)
 // Variety: keeps patrol from feeling the same twice.
@@ -281,6 +282,7 @@ export function installVariety(H) {
       { t: W0[3], reply: [[cid, rnd(C.bye || DEF_CALLER.bye)]], fx: () => { c.wrap = 'quick'; if (onQuick) onQuick(); } }], W0[0]];
   }
   function afterLines(c, res) {
+    if (c.rep && MB.refer) { const rf = MB.refer(c); if (rf.length) return rf; } /* a second chance for a repeat offender (mechanics item 114, meche.js) */
     const p = partner(); if (!p) return [];
     const miss = (res.qs || []).find((q) => !q.ok);
     if (miss && miss.fact && Math.random() < .8) { const ft = String(miss.fact).split(/(?<=[.;])\s/)[0].replace(/;$/, '.'); return [[p.id, pLine(p, 'coach')], ['fx', () => { H.toast('📓 ' + ft); return []; }]]; }

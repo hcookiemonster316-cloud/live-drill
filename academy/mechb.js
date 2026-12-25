@@ -263,7 +263,7 @@ MB.id = () => { const S = MB.H && MB.H.S, n = ((S && S.sara && S.sara.won) || []
 // the map: what your surveys got fixed and the spots your projects turned around, in the district you're in
 MB.marks = (add) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return; const d = pc.W.did;
   for (const f of S.svFix || []) if (f.d === d && f.done && f.x != null) add('note', f.x, f.y, 'Fixed: ' + f.fix[0] + (f.fix.length > 1 ? ' and ' + (f.fix.length - 1) + ' more' : ''), '#86efac');
-  const W = (S.sara && S.sara.won) || []; for (const w of W) if (w.d === d) { const l = pc.W.lots.find((x) => x.name === w.at && x.door); if (l) add('note', l.door[0] + .5, l.door[1] + .5, 'Problem solved: ' + w.fix, '#86efac'); } };
+  if (ME) ME.marks(S, d, add); const W = (S.sara && S.sara.won) || []; for (const w of W) if (w.d === d) { const l = pc.W.lots.find((x) => x.name === w.at && x.door); if (l) add('note', l.door[0] + .5, l.door[1] + .5, 'Problem solved: ' + w.fix, '#86efac'); } };
 function saraTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc, P = S && S.sara; if (!P || P.done || !pc || !pc.late || !pc.W || pc.W.did !== P.d || mock()) return; const st = saraStage(S, P.d);
   if (!st || P.told === P.stage) return; P.told = P.stage; H.saveS(); H.PACE.beat(() => pc.late.radio('Dispatch', st === 'analyze' ? 'About ' + P.at + ': the reports are on your case file when you get a minute. See what they share.' : 'Your project at ' + P.at + ': the numbers are in. Case file, front board.'), { key: 'sara' }); }
 
@@ -278,9 +278,16 @@ MB.mir = (c) => { if (!c || c.ops || c.pursuit || /^Pursuit/.test(c.title || '')
 // 107: a regular who told you something a shift ago may check whether you listened (once a shift, at most). The check
 // takes that talk through the weave's 'talk' beat, the same way a text or a birthday does. 110: on a shift without one,
 // a regular who sells food may offer it free for the uniform (mechd.js freebie).
-function memTalk(r, sid) { const H = MB.H, S = H && H.S, n = r && r.n, pc = window.__pc; if (!S || !n || n.cat || !pc || !pc.MEM) return null;
-  if (!MD) { if ((S.npc || {})[n.id] >= 1 || ((S.beats || {}).cool || {})[n.id] != null) md().catch(() => {}); return null; } const now = pc.MEM.shiftNo;
-  return MD.apology(H, n, sid, now) || memAsk(H, S, n, sid, now) || MD.freebie(H, n, sid, now, mock() ? opt('freebie') : 1); }
+function memTalk(r, sid) { const H = MB.H, S = H && H.S, n = r && r.n, pc = window.__pc; if (!S || !n || n.cat || !pc || !pc.MEM) return null; const now = pc.MEM.shiftNo;
+  if (!ME && (S.npc || {})[n.id] >= 2) me().catch(() => {}); const mt = () => (ME ? ME.talk(H, n, sid, now) : null);
+  if (!MD) { if ((S.npc || {})[n.id] >= 1 || ((S.beats || {}).cool || {})[n.id] != null) md().catch(() => {}); return mt(); }
+  return MD.apology(H, n, sid, now) || memAsk(H, S, n, sid, now) || mt() || MD.freebie(H, n, sid, now, mock() ? opt('freebie') : 1); }
+// 109, 114, 115 (mech-e): wants you help with, introductions, a referral for a repeat offender; the words are in meche.js
+let ME = null; const me = () => (ME ? Promise.resolve(ME) : import('./meche.js').then((m) => (ME = m)));
+MB.meReady = () => !!ME;
+MB.refer = (c) => { const S = MB.H && MB.H.S, r = S && c && c.rep && (S.reps || {})[c.rep.id]; if (!r || c.rep.stage !== 1 || r.refO || (mock() && !opt('refer'))) return [];
+  return [['wait', (res, resume) => { me().then(() => resume()).catch(resume); }], ['fx', () => (ME ? ME.refer(MB.H, c) : [])]]; };
+function meTick() { const S = MB.H && MB.H.S; if (!S) return; if (!ME) { const w = Object.values(S.want || {}).some((x) => x.st === 'filed' || x.st === 'done') || Object.values(S.intro || {}).some((x) => x.st === 'met') || Object.values(S.reps || {}).some((x) => x.ref && !x.ref.told); if (w) me().catch(() => {}); return; } ME.tick(MB.H); }
 function memAsk(H, S, n, sid, now) { if (!MD.has(n.id) || ((S.heart || {})[n.id] == null ? -1 : S.heart[n.id]) < 2) return null; const M = (S.mq = S.mq || {}), m = M[n.id];
   if (!m) { M[n.id] = { sh: now, miss: 0 }; H.saveS(); return null; } /* they told you this shift; they ask on a later one */
   if (m.done || now <= m.sh || S.mqSh === now || (mock() && !opt('memq')) || (!opt('memq') && Math.random() > .45)) return null;
@@ -293,7 +300,7 @@ function cardTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'unde
 MB.memTalk = memTalk; MB.mdReady = () => !!MD;
 // 108: the trust ladder on each regular's journal card: what each step of trust brings, the next one named, the rest grey
 const LAD = [[1, 'Tips on the street'], [2, 'The detail a caller gets wrong'], [3, 'A gift and their family story'], [5, 'A lead for your case file'], [6, 'What they don\'t tell people']];
-MB.lad = (n, f) => { const nx = LAD.find((s) => f < s[0]); return '<span class="tLad" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0;font-size:.68rem">' + LAD.map((s) => '<span class="tl" style="padding:1px 6px;border-radius:8px;border:1px solid ' + (f >= s[0] ? '#f5b80088;color:#f5d36b' : s === nx ? '#a5b0c7;color:#eef2fa' : '#13244a;color:#a5b0c766') + '">' + (f >= s[0] ? '✓ ' : s === nx ? 'Next · ' : '') + s[1] + ' · ' + s[0] + '💛</span>').join('') + '</span>'; };
+MB.lad = (n, f) => { const nx = LAD.find((s) => f < s[0]); return (ME ? ME.card(MB.H.S, n) : '') + '<span class="tLad" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0;font-size:.68rem">' + LAD.map((s) => '<span class="tl" style="padding:1px 6px;border-radius:8px;border:1px solid ' + (f >= s[0] ? '#f5b80088;color:#f5d36b' : s === nx ? '#a5b0c7;color:#eef2fa' : '#13244a;color:#a5b0c766') + '">' + (f >= s[0] ? '✓ ' : s === nx ? 'Next · ' : '') + s[1] + ' · ' + s[0] + '💛</span>').join('') + '</span>'; };
 
-export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} try { cardTick(); } catch (e) {} }, 15000);
+export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} try { cardTick(); } catch (e) {} try { meTick(); } catch (e) {} }, 15000);
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } const sb = e.target && e.target.closest && e.target.closest('[data-sara]'); if (sb) { try { window.__pc.closeModal(); } catch (er) {} const d = +sb.dataset.sara; whenFree(() => import('./sara.js').then((m) => m.openSara(MB.H, d)).catch(() => {})); } }); return MB; }
