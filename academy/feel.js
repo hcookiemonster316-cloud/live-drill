@@ -46,7 +46,10 @@ export function installFeel(H) {
     const P = H.P; if (!P || !P.moving || P.inCar || H.paused() || H.cine()) { stepT = 0; return; } stepT -= dt; if (stepT > 0) return; stepT = .31;
     if (H.inside) { thud(700, 1.4, .05, .06); return; } const t = H.W && H.W.at ? H.W.at(Math.floor(P.x), Math.floor(P.y)) : 2, s = SURF[t] || SURF[2]; thud(s[0] * (.94 + Math.random() * .12), s[1], s[2] * (H.wet() ? 1.25 : 1), s[3]);
     if (H.wet() && Math.random() < .5) thud(3600, 3, .02, .05);
+    // mechanics item 33: the ground answers in picture too: prints in sand and on wet ground, a splash ring in the rain
+    const wet = H.wet() && t !== 3 && t !== 6, sand = t === 9; if ((wet || sand) && H.W) { stepS = -stepS; PR.push({ x: P.x, y: P.y, s: stepS, t: performance.now(), sand, wet, did: H.W.did }); if (PR.length > 30) PR.shift(); }
   }
+  let stepS = 1;
   // ---------- people react to you ----------
   let fT = 0;
   function faces(dt) { fT -= dt; if (fT > 0) return; fT = .25; const P = H.P; for (const r of H.regs) { const d = Math.hypot(r.x - P.x, r.y - P.y); if (d < 3.4 && !r.moving) r.face = P.x < r.x ? -1 : 1; } }
@@ -96,15 +99,16 @@ export function installFeel(H) {
   // ---------- the drive: an engine note that follows the speed, tire marks on hard braking and fast corners ----------
   // marks are kept in world tiles and stroked in one path per run, two lines (the rear wheels) a little apart; they fade
   // over half a minute (longer and fainter on wet roads, where a skid runs further)
-  const MARKS = []; let run = null, lastH = null, lastX = 0, lastY = 0, lastV = 0, halted = false, eng = null;
-  function engine(v, on) { const a = S.sound ? H.audio() : null; if (!a) return;
+  const MARKS = [], PR = []; let nSkid = 0, run = null, lastH = null, lastX = 0, lastY = 0, lastV = 0, halted = false, eng = null;
+  function engine(v, on, wet) { const a = S.sound ? H.audio() : null; if (!a) return;
     if (!eng) { if (!on) return; const o1 = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = 9; f.type = 'lowpass'; f.frequency.value = 260; f.Q.value = 2; g.gain.value = 0;
-      o1.connect(f); o2.connect(f); f.connect(g).connect(a.destination); o1.start(); o2.start(); eng = { o1, o2, f, g }; }
-    const t = a.currentTime, vol = (S.cfg.sfx != null ? S.cfg.sfx : .8), k = Math.min(1, v / 7), key = (on ? 1 : 0) + Math.round(k * 40) / 100; if (eng.key === key) return; eng.key = key; /* the audio engine is told only when the speed has changed */
+      o1.connect(f); o2.connect(f); f.connect(g).connect(a.destination); o1.start(); o2.start(); eng = { o1, o2, f, g };
+      /* item 33: the tires hiss on a wet road: a second of noise looped through a band filter, louder with speed */ try { const nb = a.createBuffer(1, a.sampleRate, a.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const ns = a.createBufferSource(), bf = a.createBiquadFilter(), hg = a.createGain(); ns.buffer = nb; ns.loop = true; bf.type = 'bandpass'; bf.frequency.value = 2600; bf.Q.value = .6; hg.gain.value = 0; ns.connect(bf); bf.connect(hg).connect(a.destination); ns.start(); eng.hs = hg; } catch (e) {} }
+    const t = a.currentTime, vol = (S.cfg.sfx != null ? S.cfg.sfx : .8), k = Math.min(1, v / 7), key = (on ? 1 : 0) + (wet ? 2 : 0) + Math.round(k * 40) / 100; if (eng.key === key) return; eng.key = key; /* the audio engine is told only when the speed has changed */
     eng.o1.frequency.setTargetAtTime(34 + k * 52, t, .25); eng.o2.frequency.setTargetAtTime(17 + k * 26, t, .25); eng.f.frequency.setTargetAtTime(180 + k * 520, t, .3);
-    eng.g.gain.setTargetAtTime(on ? (.008 + k * .016) * vol : 0, t, on ? .3 : .12); }
+    eng.g.gain.setTargetAtTime(on ? (.008 + k * .016) * vol : 0, t, on ? .3 : .12); if (eng.hs) eng.hs.gain.setTargetAtTime(on && wet ? k * k * .03 * vol : 0, t, .35); }
   function drive(dt, P, wet, quiet) {
-    const car = P.inCar && !P.boat, v = car ? (P.vel || 0) : 0; engine(v, car && !quiet);
+    const car = P.inCar && !P.boat, v = car ? (P.vel || 0) : 0; engine(v, car && !quiet, wet);
     if (!car) { run = null; lastH = null; lastV = 0; return; } if (dt <= 0) return; /* a paused frame keeps the heading and the speed going in */
     // a hard stop is judged on the speed the braking started from, not the speed left by the time the car's nose has
     // dipped: braking from 4 takes the car under 2.6 before the dip shows, on a busy machine in a frame or two
@@ -112,14 +116,19 @@ export function installFeel(H) {
     const px0 = lastX, py0 = lastY, dx = P.x - lastX, dy = P.y - lastY, d = Math.hypot(dx, dy); lastX = P.x; lastY = P.y; if (d < .0005 && !halted && vIn > 2.6) { halted = true; skid(P, vIn, wet); return; } /* the route ended at speed: the car stops on the spot, and the skid it made is laid behind it */ if (d < .0005 || d > 1) { run = null; return; } halted = false;
     const h = Math.atan2(dy, dx), turn = lastH == null ? 0 : Math.abs(Math.atan2(Math.sin(h - lastH), Math.cos(h - lastH))) / dt; lastH = h;
     const hard = vIn > 2.6 && v > .6 && ((P.pitch || 0) > .32 || (turn > 2.4 && v > 3.4));
-    if (hard) { const now = performance.now(); if (!run) { run = { pts: [[px0, py0, -Math.sin(h), Math.cos(h)]], t: now, wet: !!wet, did: H.W && H.W.did }; MARKS.push(run); /* the skid starts where the braking did: on a long frame the whole stop is one step, and it still leaves its mark */ if (MARKS.length > 40) MARKS.shift(); if (S.sound) thud(wet ? 2400 : 900, .7, wet ? .03 : .045, .25); }
+    if (hard) { const now = performance.now(); if (!run) { run = { pts: [[px0, py0, -Math.sin(h), Math.cos(h)]], t: now, wet: !!wet, did: H.W && H.W.did }; MARKS.push(run); nSkid++; /* the skid starts where the braking did: on a long frame the whole stop is one step, and it still leaves its mark */ if (MARKS.length > 40) MARKS.shift(); if (S.sound) thud(wet ? 2400 : 900, .7, wet ? .03 : .045, .25); }
       const L = run.pts[run.pts.length - 1]; if (!L || Math.hypot(L[0] - P.x, L[1] - P.y) > .12) { run.pts.push([P.x, P.y, -Math.sin(h), Math.cos(h)]); run.t = now; } if (run.pts.length > 60) run = null; }
     else run = null; }
   // a stop with nothing left to drive (the route cleared at speed): the car halts where it is, so the skid it would have
   // made is laid behind it, along the way it was going, as long as the speed it was carrying
   function skid(P, v, wet) { if (lastH == null || v <= 2.6) return; const h = lastH, len = Math.min(1.8, v * .32), now = performance.now(); run = null;
-    const r = { pts: [[P.x - Math.cos(h) * len, P.y - Math.sin(h) * len, -Math.sin(h), Math.cos(h)], [P.x, P.y, -Math.sin(h), Math.cos(h)]], t: now, wet: !!wet, did: H.W && H.W.did }; MARKS.push(r); if (MARKS.length > 40) MARKS.shift(); if (S.sound) thud(wet ? 2400 : 900, .7, wet ? .03 : .045, .25); lastV = 0; halted = true; }
-  function marksDraw(g, iso, now) { if (!MARKS.length) return; g.save(); g.lineCap = 'round'; g.lineWidth = 2.8;
+    const r = { pts: [[P.x - Math.cos(h) * len, P.y - Math.sin(h) * len, -Math.sin(h), Math.cos(h)], [P.x, P.y, -Math.sin(h), Math.cos(h)]], t: now, wet: !!wet, did: H.W && H.W.did }; MARKS.push(r); nSkid++; if (MARKS.length > 40) MARKS.shift(); if (S.sound) thud(wet ? 2400 : 900, .7, wet ? .03 : .045, .25); lastV = 0; halted = true; }
+  function printsDraw(g, iso, now) { for (let m = PR.length - 1; m >= 0; m--) { const r = PR[m], age = (now - r.t) / 1000, life = r.sand ? 20 : 9; if (age > life) { PR.splice(m, 1); continue; } if (H.inside || !H.W || r.did !== H.W.did) continue;
+      const q = r._q || (r._q = iso(r.x, r.y)), x = q[0] + r.s * 2.2, y = q[1] + 1, f = Math.min(1, (1 - age / life) * 2);
+      g.globalAlpha = (r.sand ? .45 : .5) * f; g.fillStyle = r.sand ? '#7a5a30' : '#05070d'; g.beginPath(); g.ellipse(x, y, 2.8, 1.4, 0, 0, 6.283); g.fill(); /* one print, the ink of the ground; a sand print outlasts a wet one */
+      if (r.wet && age < .45) { const k = age / .45; g.globalAlpha = .75 * (1 - k); g.strokeStyle = '#c7d7f0'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, 2 + k * 7, 1 + k * 3.5, 0, 0, 6.283); g.stroke(); } } /* the splash ring, cool like the rest of the wet */
+    g.globalAlpha = 1; }
+  function marksDraw(g, iso, now) { if (PR.length) { g.save(); printsDraw(g, iso, now); g.restore(); } if (!MARKS.length) return; g.save(); g.lineCap = 'round'; g.lineWidth = 2.8;
     for (let m = MARKS.length - 1; m >= 0; m--) { const r = MARKS[m], age = (now - r.t) / 1000, life = r.wet ? 45 : 30; if (age > life) { MARKS.splice(m, 1); continue; } if (r.pts.length < 2 || H.inside || !H.W || r.did !== H.W.did) continue; /* marks stay in their own district */
       const fade = Math.min(1, (1 - age / life) * 1.6); g.strokeStyle = r.wet ? 'rgb(2,3,5)' : '#000'; g.globalAlpha = (r.wet ? .62 : .88) * fade; /* holds dark most of its life, then fades */
       // passes 20, 21: the mark's screen points are worked out once per point (the city's iso never moves) and its fade is an alpha, not a color string
@@ -127,5 +136,5 @@ export function installFeel(H) {
       g.beginPath(); const n = r.pts.length; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const j = (k * n + i) * 2; if (i) g.lineTo(Q[j], Q[j + 1]); else g.moveTo(Q[j], Q[j + 1]); } g.stroke(); }
     g.restore(); }
   function tick(dt) { steps(dt); faces(dt); }
-  return { UI, answer, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length; } };
+  return { UI, answer, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length + PR.length; }, get skidN() { return nSkid; }, get prints() { return PR.length; } };
 }

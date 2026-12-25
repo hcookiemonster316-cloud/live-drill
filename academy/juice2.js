@@ -4,6 +4,9 @@
 //      it: that fact comes due today and you answer it there, one question; right on the spot pays the due-day review.
 //   35 Wave back: a regular who greets you and waves gets a wave back on your first tap (the next tap talks). Once a day
 //      each, a heart rises over them; every third day you waved back, they warm a step (up to two hearts).
+//   11 Partner's face: a small portrait of your partner on the shift card reacts to what you do: a nod (proud) or a
+//      grin (laugh, once they trust you) at a good choice, a wince (worried) or a glare (angry, while trust is low) at a
+//      bad one, a wince when you stop hard with them in the car; it trusts its way from one to the other.
 //   20 Edge pulse: something that needs you (a cue someone is waving you to, a unit asking for help) starts off screen:
 //      a soft glow pulses at the edge of the screen on its side, with a two-note tone panned to that side.
 // Loop: drive the city (pings, waves, pulses on the way) -> learning as play (the review) and the city remembers (a
@@ -14,7 +17,7 @@
 // view's screen buckets (the spatial index), one element per ping or pulse, moved only while it lives.
 import { answer } from './answer.js';
 let H = null, S = null, CSS = false;
-const q = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search), off = (k) => q('mock') && !q(k); /* test runs opt in with &fping, &waveb, &edge */
+const q = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search), off = (k) => q('mock') && !q(k); /* test runs opt in with &fping, &waveb, &edge, &ptface */
 const pc = () => (typeof window !== 'undefined' && window.__pc) || null;
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const busy = () => { const q = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); }; return q('#dlg:not([hidden])') || q('.modal.open') || q('#modal:not([hidden])') || q('.scBox') || q('.promo') || q('.paySlip') || q('.jBook') || !!document.querySelector('.ringOn, .callCard.on'); };
@@ -31,7 +34,10 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   '.edgeP::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:solid #fff8e1;border-width:4px 4px 0 0;filter:drop-shadow(0 0 1.5px rgba(12,16,28,.8));transform:rotate(var(--a)) translate(-4px,4px) rotate(45deg)}' +
   '.edgeP.hot{background:radial-gradient(circle,rgba(254,202,202,.65),rgba(248,113,113,.25) 40%,rgba(248,113,113,0) 70%)}' +
   '@keyframes edP{0%{opacity:0;transform:scale(.6)}45%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.2)}}' +
-  '@media (prefers-reduced-motion: reduce){.fPing i::after{animation:none}.edgeP{animation:edPm 2.2s ease-in-out forwards}@keyframes edPm{30%{opacity:.9}to{opacity:0}}}';
+  '.ptFace{width:22px;height:22px;border-radius:6px;flex:none;image-rendering:pixelated;box-shadow:0 0 0 1px rgba(245,184,0,.55);background:#0f172a}' +
+  '.ptFace.nod{animation:ptN .5s ease-in-out 2}.ptFace.shk{animation:ptS .38s ease-in-out 2}' +
+  '@keyframes ptN{50%{transform:translateY(2px)}}@keyframes ptS{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}' +
+  '@media (prefers-reduced-motion: reduce){.ptFace.nod,.ptFace.shk{animation:none}.fPing i::after{animation:none}.edgeP{animation:edPm 2.2s ease-in-out forwards}@keyframes edPm{30%{opacity:.9}to{opacity:0}}}';
   document.head.appendChild(s); }
 // a soft two-note tone panned toward a side of the screen (-1 left, 1 right), through the game's own audio context
 function panTone(pan, f1, f2, vol) { const p = pc(); if (!S || !S.sound || !p || !p.AC) return; const a = p.AC(); if (!a || !a.createStereoPanner) return;
@@ -81,6 +87,21 @@ export function waveB(r) { const p = pc(); if (off('waveb') || !r || !r.n || r.n
     answer(up ? 'small' : 'tap', { x: pos[0], y: pos[1] - 40 }); }
   else if (S.sound && H.beep) H.beep(880, .05, 'sine', .015);
   return true; }
+// ---------------------------------------------------------------- 11: your partner's face on the shift card
+// game.js's ptReact (a choice your partner has a view on) calls VAR.ptFace; the trust pips' up/down pulse and a hard stop
+// in the car (a new skid mark) read here. The portrait is drawn once per expression (game.js caches each look's sprite)
+// and only redrawn when the expression changes.
+let face = null, faceEx = '', faceT = 0, faceK = '', faceObs = null, skids = 0;
+function faceEl() { const box = document.getElementById('hPtn'), p = pc(); if (off('ptface') || !box || box.hidden || !p || !p.VAR || !p.drawFace) return null; const pt = p.VAR.partner && p.VAR.partner(); if (!pt) return null;
+  if (!face || !face.isConnected) { css(); face = document.createElement('canvas'); face.className = 'ptFace'; face.width = face.height = 44; face.setAttribute('aria-hidden', 'true'); faceK = ''; }
+  if (face.parentNode !== box || box.firstChild !== face) box.insertBefore(face, box.firstChild);
+  const k = pt.id + '|' + faceEx; if (k !== faceK) { const r = p.drawFace(face, pt.id, faceEx || ''); if (r) faceK = k; } return face; }
+export function react(good, why) { const p = pc(), pt = p && p.VAR && p.VAR.partner && p.VAR.partner(); if (!pt) return; const tr = (p.PART && p.PART.trust) ? p.PART.trust(pt.k) : 50;
+  faceEx = good ? (tr >= 70 ? 'laugh' : 'proud') : (tr < 35 ? 'angry' : why === 'stop' ? 'worried' : tr >= 70 ? 'worried' : 'hurt'); faceT = performance.now() + 1700; const el = faceEl(); if (!el) return;
+  el.classList.remove('nod', 'shk'); void el.offsetWidth; el.classList.add(good ? 'nod' : 'shk'); if (H.stat) H.stat('ptFace'); }
+function faceTick() { const p = pc(); if (faceEx && performance.now() > faceT) { faceEx = ''; if (face) face.classList.remove('nod', 'shk'); } faceEl();
+  const box = document.getElementById('hPtn'); if (box && !faceObs && typeof MutationObserver !== 'undefined') { let was = ''; faceObs = new MutationObserver(() => { const now = box.classList.contains('up') ? 'up' : box.classList.contains('dn') ? 'dn' : ''; if (now && now !== was) react(now === 'up', 'trust'); was = now; if (face && box.firstChild !== face) faceEl(); }); /* the pips' own pulse class, read, never removed */ faceObs.observe(box, { attributes: true, attributeFilter: ['class'], childList: true }); }
+  const n = (p && p.FEEL && p.FEEL.skidN) || 0; if (p && p.P && p.P.inCar && n > skids && p.VAR && p.VAR.partner && p.VAR.partner()) react(false, 'stop'); skids = n; }
 // ---------------------------------------------------------------- 20: a pulse at the edge for what needs you off screen
 let edgeT = -1e9;
 function edgeCheck() { const p = pc(), C = p && p.ia && p.ia.CUES; if (off('edge') || !C || !p.W || p.inside || busy() || performance.now() - edgeT < 6000) return; const tn = performance.now();
@@ -90,6 +111,6 @@ function edgeCheck() { const p = pc(), C = p && p.ia && p.ia.CUES; if (off('edge
 export function pulse(s, hot) { css(); const cx = innerWidth / 2, cy = innerHeight / 2, dx = s[0] - cx, dy = s[1] - cy, k = Math.min(Math.abs((cx - 18) / (dx || 1e-6)), Math.abs((cy - 18) / (dy || 1e-6)), 1), el = document.createElement('div');
   el.className = 'edgeP' + (hot ? ' hot' : ''); el.style.setProperty('--a', Math.round(Math.atan2(dy, dx) * 180 / Math.PI) + 'deg'); /* the chevron points the way */ el.style.left = Math.round(cx + dx * k) + 'px'; el.style.top = Math.round(cy + dy * k) + 'px'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
   panTone(dx / cx, hot ? 988 : 880, hot ? 1319 : 1175, .018); return el; }
-export function installJuice2(H0) { H = H0; S = H.S; const p = pc(); if (p && p.VAR) p.VAR.waveB = waveB;
-  setInterval(() => { try { pingCheck(); } catch (e) {} }, 1000); setInterval(() => { try { edgeCheck(); } catch (e) {} }, 300);
-  return { pingCheck, spot, ping, review, waveB, pulse, edgeCheck, get pingEl() { return pingEl; }, reset: () => { pingT = -1e9; pingN = 0; pinged.clear(); edgeT = -1e9; } }; }
+export function installJuice2(H0) { H = H0; S = H.S; const p = pc(); if (p && p.VAR) { p.VAR.waveB = waveB; p.VAR.ptFace = (g) => { try { react(g); } catch (e) {} }; }
+  setInterval(() => { try { pingCheck(); } catch (e) {} }, 1000); setInterval(() => { try { edgeCheck(); } catch (e) {} try { faceTick(); } catch (e) {} }, 300);
+  return { react, faceTick, get faceEx() { return faceEx; }, pingCheck, spot, ping, review, waveB, pulse, edgeCheck, get pingEl() { return pingEl; }, reset: () => { pingT = -1e9; pingN = 0; pinged.clear(); edgeT = -1e9; } }; }

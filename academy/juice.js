@@ -34,6 +34,7 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   '.jBook h3,.paySlip h3{margin:0 0 2px;font:700 18px Meridian,sans-serif}.jBook small,.paySlip small{color:#6b5a36;letter-spacing:.12em;font-size:.7rem}' +
   '.jBook .jg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:10px 0}.jBook .jg i{display:block;aspect-ratio:1;transform:rotate(var(--r))}.jBook .jg i.no{opacity:.18;filter:grayscale(1)}' +
   '.jBook button,.paySlip button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#1d2333;color:#f1ead8;font:700 15px Meridian,sans-serif;cursor:pointer}' +
+  '.eowWalk .ewShare{display:block;margin:6px auto 0;padding:6px 12px;min-height:32px;border:1px solid rgba(245,184,0,.5);border-radius:8px;background:none;color:#f5d36b;font:600 12px Meridian,sans-serif;letter-spacing:.06em;cursor:pointer}' +
   '.paySlip .pr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:4px 0;border-bottom:1px dashed #b9a77f;font:13px/1.45 Meridian Text,Meridian,sans-serif;font-variant-numeric:tabular-nums;opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}.paySlip .pr.on{opacity:1;transform:none}.paySlip .pr b{text-align:right}' +
   '.paySlip .pr.tot{border:0;border-top:2px solid #1d2333;margin-top:4px;font-weight:700;font-size:15px}.paySlip .pr em{grid-column:1/-1;font-style:normal;color:#6b5a36;font-size:11px}' +
   '.eowWalk{text-align:center;margin:6px 0 2px}.eowWalk small{letter-spacing:.14em;font-size:.66rem;opacity:.7}.eowWalk p{margin:2px 0 0;font-size:.78rem;opacity:.8}' +
@@ -93,7 +94,11 @@ function walkRun(rows) { const g = document.querySelector('.rpt .rptGrade'); if 
   const el = document.createElement('div'); el.className = 'eowWalk'; el.setAttribute('aria-label', 'Your shift: ' + Object.keys(cnt).map((k) => lb(k, cnt[k])).join(', '));
   el.innerHTML = '<small>YOUR SHIFT</small><div class="ewLine">' + pick.map((r) => '<i title="' + esc(r[3]) + '">' + ICO[r[4]] + '</i>').join('') + '</div><p>' + Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map((k) => lb(k, cnt[k])).join(' · ') + '</p>';
   g.parentNode.insertBefore(el, g); const is = el.querySelectorAll('.ewLine>i');
-  pick.forEach((r, i) => setTimeout(() => { if (!is[i]) return; is[i].classList.add('on'); if (S.sound && H.beep) H.beep(523 + i * 52, .05, 'triangle', .022); }, 90 + i * 95)); }
+  pick.forEach((r, i) => setTimeout(() => { if (!is[i]) return; is[i].classList.add('on'); if (S.sound && H.beep) H.beep(523 + i * 52, .05, 'triangle', .022); }, 90 + i * 95));
+  // the walk goes on the share card too (polish9): one quiet link under it, once it has landed
+  setTimeout(() => { if (!el.isConnected) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'ewShare'; b.textContent = 'Share this shift'; el.appendChild(b);
+    b.onclick = () => { const p = pc(), gr = (g.textContent || '').trim().slice(0, 3), top = Object.keys(cnt).sort((a, c) => cnt[c] - cnt[a]).slice(0, 4); if (H.stat) H.stat('eowShare');
+      import('./sharecard.js').then((m) => m.shareCard({ kick: 'END OF WATCH', icon: '🚓', title: gr ? 'Grade ' + gr : 'End of watch', sub: (S.cs || '') + ' · Academy day ' + ((S.cal && S.cal.day) || 1), rows: top.map((k) => [ICO[k], lb(k, cnt[k])]), walk: pick.map((r) => ICO[r[4]]), file: 'end-of-watch' }, { stat: (k) => H.stat && H.stat(k), toast: (t) => p && p.toast && p.toast(t) })).catch(() => {}); }; }, 300 + n * 95); }
 // ---------------------------------------------------------------- 27: silence after a heavy call
 // A priority-one call, or one on a heavy lesson (pacing.js marks it), ends with the score dropping out for two seconds
 // so only the city plays, then the music comes back and resolves on the 'stand' sting.

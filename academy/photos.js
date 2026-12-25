@@ -61,9 +61,14 @@ export function installPhotos(H) {
     const key = (e) => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); const st = 60 / z(); cx += k[0] * st; cy += k[1] * st; dirty = true; } else if (/^[123]$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); setL(+e.key - 1); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); shoot(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(null); } };
     addEventListener('keydown', key, true);
     function finishUp() { const n = prints.filter(Boolean).length; el.querySelector('.phCtl').hidden = true; out.textContent = n === 3 ? 'Three clean prints: where, what, how big. They go in the bag with the evidence.' : n + ' of 3 usable. ' + (prints[2] ? '' : 'Without a measurable close-up the marks can\'t be compared to a tool later.'); out.className = 'phOut ' + (n === 3 ? 'ok' : n ? 'meh' : 'no');
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'phDone'; b.textContent = 'Back to the scene'; el.querySelector('.phBox').appendChild(b); b.onclick = () => close(n); b.focus(); }
+      const back = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'phDone'; b.textContent = 'Back to the scene'; el.querySelector('.phBox').appendChild(b); b.onclick = () => close(n); b.focus(); };
+      R.seal = ''; if (!n) return back(); /* polish9: the prints go in the bag and the bag gets its seal, like the found gun's: one tap, a zip, the time and your call sign */
+      const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'phSeal'; sb.textContent = 'Tap the strip to seal the prints in the bag ▸'; sb.style.cssText = 'display:block;width:100%;margin:8px 0;padding:12px;min-height:44px;border:2px dashed #f5b800;border-radius:8px;background:repeating-linear-gradient(90deg,#3b2f12 0 6px,#2a2210 6px 12px);color:#fde68a;font:700 14px Meridian,sans-serif;letter-spacing:.06em;cursor:pointer';
+      el.querySelector('.phBox').appendChild(sb); sb.focus(); sb.onclick = () => { if (sb.disabled) return; sb.disabled = true; const pc = typeof window !== 'undefined' && window.__pc, h = pc && pc.hourNow ? pc.hourNow() : 12, hh = String(Math.floor(h)).padStart(2, '0') + String(Math.floor((h % 1) * 60)).padStart(2, '0');
+        R.seal = hh + ' · ' + ((pc && pc.S && pc.S.cs) || 'your unit'); if (H.beep) { for (let i = 0; i < 7; i++) H.beep(1800 + i * 90, .018, 'square', .012, i * .028); H.beep(140, .08, 'square', .04, .22); } if (H.buzz) H.buzz('tap');
+        sb.textContent = 'SEALED ' + R.seal; sb.style.background = '#f5b800'; sb.style.color = '#1d2333'; sb.style.borderStyle = 'solid'; sb.style.letterSpacing = '.16em'; setTimeout(back, 500); }; }
     function close(r) { if (!live) return; live = false; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); el.classList.remove('in'); setTimeout(() => el.remove(), 250); done(r); }
     return { el, view, set: (o2) => { if (o2.L != null) setL(o2.L); if (o2.cx != null) cx = o2.cx; if (o2.cy != null) cy = o2.cy; if (o2.scale) scale = o2.scale; dirty = true; }, shoot, door, mark, plate };
   }
-  return { open };
+  const R = { open, seal: '' }; return R;
 }

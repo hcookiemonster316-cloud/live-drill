@@ -13,6 +13,8 @@ export async function shareCard(o, H) {
   g.fillStyle = '#fff'; g.font = "800 92px 'Meridian', sans-serif"; wrap(g, o.title, 80, 420, 920, 100); // one or two lines, ending at the same baseline
   g.fillStyle = '#94a3b8'; g.font = "600 38px Meridian Text, sans-serif"; g.fillText(o.sub || '', 80, 500);
   let y = 640; (o.rows || []).filter((r) => r && !/^0 /.test(r[1])).forEach(([ic, t]) => { const n = iconFor(ic); if (n) paint(g, n, 80, y - 40, 48); g.fillStyle = '#e8eef8'; g.font = "700 40px Meridian Text, sans-serif"; g.fillText(t, 150, y); y += 80; });
+  if (o.walk && o.walk.length) { const n = o.walk.length, sp = Math.min(92, 900 / n), x0 = 540 - sp * (n - 1) / 2; g.strokeStyle = '#f5b800'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, 1150); g.lineTo(x0 + sp * (n - 1), 1150); g.stroke(); /* the end-of-watch walk: the shift's icons on a gold line */
+    o.walk.forEach((ic, i) => { const x = x0 + sp * i; g.fillStyle = '#13244a'; g.beginPath(); g.arc(x, 1150, 36, 0, 6.283); g.fill(); g.strokeStyle = '#f5b800'; g.lineWidth = 3; g.stroke(); const nm = iconFor(ic); if (nm) paint(g, nm, x - 22, 1128, 44); }); g.fillStyle = '#f5b800'; g.font = "700 26px 'Meridian', sans-serif"; g.fillText('YOUR SHIFT', 80, 1090); }
   g.fillStyle = '#64748b'; g.font = "600 30px Meridian Text, sans-serif"; g.fillText('Sim training · FBRTP Vehicle Operations', 80, 1270);
   return new Promise((done) => c.toBlob(async (blob) => { const name = 'patrol-city-' + (o.file || 'card') + '.png', file = new File([blob], name, { type: 'image/png' });
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: o.title }); H.stat('shared'); return done('shared'); } } catch (e) {}

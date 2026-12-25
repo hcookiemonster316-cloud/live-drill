@@ -243,7 +243,8 @@
   "feel.js": [
    "tdrill",
    "tdrive",
-   "tfly"
+   "tfly",
+   "tjuice3"
   ],
   "finale.js": [
    "t95",
@@ -471,6 +472,7 @@
    "tfallout",
    "tfallwhy",
    "tjuice",
+   "tjuice3",
    "tlighthouse",
    "tmeche",
    "tmechf",
@@ -882,6 +884,7 @@
    "tgrammar",
    "tinvest",
    "tjuice2",
+   "tjuice3",
    "tkbplay",
    "tkeydrive",
    "tkeys",
