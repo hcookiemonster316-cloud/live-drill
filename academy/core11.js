@@ -26,7 +26,8 @@ export function gen(H, c, lines, cid, scene) {
   if (c.cid && P.speakerOf) { const sp = P.speakerOf(c.cid) || {}; if (sp.name) H.S.lastQ = { name: sp.name, where: c.where || '', intent: (c.rules && c.rules.intent) || '', at: Date.now() }; } /* 57: whose word it will be */
   if (!Array.isArray(lines) || c.c11) return; c.c11 = 1; const at = () => { const i = lines.findIndex((l) => l && l[0] === 'choice'); return i < 0 ? lines.length : i; };
   // one extra beat a call at most (time and place): a chain you can spot beats a supervisor's call beats a harder variant
-  const add = chainSpot(H, c) || superCall(H, c) || roles(H, c, lines) || twist(H, c); if (add) lines.splice(at(), 0, ...add);
+  repeatCaller(H, c, lines, at); /* 61: who's calling (not a beat: it names the caller) */
+  const add = chainSpot(H, c) || superCall(H, c) || roles(H, c, lines) || tools(H, c) || twist(H, c) || lookMid(H, c, lines); if (add) lines.splice(at(), 0, ...add);
   chainSeed(H, c, lines, at);
 }
 const shNo = () => { const P = pc(); return P && P.MEM ? P.MEM.shiftNo : 0; };
@@ -127,9 +128,76 @@ export function handoff(H, passed, unit) {
     { t: 'Note: "Usually nothing on those. Shouldn\'t take you long at all."', fx: () => later(false) },
     { t: 'No note this time', fx: () => {}, bye: 1 }], 'A note for ' + u + '?']];
 }
+// Item 59, a second look mid-call: on a call with no Look before you speak on arrival, before you choose how to handle
+// it you can stop and look closely. Two details are worth noticing; what you notice adds a better line to the three
+// ways (it wears your read mark). It costs a minute on the clock. Reads the person's read (talkstate intent); feeds
+// the next choice and block trust.
+const LOOK2 = {
+  calm: [['They keep glancing at a clipboard of notes', '"I can see you wrote it all down. Walk me through your notes."'], ['A spare key is already on the porch rail', '"You left the key out for us. Thank you. Let\'s go look."']],
+  nervous: [['Their hands shake around the phone', '"Take a breath. You\'re safe now. Start wherever you want."'], ['A child\'s drawing is taped to the door', '"Is anyone else in the house? Kids? Let\'s make sure they\'re okay."']],
+  angry: [['A fresh dent in the mailbox post', '"Something got hit before we got here. Tell me about the mailbox."'], ['They keep looking at one particular house', '"That house over there. That\'s who this is about, isn\'t it?"']],
+  lying: [['Their story names the time before you asked', '"You had the time ready. Tell me again, slower, from the start."'], ['Fresh mud on their shoes, none on the walk', '"Where were you just now? Your shoes say somewhere wet."']]
+};
+const NOPE = ['A sticker on their phone case', 'A coffee stain on one sleeve', 'A library book under one arm', 'Brand-new sneakers'];
+function lookMid(H, c, lines) {
+  const S = H.S, it = c.rules && c.rules.intent, L = LOOK2[it]; if (!L || (S.calls || 0) < 10 || c.ops || c.deesc || c.pursuit || lines.some((l) => l && l[0] === 'look') || S.c11.lk === shNo()) return null; S.c11.lk = shNo();
+  const det = L.map(([d, t]) => [d, { t, read: true, fx: () => { btrust(1); H.stat('c11Look2'); } }]).concat([[NOPE[(Math.random() * NOPE.length) | 0], null]]).sort(() => Math.random() - .5);
+  return [['choice', [
+    { t: 'Look closely before you go on · a minute on the clock', fx: () => { const P = pc(); try { P.setClock(P.clock + 1); } catch (e) {} H.stat('c11LookMid'); pend(H, ['👀', 'Look closely', 0, 0, 'You stopped mid-call and looked: what you noticed gave you a better line', 1]); }, reply: [['narr', 'You let the silence sit and take in the details.'], ['look', { details: det, tmd: false }]] },
+    { t: 'Keep the conversation going', fx: () => {}, reply: [['narr', 'You keep them talking.']] }], 'A moment before you decide']];
+}
+// Item 64, a choice of tool: on a burglary, an alarm or a suspicious call (once a shift, after twelve calls) you pick
+// how to work it before you choose how to handle the person: the flashlight (sweep the doors: one is not secure), the
+// camera (three photos of the scene, into the case file) or the radio (run the address: what this place has called in
+// before). Each pays its own way: 8 RP for a clean sweep or three good photos, the address history on your CAD card.
+// Reads flashlight.js, photos.js and the premise history; feeds the case file, RP and the debrief's Hands-on row.
+function tools(H, c) {
+  const S = H.S, k = cadType(c.title || ''), P = pc(); if (!/THEFT \/ BURGLARY|ALARM|SUSPICIOUS/.test(k) || (S.calls || 0) < 12 || c.ops || c.deesc || c.pursuit || c.inv || S.c11.tl === shNo() || !P || !P.late || !P.late.FLASHL || !P.late.PHOTOS) return null;
+  if (P.INV && P.INV.fits && P.INV.fits(c)) return null; S.c11.tl = shNo();
+  const row = (ic, label, n, why) => pend(H, [ic, 'Hands-on: ' + label, n, 10, why, 1]);
+  const flash = ['wait', (res, resume) => { try { P.late.FLASHL.business((r) => { const ok = !!(r && (r === true || r.ok || r > 0)); H.stat(ok ? 'c11FlashOk' : 'c11Flash'); if (ok) rp(H, 8, 'a clean sweep with the flashlight'); row('🔦', 'flashlight', ok ? 10 : 4, ok ? 'You swept the doors and found the one that was not secure: +8 RP' : 'You swept the doors; the open one got past you'); resume(); }); } catch (e) { resume(); } }];
+  const cam = ['wait', (res, resume) => { try { P.late.PHOTOS.open({ where: c.where }, (r) => { const n = +r || 0; H.stat('c11Photos'); if (n) { try { H.CASE.evid('Photo', 'Scene photos at ' + (c.where || 'the scene') + ': ' + n + ' of 3', 'Your camera', c.where); } catch (e) {} } if (n >= 3) rp(H, 8, 'three good scene photos'); row('📷', 'camera', Math.round(n / 3 * 10), n + ' of 3 photos, into the case file' + (n >= 3 ? ': +8 RP' : '')); resume(); }); } catch (e) { resume(); } }];
+  const radio = ['fx', () => { try { P.late.premRun(c); } catch (e) {} H.stat('c11Radio'); row('📻', 'radio', 6, 'You ran the address: what this place has called in before is on your CAD card'); return [['narr', 'Dispatch reads back what this address has called in before. It is on your CAD card now.']]; }];
+  return [['narr', 'Before you talk to anyone, how do you want to work it?'], ['choice', [
+    { t: '🔦 Flashlight: sweep the doors and windows', reply: [flash] },
+    { t: '📷 Camera: photograph the scene as it is', reply: [cam] },
+    { t: '📻 Radio: run the address for its history', reply: [radio] }], 'Pick a tool']];
+}
+// Item 61, repeat caller relationships: each district has one person who calls a lot (the noise complainer, the worried
+// neighbor). Now and then a routine call there is theirs. Handle it at a B or better and they trust you a little more;
+// at three, their calls change: fewer complaints, and when they do call it's something worth hearing (a lead and 6 RP).
+// Reads the call (routine only) and the district; feeds the caller's trust, block trust and side-case leads (gossip).
+const REGC = [['Mrs. Dolores Finch', '👵', 'noise'], ['Mr. Arturo Pell', '🧔', 'parking'], ['Ms. Vera Okon', '👩', 'the dog next door'], ['Mr. Gus Haldane', '🧔', 'kids on the corner'], ['Mrs. Ines Marlow', '👵', 'lights in the empty lot'], ['Mr. Lyle Brandvold', '🧔', 'trash cans'], ['Ms. Petra Quayle', '👩', 'a car that idles'], ['Mr. Royce Albee', '🧔', 'the bus stop crowd'], ['Mrs. Hattie Crane', '👵', 'fireworks'], ['Mr. Ned Voss', '🧔', 'a gate left open']];
+function repeatCaller(H, c, lines, at) {
+  const S = H.S, P = pc(); if (!P || !P.W || c.prio !== 3 || c.ops || c.deesc || c.rep || c.cons || !c.cid || (S.calls || 0) < 8 || !/DISTURBANCE|SUSPICIOUS|CALL FOR SERVICE|ANIMAL CALL/.test(cadType(c.title || ''))) return;
+  const d = P.W.did || 0, R = (S.c11.rcl = S.c11.rcl || {}), r = R[d] || (R[d] = { i: d % REGC.length, n: 0, t: 0, sh: -1 }); if (r.sh === shNo() || Math.random() > .35) return;
+  const [name, icon, about] = REGC[r.i]; r.sh = shNo(); r.n++; H.saveS(); try { P.sayAs(c.cid, { name, icon, role: 'Calls a lot · ' + (c.where || '') }); } catch (e) {}
+  c.c11rc = d; S.c11.rcNow = { d, at: Date.now(), where: c.where || '' };
+  const say = r.t >= 3 ? ['narr', name + ' again. But these days, when they call, it is worth coming. They lean in: "I wouldn\'t bother you over ' + about + '. Not anymore. This is different."'] : ['narr', name + ' again: call number ' + r.n + ' you have answered. ' + (r.t === 0 ? 'Usually about ' + about + '.' : r.t === 1 ? 'They seem a little less wound up to see you.' : 'They have the coffee out before you knock.')];
+  lines.splice(Math.min(1, lines.length), 0, say);
+  if (r.t >= 3) lines.splice(at(), 0, ['fx', () => { const g = (() => { try { return P.gossip(); } catch (e) { return null; } })(); rp(H, 6, 'a tip from ' + name); H.stat('c11RcTip'); return g ? [[c.cid, typeof g === 'string' ? g : (g[1] || g.t || 'There is something you should know about the corner store.')]] : [[c.cid, 'There\'s a car that parks by the school every afternoon. Nobody gets out. I wrote the plate down for you.']]; }]);
+}
+function rcSettle(H, g) { const S = H.S, n = S.c11.rcNow; if (!n || Date.now() - n.at > 9e5) return ''; S.c11.rcNow = null; const r = (S.c11.rcl || {})[n.d]; if (!r) return ''; const name = REGC[r.i][0]; if (/[SAB]/.test(g)) { r.t = Math.min(3, r.t + 1); btrust(1); H.saveS(); return name + ' trusts you a little more (' + r.t + ' of 3)' + (r.t === 3 ? ': their calls change from here.' : '.'); } H.saveS(); return name + ' will call again. They always do.'; }
+// Item 53, the quiet-time check-in: after the shift's peak, when the street is quiet, dispatch passes on that someone
+// from an earlier call would like to hear from you. Tap the chip under the radio and you call them: how it went after
+// you left. A good call earlier: their thanks, a point of block trust, 5 RP and sometimes a lead. A rough one: a second
+// chance to point them to help. Reads the shift arc (shiftarc.js) and today's calls (their words, item 57); feeds
+// block trust, RP and side-case leads. Goes through PACE.beat, once a shift.
+function checkInLater(H) {
+  const S = H.S, P = pc(), T = S.c11.today || []; if (!P || !P.SARC || S.c11.ci === shNo() || (S.calls || 0) < 10) return; const sl = (P.SARC.dbg || {}).slot || 0; if (P.SARC.phase !== 'cool' || sl <= 4 || !T.some((x) => x.sh === shNo())) return; /* past the shift's peak (shiftarc.js ARC slot 4), in a cool stretch */
+  const who = T.filter((x) => x.sh === shNo())[0]; S.c11.ci = shNo(); H.saveS();
+  P.PACE.beat(() => { try { P.late.radio('Dispatch', (S.cs || 'Unit') + ', quiet stretch. ' + who.name + ' from ' + who.where + ' asked if you might check in.'); P.late.ackChip('📞 Check on ' + who.name.split(' ').slice(-1)[0], () => checkIn(H, who)); } catch (e) {} }, { after: 25, key: 'c11ci' });
+}
+export function checkIn(H, who) {
+  const P = pc(); if (!P) return; let cid = 'c11ci'; try { cid = P.sayAs('c11ci', { name: who.name, icon: '📞', role: 'On the phone · ' + who.where }); } catch (e) {} H.stat('c11CheckIn');
+  const first = who.name.split(' ')[0];
+  const lines = who.good ? [[cid, 'Officer? Oh, it\'s you. I didn\'t think anyone actually checked back.'], [cid, 'It\'s been quiet since you left. I slept, a little. Thank you for asking.'], ['fx', () => { btrust(1); rp(H, 5, 'checking in on ' + first); H.PREM.buzz('ok'); const g = (() => { try { return P.gossip(); } catch (e) { return null; } })(); return g && typeof g === 'string' ? [[cid, 'Oh, and something else. ' + g]] : []; }]]
+    : [[cid, 'Officer. Hi. Honestly? It\'s still not great.'], ['choice', ok3([['"Here\'s a number for people who help with exactly this."', 1, 'They write it down. "Okay. I\'ll call them tomorrow. Thank you."'], ['"Call us back if it happens again, any time."', 0, '"Sure. I will." They don\'t sound sure.'], ['"It sounds like it\'ll settle down on its own."', 0, '"Maybe." The line goes quiet.']]).map((o) => ({ t: o.t, fx: () => { if (o.good) { btrust(1); rp(H, 5, 'a second chance with ' + first); } }, reply: [[cid, o.reply]] })), 'On the phone']];
+  try { P.dialogue(lines, () => {}); } catch (e) {}
+}
 // the debrief's row for whatever this call's extra beat was (polish.js), and the supervisor's grade-based settle
 export function rows(H) { const S = H.S, c = S.c11 || {}; if (!c.row || Date.now() - (c.rowAt || 0) > 9e5) return []; const r = c.row; c.row = null; return [r]; }
-export function settle(H, g) { const S = H.S, c = S.c11 || {}; if (!c.supK) return ''; const k = c.supK; c.supK = null; if (k !== 'now') return ''; const C = pc() && pc().COND; const up = /[SA]/.test(g), dn = /[CD]/.test(g); if (C && (up || dn)) C.bump(up ? 1 : -1); H.saveS(); css(); return up ? 'You owned it: +1 standing.' : dn ? 'It rested on you: -1 standing.' : ''; }
+export function settle(H, g) { const S = H.S, c = S.c11 || {}; const rc = rcSettle(H, g); if (!c.supK) { if (rc) css(); return rc; } const k = c.supK; c.supK = null; if (k !== 'now') return rc; const C = pc() && pc().COND; const up = /[SA]/.test(g), dn = /[CD]/.test(g); if (C && (up || dn)) C.bump(up ? 1 : -1); H.saveS(); css(); return ((up ? 'You owned it: +1 standing.' : dn ? 'It rested on you: -1 standing.' : '') + (rc ? ' ' + rc : '')).trim(); }
 // the next roll call: the sergeant mentions the call you asked her out on
 export function rollNote(H) { const c = (H.S.c11 || {}).rc; if (!c || c.sh === shNo()) return null; H.S.c11.rc = null; H.saveS(); return ['Sgt. Castillo', 'Last shift at ' + c.where + ', ' + (H.S.cs || 'you') + ' asked me out on a ' + (c.k === 'juv' ? 'juvenile' : 'possible use of force') + ' before it was a problem. That is the job.', 'Asking early protected the call and the cadet.']; }
 // on the debrief: the last thing that person said on this call, with how it left them. Returns { html, q } or null
@@ -138,5 +206,6 @@ export function quote(H, d, g, esc) {
   const log = P.DLG_LOG || []; let e = null; for (let i = log.length - 1; i >= 0 && !e; i--) { const x = log[i]; if (x && x.name === q.name && x.text && x.text[0] !== '(') e = x; } if (!e) return null; /* backwards in place: no copy of the log per debrief */
   const t = clip(e.text, 150); if (t.length < 8) return null; css();
   const ok = /[SAB]/.test(g || ''), felt = (FELT[ok ? 'good' : 'bad'][q.intent] || (ok ? 'glad you came' : 'not satisfied'));
+  { const T = (S.c11 = S.c11 || {}).today = (S.c11.today || []).filter((x) => x.sh === shNo()).slice(-3); T.push({ name: q.name, where: q.where, good: ok, sh: shNo() }); } checkInLater(H); /* 53 */
   return { q: { t, who: q.name, felt }, html: '<blockquote class="dbfQ">“' + esc(t) + '”<small>' + esc(q.name) + ' · ' + esc(felt) + '</small></blockquote>' };
 }

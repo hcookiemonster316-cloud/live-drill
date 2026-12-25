@@ -330,12 +330,12 @@ MB.cad = (c, esc) => { let r = ''; if (c && (!PRP || !C11) && !c.accepted && ((M
 MB.ccLean = (pool) => { const S = MB.H && MB.H.S; if (!S || S.focusK !== 'cc') return null; const C = S.ccard || {}; return pool.filter((c) => !C[cadType(c[0])]); };
 MB.prepLine = (c) => (PRP && c && c.prep ? PRP.line(MB.H, c) : null);
 MB.prepScene = (c, lines) => { if (PRP && c && c.prep) PRP.scene(MB.H, c, lines); };
-MB.ptSug = (c, lines) => { if (PRP) PRP.suggest(MB.H, c, lines); if (C11) C11.gen(MB.H, c, lines, c && c.cid, 1); }; /* your partner's suggestion on a tough call (item 60) */
+MB.ptSug = (c, lines) => { if (C11) C11.gen(MB.H, c, lines, c && c.cid, 1); if (PRP) PRP.suggest(MB.H, c, lines); }; /* your partner's suggestion on a tough call (item 60) */
 MB.prepNote = (S) => (PRP ? PRP.note(S) : null);
 // the rest of the Core loop (core11.js, lazy): one hook once a call's lines are built (game.js MB.gen; callplay.js via
 // MB.ptSug). Warmed by the same CAD card that warms prep.js
 let C11 = null, C11L = null; const c11 = () => C11L || (C11L = import('./core11.js').then((m) => (C11 = m)));
-MB.gen = (c, lines, cid) => { if (PRP) PRP.suggest(MB.H, c, lines); if (C11) C11.gen(MB.H, c, lines, cid); else if (((MB.H.S || {}).calls || 0) >= 6) c11().catch(() => {}); };
+MB.gen = (c, lines, cid) => { if (C11) C11.gen(MB.H, c, lines, cid); else if (((MB.H.S || {}).calls || 0) >= 6) c11().catch(() => {}); if (PRP) PRP.suggest(MB.H, c, lines); }; /* the extra beat first, so the partner's suggestion sits right before the choice it is about */
 MB.words = (d, g, esc) => (C11 ? C11.quote(MB.H, d, g, esc) : null); /* item 57: their words on the debrief */
 MB.handoff = (o, u) => (C11 ? C11.handoff(MB.H, o, u) : null); /* item 51 */
 MB.c11Rows = () => (C11 ? C11.rows(MB.H) : []); MB.c11Settle = (g) => (C11 ? C11.settle(MB.H, g) : ''); /* the extra beat's debrief row; handling it now rests on the grade (items 40+49) */
