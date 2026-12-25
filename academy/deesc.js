@@ -6,7 +6,7 @@ import { DESHEET } from './callops.js';
 // sets them off. Win by bringing them down far enough that everyone goes home. Everything is recorded on your body
 // camera, and afterwards you can review the footage with your sergeant's notes on every decision.
 const ACT = {
-  third: 'Deal with the person who cut in', space: 'Step back and give them some room', approach: 'Move in closer so you can talk quietly', calm: 'Slow down and lower your voice', firm: 'Set one clear, calm boundary',
+  third: 'Deal with the person who cut in', space: 'Step back and give them some room', angle: 'Stand side-on, an arm\'s length off', approach: 'Move in closer so you can talk quietly', calm: 'Slow down and lower your voice', firm: 'Set one clear, calm boundary',
   name: 'Introduce yourself and ask their name', open: 'Ask what happened, in their own words', reflect: 'Name the feeling you are hearing', options: 'Offer two choices they can live with',
   echo: 'Say back what you heard', face: 'Give them a way out in front of everyone', explain: 'Explain exactly what happens next', confirm: 'Ask if anything would get them to cooperate', chance: 'Give them one more chance before you act', letgo: 'Let the insult go and stay on the problem', repair: 'Own the last thing you said and start over', silence: 'Say nothing for a moment and just listen', calmdown: 'Tell them they need to calm down', command: 'Order them to lower their voice now', joke: 'Try a little humor to ease things up',
   // crisis talk (natural-speech recs 66-71): only offered where the encounter lists them in acts
@@ -32,6 +32,7 @@ export const THIRD = {
 // lines every course warns against are written to sound reasonable in the moment
 const SAYS = {
   space: ['(You step back.) "Take your time. I\'m right here."', '(You give them a few feet.) "Okay. I\'m not going anywhere."'],
+  angle: ['(You turn side-on, an arm\'s length away.) "I\'m listening. Go ahead."', '(You stand at an angle, hands where they can see them.) "Talk to me."'],
   approach: ['(You step in close.) "Let\'s just talk, you and me."', '(You close the distance.) "Hey. Talk to me."'],
   calm: ['"Okay. Let\'s slow this down a little."', '"Alright. We\'ve got time. Nobody\'s rushing."'],
   firm: ['"I need you to stay right where you are. That\'s all I need."', '"One thing. Hands where I can see them. Then we talk."'],
@@ -74,6 +75,7 @@ function mirror(line) {
 // what your sergeant says on the body cam review
 const NOTE = {
   space: ['Distance buys time. Time is your friend.', 'You gave ground when you didn\'t need to. Fine, but don\'t drift out of earshot.'],
+  angle: ['Side-on at an arm\'s length: close enough to talk, far enough to react.', 'The angle was right. This one needed more room than an arm\'s length.'],
   approach: ['Closing in worked because they were already settling.', 'You stepped into their space while they were hot. Watch their shoulders go up right there.'],
   calm: ['Your voice set the volume for the whole scene.', 'Calm is good. Calm on its own can sound like you\'re not listening.'],
   firm: ['A boundary, said calmly, gives people something solid to hold.', 'Too early for a boundary. They needed to be heard first.'],
@@ -171,7 +173,7 @@ export function installDeesc(H) { S0 = H.S;
   let E = null, timer = 0, tick = 0;
   function eff(a, st) {
     const T = st.T, p = st.p, used = st.used[a] || 0, dim = a === 'key' ? 1 : used ? .4 : 1; let d = 0;
-    if (a === 'space') d = T > 60 ? -10 : -4; else if (a === 'approach') d = T > 55 ? 10 : -3; else if (a === 'calm') d = -6; else if (a === 'firm') d = T > 75 ? 5 : p.need === 'control' ? 3 : -7;
+    if (a === 'space') d = (T > 60 ? -10 : -4) - (/safe|control|time/.test(p.need) ? 3 : 0); else if (a === 'angle') d = p.need === 'heard' || p.need === 'respect' ? -9 : T > 75 ? -3 : -6; /* the right distance for the person (item 129) */ else if (a === 'approach') d = T > 55 ? 10 : -3; else if (a === 'calm') d = -6; else if (a === 'firm') d = T > 75 ? 5 : p.need === 'control' ? 3 : -7;
     else if (a === 'name') d = used ? 1 : -8; else if (a === 'open') d = T > 88 ? -4 : p.need === 'heard' ? -13 : -8; else if (a === 'reflect') d = T > 90 ? -3 : p.need === 'heard' || p.need === 'respect' ? -14 : -9;
     else if (a === 'options') d = p.need === 'control' ? -14 : T > 80 ? 3 : -6; else if (a === 'explain') d = p.need === 'safety' ? -12 : -5; else if (a === 'letgo') d = st.insulted ? -11 : 1; else if (a === 'echo') d = st.turn < 1 ? 1 : p.need === 'heard' ? -13 : T > 88 ? 2 : -7; else if (a === 'face') d = p.need === 'respect' || p.need === 'control' ? -13 : T > 85 ? -2 : -5; /* say it back, save face (dialogue plan items 116, 131) */ else if (a === 'chance') d = (st.used.firm || st.used.explain) && T < 80 ? -12 : 3; else if (a === 'repair') d = st.spike ? -Math.max(6, Math.round(st.spike * .6)) : 2; else if (a === 'confirm') d = st.used.explain && st.used.options ? -10 : st.used.explain ? -5 : 2; else if (a === 'silence') d = p.need === 'time' ? -10 : T > 70 ? 4 : -4;
     else if (a === 'third') d = st.third && st.third[2] === 'ally' ? -11 : -9;
@@ -190,6 +192,7 @@ export function installDeesc(H) { S0 = H.S;
     const all = st.acts, risky = st.risky0.filter((a) => a !== st.last && !(st.used[a] && EXTRA_RISKY.includes(a))), good = all.filter((a) => !risky.includes(a) && !RISKY.includes(a) && !EXTRA_RISKY.includes(a)).sort((a, b) => eff(a, st) - eff(b, st));
     const pick = [good[Math.floor(Math.random() * 2)], good[2 + Math.floor(Math.random() * 4)], risky[Math.floor(Math.random() * risky.length)]];
     if (st.keyOpen && !st.used.key) pick[1] = 'key';
+    if (st.turn === 1 && !st.p.crisis && !st.distAsk && st.T > 50) { st.distAsk = 1; return ['space', 'angle', 'approach'].sort(() => Math.random() - .5); } /* once a talk, where you stand is the whole choice (item 129) */
     if (st.thirdNow) pick[2] = 'third'; /* the person who just cut in can be dealt with this turn (item 203) */
     if (st.p.crisis && st.hinted && !st.used.ask) pick[0] = 'ask'; /* he hinted: the direct question is on the table, beside the two kind-sounding lines */
     if (st.p.crisis && st.hinted && !st.used.ask && !st.used.reassure) pick[2] = 'reassure';
@@ -221,7 +224,7 @@ export function installDeesc(H) { S0 = H.S;
       '<div class="deWho"><i class="deIco">' + p.icon + '</i><div><b>' + esc(p.who) + '</b><small>' + posture(st.T) + '</small></div></div>' +
       (document.body.classList.toggle('dangerEdge', st.T > 75), '') +
       '<div class="deMeter"><span>Tension</span><em' + (delta < 0 ? ' class="deDrain"' : '') + '><u style="width:' + (delta < 0 ? Math.min(100, st.T - delta) : st.T) + '%;background:' + col(st.T) + '"></u></em><strong style="color:' + col(st.T) + '">' + (delta == null ? '' : delta > 0 ? '▲' : delta < 0 ? '▼' : '·') + '</strong></div>' +
-      talkSceneHTML(st.c.where && /garage/i.test(st.c.where) ? 'garage' : p.where, opts, (a) => ACT[a] || a, esc, !!st.thirdNow) + '<blockquote class="deLine">' + esc(line) + '</blockquote>' + (st.thirdNow ? '<div class="deWho deThird ' + st.third[2] + '"><i class="deIco">' + st.third[1] + '</i><div><b>' + esc(st.third[0].replace(/^./, (ch) => ch.toUpperCase())) + '</b><small>' + (st.third[2] === 'ally' ? 'Trying to help' : 'Stirring it up') + '</small><p>' + esc(st.third[3]) + '</p></div></div>' : '') + (st.tell ? '<div class="deTell' + (st.watch ? ' watched' : '') + '" role="alert">' + (st.watch ? '<small>' + esc(st.watch) + ' is watching. Quietly: </small>' : '') + '<b>' + esc(st.tell[0]) + '</b><button type="button" id="deTellB">' + esc(st.tell[1]) + '</button><i><u></u></i></div>' : '') + '<div class="deTimer"><u id="deT"></u></div>' +
+      talkSceneHTML(st.c.where && /garage/i.test(st.c.where) ? 'garage' : p.where, opts, (a) => ACT[a] || a, esc, !!st.thirdNow, st.dist) + '<blockquote class="deLine">' + esc(line) + '</blockquote>' + (st.thirdNow ? '<div class="deWho deThird ' + st.third[2] + '"><i class="deIco">' + st.third[1] + '</i><div><b>' + esc(st.third[0].replace(/^./, (ch) => ch.toUpperCase())) + '</b><small>' + (st.third[2] === 'ally' ? 'Trying to help' : 'Stirring it up') + '</small><p>' + esc(st.third[3]) + '</p></div></div>' : '') + (st.tell ? '<div class="deTell' + (st.watch ? ' watched' : '') + '" role="alert">' + (st.watch ? '<small>' + esc(st.watch) + ' is watching. Quietly: </small>' : '') + '<b>' + esc(st.tell[0]) + '</b><button type="button" id="deTellB">' + esc(st.tell[1]) + '</button><i><u></u></i></div>' : '') + '<div class="deTimer"><u id="deT"></u></div>' +
       '<div class="deVoice" role="radiogroup" aria-label="Your voice"><small>Your voice</small>' + [['calm', 'Calm'], ['firm', 'Firm'], ['loud', 'Loud']].map(([k, t]) => '<button type="button" role="radio" aria-checked="' + ((st.voice || 'calm') === k) + '" data-vo="' + k + '" class="' + ((st.voice || 'calm') === k ? 'on' : '') + '">' + t + '</button>').join('') + (st.comp ? '<small class="deComp ' + st.comp + '">' + (st.comp === 'steady' ? 'Steady: more time, a cooler head' : (cp && cp.time < 1 ? 'Running on empty: less time, a shorter fuse' : 'Running on empty: a shorter fuse')) + '</small>' : '') + '</div>' +
       '<div class="dlgOpts deOpts">' + opts.map((a, k) => { const sl = a === 'key' ? p.key[2] || null : a === 'third' ? st.third[4] : a === 'echo' ? mirror(line) || sayFor(a) : sayFor(a); return '<button type="button" data-k="' + k + '"><span class="kk">' + (k + 1) + '</span><span class="ot">' + esc(sl || (a === 'key' ? p.key[0] : ACT[a])) + (sl ? '<small class="wlv">' + esc(a === 'key' ? p.key[0] : ACT[a]) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
       '<div class="qAct deAlt"><button type="button" class="ghost" id="deBack">Call for a cover unit</button><button type="button" class="ghost" id="deLeave">Give it time and step away</button></div></div>');
@@ -248,6 +251,7 @@ export function installDeesc(H) { S0 = H.S;
     if (a === 'open' || a === 'reflect' || a === 'silence' || a === 'believe' || a === 'audit') st.keyOpen = st.T < 75 && (!p0.crisis || !!st.used.ask);
     if (a === 'ask' && p0.crisis) st.keyOpen = st.T < 80;
     const p = st.p, hint = p.crisis && !st.hinted && a !== 'key' && d < 4 && st.turn >= 1; if (hint) st.hinted = 1; /* rec 67: people hint before they say it */
+    if (a === 'space' || a === 'angle' || a === 'approach') st.dist = a; /* the board moves you (item 129) */
     if (a === 'third') { st.thirdOk = 1; if (H.stat) H.stat('thirdHandled'); }
     if (st.turn === 2 && !st.third && !p.crisis && (!H.third || H.third()) && (st.third = THIRD[p.id] || (MB.helper && MB.helper()) || null)) { st.thirdNow = true; /* or a helper you thanked once (item 134, mechb.js) */ if (H.buzz) H.buzz('tap'); if (H.beep) { H.beep(330, .07, 'square', .02); H.beep(392, .07, 'square', .02, .08); } st.log.push({ t: (performance.now() - st.t0) / 1000, a: null, T: st.T, line: '(' + st.third[0] + ') ' + st.third[3] }); }
     const TS = H.TS, tp = (k, pool) => (TS && TS.pick('de:' + p.id + ':' + k, pool)) || pick(pool), first = a === 'open' && st.sh && st.sh.first && !st.lied && !p.crisis && a !== 'key'; /* the first story is the lie on their sheet: it gets clearer from here */ if (first) st.lied = 1;
@@ -258,7 +262,7 @@ export function installDeesc(H) { S0 = H.S;
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   // procedural justice (dialogue plan item 12): the four things people judge a police contact by. Each move you make
   // counts for or against one; the end screen shows a pip row for each and the career keeps a running average
-  const PJ_UP = { voice: ['open', 'echo', 'reflect', 'silence', 'believe', 'audit', 'key'], neutral: ['explain', 'options', 'confirm', 'firm'], respect: ['name', 'face', 'calm', 'space', 'check', 'repair', 'letgo', 'third'], motive: ['check', 'explain', 'ask', 'key', 'chance'] };
+  const PJ_UP = { voice: ['open', 'echo', 'reflect', 'silence', 'believe', 'audit', 'key'], neutral: ['explain', 'options', 'confirm', 'firm'], respect: ['name', 'face', 'calm', 'space', 'angle', 'check', 'repair', 'letgo', 'third'], motive: ['check', 'explain', 'ask', 'key', 'chance'] };
   const PJ_DN = { voice: ['calmdown', 'notreal', 'wait'], neutral: ['command'], respect: ['calmdown', 'command', 'joke'], motive: ['relate', 'notreal', 'reassure'] };
   function pillars(st) { const o = {}; Object.keys(PJ_UP).forEach((k) => { let v = 1; st.log.forEach((l) => { if (!l.a) return; if (PJ_UP[k].includes(l.a) && !(l.a === 'joke' && l.d > 0)) v += l.d <= 0 ? 1 : .5; if (PJ_DN[k].includes(l.a) || (k === 'respect' && l.a === 'approach' && l.d > 0)) v -= 1.5; }); o[k] = Math.max(0, Math.min(3, Math.round(v))); }); return o; }
   const PJ_NAME = { voice: 'Voice', neutral: 'Neutral', respect: 'Respect', motive: 'Good motives' };

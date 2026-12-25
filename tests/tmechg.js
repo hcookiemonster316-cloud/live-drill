@@ -42,4 +42,17 @@ const { chromium } = require('playwright');
   const hp = await a.evaluate(() => (window.__pc.S.helpers || {}).citation); if (!hp || hp.name !== 'Lorena') errs.push('thanking did not keep the helper: ' + JSON.stringify(hp));
   const back = await a.evaluate(() => import('./mechb.js').then((m) => { const pc = window.__pc; pc.S.helpers.citation.sh = -9; pc.S.helpers.citation.d = pc.W.did; return m.MB.helper(); }));
   if (!back || back[2] !== 'ally' || !/Lorena/.test(back[3])) errs.push('a thanked helper did not come back on a tense call: ' + JSON.stringify(back));
+  // 127: the language line's operator is Amira; after the call her note waits in the mailbox
+  await a.evaluate(() => import('./mechb.js').then((m) => { const pc = window.__pc; pc.dlg(m.MB.interp([['narr', 'A trained interpreter, word for word.']]), () => { window.__ld = 1; }); }));
+  for (let i = 0; i < 30; i++) { await a.waitForTimeout(250); if (i === 3) await a.screenshot({ path: shots + '/tmechg_amira.png' }); const open = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return false; d.click(); return true; }); if (!open && i > 4) break; }
+  const am = await a.evaluate(() => import('./mechg.js').then((m) => { const pc = window.__pc, H = { S: pc.S, saveS: () => {}, stat: () => {}, award: () => {}, PACE: pc.PACE }; const n0 = (pc.S.interp || {}).n; m.onCall(H, { where: 'the corner store', interpBy: 'line' }, { n: 3, right: 1 }); return { n0, box: pc.S.mail.box.filter((x) => x.amira).length }; }));
+  if (am.n0 !== 1) errs.push('the language line did not count the call with Amira: ' + JSON.stringify(am)); if (am.box !== 1) errs.push('no note from Amira in the mailbox after the first call');
+  // 129: early in a tense talk, where you stand is the choice, and the scene moves you
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop,.ackChip').forEach((x) => x.remove()); pc.late.unpause(); pc.DE.start({ deesc: 'lockout', where: 'Harbor View Apartments' }, () => {}); });
+  await a.waitForSelector('#deLive .deOpts [data-k]', { timeout: 6000 }).catch(() => errs.push('the de-escalation did not open'));
+  await a.evaluate(() => { const bs = [...document.querySelectorAll('#deLive .deOpts [data-k]')]; const bad = /calm down|Order them|humor|Move in closer|close the distance/i; (bs.find((x) => !bad.test(x.innerText)) || bs[0]).click(); });
+  let dist = null; for (let i = 0; i < 20 && !dist; i++) { await a.waitForTimeout(300); dist = await a.evaluate(() => { const bs = [...document.querySelectorAll('#deLive .deOpts [data-k]')]; const t = bs.map((x) => x.innerText).join(' | '); return bs.length === 3 && /side-on|at an angle/.test(t) && /step back|few feet/i.test(t) ? t : null; }); }
+  if (!dist) errs.push('no distance choice on the second turn of a tense talk'); else {
+    await a.screenshot({ path: shots + '/tmechg_dist.png' }); await a.evaluate(() => { [...document.querySelectorAll('#deLive .deOpts [data-k]')].find((x) => /side-on|at an angle/.test(x.innerText)).click(); }); await a.waitForTimeout(900);
+    const d = await a.evaluate(() => { const ps = [...document.querySelectorAll('#deLive .deBoard svg path')]; return ps.map((x) => x.getAttribute('d')).join(' '); }); if (!/M93 150 L142 120/.test(d)) errs.push('the scene did not move you side-on: ' + d); await a.screenshot({ path: shots + '/tmechg_angle.png' }); }
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

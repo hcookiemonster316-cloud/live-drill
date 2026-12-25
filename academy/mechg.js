@@ -51,6 +51,7 @@ const CPL = {
 function weakest(S) { const P = S.pj; if (!P || !P.n) return ['voice', 'neutral', 'respect', 'motive'][now0() % 4]; return ['voice', 'neutral', 'respect', 'motive'].sort((a, b) => (P[a] || 0) - (P[b] || 0))[0]; }
 
 export function onCall(H, c, res) { const S = H.S, now = now0(); if (!c || c.ops || !res || !res.n || res.n < 2) return; const M = (S.mail = S.mail || { q: [], box: [], cmd: 0, cpl: 0 }); M.q = M.q || []; M.box = M.box || [];
+  interpNote(H, c, M, now);
   if (M.sh === now) return; /* one letter a shift at most, so the mailbox stays a treat */
   const r = res.right / res.n, who = c.vcn || null, w = c.where || 'the call', cs = S.cs || 'Cadet', force = opt('mail'), k = hash(w + now);
   if (r >= .8) { const d = deed(c);
@@ -80,3 +81,17 @@ export function helped(H, id, ok) { const S = H.S, p = pc(), h = (S.helpers || {
 // the squad room shows the mailbox: the first read of each letter pays a little, and the room keeps them to read again
 export function mailRead(H) { const S = H.S, p = pc(), M = S.mail, now = now0(); if (!M) return; let n = 0; for (const x of M.box || []) if (x.n && x.sh < now) { x.n = 0; n++; } if (!n) return; H.stat('lettersRead', n); H.saveS();
   H.PACE.beat(() => { H.award(Math.min(15, 5 * n), n > 1 ? 'thank-you letters' : 'a thank-you letter'); if (H.PREM) H.PREM.buzz('ok'); }, { after: .6, pay: true, any: true }); }
+
+// ------------------------------------------------------------------ item 127: the language line's operator
+// Amira Saleh, operator 4471, puts the interpreter through every time you use the line (mechb.js MB.interp). After the
+// first, third, fifth and seventh call she leaves a note in your mailbox: what she has learned about talking through an
+// interpreter and across cultures. Reads the call's interpreter choice (variety.js c.interpBy); feeds the mailbox and
+// the People track (the debrief's Interpreter row already gives full marks for the line).
+const AMIRA = [
+  'Officer, Amira from the language line. A tip: speak to the caller, not to us. Say "you", look at them, and let the interpreter be the voice in between.',
+  'Amira again. Some of your callers won\'t meet your eyes. In a lot of places that\'s respect, not guilt. Don\'t read it as lying.',
+  'From Amira. Short sentences, one question at a time. Every word has to cross over, and long ones lose things on the way.',
+  'Amira, 4471. Families sometimes push a child forward to translate. Thank them, and keep the child out of it. You always have. People notice.'];
+function interpNote(H, c, M, now) { const S = H.S, I = S.interp, p = pc(); if (!I || !I.due || c.interpBy !== 'line') return; I.due = 0; const k = [1, 3, 5, 7].indexOf(I.n); H.saveS(); if (k < 0) return;
+  M.box.push({ who: 'Amira Saleh, the language line', icon: '📞', w: 'the language line', t: AMIRA[k], sh: now, n: 1, amira: 1 }); H.stat('interpNote'); H.saveS();
+  H.PACE.beat(() => { if (p.toast) p.toast('📬 Amira from the language line left you a note at HQ.'); }, { after: 1.5, any: true }); }
