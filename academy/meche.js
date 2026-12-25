@@ -97,8 +97,9 @@ function introAsk(H, n, sid, now) { const p = PBY[n.id], S = H.S, I = (S.intro =
 export function talk(H, n, sid, now) { const S = H.S;
   const w = (S.want || {})[n.id]; if (w && w.st === 'done' && !w.thx) { w.thx = 1; H.saveS(); const W = WBY[n.id]; return [[sid, W[5], { expr: 'laugh' }]]; }
   const gv = PAIRS.find((p) => p[1] === n.id && ((S.intro || {})[p[0]] || {}).st === 'done' && !S.intro[p[0]].thx); if (gv) { S.intro[gv[0]].thx = 1; H.saveS(); return [[sid, gv[4], { expr: 'laugh' }]]; }
+  { const h = holTalk(H, n, sid, now); if (h) return h; }
   if (S.peSh === now || S.mqSh === now || S.fbSh === now || (!opt('people') && Math.random() > .4) || (/[?&]mock\b/.test(location.search) && !opt('people'))) return null;
-  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now) || welfAsk(H, n, sid, now) || bwAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
+  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now) || welfAsk(H, n, sid, now) || bwAsk(H, n, sid, now) || badAsk(H, n, sid, now) || favorAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
 
 // ------------------------------------------------------------------ item 114: a second chance for a repeat offender
 // [who, the referral that fits their trouble, what they say taking it, what dispatch says when it worked]
@@ -127,7 +128,7 @@ function dress(H) { const p = pc(), W = p.W, S = H.S; if (!W || !W.lots || W._me
   for (const id in S.want || {}) { const r = S.want[id], w = WBY[id], n = npc(id); if (!r || r.st !== 'done' || !w || !w[4] || !n || n.d !== W.did) continue; const l = W.lots.find((q) => q.kind === n.home && q.door); if (!l) continue;
     for (const [dx, dy] of [[1.6, 1.3], [-1.4, 1.4], [1.4, -1.4], [2.4, 0], [0, 2.4]]) { const x = l.door[0] + dx, y = l.door[1] + dy; if (W.walkable && !W.walkable(Math.floor(x), Math.floor(y))) continue; const o = { x, y, t: w[4], dress: 1, meW: id }; if (w[4] === 'lamp') { o.on = 1; lamp = 1; } if (w[4] === 'flowers') o.c = '#f5b800'; W.props.push(o); r.x = x; r.y = y; break; } }
   if (lamp) W._lights = null; }
-export function tick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!p.late) return; let did = 0; dress(H); welfTick(H); bwTick(H);
+export function tick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!p.late) return; let did = 0; dress(H); welfTick(H); bwTick(H); holTick(H);
   { const id = rider(S), r = id && S.ride[id], n = id && npc(id); if (r && !r.hi && n) { r.hi = 1; did = 1; H.saveS(); H.PACE.beat(() => { if (p.toast) p.toast('🚓 ' + first(n) + ' is riding with you this shift.'); H.stat('rideStart'); }, { key: 'rideHi' }); } else if (r && r.hi && now > r.sh) rideEnd(H, id); }
   for (const id in S.want || {}) { const r = S.want[id]; if (r.st !== 'filed' || now <= r.sh || !W || W.did !== r.d || did) continue; did = 1; const w = WBY[id], n = npc(id); if (!w || !n) { r.st = 'done'; continue; }
     r.st = 'done'; r.dsh = now; H.saveS(); H.PACE.beat(() => { W._meD = 0; dress(H); const f = hearts(S, id); if (p.trustSet) p.trustSet(id, f + 1); H.stat('wantDone'); gz(S, 'Done on the Corner', n.name + ' got ' + w[2] + '. They asked a cadet, and the cadet asked the right office.'); H.saveS();
@@ -281,3 +282,51 @@ function bwVisit(H, id, t) { const S = H.S, r = S.bw[id], n = npc(id), p = pc();
   p.dlg([[id, 'You came. Good. ' + t[1]]], () => { H.CASE.note('Business watch, ' + n.name + ': ' + t[0].replace('{s}', SHOPS[id]) + ' ' + t[1].replace(/ (A lead in|It\'s in|It\'s going in) your case file\.$/, '')); H.stat('bwTip'); if (H.PREM) H.PREM.buzz('ok');
     const all = Object.values(S.bw).reduce((a, x) => a + (x.tips || 0), 0); if (all % 2 === 0) { try { p.UC.FR.bump(n.d, -1, 'the business watch'); } catch (e) {} }
     H.PACE.beat(() => H.award(10, 'a business watch tip, checked out'), { after: .8, pay: true, any: true }); }); }
+
+// ------------------------------------------------------------------ item 131: a kind no
+// A regular who knows you (two hearts) asks for something a cadet can't do: run a plate, look up an address, check a
+// record. A no with a reason and something you can do keeps their trust and earns respect; a cold no costs a heart;
+// yes is misuse of the records system (conduct.js 'plate'), and it never pays.
+// Loop: the people you know -> your career grows. Reads conduct.js; feeds their trust, RP and your standing.
+// [what they ask, what you can do instead (said in the kind no), what they say back]
+export const FAVOR = [
+  ['My ex moved and stopped paying child support. You could look up his new address on your computer, right?', 'The support office can find him and make him pay. I\'ll write down their number for you.', 'The support office. Okay. That\'s better than me showing up at his door, isn\'t it.'],
+  ['There\'s a car parked on my street every night with somebody in it. Run the plate for me? Just tell me whose.', 'I can\'t run it for you, but I can come by tonight and check on that car myself.', 'You\'d come by? Okay. That\'s better than a name, honestly.'],
+  ['My daughter\'s new boyfriend. Could you check whether he has a record? Quietly? Nobody has to know.', 'Court records are public, and I can show you where to look them up yourself.', 'Public? Huh. I didn\'t know that. Okay, I\'ll look. Thank you for not lecturing me.'],
+  ['Somebody hit my car and drove off. I got the plate. Can you find out where he lives? I just want to talk.', 'Let me take a hit-and-run report with that plate. Then it\'s ours to chase, not yours.', 'A report. Right. You\'re right. I\'d have done something stupid.']];
+function favorAsk(H, n, sid, now) { const S = H.S, F = (S.favorQ = S.favorQ || {}); if (hearts(S, n.id) < 2 || F[n.id] || (S.favorSh != null && now - S.favorSh < 3)) return null; const q = FAVOR[(Object.keys(F).length + n.id.length) % FAVOR.length], p = pc();
+  const set = (v) => () => { F[n.id] = v; S.favorSh = now; H.stat('favor_' + v); const f = hearts(S, n.id);
+    if (v === 'kind') { if (p.COND && p.COND.bump) p.COND.bump(1); if (H.PREM) H.PREM.buzz('ok'); H.PACE.beat(() => H.award(8, 'a kind no, with a reason'), { after: .9, pay: true, any: true }); }
+    else if (v === 'cold') { if (p.trustSet) p.trustSet(n.id, Math.max(1, f - 1)); } else if (p.COND && p.COND.wrong) p.COND.wrong('plate'); H.saveS(); };
+  return [[sid, q[0]], ['choice', sh([
+    { t: 'Say no, give the reason, and offer what you can', fx: set('kind'), reply: [['narr', 'You tell them the system is for police work only, and why that protects them too.'], ['@you', q[1]], [sid, q[2], { expr: 'calm' }]] },
+    { t: 'Just say no. It isn\'t your problem', fx: set('cold'), reply: [[sid, 'Wow. Okay. Forget I asked.', { expr: 'hurt' }]] },
+    { t: 'Look it up for them, just this once', fx: set('yes'), reply: [[sid, 'You\'re the best. I owe you one.', { expr: 'laugh' }], ['narr', 'Every search on that system is logged with your name on it.']] }]), first(n) + ' asks a favor you can\'t do']]; }
+
+// ------------------------------------------------------------------ item 123: notice a bad day
+// Now and then a regular you know (two hearts) is having a bad day, and it shows. Asking about it opens a short side
+// beat: a heart for caring, and sometimes something for your case file.
+// Loop: the people you know -> the city remembers. Reads their hearts; feeds their trust and the case file.
+// [what you notice, what they tell you when you ask, a case-file line (or null)]
+const BAD = [['{n} is sitting on the step instead of working, and their eyes are red.', 'My mother fell this morning. She\'s okay. I just keep seeing it. Thanks for asking. Really.', null],
+  ['{n} keeps looking at their phone and hasn\'t smiled once.', 'Landlord raised the rent three hundred a month. I don\'t know yet. I\'ll figure it out.', null],
+  ['{n} has a new padlock in one hand and a crowbar dent on the door behind them.', 'Somebody tried my back door last night. Didn\'t get in. A white van idled out back for an hour before.', 'A white van idled behind {n}\'s place for an hour the night someone tried the back door.'],
+  ['{n} is quieter than you\'ve ever seen them, and keeps glancing down the street.', 'My kid got jumped walking home from school. Three older boys. He won\'t say who. He\'s okay. Mostly.', 'Three older boys jumped a kid walking home from school near {n}\'s place. The boy won\'t name them.']];
+function badAsk(H, n, sid, now) { const S = H.S, B = (S.badDay = S.badDay || {}); if (hearts(S, n.id) < 2 || (B[n.id] != null && now - B[n.id] < 6) || (S.badSh != null && now - S.badSh < 2)) return null; const nm = first(n), b = BAD[(now + n.id.length) % BAD.length];
+  B[n.id] = now; S.badSh = now; H.saveS();
+  return [['narr', b[0].replace('{n}', nm)], ['choice', sh([
+    { t: 'Gently find out what\'s wrong today', fx: () => { const f = hearts(S, n.id); if (f < 6 && pc().trustSet) pc().trustSet(n.id, f + 1); if (b[2]) H.CASE.note(b[2].replace('{n}', nm)); H.stat('badAsked'); if (H.PREM) H.PREM.buzz('ok'); H.PACE.beat(() => H.award(b[2] ? 10 : 6, 'noticed ' + nm + '\'s bad day'), { after: .9, pay: true, any: true }); H.saveS(); },
+      reply: [[sid, b[1], { expr: 'hurt' }]].concat(b[2] ? [['narr', 'You write it down. It goes in your case file.']] : []) },
+    { t: 'Keep it light, and let them be', fx: () => H.stat('badSkip'), reply: [[sid, 'Yeah. Another day, huh.', { expr: 'calm' }]] }]), 'Something\'s off with ' + nm]]; }
+
+// ------------------------------------------------------------------ item 135: holiday visits
+// In the holiday season, dispatch mentions a regular on your beat who'll be alone (one of the people a check-in fits).
+// Stopping to talk with them that shift is a short scene and two hearts; next time, they bring it up.
+// Loop: the people you know -> the city remembers. Reads the season (city.js) and their hearts; feeds their trust.
+function holiday(S) { const p = pc(); return (p.CITY && p.CITY.season) === 'holiday' || opt('holvis'); }
+function holTick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!W || !holiday(S) || S.holSh === now) return; const id = Object.keys(WELF).find((k) => { const n = npc(k); return n && n.d === W.did && hearts(S, k) >= 1 && !((S.hol || {})[k]); }); if (!id) return;
+  S.holSh = now; (S.hol = S.hol || {})[id] = { st: 'due', sh: now }; H.saveS(); H.PACE.beat(() => { p.late.radio('Dispatch', 'Holiday note from the desk: ' + npc(id).name + ' is spending it alone this year. If you pass by, stop a minute.'); }, { key: 'hol' }); }
+function holTalk(H, n, sid, now) { const S = H.S, r = (S.hol || {})[n.id]; if (!r) return null;
+  if (r.st === 'done' && !r.thx && now > r.sh) { r.thx = 1; H.saveS(); return [[sid, 'I told my sister on the phone a cadet stopped by on the holiday. She didn\'t believe me.', { expr: 'laugh' }]]; }
+  if (r.st !== 'due' || r.sh !== now) return null; r.st = 'done'; H.saveS(); const f = hearts(S, n.id); if (pc().trustSet) pc().trustSet(n.id, Math.min(6, f + 2)); H.stat('holVisit'); if (H.PREM) H.PREM.buzz('moment'); H.PACE.beat(() => H.award(15, 'a holiday visit to ' + first(n)), { after: 1.2, pay: true, any: true });
+  return [['narr', 'You don\'t have a reason to stop. You stop anyway.'], [sid, 'You came by? On the holiday? ...Sit down. I have cookies nobody is going to eat.', { expr: 'laugh' }], ['narr', 'Ten minutes, a cookie, a story about the holidays when the whole street came out. It\'s the best ten minutes of the shift.']]; }

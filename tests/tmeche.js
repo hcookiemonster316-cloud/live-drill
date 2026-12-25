@@ -8,7 +8,7 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   const PORT = process.env.PORT || 8765;
-  await a.goto('http://localhost:' + PORT + '/academy/?mock&skiptitle&calm&seed=7&people&refer&skill&welfem');
+  await a.goto('http://localhost:' + PORT + '/academy/?mock&skiptitle&calm&seed=7&people&refer&skill&welfem&holvis');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
   await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(1200);
@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   const talkTo = (id) => a.evaluate((id) => { const pc = window.__pc; pc.closeModal(); const n = pc.NPCS.find((x) => x.id === id); pc.npcTalk({ n, x: pc.P.x, y: pc.P.y, ph: 0 }); }, id);
   const ready = async () => { await a.evaluate(async () => { (await import('./mechb.js')).MB.memTalk({ n: window.__pc.NPCS.find((x) => x.id === 'delgado') }, 'x'); }); await a.waitForFunction(async () => (await import('./mechb.js')).MB.meReady(), null, { timeout: 8000 }).catch(() => errs.push('meche.js never loaded')); };
   // 1) a want: Delgado's bench
-  await a.evaluate(() => { const S = window.__pc.S; S.npc.delgado = 3; S.want = {}; delete S.peSh; delete S.mqSh; delete S.fbSh; }); await ready();
+  await a.evaluate(() => { const S = window.__pc.S; S.holSh = window.__pc.MEM.shiftNo; S.npc.delgado = 3; S.want = {}; delete S.peSh; delete S.mqSh; delete S.fbSh; }); await ready();
   await a.evaluate(() => { delete window.__pc.S.peSh; window.__pc.S.want = {}; }); await talkTo('delgado');
   const w1 = await pickOpt(/Parks Department/); if (w1 !== true) errs.push('Delgado did not name what he wants: ' + w1);
   await a.waitForTimeout(300); if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT }); await finish();
@@ -83,6 +83,17 @@ const { chromium } = require('playwright');
   let bsp = null; const bEnd = Date.now() + 60000; while (!bsp && Date.now() < bEnd) { await finish(); await a.waitForTimeout(600); bsp = await a.evaluate(async () => { const pc = window.__pc, marks = []; (await import('./meche.js')).spotMarks(pc.W.did, (k, x, y, l) => marks.push([x, y, l])); const m = marks.find((x) => /Watch tip/.test(x[2])); if (m) { pc.P.x = m[0]; pc.P.y = m[1]; } return m; }); }
   if (!bsp) errs.push('no business watch tip came in (' + bwd + ')'); else { await a.waitForFunction(() => !document.getElementById('dlg').hidden, null, { timeout: 6000 }).catch(() => errs.push('walking up to the tip did not open it')); await finish(); }
   const bt = await a.evaluate(() => { const pc = window.__pc, n = pc.NPCS.find((x) => x.id === 'kim'); n.d = window.__kimD; if (window.__kimHome) n.home = window.__kimHome; return { tips: pc.S.bw.kim.tips, stat: (pc.S.stat || {}).bwTip }; }); console.log('bwatch', JSON.stringify(bt)); if (bt.tips !== 1 || !bt.stat) errs.push('the tip did not land: ' + JSON.stringify(bt));
+  // 10) a kind no (131), a bad day (123) and a holiday visit (135), all through the talk beat
+  await a.evaluate(() => { const S = window.__pc.S; S.npc.marcus = 2; S.want.marcus = { st: 'done', thx: 1 }; S.intro.marcus = { st: 'luck' }; S.badDay = { marcus: 0 }; S.badSh = 0; delete S.favorSh; S.favorQ = {}; delete S.peSh; S.mq = { marcus: { done: 1 } }; }); await talkTo('marcus');
+  const kn = await pickOpt(/give the reason/); if (kn !== true) errs.push('Marcus did not ask a favor: ' + kn); await finish();
+  const fq = await a.evaluate(() => window.__pc.S.favorQ.marcus); if (fq !== 'kind') errs.push('the kind no was not recorded: ' + fq);
+  await a.evaluate(() => { const pc = window.__pc, S = pc.S; S.npc.kevin = 2; S.want.kevin = { st: 'done', thx: 1 }; S.intro.kevin = { st: 'luck' }; S.badDay = {}; delete S.badSh; delete S.peSh; S.favorSh = pc.MEM.shiftNo; }); await talkTo('kevin');
+  const bd = await pickOpt(/wrong today/); if (bd !== true) errs.push('no bad day to notice: ' + bd); await finish();
+  const kv = await a.evaluate(() => window.__pc.S.npc.kevin); if (kv !== 3) errs.push('asking about a bad day gave no heart: ' + kv);
+  await a.evaluate(async () => { const pc = window.__pc, S = pc.S, n = pc.NPCS.find((x) => x.id === 'gus'); window.__gusD = n.d; n.d = pc.W.did; S.npc.gus = 1; delete S.holSh; S.hol = {}; const m = await import('./meche.js'); m.tick((await import('./mechb.js')).MB.H); });
+  const hd = await a.evaluate(() => (window.__pc.S.hol || {}).gus); if (!hd) errs.push('no holiday visit was suggested');
+  await talkTo('gus'); await a.waitForTimeout(600); const hs = await said(); await finish(); const gh = await a.evaluate(() => { const pc = window.__pc; pc.NPCS.find((x) => x.id === 'gus').d = window.__gusD; return pc.S.npc.gus; });
+  console.log('small', JSON.stringify({ fq, kv, gus: gh })); if (gh !== 3 || !/cookies/.test(hs)) errs.push('the holiday visit did not land: ' + gh + ' ' + hs.slice(-120));
   // 4) the journal card names the want and the introduction
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.journal(); }); await a.waitForTimeout(300);
   await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-j="cast"]'); if (t) t.click(); }); await a.waitForTimeout(400);
