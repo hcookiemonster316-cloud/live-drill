@@ -107,7 +107,8 @@
    "tmechk"
   ],
   "castbook.js": [
-   "tcovered"
+   "tcovered",
+   "tcrewtalk"
   ],
   "certs.js": [
    "tcerts"
@@ -135,6 +136,7 @@
    "tsound"
   ],
   "cliff.js": [
+   "tcrewtalk",
    "tdistorder",
    "ttalearc"
   ],
@@ -181,6 +183,9 @@
    "tmechd",
    "tmechj",
    "tquotes"
+  ],
+  "crewtalk.js": [
+   "tcrewtalk"
   ],
   "cues.js": [
    "tcues",
@@ -261,6 +266,7 @@
    "tworld3"
   ],
   "facfolk.js": [
+   "tcrewtalk",
    "tfacfolk"
   ],
   "factions.js": [
@@ -325,6 +331,7 @@
    "trewrite"
   ],
   "fronts.js": [
+   "tcrewtalk",
    "tfronts",
    "tmechb",
    "tunitcalls"
@@ -520,6 +527,7 @@
    "tcons",
    "tcore11",
    "tcourt",
+   "tcrewtalk",
    "tdilemma",
    "tdlgend",
    "tfallout",
@@ -984,6 +992,7 @@
    "tcore11",
    "tcore9",
    "tcourt",
+   "tcrewtalk",
    "tdlg3",
    "tdlgend",
    "tfacfolk",

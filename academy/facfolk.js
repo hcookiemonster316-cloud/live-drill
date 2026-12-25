@@ -40,9 +40,9 @@ export const met = (S, id) => { const F = FACTIONS[id], fr = F.front != null && 
 export let LIVE = null; /* the installed layer (tests read its spots) */
 export function installFacFolk(H, FAC) { const S = H.S;
   let SP = null; /* the spots for this district and these states */
-  function spots() { const W = H.W(); if (!W) return []; const sig = W.did + Object.keys(FACTIONS).map((id) => (met(S, id) ? FAC.of(id).st : '-')).join();
+  function spots() { const W = H.W(); if (!W) return []; const off = S.crewOff || {}, shN = H.shiftNo ? H.shiftNo() : 0, sig = W.did + Object.keys(FACTIONS).map((id) => (met(S, id) && off[id] !== shN ? FAC.of(id).st : '-')).join(); /* a crew told its corner is watched takes the night off (crewtalk.js) */
     if (SP && SP.w === W && SP.sig === sig) return SP.list; const list = [];
-    Object.keys(FACTIONS).forEach((id) => { const F = FACTIONS[id]; if (F.d !== W.did || !met(S, id)) return; const st = FAC.of(id).st, l = W.lots.find((x) => x.name === TURF[id] && x.door); if (!l) return;
+    Object.keys(FACTIONS).forEach((id) => { const F = FACTIONS[id]; if (F.d !== W.did || !met(S, id) || off[id] === shN) return; const st = FAC.of(id).st, l = W.lots.find((x) => x.name === TURF[id] && x.door); if (!l) return;
       const used = new Set(), base = curb(W, l.door[0], l.door[1], used); (STAND[st] || STAND.rising).forEach((p, i) => { const k = p[3], plain = k === 'w', o = Object.assign({ ph: (i + 1) * 3.7 + F.front, face: p[2], skin: SKINS[(i + F.front) % SKINS.length], moving: k !== 's' }, plain ? PLAIN : LOOK[id]);
         const at = p[4] ? curb(W, l.door[0] + p[0], l.door[1] + p[1], used) : base && [base[0] + p[0], base[1] + p[1]]; if (!at) return; list.push({ id, st, k, x: at[0], y: at[1], o, key: 'fac' + id + (plain ? 'p' : '') + i, it: null }); }); });
     SP = { w: W, sig, list }; return list; }
@@ -59,6 +59,18 @@ export function installFacFolk(H, FAC) { const S = H.S;
       const [sx, sy] = iso(s.x + s.dx, s.y); if (!vis(sx, sy)) continue; s.sx = sx; s.sy = sy;
       list.push(s.it || (s.it = { d: s.x + s.y + .45, f: () => { personFast(ctx, s.sx, s.sy, s.o, NOW, s.key); if (s.k === 'w') return; const L = LOOK[s.id];
         if (L.lily) { const c = lily(); ctx.drawImage(c, s.sx + 4 * s.o.face - 4, s.sy - 24, 8, 12); } else if (L.book) { const c = book(); ctx.drawImage(c, s.sx + 5 * s.o.face - 3, s.sy - 19, 6, 7); } else if (L.foil) { const c = foil(); ctx.drawImage(c, s.sx - 7 * s.o.face - 4, s.sy - 17, 9, 9); } } })); } }
+  // walking up to one of them (crewtalk.js): a small speech pip over the nearest one within a few steps, if you haven't
+  // talked to that crew this shift; a tap walks you over and starts the talk. The first time, one line says you can.
+  let PIP = null; function pip() { if (PIP && PIP.res === RES) return PIP; const [c, g] = hiCanvas(9, 8, RES); c.res = RES; g.fillStyle = '#0b1630'; g.fillRect(0, 0, 9, 6); g.fillRect(2, 6, 2, 2); g.fillStyle = '#f5b800'; g.fillRect(1, 1, 7, 4); g.fillStyle = '#0b1630'; g.fillRect(2, 2.5, 1, 1); g.fillRect(4, 2.5, 1, 1); g.fillRect(6, 2.5, 1, 1); PIP = c; return c; }
+  const talked = (id) => (S.crewT || {})[id] === (H.shiftNo ? H.shiftNo() : 0);
+  let NEAR = null, CTM = null, told = !!(S.flags || {}).crewTold;
+  function drawPip(list, vis, ctx) { NEAR = null; if (H.inside && H.inside()) return; const P = H.P(); if (!P || P.inCar) return; let best = 4;
+    for (const s of spots()) { const dd = Math.hypot(s.x + (s.dx || 0) - P.x, s.y - P.y); if (dd < best && !talked(s.id)) { best = dd; NEAR = s; } }
+    if (!NEAR) return; if (!told && H.jot) { told = true; (S.flags = S.flags || {}).crewTold = 1; H.jot('🗣️ You can walk up to a crew\'s people and talk. A word on the street can turn into a lead.'); }
+    const s = NEAR; list.push({ d: s.x + s.y + .5, f: () => { const c = pip(); ctx.drawImage(c, s.sx - 6.5, s.sy - 46 + Math.sin(NOW / 400) * 1.2, 13, 11.5); } }); }
+  XDRAW.push(drawPip);
+  function talkTo(s) { (CTM ? Promise.resolve(CTM) : import('./crewtalk.js').then((M) => (CTM = M))).then((M) => M.talk(s, FAC, H)).catch(() => {}); }
+  { const E0 = (globalThis.__pc || {}).EVT; if (E0 && !E0._crew) { const t0 = E0.tap; E0.tap = function (near, reach) { if (!(H.inside && H.inside())) { const P = H.P(); for (const s of spots()) if (P && Math.hypot(s.x - P.x, s.y - P.y) < 14 && near(s.x + (s.dx || 0), s.y, 30)) { reach(s.x + (s.dx || 0), s.y + .8, () => talkTo(s)); return true; } } return t0.call(this, near, reach); }; E0._crew = 1; } }
   XDRAW.push(draw);
-  return (LIVE = { spots, draw });
+  return (LIVE = { spots, draw, talkTo, get near() { return NEAR; } });
 }
