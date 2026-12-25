@@ -65,4 +65,4 @@ const PORT = process.env.PORT || 8765, ROOT = process.env.ROOT_PATH || '';
   if (fr.place.indexOf('0:Downtown Urgent Care') < 0 || fr.place.indexOf('3:Eastline Rail Yard') < 0) errs.push('front signs missing');
   if (!fr.board) errs.push('no faction board in the case file');
   await b.close();
-  if (errs.length) { console.log('FAIL\n' + errs.join('\n')); process.exit(1); } console.log('PASS'); })();
+  if (errs.length) { console.log('FAIL\n' + errs.join('\n')); process.exit(1); } console.log('no errors'); })();

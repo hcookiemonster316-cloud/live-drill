@@ -749,6 +749,9 @@
    "tnear",
    "tstage"
   ],
+  "stakeout.js": [
+   "tarcs"
+  ],
   "stepfit.js": [
    "tstepfit"
   ],
