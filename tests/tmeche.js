@@ -8,12 +8,13 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   const PORT = process.env.PORT || 8765;
-  await a.goto('http://localhost:' + PORT + '/academy/?mock&skiptitle&calm&seed=7&people&refer');
+  await a.goto('http://localhost:' + PORT + '/academy/?mock&skiptitle&calm&seed=7&people&refer&skill');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
   await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 }); await a.waitForTimeout(1200);
-  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); if (pc.late && pc.late.unpause) pc.late.unpause(); });
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); if (pc.late && pc.late.unpause) pc.late.unpause(); pc.VAR.wantPair = () => false; pc.holdCalls(99999); if (pc.curCall) pc.dropCall(); });
   const pickOpt = async (re, tries) => { for (let i = 0; i < (tries || 40); i++) { await a.waitForTimeout(250); const r = await a.evaluate((src) => { const d = document.getElementById('dlg'), o = [...d.querySelectorAll('.dlgOpts [data-k]')], m = o.find((x) => new RegExp(src).test(x.textContent)); if (m) { m.click(); return 'hit'; } if (o.length) return 'other:' + o.map((x) => x.textContent).join(' | '); if (!d.hidden) d.click(); return ''; }, re.source); if (r === 'hit') return true; if (r.slice(0, 6) === 'other:') return r; } return false; };
+  const waitStat = async (k, n) => { for (let i = 0; i < (n || 50); i++) { if (await a.evaluate((k) => !!(window.__pc.S.stat || {})[k], k)) return true; await finish(); await a.waitForTimeout(600); } return false; };
   const finish = async () => { for (let i = 0; i < 40; i++) { const open = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return false; const o = d.querySelector('.dlgOpts [data-k]'); if (o) o.click(); else d.click(); return true; }); if (!open) return; await a.waitForTimeout(200); } };
   const said = () => a.evaluate(() => (window.__pc.DLG_LOG || []).slice(-12).map((x) => (Array.isArray(x) ? x.join(' ') : JSON.stringify(x))).join(' / '));
   const talkTo = (id) => a.evaluate((id) => { const pc = window.__pc; pc.closeModal(); const n = pc.NPCS.find((x) => x.id === id); pc.npcTalk({ n, x: pc.P.x, y: pc.P.y, ph: 0 }); }, id);
@@ -25,7 +26,7 @@ const { chromium } = require('playwright');
   await a.waitForTimeout(300); if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT }); await finish();
   const wf = await a.evaluate(() => JSON.stringify(window.__pc.S.want.delgado)); console.log('want', wf); if (!/filed/.test(wf)) errs.push('the right office did not file it');
   await a.evaluate(async () => { const pc = window.__pc, S = pc.S; S.want.delgado.sh = -1; S.want.delgado.d = pc.W.did; window.__xp0 = S.xp; const m = await import('./meche.js'); m.tick((await import('./mechb.js')).MB.H); });
-  const done = await a.waitForFunction(() => (window.__pc.S.stat || {}).wantDone, null, { timeout: 25000 }).then(() => true).catch(() => false); if (!done) errs.push('the want was never granted (pacing beat)');
+  const done = await waitStat('wantDone'); if (!done) errs.push('the want was never granted (pacing beat)');
   await a.waitForTimeout(1600);
   const wr = await a.evaluate(() => { const pc = window.__pc, S = pc.S, pr = pc.W.props.find((p) => p.meW === 'delgado'); if (pr) pc.P.x = pr.x - 2, pc.P.y = pr.y - 1; return { npc: S.npc.delgado, prop: pr && pr.t, gz: (S.gzB || []).length, xp: S.xp - window.__xp0, st: S.want.delgado.st }; });
   console.log('granted', JSON.stringify(wr)); if (wr.npc !== 4 || wr.prop !== 'bench' || !wr.gz) errs.push('granting did not change the street, trust and paper: ' + JSON.stringify(wr));
@@ -35,7 +36,7 @@ const { chromium } = require('playwright');
   await a.evaluate(() => { const S = window.__pc.S; S.npc.okafor = 2; S.npc.pruitt = 2; S.intro = {}; delete S.peSh; }); await talkTo('okafor');
   const i1 = await pickOpt(/Introduce her to Sgt\. Pruitt/); if (i1 !== true) errs.push('no Introduce option for Okafor: ' + i1); await finish();
   await a.evaluate(async () => { const S = window.__pc.S; S.intro.okafor.sh = -1; const m = await import('./meche.js'); m.tick((await import('./mechb.js')).MB.H); });
-  const idn = await a.waitForFunction(() => (window.__pc.S.stat || {}).introDone, null, { timeout: 25000 }).then(() => true).catch(() => false); if (!idn) errs.push('the introduction never paid off');
+  const idn = await waitStat('introDone'); if (!idn) errs.push('the introduction never paid off');
   const ir = await a.evaluate(() => ({ o: window.__pc.S.npc.okafor, p: window.__pc.S.npc.pruitt })); console.log('intro', JSON.stringify(ir)); if (ir.o !== 3 || ir.p !== 3) errs.push('introducing gave no hearts: ' + JSON.stringify(ir));
   await talkTo('pruitt'); await a.waitForTimeout(600); const pt = await said(); await finish(); if (!/story hour|little ones/.test(pt)) errs.push('Pruitt did not say how it went: ' + pt.slice(-200));
   // 3) a referral for Dale Hutchins at the second meeting
@@ -43,9 +44,29 @@ const { chromium } = require('playwright');
     window.__c3 = { rep: { id: 'dale', stage: 1, name: 'Dale Hutchins' }, way: 'talk', cid: sid }; pc.dialogue(m.MB.refer(window.__c3), () => {}, { kicker: 'CALL' }); });
   const r1 = await pickOpt(/repair voucher/); if (r1 !== true) errs.push('no referral at the second meeting: ' + r1); await a.waitForTimeout(300); if (process.env.SHOT3) await a.screenshot({ path: process.env.SHOT3 }); await finish();
   await a.evaluate(async () => { const S = window.__pc.S; S.reps.dale.st = 2; S.reps.dale.ref.sh = -1; const m = await import('./meche.js'); m.tick((await import('./mechb.js')).MB.H); });
-  const rw = await a.waitForFunction(() => (window.__pc.S.stat || {}).referWorked, null, { timeout: 25000 }).then(() => true).catch(() => false);
+  const rw = await waitStat('referWorked');
   const rr = await a.evaluate(() => window.__pc.S.reps.dale); console.log('refer', JSON.stringify(rr)); if (!rw || rr.st !== 3 || rr.right < 3) errs.push('the referral did not skip the third run-in: ' + JSON.stringify(rr));
   const twice = await a.evaluate(async () => (await import('./mechb.js')).MB.refer(window.__c3).length); if (twice) errs.push('the referral was offered twice');
+  // 5) a friend's skill on a call: Earl at five hearts, a hit-and-run's choice, the fitting way marked
+  await a.evaluate(async () => { const pc = window.__pc, S = pc.S, m = await import('./mechb.js'); pc.closeModal(); S.npc.earl = 5; S.skillWk = {}; window.__c5 = { where: 'Oak Ave', title: 'Hit and run' };
+    window.__ch = ['choice', [{ t: 'Look at the glass first', good: 1 }, { t: 'Take their word for it', bad: 1 }], 'The car'];
+    pc.dialogue(m.MB.skill(window.__c5, 'hitrun', window.__ch), () => {}, { kicker: 'CALL' }); });
+  const k1 = await pickOpt(/Call Big Earl/); if (k1 !== true) errs.push('no friend to call on the hit-and-run: ' + k1);
+  let mk = ''; for (let i = 0; i < 40 && !mk; i++) { await a.waitForTimeout(250); mk = await a.evaluate(() => { const d = document.getElementById('dlg'), o = [...d.querySelectorAll('.dlgOpts [data-k]')].find((x) => /Look at the glass/.test(x.textContent)); if (o) return o.innerHTML; if (!d.hidden && !d.querySelector('.dlgOpts [data-k]')) d.click(); return ''; }); } if (process.env.SHOT6) await a.screenshot({ path: process.env.SHOT6 }); if (!/💛|ico|<svg|<canvas|<img/.test(mk)) errs.push('the fitting way was not marked: ' + mk.slice(0, 200));
+  const k2 = await pickOpt(/Look at the glass/); if (k2 !== true) errs.push('the marked way could not be picked: ' + k2); await finish();
+  const kr = await a.evaluate(async () => ({ wk: (window.__pc.S.skillWk || {}).earl, row: (window.__c5.mbRows || [])[0], }));
+  console.log('skill', JSON.stringify(kr)); if (kr.wk == null || !kr.row) errs.push('the friend\'s help was not recorded');
+  const again = await a.evaluate(async () => { const m = await import('./meche.js'); return m.skillFor(window.__pc.S, 'hitrun'); }); if (again) errs.push('the same friend was offered twice in a week');
+  // 6) a ride-along: Dot asks at five hearts; next shift she reacts after two calls, then the ride ends with a heart
+  await a.evaluate(() => { const S = window.__pc.S; S.npc.dot = 5; S.ride = {}; delete S.peSh; }); await talkTo('dot');
+  const rd = await pickOpt(/Say yes/); if (rd !== true) errs.push('Dot did not ask to ride along: ' + rd); await finish();
+  await a.evaluate(async () => { const S = window.__pc.S, m = await import('./meche.js'), H = (await import('./mechb.js')).MB.H; S.ride.dot.sh = -1; m.onCall(H, { title: 'x' }, { n: 3, right: 3 }); m.onCall(H, { title: 'y' }, { n: 3, right: 1 }); });
+  let rdone = false; for (let i = 0; i < 60 && !rdone; i++) { await finish(); await a.waitForTimeout(700); rdone = await a.evaluate(() => !!(window.__pc.S.stat || {}).rideDone); }
+  await a.waitForTimeout(500); if (process.env.SHOT5) await a.screenshot({ path: process.env.SHOT5 }); await finish();
+  const rr2 = await a.evaluate(() => ({ npc: window.__pc.S.npc.dot, st: window.__pc.S.ride.dot.st })); console.log('ride', JSON.stringify(rr2)); if (!rdone || rr2.npc !== 6 || rr2.st !== 'done') errs.push('the ride-along did not end with a heart: ' + JSON.stringify(rr2));
+  // 7) Your Path names the regular here who is one heart from their next step (item 108)
+  const ps = await a.evaluate(() => { const pc = window.__pc; pc.S.npc.marcus = 4; const st = pc.PATH.nextStep(); return st && st.t + ' | ' + st.s; }); console.log('path', ps);
+  if (/^Learn/.test(ps || '') && !/one heart from/.test(ps)) errs.push('Your Path does not name the regular one heart from their next step: ' + ps);
   // 4) the journal card names the want and the introduction
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.journal(); }); await a.waitForTimeout(300);
   await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-j="cast"]'); if (t) t.click(); }); await a.waitForTimeout(400);

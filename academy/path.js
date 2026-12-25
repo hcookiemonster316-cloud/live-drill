@@ -3,6 +3,7 @@
 // Collections). The path puts them in order: learning the chapter is the road, the five districts and the final exam
 // are the stops on it, rank is how far you've come, and everything else is listed underneath as what feeds it.
 import { CHAPTER } from './fadata.js';
+import { MB } from './mechb.js';
 export function installPath(H) {
   const S = H.S;
   const facts = (d) => H.factProgress(H.DISTRICTS[d].lessons);
@@ -14,7 +15,7 @@ export function installPath(H) {
     const order = [here].concat(H.DISTRICTS.map((x, i) => i).filter((i) => i !== here)); // where you are first, then the rest
     for (const d of order) {
       if (cl.includes(d) || !S.unlocked.includes(d)) continue; const f = facts(d), D = H.DISTRICTS[d];
-      if (f.done < f.total) return { icon: '📚', t: 'Learn ' + (f.total - f.done) + ' more fact' + (f.total - f.done === 1 ? '' : 's') + ' in ' + D.name, s: (d === here ? '' : 'Go back to ' + D.name + '. ') + 'Calls, drills and the people on your beat all teach them.' };
+      if (f.done < f.total) return { icon: '📚', t: 'Learn ' + (f.total - f.done) + ' more fact' + (f.total - f.done === 1 ? '' : 's') + ' in ' + D.name, s: (d === here ? '' : 'Go back to ' + D.name + '. ') + 'Calls, drills and the people on your beat all teach them.' + (d === here && MB.ladNext ? MB.ladNext(d) : '') };
       return { icon: '🏁', t: 'Pass ' + D.name + '\'s Final Call', s: 'Every fact is learned. The Final Call clears the district.' };
     }
     if (!S.graduated) return { icon: '🎓', t: 'Take the ' + CHAPTER.exam, s: 'Your last shift. 85% to graduate.', exam: true };

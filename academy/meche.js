@@ -98,7 +98,7 @@ export function talk(H, n, sid, now) { const S = H.S;
   const w = (S.want || {})[n.id]; if (w && w.st === 'done' && !w.thx) { w.thx = 1; H.saveS(); const W = WBY[n.id]; return [[sid, W[5], { expr: 'laugh' }]]; }
   const gv = PAIRS.find((p) => p[1] === n.id && ((S.intro || {})[p[0]] || {}).st === 'done' && !S.intro[p[0]].thx); if (gv) { S.intro[gv[0]].thx = 1; H.saveS(); return [[sid, gv[4], { expr: 'laugh' }]]; }
   if (S.peSh === now || S.mqSh === now || S.fbSh === now || (!opt('people') && Math.random() > .4) || (/[?&]mock\b/.test(location.search) && !opt('people'))) return null;
-  const out = introAsk(H, n, sid, now) || wantAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
+  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
 
 // ------------------------------------------------------------------ item 114: a second chance for a repeat offender
 // [who, the referral that fits their trouble, what they say taking it, what dispatch says when it worked]
@@ -128,6 +128,7 @@ function dress(H) { const p = pc(), W = p.W, S = H.S; if (!W || !W.lots || W._me
     for (const [dx, dy] of [[1.6, 1.3], [-1.4, 1.4], [1.4, -1.4], [2.4, 0], [0, 2.4]]) { const x = l.door[0] + dx, y = l.door[1] + dy; if (W.walkable && !W.walkable(Math.floor(x), Math.floor(y))) continue; const o = { x, y, t: w[4], dress: 1, meW: id }; if (w[4] === 'lamp') { o.on = 1; lamp = 1; } if (w[4] === 'flowers') o.c = '#f5b800'; W.props.push(o); r.x = x; r.y = y; break; } }
   if (lamp) W._lights = null; }
 export function tick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!p.late) return; let did = 0; dress(H);
+  { const id = rider(S), r = id && S.ride[id], n = id && npc(id); if (r && !r.hi && n) { r.hi = 1; did = 1; H.saveS(); H.PACE.beat(() => { if (p.toast) p.toast('🚓 ' + first(n) + ' is riding with you this shift.'); H.stat('rideStart'); }, { key: 'rideHi' }); } else if (r && r.hi && now > r.sh) rideEnd(H, id); }
   for (const id in S.want || {}) { const r = S.want[id]; if (r.st !== 'filed' || now <= r.sh || !W || W.did !== r.d || did) continue; did = 1; const w = WBY[id], n = npc(id); if (!w || !n) { r.st = 'done'; continue; }
     r.st = 'done'; r.dsh = now; H.saveS(); H.PACE.beat(() => { W._meD = 0; dress(H); const f = hearts(S, id); if (p.trustSet) p.trustSet(id, f + 1); H.stat('wantDone'); gz(S, 'Done on the Corner', n.name + ' got ' + w[2] + '. They asked a cadet, and the cadet asked the right office.'); H.saveS();
       p.late.radio('Dispatch', 'Word from the city: ' + n.name + ' got ' + w[2] + '. They asked us to tell you thanks.'); if (H.PREM) H.PREM.buzz('moment'); setTimeout(() => H.award(20, 'helped ' + first(n) + ' get ' + w[2]), 1200); }, { key: 'want' }); }
@@ -143,3 +144,72 @@ export function card(S, n) { const r = (S.want || {})[n.id], w = WBY[n.id], out 
   const pr = PAIRS.find((p) => (p[0] === n.id || p[1] === n.id) && ((S.intro || {})[p[0]] || {}).st && /met|done/.test(S.intro[p[0]].st)); if (pr) { const o = npc(pr[0] === n.id ? pr[1] : pr[0]); if (o) out.push('🤝 You introduced them to ' + o.name); }
   return out.length ? '<span class="tWant" style="display:block;margin:3px 0 0;font-size:.7rem;color:#f5d36b">' + out.join(' · ') + '</span>' : ''; }
 export function marks(S, d, add) { for (const id in S.want || {}) { const r = S.want[id], w = WBY[id], n = npc(id); if (r && r.st === 'done' && w && n && n.d === d && r.x != null) add('note', r.x, r.y, 'Done: ' + w[2], '#86efac'); } }
+
+// ------------------------------------------------------------------ item 130: a friend's skill on your calls
+// At five hearts, a regular with a skill that fits the call (the mechanic, the nurse, the vet, the coach) can be called
+// once a week from the scene. They tell you what they'd look at, and the way that fits gets a 💛 mark in the choice.
+// Loop: take a call -> choose how to handle it. Reads their hearts (S.npc) and the call's family (patrolcalls.js);
+// feeds the call's choice, the debrief and their week (S.skillWk).
+// [who, what calling them sounds like (the option), what they say on your work cell]
+export const SKILL = {
+  tasha: ['Call Tasha. She was an ER nurse for years', 'Look at the color of their lips and how they\'re breathing. Keep them talking, and don\'t let them stand up yet.'],
+  sam: ['Call Sam at Station 3. He runs these all day', 'Engine\'s ten minutes out. Keep them still, keep them warm, and keep the crowd back.'],
+  earl: ['Call Big Earl. He can read a car in a minute', 'Fresh paint on the bumper, glass in the gutter. Look at where the glass stopped. That tells you the speed.'],
+  lou: ['Call Lou at the truck stop. He knows engines', 'Pop the hood and feel the block. Warm means it was driven in the last hour, whatever anybody says.'],
+  ines: ['Call Dr. Inés at the vet clinic', 'Don\'t reach for it. Crouch low, turn sideways, and let it come to you. Scared animals bite fast.'],
+  johnson: ['Call Ms. Johnson. She knows every kid here', 'Kids that age hide close and stay quiet. Say their name calm, like you\'re not mad. They come out.'],
+  walt: ['Call Walt. He sees every kid on Route 9', 'If they got on my bus, I\'d know. Check the stops. Kids ride to where they feel safe.'],
+  reyes: ['Call Coach Reyes. Half these kids box for him', 'Don\'t corner him in front of his friends. Get him one on one and talk to him like a man.'],
+  leon: ['Call Mr. Leon at the elementary school', 'Kids act tough when they\'re scared. Give them a way out that doesn\'t make them look small.'],
+  dez: ['Call Dez. He knows who paints what', 'That tag isn\'t from around here. Whoever did it wanted to be seen. Ask who was out bragging.'],
+  jamal: ['Call DJ Jamal. He knows how these nights go', 'Turn the music down yourself, nice and slow. Talk to whoever owns the speakers. The rest follow.'],
+  kevin: ['Call Kevin from IT. He\'s seen every scam', 'Gift cards and a deadline? That\'s the scam. Nobody real asks for gift cards. Freeze the account first.'],
+  felix: ['Call Felix at the notary. He spots fake papers', 'Look at the seal and the date. Real notaries stamp clean. A smudged seal and a Sunday date is a fake.'],
+  miguel: ['Call Father Miguel. He\'s talked down worse', 'Separate them gently. Let her speak where he can\'t hear. People tell the truth when they feel safe.'],
+  ruth: ['Call Grandma Ruth. She watches the whole court', 'I see everything from this porch. It started over the dog, not the fence. Ask them about the dog.'],
+  lewis: ['Call Mr. Lewis. He carried mail here for years', 'That house always has two cars. One is gone. Ask where it is before you believe anybody.'],
+  dot: ['Call Dot at the Night Owl. She\'s seen it all', 'He\'s not mean drunk. He\'s sad drunk. Get him a coffee and a ride, and he goes quiet.'],
+  carl: ['Call Night Guard Carl. He walks these lots', 'The motion lights out back are on a timer. If they\'re dark now, somebody unplugged them.'],
+  kim: ['Call Mr. Kim. He knows the shop owners here', 'Owners know their regulars. If it\'s a kid who\'s hungry, ask the owner what they want. Usually it isn\'t jail.'],
+  ray: ['Call Bondsman Ray. He knows who\'s out on bail', 'If he\'s on my books, he\'s got a curfew. Ask him where he\'s supposed to be. Watch his face.'],
+  hattie: ['Call Clerk Hattie. She knows the property forms', 'Found property goes on the form the same day, with where and when. Do it right and the owner gets it back.'] };
+export const SKFAM = { medical: ['tasha', 'sam'], elder: ['tasha', 'sam'], hitrun: ['earl'], abandoned: ['earl', 'lou'], animal: ['ines'], lostkid: ['johnson', 'walt'], juvenile: ['reyes', 'leon'], vandal: ['dez'], party: ['jamal', 'dez'], fraud: ['kevin', 'felix'], domestic: ['miguel'], neighbors: ['ruth', 'lewis'], intox: ['dot'], trespass: ['carl'], alarm: ['carl'], shoplift: ['kim'], suspect: ['ray'], found: ['hattie'] };
+const week = (S) => Math.floor((((S.cal && S.cal.day) || 1) - 1) / 7);
+export function skillFor(S, fam) { const W = (S.skillWk = S.skillWk || {}); return (SKFAM[fam] || []).find((id) => SKILL[id] && hearts(S, id) >= 5 && W[id] !== week(S) && npc(id)) || null; }
+export function skill(H, c, fam, ch) { const S = H.S, id = skillFor(S, fam); if (!id || !ch || !Array.isArray(ch[1]) || !ch[1].some((o) => o.good)) return []; const n = npc(id), K = SKILL[id];
+  return [['choice', [{ t: K[0], fx: () => { S.skillWk[id] = week(S); c.skMk = 1; (c.mbRows = c.mbRows || []).push(['💛', 'A friend\'s help', 0, 0, first(n) + ' helped you read it. Once a week, for a friend.']); H.stat('skillUsed'); if (H.PREM) H.PREM.buzz('ok'); H.saveS(); },
+      reply: [[id, '(on your work cell) ' + K[1]], ['narr', 'You know which way fits now. It\'s marked with a heart.']] },
+    { t: 'Work it out on your own this time', fx: () => H.stat('skillSkip'), reply: [['narr', 'You put the phone away. ' + first(n) + ' will still be there next time.']] }], 'You know somebody who knows this']];
+}
+
+// ------------------------------------------------------------------ item 113: a regular rides along
+// At five hearts, a regular asks to ride along for a shift. You say yes, and on your next shift they're in the seat:
+// they react after your calls, and at the end of the ride they tell you something they don't tell people. A heart
+// (best friend), RP, and the Gazette.
+// Loop: drive the city -> take a call -> the people you know. Reads their hearts and the call (the weave's 'call'
+// event); feeds their trust, the Gazette and RP.
+// [who, how they ask, what they say at the end of the ride]
+export const RIDE = {
+  delgado: ['Could I ride with you one shift? I see this city from one corner. I\'d like to see the rest of it.', 'I watched you all day. You\'re the cop who leaves the hot dog on the bench. I knew it.'],
+  dot: ['Hon, I\'ve served cops coffee for twenty-two years. Let me ride one shift and see what you do with it.', 'You never once raised your voice today. My ex-husband couldn\'t do that ordering breakfast.'],
+  earl: ['Let me ride along a shift. I want to hear how a cruiser runs with somebody good driving it.', 'Your brakes squeal on the left. Bring it by. Also, you\'re good at this. Don\'t let it go to your head.'],
+  ruth: ['I\'d like to ride in a police car once before I die. Don\'t make that face. I\'m planning to live a long time.', 'My husband would have liked you. He always said you can tell a good cop by how they talk to old ladies.'],
+  johnson: ['Could I ride with you on my day off? The kids ask me what police do, and I want a real answer.', 'I\'m telling the kids the truth now. Police mostly help people find things and calm down. And you\'re good at both.'],
+  sam: ['Let me ride along one shift. We see the end of your calls. I want to see the start.', 'You walk in calm and they get calm. We can\'t teach that at the firehouse either.'],
+  miguel: ['Would you let me ride along one shift? I hear the city\'s troubles on Sunday. I\'d like to see them on a Tuesday.', 'I saw you hold a man\'s dignity in your hands today and give it back to him. That\'s a kind of ministry.'],
+  reyes: ['Let me ride a shift. I tell my kids to respect police. I want to see what I\'m selling them.', 'I\'ve seen a lot of fighters keep their cool. You kept yours all day. I\'ll tell my kids that.'],
+  lupe: ['Can I ride with you one shift? My lunch crowd talks about you, and I want to see for myself.', 'They\'re right about you. I\'ll be telling everyone at the Lunch Pail, so get used to it.'],
+  hattie: ['Honey, I stamp what you people do all day. Let me ride once and see it before it\'s paper.', 'Your reports are going to read differently to me now. I know there\'s a person behind every one.'] };
+const RIDE_REACT = { g: ['That went well, didn\'t it? I could tell by how you breathed after.', 'You made that look easy. I don\'t think it was easy.', 'Nobody yelled. I expected yelling.'], b: ['That one\'s going to stay with you, huh. It\'s okay. I won\'t talk.', 'You can\'t fix everything in one stop. My mother used to say that.', 'Hard one. You did what you could. I saw.'] };
+function rideAsk(H, n, sid, now) { const q = RIDE[n.id], S = H.S, R = (S.ride = S.ride || {}); if (!q || hearts(S, n.id) < 5 || R[n.id] || Object.values(R).some((r) => r.st === 'yes')) return null;
+  const set = (v) => () => { R[n.id] = { st: v, sh: now + 1, calls: 0 }; H.stat(v === 'yes' ? 'rideYes' : 'rideNo'); if (v === 'yes' && H.PREM) H.PREM.buzz('ok'); H.saveS(); };
+  return [[sid, q[0]], ['choice', sh([
+    { t: 'Say yes. Next shift, the seat is theirs', fx: set('yes'), reply: [[sid, 'Really? Okay. I\'ll be at HQ early. Don\'t leave without me.', { expr: 'laugh' }]] },
+    { t: 'Say not yet, maybe once things settle', fx: set('later'), reply: [[sid, 'Sure. Whenever. The offer stands.', { expr: 'calm' }]] }]), first(n) + ' wants to ride along']]; }
+export function rider(S) { const now = now0(); for (const id in S.ride || {}) { const r = S.ride[id]; if (r.st === 'yes' && now >= r.sh) return id; } return null; }
+export function onCall(H, c, res) { const S = H.S, id = rider(S), p = pc(); if (!id || !c || c.ops) return; const r = S.ride[id], n = npc(id); if (!n || r.calls >= 3) return; r.calls++; H.saveS();
+  const good = !res || !res.n || res.right / res.n >= .6, L = RIDE_REACT[good ? 'g' : 'b'], line = L[(r.calls - 1) % L.length];
+  const k = r.calls; H.PACE.beat(() => { if (p.dlg) p.dlg([[id, '(from the passenger seat) ' + line]]); if (k >= 2) rideEnd(H, id); }, { after: 1.5, key: 'rideRx' + k }); }
+function rideEnd(H, id) { const S = H.S, r = S.ride[id], n = npc(id), p = pc(); if (!r || r.st !== 'yes' || !n) return; r.st = 'done'; H.saveS();
+  H.PACE.beat(() => { if (p.trustSet) p.trustSet(id, hearts(S, id) + 1); H.stat('rideDone'); gz(S, 'Riding Along on the Beat', n.name + ' spent a shift in the passenger seat of a cadet\'s cruiser and came back with stories.'); H.saveS();
+    if (p.dlg) p.dlg([['narr', 'You drop ' + first(n) + ' off where you picked them up. They don\'t get out right away.'], [id, RIDE[id][1], { expr: 'laugh' }]]); if (H.PREM) H.PREM.buzz('moment'); setTimeout(() => H.award(25, first(n) + ' rode along'), 1500); }, { after: 4, key: 'rideEnd' }); }

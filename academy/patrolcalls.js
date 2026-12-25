@@ -35,7 +35,8 @@ function famScene(F) {
       if (T.say) K.say(T.sayBy ? ROLE[T.sayBy] : ROLE.C, { any: T.say }, { topic: F.id });
       if (T.think) K.think(T.think);
       const alt = { prompt: T.alt.prompt, opts: opts(T.alt.opts) };
-      K.climax(T.gun ? { before: lines(T.before), right: lines(T.right), wrong: lines(T.wrong), alt } : { before: lines(T.before), alt, debriefOnly: 1 });
+      const ci0 = K.lines.length; K.climax(T.gun ? { before: lines(T.before), right: lines(T.right), wrong: lines(T.wrong), alt } : { before: lines(T.before), alt, debriefOnly: 1 });
+      if (MB.skill) { const at = K.lines.findIndex((l, i) => i >= ci0 && l && l[0] === 'choice'); const sk = at >= 0 && MB.skill(c, F.id, K.lines[at]); if (sk) K.lines.splice(at, 1, ...sk); } /* a friend's skill, once a week (mechanics item 130) */
       if (gunFound(T) && MB.gun) K.lines.push(['wait', (res, resume) => (K.st.climaxOk ? MB.gun(c, T, resume) : resume())]); /* a found gun, made safe by hand (mechanics item 74) */
       K.reveal({ [T.id]: lines(T.reveal) });
       K.choice(T.end.prompt, opts(T.end.opts), 'resolve');
