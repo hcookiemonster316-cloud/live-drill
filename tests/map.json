@@ -8,6 +8,7 @@
    "tweekly"
   ],
   "act2.js": [
+   "tarcs",
    "trewrite"
   ],
   "actbtn.js": [
@@ -161,6 +162,7 @@
    "trecall"
   ],
   "data.js": [
+   "tarcs",
    "tcitymap",
    "tconvo",
    "tofftime",
@@ -403,6 +405,7 @@
    "tpedtap"
   ],
   "learn.js": [
+   "tarcs",
    "tmechb",
    "tquestrp",
    "tready",
@@ -434,6 +437,7 @@
   ],
   "lives.js": [
    "t82",
+   "tarcs",
    "tnodes2",
    "tsara"
   ],
@@ -865,6 +869,7 @@
    "t93",
    "t96",
    "tarc",
+   "tarcs",
    "tcons",
    "tcourt",
    "tdlg3",

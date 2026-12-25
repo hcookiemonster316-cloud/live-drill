@@ -391,7 +391,75 @@ Coats), each one read by the front's turning point.
 `S.ever` (every turning point, every fate, every faction's standing, every sign). A turning point's links are a list
 of tests over those, so any new arc can name any old choice without the old story knowing about it.
 
-## 9. Facts stay the gate
+## 9. Branching and replay
+
+Owner's call (06:36 ET): the player is the main character, so their choices change the direction of the story and the
+world, and a replay with different choices plays out as a different city.
+
+- **Real branches, not reworded lines.** Each major arc ends in 2 to 4 distinct outcomes: different people live,
+  leave, rise or fall; factions win or lose; districts end up looking and sounding different.
+- **Branch points compound.** A branch taken in one arc is a condition in the next (Danny's fate decides whether
+  Arc V can open; the Back Row's state decides whether the Eastside front can break easily or start at one). Two
+  playthroughs with different choices end in clearly different cities.
+- **Every branch is complete**: it has its own climax, its own changes, and its own payoffs later. No branch dead-ends,
+  and no line anywhere assumes a branch the player didn't take (every fate line reads `S.ever.who`).
+- **Facts gate every path**, and the policy spine holds on every path: an illegal choice is never a branch that pays.
+- **The permanent-change record is branch-aware.** Each turning point writes the branch it took (`S.ever.log[].br`),
+  and everything that shows the change reads that: the signs and map marks are the branch's own, the people's lines
+  are the branch's flags, the Gazette prints the branch's story, the cue is the win or the loss cue, and dispatch's
+  shift lines follow the faction's branch state.
+
+### Branch maps
+
+**The Gray Sedan, Arc III (built).** Two choices compound: how you talked to Danny in the rail yard, and whether you
+wrote down Rosa's warning two chapters earlier.
+
+```
+Rail yard:  "Your grandmother asked me..." ──► A. Danny at Earl's ── Back Row SPLITS ─► Eastside front at half pace;
+                                                                                        Arc V closed (no buyer)
+            "You're in real trouble..." ──┬─► B. Rosa wrote the date ── Danny in county, Rosa's window
+                                          │      "DANNY · COME HOME"; Back Row HOLDS ─► Arc V opens (Sonny)
+                                          └─► C. Rosa was told "don't worry" ── Danny in county, and Rosa's Bodega
+                                                 closes at six ("CLOSES AT 6"); Back Row HOLDS ─► Arc V opens
+Already decided by the Eastside front:  broken ─► the Back Row stays broken whatever Danny does;
+                                        risen  ─► the Back Row stays risen, and finds its buyer sooner
+```
+
+**The district fronts, Arc I and II (built).**
+
+```
+push back enough, knowing half the district ─► BROKEN (sign, half pace for good)
+doom lands twice ─► GROUND LOST (place closed, faction RISEN, starts at one) ─► push back five, knowing three
+quarters of the district ─► TAKEN BACK (place reopens under a new sign, faction broken)
+```
+
+**The People v. Victor Lassiter, Arc IV (to build).**
+
+```
+evidence strong (held or photographed TV, logged card, two sources) ─► CONVICTED: the Gray Coats lose their patron
+evidence thin in one place ─► PLEA on the property counts: Lassiter out in a year; Arc VI's letter comes from a halfway house
+evidence thin in two places, or Ray testifies for the defense ─► WALKS: Lassiter returns as a rival on your beat
+```
+
+**The New Buyer, Arc V (to build; opens only from branches B and C).**
+
+```
+Danny (from county or from Rosa's) picks the job ─► BACK ROW BROKEN: room 12 goes to a family
+Danny picks Sonny ─► BACK ROW RISEN: Sonny's tow yard on Birch Lane; the crash on Birch Lane (tragedy)
+you bring Danny's case to his probation officer first ─► a hard trade: Danny goes back in, the Back Row breaks
+```
+
+**Week Nine, Arc VI (to build).** Castillo becomes watch commander, retires to fish with Walsh, or stays on as your
+partner, by your record with her; you become an FTO with a cadet who turns out well, or one who quits.
+
+### The branch test
+
+`tests/tarcs.js` plays the Gray Sedan's turning point down branch A and down branch C from the same save (only the
+two choices differ), and confirms the cities differ: a different sign at a different place, a different faction state,
+a different fate for Danny, a different Gazette front page, a different line from the person who remembers. It also
+breaks one front and loses another, and checks the signs, the map marks, the factions' states and the fronts' pace.
+
+## 10. Facts stay the gate
 
 - A front's break climax needs half of its district's facts known (`learn.js` `factProgress`).
 - Arc IV (the trial) asks Justice Row's lessons; Arc V asks Eastside's; Arc VI needs every lesson mastered once.

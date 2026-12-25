@@ -242,6 +242,7 @@ export const FALLOUT = {
   // turning points (arcs.js): the people who were there remember how the case came out for them
   "arcDannyEarl": ["earl", "Danny's on my lift every morning at seven. Late twice, early forty times. I'm counting.", "Danny Ortega passed his first week at Big Earl's. Rosa brought donuts to the substation and wouldn't say why."],
   "arcDannyCounty": ["rosa", "I write Danny every Sunday. Eleven months. I put the date on every letter, like you taught me.", "Danny Ortega started his eleven months in county. Rosa asked the jail for the visiting hours, in writing."],
+  "arcRosaEarly": ["rosa", "I close at six now. The cars came at night, and nobody listened the first time.", "Rosa's Bodega put new hours on the door. Six o'clock, every night. The Eastside night units noticed first."],
   "arcSedanSeized": [null, null, "Motor pool took the gray sedan. Navarro searched it twice for practice and found a hubcap in the trunk."]
 };
 // the people who were there remember: their line joins what they say when you meet them (first, so the newest
