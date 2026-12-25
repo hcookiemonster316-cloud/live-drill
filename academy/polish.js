@@ -8,7 +8,7 @@ import { APPROACH_BONUS } from './callplay.js';
 import { installKeyMap } from './keymap.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
 export function installPolish(H) {
-  let CC = null; setTimeout(() => import('./callcards.js').then((m) => { CC = m; }).catch(() => {}), 7000); /* call cards (items 48, 69): loaded in idle time, read at the debrief and in the journal */
+  let CC = null; setTimeout(() => import('./callcards.js').then((m) => { CC = m; }).catch(() => {}), 7000); let R11 = null; setTimeout(() => import('./radio11.js').then((m) => { R11 = m; MB.owe = m.owe; m.install(H); }).catch(() => {}), 9000); /* the radio glossary and emergency traffic (items 246, 235) */ /* call cards (items 48, 69): loaded in idle time, read at the debrief and in the journal */
   const S = H.S, esc = H.esc;
   S.cfg = S.cfg || {}; if (S.cfg.voice == null) S.cfg.voice = 'story'; if (!S.cfg.tsize) S.cfg.tsize = 'normal'; if (!S.cfg.cmode) S.cfg.cmode = 'none'; if (!S.cfg.font) S.cfg.font = 'default';
   S.cards = S.cards || {}; S.caseSets = S.caseSets || {}; S.grades = S.grades || {}; S.titles = S.titles || {};
@@ -372,5 +372,5 @@ export function installPolish(H) {
     else if (recapDone) chapterCards();
   }
   applyA11y();
-  return { cards: () => (CC ? CC.html(S, esc) : ''), ccPip: (c) => (CC && c ? CC.pips(S, c.title, esc) : ''), keyOf, keySheet, voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
+  return { cards: () => (CC ? CC.html(S, esc) : '') + (R11 ? R11.html(esc) : ''), ccPip: (c) => (CC && c ? CC.pips(S, c.title, esc) : ''), keyOf, keySheet, voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
 }

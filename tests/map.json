@@ -649,6 +649,7 @@
    "tperfrow",
    "tprep",
    "tptn",
+   "tradio11",
    "trebind",
    "treport",
    "tsweep",
@@ -721,6 +722,7 @@
   ],
   "safewins.js": [
    "tpurwin",
+   "tradio11",
    "tradiodisc"
   ],
   "sagas.js": [
@@ -800,7 +802,8 @@
    "tstepfit"
   ],
   "stopconsole.js": [
-   "tcleanstop"
+   "tcleanstop",
+   "tradio11"
   ],
   "story.js": [
    "tnodes",
@@ -957,6 +960,7 @@
    "tpartnercmd",
    "tprep",
    "tpurwin",
+   "tradio11",
    "tradiodisc",
    "treps",
    "trewrite",

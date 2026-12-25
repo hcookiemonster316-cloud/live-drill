@@ -76,7 +76,7 @@ function superCall(H, c) {
     pend(H, ['🧑‍✈️', 'Supervisor', 0, 0, 'You asked the sergeant out: it cost four minutes on the clock, and this call can\'t cost you standing', 1]); };
   const now = () => { S.c11.supK = 'now'; H.stat('c11SupNow'); H.saveS(); pend(H, ['🧑‍✈️', 'Supervisor', 0, 0, 'You handled it now with your backup: it rests on your grade (A or better, +1 standing; C or worse, -1)', 1]); };
   return [['narr', m[2]], ['choice', [
-    { t: 'Ask Sgt. Castillo out · holding calls wait longer', fx: wait, reply: [['narr', 'Four minutes later the sergeant\'s car pulls in behind yours.'], ['castillo', m[3]]] },
+    { t: 'Call Sgt. Castillo out · holding calls wait longer', fx: wait, reply: [['narr', 'Four minutes later the sergeant\'s car pulls in behind yours.'], ['castillo', '(over the radio, pulling in behind you) ' + m[3]]] },
     { t: 'Handle it now with backup · it rests on you', fx: now, reply: [['narr', 'You nod to your backup. Your call, your name on it.']] }], 'Two lawful ways, each with a cost']];
 }
 
@@ -118,7 +118,7 @@ function roles(H, c, lines) {
 // the air a little later (5 RP, a point of block trust); a careless one gets a word back. Reads holding.js and the call
 // cards (your last call of that kind); feeds RP, block trust and the radio (through PACE.beat).
 export function handoff(H, passed, unit) {
-  const S = H.S, P = pc(); if (!P || (S.calls || 0) < 10 || S.c11.ho === shNo()) return null;
+  const S = H.S, P = pc(); S.c11 = S.c11 || {}; if (!P || (S.calls || 0) < 10 || S.c11.ho === shNo()) return null;
   const o = (passed || []).find((x) => { const e = (S.ccard || {})[cadType(x.title || '')]; return e && e.last && e.last.ch && /[SA]/.test(e.last.g || ''); }); if (!o) return null; S.c11.ho = shNo();
   const e = S.ccard[cadType(o.title)], tip = clip(e.last.ch.replace(/^\W+/, ''), 52).replace(/[.]$/, ''), u = unit || 'the other unit';
   const later = (good) => { H.stat(good ? 'c11NoteOk' : 'c11NoteBad'); try { P.PACE.beat(() => { try { P.late.radio(u, good ? (S.cs || 'Unit') + ', thanks for the note on ' + (o.where || 'that call') + '. It went the way you said.' : 'Heads up, ' + (S.cs || 'Unit') + ': ' + (o.where || 'that call') + ' was not what your note said. We sorted it.'); if (good) { rp(H, 5, 'a note that helped another unit'); btrust(1); H.PREM.buzz('ok'); } } catch (er) {} }, { after: 40, key: 'c11ho' }); } catch (er) {} };
@@ -177,7 +177,7 @@ function repeatCaller(H, c, lines, at) {
   lines.splice(Math.min(1, lines.length), 0, say);
   if (r.t >= 3) lines.splice(at(), 0, ['fx', () => { const g = (() => { try { return P.gossip(); } catch (e) { return null; } })(); rp(H, 6, 'a tip from ' + name); H.stat('c11RcTip'); return g ? [[c.cid, typeof g === 'string' ? g : (g[1] || g.t || 'There is something you should know about the corner store.')]] : [[c.cid, 'There\'s a car that parks by the school every afternoon. Nobody gets out. I wrote the plate down for you.']]; }]);
 }
-function rcSettle(H, g) { const S = H.S, n = S.c11.rcNow; if (!n || Date.now() - n.at > 9e5) return ''; S.c11.rcNow = null; const r = (S.c11.rcl || {})[n.d]; if (!r) return ''; const name = REGC[r.i][0]; if (/[SAB]/.test(g)) { r.t = Math.min(3, r.t + 1); btrust(1); H.saveS(); return name + ' trusts you a little more (' + r.t + ' of 3)' + (r.t === 3 ? ': their calls change from here.' : '.'); } H.saveS(); return name + ' will call again. They always do.'; }
+function rcSettle(H, g) { const S = H.S; S.c11 = S.c11 || {}; const n = S.c11.rcNow; if (!n || Date.now() - n.at > 9e5) return ''; S.c11.rcNow = null; const r = (S.c11.rcl || {})[n.d]; if (!r) return ''; const name = REGC[r.i][0]; if (/[SAB]/.test(g)) { r.t = Math.min(3, r.t + 1); btrust(1); H.saveS(); return name + ' trusts you a little more (' + r.t + ' of 3)' + (r.t === 3 ? ': their calls change from here.' : '.'); } H.saveS(); return name + ' will call again. They always do.'; }
 // Item 53, the quiet-time check-in: after the shift's peak, when the street is quiet, dispatch passes on that someone
 // from an earlier call would like to hear from you. Tap the chip under the radio and you call them: how it went after
 // you left. A good call earlier: their thanks, a point of block trust, 5 RP and sometimes a lead. A rough one: a second
@@ -196,7 +196,7 @@ export function checkIn(H, who) {
   try { P.dialogue(lines, () => {}); } catch (e) {}
 }
 // the debrief's row for whatever this call's extra beat was (polish.js), and the supervisor's grade-based settle
-export function rows(H) { const S = H.S, c = S.c11 || {}; if (!c.row || Date.now() - (c.rowAt || 0) > 9e5) return []; const r = c.row; c.row = null; return [r]; }
+export function rows(H) { const S = H.S, c = (S.c11 = S.c11 || {}); if (!c.row || Date.now() - (c.rowAt || 0) > 9e5) return []; const r = c.row; c.row = null; return [r]; }
 export function settle(H, g) { const S = H.S, c = S.c11 || {}; const rc = rcSettle(H, g); if (!c.supK) { if (rc) css(); return rc; } const k = c.supK; c.supK = null; if (k !== 'now') return rc; const C = pc() && pc().COND; const up = /[SA]/.test(g), dn = /[CD]/.test(g); if (C && (up || dn)) C.bump(up ? 1 : -1); H.saveS(); css(); return ((up ? 'You owned it: +1 standing.' : dn ? 'It rested on you: -1 standing.' : '') + (rc ? ' ' + rc : '')).trim(); }
 // the next roll call: the sergeant mentions the call you asked her out on
 export function rollNote(H) { const c = (H.S.c11 || {}).rc; if (!c || c.sh === shNo()) return null; H.S.c11.rc = null; H.saveS(); return ['Sgt. Castillo', 'Last shift at ' + c.where + ', ' + (H.S.cs || 'you') + ' asked me out on a ' + (c.k === 'juv' ? 'juvenile' : 'possible use of force') + ' before it was a problem. That is the job.', 'Asking early protected the call and the cadet.']; }

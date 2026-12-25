@@ -35,6 +35,7 @@ export function installHolding(H) {
     if (!H.busy() && list.length && !offering && H.free()) offer(); }
   // you're clear: one holding call is simply yours; two or three, you choose, and the choice says what happens to the rest
   function offer() { offering = true; const all = list.slice(); list = []; H.changed(); const now = H.clock();
+    if (all.length >= 2 && MB.owe) { const lo = all.filter((x) => x.prio === 3)[0], ow = lo && MB.owe(); if (ow) { all.splice(all.indexOf(lo), 1); H.radio(ow, fill('{cs}, I\'ve got your {t} at {w}. I owe you from earlier.', lo)); H.stat('owedTook'); } } /* the unit you took a call for pays it back (radio11.js, item 244) */
     const best = Math.min(...all.map((c) => c.prio));
     const take = (c) => { offering = false; c.waited = Math.round(now - c.held); const others = all.filter((x) => x !== c); const right = c.prio === best;
       c.prioRow = others.length ? (right ? ['🗂️', 'Priority', 10, 10, 'Took the ' + pl(c).toLowerCase() + ' first with ' + others.length + ' holding'] : ['🗂️', 'Priority', 3, 10, 'Took a ' + pl(c).toLowerCase() + ' while a ' + pl({ prio: best }).toLowerCase() + ' was holding']) : null;
