@@ -110,6 +110,10 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const tab = await a.evaluate(async () => { const pc = window.__pc; pc.INV.run({ title: 'Bike stolen from the rack', where: 'Cedar Ave', x: 33, y: 28, les: 4 }, 'narr', { n: 0, right: 0 }, () => {}); await new Promise((r) => setTimeout(r, 300));
     const b = [...document.querySelectorAll('#ivTabs button')].find((x) => x.dataset.t === 'cam'); const out = b ? { t: b.textContent, dis: b.disabled } : null; if (b) b.click(); await new Promise((r) => setTimeout(r, 200)); out.say = (document.querySelector('#ivBody .ivSay') || {}).textContent; document.getElementById('ivLater').click(); return out; });
   if (!tab || !/Registered camera/.test(tab.t) || tab.dis || !/on your registry/.test(tab.say || '')) errs.push('a theft near a registered camera did not open with its clip: ' + JSON.stringify(tab));
+  // ---------- 138: one row of the daily observation report to work on; three good days pay ----------
+  const df = await a.evaluate(async () => { const MB = (await import('./mechb.js')).MB, S = window.__pc.S, esc = (t) => String(t); S.dorF = null; const pick = MB.dorFocus([['Radio', 6, ''], ['Tone', 4, '']], esc); S.dorF = { k: 'Radio', st: 0 }; const out = [];
+    for (let i = 0; i < 3; i++) { S.dorF.sh = -5 - i; out.push(MB.dorFocus([['Radio', 6, ''], ['Tone', 4, '']], esc)); } return { pick: /data-dorf="Tone"/.test(pick), mid: out[1], last: out[2], up: S.dorF.up, k: S.dorF.k }; });
+  if (!df.pick || !/2 of 3/.test(df.mid) || df.up !== 1 || df.k || !/three days running/.test(df.last)) errs.push('the report focus did not count three good days: ' + JSON.stringify(df));
   const how = await a.evaluate(() => { const HT = window.__pc.late.HOWTO; return !!HT.all().find((e) => e.k === 'lineup') && !!HT.gets('lineup') && !!HT.MECHANICS.lineup; }); if (!how) errs.push('the lineup has no How to Play page, registry row or What it gets you');
   await b.close();
   if (errs.length) { console.log('FAIL\n' + errs.join('\n')); process.exit(1); } console.log('no errors'); })();

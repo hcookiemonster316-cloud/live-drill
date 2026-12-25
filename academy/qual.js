@@ -24,6 +24,8 @@ export function silhouette(R, CX, CY) { const c = typeof OffscreenCanvas !== 'un
   g.strokeStyle = 'rgba(12,16,28,.5)'; g.lineWidth = 2; g.stroke();
   [[1.0, .35], [.75, .5], [.5, .65], [.25, .8]].forEach(([f, a]) => { g.strokeStyle = 'rgba(232,220,192,' + a + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(CX, CY, R * .8 * f, R * f, 0, 0, 7); g.stroke(); }); /* the scoring rings, light on the dark */
   g.fillStyle = 'rgba(232,220,192,.7)'; g.font = Math.round(R * .12 + 6) + 'px Meridian, sans-serif'; g.textAlign = 'center'; g.fillText('X', CX, CY + R * .05); return c; }
+// Phase I clearance as the book teaches it (Lesson 3.4): finger off and muzzle safe in your workspace, then tap, rack, ready
+const JAM = [['idx', 'Finger off, muzzle safe'], ['tap', 'Tap the magazine'], ['rack', 'Rack the slide'], ['ready', 'Ready: back on target']];
 const STR = [{ yd: 7, n: 6, t: 9, r: 1 }, { yd: 15, n: 6, t: 12, r: .72, jam: 1 }, { yd: 25, n: 4, t: 12, r: .52 }];
 export const monthKey = () => new Date().toISOString().slice(0, 7);
 export const badgeFor = (pct) => (BADGES.find((b) => pct >= b[0]) || null);
@@ -44,10 +46,10 @@ export function openQual(H, done) {
     body.querySelectorAll('[data-o]').forEach((b) => b.onclick = () => { if (body.dataset.lock) return; body.dataset.lock = 1; const ok = +b.dataset.o === x.c; if (ok) right++; try { record(S, x, ok); } catch (e) {} H.beep(ok ? 880 : 220, .1, ok ? 'triangle' : 'sine', .04); H.PREM.buzz(ok ? 'touch' : 'confirm');
       b.style.borderColor = ok ? '#22c55e' : '#ef4444'; body.querySelector('.ggOut').textContent = ok ? 'Good.' : 'No. ' + (x.ex || x.fact || ''); setTimeout(() => { delete body.dataset.lock; k++; if (k < qs.length) ask(); else if (right >= 2) line(); else fail('safety'); }, ok ? 700 : 2200); }); }
   // stage 2: the course of fire
-  let si = 0, pts = 0, shots = [];
+  let si = 0, pts = 0, shots = [], jamGold = false;
   function line() { const st = STR[si]; q('h3').textContent = 'String ' + (si + 1) + ' of 3 · ' + st.yd + ' yards · ' + st.n + ' rounds in ' + st.t + ' seconds'; q('.qP').textContent = 'Press when the front sight settles in the middle. Tap the target or press Space.';
-    body.innerHTML = '<canvas class="qCv" width="520" height="300" style="width:100%;border-radius:10px;background:#1a2236;touch-action:none"></canvas><div class="ggOut" aria-live="polite"></div><div class="ggAct" style="justify-content:space-between"><span class="qLeft"></span><button type="button" class="qJam" hidden>Tap, rack</button></div>';
-    const cv = body.querySelector('.qCv'), g = cv.getContext('2d'), out = body.querySelector('.ggOut'), jamB = body.querySelector('.qJam'), left = body.querySelector('.qLeft'); let n = 0, t0 = performance.now(), jam = st.jam ? 2 + ((Math.random() * 3) | 0) : -1, jammed = false, hits = [], ph = Math.random() * 6, last = 0;
+    body.innerHTML = '<canvas class="qCv" width="520" height="300" style="width:100%;border-radius:10px;background:#1a2236;touch-action:none"></canvas><div class="ggOut" aria-live="polite"></div><div class="ggAct" style="justify-content:space-between"><span class="qLeft"></span><div class="qJam" hidden role="group" aria-label="Clear the malfunction" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"></div></div>';
+    const cv = body.querySelector('.qCv'), g = cv.getContext('2d'), out = body.querySelector('.ggOut'), jamB = body.querySelector('.qJam'), left = body.querySelector('.qLeft'); let jamAt = 0, jamStep = 0, jamMiss = 0, n = 0, t0 = performance.now(), jam = st.jam ? 2 + ((Math.random() * 3) | 0) : -1, jammed = false, hits = [], ph = Math.random() * 6, last = 0;
     const R = 120 * st.r, CX = 260, CY = 150;
     const sight = (now) => { const s = (now - t0) / 1000, sway = 1 + Math.max(0, s - 3) * .12, a = R * .55 * sway; return [CX + Math.sin(s * 1.7 + ph) * a * .6 + Math.sin(s * 4.3) * a * .18, CY + Math.cos(s * 1.3 + ph) * a * .5 + Math.sin(s * 3.1 + 1) * a * .16]; };
     const paper = silhouette(R, CX, CY); /* drawn once a string, not every frame */
@@ -57,18 +59,24 @@ export function openQual(H, done) {
       const s = Math.max(0, st.t - (now - t0) / 1000); g.fillStyle = s < 3 ? '#ef4444' : '#f5b800'; g.fillRect(0, 294, 520 * s / st.t, 6); left.textContent = (st.n - n) + ' left'; }
     const loop = (now) => { if (!live) return; draw(now); if ((now - t0) / 1000 >= st.t) return end(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
     fire = () => { const now = performance.now(); if (!live || n >= st.n || jammed || now - last < 220) return; last = now;
-      if (n === jam) { jammed = true; jam = -1; jamB.hidden = false; out.textContent = 'Click. Nothing. Tap, rack.'; H.beep(160, .05, 'square', .03); H.PREM.buzz('confirm'); return; }
+      if (n === jam) { jammed = true; jam = -1; jamAt = performance.now(); jamStep = 0; jamMiss = 0; jamB.innerHTML = JAM.slice().sort(() => Math.random() - .5).map((x) => '<button type="button" data-j="' + x[0] + '" style="font:inherit;font-size:.82rem;padding:7px 10px;border-radius:9px;border:1px solid rgba(245,184,0,.45);background:#13244a;color:#eef2fa">' + x[1] + '</button>').join(''); jamB.hidden = false; out.textContent = 'Click. Nothing. Clear it in order.'; H.beep(160, .05, 'square', .03); H.PREM.buzz('confirm'); return; }
       const [sx, sy] = sight(now), dx = (sx - CX) / (R * .8), dy = (sy - CY) / R, d = Math.hypot(dx, dy), p = d < .25 ? 5 : d < .5 ? 4 : d < .75 ? 3 : d < 1.05 ? 2 : 0; hits.push([sx, sy]); pts += p; n++; shots.push(p);
       H.beep(90, .07, 'square', .05); H.PREM.buzz('touch'); out.textContent = p === 5 ? 'X ring.' : p ? p + ' points.' : 'Off the scoring rings.'; t0 -= 0; if (n >= st.n) setTimeout(end, 350); };
-    jamB.onclick = () => { if (!jammed) return; jammed = false; jamB.hidden = true; out.textContent = 'Cleared. Back on target.'; H.beep(600, .05, 'triangle', .03); if (H.stat) H.stat('qualJam'); };
+    // the malfunction drill (mechanics item 137): Phase I clearance in the book's order, against its own clock. A clean
+    // clear (in order, inside four seconds) adds points to the string and a gold on the drill; a step out of order says
+    // what comes first. Tapping the row (old saves' habit) takes the next step for you, slower.
+    jamB.onclick = (e) => { if (!jammed) return; const b = e.target.closest && e.target.closest('[data-j]'), want = JAM[jamStep][0], got = b ? b.dataset.j : want;
+      if (got !== want) { jamMiss++; b.animate && b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 240); out.textContent = 'Not yet. First: ' + JAM[jamStep][1].toLowerCase() + '.'; H.beep(200, .05, 'sine', .03); return; }
+      const bt = jamB.querySelector('[data-j="' + want + '"]'); if (bt) { bt.disabled = true; bt.style.opacity = '.45'; } H.beep(520 + jamStep * 90, .04, 'triangle', .03); jamStep++; if (jamStep < JAM.length) { out.textContent = JAM[jamStep - 1][1] + '.'; return; }
+      jammed = false; jamB.hidden = true; const fast = (performance.now() - jamAt) / 1000 <= 4, gold = fast && !jamMiss && !!b; if (gold) { pts += 3; jamGold = true; } out.textContent = gold ? 'Cleared clean: tap, rack, ready. Gold on the drill.' : 'Cleared. Back on target.'; H.beep(gold ? 880 : 600, .06, 'triangle', .03); if (H.stat) { H.stat('qualJam'); if (gold) H.stat('qualJamGold'); } };
     cv.onpointerdown = (e) => { e.preventDefault(); if (fire) fire(); };
     let ended = false; function end() { if (ended) return; ended = true; fire = null; cancelAnimationFrame(raf); for (let i = n; i < st.n; i++) shots.push(0); si++; if (si < STR.length) setTimeout(line, 700); else result(); } }
-  function result() { const max = STR.reduce((a, s) => a + s.n * 5, 0), pct = Math.round(pts / max * 100), b = badgeFor(pct), Q = (S.qual = S.qual || { hist: [] });
-    Q.m = monthKey(); Q.hist.push([Q.m, pct]); if (Q.hist.length > 12) Q.hist.shift();
+  function result() { const max = STR.reduce((a, s) => a + s.n * 5, 0), pct = Math.min(100, Math.round(pts / max * 100)), b = badgeFor(pct), Q = (S.qual = S.qual || { hist: [] });
+    Q.m = monthKey(); Q.hist.push([Q.m, pct]); if (jamGold) Q.jg = (Q.jg | 0) + 1; /* golds on the malfunction drill */ if (Q.hist.length > 12) Q.hist.shift();
     if (!b) return fail('score', pct);
     const better = !Q.b || BADGES.findIndex((x) => x[1] === Q.b) > BADGES.indexOf(b) || Q.bm !== Q.m; Q.b = b[1]; Q.bm = Q.m; Q.pct = pct; Q.rem = 0; H.saveS();
     q('h3').textContent = b[1].toUpperCase() + ' · ' + pct + '%'; q('.qP').textContent = 'Qualified for the month. The badge goes on your ID card.';
-    body.innerHTML = '<p><span class="ggStamp">' + H.esc(b[1].toUpperCase()) + '</span> ' + qualBadge(b[1], 64) + '</p><p>' + shots.filter((x) => x === 5).length + ' in the X ring · ' + shots.filter((x) => !x).length + ' off the rings</p>' +
+    body.innerHTML = '<p><span class="ggStamp">' + H.esc(b[1].toUpperCase()) + '</span> ' + qualBadge(b[1], 64) + '</p><p>' + shots.filter((x) => x === 5).length + ' in the X ring · ' + shots.filter((x) => !x).length + ' off the rings' + (jamGold ? ' · malfunction drill: gold' : '') + '</p>' +
       '<style>.qSlip{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:8px 0;padding:10px 12px;border-radius:8px;background:#f1ead8;color:#1d2333;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px dashed #9a8a66}.qSlip small{grid-column:1/-1;color:#6b5a36;letter-spacing:.12em;font-size:.7rem}.qSlip b{text-align:right}.ggStamp+.qBadge{vertical-align:middle;margin-left:10px}</style><div class="qSlip"><small>PAY STUB · ' + H.esc(String(S.cs || 'Cadet')) + ' · ' + H.esc(monthKey()) + '</small><span>Qualification pay, ' + H.esc(b[1]) + '</span><b>$' + b[2] + '.00</b><span>Range points</span><b>' + b[3] + ' RP</b><span>Worn on the uniform</span><b>' + H.esc(b[1]) + ' bar</b></div>'; /* the pay you earned, on paper */
     q('.ggLeave').textContent = 'Back to patrol'; q('.ggLeave').onclick = () => { close({ b: b[1], pct }); S.cash = (S.cash || 0) + b[2]; H.award(b[3], 'range qualification: ' + b[1]); H.banner('🎯', 'Qualified: ' + b[1], pct + '% on the course. +$' + b[2] + ' qualification pay.'); if (H.stat) H.stat('qual' + b[1]); };
     try { H.PREM.buzz('event'); const m = window.__pc && window.__pc.music; if (S.sound && m && m.isOn && m.isOn()) m.sting('leadOpen'); } catch (e) {} if (better && H.stat) H.stat('qualBest'); }
