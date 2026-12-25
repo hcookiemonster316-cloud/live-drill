@@ -22,7 +22,8 @@
    "tchorder",
    "tdistorder",
    "tfacfolk",
-   "ttalearc"
+   "ttalearc",
+   "ttalearcs"
   ],
   "arcsets.js": [
    "tarcsets"
@@ -138,7 +139,8 @@
   "cliff.js": [
    "tcrewtalk",
    "tdistorder",
-   "ttalearc"
+   "ttalearc",
+   "ttalearcs"
   ],
   "clockwork.js": [
    "tworld3"
@@ -198,6 +200,7 @@
    "tofftime",
    "tpromo",
    "ttalearc",
+   "ttalearcs",
    "ttalkvoice"
   ],
   "decide.js": [
@@ -464,6 +467,7 @@
    "tready",
    "tsq",
    "ttalearc",
+   "ttalearcs",
    "tunlock",
    "tvo"
   ],
@@ -911,10 +915,12 @@
    "ttale"
   ],
   "tales4.js": [
-   "ttalearc"
+   "ttalearc",
+   "ttalearcs"
   ],
   "tales4h.js": [
-   "ttalearc"
+   "ttalearc",
+   "ttalearcs"
   ],
   "talk2.js": [
    "tdlg3",
@@ -1029,6 +1035,7 @@
    "trules",
    "tselfwork",
    "ttalearc",
+   "ttalearcs",
    "tthumbcall",
    "tvo",
    "tways"
