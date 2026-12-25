@@ -306,7 +306,7 @@ const GETS = {
   calls: 'RP for every call you clear, more on your own beat as its trust grows, and double for the first call of the day.',
   route: 'The shortest way to the call, until you know the district well enough not to need it.',
   radio: '5 RP for a clear radio call and 8 for passing a message along cleanly. Keep 85% of your statuses clean (four or more) and backup rolls sooner and from closer; dispatch reads your tally back at end of watch.',
-  debrief: 'The points for each row and what would have earned more (a low Approach row tells you the way in that fits, and says so when you get it right next time); five clean calls in a row pay 15 RP, and ten pay 30.',
+  debrief: 'The points for each row and what would have earned more (a low Approach row tells you the way in that fits; the next time that way-in question comes up, the way that fits wears a 📓 notebook mark until you take it, and the row says so when it sticks); five clean calls in a row pay 15 RP, and ten pay 30.',
   meters: 'The answer to "where did that come from": the last five things on any meter, so you can go back for more of what paid.',
   selfwork: 'RP and pay like a call (80 RP for a stolen plate), a mark on the map\'s recent calls layer, and when it is the kind of trouble the district\'s front feeds on, that front\'s clock eases back a notch.',
   rank: 'A new rank, a new tier every tenth rank, and a mastery star for each lesson you get right often enough.',

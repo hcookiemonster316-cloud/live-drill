@@ -46,7 +46,11 @@ export function installMeters(H) {
     const rows = L.length ? L.map((r) => '<li class="' + (r[1] < 0 ? 'dn' : 'up') + '"><em>' + esc(unit(k, r[1], r[2])) + '</em><span><b>' + esc(r[2] || 'Work') + '</b><small>' + esc([r[3], r[4], ago(r[0])].filter(Boolean).join(' · ')) + '</small></span></li>').join('')
       : '<li class="none"><span><b>Nothing yet this time.</b><small>' + esc({ rp: 'Calls, people and lessons all pay RP.', facts: 'Calls, drills and people on your beat teach facts.', morale: 'Meals, breaks and a partner\'s story lift it.', trust: 'Helping people here raises it; new streets fill the map.' }[k]) + '</small></span></li>';
     const c = document.createElement('div'); c.className = 'mtCard'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', nm[1]); c.dataset.k = k;
-    c.innerHTML = '<b class="mtK">' + nm[0] + '</b><h3>' + esc(nm[1]) + '</h3><ul>' + rows + '</ul>' + (next && next.t ? '<p class="mtNext">' + esc((next.icon ? next.icon + ' ' : '') + 'Next: ' + next.t) + '</p>' : '');
+    // phones have no trust chip on the HUD: the rank card carries the district's trust in one line (the meter people
+    // tap first), and that line opens the trust card in place
+    let tl = ''; { const hx = $('hExp'), W = H.W && H.W(); if (k === 'rp' && W && !(hx && hx.getClientRects().length)) { const t0 = (S.trust || {})[W.did], t = Math.round(typeof t0 === 'number' ? t0 : 50), lt = log().trust.slice(-1)[0];
+      tl = '<button type="button" class="mtTrust"><b>' + esc(W.D.name) + ' trust ' + t + '/100</b><i style="--t:' + t + '%"></i><small>' + esc(lt ? unit('trust', lt[1], lt[2]) + ' · ' + (lt[2] || '') + ' · ' + ago(lt[0]) : 'Helping people here raises it.') + '</small></button>'; } }
+    c.innerHTML = '<b class="mtK">' + nm[0] + '</b><h3>' + esc(nm[1]) + '</h3><ul>' + rows + '</ul>' + tl + (next && next.t ? '<p class="mtNext">' + esc((next.icon ? next.icon + ' ' : '') + 'Next: ' + next.t) + '</p>' : '');
     document.body.appendChild(c); CARD = c; CK = k; style();
     const r = anchor.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight, below = r.bottom + 6 + h < innerHeight - 8;
     c.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px'; c.style.top = (below ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
@@ -54,7 +58,8 @@ export function installMeters(H) {
   // taps: on the meter itself; a tap anywhere else closes the card. Capture, so the phone's own handlers on the cards
   // (the shift card's clean view) never see a meter tap
   const METERS = [['#hMast', 'facts'], ['.hMe .hId', 'rp'], ['#offHud > span[title="Morale"]', 'morale'], ['#hExp', 'trust']];
-  document.addEventListener('click', (e) => { const t = e.target; if (!t || !t.closest) return; if (CARD && t.closest('.mtCard')) { close(); return; }
+  document.addEventListener('click', (e) => { const t = e.target; if (!t || !t.closest) return; if (CARD && t.closest('.mtTrust')) { e.stopPropagation(); const a = CARD; CARD = null; CK = ''; open('trust', a); a.remove(); return; }
+    if (CARD && t.closest('.mtCard')) { close(); return; }
     for (const [q, k] of METERS) { const el = t.closest(q); if (el) { e.stopPropagation(); open(k, el); return; } } if (CARD) close(); }, true);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && CARD) close(); });
   // the first time the "what paid" line shows a few rewards, it says once that the card is a tap away (one line, where
@@ -66,6 +71,7 @@ export function installMeters(H) {
     '.mtCard li{display:flex;gap:8px;align-items:flex-start}.mtCard li em{flex:none;min-width:64px;font-style:normal;font-weight:800;color:#86efac}.mtCard li.dn em{color:#fca5a5}.mtCard li.dn em::before{content:"▼ ";font-size:.6rem}.mtCard li.up em::before{content:"▲ ";font-size:.6rem}' +
     '.mtCard li span{display:grid;min-width:0}.mtCard li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mtCard li small{color:#a5b0c7;font-size:.66rem}.mtCard .mtNext{margin:7px 0 0;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);color:#fde68a;font-size:.72rem}' +
     '.ordList>div.pen span{text-decoration:none;position:relative}.ordList>div.pen span::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:var(--soft,#a5b0c7);transform-origin:left;animation:penIn .45s ease-out both}@keyframes penIn{from{transform:scaleX(0)}}.ordHead span.bump{display:inline-block;animation:ordBump .45s cubic-bezier(.2,1.6,.4,1)}@keyframes ordBump{35%{transform:scale(1.35);color:#f5b800}}@media (prefers-reduced-motion:reduce){.ordList>div.pen span::after,.ordHead span.bump{animation:none}}' +
+    '.mtCard .mtTrust{display:grid;gap:3px;width:100%;margin:8px 0 0;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer}.mtCard .mtTrust b{font-size:.74rem}.mtCard .mtTrust i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,#f5b800 var(--t),rgba(255,255,255,.14) var(--t))}.mtCard .mtTrust small{color:#a5b0c7;font-size:.64rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.hMe .hId,#hMast,#hExp,#offHud>span[title="Morale"]{cursor:pointer}@keyframes mtIn{from{opacity:0;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.mtCard{animation:none}}';
     document.head.appendChild(s); }
   setTimeout(style, 0);
@@ -75,7 +81,7 @@ export function installMeters(H) {
   let ordDone = -1; const ordEl = $('orders');
   if (ordEl && typeof MutationObserver !== 'undefined') new MutationObserver(() => { const rows = ordEl.querySelectorAll('.ordList > div'), d = ordEl.querySelectorAll('.ordList > div.ok').length;
     if (ordDone >= 0 && d > ordDone) { const ok = ordEl.querySelectorAll('.ordList > div.ok'); const fresh = ok[ok.length - 1]; if (fresh) fresh.classList.add('pen'); const sp = ordEl.querySelector('.ordHead span'); if (sp) sp.classList.add('bump');
-      /* the completion chime already plays (game.js); the stroke lands under it */ }
+      /* the completion chime already plays (game.js); the stroke lands under it, with the nib's scratch */ setTimeout(() => { try { const F = globalThis.__pc && globalThis.__pc.FEEL; if (F && F.UI && F.UI.pen) F.UI.pen(); } catch (e) {} }, 60); }
     ordDone = rows.length ? d : ordDone; }).observe(ordEl, { childList: true });
   return { onAward, open, close, tick, hint, log, get card() { return CARD; } };
 }

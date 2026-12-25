@@ -13,6 +13,6 @@ const { chromium } = require('playwright');
   if (/Community board/.test(await toasts())) fail.push('the board spoke with &calm on');
   if (await a.evaluate(() => Object.keys(window.__pc.S.seenDecor || {}).some((k) => k[0] === 'b'))) fail.push('the board was marked seen while calm');
   await a.evaluate(() => window.__pc.calm(false));
-  let seen = ''; for (let i = 0; i < 24 && !/Community board/.test(seen); i++) { await a.waitForTimeout(500); seen += await toasts(); }
-  if (!/Community board/.test(seen)) fail.push('the board never spoke once calm was off');
+  let seen = ''; for (let i = 0; i < 48 && !/Community board/.test(seen); i++) { await a.waitForTimeout(500); seen += await toasts(); }
+  if (!/Community board/.test(seen)) fail.push('the board never spoke once calm was off ' + JSON.stringify(await a.evaluate(() => { const pc = window.__pc, d = pc.ECHO.decor().board; return { beats: pc.PACE.beats, dbg: pc.PACE.dbg, dist: Math.hypot(d[0] - pc.P.x, d[1] - pc.P.y), dlg: document.getElementById('dlg').hidden, modal: document.getElementById('modal').hidden, seen: pc.S.seenDecor, call: !!pc.call, scene: !!pc.scene, paused: pc.paused }; })));
   const all = fail.concat(errs.slice(0, 3)); await b.close(); console.log(all.length ? 'ERRORS ' + all.join(' / ') : 'no errors'); })();

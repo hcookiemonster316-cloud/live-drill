@@ -12,7 +12,14 @@ export function installFeel(H) {
   let noise = null;
   function noiseBuf(a) { if (noise) return noise; const n = a.createBuffer(1, a.sampleRate * .25, a.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); return (noise = n); }
   function thud(freq, q, vol, dur) { if (!S.sound) return; const a = H.audio(); if (!a) return; const s = a.createBufferSource(); if (globalThis.__sfxOk && !globalThis.__sfxOk(s)) return; /* rec 79: the shared sound cap */ const f = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseBuf(a); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const v = vol * (S.cfg.sfx == null ? .8 : S.cfg.sfx), t = a.currentTime; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t + dur + .02); }
+  // a pen stroke (mechanics item 19's scratch): bandpassed noise that rises in pitch as the nib travels, in small grains
+  // of pressure, 0.4 s, under the completion chime; synthesized, no sample
+  function scratch() { if (!S.sound) return; const a = H.audio(); if (!a) return; const s = a.createBufferSource(); if (globalThis.__sfxOk && !globalThis.__sfxOk(s)) return; const f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime, v = .035 * (S.cfg.sfx == null ? .8 : S.cfg.sfx), D = .42;
+    s.buffer = noiseBuf(a); s.loop = true; f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(3200, t); f.frequency.linearRampToValueAtTime(5400, t + D);
+    g.gain.setValueAtTime(.0001, t); for (let k = 0; k < 9; k++) { const tk = t + k * D / 9; g.gain.linearRampToValueAtTime(v * (k % 2 ? .45 : 1) * (1 - k / 14), tk + .012); } g.gain.exponentialRampToValueAtTime(.0001, t + D);
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t + D + .03); }
   const UI = {
+    pen: () => scratch(),
     open: () => { thud(2600, .8, .05, .12); H.beep(740, .05, 'sine', .015, .02); },           // a page turning
     close: () => { thud(1800, .9, .035, .09); },
     tab: () => { H.beep(1180, .03, 'triangle', .02); thud(3200, 2, .02, .04); },

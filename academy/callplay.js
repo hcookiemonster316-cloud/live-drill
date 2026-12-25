@@ -578,7 +578,11 @@ export const approachTable = (G) => { const isNight = (h) => G.isNight(h), hourN
   { les: [1, 3, 11], fit: (c) => /vehicle|car\b|truck|van\b|driver|plate|tag\b|bolo|stolen|speed|reckless|swerv|weav|follow/i.test((c.title || '') + ' ' + (c.text || '')) && !/stockroom|inside|apartment|house|store/i.test(c.text || ''), q: 'The car you\'re looking for hasn\'t seen you yet.', why: 'A minute of watching tells you where it\'s headed and who is inside before they know you\'re there.', opts: [
     { t: 'Hang back and watch it for a minute', eff: 'observe', reply: [['castillo', '(over the radio) Good. Where is it headed? Who is inside?']] },
     { t: 'Pull right up behind it', eff: 'contact', reply: [['castillo', '(over the radio) Okay. Leave yourself room, and tell dispatch where you are.']] }] }
-]; };
+].map((r) => { /* the Approach row remembers a miss (mechanics item 38): the next time the same way-in question comes
+  // up, the way that fits carries the notebook mark (a 📓 note, as a missed fact does) until you take it once. Read
+  // through the save the debrief writes (S.apxMiss); the mark costs nothing and puts nothing new on the screen */
+  const raw = r.opts, best = () => raw.slice().sort((x, y) => (APPROACH_BONUS[y.eff] || 1) - (APPROACH_BONUS[x.eff] || 1))[0];
+  Object.defineProperty(r, 'opts', { get() { let miss = 0; try { const S = globalThis.__pc && globalThis.__pc.S; miss = S && S.apxMiss ? S.apxMiss[r.q.slice(0, 40)] || 0 : 0; } catch (e) {} if (!miss) return raw; const b = best(); return raw.map((o) => (o === b ? Object.assign({}, o, { t: '📓 ' + o.t, noted: 1 }) : o)); } }); return r; }); };
 
 // the pursuit's decisions (moved from game.js): the scene adds its own risks (rain, a crowded hour, the dark), and the
 // reason you terminate for has to match what's in front of you. Reads the weather and the clock. Each option: [text,
