@@ -13,9 +13,11 @@ on:
       - '.github/workflows/regression.yml'
   workflow_dispatch:
 
+# A run in progress finishes; only the newest waiting run is kept (older waiting ones are dropped).
+# With three workers pushing, cancel-in-progress meant no run ever finished.
 concurrency:
   group: regression-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   test:
