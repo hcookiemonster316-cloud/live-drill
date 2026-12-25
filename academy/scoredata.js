@@ -264,7 +264,13 @@ export const STINGS = {
   // enough leads point somewhere: the same bar, then the hook's answer (G-A, down to E) settles on D, a D minor chord rings
   leadOpen: { voices: ['vibes', 'rhodes', 'strings'], v: .06, notes: [[69, 0, .3], [74, .11, .22], [72, .2, .1], [74, .25, .1], [72, .3, .16], [69, .4, .22], [67, .6, .14], [69, .7, .2], [64, .84, .2], [62, 1, 1.4], [65, 1, 1.4], [69, 1, 1.4], [74, 1, 1.2]] },
   // a cold case closes: the hook's whole first phrase on brass, then the minor tune lands on D major, strings and a bell on top
-  cold: { voices: ['brass', 'rhodes', 'strings'], v: .062, bell: [[86, 1.62, 1.6], [81, 1.62, 1.6]], notes: [[69, 0, .5], [74, .18, .3], [72, .3, .12], [74, .36, .12], [72, .42, .2], [69, .54, .32], [67, .8, .16], [69, .9, .3], [64, 1.04, .3], [62, 1.22, .36], [50, 1.62, 2.2], [62, 1.62, 2.2], [66, 1.62, 2.2], [69, 1.62, 2.2], [74, 1.62, 2]] }
+  cold: { voices: ['brass', 'rhodes', 'strings'], v: .062, bell: [[86, 1.62, 1.6], [81, 1.62, 1.6]], notes: [[69, 0, .5], [74, .18, .3], [72, .3, .12], [74, .36, .12], [72, .42, .2], [69, .54, .32], [67, .8, .16], [69, .9, .3], [64, 1.04, .3], [62, 1.22, .36], [50, 1.62, 2.2], [62, 1.62, 2.2], [66, 1.62, 2.2], [69, 1.62, 2.2], [74, 1.62, 2]] },
+  // a turning point lands (arcs.js): the hook's whole first phrase on brass, broad, then its answer climbs (G-A-B) and
+  // the band lands on a D major chord with a bell on top: the arc is over and something changed for good
+  climax: { voices: ['brass', 'strings', 'rhodes'], v: .064, bell: [[86, 2.05, 2], [78, 2.05, 2]], notes: [[69, 0, .6], [74, .22, .36], [72, .38, .14], [74, .46, .14], [72, .54, .24], [69, .7, .4], [67, 1.02, .2], [69, 1.16, .2], [71, 1.3, .2], [74, 1.48, .5], [50, 2.05, 2.6], [62, 2.05, 2.6], [66, 2.05, 2.6], [69, 2.05, 2.6], [74, 2.05, 2.4]] },
+  // a turning point lost: the same hook turned minor and slow (Lassiter's motif: A, D, C-D-C, back to A, low), then it
+  // settles on an open fifth with no third, so it resolves without comfort
+  climaxLost: { voices: ['strings', 'rhodes'], v: .058, notes: [[57, 0, .7], [62, .36, .4], [60, .62, .2], [62, .76, .2], [60, .9, .3], [57, 1.12, 1], [38, 1.9, 2.6], [45, 1.9, 2.6], [50, 1.9, 2.6], [57, 1.9, 2.2]] }
 };
 
 export const CHAR_MOTIFS = {

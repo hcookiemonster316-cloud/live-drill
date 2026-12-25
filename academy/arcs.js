@@ -1,0 +1,120 @@
+// Turning points (STORYARCS.md): every arc ends on a climax that changes the game for good, not always for the
+// better. This is the one record of those changes, S.ever, and the only module that writes it. Everything else reads
+// it: the street (a pixel sign at the place, through the side-case marks in rewards.js), the full map (a gold "changed
+// for good" mark), the people who were there (a flag fallout.js turns into what they say and a briefing line), the
+// Gazette's front page (lives.js), the radio, the fronts' pace (factions.js) and the case file's board.
+// A climax plays one at a time: it waits in S.ever.q for a quiet street, goes through the pacing beat (PACE.beat), opens
+// on the place (storycine.js), lands its cue (scoredata.js STINGS.climax, or climaxLost for a loss), and shows what
+// changed. The next one waits for the next shift.
+// Loop: take the case -> the city remembers -> your career grows. Reads the main story, the fronts and the facts you
+// know (learn.js: a front only breaks for a cadet who knows half its district's lessons); feeds the map, the street,
+// the radio, the Gazette, the briefing, the fronts and the case file.
+// Installed by unitcalls.js (after boot) on the same host and tick. Cheap: one check a second that does nothing most of
+// the time; each sign is painted once and kept.
+import { MARKS } from './act2.js';
+import { DISTRICTS } from './data.js';
+import { factProgress } from './learn.js';
+import { MAIN_TITLE, CHAPTERS } from './story.js';
+import { FACTIONS, BY_FRONT, installFactions } from './factions.js';
+
+// ---------- the fronts' turning points: break it (win), lose the ground (loss), take it back (a hard win) ----------
+// at: the place the climax changes; sign: [big, small] on the pixel plate (14 letters each at most)
+export const FRONT_ARC = [
+  { at: 'Palmetto Row', brk: ['PALMETTO ROW', 'OPEN LATE'], lost: ['PHARMACY', 'CLOSED'], back: ['PHARMACY', 'REOPENED'],
+    say: { brk: 'The lined bags stopped coming. The pharmacy on Palmetto Row put its late hours back on the door.', lost: 'The pharmacy on Palmetto Row has paper over its windows. Prescriptions go to Eastside now, two buses.', back: 'A new owner took the pharmacy on Palmetto Row. The windows are clear again, and the late hours are back.' },
+    gz: { brk: ['Strip Crew Gone From Palmetto Row', 'Stores share photos; the pharmacy keeps its late hours'], lost: ['Palmetto Row Pharmacy Closes for Good', 'Owner cites losses to an organized crew'], back: ['Palmetto Row Pharmacy Reopens', 'A new owner, and the strip crew hasn\'t been back'] } },
+  { at: 'Eastside Plaza', brk: ['BACK ROW', 'LIT ALL NIGHT'], lost: ['LOT FENCED', 'NO PARKING'], back: ['BACK ROW', 'GATE OPEN'],
+    say: { brk: 'Floodlights on poles over the plaza\'s back row. The cars stay where people left them.', lost: 'A chain-link fence around the plaza\'s back row. Nobody parks there now, and the shops lost the evening crowd.', back: 'The plaza took its fence down. The back row is lit, and the gate stays open until midnight.' },
+    gz: { brk: ['Car Ring Broken on Eastside', 'The plaza lot goes a month without a theft'], lost: ['Eastside Plaza Fences Its Lot', 'Eight cars in one night was the last straw'], back: ['Eastside Plaza Opens Its Back Row Again', 'Lit, gated, and full on a Friday'] } },
+  { at: 'Hook, Line & Sinker', brk: ['CO-OP', 'NOT FOR SALE'], lost: ['SOLD', 'CONDOS SOON'], back: ['CO-OP', 'BOUGHT BACK'],
+    say: { brk: 'A hand-painted sign on the bait shop: the co-op isn\'t selling. Kittredge Bay Partners pulled its trucks.', lost: 'The bait shop is sold. Slip rent doubled, and two of the old boats are already gone upriver.', back: 'The co-op bought the bait shop back with a loan from the credit union. Hal painted the sign himself.' },
+    gz: { brk: ['Fishing Co-op Says No to Developer', 'A lawyer, a vote, and a sign on the bait shop'], lost: ['Riverside Co-op Sells to Developer', 'Forty years of boats, gone by spring'], back: ['Co-op Buys Back the Bait Shop', 'The waterfront stays a working waterfront'] } },
+  { at: 'Eastline Rail Yard', brk: ['CROSSING', 'LOCKED BOXES'], lost: ['CROSSING', 'FLAGMAN ONLY'], back: ['CROSSING', 'REWIRED'],
+    say: { brk: 'New steel boxes on every signal at the Eastline crossing, padlocked. The copper stays in the ground.', lost: 'The Eastline crossing runs on a flagman now. Trucks back up to the overpass at shift change.', back: 'The railroad rewired the Eastline crossing. The flagman got a handshake and a new post.' },
+    gz: { brk: ['Copper Thefts End at Eastline Crossing', 'Locked boxes, and a watchman who calls it in'], lost: ['Eastline Crossing Goes to a Flagman', 'Copper thieves left the signals dead'], back: ['Eastline Crossing Rewired', 'Gates and lights back after months on a flag'] } },
+  { at: 'Gavel Green', brk: ['WITNESS ROOM', 'OPEN'], lost: ['MORENO', 'DISMISSED'], back: ['MORENO', 'RETRIED'],
+    say: { brk: 'The county opened a witness room off Gavel Green, with a deputy at the door. Nobody backed out this week.', lost: 'The Moreno case is over. Two witnesses won\'t come back, and people on Gavel Green have stopped talking.', back: 'The Moreno case is back on the docket. The witnesses walked in together, past the man in the gray coat.' },
+    gz: { brk: ['Witnesses Get a Room of Their Own', 'Justice Row trial goes ahead with every witness'], lost: ['Moreno Case Dismissed', 'Witnesses backed out under pressure'], back: ['Moreno Case Retried', 'The witnesses who backed out came back'] } }];
+const ICON = { place: '📍', fac: '🏴', who: '👤', you: '🎖️', item: '🗂️', mood: '🌤️', rule: '📋' };
+
+export function installArcs(H) {
+  const S = H.S, PC = () => globalThis.__pc || {}, FAC = installFactions(H), sh = () => (H.shiftNo ? H.shiftNo() : 0);
+  const E = () => { const e = S.ever = S.ever || {}; e.v = 1; e.log = e.log || []; e.place = e.place || {}; e.fac = e.fac || {}; e.who = e.who || {}; e.you = e.you || []; e.q = e.q || []; e.fr = e.fr || {}; return e; };
+  const landed = (id) => E().log.some((x) => x.id === id);
+  const fr = (d) => (E().fr[d] = E().fr[d] || { ab: 0, doom: 0, st: 'open' });
+  const knows = (d, p) => { const f = factProgress(S, DISTRICTS[d].lessons); return f.total ? f.done / f.total >= p : true; };
+
+  // ---------- the street: each change is a sign at its place, in the same list as the side cases' signs ----------
+  function syncMarks() { for (let i = MARKS.length - 1; i >= 0; i--) if (MARKS[i].ever) MARKS.splice(i, 1);
+    const P = E().place; for (const k in P) { const p = P[k], d = +k.split(':')[0], at = k.slice(k.indexOf(':') + 1); MARKS.push({ q: 'ever:' + k + ':' + p.sign, ever: 1, px: 1, d, at, text: p.sign, sub: p.sub, col: p.col || '#f5b800', ox: p.ox || 0 }); } }
+  // ---------- writing one climax: every part of S.ever it touches, in one place ----------
+  function write(c) { const e = E();
+    (c.place || []).forEach((p) => { e.place[p.d + ':' + p.at] = { sign: p.sign, sub: p.sub, col: p.col, ox: p.ox, why: c.title }; });
+    (c.fac || []).forEach(([id, s, st]) => FAC.set(id, s, st));
+    Object.assign(e.who, c.who || {}); (c.you || []).forEach((t) => { if (e.you.indexOf(t) < 0) e.you.push(t); });
+    const fl = S.flags = S.flags || {}, fs = S.flagSh = S.flagSh || {}, fw = S.flagWhy = S.flagWhy || {}; (c.flags || []).forEach((k) => { fl[k] = Date.now(); fs[k] = sh(); fw[k] = c.title; }); /* fallout.js: the person brings it up, the briefing tells it */
+    if (c.gz) e.gz = { h: c.gz[0], dek: c.gz[1], body: c.gz[2] || null, left: 3 };
+    e.log.push({ id: c.id, sh: sh(), t: Date.now(), h: c.title, kind: c.kind, rows: c.rows });
+    if (c.after) c.after(); syncMarks(); if (H.saveS) H.saveS(); }
+
+  // ---------- the climaxes ----------
+  function sedan() { const home = !!(S.flags || {}).dannyHome, plaza = E().place['1:Eastside Plaza'];
+    const rows = [['place', plaza ? 'Eastside Plaza keeps its fence. The light over the back row is new.' : 'Eastside Plaza\'s back row, where the sedan was stolen, is lit all night now.'],
+      ['fac', home ? 'The Back Row split. Danny\'s friends stopped taking cars, and the Eastside car ring moves at half pace.' : 'The Back Row went quiet. Nobody is buying cars yet, and the drivers are waiting for somebody who will.'],
+      ['who', home ? 'Danny Ortega works the bays at Big Earl\'s. Rosa tells everyone.' : 'Danny Ortega took a plea: eleven months in county. Rosa put his picture in her window.'],
+      ['item', 'The gray sedan was seized. The academy motor pool keeps it as the car new cadets learn to search.'],
+      ['you', 'You closed the case that started on your first watch.']];
+    return { id: 'sedan3', arc: 'The Gray Sedan · Arc III', title: 'By the Book', kind: home ? 'win' : 'cost', at: 'Eastside Plaza', d: 1, col: '#f5b800',
+      line: home ? 'Eastside, the morning after. Danny Ortega is under a car at Earl\'s, and the plaza\'s back row is full of cars nobody stole.' : 'Eastside, the morning after. The plaza\'s back row is lit, and Rosa\'s window has a new photo in it.',
+      sign: plaza ? null : ['BACK ROW', 'LIT ALL NIGHT'],
+      place: [plaza ? null : { d: 1, at: 'Eastside Plaza', sign: 'BACK ROW', sub: 'LIT ALL NIGHT', col: '#fde68a' }, home ? { d: 1, at: 'Big Earl\'s Auto', sign: 'EARL\'S', sub: '& DANNY O.', col: '#4ade80' } : { d: 1, at: 'Rosa\'s Bodega', sign: 'DANNY', sub: 'COME HOME', col: '#fca5a5' }].filter(Boolean),
+      fac: [['backrow', home ? -1 : 0, home ? 'split' : 'holding']], who: { danny: home ? 'earl' : 'county', lassiter: 'jail' }, you: ['Closed the Sedan'], flags: [home ? 'arcDannyEarl' : 'arcDannyCounty', 'arcSedanSeized'],
+      gz: home ? ['Gray Sedan Case Closed at the Bond Window', 'The driver who talked now fixes cars on Eastside', 'The man in sunglasses was arrested at the courthouse. The young man who drove for him works at Big Earl\'s Auto now, and the plaza lot is lit all night.'] : ['Gray Sedan Case Closed at the Bond Window', 'One of the drivers takes a plea', 'The man in sunglasses was arrested at the courthouse. One of the young men who drove for him took a plea, and his grandmother keeps his picture in her store window.'],
+      radio: home ? 'Eastside, Big Earl says his new hire did a brake job by himself this morning. He wanted it on the air.' : 'Eastside, Rosa\'s Bodega asks units to stop by. She has coffee on, and she wants to talk about her grandson\'s court date.',
+      rows, after: () => { const c = (S.fronts || {})[1]; if (c && home) c.n = Math.max(0, (c.n || 0) - 2); /* the drivers stopped: the ring loses two */ } }; }
+  const SIGNS = { brk: '#4ade80', lost: '#f87171', back: '#fde68a' };
+  function front(d, k) { const A = FRONT_ARC[d], id = BY_FRONT[d], F = FACTIONS[id], sg = A[k], name = F.name;
+    const rows = k === 'lost' ? [['place', A.say.lost], ['fac', name + ' is bolder now. Its clock starts every round at one.'], ['mood', DISTRICTS[d].name + ' trusts the department a little less.']]
+      : [['place', A.say[k]], ['fac', name + (k === 'back' ? ' lost the ground it took.' : ' is broken.') + ' Its clock moves every other shift from now on.'], ['you', k === 'back' ? 'You took back what the district lost.' : 'You wore it down one call at a time.']];
+    return { id: 'front' + d + k, arc: name + ' · ' + (k === 'back' ? 'Arc II' : 'Arc I'), title: k === 'brk' ? 'Broken' : k === 'lost' ? 'Ground Lost' : 'Taken Back', kind: k === 'lost' ? 'loss' : 'win', at: A.at, d, col: SIGNS[k],
+      line: A.say[k], sign: sg, place: [{ d, at: A.at, sign: sg[0], sub: sg[1], col: SIGNS[k], ox: d === 3 ? 3 : 0 }], fac: [[id, k === 'lost' ? 3 : -3, k === 'lost' ? 'risen' : 'broken']], you: k === 'lost' ? [] : [k === 'back' ? 'Took Back ' + A.at : 'Broke ' + name],
+      gz: A.gz[k], radio: DISTRICTS[d].name + ', for the log. ' + A.say[k], rows, after: () => { if (k === 'lost' && H.trust) H.trust(-2); const f = fr(d); f.st = k === 'lost' ? 'lost' : 'done'; f.ab = 0; } }; }
+
+  // ---------- queue and play: one at a time, on a quiet street, through the beat ----------
+  function queue(id) { const e = E(); if (landed(id) || e.q.indexOf(id) >= 0) return; e.q.push(id); if (H.saveS) H.saveS(); }
+  const build = (id) => (id === 'sedan3' ? sedan() : /^front(\d)(brk|lost|back)$/.test(id) ? front(+RegExp.$1, RegExp.$2) : null);
+  let playing = false, waitT = 0;
+  function present(id, fast) { const c = build(id); if (!c) { E().q = E().q.filter((x) => x !== id); return; } playing = true; write(c); E().q = E().q.filter((x) => x !== id); E().lastSh = sh();
+    if (H.radio && c.radio) H.radio(H.disp ? H.disp().label : 'Dispatch', c.radio);
+    const card = () => { if (H.buzz) H.buzz('event'); if (H.sting) H.sting(c.kind === 'loss' ? 'climaxLost' : 'climax'); showCard(c); };
+    const SC = PC().SC; if (!fast && SC && SC.climax) SC.climax({ id: c.id, at: c.at, did: c.d, kicker: 'TURNING POINT · ' + c.arc.toUpperCase(), title: c.title, line: c.line, change: (c.rows[0] || [])[1] || '', sign: c.sign, loss: c.kind === 'loss' }, card); else card(); }
+  const KIND = { win: 'A win', loss: 'A loss', cost: 'A win, with a cost', betrayal: 'A betrayal', tragedy: 'A tragedy', trade: 'A hard trade' };
+  function showCard(c) { const esc = (x) => String(x).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]); styles();
+    const html = '<div class="arcCard ' + (c.kind === 'loss' ? 'loss' : '') + '"><small>TURNING POINT · ' + esc(c.arc.toUpperCase()) + '</small><h2>' + esc(c.title) + '</h2><p class="arcKind">' + esc(KIND[c.kind] || '') + '</p><b class="arcFor">CHANGED FOR GOOD</b><ul>' +
+      c.rows.map(([k, t]) => '<li><span>' + ICON[k] + '</span>' + esc(t) + '</li>').join('') + '</ul></div><div class="qAct"><button type="button" class="ghost" id="arcGz">Read the Gazette</button><button type="button" id="mClose">Back to the street</button></div>';
+    const P = PC(); if (!P.openModal) { playing = false; return; } P.openModal(html); const done = () => { playing = false; if (H.stat) H.stat('climax'); };
+    const x = document.getElementById('mClose'); if (x) x.onclick = () => { P.closeModal(); done(); };
+    const g = document.getElementById('arcGz'); if (g) g.onclick = () => { P.closeModal(); done(); if (P.LV && P.LV.gazette) P.LV.gazette(); }; }
+  let css = 0; function styles() { if (css++ || typeof document === 'undefined') return; const st = document.createElement('style'); st.textContent = '.arcCard{padding:18px 20px 8px;border-left:4px solid var(--gold,#f5b800)}.arcCard.loss{border-left-color:#64748b}.arcCard small{letter-spacing:.14em;color:var(--soft,#a5b0c7);font-size:11px}.arcCard h2{margin:4px 0 0;font-size:26px}.arcKind{margin:2px 0 12px;color:var(--gold,#f5b800);font-weight:700}.arcCard.loss .arcKind{color:#cbd5e1}.arcFor{display:block;font-size:11px;letter-spacing:.14em;color:var(--soft,#a5b0c7);margin-bottom:6px}.arcCard ul{list-style:none;margin:0;padding:0}.arcCard li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);line-height:1.35}.arcCard li span{flex:0 0 22px}.fcBoard{margin-top:12px}.fcBoard>b{display:block;font-size:11px;letter-spacing:.14em;color:var(--soft,#a5b0c7);margin-bottom:4px}.fcRow{padding:6px 0 6px 10px;border-left:3px solid var(--fc);margin:4px 0}.fcRow em{color:var(--fc);font-style:normal;font-weight:700;margin-left:4px}.fcRow small{display:block;color:var(--soft,#a5b0c7)}.fcPips{display:inline-flex;gap:2px;vertical-align:middle;margin-left:6px}.fcPip{width:7px;height:7px;border-radius:2px;background:#1e293b}.fcPip.lo{background:#4ade80}.fcPip.hi{background:#f87171}'; document.head.appendChild(st); }
+
+  // ---------- what the fronts tell us (fronts.js calls these) ----------
+  function onFront(d, k) { const f = fr(d), id = BY_FRONT[d]; if (!id) return; const st = FAC.of(id).st;
+    if (k < 0) { f.ab++; const need = f.st === 'lost' ? 5 : Math.min(5, 3 + f.doom), /* bolder after each doom */ p = f.st === 'lost' ? .75 : .5; if (f.st === 'done' || st === 'broken' || f.ab < need) return;
+      if (knows(d, p)) queue(f.st === 'lost' ? 'front' + d + 'back' : 'front' + d + 'brk'); else if (!f.hint) { f.hint = 1; if (H.jot) H.jot('📓 ' + FACTIONS[id].name + ' is on its heels. Knowing ' + DISTRICTS[d].name + '\'s lessons better is what finishes it.'); } }
+    else if (k === 'doom') { if (f.st !== 'open') return; f.doom++; if (f.doom >= 2) queue('front' + d + 'lost'); }
+    if (H.saveS) H.saveS(); }
+
+  // ---------- once a second ----------
+  let lastSh = null;
+  function tick() { const e = E(), s = sh();
+    if (lastSh !== s) { if (lastSh != null && e.gz && e.gz.left > 0) e.gz.left--; lastSh = s; const W = H.W(); const d = W ? W.did : -1; const ln = d >= 0 && FAC.shiftLine(d, s); if (ln && H.beat) H.beat(() => H.radio(H.disp().label, ln), { after: 40, key: 'fac' + d }); }
+    if (!landed('sedan3') && MAIN_TITLE === 'The Gray Sedan' && S.graduated && ((S.story || {})[4] || 0) >= CHAPTERS[4].steps.length) queue('sedan3');
+    if (playing || !e.q.length || e.lastSh === s || (waitT -= 1) > 0) return;
+    if (H.idle && !H.idle()) return; if (H.quiet && !H.quiet()) return;
+    waitT = 20; const id = e.q[0]; if (H.beat) H.beat(() => { if (!playing && (!H.idle || H.idle()) && H.quiet()) present(id); }, { after: 6, key: 'climax' }); else present(id); }
+
+  // ---------- the map ----------
+  function marks(add) { const W = H.W(); if (!W) return; const P = E().place; for (const k in P) { if (+k.split(':')[0] !== W.did) continue; const at = k.slice(k.indexOf(':') + 1), l = W.lots.find((x) => x.name && x.door && x.name.indexOf(at) >= 0); if (l) add('forever', l.door[0] + .5, l.door[1] + .5, at + ': ' + P[k].sign.toLowerCase() + ', ' + P[k].sub.toLowerCase() + (P[k].why ? ' (' + P[k].why + ')' : ''), P[k].col, true); } }
+  syncMarks();
+  return { tick, marks, onFront, queue, present, write, build, FAC, paceOk: FAC.paceOk, startAt: FAC.startAt, html: (e) => FAC.html(e), get ever() { return E(); } };
+}

@@ -1,4 +1,5 @@
-import { RES } from './world.js'; // the sprite scale, so small sprites are painted at the size they show
+import { RES } from './world.js';
+import { pixelSign } from './pixelsign.js'; // the sprite scale, so small sprites are painted at the size they show
 // Rewards for everything you do: a Service Record with ten tracks that level up from any activity, a daily variety
 // bonus, overlooks that reveal the map around them, rumors that point you at undiscovered history, and a shimmer at
 // places with a story you haven't found yet. Cheap per frame: overlook/rumor spots are computed once per district.
@@ -99,7 +100,7 @@ export function installRewards(H) {
     if (H.inside()) return; const P = H.P; RN = now; /* pass 45: one reused draw item per marker (a new object and closure each per frame before); they read the frame's time from RN */
     for (const o of overlooks()) { if (S.overlooks[o.id] || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .5, f: () => { H.ring(o.sx, o.sy, '#38bdf8', RN); H.bubble(o.sx, o.sy - 34, '🔭', '#7dd3fc', RN); } })); }
     for (const o of caches()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 40) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .5, f: () => { H.ring(o.sx, o.sy, '#fbbf24', RN); H.bubble(o.sx, o.sy - 40, '✦', '#fbbf24', RN); } })); }
-    for (const o of marks()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .4, f: () => { const sp = markSprite(o.m); ctx.drawImage(sp, o.sx - 26, o.sy - 39, sp.lw, sp.lh); } })); }
+    for (const o of marks()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .4, f: () => { const sp = markSprite(o.m); ctx.drawImage(sp, o.sx - (sp.ox || 26), o.sy - (sp.oy || 39), sp.lw, sp.lh); } })); }
     for (const o of notes()) { const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y); if (d > 26) continue; if (!vis(o.sx, o.sy)) continue; o._d = d;
       list.push(o._it || (o._it = { d: o.x + o.y + .4, f: () => { const read = !!S.notes[o.n.id], sp = noteSprite(read); ctx.drawImage(sp, o.sx - 10, o.sy - 30, sp.lw, sp.lh); if (!read && o._d < 9) H.sparkle(o.sx, o.sy - 34, RN + o.x * 53, '#fef3c7'); } })); }
     const pins = S.rumors[H.W().did] || {}; for (const s of spots()) { const dx = s.dx, dy = s.dy, d = Math.abs(dx - P.x) + Math.abs(dy - P.y), pinned = pins[s.e.id]; if (d > (pinned ? 40 : 9)) continue; if (!vis(s.sx, s.sy)) continue; s._pin = !!pinned;
@@ -145,14 +146,20 @@ export function installRewards(H) {
       H.stat('caches'); break; } }
   let MK = null, mkT = 0; const MSP = {};
   function marks() { const W = H.W(); if (!W || H.inside()) return []; const now = performance.now(); if (MK && MK.w === W && now - mkT < 3000) return MK.list; mkT = now;
-    const list = (H.MARKS || []).filter((m) => m.d === W.did && H.sideClosed(H.sideQ(m.q) || { id: '_', steps: [] })).map((m) => { const l = W.lots.find((x) => x.name && x.door && x.name.indexOf(m.at) >= 0); if (!l) return null; const x = l.door[0] - 1.3, y = l.door[1] + .6, [sx, sy] = H.iso(x, y); return { m, x, y, sx, sy }; }).filter(Boolean);
+    const list = (H.MARKS || []).filter((m) => m.d === W.did && H.sideClosed(H.sideQ(m.q) || { id: '_', steps: [] })).map((m) => { const l = W.lots.find((x) => x.name && x.door && x.name.indexOf(m.at) >= 0); if (!l) return null; const x = l.door[0] - 1.3 + (m.ox || 0), y = l.door[1] + .6, [sx, sy] = H.iso(x, y); return { m, x, y, sx, sy }; }).filter(Boolean);
     MK = { w: W, list }; return list; }
-  function markSprite(m) { const k = m.q; if (MSP[k]) return MSP[k]; const [c, g] = H.hiCanvas(52, 40, 3);
+  function markSprite(m) { const k = m.q; if (MSP[k]) return MSP[k]; if (m.px) return (MSP[k] = pxSprite(m)); const [c, g] = H.hiCanvas(52, 40, 3);
     g.fillStyle = '#3f3a33'; g.fillRect(12, 20, 2.4, 19); g.fillRect(38, 20, 2.4, 19);
     g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.fillStyle = '#1f2937'; g.beginPath(); g.roundRect(2, 2, 48, 21, 3); g.fill(); g.shadowBlur = 0;
     g.strokeStyle = m.col; g.lineWidth = 1.2; g.beginPath(); g.roundRect(3.5, 3.5, 45, 18, 2); g.stroke();
     g.textAlign = 'center'; g.fillStyle = m.col; g.font = '800 6.4px Meridian,system-ui,sans-serif'; g.fillText(m.text, 26, 11.5, 42); g.fillStyle = '#e5e7eb'; g.font = '600 4.6px Meridian,system-ui,sans-serif'; g.fillText(m.sub, 26, 18, 42);
     MSP[k] = c; return c; }
+  // a turning point's sign (arcs.js): two plates from the pixel alphabet on two posts, a stripe of the change's color
+  // between them (green won, red lost), ink outline, lit from the upper left; painted once
+  function pxSprite(m) { const a = pixelSign(m.text, false), b = pixelSign(m.sub, false, true), w = Math.max(a.lw, b.lw) + 2, h = a.lh + b.lh + 12, c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2);
+    const px = [Math.round(w * .22), Math.round(w * .78) - 2]; px.forEach((x) => { g.fillStyle = '#0b0f1c'; g.fillRect(x - 1, a.lh - 2, 4, h - a.lh + 2); g.fillStyle = '#5b5348'; g.fillRect(x, a.lh - 2, 2, h - a.lh + 1); g.fillStyle = '#7a7062'; g.fillRect(x, a.lh - 2, 1, h - a.lh + 1); });
+    g.drawImage(a, Math.round((w - a.lw) / 2), 0); g.fillStyle = '#0b0f1c'; g.fillRect(Math.round((w - b.lw) / 2), a.lh, b.lw, 3); g.fillStyle = m.col; g.fillRect(Math.round((w - b.lw) / 2) + 1, a.lh + 1, b.lw - 2, 1); g.drawImage(b, Math.round((w - b.lw) / 2), a.lh + 3);
+    c.lw = w * .66; c.lh = h * .66; c.ox = c.lw / 2; c.oy = c.lh - 1; return c; }
   let t = 0;
   function tick(dt) { t -= dt; if (t > 0) return; t = .25; overlookTick(); noteTick(); cacheTick(); }
 

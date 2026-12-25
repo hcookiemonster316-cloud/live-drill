@@ -239,6 +239,10 @@ export const FALLOUT = {
   "lasSee": [null, null, "Lassiter wore the good tie to the courthouse. The bailiff noticed. So did everybody who heard you say you'd see him there."],
   "lasSilent": [null, null, "Lassiter asked around about the cadet who wouldn't talk at a red light. Nobody had much to tell him. That's how it should be."],
   "lasWhy": [null, null, "What Lassiter said at the light, about nobody telling him, is in your notes. Castillo read it and didn't say anything for a while."],
+  // turning points (arcs.js): the people who were there remember how the case came out for them
+  "arcDannyEarl": ["earl", "Danny's on my lift every morning at seven. Late twice, early forty times. I'm counting.", "Danny Ortega passed his first week at Big Earl's. Rosa brought donuts to the substation and wouldn't say why."],
+  "arcDannyCounty": ["rosa", "I write Danny every Sunday. Eleven months. I put the date on every letter, like you taught me.", "Danny Ortega started his eleven months in county. Rosa asked the jail for the visiting hours, in writing."],
+  "arcSedanSeized": [null, null, "Motor pool took the gray sedan. Navarro searched it twice for practice and found a hubcap in the trunk."]
 };
 // the people who were there remember: their line joins what they say when you meet them (first, so the newest
 // thing you did together is what they bring up)

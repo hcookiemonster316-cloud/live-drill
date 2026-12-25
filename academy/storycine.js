@@ -375,6 +375,18 @@ export function installStoryCine(X) {
       { d: 5.4, title: ['End of Chapter ' + NUM[c.d], c.title, ''], stamp: 'CASE NOTES FILED', stampAt: 1.6, big: true, draw: (g, t) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .5; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; } }];
     run(key, END_MOOD[c.d] || 'hope', cut, () => done());
   }
+  // a turning point (arcs.js): the place, then what changed on it (its new sign, held large in the one light), then the
+  // arc's name with a stamp. A loss plays at the same weight, in cold light: a loss that happens quietly isn't one.
+  function climax(o, done) {
+    const key = 'cx_' + o.id; if ((S.cutSeen || {})[key]) { done(false); return; }
+    const sv = set(kindOf(o.at), o.at, o.loss ? '#64748b' : '#f59e0b'), a = o.sign ? pixelSign(o.sign[0], true) : null, b = o.sign ? pixelSign(o.sign[1], true, true) : null, col = o.loss ? '96,140,220' : '253,186,116';
+    const cut = [
+      { d: 5, cap: ['', o.line], draw: (g, t) => { wide(g, sv, t / 5, 1.14, 1.02, [], .2); grade(g, col, Math.min(.14, t * .05)); } },
+      { d: 4.4, cap: ['', o.change], capAt: .4, draw: (g, t) => { g.drawImage(sv.bg, 0, 0); g.fillStyle = 'rgba(5,8,15,' + Math.min(.55, t * .4) + ')'; g.fillRect(0, 0, W, H);
+        if (a) { const k = ease(Math.min(1, t / 1.6)), s = 3 + k, w = Math.max(a.lw, b.lw) * s, x = W / 2 - w / 2, y = 70 + (1 - k) * 12; g.imageSmoothingEnabled = false; g.globalAlpha = Math.min(1, t * 1.5); glow(g, W / 2 - 60, y - 10, 140, col, .35); g.drawImage(a, W / 2 - a.lw * s / 2, y, a.lw * s, a.lh * s); g.drawImage(b, W / 2 - b.lw * s / 2, y + a.lh * s + 6, b.lw * s, b.lh * s); g.globalAlpha = 1; } else grade(g, col, .12); } },
+      { d: 5.2, title: [o.kicker, o.title, ''], stamp: 'CHANGED FOR GOOD', stampAt: 1.5, big: true, draw: (g) => { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); g.globalAlpha = .5; g.drawImage(sv.bg, 0, 0); g.globalAlpha = 1; } }];
+    run(key, o.loss ? 'aftermath' : 'triumph', cut, (shown) => done(shown));
+  }
   // a special shift (special.js) opens on the city under its conditions: a storm, the grid going dark, a festival
   // night, a parade morning; then the shift's name and Castillo's first line. Once per kind of shift.
   const EV = { hurricane: { mood: 'danger', day: false }, blackout: { mood: 'eerie', day: false }, festival: { mood: 'hope', day: false }, parade: { mood: 'triumph', day: true } };
@@ -672,5 +684,5 @@ export function installStoryCine(X) {
     if (storm || !real) { const f = (t * 1.3) % 2.6; if (f < .12 || (f > .22 && f < .3)) { g.fillStyle = 'rgba(226,232,255,' + (f < .12 ? .55 : .3) + ')'; g.fillRect(0, 0, W, H); } } };
   // the GPU let go of the painted sets (a phone backgrounded the tab): they repaint on next use (owner's report, 2026-12-20)
   const flush = () => { GLW.clear(); SETS.clear(); SKY.clear(); SPR.clear(); FGS.clear(); RAINF = null; try { backdropCache().clear(); } catch (e) {} };
-  return { flush, _run: (...a) => run(...a), _poses, carHold, stage: stageOpen, kindOf, get stageOn() { return STG; }, graduation, ride, callEnd, beat, side, part, finale, event, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
+  return { flush, _run: (...a) => run(...a), _poses, carHold, stage: stageOpen, kindOf, get stageOn() { return STG; }, graduation, ride, callEnd, beat, side, part, finale, event, climax, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }
