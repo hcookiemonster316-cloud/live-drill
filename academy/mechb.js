@@ -279,8 +279,8 @@ MB.mir = (c) => { if (!c || c.ops || c.pursuit || /^Pursuit/.test(c.title || '')
 // takes that talk through the weave's 'talk' beat, the same way a text or a birthday does. 110: on a shift without one,
 // a regular who sells food may offer it free for the uniform (mechd.js freebie).
 function memTalk(r, sid) { const H = MB.H, S = H && H.S, n = r && r.n, pc = window.__pc; if (!S || !n || n.cat || !pc || !pc.MEM) return null;
-  if (!MD) { if ((S.npc || {})[n.id] >= 1) md().catch(() => {}); return null; } const now = pc.MEM.shiftNo;
-  return memAsk(H, S, n, sid, now) || MD.freebie(H, n, sid, now, mock() ? opt('freebie') : 1); }
+  if (!MD) { if ((S.npc || {})[n.id] >= 1 || ((S.beats || {}).cool || {})[n.id] != null) md().catch(() => {}); return null; } const now = pc.MEM.shiftNo;
+  return MD.apology(H, n, sid, now) || memAsk(H, S, n, sid, now) || MD.freebie(H, n, sid, now, mock() ? opt('freebie') : 1); }
 function memAsk(H, S, n, sid, now) { if (!MD.has(n.id) || ((S.heart || {})[n.id] == null ? -1 : S.heart[n.id]) < 2) return null; const M = (S.mq = S.mq || {}), m = M[n.id];
   if (!m) { M[n.id] = { sh: now, miss: 0 }; H.saveS(); return null; } /* they told you this shift; they ask on a later one */
   if (m.done || now <= m.sh || S.mqSh === now || (mock() && !opt('memq')) || (!opt('memq') && Math.random() > .45)) return null;

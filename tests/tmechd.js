@@ -47,6 +47,10 @@ const { chromium } = require('playwright');
   const cards = await a.evaluate(async () => { const S = window.__pc.S, m = await import('./mechb.js'), d = await import('./mechd.js'); const n = (S.rcards || []).length; if (n) S.rcards[n - 1].sh = -5; d.cardFollow(m.MB.H); window.__pc.closeModal(); return n; });
   if (cards !== 1) errs.push('the right card was not recorded'); const back = await a.waitForFunction(() => (window.__pc.S.stat || {}).cardBack, null, { timeout: 20000 }).then(() => true).catch(() => false);
   if (!back) { const q = await a.evaluate(() => { const pc = window.__pc, k = (pc.S.rcards || []).slice(-1)[0]; return { told: k && k.told, beats: pc.PACE.beats, dbg: pc.PACE.dbg }; }); console.log('card follow-up waiting on the pacing director', JSON.stringify(q)); if (!q.told || !q.beats) errs.push('the card never came back as a follow-up'); } /* a busy moment holds the beat; queued is enough */
+  // 6) go back and own it: Rosa, cooled by a broken promise, gets an apology
+  await a.evaluate(() => { const pc = window.__pc, S = pc.S; pc.closeModal(); S.beats = S.beats || {}; S.beats.cool = Object.assign(S.beats.cool || {}, { rosa: -1 }); S.npc.rosa = 1; delete (S.sorry || {}).rosa; const n = pc.NPCS.find((x) => x.id === 'rosa'); pc.npcTalk({ n, x: pc.P.x, y: pc.P.y, ph: 0 }); });
+  const so = await pickOpt(/sorry, and mean it/); if (so !== true) errs.push('no apology option for a regular you let down: ' + so); await finish(); await a.waitForTimeout(600);
+  const sr = await a.evaluate(() => ({ npc: window.__pc.S.npc.rosa, s: window.__pc.S.sorry.rosa })); console.log('sorry', JSON.stringify(sr)); if (sr.npc !== 2 || sr.s !== 'owned') errs.push('owning it did not bring trust back: ' + JSON.stringify(sr));
   // 3) the trust ladder on the journal card
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.journal(); }); await a.waitForTimeout(300);
   await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-j="cast"]'); if (t) t.click(); }); await a.waitForTimeout(400);
