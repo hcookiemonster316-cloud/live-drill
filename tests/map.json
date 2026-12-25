@@ -239,6 +239,7 @@
    "tfail"
   ],
   "fallout.js": [
+   "tcliff",
    "tfallout",
    "tflags"
   ],
@@ -880,6 +881,7 @@
    "tarc",
    "tarcs",
    "tbwcbolo",
+   "tcliff",
    "tcons",
    "tcourt",
    "tdlg3",

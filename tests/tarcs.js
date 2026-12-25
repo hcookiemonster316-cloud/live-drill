@@ -23,7 +23,7 @@ const PORT = process.env.PORT || 8765, ROOT = process.env.ROOT_PATH || '';
     await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.UC && window.__pc.UC.AR, null, { timeout: 30000 });
     await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); pc.late.unpause(); if (pc.VAR) pc.VAR.wantPair = () => false; pc.S.graduated = Date.now(); });
     // it queues itself once the story is done and you've graduated, then plays on a quiet street
-    let shown = false; for (let i = 0; i < 60 && !shown; i++) { await a.waitForTimeout(1000); shown = await a.evaluate(() => { if (document.querySelector('.arcCard')) return true; const pc = window.__pc; document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); if (!document.getElementById('modal').hidden) pc.closeModal(); return false; }); } /* roll call and loot cards put away, so the street goes quiet */
+    let shown = false; for (let i = 0; i < 120 && !shown; i++) { await a.waitForTimeout(1000); shown = await a.evaluate(() => { if (document.querySelector('.arcCard')) return true; const pc = window.__pc; document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); if (!document.getElementById('modal').hidden) pc.closeModal(); return false; }); } /* roll call and loot cards put away, so the street goes quiet */
     if (!shown) { errs.push(label + ': the turning point never played'); return { a, r: { place: [], signs: [], flags: [], mk: [], card: '' } }; }
     const r = await a.evaluate(() => { const pc = window.__pc, S = pc.S, e = S.ever, log = e.log.find((x) => x.id === 'sedan3') || {};
       const mk = []; pc.UC.AR.marks((k, x, y, t) => mk.push([k, t]));

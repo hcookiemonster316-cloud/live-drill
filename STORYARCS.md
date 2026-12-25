@@ -106,7 +106,7 @@ Every arc has rising action, an ebb (a breath where the player sees the cost or 
     gets a new first page.
   - Music: the climax cue (`STINGS.climax`), the Port Meridian hook in full on brass, landing on the tonic.
 
-**Arc IV. The People v. Victor Lassiter** (after graduation, Justice Row, stage 3). To build.
+**Arc IV. The People v. Victor Lassiter** (after graduation, Justice Row, stage 3). Built (`trial.js`, two stages: discovery at the State Attorney's Office, then the stand at the County Courthouse).
 - Rising: his lawyer files motions at 1 a.m.; the Gray Coats lean on Ray and Hattie; the jail letter.
 - Ebb: Castillo testifies first. You sit in the gallery and watch her hands.
 - Climax: your testimony. What the defense can attack comes from your choices: `gaveTV` without `tvPhotos`,
@@ -326,11 +326,11 @@ the order of the "first met" column, so no shift ever introduces two.
 | Type | How it plays | What it pays | Feeds or triggers | First met |
 |---|---|---|---|---|
 | **Stakeout** (built, `stakeout.js`) | Park on a faction's turf for part of a shift. Things happen in front of you; you log them, and choose when to act and when to keep watching. Acting early burns the watch. | A faction lead; the front's clock backs up two; the faction learns or doesn't learn your car | Front break climaxes; Arc V (Sonny's first buy) | Patrol, after a front's first portent in a district |
-| **Protection detail** | Keep one witness safe across two or three shifts: escort, check the house, answer their calls. Pressure arrives from the faction between shifts. | Their testimony; standing with the court; the witness's fate | The Gray Coats; Arc IV (the trial); a loss climax if the witness backs out | Patrol, the first time the Justice Row front reaches four |
+| **Protection detail** (built, `protect.js`) | Keep one witness safe across two or three shifts: escort, check the house, answer their calls. Pressure arrives from the faction between shifts. | Their testimony; standing with the court; the witness's fate | The Gray Coats; Arc IV (the trial); a loss climax if the witness backs out | Patrol, the first time the Justice Row front reaches four |
 | **Informant** (faction politics) | A member offers to talk. You handle it by policy: documented, through your sergeant, no favors, no cash from your pocket. They may be lying, or feeding the other side. | A split in the faction; a betrayal if you trusted the wrong one | Every faction's split state; a betrayal climax | Rank 2, after a faction reaches "holding" or "split" |
 | **Manhunt** | A multi-district search for one person, built on the perimeter and K9 lessons. Contain, don't chase. | A capture without a pursuit; the unit's respect | The units (K9, SWAT); a faction leader's fate | Rank 3, a faction leader runs after a break climax |
 | **Missing person** | The first hours: who saw them last, their routine, their phone, the places they go. A clock you can see. | A person found; a family that remembers | People's fates; the Porch Watch ally | Patrol, a regular's family member |
-| **Court case** | Prepare and testify: your report, your evidence log, a cross-examination where the defense reads your choices back to you. | Conviction quality; policy changes at roll call | Arc IV; every arrest a story makes | After graduation, the first story arrest |
+| **Court case** (built for Arc IV, `trial.js`) | Prepare and testify: your report, your evidence log, a cross-examination where the defense reads your choices back to you. | Conviction quality; policy changes at roll call | Arc IV; every arrest a story makes | After graduation, the first story arrest |
 | **Community event** | Run the street for a festival, a game day, a vigil: crowd, lost kids, a fight that is about to start. | District trust; a tradition that comes back every season | The seasons; a district's mood | The first season change |
 | **Disaster response** | A storm or a blackout across shifts: triage calls, check the vulnerable, keep traffic moving. Some losses are not yours to stop. | Lives, trust and the city's memory of that night | Tragedy climaxes; a place rebuilt | The first special shift |
 | **Mentorship** | Ride with a cadet of your own. They make mistakes you used to make; you debrief them. | A cadet who turns out well or doesn't; the FTO title | Arc VI; Castillo's fate | Senior years, rank 6 |
@@ -433,12 +433,31 @@ doom lands twice ─► GROUND LOST (place closed, faction RISEN, starts at one)
 quarters of the district ─► TAKEN BACK (place reopens under a new sign, faction broken)
 ```
 
-**The People v. Victor Lassiter, Arc IV (to build).**
+**The People v. Victor Lassiter, Arc IV (built).**
 
 ```
 evidence strong (held or photographed TV, logged card, two sources) ─► CONVICTED: the Gray Coats lose their patron
 evidence thin in one place ─► PLEA on the property counts: Lassiter out in a year; Arc VI's letter comes from a halfway house
 evidence thin in two places, or Ray testifies for the defense ─► WALKS: Lassiter returns as a rival on your beat
+```
+How it counts (`trial.js`): each soft spot in your report costs one (the TV handed back without photos, the bribe card
+heard but not logged, nine o'clock on one source); a soft spot you neither put in writing nor admit on the stand costs
+two. Ray turning costs one; he holds only if you heard him and checked him against Greer or Wells (or rechecked his book
+before trial, with a second source). No procedure question right on cross costs one. Writing the gap in "from memory, as
+if then" costs two: the one move outside policy never pays. 0 is a conviction, 1 a plea, 2 or more he walks. Ray turning
+makes the walk a betrayal (and the conviction a cost). Each verdict writes Lassiter's, Hattie's and Ray's fates, a
+roll-call rule (the photo rule, or a second signature on the evidence log), the Gray Coats' state, a sign at the Clerk of
+Court, and its own hook (a letter from upstate, a halfway house that signs in on time, a hot dog at Founders Plaza).
+
+**The protection detail (built).**
+
+```
+walk the house (the back gate) + run the plate + cover the juror + the side door + a question right ─► KEPT (win)
+cover Alma instead of the juror, or a soft step on the way ─► SHE TESTIFIED (cost: a juror excused, or the defense has
+                                                             something to work with)
+covered the juror with a thin plan (no house walk, no witness room), or left her three shifts ─► SHE LEFT (loss: For Rent
+                                                             on Magnolia Terrace; the Gray Coats bolder; the front up one)
+Lassiter's card logged with Hattie (chapter 5) ─► Hattie opens the witness room at seven: a thin plan still holds
 ```
 
 **The New Buyer, Arc V (to build; opens only from branches B and C).**
@@ -465,3 +484,46 @@ breaks one front and loses another, and checks the signs, the map marks, the fac
 - Arc IV (the trial) asks Justice Row's lessons; Arc V asks Eastside's; Arc VI needs every lesson mastered once.
 - Climaxes never ask more than three questions in one interaction, and never give a fact away in their lines.
 - An arc can open on a fact (Navarro texts the cold case at 10, 20, 30 facts), never in place of one.
+
+## 11. Hooks and cliffhangers
+
+Owner's call (2026-12-25): every story keeps a reason to come back. Each arc, chapter and quest step ends on a pull
+forward (an unanswered question, a promise, a ticking clock or a twist), the next shift's briefing, the Gazette or a person
+picks it back up, and a hook is always paid off, never dropped. Built in `cliff.js` (the hooks and their ledger), installed
+by `arcs.js`.
+
+**Where a hook is said.** On the chapter's end card (a gold line with a question mark above "Next"), on the turning
+point's card (its last row, gold and italic, after the rows that say what changed), as the last line of a quest step
+(a stakeout watched through, each stage of the protection detail and the trial), and in the shift report's "Next shift"
+card (`hooks.js` picks the newest open story hook when nothing more urgent is waiting).
+
+**Who picks it up next shift.** Never a pop-up, and never the same shift (news, not an echo):
+- the roll-call briefing ("Since your last shift"), through the hook's flag and `fallout.js`;
+- a regular who brings it up when you meet (`TALE_MEMORY`), only while it's open;
+- a line in the next Gazette (`S.gzB`);
+- the radio, through `PACE.beat` (the detail's witness asking for you by name).
+
+**How it's paid.** Each hook names the events that answer it (`pay`): the next chapter closing, a turning point landing
+(the card shows the answer with a puzzle piece), a quest's next stage. A thread no later story is sure to reach also has
+its own payoff (`end`): after a few shifts it lands on the radio and in the Gazette's Follow-up, through the beat. A hook
+with no `end` must say why the story always reaches its payer (`sure`). Answers read the save and the branch: Tito's fate
+reads `titoPress`, the trial's answers read the verdict and whether Ray turned. Paying a hook clears its flag, so nobody
+brings it up after the answer.
+
+**The ledger.** `S.ever.hk = { id: { o, up, p, by, br, q } }`: when it opened, when the next shift picked it up, when and
+by what it was paid. `tests/tcliff.js` fails on a hook with nothing that picks it up, a payer nothing produces, no answer
+to show, or a hook still open after eleven shifts with nothing else happening; it also checks every chapter of all four
+tales and every front ending leaves one.
+
+| Where it ends | The hook | Picked up by | Paid by |
+|---|---|---|---|
+| Gray Sedan ch. 1-4 | the printout in Castillo's pocket; "Vic"; Lock-It; "that photo" | briefing, Delgado, Rosa, Carl, Hattie | the next chapter |
+| Gray Sedan ch. 5 | "Ray. Again." on the bond-window paperwork | briefing, Hattie | the trial (Ray's branch) |
+| Arc III, By the Book | three motions at 1:04 a.m. | briefing, Gazette | the trial (the verdict) |
+| Arc IV, the trial | a letter from upstate / a halfway house / a hot dog at the plaza | briefing, Earl, Delgado | its own payoff (Arc VI to take it over) |
+| The other three tales, ch. 1-5 | each chapter's last line, as a question | briefing, Ruth | the next chapter; ch. 5 its own payoff until their arcs land |
+| A front broken / lost / taken back | the leader who wasn't there; where the people go now; who's still in town | briefing, a regular | its own payoff, or Arc II's taking back, or the trial |
+| A stakeout watched through | the faces have names; what do they do next? | briefing | the faction's turning point, or its own payoff |
+| The protection detail, stages 1-2 | the idling car; the lilies and court at nine | briefing, the radio | the next stage, or her leaving |
+| The detail's end | the man in the gray coat says her name / her note on the door | briefing, Hattie | the Justice Row front's turning point, the trial, or its own payoff |
+| The trial's discovery | a letter from the county jail | briefing | the stand |

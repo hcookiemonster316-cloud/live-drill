@@ -43,7 +43,7 @@ export function runStakeout(H, d, id, at, done) {
   function step(i) { if (burned || tempted) { done({ watched, burned, tempted, right: 0 }); return; }
     if (i >= W.beats.length) { const tail = [['narr', 'It\'s all in your notebook: who, when, which car. Names to go with the faces: ' + W.names + '.']];
       if (q) tail.push(['@think', 'Before you write it up, one thing from class.'], ['q', q, 'castillo']);
-      run(tail, (r2) => done({ watched, burned: 0, tempted: 0, right: q ? ((r2 && r2.right) || 0) : 1 })); return; }
+      run(tail, (r2) => done({ watched, burned: 0, tempted: 0, right: q ? ((r2 && r2.right) || 0) : 1, names: W.names })); return; }
     const b = W.beats[i], opts = [{ t: b[1], fx: () => { watched++; }, reply: [['@think', i < 2 ? 'Not yet. Let it play out.' : 'Patient. That\'s the whole job tonight.']] },
       { t: b[2], fx: () => { burned = 1; }, reply: [['narr', rnd(BURN)]] }];
     if (W.tempt[0] === i) opts.push({ t: W.tempt[1], fx: () => { tempted = 1; burned = 1; }, reply: [['narr', W.tempt[2]]] });

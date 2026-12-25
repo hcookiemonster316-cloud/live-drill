@@ -13,6 +13,7 @@ export function installHooks(H) {
     const lh = H.las && H.las(); if (lh) out.push(lh); // Lassiter will find you
     const fh = H.fail && H.fail(); if (fh) out.push(fh); // a mistake that came back
     const q = H.activeQ(); if (q && q.step && q.step.goal) out.push({ k: 'case', w: 3, icon: '🗂️', t: (q.side ? q.title + ': ' : 'Your case: ') + q.step.goal + '.' });
+    { const L = (S.ever || {}).hk || {}, k = Object.keys(L).filter((x) => !L[x].p && L[x].q).sort((x, y) => L[y].o - L[x].o)[0]; if (k) out.push({ k: 'story', w: 8, icon: '❓', t: L[k].q }); } /* the story's open question (cliff.js) */
     if (H.extra) out.push(...H.extra()); /* promises, friends and missed facts can write the hook too (PLANSYS 94) */
     out.sort((a, b) => b.w - a.w); return out[0] || null;
   }

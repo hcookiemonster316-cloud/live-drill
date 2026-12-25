@@ -16,6 +16,15 @@ import { DISTRICTS } from './data.js';
 import { factProgress } from './learn.js';
 import { MAIN_TITLE, CHAPTERS } from './story.js';
 import { FACTIONS, BY_FRONT, installFactions } from './factions.js';
+import { installHooks, HOOKS, frontHook } from './cliff.js';
+import { TALE } from './tale.js';
+import { FALLOUT } from './fallout.js';
+// the people who remember the quest types' turning points (fallout.js reads them: the person, then the briefing)
+Object.assign(FALLOUT, { arcRuleTV: [null, null, 'New on the roll-call board: photograph property before it goes back to its owner. Castillo wrote your case number under it.'],
+  arcRuleSign: [null, null, 'The evidence log has a second signature line now. Castillo read the memo out at roll call without looking at anyone.'],
+  arcRayBetray: ['ray', 'I said what I knew. You never asked me twice. ...I know. I know what I did.', null], arcRayHeld: ['ray', 'Late twice that month. It was in my own book the whole time. Thanks for making me look.', null],
+  arcHattieRetired: ['hattie', 'I stamped my last card the week of that verdict. Then I went home and slept twelve hours.', null], arcVicPlea: ['hattie', 'One more year, I told them. Somebody has to watch that evidence log.', null], arcVicFree: [null, null, 'Victor Lassiter is not wanted and not to be harassed. Log every contact, by the book. Castillo said it twice.'], arcAlmaTestified: ['hattie', 'Mrs. Reyes stops at my window every Friday now. She says she likes to see the stamp go down.', 'Alma Reyes left her porch light on all night. Two neighbors on Magnolia Terrace did the same.'],
+  arcAlmaLeft: [null, null, 'Alma Reyes\'s flower boxes went to the neighbor across the green. Somebody waters them every morning.'] });
 
 // ---------- the fronts' turning points: break it (win), lose the ground (loss), take it back (a hard win) ----------
 // at: the place the climax changes; sign: [big, small] on the pixel plate (14 letters each at most)
@@ -46,12 +55,12 @@ export const LINKS = {
     lost: [flag('n2marina'), 'n2marina', 'Hal kept one slip for the co-op\'s oldest boat. He says it\'s because you asked about slip nine.', 'One slip stays with the co-op\'s oldest boat.'] },
   3: { brk: [flag('carlLog'), 'carlLog', 'Carl logged the box truck at Lock-It the way he logged the gray sedan, and tore the page out for you.', 'A storage guard\'s gate log named the truck.'] },
   4: { brk: [flag('cardLogged'), 'cardLogged', 'Hattie stamped every witness statement with the time, the way she stamped Lassiter\'s card.', 'The clerk\'s time stamps held up in court.'] } };
-const ICON = { link: '🔗', place: '📍', fac: '👥', who: '👤', you: '🎖️', item: '🗂️', mood: '🌤️', rule: '📋' };
+const ICON = { hook: '🧩', next: '❓', link: '🔗', place: '📍', fac: '👥', who: '👤', you: '🎖️', item: '🗂️', mood: '🌤️', rule: '📋' };
 
 export function installArcs(H) {
   const S = H.S, PC = () => globalThis.__pc || {}, FAC = installFactions(H), sh = () => (H.shiftNo ? H.shiftNo() : 0);
   const E = () => { const e = S.ever = S.ever || {}; e.v = 1; e.log = e.log || []; e.place = e.place || {}; e.fac = e.fac || {}; e.who = e.who || {}; e.you = e.you || []; e.q = e.q || []; e.fr = e.fr || {}; return e; };
-  const landed = (id) => E().log.some((x) => x.id === id);
+  const landed = (id) => E().log.some((x) => x.id === id), HK = installHooks(H, E, sh); /* hooks and cliffhangers (cliff.js): every turning point answers the ones it closes and leaves its own */
   const fr = (d) => (E().fr[d] = E().fr[d] || { ab: 0, doom: 0, st: 'open' });
   const knows = (d, p) => { const f = factProgress(S, DISTRICTS[d].lessons); return f.total ? f.done / f.total >= p : true; };
 
@@ -66,6 +75,7 @@ export function installArcs(H) {
     const fl = S.flags = S.flags || {}, fs = S.flagSh = S.flagSh || {}, fw = S.flagWhy = S.flagWhy || {}; (c.flags || []).forEach((k) => { fl[k] = Date.now(); fs[k] = sh(); fw[k] = c.title; }); /* fallout.js: the person brings it up, the briefing tells it */
     if (c.gz) e.gz = { h: c.gz[0], dek: c.gz[1], body: c.gz[2] || null, left: 3 };
     e.log.push({ id: c.id, br: c.br || null, sh: sh(), t: Date.now(), h: c.title, kind: c.kind, rows: c.rows }); /* the branch it took: everything that shows it reads this */
+    [c.id].concat(c.ev || []).forEach((ev) => HK.event(ev, c.brx || c.br).forEach((a) => c.rows.push(['hook', a]))); { const q = c.hook && HK.open(c.hook, c.hookO); if (q) c.rows.push(['next', q]); } /* what it answers, then what it leaves open */
     if (c.after) c.after(); syncMarks(); if (H.saveS) H.saveS(); }
 
   // ---------- the climaxes ----------
@@ -84,7 +94,7 @@ export function installArcs(H) {
       fac: keep ? [] : [['backrow', home ? -1 : 0, home ? 'split' : 'holding']], who: Object.assign({ danny: home ? 'home' : 'county', lassiter: 'jail' }, br === 'C' ? { rosa: 'closes at six' } : {}), you: ['Closed the Sedan'], flags: [home ? 'arcDannyEarl' : br === 'B' ? 'arcDannyCounty' : 'arcRosaEarly', 'arcSedanSeized'], br,
       gz: home ? ['Gray Sedan Case Closed at the Bond Window', 'The driver who talked now works the family register', 'The man in sunglasses was arrested at the courthouse. The young man who drove for him works at his grandmother\'s bodega now, and the plaza lot is lit all night.'] : ['Gray Sedan Case Closed at the Bond Window', br === 'B' ? 'One of the drivers takes a plea' : 'One of the drivers takes a plea; a corner store cuts its hours', br === 'B' ? 'The man in sunglasses was arrested at the courthouse. One of the young men who drove for him took a plea, and his grandmother keeps his picture in her store window.' : 'The man in sunglasses was arrested at the courthouse. One of the young men who drove for him took a plea. His grandmother\'s bodega on Eastside now closes at six.'],
       radio: home ? 'Eastside, Big Earl says his Saturday helper did a brake job by himself. He wanted it on the air.' : br === 'B' ? 'Eastside, Rosa\'s Bodega asks units to stop by. She has coffee on, and she wants to talk about her grandson\'s court date.' : 'Eastside, Rosa\'s Bodega is closing at six from now on. She asked that the night units know.',
-      rows, after: () => { const c = (S.fronts || {})[1]; if (c && home) c.n = Math.max(0, (c.n || 0) - 2); /* the drivers stopped: the ring loses two */ } }; }
+      rows, hook: 'sedan3', after: () => { const c = (S.fronts || {})[1]; if (c && home) c.n = Math.max(0, (c.n || 0) - 2); /* the drivers stopped: the ring loses two */ } }; }
   const SIGNS = { brk: '#4ade80', lost: '#f87171', back: '#fde68a' };
   function front(d, k) { const A = FRONT_ARC[d], id = BY_FRONT[d], F = FACTIONS[id], sg = A[k], name = F.name, pl = !!F.pl, are = pl ? ' are' : ' is', lost = ' lost';
     const rows = k === 'lost' ? [['place', A.say.lost], ['fac', name + are + ' bolder now. ' + (pl ? 'Their' : 'Its') + ' clock starts every round at one.'], ['mood', DISTRICTS[d].name + ' trusts the department a little less.']]
@@ -95,11 +105,11 @@ export function installArcs(H) {
     if (hit) { const s0 = (S.flagSh || {})[hit[1]], n = s0 == null ? null : sh() - s0; rows.splice(1, 0, ['link', hit[2] + (n != null && n > 0 ? ' (' + (n === 1 ? 'last shift' : n + ' shifts ago') + ')' : '')]); body += ' ' + hit[3]; }
     return { id: 'front' + d + k, arc: name + ' · ' + (k === 'back' ? 'Arc II' : 'Arc I'), title: k === 'brk' ? 'Broken' : k === 'lost' ? 'Ground Lost' : 'Taken Back', kind: k === 'lost' ? 'loss' : 'win', at: A.at, d, col: SIGNS[k],
       line: A.say[k], sign: sg, br: k, place: [{ d, at: A.at, sign: sg[0], sub: sg[1], col: SIGNS[k], ox: A.ox || (d === 3 ? 3 : 0) }], fac: [[id, k === 'lost' ? 3 : -3, k === 'lost' ? 'risen' : 'broken']], you: k === 'lost' ? [] : [k === 'back' ? 'Took Back ' + A.at : 'Broke ' + name],
-      gz: [A.gz[k][0], A.gz[k][1], body], radio: DISTRICTS[d].name + ', for the log. ' + A.gz[k][1] + '.', rows, after: () => { if (k === 'lost' && H.trust) H.trust(-2); const f = fr(d); f.st = k === 'lost' ? 'lost' : 'done'; f.ab = 0; } }; }
+      gz: [A.gz[k][0], A.gz[k][1], body], hook: frontHook(d, k), radio: DISTRICTS[d].name + ', for the log. ' + A.gz[k][1] + '.', rows, after: () => { if (k === 'lost' && H.trust) H.trust(-2); const f = fr(d); f.st = k === 'lost' ? 'lost' : 'done'; f.ab = 0; } }; }
 
   // ---------- queue and play: one at a time, on a quiet street, through the beat ----------
   function queue(id) { const e = E(); if (landed(id) || e.q.indexOf(id) >= 0) return; e.q.push(id); if (H.saveS) H.saveS(); }
-  const build = (id) => (id === 'sedan3' ? sedan() : /^front(\d)(brk|lost|back)$/.test(id) ? front(+RegExp.$1, RegExp.$2) : null);
+  const build = (id) => (id === 'sedan3' ? sedan() : id === 'detail' ? (PDM && E().pd ? detailC() : null) : id === 'arc4' ? (TRM && E().tr ? TRM.trialClimax(E().tr) : null) : /^front(\d)(brk|lost|back)$/.test(id) ? front(+RegExp.$1, RegExp.$2) : null);
   let playing = false, waitT = 0;
   function present(id, fast) { const c = build(id); if (!c) { E().q = E().q.filter((x) => x !== id); return; } playing = true; write(c); E().q = E().q.filter((x) => x !== id); E().lastSh = sh();
     if (H.radio && c.radio) H.radio(H.disp ? H.disp().label : 'Dispatch', c.radio);
@@ -108,11 +118,11 @@ export function installArcs(H) {
   const KIND = { win: 'A win', loss: 'A loss', cost: 'A win, with a cost', betrayal: 'A betrayal', tragedy: 'A tragedy', trade: 'A hard trade' };
   function showCard(c) { const esc = (x) => String(x).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]); styles();
     const html = '<div class="arcCard ' + (c.kind === 'loss' ? 'loss' : '') + '"><small>TURNING POINT · ' + esc(c.arc.toUpperCase()) + '</small><h2>' + esc(c.title) + '</h2><p class="arcKind">' + esc(KIND[c.kind] || '') + '</p><b class="arcFor">CHANGED FOR GOOD</b><ul>' +
-      c.rows.map(([k, t]) => '<li><span>' + ICON[k] + '</span>' + esc(t) + '</li>').join('') + '</ul></div><div class="qAct"><button type="button" class="ghost" id="arcGz">Read the Gazette</button><button type="button" id="mClose">Back to the street</button></div>';
+      c.rows.map(([k, t]) => '<li' + (k === 'next' ? ' class="next"' : '') + '><span>' + ICON[k] + '</span>' + esc(t) + '</li>').join('') + '</ul></div><div class="qAct"><button type="button" class="ghost" id="arcGz">Read the Gazette</button><button type="button" id="mClose">Back to the street</button></div>';
     const P = PC(); if (!P.openModal) { playing = false; return; } P.openModal(html); const done = () => { playing = false; if (H.stat) H.stat('climax'); };
     const x = document.getElementById('mClose'); if (x) x.onclick = () => { P.closeModal(); done(); };
     const g = document.getElementById('arcGz'); if (g) g.onclick = () => { P.closeModal(); done(); if (P.LV && P.LV.gazette) P.LV.gazette(); }; }
-  let css = 0; function styles() { if (css++ || typeof document === 'undefined') return; const st = document.createElement('style'); st.textContent = '.arcCard{padding:18px 20px 8px;border-left:4px solid var(--gold,#f5b800)}.arcCard.loss{border-left-color:#64748b}.arcCard small{letter-spacing:.14em;color:var(--soft,#a5b0c7);font-size:11px}.arcCard h2{margin:4px 0 0;font-size:26px}.arcKind{margin:2px 0 12px;color:var(--gold,#f5b800);font-weight:700}.arcCard.loss .arcKind{color:#cbd5e1}.arcFor{display:block;font-size:11px;letter-spacing:.14em;color:var(--soft,#a5b0c7);margin-bottom:6px}.arcCard ul{list-style:none;margin:0;padding:0}.arcCard li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);line-height:1.35}.arcCard li span{flex:0 0 22px}.fcBoard{margin-top:12px}.fcBoard>b{display:block;font-size:11px;letter-spacing:.14em;color:var(--soft,#a5b0c7);margin-bottom:4px}.fcRow{padding:6px 0 6px 10px;border-left:3px solid var(--fc);margin:4px 0}.fcRow em{color:var(--fc);font-style:normal;font-weight:700;margin-left:4px}.fcRow small{display:block;color:var(--soft,#a5b0c7)}.fcPips{display:inline-flex;gap:2px;vertical-align:middle;margin-left:6px}.fcPip{width:7px;height:7px;border-radius:2px;background:#1e293b}.fcPip.lo{background:#4ade80}.fcPip.hi{background:#f87171}'; document.head.appendChild(st); }
+  let css = 0; function styles() { if (css++ || typeof document === 'undefined') return; const st = document.createElement('style'); st.textContent = '.arcCard{padding:18px 20px 8px;border-left:4px solid var(--gold,#f5b800)}.arcCard.loss{border-left-color:#64748b}.arcCard small{letter-spacing:.14em;color:var(--soft,#a5b0c7);font-size:11px}.arcCard h2{margin:4px 0 0;font-size:26px}.arcKind{margin:2px 0 12px;color:var(--gold,#f5b800);font-weight:700}.arcCard.loss .arcKind{color:#cbd5e1}.arcFor{display:block;font-size:11px;letter-spacing:.14em;color:var(--soft,#a5b0c7);margin-bottom:6px}.arcCard ul{list-style:none;margin:0;padding:0}.arcCard li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);line-height:1.35}.arcCard li span{flex:0 0 22px}.arcCard li.next{color:var(--gold,#f5b800);font-style:italic}.hkQ{display:block;color:var(--gold,#f5b800);font-style:italic;margin-bottom:4px}.fcBoard{margin-top:12px}.fcBoard>b{display:block;font-size:11px;letter-spacing:.14em;color:var(--soft,#a5b0c7);margin-bottom:4px}.fcRow{padding:6px 0 6px 10px;border-left:3px solid var(--fc);margin:4px 0}.fcRow em{color:var(--fc);font-style:normal;font-weight:700;margin-left:4px}.fcRow small{display:block;color:var(--soft,#a5b0c7)}.fcPips{display:inline-flex;gap:2px;vertical-align:middle;margin-left:6px}.fcPip{width:7px;height:7px;border-radius:2px;background:#1e293b}.fcPip.lo{background:#4ade80}.fcPip.hi{background:#f87171}'; document.head.appendChild(st); }
 
   // ---------- what the fronts tell us (fronts.js calls these) ----------
   function onFront(d, k) { const f = fr(d), id = BY_FRONT[d]; if (!id) return; const st = FAC.of(id).st;
@@ -122,21 +132,55 @@ export function installArcs(H) {
     if (H.saveS) H.saveS(); }
 
   // ---------- stakeouts (stakeout.js, lazy): open once a front has shown its first portent, unless they burned your car lately ----------
-  function canStake(d) { const id = BY_FRONT[d], f = fr(d); return !!id && FAC.of(id).st !== 'broken' && !(f.burn != null && sh() - f.burn < 3); }
-  function stakeout(d, at, cb) { const id = BY_FRONT[d]; import('./stakeout.js').then((M) => M.runStakeout(H, d, id, at, (res) => { const f = fr(d);
-      if (res.burned) f.burn = sh(); if (res.watched >= 3 && res.right) { f.watched = (f.watched || 0) + 1; f.watchAt = at; f.watchSh = sh(); } if (res.tempted && H.log) H.log('Stakeout at ' + at + ': a move outside policy ended it.');
-      if (H.stat) H.stat(res.watched >= 3 ? 'stakeoutFull' : 'stakeout'); if (H.saveS) H.saveS(); cb(res); })).catch(() => cb({ watched: 0 })); }
+  function canStake(d) { const id = BY_FRONT[d], f = fr(d), e = E(); if (!e.staked && e.introSh === sh()) return false; /* one new quest type a shift */ return !!id && FAC.of(id).st !== 'broken' && !(f.burn != null && sh() - f.burn < 3); }
+  function stakeout(d, at, cb) { const id = BY_FRONT[d], e = E(); if (!e.staked) { e.staked = 1; e.introSh = sh(); } import('./stakeout.js').then((M) => M.runStakeout(H, d, id, at, (res) => { const f = fr(d);
+      if (res.burned) f.burn = sh(); let q = null; if (res.watched >= 3 && res.right) { f.watched = (f.watched || 0) + 1; f.watchAt = at; f.watchSh = sh(); q = HK.open('st', { d, at, names: res.names }); } if (res.tempted && H.log) H.log('Stakeout at ' + at + ': a move outside policy ended it.');
+      if (H.stat) H.stat(res.watched >= 3 ? 'stakeoutFull' : 'stakeout'); if (H.saveS) H.saveS(); if (q) H.dialogue([['narr', q]], () => cb(res), { kicker: 'STAKEOUT · ' + String(at).toUpperCase() }); else cb(res); })).catch(() => cb({ watched: 0 })); }
+  // ---------- the protection detail (protect.js, lazy): offered once Justice Row's front reaches four ----------
+  let PDM = null, offering = 0; const loadPD = () => import('./protect.js').then((M) => { PDM = M; return M; });
+  function detailC() { const pd = E().pd, c = PDM.detailClimax(pd, FAC.of('graycoats').st !== 'broken'); c.after = () => { const f = (S.fronts || {})[4]; if (f) f.n = Math.max(0, Math.min(5, (f.n || 0) + c.push)); if (H.trust) H.trust(c.kind === 'loss' ? -1 : 1); }; return c; }
+  function detail(s, W) { const e = E(), pd = e.pd, C = H.cues && H.cues();
+    if (!pd) { const f = (S.fronts || {})[4]; if (W.did !== 4 || !f || ((f.n || 0) < 4 && !f.doom) || FAC.of('graycoats').st === 'broken' || e.introSh === s) return;
+      if (offering) return; offering = 1; const go = () => { offering = 0; if (E().pd) return; e.pd = { st: 1, sh: -1, o: sh() }; e.introSh = sh(); if (H.saveS) H.saveS(); /* one new quest type a shift */
+        H.radio(H.disp().label, 'Justice Row, the State Attorney needs a unit to sit with a witness in the Moreno trial. Alma Reyes, Magnolia Terrace. You\'re closest.'); };
+      if (H.beat) H.beat(go, { after: 20, key: 'pdOffer' }); else go(); return; }
+    if (typeof pd.st !== 'number') return; const gone = pd.st === 1 ? s - pd.o > 4 : s - pd.sh > 3; /* a ticking clock: leave her too long and she stops waiting */
+    if (gone) { if (C) { const c0 = C.list.find((x) => x.id === 'detail'); if (c0) C.drop(c0); } if (pd.st === 1) { pd.st = 'gone'; if (H.beat) H.beat(() => H.radio(H.disp().label, 'Justice Row, the Moreno witness detail went to another unit.'), { after: 10, key: 'pdGone' }); } else { pd.out = 'lost'; pd.quit = 1; pd.st = 'done'; loadPD(); queue('detail'); } if (H.saveS) H.saveS(); return; }
+    if (W.did !== 4 || s <= pd.sh || !C || C.list.some((x) => x.id === 'detail')) return; const l = W.lots.find((x) => x.name === 'Magnolia Terrace' && x.door); if (!l) return;
+    C.add({ id: 'detail', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: '🛡', label: ['', 'Sit with Alma Reyes', 'Alma Reyes asked for you', 'Get Alma Reyes to court'][pd.st], tag: 'Protection detail · ' + pd.st + ' of 3', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => stage() }); }
+  function stage() { const pd = E().pd; if (!pd || typeof pd.st !== 'number') return; const n = pd.st; loadPD().then((M) => M.runStage(H, pd, n, (id) => HK.open(id), () => { pd.sh = sh(); HK.event('detail:' + n); if (H.stat) H.stat('detail'); if (H.award) H.award(30, 'protection detail'); if (H.buzz) H.buzz('touch');
+      if (n === 3) { pd.st = 'done'; queue('detail'); } else { pd.st = n + 1; if (H.jot) H.jot('🛡 Protection detail: ' + n + ' of 3. Alma Reyes, Magnolia Terrace, next shift.'); } if (H.saveS) H.saveS(); })).catch(() => {}); }
+  // ---------- Arc IV, the trial (trial.js, lazy): opens on Justice Row the shift after the Gray Sedan's turning point ----------
+  let TRM = null; const loadTR = () => import('./trial.js').then((M) => { TRM = M; return M; });
+  const TRAT = ['', 'State Attorney\'s Office', 'County Courthouse'];
+  function trial(s, W) { const e = E(), C = H.cues && H.cues(), lg = e.log.find((x) => x.id === 'sedan3'); if (!lg || W.did !== 4 || !C) return;
+    if (!e.tr) { if (s <= lg.sh || e.introSh === s || offering) return; offering = 1; H.beat(() => { offering = 0; if (E().tr) return; e.tr = { st: 1, sh: -1, o: sh() }; e.introSh = sh(); if (H.saveS) H.saveS(); H.radio(H.disp().label, 'Justice Row, ADA Okonjo at the State Attorney\'s Office wants the arresting officer on the Lassiter case. Before Friday.'); }, { after: 25, key: 'trOffer' }); return; }
+    const tr = e.tr; if (typeof tr.st !== 'number' || s <= tr.sh || C.list.some((x) => x.id === 'trial')) return; const l = W.lots.find((x) => x.name === TRAT[tr.st] && x.door); if (!l) return;
+    C.add({ id: 'trial', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: '⚖️', label: tr.st === 1 ? 'ADA Okonjo: the Lassiter case' : 'Testify: The People v. Victor Lassiter', tag: 'Court case · ' + tr.st + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => trialStage() }); }
+  function trialStage() { const tr = E().tr; if (!tr || typeof tr.st !== 'number') return; const n = tr.st; loadTR().then((M) => M.runTrial(H, tr, n, (id) => HK.open(id), () => { tr.sh = sh(); HK.event('trial:' + n); if (H.stat) H.stat('trial'); if (H.award) H.award(40, 'court case'); if (H.buzz) H.buzz('touch');
+      if (n === 2) { tr.st = 'done'; queue('arc4'); } else { tr.st = 2; if (H.jot) H.jot('⚖️ The Lassiter trial: you testify next shift, at the County Courthouse.'); } if (H.saveS) H.saveS(); })).catch(() => {}); }
   // ---------- once a second ----------
   let lastSh = null;
   function tick() { const e = E(), s = sh(); if (playing && typeof document !== 'undefined' && !document.querySelector('.arcCard') && !(PC().SC || {}).on && document.getElementById('modal') && document.getElementById('modal').hidden) playing = false; /* the card closed some other way */
-    if (lastSh !== s) { if (lastSh != null && e.gz && e.gz.left > 0) e.gz.left--; lastSh = s; const W = H.W(); const d = W ? W.did : -1; const ln = d >= 0 && FAC.shiftLine(d, s); if (ln && H.beat) H.beat(() => H.radio(H.disp().label, ln), { after: 40, key: 'fac' + d }); }
+    chapters(); if (lastSh !== s) { if (lastSh != null) HK.onShift(); if (lastSh != null && e.gz && e.gz.left > 0) e.gz.left--; lastSh = s; const W = H.W(); const d = W ? W.did : -1; const ln = d >= 0 && FAC.shiftLine(d, s); if (ln && H.beat) H.beat(() => H.radio(H.disp().label, ln), { after: 40, key: 'fac' + d }); }
+    { const W = H.W(); if (W) { detail(s, W); trial(s, W); } }
     if (!landed('sedan3') && MAIN_TITLE === 'The Gray Sedan' && S.graduated && ((S.story || {})[4] || 0) >= CHAPTERS[4].steps.length) queue('sedan3');
     if (playing || !e.q.length || e.lastSh === s || (waitT -= 1) > 0) return;
     if (H.idle && !H.idle()) return; if (H.quiet && !H.quiet()) return;
-    waitT = 20; const id = e.q[0]; if (H.beat) H.beat(() => { if (!playing && (!H.idle || H.idle()) && H.quiet()) present(id); }, { after: 6, key: 'climax' }); else present(id); }
+    if (e.q[0] === 'detail' && !PDM) { loadPD(); return; } if (e.q[0] === 'arc4' && !TRM) { loadTR(); return; } waitT = 20; const id = e.q[0]; if (H.beat) H.beat(() => { if (!playing && (!H.idle || H.idle()) && H.quiet()) present(id); }, { after: 6, key: 'climax' }); else present(id); }
 
+  // ---------- chapters: each one closed answers the last chapter's hook and leaves its own (cliff.js) ----------
+  const chHook = (d) => Object.keys(HOOKS).find((k) => HOOKS[k].tale === (TALE || 'sedan') && HOOKS[k].from === 'ch:' + d);
+  function chapters() { const e = E(), first = !e.chEv, ev = e.chEv = e.chEv || {}; let top = -1;
+    CHAPTERS.forEach((c) => { if (ev[c.d] || ((S.story || {})[c.d] || 0) < c.steps.length) return; ev[c.d] = 1; top = Math.max(top, c.d);
+      if (first) return; /* a save from before hooks: the chapters already closed pay nothing now, and only the newest one's hook opens */
+      HK.event('ch:' + c.d).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 8, pay: true }); }); const k = chHook(c.d); if (k) HK.open(k); });
+    if (first && top >= 0) { const k = chHook(top); if (k) HK.open(k); } if (top >= 0 && H.saveS) H.saveS(); }
+  // the chapter's end card says its hook (the card is game.js's; the line under "Next" is ours)
+  if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') { const m = document.getElementById('modal'); if (m) new MutationObserver(() => { const el = m.querySelector('.chEnd .chNext:not([data-hk])'); if (!el) return; el.dataset.hk = 1; chapters();
+    const h2 = (m.querySelector('.chEnd h2') || {}).textContent, c = CHAPTERS.find((x) => x.title === h2), k = c && chHook(c.d), r = k && HK.ledger[k]; if (!r || r.p) return; const b = document.createElement('b'); b.className = 'hkQ'; b.textContent = '❓ ' + HOOKS[k].q; el.prepend(b); }).observe(m, { childList: true, subtree: true }); }
   // ---------- the map ----------
   function marks(add) { const W = H.W(); if (!W) return; const P = E().place; for (const k in P) { if (+k.split(':')[0] !== W.did) continue; const at = k.slice(k.indexOf(':') + 1), l = W.lots.find((x) => x.name && x.door && x.name.indexOf(at) >= 0); if (l) add('forever', l.door[0] + .5, l.door[1] + .5, at + ': ' + P[k].sign.toLowerCase() + ', ' + P[k].sub.toLowerCase() + (P[k].why ? ' (' + P[k].why + ')' : ''), P[k].col, true); } }
   syncMarks();
-  return { tick, marks, onFront, canStake, stakeout, queue, present, write, build, FAC, paceOk: FAC.paceOk, startAt: FAC.startAt, html: (e) => FAC.html(e), get ever() { return E(); } };
+  return { tick, marks, onFront, hooks: HK, stage, trialStage, get PDM() { return PDM; }, loadPD, loadTR, canStake, stakeout, queue, present, write, build, FAC, paceOk: FAC.paceOk, startAt: FAC.startAt, html: (e) => FAC.html(e), get ever() { return E(); } };
 }
