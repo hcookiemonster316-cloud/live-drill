@@ -11,8 +11,8 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
 (async () => { const errs = [];
   const HK = await mod('cliff.js'), PD = await mod('protect.js'), H = HK.HOOKS;
   // ---------- the table ----------
-  const PRODUCERS = new Set(['sedan3', 'arc4', 'detail:1', 'detail:2', 'detail:3', 'detail:quit', 'trial:1', 'trial:2', 'inf:1', 'inf:2', 'arc5:1', 'arc5:2', 'arc6', 'arc6:1', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged']); for (let d = 0; d < 5; d++) { PRODUCERS.add('ch:' + d); ['brk', 'lost', 'back'].forEach((k) => PRODUCERS.add('front' + d + k)); }
-  const o0 = { d: 1, at: 'Eastside Plaza', names: 'Sonny Wexler, who drives the tow truck', who: 'Marco Diaz', fac: 'backrow', check: 'It checked out.' }, val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
+  const PRODUCERS = new Set(['sedan3', 'arc4', 'detail:1', 'detail:2', 'detail:3', 'detail:quit', 'trial:1', 'trial:2', 'inf:1', 'inf:2', 'arc5:1', 'arc5:2', 'arc6', 'arc6:1', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged', 'hunt:linings', 'hunt:spool', 'hunt:1', 'hunt:2', 'mp:1', 'mp:2', 'missing']); for (let d = 0; d < 5; d++) { PRODUCERS.add('ch:' + d); ['brk', 'lost', 'back'].forEach((k) => PRODUCERS.add('front' + d + k)); }
+  const o0 = { title: 'Seal 0417', u: 'K9', lead: 'Sgt. Abel Fontaine', d: 1, at: 'Eastside Plaza', names: 'Sonny Wexler, who drives the tow truck', who: 'Marco Diaz', fac: 'backrow', check: 'It checked out.' }, val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
   for (const k in H) { const h = H[k], q = val(h.q, o0), up = val(h.up, o0), pay = val(h.pay, o0) || [];
     if (!q || q.length < 20) errs.push(k + ': no pull forward where it opens'); if (!up && !h.gz && !h.radio && !h.who) errs.push(k + ': nothing picks it up next shift');
     if (!pay.length && !h.end) errs.push(k + ': never paid off (no payer and no payoff of its own)'); if (!h.end && !h.sure) errs.push(k + ': no payoff of its own and no reason the story always reaches its payer');
@@ -23,11 +23,11 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
   for (let d = 0; d < 5; d++) ['brk', 'lost', 'back'].forEach((k) => { if (!H[HK.frontHook(d, k)]) errs.push('front ' + d + ' ' + k + ' leaves no hook'); });
   // ---------- the ledger: open every hook, play shifts forward; the sure ones get their payers; nothing stays open ----------
   { let s = 0; const S = { flags: {}, flagSh: {}, ever: {} }, said = [], Hh = { S, saveS() {}, beat: (f) => f(), radio: (w, t) => said.push(t), disp: () => ({ label: 'Dispatch' }) }, L = HK.installHooks(Hh, () => S.ever, () => s);
-    Object.keys(H).forEach((k) => L.open(k, k === 'st' || /^inf/.test(k) ? o0 : undefined)); const n0 = L.openList().length; if (n0 !== Object.keys(H).length) errs.push('ledger opened ' + n0 + ' of ' + Object.keys(H).length);
+    Object.keys(H).forEach((k) => L.open(k, k === 'st' || /^inf/.test(k) ? o0 : k === 'cold' ? { title: 'Seal 0417' } : k === 'unit' ? { u: 'K9', lead: 'Sgt. Abel Fontaine' } : /^mh/.test(k) ? { who: 'Odessa Marlow' } : undefined)); const n0 = L.openList().length; if (n0 !== Object.keys(H).length) errs.push('ledger opened ' + n0 + ' of ' + Object.keys(H).length);
     if (!S.flags.hk_sed0 || S.flagSh.hk_sed0 !== 0) errs.push('a hook did not leave its flag for the briefing');
     for (s = 1; s < 12; s++) L.onShift(); const left = L.openList(); left.forEach((k) => { const h = H[k] || H[k.replace(/\d+$/, '')]; if (!h.sure) errs.push(k + ' still open after eleven shifts'); });
     if (!S.ever.hk.sed0.up) errs.push('the next shift did not pick a hook up'); if (!(S.gzB || []).length) errs.push('no hook reached the Gazette');
-    ['ch:0', 'ch:1', 'ch:2', 'ch:3', 'ch:4', 'sedan3', 'detail:2', 'detail:3', 'trial:2', 'inf:2', 'arc5:2', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged'].forEach((e) => L.event(e)); const ans = L.event('arc4', { v: 'plea', ray: 'betray' });
+    ['ch:0', 'ch:1', 'ch:2', 'ch:3', 'ch:4', 'sedan3', 'detail:2', 'detail:3', 'trial:2', 'inf:2', 'arc5:2', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged', 'hunt:2', 'hunt:linings', 'hunt:spool', 'mp:2'].forEach((e) => L.event(e)); const ans = L.event('arc4', { v: 'plea', ray: 'betray' });
     if (!ans.some((a) => /plea/.test(a)) || !ans.some((a) => /2003/.test(a))) errs.push('the trial\'s answers do not follow its branch: ' + ans);
     const still = L.openList(); if (still.length) errs.push('hooks never paid: ' + still.join(', ')); if (S.flags.hk_sed0) errs.push('a paid hook kept its flag (people would still bring it up)'); }
   // ---------- the protection detail, three branches ----------
@@ -94,6 +94,26 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     for (const t in FL) { const TM = await mod('tale_' + t + '.js'); const cs = FL[t].map((f) => [T3.taleClimax(t, f), TM.ENDING(f)]);
       cs.forEach(([c, en]) => { if (c.title !== en.title) errs.push(t + ': the turning point says "' + c.title + '" where the chapter ended "' + en.title + '"'); c.place.forEach((p) => { if (p.sign.length > 14 || p.sub.length > 14) errs.push(t + ': sign too long ' + p.sub); }); if (!H[c.hook]) errs.push(t + ': its hook does not exist'); });
       if (new Set(cs.map(([c]) => c.place[0].sub + c.fac[0][2])).size !== 3) errs.push(t + ': three endings, not three cities'); } }
+  // ---------- the side lines' turning points: sagas, cold cases, the Light, the units ----------
+  { const TN = await mod('turns.js'), SG = await mod('sagas.js'); const S = { side: {}, coldRec: { payroll: { done: 1 }, shelf: { done: 0 } }, keeper: { ans: 4, miss: 2 }, units: { patrol: 1, k9: 1, det: 1 }, flags: { b214ask: 1, p213found: 1 } };
+    SG.SAGAS.forEach((q) => { S.side[q.id] = q.steps.length; }); const ids = TN.due(S, () => false); console.log('turns due', ids.join(' '));
+    if (ids.length !== 5 + 1 + 1 + 2) errs.push('side-line turning points due: ' + ids);
+    ids.forEach((id) => { const c = TN.turnFor(id, S, 2); if (!c) { errs.push(id + ' builds nothing'); return; } if (!H[c.hook]) errs.push(id + ': its hook does not exist'); (c.place || []).forEach((p) => { if (p.sign.length > 14 || p.sub.length > 14) errs.push(id + ': sign too long ' + p.sign + '/' + p.sub); }); if (!c.rows.length || !c.gz) errs.push(id + ': no rows or no Gazette'); });
+    const lit = TN.turnFor('light', S), auto = TN.turnFor('light', { keeper: { ans: 1, miss: 5 } }); if (lit.who.roz === auto.who.roz) errs.push('the Light ends the same both ways');
+    if (TN.turnFor('saga:streetlight', S).sign[1] === TN.turnFor('saga:streetlight', { flags: {} }).sign[1]) errs.push('the streetlight saga ignores page 213'); }
+  // ---------- the manhunt: contain, don't chase ----------
+  { const MH = await mod('manhunt.js'); const ph = (re, right) => new Promise((res) => { const mh = { fac: 'spool' }; const Hh = { S: { flags: {}, facts: {} }, dialogue: (lines, cb) => { let r = 0;
+        for (const l of lines) { if (l[0] === 'choice') { const o = l[1].find((x) => re.some((y) => y.test(x.t))) || l[1][0]; if (o.fx) o.fx(); } else if (l[0] === 'q') r += right; } cb({ right: r }); } };
+      let n = 1, hk = []; const go = () => MH.runHunt(Hh, mh, n, (id) => { hk.push(id); return 'hook'; }, () => { if (n++ < 2) go(); else res([mh, hk]); }); go(); });
+    const [ok, hk] = await ph([/perimeter/, /Wait for the units/], 1), [chase] = await ph([/on foot/, /Wait for the units/], 1), [tire] = await ph([/perimeter/, /tire/], 1);
+    console.log('manhunt', ok.out, chase.out, tire.out, hk.join()); if (ok.out !== 'caught' || chase.out !== 'gone' || tire.out !== 'gone') errs.push('manhunt branches: ' + [ok.out, chase.out, tire.out]); if (hk.join() !== 'mh1') errs.push('the sighting did not end on its hook');
+    const c = MH.huntClimax(ok); if (!H[c.hook] || c.id !== 'hunt:spool') errs.push('the manhunt\'s turning point'); }
+  // ---------- the missing person: the routine is the lead; there is no 24-hour rule ----------
+  { const MP = await mod('missing.js'); const pm = (re, fl) => new Promise((res) => { const mp = {}; const Hh = { S: { flags: fl || {}, facts: {} }, dialogue: (lines, cb) => { for (const l of lines) { if (l[0] === 'choice') { const o = l[1].find((x) => re.some((y) => y.test(x.t))) || l[1][0]; if (o.fx) o.fx(); } } cb({ right: 1 }); } };
+      let n = 1; const go = () => MP.runMissing(Hh, mp, n, () => 'hook', () => { if (n++ < 2) go(); else res(mp); }); go(); });
+    const f = await pm([/take the report now/, /old depot/]), w = await pm([/Call back tomorrow/, /old depot/]), x = await pm([/take the report now/, /pigeons/]);
+    console.log('missing', f.out, w.out, x.out); if (f.out !== 'found' || w.out !== 'late' || x.out !== 'late') errs.push('missing person branches: ' + [f.out, w.out, x.out]);
+    const c = MP.missingClimax(f); if (!H[c.hook] || c.place[0].sign.length > 14) errs.push('the missing person\'s turning point'); }
   // ---------- in the game ----------
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 760 } })).newPage(); a.on('pageerror', (e) => errs.push('page: ' + e.message));
   await a.goto('http://localhost:' + PORT + '/' + ROOT + 'academy/?mock&skiptitle&seed=5&calm');

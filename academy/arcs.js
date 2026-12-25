@@ -75,7 +75,7 @@ export function installArcs(H) {
   // ---------- writing one climax: every part of S.ever it touches, in one place ----------
   function write(c) { const e = E();
     (c.place || []).forEach((p) => { e.place[p.d + ':' + p.at] = { sign: p.sign, sub: p.sub, col: p.col, ox: p.ox, why: c.title }; });
-    (c.fac || []).forEach(([id, s, st]) => FAC.set(id, s, st));
+    (c.fac || []).forEach(([id, s, st]) => (st == null ? FAC.set(id, FAC.of(id).s + s, FAC.of(id).st) : FAC.set(id, s, st))); /* no state: a nudge to its standing */
     Object.assign(e.who, c.who || {}); (c.you || []).forEach((t) => { if (e.you.indexOf(t) < 0) e.you.push(t); });
     const fl = S.flags = S.flags || {}, fs = S.flagSh = S.flagSh || {}, fw = S.flagWhy = S.flagWhy || {}; (c.flags || []).forEach((k) => { fl[k] = Date.now(); fs[k] = sh(); fw[k] = c.title; }); /* fallout.js: the person brings it up, the briefing tells it */
     if (c.gz) e.gz = { h: c.gz[0], dek: c.gz[1], body: c.gz[2] || null, left: 3 };
@@ -114,7 +114,7 @@ export function installArcs(H) {
 
   // ---------- queue and play: one at a time, on a quiet street, through the beat ----------
   function queue(id) { const e = E(); if (landed(id) || e.q.indexOf(id) >= 0) return; e.q.push(id); if (H.saveS) H.saveS(); }
-  const build = (id) => (id === 'sedan3' ? sedan() : id === 'detail' ? (PDM && E().pd ? detailC() : null) : id === 'arc4' ? (TRM && E().tr ? Object.assign(TRM.trialClimax(E().tr), { ev: ['trial:2'] }) : null) : /^inf:/.test(id) ? (INM && E().inf ? infC() : null) : id === 'arc5' ? (A5M && E().a5 ? a5C() : null) : /^tale:/.test(id) ? (TLM ? TLM.taleClimax(id.slice(5), S.flags || {}) : null) : id === 'arc6' ? (A6M && E().a6 ? Object.assign(A6M.arc6Climax(E().a6), { ev: ['arc6:2'] }) : null) : /^front(\d)(brk|lost|back)$/.test(id) ? front(+RegExp.$1, RegExp.$2) : null);
+  const build = (id) => (id === 'sedan3' ? sedan() : id === 'detail' ? (PDM && E().pd ? detailC() : null) : id === 'arc4' ? (TRM && E().tr ? Object.assign(TRM.trialClimax(E().tr), { ev: ['trial:2'] }) : null) : /^inf:/.test(id) ? (INM && E().inf ? infC() : null) : id === 'arc5' ? (A5M && E().a5 ? a5C() : null) : id === 'missing' ? (MPM && E().mp ? MPM.missingClimax(E().mp) : null) : /^hunt:/.test(id) ? (MHM && E().mh ? Object.assign(MHM.huntClimax(E().mh), { ev: ['hunt:2'], after: () => { E().mhLast = E().mh; E().mh = null; } }) : null) : /^(saga|cold|unit):|^light$/.test(id) ? (TNM ? TNM.turnFor(id, S, E().log.filter((x) => /^cold:/.test(x.id)).length + 1) : null) : /^tale:/.test(id) ? (TLM ? TLM.taleClimax(id.slice(5), S.flags || {}) : null) : id === 'arc6' ? (A6M && E().a6 ? Object.assign(A6M.arc6Climax(E().a6), { ev: ['arc6:2'] }) : null) : /^front(\d)(brk|lost|back)$/.test(id) ? front(+RegExp.$1, RegExp.$2) : null);
   let playing = false, waitT = 0, holdT = 0, lastRadio = null;
   // one big moment at a time (owner's pacing rule): no new call is dispatched while a turning point is waiting for its
   // beat or on screen, nor for a beat after it closes (variety.js's hold, which the dispatcher already asks)
@@ -188,7 +188,7 @@ export function installArcs(H) {
   function a5Stage() { const a5 = E().a5; if (!a5 || typeof a5.n !== 'number') return; const n = a5.n; loadA5().then((M) => M.runArc5(H, a5, n, (id) => HK.open(id), () => { a5.sh = sh(); if (n < 2) HK.event('arc5:' + n); if (H.stat) H.stat('arc5'); if (H.award) H.award(40, 'the new buyer'); if (H.buzz) H.buzz('touch');
       if (n === 2) { a5.n = 'done'; queue('arc5'); } else a5.n = 2; if (H.saveS) H.saveS(); })).catch(() => {}); }
   // ---------- Arc VI (arc6.js, lazy): after the trial, rank six and up, most of the city's facts known; Patrol HQ ----------
-  let A6M = null, TLM = null; /* tales3.js: the other three tales' Arc III */
+  let A6M = null, TLM = null, TNM = null, dueT = 0; /* turns.js: sagas, cold cases, the Light, the units */ /* tales3.js: the other three tales' Arc III */
   const loadA6 = () => import('./arc6.js').then((M) => { A6M = M; return M; });
   function arc6(s, W) { const e = E(), C = H.cues && H.cues(), lg = e.log.find((x) => x.id === 'arc4'); if (!lg || !C || W.did !== 0) return;
     if (!e.a6) { if (s <= lg.sh + 2 || e.introSh === s || offering || rankFull(S.xp || 0).tier < 6 || !DISTRICTS.every((D) => knows(D.id, .6))) return; /* facts gate: most of every district */
@@ -197,16 +197,38 @@ export function installArcs(H) {
     C.add({ id: 'arc6', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: '🎖️', label: a6.n === 1 ? 'Castillo\'s twenty-third year' : 'Ride with Cadet Brandt', tag: 'The Gray Sedan · Arc VI · ' + a6.n + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => a6Stage() }); }
   function a6Stage() { const a6 = E().a6; if (!a6 || typeof a6.n !== 'number') return; const n = a6.n; loadA6().then((M) => M.runArc6(H, a6, n, (id) => HK.open(id), () => { a6.sh = sh(); if (n < 2) HK.event('arc6:' + n); if (H.stat) H.stat('arc6'); if (H.award) H.award(50, 'training a cadet'); if (H.buzz) H.buzz('touch');
       if (n === 2) { a6.n = 'done'; queue('arc6'); } else a6.n = 2; if (H.saveS) H.saveS(); })).catch(() => {}); }
+  // ---------- the manhunt (manhunt.js, lazy): a leader runs after their crew breaks; rank three and up ----------
+  let MHM = null; const loadMH = () => import('./manhunt.js').then((M) => { MHM = M; return M; }), HUNT = { linings: [0, 'Downtown Transit Center', 2, 'Riverside Marina', 'fb0', 'fk0'], spool: [3, 'Big Rig Truck Stop', 1, 'Fuel Depot', 'fb3', 'fk3'] };
+  function hunt(s, W) { const e = E(), C = H.cues && H.cues(); if (!C) return; const done = e.mhDone = e.mhDone || {};
+    if (!e.mh) { if (e.introSh === s || offering || rankFull(S.xp || 0).tier < 3) return; const id = Object.keys(HUNT).find((k) => !done[k] && HUNT[k][0] === W.did && [HUNT[k][4], HUNT[k][5]].some((h) => HK.ledger[h] && !HK.ledger[h].p && s > HK.ledger[h].o)); if (!id) return;
+      offering = 1; H.beat(() => { offering = 0; if (E().mh) return; e.mh = { fac: id, n: 1, sh: -1, o: sh() }; e.introSh = sh(); if (H.saveS) H.saveS(); H.radio(H.disp().label, 'All units, a possible sighting of ' + (id === 'linings' ? 'Odessa Marlow at the Transit Center' : 'Wade Ormond at the Big Rig Truck Stop') + '. Contain, don\'t chase.'); }, { after: 20, key: 'mhOffer' }); return; }
+    const mh = e.mh, at = HUNT[mh.fac]; if (typeof mh.n !== 'number' || W.did !== (mh.n === 1 ? at[0] : at[2]) || s <= mh.sh || C.list.some((x) => x.id === 'hunt')) return; const l = W.lots.find((x) => x.name === (mh.n === 1 ? at[1] : at[3]) && x.door); if (!l) return;
+    C.add({ id: 'hunt', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: '🔍', label: mh.n === 1 ? 'The sighting: set it up' : 'The last place to go', tag: 'Manhunt · ' + mh.n + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => huntStage() }); }
+  function huntStage() { const mh = E().mh; if (!mh || typeof mh.n !== 'number') return; const n = mh.n; loadMH().then((M) => M.runHunt(H, mh, n, (id) => HK.open(id, { who: M.HUNTS[mh.fac].who }), () => { mh.sh = sh(); if (n < 2) HK.event('hunt:' + n); if (H.stat) H.stat('manhunt'); if (H.award) H.award(40, 'manhunt'); if (H.buzz) H.buzz('touch');
+      if (n === 2) { mh.n = 'done'; E().mhDone[mh.fac] = 1; queue('hunt:' + mh.fac); } else { mh.n = 2; if (H.jot) H.jot('🔍 Manhunt: the trail goes to ' + DISTRICTS[at2(mh)].name + '. Next shift.'); } if (H.saveS) H.saveS(); })).catch(() => {}); }
+  const at2 = (mh) => HUNT[mh.fac][2];
+  // ---------- the missing person (missing.js, lazy): Ms. Okafor's brother, after graduation, in Central; one shift ----------
+  let MPM = null; const loadMP = () => import('./missing.js').then((M) => { MPM = M; return M; });
+  function missing(s, W) { const e = E(), C = H.cues && H.cues(); if (!C) return;
+    if (!e.mp) { if (W.did !== 0 || !S.graduated || e.introSh === s || offering || !((S.npc || {}).okafor >= 1) || e.log.length < 1) return;
+      offering = 1; H.beat(() => { offering = 0; if (E().mp) return; e.mp = { n: 1, sh: sh(), o: sh() }; e.introSh = sh(); if (H.saveS) H.saveS(); H.radio(H.disp().label, 'Central, a missing adult, seventy-eight, dementia, from near the Central Library. His sister is there now. Any unit.'); }, { after: 20, key: 'mpOffer' }); return; }
+    const mp = e.mp; if (typeof mp.n !== 'number') return; if (s > mp.sh && mp.n === 2) { mp.out = 'late'; mp.n = 'done'; queue('missing'); const c0 = C.list.find((x) => x.id === 'missing'); if (c0) C.drop(c0); if (H.saveS) H.saveS(); return; } /* the clock: the first hours are one shift */
+    if (s > mp.sh && mp.n === 1) { mp.n = 'gone'; if (H.beat) H.beat(() => H.radio(H.disp().label, 'Central, the missing man from near the library was found by day shift. Code 4.'), { after: 10, key: 'mpGone' }); if (H.saveS) H.saveS(); return; }
+    if (W.did !== 0 || C.list.some((x) => x.id === 'missing')) return; const l = W.lots.find((x) => x.name === 'Central Library' && x.door); if (!l) return;
+    C.add({ id: 'missing', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: '⏳', label: mp.n === 1 ? 'Ms. Okafor: Samuel is missing' : 'Hour three: where would Samuel go?', tag: 'Missing person · this shift', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => mpStage() }); }
+  function mpStage() { const mp = E().mp; if (!mp || typeof mp.n !== 'number') return; const n = mp.n; loadMP().then((M) => M.runMissing(H, mp, n, (id) => HK.open(id), () => { if (n < 2) HK.event('mp:' + n); if (H.stat) H.stat('missing'); if (H.award) H.award(30, 'missing person'); if (H.buzz) H.buzz('touch');
+      if (n === 2) { mp.n = 'done'; queue('missing'); } else mp.n = 2; if (H.saveS) H.saveS(); })).catch(() => {}); }
   // ---------- once a second ----------
   let lastSh = null;
   function tick() { const e = E(), s = sh(); if (playing && typeof document !== 'undefined' && !document.querySelector('.arcCard') && !(PC().SC || {}).on && document.getElementById('modal') && document.getElementById('modal').hidden) playing = false; /* the card closed some other way */
     chapters(); if (lastSh !== s) { if (lastSh != null) HK.onShift(); if (lastSh != null && e.gz && e.gz.left > 0) e.gz.left--; lastSh = s; const W = H.W(); const d = W ? W.did : -1; const ln = d >= 0 && FAC.shiftLine(d, s); if (ln && H.beat) H.beat(() => H.radio(H.disp().label, ln), { after: 40, key: 'fac' + d }); }
-    { const W = H.W(); if (W) { detail(s, W); trial(s, W); informant(s, W); arc5(s, W); arc6(s, W); } }
+    if ((dueT -= 1) <= 0) { dueT = 15; if (TNM) { const ids = TNM.due(S, landed); if (!e.tInit) { e.tInit = 1; ids.forEach((id) => { const c = build(id); if (c) { c.hook = null; c.gz = null; c.ev = null; write(c); } }); /* a save from before these: what was already finished changes the city quietly, without a card each */ } else ids.forEach(queue); } else if (Object.keys(S.side || {}).length || S.coldRec || (S.keeper && S.keeper.ans) || Object.keys(S.units || {}).length > 1) import('./turns.js').then((M) => { TNM = M; }); } /* the side lines' turning points, checked every 15 s */
+    { const W = H.W(); if (W) { detail(s, W); trial(s, W); informant(s, W); arc5(s, W); arc6(s, W); hunt(s, W); missing(s, W); } }
     if (MAIN_TITLE !== 'The Gray Sedan' && TALE && TALE !== 'sedan' && S.graduated && ((S.story || {})[4] || 0) >= CHAPTERS[4].steps.length && !landed('tale:' + TALE)) queue('tale:' + TALE); /* the other tales' Arc III (tales3.js) */
     if (!landed('sedan3') && MAIN_TITLE === 'The Gray Sedan' && S.graduated && ((S.story || {})[4] || 0) >= CHAPTERS[4].steps.length) queue('sedan3');
     if (playing || !e.q.length || e.lastSh === s || (waitT -= 1) > 0) return;
     if (H.idle && !H.idle()) return; if (H.quiet && !H.quiet()) return;
-    if (e.q[0] === 'detail' && !PDM) { loadPD(); return; } if (e.q[0] === 'arc4' && !TRM) { loadTR(); return; } if (/^inf:/.test(e.q[0]) && !INM) { loadIN(); return; } if (e.q[0] === 'arc5' && !A5M) { loadA5(); return; } if (e.q[0] === 'arc6' && !A6M) { loadA6(); return; } if (/^tale:/.test(e.q[0]) && !TLM) { import('./tales3.js').then((M) => { TLM = M; }); return; } waitT = 20; const id = e.q[0]; holdT = Date.now() + 30000; if (H.beat) H.beat(() => { if (!playing && (!H.idle || H.idle()) && H.quiet()) present(id); }, { after: 6, key: 'climax' }); else present(id); }
+    if (e.q[0] === 'detail' && !PDM) { loadPD(); return; } if (e.q[0] === 'arc4' && !TRM) { loadTR(); return; } if (/^inf:/.test(e.q[0]) && !INM) { loadIN(); return; } if (e.q[0] === 'arc5' && !A5M) { loadA5(); return; } if (e.q[0] === 'arc6' && !A6M) { loadA6(); return; } if (/^hunt:/.test(e.q[0]) && !MHM) { loadMH(); return; } if (e.q[0] === 'missing' && !MPM) { loadMP(); return; } if (/^(saga|cold|unit):|^light$/.test(e.q[0]) && !TNM) { import('./turns.js').then((M) => { TNM = M; }); return; } if (/^tale:/.test(e.q[0]) && !TLM) { import('./tales3.js').then((M) => { TLM = M; }); return; } waitT = 20; const id = e.q[0]; holdT = Date.now() + 30000; if (H.beat) H.beat(() => { if (!playing && (!H.idle || H.idle()) && H.quiet()) present(id); }, { after: 6, key: 'climax' }); else present(id); }
 
   // ---------- chapters: each one closed answers the last chapter's hook and leaves its own (cliff.js) ----------
   const chHook = (d) => Object.keys(HOOKS).find((k) => HOOKS[k].tale === (TALE || 'sedan') && HOOKS[k].from === 'ch:' + d);
@@ -221,5 +243,5 @@ export function installArcs(H) {
   // ---------- the map ----------
   function marks(add) { const W = H.W(); if (!W) return; const P = E().place; for (const k in P) { if (+k.split(':')[0] !== W.did) continue; const at = k.slice(k.indexOf(':') + 1), l = W.lots.find((x) => x.name && x.door && x.name.indexOf(at) >= 0); if (l) add('forever', l.door[0] + .5, l.door[1] + .5, at + ': ' + P[k].sign.toLowerCase() + ', ' + P[k].sub.toLowerCase() + (P[k].why ? ' (' + P[k].why + ')' : ''), P[k].col, true); } }
   syncMarks();
-  return { tick, marks, onFront, hooks: HK, stage, trialStage, infStage, a5Stage, a6Stage, loadIN, loadA5, loadA6, get PDM() { return PDM; }, loadPD, loadTR, canStake, stakeout, queue, present, write, build, FAC, paceOk: FAC.paceOk, startAt: FAC.startAt, html: (e) => FAC.html(e), get ever() { return E(); } };
+  return { tick, marks, onFront, hooks: HK, stage, trialStage, infStage, a5Stage, a6Stage, huntStage, mpStage, loadMP, loadMH, loadIN, loadA5, loadA6, get PDM() { return PDM; }, loadPD, loadTR, canStake, stakeout, queue, present, write, build, FAC, paceOk: FAC.paceOk, startAt: FAC.startAt, html: (e) => FAC.html(e), get ever() { return E(); } };
 }

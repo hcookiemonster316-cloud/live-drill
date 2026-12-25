@@ -189,7 +189,8 @@ breaking the front after the arrest finishes the split; letting it run while the
 ### The five record sagas (badge214, blossomgate, drowned, meridianstar, streetlight)
 
 Each saga already runs several steps across districts. Each becomes three arcs: the question, the turn (the twist
-card), the answer (the finale, which already leaves a sign through `act2.js` MARKS). What each climax will write:
+card), the answer (the finale, which already leaves a sign through `act2.js` MARKS). Built (`turns.js`): the answer lands
+as a turning point with its own sign and fates, branching on the saga's own choices, and a hook. What each writes:
 - **The Last Shift of Badge 214**: Pruitt's partner's name goes on the depot clock (built as a mark); next arc, Pruitt
   rides along once, and the ghost at 9:14 stops appearing.
 - **The Gate at Old Grove**: Sunny's fence stands; the Sunday cutter becomes a farmhand or leaves town.
@@ -208,20 +209,23 @@ the Eastside Community Center (built as a mark); Royce Vane's fate; Mrs. Fairley
 ### The cold cases (Records)
 
 Each cold case is one arc already (three clues, a close). They escalate by fact count (10, 20, 30, 40, 50 facts), so
-the curve is built in. Forever, to build: each close puts the case's name on the Records wall (a plaque Navarro hangs)
+the curve is built in. Forever, built (`turns.js`): each close puts the case's name on the Records wall (a plaque Navarro hangs)
 and changes one person's fate in the city (the payroll clerk's family, the Night Caller's daughter).
 
 ### The lighthouse (The Keeper, The Keeper's Log)
 
 Arc I: Roz's deal and the first signals. Arc II: her log goes in front of the council. Climax forever, to build: the
 Light stays lit (the council funds the keeper) or goes automatic (the beam keeps turning but nobody stops it for you
-again). Roz's fate follows how many signals you answered.
+again). Roz's fate follows how many signals you answered. Built (`turns.js`): after six signals, four or more answered
+keeps a keeper ("KEEPER ON DUTY"); fewer and it goes automatic, and Roz leaves the gallery key with Hal.
 
 ### The units
 
 Each unit's two quests and tryout are its arc. Climax forever: the unit's lead calls you by name on the radio, the
 unit's arrangement joins your rotation, and the unit's faction tie changes (Marine with the Co-op, HOI with the Porch
-Watch, Detectives with the Gray Coats' downfall).
+Watch, Detectives with the Gray Coats' downfall). Built (`turns.js`): earning a unit lands "By Name": the lead calls
+you by name, the title, and a nudge to the faction it ties to (SWAT and the Spool Men, Marine and Kittredge Bay
+Partners, Detectives and the Gray Coats). A save from before lands what was already finished quietly, without a card.
 
 ## 3. Factions
 
@@ -332,8 +336,8 @@ the order of the "first met" column, so no shift ever introduces two.
 | **Stakeout** (built, `stakeout.js`) | Park on a faction's turf for part of a shift. Things happen in front of you; you log them, and choose when to act and when to keep watching. Acting early burns the watch. | A faction lead; the front's clock backs up two; the faction learns or doesn't learn your car | Front break climaxes; Arc V (Sonny's first buy) | Patrol, after a front's first portent in a district |
 | **Protection detail** (built, `protect.js`) | Keep one witness safe across two or three shifts: escort, check the house, answer their calls. Pressure arrives from the faction between shifts. | Their testimony; standing with the court; the witness's fate | The Gray Coats; Arc IV (the trial); a loss climax if the witness backs out | Patrol, the first time the Justice Row front reaches four |
 | **Informant** (faction politics; built, `informant.js`, for the Back Row and the Gray Coats) | A member offers to talk. You handle it by policy: documented, through your sergeant, no favors, no cash from your pocket. They may be lying, or feeding the other side. | A split in the faction; a betrayal if you trusted the wrong one | Every faction's split state; a betrayal climax | Rank 2, after a faction reaches "holding" or "split" |
-| **Manhunt** | A multi-district search for one person, built on the perimeter and K9 lessons. Contain, don't chase. | A capture without a pursuit; the unit's respect | The units (K9, SWAT); a faction leader's fate | Rank 3, a faction leader runs after a break climax |
-| **Missing person** | The first hours: who saw them last, their routine, their phone, the places they go. A clock you can see. | A person found; a family that remembers | People's fates; the Porch Watch ally | Patrol, a regular's family member |
+| **Manhunt** (built, `manhunt.js`: Odessa Marlow, Wade Ormond) | A multi-district search for one person, built on the perimeter and K9 lessons. Contain, don't chase. | A capture without a pursuit; the unit's respect | The units (K9, SWAT); a faction leader's fate | Rank 3, a faction leader runs after a break climax |
+| **Missing person** (built, `missing.js`: Samuel Okafor) | The first hours: who saw them last, their routine, their phone, the places they go. A clock you can see. | A person found; a family that remembers | People's fates; the Porch Watch ally | Patrol, a regular's family member |
 | **Court case** (built for Arc IV, `trial.js`) | Prepare and testify: your report, your evidence log, a cross-examination where the defense reads your choices back to you. | Conviction quality; policy changes at roll call | Arc IV; every arrest a story makes | After graduation, the first story arrest |
 | **Community event** | Run the street for a festival, a game day, a vigil: crowd, lost kids, a fight that is about to start. | District trust; a tradition that comes back every season | The seasons; a district's mood | The first season change |
 | **Disaster response** | A storm or a blackout across shifts: triage calls, check the vulnerable, keep traffic moving. Some losses are not yours to stop. | Lives, trust and the city's memory of that night | Tragedy climaxes; a place rebuilt | The first special shift |
