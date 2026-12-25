@@ -254,6 +254,7 @@
    "t98",
    "tending",
    "tfinal",
+   "tmechh",
    "trecord",
    "treplay",
    "tworld",
@@ -517,6 +518,7 @@
    "tnodes2"
   ],
   "offduty.js": [
+   "tmechh",
    "tmorale",
    "tpersona"
   ],
@@ -539,6 +541,7 @@
    "tmeche",
    "tmechf",
    "tmechg",
+   "tmechh",
    "topening",
    "tpacebeat",
    "ttrafficdir"
@@ -901,6 +904,7 @@
    "tmeche",
    "tmechf",
    "tmechg",
+   "tmechh",
    "tnopop",
    "tpart",
    "tpartnercmd",

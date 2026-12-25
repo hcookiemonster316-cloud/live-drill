@@ -85,3 +85,9 @@ for (const k in ARCS3) if (!ARCS[k]) ARCS[k] = ARCS3[k];
 // every visit grows into a short scene (friendsx.js): lines before set the place, lines after give the moment
 import { ARCX } from './friendsx.js';
 for (const k in ARCX) { const A = ARCS[k]; if (!A || A.grown) continue; A.parts = A.parts.map((p, i) => { const x = ARCX[k][i]; return x ? (x.pre || []).concat(p, x.add || []) : p; }); A.grown = 1; }
+// Meet the family (mechanics item 122, mech-h): each of the first ten regulars has one person at home who matters to
+// them. The last part of their story waits until you've met that person; meeting them (family.js, a lazy scene) opens
+// it, gives a heart, puts a rung above Best friends on their trust ladder (Family friend) and brings the family member
+// to your graduation. [name, who they are to the regular, icon]. Nothing you already had is held back.
+export const FAMILY = { delgado: ['Marisol', 'his daughter', '🩺'], dot: ['Josie', 'her granddaughter', '🍰'], rosa: ['Abuela Pilar', 'her mother', '🕯️'], reyes: ['Lorna', 'his wife', '🧤'], hal: ['Peg', 'his daughter', '🧭'],
+  gus: ['Everett', 'his son', '🎣'], lupe: ['Yesenia', 'her daughter', '🌮'], rusty: ['Darlene', 'his wife', '🧾'], ray: ['Noreen', 'his sister', '📞'], hattie: ['Clarence', 'her husband', '🎩'] };

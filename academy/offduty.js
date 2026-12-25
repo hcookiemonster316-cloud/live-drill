@@ -1,6 +1,6 @@
 // Life off the clock: off-duty mode, food, ball games, skating, fishing (pier, marina wall and from the boat),
 // ride-alongs, a place of your own, morale, and the regulars' friendship stories.
-import { ARCS } from './friends.js';
+import { ARCS, FAMILY } from './friends.js';
 
 const FISH = {
   pier: [['Bluegill', 'c', .3, .9], ['Mullet', 'c', .8, 2.5], ['Largemouth bass', 'u', 1.5, 6], ['Channel catfish', 'u', 2, 9], ['Snook', 'r', 4, 15]],
@@ -142,11 +142,17 @@ export function installOffDuty(H) {
   }
 
   // ---------- friendship stories ----------
+  // meet the family first (mechanics item 122): between the fourth and the last part, a regular with a family
+  // (friends.js FAMILY) asks you to meet them; family.js loads when they reach three hearts
+  let FAMM = null; const famLoad = () => { if (!FAMM) FAMM = import('./family.js').then((m) => (FAMM = m)).catch(() => (FAMM = null)); };
+  const famFirst = (id) => FAMILY[id] && !(S.fam || {})[id] && (S.arcs[id] || 0) === 4;
   function arcOption(n) {
-    const A = ARCS[n.id]; if (!A) return null; const done = S.arcs[n.id] || 0; if (done >= 5) return null; const f = S.npc[n.id] || 0; if (f < done + 1) return null;
+    const A = ARCS[n.id]; if (!A) return null; const done = S.arcs[n.id] || 0; if (done >= 5) return null; const f = S.npc[n.id] || 0; if (FAMILY[n.id] && f >= 3) famLoad();
+    if (famFirst(n.id)) { if (f < 5 || !FAMM || !FAMM.famOption) return null; return FAMM.famOption(H, n); }
+    if (f < done + 1) return null;
     return { t: '💛 ' + A.title + (done ? ' (part ' + (done + 1) + ')' : ''), reply: [['fx', () => { if (H.mood) H.mood('friend'); }]].concat(A.parts[done]).concat([['fx', () => { S.arcs[n.id] = done + 1; H.saveS(); H.stat('arcParts'); if (done + 1 >= 5) { H.stat('arcs'); H.award(200, A.title + ' complete'); H.queueLoot('From ' + n.name, 1, 'e'); H.banner('💛', A.title, 'Story complete. ' + n.name + ' won\'t forget it.'); } else H.award(40, A.title); }]]) };
   }
-  const arcReady = (id) => { const A = ARCS[id]; if (!A) return false; const done = S.arcs[id] || 0; return done < 5 && (S.npc[id] || 0) >= done + 1; };
+  const arcReady = (id) => { const A = ARCS[id]; if (!A) return false; const done = S.arcs[id] || 0; return done < 5 && (S.npc[id] || 0) >= (famFirst(id) ? 5 : done + 1); };
 
   return {
     setup, toggle, tick, rpMult, comp, run, arcOption, arcReady, hud, mood,

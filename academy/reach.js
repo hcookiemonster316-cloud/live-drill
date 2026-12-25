@@ -8,6 +8,7 @@
 //    the "within reach" list is waiting. Compelling, never compulsive.
 // Loop: career grows -> the report shows what's nearly done -> you choose your next shift's focus -> drive, take the
 // call, finish it. Reads the cases, friendship stories, facts and rank; writes into the shift orders.
+import { FAMILY } from './friends.js';
 
 export function installReach(H) {
   const S = H.S, esc = H.esc;
@@ -23,7 +24,8 @@ export function installReach(H) {
     const c = H.chap(); if (c) { const i = S.story[c.d] || 0, n = c.steps.length; if (i > 0 && i < n) out.push({ k: 'main:' + c.d, icon: '⭐', title: c.title, sub: (n - i) + ' chapter step' + (n - i > 1 ? 's' : '') + ' to go', pct: i / n, here: true, test: () => (S.story[c.d] || 0) > i }); }
     // a friend whose next part is ready: one visit does it
     (H.regs() || []).forEach((r) => { const id = r.n.id; if (!H.arcReady(id)) return; const done = (S.arcs || {})[id] || 0, A = H.arc(id); if (!A) return;
-      out.push({ k: 'arc:' + id, icon: '💛', title: A.title, sub: 'Part ' + (done + 1) + ' is ready. ' + r.n.name + ' is on your beat', pct: done / 5 + .1, here: true, test: () => ((S.arcs || {})[id] || 0) > done }); });
+      const F = done === 4 && !(S.fam || {})[id] && FAMILY[id]; /* meet the family first (mechanics item 122) */
+      out.push({ k: 'arc:' + id, icon: F ? '🏠' : '💛', title: A.title, sub: (F ? 'Meet ' + F[0] + ', ' + F[1] + ', first. ' : 'Part ' + (done + 1) + ' is ready. ') + r.n.name + ' is on your beat', pct: done / 5 + .1, here: true, test: () => ((S.arcs || {})[id] || 0) > done || !!(F && (S.fam || {})[id]) }); });
     // the district Final Call
     const m = H.mastery(did); if (m && m.facts && m.facts.total) { const left = m.facts.total - m.facts.done; if (left > 0 && left <= 12) out.push({ k: 'final:' + did, icon: '🎓', title: dn + ' Final Call', sub: left + ' fact' + (left > 1 ? 's' : '') + ' to go', pct: m.facts.done / m.facts.total, here: true, test: () => { const x = H.mastery(did); return x.facts.done >= x.facts.total; } }); }
     // the next rank

@@ -14,6 +14,7 @@
 // the statement check (the caught piece), the case file and RP.
 // Cheap: everything here runs once per call or per tap; nothing per frame.
 import { LH } from './learn.js';
+import { FAMILY } from './friends.js'; // meet the family on the trust ladder (mechanics item 122)
 import { NEAR } from './recall.js';
 import { answer } from './answer.js';
 export const MB = {};
@@ -282,7 +283,7 @@ MB.mir = (c) => { if (!c || c.ops || c.pursuit || /^Pursuit/.test(c.title || '')
 // takes that talk through the weave's 'talk' beat, the same way a text or a birthday does. 110: on a shift without one,
 // a regular who sells food may offer it free for the uniform (mechd.js freebie).
 function memTalk(r, sid) { const H = MB.H, S = H && H.S, n = r && r.n, pc = window.__pc; if (!S || !n || n.cat || !pc || !pc.MEM) return null; const now = pc.MEM.shiftNo;
-  if (!ME && (S.npc || {})[n.id] >= 2) me().catch(() => {}); const mt = () => (ME ? ME.talk(H, n, sid, now) : null);
+  if (!ME && (S.npc || {})[n.id] >= 1) me().catch(() => {}); /* one heart: greet by name (116) */ const mt = () => (ME ? ME.talk(H, n, sid, now) : null);
   if (!MD) { if ((S.npc || {})[n.id] >= 1 || ((S.beats || {}).cool || {})[n.id] != null) md().catch(() => {}); return mt(); }
   return MD.apology(H, n, sid, now) || memAsk(H, S, n, sid, now) || mt() || MD.freebie(H, n, sid, now, mock() ? opt('freebie') : 1); }
 // 109, 114, 115 (mech-e): wants you help with, introductions, a referral for a repeat offender; the words are in meche.js
@@ -311,7 +312,7 @@ const LAD = [[1, 'Tips on the street'], [2, 'The detail a caller gets wrong'], [
 MB.ladNext = (d) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.NPCS) return ''; let best = null;
   for (const n of pc.NPCS) { if (n.d !== d || n.cat) continue; const f = (S.npc || {})[n.id] || 0, nx = f > 0 && LAD.find((s) => f < s[0]); if (nx && nx[0] - f === 1 && (!best || nx[0] > best[1][0])) best = [n, nx]; }
   return best ? ' ' + best[0].name + ' is one heart from ' + best[1][1].charAt(0).toLowerCase() + best[1][1].slice(1) + '.' : ''; };
-MB.lad = (n, f) => { const nx = LAD.find((s) => f < s[0]); return (ME ? ME.card(MB.H.S, n) : '') + '<span class="tLad" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0;font-size:.68rem">' + LAD.map((s) => '<span class="tl" style="padding:1px 6px;border-radius:8px;border:1px solid ' + (f >= s[0] ? '#f5b80088;color:#f5d36b' : s === nx ? '#a5b0c7;color:#eef2fa' : '#13244a;color:#a5b0c766') + '">' + (f >= s[0] ? '✓ ' : s === nx ? 'Next · ' : '') + s[1] + ' · ' + s[0] + '💛</span>').join('') + '</span>'; };
+MB.lad = (n, f) => { const nx = LAD.find((s) => f < s[0]), F = FAMILY[n.id], fm = F && (MB.H.S.fam || {})[n.id]; return (ME ? ME.card(MB.H.S, n) : '') + (F && (fm || f >= 4) ? '<span class="tFam" style="display:block;font-size:.68rem;margin-top:3px;color:' + (fm ? '#f5d36b' : '#a5b0c7') + '">' + (fm ? '✓ ' + F[2] + ' Family friend · you\'ve met ' + F[0] + ', ' + F[1] + '.' : '🏠 Next · meet ' + F[0] + ', ' + F[1] + ', to open the last part of the story.') + '</span>' : '') + '<span class="tLad" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0;font-size:.68rem">' + LAD.map((s) => '<span class="tl" style="padding:1px 6px;border-radius:8px;border:1px solid ' + (f >= s[0] ? '#f5b80088;color:#f5d36b' : s === nx ? '#a5b0c7;color:#eef2fa' : '#13244a;color:#a5b0c766') + '">' + (f >= s[0] ? '✓ ' : s === nx ? 'Next · ' : '') + s[1] + ' · ' + s[0] + '💛</span>').join('') + '</span>'; };
 
 // 128 (mech-f): a dispatcher who knows you: a quiet button at roll call, a line on the CAD card, calls held longer (words in mechf.js)
 let MF = null; const mf = () => (MF ? Promise.resolve(MF) : import('./mechf.js').then((m) => (MF = m)));

@@ -337,6 +337,10 @@ function holTalk(H, n, sid, now) { const S = H.S, r = (S.hol || {})[n.id]; if (!
 // greetings you simply know them, and it stops asking. Loop: the people you know. Reads the regulars of the district;
 // feeds their trust and RP.
 function greetAsk(H, n, sid, now) { const S = H.S, G = (S.greet = S.greet || {}), g = G[n.id] || { ok: 0, sh: -9 }, p = pc(); if (hearts(S, n.id) < 1 || g.ok >= 3 || now - g.sh < 3) return null;
-  const others = sh((p.NPCS || []).filter((x) => x.d === n.d && x.id !== n.id && !x.cat && first(x) !== first(n))).slice(0, 2); if (others.length < 2) return null; G[n.id] = Object.assign(g, { sh: now }); H.saveS();
+  // the other two faces are people you've met here too (the generated shopkeepers and neighbors of npcgen.js count),
+  // then the district's regulars: a notebook of names you could mix up (116's note, mech-h)
+  const fit = (x) => x && x.id !== n.id && !x.cat && first(x) !== first(n), met = (p.regs ? (typeof p.regs === 'function' ? p.regs() : p.regs) : []).map((r) => r.n).filter((x) => fit(x) && hearts(S, x.id) > 0);
+  const others = sh(met).concat(sh((p.NPCS || []).filter((x) => x.d === n.d && fit(x)))).filter((x, i, a) => a.findIndex((y) => first(y) === first(x)) === i).slice(0, 2); if (others.length < 2) return null; G[n.id] = Object.assign(g, { sh: now }); H.saveS();
   const pick = (ok) => () => { if (ok) { g.ok++; if (g.ok % 2 === 0 && hearts(S, n.id) < 3 && p.trustSet) p.trustSet(n.id, hearts(S, n.id) + 1); H.stat('greetRight'); if (H.PREM) H.PREM.buzz('ok'); H.PACE.beat(() => H.award(4, 'greeted ' + first(n) + ' by name'), { after: .6, pay: true, any: true }); } else H.stat('greetMiss'); H.saveS(); };
   return [['choice', sh([n].concat(others).map((x) => ({ t: 'Hey, ' + first(x) + '! Good to see you', fx: pick(x === n), reply: x === n ? [[sid, 'You remembered! Good to see you too.', { expr: 'laugh' }]] : [[sid, 'Close. It\'s ' + first(n) + '. You\'ll get it.', { expr: 'calm' }]] }))), 'You know this face. What\'s their name?']]; }
+export const greetFor = greetAsk; // for the test (tmechh)
