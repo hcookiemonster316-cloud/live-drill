@@ -25,7 +25,7 @@ export function silhouette(R, CX, CY) { const c = typeof OffscreenCanvas !== 'un
   [[1.0, .35], [.75, .5], [.5, .65], [.25, .8]].forEach(([f, a]) => { g.strokeStyle = 'rgba(232,220,192,' + a + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(CX, CY, R * .8 * f, R * f, 0, 0, 7); g.stroke(); }); /* the scoring rings, light on the dark */
   g.fillStyle = 'rgba(232,220,192,.7)'; g.font = Math.round(R * .12 + 6) + 'px Meridian, sans-serif'; g.textAlign = 'center'; g.fillText('X', CX, CY + R * .05); return c; }
 // Phase I clearance as the book teaches it (Lesson 3.4): finger off and muzzle safe in your workspace, then tap, rack, ready
-const JAM = [['idx', 'Finger off, muzzle safe'], ['tap', 'Magazine: tap it home'], ['rack', 'Slide: rack it'], ['ready', 'Ready: back on target']];
+const JAM = [['idx', 'Finger off, muzzle safe', 'Not yet. Finger off the trigger and the muzzle safe first.'], ['tap', 'Magazine: tap it home', 'Not yet. Tap the magazine home first.'], ['rack', 'Slide: rack it', 'Not yet. Rack the slide first.'], ['ready', 'Ready: back on target', 'Not yet. Back on target comes last.']];
 const STR = [{ yd: 7, n: 6, t: 9, r: 1 }, { yd: 15, n: 6, t: 12, r: .72, jam: 1 }, { yd: 25, n: 4, t: 12, r: .52 }];
 export const monthKey = () => new Date().toISOString().slice(0, 7);
 export const badgeFor = (pct) => (BADGES.find((b) => pct >= b[0]) || null);
@@ -66,7 +66,7 @@ export function openQual(H, done) {
     // clear (in order, inside four seconds) adds points to the string and a gold on the drill; a step out of order says
     // what comes first. Tapping the row (old saves' habit) takes the next step for you, slower.
     jamB.onclick = (e) => { if (!jammed) return; const b = e.target.closest && e.target.closest('[data-j]'), want = JAM[jamStep][0], got = b ? b.dataset.j : want;
-      if (got !== want) { jamMiss++; b.animate && b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 240); out.textContent = 'Not yet. First: ' + JAM[jamStep][1].toLowerCase() + '.'; H.beep(200, .05, 'sine', .03); return; }
+      if (got !== want) { jamMiss++; b.animate && b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 240); out.textContent = JAM[jamStep][2]; H.beep(200, .05, 'sine', .03); return; }
       const bt = jamB.querySelector('[data-j="' + want + '"]'); if (bt) { bt.disabled = true; bt.style.opacity = '.45'; } H.beep(520 + jamStep * 90, .04, 'triangle', .03); jamStep++; if (jamStep < JAM.length) { out.textContent = JAM[jamStep - 1][1] + '.'; return; }
       jammed = false; jamB.hidden = true; const fast = (performance.now() - jamAt) / 1000 <= 4, gold = fast && !jamMiss && !!b; if (gold) { pts += 3; jamGold = true; } out.textContent = gold ? 'Cleared clean: tap, rack, ready. Gold on the drill.' : 'Cleared. Back on target.'; H.beep(gold ? 880 : 600, .06, 'triangle', .03); if (H.stat) { H.stat('qualJam'); if (gold) H.stat('qualJamGold'); } };
     cv.onpointerdown = (e) => { e.preventDefault(); if (fire) fire(); };
