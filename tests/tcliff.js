@@ -12,11 +12,14 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
   const HK = await mod('cliff.js'), PD = await mod('protect.js'), H = HK.HOOKS;
   // ---------- the table ----------
   const PRODUCERS = new Set(['sedan3', 'arc4', 'detail:1', 'detail:2', 'detail:3', 'detail:quit', 'trial:1', 'trial:2', 'inf:1', 'inf:2', 'arc5:1', 'arc5:2', 'arc6', 'arc6:1', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged', 'hunt:linings', 'hunt:spool', 'hunt:1', 'hunt:2', 'mp:1', 'mp:2', 'missing']); ['transport', 'rivalry', 'storm'].forEach((k) => [1, 2].forEach((n) => PRODUCERS.add('q2:' + k + ':' + n))); [1, 2, 3].forEach((n) => PRODUCERS.add('q2:op:' + n)); PRODUCERS.add('q2:festival:1'); ['fire4', 'fire5', 'fire6', 'hour4', 'hour5', 'hour6', 'staged4', 'staged5', 'staged6'].forEach((k) => ['', ':1', ':2'].forEach((x) => PRODUCERS.add('ta:' + k + x))); for (let d = 0; d < 5; d++) { PRODUCERS.add('ch:' + d); ['brk', 'lost', 'back'].forEach((k) => PRODUCERS.add('front' + d + k)); }
+  // hooks keyed by a case number: the payoff is produced by its module's own event call (the lineup's testimony in
+  // lineup.js, the property handed back in casechain.js), so check that call is really there
+  const SRC = (f) => require('fs').readFileSync(path.resolve(__dirname, '../academy/' + f), 'utf8'), NUMBERED = [[/^lu:\d+$/, 'lineup.js', "hooks.event('lu:' +"], [/^cc:\d+$/, 'casechain.js', "hooks.event('cc:' +"]];
   const o0 = { title: 'Seal 0417', u: 'K9', lead: 'Sgt. Abel Fontaine', d: 1, at: 'Eastside Plaza', names: 'Sonny Wexler, who drives the tow truck', who: 'Marco Diaz', fac: 'backrow', check: 'It checked out.' }, val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
   for (const k in H) { const h = H[k], q = val(h.q, o0), up = val(h.up, o0), pay = val(h.pay, o0) || [];
     if (!q || q.length < 20) errs.push(k + ': no pull forward where it opens'); if (!up && !h.gz && !h.radio && !h.who) errs.push(k + ': nothing picks it up next shift');
     if (!pay.length && !h.end) errs.push(k + ': never paid off (no payer and no payoff of its own)'); if (!h.end && !h.sure) errs.push(k + ': no payoff of its own and no reason the story always reaches its payer');
-    pay.forEach((p) => { if (!PRODUCERS.has(p)) errs.push(k + ': paid by "' + p + '", which nothing produces'); });
+    pay.forEach((p) => { if (!PRODUCERS.has(p) && !NUMBERED.some(([re, f, ev]) => re.test(p) && SRC(f).includes(ev))) errs.push(k + ': paid by "' + p + '", which nothing produces'); });
     if (pay.length && !h.a) errs.push(k + ': paid with no answer to show'); if (h.end && !val(h.end.a, { flags: {} }, null, o0)) errs.push(k + ': its own payoff says nothing');
     [q, up].concat(h.who ? [h.who[1]] : []).forEach((t) => { if (t && t.length > 190) errs.push(k + ': a line too long for the card: ' + t.slice(0, 40)); }); }
   ['sedan', 'fire', 'hour', 'staged'].forEach((t) => { for (let d = 0; d < 5; d++) if (!Object.keys(H).some((k) => H[k].tale === t && H[k].from === 'ch:' + d)) errs.push(t + ' chapter ' + (d + 1) + ' ends with no hook'); });
