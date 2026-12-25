@@ -1,3 +1,4 @@
+import { tapw } from './inputword.js';
 // Items: found on the street, inside buildings and earned on calls.
 // Ranks (rarity) from most common to rarest. Gear goes in a limited set of equipment slots and carries perks.
 export const RARITY = {
@@ -314,7 +315,7 @@ export function equipHTML(S, xp, stats, base) {
     '<div class="eqGrid">' + SLOTS.map((s) => {
     const open = xp >= s.need, id = (S.gear || {})[s.id], it = id && itemById(id);
     return '<button type="button" class="eqSlot' + (open ? '' : ' locked') + (it ? ' full' : '') + '" data-slot="' + s.id + '" style="--rc:' + (it ? RARITY[it.r].color : '#4b5563') + '"' + (open ? '' : ' disabled') + '>' +
-      '<span class="eqIco">' + (it ? it.icon : open ? s.icon : '🔒') + '</span><b>' + s.name + '</b><small>' + (it ? esc(it.name) : open ? 'Empty · tap to equip' : esc(s.hint)) + '</small></button>';
+      '<span class="eqIco">' + (it ? it.icon : open ? s.icon : '🔒') + '</span><b>' + s.name + '</b><small>' + (it ? esc(it.name) : open ? tapw('Empty · tap to equip') : esc(s.hint)) + '</small></button>';
   }).join('') + '</div>' +
     '<div class="eqStats"><b>Your stats</b>' + Object.keys(base).map((k) => '<div class="eqStat"><span>' + ({ res: 'Response', per: 'Perception', rap: 'Rapport', com: 'Composure', tac: 'Tactics' })[k] + '</span><i>' + Array.from({ length: 7 }, (_, n) => '<b class="' + (n < Math.min(base[k], stats[k]) ? 'f' : n < stats[k] ? 'g' : '') + '"></b>').join('') + '</i><em>' + stats[k] + (stats[k] !== base[k] ? ' <small>(' + (stats[k] > base[k] ? '+' : '') + (stats[k] - base[k]) + ')</small>' : '') + '</em></div>').join('') + '</div>' +
     (Object.keys(t).filter((k) => !base.hasOwnProperty(k)).length ? '<div class="eqPerks"><b>Gear perks</b><ul class="pkList">' + perkLines(Object.fromEntries(Object.entries(t).filter(([k]) => !base.hasOwnProperty(k)))).map((l) => '<li class="' + (/^-|fewer/.test(l) ? 'neg' : '') + '">' + esc(l) + '</li>').join('') + '</ul></div>' : '<p class="lkSum">Equip gear to stack perks. Each slot holds one item.</p>');

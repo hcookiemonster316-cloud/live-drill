@@ -394,6 +394,7 @@
   ],
   "layers.js": [
    "tesc",
+   "tkbgaps",
    "tkeydrive",
    "tkeywalk",
    "tpedtap"
@@ -517,6 +518,8 @@
   ],
   "pacing.js": [
    "t101",
+   "tdecorcalm",
+   "tmechd",
    "topening",
    "tpacebeat",
    "ttrafficdir"
@@ -561,7 +564,8 @@
    "ttalkvoice"
   ],
   "perimeter.js": [
-   "tfoot"
+   "tfoot",
+   "tkbgaps"
   ],
   "personsheet.js": [
    "ttoday"
@@ -646,6 +650,7 @@
    "t75",
    "t76",
    "tdecor",
+   "tkbgaps",
    "tmeters",
    "tpaid",
    "tpass3",
