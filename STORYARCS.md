@@ -347,7 +347,51 @@ end a front's arc for good in either direction, and both turn waiting (the thing
 Then the informant, which adds betrayal climaxes to every faction. Each is wired into `arcs.js` so its ending lands
 as a climax and writes to `S.ever`.
 
-## 8. Facts stay the gate
+## 8. Choices and consequences
+
+Owner's call (06:33 ET): some choices are obvious in how they'll end and some are gray; a small choice can have a big
+consequence; stories connect in unexpected ways, so the player sees old choices shape new situations.
+
+**Readable choices** are the ones that teach: the policy question with a right answer (plan the motel approach, log
+the bribe, write the plate and let him drive off). The game shows their outcome soon, often in the same scene, and
+the debrief says what would have worked. Wrong ones never pay off.
+
+**Gray choices** are the ones where reasonable officers could go either way, and the outcome only shows later. None of
+them is a choice to break policy or the law; `conduct.js` and the policy spine decide those. The gray ones in the game:
+- **Danny in the rail yard**: "Your grandmother asked me to bring you home" or "You're in real trouble. Here's how
+  much." Both are lawful and both get a statement. One gets more from him now and sets him on a better road; the other
+  is honest about his risk and costs him eleven months. It shows two chapters later, at the Gray Sedan's turning point.
+- **The TV at the pawn shop**: hold it as evidence, or give it back to its owner right away. Kindness now, a weaker
+  case later (photos save most of it).
+- **The stakeout behind Rosa's**: let him drive off with the plate written down, or stop him for what you have.
+- To build: whom to protect when a detail can't cover two witnesses; whether to trust an informant who was right once;
+  whether to tell Rosa the day Danny's court date moves.
+
+**Small choices, big consequences.** Small-seeming choices that pay off shifts or arcs later:
+- Paying Delgado's two dollars (Chapter 1). Delgado tells the whole plaza you're honest. Many shifts later, when the
+  Linings are breaking, the Palmetto Row clerks bring their photos to you first, because the plaza says you pay.
+- Asking Captain Hal about slip nine (Chapter 3). When the co-op votes, Hal brings the vote to you first; if the
+  co-op sells anyway, he keeps one slip for the oldest boat and says it's because you asked.
+- Bringing Danny home (Chapter 4). When the Back Row breaks, it's Danny who tells Earl which garage, and Earl who
+  tells you.
+- Logging Lassiter's card with Hattie (Chapter 5). When the Gray Coats lean on witnesses, Hattie stamps every witness
+  statement with the time, the way she stamped the card, and the case holds.
+- Writing down Rosa's warning with the date (Chapter 2). Rosa writes the date on every letter to Danny.
+
+**Cross-links.** Not every story connects, which is what makes the ones that do land. A cross-link is an old choice
+or an old face showing up in a new situation, and the game always makes it visible:
+- a row on the turning point's card marked with a link icon that says what you did and how long ago;
+- a line from the person who remembers it (through `fallout.js`);
+- a mention in the Gazette's story.
+Built: the four links above (Delgado to the Linings, Hal to the co-op, Danny to the Back Row, Hattie to the Gray
+Coats), each one read by the front's turning point.
+
+**How any arc can read any earlier choice.** Everything a choice sets lives in one save: `S.flags` (each with
+`S.flagSh`, the shift it was set, and `S.flagWhy`, the words of the choice), `S.npc` (each person's trust),
+`S.ever` (every turning point, every fate, every faction's standing, every sign). A turning point's links are a list
+of tests over those, so any new arc can name any old choice without the old story knowing about it.
+
+## 9. Facts stay the gate
 
 - A front's break climax needs half of its district's facts known (`learn.js` `factProgress`).
 - Arc IV (the trial) asks Justice Row's lessons; Arc V asks Eastside's; Arc VI needs every lesson mastered once.

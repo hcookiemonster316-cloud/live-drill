@@ -35,7 +35,18 @@ export const FRONT_ARC = [
   { at: 'Gavel Green', brk: ['WITNESS ROOM', 'OPEN'], lost: ['MORENO', 'DISMISSED'], back: ['MORENO', 'RETRIED'],
     say: { brk: 'The county opened a witness room off Gavel Green, with a deputy at the door. Nobody backed out this week.', lost: 'The Moreno case is over. Two witnesses won\'t come back, and people on Gavel Green have stopped talking.', back: 'The Moreno case is back on the docket. The witnesses walked in together, past the man in the gray coat.' },
     gz: { brk: ['Witnesses Get a Room of Their Own', 'Justice Row trial goes ahead with every witness'], lost: ['Moreno Case Dismissed', 'Witnesses backed out under pressure'], back: ['Moreno Case Retried', 'The witnesses who backed out came back'] } }];
-const ICON = { place: '📍', fac: '🏴', who: '👤', you: '🎖️', item: '🗂️', mood: '🌤️', rule: '📋' };
+// cross-links (STORYARCS.md section 8): an old choice from another story comes back in a front's turning point. Not every
+// front has one, and only when you made that choice; the card marks it with a link and says how long ago it was.
+// [test over the save, the row on the card (who you made it with, what came of it), the Gazette's line]
+const flag = (k) => (S) => !!(S.flags || {})[k];
+export const LINKS = {
+  0: { brk: [flag('paidDelgado'), 'paidDelgado', 'Delgado told the whole plaza you paid two dollars for a hot dog. The Palmetto Row clerks brought their photos to you first.', 'Clerks say they went to the cadet the plaza calls honest.'] },
+  1: { brk: [(S) => ((S.ever || {}).who || {}).danny === 'earl', 'dannyHome', 'Danny Ortega told Earl which garage the cars went to. Earl told you.', 'A young mechanic who once drove for the ring pointed police to the garage.'] },
+  2: { brk: [flag('n2marina'), 'n2marina', 'Captain Hal brought the co-op\'s vote to you first. He remembers you asking about slip nine.', 'The co-op\'s harbor master says he knew which officer to call.'],
+    lost: [flag('n2marina'), 'n2marina', 'Hal kept one slip for the co-op\'s oldest boat. He says it\'s because you asked about slip nine.', 'One slip stays with the co-op\'s oldest boat.'] },
+  3: { brk: [flag('carlLog'), 'carlLog', 'Carl logged the box truck at Lock-It the way he logged the gray sedan, and tore the page out for you.', 'A storage guard\'s gate log named the truck.'] },
+  4: { brk: [flag('cardLogged'), 'cardLogged', 'Hattie stamped every witness statement with the time, the way she stamped Lassiter\'s card.', 'The clerk\'s time stamps held up in court.'] } };
+const ICON = { link: '🔗', place: '📍', fac: '👥', who: '👤', you: '🎖️', item: '🗂️', mood: '🌤️', rule: '📋' };
 
 export function installArcs(H) {
   const S = H.S, PC = () => globalThis.__pc || {}, FAC = installFactions(H), sh = () => (H.shiftNo ? H.shiftNo() : 0);
@@ -58,17 +69,18 @@ export function installArcs(H) {
     if (c.after) c.after(); syncMarks(); if (H.saveS) H.saveS(); }
 
   // ---------- the climaxes ----------
-  function sedan() { const home = !!(S.flags || {}).dannyHome, plaza = E().place['1:Eastside Plaza'];
+  function sedan() { const home = !!(S.flags || {}).dannyHome, plaza = E().place['1:Eastside Plaza'], was = FAC.of('backrow').st, keep = was === 'broken' || was === 'risen';
     const rows = [['place', plaza ? 'Eastside Plaza keeps its fence. The light over the back row is new.' : 'Eastside Plaza\'s back row, where the sedan was stolen, is lit all night now.'],
-      ['fac', home ? 'The Back Row split. Danny\'s friends stopped taking cars, and the Eastside car ring moves at half pace.' : 'The Back Row went quiet. Nobody is buying cars yet, and the drivers are waiting for somebody who will.'],
+      ['fac', keep ? (was === 'broken' ? 'The Back Row was already broken. Lassiter was the last buyer it had.' : 'The Back Row lost its buyer, but it\'s strong enough to find another.') : home ? 'The Back Row split. Danny\'s friends stopped taking cars, and the Eastside car ring moves at half pace.' : 'The Back Row went quiet. Nobody is buying cars yet, and the drivers are waiting for somebody who will.'],
       ['who', home ? 'Danny Ortega works the bays at Big Earl\'s. Rosa tells everyone.' : 'Danny Ortega took a plea: eleven months in county. Rosa put his picture in her window.'],
       ['item', 'The gray sedan was seized. The academy motor pool keeps it as the car new cadets learn to search.'],
       ['you', 'You closed the case that started on your first watch.']];
+    if ((S.flags || {}).ruthListened) rows.splice(3, 0, ['link', 'Grandma Ruth\'s notebook had the 7 on that plate. She started a second notebook, just for the plaza lot.']); /* a side case comes back in the main story's turning point */
     return { id: 'sedan3', arc: 'The Gray Sedan · Arc III', title: 'By the Book', kind: home ? 'win' : 'cost', at: 'Eastside Plaza', d: 1, col: '#f5b800',
       line: home ? 'Eastside, the morning after. Danny Ortega is under a car at Earl\'s, and the plaza\'s back row is full of cars nobody stole.' : 'Eastside, the morning after. The plaza\'s back row is lit, and Rosa\'s window has a new photo in it.',
       sign: plaza ? null : ['BACK ROW', 'LIT ALL NIGHT'],
       place: [plaza ? null : { d: 1, at: 'Eastside Plaza', sign: 'BACK ROW', sub: 'LIT ALL NIGHT', col: '#fde68a' }, home ? { d: 1, at: 'Big Earl\'s Auto', sign: 'EARL\'S', sub: '& DANNY O.', col: '#4ade80' } : { d: 1, at: 'Rosa\'s Bodega', sign: 'DANNY', sub: 'COME HOME', col: '#fca5a5' }].filter(Boolean),
-      fac: [['backrow', home ? -1 : 0, home ? 'split' : 'holding']], who: { danny: home ? 'earl' : 'county', lassiter: 'jail' }, you: ['Closed the Sedan'], flags: [home ? 'arcDannyEarl' : 'arcDannyCounty', 'arcSedanSeized'],
+      fac: keep ? [] : [['backrow', home ? -1 : 0, home ? 'split' : 'holding']], who: { danny: home ? 'earl' : 'county', lassiter: 'jail' }, you: ['Closed the Sedan'], flags: [home ? 'arcDannyEarl' : 'arcDannyCounty', 'arcSedanSeized'],
       gz: home ? ['Gray Sedan Case Closed at the Bond Window', 'The driver who talked now fixes cars on Eastside', 'The man in sunglasses was arrested at the courthouse. The young man who drove for him works at Big Earl\'s Auto now, and the plaza lot is lit all night.'] : ['Gray Sedan Case Closed at the Bond Window', 'One of the drivers takes a plea', 'The man in sunglasses was arrested at the courthouse. One of the young men who drove for him took a plea, and his grandmother keeps his picture in her store window.'],
       radio: home ? 'Eastside, Big Earl says his new hire did a brake job by himself this morning. He wanted it on the air.' : 'Eastside, Rosa\'s Bodega asks units to stop by. She has coffee on, and she wants to talk about her grandson\'s court date.',
       rows, after: () => { const c = (S.fronts || {})[1]; if (c && home) c.n = Math.max(0, (c.n || 0) - 2); /* the drivers stopped: the ring loses two */ } }; }
@@ -76,9 +88,12 @@ export function installArcs(H) {
   function front(d, k) { const A = FRONT_ARC[d], id = BY_FRONT[d], F = FACTIONS[id], sg = A[k], name = F.name;
     const rows = k === 'lost' ? [['place', A.say.lost], ['fac', name + ' is bolder now. Its clock starts every round at one.'], ['mood', DISTRICTS[d].name + ' trusts the department a little less.']]
       : [['place', A.say[k]], ['fac', name + (k === 'back' ? ' lost the ground it took.' : ' is broken.') + ' Its clock moves every other shift from now on.'], ['you', k === 'back' ? 'You took back what the district lost.' : 'You wore it down one call at a time.']];
+    if (d === 1 && k === 'brk' && landed('sedan3')) rows[0][1] = 'The plaza\'s back row has been lit since the sedan case. Now nobody even tries the doors.';
+    const L = (LINKS[d] || {})[k === 'back' ? 'brk' : k], hit = L && L[0](S) ? L : null; let body = A.say[k];
+    if (hit) { const s0 = (S.flagSh || {})[hit[1]], n = s0 == null ? null : sh() - s0; rows.splice(1, 0, ['link', hit[2] + (n != null && n > 0 ? ' (' + (n === 1 ? 'last shift' : n + ' shifts ago') + ')' : '')]); body += ' ' + hit[3]; }
     return { id: 'front' + d + k, arc: name + ' · ' + (k === 'back' ? 'Arc II' : 'Arc I'), title: k === 'brk' ? 'Broken' : k === 'lost' ? 'Ground Lost' : 'Taken Back', kind: k === 'lost' ? 'loss' : 'win', at: A.at, d, col: SIGNS[k],
       line: A.say[k], sign: sg, place: [{ d, at: A.at, sign: sg[0], sub: sg[1], col: SIGNS[k], ox: d === 3 ? 3 : 0 }], fac: [[id, k === 'lost' ? 3 : -3, k === 'lost' ? 'risen' : 'broken']], you: k === 'lost' ? [] : [k === 'back' ? 'Took Back ' + A.at : 'Broke ' + name],
-      gz: A.gz[k], radio: DISTRICTS[d].name + ', for the log. ' + A.say[k], rows, after: () => { if (k === 'lost' && H.trust) H.trust(-2); const f = fr(d); f.st = k === 'lost' ? 'lost' : 'done'; f.ab = 0; } }; }
+      gz: [A.gz[k][0], A.gz[k][1], body], radio: DISTRICTS[d].name + ', for the log. ' + A.say[k], rows, after: () => { if (k === 'lost' && H.trust) H.trust(-2); const f = fr(d); f.st = k === 'lost' ? 'lost' : 'done'; f.ab = 0; } }; }
 
   // ---------- queue and play: one at a time, on a quiet street, through the beat ----------
   function queue(id) { const e = E(); if (landed(id) || e.q.indexOf(id) >= 0) return; e.q.push(id); if (H.saveS) H.saveS(); }
