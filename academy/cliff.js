@@ -190,6 +190,13 @@ export const HOOKS = {
   ...TA_HOOKS /* The Quiet Fire, The Missing Hour and Staged, Arc IV to VI (tales4h.js) */
 };
 // which hook opens when a front's turning point lands, and when a stakeout is watched through
+// a chapter closes, in whatever district order the player chose (owner's call, 2026-12-25): it answers the open hooks
+// that wait on it, then leaves its own; and when the chapter its own hook waits on was already played (the player went
+// there first), that hook is answered right away, so nothing is left hanging on a chapter that came and went
+export function closeChapter(L, d, closed, tale) { const out = L.event('ch:' + d), k = Object.keys(HOOKS).find((x) => HOOKS[x].tale === (tale || 'sedan') && HOOKS[x].from === 'ch:' + d); let q = null;
+  if (k) { q = L.open(k); const pay = (typeof HOOKS[k].pay === 'function' ? HOOKS[k].pay({}) : HOOKS[k].pay) || [], chs = pay.filter((p) => /^ch:\d$/.test(p)).map((p) => +p.slice(3));
+    if (q && chs.length && chs.length === pay.length && chs.every((n) => closed.indexOf(n) >= 0)) L.event(pay[0]).forEach((a) => out.push(a)); }
+  return { out, k, q }; }
 export const frontHook = (d, k) => ({ brk: 'fb', lost: 'fl', back: 'fk' })[k] + d;
 
 // ---------- the engine (arcs.js installs it; it already owns S.ever) ----------

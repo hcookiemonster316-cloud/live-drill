@@ -18,6 +18,7 @@
    "tanswer"
   ],
   "arcs.js": [
+   "tdistorder",
    "tfacfolk",
    "ttalearc"
   ],
@@ -122,6 +123,7 @@
    "tsound"
   ],
   "cliff.js": [
+   "tdistorder",
    "ttalearc"
   ],
   "clockwork.js": [
@@ -728,6 +730,7 @@
    "tradiodisc"
   ],
   "sagas.js": [
+   "tdistorder",
    "tfinal",
    "trewrite"
   ],
@@ -808,6 +811,7 @@
    "tradio11"
   ],
   "story.js": [
+   "tdistorder",
    "tnodes",
    "tnodes2",
    "tquestrp",

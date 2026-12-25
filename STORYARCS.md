@@ -594,3 +594,42 @@ tales and every front ending leaves one.
 | The trial's discovery | a letter from the county jail | briefing | the stand |
 | The other tales' Arc III | Ruth's cream envelope; lilies with your name; a painted-over wrecker | briefing, Ruth | Arc IV (Shaw names the paper; the audit's 0200 courier; Gulfline) |
 | The other tales' Arc IV to VI | each first stage's last line; each turning point's new face (Pell, Sam and Dez, the courier, Lyle, Granger, Walt) | briefing, Ruth, Dez, Hattie, Rusty | the second stage; the next arc's first stage (or its own payoff); Arc VI pays itself |
+
+## 12. Any district order, and the ending
+
+Owner's call (2026-12-25, 14:21 ET): "Be mindful that players can pick which district to start in and which one to move
+to. The ending still has to be once the player has finished all the other main quests. The player can gather pieces of
+the story but they shouldn't get the full picture until the end of the quest."
+
+**No arc assumes a district order.** A cadet picks a home district and transfers in any order, so every chapter of the
+main story is open in its own district from the start. What gates a story is the save's progress (rank, facts, arcs
+finished, the factions' states), never which district came first:
+- The quest offers come over the radio wherever you are and the cue waits at the place: the trial, Arc V (Rosa's), Arc VI
+  (Patrol HQ), a source from any crew whose district you can reach, a manhunt, and the other tales' Arcs IV to VI (their
+  facts gate is the district you're working, not the stage's). The fronts stay with their districts: a front is that
+  district's own clock, not a step on a route.
+- Chapter hooks are answered whatever order the chapters come in (`cliff.js` `closeChapter`): a chapter closing answers
+  every open hook waiting on it, and a hook whose own chapter was already played is answered the moment it opens, so
+  nothing hangs on a chapter that came and went. The quest types' hooks pay on their own events or their own payoff,
+  anywhere. Cross-links read flags, so a link only appears once the player has done the thing it names.
+- The storm hits the district you call home; the festivals follow the season; the transport's trouble follows the
+  strongest crew, wherever it is.
+
+**The ending waits.** The main story's last chapter (Justice Row's, in every tale) opens only once every other chapter is
+finished, in any order: its first step needs "every piece of the case" (a quest item), handed over when the last of the
+other chapters closes. A save already into the last chapter keeps going. Arc III's turning point needs every chapter done,
+and the last arc (Arc VI, for the Gray Sedan and each tale) follows from it. `tests/tdistorder.js` checks it.
+
+**Pieces, not the whole picture.** Each chapter closed answers its hook with one true piece (who Vic is, where the car
+came from, what was in unit 14). The case file keeps them under the board in the order you found them ("THE PIECES"),
+with the line that connects them, "How it fits together", left blank until the last chapter's turning point lands; then
+it reads the whole picture for that tale. The turning-point cards, the Gazette's front pages and the big reveals (week
+nine, 2003) all come at or after the last chapter.
+
+**The test.** `tests/tdistorder.js` closes every tale's chapters in four orders and checks every chapter hook is answered
+and nothing is left open; then in the game it checks the last chapter waits for the others, opens when they're done, and
+the pieces view shows the pieces with the connection blank.
+
+Still to do (main story text, not the arc layer): the chapters' own dialogue in places assumes the chapter before it
+(Castillo saying "Vic" in Chapter 2 as if Chapter 1 came first); those lines need a version for a player who arrives in a
+different order.

@@ -323,8 +323,8 @@ export const ARC_BY = {}; for (const k in TALE_ARCS) TALE_ARCS[k].forEach((A) =>
 let offering = 0;
 export function tick(H, X, s, W) { const e = X.E(), C = H.cues && H.cues(), L = TALE_ARCS[X.tale]; if (!L || !C) return; const T = e.ta = e.ta || {};
   const A = L.find((x) => !X.landed('ta:' + x.id) && e.q.indexOf('ta:' + x.id) < 0); if (!A) return; const pre = e.log.find((x) => x.id === A.pre); if (!pre) return; const a = T[A.id];
-  if (!a) { if (s <= pre.sh || e.introSh === s || offering || X.rank() < A.rank || W.did !== A.st[0][0]) return;
-    if (!X.knows(A.st[0][0], .5)) { if (!e.taHint) { e.taHint = 1; if (H.jot) H.jot('📓 ' + A.tale + ' isn\'t finished. Knowing ' + DISTRICTS[A.st[0][0]].name + '\'s lessons better is what opens it.'); } return; } /* facts gate */
+  if (!a) { if (s <= pre.sh || e.introSh === s || offering || X.rank() < A.rank) return; /* offered wherever you are (any district order); the cue waits at its place */
+    if (!X.knows(W.did, .5)) { if (!e.taHint) { e.taHint = 1; if (H.jot) H.jot('📓 ' + A.tale + ' isn\'t finished. Knowing ' + DISTRICTS[W.did].name + '\'s lessons better is what opens it.'); } return; } /* facts gate: the district you're working */
     offering = 1; H.beat(() => { offering = 0; if (T[A.id]) return; T[A.id] = { n: 1, sh: -1, o: X.sh() }; e.introSh = X.sh(); if (H.saveS) H.saveS(); H.radio(H.disp().label, A.offer); }, { after: 25, key: 'ta' + A.id }); return; }
   if (typeof a.n !== 'number' || s <= a.sh) return; const at = A.st[a.n - 1]; if (W.did !== at[0] || C.list.some((x) => x.id === 'tarc')) return; const l = W.lots.find((x) => x.name === at[1] && x.door); if (!l) return;
   C.add({ id: 'tarc', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: A.icon, label: at[2], tag: A.tale + ' · Arc ' + A.no + ' · ' + a.n + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => play(H, X, A) }); }
