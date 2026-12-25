@@ -29,7 +29,7 @@ export function miranda(H, c) {
     ['choice', sh([
       { t: 'Read him his rights before any questions', ks: 'mir', fx: pick(2), reply: [[sus, 'Yeah. I understand them. ...I think I want a lawyer.'], ['narr', 'You stop there and write down that he asked for one. Your body camera marks the time: the warning first, then nothing.']] },
       { t: 'Let him talk, and don\'t ask him anything', ks: 'quiet', fx: pick(1), reply: [[sus, 'I didn\'t even want to be out here tonight, I swear.'], ['narr', 'You ask nothing. You write it down word for word.'], ['castillo', '(over the radio) Volunteered is fine. The second you ask a question, read him his rights first.']] },
-      { t: 'Ask him what happened while it\'s still fresh', ks: 'ask', fx: pick(0), reply: [[sus, 'Okay. Okay, so I was there, but it wasn\'t like that.'], ['castillo', '(over the radio) He\'s in custody. Questions before Miranda, and that whole statement gets thrown out.']] }]), 'In custody, and he wants to talk']];
+      { t: 'Question him about it while it\'s fresh', ks: 'ask', fx: pick(0), reply: [[sus, 'Okay. Okay, so I was there, but it wasn\'t like that.'], ['castillo', '(over the radio) He\'s in custody. Questions before Miranda, and that whole statement gets thrown out.']] }]), 'In custody, and he wants to talk']];
 }
 
 // ------------------------------------------------------------------ item 107: they check whether you listened
@@ -122,3 +122,18 @@ export function card(H, c, fam, sid) {
 // next shift: how it went, and what they sent back
 export function cardFollow(H) { const S = H.S, p = pc(), now = p.MEM ? p.MEM.shiftNo : 0, k = (S.rcards || []).find((x) => !x.told && now > x.sh && (!p.W || p.W.did === x.d)); if (!k) return false; const N = NEED[k.fam]; if (!N) { k.told = 1; return false; }
   k.told = 1; H.saveS(); H.PACE.beat(() => { p.late.radio('Dispatch', 'About ' + N[2] + ' on ' + k.at + ': they ' + N[3]); H.CASE.note('From ' + N[2] + ' you gave a card to: ' + N[4]); H.stat('cardBack'); setTimeout(() => H.award(12, 'a card you handed out came back as a tip'), 1200); }, { key: 'card' }); return true; }
+
+// ------------------------------------------------------------------ item 119: go back and apologize
+// A regular you let down (a promise to come back you didn't keep: talk2.js cools them to one heart) sees you on a later
+// shift. Owning it brings part of the trust back, and they tell you why it mattered; an excuse or changing the subject
+// leaves it where it is. Loop: drive the city -> the people you know remember. Reads talk2.js (S.beats.cool) and your
+// ledger; feeds their trust and RP.
+export function apology(H, n, sid, now) {
+  const S = H.S, p = pc(), cool = ((S.beats || {}).cool || {})[n.id], SR = (S.sorry = S.sorry || {}); if (cool == null || SR[n.id] || now <= cool) return null;
+  SR[n.id] = 'seen'; H.saveS(); const f = (S.npc || {})[n.id] || 0;
+  return [[sid, 'Oh. It\'s you.', { expr: 'hurt' }], ['choice', sh([
+    { t: 'Say you\'re sorry, and mean it', fx: () => { SR[n.id] = 'owned'; if (p.trustSet) p.trustSet(n.id, f + 1); H.stat('sorryOwned'); if (H.PREM) H.PREM.buzz('ok'); H.PACE.beat(() => H.award(10, 'owned a broken promise'), { after: .9, pay: true, any: true }); H.saveS(); },
+      reply: [[sid, '...Thank you for saying it. Most people pretend it never happened.', { expr: 'calm' }], [sid, 'I waited by the window that day. Small thing. It wasn\'t small to me.']] },
+    { t: 'Explain that the job got busy', fx: () => { SR[n.id] = 'excuse'; H.stat('sorryExcuse'); H.saveS(); }, reply: [[sid, 'Sure. Everybody\'s busy.', { expr: 'calm' }]] },
+    { t: 'Let it go, and talk about today', fx: () => { SR[n.id] = 'skip'; H.saveS(); }, reply: [[sid, 'Today. Okay. Today\'s fine, I guess.', { expr: 'calm' }]] }]), 'You said you\'d come back, and you didn\'t']];
+}

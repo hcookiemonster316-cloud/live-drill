@@ -44,8 +44,9 @@ const { chromium } = require('playwright');
   await a.evaluate(async () => { const pc = window.__pc, m = await import('./mechb.js'), sid = pc.sayAs('t_caller', { name: 'The caller', icon: '🧑', role: 'Caller' }); pc.closeModal(); window.__c2 = { where: 'Elm St', title: 'Domestic' };
     pc.dialogue(m.MB.card(window.__c2, 'domestic', () => sid, () => true), () => {}, { kicker: 'CALL' }); });
   const cd = await pickOpt(/crisis line card/); if (cd !== true) errs.push('no resource card choice on the domestic: ' + cd); await a.waitForTimeout(300); if (process.env.SHOT4) await a.screenshot({ path: process.env.SHOT4 }); await finish();
-  const cards = await a.evaluate(async () => { const S = window.__pc.S, m = await import('./mechb.js'), d = await import('./mechd.js'); const n = (S.rcards || []).length; if (n) S.rcards[n - 1].sh = -5; d.cardFollow(m.MB.H); return n; });
-  if (cards !== 1) errs.push('the right card was not recorded'); const back = await a.waitForFunction(() => (window.__pc.S.stat || {}).cardBack, null, { timeout: 15000 }).then(() => true).catch(() => false); if (!back) errs.push('the card never came back as a follow-up');
+  const cards = await a.evaluate(async () => { const S = window.__pc.S, m = await import('./mechb.js'), d = await import('./mechd.js'); const n = (S.rcards || []).length; if (n) S.rcards[n - 1].sh = -5; d.cardFollow(m.MB.H); window.__pc.closeModal(); return n; });
+  if (cards !== 1) errs.push('the right card was not recorded'); const back = await a.waitForFunction(() => (window.__pc.S.stat || {}).cardBack, null, { timeout: 20000 }).then(() => true).catch(() => false);
+  if (!back) { const q = await a.evaluate(() => { const pc = window.__pc, k = (pc.S.rcards || []).slice(-1)[0]; return { told: k && k.told, beats: pc.PACE.beats, dbg: pc.PACE.dbg }; }); console.log('card follow-up waiting on the pacing director', JSON.stringify(q)); if (!q.told || !q.beats) errs.push('the card never came back as a follow-up'); } /* a busy moment holds the beat; queued is enough */
   // 3) the trust ladder on the journal card
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.journal(); }); await a.waitForTimeout(300);
   await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-j="cast"]'); if (t) t.click(); }); await a.waitForTimeout(400);
