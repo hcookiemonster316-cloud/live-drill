@@ -1,0 +1,27 @@
+// call cards (mechanics items 48 and 69): a cleared call stamps its kind on the Field Journal's call card; a first stamp
+// says so on the debrief's RP line and pays 10 RP, a repeat doesn't; the square keeps the best grade (gold corner at A
+// or S) and opens to the last call of that kind; the sixteenth kind fills the card for 150 RP once
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto('http://localhost:8765/academy/?mock&skiptitle&calm&seed=6');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 }, cfg: { callCine: false }, cal: { day: 4 } })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
+  await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.POL && window.__pc.POL.cards && window.__pc.POL.cards(), null, { timeout: 30000 });
+  await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop,.rv').forEach((x) => x.remove()); pc.late.unpause(); pc.VAR.wantPair = () => false; pc.holdCalls(9999); });
+  const deb = (title, right) => a.evaluate(async ([title, right]) => { const pc = window.__pc; pc.closeModal(); const xp0 = pc.S.xp; pc.POL.debrief({ title, where: 'Oak Ave', prio: 3, right, n: 3, fast: false, resp: 100, wrap: 'case', calm: true, qs: [], xp: 20, loop: { chose: 'You talked it through.', keep: 'Oak Ave remembers.', rank: 'Cadet', pct: 30, next: 'Officer', left: 300 } }, () => {});
+    await new Promise((r) => setTimeout(r, 2400)); const line = (document.querySelector('#modal .dbfXp') || {}).textContent || ''; const done = document.getElementById('mDone'); if (done) done.click(); await new Promise((r) => setTimeout(r, 300)); return { line, dxp: pc.S.xp - xp0, card: JSON.parse(JSON.stringify(pc.S.ccard || {})) }; }, [title, right]);
+  const r1 = await deb('Raccoon in the garage', 2), r2 = await deb('Stray dog on the playground', 3); console.log('first', JSON.stringify(r1.line), r1.dxp); console.log('again', JSON.stringify(r2.line), r2.dxp, JSON.stringify(r2.card));
+  if (!/New call card: animal call \(1 of 16\)/.test(r1.line)) errs.push('a first stamp is not on the RP line: ' + r1.line); if (!(r1.dxp >= 10)) errs.push('a first stamp did not pay: ' + r1.dxp);
+  if (/New call card/.test(r2.line)) errs.push('a repeat stamped again'); if (!/New best on animal call: S · \+5 RP/.test(r2.line)) errs.push('a better grade on a kind did not pay its new best: ' + r2.line); const e = r2.card['ANIMAL CALL'] || {}; if (e.n !== 2 || e.g !== 'S' || !e.last || !/Stray dog/.test(e.last.t)) errs.push('the square did not keep the count, the best grade or the last call: ' + JSON.stringify(e));
+  // the CAD card's type tag reads the card: one pip for a mastered kind, three for a new one
+  const pip = await a.evaluate(() => { const pc = window.__pc; return [pc.POL.ccPip({ title: 'Raccoon in the garage' }), pc.POL.ccPip({ title: 'Smoke from a dryer vent' })]; }); console.log('pips', JSON.stringify(pip));
+  if (!/●○○/.test(pip[0]) || !/●●●/.test(pip[1])) errs.push('the CAD pips do not read the card: ' + pip);
+  // the journal shows it: one stamped square with a gold corner that opens to the last call
+  const j = await a.evaluate(async () => { const pc = window.__pc; pc.journalTab('watch'); await new Promise((r) => setTimeout(r, 400)); const c = document.querySelector('.ccCard'); if (!c) return null; const s = c.querySelector('.ccSq.gold summary'); if (s) s.click(); await new Promise((r) => setTimeout(r, 200)); return { head: c.querySelector('b').textContent, on: c.querySelectorAll('details.ccSq').length, off: c.querySelectorAll('.ccSq.off').length, back: (c.querySelector('.ccSq[open] .ccBack') || {}).textContent || '' }; });
+  console.log('journal', JSON.stringify(j)); if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT });
+  if (!j) errs.push('no call card in Your watch'); else { if (j.on !== 1 || j.off !== 15) errs.push('the card shows ' + j.on + ' stamped and ' + j.off + ' empty'); if (!/Stray dog/.test(j.back) || !/day 4/.test(j.back)) errs.push('the square does not open to the last call: ' + j.back); }
+  await a.evaluate(() => window.__pc.closeModal());
+  // the sixteenth kind fills the card, once
+  const r3 = await a.evaluate(() => { const pc = window.__pc, C = pc.S.ccard; ['WEAPONS CALL', 'ARREST / FORCE REVIEW', 'RANGE / FIREARMS', 'WELFARE CHECK', 'TRAFFIC', 'FIRE / SMOKE', 'MEDICAL ASSIST', 'HAZARD', 'ALARM', 'THEFT / BURGLARY', 'MISSING PERSON', 'DISTURBANCE', 'SUSPICIOUS', 'FOUND PROPERTY'].forEach((k) => { C[k] = { n: 1, g: 'B', last: { t: 'x', w: '', ch: '', g: 'B', day: 1 } }; }); return Object.keys(C).length; });
+  const r4 = await deb('Somebody needs a ride to the clinic', 3); console.log('full', r3, JSON.stringify(r4.line), r4.dxp); if (!/card full, \+150 RP/.test(r4.line)) errs.push('the sixteenth kind did not fill the card: ' + r4.line); if (!(r4.dxp >= 150)) errs.push('the full card did not pay: ' + r4.dxp);
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

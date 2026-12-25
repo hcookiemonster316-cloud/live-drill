@@ -8,6 +8,7 @@ import { APPROACH_BONUS } from './callplay.js';
 import { installKeyMap } from './keymap.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
 export function installPolish(H) {
+  let CC = null; setTimeout(() => import('./callcards.js').then((m) => { CC = m; }).catch(() => {}), 7000); /* call cards (items 48, 69): loaded in idle time, read at the debrief and in the journal */
   const S = H.S, esc = H.esc;
   S.cfg = S.cfg || {}; if (S.cfg.voice == null) S.cfg.voice = 'story'; if (!S.cfg.tsize) S.cfg.tsize = 'normal'; if (!S.cfg.cmode) S.cfg.cmode = 'none'; if (!S.cfg.font) S.cfg.font = 'default';
   S.cards = S.cards || {}; S.caseSets = S.caseSets || {}; S.grades = S.grades || {}; S.titles = S.titles || {};
@@ -48,7 +49,7 @@ export function installPolish(H) {
     { const pr = MB.prepNote && MB.prepNote(S); if (pr) rows.splice(rows.length - (d.extra || []).length, 0, pr); } /* the prep move on the way (item 37, prep.js): a core row that informs, never scores */
     if (d.coop) rows.push(['🛡️', 'Teamwork', 5, 5, 'Ran backup with ' + d.coop]);
     const base = rows.filter((r) => r[1] !== 'Teamwork' && !r[5]), /* r[5]: a row that informs, not scores (your partner's trust) */ score = Math.min(100, Math.round(base.reduce((a, r) => a + r[2], 0) / base.reduce((a, r) => a + r[3], 0) * 100) + (d.coop ? 5 : 0)), g = grade(score), key = d.title, best = S.grades[key];
-    const better = !best || 'DCBAS'.indexOf(g) > 'DCBAS'.indexOf(best); if (better) S.grades[key] = g; H.stat('callGrade' + g); if (g === 'S') H.stat('callS'); H.saveS();
+    const better = !best || 'DCBAS'.indexOf(g) > 'DCBAS'.indexOf(best); if (better) S.grades[key] = g; const ccR = CC ? CC.record(S, d, g, (S.cal && S.cal.day) || 0) : null; H.stat('callGrade' + g); if (g === 'S') H.stat('callS'); H.saveS();
     H.setMood('debrief');
     // balancing pass 5: a call with many parts doesn't bury the debrief. The core rows stay; of the rest, the three most
     // worth reading (the weakest first) show, and everything else folds under "more"
@@ -61,8 +62,8 @@ export function installPolish(H) {
       (d.loop ? '<div class="dbfLoop"><div><i>🎯</i><span><b>You chose</b>' + esc(d.loop.chose.replace(/([.?!])(["”])\.$/, '$1$2')) + '</span></div><div><i>🏙</i><span><b>The city remembers</b>' + esc(d.loop.keep) + '</span></div><div><i>⭐</i><span><b>Your career</b>' + esc(d.loop.rank) + (d.loop.next ? ' · ' + d.loop.pct + '% to your next rank, ' + esc(d.loop.next) + ' ↑' + (d.loop.pct >= 90 && d.loop.left > 0 && d.xp > 0 ? '<small class="dbfNear">' + esc(d.loop.left + ' RP to go: ' + (d.xp >= d.loop.left ? 'one more call like this one gets you there.' : 'about ' + Math.ceil(d.loop.left / d.xp) + ' more calls like this one, or one priority call done clean.')) + '</small>' : '') : '') + '<u><s style="--w:' + d.loop.pct + '%"></s></u></span></div>' + nextLine() + '</div>' : '') +
       '<div class="dbfRows">' + rowsShown.map((r, k) => rowHTML(r, ' style="--d:' + (k * 120 + 300) + 'ms"', '')).join('') + (folded.length ? '<details class="dbfMore"><summary>' + folded.length + ' more</summary>' + folded.map((r) => rowHTML(r, '', ' in')).join('') + '</details>' : '') + '</div>' +
       ((d.qs || []).length ? '<div class="dbfQs"><b>What came up</b>' + d.qs.map((q) => '<div class="' + (q.ok ? 'ok' : 'no') + '"><i>' + (q.ok ? '✓' : '✗') + '</i><p>' + esc(q.stem) + (!q.ok && q.fact ? '<small>' + esc(q.fact) + '</small>' : '') + '</p></div>').join('') + '</div>' : '') +
-      '<div class="dbfXp">+' + d.xp + ' RP' + (g === 'S' ? ' <b>+25 S-rank bonus</b>' : '') + '</div><div class="qAct"><button type="button" id="mDone">Back in service</button></div></div>');
-    H.$('mDone').onclick = () => { H.setMood(null); if (g === 'S') H.award(25, 'S-rank call'); onDone && onDone(g); };
+      '<div class="dbfXp">+' + d.xp + ' RP' + (g === 'S' ? ' <b>+25 S-rank bonus</b>' : '') + (CC ? CC.payLine(ccR, esc) : '') + '</div><div class="qAct"><button type="button" id="mDone">Back in service</button></div></div>');
+    H.$('mDone').onclick = () => { H.setMood(null); if (g === 'S') H.award(25, 'S-rank call'); if (ccR && (ccR.isNew || ccR.better)) H.award(ccR.full ? 150 : ccR.isNew ? 10 : 5, 'call card'); onDone && onDone(g); };
     if (!reduce && S.sound !== false && H.beep) rowsShown.forEach((r, k) => { if (r[3] >= 5 && !r[5] && r[2] >= r[3]) setTimeout(() => { if (document.querySelector('.dbf')) { H.beep(784, .06, 'triangle', .025); H.beep(1175, .09, 'triangle', .02, .06); } }, k * 120 + 300 + 380); }); /* each full-marks row answers as it lands */
     if (slam) { const box = document.querySelector('.dbfGrade'), num = box && box.querySelector('n'), t0 = performance.now(), run = slam - 250; let last = -1, k = 0;
       const step = (now) => { if (!box || !box.isConnected) return; const e = Math.min(1, (now - t0) / run), v = Math.round(score * (1 - Math.pow(1 - e, 2))); if (v !== last) { last = v; num.textContent = v; if (++k % 3 === 0 && H.tick) H.tick(Math.min(20, k / 3)); } if (e < 1) requestAnimationFrame(step); };
@@ -368,5 +369,5 @@ export function installPolish(H) {
     else if (recapDone) chapterCards();
   }
   applyA11y();
-  return { keyOf, keySheet, voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
+  return { cards: () => (CC ? CC.html(S, esc) : ''), ccPip: (c) => (CC && c ? CC.pips(S, c.title, esc) : ''), keyOf, keySheet, voiceFor, urgentBark, catCool: CATCOOL, catCount: CATN, nuisance: () => Object.assign({ cats: Object.assign({}, CATN), score: NZ.said ? Math.round((NZ.rep + NZ.over) / NZ.said * 100) : 0 }, NZ), repeats: (n) => { const o = []; NZT.forEach((v, k) => { if (v > n) o.push([k, v]); }); return o; }, get barks() { return BARKS; }, debrief, tick, drawBarks, speak, hush, voiceOn, get speaking() { return speaking; }, onKey, controlsPanel, applyA11y, caseFiles, seasonPanel, wardrobe, seasonXP, seasonLook, whereNow, titleCard, get cardBusy() { return cardBusy; } };
 }

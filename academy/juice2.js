@@ -91,15 +91,15 @@ export function waveB(r) { const p = pc(); if (off('waveb') || !r || !r.n || r.n
 // game.js's ptReact (a choice your partner has a view on) calls VAR.ptFace; the trust pips' up/down pulse and a hard stop
 // in the car (a new skid mark) read here. The portrait is drawn once per expression (game.js caches each look's sprite)
 // and only redrawn when the expression changes.
-let face = null, faceEx = '', faceT = 0, faceK = '', faceObs = null, skids = 0;
+let face = null, faceEx = '', faceT = 0, faceK = '', faceObs = null, skids = 0, faceIn = 0;
 function faceEl() { const box = document.getElementById('hPtn'), p = pc(); if (off('ptface') || !box || box.hidden || !p || !p.VAR || !p.drawFace) return null; const pt = p.VAR.partner && p.VAR.partner(); if (!pt) return null;
   if (!face || !face.isConnected) { css(); face = document.createElement('canvas'); face.className = 'ptFace'; face.width = face.height = 44; face.setAttribute('aria-hidden', 'true'); faceK = ''; }
   if (face.parentNode !== box || box.firstChild !== face) box.insertBefore(face, box.firstChild);
   const k = pt.id + '|' + faceEx; if (k !== faceK) { const r = p.drawFace(face, pt.id, faceEx || ''); if (r) faceK = k; } return face; }
 export function react(good, why) { const p = pc(), pt = p && p.VAR && p.VAR.partner && p.VAR.partner(); if (!pt) return; const tr = (p.PART && p.PART.trust) ? p.PART.trust(pt.k) : 50;
-  faceEx = good ? (tr >= 70 ? 'laugh' : 'proud') : (tr < 35 ? 'angry' : why === 'stop' ? 'worried' : tr >= 70 ? 'worried' : 'hurt'); faceT = performance.now() + 1700; const el = faceEl(); if (!el) return;
+  faceEx = good ? (tr >= 70 ? 'laugh' : 'proud') : (tr < 35 ? 'angry' : why === 'stop' ? 'worried' : tr >= 70 ? 'worried' : 'hurt'); faceT = performance.now() + 1700; { const box = document.getElementById('hPtn'); if (box && box.hidden && p.inside && !off('ptface')) { box.hidden = false; faceIn = 1; } } /* indoors the partner line is put away; the face comes out for its reaction, then goes back (nothing important happens silently) */ const el = faceEl(); if (!el) return;
   el.classList.remove('nod', 'shk'); void el.offsetWidth; el.classList.add(good ? 'nod' : 'shk'); if (H.stat) H.stat('ptFace'); }
-function faceTick() { const p = pc(); if (faceEx && performance.now() > faceT) { faceEx = ''; if (face) face.classList.remove('nod', 'shk'); } faceEl();
+function faceTick() { const p = pc(); if (faceEx && performance.now() > faceT) { faceEx = ''; if (face) face.classList.remove('nod', 'shk'); if (faceIn) { faceIn = 0; try { p.ptnHud(); } catch (e) {} } } faceEl();
   const box = document.getElementById('hPtn'); if (box && !faceObs && typeof MutationObserver !== 'undefined') { let was = ''; faceObs = new MutationObserver(() => { const now = box.classList.contains('up') ? 'up' : box.classList.contains('dn') ? 'dn' : ''; if (now && now !== was) react(now === 'up', 'trust'); was = now; if (face && box.firstChild !== face) faceEl(); }); /* the pips' own pulse class, read, never removed */ faceObs.observe(box, { attributes: true, attributeFilter: ['class'], childList: true }); }
   const n = (p && p.FEEL && p.FEEL.skidN) || 0; if (p && p.P && p.P.inCar && n > skids && p.VAR && p.VAR.partner && p.VAR.partner()) react(false, 'stop'); skids = n; }
 // ---------------------------------------------------------------- 20: a pulse at the edge for what needs you off screen
