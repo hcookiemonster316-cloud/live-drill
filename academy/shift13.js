@@ -16,8 +16,17 @@
 //             call clears.
 //  409        after the peak call clears, the board holds for a stretch and your partner names someone on your beat to
 //             check on; talking to them in that quiet pays.
+//  401 + 413 one condition named at the start of a shift, with what it pays: rain (traffic calls), a cold snap (welfare
+//             checks), a weekend crowd (disturbances and thefts), or short-staffed (you cover two beats: calls come faster
+//             and each pays 8 RP more; the next roll call thanks you, with a little standing).
+//  404        ask for a busy or a quiet shift on the shift's call card (reach.js YOUR CALL): busy brings calls faster and
+//             pays 5 RP a call; quiet slows them and pays 5 RP for each regular you stop to talk to.
+//  408        night shifts pay a night differential on every call (the payslip's ledger reads it).
+//  410        once an academy week the sergeant sets a challenge for a shift (every radio chip answered, three regulars,
+//             five calls); meeting it earns a challenge coin, 30 RP and her word at the next roll call.
 // Loop: the shift (drive, take a call, the city remembers). Reads shiftarc.js, conduct.js, watchlog.js, the weave and
 // the regulars; feeds the clock, the checkpoint, the report, morale, RP and the people on your beat.
+import { cadType } from './gametext.js';
 const pc = () => (typeof window !== 'undefined' ? window.__pc : null);
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 export const LEN = { short: [2, 'Short', '8 min'], full: [1, 'Full', '16 min'], relaxed: [.67, 'Relaxed', '24 min'] };
@@ -27,6 +36,7 @@ function css() { if (CSS || typeof document === 'undefined') return; CSS = true;
   '.stLen button b{display:block;font:700 .9rem "Meridian",system-ui;color:#e6ebf5}.stLen button.on{border-color:#f5b800;background:rgba(245,184,0,.12)}.stLen button.on b{color:#f5b800}' +
   '.s13Tick{position:fixed;z-index:30;left:50%;transform:translate(-50%,-4px);padding:3px 10px 3px 8px;border-radius:999px;background:rgba(6,11,24,.82);border:1px solid rgba(52,211,153,.45);color:#d1fae5;font:600 .72rem/1.3 "Meridian Text",system-ui;letter-spacing:.02em;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}' +
   '.s13Tick.in{opacity:1;transform:translate(-50%,0)}.s13Tick i{font-style:normal;color:#34d399;margin-right:5px}' +
+  '.s13Pace{margin:10px 0 2px}.s13Pace small{display:block;font:700 .62rem "Meridian",system-ui;letter-spacing:.14em;text-transform:uppercase;color:#94a3b8;margin-bottom:4px}.shCond{margin:4px 0 0;font:600 .74rem/1.35 "Meridian Text",system-ui;color:#cbd5e1}' +
   '.shTitle{margin:8px 0 2px;text-align:center}.shTitle small{display:block;font:700 .62rem "Meridian",system-ui;letter-spacing:.16em;color:#94a3b8}.shTitle b{display:block;font:800 1.15rem/1.25 "Meridian",system-ui;color:#f5b800;margin-top:2px}';
   document.head.appendChild(s); }
 
@@ -65,10 +75,10 @@ export function install(H) {
 
   // ---------- the weave: calls, the end of watch, talks ----------
   let hooked = false; function hook() { const w = P.WV && P.WV(); if (!w || !w.on || hooked) return; hooked = true;
-    w.on('shift', () => { X.sh = shNo(); X.stop = 0; X.peakW = 0; X.prep = 0; X.lull = null; H.saveS(); });
+    w.on('shift', () => { X.sh = shNo(); X.stop = 0; X.peakW = 0; X.prep = 0; X.lull = null; onShift(); });
     w.on('accept', (c) => { try { if (c && c.s13ph == null && P.S.arc && P.S.arc.slot != null) c.s13ph = phaseAt(P.S.arc.slot - 1); } catch (e) {} }); /* the slot moved on when dispatch sent it */
-    w.on('call', (c) => { afterCall(c); });
-    w.on('talk', (r) => { const L = X.lull; if (L && r && r.n && r.n.id === L.id && Date.now() < L.until && !L.paid) { L.paid = 1; H.saveS(); beat(() => { H.award(10, 'Used the quiet: checked on ' + L.name); stat('lullPaid'); }, { pay: true, any: true }); } });
+    w.on('call', (c) => { afterCall(c); payCall(c); });
+    w.on('talk', (r) => { onTalk(r); const L = X.lull; if (L && r && r.n && r.n.id === L.id && Date.now() < L.until && !L.paid) { L.paid = 1; H.saveS(); beat(() => { H.award(10, 'Used the quiet: checked on ' + L.name); stat('lullPaid'); }, { pay: true, any: true }); } });
     w.on('end', () => endTitle()); }
   // the shift arc's phase for a slot (shiftarc.js ARC; the tail never peaks)
   const ARC = ['calm', 'calm', 'rise', 'rise', 'peak', 'cool', 'cool', 'rise', 'cool'];
@@ -107,9 +117,44 @@ export function install(H) {
   function endTitle() { const J = S.journal || [], e = J[J.length - 1]; if (!e) return ''; const M = (S.moments || []).find((m) => m.at === e.at); const texts = [M && M.text, M && M.why].concat((e.lines || []).slice().reverse()).filter(Boolean).map((l) => String(l).replace(/^\d{4} · /, ''));
     const hr = (() => { try { return P.hourNow(); } catch (er) { return 12; } })(); const t = titleFor(texts, hr); e.title = t; S.shTitle = { sh: shNo(), t }; H.saveS(); stat('shTitle');
     setTimeout(() => { const el = document.querySelector('#modal .shTitle'), hd = document.querySelector('#modal .rptHead'); if (el && hd) hd.after(el); }, 0); /* the title goes right under the report's head, where the eye starts */
-    return '<div class="shTitle"><small>THIS SHIFT</small><b>' + H.esc(t) + '</b></div>'; }
+    return '<div class="shTitle"><small>THIS SHIFT</small><b>' + H.esc(t) + '</b>' + condRow() + '</div>'; }
 
-  setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); } catch (e) {} }, 2000);
-  const api = { tick, titleFor, lenRow, X, endTitle, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
+  // ---------- 401 + 413, 404, 408, 410: what this shift is, and what it pays ----------
+  const COND = { rain: ['🌧', 'Wet roads tonight', 'Traffic calls pay 10 RP more.', (c) => /TRAFFIC/.test(c.cad)], cold: ['🧣', 'A cold snap', 'Welfare checks pay 10 RP more.', (c) => /WELFARE/.test(c.cad)],
+    crowd: ['🎉', 'A weekend crowd downtown', 'Disturbances and thefts pay 10 RP more.', (c) => /DISTURB|THEFT/.test(c.cad)], short: ['📋', 'Short-staffed: you cover two beats', 'Calls come faster, and each pays 8 RP more.', () => true] };
+  function pickCond() { const FX = P.FX || {}, day = ((S.cal && S.cal.day) || 1) % 7, night = S.shift === 'night' || S.shift === 'mid';
+    if (night && shNo() > 3 && Math.random() < .22) return 'short'; if (FX.rain || FX.storm) return 'rain'; if (FX.cold) return 'cold'; if ((day === 6 || day === 0) && Math.random() < .5) return 'crowd'; return ''; }
+  const sgtName = () => 'Sgt. Castillo';
+  function onShift() { X.cond = pickCond(); X.condSh = shNo(); X.pace = X.paceSh === shNo() ? X.pace : ''; X.talked = {}; const cs = S.cs || 'Cadet';
+    if (X.covered && X.covered.sh === shNo() - 1 && !X.covered.thanked) { X.covered.thanked = 1; beat(() => { radio(sgtName(), cs + ', thanks for covering two beats last night. It was noticed.'); try { P.COND.bump(1); } catch (e) {} stat('coverThanks'); }, { after: 8, key: 's13cov' }); }
+    if (X.chMet && X.chMet.sh === shNo() - 1 && !X.chMet.said) { X.chMet.said = 1; beat(() => radio(sgtName(), 'Before you go out: ' + cs + ' met this week\'s challenge. That coin is earned.'), { after: 10, key: 's13chsaid' }); }
+    const wk = Math.floor((((S.cal && S.cal.day) || 1) - 1) / 7); if (X.chWk !== wk && shNo() > 2) { X.chWk = wk; const k = rnd(['acks', 'people', 'calls']); X.ch = { k, sh: shNo(), a0: S.acks || 0, c0: S.calls || 0, n: 0, done: 0 }; beat(() => { radio(sgtName(), CH[k][0]); stat('chSet'); }, { after: 14, key: 's13ch' }); }
+    if (X.cond) { const C = COND[X.cond]; beat(() => { radio(sgtName(), C[1] + '. ' + C[2]); stat('cond_' + X.cond); }, { after: 4, key: 's13cond' }); }
+    H.saveS(); }
+  const CH = { acks: ['This week\'s challenge, for this shift: answer every radio chip that comes your way. Four or more, none missed.', 'radio chips answered', 4],
+    people: ['This week\'s challenge, for this shift: stop and talk to three of the regulars on your beat.', 'regulars talked to', 3], calls: ['This week\'s challenge, for this shift: clear five calls.', 'calls cleared', 5] };
+  const chHave = () => { const c = X.ch; if (!c || c.sh !== shNo()) return 0; return c.k === 'acks' ? (S.acks || 0) - c.a0 : c.k === 'calls' ? (S.calls || 0) - c.c0 : c.n; };
+  function chCheck() { const c = X.ch; if (!c || c.sh !== shNo() || c.done) return; if (chHave() < CH[c.k][2]) return; c.done = 1; X.coins = (X.coins || 0) + 1; X.chMet = { sh: shNo() }; H.saveS(); stat('chMet');
+    beat(() => { H.award(30, 'The sergeant\'s challenge: a coin'); tick('Challenge met · coin earned', 3600); }, { pay: true, any: true }); }
+  // the pace you asked for, and the condition, move dispatch's clock (nightrun.js's pace is the one knob it reads)
+  try { const NR = P.NR, p0 = NR.pace.bind(NR); NR.pace = () => p0() * (X.cond === 'short' && X.condSh === shNo() ? 1.35 : 1) * (X.paceSh === shNo() ? (X.pace === 'busy' ? 1.3 : X.pace === 'quiet' ? .7 : 1) : 1); } catch (e) {}
+  function payCall(c) { if (!c || !c.title) return; let cad = ''; try { cad = cadType(c.title) || ''; } catch (e) {} if (!cad) cad = c.title.toUpperCase(); const o = { cad: cad + ' ' + c.title.toUpperCase() };
+    const pays = []; if (X.cond && X.condSh === shNo() && COND[X.cond][3](o)) pays.push([X.cond === 'short' ? 8 : 10, X.cond === 'short' ? 'Short-staffed: covering two beats' : 'Today\'s conditions: ' + COND[X.cond][1].toLowerCase()]);
+    if (X.cond === 'short' && X.condSh === shNo()) X.covered = { sh: shNo() };
+    if (X.paceSh === shNo() && X.pace === 'busy') pays.push([5, 'Asked for a busy one']); if (S.shift === 'night') pays.push([5, 'Night differential']);
+    pays.forEach((p, i) => beat(() => { H.award(p[0], p[1]); stat('s13pay'); }, { pay: true, any: true, after: 2 + i })); chCheck(); }
+  function onTalk(r) { if (!r || !r.n || r.n.cat) return; const id = r.n.id; X.talked = X.talked || {}; if (X.talked[id] === shNo()) return; X.talked[id] = shNo();
+    if (X.ch && X.ch.k === 'people' && X.ch.sh === shNo()) { X.ch.n++; chCheck(); }
+    if (X.paceSh === shNo() && X.pace === 'quiet') beat(() => { H.award(5, 'Asked for a quiet one: time for ' + r.n.name); stat('quietPay'); }, { pay: true, any: true }); H.saveS(); }
+  // 404: the ask, on the shift's call card (reach.js YOUR CALL); also reachable from tests
+  function setPace(k) { X.pace = k; X.paceSh = shNo(); H.saveS(); stat('pace_' + k); if (k) beat(() => radio('Dispatch', k === 'busy' ? 'Copy, ' + S.cs + '. You asked for it: I\'ll keep them coming.' : 'Copy, ' + S.cs + '. I\'ll send the others first when I can.'), { after: 3, key: 's13pace' }); }
+  function paceRow() { const m = document.getElementById('modal'); if (!m || m.hidden || m.querySelector('.s13Pace') || !/What's this shift for\?/.test(m.textContent)) return; const q = m.querySelector('.qAct'); if (!q) return; const d = document.createElement('div'); d.className = 's13Pace';
+    d.innerHTML = '<small>How busy do you want it?</small><div class="stLen">' + [['', 'Usual', 'as it comes'], ['busy', 'Busy', '+5 RP a call'], ['quiet', 'Quiet', '+5 RP a regular']].map(([k, b, t]) => '<button type="button" data-pace="' + k + '" class="' + ((X.paceSh === shNo() ? X.pace : '') === k ? 'on' : '') + '"><b>' + b + '</b>' + t + '</button>').join('') + '</div>';
+    q.before(d); d.onclick = (e) => { const b = e.target.closest('[data-pace]'); if (!b) return; d.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); setPace(b.dataset.pace); try { H.tick && H.tick(2); } catch (er) {} }; }
+  { const m = document.getElementById('modal'); if (m) new MutationObserver(paceRow).observe(m, { childList: true, attributes: true, attributeFilter: ['hidden'] }); }
+  function condRow() { const out = []; if (X.cond && X.condSh === shNo()) out.push(COND[X.cond][0] + ' ' + COND[X.cond][1]); const c = X.ch; if (c && c.sh === shNo()) out.push((c.done ? '🪙 Challenge met: ' : '📋 Challenge: ') + Math.min(chHave(), CH[c.k][2]) + ' of ' + CH[c.k][2] + ' ' + CH[c.k][1]); return out.length ? '<p class="shCond">' + out.map(H.esc).join(' · ') + '</p>' : ''; }
+
+  setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); chCheck(); } catch (e) {} }, 2000);
+  const api = { tick, titleFor, lenRow, X, endTitle, onShift, setPace, payCall, onTalk, chCheck, condRow, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
   return api;
 }

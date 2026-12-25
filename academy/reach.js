@@ -9,6 +9,7 @@
 // Loop: career grows -> the report shows what's nearly done -> you choose your next shift's focus -> drive, take the
 // call, finish it. Reads the cases, friendship stories, facts and rank; writes into the shift orders.
 import { FAMILY } from './friends.js';
+import { weakest, factProgress, lessonName, setFocus as lessonFocus, focus as lessonFocusNow } from './learn.js';
 
 export function installReach(H) {
   const S = H.S, esc = H.esc;
@@ -47,6 +48,10 @@ export function installReach(H) {
     return out;
   }
   // the three closest, things in this district first when it's a tie
+  // item 416: one of the picks is always your weakest lesson here. Dispatch leans toward calls that teach it while it's
+  // your focus (learn.js setFocus), and one right answer from it this shift finishes the order, which pays like any
+  function weakGoal() { try { const did = H.did(), les = weakest(S, did); if (les == null) return null; const p = factProgress(S, [les]); if (!p || !p.total) return null; const d0 = p.done, r0 = (S.rvfix || 0), nm = lessonName(les).replace(/^[\d.]+:?\s*/, '');
+    return { k: 'weak:' + les, les, icon: '🎯', title: 'Work on ' + nm, sub: 'Your weakest lesson here (' + p.done + ' of ' + p.total + '). Calls lean toward it', pct: p.done / p.total, here: true, test: () => factProgress(S, [les]).done > d0 || (S.rvfix || 0) > r0 }; } catch (e) { return null; } }
   function top(n) { return candidates().sort((a, b) => (b.pct + (b.here ? .05 : 0)) - (a.pct + (a.here ? .05 : 0))).slice(0, n || 3); }
 
   function bar(g) { const p = Math.max(4, Math.min(100, Math.round(g.pct * 100))); return '<div class="rchRow"><span class="rchI">' + g.icon + '</span><div><b>' + esc(g.title) + '</b><small>' + esc(g.sub) + '</small><i class="rchBar"><i style="width:' + p + '%"></i></i></div></div>'; }
@@ -60,7 +65,7 @@ export function installReach(H) {
 
   // your call: after roll call, pick what this shift is for
   function offer(done) {
-    const t = top(3).filter((g) => g.here); if (!t.length || S.tutDone == null) { if (done) done(); return; }
+    const t = top(3).filter((g) => g.here); { const w = (S.stat || {}).shifts >= 2 ? weakGoal() : null; if (w && !t.some((g) => g.k === w.k)) { if (t.length >= 3) t[2] = w; else t.push(w); } } /* item 416 */ if (!t.length || S.tutDone == null) { if (done) done(); return; }
     if (H.want && !offer.q) { offer.q = 1; H.want('orders', () => { offer(done); offer.q = 0; }, { key: 'orders', expires: 120000 }); return; } // waits its turn (item 53)
     H.openModal('<div class="sceneHead"><b>YOUR CALL</b><h2>What\'s this shift for?</h2><p>Pick one to go after. It becomes one of your shift orders. You can always do something else.</p></div>' +
       '<div class="rchPick">' + t.map((g, i) => '<button type="button" data-rf="' + i + '">' + bar(g) + '</button>').join('') + '</div><div class="qAct"><button type="button" class="ghost" id="rchSkip">Just patrol</button></div>');
@@ -69,10 +74,10 @@ export function installReach(H) {
     const sk = document.getElementById('rchSkip'); if (sk) sk.onclick = () => pick(null);
   }
   let focus = null;
-  function setFocus(g) { focus = g; S.focusK = g.k; if (g.k.slice(0, 5) === 'case:') S.track = g.k.slice(5); else if (g.k.slice(0, 5) === 'main:') S.track = 'main'; /* the gold arrow points at it */ H.focusOrder('Your call: ' + g.title); H.saveS(); }
+  let prevLes = null; function setFocus(g) { focus = g; if (g.les != null) { prevLes = lessonFocusNow(); lessonFocus(g.les); } S.focusK = g.k; if (g.k.slice(0, 5) === 'case:') S.track = g.k.slice(5); else if (g.k.slice(0, 5) === 'main:') S.track = 'main'; /* the gold arrow points at it */ H.focusOrder('Your call: ' + g.title); H.saveS(); }
   // checked every couple of seconds while you play: finishing your focus completes its order
   let acc = 0;
-  function tick(dt) { if (!focus) return; acc += dt; if (acc < 2) return; acc = 0; let ok = false; try { ok = focus.test(); } catch (e) {} if (ok) { focus = null; S.focusK = null; H.ord('focus'); H.saveS(); } }
+  function tick(dt) { if (!focus) return; acc += dt; if (acc < 2) return; acc = 0; let ok = false; try { ok = focus.test(); } catch (e) {} if (ok) { if (focus.les != null) lessonFocus(prevLes); focus = null; S.focusK = null; H.ord('focus'); H.saveS(); } }
   // personal bests that reward doing it right: a streak of right answers, calls cleared in one shift, accuracy over a
   // full shift (ten answers or more). Never speed on a police call.
   function records(ss, streak) {

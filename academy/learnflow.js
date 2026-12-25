@@ -67,8 +67,11 @@ export function installLearnFlow(H) {
   }
   function tick(dt) {
     if (!H.free()) return; if (H.moving()) idle += dt; // counts only time spent moving around freely
-    if (idle >= (S.cfg && S.cfg.checkEvery || 30)) { idle = 0; fieldCheck(); }
+    if (idle >= (S.cfg && S.cfg.checkEvery || 30) && Date.now() - lastAns >= QGAP) { idle = 0; lastAns = Date.now(); fieldCheck(); }
   }
-  const answered = () => { idle = 0; fresh(); }; // answering anything restarts the 30-second count
+  // item 406: a fact check you didn't ask for never comes within two minutes of the last question you answered
+  // anywhere (a call, a drill, a contact), so the street stays play and questions never pile up
+  const QGAP = 120000; let lastAns = 0;
+  const answered = () => { idle = 0; lastAns = Date.now(); fresh(); }; // answering anything restarts the 30-second count
   return { sideFactsOK, sideNeed, mainNeed, npcVisible, npcNeed, nextLock, gateStep, checkUnlocks, tick, answered, fieldCheck };
 }
