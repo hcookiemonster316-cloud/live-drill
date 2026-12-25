@@ -36,4 +36,15 @@ const { chromium } = require('playwright');
   if (!ps.rows.some((r) => /This period\$75/.test(r))) errs.push('the total is wrong');
   if (ps.cash - cash0 !== 20) errs.push('certification pay did not land once: ' + cash0 + ' -> ' + ps.cash);
   await a.click('.paySlip button'); await a.waitForTimeout(200); if (await a.$('.paySlip')) errs.push('Bank it did not close the slip');
+  // 26: the end of watch walk lands icon by icon before the grade; 27: a priority-one call hushes the score, then it resolves
+  const wk = await a.evaluate(async () => { const m = await import('./mechb.js'), pc = window.__pc, sh = pc.MEM.shiftNo; pc.S.ledger = [[sh, 10, 0, 'call cleared', 'calls'], [sh, 5, 0, 'fact learned', 'learning'], [sh, 6, 0, 'call cleared', 'calls'], [sh, 4, 0, 'helped a regular', 'people'], [sh - 1, 9, 0, 'old', 'calls']];
+    const r = document.createElement('div'); r.className = 'rpt'; r.innerHTML = '<div class="rptGrade"><span>A</span></div>'; document.body.appendChild(r); m.MB.ju.walk(); await new Promise((res) => setTimeout(res, 40)); const n0 = r.querySelectorAll('.ewLine>i.on').length;
+    await new Promise((res) => setTimeout(res, 700)); const out = { n: r.querySelectorAll('.ewLine>i').length, on0: n0, on: r.querySelectorAll('.ewLine>i.on').length, before: !!(r.querySelector('.rptGrade').previousElementSibling || {}).classList && r.querySelector('.rptGrade').previousElementSibling.classList.contains('eowWalk'), txt: (r.querySelector('.eowWalk p') || {}).textContent };
+    r.remove();
+    const vols = [], st = []; const mu = pc.music, keep = { v: mu.volume, s: mu.sting, on: mu.isOn }; mu.volume = (v) => vols.push(+v.toFixed(3)); mu.sting = (k) => st.push(k); mu.isOn = () => true; pc.S.sound = true; pc.S.cfg.music = .8;
+    m.MB.ju.hush({ prio: 3 }); m.MB.ju.hush({ prio: 1 }); await new Promise((res) => setTimeout(res, 2500)); Object.assign(mu, { volume: keep.v, sting: keep.s, isOn: keep.on }); pc.S.sound = false; out.vols = vols; out.st = st; return out; });
+  console.log('walk', JSON.stringify(wk));
+  if (wk.n !== 4 || wk.on0 >= 4 || wk.on !== 4) errs.push('the walk did not land its 4 icons one by one: ' + JSON.stringify(wk));
+  if (!wk.before) errs.push('the walk is not before the grade'); if (!/2 calls/.test(wk.txt || '')) errs.push('the walk does not count the calls: ' + wk.txt);
+  if (wk.vols.length !== 2 || wk.vols[0] > .05 || wk.vols[1] !== .8 || wk.st[0] !== 'stand') errs.push('the hush did not drop the score once and resolve: ' + JSON.stringify([wk.vols, wk.st]));
   console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

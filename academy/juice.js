@@ -3,6 +3,8 @@
 //      the academy day thunks into the corner; tap it for your stamp book. 3 RP a new building, 25 RP every 10th.
 //   32 Payday payslip: on the 1st and the 15th, one chip through the pacing beat; the slip itemizes the cash you earned
 //      since the last payday by where it came from, counting up line by line, then pays certification pay ($10 each).
+//   26 End of watch walk: before the grade lands, the shift's ledger walks past as a line of icons, each with a tick.
+//   27 Silence after a heavy call: the score drops out for two seconds, then comes back and resolves.
 // Loop: drive the city (stamps) and your career grows (pay). Reads S.inside (game.js enterBuilding), S.ledger
 // (weave.js award), certs, termtime's payday; feeds RP, the wallet, the stamp book and the Regular Customer trophy's
 // count. Both wait while a conversation, call card or modal is up (time and place). Cheap: one check a second that
@@ -31,7 +33,11 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   '.jBook button,.paySlip button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#1d2333;color:#f1ead8;font:700 15px Meridian,sans-serif;cursor:pointer}' +
   '.paySlip .pr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:4px 0;border-bottom:1px dashed #b9a77f;font:13px/1.45 Meridian Text,Meridian,sans-serif;font-variant-numeric:tabular-nums;opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}.paySlip .pr.on{opacity:1;transform:none}.paySlip .pr b{text-align:right}' +
   '.paySlip .pr.tot{border:0;border-top:2px solid #1d2333;margin-top:4px;font-weight:700;font-size:15px}.paySlip .pr em{grid-column:1/-1;font-style:normal;color:#6b5a36;font-size:11px}' +
-  '@media (prefers-reduced-motion: reduce){.jStamp{animation:none;transform:rotate(-12deg);opacity:1}.paySlip .pr{transition:none}}';
+  '.eowWalk{text-align:center;margin:6px 0 2px}.eowWalk small{letter-spacing:.14em;font-size:.66rem;opacity:.7}.eowWalk p{margin:2px 0 0;font-size:.78rem;opacity:.8}' +
+  '.ewLine{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:6px 0}.ewLine::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:2px;background:rgba(245,184,0,.3)}' +
+  '.ewLine>i{position:relative;font-style:normal;font-size:17px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#1b2132;border:2px solid #3b4357;opacity:0;transform:translateY(-16px) scale(.5)}' +
+  '.ewLine>i.on{opacity:1;transform:none;border-color:#e3b341;transition:opacity .16s,transform .3s cubic-bezier(.2,1.5,.4,1),border-color .4s}' +
+  '@media (prefers-reduced-motion: reduce){.ewLine>i,.ewLine>i.on{transition:none;transform:none}.jStamp{animation:none;transform:rotate(-12deg);opacity:1}.paySlip .pr{transition:none}}';
   document.head.appendChild(s); }
 const thunk = () => { if (!S.sound || !H.beep) return; H.beep(96, .09, 'square', .05); H.beep(64, .14, 'sine', .06, .02); H.beep(1400, .02, 'triangle', .015, .05); };
 // ---------------------------------------------------------------- 28: the stamp
@@ -69,5 +75,25 @@ let payAsked = '';
 function payCheck() { if (off('payday')) return; const p = pc(); if (!p || !p.TT || !p.late || !p.late.ackChip || !H.PACE) return; let pd = false; try { pd = p.TT().payday(); } catch (e) {} if (!pd) return;
   const sh = p.MEM ? p.MEM.shiftNo : 0, key = 'd' + day(); if ((S.paySh != null && sh - S.paySh < 3 && sh >= S.paySh) || payAsked === key + sh) return; payAsked = key + sh; /* once a payday: a term's day 1 comes back, the shift count does not */
   H.PACE.beat(() => p.late.ackChip('💵 Payday: your payslip is in', () => slip({ key })), { key: 'payday' }); }
+// ---------------------------------------------------------------- 26: the end of watch walks the shift
+// Before the grade lands, what you did this shift walks past as a line of icons (calls, study, people, cases, the city,
+// the squad), each landing with a rising tick, in the order it happened; the grade still lands on the beat (game.js).
+const ICO = { calls: '🚓', learning: '📚', people: '🤝', cases: '🗂️', city: '🏙️', squad: '🛡️' }, LBL = { calls: ['call', 'calls'], learning: ['study', 'study'], people: ['person helped', 'people helped'], cases: ['case step', 'case steps'], city: ['city find', 'city finds'], squad: ['squad moment', 'squad moments'] }, lb = (k, n) => n + ' ' + LBL[k][n === 1 ? 0 : 1];
+export function walk() { const p = pc(), sh = p && p.MEM ? p.MEM.shiftNo : 0, rows = (S.ledger || []).filter((r) => Array.isArray(r) && r[0] === sh && r[1] > 0 && ICO[r[4]]);
+  if (rows.length) setTimeout(() => walkRun(rows), 0); return ''; }
+function walkRun(rows) { const g = document.querySelector('.rpt .rptGrade'); if (!g || document.querySelector('.rpt .eowWalk')) return; css();
+  const n = Math.min(10, rows.length), pick = Array.from({ length: n }, (_, i) => rows[Math.floor(i * rows.length / n)]), cnt = {}; rows.forEach((r) => { cnt[r[4]] = (cnt[r[4]] || 0) + 1; });
+  const el = document.createElement('div'); el.className = 'eowWalk'; el.setAttribute('aria-label', 'Your shift: ' + Object.keys(cnt).map((k) => lb(k, cnt[k])).join(', '));
+  el.innerHTML = '<small>YOUR SHIFT</small><div class="ewLine">' + pick.map((r) => '<i title="' + esc(r[3]) + '">' + ICO[r[4]] + '</i>').join('') + '</div><p>' + Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map((k) => lb(k, cnt[k])).join(' · ') + '</p>';
+  g.parentNode.insertBefore(el, g); const is = el.querySelectorAll('.ewLine>i');
+  pick.forEach((r, i) => setTimeout(() => { if (!is[i]) return; is[i].classList.add('on'); if (S.sound && H.beep) H.beep(523 + i * 52, .05, 'triangle', .022); }, 90 + i * 95)); }
+// ---------------------------------------------------------------- 27: silence after a heavy call
+// A priority-one call, or one on a heavy lesson (pacing.js marks it), ends with the score dropping out for two seconds
+// so only the city plays, then the music comes back and resolves on the 'stand' sting.
+let hushT = 0;
+function hush(c) { const p = pc(), m = p && p.music; if (!c || !S.sound || !m || !m.volume || !m.isOn || !m.isOn() || !S.cfg) return;
+  let heavy = c.prio === 1; try { heavy = heavy || H.PACE.dbg.due > 24; } catch (e) {} if (!heavy) return;
+  const v = S.cfg.music == null ? .8 : S.cfg.music; globalThis.__hushAt = performance.now(); m.volume(v * .03, .35); clearTimeout(hushT);
+  hushT = setTimeout(() => { const d = document.getElementById('dlg'); m.volume(d && !d.hidden ? v * .5 : v, 1.1); try { m.sting('stand'); } catch (e) {} }, 2200); }
 export function installJuice(H0) { H = H0; S = H.S; try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} }, 1000);
-  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); try { payCheck(); } catch (e) {} return { book, slip, stampCheck, payCheck }; }
+  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { payCheck(); } catch (e) {} return { book, slip, stampCheck, payCheck, walk, hush }; }
