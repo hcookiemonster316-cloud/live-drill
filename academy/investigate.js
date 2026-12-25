@@ -31,7 +31,7 @@ const KINDS = [
 
 const R = (a) => a[Math.floor(Math.random() * a.length)], shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // a person's look as pixelfolk draws it, from what they wore (the footage, and the photo lineup's array in lineup.js)
-export function lookD(p) { const D = fromLook({ sex: p.sex, top: p.top === 'tee' ? 'tee' : p.top, shirt: COLS[p.col], acc: 'none', ph: p.ph, pants: '#2f3a4a' });
+export function lookD(p) { const D = fromLook({ sex: p.sex, top: p.top === 'tee' ? 'tee' : p.top, shirt: COLS[p.col], acc: 'none', ph: p.ph, pants: '#2f3a4a', old: !!p.old }); if (p.build) D.build = p.build; /* age and build are part of the record now (the lineup's fillers match them too) */
   if (p.top === 'jacket') D.cols.top = COLS[p.col]; if (p.top === 'hoodie') D.hood = 1;
   delete D.hat; if (p.hat === 'cap') D.hat = { kind: 'cap' }; if (p.hat === 'beanie') D.hat = { kind: 'beanie' }; if (D.hat) { D.cols.hat = '#111827'; delete D.fem; }
   delete D.pack; delete D.bag; if (D.prop === 'bag') delete D.prop; if (p.bag === 'pack') { D.pack = 1; D.cols.pack = '#374151'; } if (p.bag === 'bag') { D.bag = 1; D.cols.strap = '#3b2a1c'; }
@@ -50,7 +50,7 @@ export function installInvestigate(H) {
   const factFor = (les, re) => { const f = (H.factList([les]) || []).find((x) => re.test(x.text)); return f ? f.id : null; };
 
   // a person, drawn from what they wore; the footage and the BOLO read from the same record
-  const person = (o) => ({ top: o.top || R(Object.keys(TOP)), col: o.col || R(Object.keys(COLS)), hat: o.hat || R(Object.keys(HAT)), bag: o.bag || R(Object.keys(BAG)), dir: o.dir || R(Object.keys(DIR)), mark: o.mark || R(Object.keys(MARK)), sex: o.sex || R(['m', 'f']), ph: o.ph != null ? o.ph : Math.floor(Math.random() * 999) });
+  const person = (o) => ({ build: o.build || R(['avg', 'avg', 'slim', 'heavy', 'stocky']), old: o.old != null ? o.old : Math.random() < .15, top: o.top || R(Object.keys(TOP)), col: o.col || R(Object.keys(COLS)), hat: o.hat || R(Object.keys(HAT)), bag: o.bag || R(Object.keys(BAG)), dir: o.dir || R(Object.keys(DIR)), mark: o.mark || R(Object.keys(MARK)), sex: o.sex || R(['m', 'f']), ph: o.ph != null ? o.ph : Math.floor(Math.random() * 999) });
   // the look-alike: same top and color (that is what everyone remembers), different in the details
   const lookalike = (p) => { const q = person({ top: p.top, col: p.col, sex: p.sex }); q.hat = R(Object.keys(HAT).filter((k) => k !== p.hat)); q.bag = R(Object.keys(BAG).filter((k) => k !== p.bag)); q.dir = p.dir === 'east' ? 'west' : 'east'; q.mark = R(Object.keys(MARK).filter((k) => k !== p.mark)); return q; }; /* the look-alike differs in the one detail that breaks the case (rec 44) */
   function spec(c) {
@@ -62,7 +62,7 @@ export function installInvestigate(H) {
 
   // ---------- the footage: one frame per minute, 13:58 to 14:37 ----------
   const SPR = new Map(); // sprite per person, direction and step: drawn once, reused every frame you scrub
-  function sprOf(p, d, ph) { const k = p.ph + p.col + p.top + p.hat + p.bag + d + ph; let s = SPR.get(k); if (s) return s;
+  function sprOf(p, d, ph) { const k = p.ph + p.col + p.top + p.hat + p.bag + (p.build || '') + (p.old ? 'o' : '') + d + ph; let s = SPR.get(k); if (s) return s;
     s = sprite(lookD(p), d, ph, true); if (SPR.size > 80) SPR.clear(); SPR.set(k, s); return s; }
   let BACK = null; // the street behind the camera: painted once
   function backdrop(w, h) { if (BACK && BACK.width === w) return BACK; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');

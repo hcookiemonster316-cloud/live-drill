@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   // ---------- a fair run: five who fit, shown blind, the right words first ----------
   const fill = async (good) => a.evaluate((good) => { const q = window.__pc.S.luQ, P = q.pool, ok = P.map((p, i) => [p, i]).filter(([p]) => p.ok).map((x) => x[1]), off = P.map((p, i) => [p, i]).filter(([p]) => !p.ok).map((x) => x[1]);
     (good ? ok : off.concat(ok.slice(0, 1))).forEach((i) => document.querySelector('.luGrid [data-i="' + i + '"]').click()); return { ok: ok.length, off: off.length, picked: document.querySelectorAll('.luGrid button.on').length }; }, good);
-  const f1 = await fill(true); if (f1.ok !== 5 || f1.off !== 4 || f1.picked !== 5) errs.push('the file pool is not five that fit and four off: ' + JSON.stringify(f1));
+  const f1 = await fill(true); if (f1.ok !== 5 || f1.off !== 6 || f1.picked !== 5) errs.push('the file pool is not five that fit and six off (color, hat, top, sex, age, build): ' + JSON.stringify(f1));
   const cnt = await a.evaluate(() => document.querySelector('.luCount').textContent); if (!/5 of 5/.test(cnt)) errs.push('the count does not read 5 of 5: ' + cnt);
   await a.waitForTimeout(400); await a.screenshot({ path: shots + '/tmechj_lineup_fill.png' });
   const lens = await a.evaluate(async () => { document.querySelector('.luNext').click(); await new Promise((r) => setTimeout(r, 100)); const w = [...document.querySelectorAll('.luG [data-o]')].map((b) => b.textContent.length); document.querySelector('.luG [data-o="blind"]').click(); await new Promise((r) => setTimeout(r, 100));

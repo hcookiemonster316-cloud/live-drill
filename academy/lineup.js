@@ -23,27 +23,30 @@ const P = (sex) => (sex === 'f' ? { he: 'she', him: 'her', his: 'her', man: 'wom
 // what a witness described, in words: "a man in a red hoodie and a ball cap"
 export const descOf = (p) => 'a ' + P(p.sex).man + ' in ' + (/^[aeiou]/.test(p.col) ? 'an ' : 'a ') + p.col + ' ' + TOP[p.top].toLowerCase() + (p.hat === 'none' ? ', no hat' : ' and a ' + HAT[p.hat].toLowerCase());
 // the one thing a filler that doesn't fit gets wrong, said the way the defense would say it
-const OFF = { col: (p, s) => 'a ' + s.col + ' ' + TOP[s.top].toLowerCase() + ', not ' + p.col, hat: (p, s) => (s.hat === 'none' ? 'no hat' : 'a ' + HAT[s.hat].toLowerCase()) + ', not ' + (p.hat === 'none' ? 'bareheaded' : 'a ' + HAT[p.hat].toLowerCase()), top: (p, s) => 'a ' + TOP[s.top].toLowerCase() + ', not a ' + TOP[p.top].toLowerCase(), sex: (p) => (p.sex === 'f' ? 'a man' : 'a woman') };
+const OFF = { col: (p, s) => 'a ' + s.col + ' ' + TOP[s.top].toLowerCase() + ', not ' + p.col, hat: (p, s) => (s.hat === 'none' ? 'no hat' : 'a ' + HAT[s.hat].toLowerCase()) + ', not ' + (p.hat === 'none' ? 'bareheaded' : 'a ' + HAT[p.hat].toLowerCase()), top: (p, s) => 'a ' + TOP[s.top].toLowerCase() + ', not a ' + TOP[p.top].toLowerCase(), sex: (p) => (p.sex === 'f' ? 'a man' : 'a woman'), age: (p, s) => (s.old ? 'gray-haired, years older than' : 'years younger than') + ' your suspect', build: (p, s) => (s.build === 'heavy' ? 'heavyset' : 'slight') + ', not built like your suspect' };
 // the file's photos: five who fit the description and four who are off in one thing each (a near color under the same
 // light that fooled the witness, the other hat, another top, the other sex). Kept on the save so a reopened sheet matches.
 export function pool(q) { if (q.pool) return q.pool; const p = q.cul, out = [];
-  for (let i = 0; i < 5; i++) out.push({ sex: p.sex, top: p.top, col: p.col, hat: p.hat, ph: (p.ph + 97 * (i + 1)) % 999, ok: 1 });
+  const old = !!p.old, build = p.build || 'avg', B = { old, build }; /* age and build match too: a filler twenty years older or twice as wide makes the suspect stand out */
+  for (let i = 0; i < 5; i++) out.push({ sex: p.sex, top: p.top, col: p.col, hat: p.hat, ph: (p.ph + 97 * (i + 1)) % 999, ok: 1, ...B });
+  out.push({ sex: p.sex, top: p.top, col: p.col, hat: p.hat, ph: (p.ph + 503) % 999, off: 'age', old: !old, build });
+  out.push({ sex: p.sex, top: p.top, col: p.col, hat: p.hat, ph: (p.ph + 557) % 999, off: 'build', old, build: build === 'heavy' ? 'slim' : 'heavy' });
   const hats = Object.keys(HAT).filter((h) => h !== p.hat), tops = Object.keys(TOP).filter((t) => t !== p.top);
-  out.push({ sex: p.sex, top: p.top, col: MIX[p.col] || 'gray', hat: p.hat, ph: (p.ph + 611) % 999, off: 'col' });
-  out.push({ sex: p.sex, top: p.top, col: p.col, hat: hats[(p.ph | 0) % hats.length], ph: (p.ph + 733) % 999, off: 'hat' });
-  out.push({ sex: p.sex, top: tops[(p.ph | 0) % tops.length], col: p.col, hat: p.hat, ph: (p.ph + 857) % 999, off: 'top' });
-  out.push({ sex: p.sex === 'f' ? 'm' : 'f', top: p.top, col: p.col, hat: p.hat, ph: (p.ph + 919) % 999, off: 'sex' });
+  out.push({ sex: p.sex, top: p.top, col: MIX[p.col] || 'gray', hat: p.hat, ph: (p.ph + 611) % 999, off: 'col' , ...B });
+  out.push({ sex: p.sex, top: p.top, col: p.col, hat: hats[(p.ph | 0) % hats.length], ph: (p.ph + 733) % 999, off: 'hat' , ...B });
+  out.push({ sex: p.sex, top: tops[(p.ph | 0) % tops.length], col: p.col, hat: p.hat, ph: (p.ph + 857) % 999, off: 'top' , ...B });
+  out.push({ sex: p.sex === 'f' ? 'm' : 'f', top: p.top, col: p.col, hat: p.hat, ph: (p.ph + 919) % 999, off: 'sex' , ...B });
   return (q.pool = shuffle(out)); }
 // a booking-style photo: head and shoulders against the height board, painted once per sheet
 const PHOTO = new Map();
-function photo(p, w) { const k = [p.sex, p.top, p.col, p.hat, p.ph, w].join(); if (PHOTO.has(k)) return PHOTO.get(k); const c = document.createElement('canvas'); c.width = 72; c.height = 84; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+function photo(p, w) { const k = [p.sex, p.top, p.col, p.hat, p.ph, p.old ? 1 : 0, p.build || '', w].join(); if (PHOTO.has(k)) return PHOTO.get(k); const c = document.createElement('canvas'); c.width = 72; c.height = 84; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   const bg = g.createLinearGradient(0, 0, 72, 84); bg.addColorStop(0, '#d5d8df'); bg.addColorStop(1, '#aeb3bf'); g.fillStyle = bg; g.fillRect(0, 0, 72, 84);
   g.fillStyle = 'rgba(30,38,58,.28)'; for (let y = 8; y < 84; y += 12) g.fillRect(0, y, y % 24 === 8 ? 12 : 7, 1); /* the height board */
   const s = sprite(lookD({ bag: 'none', ...p }), 0, 0, false); g.drawImage(s, 7, 3, 36, 42, 0, 0, 72, 84); /* head and shoulders: what they wore shows */
   g.fillStyle = 'rgba(255,248,230,.10)'; g.fillRect(0, 0, 72, 36); /* the one light, from above */
   g.strokeStyle = 'rgba(12,16,28,.5)'; g.lineWidth = 2; g.strokeRect(1, 1, 70, 82); if (PHOTO.size > 40) PHOTO.clear(); PHOTO.set(k, c); return c; }
 const CSS2 = '.luG .luTop{display:flex;gap:10px;align-items:center;margin:0 0 8px}.luG .luTop canvas{width:64px;height:75px;border-radius:6px;image-rendering:pixelated;flex:none}.luG .luTop p{margin:0}' +
-  '.luG .luGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.luG .luGrid button{position:relative;padding:4px;border-radius:10px;border:2px solid #13244a;background:#13244a;color:#eef2fa;font:inherit;font-size:.74rem;display:grid;justify-items:center;gap:2px}' +
+  '.luG .luGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}@media (min-width:700px){.luG .luGrid{grid-template-columns:repeat(4,1fr)}}.luG .luGrid button{position:relative;padding:4px;border-radius:10px;border:2px solid #13244a;background:#13244a;color:#eef2fa;font:inherit;font-size:.74rem;display:grid;justify-items:center;gap:2px}' +
   '.luG .luGrid button canvas{width:100%;max-width:84px;aspect-ratio:72/84;height:auto;border-radius:6px;image-rendering:pixelated}.luG .luGrid button.on{border-color:#f5b800;box-shadow:0 0 0 2px rgba(245,184,0,.35)}' +
   '.luG .luGrid button.on::after{content:"✓";position:absolute;top:4px;right:6px;background:#f5b800;color:#0b1630;border-radius:99px;width:18px;height:18px;line-height:18px;font-weight:700;animation:ggIn .25s ease-out}' +
   '.luG .luCount{font-size:.8rem;color:#fde68a;margin:6px 0 0}.luG .luShow{display:grid;justify-items:center;gap:6px;min-height:210px}.luG .luShow canvas{width:132px;height:154px;border-radius:8px;image-rendering:pixelated;animation:luFlip .28s ease-out}' +
@@ -67,7 +70,7 @@ export function openLineup(H, q) { if (!q || typeof document === 'undefined' || 
   const paint = () => { el.querySelectorAll('canvas[data-sus]').forEach((c) => c.getContext('2d').drawImage(photo(sus, 72), 0, 0)); el.querySelectorAll('canvas[data-i]').forEach((c) => c.getContext('2d').drawImage(photo(P9[+c.dataset.i], 72), 0, 0)); };
   function draw() {
     if (stage === 'fill') { el.innerHTML = '<div class="ggBox">' + head('Pick five fillers', 'Five photos from the file to stand beside your suspect. Each one should fit what the witness described, so nobody stands out.') + susCard() +
-        '<div class="luGrid">' + P9.map((p, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + pick.has(i) + '" class="' + (pick.has(i) ? 'on' : '') + '"><canvas data-i="' + i + '" width="72" height="84"></canvas>' + 'ABCDEFGHI'[i] + '</button>').join('') + '</div>' +
+        '<div class="luGrid">' + P9.map((p, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + pick.has(i) + '" class="' + (pick.has(i) ? 'on' : '') + '"><canvas data-i="' + i + '" width="72" height="84"></canvas>' + 'ABCDEFGHIJKL'[i] + '</button>').join('') + '</div>' +
         '<p class="luCount">' + pick.size + ' of 5 picked</p><div class="ggAct"><button type="button" class="ghost ggLeave">Not now</button><button type="button" class="luNext"' + (pick.size === 5 ? '' : ' disabled') + '>Next</button></div></div>';
       paint(); el.querySelectorAll('.luGrid button').forEach((b) => { b.onclick = () => { const i = +b.dataset.i; if (pick.has(i)) pick.delete(i); else if (pick.size < 5) pick.add(i); else { b.animate && b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 240); return; } if (H.beep) H.beep(); draw(); }; }); }
     else if (stage === 'who' || stage === 'say') { const opts = stage === 'who' ? shuffle(WHO(S)) : shuffle(SAY(x)); el.innerHTML = '<div class="ggBox">' + head(stage === 'who' ? 'Who shows the photos?' : 'What does ' + q.wit + ' hear first?', stage === 'who' ? 'One photo at a time, then the next. Whoever holds them is the only other person in the room.' : 'Before the first photo. What a witness hears first shapes what they do with the six.') +
