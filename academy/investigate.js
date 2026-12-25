@@ -30,6 +30,13 @@ const KINDS = [
   { re: /tools stolen from a work truck/i, took: 'a saw, a drill and a nail gun', serial: true, vic: 'Contractor', wit: 'Crossing guard', where: 'the truck bed' }];
 
 const R = (a) => a[Math.floor(Math.random() * a.length)], shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// a person's look as pixelfolk draws it, from what they wore (the footage, and the photo lineup's array in lineup.js)
+export function lookD(p) { const D = fromLook({ sex: p.sex, top: p.top === 'tee' ? 'tee' : p.top, shirt: COLS[p.col], acc: 'none', ph: p.ph, pants: '#2f3a4a' });
+  if (p.top === 'jacket') D.cols.top = COLS[p.col]; if (p.top === 'hoodie') D.hood = 1;
+  delete D.hat; if (p.hat === 'cap') D.hat = { kind: 'cap' }; if (p.hat === 'beanie') D.hat = { kind: 'beanie' }; if (D.hat) { D.cols.hat = '#111827'; delete D.fem; }
+  delete D.pack; delete D.bag; if (D.prop === 'bag') delete D.prop; if (p.bag === 'pack') { D.pack = 1; D.cols.pack = '#374151'; } if (p.bag === 'bag') { D.bag = 1; D.cols.strap = '#3b2a1c'; }
+  return D; }
+export const LOOKS = { COLS, MIX, TOP, HAT };
 const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
 import { workSceneHTML } from './board.js';
@@ -54,11 +61,7 @@ export function installInvestigate(H) {
   // ---------- the footage: one frame per minute, 13:58 to 14:37 ----------
   const SPR = new Map(); // sprite per person, direction and step: drawn once, reused every frame you scrub
   function sprOf(p, d, ph) { const k = p.ph + p.col + p.top + p.hat + p.bag + d + ph; let s = SPR.get(k); if (s) return s;
-    const D = fromLook({ sex: p.sex, top: p.top === 'tee' ? 'tee' : p.top, shirt: COLS[p.col], acc: 'none', ph: p.ph, pants: '#2f3a4a' });
-    if (p.top === 'jacket') D.cols.top = COLS[p.col]; if (p.top === 'hoodie') D.hood = 1;
-    delete D.hat; if (p.hat === 'cap') D.hat = { kind: 'cap' }; if (p.hat === 'beanie') D.hat = { kind: 'beanie' }; if (D.hat) { D.cols.hat = '#111827'; delete D.fem; }
-    delete D.pack; delete D.bag; if (D.prop === 'bag') delete D.prop; if (p.bag === 'pack') { D.pack = 1; D.cols.pack = '#374151'; } if (p.bag === 'bag') { D.bag = 1; D.cols.strap = '#3b2a1c'; }
-    s = sprite(D, d, ph, true); if (SPR.size > 80) SPR.clear(); SPR.set(k, s); return s; }
+    s = sprite(lookD(p), d, ph, true); if (SPR.size > 80) SPR.clear(); SPR.set(k, s); return s; }
   let BACK = null; // the street behind the camera: painted once
   function backdrop(w, h) { if (BACK && BACK.width === w) return BACK; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
     g.fillStyle = '#3b4252'; g.fillRect(0, 0, w, h); g.fillStyle = '#4b5563'; for (let x = 0; x < w; x += 46) g.fillRect(x + 4, 8, 38, h * .5); // storefronts
@@ -77,9 +80,10 @@ export function installInvestigate(H) {
 
   // ---------- the investigation itself ----------
   function run(c, cid, res, done, opt) {
-    opt = opt || {}; const sp = c.inv = c.inv || spec(c); CUR = sp; const K = KINDS[sp.k] || KINDS[0], notes = [], cards = [], budget = { rec: opt.phone ? 1 : 3 };
+    opt = opt || {}; const HN = (H.partnerName && H.partnerName()) || 'Castillo'; const sp = c.inv = c.inv || spec(c); CUR = sp; const K = KINDS[sp.k] || KINDS[0], notes = [], cards = [], budget = { rec: opt.phone ? 1 : 3 };
     const mate = (H.coverName && H.coverName()) || ['Navarro', 'Pike', 'Mbeki', 'Tremblay'][Math.floor((sp.seed || 0) * 4)]; let radioDone = null;
     const TLN = 6; let knocks = 4, sep = null, asked = {}, camOpen = !!opt.phone, closed = false, tab = opt.phone ? 'cam' : 'wit', clip = null, chose = {};
+    const reg = !opt.phone && MB.camAt ? MB.camAt(c) : null; if (reg) { camOpen = true; if (!sp.regPaid) { sp.regPaid = 1; if (H.award) H.award(10, 'a registered camera'); if (H.stat) H.stat('camRegUsed'); } } /* the camera registry (mechanics item 73): a resident on this block already sent their clip */
     const rec = (les, re, stem, ok) => { if (budget.rec <= 0) return; const fid = factFor(les, re); if (!fid) return; budget.rec--; H.record({ id: 'inv:' + stem.slice(0, 18), les, fid, stem }, ok); res.n++; if (ok) res.right++; (res.qs = res.qs || []).push({ stem, ok, fact: H.factText(fid) }); };
     // the telling detail (interaction rec 44, Obra Dinn): one thing only an open question to the passer-by gets you.
     // The look-alike on camera differs in exactly that, so it turns the case: a BOLO with it finds the right person.
@@ -87,9 +91,9 @@ export function installInvestigate(H) {
     const note = (row, val, src, bad) => { if (!notes.some((n) => n.row === row && n.val === val && n.src === src)) notes.push({ row, val, src, bad: !!bad }); };
     H.openModal('<div class="sceneHead p2"><b>INVESTIGATION · ' + esc(c.where.toUpperCase()) + '</b><h2>' + esc(opt.phone ? 'A new lead' : 'Work the scene') + '</h2><p>' + esc(opt.phone ? opt.phone : 'Taken: ' + K.took + '. Dispatch puts it between ' + hmc(sp.win[0]) + ' and ' + hmc(sp.win[1]) + '. The suspect is gone. Find out who, and which way.') + '</p></div>' +
       '<div id="ivScene"></div><div class="ivTabs" id="ivTabs"></div><div class="ivBody" id="ivBody"></div><div class="ivNotes" id="ivNotes"></div>' +
-      '<div class="qAct"><button type="button" id="ivBolo">Write the BOLO</button><button type="button" class="ghost" id="ivLater">Wrap up for now</button></div>');
+      '<div class="qAct"><button type="button" id="ivBolo">Write the BOLO</button>' + (opt.phone ? '' : '<button type="button" class="ghost" id="ivHint">Ask ' + esc(HN) + ' for a hint</button>') + '<button type="button" class="ghost" id="ivLater">Wrap up for now</button></div>');
     document.body.classList.add('woOn'); const $ = (id) => document.getElementById(id), body = $('ivBody');
-    const tabs = () => { const TL = (opt.phone ? [['cam', '📹 Their footage']] : [['wit', '🗣️ Witnesses'], ['door', '🚪 Canvass · ' + knocks + ' knocks left'], ['radio', '📻 ' + mate + (radioDone ? '' : ' has a lead')], ['cam', camOpen ? '📹 Camera' : '🔒 No camera yet']].concat(H.photos ? [['photo', '📷 Photos' + (sp.photo != null ? ' · ' + sp.photo + '/3' : '')]] : [], [['time', '🕒 Timeline' + (sp.tl != null ? ' · ' + sp.tl + '/' + TLN : '')]])); if ($('ivScene')) { $('ivScene').innerHTML = workSceneHTML(TL.map(([k, t]) => [k, t, k === 'cam' && !camOpen]), tab, esc); $('ivScene').querySelectorAll('[data-wt]').forEach((b) => { b.onclick = () => { tab = b.dataset.wt; H.beep(); draw(); }; }); } /* the pinned scene (PLANSYS 76) */ $('ivTabs').innerHTML = TL.map(([k, t], i) => '<button type="button" data-t="' + k + '" class="' + (tab === k ? 'on' : '') + '"' + (k === 'cam' && !camOpen ? ' disabled' : '') + '><span class="kk">' + (i + 1) + '</span> ' + esc(t) + '</button>').join('');
+    const tabs = () => { const TL = (opt.phone ? [['cam', '📹 Their footage']] : [['wit', '🗣️ Witnesses'], ['door', '🚪 Canvass · ' + knocks + ' knocks left'], ['radio', '📻 ' + mate + (radioDone ? '' : ' has a lead')], ['cam', reg ? '📹 Registered camera' : camOpen ? '📹 Camera' : '🔒 No camera yet']].concat(H.photos ? [['photo', '📷 Photos' + (sp.photo != null ? ' · ' + sp.photo + '/3' : '')]] : [], [['time', '🕒 Timeline' + (sp.tl != null ? ' · ' + sp.tl + '/' + TLN : '')]])); if ($('ivScene')) { $('ivScene').innerHTML = workSceneHTML(TL.map(([k, t]) => [k, t, k === 'cam' && !camOpen]), tab, esc); $('ivScene').querySelectorAll('[data-wt]').forEach((b) => { b.onclick = () => { tab = b.dataset.wt; H.beep(); draw(); }; }); } /* the pinned scene (PLANSYS 76) */ $('ivTabs').innerHTML = TL.map(([k, t], i) => '<button type="button" data-t="' + k + '" class="' + (tab === k ? 'on' : '') + '"' + (k === 'cam' && !camOpen ? ' disabled' : '') + '><span class="kk">' + (i + 1) + '</span> ' + esc(t) + '</button>').join('');
       $('ivTabs').querySelectorAll('button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; H.beep(); draw(); }; }); };
     const drawNotes = () => { setTimeout(() => linkWire(), 0); $('ivNotes').innerHTML = notes.length ? '<small>What you have · tap two to compare</small>' + notes.map((n) => '<span class="ivChip' + (n.row === 'mark' ? ' key' : '') + (n.conf ? ' conf' : '') + (n.clash ? ' clash' : '') + '" data-ni="' + notes.indexOf(n) + '" role="button" tabindex="0">' + (n.row === 'mark' ? '🔑 ' : '') + esc(ROWS.find((r) => r[0] === n.row)[2][n.val]) + ' <em>' + esc(n.src) + '</em></span>').join('') : '<small>Nothing written down yet.</small>'; };
     // link two notes (dialogue rec D14, Sherlock Holmes: Chapter One): tap two chips; two sources that agree confirm it, two
@@ -165,7 +169,7 @@ export function installInvestigate(H) {
         if (extra) $('ivLeave').onclick = () => { cards.push(d.name); $('ivLeave').disabled = true; $('ivLeave').textContent = 'Card left'; }; }; }); }
     // the footage: scrub to the minute, clip who you think it is
     function cam() {
-      body.innerHTML = '<p class="ivSay">' + (opt.phone ? 'They send you the clip.' : 'The camera covers the sidewalk.') + ' Dispatch said ' + hmc(sp.win[0]) + ' to ' + hmc(sp.win[1]) + '.</p><canvas class="ivCam" id="ivCam" width="320" height="150"></canvas><input type="range" class="ivScrub" id="ivScrub" min="0" max="39" value="' + (clip != null ? clip : 0) + '"><div class="ivCamRow"><span id="ivTime"></span><button type="button" id="ivClip">Clip this frame</button></div><div id="ivClipSay"></div>';
+      body.innerHTML = '<p class="ivSay">' + (opt.phone ? 'They send you the clip.' : reg ? 'The camera at ' + esc(reg.who) + ' is on your registry. They sent the clip before you asked.' : 'The camera covers the sidewalk.') + ' Dispatch said ' + hmc(sp.win[0]) + ' to ' + hmc(sp.win[1]) + '.</p><canvas class="ivCam" id="ivCam" width="320" height="150"></canvas><input type="range" class="ivScrub" id="ivScrub" min="0" max="39" value="' + (clip != null ? clip : 0) + '"><div class="ivCamRow"><span id="ivTime"></span><button type="button" id="ivClip">Clip this frame</button></div><div id="ivClipSay"></div>';
       const cv = $('ivCam'), sc = $('ivScrub'), show = () => { const m = +sc.value; drawFrame(cv, sp, m); $('ivTime').textContent = hmc(m); $('ivClip').disabled = !inFrame(sp, m).length; };
       sc.oninput = show; show();
       $('ivClip').onclick = () => { const m = +sc.value, f = inFrame(sp, m); if (!f.length) return; const p = (f.find((x) => x[0] === sp.cul) || f.find((x) => x[0] === sp.dec) || f[0])[0]; clip = m; const tag = 'camera ' + hmc(m);
@@ -176,15 +180,30 @@ export function installInvestigate(H) {
       body.innerHTML = '<p class="ivSay">What goes out to every unit. Only send what you can stand behind.</p>' + ROWS.map(([r, lab, V]) => { const seen = [...new Set(notes.filter((n) => n.row === r).map((n) => n.val))];
         return '<label class="ivRow"><span>' + lab + '</span><select data-r="' + r + '"><option value="">Unknown</option>' + seen.map((v) => '<option value="' + v + '"' + (chose[r] === v ? ' selected' : '') + '>' + esc(V[v]) + ' (' + esc(notes.filter((n) => n.row === r && n.val === v).map((n) => n.src).join(', ')) + ')' + (notes.some((n) => n.row === r && n.val === v && n.conf) ? ' · confirmed' : '') + '</option>').join('') + '</select></label>'; }).join('') + '<button type="button" id="ivSend">Send the BOLO to dispatch</button>';
       body.querySelectorAll('select').forEach((s) => { s.onchange = () => { chose[s.dataset.r] = s.value; }; });
-      $('ivSend').onclick = () => finish(true); }
+      $('ivSend').onclick = () => recap(); }
+    // read it back before it goes out (mechanics item 102), then say how sure you are (item 81): sure and right pays the
+    // most; sure and wrong pays nothing and gets a word from your partner; "I think so" pays a little unless it's wrong
+    function recap() { const picks = Object.entries(chose).filter(([, v]) => v); if (!picks.length) return finish(true);
+      const rows = picks.map(([r, v]) => { const src = notes.filter((n) => n.row === r && n.val === v), lab = ROWS.find((x) => x[0] === r); return esc(lab[2][v]) + ' <em>(' + esc(src.map((n) => n.src).join(', ') || 'nobody') + (src.some((n) => n.conf) ? ', confirmed' : '') + ')</em>'; });
+      body.innerHTML = '<p class="ivSay"><b>' + esc(HN) + '</b>, reading it back before you key up: "So we\'re resting on this."</p><ul class="ivRecap" style="margin:4px 0 8px;padding-left:18px;font-size:.88rem">' + rows.map((x) => '<li>' + x + '</li>').join('') + '</ul><p class="ivSay">How sure are you?</p>' +
+        '<button type="button" class="woOpt" data-s="1">Sure. Send it.<small class="wlv">Right pays the most; wrong pays nothing</small></button><button type="button" class="woOpt" data-s="0">I think so. Send it.<small class="wlv">Pays a little unless it\'s wrong</small></button><button type="button" class="woOpt" data-s="x">Change one first<small class="wlv">Back to the BOLO</small></button>';
+      body.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { H.beep(); if (b.dataset.s === 'x') { tab = 'bolo'; draw(); return; } sp.sure = b.dataset.s === '1'; finish(true); }; }); }
+    // a hint, honestly priced (mechanics item 101): the first points to a place, the second names the clue; each takes a
+    // little off what the BOLO pays. You never stall; working it out alone pays the most.
+    function hint() { sp.hints = (sp.hints | 0) + 1; const cp = sp.cul, n = sp.hints; let say;
+      if (n === 1) say = !sp.key ? 'The passer-by hasn\'t told you everything. Let them tell it their way.' : !camOpen ? 'One of those doors on the block has a camera. Knock.' : clip == null ? 'Scrub the footage, inside the window dispatch gave you.' : 'Two of your notes don\'t agree. Put them side by side.';
+      else say = 'What breaks it: ' + MARK[cp.mark].toLowerCase() + '. ' + (sp.key ? 'You have it. Put it in the BOLO.' : 'The passer-by saw it. Ask them open.');
+      const h = $('ivHint'); if (h) { h.disabled = n >= 2; h.textContent = n >= 2 ? 'No more hints' : 'Ask ' + HN + ' again'; }
+      const pEl = document.createElement('p'); pEl.className = 'ivLink'; pEl.innerHTML = '<b>' + esc(HN) + ':</b> "' + esc(say) + '"'; $('ivNotes').appendChild(pEl); H.beep(); if (H.stat) H.stat('invHint'); }
     function finish(sent) { if (closed) return; closed = true; document.body.classList.remove('woOn'); H.closeModal();
       const picks = sent ? Object.entries(chose).filter(([, v]) => v) : [], right = picks.filter(([r, v]) => sp.cul[r] === v).length, wrong = picks.length - right;
       if (sent) rec(4, /A BOLO should include as much as possible/i, 'You are sending a BOLO. What goes in it?', picks.length >= 3 && !wrong);
       const keyRight = picks.some(([r, v]) => r === 'mark' && v === sp.cul.mark), out = wrong ? 'wrong' : right >= 4 || (right >= 3 && (sp.clipped === 'cul' || keyRight)) ? 'solved' : 'open'; sp.keyUsed = keyRight;
-      sp.out = out; sp.right = right; sp.wrong = wrong; sp.cards = cards; sp.picks = Object.fromEntries(picks); c.invRow = ['🔎', 'Investigation', out === 'solved' ? 10 : out === 'open' ? Math.min(6, 2 + right) : 2, 10, out === 'solved' ? 'Your BOLO found them' + (keyRight ? ', on the detail that broke it' : '') : out === 'wrong' ? 'Your BOLO stopped the wrong person' : right ? 'Not enough to find them yet' : 'The trail went cold'];
+      { const base = sent ? (sp.sure ? (out === 'solved' ? 15 : 0) : (out === 'solved' ? 6 : out === 'open' ? 3 : 0)) : 0, pay = Math.max(0, base - 4 * (sp.hints | 0)); if (pay && H.award) H.award(pay, sp.sure ? 'sure, and right' : 'a careful BOLO'); if (sent && sp.sure && out === 'wrong') sp.sureWrong = 1; if (sent && sp.sure && out === 'solved' && H.stat) H.stat('invSure'); }
+      sp.out = out; sp.right = right; sp.wrong = wrong; sp.cards = cards; sp.picks = Object.fromEntries(picks); c.invRow = ['🔎', 'Investigation', out === 'solved' ? 10 : out === 'open' ? Math.min(6, 2 + right) : 2, 10, out === 'solved' ? 'Your BOLO found them' + (keyRight ? ', on the detail that broke it' : '') + (sp.sure ? ', and you were sure' : '') + (sp.hints ? ' (' + sp.hints + (sp.hints > 1 ? ' hints' : ' hint') + ')' : '') : out === 'wrong' ? 'Your BOLO stopped the wrong person' + (sp.sure ? '. You were sure. ' + HN + ': "Sure is for when two sources agree."' : '') : right ? 'Not enough to find them yet' : 'The trail went cold'];
       H.caseNote(c.title + ' at ' + c.where + ': ' + (notes.length ? notes.map((n) => n.src + ' said ' + ROWS.find((r) => r[0] === n.row)[2][n.val].toLowerCase()).join('; ') : 'no leads') + '. BOLO: ' + (picks.length ? picks.map(([r, v]) => ROWS.find((x) => x[0] === r)[2][v].toLowerCase()).join(', ') : 'none sent') + '.');
-      if (out === 'open' && !opt.phone) H.coldAdd(c, sp); done(out); }
-    $('ivBolo').onclick = () => { tab = 'bolo'; draw(); }; $('ivLater').onclick = () => finish(false);
+      if (out === 'open' && !opt.phone) H.coldAdd(c, sp); if (out === 'solved' && !opt.phone && MB.luOffer) MB.luOffer(c, sp); /* a fair photo lineup next (mechanics item 72, lineup.js) */ done(out); }
+    $('ivBolo').onclick = () => { tab = 'bolo'; draw(); }; $('ivLater').onclick = () => finish(false); if ($('ivHint')) $('ivHint').onclick = hint;
     draw();
   }
   // how it ended, in place of the call's usual ending (callvoice.js)
@@ -211,7 +230,7 @@ export function installColdCases(H, INV) {
     const id = H.sayAs('coldcall', { name: who, icon: '📱', role: 'Calling your work cell' });
     H.dialogue([['narr', 'Your work cell buzzes. A number you do not know.'], [id, 'Officer? You left your card. It is about ' + k.t.toLowerCase() + ', back at ' + k.w + '. My camera caught something. Want to see it?'],
       ['choice', [{ t: '"Can you send me the clip?"', reply: [['wait', (res, resume) => { const c = { title: k.t, where: k.w, inv: Object.assign({}, k.sp, { doors: [] }) };
-        INV.run(c, id, res, (out) => { k.done = out === 'solved' ? 1 : 0; if (k.done) { H.award(60, 'Cold case closed'); H.stat('invCold'); H.caseNote('Closed: ' + k.t + ' at ' + k.w + ', from a clip a resident sent.'); H.toast('🗂️ Cold case closed: ' + k.t + '.'); } resume(); }, { phone: who + ' sends you the clip from that afternoon. Same time window as before.' }); }]] },
+        INV.run(c, id, res, (out) => { k.done = out === 'solved' ? 1 : 0; if (k.done) { H.award(60, 'Cold case closed'); H.stat('invCold'); H.caseNote('Closed: ' + k.t + ' at ' + k.w + ', from a clip a resident sent.'); H.toast('🗂️ Cold case closed: ' + k.t + '.'); if (MB.caseClosed) MB.caseClosed({ t: k.t, w: k.w, steps: [['📞', k.t], ['🪪', 'Your card left at the door'], ['📱', who + '\'s clip'], ['🚓', 'The BOLO stop']] }); /* the case closed ceremony (mechanics item 80) */ } resume(); }, { phone: who + ' sends you the clip from that afternoon. Same time window as before.' }); }]] },
         { t: 'Thank them, and say you will pass it to detectives', reply: [['narr', 'You forward it with a note. Someone else will close it, maybe.']], fx: () => { k.done = 2; } }]]], null, { kicker: 'WORK CELL' }); }
   return { add, tick, list, why: () => H.ready() };
 }

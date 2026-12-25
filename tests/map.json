@@ -164,6 +164,7 @@
    "tkeane",
    "tmechb",
    "tmechd",
+   "tmechj",
    "tquotes"
   ],
   "cues.js": [
@@ -383,7 +384,8 @@
   ],
   "investigate.js": [
    "tcallvoice",
-   "tinvest"
+   "tinvest",
+   "tmechj"
   ],
   "items.js": [
    "tkbplay"
@@ -955,6 +957,7 @@
    "tmechg",
    "tmechh",
    "tmechi",
+   "tmechj",
    "tnopop",
    "tpart",
    "tpartnercmd",

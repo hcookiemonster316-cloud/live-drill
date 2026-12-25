@@ -34,9 +34,11 @@ const { chromium } = require('playwright');
     await a.evaluate(() => { const pc = window.__pc, p = pc.S.court.pend.filter((x) => x.gun).pop(); pc.COURT.testify(p); }); let seen = '';
     for (let i = 0; i < 160; i++) { const r = await a.evaluate(() => { const d = document.getElementById('dlg'); if (!d || d.hidden) return null; const t = d.innerText, b = d.querySelector('.dlgOpts [data-k]:not([disabled])'); if (b) { if (window.__curQ) { const c = Array.isArray(window.__curQ.c) ? window.__curQ.c[0] : window.__curQ.c; const r = [...d.querySelectorAll('.dlgOpts.q [data-k]')].find((x) => +x.dataset.k === c); (r || b).click(); const ok = document.getElementById('dlgOk'); if (ok) { ok.disabled = false; ok.click(); } } else b.click(); } else d.click(); return t; }); if (r == null) break; seen += r; await a.waitForTimeout(200); }
     if (!/out of order/.test(seen)) errs.push('court did not ask about the found gun\'s chain of custody'); await a.waitForTimeout(400); await a.evaluate(() => { try { window.__pc.closeModal(); } catch (e) {} document.querySelectorAll('.dbf,.debrief').forEach((x) => x.remove()); }); }
-  // stepping away resumes the scene and scores what was done
+  // stepping away resumes the scene and scores what was done (the defense attorney may wait on the courthouse steps
+  // first: click that talk until it closes, so the gun sheet gets the keys)
+  for (let i = 0; i < 12; i++) { const open = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return false; const o = d.querySelector('.dlgOpts [data-k]'); if (o) o.click(); else d.click(); return true; }); if (!open && i > 4) break; await a.waitForTimeout(250); }
   await a.evaluate(async () => { const m = await import('./mechb.js'), F = await import('./patrolfam.js'), T = F.FAMILIES.flatMap((f) => f.truths).find((t) => t.gun && /guard/.test(t.what)); window.__c2 = { where: 'the park' }; window.__done2 = 0; m.MB.gun(window.__c2, T, () => { window.__done2 = 1; }); });
-  await a.waitForSelector('.gunG.in'); await a.click('[data-g="clear"]'); await a.keyboard.press('Escape'); await a.waitForTimeout(300);
+  await a.waitForSelector('.gunG.in'); await a.click('[data-g="clear"]'); await a.waitForSelector('.gunG .ggDone span'); /* the step has landed before the key */ await a.keyboard.press('Escape'); await a.waitForTimeout(300);
   const away = await a.evaluate(() => ({ d: window.__done2, row: window.__c2.gunRow, open: !!document.querySelector('.gunG') })); console.log('away', JSON.stringify(away));
   if (!away.d || away.open || !away.row || !/stepped away/.test(away.row[4])) errs.push('stepping away did not resume the scene: ' + JSON.stringify(away));
   // 2) neighbors: Dot at the diner, by hearts

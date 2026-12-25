@@ -42,7 +42,11 @@ const { chromium } = require('playwright');
     await a.evaluate(() => document.querySelectorAll('#ivBody select').forEach((s) => { const o = [...s.options].find((x) => /camera/.test(x.textContent)); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } }));
     await a.screenshot({ path: 'w_invest_bolo.png' });
     await a.evaluate(() => document.getElementById('ivSend').click()); await a.waitForTimeout(300);
+    // the read-back and how sure you are (mechanics items 102 and 81)
+    { const rc = await a.evaluate(() => ({ n: document.querySelectorAll('.ivRecap li').length, s: document.querySelectorAll('#ivBody [data-s]').length })); if (!rc.n || rc.s !== 3) fail.push('no read-back before the BOLO went out: ' + JSON.stringify(rc)); }
+    await a.evaluate(() => { const b = document.querySelector('#ivBody [data-s="1"]'); if (b) b.click(); }); await a.waitForTimeout(300);
     const r1 = await a.evaluate(() => ({ out: window.__ic.inv.out, ended: window.__ic.ended && window.__ic.ended.line, row: window.__ic.invRow }));
+    if (r1.out === 'solved' && !/you were sure/.test(String(r1.row && r1.row[4]))) fail.push('a sure BOLO that solved it does not say so: ' + JSON.stringify(r1.row));
     console.log('by the book:', JSON.stringify(r1));
     if (r1.out !== 'solved') fail.push('a BOLO from the clip did not solve it: ' + JSON.stringify(r1));
     await finishScene(); await clear();
@@ -57,6 +61,9 @@ const { chromium } = require('playwright');
     await a.evaluate(() => document.querySelector('#ivTabs [data-t="door"]').click());
     const ni = await a.evaluate(() => window.__ic.inv.doors.findIndex((d) => d.r === 'none')); await a.evaluate((ni) => document.querySelector('.ivDoor[data-i="' + ni + '"]').click(), ni); await a.waitForTimeout(200);
     await a.evaluate(() => document.getElementById('ivLeave').click());
+    // a hint, honestly priced (mechanics item 101): the first points to a place, the second names the clue
+    { const h = await a.evaluate(() => { const b = document.getElementById('ivHint'); if (!b) return null; b.click(); const one = document.querySelector('#ivNotes .ivLink:last-child').textContent; b.click(); return { one, two: document.querySelector('#ivNotes .ivLink:last-child').textContent, off: b.disabled, n: window.__ic.inv.hints }; });
+      if (!h || h.n !== 2 || !h.off || !/What breaks it/.test(h.two) || /What breaks it/.test(h.one)) fail.push('the hints are not a place, then the clue: ' + JSON.stringify(h)); }
     await a.evaluate(() => document.getElementById('ivLater').click()); await a.waitForTimeout(300);
     await finishScene(); await clear();
     const cold = await a.evaluate(() => (window.__pc.S.cold || []).map((x) => ({ t: x.t, cards: x.cards.length, myst: !!x.myst })));

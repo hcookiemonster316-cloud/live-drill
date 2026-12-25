@@ -19,7 +19,7 @@ Object.assign(FALLOUT, TA_FALLOUT); /* the other tales' Arc IV to VI (tales4.js)
 // that answer it: a chapter 'ch:N', a turning point's id, a quest's end), a (the answer, shown when it's paid; a
 // function of the save and the branch where the answer depends on them), end ({ after: shifts, a, radio }: its own
 // payoff when nothing else reaches it first), sure (why it needs no end: the story always reaches its payer)
-const tale = (k) => ({ tale: k });
+const tale = (k) => ({ tale: k }), cap1 = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 export const HOOKS = {
   // ---------- The Gray Sedan's chapters ----------
   sed0: { ...tale('sedan'), from: 'ch:0', q: 'Castillo folded Navarro\'s printout into her own shirt pocket, not the case file. She didn\'t say why.',
@@ -159,6 +159,18 @@ export const HOOKS = {
     up: (o) => (o.name || 'One of your regulars') + ' asked at the front desk whether you\'d be by this week.', pay: (o) => (o.id ? ['fam:' + o.id] : []),
     a: (S, br, o) => 'What ' + (o.fam || 'the family') + ' hinted at came true, and ' + (o.name || 'they') + ' told you first.',
     end: { after: 8, a: (S, br, o) => 'Word reached the squad room: what ' + (o.fam || 'a regular\'s family') + ' hinted at happened. Stop by ' + (o.name || 'them') + ' and hear it.' } },
+  // a photo lineup (lineup.js, mech-j): the witness's pick waits for its court date, keyed lu + the lineup's number;
+  // the testimony pays it (court.js 'lu:<n>'), or the State settles it without you once the docket moves on
+  lu: { from: 'lineup', q: (o) => (o.wit || 'Your witness') + ' picked number ' + (o.k || 1) + '. In two shifts the defense gets to ask how that array was built.',
+    up: () => 'Det. Sgt. Rourke left the photo array on your desk with a note: "Court is coming. Know every face in it."', pay: (o) => ['lu:' + (o.d | 0)],
+    a: (S, br) => 'The defense asked how the array was built' + (br && br.k === 'held' ? ', and the case held.' : br && br.k === 'plea' ? ', and it pleaded down.' : br && br.k === 'lost' ? ', and the case came apart.' : '.'),
+    end: { after: 6, a: 'The photo lineup case closed without you on the stand: the State took a plea on the stolen property.' } },
+  // the property a warrant recovered (casechain.js, mech-j), keyed cc + the case: handing it back pays it ('cc:<n>'),
+  // or the property room mails it once it has waited long enough
+  cc: { from: 'warrant', q: (o) => cap1(o.items || 'The property') + ' are in the property room with a tag on them. The ' + String(o.vic || 'owner').toLowerCase() + ' at ' + (o.w || 'the scene') + ' doesn\'t know yet.',
+    up: (o) => 'The property room clerk asked at roll call who is taking ' + (o.items || 'the recovered property') + ' back to ' + (o.w || 'its owner') + '.', pay: (o) => ['cc:' + (o.d | 0)],
+    a: (S, br, o) => 'You handed ' + (o.items || 'it') + ' back in person, and the block saw it.',
+    end: { after: 6, a: (S, br, o) => 'The property room mailed ' + (o.items || 'the property') + ' back to ' + (o.w || 'its owner') + '. A note came back: they wished they\'d met you.' } },
   st: { from: 'stakeout', q: (o) => 'You put names to faces: ' + o.names + '. They didn\'t see you. What do they do next?', up: (o) => o.names + ': seen again on ' + o.at + '\'s block last night. Same car, same hour.', pay: (o) => ['front' + o.d + 'brk', 'front' + o.d + 'back'], a: (S, br, o) => o.names + ': the same faces, and you knew them on sight.', end: { after: 5, a: (S, br, o) => 'Still around, and still careful: ' + o.names + '. They\'ve started looking hard at parked cars.' } },
   // the protection detail: each stage ends on the pressure that comes for the witness before the next shift (protect.js)
   pd1: { from: 'detail:1', q: 'Mrs. Alma Reyes locks the door behind you. Across the green, a car is parked with its engine running and nobody getting out.', up: 'Alma Reyes called dispatch at 2:10 a.m.: a car idling outside her house, lights off. It left before the unit got there.', radio: 'Justice Row, the witness on Magnolia Terrace asked for you by name. She says the car came back.', pay: ['detail:2', 'detail:quit'], a: 'The idling car was a man in a gray coat, waiting to be seen. Seen, he left.', sure: 'the detail\'s next stage, or its end' },
@@ -174,7 +186,7 @@ export const frontHook = (d, k) => ({ brk: 'fb', lost: 'fl', back: 'fk' })[k] + 
 export function installHooks(H, E, sh) {
   const S = H.S, led = () => (E().hk = E().hk || {}), val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
   // the ledger keys a hook by its id, or id:district for one that can open in more than one place (a stakeout)
-  const key = (id, o) => (o && o.d != null && (id === 'st' || id === 'fam') ? id + o.d : id), def = (k) => HOOKS[k] || HOOKS[k.replace(/\d+$/, '')];
+  const key = (id, o) => (o && o.d != null && (id === 'st' || id === 'fam' || id === 'lu' || id === 'cc') ? id + o.d : id), def = (k) => HOOKS[k] || HOOKS[k.replace(/\d+$/, '')];
   // the people and the briefing read flags (fallout.js): a hook is a flag with its own lines, set where it opens and
   // cleared when it's paid, so nobody brings it up after the answer
   function wire(k, h, o) { const fk = 'hk_' + k, who = h.who, up = val(h.up, o || {}); FALLOUT[fk] = [who ? who[0] : null, who ? who[1] : null, up || null];

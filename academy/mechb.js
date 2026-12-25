@@ -268,6 +268,8 @@ MB.id = () => { const S = MB.H && MB.H.S, n = ((S && S.sara && S.sara.won) || []
 // the map: what your surveys got fixed and the spots your projects turned around, in the district you're in
 MB.marks = (add) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return; const d = pc.W.did;
   for (const f of S.svFix || []) if (f.d === d && f.done && f.x != null) add('note', f.x, f.y, 'Fixed: ' + f.fix[0] + (f.fix.length > 1 ? ' and ' + (f.fix.length - 1) + ' more' : ''), '#86efac');
+  { const D = (S.camReg || {})[d] || {}; for (const k in D) { const [bx, by] = k.split(',').map(Number); add('note', bx * 11 + 7.5, by * 11 + 7.5, 'Camera registry: ' + D[k].who, '#93c5fd'); } } /* 73 */
+  { const C = S.chain; if (C && C.st === 'ret' && C.d === d && C.x != null) add('note', C.x, C.y, 'Return ' + C.items + ' to the ' + String(C.vic).toLowerCase(), '#f5b800'); } /* 92: where to walk */
   if (ME) ME.marks(S, d, add); const W = (S.sara && S.sara.won) || []; for (const w of W) if (w.d === d) { const l = pc.W.lots.find((x) => x.name === w.at && x.door); if (l) add('note', l.door[0] + .5, l.door[1] + .5, 'Problem solved: ' + w.fix, '#86efac'); } };
 function saraTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'undefined' && window.__pc, P = S && S.sara; if (!P || P.done || !pc || !pc.late || !pc.W || pc.W.did !== P.d || mock()) return; const st = saraStage(S, P.d);
   if (!st || P.told === P.stage) return; P.told = P.stage; H.saveS(); H.PACE.beat(() => pc.late.radio('Dispatch', st === 'analyze' ? 'About ' + P.at + ': the reports are on your case file when you get a minute. See what they share.' : 'Your project at ' + P.at + ': the numbers are in. Case file, front board.'), { key: 'sara' }); }
@@ -369,5 +371,50 @@ MB.helper = () => { const S = MB.H && MB.H.S, p = typeof window !== 'undefined' 
 MB.deThird = (st, pid, how) => { const t = st.third; if (t.hid) { mg().then((m) => m.helped(MB.H, t.hid, !!st.thirdOk)).catch(() => {}); return; } if (t[2] !== 'ally' || !st.thirdOk || how === 'lose' || (MB.H.S.helpers || {})[pid]) return;
   setTimeout(() => { if (MB.H.ackChip) MB.H.ackChip('Thank ' + t[0].replace(/,.*$/, ''), () => mg().then((m) => m.thank(MB.H, pid, t[0])).catch(() => {})); }, 2600); };
 
-export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); w.on('call', (c, res) => { if (ME) ME.onCall(MB.H, c, res); if (res && res.n) mg().then((m) => m.onCall(MB.H, c, res)).catch(() => {}); }); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} try { cardTick(); } catch (e) {} try { meTick(); } catch (e) {} try { if (!MF && ((H.S.stat || {}).shifts || 0) >= 4) mf().catch(() => {}); } catch (e) {} if (!MB.ju) MB.ju = import('./juice.js').then((m) => (MB.ju = m.installJuice(MB.H))).catch(() => { MB.ju = null; }); }, 15000);
+// 72 (mech-j): a fair photo lineup after your BOLO stops someone (lineup.js, lazy). The detective asks once the bag is
+// logged at the property room (or the run is over), as one chip through the beat queue; ignored, it comes back next
+// shift once, then the detective runs it without you. The array's court date reads it back (court.js asks MB.lu*).
+let LU = null; const lu = () => (LU ? Promise.resolve(LU) : import('./lineup.js').then((m) => (LU = m)));
+MB.luOffer = (c, sp) => { const H = MB.H, S = H && H.S, p = typeof window !== 'undefined' && window.__pc; if (!S || !sp || !sp.cul || (mock() && !opt('lineup'))) return;
+  S.luQ = { t: c.title || 'the burglary', w: c.where || 'the scene', les: c.les, x: c.x, y: c.y, d: p && p.W ? p.W.did : 0, cul: sp.cul, wit: sp.w2 || 'the passer-by', key: !!sp.key, k: sp.k | 0, vic: ((((p && p.INV) || {}).KINDS || [])[sp.k] || {}).vic || 'the owner', at: Date.now(), sh: shNow() }; H.saveS(); };
+function luTick() { const H = MB.H, S = H && H.S, p = typeof window !== 'undefined' && window.__pc; if (!S || !p || !p.late) return; if (!LU && ((S.court || {}).pend || []).some((x) => x.lu)) lu().catch(() => {}); /* the court date needs its words */
+  try { chainTick(H, S, p); } catch (e) {}
+  const q = S.luQ; if (!q || q.off === shNow()) return; if (p.late.evr && p.late.evr() && Date.now() - q.at < 240000) return; /* the bag goes to the property room first */
+  if ((q.n | 0) >= 2) { S.luQ = null; H.saveS(); return; } q.off = shNow(); q.n = (q.n | 0) + 1; H.saveS();
+  H.PACE.beat(() => { if (S.luQ !== q) return; if (p.late.radio) p.late.radio('Det. Sgt. Rourke', q.n > 1 ? 'Your witness from ' + q.w + ' is still waiting on that photo array. Today, if you can.' : 'Rourke, Investigations. Your BOLO stop from ' + q.w + ' is in my office. Your witness needs to look at photos before I charge. Build me a fair array.'); lu().catch(() => {}); setTimeout(() => H.ackChip('🗂 Build the photo lineup', () => whenFree(() => lu().then((m) => m.openLineup(H, q)).catch(() => {}))), 1400); }, { key: 'lineup' }); }
+// 75, 92, 80 (mech-j): the theft case after the lineup (casechain.js, lazy): the warrant from the next shift, the
+// property handed back when you're near the place, the case closed ceremony at the end (or when a cold case closes)
+let CC = null; const cc = () => (CC ? Promise.resolve(CC) : import('./casechain.js').then((m) => (CC = m)));
+function chainTick(H, S, p) { const C = S.chain; if (!C) return; const now = shNow();
+  if (C.st === 'wr' && now > C.sh && C.off !== now) { C.off = now; H.saveS(); H.PACE.beat(() => { if (S.chain !== C || C.st !== 'wr') return; if (p.late.radio && !C.wtry) p.late.radio('Det. Sgt. Rourke', cap0(C.items) + ' weren\'t on your suspect from ' + C.w + ', and there\'s an apartment he won\'t open. Write me a warrant Judge Alvarez will sign.'); setTimeout(() => H.ackChip('📜 Write the search warrant', () => whenFree(() => cc().then((m) => m.openWarrant(H, S.chain)).catch(() => {}))), 1400); }, { key: 'ccwr' }); return; }
+  if (C.st === 'ret') { if (!C.told) { C.told = 1; H.saveS(); H.PACE.beat(() => p.late.radio && p.late.radio('Det. Sgt. Rourke', 'Property room released ' + C.items + '. The ' + String(C.vic).toLowerCase() + ' at ' + C.w + ' doesn\'t know yet. That one\'s yours to deliver.'), { key: 'ccret0' }); return; }
+    if (now - (C.rsh | 0) >= 6) { C.st = 'close'; H.saveS(); return; } /* the property room mailed it (the hook's own payoff); the file still closes */
+    const P0 = p.P; if (!p.W || p.W.did !== C.d || !P0 || C.x == null || Math.hypot(P0.x - C.x, P0.y - C.y) > 8 || Date.now() - (C.roff || 0) < 120000) return; C.roff = Date.now();
+    H.PACE.beat(() => { if (S.chain === C && C.st === 'ret') H.ackChip('🧾 Return ' + C.items + ' in person', () => whenFree(() => cc().then((m) => m.giveBack(H, C)).catch(() => {}))); }, { key: 'ccret' }); return; }
+  if (C.st === 'close' && !((S.court || {}).pend || []).some((x) => x.lu && x.lu.n === C.n)) H.PACE.beat(() => { if (S.chain === C) cc().then((m) => m.closeCase(H, C)).catch(() => {}); }, { key: 'ccclose' }); }
+const cap0 = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
+MB.chainStart = (q, lu) => cc().then((m) => m.start(MB.H, q, lu)).catch(() => {});
+MB.caseClosed = (C) => cc().then((m) => MB.H.PACE.beat(() => m.closeCase(MB.H, C), { key: 'ccclose' })).catch(() => {});
+MB.lineup = (q) => lu().then((m) => m.openLineup(MB.H, q || MB.H.S.luQ));
+MB.luCourt = (p, def, ada, st) => (LU && p.lu ? LU.courtLines(p, def, ada, st) : []);
+MB.luScore = (p, st) => (LU && p.lu ? LU.score(p, st) : 0);
+MB.luWhy = (p, st) => (LU && p.lu ? LU.why(p, st) : null);
+MB.luPart = (p) => (p.lu ? (p.lu.counts ? ['Identification', 2, 'a fair array, shown blind'] : p.lu.pick !== 'sus' ? ['Identification', 1, p.lu.pick === 'none' ? 'the witness made no pick' : 'the witness picked a filler'] : ['Identification', 0, 'the array will be suppressed']) : null);
+MB.luDone = (p, v) => { if (LU && p.lu) LU.done(MB.H, p, v); const C = MB.H.S.chain; if (C && p.lu && C.n === p.lu.n && C.st !== 'ret') { C.st = 'close'; MB.H.saveS(); } };
+
+// 73 (mech-j): the resident camera registry (words in mechj.js, lazy). After a call that ended well on a block that
+// trusts you (block trust 3+), the resident offers to put their doorbell camera on your list, once a shift, as one chip.
+// Later, a theft worked on that block or the next one over opens with their clip already sent (investigate.js asks
+// MB.camAt): block trust turns into evidence. Reads block trust and the call's ending; feeds the investigation's camera.
+let MJ = null; const mj = () => (MJ ? Promise.resolve(MJ) : import('./mechj.js').then((m) => (MJ = m)));
+const blkOf = (x, y) => [Math.floor((x - 2) / 11), Math.floor((y - 2) / 11)];
+function camOffer(c, res) { const H = MB.H, S = H && H.S, p = typeof window !== 'undefined' && window.__pc; if (!S || !p || !p.W || !c || c.x == null || c.inv || (mock() && !opt('camreg'))) return;
+  const d = p.W.did, k = blkOf(c.x, c.y).join(), R = (S.camReg = S.camReg || {}), D = (R[d] = R[d] || {}); if (D[k] || R.off === shNow() || (((S.btrust || {})[d] || {})[k] || 0) < 3) return;
+  if (!(c.ended ? c.ended.good : res && res.right)) return; R.off = shNow(); H.saveS(); const who = String(c.where || 'the block');
+  H.PACE.beat(() => H.ackChip('📹 ' + who + ': register their camera', () => whenFree(() => mj().then((m) => m.camReg(H, d, k, who)).catch(() => {}))), { key: 'camreg' }); }
+MB.camOffer = camOffer;
+MB.camAt = (c) => { const S = MB.H && MB.H.S, p = typeof window !== 'undefined' && window.__pc; if (!S || !p || !p.W || !c || c.x == null) return null; const D = (S.camReg || {})[p.W.did] || {}, [bx, by] = blkOf(c.x, c.y);
+  for (const k in D) { const [x, y] = k.split(',').map(Number); if (Math.abs(x - bx) <= 1 && Math.abs(y - by) <= 1) return D[k]; } return null; };
+
+export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); w.on('call', (c, res) => { try { camOffer(c, res); } catch (e) {} if (ME) ME.onCall(MB.H, c, res); if (res && res.n) mg().then((m) => m.onCall(MB.H, c, res)).catch(() => {}); }); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} try { cardTick(); } catch (e) {} try { meTick(); } catch (e) {} try { luTick(); } catch (e) {} try { if (!MF && ((H.S.stat || {}).shifts || 0) >= 4) mf().catch(() => {}); } catch (e) {} if (!MB.ju) MB.ju = import('./juice.js').then((m) => (MB.ju = m.installJuice(MB.H))).catch(() => { MB.ju = null; }); }, 15000);
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } if (e.target && e.target.closest && e.target.closest('[data-stamps]')) { e.preventDefault(); import('./juice.js').then((m) => m.book()).catch(() => {}); } const sb = e.target && e.target.closest && e.target.closest('[data-sara]'); if (sb) { try { window.__pc.closeModal(); } catch (er) {} const d = +sb.dataset.sara; whenFree(() => import('./sara.js').then((m) => m.openSara(MB.H, d)).catch(() => {})); } }); return MB; }
