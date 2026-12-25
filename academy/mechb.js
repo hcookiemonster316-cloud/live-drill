@@ -17,6 +17,7 @@ import { LH } from './learn.js';
 import { FAMILY } from './friends.js'; // meet the family on the trust ladder (mechanics item 122)
 import { NEAR } from './recall.js';
 import { answer } from './answer.js';
+import { cadType } from './gametext.js';
 export const MB = {};
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 const mock = () => typeof location !== 'undefined' && /[?&]mock\b/.test(location.search);
@@ -325,6 +326,8 @@ const cad0 = (c, esc) => { const S = MB.H && MB.H.S, p = typeof window !== 'unde
 // first time one draws and the card's row fills in a moment later. Its buttons answer through one delegated click.
 let PRP = null, PRPL = null; const prp = () => PRPL || (PRPL = import('./prep.js').then((m) => (PRP = m)));
 MB.cad = (c, esc) => { let r = ''; if (c && !PRP && !c.accepted && ((MB.H.S || {}).calls || 0) >= 6) prp().catch(() => {}); /* the card that offers the call warms it up */ if (c && c.accepted && !c.ops) { if (PRP) r = PRP.row(MB.H, c, esc); else prp().then(() => { const el = typeof document !== 'undefined' && document.querySelector('.callCard .ccPremR'); if (el && !document.querySelector('.ccPrep') && window.__pc.call === c) el.insertAdjacentHTML('beforebegin', PRP.row(MB.H, c, MB.H.esc)); }).catch(() => {}); } return cad0(c, esc) + r; };
+// your call for the shift is the call card (reach.js, item 62): the calls dispatch can send lean to kinds still blank
+MB.ccLean = (pool) => { const S = MB.H && MB.H.S; if (!S || S.focusK !== 'cc') return null; const C = S.ccard || {}; return pool.filter((c) => !C[cadType(c[0])]); };
 MB.prepLine = (c) => (PRP && c && c.prep ? PRP.line(MB.H, c) : null);
 MB.prepScene = (c, lines) => { if (PRP && c && c.prep) PRP.scene(MB.H, c, lines); };
 MB.prepNote = (S) => (PRP ? PRP.note(S) : null);

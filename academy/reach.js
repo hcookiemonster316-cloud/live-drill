@@ -26,6 +26,9 @@ export function installReach(H) {
     (H.regs() || []).forEach((r) => { const id = r.n.id; if (!H.arcReady(id)) return; const done = (S.arcs || {})[id] || 0, A = H.arc(id); if (!A) return;
       const F = done === 4 && !(S.fam || {})[id] && FAMILY[id]; /* meet the family first (mechanics item 122) */
       out.push({ k: 'arc:' + id, icon: F ? '🏠' : '💛', title: A.title, sub: (F ? 'Meet ' + F[0] + ', ' + F[1] + ', first. ' : 'Part ' + (done + 1) + ' is ready. ') + r.n.name + ' is on your beat', pct: done / 5 + .1, here: true, test: () => ((S.arcs || {})[id] || 0) > done || !!(F && (S.fam || {})[id]) }); });
+    // the call card (mechanics items 48, 62): a kind of call you haven't cleared yet; as your call for the shift, dispatch
+    // leans toward the kinds still blank on your card (patrolcalls.js reads S.focusK through mechb.js)
+    { const n = Object.keys(S.ccard || {}).length; if ((S.calls || 0) >= 6 && n >= 1 && n < 16) out.push({ k: 'cc', icon: '🗂', title: 'Call cards', sub: 'Clear a kind of call you haven\'t yet (' + n + ' of 16). Dispatch leans that way', pct: n / 16 * .9, here: true, test: () => Object.keys(S.ccard || {}).length > n }); }
     // the district Final Call
     const m = H.mastery(did); if (m && m.facts && m.facts.total) { const left = m.facts.total - m.facts.done; if (left > 0 && left <= 12) out.push({ k: 'final:' + did, icon: '🎓', title: dn + ' Final Call', sub: left + ' fact' + (left > 1 ? 's' : '') + ' to go', pct: m.facts.done / m.facts.total, here: true, test: () => { const x = H.mastery(did); return x.facts.done >= x.facts.total; } }); }
     // the next rank
