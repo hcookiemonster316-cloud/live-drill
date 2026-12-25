@@ -28,6 +28,7 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
    - Below the bar, still open: the qualification bar on the uniform sprite itself (pixelfolk); the judgment sim's figures are simple SVG shapes; the survey's fixes and a solved SARA spot are map marks only, nothing new drawn in the world (a new light, a mended fence). Still below the bar from mech-d: the trust ladder does not yet feed Your Path's next step (108); people helped with a resource card don't become new regulars (111).
 
 1b. **Story arcs that escalate** (owner's call, 2026-12-25, 06:19 ET): expand the main and side quests into longer stories with many arcs. Each arc starts small, raises the stakes, ebbs and flows, and ends on a climax that changes the game forever (a place, a faction, a person or the player). More emphasis on iconic factions, people, places and items. Plan lives in `STORYARCS.md`. A dedicated story-arcs worker owns this.
+   - arcs worker (2026-12-25): STORYARCS.md written (escalation curve, arc map for every quest line, factions, kinds of climax incl. losses and costs, persistence in `S.ever`, facts as the gate). Next: arcs.js (permanent-change record) and factions.js, the Gray Sedan's Arc III climax and the fronts' break / ground-lost climaxes.
 
 ## Earlier lists still unfinished (go back to these next, highest impact first)
 2. **500 for making the game feel alive** (2026-12-20): https://claude.ai/artifact/VAP5UG8p1kQyeAg52ePuFQ.

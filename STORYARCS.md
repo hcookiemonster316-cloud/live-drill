@@ -1,0 +1,304 @@
+# Patrol City story bible: arcs that escalate
+
+Owner's call (2026-12-25): stories start small while the player is learning, and grow until later choices make big,
+lasting changes to people, places, mood and behavior. Main and side quests run longer, with several arcs that ebb and
+flow. Each arc builds to its own climax, and every climax changes the game for good: a place, a faction, a person or
+the player. This file is the plan. `academy/arcs.js` (the permanent-change record) and `academy/factions.js` (faction
+standing) are the code that carries it. BACKLOG item 1b tracks what is built.
+
+Owner's correction (06:25 ET): a climax is a significant turning point, not always a good one, and the lists of what
+it changes and what gets emphasis are examples, not limits. So:
+
+**Kinds of climax.** Every arc ends on one of these, and which one often depends on the player's choices:
+- **Win**: the thing you worked for happens (a faction breaks, a shop stays open).
+- **Loss**: it doesn't, and the city shows it (a shop closes, a trial collapses).
+- **Betrayal**: someone you trusted turns, or someone you wrote off turns out to have been on your side.
+- **Cost**: you win, and something is spent getting there (a friendship, a witness's safety, a quiet district).
+- **Tragedy**: something happens that no choice could have stopped, and the arc is about what you do after.
+- **Hard trade**: two goods, and you only get one (Danny's freedom or the case against Vic's buyer).
+Arcs mix them. A run where everything goes right still has a cost and a tragedy in it; a run with bad choices still
+has a win the player can earn back.
+
+**What a climax can change** (examples, never a closed list): a place or a whole district (rebuilt, closed,
+renamed, lit, fenced); a faction (rises, falls, splits, turns ally, finds a new leader); a person (fate, job, role,
+trust, who they're friends with); the player (title, reputation, rank, a scar, a new ability, a partner joins or
+leaves); the city's mood and how people act (who waves, who calls, who stays home); services and the economy (a
+pharmacy, a bus route, a bait shop's prices, a business that stops calling); routines and schedules (a shop's
+hours, a bell at shift start, a market day); laws and department policy (a new rule at roll call, a pursuit policy,
+a second signature on the evidence log); music and look (an arrangement joins the rotation, a block goes dark at
+night); which calls, quests and units exist; and what the Gazette, the briefing and the city remember.
+
+**What gets emphasis** (also examples): iconic factions, people, places and items, and also rivals (Lassiter, Pike),
+partners (Walsh, Park, Castillo), landmarks (the depot clock, the Light), events (Game Day, the hurricane shift),
+songs (the three themes, a district's arrangement), and traditions (Delgado's two dollars, the five slow minutes at
+graduation). Each recurs and pays off.
+
+The rules that shape all of it:
+- **Facts open stories.** An arc's next step can wait on facts learned in its district. Nothing here replaces a fact
+  gate, and no climax gives a fact away.
+- **Wrong choices never pay off.** A bad call can make a climax land the hard way (a shop closes, a faction gets
+  bolder), but it never earns more than the right call. The discipline ladder stays in `conduct.js`.
+- **One live climax at a time.** A climax waits for a quiet street (`PACE.beat`), plays, and holds the next one until
+  the next shift.
+- **No plot holes.** Every permanent change names its cause, and the world that shows the change agrees with every
+  line that mentions it. If a person's fate is set, nobody later talks as if it wasn't.
+- **The academy is the frame.** The city is Patrol City, the training replica. Climaxes are training outcomes the
+  staff wrote in; the stakes are real inside the sim.
+
+## 1. The escalation curve
+
+Five stages, tied to things the save already tracks (chapter, rank, shifts, units). Each stage raises the size of
+what one choice can change.
+
+| Stage | When | What a choice can change | Example |
+|---|---|---|---|
+| 1. Cadet | Chapters 1-2, ranks 0-1 | One person's opinion, one line later | Paying Delgado for the hot dog; Lassiter quotes it at the arrest |
+| 2. Field training | Chapters 3-5 | One person's life, one case | Bringing Danny Ortega home or talking hard to him sets his fate |
+| 3. Patrol | After graduation, ranks 2-3 | A place and a faction | Breaking the Linings keeps Palmetto Row's pharmacy open; letting the clock run closes it |
+| 4. Unit work | Ranks 3-5, an earned unit | A district's balance | The Co-op becomes an ally; the Back Row turns or finds a new buyer |
+| 5. Senior years | Rank 6 and up | The player, and who comes after | Field Training Officer: Castillo hands you a cadet of your own |
+
+Early arcs teach. Their climaxes change something small and personal so the player learns that the city remembers.
+Later climaxes change the map: a sign goes up or comes down, a faction's people act differently on the street, the
+Gazette leads with it, and the radio talks about it for the rest of the game.
+
+## 2. The arc map
+
+Every arc has rising action, an ebb (a breath where the player sees the cost or the people), and a climax. The
+"forever" line is what the climax writes to the save (`S.ever`), and every place it shows up.
+
+### The Gray Sedan (main story, five chapters, then two arcs after graduation)
+
+**Arc I. The Pattern** (Chapter 1 First Watch, Chapter 2 Where the Car Came From). Stage 1.
+- Rising: a gray sedan with no hubcaps circles Founders Plaza; Delgado's hot dog; Velvet; a plate at Records; Earl's
+  tires; Pike at the motel; Rosa's warning.
+- Ebb: the stakeout behind Rosa's, or the stop that shows Vic your face.
+- Climax: Castillo says "Vic" like she's trying to remember where she heard it.
+- Forever: small on purpose. The hot dog choice and the Rosa choice are quoted back at the arrest and in the epilogue
+  (already built in `story.js`). The Back Row learns your face if you lit him up (`stakeStop`).
+
+**Arc II. The Name** (Chapter 3 Everything Has a Serial Number, Chapter 4 Clear Every Corner). Stage 2.
+- Rising: the pawn log puts a full name on the car; slip nine; the storage key; Lock-It unit 14; the rail-yard
+  perimeter.
+- Ebb: behind a boxcar, nineteen years old, out of breath: Danny Ortega, Rosa's grandson.
+- Climax: how you talk to Danny (`dannyHome` or `dannyHard`).
+- Forever: Danny's fate is set here and paid off at Arc III's climax.
+
+**Arc III. By the Book** (Chapter 5). Stage 2, the first climax that changes the map. Built.
+- Rising: the signed warrant; the opposition timeline (desk cleared, bus ticket, a week of bonds in one morning).
+- Ebb: Castillo stops you at the metal detectors and asks whether he's running.
+- Climax: the arrest at the bond window, then Castillo's story of week nine, 2003. A win with a cost: whatever
+  happens to Danny is the cost, and it depends on how you talked to him in the rail yard.
+- Forever (written by `arcs.js` when the chapter closes):
+  - **Place:** Eastside Plaza's back row, where the sedan was stolen, gets a light and a gate. A sign goes up
+    ("BACK ROW · LIT ALL NIGHT"), the full map marks it, and the Eastside car-ring front loses its easy lot.
+  - **Faction:** the Back Row (Vic's drivers) loses its buyer. If you brought Danny home, it **splits**: the drivers
+    Danny ran with stop taking cars, two of them walk into the Eastside substation, and the car-ring clock fills at
+    half pace from then on. If you talked hard to Danny, it **holds**: the drivers go quiet and wait for a new buyer
+    (Arc V), and the clock keeps its pace.
+  - **Person:** Danny Ortega. Brought home: he works the bays at Big Earl's (a sign at Earl's, "EARL'S · + DANNY O.";
+    Earl and Rosa both mention it). Talked hard to: he takes a plea, eleven months in county (Rosa puts his photo in
+    her window, "DANNY · COME HOME"). A later arc can bring him back; nobody treats him as free before then.
+  - **Item:** the gray sedan itself. Seized, then given to the academy motor pool as the car every new cadet learns
+    to search. It's in the Gazette and on the ID card's case line.
+  - **Player:** the title "Closed the Sedan" and a line on the Gazette front page.
+  - **City mood and economy:** Eastside stops calling about the back row at night; Rosa's tab book, which Vic paid off,
+    gets a new first page.
+  - Music: the climax cue (`STINGS.climax`), the Port Meridian hook in full on brass, landing on the tonic.
+
+**Arc IV. The People v. Victor Lassiter** (after graduation, Justice Row, stage 3). To build.
+- Rising: his lawyer files motions at 1 a.m.; the Gray Coats lean on Ray and Hattie; the jail letter.
+- Ebb: Castillo testifies first. You sit in the gallery and watch her hands.
+- Climax: your testimony. What the defense can attack comes from your choices: `gaveTV` without `tvPhotos`,
+  `heardOffer` without `cardLogged`, one source for nine o'clock instead of two. A betrayal waits here: Ray, the
+  bondsman who said Vic was never late, testifies for the defense unless you checked his story twice.
+- Policy: a clean conviction puts the TV photo rule on the roll-call board for every cadet after you. A collapse
+  adds a second signature to the evidence log, and Castillo reads it out at roll call without looking at you.
+- Forever: **Lassiter's fate** (convicted on every count, a plea on the property counts, or out on a technicality and
+  back as a recurring rival who knows your habits). **The Gray Coats** fall or get bolder. **Hattie** retires proud,
+  or stays one more year "to keep an eye on it."
+- Facts gate: Justice Row's lessons, the same ones the arrest asked.
+
+**Arc V. The New Buyer** (Eastside, stage 4). To build.
+- Opens only if the Back Row **held**. Sonny Wexler, a tow driver who never wears sunglasses, starts buying cars.
+- Climax: Danny (out of county, or at Earl's) chooses between Sonny and the job. Your earlier choices with him are
+  what he weighs.
+- Forever: the Back Row **broken** (the motel's room 12 gets a new door and a new tenant: a family) or **risen**
+  (Sonny's tow yard opens on Birch Lane and the car-ring clock starts every arc at one).
+
+- A tragedy option: if the Back Row is risen, a driver Sonny hired crashes a stolen car on Birch Lane. Nobody you
+  could have reached in time. The arc's last scene is the street afterwards, and Birch Lane gets speed humps and a
+  memorial (`echoes.js` already draws roadside memorials).
+
+**Arc VI. Week Nine** (senior years, stage 5). To build.
+- Rising: Lassiter writes you from wherever Arc IV left him; Castillo's twenty-third year; a new class arrives.
+- Climax: Castillo asks you to train one of them.
+- Forever: **the player** becomes a Field Training Officer (a title, a new ride-along, the cadet's mistakes are now
+  yours to debrief). **Castillo** takes the watch commander's chair or retires to fish with Walsh, by your choices
+  with her across the whole story.
+
+### The three other main stories (The Quiet Fire, Staged, The Missing Hour)
+
+Each tale keeps its five chapters and gets the same three-arc shape as the Sedan (pattern, name, by the book), with
+its villain's organization as the patron of one city faction, so the climax writes the same kinds of change:
+- **The Quiet Fire**: Varga Holdings is the patron of the waterfront squeeze. Climax forever: a burned lot becomes a
+  community garden (sign, map), Varga Holdings falls, Owen Shaw's fate (fired, or keeps his job and testifies).
+- **Staged**: Voss Towing is the patron of the Back Row. Climax forever: Voss Towing's yard is padlocked (sign,
+  map), the Back Row splits or holds, Tito Marsh's fate.
+- **The Missing Hour**: Ashford Kade is the patron of the Gray Coats. Climax forever: the evidence room gets a second
+  signature line (a sign at County Evidence Storage), the Gray Coats fall, Nora Bramley's fate.
+Arc IV to VI for each tale reuse the same faction and place hooks; only the names change.
+
+### The district fronts (side line, five districts, open-ended). Built.
+
+The fronts (`fronts.js`) were a clock that landed its doom and started over. Now each front is a faction with arcs.
+
+**Arc I. Portents.** The clock as it was: portents at two and four, the doom at six.
+
+**Arc I climax, the right way: Break.** Push the clock back enough times in one arc (three, then four, then five as
+the faction gets bolder) while knowing at least half of the district's facts, and the faction breaks.
+- Forever: its turf gets a sign that says what changed; its faction goes **broken**; its clock fills every other
+  shift from then on; dispatch says it on the air; the Gazette leads with it.
+
+**Arc I climax, the hard way: Ground lost.** Let the doom land twice and the place it threatened changes for good.
+- Forever: the place closes (a "CLOSED" sign and a dark mark on the map), the faction **rises** (its clock starts
+  each new arc at one), and the district's trust drops. Never a payoff: nothing about it helps the player. A loss
+  climax: it plays with the same weight as a win (the cinematic, the cue in its minor turn, the Gazette), because a
+  loss that happens quietly isn't a turning point.
+- Services: a closed pharmacy means the Central regulars mention the bus to Eastside for prescriptions; a sold
+  co-op means Hook, Line & Sinker's prices go up in what people say.
+
+**Arc II. Take It Back** (only after ground lost). Break it now and the place reopens under a new sign. The work is
+harder (the clock starts at one) but the ending is the best one the district has.
+
+| District | Faction (front) | Turf | Broken | Ground lost | Taken back |
+|---|---|---|---|---|---|
+| Central | The Linings (strip crew) | Palmetto Row | "OPEN LATE" | "PHARMACY · CLOSED" | "REOPENED · NEW OWNER" |
+| Eastside | The Back Row (car ring) | Eastside Plaza | "LIT ALL NIGHT" | "LOT FENCED · NO PARKING" | "GATE OPEN · LIT" |
+| Riverside | Kittredge Bay Partners (squeeze) | Hook, Line & Sinker | "CO-OP · NOT FOR SALE" | "SOLD · CONDOS SOON" | "CO-OP · BOUGHT BACK" |
+| Industrial Park | The Spool Men (copper) | Eastline Rail Yard | "CROSSING · LOCKED BOXES" | "CROSSING · FLAGMAN ONLY" | "CROSSING · REWIRED" |
+| Justice Row | The Gray Coats (witness pressure) | Gavel Green | "WITNESS ROOM OPEN" | "MORENO · DISMISSED" | "MORENO · RETRIED" |
+
+The Eastside front and the Gray Sedan share the Back Row, so Arc III's climax and the car-ring front feed each other:
+breaking the front after the arrest finishes the split; letting it run while the Back Row holds is how Arc V opens.
+
+### The five record sagas (badge214, blossomgate, drowned, meridianstar, streetlight)
+
+Each saga already runs several steps across districts. Each becomes three arcs: the question, the turn (the twist
+card), the answer (the finale, which already leaves a sign through `act2.js` MARKS). What each climax will write:
+- **The Last Shift of Badge 214**: Pruitt's partner's name goes on the depot clock (built as a mark); next arc, Pruitt
+  rides along once, and the ghost at 9:14 stops appearing.
+- **The Gate at Old Grove**: Sunny's fence stands; the Sunday cutter becomes a farmhand or leaves town.
+- **The House Under the River**: Cypress Landing's names go up at Heron Point (built as a mark); Miss Pearl's fate.
+- **The Bell of the Meridian Star**: the bell is found; it rings once at the rail yard, and from then on the Industrial
+  Park's shift start has a bell.
+- **The Streetlight Was Out**: the lamp on Magnolia Terrace is fixed (built as a mark); Judge Alvarez reopens the
+  1994 case or makes peace with it.
+
+### The Paper Trail (Act II, five parts) and ClearDocket
+
+Already five parts. Arc map: I-II rising (the invoice, the tower), III ebb (Mrs. Fairley's ledger, fired for writing
+it down), IV turn (Unit 31), V climax (Tamsin testifies). Forever: ClearDocket **falls**; the 1,140 files go back to
+the Eastside Community Center (built as a mark); Royce Vane's fate; Mrs. Fairley's name on the records room door.
+
+### The cold cases (Records)
+
+Each cold case is one arc already (three clues, a close). They escalate by fact count (10, 20, 30, 40, 50 facts), so
+the curve is built in. Forever, to build: each close puts the case's name on the Records wall (a plaque Navarro hangs)
+and changes one person's fate in the city (the payroll clerk's family, the Night Caller's daughter).
+
+### The lighthouse (The Keeper, The Keeper's Log)
+
+Arc I: Roz's deal and the first signals. Arc II: her log goes in front of the council. Climax forever, to build: the
+Light stays lit (the council funds the keeper) or goes automatic (the beam keeps turning but nobody stops it for you
+again). Roz's fate follows how many signals you answered.
+
+### The units
+
+Each unit's two quests and tryout are its arc. Climax forever: the unit's lead calls you by name on the radio, the
+unit's arrangement joins your rotation, and the unit's faction tie changes (Marine with the Co-op, HOI with the Porch
+Watch, Detectives with the Gray Coats' downfall).
+
+## 3. Factions
+
+Built from groups that already exist in the game. Each has a leader, wants, fears, turf, a look in the game's own art
+(pixel signs from `pixelsign.js`, one light from the upper left, ink outline), and a standing that player choices move.
+
+| Faction | Leader | Wants | Fears | Turf | Look |
+|---|---|---|---|---|---|
+| The Back Row | Vic Lassiter, then Sonny Wexler | Cars nobody is looking for | A lit lot; kids who talk | Eastside Plaza, Eastgate Motel | No hubcaps; sunglasses at night; gray |
+| The Linings | Odessa Marlow, who counts out loud | A strip with blind spots | Clerks who know their faces | Palmetto Row | Foil-lined bags; silver |
+| Kittredge Bay Partners | Preston Kittredge | The waterfront, cleared | A co-op with a lawyer | Hook, Line & Sinker, the docks | A sanded-off heron logo; navy and teal |
+| The Spool Men | Wade Ormond, the Foreman | Copper, quietly | Locked boxes and a watchman who calls | Eastline Rail Yard, Rusty's Scrap | Box truck; copper orange |
+| The Gray Coats | Mr. Lisle, who sends flowers | Cases that fall apart | A witness who stays | Gavel Green, the courthouse steps | A gray coat; white lilies |
+| ClearDocket | Royce Vane | Paid to lose files, paid to find them | Somebody who writes it down | Bayfront Tower, Lock-It Unit 31 | Box truck, Thursdays, 3:10 a.m. |
+| The Co-op (ally) | Captain Hal | To keep fishing | Selling out | Riverside Marina | Nets, a hand-painted sign |
+| The Porch Watch (ally) | Grandma Ruth | To be listened to | Being ignored | Maple Court | Notebooks; porch lights |
+
+**Standing** is a number from -3 (broken) to +3 (risen) plus a state: rising, holding, split, broken, or ally.
+- What moves it: a front pushed back (-), a doom landed (+), an arc climax (big jumps), and story choices that name
+  the faction (bringing Danny home splits the Back Row).
+- What it changes, visibly: the front's pace (a broken faction fills every other shift, a risen one starts at one);
+  its turf sign; what dispatch says about its people at the start of a shift in that district; and its row on the
+  case file's board, with its color, leader and state.
+
+## 4. Iconic people, places and items
+
+- **People**: Victor Lassiter (the rival who quotes your habits), Castillo (week nine, 2003), Danny Ortega (the first
+  fate you set), Rosa (who wrote down the date), Earl, Hattie, Velvet, Roz the keeper, Odessa Marlow, Sonny Wexler,
+  Mr. Lisle. Each recurs at least once per arc after the one that introduced them, and their next line reads their
+  fate from `S.ever.who`.
+- **Places**: Founders Plaza and the depot clock (five minutes slow), Eastside Plaza's back row, Rosa's Bodega, Lock-It
+  Storage, the Port Meridian Light, the courthouse bond window, Palmetto Row, Hook, Line & Sinker, Eastline crossing,
+  Gavel Green. Each one's sign changes when its arc ends.
+- **Items**: the gray sedan (seized, then the academy's search car), Lassiter's card with two folded bills (evidence),
+  Rosa's dated note, the depot clock's winding key, Mrs. Fairley's ledger, Roz's log. Items live in Quest Items and
+  are named in later lines.
+
+## 5. Ebb and flow
+
+- Arcs interleave across shifts: the main story's chapter is the spine; the front in the district you work is the
+  side thread; a saga or cold case is the third. The case tracker shows only the spine; the case file shows the rest.
+- **One live climax at a time.** `arcs.js` keeps a queue. A climax plays only on a quiet street, through
+  `PACE.beat` with a long lead-in, and never in the same shift as another climax. The next one waits for the next
+  shift, and dispatch's start-of-shift line hints at it, so there is always a "what's next" without a pop-up.
+- After a climax there is a beat of nothing: no new prompt for the rest of that minute.
+- Each shift, at most one line about a faction's people goes on the air, and only in that faction's district.
+
+## 6. Persistence
+
+One record, `S.ever`, written only through `arcs.js` (`ARC.land(...)`), read by everything else:
+
+```
+S.ever = {
+  v: 1,
+  log:   [{ id, sh, t, h, dek, kind }],          // every climax that has landed, in order
+  place: { 'd:Place Name': { sign, sub, col, lit } }, // a sign at that place, and a mark on the map
+  fac:   { id: { s, st, sh } },                  // standing (-3..3) and state
+  who:   { id: fate },                           // a person's fate ('earl', 'county', ...)
+  you:   [title, ...],                           // what the player became
+  gz:    { h, dek, left },                       // the Gazette's next front page
+  q:     [id, ...]                               // climaxes waiting for their beat
+}
+```
+
+Where each change shows up:
+- **Street**: the place's sign, drawn once from the pixel alphabet and cached, at the door (the same draw path as the
+  side-case marks in `rewards.js`).
+- **Map**: a gold "Changed for good" mark on the full map (`fullmap.js`), with what changed.
+- **Dialogue**: the person's fate is a flag (`S.flags`) that `fallout.js` already turns into what they say when you
+  meet and a line in the roll-call briefing.
+- **Gazette**: the climax's headline leads the next three papers (`lives.js`).
+- **Radio**: the climax line on the air, and one line a shift about the faction's people.
+- **Music**: `STINGS.climax`, the hook in full on brass, landing on the tonic; a loss plays `STINGS.climaxLost`, the
+  same hook turned minor (Lassiter's motif), settling on a low open fifth.
+- **Backdrop and cinematic**: the climax opens on the place, painted by `storycine.js`, with the change stamped over it.
+- **Case file**: the faction rows on the board.
+- Starting over clears `S.ever` with the rest of the run; New Game+ keeps facts, not climaxes.
+
+## 7. Facts stay the gate
+
+- A front's break climax needs half of its district's facts known (`learn.js` `factProgress`).
+- Arc IV (the trial) asks Justice Row's lessons; Arc V asks Eastside's; Arc VI needs every lesson mastered once.
+- Climaxes never ask more than three questions in one interaction, and never give a fact away in their lines.
+- An arc can open on a fact (Navarro texts the cold case at 10, 20, 30 facts), never in place of one.
