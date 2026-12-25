@@ -18,6 +18,7 @@
 // Cheap: everything here runs once per call or per tap; nothing per frame.
 import { LH } from './learn.js';
 import { NEAR } from './recall.js';
+import { answer } from './answer.js';
 export const MB = {};
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 const mock = () => typeof location !== 'undefined' && /[?&]mock\b/.test(location.search);
@@ -88,8 +89,7 @@ function gun(c, T, done) {
     c.gunProc = { at, slips, score }; c.gunRow = ['🧤', 'Found firearm', score, 10, clean ? 'Made safe and bagged by the book, every step in order. The serial ran: ' + trace.short : slips + ' tap' + (slips > 1 ? 's' : '') + ' out of order. ' + GUN_STEPS[Math.max(0, slip0)][2]]; (c.mbRows = c.mbRows || []).push(c.gunRow);
     q('.ggOpts').innerHTML = ''; q('.ggLeave').textContent = 'Back to the scene'; out.innerHTML = '<span class="ggStamp">' + (clean ? 'SAFE · BAGGED · TRACED' : 'SAFE · BAGGED') + '</span>';
     q('p').textContent = 'Serial check: ' + trace.line;
-    try { const m = window.__pc && window.__pc.music; if (H.S.sound && m && m.isOn && m.isOn()) m.sting('lead'); else { H.beep(523, .12, 'triangle', .05); setTimeout(() => H.beep(784, .2, 'triangle', .05), 120); } } catch (e) {}
-    H.PREM.buzz('moment'); H.stat('gunProc'); if (clean) H.stat('gunClean');
+    answer('medium', out); /* a lead found: the medium tier (mechanics item 2) */ H.stat('gunProc'); if (clean) H.stat('gunClean');
     H.CASE.evid('gun', 'Found firearm at ' + (c.where || 'the scene') + ': photographed in place, made safe, bagged and tagged. Serial: ' + trace.line, 'Your property report', c.where || '');
     if (trace.lead) H.CASE.note('Serial trace: ' + trace.line);
     if (trace.lead && H.COURT && H.COURT.file) { const pc = window.__pc; H.COURT.file({ how: 'arrest', title: 'the stolen pistol', les: 5, filed: true, procOk: clean ? 3 : 1, where: c.where || 'the scene', x: c.x, y: c.y, did: pc && pc.W ? pc.W.did : 0, miss: [], gun: { slips, step: slip0 } }); q('p').textContent += ' You\'ll be called to court on it.'; } /* the found gun goes to court: the property report is the chain of custody (item 74) */

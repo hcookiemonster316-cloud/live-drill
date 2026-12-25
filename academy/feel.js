@@ -2,12 +2,13 @@
 // a cruiser that leans into turns and throws its lights across wet roads, and numbers that count up.
 import { RANKS } from './data.js';
 import { rankFull } from './learn.js';
+import { setAnswerHost, answer } from './answer.js';
 // where you stand between this rank and the next, 0 to 1
 const rankProg = (xp) => { const r = rankFull(xp); return r.rank >= 100 && xp >= r.hi ? 1 : (xp - r.lo) / Math.max(1, r.hi - r.lo); }; // toward the next rank, not the next tier
 const RM = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const rankNext = (xp) => RANKS.find(([t]) => t > xp) || null;
 export function installFeel(H) {
-  const S = H.S;
+  const S = H.S; setAnswerHost(H); /* the weighted answer (mechanics item 2) speaks through this host's sound and buzz */
   // ---------- sound ----------
   let noise = null;
   function noiseBuf(a) { if (noise) return noise; const n = a.createBuffer(1, a.sampleRate * .25, a.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); return (noise = n); }
@@ -126,5 +127,5 @@ export function installFeel(H) {
       g.beginPath(); const n = r.pts.length; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const j = (k * n + i) * 2; if (i) g.lineTo(Q[j], Q[j + 1]); else g.moveTo(Q[j], Q[j + 1]); } g.stroke(); }
     g.restore(); }
   function tick(dt) { steps(dt); faces(dt); }
-  return { UI, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length; } };
+  return { UI, answer, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length; } };
 }

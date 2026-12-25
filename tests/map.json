@@ -13,6 +13,9 @@
   "actbtn.js": [
    "tinteract"
   ],
+  "answer.js": [
+   "tanswer"
+  ],
   "board.js": [
    "tquizrows"
   ],
@@ -649,6 +652,7 @@
    "t74",
    "t75",
    "t76",
+   "tanswer",
    "tdecor",
    "tkbgaps",
    "tmeters",
@@ -736,6 +740,9 @@
   ],
   "stepfit.js": [
    "tstepfit"
+  ],
+  "stopconsole.js": [
+   "tcleanstop"
   ],
   "story.js": [
    "tnodes",

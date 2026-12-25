@@ -9,6 +9,7 @@
 // (cues.js); feeds every interaction the tap already opens, the call card's Respond and the cadet's street animation.
 // Cheap: checked six times a second on touch screens only; the DOM is written only when the verb or target changes.
 import { svg } from './icons.js';
+import { answer } from './answer.js';
 export const VERBS = [[/^Copy\b/i, 'Copy', 'radio', 3], [/^Respond\b/i, 'Respond', 'siren', 3], [/^Cuff\b/i, 'Cuff', 'cuffs', 3], [/^Help\b/i, 'Help', 'hand_up', 2],
   [/^(Search|Check)\b/i, 'Search', 'magnifier', 2], [/^(Talk|Ask|See what)\b/i, 'Talk', 'speech', 1], [/^(Go into|Enter)\b/i, 'Enter', 'door', 1], [/^Read about\b/i, 'Read', 'book', 1], [/^Look\b/i, 'Examine', 'magnifier', 1]]; /* never 'Look': that is the Look closely button beside it (two LOOKs side by side read as a bug) */
 // what the button would do with a pick's label: [verb, icon, weight, the rest of the label]
@@ -42,8 +43,7 @@ export function installActBtn(H) {
   function press() { const t = cur; if (!t) { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); if (H.beep) H.beep(170, .05, 'sine', .02); if (H.buzz) H.buzz('touch'); return; }
     const w = t.w || 1; el.classList.remove('hit', 'w1', 'w2', 'w3'); void el.offsetWidth; el.classList.add('hit', 'w' + w); clearTimeout(press._t); press._t = setTimeout(() => el.classList.remove('hit'), 520);
     if (w >= 3) { body.classList.remove('actFlash'); void body.offsetWidth; body.classList.add('actFlash'); setTimeout(() => body.classList.remove('actFlash'), 420); }
-    if (H.beep) { if (w >= 3) { H.beep(660, .05, 'triangle', .035); H.beep(880, .05, 'triangle', .035, .06); H.beep(1175, .08, 'triangle', .035, .12); } else if (w === 2) { H.beep(620, .045, 'triangle', .03); H.beep(930, .06, 'triangle', .03, .06); } else H.beep(820, .04, 'triangle', .025); }
-    if (H.buzz) H.buzz(w >= 3 ? 'moment' : w === 2 ? 'confirm' : 'touch'); if (H.stat) H.stat('actBtn');
+    answer(w >= 3 ? 'medium' : w === 2 ? 'small' : 'tap', el, { quiet: true, plain: true }); /* sound and buzz from the shared tiers (mechanics item 2); the button draws its own ring */ if (H.stat) H.stat('actBtn');
     if (t.copy) { if (H.anim) H.anim('copy'); H.copy(); key = ''; lastSig = ''; return; }
     if (H.anim) H.anim(ANIM[t.v] || 'talk', t.x, t.y); H.use(); key = ''; lastSig = ''; }
   setInterval(() => { try { tick(); } catch (e) {} }, 160);

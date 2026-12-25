@@ -11,6 +11,7 @@
 // Loop: drive the city -> look into it -> the city remembers. Reads the facts you've learned, the district and the
 // shift count; feeds the cues, the case file, the watch log and your RP. Installed by unitcalls.js after boot, on the
 // same host and the same one-second tick as the fronts; does nothing between shifts but check one cue.
+import { answer } from './answer.js';
 
 export const COLD = [
   { id: 'payroll', icon: '📒', title: 'The Payroll, 1993', kind: 'Whodunit', facts: 10,
@@ -80,7 +81,7 @@ export function installColdCases(H) {
   let lastSh = -1; function tick() { opens(); const sh = H.shiftNo ? H.shiftNo() : 0; if (sh !== lastSh) { lastSh = sh; clock(); } place(); }
   // laying it out: from the case file, with Navarro; the read is a choice, and the reasons are what the clues gave you
   function solve(id) { const K = COLD.find((x) => x.id === id), s = K && st(id); if (!K || s.done || s.c.length < K.clues.length) return;
-    const opts = K.why.map((t, k) => ({ t, reply: k === K.right ? K.yes : K.no, fx: () => { if (k === K.right) { s.done = 1; (S.flags = S.flags || {})['cold_' + id] = 1; if (H.award) H.award(150, 'cold case closed'); if (H.log) H.log('Cold case closed: ' + K.title + '.'); if (H.sting) H.sting('cold'); if (H.buzz) H.buzz('event'); } else { s.miss = (s.miss || 0) + 1; if (H.sting) H.sting('fail'); if (H.buzz) H.buzz('touch'); } if (H.saveS) H.saveS(); } })).sort(() => Math.random() - .5); /* the right read isn't always first */
+    const opts = K.why.map((t, k) => ({ t, reply: k === K.right ? K.yes : K.no, fx: () => { if (k === K.right) { s.done = 1; (S.flags = S.flags || {})['cold_' + id] = 1; if (H.award) H.award(150, 'cold case closed'); if (H.log) H.log('Cold case closed: ' + K.title + '.'); if (H.sting) H.sting('cold'); answer('huge', null, { silent: true }); /* its own sting, the huge tier's beat and buzz (item 2) */ } else { s.miss = (s.miss || 0) + 1; if (H.sting) H.sting('fail'); if (H.buzz) H.buzz('touch'); } if (H.saveS) H.saveS(); } })).sort(() => Math.random() - .5); /* the right read isn't always first */
     const lines = [['navarro', K.hook]].concat(K.sus ? [['navarro', 'The names: ' + K.sus.map((x, k) => x[0] + ', ' + x[1] + (K.clues.some((c) => c.clears === k) ? ' (crossed off)' : '')).join('; ') + '.']] : [], [['navarro', K.ask], ['choice', opts, K.title]]);
     if (H.dialogue) H.dialogue(lines, () => {}, { kicker: 'COLD CASE · ' + K.kind.toUpperCase() }); }
   // the case file's drawer: each file, its kind, its clues found, the suspects crossed off, the clock, and Lay it out

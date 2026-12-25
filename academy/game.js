@@ -4844,7 +4844,7 @@ function cuffGame(done, sp) { sp = sp || 1; IA.anim('cuff'); /* the cuffing hold
     if (hit) good++; if (step === 0) { step = 1; tries = 0; t0 = performance.now(); setZ(); b.textContent = 'Double-lock'; p.textContent = 'Now push the pin: tap when the marker is on it.'; bar.classList.add('pin'); return; }
     if (hit) hitPause(90); finish(); };
   const key = (e) => { if (e.key === ' ' || e.key === 'Enter') tap(e); else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } };
-  const finish = () => { if (!live) return; live = false; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); el.classList.remove('in'); setTimeout(() => el.remove(), 250); if (good >= 2 && S.cfg.motion !== false) PUNCHT = .45; /* two clean clicks: the camera leans in (PLAN100 item 2) */ done(good); };
+  const finish = () => { if (!live) return; live = false; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); el.classList.remove('in'); setTimeout(() => el.remove(), 250); if (good >= 2) { FEEL.answer('small', bar); if (S.cfg.motion !== false) PUNCHT = .45; } /* two clean clicks: the camera leans in (PLAN100 item 2) */ done(good); };
   el.addEventListener('pointerdown', tap); addEventListener('keydown', key, true); }
 function arrestLines(c) {
   c.procOk = 0; c.procDone = {}; const ok0 = (k) => () => { c.procOk = (c.procOk || 0) + 1; c.procDone[k] = 1; ACTP = { g: { cover: 'up', cuffs: 'hold', search: 'carry' }[k], until: performance.now() + 2600 }; /* your officer acts it out: a hand up giving commands, hands forward cuffing, reaching in to search */ }, sh = (a) => a.sort(() => Math.random() - .5);

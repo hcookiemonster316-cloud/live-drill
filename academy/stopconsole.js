@@ -6,6 +6,8 @@
 // registration only on the card's date, and a clean stop is clean.
 // Loop: take a call -> choose how to handle it. Reads the traffic stop's variant and today's date; feeds the stop's
 // procedure score (and so the debrief and report). Cheap: one overlay built when the stop gets there, gone after.
+import { answer } from './answer.js';
+const THANKS = ['Thank you, officer. That was quick.', 'Appreciate it. You have a safe one.', 'Thanks. Have a good rest of your shift.', 'Okay. Thank you for being nice about it.'];
 const pad = (n) => String(n).padStart(2, '0');
 const fmt = (d) => pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + '/' + d.getFullYear();
 const shift = (days) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + days); return d; };
@@ -34,6 +36,9 @@ export function installStopConsole(H) {
       H.beep(70, .22, 'sine', .14); H.beep(140, .08, 'square', .05, .02); H.buzz(right ? 'ok' : 'bad'); H.hitPause(90); /* the thunk */
       const why = right ? (pick === 'ok' ? (both ? 'Everything matches, and you ran both. Clean.' : 'It was clean, but run the tag and the license every time. The paper can\'t tell you a license is suspended.') : (both ? 'Good catch.' : 'Good catch. Run both every time, though.')) : d.bad === 'lic' ? 'The card looked fine. The run said SUSPENDED. That\'s why you run every license.' : d.bad === 'reg' ? 'Check the dates: the registration expired ' + Math.abs(d.reg) + ' days ago.' : 'Nothing was wrong on this one. Flag only what you can point to.';
       const n = document.createElement('p'); n.className = 'scWhy ' + (right ? 'ok' : 'no'); n.textContent = why; el.querySelector('.scBox').appendChild(n);
-      setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 250); done({ pts, right, ran: both, bad: d.bad }); }, right ? 1500 : 2600); }; }); }
+      // a clean stop ends friendly (mechanics item 34): everything checked and nothing wrong, so a green check sweeps the
+      // desk, the driver thanks you by the papers you hand back, and the block remembers a stop that was fair and quick
+      const clean = pick === 'ok' && right && both; if (clean) { const sw = document.createElement('i'); sw.className = 'scSweep'; sw.setAttribute('aria-hidden', 'true'); el.querySelector('.scBox').appendChild(sw); const ty = document.createElement('p'); ty.className = 'scThanks'; ty.textContent = (who === 'Driver' ? 'The driver' : who) + ': "' + THANKS[Math.floor(Math.random() * THANKS.length)] + '"'; el.querySelector('.scBox').appendChild(ty); setTimeout(() => { answer('small', sw); try { const pc = globalThis.__pc; if (pc && pc.blockTrust) pc.blockTrust(1); } catch (e) {} }, 380); }
+      setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 250); done({ pts, right, ran: both, bad: d.bad, clean }); }, clean ? 2300 : right ? 1500 : 2600); }; }); }
   return { open, DOCS };
 }

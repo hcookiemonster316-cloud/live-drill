@@ -6,6 +6,7 @@
 // Loop: take a call -> the city remembers (a thread builds out of your calls) -> choose how to handle it -> your career
 // grows (RP, district trust, a trophy). Reads calls cleared, flags and arcs; feeds the case board, radio/phone, trust
 // and the finale.
+import { answer } from './answer.js';
 
 const META = 'patrolcity:threads';
 export const THREADS = {
@@ -86,7 +87,7 @@ export function installReplay(H) {
   }
   function settle(i) {
     const t = S.thread, T = THREADS[t.id], o = T.end.opts[i]; t.done = Date.now(); t.good = o.good; t.pick = i; if (o.wrong) H.wrong(o.wrong); H.saveS(); H.caseNote(T.icon + ' ' + T.title + ' · closed · ' + o.out);
-    if (o.good) { H.award(120, T.title); H.trust(T.d, 6); H.stat('threadGood'); H.sting('done'); H.banner(T.icon, 'Case closed: ' + T.title, 'Built from your calls. The city will remember who connected it.'); }
+    if (o.good) { H.award(120, T.title); H.trust(T.d, 6); H.stat('threadGood'); answer('huge'); /* a case closed: the biggest answer (mechanics item 2) */ H.banner(T.icon, 'Case closed: ' + T.title, 'Built from your calls. The city will remember who connected it.'); }
     else { H.stat('threadRough'); H.sting('fail'); H.toast(T.icon + ' ' + T.title + ' closed, but not the way it should have.'); }
     const m = meta(); m.closed = m.closed || {}; m.closed[t.id] = o.good ? 'good' : 'rough'; try { localStorage.setItem(META, JSON.stringify(m)); } catch (e) {}
   }
