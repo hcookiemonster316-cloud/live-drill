@@ -283,6 +283,12 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
   navy and teal at Hook, Line & Sinker, the Spool Men's copper work jackets at the rail yard, the Gray Coats with white
   lilies on the courthouse steps). Rising: two at the door. Risen: three and a lookout. Holding: two, apart and still.
   Split: two, backs turned, one pacing off. Broken: nobody in the colors, one of them walking past in plain clothes.
+- Walking up to them, built (`crewtalk.js`): a small speech mark over the nearest one you haven't talked to this shift; a
+  tap starts a short talk on the shared conversation state, said the way the crew stands and what you did to it. Ask how
+  the block's been: a split or broken crew points you to its front's look-into-it on the map, an ally gives you a rumor,
+  a crew on the rise tells you nothing. Say the corner is watched: a crew still finding its feet takes the night off (its
+  clock holds a shift); a risen one says you'll see whose corner it is (a hook). A split crew's talker says somebody is
+  leaving (a hook, paid by the front's turning point). A search with no reason gets your sergeant on the air and nothing else.
 - The allies, built (`factions.js` `coop`, `porch`, state "On your side"): no front and no clock. The Co-op gains when
   Riverside's squeeze breaks (and loses when it wins); the Porch Watch when Eastside's lot is lit, when Maple Court's fire
   case ends in a garden, when Birch Lane holds (The Quiet Fire, Arc V) and when the missing man is found. Once one stands
@@ -305,7 +311,9 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
   Gavel Green. Each one's sign changes when its arc ends.
 - **Items**: the gray sedan (seized, then the academy's search car), Lassiter's card with two folded bills (evidence),
   Rosa's dated note, the depot clock's winding key, Mrs. Fairley's ledger, Roz's log. Items live in Quest Items and
-  are named in later lines.
+  are named in later lines. Built (`arcs.js` ITEMS): Rosa's dated note when you write down her warning, Lassiter's card when
+  you hear his offer, the gray sedan once the trial lands, Roz's log once the Light's turning point does; Mrs. Fairley's
+  ledger is the records saga's (`act2.js`), the depot clock's key a keepsake (`items.js`).
 
 ## 5. Ebb and flow
 
@@ -347,7 +355,10 @@ Where each change shows up:
   the file isn't there): the win swells on timpani and strings, the hook in full on the brass over the band, and lands on
   a D major tonic with choir and bells; the loss plays the same hook turned minor and slowed on low strings and a muted
   horn, and settles on a low open fifth.
-- **Backdrop and cinematic**: the climax opens on the place, painted by `storycine.js`, with the change stamped over it.
+- **Backdrop and cinematic**: the climax opens on the place, painted by `storycine.js`, with the change stamped over it. Some
+  turning points have a set of their own (`arcsets.js`): the trial and the court cases in Courtroom 3, the protection
+  detail and the rain watch through binoculars, Riverside's front at the dock and its bait shop, the Industrial Park's
+  front and the manhunt at the Eastline crossing, the audit and the records cases in the annex's stacks.
 - **Case file**: the faction rows on the board.
 - Starting over clears `S.ever` with the rest of the run; New Game+ keeps facts, not climaxes.
 

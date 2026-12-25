@@ -40,12 +40,12 @@ export const met = (S, id) => { const F = FACTIONS[id], fr = F.front != null && 
 export let LIVE = null; /* the installed layer (tests read its spots) */
 export function installFacFolk(H, FAC) { const S = H.S;
   let SP = null; /* the spots for this district and these states */
-  function spots() { const W = H.W(); if (!W) return []; const off = S.crewOff || {}, shN = H.shiftNo ? H.shiftNo() : 0, sig = W.did + Object.keys(FACTIONS).map((id) => (met(S, id) && off[id] !== shN ? FAC.of(id).st : '-')).join(); /* a crew told its corner is watched takes the night off (crewtalk.js) */
-    if (SP && SP.w === W && SP.sig === sig) return SP.list; const list = [];
+  function spots(fresh) { const W = H.W(); if (!W) return []; const t0 = typeof performance !== 'undefined' ? performance.now() : 0; if (!fresh && SP && SP.w === W && t0 - SP.t < 500) return SP.list; /* the states change on a shift, not a frame: the signature is read twice a second, not twice a frame (the pip and the people both ask) */ const off = S.crewOff || {}, shN = H.shiftNo ? H.shiftNo() : 0, sig = W.did + Object.keys(FACTIONS).map((id) => (met(S, id) && off[id] !== shN ? FAC.of(id).st : '-')).join(); /* a crew told its corner is watched takes the night off (crewtalk.js) */
+    if (SP && SP.w === W && SP.sig === sig) { SP.t = t0; return SP.list; } const list = [];
     Object.keys(FACTIONS).forEach((id) => { const F = FACTIONS[id]; if (F.d !== W.did || !met(S, id) || off[id] === shN) return; const st = FAC.of(id).st, l = W.lots.find((x) => x.name === TURF[id] && x.door); if (!l) return;
       const used = new Set(), base = curb(W, l.door[0], l.door[1], used); (STAND[st] || STAND.rising).forEach((p, i) => { const k = p[3], plain = k === 'w', o = Object.assign({ ph: (i + 1) * 3.7 + F.front, face: p[2], skin: SKINS[(i + F.front) % SKINS.length], moving: k !== 's' }, plain ? PLAIN : LOOK[id]);
         const at = p[4] ? curb(W, l.door[0] + p[0], l.door[1] + p[1], used) : base && [base[0] + p[0], base[1] + p[1]]; if (!at) return; list.push({ id, st, k, x: at[0], y: at[1], o, key: 'fac' + id + (plain ? 'p' : '') + i, it: null }); }); });
-    SP = { w: W, sig, list }; return list; }
+    SP = { w: W, sig, list, t: t0 }; return list; }
   // the white lily and the foil bag: painted once, at the on-screen scale
   let LILY = null, FOIL = null;
   function lily() { if (LILY && LILY.res === RES) return LILY; const [c, g] = hiCanvas(8, 12, RES); c.res = RES; g.fillStyle = '#1f2a1f'; g.fillRect(3, 4, 2, 8); g.fillStyle = '#4d7c0f'; g.fillRect(3.4, 4.4, 1.2, 7.4); /* the stem, inked */
@@ -72,5 +72,5 @@ export function installFacFolk(H, FAC) { const S = H.S;
   function talkTo(s) { (CTM ? Promise.resolve(CTM) : import('./crewtalk.js').then((M) => (CTM = M))).then((M) => M.talk(s, FAC, H)).catch(() => {}); }
   { const E0 = (globalThis.__pc || {}).EVT; if (E0 && !E0._crew) { const t0 = E0.tap; E0.tap = function (near, reach) { if (!(H.inside && H.inside())) { const P = H.P(); for (const s of spots()) if (P && Math.hypot(s.x - P.x, s.y - P.y) < 14 && near(s.x + (s.dx || 0), s.y, 30)) { reach(s.x + (s.dx || 0), s.y + .8, () => talkTo(s)); return true; } } return t0.call(this, near, reach); }; E0._crew = 1; } }
   XDRAW.push(draw);
-  return (LIVE = { spots, draw, talkTo, get near() { return NEAR; } });
+  return (LIVE = { spots: () => spots(true), draw, talkTo, get near() { return NEAR; } });
 }

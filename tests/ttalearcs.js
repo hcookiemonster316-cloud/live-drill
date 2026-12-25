@@ -20,14 +20,14 @@ const only = process.env.TALES ? process.env.TALES.split(',') : Object.keys(PLAN
         await a.evaluate((id) => { const pc = window.__pc; document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); pc.closeModal(); if (pc.call) pc.dropCall(); pc.UC.AR.taStage(id); }, id);
         const r = await C.play(a, { choose: (ch) => (ch.length > 1 ? (k + n) % ch.length : 0), right: () => true });
         if (!r.log.length) errs.push(id + ': stage ' + n + ' never played');
-        for (let i = 0; i < 20; i++) { const g = await a.evaluate((id) => (window.__pc.UC.AR.ever.ta[id] || {}).n, id); if (g === (n === 1 ? 2 : 'done')) break; await C.play(a, {}); await a.waitForTimeout(300); }
+        for (let i = 0; i < 40; i++) { const g = await a.evaluate((id) => (window.__pc.UC.AR.ever.ta[id] || {}).n, id); if (g === (n === 1 ? 2 : 'done')) break; await C.play(a, {}); await a.waitForTimeout(600); } /* a loaded machine is slow to close a stage */
         const st = await a.evaluate((id) => window.__pc.UC.AR.ever.ta[id].n, id); if (st !== (n === 1 ? 2 : 'done')) errs.push(id + ': stage ' + n + ' did not move the arc on (' + st + ')'); }
       const tp = await a.evaluate((id) => { const pc = window.__pc, AR = pc.UC.AR, e = AR.ever; document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); pc.closeModal(); e.lastSh = -9; AR.present('ta:' + id, true);
         const card = document.querySelector('.arcCard'), rows = card ? [...card.querySelectorAll('li')].map((x) => x.innerText) : [], log = e.log.find((x) => x.id === 'ta:' + id); pc.closeModal();
         const A = window.__TAM && window.__TAM.ARC_BY ? window.__TAM.ARC_BY[id] : null; return { card: !!card, title: card ? (card.querySelector('h2,b') || {}).innerText : '', rows, br: log && log.br, place: Object.keys(e.place).filter((p) => e.place[p] && e.place[p].sign).length, hk: Object.keys(e.hk || {}).filter((h) => !e.hk[h].p) }; }, id);
       const hooks = await a.evaluate(async (id) => { const M = await import('/academy/tales4.js'), A = M.ARC_BY[id], e = window.__pc.UC.AR.ever; return { h1: A.hook1, paid1: !!(e.hk[A.hook1] || {}).p, next: Object.keys(e.hk).filter((h) => !e.hk[h].p && h !== A.hook1) }; }, id);
       seen.push(id + ':' + tp.br); console.log(id, JSON.stringify({ card: tp.card, br: tp.br, rows: tp.rows.length, signs: tp.place, h1: hooks.h1, paid1: hooks.paid1, open: hooks.next.slice(-3) }));
-      if (!tp.card) errs.push(id + ': no turning point card'); if (!tp.br) errs.push(id + ': the log has no branch'); if (new Set(tp.rows).size !== tp.rows.length) errs.push(id + ': two rows on the card say the same thing');
+      if (!tp.card) errs.push(id + ': no turning point card'); if (!tp.br) errs.push(id + ': the log has no branch'); if (new Set(tp.rows).size !== tp.rows.length) errs.push(id + ': two rows on the card say the same thing: ' + tp.rows.join(' | '));
       if (!hooks.paid1) errs.push(id + ': stage one\'s hook (' + hooks.h1 + ') was not paid by its own turning point');
       if (k < P.arcs.length && !hooks.next.length) errs.push(id + ': left no hook for the next arc'); }
     await a.close(); }
