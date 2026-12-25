@@ -1,4 +1,6 @@
 import { persona } from './persona.js';
+import { ENTER } from './gametext.js';
+export { ENTER }; // tests and tools still read it here
 // Interiors: every enterable building has its own floor plan, drawn as a tiny map.
 // Legend:  # wall   . floor   D exit door (bottom wall)   W wall with a board/screen
 //   L locker  k computer desk  d desk  h chair  T table  c counter  s shelf  F cooler  X display case
@@ -453,9 +455,7 @@ const PLANS = {
     '#P................P#',
     '#########D##########'] }
 };
-// building kinds that can be entered and which plan they use
-export const ENTER = { hq: 'hq', substation: 'substation', dispatch: 'dispatch', records: 'records', bank: 'bank', diner: 'diner', shop: 'store', pharmacy: 'store', mall: 'store', gas: 'gas', pawn: 'pawn', motel: 'motel', autoshop: 'autoshop', carwash: 'autoshop', firestation: 'firestation', church: 'church', school: 'school', apartments: 'apartments', houses: 'houses', warehouse: 'warehouse', lumber: 'warehouse', storage: 'storage', scrapyard: 'storage', courthouse: 'courthouse', jail: 'jail', sallyport: 'jail', bonds: 'office', defender: 'office', office: 'office', tower: 'tower',
-  cafe: 'cafe', barber: 'barber', books: 'books', pizza: 'pizza', library: 'library', transit: 'transit', clinic: 'clinic', laundromat: 'laundromat', nails: 'salon', gym: 'gym', center: 'center', marina: 'marina', bait: 'marina', truckstop: 'truckstop' };
+// building kinds that can be entered and which plan they use: ENTER lives in gametext.js (the street needs it at boot; this module loads later)
 
 // staff: what they look like and what they say when you talk to them
 const K = (shirt, pants, hat, extra) => Object.assign({ shirt, pants, hat: hat || 'none' }, extra || {});
