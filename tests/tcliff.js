@@ -11,7 +11,7 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
 (async () => { const errs = [];
   const HK = await mod('cliff.js'), PD = await mod('protect.js'), H = HK.HOOKS;
   // ---------- the table ----------
-  const PRODUCERS = new Set(['sedan3', 'arc4', 'detail:1', 'detail:2', 'detail:3', 'detail:quit', 'trial:1', 'trial:2', 'inf:1', 'inf:2', 'arc5:1', 'arc5:2', 'arc6', 'arc6:1', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged', 'hunt:linings', 'hunt:spool', 'hunt:1', 'hunt:2', 'mp:1', 'mp:2', 'missing']); for (let d = 0; d < 5; d++) { PRODUCERS.add('ch:' + d); ['brk', 'lost', 'back'].forEach((k) => PRODUCERS.add('front' + d + k)); }
+  const PRODUCERS = new Set(['sedan3', 'arc4', 'detail:1', 'detail:2', 'detail:3', 'detail:quit', 'trial:1', 'trial:2', 'inf:1', 'inf:2', 'arc5:1', 'arc5:2', 'arc6', 'arc6:1', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged', 'hunt:linings', 'hunt:spool', 'hunt:1', 'hunt:2', 'mp:1', 'mp:2', 'missing']); ['transport', 'rivalry', 'storm'].forEach((k) => [1, 2].forEach((n) => PRODUCERS.add('q2:' + k + ':' + n))); [1, 2, 3].forEach((n) => PRODUCERS.add('q2:op:' + n)); PRODUCERS.add('q2:festival:1'); for (let d = 0; d < 5; d++) { PRODUCERS.add('ch:' + d); ['brk', 'lost', 'back'].forEach((k) => PRODUCERS.add('front' + d + k)); }
   const o0 = { title: 'Seal 0417', u: 'K9', lead: 'Sgt. Abel Fontaine', d: 1, at: 'Eastside Plaza', names: 'Sonny Wexler, who drives the tow truck', who: 'Marco Diaz', fac: 'backrow', check: 'It checked out.' }, val = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
   for (const k in H) { const h = H[k], q = val(h.q, o0), up = val(h.up, o0), pay = val(h.pay, o0) || [];
     if (!q || q.length < 20) errs.push(k + ': no pull forward where it opens'); if (!up && !h.gz && !h.radio && !h.who) errs.push(k + ': nothing picks it up next shift');
@@ -27,7 +27,7 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     if (!S.flags.hk_sed0 || S.flagSh.hk_sed0 !== 0) errs.push('a hook did not leave its flag for the briefing');
     for (s = 1; s < 12; s++) L.onShift(); const left = L.openList(); left.forEach((k) => { const h = H[k] || H[k.replace(/\d+$/, '')]; if (!h.sure) errs.push(k + ' still open after eleven shifts'); });
     if (!S.ever.hk.sed0.up) errs.push('the next shift did not pick a hook up'); if (!(S.gzB || []).length) errs.push('no hook reached the Gazette');
-    ['ch:0', 'ch:1', 'ch:2', 'ch:3', 'ch:4', 'sedan3', 'detail:2', 'detail:3', 'trial:2', 'inf:2', 'arc5:2', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged', 'hunt:2', 'hunt:linings', 'hunt:spool', 'mp:2'].forEach((e) => L.event(e)); const ans = L.event('arc4', { v: 'plea', ray: 'betray' });
+    ['ch:0', 'ch:1', 'ch:2', 'ch:3', 'ch:4', 'sedan3', 'detail:2', 'detail:3', 'trial:2', 'inf:2', 'arc5:2', 'arc6:2', 'tale:fire', 'tale:hour', 'tale:staged', 'hunt:2', 'hunt:linings', 'hunt:spool', 'mp:2', 'q2:transport:2', 'q2:rivalry:2', 'q2:storm:2', 'q2:op:2', 'q2:op:3'].forEach((e) => L.event(e)); const ans = L.event('arc4', { v: 'plea', ray: 'betray' });
     if (!ans.some((a) => /plea/.test(a)) || !ans.some((a) => /2003/.test(a))) errs.push('the trial\'s answers do not follow its branch: ' + ans);
     const still = L.openList(); if (still.length) errs.push('hooks never paid: ' + still.join(', ')); if (S.flags.hk_sed0) errs.push('a paid hook kept its flag (people would still bring it up)'); }
   // ---------- the protection detail, three branches ----------
@@ -114,6 +114,12 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     const f = await pm([/take the report now/, /old depot/]), w = await pm([/Call back tomorrow/, /old depot/]), x = await pm([/take the report now/, /pigeons/]);
     console.log('missing', f.out, w.out, x.out); if (f.out !== 'found' || w.out !== 'late' || x.out !== 'late') errs.push('missing person branches: ' + [f.out, w.out, x.out]);
     const c = MP.missingClimax(f); if (!H[c.hook] || c.place[0].sign.length > 14) errs.push('the missing person\'s turning point'); }
+  // ---------- quests2.js: each type down its good path and its weaker one; the move outside policy never pays ----------
+  { const Q = await mod('quests2.js'); const pq = (id, re, right, fl) => new Promise((res) => { const q = {}, D = Q.Q2[id]; const Hh = { S: { flags: fl || {}, facts: {} }, dialogue: (lines, cb) => { let r = 0; for (const l of lines) { if (l[0] === 'choice') { const o = l[1].find((x) => re.some((y) => y.test(x.t))) || l[1][0]; if (o.fx) o.fx(); } else if (l[0] === 'q') r += right; } cb({ right: r }); } };
+      let n = 1; const go = () => D.run(Hh, q, n, () => 'hook', () => { if (n++ < D.n) go(); else res(q); }); go(); });
+    const R = { transport: [[/Check the seal/, /Radio it in/], [/Open it/, /Radio it in/], 'clean'], rivalry: [[/Good luck/, /fixed it/], [/Good luck/, /team call/], 'friend'], festival: [[/Walk the crowd/, /Kneel/, /Step in between/], [/Walk the crowd/, /Kneel/, /Arrest both/], 'tradition'], storm: [[/seniors first/, /name boards/], [/flooded street/, /Clear the road/], 'kept'], op: [[/Watch the yard/, /Log every/, /Announce/], [/Watch the yard/, /Log every/, /fast and loud/], 'broken'] };
+    for (const id in R) { const good = await pq(id, R[id][0], 1), bad = await pq(id, R[id][1], 1); if (good.out !== R[id][2] || bad.out === R[id][2]) errs.push(id + ': good ' + good.out + ', outside policy ' + bad.out); const c = Q.q2Climax(id, good), c2 = Q.q2Climax(id, bad); if (!H[c.hook] || !H[c2.hook] || c.hook === c2.hook) errs.push(id + ': its turning points\' hooks'); (c.place || []).concat(c2.place || []).forEach((p) => { if (p.sign.length > 14 || p.sub.length > 14) errs.push(id + ': sign too long ' + p.sub); }); }
+    console.log('quests2 ok'); }
   // ---------- in the game ----------
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 760 } })).newPage(); a.on('pageerror', (e) => errs.push('page: ' + e.message));
   await a.goto('http://localhost:' + PORT + '/' + ROOT + 'academy/?mock&skiptitle&seed=5&calm');

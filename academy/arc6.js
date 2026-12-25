@@ -34,9 +34,9 @@ export function runArc6(H, a6, n, hookQ, done) {
       { t: r.tell, reply: [[T, 'Yes, sir. ...Ma\'am. Officer. Got it.'], ['narr', 'He does it. You can\'t tell if he knows why.']] },
       { t: r.write, fx: () => { a6.wrote = 1; }, reply: [['@think', 'Pike thanked you once for not doing this. You remember why.']] }].sort(() => Math.random() - .5), 'Your debrief']];
   if (n === 1) { const r0 = RIDES[0]; run([['narr', 'Patrol HQ. Castillo\'s office has a cake on the desk with "23" on it in blue icing. She hasn\'t touched it.'],
-      ['castillo', 'Twenty-three years. I was a week-nine cadet once. You know the story.', { ks: { topic: 'years' } }],
+      ['castillo', 'Don\'t sing. I was a week-nine cadet once. You know the story.', { ks: { topic: 'years' } }],
       ['narr', 'A letter is in your box. ' + letter, { ks: { topic: 'letter', bridge: 1 } }],
-      ['castillo', 'New class came in Monday. One of them reminds me of you. Brandt. Fast, and in a hurry about it. I want you to ride with him.', { ks: { topic: 'cadet', bridge: 1, learn: 'theo' } }],
+      ['castillo', 'One of the new class reminds me of you. Brandt. Fast, and in a hurry. Ride with him.', { ks: { topic: 'cadet', bridge: 1, learn: 'theo' } }],
       ['choice', [{ t: '"I\'ll take him."', reply: [['castillo', 'I know you will. That\'s why I asked.']] }, { t: '"Am I ready for that?"', reply: [['castillo', 'Nobody is. I wasn\'t. Take him anyway.']] }], 'Castillo waits'],
       [T, 'Cadet Brandt. I read your sedan reports. All of them. Twice.']].concat(ride(r0)),
       () => { const q = hookQ('a6a'); if (q) run([['narr', q]], () => done()); else done(); }); return; }
