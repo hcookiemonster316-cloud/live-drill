@@ -34,11 +34,12 @@ export function installPolish(H) {
     seen[key] = (seen[key] || 0) + 1; const keys = Object.keys(seen); if (keys.length > 12) delete seen[keys[0]];
     return (ch ? 'On the way in, you chose ' + qt(ch.t) + '. Workable. ' : a.q + ' No way in was chosen. ') + 'What fits here: ' + qt(best.t) + '. ' + (a.why || ''); }
   function debrief0(d, onDone) {
+    const cs = S.cleanStop && Date.now() - S.cleanStop < 6e5; if (cs) S.cleanStop = 0; /* stopconsole.js */
     const acc = d.n ? d.right / d.n : 1, rows = [
       ['🧠', 'By the book', Math.round(acc * 55), 55, d.right + ' of ' + d.n + ' right'],
       ['⏱️', 'Response', d.fast ? 15 : d.resp < 90 ? 8 : 3, 15, d.fast ? 'Fast response' : 'Arrived in ' + Math.max(1, Math.round(d.resp / 60 * 45 / 60)) + ' min (game time)'],
       d.approach === undefined ? null : ['🎯', 'Approach', d.approach === 'good' ? 10 : d.approach === 'ok' ? 5 : 0, 10, apxNote(d)],
-      ['🤝', 'Community', (d.wrap === 'case' || d.wrap === 'resources' ? 10 : 3) + (d.calm ? 5 : 0), 15, d.wrap === 'case' ? 'Left a case number' : d.wrap === 'resources' ? 'Connected them with resources' : 'Cleared quickly' + (d.calm ? ' · kept it calm' : '')]
+      ['🤝', 'Community', Math.min(15, (d.wrap === 'case' || d.wrap === 'resources' ? 10 : 3) + (d.calm ? 5 : 0) + (cs ? 5 : 0)), 15, (d.wrap === 'case' ? 'Left a case number' : d.wrap === 'resources' ? 'Connected them with resources' : 'Cleared quickly' + (d.calm ? ' · kept it calm' : '')) + (cs ? ' · a clean stop, ended friendly' : '')]
     ].filter(Boolean);
     (d.extra || []).forEach((r) => rows.push(r));
     if (d.coop) rows.push(['🛡️', 'Teamwork', 5, 5, 'Ran backup with ' + d.coop]);

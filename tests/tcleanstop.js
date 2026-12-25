@@ -16,6 +16,7 @@ const { chromium } = require('playwright');
   const c = await run('clean', ['tag', 'lic'], 'ok'); console.log('clean', JSON.stringify(c));
   if (!c.sweep) errs.push('no green check sweep on a clean stop'); if (!/Dale Mercer: "/.test(c.thanks)) errs.push('the driver did not thank you: ' + c.thanks);
   if (!/small/.test(c.ans)) errs.push('no small answer on a clean stop: ' + c.ans); if (c.bt !== 1) errs.push('block trust did not rise by one: ' + c.bt); if (!c.res || !c.res.clean) errs.push('the result does not say clean');
+  const fed = await a.evaluate(() => ({ n: (window.__pc.S.stat || {}).cleanStop || 0, t: window.__pc.S.cleanStop })); if (fed.n !== 1 || !fed.t) errs.push('the clean stop did not feed the Community rows: ' + JSON.stringify(fed));
   await a.waitForTimeout(400);
   const h = await run('clean', ['tag'], 'ok'); console.log('half', JSON.stringify(h)); if (h.sweep || h.thanks || h.bt) errs.push('a stop with one run skipped still got the clean ending');
   await a.waitForTimeout(400);

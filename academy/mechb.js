@@ -1,13 +1,10 @@
 // Story and systems mechanics from the 500-item list (mech-b, 2026-12-24), one host for all of them so game.js (at its
 // size cap) carries a single install line. Other modules reach them through MB (callplay.js, patrolcalls.js, epic.js).
 //
-// Item 74, found firearm procedure. A found gun on a call (the backpack on the bench, the pistol under a stolen car's
-// seat) is made safe and processed with your hands: clear the space, glove up and photograph it where it lies, pick it
-// up muzzle safe with the finger indexed, then the unload steps from Lesson 3.3 (safety, magazine, rack, lock and look),
-// then bag, tag and run the serial. Steps are tapped in order; a slip costs the evidence score, never the call.
-// Loop: take a call -> choose how to handle it -> the city remembers. Reads the call's gun truth (patrolfam.js) and the
-// facts it rests on (facts_fa.json, Lessons 1.1 and 3.3); feeds the debrief (a Found firearm row via epic.js afterCall),
-// the case file (the evidence and the serial trace, which can open a lead) and RP on the Arrests & Procedure track.
+// Item 74, found firearm procedure. A found gun on a call is made safe and processed with your hands, steps tapped in
+// order: clear, glove and photograph, muzzle safe, the Lesson 3.3 unload steps, bag, tag, serial. A slip costs the
+// evidence score, never the call. Reads the gun truth (patrolfam.js) and its facts; feeds the debrief (epic.js
+// afterCall), the case file (evidence, serial trace lead) and RP.
 //
 // Item 112, neighbors as witnesses. On a call where someone saw something, a regular whose home or shop is that kind of
 // place (Ruth on her porch at the houses, Dot at the diner) comes over. How much they say is their trust in you: at two
@@ -259,7 +256,7 @@ export function qualBadge(b, w) { const k = { Expert: [3, '#e3b341', '#7a5a12'],
   for (let i = 0; i < k[0]; i++) bars += '<rect x="' + (25 + i * 7) + '" y="6" width="4" height="12" rx="1" fill="' + k[1] + '" stroke="' + k[2] + '"/>';
   return '<svg class="qBadge" viewBox="0 0 48 24" width="' + (w || 40) + '" height="' + ((w || 40) / 2) + '" role="img" aria-label="' + b + ' qualification bar"><rect x="1" y="3" width="46" height="18" rx="4" fill="#13244a" stroke="rgba(12,16,28,.5)" stroke-width="1.5"/>' +
     '<circle cx="12" cy="12" r="7" fill="none" stroke="' + k[1] + '" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="' + k[1] + '"/><path d="M4 5h40" stroke="rgba(255,255,255,.18)"/>' + bars + '</svg>'; }
-MB.id = () => { const S = MB.H && MB.H.S, n = ((S && S.sara && S.sara.won) || []).length; return (S && S.qual && S.qual.b ? ' ' + qualBadge(S.qual.b, 34) : '') + (n ? ' · 🧩 ' + n + ' problem' + (n > 1 ? 's' : '') + ' solved' : ''); };
+MB.id = () => { const S = MB.H && MB.H.S, n = ((S && S.sara && S.sara.won) || []).length; return (S && S.qual && S.qual.b ? ' ' + qualBadge(S.qual.b, 34) : '') + (n ? ' · 🧩 ' + n + ' problem' + (n > 1 ? 's' : '') + ' solved' : '') + (S && S.stamps ? ' · <a href="#" data-stamps>🛂 ' + Object.keys(S.stamps).length + ' stamps</a>' : ''); };
 // the map: what your surveys got fixed and the spots your projects turned around, in the district you're in
 MB.marks = (add) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefined' && window.__pc; if (!S || !pc || !pc.W) return; const d = pc.W.did;
   for (const f of S.svFix || []) if (f.d === d && f.done && f.x != null) add('note', f.x, f.y, 'Fixed: ' + f.fix[0] + (f.fix.length > 1 ? ' and ' + (f.fix.length - 1) + ' more' : ''), '#86efac');
@@ -310,5 +307,5 @@ MB.ladNext = (d) => { const S = MB.H && MB.H.S, pc = typeof window !== 'undefine
   return best ? ' ' + best[0].name + ' is one heart from ' + best[1][1].charAt(0).toLowerCase() + best[1][1].slice(1) + '.' : ''; };
 MB.lad = (n, f) => { const nx = LAD.find((s) => f < s[0]); return (ME ? ME.card(MB.H.S, n) : '') + '<span class="tLad" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0;font-size:.68rem">' + LAD.map((s) => '<span class="tl" style="padding:1px 6px;border-radius:8px;border:1px solid ' + (f >= s[0] ? '#f5b80088;color:#f5d36b' : s === nx ? '#a5b0c7;color:#eef2fa' : '#13244a;color:#a5b0c766') + '">' + (f >= s[0] ? '✓ ' : s === nx ? 'Next · ' : '') + s[1] + ' · ' + s[0] + '💛</span>').join('') + '</span>'; };
 
-export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); w.on('call', (c, res) => { if (ME) ME.onCall(MB.H, c, res); }); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} try { cardTick(); } catch (e) {} try { meTick(); } catch (e) {} }, 15000);
-  if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } const sb = e.target && e.target.closest && e.target.closest('[data-sara]'); if (sb) { try { window.__pc.closeModal(); } catch (er) {} const d = +sb.dataset.sara; whenFree(() => import('./sara.js').then((m) => m.openSara(MB.H, d)).catch(() => {})); } }); return MB; }
+export function installMechB(H) { MB.H = H; LH.review = review; { const t0 = setInterval(() => { const w = typeof window !== 'undefined' && window.__pc && window.__pc.WV && window.__pc.WV(); if (w && w.on) { clearInterval(t0); w.on('talk', memTalk); w.on('call', (c, res) => { if (ME) ME.onCall(MB.H, c, res); }); } }, 1000); } if (typeof setInterval !== 'undefined') setInterval(() => { try { qualTick(); } catch (e) {} try { cityTick(); } catch (e) {} try { saraTick(); } catch (e) {} try { cardTick(); } catch (e) {} try { meTick(); } catch (e) {} if (!MB.ju) MB.ju = import('./juice.js').then((m) => (MB.ju = m.installJuice(MB.H))).catch(() => { MB.ju = null; }); }, 15000);
+  if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-survey]'); if (b) { try { window.__pc.closeModal(); } catch (er) {} survey(+b.dataset.survey); } if (e.target && e.target.closest && e.target.closest('[data-stamps]')) { e.preventDefault(); import('./juice.js').then((m) => m.book()).catch(() => {}); } const sb = e.target && e.target.closest && e.target.closest('[data-sara]'); if (sb) { try { window.__pc.closeModal(); } catch (er) {} const d = +sb.dataset.sara; whenFree(() => import('./sara.js').then((m) => m.openSara(MB.H, d)).catch(() => {})); } }); return MB; }

@@ -466,7 +466,9 @@
    "tdlgend",
    "tfallout",
    "tfallwhy",
+   "tjuice",
    "tlighthouse",
+   "tmeche",
    "tphotos",
    "tquotes",
    "trecon",
@@ -522,7 +524,9 @@
   "pacing.js": [
    "t101",
    "tdecorcalm",
+   "tjuice",
    "tmechd",
+   "tmeche",
    "topening",
    "tpacebeat",
    "ttrafficdir"
@@ -543,6 +547,7 @@
    "t101",
    "t99",
    "tmechb",
+   "tmeche",
    "tpexam",
    "tready",
    "ttalk2",
@@ -817,6 +822,7 @@
    "tstage"
   ],
   "termtime.js": [
+   "tjuice",
    "tworld3"
   ],
   "thinkcall.js": [
@@ -871,6 +877,7 @@
    "tlanes",
    "tlastfact",
    "tlook",
+   "tmeche",
    "tnopop",
    "tpart",
    "tpartnercmd",
