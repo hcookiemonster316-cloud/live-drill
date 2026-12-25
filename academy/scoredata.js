@@ -331,3 +331,38 @@ const KIN = { title: [], day: ['side_1', 'friend_2', 'debrief_2', 'title_1'], ni
 export const POOLS = {}; for (const k in ROTATION) POOLS[k] = ROTATION[k].concat((KIN[k] || []).filter((id) => TRACKS[id] && ROTATION[k].indexOf(id) < 0));
 // how long each composed track runs before the next one: 32 bars, plus a short reverb tail
 export const trackLen = (m) => 32 * 4 * 60 / m.bpm;
+
+// ---------- the turning point (STORYARCS.md section 6, Music): a full arrangement, not a sting ----------
+// The climax cue plays over the turning point's card (arcs.js -> score.js sting 'climax' / 'climaxLost'), rendered once
+// to music/climax_win and music/climax_loss by tools/render-score.js (live on the synth until the file has loaded).
+// 84 bpm, D minor, the Port Meridian hook (A, up to D, the C-D-C turn, A, then G-A, E, D).
+//   win (14 s):  a timpani roll and low strings swell out of nothing, a crash, and the hook in full on the brass over the
+//                whole band (strings in chords, choir, bass, drums on the downbeats); the last D turns the chord to D
+//                major, the choir and bells ring it, and it lands on the tonic
+//   loss (14 s): the same hook turned minor and slowed, on low strings and a muted horn, over a darker walk-down (D minor,
+//                G minor, B flat, A with no third); no drums but one soft timpani; it settles on a low open fifth, D and A
+export const CLIMAX_CUES = { climax: { file: 'climax_win', len: 14 }, climaxLost: { file: 'climax_loss', len: 14 } };
+export function climaxScore(kind) {
+  const E = [], bt = 60 / 84, n = (k, m, t, d, v, p) => E.push({ k, m, t, d, v, p: p || 0 }), dr = (k, t, v) => E.push({ k, t, v });
+  const HOOK = [[69, 1.5], [74, .5], [72, 1 / 3], [74, 1 / 3], [72, 1 / 3], [69, 1], [67, .75], [69, .25], [64, 1], [62, 2]];
+  const line = (k, notes, t0, v, oct, stretch) => { let t = t0; for (const [m, d] of notes) { const len = d * bt * (stretch || 1); n(k, m + (oct || 0), t, len * .96, v); t += len; } return t; };
+  const chord = (t, ms, d, v, k) => ms.forEach((m, i) => n(k || 'strings', m, t, d, v, (i - (ms.length - 1) / 2) * .2));
+  if (kind === 'climaxLost') {
+    const s = 1.6; n('drone', 38, 0, 14, .018); chord(0, [50, 57, 62], 3.2, .016); /* a low D minor, out of nothing */
+    const end = line('strings', HOOK.map(([m, d], i) => [i === 8 ? 63 : m - 12, d]), 1.2, .03, 12, s); /* the hook, slowed; its E falls to E flat: turned minor */
+    line('mute', HOOK.slice(0, 6), 1.2 + bt * s * .5, .016, -12, s); /* the muted horn a beat behind, an octave down */
+    [[50, 53, 57], [43, 50, 55, 58], [46, 53, 58, 62], [45, 52, 57]].forEach((c, i) => chord(1.2 + i * 2.4, c, 2.5, .014)); /* D minor, G minor, B flat, A with no third */
+    n('bass', 38, 1.2, 2.3, .03); n('bass', 31, 3.6, 2.3, .03); n('bass', 34, 6, 2.3, .03); n('bass', 33, 8.4, 2.3, .03);
+    dr('timp', end - .1, .22); chord(end, [38, 45], 14 - end, .026, 'strings'); n('bass', 26, end, 14 - end, .03); n('choir', 50, end + .3, 14 - end - .4, .007); n('choir', 57, end + .3, 14 - end - .4, .006); /* the low open fifth, and nothing above it resolves */
+    return E; }
+  // the win: the swell
+  n('drone', 38, 0, 3, .014); chord(0, [38, 50, 57], 3, .018); for (let t = 0; t < 2.85; t += bt / 6) dr('timp', t, .05 + t * .07); for (let t = 1.4; t < 2.85; t += bt / 4) dr('snare', t, .03 + (t - 1.4) * .05);
+  const t0 = 2.86; dr('crash', t0, .4); dr('impact', t0, .5); dr('timp', t0, .5);
+  // the hook in full on the brass, the horns in thirds under it, over the band
+  const end = line('brass', HOOK, t0, .05, 0); line('horns', HOOK.map(([m, d]) => [m - (m === 74 || m === 69 ? 3 : 4), d]), t0, .028, 0);
+  const bar = bt * 2; [[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 61]].forEach((c, i) => { const t = t0 + i * bar; chord(t, c, bar, .022); c.forEach((m) => n('choir', m + 12, t, bar, .008)); n('bass', c[0] - 12, t, bar * .9, .04); dr('kick', t, .45); dr('timp', t, .3); dr('snare', t + bt, .22); });
+  // the landing: the last D is D major, the choir and the bells ring it out on the tonic
+  dr('crash', end - bt * 2, .35); dr('timp', end - bt * 2, .55); chord(end - bt * 2, [38, 50, 57, 62, 66, 69, 74], 14 - end + bt * 2, .024); [62, 66, 69, 74].forEach((m) => n('choir', m, end - bt * 2, 14 - end + bt * 2 - .3, .014));
+  n('brass', 74, end - bt * 2, 14 - end + bt * 2 - .6, .03); n('bass', 26, end - bt * 2, 14 - end + bt * 2, .045); n('bell', 86, end - bt * 2 + .05, 4, .03); n('bell', 78, end - bt * 2 + .4, 4, .024); n('bell', 74, end - bt * 2 + .8, 5, .02);
+  return E;
+}

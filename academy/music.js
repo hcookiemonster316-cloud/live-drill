@@ -306,7 +306,7 @@ export function createMusic(getCtx) {
     // a note (seconds), {k, t, v} for a drum. Plays on the same instruments and hall as the score.
     cue(events, at) { const a = ctx(); if (!a) return; if (!master) buildBus(a); const L = { bus: master }, t0 = at != null ? at : a.currentTime + .05;
       for (const e of events) { if (e.d) voice(L, e.k, e.m, t0 + e.t, e.d, e.v, e.p || 0); else drum(L, e.k, t0 + e.t, e.v); } },
-    stop() { if (!on) return; on = false; const a = ctx(), g0 = master; try { g0.gain.cancelScheduledValues(a.currentTime); g0.gain.setValueAtTime(g0.gain.value, a.currentTime); g0.gain.linearRampToValueAtTime(0, a.currentTime + 1.2); } catch (e) {} setTimeout(() => { clearInterval(timer); try { g0.disconnect(); } catch (e) {} }, 1300); layers = []; cur = null; }
+    stop() { if (!on) return; on = false; const a = ctx(), g0 = master; try { g0.gain.cancelScheduledValues(a.currentTime); g0.gain.setValueAtTime(g0.gain.value, a.currentTime); g0.gain.linearRampToValueAtTime(0, a.currentTime + 1.2); } catch (e) {} setTimeout(() => { clearInterval(timer); try { g0.disconnect(); } catch (e) {} if (master === g0 && !on) master = null; /* a cue after the stop builds a live bus again */ }, 1300); layers = []; cur = null; }
   };
   return api;
 }

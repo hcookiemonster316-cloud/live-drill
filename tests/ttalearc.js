@@ -1,0 +1,41 @@
+// Arc IV to VI of the other three tales (tales4.js), played the way the game plays them: Staged's Arc III has landed,
+// so in the Industrial Park the radio offers Arc IV and a cue waits at the Big Rig Truck Stop; stage one plays as a
+// dialogue and leaves its hook; stage two answers it; the turning point waits for a quiet street, shows its card (what
+// it answers in the rows, what's next in gold) and writes the city: the sign at the place, the Back Row's state, the
+// people's fates, the people who remember, and the hook the next arc answers. Arc III's own hook is paid on the way.
+const { chromium } = require('playwright');
+const PORT = process.env.PORT || 8765, ROOT = process.env.ROOT_PATH || '', SHOT = process.env.SHOTDIR || '/tmp';
+(async () => { const errs = []; const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1280, height: 760 } })).newPage(); a.on('pageerror', (e) => errs.push('page: ' + e.message));
+  await a.goto('http://localhost:' + PORT + '/' + ROOT + 'academy/?mock&skiptitle&seed=7&calm');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 3, unlocked: [0, 1, 2, 3, 4], shift: 'day', unit: 'patrol', xp: 9000, calls: 40, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, tutDone: 1, tale: 'staged', story: { 0: 1 }, flags: { yardWarrant: 1, titoTalk: 1 } })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
+  await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.UC && window.__pc.UC.AR, null, { timeout: 30000 });
+  await a.evaluate(async () => { const pc = window.__pc, S = pc.S, L = await import('/academy/learn.js'), D = (await import('/academy/data.js')).DISTRICTS; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); pc.late.unpause(); if (pc.VAR) pc.VAR.wantPair = () => false;
+    S.graduated = Date.now(); S.facts = S.facts || {}; [0, 3].forEach((d) => L.factList(D[d].lessons).forEach((f) => { S.facts[f.id] = 1; })); /* facts gate: the Industrial Park's lessons known */
+    const e = pc.UC.AR.ever; e.log.push({ id: 'tale:staged', br: 'A', sh: -1, t: Date.now(), h: 'Totaled', kind: 'win', rows: [] }); pc.UC.AR.hooks.open('tsA'); e.lastSh = -9; });
+  const tidy = () => a.evaluate(() => { const pc = window.__pc; document.querySelectorAll('.tCard,.lorePop,.lootBox').forEach((x) => x.remove()); if (!document.getElementById('modal').hidden && !document.querySelector('.arcCard')) pc.closeModal(); if (pc.call && !document.querySelector('.arcCard')) pc.dropCall(); });
+  // a dialogue played the way a player taps it, picking the options that match
+  const talk = async (re, mark) => { for (let i = 0; i < 60; i++) { await a.waitForTimeout(500); if (await a.evaluate((mk) => { const d = document.getElementById('dlg'); return !d.hidden && (!mk || new RegExp(mk).test(d.innerText)); }, mark ? mark.source : null)) break; } /* wait for our scene to open first */ for (let i = 0; i < 80; i++) { await a.waitForTimeout(400); const st = await a.evaluate((src) => { const d = document.getElementById('dlg'); if (d.hidden) return 'closed'; const rx = src.map((s) => new RegExp(s)); const os = [...d.querySelectorAll('.dlgOpts [data-k]')]; if (os.length) { (os.find((o) => rx.some((r) => r.test(o.textContent))) || os[0]).click(); return 'opt'; } const n = [...d.querySelectorAll('button')].find((x) => /Leave|▸/.test(x.textContent) && x.getClientRects().length); if (n) n.click(); else d.click(); return 'next'; }, re.map((r) => r.source)); if (st === 'closed') return true; } return false; };
+  // the offer, then the cue at the truck stop
+  let cue = null; for (let i = 0; i < 150 && !cue; i++) { await a.waitForTimeout(1000); await tidy(); cue = await a.evaluate(() => { const pc = window.__pc, C = pc.ia && pc.ia.CUES, c = C && C.list.find((x) => x.id === 'tarc'), d = document.getElementById('dlg'); if (!d.hidden) { const o = d.querySelector('.dlgOpts [data-k]') || [...d.querySelectorAll('button')].find((x) => /Leave|▸/.test(x.textContent) && x.getClientRects().length); if (o) o.click(); else d.click(); } return c ? { label: c.label, tag: c.tag, ta: pc.UC.AR.ever.ta } : null; }); }
+  if (!cue) { errs.push('Staged\'s Arc IV was never offered in the Industrial Park'); } else {
+    console.log('cue', JSON.stringify(cue)); if (!/Walt/.test(cue.label) || !/Staged · Arc IV · 1 of 2/.test(cue.tag)) errs.push('the cue: ' + cue.label + ' / ' + cue.tag);
+    await a.evaluate(() => { const pc = window.__pc, c = pc.ia.CUES.list.find((x) => x.id === 'tarc'); c.act(); });
+    if (!await talk([/Rusty/], /STAGED|napkin|Walt/)) errs.push('stage one never finished'); for (let i = 0; i < 40; i++) { if (await a.evaluate(() => ((window.__pc.UC.AR.ever.ta || {}).staged4 || {}).n === 2)) break; await a.waitForTimeout(500); }
+    const s1 = await a.evaluate(() => { const pc = window.__pc, e = pc.UC.AR.ever; return { ta: e.ta.staged4, s4a: e.hk.s4a, tsA: e.hk.tsA }; }); console.log('stage one', JSON.stringify(s1));
+    if (!s1.ta || s1.ta.n !== 2) errs.push('stage one did not move the arc on: ' + JSON.stringify(s1.ta)); if (!s1.s4a || s1.s4a.p) errs.push('stage one left no open hook'); if (!s1.tsA || !s1.tsA.p) errs.push('Arc III\'s hook (the painted-over wrecker) was not paid by Arc IV');
+    // next shift, Route 9 in the rain
+    await a.evaluate(() => { const pc = window.__pc; pc.S.stat = pc.S.stat || {}; pc.S.stat.shifts = (pc.S.stat.shifts || 0) + 1; pc.UC.AR.taStage('staged4'); });
+    if (!await talk([/Separate/], /STAGED|rain|wrecker/i)) { errs.push('stage two never finished'); console.log(await a.evaluate(() => document.getElementById('dlg').innerHTML.slice(0, 1500))); }
+    let tp = null; for (let i = 0; i < 200 && !tp; i++) { await a.waitForTimeout(1000); await tidy(); tp = await a.evaluate(() => !!document.querySelector('.arcCard')); if (!tp) await a.evaluate(() => { const d = document.getElementById('dlg'); if (!d.hidden) { const o = d.querySelector('.dlgOpts [data-k]') || [...d.querySelectorAll('button')].find((x) => /Leave|▸/.test(x.textContent) && x.getClientRects().length); if (o) o.click(); else d.click(); } }); }
+    if (!tp) errs.push('the turning point never played'); else {
+      await a.waitForTimeout(600); await a.screenshot({ path: SHOT + '/ttalearc-card.png' }).catch(() => {});
+      const r = await a.evaluate(() => { const pc = window.__pc, e = pc.UC.AR.ever, nx = document.querySelector('.arcCard li.next'), hk = document.querySelector('.arcCard li .hkA, .arcCard li'); const rows = [...document.querySelectorAll('.arcCard li')].map((x) => x.innerText); const col = nx ? getComputedStyle(nx).color : null; pc.closeModal();
+        return { card: document.querySelector('.arcCard') ? '' : 'closed', rows, col, sign: e.place['3:Big Rig Truck Stop'], fac: (e.fac.backrow || {}).st, marta: e.who.marta, flags: Object.keys(pc.S.flags).filter((k) => /^arc/.test(k)), s4a: e.hk.s4a, s4c: e.hk.s4c, log: e.log.map((x) => x.id + ':' + x.br), hk: !!hk }; });
+      console.log('turning point', JSON.stringify(r));
+      if (!r.sign || r.sign.sign !== 'TOW ROTATION') errs.push('the sign at the truck stop: ' + JSON.stringify(r.sign)); if (r.fac !== 'split') errs.push('the Back Row: ' + r.fac); if (r.marta !== 'charged') errs.push('Marta Voss: ' + r.marta);
+      if (r.flags.indexOf('arcRuleTow') < 0) errs.push('nobody remembers it: ' + r.flags); if (!r.s4a || !r.s4a.p) errs.push('stage one\'s hook was not paid by the turning point'); if (!r.s4c || r.s4c.p) errs.push('the turning point left no hook for Arc V');
+      if (!r.rows.some((t) => /rain/i.test(t))) errs.push('the card does not show what it answered: ' + r.rows.join(' | ')); if (new Set(r.rows).size !== r.rows.length) errs.push('two rows say the same thing');
+      if (!r.col || !/245, 184, 0|253, 230, 138|250, 204, 21/.test(r.col)) errs.push('the card\'s "what\'s next" row is not gold: ' + r.col);
+      if (r.log.indexOf('ta:staged4:caught') < 0) errs.push('the log: ' + r.log); } }
+  console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

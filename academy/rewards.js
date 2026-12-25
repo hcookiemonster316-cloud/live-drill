@@ -18,6 +18,8 @@ const TRACKS = [
 ];
 const TIERS = [[5, 'Seasoned'], [10, 'Veteran'], [20, 'Legend of']];
 const need = (l) => 60 * l + 20 * l * l; // RP needed to go from level l to l+1
+// other modules' street figures (facfolk.js: a faction's people on its turf) draw in this layer: same pass, same culling
+export const XDRAW = [];
 export function installRewards(H) {
   const S = H.S, esc = H.esc;
   S.svc = S.svc || {}; S.overlooks = S.overlooks || {}; S.rumors = S.rumors || {}; S.notes = S.notes || {}; S.caches = S.caches || {};
@@ -98,7 +100,7 @@ export function installRewards(H) {
   }
   function rumorPins() { const W = H.W(); if (!W) return []; const mine = S.rumors[W.did] || {}; return spots().filter((s) => mine[s.e.id]); }
   let RN = 0; function draw(list, vis, ctx, now) {
-    if (H.inside()) return; const P = H.P; RN = now; /* pass 45: one reused draw item per marker (a new object and closure each per frame before); they read the frame's time from RN */
+    if (H.inside()) return; const P = H.P; RN = now; for (let i = 0; i < XDRAW.length; i++) XDRAW[i](list, vis, ctx, now); /* pass 45: one reused draw item per marker (a new object and closure each per frame before); they read the frame's time from RN */
     for (const o of overlooks()) { if (S.overlooks[o.id] || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .5, f: () => { H.ring(o.sx, o.sy, '#38bdf8', RN); H.bubble(o.sx, o.sy - 34, '🔭', '#7dd3fc', RN); } })); }
     for (const o of caches()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 40) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .5, f: () => { H.ring(o.sx, o.sy, '#fbbf24', RN); H.bubble(o.sx, o.sy - 40, '✦', '#fbbf24', RN); } })); }
     for (const o of marks()) { if (Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 30) continue; if (!vis(o.sx, o.sy)) continue; list.push(o._it || (o._it = { d: o.x + o.y + .4, f: () => { const sp = markSprite(o.m); ctx.drawImage(sp, o.sx - (sp.ox || 26), o.sy - (sp.oy || 39), sp.lw, sp.lh); } })); }

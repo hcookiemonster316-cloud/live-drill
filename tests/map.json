@@ -17,6 +17,10 @@
   "answer.js": [
    "tanswer"
   ],
+  "arcs.js": [
+   "tfacfolk",
+   "ttalearc"
+  ],
   "board.js": [
    "tquizrows"
   ],
@@ -117,6 +121,9 @@
   "citysound.js": [
    "tsound"
   ],
+  "cliff.js": [
+   "ttalearc"
+  ],
   "clockwork.js": [
    "tworld3"
   ],
@@ -169,6 +176,7 @@
    "tconvo",
    "tofftime",
    "tpromo",
+   "ttalearc",
    "ttalkvoice"
   ],
   "decide.js": [
@@ -231,6 +239,12 @@
   ],
   "events.js": [
    "tworld3"
+  ],
+  "facfolk.js": [
+   "tfacfolk"
+  ],
+  "factions.js": [
+   "tfacfolk"
   ],
   "fadata.js": [
    "tcallmix",
@@ -416,6 +430,7 @@
    "tquestrp",
    "tready",
    "tsq",
+   "ttalearc",
    "tunlock",
    "tvo"
   ],
@@ -504,6 +519,7 @@
    "tmood"
   ],
   "music.js": [
+   "tclimaxcue",
    "tmood"
   ],
   "nearuse.js": [
@@ -688,6 +704,7 @@
    "t76",
    "tanswer",
    "tdecor",
+   "tfacfolk",
    "tkbgaps",
    "tmechi",
    "tmeters",
@@ -715,11 +732,13 @@
   ],
   "score.js": [
    "t77",
+   "tclimaxcue",
    "tmood",
    "topus"
   ],
   "scoredata.js": [
-   "t77"
+   "t77",
+   "tclimaxcue"
   ],
   "seasons.js": [
    "tseason"
@@ -831,6 +850,12 @@
    "trewrite",
    "ttale"
   ],
+  "tales4.js": [
+   "ttalearc"
+  ],
+  "tales4h.js": [
+   "ttalearc"
+  ],
   "talk2.js": [
    "tdlg3",
    "tsys9",
@@ -909,6 +934,7 @@
    "tcourt",
    "tdlg3",
    "tdlgend",
+   "tfacfolk",
    "tfitcall",
    "tflags",
    "tgrammar",
@@ -936,6 +962,7 @@
    "trewrite",
    "trules",
    "tselfwork",
+   "ttalearc",
    "tthumbcall",
    "tvo",
    "tways"

@@ -11,6 +11,7 @@ const fnFile = {}; for (const m of game.matchAll(/import\s*\{([^}]*)\}\s*from\s*
 const objFile = {}; for (const m of game.matchAll(/\b([A-Z][A-Za-z0-9_]*)\s*=\s*(install[A-Za-z0-9]+)\(/g)) if (fnFile[m[2]]) objFile[m[1]] = fnFile[m[2]];
 // a few things a test reaches without a host object, or by what it does
 const EXTRA = {
+  'ttalearc': ['tales4.js', 'tales4h.js', 'arcs.js', 'cliff.js'], 'tfacfolk': ['facfolk.js', 'rewards.js', 'factions.js', 'arcs.js'], 'tclimaxcue': ['scoredata.js', 'score.js', 'music.js'],
   'tqual': ['qual.js', 'mechb.js'], 'trebind': ['keymap.js', 'polish.js', 'fullmap.js'], 'tkbplay': ['keymap.js', 'splash.js', 'lorecard.js', 'items.js', 'epic.js', 'offtime.js'], 'tmechb': ['mechb.js', 'patrolcalls.js', 'witness.js', 'callplay.js', 'footchase.js', 'deesc.js', 'path.js', 'court.js', 'recall.js', 'learn.js', 'fronts.js', 'judge.js'], 'trecon': ['epic.js', 'mechb.js'],
   'trewrite': ['story.js', 'mainx.js', 'tale_fire.js', 'tale_hour.js', 'tale_staged.js', 'sidequests.js', 'sidex.js', 'act2.js', 'sagas.js', 'friends.js', 'friends2.js', 'friends3.js', 'friendsx.js', 'variety.js', 'callvoice.js', 'talkvoice.js', 'lassiter.js'], 'tcerts': ['certs.js'], 'tfallout': ['fallout.js'], 'tflags': ['fallout.js'], 'trecap': ['recap.js'], 'tcallvoice': ['callvoice.js'], 'tdcast': ['districts.js'], 't58': ['ngplus.js'],
   't91': ['decide.js', 'vodata.js'], 't93': ['decide.js', 'ch5data.js'], 'tvo': ['vodata.js', 'learn.js'], 'tsq': ['together.js', 'learn.js'],

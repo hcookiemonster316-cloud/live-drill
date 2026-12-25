@@ -1,7 +1,7 @@
 // The Patrol City score: every track was composed for this game and rendered from its own synth engine (music.js)
 // to small MP3s. Each mood rotates through its tracks with crossfades. Until the first file has loaded (or if files
 // can't load), the same synth plays the score live instead.
-import { META, ROTATION, POOLS, CONTEXT, TRACKS, trackLen, CHAR_MOTIFS } from './scoredata.js';
+import { META, ROTATION, POOLS, CONTEXT, TRACKS, trackLen, CHAR_MOTIFS, CLIMAX_CUES, climaxScore, STINGS } from './scoredata.js';
 import { parseTheme } from './music.js';
 const SCL = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], mix: [0, 2, 4, 5, 7, 9, 10] };
 const MV = '?v=10'; // bump when the soundtrack is re-rendered, so returning players hear the new files right away
@@ -79,6 +79,13 @@ export function createScore(getCtx, synth) {
     pulseNext = b; if (ev.length) synth.cue(ev, a.currentTime); }
   function tick() { pulse(); if (!on || !ready || failed || live < 0 || !playing) return; const el = decks[live].el; if (el.paused || el.readyState < 2) return; const pos = el.currentTime - playing.start;
     if (pos >= playing.len - 2.3 || el.ended) jump(cur || playing.mood); }
+  // the turning point's cue (scoredata.js climaxScore, rendered to music/climax_win and climax_loss): decoded ahead while
+  // the cinematic opens (arcs.js asks with 'climaxPrep'), played whole over a ducked score; the live synth plays the same
+  // notes when the file isn't there (offline, or before the file score has loaded)
+  const CB = {}; function prepClimax() { const a = ctx(); if (!a) return; for (const k in CLIMAX_CUES) if (!CB[k]) CB[k] = fetchDecode(a, CLIMAX_CUES[k].file, MV); }
+  function climaxCue(kind) { const a = ctx(), C = CLIMAX_CUES[kind]; if (!a) return; prepClimax(); const t = a.currentTime;
+    const duck = on && ready && !failed && master; if (duck) { master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(vol * .15, t, .25); setTimeout(() => { const a1 = ctx(); if (on && master) master.gain.setTargetAtTime(vol, a1.currentTime, .9); }, (C.len - 1.5) * 1000); }
+    CB[kind].then((buf) => { if (!buf) { if (synth.cue) synth.cue(climaxScore(kind)); return; } const g = a.createGain(), src = a.createBufferSource(); g.gain.value = Math.max(.2, vol) * .95; src.buffer = buf; src.connect(g).connect(a.destination); src.start(); src.onended = () => { try { g.disconnect(); } catch (e) { /* already gone */ } }; }); }
   const api = {
     // seconds to the score's next beat, and the beat: the recorded track's own tempo, else the synth score's (rec 1)
     untilBeat() { const el = live >= 0 && decks[live] && decks[live].el, tr = playing && TRACKS[playing.id]; if (on && ready && !failed && el && !el.paused && tr && tr.bpm) { const b = 60 / tr.bpm, pos = el.currentTime - playing.start; return [b - (((pos % b) + b) % b), b]; } return synth.untilBeat ? synth.untilBeat() : null; },
@@ -131,10 +138,13 @@ export function createScore(getCtx, synth) {
         else if (m.voice === 'vibes') { lp.frequency.value = 6000; osc('sine', f); osc('sine', f * 4, 3); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.06, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(.5, len) + .5); }
         else { lp.frequency.value = 1100; osc('sawtooth', f, -7); osc('sawtooth', f, 7); osc('sine', f / 2); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.028, t + .18); g.gain.setValueAtTime(.028, t + len * .85); g.gain.exponentialRampToValueAtTime(.0001, t + len + .5); } });
       setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 8000); return true; },
-    sting(kind) { synth.sting && synth.sting(kind); if (!on || !ready || failed || !master) return; // a short bell figure over the recording
+    sting(kind) { if (kind === 'climaxPrep') { prepClimax(); return; } if (CLIMAX_CUES[kind]) { climaxCue(kind); return; } /* the turning point: a full arrangement */
+      if (STINGS[kind] && on && ready && !failed && synth.cue) { const C = STINGS[kind], ev = []; C.notes.forEach(([m, d, dur]) => C.voices.forEach((k, i) => ev.push({ k, m, t: d, d: k === 'strings' ? dur * 1.3 : dur, v: C.v * (i ? .6 : 1), p: i === 1 ? -.2 : i === 2 ? .2 : 0 }))); (C.bell || []).forEach(([m, d, dur]) => ev.push({ k: 'bell', m, t: d, d: dur, v: C.v * .5, p: .15 })); synth.cue(ev); return; } /* the investigation's stings over the recorded score (the synth is stopped once the files play) */
+      synth.sting && synth.sting(kind); if (!on || !ready || failed || !master) return; // a short bell figure over the recording
       const a = ctx(), t = a.currentTime + .05, seq = { accept: [69, 74, 72], done: [69, 74, 72, 69, 64, 65, 62], promo: [69, 74, 72, 69, 76, 74, 77], fail: [64, 62], grade: [69, 74, 72, 69, 76] }[kind] || [69]; // the Port Meridian hook
       seq.forEach((n, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n + 12 - 69) / 12); g.gain.setValueAtTime(.0001, t + i * .12); g.gain.exponentialRampToValueAtTime(.06, t + i * .12 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + i * .12 + .7); o.connect(g); g.connect(master); o.start(t + i * .12); o.stop(t + i * .12 + .8); });
     },
+    isOn: () => on, // a sting needs the score playing (callers check; without this every investigation sting fell back to silence)
     stop() { on = false; cur = null; clearTimeout(pending); synth.stop(); if (stem) { const a0 = ctx(); stem.g.gain.setTargetAtTime(0, a0.currentTime, .4); } const a = ctx(); if (a && master) { decks.forEach((d) => { d.g.gain.cancelScheduledValues(a.currentTime); d.g.gain.setValueAtTime(d.g.gain.value, a.currentTime); d.g.gain.linearRampToValueAtTime(0, a.currentTime + 1.2); }); setTimeout(() => { if (!on) decks.forEach((d) => d.el.pause()); }, 1300); } live = -1; }
   };
   return api;

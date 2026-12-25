@@ -150,8 +150,42 @@ its villain's organization as the patron of one city faction, so the climax writ
 Built (`tales3.js`): each tale's three chapter endings (`ENDING()` in `tale_*.js`) land as Arc III turning points that
 agree with the ending's words: The Quiet Fire at Maple Court (a community garden / sold / townhomes), The Missing Hour at
 County Evidence Storage (two signatures / under audit / dismissed), Staged at the Industrial Park's vacant lot (Voss's yard
-padlocked / for lease / open all night). Arc IV to VI for each tale reuse the same faction and place hooks; only the names
-change (to build).
+padlocked / for lease / open all night).
+
+Arc IV to VI for each tale, built (`tales4.js`, hooks and people's lines in `tales4h.js`): two stages each at two places,
+opened by the radio once Arc III has landed, the rank is there (IV rank 2, V rank 3, VI rank 5) and half of the first
+stage's district is known. Each arc reads the ones before it and writes what the next one reads; each has a move outside
+policy that never pays (it lands the weakest branch and goes on the conduct record).
+- **The Quiet Fire** (Varga Holdings, then her fixer **Gideon Pell**, behind Kittredge Bay Partners). IV *The Inspector*
+  (County Administration): the Fire Marshal's review board weighs Owen Shaw's twelve "electrical" reports; your soft spots
+  (the hallway, Dez in a cell, Unit 31) and your recommendation decide: twelve fires reopened and Shaw resigns (cost) / Shaw
+  reinspects them herself with the families watching (trade) / Shaw dismissed, the reports stand (loss). Shaw names Pell
+  (the cream paper of Arc III's hook). V *The Next Street* (Maple Court, the Eastside Community Center): Pell's offers on
+  Birch Lane; a block meeting; Lionel Gaines asks whether to sell (a small gray choice that shows up in his fate). Speak at
+  the meeting and Birch Lane holds (a Thursday meeting becomes a tradition, Kittredge broken) / take the envelopes to the
+  fraud unit and Pell is indicted after three houses sell (cost) / Birch Lane sells (loss; calling Pell a crook before you
+  can prove it always lands here). VI *Dez* (Maple Court, Riverside School): the kid the fires were nearly pinned on wants
+  into Explorer Post 3; an honest letter (naming your own mistake) and letting him answer for himself get him in / next
+  spring / he goes north. A letter that leaves the record out never works.
+- **The Missing Hour** (Ashford Kade, then **Mr. Lisle**, the Gray Coats). IV *The Audit* (County Evidence Storage): Auditor
+  Wendell Aske goes through every bag you logged; the gate log (if you wait for it) shows a flower courier's key card at
+  0200, which answers Arc III's lilies. Clean (two signatures county-wide on the roll-call board) / four files reviewed /
+  nine dismissed. V *Two Witnesses* (Gavel Green, the Courthouse Newsstand): lilies on Nora's and Jojo's steps and one car
+  for the night (the gray choice the bible listed: whom to protect when you can't cover two); a second car only if your
+  audit was clean; Lisle goes for whichever witness testified in Arc III. The camera plan and the right house break the
+  Gray Coats; the wrong house costs a witness; and covering Nora when she never came in on her own is a betrayal (she
+  told Lisle where the car was). VI *The Hour Back* (Probation & Parole, the Riverwalk): Lyle asks to meet Jojo. Through
+  the advocate (or a letter) and Jojo first: two hundred steps and a bench plate, and Lyle names who paid / Lyle first:
+  Kade charged, Jojo walks off (trade) / carry it yourself and Jojo walks out (loss).
+- **Staged** (Lena Voss, then her niece **Marta**'s Gulfline Recovery, the Back Row's tow). IV *Rain Night* (Big Rig
+  Truck Stop, Route 9 at the Transit Center): a wrecker that beats the call; records (or Tito, if he testified) and a
+  scene done right catch it (dispatch calls the tow, a roll-call rule) / three passengers plead, Marta stays on the
+  rotation / an arrest without cause and Gulfline wins a settlement (loss). Following her off the clock never pays. V
+  *The Clinic* (Justice Plaza, Clerk of Court): Dr. Lowell Granger rented Haller's patient list; Halloran defends him and
+  reads your old soft spots back; take his deal (forty names, the ring breaks, he never sees a cell: a hard trade) or go to
+  trial (four years if your record holds, a new name on the clinic if it doesn't). VI *Route 9* (the Lunch Pail, the
+  Transit Center): Walt's last run; a letter for Tito that names the ring gets him the route / "not that route" keeps Walt
+  a year / a letter that skips the record loses it to a contractor.
 
 ### The district fronts (side line, five districts, open-ended). Built.
 
@@ -244,6 +278,11 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
 | The Porch Watch (ally) | Grandma Ruth | To be listened to | Being ignored | Maple Court | Notebooks; porch lights |
 
 **Standing** is a number from -3 (broken) to +3 (risen) plus a state: rising, holding, split, broken, or ally.
+- On the street, built (`facfolk.js`): once you've met a crew, its people stand at its turf in its look (the Back Row's
+  gray hoodies and sunglasses at Eastside Plaza, the Linings' silver jackets and foil bags at the urgent care, Kittredge's
+  navy and teal at Hook, Line & Sinker, the Spool Men's copper work jackets at the rail yard, the Gray Coats with white
+  lilies on the courthouse steps). Rising: two at the door. Risen: three and a lookout. Holding: two, apart and still.
+  Split: two, backs turned, one pacing off. Broken: nobody in the colors, one of them walking past in plain clothes.
 - What moves it: a front pushed back (-), a doom landed (+), an arc climax (big jumps), and story choices that name
   the faction (bringing Danny home splits the Back Row).
 - What it changes, visibly: the front's pace (a broken faction fills every other shift, a risen one starts at one);
@@ -298,8 +337,11 @@ Where each change shows up:
   meet and a line in the roll-call briefing.
 - **Gazette**: the climax's headline leads the next three papers (`lives.js`).
 - **Radio**: the climax line on the air, and one line a shift about the faction's people.
-- **Music**: `STINGS.climax`, the hook in full on brass, landing on the tonic; a loss plays `STINGS.climaxLost`, the
-  same hook turned minor (Lassiter's motif), settling on a low open fifth.
+- **Music**: a full arrangement, built (`scoredata.js` `climaxScore`, rendered by `tools/render-score.js climax
+  climaxLost` to `music/climax_win` and `climax_loss`, played by `score.js` over a ducked score, live on the synth when
+  the file isn't there): the win swells on timpani and strings, the hook in full on the brass over the band, and lands on
+  a D major tonic with choir and bells; the loss plays the same hook turned minor and slowed on low strings and a muted
+  horn, and settles on a low open fifth.
 - **Backdrop and cinematic**: the climax opens on the place, painted by `storycine.js`, with the change stamped over it.
 - **Case file**: the faction rows on the board.
 - Starting over clears `S.ever` with the rest of the run; New Game+ keeps facts, not climaxes.
@@ -550,3 +592,5 @@ tales and every front ending leaves one.
 | The protection detail, stages 1-2 | the idling car; the lilies and court at nine | briefing, the radio | the next stage, or her leaving |
 | The detail's end | the man in the gray coat says her name / her note on the door | briefing, Hattie | the Justice Row front's turning point, the trial, or its own payoff |
 | The trial's discovery | a letter from the county jail | briefing | the stand |
+| The other tales' Arc III | Ruth's cream envelope; lilies with your name; a painted-over wrecker | briefing, Ruth | Arc IV (Shaw names the paper; the audit's 0200 courier; Gulfline) |
+| The other tales' Arc IV to VI | each first stage's last line; each turning point's new face (Pell, Sam and Dez, the courier, Lyle, Granger, Walt) | briefing, Ruth, Dez, Hattie, Rusty | the second stage; the next arc's first stage (or its own payoff); Arc VI pays itself |
