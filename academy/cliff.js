@@ -145,6 +145,10 @@ export const HOOKS = {
   o3b: { from: 'q2:op', q: 'The books from the tow yard list one more buyer, upstate, with a phone number.', up: 'The Detective Bureau asked for the tow yard\'s books. They\'re calling the number.', pay: [], end: { after: 5, a: 'The upstate buyer was arrested on your operation\'s paperwork. The lieutenant sent you a copy of the warrant, framed.' } },
   o3p: { from: 'q2:op', q: 'The drivers who went over the fence are somewhere on Eastside, and they know your car.', up: 'Two of the Birch Lane drivers were seen at the Eastgate Motel. They checked out an hour later.', pay: [], end: { after: 5, a: 'One of the drivers who ran turned himself in at the Eastside substation with his mother. He gave up the other two.' } },
 
+  // ---------- story court dates (courtdate.js); o is { who } ----------
+  ctH: { from: 'court:', q: (o) => 'After the verdict, ' + o.who + '\'s lawyer asked for your card. He said he\'d be seeing you again.', up: 'A defense attorney left his card at the Justice Row substation, with your name on the back.', pay: [], end: { after: 4, a: 'The lawyer called about a different case: his new client wants to talk, and asked for the officer who testifies straight.' } },
+  ctP: { from: 'court:', q: (o) => o.who + ' pleaded to less. The prosecutor wants to go over your report with you before the next one.', up: 'ADA Okonjo left a sticky note on your locker: "Coffee. Bring your report. Not a lecture."', pay: [], end: { after: 4, a: 'Over coffee, ADA Okonjo showed you the one sentence that cost the case. You won\'t write it that way again.' } },
+
   // ---------- quest steps ----------
   // a stakeout watched through: the faces have names, and they didn't see you (d is the district)
   // meet the family (family.js, mech-i): the family member's hook, one per regular (keyed fam + the regular's place in
