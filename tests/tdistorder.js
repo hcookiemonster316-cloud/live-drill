@@ -23,12 +23,13 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
   await a.waitForFunction(() => window.__pc && window.__pc.UC && window.__pc.UC.AR, null, { timeout: 30000 });
   const g = await a.evaluate(async () => { const pc = window.__pc, AR = pc.UC.AR, St = await import('/academy/story.js'), C = St.CHAPTERS, last = C.reduce((m, c) => (c.d > m.d ? c : m), C[0]), S = pc.S; const out = {};
-    AR.chapters(); out.before = last.steps[0].need || null; out.fl0 = ['chd0', 'chd2', 'chd1', 'chany', 'chall'].map((f) => S.flags[f] ? 1 : 0).join(''); out.mainDone0 = AR.mainDone(); out.pieces0 = !!(S.qitems || {}).pieces;
+    AR.chapters(); out.before = last.steps[0].need || null; out.fl0 = ['chd0', 'chd2', 'chd1', 'chany', 'chall'].map((f) => S.flags[f] ? 1 : 0).join(''); out.nudge = AR.ever.gateSh != null; out.mainDone0 = AR.mainDone(); out.pieces0 = !!(S.qitems || {}).pieces;
     C.forEach((c) => { if (c !== last) S.story[c.d] = c.steps.length; }); AR.chapters(); out.fl1 = ['chd0', 'chd1', 'chd2', 'chd3', 'chany', 'chall'].map((f) => S.flags[f] ? 1 : 0).join(''); out.after = last.steps[0].need || null; out.pieces1 = !!(S.qitems || {}).pieces; out.mainDone1 = AR.mainDone();
     S.flags.reportedThreat = 1; AR.chapters(); out.qi = !!(S.qitems || {}).rosanote; out.view0 = AR.pieces((x) => x); S.story[last.d] = last.steps.length; out.mainDone2 = AR.mainDone(); return out; });
   console.log('ending', JSON.stringify(Object.assign({}, g, { view0: (g.view0 || '').slice(0, 160) })));
   if (g.before !== 'pieces' || g.mainDone0) errs.push('the last chapter opened while two chapters were unfinished');
   if (g.fl0 !== '11010' || g.fl1 !== '111111') errs.push('the chapters\' own lines can\'t read the save: chd/chany/chall flags ' + g.fl0 + ' then ' + g.fl1); /* tchorder.js checks the lines that read them */
+  if (!g.nudge) errs.push('a cadet in Justice Row before the rest of the case got no pointer to an open chapter');
   if (!g.qi) errs.push('Rosa\'s dated note never reached Quest Items (STORYARCS.md section 4)');
   if (g.after || !g.pieces1) errs.push('the last chapter did not open once every other chapter was done');
   if (!g.mainDone2 || g.mainDone1) errs.push('the main story counted done before its last chapter');

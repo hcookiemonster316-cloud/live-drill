@@ -271,6 +271,9 @@ export function installArcs(H) {
     if (ready && !q.pieces && !started) { q.pieces = Date.now(); if (H.beat) H.beat(() => H.jot('🧩 Every piece of the case is in your hands. ' + DISTRICTS[LASTCH.d].name + ' is where they come together.'), { after: 10, key: 'pieces' }); if (H.saveS) H.saveS(); }
     if (!started && !ready) st.need = 'pieces'; else if (st.need === 'pieces') delete st.need; }
   endingGate();
+  // a cadet working Justice Row before the rest of the case is in: once a shift, the radio points to the nearest open chapter
+  function gateNudge(s) { const W = H.W(); if (!W || W.did !== LASTCH.d || LASTCH.steps[0].need !== 'pieces' || E().gateSh === s || !H.beat) return; const open = others().filter((c) => !chDone(c)); if (!open.length) return; E().gateSh = s;
+    const c = open.find((x) => (S.unlocked || [0]).indexOf(x.d) >= 0) || open[0]; H.beat(() => H.radio(H.disp().label, 'Justice Row\'s case waits for the rest of it. ' + DISTRICTS[c.d].name + ' has a piece: ' + c.title + '. ' + open.length + (open.length === 1 ? ' chapter' : ' chapters') + ' to go.'), { after: 20, key: 'gateNudge' }); }
   // ---------- the story's iconic items (STORYARCS.md section 4): they live in Quest Items once the moment that makes them happens ----------
   const ITEMS = [['rosanote', () => (TALE || 'sedan') === 'sedan' && (S.flags || {}).reportedThreat, { icon: '📝', name: 'Rosa\'s Dated Note', text: 'What the man in sunglasses said at Rosa\'s counter, in your notebook with the date, because she told you to write the date. It comes back.' }],
     ['lcard', () => (TALE || 'sedan') === 'sedan' && (S.flags || {}).heardOffer, { icon: '🪪', name: 'Lassiter\'s Card', text: 'His business card with two folded bills behind it, offered on the courthouse steps. Evidence, logged or not, and the defense will ask.' }],
@@ -296,7 +299,7 @@ export function installArcs(H) {
       if (first) return; /* a save from before hooks: the chapters already closed pay nothing now, and only the newest one's hook opens */
       closeChapter(HK, c.d, Object.keys(ev).map(Number), TALE || 'sedan').out.forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 8, pay: true }); }); /* any district order: a hook whose chapter was already played is answered now */ });
     { const fl = S.flags = S.flags || {}, done = others().filter(chDone); done.forEach((c) => { fl['chd' + c.d] = 1; }); if (done.length) fl.chany = 1; if (done.length === others().length) fl.chall = 1; } /* the chapters' own lines read these (any district order): chd<d> once chapter d is done, chany once any chapter but the last is, chall once all of them are (tests/tchorder.js) */
-    endingGate(); items();
+    endingGate(); items(); gateNudge(sh());
     if (first && top >= 0) { const k = chHook(top); if (k) HK.open(k); } if (top >= 0 && H.saveS) H.saveS(); }
   // the chapter's end card says its hook (the card is game.js's; the line under "Next" is ours)
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') { const m = document.getElementById('modal'); if (m) new MutationObserver(() => { const el = m.querySelector('.chEnd .chNext:not([data-hk])'); if (!el) return; el.dataset.hk = 1; chapters();
