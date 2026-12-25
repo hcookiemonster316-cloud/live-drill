@@ -11,6 +11,7 @@
 // (addresses that remember you, S.addr); feeds the CAD card and the call clock (offtime.js callWaitBonus).
 // Cheap: nothing per frame; the CAD line is a string built when the card redraws.
 import { dcast } from './districts.js';
+import { dlgAt } from './mechg.js'; // the evenings play in front of their own place (backdrop.js)
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const sh = (a) => a.slice().sort(() => Math.random() - .5);
 
@@ -94,7 +95,7 @@ export function cwcPlay(H, o, now, next) { const S = H.S, p = pc(), d = o.d, W =
       { t: 'Write it down and ask when it happens', fx: () => { good++; heard.push(say[2].replace('{p}', where)); if (say[0] === 't') front++; if (reg && !o.hrt) { o.hrt = 1; try { p.trustSet(reg.id, ((S.npc || {})[reg.id] || 0) + 1); } catch (e) {} } }, reply: [[sid, say[0] === 't' ? 'Late. After ten. You didn\'t hear it from me.' : 'Mostly evenings. Thank you for writing it down.']] },
       { t: 'Point them to the non-emergency line', fx: () => {}, reply: [[sid, 'The line. Right. I\'ve tried the line.']] }]), (reg ? first(reg) : f[0].replace(/^a /, '')) + ' at your table']); }
   L.push(['narr', 'You fold the table at a quarter to. The thermoses are empty.']);
-  p.dlg(L, () => { for (const h of heard) H.CASE.note('Coffee with a Cop: ' + h); if (front) { try { p.UC.FR.bump(d, -1, 'Coffee with a Cop'); } catch (e) {} } H.stat('cwc'); if (good) H.stat('cwcHeard');
+  dlgAt(L, ['plaza', 'park', 'fountain'], 'COFFEE WITH A COP', () => { for (const h of heard) H.CASE.note('Coffee with a Cop: ' + h); if (front) { try { p.UC.FR.bump(d, -1, 'Coffee with a Cop'); } catch (e) {} } H.stat('cwc'); if (good) H.stat('cwcHeard');
     const big = n === 3 && good >= 2, lifted = big ? lift(S, d, 1) : 0; H.saveS();
     H.PACE.beat(() => { H.award(5 + 5 * good + (big ? 10 : 0), 'Coffee with a Cop'); if (lifted && p.toast) p.toast('☕ Word got around: ' + lifted + ' blocks here trust you a little more.'); else if (heard.length && p.toast) p.toast('🗂 ' + heard.length + (heard.length > 1 ? ' leads' : ' lead') + ' in your case file from the table.'); }, { after: .9, pay: true, any: true }); next(); }); }
 
@@ -117,10 +118,10 @@ export function palPlay(H, o, now, next) { const S = H.S, p = pc(), P = (S.pal =
   let ok = 0; const tv = p.sayAs ? p.sayAs('pal_tavi', { name: 'Tavi', icon: '🏀', role: 'Hornets, number four, eleven years old', look: { shirt: '#f5b800', pants: '#111827', hair: '#1a1a1a', skin: '#8d5524' } }) : 'narr';
   const L = (gi === 0 ? [['narr', 'The Eastside rec center gym. Twelve kids in yellow jerseys, one bag of balls, and Coach Reyes holding a whistle.'], ['reyes', 'They\'re yours tonight, officer. I\'ll just watch.']] : [['narr', 'Rec center gym, game ' + (gi + 1) + '. The Hornets are ' + P.w + ' and ' + (gi - P.w) + '.']]).concat([['narr', G.open],
     ['choice', sh([{ t: G.ok[0], fx: () => { ok = 1; }, reply: [[gi === 0 ? tv : 'narr', gi === 5 && !P.ball ? 'The stands are mostly other kids\' parents. Tavi nods back anyway, and takes the shot.' : G.ok[1]]] }, { t: G.no[0], fx: () => { ok = 0; }, reply: [['narr', G.no[1]]] }]), 'Coaching the Hornets']]);
-  p.dlg(L, () => { const sc = G.score[ok ? 0 : 1], win = sc[0] > sc[1]; P.g++; if (win) P.w++; if (ok) P.good++; if (gi === 3 && ok) P.ball = 1; P.last = { win, ok, sc }; H.saveS(); H.stat('palGame');
+  dlgAt(L, ['gym', 'center', 'school', 1], 'THE HORNETS · GAME ' + (gi + 1), () => { const sc = G.score[ok ? 0 : 1], win = sc[0] > sc[1]; P.g++; if (win) P.w++; if (ok) P.good++; if (gi === 3 && ok) P.ball = 1; P.last = { win, ok, sc }; H.saveS(); H.stat('palGame');
     const tail = [['narr', 'Final: Hornets ' + sc[0] + ', visitors ' + sc[1] + '.'], G.after.slice()];
     if (gi === 5 && ok && P.ball) tail.splice(1, 0, [tv, 'Coach. Coach! Did you see? My mom saw!']);
-    p.dlg(tail, () => { const lifted = ok ? lift(S, 1, 1, 2) : 0; let msg = '';
+    dlgAt(tail, ['gym', 'center', 'school', 1], 'THE HORNETS · FINAL WHISTLE', () => { const lifted = ok ? lift(S, 1, 1, 2) : 0; let msg = '';
       if (P.g === PAL.length) { H.stat('palSeason'); lift(S, 1, 1); try { p.trustSet('reyes', ((S.npc || {}).reyes || 0) + 1); } catch (e) {} const G2 = (S.gzB = S.gzB || []); G2.push(['Hornets finish ' + P.w + '-' + (PAL.length - P.w), 'The Eastside Police Athletic League team closed its season at the rec center. A cadet coached; Coach Reyes says the kids did the work.']); while (G2.length > 3) G2.shift(); msg = '🏀 Season over: Eastside remembers the Hornets\' coach.'; }
       else if (lifted) msg = '🏀 Hornets parents talk. Two Eastside blocks trust you a little more.';
       H.saveS(); H.PACE.beat(() => { H.award(P.g === PAL.length ? 40 : ok ? 10 : 4, P.g === PAL.length ? 'a season with the Hornets' : 'coached the Hornets'); if (msg && p.toast) p.toast(msg); }, { after: .9, pay: true, any: true }); next(); }); }); }

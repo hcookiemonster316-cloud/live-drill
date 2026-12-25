@@ -22,6 +22,10 @@ const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const opt = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search);
 const now0 = () => { const p = pc(); return p.MEM ? p.MEM.shiftNo : 0; };
 const pick = (a, k) => a[Math.abs(k | 0) % a.length];
+// a scene on the stage in front of the place it happens (backdrop.js paints the nearest building): the first lot of one
+// of these kinds in the district you're in (a number in the list names the only district it may be), or no stage at all rather than the wrong building behind the people
+export function stageAt(kinds, kicker) { const d = kinds.find((k) => typeof k === 'number'), W = pc().W, l = W && (d == null || W.did === d) && (W.lots || []).find((x) => x.door && kinds.indexOf(x.kind) >= 0); return l ? { focus: [l.door[0] + .5, l.door[1] + .5], kicker } : { noStage: true, kicker }; }
+export function dlgAt(L, kinds, kicker, done) { const p = pc(); if (p.dialogue) p.dialogue(L, done || (() => {}), stageAt(kinds, kicker)); else p.dlg(L, done); }
 const hash = (s) => { let h = 0; for (const ch of String(s || '')) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
 
 // ------------------------------------------------------------------ items 120 and 125: the call, in their words
@@ -95,3 +99,26 @@ const AMIRA = [
 function interpNote(H, c, M, now) { const S = H.S, I = S.interp, p = pc(); if (!I || !I.due || c.interpBy !== 'line') return; I.due = 0; const k = [1, 3, 5, 7].indexOf(I.n); H.saveS(); if (k < 0) return;
   M.box.push({ who: 'Amira Saleh, the language line', icon: '📞', w: 'the language line', t: AMIRA[k], sh: now, n: 1, amira: 1 }); H.stat('interpNote'); H.saveS();
   H.PACE.beat(() => { if (p.toast) p.toast('📬 Amira from the language line left you a note at HQ.'); }, { after: 1.5, any: true }); }
+
+// ------------------------------------------------------------------ item 133: read to a class
+// On a school day (S.cal, the same days as termtime.js), every five shifts once Eastside is open, the evening menu may
+// offer a morning at Eastside Elementary before your shift: Ms. Okonkwo's second grade and a picture book. Three short
+// beats, one choice each (how you sit, the question a kid asks, the hand that won't go down); the kind answer is the
+// one that keeps them talking. It pays Eastside's trust (two blocks), RP, and a kid's drawing of you that arrives in
+// your HQ mailbox. Blocks that trust you more wave when you pass (record.js). Loop: the people you know ->
+// the city remembers. Reads S.cal and Eastside's block trust; feeds block trust and the mailbox.
+const READ = [
+  ['Twenty-two second graders on a rug. Ms. Okonkwo hands you the book: "Mo\'s Lost Mitten."', ['Sit on the rug with them', 'A girl in front scoots closer. "You\'re on the floor like us."'], ['Read from the teacher\'s chair', 'They listen. Mostly they look at your belt.']],
+  ['Halfway through, a boy asks: "Do you put bad people in jail?"', ['"Sometimes. Mostly I help people find things. Like mittens."', 'He thinks about it. "Did you ever find a mitten?" Twice, actually.'], ['"Only if they break the law. Let\'s keep reading."', 'He nods. He doesn\'t ask anything else.']],
+  ['At the end, one hand stays up the whole time. "My uncle got arrested. Is he bad?"', ['"Grown-ups make mistakes. It doesn\'t mean he stops being your uncle."', 'She thinks about it, then nods, and goes back to her spot.'], ['"That\'s something to ask your family."', 'She puts her hand down. Ms. Okonkwo gives you a small look.']]];
+const sday = (S) => ((((S.cal && S.cal.day) || 1) - 1) % 7 + 7) % 7 < 5;
+export function readDue(S, now) { const R = S.readK || {}; return (S.unlocked || []).indexOf(1) >= 0 && ((S.stat || {}).shifts || 0) >= 6 && (R.sh == null || now - R.sh >= 5) && (R.n || 0) < 4 && (sday(S) || opt('read')); }
+export function readOpt(S) { return { k: 'read', icon: '📖', t: 'Read to a class at Eastside Elementary', sub: (S.readK && S.readK.n ? 'Ms. Okonkwo asked you back.' : 'A second-grade class, before your shift.') }; }
+export function readPlay(H, o, now, next) { const S = H.S, p = pc(), R = (S.readK = S.readK || { n: 0 }); R.sh = now; R.n++; H.saveS(); let good = 0;
+  const L = [['narr', 'Eastside Elementary, room 4. The radiator ticks. Somebody has drawn a police car on the whiteboard with six wheels.']];
+  for (const b of READ) L.push(['narr', b[0]], ['choice', [{ t: b[1][0], fx: () => { good++; }, reply: [['narr', b[1][1]]] }, { t: b[2][0], fx: () => {}, reply: [['narr', b[2][1]]] }].sort(() => Math.random() - .5), 'Room 4']);
+  dlgAt(L, ['school', 1], 'EASTSIDE ELEMENTARY · ROOM 4', () => { const B = ((S.btrust = S.btrust || {})[1] = S.btrust[1] || {}), ks = Object.keys(B).sort(() => Math.random() - .5).slice(0, good >= 2 ? 2 : 1); ks.forEach((k) => { B[k] = Math.min(10, B[k] + 1); });
+    S.readKids = now; const M = (S.mail = S.mail || { q: [], box: [], cmd: 0, cpl: 0 }); M.box = M.box || [];
+    if (good >= 2) M.box.push({ who: 'Room 4, Eastside Elementary', icon: '🖍', w: 'Eastside Elementary', t: 'A drawing in crayon: you, very tall, holding a mitten. Underneath, in careful letters: "THANK YOU OFISER FOR READING." Six wheels on the car.', sh: now, n: 1 });
+    H.stat('readClass'); H.saveS();
+    H.PACE.beat(() => { H.award(good >= 2 ? 15 : 6, 'read to a class'); if (p.toast) p.toast(good >= 2 ? '🖍 Room 4 is making you something. Eastside parents heard about the morning.' : '📖 A morning at Eastside Elementary.'); }, { after: .9, pay: true, any: true }); next(); }); }

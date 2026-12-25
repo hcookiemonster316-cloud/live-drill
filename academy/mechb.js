@@ -321,8 +321,8 @@ MB.roll = (d, after) => { const S = MB.H && MB.H.S, r = dspR(S, d), now = shNow(
   b.onclick = () => { b.disabled = true; mf().then((m) => { try { window.__pc.closeModal(); } catch (e) {} m.dspTalk(MB.H, d, now, after); }).catch(() => { b.disabled = false; }); }; };
 MB.cad = (c, esc) => { const S = MB.H && MB.H.S, p = typeof window !== 'undefined' && window.__pc, d = p && p.W ? p.W.did : 0; if (!S || !dspR(S, d).lv) return ''; if (!MF) { mf().catch(() => {}); return ''; } const t = MF.cadLine(S, d, c); return t ? '<div class="ccRow ccDsp"><i>DISPATCH</i><div class="ccW">' + esc(t) + '</div></div>' : ''; };
 // 121, 124 (mech-f): the evening menu offers at most one of the youth league or a Coffee with a Cop table, only when due
-MB.offOpt = (S) => { if (!MF) { mf().catch(() => {}); return null; } const p = window.__pc, now = shNow(), d = p && p.W ? p.W.did : 0; if (MF.palDue(S, now) && (!mock() || opt('pal'))) return MF.palOpt(S); if (MF.cwcDue(S, d, now) && (!mock() || opt('cwc'))) return MF.cwcOpt(S, d); return null; };
-MB.offPlay = (o, next) => mf().then((m) => (o.k === 'pal' ? m.palPlay : m.cwcPlay)(MB.H, o, shNow(), next)).catch(() => next());
+MB.offOpt = (S) => { if (!MF) { mf().catch(() => {}); return null; } const p = window.__pc, now = shNow(), d = p && p.W ? p.W.did : 0; if (MF.palDue(S, now) && (!mock() || opt('pal'))) return MF.palOpt(S); if (MF.cwcDue(S, d, now) && (!mock() || opt('cwc'))) return MF.cwcOpt(S, d); if (MG && MG.readDue(S, now) && (!mock() || opt('read'))) return MG.readOpt(S); /* 133 */ return null; };
+MB.offPlay = (o, next) => o.k === 'read' ? mg().then((m) => m.readPlay(MB.H, o, shNow(), next)).catch(() => next()) : mf().then((m) => (o.k === 'pal' ? m.palPlay : m.cwcPlay)(MB.H, o, shNow(), next)).catch(() => next());
 MB.dspWait = (S) => { const p = typeof window !== 'undefined' && window.__pc, d = p && p.W ? p.W.did : 0; return dspR(S, d).lv >= 2 ? 20 : 0; };
 
 // 120, 125, 134 (mech-g): residents' letters read at roll call, the squad room's mailbox, a helper you thanked (words in mechg.js)
