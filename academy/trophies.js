@@ -36,7 +36,9 @@ export function trophyList(H) {
     ['offmap', 'Off the Map', 'Find 5 secret spots.', 's', () => Object.keys(S.found || {}).length >= 5],
     ['kitted', 'Fully Kitted', 'Collect 15 different items.', 's', () => Object.keys(S.items || {}).length >= 15],
     ['citywide', 'City Wide', 'Unlock all five districts.', 's', () => S.unlocked.length >= 5],
-    ['carto', 'Cartographer', 'Explore half of a district.', 's', () => !H.inside && H.exTotal > 1 && H.exCount / H.exTotal >= .5]
+    ['carto', 'Cartographer', 'Explore half of a district.', 's', () => !H.inside && H.exTotal > 1 && H.exCount / H.exTotal >= .5],
+    // the investigation's end (mech-j: lineup.js, casechain.js): the case count and a fair array
+    ['sixfaces', 'Six Faces', 'Run a fair, blind photo lineup.', 'b', () => st('lineupFair') >= 1], ['closed1', 'Case Closed', 'Close a case all the way to the stamp.', 'b', () => (S.closed | 0) >= 1], ['closed5', 'Shoe Leather', 'Close five cases.', 's', () => (S.closed | 0) >= 5]
   ];
   TROPHIES.push(
     ['p1', 'Hot Call', 'Clear a priority 1 call.', 'b', () => st('p1') >= 1],

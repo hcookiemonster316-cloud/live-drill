@@ -502,7 +502,7 @@ const GETS = {
   castbook: 'Each person\'s want, fear, secret and where their story is going, as you earn them.',
   goals: 'A focus for the shift: tap a goal and it becomes a shift order, which pays 60 RP when done.',
   settings: 'The game played your way: text speed, captions, controls, colors, timers and challenge, with the same facts in every mode.',
-  warrant: 'The property back (and on the court date, entered without a fight: a point toward the verdict), 35 RP and a heart from Judge Alvarez for a clean first draft (20 RP otherwise), 20 RP for a search inside its scope.',
+  warrant: 'The property back (and on the court date, entered without a fight: a point toward the verdict), 35 RP for a clean first draft (and a heart from Judge Alvarez once you know her) (20 RP otherwise), 20 RP for a search inside its scope.',
   propreturn: 'Block trust, 25 RP (5 more for matching the owner\'s mark), a thank-you letter in your HQ mailbox next shift, and the case closed.',
   caseclosed: 'The CLOSED stamp, the hook theme resolved, and one more on your count of closed cases.',
   dorfocus: '40 RP and a line from Castillo for three good days in a row on the row you chose.',
