@@ -2,7 +2,7 @@
 // the deep-ink outline, the same on the main thread and in the building worker (no font needed)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 (async () => { const errs = [], dir = path.join(__dirname, '..', 'academy');
-  const texts = new Set(); for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) { const s = fs.readFileSync(path.join(dir, f), 'utf8'); for (const m of s.matchAll(/sign: '([^']+)'/g)) if (m[1] !== 'stop sign') texts.add(m[1]); }
+  const texts = new Set(); for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) { const s = fs.readFileSync(path.join(dir, f), 'utf8'); for (const m of s.matchAll(/sign: '((?:[^'\\]|\\.)+)'/g)) { const t = m[1].replace(/\\(.)/g, '$1'); /* an escaped quote is part of the sign (ROSA'S) */ if (t !== 'stop sign') texts.add(t); } }
   const b = await chromium.launch(); const a = await b.newPage(); a.on('pageerror', (e) => errs.push(e.message));
   await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/fonts/'); /* a plain page on the same origin: the game never boots under the test (its timers raced the replaced page) */
   const r = await a.evaluate(async (texts) => { const m = await import('http://localhost:8765/academy/pixelsign.js'), out = { missing: [], plates: 0 };
