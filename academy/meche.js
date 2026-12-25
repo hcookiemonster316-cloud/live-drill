@@ -98,7 +98,7 @@ export function talk(H, n, sid, now) { const S = H.S;
   const w = (S.want || {})[n.id]; if (w && w.st === 'done' && !w.thx) { w.thx = 1; H.saveS(); const W = WBY[n.id]; return [[sid, W[5], { expr: 'laugh' }]]; }
   const gv = PAIRS.find((p) => p[1] === n.id && ((S.intro || {})[p[0]] || {}).st === 'done' && !S.intro[p[0]].thx); if (gv) { S.intro[gv[0]].thx = 1; H.saveS(); return [[sid, gv[4], { expr: 'laugh' }]]; }
   if (S.peSh === now || S.mqSh === now || S.fbSh === now || (!opt('people') && Math.random() > .4) || (/[?&]mock\b/.test(location.search) && !opt('people'))) return null;
-  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
+  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now) || welfAsk(H, n, sid, now) || bwAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
 
 // ------------------------------------------------------------------ item 114: a second chance for a repeat offender
 // [who, the referral that fits their trouble, what they say taking it, what dispatch says when it worked]
@@ -127,7 +127,7 @@ function dress(H) { const p = pc(), W = p.W, S = H.S; if (!W || !W.lots || W._me
   for (const id in S.want || {}) { const r = S.want[id], w = WBY[id], n = npc(id); if (!r || r.st !== 'done' || !w || !w[4] || !n || n.d !== W.did) continue; const l = W.lots.find((q) => q.kind === n.home && q.door); if (!l) continue;
     for (const [dx, dy] of [[1.6, 1.3], [-1.4, 1.4], [1.4, -1.4], [2.4, 0], [0, 2.4]]) { const x = l.door[0] + dx, y = l.door[1] + dy; if (W.walkable && !W.walkable(Math.floor(x), Math.floor(y))) continue; const o = { x, y, t: w[4], dress: 1, meW: id }; if (w[4] === 'lamp') { o.on = 1; lamp = 1; } if (w[4] === 'flowers') o.c = '#f5b800'; W.props.push(o); r.x = x; r.y = y; break; } }
   if (lamp) W._lights = null; }
-export function tick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!p.late) return; let did = 0; dress(H);
+export function tick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!p.late) return; let did = 0; dress(H); welfTick(H); bwTick(H);
   { const id = rider(S), r = id && S.ride[id], n = id && npc(id); if (r && !r.hi && n) { r.hi = 1; did = 1; H.saveS(); H.PACE.beat(() => { if (p.toast) p.toast('🚓 ' + first(n) + ' is riding with you this shift.'); H.stat('rideStart'); }, { key: 'rideHi' }); } else if (r && r.hi && now > r.sh) rideEnd(H, id); }
   for (const id in S.want || {}) { const r = S.want[id]; if (r.st !== 'filed' || now <= r.sh || !W || W.did !== r.d || did) continue; did = 1; const w = WBY[id], n = npc(id); if (!w || !n) { r.st = 'done'; continue; }
     r.st = 'done'; r.dsh = now; H.saveS(); H.PACE.beat(() => { W._meD = 0; dress(H); const f = hearts(S, id); if (p.trustSet) p.trustSet(id, f + 1); H.stat('wantDone'); gz(S, 'Done on the Corner', n.name + ' got ' + w[2] + '. They asked a cadet, and the cadet asked the right office.'); H.saveS();
@@ -143,7 +143,7 @@ export function card(S, n) { const r = (S.want || {})[n.id], w = WBY[n.id], out 
   if (r && w) out.push(r.st === 'done' ? '✓ You helped with ' + w[2] : r.st === 'filed' ? '⏳ Filed: ' + w[2] : 'Wants ' + w[2] + (r.miss ? ' (find out who handles it)' : ''));
   const pr = PAIRS.find((p) => (p[0] === n.id || p[1] === n.id) && ((S.intro || {})[p[0]] || {}).st && /met|done/.test(S.intro[p[0]].st)); if (pr) { const o = npc(pr[0] === n.id ? pr[1] : pr[0]); if (o) out.push('🤝 You introduced them to ' + o.name); }
   return out.length ? '<span class="tWant" style="display:block;margin:3px 0 0;font-size:.7rem;color:#f5d36b">' + out.join(' · ') + '</span>' : ''; }
-export function marks(S, d, add) { for (const id in S.want || {}) { const r = S.want[id], w = WBY[id], n = npc(id); if (r && r.st === 'done' && w && n && n.d === d && r.x != null) add('note', r.x, r.y, 'Done: ' + w[2], '#86efac'); } }
+export function marks(S, d, add) { spotMarks(d, add); for (const id in S.want || {}) { const r = S.want[id], w = WBY[id], n = npc(id); if (r && r.st === 'done' && w && n && n.d === d && r.x != null) add('note', r.x, r.y, 'Done: ' + w[2], '#86efac'); } }
 
 // ------------------------------------------------------------------ item 130: a friend's skill on your calls
 // At five hearts, a regular with a skill that fits the call (the mechanic, the nurse, the vet, the coach) can be called
@@ -213,3 +213,71 @@ export function onCall(H, c, res) { const S = H.S, id = rider(S), p = pc(); if (
 function rideEnd(H, id) { const S = H.S, r = S.ride[id], n = npc(id), p = pc(); if (!r || r.st !== 'yes' || !n) return; r.st = 'done'; H.saveS();
   H.PACE.beat(() => { if (p.trustSet) p.trustSet(id, hearts(S, id) + 1); H.stat('rideDone'); gz(S, 'Riding Along on the Beat', n.name + ' spent a shift in the passenger seat of a cadet\'s cruiser and came back with stories.'); H.saveS();
     if (p.dlg) p.dlg([['narr', 'You drop ' + first(n) + ' off where you picked them up. They don\'t get out right away.'], [id, RIDE[id][1], { expr: 'laugh' }]]); if (H.PREM) H.PREM.buzz('moment'); setTimeout(() => H.award(25, first(n) + ' rode along'), 1500); }, { after: 4, key: 'rideEnd' }); }
+
+// ------------------------------------------------------------------ places you walk to: check-ins and watch tips
+// A spot is a door on the map for this shift: walk up to it on foot and its scene opens (only when the street is free).
+// One light watcher, running only while a spot is waiting in the district you're in; nothing per frame.
+let SPOTS = [], SPW = 0;
+function lotOf(W, n) { return W && W.lots && (W.lots.find((l) => l.door && (l.kind === n.home || l.name === n.home)) || W.lots.find((l) => l.door && l.name && n.home && l.name.indexOf(n.home) >= 0)); }
+function spotsWatch(H) { if (SPW) return; SPW = setInterval(() => { const p = pc(), W = p.W; SPOTS = SPOTS.filter((s) => !s.done && W && s.d === W.did); if (!SPOTS.length) { clearInterval(SPW); SPW = 0; return; }
+  if (!p.P || !p.free || p.curCall) return; for (const s of SPOTS) if (Math.hypot(p.P.x - s.x, p.P.y - s.y) < 2.4) { s.done = 1; try { s.fn(); } catch (e) {} break; } }, 900); }
+function spot(H, s) { if (SPOTS.some((x) => x.k === s.k)) return; SPOTS.push(s); spotsWatch(H); }
+export function spotMarks(d, add) { for (const s of SPOTS) if (!s.done && s.d === d) add('note', s.x, s.y, s.label, '#93c5fd'); }
+
+// ------------------------------------------------------------------ item 117: a welfare check list
+// An older or isolated regular (two hearts) asks whether you'd look in on them now and then. Yes puts them on your
+// list with a day of the week. On their day, their door is marked on the map; walk up and knock. Most visits are a short
+// warm moment (a heart, or RP once you're close); now and then you find them in trouble, and what you do then matters.
+// Loop: drive the city -> the people you know -> the city remembers. Reads the calendar (S.cal) and their hearts;
+// feeds their trust, RP, the Gazette and the map.
+export const WELF = {
+  ruth: 'My kids live in Ohio now. Some days nobody knocks. Would you look in on me now and then?',
+  gus: 'My wife used to make sure I ate. Now nobody checks. Would you stop by my place once a week?',
+  pruitt: 'I don\'t like admitting it. The stairs are getting harder. Would you knock on my door once a week?',
+  pearl: 'I\'m ninety-one, dear. My doctor wants someone to check on me weekly. I\'d rather it be you.',
+  lewis: 'Thirty years I knocked on doors to check on folks. Now I\'d like somebody to knock on mine.',
+  hector: 'My hands shake now, and I live alone. Would you knock once a week, just to see?',
+  alvarez: 'Since my stroke, my daughter worries. A weekly knock from you would let her sleep.',
+  booker: 'Some weeks are rough for an old soldier. A knock once a week would help. Don\'t make it a big thing.' };
+const VISIT = [['Right on time. I made too much coffee again. On purpose, this time.', 'calm'], ['Oh good, it\'s you. Sit a minute. Tell me one thing that went right today.', 'laugh'], ['I saw your car and put my good shirt on. Don\'t laugh.', 'laugh'], ['Nothing to report. Which is the best kind of report, isn\'t it?', 'calm']];
+const DAYN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const today = (S) => ((((S.cal && S.cal.day) || 1) - 1) % 7 + 7) % 7;
+function welfAsk(H, n, sid, now) { const q = WELF[n.id], S = H.S, L = (S.welf = S.welf || {}); if (!q || L[n.id] || hearts(S, n.id) < 2) return null; const dy = (today(S) + 1) % 7;
+  return [[sid, q], ['choice', sh([
+    { t: 'Put them on your list for ' + DAYN[dy] + 's', fx: () => { L[n.id] = { day: dy, n: 0, last: -1 }; H.stat('welfAdd'); if (H.PREM) H.PREM.buzz('ok'); H.saveS(); }, reply: [[sid, DAYN[dy] + 's. I\'ll listen for the knock.', { expr: 'calm' }]] },
+    { t: 'Say you\'ll look in when you\'re nearby', fx: () => { L[n.id] = { off: 1 }; H.saveS(); }, reply: [[sid, 'That\'s fine. Whenever you\'re around.', { expr: 'calm' }]] }]), first(n) + ' asks a favor']]; }
+function welfVisit(H, id) { const S = H.S, r = S.welf[id], n = npc(id), p = pc(); if (!r || !n || !p.dlg) return; r.n++; r.last = now0(); H.saveS(); const sid = id;
+  if (r.n >= 3 && !r.em && Math.random() < (opt('welfem') ? 1 : .2)) { r.em = 1; H.saveS(); const ok = () => { H.stat('welfSaved'); gz(S, 'A Weekly Knock Saves a Neighbor', 'A cadet on a regular check-in found ' + n.name + ' on the floor and stayed until rescue came.'); if (p.trustSet) p.trustSet(id, hearts(S, id) + 1); if (H.PREM) H.PREM.buzz('moment'); H.PACE.beat(() => H.award(25, 'a check-in that mattered'), { after: 1, pay: true, any: true }); H.saveS(); };
+    p.dlg([['narr', 'You knock. No answer. Through the front window you can see ' + first(n) + ' on the kitchen floor, awake, trying to sit up.'], ['choice', sh([
+      { t: 'Call rescue, then stay with them until it comes', fx: ok, reply: [[sid, 'I slipped. I can\'t feel my hip right.', { expr: 'hurt' }], ['narr', 'You keep them still and talking. Rescue is there in six minutes. The medic says not moving them was the right call.']] },
+      { t: 'Get them up off the floor and into a chair', fx: () => H.stat('welfMoved'), reply: [[sid, 'Ow. Ow. Wait. Something\'s wrong with my hip.', { expr: 'hurt' }], ['castillo', '(over the radio) Don\'t move a fall victim who might be hurt. Call rescue and keep them still.']] },
+      { t: 'Knock louder, and wait for them to answer', fx: () => H.stat('welfWait'), reply: [['narr', 'They can\'t get up to answer. You call rescue after all, and they go in through the window.'], ['castillo', '(over the radio) If you can see someone down, you don\'t wait. Call it in.']] }]), 'Something\'s wrong']], () => {}); return; }
+  const v = VISIT[(r.n - 1) % VISIT.length]; p.dlg([['narr', 'You knock on ' + first(n) + '\'s door. It opens before your second knock.'], [sid, v[0], { expr: v[1] }]], () => { const f = hearts(S, id); if (f < 6 && p.trustSet) p.trustSet(id, f + 1); H.stat('welfVisit'); if (H.PREM) H.PREM.buzz('ok'); H.PACE.beat(() => H.award(f < 6 ? 6 : 10, 'checked in on ' + first(n)), { after: .8, pay: true, any: true }); }); }
+// their own door: home if they live there, else the nearest houses or apartments to where they spend the day
+function homeLot(W, n) { const l = lotOf(W, n); if (!l || /house|apart|resid|loft|senior/i.test(l.kind + ' ' + (l.name || ''))) return l; let best = null, bd = 1e9; for (const q of W.lots) { if (!q.door || !/^(houses|apartments)$/.test(q.kind)) continue; const d = Math.hypot(q.door[0] - l.door[0], q.door[1] - l.door[1]); if (d < bd) { bd = d; best = q; } } return best || l; }
+function welfTick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!W) return; for (const id in S.welf || {}) { const r = S.welf[id], n = npc(id); if (!r || r.off || !n || n.d !== W.did || r.day !== today(S) || r.last === now) continue; const l = homeLot(W, n); if (!l) continue;
+  spot(H, { k: 'welf' + id + now, d: W.did, x: l.door[0] + .5, y: l.door[1] + .5, label: 'Check-in: ' + first(n), fn: () => welfVisit(H, id) }); if (!r.told || r.told !== now) { r.told = now; H.saveS(); H.PACE.beat(() => { if (p.toast) p.toast('🏠 ' + first(n) + '\'s check-in is today. Their door is on your map.'); }, { key: 'welfHi' }); } } }
+
+// ------------------------------------------------------------------ item 118: business watch
+// A shop owner who trusts you (three hearts) on a block that trusts you can join a business watch. Members tip you
+// about odd things they see; the tip marks their door. Walk over and they tell you what they saw: a lead in your case
+// file, and enough tips ease the district's front.
+// Loop: drive the city -> the people you know -> the city remembers. Reads block trust and their hearts; feeds the case
+// file, the district's front (fronts.js) and RP.
+export const SHOPS = { delgado: 'cart', kim: 'laundromat', earl: 'bay', bobby: 'bait shop', rosa: 'bodega', lupe: 'diner', mo: 'station', bea: 'bakery', shonda: 'yard', dot: 'diner' };
+const TIPS = [['A man tried every car door behind the {s} around closing.', 'He wore a gray hoodie and left on a bike with a milk crate on the back. A lead in your case file.'],
+  ['Two guys sat in a car across from the {s} for an hour, watching the bank.', 'Silver sedan, a dent in the back door. They pulled off when a patrol car passed. It\'s in your case file.'],
+  ['Somebody paid at the {s} with a fifty that felt wrong.', 'Same face came in twice this week. I kept the bill in an envelope. It\'s going in your case file.'],
+  ['A kid was crying out behind the {s} and wouldn\'t say why.', 'She said her uncle\'s friend keeps waiting for her after school. Write that down. Please.'],
+  ['Somebody\'s been sleeping behind the {s}. Not trouble. Just cold.', 'He\'s a veteran. He told me his name. Maybe somebody can help him. It\'s in your case file.']];
+function bwAsk(H, n, sid, now) { const s = SHOPS[n.id], S = H.S, B = (S.bw = S.bw || {}), p = pc(); if (!s || B[n.id] || hearts(S, n.id) < 3) return null; const bt = Object.values(((S.btrust || {})[n.d]) || {}), good = bt.filter((v) => v >= 3).length; if (!good && !opt('people')) return null;
+  return [[sid, 'The shop owners on this block are talking about a business watch. We see things. Who do we tell?'], ['choice', sh([
+    { t: 'Sign them up, and give them your work cell', fx: () => { B[n.id] = { sh: now, tips: 0 }; H.stat('bwJoin'); if (H.PREM) H.PREM.buzz('ok'); H.saveS(); }, reply: [[sid, 'Good. You\'ll hear from me. Not every little thing. The things that feel wrong.', { expr: 'calm' }]] },
+    { t: 'Say to call the non-emergency line', fx: () => { B[n.id] = { off: 1 }; H.saveS(); }, reply: [[sid, 'The line. Sure. They put me on hold last time.', { expr: 'calm' }]] }]), first(n) + ' wants to watch out for the block']]; void p; }
+function bwTick(H) { const S = H.S, p = pc(), W = p.W, now = now0(); if (!W || S.bwSh === now || (/[?&]mock\b/.test(location.search) && !opt('people'))) return; for (const id in S.bw || {}) { const r = S.bw[id], n = npc(id); if (!r || r.off || !n || n.d !== W.did || now <= r.sh || r.last === now) continue; if (!opt('people') && Math.random() > .5) { r.last = now; H.saveS(); return; }
+  const l = lotOf(W, n); if (!l) continue; const t = TIPS[(r.tips + id.length) % TIPS.length], s = SHOPS[id]; S.bwSh = now; r.last = now; H.saveS();
+  H.PACE.beat(() => { if (p.toast) p.toast('📱 ' + first(n) + ' (business watch): ' + t[0].replace('{s}', s)); spot(H, { k: 'bw' + id + now, d: W.did, x: l.door[0] + .5, y: l.door[1] + .5, label: 'Watch tip: ' + first(n), fn: () => bwVisit(H, id, t) }); }, { key: 'bwTip' }); return; } }
+function bwVisit(H, id, t) { const S = H.S, r = S.bw[id], n = npc(id), p = pc(); if (!r || !n || !p.dlg) return; r.tips++; H.saveS();
+  p.dlg([[id, 'You came. Good. ' + t[1]]], () => { H.CASE.note('Business watch, ' + n.name + ': ' + t[0].replace('{s}', SHOPS[id]) + ' ' + t[1].replace(/ (A lead in|It\'s in|It\'s going in) your case file\.$/, '')); H.stat('bwTip'); if (H.PREM) H.PREM.buzz('ok');
+    const all = Object.values(S.bw).reduce((a, x) => a + (x.tips || 0), 0); if (all % 2 === 0) { try { p.UC.FR.bump(n.d, -1, 'the business watch'); } catch (e) {} }
+    H.PACE.beat(() => H.award(10, 'a business watch tip, checked out'), { after: .8, pay: true, any: true }); }); }
