@@ -338,6 +338,10 @@ MB.reel = () => { const M = mailS(), n = (M.box || []).length, o = []; if (n) o.
 MB.interp = (base) => { const S = MB.H && MB.H.S, p = typeof window !== 'undefined' && window.__pc; if (!S || !p || !p.sayAs) return base; const I = (S.interp = S.interp || { n: 0 }), sid = p.sayAs('interp', { name: 'Amira Saleh', icon: '📞', role: 'Operator 4471, the language line' });
   const hi = !I.n ? 'Language line, this is Amira, operator 4471. One moment, I\'m bringing in an interpreter for you.' : I.n < 4 ? 'Amira, 4471. It\'s you again, ' + S.cs + '. Interpreter coming on now.' : 'It\'s Amira. I know your voice by now. Your interpreter is on.';
   return [['fx', () => { I.n++; I.due = 1; MB.H.saveS(); return [[sid, hi]]; }]].concat(base); };
+// 132: a regular who trusts you (3+ hearts) in this district can vouch for you at a door that won't talk to police (investigate.js)
+MB.voucher = () => { const S = MB.H && MB.H.S, p = typeof window !== 'undefined' && window.__pc; if (!S || !p || !p.W || !p.NPCS || (mock() && !opt('vouch')) || (!mock() && Math.random() > .5)) return null;
+  const n = p.NPCS.filter((x) => x.d === p.W.did && !x.cat && ((S.npc || {})[x.id] || 0) >= 3).sort(() => Math.random() - .5)[0]; return n ? { id: n.id, name: n.name, first: String(n.name).replace(/^(Mr\.|Ms\.|Mrs\.|Miss|Dr\.|Sgt\.|Coach|Big|Old)\s+/, '').split(' ')[0] } : null; };
+MB.vouched = (v, door) => mg().then((m) => m.vouched(MB.H, v, door)).catch(() => {});
 // 134: a helper you thanked can turn up on a later tense call in the same district (deesc.js asks at turn two)
 MB.helper = () => { const S = MB.H && MB.H.S, p = typeof window !== 'undefined' && window.__pc, now = shNow(), d = p && p.W ? p.W.did : 0; if (!S || (mock() && !opt('helper'))) return null;
   const id = Object.keys(S.helpers || {}).find((k) => { const h = S.helpers[k]; return h.d === d && !h.back && now - h.sh >= 2; }); if (!id) return null; const h = S.helpers[id];

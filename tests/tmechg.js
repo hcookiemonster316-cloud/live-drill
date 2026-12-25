@@ -6,8 +6,8 @@ const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
   const PORT = process.env.PORT || 8765, shots = process.env.SHOTS || 'out';
   const save = { cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 900, calls: 9, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 }, stat: { shifts: 3 }, cond: { standing: 60 },
-    mail: { q: [{ k: 'c', sh: -1, who: 'Mrs. Arroyo', w: 'the laundromat', scr: ['Letter to HQ', '"To the sergeant. The officer at the laundromat, 1-Alpha-12, let me finish before deciding anything. Put that in their file." Mrs. Arroyo', 'Somebody took the time to write. That goes in your file.'] }], box: [{ who: 'Mr. Phan', icon: '🧔', w: 'the corner store', t: '1-Alpha-12, you came out to the corner store. You called someone who spoke my language. Nobody ever did that before.', sh: -1, n: 1 }], cmd: 0, cpl: 0 } };
-  await a.goto('http://localhost:' + PORT + '/academy/?mock&skiptitle&calm&seed=7&mail&helper&read');
+    mail: { q: [{ k: 'c', sh: -1, who: 'Mrs. Arroyo', w: 'the laundromat', scr: ['Letter to HQ', '"To the sergeant. The officer at the laundromat, 1-Alpha-12, let me finish before deciding anything. Put that in their file." Mrs. Arroyo', 'Somebody took the time to write. That goes in your file.'] }], box: [{ who: 'Mr. Phan', icon: '🧔', w: 'the corner store', t: '1-Alpha-12, you came out to the corner store. You called someone who spoke my language. I could finally say all of it.', sh: -1, n: 1 }], cmd: 0, cpl: 0 } };
+  await a.goto('http://localhost:' + PORT + '/academy/?mock&skiptitle&calm&seed=7&mail&helper&read&vouch');
   await a.evaluate((s) => localStorage.setItem('patrolcity:v1', JSON.stringify(s)), save);
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo');
   // 120: the sergeant reads the commendation at roll call
@@ -63,4 +63,7 @@ const { chromium } = require('playwright');
     for (let i = 0; i < 60; i++) { await a.waitForTimeout(250); const st = await a.evaluate(() => { if (window.__rd) return 'done'; const d = document.getElementById('dlg'); if (d.hidden) return ''; const o = [...d.querySelectorAll('.dlgOpts [data-k]')]; if (o.length) { (o.find((x) => /Sit on the rug|Mostly I help|Grown-ups make/.test(x.textContent)) || o[0]).click(); return 'pick'; } d.click(); return ''; }); if (i === 6) await a.screenshot({ path: shots + '/tmechg_read.png' }); if (st === 'done') break; }
     const rr = await a.evaluate(() => { const S = window.__pc.S; return { up: Object.values(S.btrust[1]).filter((v) => v === 3).length, draw: (S.mail.box || []).some((x) => /OFISER/.test(x.t)) }; });
     if (rr.up !== 2 || !rr.draw) errs.push('reading well did not lift two Eastside blocks and send a drawing: ' + JSON.stringify(rr)); }
+  // 132: a regular at three hearts in this district can vouch at a shut door; being asked is a heart
+  const vc = await a.evaluate(() => import('./mechb.js').then(async (m) => { const pc = window.__pc, n = pc.NPCS.find((x) => x.d === pc.W.did && !x.cat); pc.S.npc[n.id] = 3; const v = m.MB.voucher(); if (!v) return { none: 1 }; m.MB.vouched(v, '12 Palm Ave'); await new Promise((r) => setTimeout(r, 1500)); return { v, h: pc.S.npc[n.id], id: n.id, rec: (pc.S.vouch || {})['12 Palm Ave'] }; }));
+  if (!vc.v || vc.h !== 4 || !vc.rec || vc.rec.by !== vc.id) errs.push('vouching did not pay the regular a heart or keep the door: ' + JSON.stringify(vc));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

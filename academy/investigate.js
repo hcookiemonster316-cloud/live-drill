@@ -33,6 +33,7 @@ const R = (a) => a[Math.floor(Math.random() * a.length)], shuffle = (a) => { a =
 const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
 import { workSceneHTML } from './board.js';
+import { MB } from './mechb.js'; // a friend vouches for you at a shut door (mechanics item 132)
 export function installInvestigate(H) {
   const S = H.S, esc = H.esc; let CUR = null; const hmc = (m) => hm((CUR ? CUR.base || 0 : 0) + m);
   const kindOf = (c) => c && KINDS.find((k) => k.re.test(c.title || ''));
@@ -157,8 +158,10 @@ export function installInvestigate(H) {
         else if (d.r === 'saw') { say = 'Somebody cut through my yard around then. ' + (cp.bag === 'none' ? 'Empty-handed' : BAG[cp.bag]) + ', going ' + cp.dir + '.'; d.k = 'Saw something'; note('bag', cp.bag, d.name); note('dir', cp.dir, d.name); }
         else if (d.r === 'nosy') { const rc = R(['black', 'gray']); say = 'Everybody knows it is that kid from the end of the block. Always in a ' + rc + ' hoodie.'; d.k = 'A rumor'; note('top', 'hoodie', 'rumor', cp.top !== 'hoodie'); note('col', rc, 'rumor', rc !== cp.col); }
         else if (d.r === 'none') { say = 'Nobody answers. A newspaper sits on the mat.'; d.k = 'Nobody home'; extra = '<button type="button" class="woOpt" id="ivLeave">Leave your card in the door</button>'; }
+        else if (!sp.vch && (sp.vch = MB.voucher ? MB.voucher() || 0 : 0)) { say = 'I don\'t talk to police. Nothing personal.'; d.k = 'Won\'t talk'; d.r = 'shut'; extra = '<button type="button" class="woOpt" id="ivVouch">Ask ' + esc(sp.vch.name) + ' to vouch for you</button>'; } /* item 132: a regular who trusts you lives on this block */
         else { say = R(['Sorry, I was at work all day.', 'Didn\'t see a thing. My dog might have.', 'I had headphones in. Sorry, officer.']); d.k = 'Saw nothing'; }
         draw(); $('ivDoorSay').innerHTML = '<p class="ivSay"><b>' + esc(d.name) + ':</b> “' + esc(say) + '”</p>' + extra;
+        if (d.r === 'shut') $('ivVouch').onclick = () => { const v = sp.vch, say2 = v.first + ' knocks for you. "It\'s me. This one\'s alright." The door opens wider. "Okay. Somebody cut across my steps around then. ' + (cp.bag === 'none' ? 'Empty-handed' : BAG[cp.bag]) + ', going ' + cp.dir + '."'; d.k = 'Vouched for'; note('bag', cp.bag, d.name); note('dir', cp.dir, d.name); MB.vouched(v, d.name); draw(); $('ivDoorSay').innerHTML = '<p class="ivSay">' + esc(say2) + '</p>'; };
         if (extra) $('ivLeave').onclick = () => { cards.push(d.name); $('ivLeave').disabled = true; $('ivLeave').textContent = 'Card left'; }; }; }); }
     // the footage: scrub to the minute, clip who you think it is
     function cam() {

@@ -31,7 +31,7 @@ const hash = (s) => { let h = 0; for (const ch of String(s || '')) h = (h * 31 +
 // ------------------------------------------------------------------ items 120 and 125: the call, in their words
 // what you did that they noticed, most specific first: [the thing, said to you, said about you to HQ]
 function deed(c) {
-  if (c.interpBy === 'line') return ['You called someone who spoke my language. Nobody ever did that before.', 'got an interpreter on the phone so I could tell it right'];
+  if (c.interpBy === 'line') return ['You called someone who spoke my language. I could finally say all of it.', 'got an interpreter on the phone so I could tell it right'];
   if (c.kneel) return ['You got down to my son\'s height to talk to him. He still does it to his stuffed bear.', 'got down on one knee to talk to my son'];
   if (c.wrap === 'resources') return ['That number you left me. I called it. They had a bed that night.', 'left me a number that actually helped'];
   if (c.wrap === 'case') return ['You gave me a case number and said someone would call. Someone called.', 'took the report properly and gave me a case number'];
@@ -122,3 +122,12 @@ export function readPlay(H, o, now, next) { const S = H.S, p = pc(), R = (S.read
     if (good >= 2) M.box.push({ who: 'Room 4, Eastside Elementary', icon: '🖍', w: 'Eastside Elementary', t: 'A drawing in crayon: you, very tall, holding a mitten. Underneath, in careful letters: "THANK YOU OFISER FOR READING." Six wheels on the car.', sh: now, n: 1 });
     H.stat('readClass'); H.saveS();
     H.PACE.beat(() => { H.award(good >= 2 ? 15 : 6, 'read to a class'); if (p.toast) p.toast(good >= 2 ? '🖍 Room 4 is making you something. Eastside parents heard about the morning.' : '📖 A morning at Eastside Elementary.'); }, { after: .9, pay: true, any: true }); next(); }); }
+
+// ------------------------------------------------------------------ item 132: a friend vouches for you
+// On a canvass (investigate.js), one door may say it doesn't talk to police. If a regular who trusts you (3+ hearts)
+// works this district, you can ask them to vouch: they knock for you, the door opens and the witness tells what they
+// saw (a note in the investigation), the regular gets a heart for being asked, and the person behind the door starts
+// at a little trust (S.vouch keeps who and where, for later scenes to read). Reads
+// heart trust and the district's regulars; feeds the investigation's notes, their hearts and the People track.
+export function vouched(H, v, door) { const S = H.S, p = pc(), f = (S.npc || {})[v.id] || 0, V = (S.vouch = S.vouch || {}); V[door] = { by: v.id, sh: now0(), t: 1 }; if (p.trustSet && f < 6) p.trustSet(v.id, f + 1); H.stat('vouched'); H.saveS();
+  H.PACE.beat(() => { H.award(8, v.first + ' vouched for you'); if (H.PREM) H.PREM.buzz('ok'); if (p.toast) p.toast('🤝 ' + v.first + ' vouched for you, and a closed door opened.'); }, { after: .9, pay: true, any: true }); }
