@@ -296,7 +296,58 @@ Where each change shows up:
 - **Case file**: the faction rows on the board.
 - Starting over clears `S.ever` with the rest of the run; New Game+ keeps facts, not climaxes.
 
-## 7. Facts stay the gate
+## 7. Quest types
+
+Owner's call (06:28 ET): more quest types make more interesting things happen in the world. Each type below plays
+differently, pays something the player wants, and can feed or trigger an arc. The player meets them one at a time, in
+the order of the "first met" column, so no shift ever introduces two.
+
+### What the game has today
+
+| Type | How it plays | Where |
+|---|---|---|
+| Main chapter with leads | Walk leads in any order, then make the call at the turn | `story.js`, `nodes.js`, `mainx.js` |
+| Side case | A regular's problem in a few steps, with one choice | `story.js` SIDE, `sidequests.js` |
+| Record saga | A multi-district mystery with a twist card and a finale sign | `sagas.js`, `act2.js` |
+| Friend story | Opens when a regular counts you as a friend | `act2.js` |
+| Cold case | Clue hunt by fact count: whodunit, heist told backward, courtroom puzzle, ghost story, against the clock | `coldcases.js` |
+| Front | Look into portents, clear the calls a threat feeds on | `fronts.js` |
+| Unit quests and tryout | Two quests and a test for a specialty unit | `units.js` |
+| Assist | Help another unit's search, pursuit, standoff or missing child | `unitcalls.js` |
+| Lighthouse signal | Roz holds the beam; you answer it | `keeper.js` |
+| Other Lives | Play a shift as someone else | `lives.js` |
+| Caches and note sets | Find notes around town that lead to a hidden cache | `act2.js`, `rewards.js` |
+| Problem-solving project | Scan, analyze, respond, assess on a repeat call spot | `mechb.js` |
+| Special shift | Hurricane, blackout, festival, parade | `special.js` |
+| A regular's want, check-ins, introductions | Small, weekly, people-first | `meche.js`, `mechf.js` |
+
+### New types
+
+| Type | How it plays | What it pays | Feeds or triggers | First met |
+|---|---|---|---|---|
+| **Stakeout** | Park on a faction's turf for part of a shift. Things happen in front of you; you log them, and choose when to act and when to keep watching. Acting early burns the watch. | A faction lead; the front's clock backs up two; the faction learns or doesn't learn your car | Front break climaxes; Arc V (Sonny's first buy) | Patrol, after a front's first portent in a district |
+| **Protection detail** | Keep one witness safe across two or three shifts: escort, check the house, answer their calls. Pressure arrives from the faction between shifts. | Their testimony; standing with the court; the witness's fate | The Gray Coats; Arc IV (the trial); a loss climax if the witness backs out | Patrol, the first time the Justice Row front reaches four |
+| **Informant** (faction politics) | A member offers to talk. You handle it by policy: documented, through your sergeant, no favors, no cash from your pocket. They may be lying, or feeding the other side. | A split in the faction; a betrayal if you trusted the wrong one | Every faction's split state; a betrayal climax | Rank 2, after a faction reaches "holding" or "split" |
+| **Manhunt** | A multi-district search for one person, built on the perimeter and K9 lessons. Contain, don't chase. | A capture without a pursuit; the unit's respect | The units (K9, SWAT); a faction leader's fate | Rank 3, a faction leader runs after a break climax |
+| **Missing person** | The first hours: who saw them last, their routine, their phone, the places they go. A clock you can see. | A person found; a family that remembers | People's fates; the Porch Watch ally | Patrol, a regular's family member |
+| **Court case** | Prepare and testify: your report, your evidence log, a cross-examination where the defense reads your choices back to you. | Conviction quality; policy changes at roll call | Arc IV; every arrest a story makes | After graduation, the first story arrest |
+| **Community event** | Run the street for a festival, a game day, a vigil: crowd, lost kids, a fight that is about to start. | District trust; a tradition that comes back every season | The seasons; a district's mood | The first season change |
+| **Disaster response** | A storm or a blackout across shifts: triage calls, check the vulnerable, keep traffic moving. Some losses are not yours to stop. | Lives, trust and the city's memory of that night | Tragedy climaxes; a place rebuilt | The first special shift |
+| **Mentorship** | Ride with a cadet of your own. They make mistakes you used to make; you debrief them. | A cadet who turns out well or doesn't; the FTO title | Arc VI; Castillo's fate | Senior years, rank 6 |
+| **Rivalry** | Pike, a rival cadet, or Lassiter: a contest that runs across shifts (stats, a case, a promotion) with a meeting at each turn. | Class Standing; a rival who becomes a friend or stays a rival | The partners; Class Standing | Cadet, already met through Pike |
+| **Transport and escort** | Move a prisoner, a witness or evidence from one end of the city to the other. Something on the route is wrong. | A clean chain of custody; a case that holds | Court cases; The Missing Hour | Patrol, the first evidence item you log |
+| **Multi-shift operation** | A planned operation over three shifts: brief, surveil, serve the warrant. Each shift's choice changes the next shift's plan. | A faction broken in one operation; a unit invitation | Front break climaxes; unit quests | Rank 3, any faction at "risen" |
+
+Rules for all of them: force and pursuits stay in policy and in the sim; a type never pays for a bad habit (an
+informant paid out of pocket burns the case and goes on the conduct record); facts open each type's later steps;
+at most three quiz questions per interaction; every type gets its How to Play entry when it's built.
+
+**Build order.** First the stakeout and the protection detail: both put the player on a faction's turf, both can
+end a front's arc for good in either direction, and both turn waiting (the thing fronts already ask for) into play.
+Then the informant, which adds betrayal climaxes to every faction. Each is wired into `arcs.js` so its ending lands
+as a climax and writes to `S.ever`.
+
+## 8. Facts stay the gate
 
 - A front's break climax needs half of its district's facts known (`learn.js` `factProgress`).
 - Arc IV (the trial) asks Justice Row's lessons; Arc V asks Eastside's; Arc VI needs every lesson mastered once.
