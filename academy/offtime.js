@@ -28,7 +28,7 @@ export function installOffTime(H) {
   function play(o, next) {
     N()[o.k] = (N()[o.k] || 0) + 1; (S.offLog = S.offLog || []).push({ sh: H.shiftNo(), k: o.k, who: o.who ? o.who.name : null }); if (S.offLog.length > 60) S.offLog.shift();
     S.offNext = { k: o.k, who: o.who ? o.who.name : null, id: o.who ? o.who.id : null, pk: o.who ? o.who.k : null }; H.saveS();
-    if (o.k === 'pal' || o.k === 'cwc' || o.k === 'read') { MB.offPlay(o, next); return; }
+    if (o.k === 'pal' || o.k === 'cwc' || o.k === 'read' || o.k === 'scan') { MB.offPlay(o, next); return; }
     if (o.k === 'partner') { const m = H.pmem(o.who.k); m.t = Math.min(100, m.t + 4); H.dialogue([['narr', 'The diner on Bay Street, the booth by the window. Nobody talks about work for the first ten minutes.'], [o.who.id, o.who.line]], next); return; }
     if (o.k === 'regular') { S.npc[o.who.id] = Math.min(6, (S.npc[o.who.id] || 0) + 1); H.saveS(); H.dialogue([['narr', 'Coffee at the counter. ' + o.who.name + ' does most of the talking.'], [o.who.id, 'You\'re one of the good ones. I\'ll keep an eye out on my end of the block.']], next); return; }
     if (o.k === 'study') { const les = H.weakLesson(), qs = H.facts([les], 2); const L = [['navarro', 'Okay. Flash round. Your worst lesson, because Pike says you\'re dodging it.'], ['pike', 'I said that once.']];

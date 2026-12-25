@@ -6,7 +6,7 @@ import { MB } from './mechb.js'; // the mailbox (mechanics items 120, 125)
 // Loop: your career grows; reads the squad, the week's goals and your co-op stats, feeds the squad goals and the hub.
 // Cheap: the room is built when you open it; the door only checks which building you're in twice a second.
 const SHELF = [['notesHelpful', '📝', 'Notes rated helpful', [1, 10, 25]], ['sqAssist', '🤝', 'Backed up a squadmate', [1, 10, 25]], ['sqDispatch', '🗺️', 'Squad assignments taken', [1, 10, 25]], ['coopGood', '🛡️', 'Co-op calls by the book', [1, 10, 25]],
-  ['dispatchGood', '🎧', 'Calls routed right', [3, 15, 45]], ['evidenceRuns', '📦', 'Clean chain of custody', [1, 10, 25]], ['sharedClues', '📻', 'Clues shared on the radio', [1, 10, 25]], ['mutualAid', '🚓', 'Mutual aid across districts', [1, 5, 15]]];
+  ['dispatchGood', '🎧', 'Calls routed right', [3, 15, 45]], ['evidenceRuns', '📦', 'Clean chain of custody', [1, 10, 25]], ['sharedClues', '📻', 'Clues shared on the radio', [1, 10, 25]], ['mutualAid', '🚓', 'Mutual aid across districts', [1, 5, 15]], ['mdtMsg', '💬', 'MDT messages to backup', [1, 10, 25]]];
 const TIER = [['Bronze', '#cd7f32'], ['Silver', '#c9d2dc'], ['Brass', '#d4a537']];
 const CLASSMATES = [['Pike', 'Patrol · Rank 4'], ['Navarro', 'Detective track · Rank 14'], ['Mbeki', 'K9 · Rank 18'], ['Tremblay', 'Field training · Rank 26']];
 export function installSquadRoom(H) {

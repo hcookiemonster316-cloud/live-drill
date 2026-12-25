@@ -32,14 +32,16 @@ export function installSafeWins(H) {
       rows.push(['📁', 'Career file', 0, 0, 'Commendation for a safe call' + (pt ? ', +1 standing' : ''), true]); }
     H.saveS(); }
   // radio discipline: this shift's statuses
-  const RD = () => { const sh = H.shiftNo(); return S.rdisc && S.rdisc.sh === sh ? S.rdisc : (S.rdisc = { sh, ok: 0, n: 0, miss: 0 }); };
+  const RD = () => { const sh = H.shiftNo(); return S.rdisc && S.rdisc.sh === sh ? S.rdisc : (S.rdisc = { sh, ok: 0, n: 0, miss: 0, a0: AS() }); }, AS = () => ((S.stat || {}).assists || 0) + ((S.stat || {}).claimed || 0) + ((S.stat || {}).asRole || 0);
   function st(ok, what) { const r = RD(); r.n++; if (ok) r.ok++; else r.miss++; if (ok && what === 'ack') { const c = document.querySelector('.ackChip.sent'); if (c) c.textContent = 'Sent · ' + r.ok + ' clean'; } }
   const sharp = () => { const r = RD(); return r.n >= 4 && r.ok / r.n >= .85; };
   // backup: how long dispatch waits for a classmate before a department unit rolls, and how far out that unit starts
   const bkWait = () => (sharp() ? 4000 : 7000), bkFar = () => (sharp() ? 12 : 18);
   const READ = [['Clean traffic all shift, {cs}. Your backup rolled faster for it.', 'That\'s how the channel should sound. Backup knew where you were every time.'], ['Mostly clean, {cs}. Location first, every time, and backup gets there sooner.', 'A few muddled ones. Say where you are first; it gets you help faster.']];
   function endRow() { const r = S.rdisc; if (!r || r.n < 3) return ''; const pc = Math.round(r.ok / r.n * 100), good = pc >= 85, L = READ[good ? 0 : 1], line = L[(r.n + r.ok) % 2].replace('{cs}', S.cs || 'Cadet');
-    return '<div class="drvRow"><b>📻 Radio discipline · ' + r.ok + ' of ' + r.n + ' statuses clean (' + pc + '%)</b><small>En route, on scene, copies and back in service</small><p>Dispatch: ' + line.replace(/</g, '&lt;') + '</p></div>'; }
+    /* item 242: the read-back sums the shift in one line (calls, assists, the radio grade) in dispatch's voice */ const nc = ((window.__pc || {}).SS || {}).calls || 0, na = r.a0 == null ? 0 : Math.max(0, AS() - r.a0), gr = pc >= 95 ? 'sharp' : good ? 'clean' : pc >= 60 ? 'fair' : 'rough';
+    const sum = nc ? (S.cs || 'Cadet') + ', end of watch: ' + nc + ' call' + (nc > 1 ? 's' : '') + (na ? ', ' + na + ' assist' + (na > 1 ? 's' : '') : '') + ', radio ' + gr + '. ' : ''; const said = sum + line.replace(', ' + (S.cs || 'Cadet') + '.', '.');
+    return '<div class="drvRow"><b>📻 Radio discipline · ' + r.ok + ' of ' + r.n + ' statuses clean (' + pc + '%)</b><small>En route, on scene, copies and back in service</small><p>Dispatch: ' + said.replace(/</g, '&lt;') + '</p></div>'; }
   function weave(WV) { WV.on('accept', () => st(1, 'en route')); WV.on('ack', () => st(1, 'ack')); WV.on('call', () => st(1, 'clear')); WV.on('end', endRow); }
   return { pur, risk, st, weave, bkWait, bkFar, sharp, get rd() { return RD(); } };
 }

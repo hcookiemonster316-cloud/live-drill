@@ -24,12 +24,12 @@ export const TERMS = [
 let S = null, H = null, obs = null, etOn = null;
 export function install(host) {
   H = host; S = H.S; S.gloss = S.gloss || {}; S.r11 = S.r11 || {}; const el = document.getElementById('radio'); if (!el || obs) return; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-  obs = new MutationObserver(() => hear(el)); obs.observe(el, { childList: true }); setInterval(() => { etTick(); claimTick(); }, 5000);
+  obs = new MutationObserver(() => hear(el)); if (Object.keys(S.gloss).length < TERMS.length) obs.observe(el, { childList: true }); setInterval(() => { etTick(); claimTick(); }, 5000); setTimeout(() => import('./radio12.js').then((m) => m.install(H)).catch(() => {}), 4000); /* the rest of Radio (polish12) */
 }
 function hear(el) {
   const last = el.lastElementChild; if (!last) return; const txt = last.textContent || ''; let n = 0;
   for (const [k, re] of TERMS) { if (S.gloss[k] || !re.test(txt)) continue; S.gloss[k] = (S.cal && S.cal.day) || 1; n++; mark(last, re); }
-  if (!n) return; const tot = Object.keys(S.gloss).length; H.saveS(); try { H.beep(990, .04, 'sine', .02); H.beep(1480, .06, 'sine', .015, .06); } catch (e) {}
+  if (!n) return; const tot = Object.keys(S.gloss).length; if (tot >= TERMS.length && obs) { obs.disconnect(); } /* the glossary is full: stop reading the strip (the optimization pass for polish12's radio work) */ H.saveS(); try { H.beep(990, .04, 'sine', .02); H.beep(1480, .06, 'sine', .015, .06); } catch (e) {}
   if (tot === TERMS.length) H.award(50, 'the full radio glossary'); else if (tot % 5 === 0 && n) H.award(10, tot + ' radio terms in your glossary');
 }
 // the gold underline, right where the term was said (the next line rewrites the strip, so nothing lingers)

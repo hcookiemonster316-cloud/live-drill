@@ -27,7 +27,7 @@ export function gen(H, c, lines, cid, scene) {
   if (!Array.isArray(lines) || c.c11) return; c.c11 = 1; const at = () => { const i = lines.findIndex((l) => l && l[0] === 'choice'); return i < 0 ? lines.length : i; };
   // one extra beat a call at most (time and place): a chain you can spot beats a supervisor's call beats a harder variant
   repeatCaller(H, c, lines, at); /* 61: who's calling (not a beat: it names the caller) */
-  const add = chainSpot(H, c) || superCall(H, c) || roles(H, c, lines) || tools(H, c) || twist(H, c) || lookMid(H, c, lines); if (add) lines.splice(at(), 0, ...add);
+  const add = chainSpot(H, c) || superCall(H, c) || roles(H, c, lines) || tools(H, c) || twist(H, c) || runName(H, c) || lookMid(H, c, lines); if (add) lines.splice(at(), 0, ...add);
   chainSeed(H, c, lines, at);
 }
 const shNo = () => { const P = pc(); return P && P.MEM ? P.MEM.shiftNo : 0; };
@@ -76,8 +76,8 @@ function superCall(H, c) {
     pend(H, ['🧑‍✈️', 'Supervisor', 0, 0, 'You asked the sergeant out: it cost four minutes on the clock, and this call can\'t cost you standing', 1]); };
   const now = () => { S.c11.supK = 'now'; H.stat('c11SupNow'); H.saveS(); pend(H, ['🧑‍✈️', 'Supervisor', 0, 0, 'You handled it now with your backup: it rests on your grade (A or better, +1 standing; C or worse, -1)', 1]); };
   return [['narr', m[2]], ['choice', [
-    { t: 'Call Sgt. Castillo out · holding calls wait longer', fx: wait, reply: [['narr', 'Four minutes later the sergeant\'s car pulls in behind yours.'], ['castillo', '(over the radio, pulling in behind you) ' + m[3]]] },
-    { t: 'Handle it now with backup · it rests on you', fx: now, reply: [['narr', 'You nod to your backup. Your call, your name on it.']] }], 'Two lawful ways, each with a cost']];
+    { t: 'Ask Sgt. Castillo out', say: [['@you', m[1] === 'juv' ? '(keying up) Sarge, I have a juvenile who may be coming with me. Can you swing by?' : '(keying up) Sarge, this one may go hands-on. Can you come out?']], fx: wait, reply: [['narr', 'The other calls on the board wait a little longer for it. Four minutes later the sergeant\'s car pulls in behind yours.'], ['castillo', '(over the radio, pulling in behind you) ' + m[3]]] },
+    { t: 'Handle it now with backup', say: [['@you', '(to your backup) We\'ve got this one. Stay where I can see you.']], fx: now, reply: [['narr', 'Your call, your name on it, and it rests on how it goes.']] }], 'Sergeant: other calls wait · Now: it rests on your grade']];
 }
 
 // Item 54, call chains across a shift: a theft call's missing thing turns up at a later call the same shift. Say how it
@@ -105,13 +105,14 @@ function chainSpot(H, c) {
 // (game.js waysChoice), block trust and the debrief.
 const ASK1 = { calm: 'They tell you the one thing they left off the call: the time it started, to the minute.', nervous: 'Once you ask it plainly, the part they were scared to say comes out. It changes the picture.', angry: 'Asked straight, they stop shouting long enough to give you the detail that matters.', lying: 'You ask it twice, two ways. The second answer does not match the first.' };
 function roles(H, c, lines) {
-  const S = H.S; if (!(c.backup || c.coop) || (S.calls || 0) < 8 || c.ops || c.deesc || c.pursuit) return null; const wi = lines.findIndex((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.eff).length >= 3); if (wi < 0) return null;
+  const S = H.S; if (!(c.backup || c.coop) || (S.calls || 0) < 8 || c.ops || c.deesc || c.pursuit) return null; let wi = lines.findIndex((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.eff).length >= 3), sc = false;
+  if (wi < 0) { wi = lines.findIndex((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].some((o) => o && o.good) && l[1].some((o) => o && !o.good && !o.bye)); sc = wi >= 0; } if (wi < 0) return null; /* a call written as a scene (callplay.js): its first real choice stands in for the three ways */
   const it = (c.rules && c.rules.intent) || 'calm', ways = lines[wi][1], EFF = { quiet: 'talk', observe: 'observe', direct: 'enforce' }, BEST = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' };
   const contact = () => { S.c11.role = 'contact'; H.stat('c11Contact'); btrust(1); pend(H, ['🛡️', 'Contact', 0, 0, 'You did the talking while your backup covered: one more question asked, and the block saw you listen (+1 block trust)', 1]); };
-  const cover = () => { S.c11.role = 'cover'; H.stat('c11Cover'); ways.forEach((o) => { if (o && EFF[o.eff] === BEST[it]) o.read = true; }); pend(H, ['🛡️', 'Cover', 0, 0, 'You covered while your backup talked: watching first showed you the way that fit, marked with your read', 1]); };
+  const cover = () => { S.c11.role = 'cover'; H.stat('c11Cover'); ways.forEach((o) => { if (o && (sc ? o.good : EFF[o.eff] === BEST[it])) o.read = true; }); pend(H, ['🛡️', 'Cover', 0, 0, 'You covered while your backup talked: watching first showed you the way that fit, marked with your read', 1]); };
   return [['narr', 'Your backup is out of the car. Two of you, two jobs.'], ['choice', [
-    { t: 'You take contact · you talk, they watch', fx: contact, reply: [['narr', 'You step up. Your backup drifts to your off side, eyes on hands.'], ['narr', 'You ask first what made them call right then. ' + (ASK1[it] || ASK1.calm)]] },
-    { t: 'You take cover · they talk, you watch', fx: cover, reply: [['narr', 'You hang back at an angle where you can see everything.']] }], 'Contact or cover?']];
+    { t: 'You take contact', say: [['@you', '(to your backup) I\'ll talk. You watch the hands.']], fx: contact, reply: [['narr', 'You step up. Your backup drifts to your off side, eyes on hands.'], ['narr', 'You ask first what made them call right then. ' + (ASK1[it] || ASK1.calm)]] },
+    { t: 'You take cover', say: [['@you', '(to your backup) You talk. I\'ll hang back and watch.']], fx: cover, reply: [['narr', 'You hang back at an angle where you can see everything.']] }], 'Contact or cover? Contact: you ask · Cover: you read']];
 }
 // Item 51, hand-off with notes: when you take one holding call and other units split the rest, and you have cleared that
 // kind of call well before, you can leave the other unit one note. A note from what worked for you gets a thank-you on
@@ -145,6 +146,26 @@ function lookMid(H, c, lines) {
   return [['choice', [
     { t: 'Look closely before you go on · a minute on the clock', fx: () => { const P = pc(); try { P.setClock(P.clock + 1); } catch (e) {} H.stat('c11LookMid'); pend(H, ['👀', 'Look closely', 0, 0, 'You stopped mid-call and looked: what you noticed gave you a better line', 1]); }, reply: [['narr', 'You let the silence sit and take in the details.'], ['look', { details: det, tmd: false }]] },
     { t: 'Keep the conversation going', fx: () => {}, reply: [['narr', 'You keep them talking.']] }], 'A moment before you decide']];
+}
+// Item 239, run a person with a wait: on a disturbance, suspicious person or traffic call with someone to talk to (once
+// a shift, after ten calls), you run their name and dispatch says stand by. What you do with the wait counts: easy talk
+// about something ordinary keeps them at ease and brings out a detail (6 RP, a point of block trust); silence or
+// pressure makes it worse. Then the return comes back, and one time in four it changes the call (a suspended license, a
+// missed court date: a citation or a court reminder, not a warning). Reads the call's person (callplay/talkstate cid)
+// and the dispatcher; feeds RP, block trust and the debrief.
+const RETURN = [['Clear. No wants, valid license.', 0], ['Clear. One old parking ticket, nothing else.', 0], ['No wants. Address on file matches.', 0], ['Returns suspended. Failure to pay, two months ago.', 1, 'The return changes it: a suspended license is a citation, not a warning.'], ['A missed court date last month. No warrant yet.', 1, 'The return changes it: you remind them of the court date and write it in your notes.']];
+const WAITS = { calm: 'They tell you about their kid\'s soccer game, and on the way, exactly when they got here.', nervous: 'Talking about the weather settles them. They mention, almost by accident, the car that drove past twice.', angry: 'Asked about their day, they let some of the heat out. The real complaint comes with it.', lying: 'Small talk is harder to fake. Their story about where they were shifts by an hour.' };
+function runName(H, c) {
+  const S = H.S, k = cadType(c.title || ''), P = pc(); if (!/DISTURBANCE|SUSPICIOUS|TRAFFIC/.test(k) || (S.calls || 0) < 10 || c.ops || c.deesc || c.pursuit || !c.cid || S.c11.rn === shNo() || Math.random() > .5) return null; S.c11.rn = shNo();
+  const sp = (P && P.speakerOf && P.speakerOf(c.cid)) || {}, nm = sp.name || 'them', it = (c.rules && c.rules.intent) || 'calm', ret = RETURN[(Math.random() * RETURN.length) | 0];
+  const disp = (P && P.dispatcher && P.dispatcher()) || {}, dn = (disp.d && disp.d.short) || 'Dispatch';
+  const done = (good) => { H.stat(good ? 'c11WaitOk' : 'c11WaitBad'); if (good) { rp(H, 6, 'using the wait'); btrust(1); try { P.PREM.buzz('ok'); } catch (e) {} }
+    pend(H, ['📻', 'Ran the name', good ? 6 : 0, 6, (good ? 'You used the wait to talk, and it brought out a detail' : 'The wait sat heavy, and they closed up') + (ret[1] ? '. The return changed the call' : ''), 1]); H.saveS(); };
+  const back = [['narr', dn + ' comes back: "' + ret[0] + '"']].concat(ret[1] ? [['narr', ret[2]]] : []);
+  return [['narr', 'You key up and ask ' + dn + ' to run ' + nm + '. "Stand by, it\'s going to be a minute."'], ['choice', ok3([
+    ['Ask about something ordinary while you wait', 1, WAITS[it] || WAITS.calm],
+    ['Stand there quietly until the return comes', 0, 'The quiet stretches. They fold their arms and look at your radio.'],
+    ['Tell them now is the time to mention anything', 0, 'That lands like a threat. They stop talking altogether.']]).map((o) => ({ t: o.t, fx: () => done(o.good), reply: [['narr', o.reply]].concat(back) })), 'While dispatch runs the name']];
 }
 // Item 64, a choice of tool: on a burglary, an alarm or a suspicious call (once a shift, after twelve calls) you pick
 // how to work it before you choose how to handle the person: the flashlight (sweep the doors: one is not secure), the

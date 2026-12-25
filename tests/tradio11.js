@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
   await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.late && window.__pc.late.ackChip, null, { timeout: 30000 });
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop,.rv').forEach((x) => x.remove()); pc.late.unpause(); pc.VAR.wantPair = () => false; pc.holdCalls(9999); });
-  await a.waitForTimeout(10500); /* radio11 loads in idle time (polish.js, 9 s) */
+  for (let i = 0; i < 120; i++) { if (await a.evaluate(async () => { try { const { MB } = await import('./mechb.js'); return !!MB.owe; } catch (e) { return false; } })) break; await a.waitForTimeout(500); } await a.waitForTimeout(500); /* radio11 loads in idle time (polish.js, 9 s); polled, since the machine can be slow */
   // 246: a new term is underlined where it was said, lands in the journal, and is not new twice
   const g = await a.evaluate(async () => { const pc = window.__pc, w = (ms) => new Promise((r) => setTimeout(r, ms)); pc.S.gloss = {}; pc.late.radio('Dispatch', 'Copy that. Respond code 3 to Elm St.'); await w(300);
     const u = document.querySelector('#radio u.r11G'), r = { u: u ? u.textContent : '', got: Object.keys(pc.S.gloss), html: pc.POL.cards() }; pc.late.radio('Dispatch', 'Copy, code 3.'); await w(200); r.again = document.querySelectorAll('#radio u.r11G').length; r.n = Object.keys(pc.S.gloss).length; return r; });

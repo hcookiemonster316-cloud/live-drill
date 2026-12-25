@@ -74,6 +74,27 @@ const HELP = {
       { t: 'Walk up to the door and try to talk him out', r: ['No. The negotiator talks. You hold the street.', 'Get back from that door. You\'re in his line.', 'No. One voice. Not yours.', 'Back. Now. You\'re not trained for that door.', 'No. Perimeter.'] },
       { t: 'Let the neighbor film from the porch next door', r: ['No cameras that close. Move him back.', 'That porch is in the line. Move him.', 'No. Behind the cars, phone or not.', 'Not there. He could get hurt.', 'Move him back. Now.'] }] },
   missing: { ask: [], opts: [] } };
+// item 229, the role you take: what each kind naturally needs (that kind's own ask), and the two other roles' asks and
+// ways, each in policy, for any kind. Traffic keeps the public safe (a point of block trust), a corner closes the ending
+// (+15 RP when it comes out right), cover stands with the officer (that unit owes you one: holding.js takes a call off
+// your list later, the same favor as I'll take it).
+const NAT = { pursuit: 'traffic', search: 'corner', standoff: 'traffic' };
+const ROLEQ = ['{u}, {cs} on scene. Where do you want me?', '{cs} here. Tell me where I fit.', '{cs}, on scene with you. Where am I most use?'];
+const ROLET = { traffic: ['Take traffic', 'I\'ve got traffic. Nobody drives into this.'], corner: ['Take a perimeter corner', 'I\'ll take a corner. Point me at it.'], cover: ['Take cover on the officer', 'I\'ll cover you. Do what you need to.'] };
+const ROLE = {
+  traffic: { ask: { pursuit: ['Then the cross street. Nobody drives into his path.'], search: ['Traffic, then. Keep cars off this block till the dog\'s done.', 'Close the street. Cars cut right through the search.'], standoff: ['Then the street. Turn cars around before they reach the house.'] },
+    opts: [{ t: 'Park at the corner, lights on, and turn cars back', ok: 1, r: ['Good. That keeps it clean.', 'Perfect. Nobody wanders in.', 'Thanks. That\'s the street handled.'] },
+      { t: 'Wave cars through fast so nobody stops to look', r: ['No. Fast cars through a scene is how people get hit.', 'Don\'t hurry them through. Turn them back.'] },
+      { t: 'Leave the street open and come help up here', r: ['No. The street was the job.', 'Then nobody has the street. Go back.'] }] },
+  corner: { ask: { pursuit: ['Take the side street at {w3}. If he bails on foot, that\'s where he goes.'], search: ['Take this corner. Watch the alley and the yards.'], standoff: ['Take the back of the house. Watch the back door, stay behind cover.', 'The rear. If he comes out the back, call it, don\'t chase.'] },
+    opts: [{ t: 'Hold the spot behind cover and call out anything that moves', ok: 1, r: ['Good. Now nothing gets past.', 'That\'s it. Stay on the air.', 'Copy. That closes it.'] },
+      { t: 'Move in closer to get a better look', r: ['No. Closer is how you get hurt. Back to the spot.', 'Back out. You were fine where you were.'] },
+      { t: 'Check the next block over while it\'s quiet', r: ['And now there\'s a hole. Come back.', 'No. The spot. Quiet is the point.'] }] },
+  cover: { ask: { pursuit: ['Then stand with me when he stops. Watch his hands while I talk.'], search: ['Stay with me and the handler. Watch our backs while we work.'], standoff: ['Stand with me by the car. Eyes on the windows while I talk to the family.'] },
+    opts: [{ t: 'Stand off at an angle and watch hands and windows', ok: 1, r: ['Good. I can work with you there.', 'Thanks. I feel better with you there.', 'That\'s cover. Stay right there.'] },
+      { t: 'Stand right beside them, shoulder to shoulder', r: ['Not next to me. One threat gets us both. Spread out.', 'Back up a step and off my side.'] },
+      { t: 'Start asking the family questions yourself', r: ['No. One voice. I talk, you cover.', 'Let me talk. You watch.'] }] } };
+const CREDIT = { traffic: ['{cs} held traffic. Nobody drove into it.', 'Thanks to {cs} on the street, it stayed clean.'], corner: ['{cs} had the corner. That closed it.', 'The corner {cs} held is what boxed it in.'], cover: ['{cs} covered {u} the whole way. Clean.', '{u} says {cs} had their back.'] };
 // the found child: what they say, and how they take you (children are concrete and worried about trouble)
 const KID = ['Am I in trouble? I was just hiding.', 'I fell asleep. Is my mom mad?', 'I was playing hide and seek. Nobody found me.', 'There was a cat. I followed it. Then I got lost.', 'I wanted to see the ducks. Where\'s my mom?'];
 const KIDOPT = [{ t: '"Hey, {k}. Nobody\'s mad. Your mom\'s looking for you. Want to go see her?"', ok: 1 }, { t: '"You scared everybody. Come on, let\'s go."' }, { t: '"Stay right there. I\'m calling it in."' }];
@@ -100,7 +121,7 @@ export function installUnitCalls(H) {
   // the next beat: its lines on the air, a moment apart, and the cue where help is asked for
   function beat() { if (!X) return; X.i++; X.t = 70 + Math.random() * 40; const B = X.K.beats[X.i]; if (!B) { X = null; drop(); return; } mark = fill(B.mark || X.K.name, X);
     const say = []; if (B.end) { const good = X.helped >= 0 && (X.helped > 0 || Math.random() < .62); say.push([X.u, fill(rnd(good ? B.good : B.bad), X)]); X.good = good;
-        if (X.found) say.length = 0; /* you found the child: dispatch already said so */ if (X.helped) say.push([X.u, fill(rnd(X.helped > 0 ? THANKS : THANKS_POOR), X)]);
+        if (X.found) say.length = 0; /* you found the child: dispatch already said so */ if (X.helped) say.push([X.u, fill(rnd(X.helped > 0 ? THANKS : THANKS_POOR), X)]); if (X.role && X.helped > 0) { say.push([dl(), fill(rnd(CREDIT[X.role]), X)]); if (X.cornerPay && good && H.award) H.award(15, 'your corner held'); }
         (S.ucDone = S.ucDone || {})[X.kind] = (S.ucDone[X.kind] || 0) + 1; if (H.log) H.log(X.u + ' · ' + X.K.name.toLowerCase() + ' at ' + X.w + ': ' + (good ? 'came out right' : 'came out rough') + (X.helped > 0 ? '. You helped.' : X.helped < 0 ? '. You were there.' : '.')); if (H.saveS) H.saveS(); X.t = 40; X.done = 1; }
     else { const dFirst = X.kind === 'missing' && X.i === 0, sFirst = B.s && !B.u2; if (dFirst) say.push([dl(), fill(rnd(B.d), X)]); if (sFirst) say.push(['Sgt. ' + X.sgt, fill(rnd(B.s), X)]); if (B.u) say.push([X.u, fill(rnd(B.u), X)]); if (B.s && !sFirst) say.push(['Sgt. ' + X.sgt, fill(rnd(B.s), X)]); if (B.u2) say.push([X.u, rnd(B.u2)]); if (B.d && !dFirst) say.push([dl(), fill(rnd(B.d), X)]); }
     say.forEach((l, k) => { if (API.fast) H.radio(l[0], l[1]); else setTimeout(() => H.radio(l[0], l[1]), 400 + k * 2600); }); if (H.siren && (X.i === 0 || (X.kind === 'pursuit' && X.i === 1))) { const p0 = pos(); if (p0) setTimeout(() => H.siren(p0[0], p0[1]), API.fast ? 0 : 1800); } /* you hear them roll before you see the dot (alive 258) */ /* a beat's lines a breath apart (all at once for the test) */ if (H.buzz && X.i === 0) H.buzz('touch');
@@ -114,11 +135,16 @@ export function installUnitCalls(H) {
   function help() { if (!X || X.done) return; const x = X; x.cue = null;
     if (x.kind === 'missing') { const kid = H.sayAs('uc_kid', { name: x.k, icon: '🧒', role: 'Six, yellow raincoat', look: x.kidp ? Object.assign({}, x.kidp, { x: 0, y: 0, path: null }) : undefined });
       H.dialogue([[kid, rnd(KID)], ['choice', KIDOPT.map((o) => ({ t: fill(o.t, x), ok: o.ok, fx: () => { x.found = 1; x.helped = o.ok ? 1 : -1; }, reply: [[kid, rnd(o.ok ? KIDR.good : KIDR.bad)]] })).sort(() => Math.random() - .5), 'Something yellow under the slide at ' + x.w2 + '.']], (r) => { H.radio(S.cs || 'Unit', fill('{cs}, I have {k} at {w2}. {He}\'s okay. Bringing {him} to {his} mom.', x)); if (API.fast) H.radio(dl(), fill(rnd(DFOUND), x)); else setTimeout(() => H.radio(dl(), fill(rnd(DFOUND), x)), 2400); done(x, r); }, { kicker: 'ASSIST · ' + x.u + ' · MISSING CHILD' }); return; }
-    const o = x.ofc, id = H.sayAs('uc_ofc', { name: o.name, icon: '🚓', role: x.u + ' · ' + x.K.name, look: o.look }), Hh = HELP[x.kind], q = x.kind !== 'pursuit' && H.gunQ ? H.gunQ(x.kind) : null;
-    const seq = [[id, rnd(Hh.ask)], ['choice', Hh.opts.map((op) => ({ t: op.t, ok: op.ok, fx: () => { x.helped = op.ok ? 1 : -1; }, reply: [[id, rnd(op.r)]] })).sort(() => Math.random() - .5), x.u + ' is asking for a hand.']];
+    const o = x.ofc, id = H.sayAs('uc_ofc', { name: o.name, icon: '🚓', role: x.u + ' · ' + x.K.name, look: o.look }), q = x.kind !== 'pursuit' && H.gunQ ? H.gunQ(x.kind) : null;
+    /* item 229: after a few calls you pick your role first (traffic, a perimeter corner or cover); the officer's ask and
+       the three ways follow from it, and the ending on the air credits your part */
+    const pick = (role) => { const Hh = role === NAT[x.kind] ? HELP[x.kind] : ROLE[role]; const ask = role === NAT[x.kind] ? rnd(Hh.ask) : fill(rnd(Hh.ask[x.kind]), x);
+      return [[id, ask], ['choice', Hh.opts.map((op) => ({ t: fill(op.t, x), ok: op.ok, fx: () => { x.helped = op.ok ? 1 : -1; }, reply: [[id, rnd(op.r)]] })).sort(() => Math.random() - .5), x.u + ' is asking for a hand.']]; };
+    const seq = (S.calls || 0) >= 6 ? [['@you', fill(rnd(ROLEQ), x)], ['choice', ['traffic', 'corner', 'cover'].map((k) => ({ t: ROLET[k][0], say: [['@you', ROLET[k][1]]], fx: () => { x.role = k; }, reply: pick(k) })), 'Traffic: the block · Corner: the ending · Cover: a favor back']] : pick(NAT[x.kind]);
     if (q) seq.push([id, x.kind === 'search' ? 'He tossed something in that hedge. Handler says a pistol.' : 'His wife says the rifle\'s loaded, in the hall closet.'], ['q', q, id]);
     H.dialogue(seq, (r) => done(x, r), { kicker: 'ASSIST · ' + x.u + ' · ' + x.K.name.toUpperCase() }); }
-  function done(x, r) { if (H.stat) H.stat(x.helped > 0 ? 'unitAssist' : 'unitAssistPoor'); if (x.helped > 0) { if (H.award) H.award(40 + ((r && r.right) || 0) * 15, 'assisted ' + x.u); if (H.trust) H.trust(1); } if (x.kind === 'missing' && X === x) { X.i = X.K.beats.length - 2; X.t = 6; drop(); } /* found: the search ends */ }
+  function done(x, r) { if (H.stat) H.stat(x.helped > 0 ? 'unitAssist' : 'unitAssistPoor'); if (x.helped > 0) { if (H.award) H.award(40 + ((r && r.right) || 0) * 15, 'assisted ' + x.u); if (H.trust) H.trust(1); }
+    if (x.role && x.helped > 0) { if (H.stat) H.stat('asRole'); if (x.role === 'traffic' && H.trust) H.trust(1); if (x.role === 'corner') x.cornerPay = 1; if (x.role === 'cover') { S.r11 = S.r11 || {}; S.r11.owe = { u: x.u, sh: H.shiftNo() }; } if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); } if (x.kind === 'missing' && X === x) { X.i = X.K.beats.length - 2; X.t = 6; drop(); } /* found: the search ends */ }
   let farT = 200 + Math.random() * 200; /* a busy shift: now and then a siren somewhere that isn't yours */
   function tick(dt) { try { FR.tick(); } catch (e) {} try { AR.tick(); } catch (e) {} try { CC.tick(); } catch (e) {} if (H.siren && (farT -= dt) <= 0) { farT = 240 + Math.random() * 300; const P0 = H.P(), a0 = Math.random() * 6.283; if (P0 && H.quiet() && (S.calls || 0) >= 3) H.siren(P0.x + Math.cos(a0) * 50, P0.y + Math.sin(a0) * 50); } if (!X) { if (!H.free() || (S.ucSh === H.shiftNo() && (S.ucN || 0) >= 2)) return; if ((nextT -= dt) > 0) return; nextT = 420 + Math.random() * 300; if (start()) { if (S.ucSh !== H.shiftNo()) { S.ucSh = H.shiftNo(); S.ucN = 0; } S.ucN = (S.ucN || 0) + 1; } return; }
     if (X.sh !== H.shiftNo()) { drop(); X = null; return; } if (!H.quiet()) return; /* a beat never talks over a conversation */ if ((X.t -= dt) <= 0) beat(); }
@@ -126,6 +152,6 @@ export function installUnitCalls(H) {
   const COL = { pursuit: '#60a5fa', search: '#f59e0b', standoff: '#f87171', missing: '#facc15' };
   function miniDots(dot) { FR.miniDots(dot); const p = pos(); if (p) dot(p[0], p[1], COL[X.kind] || '#c9d2dc', 3.4); }
   function marks(add) { FR.marks(add); AR.marks(add); const p = pos(); if (p) add('unit', p[0], p[1], X.u + ' · ' + mark, COL[X.kind], true); }
-  const API = { FR, CC, frontsHtml: (e) => FR.html(e) + AR.html(e) + CC.html(e), AR, tick, miniDots, marks, start: (k) => { if (k) { const ks = Object.keys(KINDS); S.ucDone = {}; ks.forEach((j) => { if (j !== k) S.ucDone[j] = 1; }); } return start(); }, beat, help, get cur() { return X; }, KINDS, HELP, KID, KIDR, THANKS, THANKS_POOR, DFOUND, fast: 0 };
+  const API = { FR, CC, frontsHtml: (e) => FR.html(e) + AR.html(e) + CC.html(e), AR, tick, miniDots, marks, start: (k) => { if (k) { const ks = Object.keys(KINDS); S.ucDone = {}; ks.forEach((j) => { if (j !== k) S.ucDone[j] = 1; }); } return start(); }, beat, help, get cur() { return X; }, KINDS, HELP, ROLE, NAT, KID, KIDR, THANKS, THANKS_POOR, DFOUND, fast: 0 };
   return API;
 }
