@@ -37,10 +37,10 @@ export function installBuilds(H) {
   const branchSkills = (b) => Object.keys(S.skills || {}).filter((id) => id.slice(0, 3) === b).length;
   const golds = () => Object.values(S.drills || {}).filter((d) => d && d.m === 3).length;
   function score(k) { const st = STYLES[k]; let s = 2 * branchSkills(st.b) + st.gear.reduce((a, g) => a + (k === 'driver' ? Math.floor(H.gp(g) / 10) : H.gp(g)), 0);
-    s += st.way ? H.wayLvl(st.way) - 1 : Math.min(4, golds()); return s; }
+    s += st.way ? H.wayLvl(st.way) - 1 : Math.min(4, golds()); if (k === 'observer') s += Math.min(3, Math.floor((S.insight | 0) / 6)); /* reading a case right: sure and right, a link judged, a view weighed (mechk.js) */ return s; }
   // one style at a time: the top score, if it clears the bar and leads the next by at least one point
   let memo = null, memoKey = '';
-  function style() { const key = JSON.stringify(S.skills || {}) + '|' + JSON.stringify(S.ways || {}) + '|' + JSON.stringify(S.gear || {}) + '|' + golds();
+  function style() { const key = (S.insight | 0) + '|' + JSON.stringify(S.skills || {}) + '|' + JSON.stringify(S.ways || {}) + '|' + JSON.stringify(S.gear || {}) + '|' + golds();
     if (key === memoKey) return memo; memoKey = key; const sc = Object.keys(STYLES).map((k) => [k, score(k)]).sort((a, b) => b[1] - a[1]);
     memo = sc[0][1] >= NEED_AT && sc[0][1] > sc[1][1] ? sc[0][0] : null; return memo; }
   const is = (k) => style() === k;

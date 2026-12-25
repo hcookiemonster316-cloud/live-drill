@@ -14,7 +14,7 @@ const OUT = process.argv[2] || 'tests/out';
   const locked = () => a.evaluate(() => document.querySelectorAll('.rcSheet li.ok').length);
   // 1) the crash scene: evidence, then the sheet
   await open('rearend'); await a.waitForSelector('[data-iv]'); await findReal(); await a.screenshot({ path: OUT + '/trecon_find.png' });
-  await a.click('#ivNext'); await a.waitForSelector('.rcSheet');
+  await a.click('#ivNext'); await a.waitForSelector('.skG.in .skLeave', { timeout: 5000 }).then(() => a.click('.skLeave')).catch(() => {}); await a.waitForSelector('.rcSheet'); // the crash diagram comes first now (skid.js, its own test is tmechk); skip it here
   // two right and four wrong: nothing locks, nothing says which is right
   await set([0, 0, 1, 1, 1, 1]); let n = await locked(); console.log('2 right ->', n); if (n) errs.push('locked with only two right');
   // four right: all four lock at once
@@ -44,9 +44,9 @@ const OUT = process.argv[2] || 'tests/out';
   // 3) every scene has a second version: different evidence, a different story, and it solves
   const openV = (id, v) => a.evaluate(([id, v]) => { window.__rows = null; const pc = window.__pc; pc.EP.sceneTest(id, { where: 'Main St', vcn: 'Ms. Ruiz', x: pc.P.x, y: pc.P.y }, (rows) => { window.__rows = rows; pc.closeModal(); }, v); }, [id, v]);
   for (const id of ['rearend', 'tbone', 'burg', 'hitrun', 'shop', 'vandal', 'yard']) {
-    await openV(id, 1); await a.waitForSelector('[data-iv]'); const head = await a.evaluate(() => document.querySelector('.sceneHead b').innerText); await findReal(); if (id === 'shop') await a.screenshot({ path: OUT + '/trecon_alt.png' });
-    await a.click('#ivNext'); await a.waitForSelector('.rcSheet'); const first = await a.evaluate(() => document.querySelector('.rcSheet li').innerText.replace(/\s+/g, ' '));
+    await a.evaluate(() => document.querySelectorAll('.hrG').forEach((x) => x.remove())); /* a hit and run's route sheet (hitrun.js) has its own test */ await openV(id, 1); await a.waitForSelector('[data-iv]'); const head = await a.evaluate(() => document.querySelector('.sceneHead b').innerText); await findReal(); if (id === 'shop') await a.screenshot({ path: OUT + '/trecon_alt.png' });
+    await a.click('#ivNext'); await a.waitForSelector('.skG.in .skLeave', { timeout: 2500 }).then(() => a.click('.skLeave')).catch(() => {}); await a.waitForSelector('.rcSheet'); const first = await a.evaluate(() => document.querySelector('.rcSheet li').innerText.replace(/\s+/g, ' '));
     await a.evaluate(() => { document.querySelectorAll('[data-rc]').forEach((el) => { el.value = '0'; el.dispatchEvent(new Event('change')); }); }); n = await locked();
-    await a.click('#rcFile'); await a.waitForFunction(() => window.__rows); const rr = await a.evaluate(() => window.__rows[0]); console.log('alt', id, '|', head, '|', first.slice(0, 50), '|', n, rr[2]);
+    await a.click('#rcFile'); if (id === 'hitrun') { await a.waitForSelector('.hrG [data-w]', { timeout: 5000 }).catch(() => {}); await a.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const q = document.querySelector('.hrG [data-w]'); if (q) { q.click(); await w(60); document.querySelector('.hrG [data-go]').click(); await w(60); document.querySelector('.hrG [data-x]').click(); } }); } /* the car's route and plate (hitrun.js, tested in tmechk): leave it for the report */ await a.waitForFunction(() => window.__rows); const rr = await a.evaluate(() => window.__rows[0]); console.log('alt', id, '|', head, '|', first.slice(0, 50), '|', n, rr[2]);
     if (n !== 6 || rr[2] < 6) errs.push('second version of ' + id + ' did not solve'); }
   console.log(errs.length ? errs.slice(0, 4).join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

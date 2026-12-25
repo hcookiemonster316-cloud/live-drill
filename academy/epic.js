@@ -223,6 +223,7 @@ export function installEpic(H) {
   function afterCall(c, done) {
     const crash = SCENES.find((s) => s.call && s.call.test(c.title || '')), said = (c.title || '') + ' ' + (c.text || ''), sc = crash || SCENES.find((s) => !s.call && s.kind.test(c.kind || 'street') && (!SCENE_FIT[s.id] || SCENE_FIT[s.id].test(said)));
     if (c.mbRows && c.mbRows.length) { const d0 = done, mine = c.mbRows; done = (rows) => d0(mine.concat(rows || [])); } /* the found firearm's row (74), Park's notes (251) */
+    if (/shots (fired|heard)|gunfire|gunshots/i.test(c.title || '') && !c.ops) return import('./casings.js').then((m) => m.open(H, c, (row) => done(row ? [row] : []))).catch(() => done([])); /* mark the casings before the photo (mechanics item 87, casings.js) */
     if (sc && (crash ? Math.random() < .5 : c.prio <= 2 && Math.random() < .35)) return investigate(variant(sc), c, done);
     if (Math.random() < .3) return report(c, done);
     done([]);
@@ -246,7 +247,7 @@ export function installEpic(H) {
       '<div class="invScene" style="--a:' + sc.bg[0] + ';--b:' + sc.bg[1] + '">' + sc.items.map((it, k) => '<button type="button" data-iv="' + k + '" class="' + (it.done ? (it[2] ? 'ok' : 'no') : '') + (hl && it[2] && !it.done ? ' hint' : '') + '" style="left:' + it[3] + '%;top:' + it[4] + '%"><span>' + it[0] + '</span>' + (it.done ? '<small>' + esc(it[1]) + '</small>' : '') + '</button>').join('') + '</div>' +
       '<div class="qAct"><button type="button" id="ivNext"' + (found < real ? ' disabled' : '') + '>Piece it together</button></div>');
     sc.items.forEach((it) => { it.done = false; });
-    const bind = () => { draw(); document.querySelectorAll('[data-iv]').forEach((b) => b.onclick = () => { const it = sc.items[+b.dataset.iv]; if (it.done) return; it.done = true; if (it[2]) { found++; H.beep(880, .08, 'triangle', .04); } else { wrong++; H.beep(220, .12, 'sawtooth', .03); } bind(); }); H.$('ivNext').onclick = () => reconstruct(sc, { where: c.where, who: c.vcn, x: c.x, y: c.y, found, real, wrong }, done); };
+    const bind = () => { draw(); document.querySelectorAll('[data-iv]').forEach((b) => b.onclick = () => { const it = sc.items[+b.dataset.iv]; if (it.done) return; it.done = true; if (it[2]) { found++; H.beep(880, .08, 'triangle', .04); } else { wrong++; H.beep(220, .12, 'sawtooth', .03); } bind(); }); H.$('ivNext').onclick = () => { const fin = sc.id === 'hitrun' ? (rows) => import('./hitrun.js').then((m) => m.open(H, sc, c, (r2) => done((rows || []).concat(r2 ? [r2] : [])))).catch(() => done(rows)) : done; /* the car is still out there: ask along its way, run the partial (items 105, 85, hitrun.js) */ const go = (row) => reconstruct(sc, { where: c.where, who: c.vcn, x: c.x, y: c.y, found, real, wrong }, row ? (rows) => fin([row].concat(rows || [])) : fin); /* the crash diagram first, when you found the skid marks (mechanics item 77, skid.js) */ if (sc.call && sc.items.some((x) => x[2] && x.done && /skid/i.test(x[1]) && !/^No skid/i.test(x[1]))) { H.closeModal(); import('./skid.js').then((m) => m.open(H, sc, c, go)).catch(() => go(null)); } else go(null); }; };
     bind();
   }
   // the deduction sheet; `st` carries what was found and, for a reopened scene, the answers so far

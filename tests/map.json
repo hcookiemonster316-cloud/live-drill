@@ -31,7 +31,8 @@
   ],
   "builds.js": [
    "tbuilds",
-   "tfitcall"
+   "tfitcall",
+   "tmechk"
   ],
   "cadet.js": [
    "tcadet",
@@ -93,6 +94,9 @@
   ],
   "casereview.js": [
    "tcasereview"
+  ],
+  "casings.js": [
+   "tmechk"
   ],
   "castbook.js": [
    "tcovered"
@@ -234,6 +238,7 @@
    "tcourt",
    "tinvest",
    "tkbplay",
+   "tmechk",
    "tpass3",
    "trecon"
   ],
@@ -354,6 +359,10 @@
    "tknock",
    "treport"
   ],
+  "hitrun.js": [
+   "tmechk",
+   "trecon"
+  ],
   "holding.js": [
    "tkeydrive",
    "tstack"
@@ -387,7 +396,8 @@
   "investigate.js": [
    "tcallvoice",
    "tinvest",
-   "tmechj"
+   "tmechj",
+   "tmechk"
   ],
   "items.js": [
    "tkbplay"
@@ -480,6 +490,9 @@
    "tmechb",
    "tqual",
    "trecon"
+  ],
+  "mechk.js": [
+   "tmechk"
   ],
   "memory.js": [
    "t94",
@@ -775,6 +788,10 @@
   "sidex.js": [
    "trewrite"
   ],
+  "skid.js": [
+   "tmechk",
+   "trecon"
+  ],
   "smoothdrive.js": [
    "tsmoothdrive"
   ],
@@ -962,6 +979,7 @@
    "tmechh",
    "tmechi",
    "tmechj",
+   "tmechk",
    "tnopop",
    "tpart",
    "tpartnercmd",
