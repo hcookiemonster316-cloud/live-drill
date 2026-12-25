@@ -24,7 +24,7 @@ const sh = (a) => a.slice().sort(() => Math.random() - .5);
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const opt = (k) => typeof location !== 'undefined' && new RegExp('[?&]' + k + '\\b').test(location.search);
 const now0 = () => { const p = pc(); return p.MEM ? p.MEM.shiftNo : 0; };
-const first = (n) => String(n.name || '').replace(/^(Mr\.|Ms\.|Mrs\.|Sgt\.|Dr\.|Doña|Tía|Father|Captain|Coach|Grandma|Big|Old|Clerk|Bailiff|Attorney|Bondsman|Officer|Trucker|Firefighter|Night Guard|Bait Shop)\s+/, '').split(' ')[0];
+const first = (n) => String(n.name || '').replace(/^(Mr\.|Ms\.|Mrs\.|Miss|Judge|DJ|Sgt\.|Dr\.|Doña|Tía|Father|Captain|Coach|Grandma|Big|Old|Clerk|Bailiff|Attorney|Bondsman|Officer|Trucker|Firefighter|Night Guard|Bait Shop)\s+/, '').split(' ')[0];
 const npc = (id) => ((pc().NPCS || []).find((x) => x.id === id));
 const hearts = (S, id) => (S.npc || {})[id] || 0;
 const gz = (S, head, text) => { const G = (S.gzB = S.gzB || []); G.push([head, text]); while (G.length > 3) G.shift(); };
@@ -99,7 +99,7 @@ export function talk(H, n, sid, now) { const S = H.S;
   const gv = PAIRS.find((p) => p[1] === n.id && ((S.intro || {})[p[0]] || {}).st === 'done' && !S.intro[p[0]].thx); if (gv) { S.intro[gv[0]].thx = 1; H.saveS(); return [[sid, gv[4], { expr: 'laugh' }]]; }
   { const h = holTalk(H, n, sid, now); if (h) return h; }
   if (S.peSh === now || S.mqSh === now || S.fbSh === now || (!opt('people') && Math.random() > .4) || (/[?&]mock\b/.test(location.search) && !opt('people'))) return null;
-  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now) || welfAsk(H, n, sid, now) || bwAsk(H, n, sid, now) || badAsk(H, n, sid, now) || favorAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
+  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now) || welfAsk(H, n, sid, now) || bwAsk(H, n, sid, now) || badAsk(H, n, sid, now) || favorAsk(H, n, sid, now) || greetAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
 
 // ------------------------------------------------------------------ item 114: a second chance for a repeat offender
 // [who, the referral that fits their trouble, what they say taking it, what dispatch says when it worked]
@@ -330,3 +330,13 @@ function holTalk(H, n, sid, now) { const S = H.S, r = (S.hol || {})[n.id]; if (!
   if (r.st === 'done' && !r.thx && now > r.sh) { r.thx = 1; H.saveS(); return [[sid, 'I told my sister on the phone a cadet stopped by on the holiday. She didn\'t believe me.', { expr: 'laugh' }]]; }
   if (r.st !== 'due' || r.sh !== now) return null; r.st = 'done'; H.saveS(); const f = hearts(S, n.id); if (pc().trustSet) pc().trustSet(n.id, Math.min(6, f + 2)); H.stat('holVisit'); if (H.PREM) H.PREM.buzz('moment'); H.PACE.beat(() => H.award(15, 'a holiday visit to ' + first(n)), { after: 1.2, pay: true, any: true });
   return [['narr', 'You don\'t have a reason to stop. You stop anyway.'], [sid, 'You came by? On the holiday? ...Sit down. I have cookies nobody is going to eat.', { expr: 'laugh' }], ['narr', 'Ten minutes, a cookie, a story about the holidays when the whole street came out. It\'s the best ten minutes of the shift.']]; }
+
+// ------------------------------------------------------------------ item 116: greet by name
+// Someone you've met (one heart) comes up, and you greet them: three names from your notebook, one of them theirs. The
+// right name is a small tick of trust (every second right greeting is a heart, up to three); after three right
+// greetings you simply know them, and it stops asking. Loop: the people you know. Reads the regulars of the district;
+// feeds their trust and RP.
+function greetAsk(H, n, sid, now) { const S = H.S, G = (S.greet = S.greet || {}), g = G[n.id] || { ok: 0, sh: -9 }, p = pc(); if (hearts(S, n.id) < 1 || g.ok >= 3 || now - g.sh < 3) return null;
+  const others = sh((p.NPCS || []).filter((x) => x.d === n.d && x.id !== n.id && !x.cat && first(x) !== first(n))).slice(0, 2); if (others.length < 2) return null; G[n.id] = Object.assign(g, { sh: now }); H.saveS();
+  const pick = (ok) => () => { if (ok) { g.ok++; if (g.ok % 2 === 0 && hearts(S, n.id) < 3 && p.trustSet) p.trustSet(n.id, hearts(S, n.id) + 1); H.stat('greetRight'); if (H.PREM) H.PREM.buzz('ok'); H.PACE.beat(() => H.award(4, 'greeted ' + first(n) + ' by name'), { after: .6, pay: true, any: true }); } else H.stat('greetMiss'); H.saveS(); };
+  return [['choice', sh([n].concat(others).map((x) => ({ t: 'Hey, ' + first(x) + '! Good to see you', fx: pick(x === n), reply: x === n ? [[sid, 'You remembered! Good to see you too.', { expr: 'laugh' }]] : [[sid, 'Close. It\'s ' + first(n) + '. You\'ll get it.', { expr: 'calm' }]] }))), 'You know this face. What\'s their name?']]; }

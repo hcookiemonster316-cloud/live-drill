@@ -94,6 +94,10 @@ const { chromium } = require('playwright');
   const hd = await a.evaluate(() => (window.__pc.S.hol || {}).gus); if (!hd) errs.push('no holiday visit was suggested');
   await talkTo('gus'); await a.waitForTimeout(600); const hs = await said(); await finish(); const gh = await a.evaluate(() => { const pc = window.__pc; pc.NPCS.find((x) => x.id === 'gus').d = window.__gusD; return pc.S.npc.gus; });
   console.log('small', JSON.stringify({ fq, kv, gus: gh })); if (gh !== 3 || !/cookies/.test(hs)) errs.push('the holiday visit did not land: ' + gh + ' ' + hs.slice(-120));
+  // 11) greet by name (116): someone you've met; the right name of three
+  await a.evaluate(() => { const S = window.__pc.S; S.npc.okafor = 3; S.want.okafor = { st: 'done', thx: 1 }; S.welf = Object.assign(S.welf || {}, { okafor: { off: 1 } }); S.badDay = { okafor: window.__pc.MEM.shiftNo }; S.favorQ = Object.assign(S.favorQ || {}, { okafor: 'kind' }); S.greet = {}; delete S.peSh; }); await talkTo('okafor');
+  const gr = await pickOpt(/Hey, Okafor!/); if (gr !== true) errs.push('no greeting by name for Okafor: ' + gr); await finish();
+  const gg = await a.evaluate(() => (window.__pc.S.greet.okafor || {}).ok); if (gg !== 1) errs.push('the right name did not count: ' + gg);
   // 4) the journal card names the want and the introduction
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); pc.journal(); }); await a.waitForTimeout(300);
   await a.evaluate(() => { const t = document.querySelector('.lkTabs [data-j="cast"]'); if (t) t.click(); }); await a.waitForTimeout(400);
