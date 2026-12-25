@@ -283,6 +283,11 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
   navy and teal at Hook, Line & Sinker, the Spool Men's copper work jackets at the rail yard, the Gray Coats with white
   lilies on the courthouse steps). Rising: two at the door. Risen: three and a lookout. Holding: two, apart and still.
   Split: two, backs turned, one pacing off. Broken: nobody in the colors, one of them walking past in plain clothes.
+- The allies, built (`factions.js` `coop`, `porch`, state "On your side"): no front and no clock. The Co-op gains when
+  Riverside's squeeze breaks (and loses when it wins); the Porch Watch when Eastside's lot is lit, when Maple Court's fire
+  case ends in a garden, when Birch Lane holds (The Quiet Fire, Arc V) and when the missing man is found. Once one stands
+  with you, its row is on the board, two of its people are out where you can see them (Hal's slickers at the marina,
+  Ruth's notebooks on Maple Court), and every other shift in its district the radio carries one of its lines.
 - What moves it: a front pushed back (-), a doom landed (+), an arc climax (big jumps), and story choices that name
   the faction (bringing Danny home splits the Back Row).
 - What it changes, visibly: the front's pace (a broken faction fills every other shift, a risen one starts at one);

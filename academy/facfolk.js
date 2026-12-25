@@ -16,23 +16,26 @@ import { personFast, iso, hiCanvas, RES } from './world.js';
 import { FACTIONS } from './factions.js';
 import { XDRAW } from './rewards.js';
 
-export const TURF = { linings: 'Downtown Urgent Care', backrow: 'Eastside Plaza', kittredge: 'Hook, Line & Sinker', spool: 'Eastline Rail Yard', graycoats: 'County Courthouse' }; // the courthouse steps: Gavel Green's trees would hide them
+export const TURF = { coop: 'Riverside Marina', porch: 'Maple Court', linings: 'Downtown Urgent Care', backrow: 'Eastside Plaza', kittredge: 'Hook, Line & Sinker', spool: 'Eastline Rail Yard', graycoats: 'County Courthouse' }; // the courthouse steps: Gavel Green's trees would hide them
 // each crew's look on the street (people sprites take shirt, pants, top, acc, build, hair, skin)
 export const LOOK = { backrow: { shirt: '#6b7280', pants: '#1f2937', top: 'hoodie', acc: 'shades', hair: '#1c1917' },
   linings: { shirt: '#cbd5e1', pants: '#334155', top: 'jacket', acc: 'shopping', hair: '#3f2a1d', foil: 1 },
   kittredge: { shirt: '#1e3a8a', pants: '#115e59', top: 'button', acc: 'phone', hair: '#a16207' },
   spool: { shirt: '#c2410c', pants: '#3f3f46', top: 'jacket', acc: 'none', build: 'heavy', hair: '#292524' },
-  graycoats: { shirt: '#64748b', pants: '#1e293b', top: 'jacket', acc: 'none', hair: '#e5e7eb', lily: 1 } };
+  graycoats: { shirt: '#64748b', pants: '#1e293b', top: 'jacket', acc: 'none', hair: '#e5e7eb', lily: 1 },
+  coop: { shirt: '#ca8a04', pants: '#14532d', top: 'jacket', acc: 'none', build: 'heavy', hair: '#78716c' }, /* rain slickers and boots */
+  porch: { shirt: '#c4b5fd', pants: '#6b7280', top: 'button', acc: 'none', hair: '#f3f4f6', old: true, book: 1 } }; /* cardigans and notebooks */
 const SKINS = ['#e0b48f', '#a26a42', '#7a4b2a', '#f1c9a5', '#c68e5c'];
 const PLAIN = { shirt: '#9ca3af', pants: '#475569', top: 'tee', acc: 'coffee' };
 // [dx, dy, facing, kind, own]: kind 's' stands, 'p' paces, 'w' walks past; a figure is offset (a fraction of a tile) from
 // the crew's curb tile by the door, or with own=1 stands on its own curb tile that many tiles along (a lookout, a gap)
 export const STAND = { rising: [[-.28, -.12, 1, 's'], [.3, .14, -1, 's']], risen: [[-.28, -.12, 1, 's'], [.3, .14, -1, 's'], [3, 0, -1, 's', 1]],
+  ally: [[-.3, -.1, 1, 's'], [.32, .14, 1, 's']], /* an ally: two of theirs, out where you can see them, facing the street */
   holding: [[0, 0, 1, 's'], [2, 0, 1, 's', 1]], split: [[-.42, -.16, -1, 's'], [.5, .2, 1, 'p']], broken: [[0, 0, 1, 'w']] };
 // the nearest sidewalk tile to a wanted spot (walkable, not a road), so nobody stands in traffic
 function curb(W, x0, y0, used) { for (let r = 0; r < 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = x0 + dx, y = y0 + dy, k = y * 1e4 + x;
   if (used.has(k) || !W.walkable || !W.walkable(x, y) || (W.drivable && W.drivable(x, y))) continue; used.add(k); return [x + .5, y + .5]; } return null; }
-export const met = (S, id) => { const F = FACTIONS[id], fr = (S.fronts || {})[F.front]; return !!((fr && fr.sh >= 0) || ((S.ever || {}).fac || {})[id]); };
+export const met = (S, id) => { const F = FACTIONS[id], fr = F.front != null && (S.fronts || {})[F.front], r = ((S.ever || {}).fac || {})[id]; return F.ally ? !!(r && r.s >= 1) : !!((fr && fr.sh >= 0) || r); }; /* an ally shows once your work has won it some standing */
 
 export let LIVE = null; /* the installed layer (tests read its spots) */
 export function installFacFolk(H, FAC) { const S = H.S;
@@ -48,13 +51,14 @@ export function installFacFolk(H, FAC) { const S = H.S;
   function lily() { if (LILY && LILY.res === RES) return LILY; const [c, g] = hiCanvas(8, 12, RES); c.res = RES; g.fillStyle = '#1f2a1f'; g.fillRect(3, 4, 2, 8); g.fillStyle = '#4d7c0f'; g.fillRect(3.4, 4.4, 1.2, 7.4); /* the stem, inked */
     g.fillStyle = '#1f2937'; g.fillRect(0, 0, 8, 5); g.fillStyle = '#f8fafc'; g.fillRect(.7, .7, 6.6, 3.6); g.fillStyle = '#fff'; g.fillRect(.7, .7, 3, 1.6); /* light from the upper left */ g.fillStyle = '#fde68a'; g.fillRect(3.5, 2.2, 1, 1); LILY = c; return c; }
   function foil() { if (FOIL && FOIL.res === RES) return FOIL; const [c, g] = hiCanvas(9, 9, RES); c.res = RES; g.fillStyle = '#1f2937'; g.fillRect(0, 0, 9, 9); g.fillStyle = '#94a3b8'; g.fillRect(.8, .8, 7.4, 7.4); g.fillStyle = '#e2e8f0'; g.fillRect(.8, .8, 4, 3); g.fillStyle = '#f8fafc'; g.fillRect(1.4, 1.4, 1.4, 1); FOIL = c; return c; }
+  let BOOK = null; function book() { if (BOOK && BOOK.res === RES) return BOOK; const [c, g] = hiCanvas(6, 7, RES); c.res = RES; g.fillStyle = '#1f2937'; g.fillRect(0, 0, 6, 7); g.fillStyle = '#fef3c7'; g.fillRect(.7, .7, 4.6, 5.6); g.fillStyle = '#fff'; g.fillRect(.7, .7, 2.2, 2); g.fillStyle = '#94a3b8'; for (let i = 0; i < 3; i++) g.fillRect(1.4, 2.6 + i * 1.2, 3, .5); BOOK = c; return c; } /* the Porch Watch's notebook */
   let NOW = 0;
   function draw(list, vis, ctx, now) { if (H.inside && H.inside()) return; const P = H.P(), sp = spots(); if (!sp.length || !P) return; NOW = now;
     for (let i = 0; i < sp.length; i++) { const s = sp[i]; if (Math.abs(s.x - P.x) + Math.abs(s.y - P.y) > 30) continue;
       if (s.k !== 's') { const sw = Math.sin(now / (s.k === 'w' ? 5200 : 3800) + s.o.ph); s.dx = sw * (s.k === 'w' ? 1.6 : .5); s.o.face = Math.cos(now / (s.k === 'w' ? 5200 : 3800) + s.o.ph) >= 0 ? 1 : -1; } else s.dx = 0;
       const [sx, sy] = iso(s.x + s.dx, s.y); if (!vis(sx, sy)) continue; s.sx = sx; s.sy = sy;
       list.push(s.it || (s.it = { d: s.x + s.y + .45, f: () => { personFast(ctx, s.sx, s.sy, s.o, NOW, s.key); if (s.k === 'w') return; const L = LOOK[s.id];
-        if (L.lily) { const c = lily(); ctx.drawImage(c, s.sx + 4 * s.o.face - 4, s.sy - 24, 8, 12); } else if (L.foil) { const c = foil(); ctx.drawImage(c, s.sx - 7 * s.o.face - 4, s.sy - 17, 9, 9); } } })); } }
+        if (L.lily) { const c = lily(); ctx.drawImage(c, s.sx + 4 * s.o.face - 4, s.sy - 24, 8, 12); } else if (L.book) { const c = book(); ctx.drawImage(c, s.sx + 5 * s.o.face - 3, s.sy - 19, 6, 7); } else if (L.foil) { const c = foil(); ctx.drawImage(c, s.sx - 7 * s.o.face - 4, s.sy - 17, 9, 9); } } })); } }
   XDRAW.push(draw);
   return (LIVE = { spots, draw });
 }

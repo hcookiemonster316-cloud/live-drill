@@ -22,6 +22,9 @@ const PORT = process.env.PORT || 8765, ROOT = process.env.ROOT_PATH || '', SHOT 
     if (r.n !== want[st]) errs.push(st + ': ' + r.n + ' people on the turf, not ' + want[st]); }
   console.log(JSON.stringify(got));
   if (!/#6b7280\/shades/.test(got.rising.looks)) errs.push('the Back Row is not in its gray and sunglasses: ' + got.rising.looks); if (/shades/.test(got.broken.looks)) errs.push('a broken crew still stands in its colors'); if (got.split.kinds.indexOf('p') < 0) errs.push('a split crew has nobody pacing off');
+  // an ally (the Porch Watch) shows once your work has won it standing: two on Maple Court with notebooks
+  const al = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, M = await import('/academy/facfolk.js'); const n0 = M.LIVE.spots().filter((s) => s.id === 'porch').length; S.ever.fac.porch = { s: 2, st: 'ally', sh: 0 }; const sp = M.LIVE.spots().filter((s) => s.id === 'porch'); const html = pc.UC.AR.html((x) => x); return { n0, n: sp.length, st: sp.map((s) => s.st).join(), board: /The Porch Watch/.test(html) && /On your side/.test(html) }; });
+  console.log('ally', JSON.stringify(al)); if (al.n0 || al.n !== 2 || al.st !== 'ally,ally' || !al.board) errs.push('the Porch Watch: ' + JSON.stringify(al));
   // no sprite builds while nothing changes (the people sprites are cached per look and frame)
   const builds = await a.evaluate(async () => { const pc = window.__pc; await new Promise((r) => setTimeout(r, 1500)); const c0 = pc.spriteBuilds ? pc.spriteBuilds() : null; await new Promise((r) => setTimeout(r, 1500)); const c1 = pc.spriteBuilds ? pc.spriteBuilds() : null; return [c0, c1]; });
   console.log('builds', JSON.stringify(builds));

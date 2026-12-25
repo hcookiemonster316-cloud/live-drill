@@ -13,9 +13,13 @@ export const FACTIONS = {
   backrow: { name: 'The Back Row', d: 1, front: 1, icon: '🚗', col: '#94a3b8', leader: 'Victor Lassiter', tell: 'sunglasses at night, no hubcaps', want: 'cars nobody is looking for', fear: 'a lit lot and kids who talk', turf: 'Eastside Plaza' },
   kittredge: { name: 'Kittredge Bay Partners', pl: 1, d: 2, front: 2, icon: '⚓', col: '#38bdf8', leader: 'Preston Kittredge', tell: 'a heron logo, sanded off', want: 'the waterfront, cleared', fear: 'a co-op with a lawyer', turf: 'Hook, Line & Sinker' },
   spool: { name: 'The Spool Men', pl: 1, d: 3, front: 3, icon: '🔌', col: '#f59e0b', leader: 'Wade Ormond', tell: 'a box truck, and they wave', want: 'copper, quietly', fear: 'locked boxes and a watchman who calls', turf: 'Eastline Rail Yard' },
-  graycoats: { name: 'The Gray Coats', pl: 1, d: 4, front: 4, icon: '⚖️', col: '#64748b', leader: 'Mr. Lisle', tell: 'a gray coat, white lilies', want: 'cases that fall apart', fear: 'a witness who stays', turf: 'Gavel Green' }
+  graycoats: { name: 'The Gray Coats', pl: 1, d: 4, front: 4, icon: '⚖️', col: '#64748b', leader: 'Mr. Lisle', tell: 'a gray coat, white lilies', want: 'cases that fall apart', fear: 'a witness who stays', turf: 'Gavel Green' },
+  // the allies (STORYARCS.md section 3): no front and no clock; their standing rises with what you do for their people
+  coop: { name: 'The Co-op', d: 2, ally: 1, icon: '🎣', col: '#22c55e', leader: 'Captain Hal', tell: 'nets and a hand-painted sign', want: 'to keep fishing', fear: 'selling out', turf: 'Riverside Marina' },
+  porch: { name: 'The Porch Watch', d: 1, ally: 1, icon: '🧶', col: '#c4b5fd', leader: 'Grandma Ruth', tell: 'notebooks and porch lights', want: 'to be listened to', fear: 'being ignored', turf: 'Maple Court' }
 };
-export const BY_FRONT = Object.keys(FACTIONS).reduce((o, k) => { o[FACTIONS[k].front] = k; return o; }, {});
+export const BY_FRONT = Object.keys(FACTIONS).reduce((o, k) => { if (FACTIONS[k].front != null) o[FACTIONS[k].front] = k; return o; }, {});
+export const CREWS = Object.keys(FACTIONS).filter((k) => !FACTIONS[k].ally); /* the five behind the fronts; the allies are the other two */
 export const STATES = { rising: 'Rising', holding: 'Holding', split: 'Split', broken: 'Broken', risen: 'Risen', ally: 'On your side' };
 // what dispatch says about a faction's people, once a shift in its district, by its state (the members act differently)
 export const TALK = {
@@ -30,12 +34,14 @@ export const TALK = {
   spool: { broken: ['Rail says the new locked boxes held overnight. Nobody even tried.', 'Industrial Park, the night watchman called in a truck at the old plant. It left before he finished the plate.'],
     risen: ['Rail has a flagman on the Eastline crossing again. Copper\'s gone from another box.', 'Industrial Park, the box truck is back behind the old plant. They wave at the watchman now.'] },
   graycoats: { broken: ['For the record, the witness room on Justice Row was full today. Nobody backed out.', 'Justice Row, the clerk says no flowers came for any witness this week.'],
-    risen: ['For the record, another witness asked to be excused. White lilies on her porch this morning.', 'Justice Row, a juror\'s husband called about a man in a gray coat across the street.'] }
+    risen: ['For the record, another witness asked to be excused. White lilies on her porch this morning.', 'Justice Row, a juror\'s husband called about a man in a gray coat across the street.'] },
+  coop: { ally: ['Riverside, Captain Hal says the co-op boats are all in, and the fish fry is Friday. He says bring the cadet.', 'Riverside, the co-op put a new hand-painted sign on the marina gate. It says the boats are not for sale, in two colors.'] },
+  porch: { ally: ['Eastside, the Porch Watch called in a car idling on Birch Lane. Plate, time and color, from three porches at once.', 'Eastside, Grandma Ruth asks the cadet to stop by Maple Court. She has a new notebook, and she wants to show you the system.'] }
 };
 
 // the record lives in S.ever.fac (arcs.js writes it); these only read it and work out what it means for a front
 export function installFactions(H) {
-  const S = H.S, rec = () => ((S.ever = S.ever || {}).fac = S.ever.fac || {}), of = (id) => rec()[id] || { s: 0, st: 'rising' };
+  const S = H.S, rec = () => ((S.ever = S.ever || {}).fac = S.ever.fac || {}), of = (id) => rec()[id] || { s: 0, st: FACTIONS[id] && FACTIONS[id].ally ? 'ally' : 'rising' };
   const forFront = (d) => BY_FRONT[d];
   // does this shift fill the front's clock? a broken faction moves every other shift
   function paceOk(d, sh) { const id = forFront(d); if (!id) return true; return of(id).st === 'broken' || of(id).st === 'split' ? sh % 2 === 0 : true; }
@@ -43,7 +49,7 @@ export function installFactions(H) {
   const startAt = (d) => { const id = forFront(d); return id && of(id).st === 'risen' ? 1 : 0; };
   function set(id, s, st) { const r = rec(), was = r[id] ? r[id].st : 'rising'; r[id] = { s: Math.max(-3, Math.min(3, s)), st, sh: H.shiftNo ? H.shiftNo() : 0 }; if (H.saveS) H.saveS(); return was; }
   // one line about a faction's people, in its district, at most once a shift (the beat queue decides when)
-  function shiftLine(d, sh) { const id = forFront(d); if (!id) return null; const f = of(id), T = TALK[id] && TALK[id][f.st]; if (!T || !T.length) return null; const said = (S.ever.facSaid = S.ever.facSaid || {}); if (said[id] === sh) return null; said[id] = sh; return T[sh % T.length]; }
+  function shiftLine(d, sh) { const id0 = forFront(d), al = Object.keys(FACTIONS).find((k) => FACTIONS[k].ally && FACTIONS[k].d === d && rec()[k] && rec()[k].s >= 2); const id = al && sh % 2 ? al : id0; /* an ally your work has won speaks every other shift in its district */ if (!id) return null; const f = of(id), T = TALK[id] && TALK[id][f.st]; if (!T || !T.length) return null; const said = (S.ever.facSaid = S.ever.facSaid || {}); if (said[id] === sh) return null; said[id] = sh; return T[sh % T.length]; }
   // the board in the case file: a row for each faction you've met (its front has started), with its standing
   function pips(s) { let o = ''; for (let i = -3; i <= 3; i++) if (i) o += '<i class="fcPip' + ((s < 0 && i < 0 && i >= s) || (s > 0 && i > 0 && i <= s) ? (i < 0 ? ' lo' : ' hi') : '') + '"></i>'; return '<span class="fcPips" aria-hidden="true">' + o + '</span>'; }
   function html(esc) { const e = esc || ((x) => x), fr = S.fronts || {}; const rows = Object.keys(FACTIONS).filter((id) => fr[FACTIONS[id].front] && fr[FACTIONS[id].front].sh >= 0 || rec()[id]).map((id) => { const F = FACTIONS[id], f = of(id), lead = id === 'backrow' && (S.ever.who || {}).lassiter ? 'Lassiter is in county; nobody is buying yet' : F.leader;
