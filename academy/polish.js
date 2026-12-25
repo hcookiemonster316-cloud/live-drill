@@ -3,6 +3,7 @@
 // case files and the Academy Season track. Everything here is cosmetic or presentational; no live fire anywhere.
 import { ROUTINE4 } from './act2.js';
 import { VOICES } from './voices.js';
+import { MB } from './mechb.js';
 import { APPROACH_BONUS } from './callplay.js';
 import { installKeyMap } from './keymap.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
@@ -44,6 +45,7 @@ export function installPolish(H) {
       ['🤝', 'Community', Math.min(15, (d.wrap === 'case' || d.wrap === 'resources' ? 10 : 3) + (d.calm ? 5 : 0) + (cs ? 5 : 0)), 15, (d.wrap === 'case' ? 'Left a case number' : d.wrap === 'resources' ? 'Connected them with resources' : 'Cleared quickly' + (d.calm ? ' · kept it calm' : '')) + (cs ? ' · a clean stop, ended friendly' : '')]
     ].filter(Boolean);
     (d.extra || []).forEach((r) => rows.push(r));
+    { const pr = MB.prepNote && MB.prepNote(S); if (pr) rows.splice(rows.length - (d.extra || []).length, 0, pr); } /* the prep move on the way (item 37, prep.js): a core row that informs, never scores */
     if (d.coop) rows.push(['🛡️', 'Teamwork', 5, 5, 'Ran backup with ' + d.coop]);
     const base = rows.filter((r) => r[1] !== 'Teamwork' && !r[5]), /* r[5]: a row that informs, not scores (your partner's trust) */ score = Math.min(100, Math.round(base.reduce((a, r) => a + r[2], 0) / base.reduce((a, r) => a + r[3], 0) * 100) + (d.coop ? 5 : 0)), g = grade(score), key = d.title, best = S.grades[key];
     const better = !best || 'DCBAS'.indexOf(g) > 'DCBAS'.indexOf(best); if (better) S.grades[key] = g; H.stat('callGrade' + g); if (g === 'S') H.stat('callS'); H.saveS();
