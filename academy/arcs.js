@@ -20,7 +20,10 @@ import { installHooks, HOOKS, frontHook } from './cliff.js';
 import { TALE } from './tale.js';
 import { FALLOUT } from './fallout.js';
 // the people who remember the quest types' turning points (fallout.js reads them: the person, then the briefing)
-Object.assign(FALLOUT, { arcDannyJob: ['earl', 'Danny\'s the only one who cleans the bay without being asked. Don\'t tell him I said so.', 'Danny Ortega started at Big Earl\'s: Saturdays and two nights a week. Earl bought him his own creeper.'],
+Object.assign(FALLOUT, { arcCasWatch: [null, null, 'Castillo\'s first memo as watch commander: every FTO debrief starts with a question, not an answer. She signed it "D.C., week nine."'],
+  arcCasPartner: [null, null, 'Castillo turned down the watch commander\'s chair. The captain asked twice. She said somebody has to ride with the new FTO.'], arcCasFishing: ['hal', 'Your sergeant ties a better knot than Walsh. Don\'t tell him I said it. Actually, tell him.', 'Castillo\'s retirement party was at the marina. Walsh cried twice and denied it both times.'],
+  arcTheoGood: [null, null, 'Officer Brandt cleared his first solo shift. He paid for his coffee and made sure the whole counter saw.'], arcTheoQuit: [null, null, 'Brandt\'s locker was cleared out. Somebody left his name tape on the door anyway.'],
+  arcDannyJob: ['earl', 'Danny\'s the only one who cleans the bay without being asked. Don\'t tell him I said so.', 'Danny Ortega started at Big Earl\'s: Saturdays and two nights a week. Earl bought him his own creeper.'],
   arcDannySonny: [null, null, 'Birch Lane has speed humps and a memorial now. The tow yard down the street keeps its lights on all night.'], arcDannyPO: ['rosa', 'I\'m not talking to you. ...The coffee\'s on the counter. Don\'t thank me.', null],
   arcRuleTV: [null, null, 'New on the roll-call board: photograph property before it goes back to its owner. Castillo wrote your case number under it.'],
   arcRuleSign: [null, null, 'The evidence log has a second signature line now. Castillo read the memo out at roll call without looking at anyone.'],
@@ -111,7 +114,7 @@ export function installArcs(H) {
 
   // ---------- queue and play: one at a time, on a quiet street, through the beat ----------
   function queue(id) { const e = E(); if (landed(id) || e.q.indexOf(id) >= 0) return; e.q.push(id); if (H.saveS) H.saveS(); }
-  const build = (id) => (id === 'sedan3' ? sedan() : id === 'detail' ? (PDM && E().pd ? detailC() : null) : id === 'arc4' ? (TRM && E().tr ? Object.assign(TRM.trialClimax(E().tr), { ev: ['trial:2'] }) : null) : /^inf:/.test(id) ? (INM && E().inf ? infC() : null) : id === 'arc5' ? (A5M && E().a5 ? a5C() : null) : /^front(\d)(brk|lost|back)$/.test(id) ? front(+RegExp.$1, RegExp.$2) : null);
+  const build = (id) => (id === 'sedan3' ? sedan() : id === 'detail' ? (PDM && E().pd ? detailC() : null) : id === 'arc4' ? (TRM && E().tr ? Object.assign(TRM.trialClimax(E().tr), { ev: ['trial:2'] }) : null) : /^inf:/.test(id) ? (INM && E().inf ? infC() : null) : id === 'arc5' ? (A5M && E().a5 ? a5C() : null) : /^tale:/.test(id) ? (TLM ? TLM.taleClimax(id.slice(5), S.flags || {}) : null) : id === 'arc6' ? (A6M && E().a6 ? Object.assign(A6M.arc6Climax(E().a6), { ev: ['arc6:2'] }) : null) : /^front(\d)(brk|lost|back)$/.test(id) ? front(+RegExp.$1, RegExp.$2) : null);
   let playing = false, waitT = 0, holdT = 0, lastRadio = null;
   // one big moment at a time (owner's pacing rule): no new call is dispatched while a turning point is waiting for its
   // beat or on screen, nor for a beat after it closes (variety.js's hold, which the dispatcher already asks)
@@ -184,15 +187,26 @@ export function installArcs(H) {
     C.add({ id: 'arc5', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: '🧢', label: a5.n === 1 ? 'Danny Ortega is home' : 'Friday: Danny\'s answer', tag: 'The Gray Sedan · Arc V · ' + a5.n + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => a5Stage() }); }
   function a5Stage() { const a5 = E().a5; if (!a5 || typeof a5.n !== 'number') return; const n = a5.n; loadA5().then((M) => M.runArc5(H, a5, n, (id) => HK.open(id), () => { a5.sh = sh(); if (n < 2) HK.event('arc5:' + n); if (H.stat) H.stat('arc5'); if (H.award) H.award(40, 'the new buyer'); if (H.buzz) H.buzz('touch');
       if (n === 2) { a5.n = 'done'; queue('arc5'); } else a5.n = 2; if (H.saveS) H.saveS(); })).catch(() => {}); }
+  // ---------- Arc VI (arc6.js, lazy): after the trial, rank six and up, most of the city's facts known; Patrol HQ ----------
+  let A6M = null, TLM = null; /* tales3.js: the other three tales' Arc III */
+  const loadA6 = () => import('./arc6.js').then((M) => { A6M = M; return M; });
+  function arc6(s, W) { const e = E(), C = H.cues && H.cues(), lg = e.log.find((x) => x.id === 'arc4'); if (!lg || !C || W.did !== 0) return;
+    if (!e.a6) { if (s <= lg.sh + 2 || e.introSh === s || offering || rankFull(S.xp || 0).tier < 6 || !DISTRICTS.every((D) => knows(D.id, .6))) return; /* facts gate: most of every district */
+      offering = 1; H.beat(() => { offering = 0; if (E().a6) return; e.a6 = { n: 1, sh: -1, o: sh() }; e.introSh = sh(); if (H.saveS) H.saveS(); H.radio(H.disp().label, 'Central, Sergeant Castillo asks you to stop by Patrol HQ. She says bring an appetite.'); }, { after: 25, key: 'a6Offer' }); return; }
+    const a6 = e.a6; if (typeof a6.n !== 'number' || s <= a6.sh || C.list.some((x) => x.id === 'arc6')) return; const l = W.lots.find((x) => x.name === 'Patrol HQ' && x.door); if (!l) return;
+    C.add({ id: 'arc6', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: '🎖️', label: a6.n === 1 ? 'Castillo\'s twenty-third year' : 'Ride with Cadet Brandt', tag: 'The Gray Sedan · Arc VI · ' + a6.n + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => a6Stage() }); }
+  function a6Stage() { const a6 = E().a6; if (!a6 || typeof a6.n !== 'number') return; const n = a6.n; loadA6().then((M) => M.runArc6(H, a6, n, (id) => HK.open(id), () => { a6.sh = sh(); if (n < 2) HK.event('arc6:' + n); if (H.stat) H.stat('arc6'); if (H.award) H.award(50, 'training a cadet'); if (H.buzz) H.buzz('touch');
+      if (n === 2) { a6.n = 'done'; queue('arc6'); } else a6.n = 2; if (H.saveS) H.saveS(); })).catch(() => {}); }
   // ---------- once a second ----------
   let lastSh = null;
   function tick() { const e = E(), s = sh(); if (playing && typeof document !== 'undefined' && !document.querySelector('.arcCard') && !(PC().SC || {}).on && document.getElementById('modal') && document.getElementById('modal').hidden) playing = false; /* the card closed some other way */
     chapters(); if (lastSh !== s) { if (lastSh != null) HK.onShift(); if (lastSh != null && e.gz && e.gz.left > 0) e.gz.left--; lastSh = s; const W = H.W(); const d = W ? W.did : -1; const ln = d >= 0 && FAC.shiftLine(d, s); if (ln && H.beat) H.beat(() => H.radio(H.disp().label, ln), { after: 40, key: 'fac' + d }); }
-    { const W = H.W(); if (W) { detail(s, W); trial(s, W); informant(s, W); arc5(s, W); } }
+    { const W = H.W(); if (W) { detail(s, W); trial(s, W); informant(s, W); arc5(s, W); arc6(s, W); } }
+    if (MAIN_TITLE !== 'The Gray Sedan' && TALE && TALE !== 'sedan' && S.graduated && ((S.story || {})[4] || 0) >= CHAPTERS[4].steps.length && !landed('tale:' + TALE)) queue('tale:' + TALE); /* the other tales' Arc III (tales3.js) */
     if (!landed('sedan3') && MAIN_TITLE === 'The Gray Sedan' && S.graduated && ((S.story || {})[4] || 0) >= CHAPTERS[4].steps.length) queue('sedan3');
     if (playing || !e.q.length || e.lastSh === s || (waitT -= 1) > 0) return;
     if (H.idle && !H.idle()) return; if (H.quiet && !H.quiet()) return;
-    if (e.q[0] === 'detail' && !PDM) { loadPD(); return; } if (e.q[0] === 'arc4' && !TRM) { loadTR(); return; } if (/^inf:/.test(e.q[0]) && !INM) { loadIN(); return; } if (e.q[0] === 'arc5' && !A5M) { loadA5(); return; } waitT = 20; const id = e.q[0]; holdT = Date.now() + 30000; if (H.beat) H.beat(() => { if (!playing && (!H.idle || H.idle()) && H.quiet()) present(id); }, { after: 6, key: 'climax' }); else present(id); }
+    if (e.q[0] === 'detail' && !PDM) { loadPD(); return; } if (e.q[0] === 'arc4' && !TRM) { loadTR(); return; } if (/^inf:/.test(e.q[0]) && !INM) { loadIN(); return; } if (e.q[0] === 'arc5' && !A5M) { loadA5(); return; } if (e.q[0] === 'arc6' && !A6M) { loadA6(); return; } if (/^tale:/.test(e.q[0]) && !TLM) { import('./tales3.js').then((M) => { TLM = M; }); return; } waitT = 20; const id = e.q[0]; holdT = Date.now() + 30000; if (H.beat) H.beat(() => { if (!playing && (!H.idle || H.idle()) && H.quiet()) present(id); }, { after: 6, key: 'climax' }); else present(id); }
 
   // ---------- chapters: each one closed answers the last chapter's hook and leaves its own (cliff.js) ----------
   const chHook = (d) => Object.keys(HOOKS).find((k) => HOOKS[k].tale === (TALE || 'sedan') && HOOKS[k].from === 'ch:' + d);
@@ -207,5 +221,5 @@ export function installArcs(H) {
   // ---------- the map ----------
   function marks(add) { const W = H.W(); if (!W) return; const P = E().place; for (const k in P) { if (+k.split(':')[0] !== W.did) continue; const at = k.slice(k.indexOf(':') + 1), l = W.lots.find((x) => x.name && x.door && x.name.indexOf(at) >= 0); if (l) add('forever', l.door[0] + .5, l.door[1] + .5, at + ': ' + P[k].sign.toLowerCase() + ', ' + P[k].sub.toLowerCase() + (P[k].why ? ' (' + P[k].why + ')' : ''), P[k].col, true); } }
   syncMarks();
-  return { tick, marks, onFront, hooks: HK, stage, trialStage, infStage, a5Stage, loadIN, loadA5, get PDM() { return PDM; }, loadPD, loadTR, canStake, stakeout, queue, present, write, build, FAC, paceOk: FAC.paceOk, startAt: FAC.startAt, html: (e) => FAC.html(e), get ever() { return E(); } };
+  return { tick, marks, onFront, hooks: HK, stage, trialStage, infStage, a5Stage, a6Stage, loadIN, loadA5, loadA6, get PDM() { return PDM; }, loadPD, loadTR, canStake, stakeout, queue, present, write, build, FAC, paceOk: FAC.paceOk, startAt: FAC.startAt, html: (e) => FAC.html(e), get ever() { return E(); } };
 }

@@ -130,7 +130,7 @@ Every arc has rising action, an ebb (a breath where the player sees the cost or 
   could have reached in time. The arc's last scene is the street afterwards, and Birch Lane gets speed humps and a
   memorial (`echoes.js` already draws roadside memorials).
 
-**Arc VI. Week Nine** (senior years, stage 5). To build.
+**Arc VI. Week Nine** (senior years, stage 5). Built (`arc6.js`, with the mentorship quest type: two shifts at Patrol HQ and on the road with Cadet Theo Brandt).
 - Rising: Lassiter writes you from wherever Arc IV left him; Castillo's twenty-third year; a new class arrives.
 - Climax: Castillo asks you to train one of them.
 - Forever: **the player** becomes a Field Training Officer (a title, a new ride-along, the cadet's mistakes are now
@@ -147,7 +147,11 @@ its villain's organization as the patron of one city faction, so the climax writ
   map), the Back Row splits or holds, Tito Marsh's fate.
 - **The Missing Hour**: Ashford Kade is the patron of the Gray Coats. Climax forever: the evidence room gets a second
   signature line (a sign at County Evidence Storage), the Gray Coats fall, Nora Bramley's fate.
-Arc IV to VI for each tale reuse the same faction and place hooks; only the names change.
+Built (`tales3.js`): each tale's three chapter endings (`ENDING()` in `tale_*.js`) land as Arc III turning points that
+agree with the ending's words: The Quiet Fire at Maple Court (a community garden / sold / townhomes), The Missing Hour at
+County Evidence Storage (two signatures / under audit / dismissed), Staged at the Industrial Park's vacant lot (Voss's yard
+padlocked / for lease / open all night). Arc IV to VI for each tale reuse the same faction and place hooks; only the names
+change (to build).
 
 ### The district fronts (side line, five districts, open-ended). Built.
 
@@ -333,7 +337,7 @@ the order of the "first met" column, so no shift ever introduces two.
 | **Court case** (built for Arc IV, `trial.js`) | Prepare and testify: your report, your evidence log, a cross-examination where the defense reads your choices back to you. | Conviction quality; policy changes at roll call | Arc IV; every arrest a story makes | After graduation, the first story arrest |
 | **Community event** | Run the street for a festival, a game day, a vigil: crowd, lost kids, a fight that is about to start. | District trust; a tradition that comes back every season | The seasons; a district's mood | The first season change |
 | **Disaster response** | A storm or a blackout across shifts: triage calls, check the vulnerable, keep traffic moving. Some losses are not yours to stop. | Lives, trust and the city's memory of that night | Tragedy climaxes; a place rebuilt | The first special shift |
-| **Mentorship** | Ride with a cadet of your own. They make mistakes you used to make; you debrief them. | A cadet who turns out well or doesn't; the FTO title | Arc VI; Castillo's fate | Senior years, rank 6 |
+| **Mentorship** (built in Arc VI, `arc6.js`) | Ride with a cadet of your own. They make mistakes you used to make; you debrief them. | A cadet who turns out well or doesn't; the FTO title | Arc VI; Castillo's fate | Senior years, rank 6 |
 | **Rivalry** | Pike, a rival cadet, or Lassiter: a contest that runs across shifts (stats, a case, a promotion) with a meeting at each turn. | Class Standing; a rival who becomes a friend or stays a rival | The partners; Class Standing | Cadet, already met through Pike |
 | **Transport and escort** | Move a prisoner, a witness or evidence from one end of the city to the other. Something on the route is wrong. | A clean chain of custody; a case that holds | Court cases; The Missing Hour | Patrol, the first evidence item you log |
 | **Multi-shift operation** | A planned operation over three shifts: brief, surveil, serve the warrant. Each shift's choice changes the next shift's plan. | A faction broken in one operation; a unit invitation | Front break climaxes; unit quests | Rank 3, any faction at "risen" |
@@ -480,8 +484,11 @@ holding + verify first ─► THE SETUP (you saw it coming; the faction splits)
 off the books, cash from your pocket, or a promised deal ─► BURNED (a loss, a conduct note, the faction bolder)
 ```
 
-**Week Nine, Arc VI (to build).** Castillo becomes watch commander, retires to fish with Walsh, or stays on as your
-partner, by your record with her; you become an FTO with a cadet who turns out well, or one who quits.
+**Week Nine, Arc VI (built).** Castillo becomes watch commander (four or more of: an honest hot dog, Rosa's warning
+dated, the card logged or no bribe heard, nine o'clock on two sources, a firm arrest, a conviction), stays on as your
+partner (two or three), or retires to fish with Walsh; you become an FTO with a cadet who turns out well (asked-first
+debriefs and a question right, three in all, and never his report written for him), or one who quits. Each ride is a
+mistake the save says you once made (`freeDog`, `pikeLed`, `gaveTV`) or one you never did.
 
 ### The branch test
 
