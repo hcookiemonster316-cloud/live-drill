@@ -71,7 +71,6 @@
   ],
   "cartalk.js": [
    "tconvo",
-   "tdlgend",
    "tvoice"
   ],
   "casefile.js": [
@@ -469,6 +468,7 @@
    "tjuice",
    "tlighthouse",
    "tmeche",
+   "tmechf",
    "tphotos",
    "tquotes",
    "trecon",
@@ -527,6 +527,7 @@
    "tjuice",
    "tmechd",
    "tmeche",
+   "tmechf",
    "topening",
    "tpacebeat",
    "ttrafficdir"
@@ -878,6 +879,7 @@
    "tlastfact",
    "tlook",
    "tmeche",
+   "tmechf",
    "tnopop",
    "tpart",
    "tpartnercmd",

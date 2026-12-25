@@ -7,6 +7,8 @@
 // the final shift). Everything here reuses existing systems: partner trust, regulars' friendship, the review queue,
 // the radio and the end-of-watch journal.
 
+import { MB } from './mechb.js';
+
 export function installOffTime(H) {
   const S = H.S, esc = H.esc;
   const N = () => (S.offN = S.offN || { partner: 0, regular: 0, study: 0, rest: 0 });
@@ -18,6 +20,7 @@ export function installOffTime(H) {
     if (pt) out.push({ k: 'partner', icon: '🍽️', t: 'Late dinner with ' + pt.name, sub: 'They\'ll trust you more.', who: pt });
     const r = bestRegular(); if (r) out.push({ k: 'regular', icon: '☕', t: 'Coffee with ' + r.name, sub: 'The friendship grows.', who: r });
     out.push({ k: 'study', icon: '📚', t: 'Study group with Navarro and Pike', sub: 'Two questions on your weakest lesson.' });
+    { const x = MB.offOpt(S); if (x) out.push(x); } /* the youth league or a Coffee with a Cop table, one at a time, when due (mechf.js) */
     out.push({ k: 'rest', icon: '🛏️', t: 'Go home and sleep', sub: 'Calls wait longer for you next shift.' });
     return out;
   }
@@ -25,6 +28,7 @@ export function installOffTime(H) {
   function play(o, next) {
     N()[o.k] = (N()[o.k] || 0) + 1; (S.offLog = S.offLog || []).push({ sh: H.shiftNo(), k: o.k, who: o.who ? o.who.name : null }); if (S.offLog.length > 60) S.offLog.shift();
     S.offNext = { k: o.k, who: o.who ? o.who.name : null, id: o.who ? o.who.id : null, pk: o.who ? o.who.k : null }; H.saveS();
+    if (o.k === 'pal' || o.k === 'cwc') { MB.offPlay(o, next); return; }
     if (o.k === 'partner') { const m = H.pmem(o.who.k); m.t = Math.min(100, m.t + 4); H.dialogue([['narr', 'The diner on Bay Street, the booth by the window. Nobody talks about work for the first ten minutes.'], [o.who.id, o.who.line]], next); return; }
     if (o.k === 'regular') { S.npc[o.who.id] = Math.min(6, (S.npc[o.who.id] || 0) + 1); H.saveS(); H.dialogue([['narr', 'Coffee at the counter. ' + o.who.name + ' does most of the talking.'], [o.who.id, 'You\'re one of the good ones. I\'ll keep an eye out on my end of the block.']], next); return; }
     if (o.k === 'study') { const les = H.weakLesson(), qs = H.facts([les], 2); const L = [['navarro', 'Okay. Flash round. Your worst lesson, because Pike says you\'re dodging it.'], ['pike', 'I said that once.']];
@@ -43,6 +47,6 @@ export function installOffTime(H) {
     if (o.k === 'regular' && o.who) H.later(() => { H.radio('Dispatch', o.who + ' called the desk for you. Says something on their block looked off. Check the map.'); H.tipNear(); }, 9000);
     if (o.k === 'study') H.later(() => H.toast('📚 Navarro texted: "You got this today."'), 5000);
     if (o.k === 'rest') H.later(() => H.toast('🛏️ Rested: calls wait longer for you this shift.'), 3000); }
-  const callWaitBonus = () => (S.rested ? 30 : 0);
+  const callWaitBonus = () => (S.rested ? 30 : 0) + MB.dspWait(S); /* a dispatcher who knows you holds your calls (item 128, mechb.js) */
   return { choose, onShiftStart, callWaitBonus, counts: () => Object.assign({}, N()), options };
 }
