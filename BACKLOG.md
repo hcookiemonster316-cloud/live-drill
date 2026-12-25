@@ -13,6 +13,7 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
    - polish8 batch 2: 26 end-of-watch walk before the grade, 27 the score hushes after a heavy call; 14 and 15 audited as built (below the bar: no per-answer scene beat; the combo is a HUD chip, not a ring).
    - polish8 batch 3: 31 chapter strip on the objective bar, 22 brass lock-on ring (desktop and touch), 17 the found gun's evidence bag seals with time and call sign.
    - polish8 batch 4: 10 Caught it (camera on before contact), 12 trust ripple wave, 25 the eye's details pop in turn.
+   - polish8 batch 5: 18 the de-escalation tension bar drains with a cool glow and a breath (test tdrain).
    - polish7 next: the rest of Feedback and juice (5, 7, 10–12, 14, 15, 17, 18, 20, 22, 25–28, 31–33, 35), then Core loop, Radio and dispatch, Shift structure and pacing, Onboarding, Accessibility, Driving last, then backlog items 4–7.
    - Done: 421–423, 341, 301; polish5: 1 (tap a meter), 38 (Approach row), 429 (verified), 6 (pursuit win), 196 (light), 226 (radio discipline), 41 (street work counts), 43 (hazard flags), 9, 19; audited as already built 3, 4, 8, 13, 21, 23; skipped 24.
    - In progress: Top 25, then the sections, split between the story/systems worker and the polish worker.

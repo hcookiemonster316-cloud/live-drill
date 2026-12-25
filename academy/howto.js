@@ -357,7 +357,7 @@ const GETS = {
   cards: 'The rule, where it comes from and your record on it, one tap from the line that surprised you.',
   coclue: 'Half the description without asking around, and a shared clue on your squad\'s shelf.',
   newfaces: 'More side cases, story steps and a second wave of regulars, opened by the facts you learn.',
-  deesc: '110 RP or more for talking it down (more the sooner), 35 to 45 RP for a walk-away or a partial, and 25 RP for an accurate force timeline.',
+  deesc: '110 RP or more for talking it down (more the sooner), 35 to 45 RP for a walk-away or a partial, and 25 RP for an accurate force timeline. When a move lands, you see it: the tension bar drains from where it was with a cool blue glow, and they breathe out.',
   bwc: 'Full points on the debrief\'s body camera row, footage for court, and officer\'s-eye looks at details worth noticing, popping up one by one. Roll up dark but switch it on before contact and you still get the points, a Caught it tag and 4 RP.',
   holding: 'A debrief grade for taking the right call first, before a waiting one gets worse.',
   premise: 'Full points on the debrief\'s premise check, a "been here before" line on arrival when there is history, and 5 RP when you knew a hazard flag before you got there. A flag you leave that helps the next officer gets you thanked on the air and 10 RP.',
