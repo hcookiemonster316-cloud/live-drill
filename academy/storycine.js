@@ -22,7 +22,7 @@ const OPEN_MOOD = ['dawn', 'mystery', 'eerie', 'tension', 'resolve'], PART_MOOD 
 
 export function installStoryCine(X) {
   // the real-place backdrops (backdrop.js) load after boot, off the start-up budget; until then a stage uses the painted sets
-  let BDM = null; setTimeout(() => import('./backdrop.js').then((m) => { BDM = m; }).catch(() => {}), 1500); const backdrop = (o) => (BDM ? BDM.backdrop(o) : null), backdropCache = () => (BDM ? BDM.backdropCache() : new Map());
+  let BDM = null; setTimeout(() => import('./backdrop.js').then((m) => { BDM = m; }).catch(() => {}), 1500); let XS = null; setTimeout(() => import('./arcsets.js').then((m) => { XS = m; }).catch(() => {}), 2500); /* the turning points' own sets, off the start-up budget */ const backdrop = (o) => (BDM ? BDM.backdrop(o) : null), backdropCache = () => (BDM ? BDM.backdropCache() : new Map());
   const S = X.S;
   const C = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
   const seeded = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 10000) / 10000; };
@@ -157,6 +157,7 @@ export function installStoryCine(X) {
       for (let i = 0; i < 3; i++) { R(g, '#0b0f17', 20 + i * 150, 50, 120, 150); for (let x = 24; x < 140; x += 10) R(g, '#6b7280', x + i * 150, 50, 3, 150); R(g, '#6b7280', 20 + i * 150, 50, 120, 4); R(g, '#6b7280', 20 + i * 150, 120, 120, 3); }
       R(g, '#e5e7eb', 200, 8, 80, 6); L.x = 240; L.y = 14; L.r = 300; L.col = '226,252,240'; L.a = .3;
     }
+    if (XS && XS.PAINT[kind]) XS.PAINT[kind](g, { R, poly, glow, sign: pixelSign, r, L, fl, day, sky, C, W, H }); /* the turning points' own sets (arcsets.js) */
     if (tint) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = tint; g.globalAlpha = .18; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     // the one light, laid on once; its flicker is a second stamp of the same picture
     const [lc, lg] = C(W, H); glow(lg, L.x, L.y, L.r, L.col, L.a);
@@ -379,7 +380,7 @@ export function installStoryCine(X) {
   // arc's name with a stamp. A loss plays at the same weight, in cold light: a loss that happens quietly isn't one.
   function climax(o, done) {
     const key = 'cx_' + o.id; if ((S.cutSeen || {})[key]) { done(false); return; }
-    const sv = set(kindOf(o.at), o.at, o.loss ? '#64748b' : '#f59e0b'), a = o.sign ? pixelSign(o.sign[0], true) : null, b = o.sign ? pixelSign(o.sign[1], true, true) : null, col = o.loss ? '96,140,220' : '253,186,116';
+    const sv = set((XS && XS.sceneFor(o)) || kindOf(o.at), o.at, o.loss ? '#64748b' : '#f59e0b'), a = o.sign ? pixelSign(o.sign[0], true) : null, b = o.sign ? pixelSign(o.sign[1], true, true) : null, col = o.loss ? '96,140,220' : '253,186,116';
     const cut = [
       { d: 5, cap: ['', o.line], draw: (g, t) => { wide(g, sv, t / 5, 1.14, 1.02, [], .2); grade(g, col, Math.min(.14, t * .05)); } },
       { d: 4.4, cap: ['', o.change], capAt: .4, draw: (g, t) => { g.drawImage(sv.bg, 0, 0); g.fillStyle = 'rgba(5,8,15,' + Math.min(.55, t * .4) + ')'; g.fillRect(0, 0, W, H);
@@ -684,5 +685,5 @@ export function installStoryCine(X) {
     if (storm || !real) { const f = (t * 1.3) % 2.6; if (f < .12 || (f > .22 && f < .3)) { g.fillStyle = 'rgba(226,232,255,' + (f < .12 ? .55 : .3) + ')'; g.fillRect(0, 0, W, H); } } };
   // the GPU let go of the painted sets (a phone backgrounded the tab): they repaint on next use (owner's report, 2026-12-20)
   const flush = () => { GLW.clear(); SETS.clear(); SKY.clear(); SPR.clear(); FGS.clear(); RAINF = null; try { backdropCache().clear(); } catch (e) {} };
-  return { flush, _run: (...a) => run(...a), _poses, carHold, stage: stageOpen, kindOf, get stageOn() { return STG; }, graduation, ride, callEnd, beat, side, part, finale, event, climax, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
+  return { flush, setOf: (k, at) => set(k, at || k), get XS() { return XS; }, _run: (...a) => run(...a), _poses, carHold, stage: stageOpen, kindOf, get stageOn() { return STG; }, graduation, ride, callEnd, beat, side, part, finale, event, climax, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }

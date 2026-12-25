@@ -18,10 +18,14 @@
    "tanswer"
   ],
   "arcs.js": [
+   "tarcsets",
    "tchorder",
    "tdistorder",
    "tfacfolk",
    "ttalearc"
+  ],
+  "arcsets.js": [
+   "tarcsets"
   ],
   "board.js": [
    "tquizrows"
@@ -853,6 +857,7 @@
    "trewrite"
   ],
   "storycine.js": [
+   "tarcsets",
    "tbackdrop",
    "tbudget",
    "tcadet",
