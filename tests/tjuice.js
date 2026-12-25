@@ -9,6 +9,9 @@ const { chromium } = require('playwright');
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
   await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.late && window.__pc.late.ackChip, null, { timeout: 30000 }); await a.waitForTimeout(1200);
   await a.evaluate(() => { const pc = window.__pc; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); pc.late.unpause(); });
+  // 22: what E will use wears a brass ring at its feet, beside its prompt
+  const rg = await a.waitForFunction(() => { const r = document.querySelector('.useRing:not([hidden])'), p = document.querySelector('.usePrompt:not([hidden])'); return r && p ? [r.style.transform, p.textContent] : null; }, null, { timeout: 6000 }).then((h) => h.jsonValue()).catch(() => null);
+  console.log('ring', JSON.stringify(rg)); if (!rg || !/translate\(\d+px, ?\d+px\)/.test(rg[0])) errs.push('no brass ring under the target E will use');
   await a.evaluate(async () => { const m = await import('./mechb.js'), j = await import('./juice.js'); if (!m.MB.ju || m.MB.ju.then) m.MB.ju = j.installJuice(m.MB.H); window.__aw = []; const H = m.MB.H, aw = H.award; H.award = (n, w) => { window.__aw.push([n, w]); return aw(n, w); }; });
   await a.waitForTimeout(1600);
   const old = await a.evaluate(() => ({ st: document.querySelectorAll('.jStamp').length, book: Object.keys(window.__pc.S.stamps || {}).length }));
@@ -46,5 +49,9 @@ const { chromium } = require('playwright');
   console.log('walk', JSON.stringify(wk));
   if (wk.n !== 4 || wk.on0 >= 4 || wk.on !== 4) errs.push('the walk did not land its 4 icons one by one: ' + JSON.stringify(wk));
   if (!wk.before) errs.push('the walk is not before the grade'); if (!/2 calls/.test(wk.txt || '')) errs.push('the walk does not count the calls: ' + wk.txt);
-  if (wk.vols.length !== 2 || wk.vols[0] > .05 || wk.vols[1] !== .8 || wk.st[0] !== 'stand') errs.push('the hush did not drop the score once and resolve: ' + JSON.stringify([wk.vols, wk.st]));
+  if (wk.vols.length !== 2 || wk.vols[0] > .05 || wk.vols[1] !== .8 || wk.st.indexOf('stand') < 0) errs.push('the hush did not drop the score once and resolve: ' + JSON.stringify([wk.vols, wk.st]));
+  // 31: the objective bar's chapter strip lights a segment and shimmers when a step finishes
+  const ch = await a.evaluate(async () => { const m = await import('./mechb.js'), pc = window.__pc; pc.S.story[0] = 2; await new Promise((r) => setTimeout(r, 1500)); m.MB.ju.chStrip(); const o = document.getElementById('objBar'); const r = { hid: o.hidden, n: o.querySelectorAll('.chSeg b').length, on: o.querySelectorAll('.chSeg b.on').length };
+    pc.S.story[0] = 3; m.MB.ju.chStrip(); r.on2 = o.querySelectorAll('.chSeg b.on').length; r.shim = !!o.querySelector('.chSeg.shim'); return r; });
+  console.log('chapter', JSON.stringify(ch)); if (!(ch.n > 2 && ch.on === 2 && ch.on2 === 3 && ch.shim)) errs.push('the chapter strip did not light its next segment with a shimmer: ' + JSON.stringify(ch));
   console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

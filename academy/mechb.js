@@ -30,7 +30,7 @@ export function css() { if (CSS || typeof document === 'undefined') return; CSS 
   '.gunG .ggOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gunG .ggOpts button{font:inherit;font-size:.86rem;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(245,184,0,.35);background:#13244a;color:#eef2fa;min-height:44px;cursor:pointer}' +
   '.gunG .ggOpts button.no{animation:ggNo .35s}.gunG .ggOpts button.hint{border-color:#f5b800;box-shadow:0 0 0 2px rgba(245,184,0,.35)}.gunG .ggOut{min-height:1.3em;font-size:.86rem;color:#fde68a;margin:6px 0}' +
   '.gunG .ggAct{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.gunG .ggAct button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#f5b800;color:#0b1630;font-weight:700;min-height:40px}.gunG .ggAct .ghost{background:transparent;color:#a5b0c7;border:1px solid #334}' +
-  '.gunG .ggStamp{font-weight:800;letter-spacing:.12em;color:#86efac;border:2px solid #86efac;border-radius:8px;padding:4px 10px;display:inline-block;margin:10px 0 10px 10px;transform:rotate(-4deg);transform-origin:left center;animation:ggStamp .45s cubic-bezier(.2,1.6,.4,1)}' +
+  '.gunG .ggSealB{display:block;width:100%;margin:8px 0;padding:12px;border:2px dashed #f5b800;border-radius:8px;background:repeating-linear-gradient(90deg,#3b2f12 0 6px,#2a2210 6px 12px);color:#fde68a;font:700 14px Meridian,sans-serif;letter-spacing:.06em;cursor:pointer}.ggSealB.on{border-style:solid;background:#f5b800;color:#1d2333;transition:background .5s,color .5s;letter-spacing:.16em}.ggSeal{display:inline-block;margin:0 0 10px 10px;padding:3px 8px;border:1.5px solid #f5b800;border-radius:6px;color:#fde68a;font:700 11px Meridian,sans-serif;letter-spacing:.14em;transform:rotate(2deg)}.ggStamp{font-weight:800;letter-spacing:.12em;color:#86efac;border:2px solid #86efac;border-radius:8px;padding:4px 10px;display:inline-block;margin:10px 0 10px 10px;transform:rotate(-4deg);transform-origin:left center;animation:ggStamp .45s cubic-bezier(.2,1.6,.4,1)}' +
   '.gunG .mag{transition:transform .5s cubic-bezier(.5,0,.8,.6),opacity .5s}.gunG .slide{transition:transform .25s}.gunG .round{opacity:0}.gunG .round.go{animation:ggRound .7s ease-out forwards}.gunG .bag{opacity:0;transition:opacity .4s}' +
   '@keyframes ggNo{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@keyframes ggIn{from{transform:scale(.6);opacity:0}}@keyframes ggStamp{from{transform:scale(2.2) rotate(-4deg);opacity:0}}' +
   '@keyframes ggRound{0%{opacity:1;transform:none}100%{opacity:1;transform:translate(60px,-30px) rotate(200deg)}}' +
@@ -79,15 +79,21 @@ function gun(c, T, done) {
   el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { if (!live || b.disabled) return; const k = b.dataset.g;
     if (k === order[at]) { b.disabled = true; b.style.visibility = 'hidden'; el.querySelectorAll('.hint').forEach((x) => x.classList.remove('hint')); miss = 0; const s = GUN_STEPS[at]; dn.insertAdjacentHTML('beforeend', '<span>' + (at + 1) + '. ' + H.esc(s[1].split(',')[0]) + '</span>'); show(k); at++;
       H.beep(392 * Math.pow(2, at / 12), .09, 'triangle', .045); H.PREM.buzz('touch'); out.textContent = '';
-      if (at === order.length) finish(); return; }
+      if (at === order.length) seal(); return; }
     slips++; miss++; if (slip0 < 0) slip0 = at; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); H.beep(196, .12, 'sine', .04); H.PREM.buzz('confirm'); out.textContent = 'Not yet. ' + GUN_STEPS[at][2];
     if (miss >= 2) { const h = el.querySelector('[data-g="' + order[at] + '"]'); if (h) h.classList.add('hint'); } });
+  // item 17: the bag closes with one tap on its seal strip: a zip, and the seal takes the time and your call sign (the
+  // property report and the court's chain of custody quote it)
+  let sealT = ''; function seal() { q('.ggOpts').innerHTML = ''; out.innerHTML = '<button type="button" class="ggSealB">Tap the strip to seal the bag ▸</button>'; const b = q('.ggSealB'); b.focus();
+    b.onclick = () => { if (b.disabled) return; b.disabled = true; const pc = window.__pc, h = pc && pc.hourNow ? pc.hourNow() : 12, hh = String(Math.floor(h)).padStart(2, '0') + String(Math.floor((h % 1) * 60)).padStart(2, '0');
+      sealT = hh + ' · ' + (H.S.cs || 'your unit'); for (let i = 0; i < 7; i++) H.beep(1800 + i * 90, .018, 'square', .012, i * .028); H.beep(140, .08, 'square', .04, .22); H.PREM.buzz('tap');
+      b.classList.add('on'); b.textContent = 'SEALED ' + sealT; setTimeout(finish, 650); }; }
   function finish() { const score = Math.max(2, 10 - slips * 2), clean = slips === 0, trace = traceOf(c, T);
     c.gunProc = { at, slips, score }; c.gunRow = ['🧤', 'Found firearm', score, 10, clean ? 'Made safe and bagged by the book, every step in order. The serial ran: ' + trace.short : slips + ' tap' + (slips > 1 ? 's' : '') + ' out of order. ' + GUN_STEPS[Math.max(0, slip0)][2]]; (c.mbRows = c.mbRows || []).push(c.gunRow);
-    q('.ggOpts').innerHTML = ''; q('.ggLeave').textContent = 'Back to the scene'; out.innerHTML = '<span class="ggStamp">' + (clean ? 'SAFE · BAGGED · TRACED' : 'SAFE · BAGGED') + '</span>';
+    q('.ggOpts').innerHTML = ''; q('.ggLeave').textContent = 'Back to the scene'; out.innerHTML = '<span class="ggStamp">' + (clean ? 'SAFE · BAGGED · TRACED' : 'SAFE · BAGGED') + '</span>' + (sealT ? '<span class="ggSeal">SEALED ' + H.esc(sealT) + '</span>' : '');
     q('p').textContent = 'Serial check: ' + trace.line;
     answer('medium', out); /* a lead found: the medium tier (mechanics item 2) */ H.stat('gunProc'); if (clean) H.stat('gunClean');
-    H.CASE.evid('gun', 'Found firearm at ' + (c.where || 'the scene') + ': photographed in place, made safe, bagged and tagged. Serial: ' + trace.line, 'Your property report', c.where || '');
+    H.CASE.evid('gun', 'Found firearm at ' + (c.where || 'the scene') + ': photographed in place, made safe, bagged and tagged' + (sealT ? ', sealed ' + sealT : '') + '. Serial: ' + trace.line, 'Your property report', c.where || '');
     if (trace.lead) H.CASE.note('Serial trace: ' + trace.line);
     if (trace.lead && H.COURT && H.COURT.file) { const pc = window.__pc; H.COURT.file({ how: 'arrest', title: 'the stolen pistol', les: 5, filed: true, procOk: clean ? 3 : 1, where: c.where || 'the scene', x: c.x, y: c.y, did: pc && pc.W ? pc.W.did : 0, miss: [], gun: { slips, step: slip0 } }); q('p').textContent += ' You\'ll be called to court on it.'; } /* the found gun goes to court: the property report is the chain of custody (item 74) */
     H.saveS(); /* RP lands once you are back in the scene, so a promotion never covers the stamp */

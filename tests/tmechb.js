@@ -16,7 +16,9 @@ const { chromium } = require('playwright');
   const slip = await a.evaluate(() => { document.querySelector('[data-g="mag"]').click(); return document.querySelector('.ggOut').textContent; }); console.log('slip:', slip);
   if (!/^Not yet\. People first/.test(slip)) errs.push('a step out of order did not say what comes first: ' + slip);
   for (const k of await a.evaluate(() => window.__order)) { await a.click('[data-g="' + k + '"]'); await a.waitForTimeout(60); }
-  await a.waitForSelector('.ggStamp'); await a.waitForTimeout(500); if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT });
+  await a.waitForSelector('.ggSealB'); if (await a.$('.ggStamp')) errs.push('the procedure finished before the bag was sealed'); await a.click('.ggSealB'); /* item 17: one tap seals the bag */
+  await a.waitForSelector('.ggStamp'); await a.waitForTimeout(500); { const sl = await a.evaluate(() => [(document.querySelector('.ggSeal') || {}).textContent, JSON.stringify((window.__pc.S.evid || []).filter((e) => e.k === 'gun').pop() || {})]); console.log('seal', JSON.stringify(sl)); if (!/^SEALED \d{4} · 1-Alpha-12/.test(sl[0] || '') || !/sealed \d{4}/.test(JSON.stringify(sl[1] || ''))) errs.push('the seal does not carry the time and call sign into the report: ' + JSON.stringify(sl)); }
+  if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT });
   const g = await a.evaluate(() => ({ row: window.__c.gunRow, p: window.__c.gunProc, xp: window.__pc.S.xp - window.__xp0, ev: (window.__pc.S.evid || []).filter((e) => e.k === 'gun').length, stamp: document.querySelector('.ggStamp').textContent }));
   console.log('gun', JSON.stringify(g));
   if (!g.row || g.row[2] !== 8 || g.row[1] !== 'Found firearm') errs.push('one slip should score 8 of 10: ' + JSON.stringify(g.row));

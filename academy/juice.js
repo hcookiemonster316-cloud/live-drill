@@ -5,6 +5,7 @@
 //      since the last payday by where it came from, counting up line by line, then pays certification pay ($10 each).
 //   26 End of watch walk: before the grade lands, the shift's ledger walks past as a line of icons, each with a tick.
 //   27 Silence after a heavy call: the score drops out for two seconds, then comes back and resolves.
+//   31 Chapter bar: a segment per story step under the objective; a finished step lights its segment with a shimmer.
 // Loop: drive the city (stamps) and your career grows (pay). Reads S.inside (game.js enterBuilding), S.ledger
 // (weave.js award), certs, termtime's payday; feeds RP, the wallet, the stamp book and the Regular Customer trophy's
 // count. Both wait while a conversation, call card or modal is up (time and place). Cheap: one check a second that
@@ -37,7 +38,10 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   '.ewLine{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:6px 0}.ewLine::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:2px;background:rgba(245,184,0,.3)}' +
   '.ewLine>i{position:relative;font-style:normal;font-size:17px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#1b2132;border:2px solid #3b4357;opacity:0;transform:translateY(-16px) scale(.5)}' +
   '.ewLine>i.on{opacity:1;transform:none;border-color:#e3b341;transition:opacity .16s,transform .3s cubic-bezier(.2,1.5,.4,1),border-color .4s}' +
-  '@media (prefers-reduced-motion: reduce){.ewLine>i,.ewLine>i.on{transition:none;transform:none}.jStamp{animation:none;transform:rotate(-12deg);opacity:1}.paySlip .pr{transition:none}}';
+  '.chSeg{position:absolute;left:12px;right:12px;bottom:3px;height:3px;display:flex;gap:2px;border-radius:2px;overflow:hidden;pointer-events:none}.chSeg b{flex:1;background:rgba(255,255,255,.16);border-radius:2px}.chSeg b.on{background:#e3b341}' +
+  '.chSeg b.new{animation:chN .7s ease-out}.chSeg.shim::after{content:"";position:absolute;top:0;bottom:0;width:34%;left:-34%;background:linear-gradient(90deg,transparent,rgba(255,244,200,.95),transparent);animation:chS 1s ease-out forwards}' +
+  '@keyframes chS{to{left:100%}}@keyframes chN{from{background:#fff8d6}}' +
+  '@media (prefers-reduced-motion: reduce){.chSeg.shim::after{animation:none;opacity:0}.ewLine>i,.ewLine>i.on{transition:none;transform:none}.jStamp{animation:none;transform:rotate(-12deg);opacity:1}.paySlip .pr{transition:none}}';
   document.head.appendChild(s); }
 const thunk = () => { if (!S.sound || !H.beep) return; H.beep(96, .09, 'square', .05); H.beep(64, .14, 'sine', .06, .02); H.beep(1400, .02, 'triangle', .015, .05); };
 // ---------------------------------------------------------------- 28: the stamp
@@ -95,5 +99,19 @@ function hush(c) { const p = pc(), m = p && p.music; if (!c || !S.sound || !m ||
   let heavy = c.prio === 1; try { heavy = heavy || H.PACE.dbg.due > 24; } catch (e) {} if (!heavy) return;
   const v = S.cfg.music == null ? .8 : S.cfg.music; globalThis.__hushAt = performance.now(); m.volume(v * .03, .35); clearTimeout(hushT);
   hushT = setTimeout(() => { const d = document.getElementById('dlg'); m.volume(d && !d.hidden ? v * .5 : v, 1.1); try { m.sting('stand'); } catch (e) {} }, 2200); }
+// ---------------------------------------------------------------- 31: the chapter bar under the objective
+// The objective bar (game.js objBar) gets a thin strip of segments, one per step of the chapter you're on; a finished
+// step lights its segment and a shimmer runs the strip's length. Re-attached whenever the bar redraws (a mutation
+// observer on that one element, so nothing runs per frame).
+let chObs = null, chLast = null;
+function chStrip() { const el = document.getElementById('objBar'), p = pc(); if (!el || !p || !p.W || el.hidden || el.classList.contains('side')) return; const C = (p.CHAPTERS || []).find((c) => c.d === p.W.did); if (!C || !C.steps) return;
+  const n = C.steps.length, i = Math.min(n, (S.story || {})[C.d] || 0); if (n < 2 || i >= n) { const o = el.querySelector('.chSeg'); if (o) o.remove(); return; }
+  let s = el.querySelector('.chSeg'); const key = C.d + ':' + i + '/' + n; if (s && s.dataset.k === key) return; css();
+  if (!s) { s = document.createElement('i'); s.className = 'chSeg'; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); }
+  s.dataset.k = key; s.innerHTML = Array.from({ length: n }, (_, k) => '<b' + (k < i ? ' class="on"' : '') + '></b>').join('');
+  const grew = chLast && chLast.d === C.d && i > chLast.i; chLast = { d: C.d, i };
+  if (grew) { const b = s.children[i - 1]; if (b) { b.classList.add('new'); } s.classList.remove('shim'); void s.offsetWidth; s.classList.add('shim'); if (S.sound && H.beep) { H.beep(784, .06, 'triangle', .025); H.beep(1175, .1, 'triangle', .022, .08); } } }
+function chWatch() { const el = document.getElementById('objBar'); if (!el || chObs) return; chObs = new MutationObserver(() => { chObs.disconnect(); try { chStrip(); } catch (e) {} chObs.observe(el, { childList: true, attributes: true, attributeFilter: ['hidden', 'class'] }); });
+  chObs.observe(el, { childList: true, attributes: true, attributeFilter: ['hidden', 'class'] }); chStrip(); }
 export function installJuice(H0) { H = H0; S = H.S; try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} }, 1000);
-  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { payCheck(); } catch (e) {} return { book, slip, stampCheck, payCheck, walk, hush }; }
+  setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { chWatch(); } catch (e) {} try { payCheck(); } catch (e) {} return { book, slip, stampCheck, payCheck, walk, hush, chStrip }; }
