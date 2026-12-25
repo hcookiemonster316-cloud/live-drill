@@ -278,6 +278,9 @@ export const STINGS = {
   coffee: { voices: ['rhodes', 'vibes'], v: .05, notes: [[64, 0, .3], [67, .22, .2], [69, .4, .3], [71, .62, .24], [69, .84, .2], [67, 1, .3], [66, 1.2, .2], [64, 1.36, .9], [52, 1.36, 1.6], [59, 1.36, 1.6], [67, 1.36, 1.5]] },
   // a turning point lost: the same hook turned minor and slow (Lassiter's motif: A, D, C-D-C, back to A, low), then it
   // settles on an open fifth with no third, so it resolves without comfort
+  // the Meridian Star's bell (turns.js, the bell saga): rung at shift start in the Industrial Park, three pairs, six strokes, a
+  // brass ship's bell with a long ring and its low hum under it
+  shiftBell: { voices: ['bell'], v: .11, bell: [[64, 0, 3.2], [64, 1.2, 3.2], [64, 2.4, 4.2]], notes: [[76, 0, 2.2], [76, .34, 2.6], [76, 1.2, 2.2], [76, 1.54, 2.6], [76, 2.4, 2.2], [76, 2.74, 3.6]] },
   climaxLost: { voices: ['strings', 'rhodes'], v: .058, notes: [[57, 0, .7], [62, .36, .4], [60, .62, .2], [62, .76, .2], [60, .9, .3], [57, 1.12, 1], [38, 1.9, 2.6], [45, 1.9, 2.6], [50, 1.9, 2.6], [57, 1.9, 2.2]] }
 };
 

@@ -32,8 +32,9 @@ export function createScore(getCtx, synth) {
   // where you are, your unit and your shift add their own arrangements: the district's and the shift's on patrol, the unit's
   // on patrol, calls and side cases; each is in the bag twice, and arriving somewhere new plays its theme next
   let here = { d: null, u: null, s: null, n: null };
+  let earnedU = []; /* units you've earned (turns.js "By Name"): their arrangements join the patrol rotation even when you ride Patrol */
   const extra = (mood) => { const o = [], add = (id) => { if (id && TRACKS[id]) o.push(id, id); };
-    if (mood === 'day' || mood === 'night') { add(CONTEXT.district(here.d)); add(CONTEXT.shift(here.s)); add(CONTEXT.unit(here.u)); add(CONTEXT.season(here.n)); } // the season's arrangement too
+    if (mood === 'day' || mood === 'night') { add(CONTEXT.district(here.d)); add(CONTEXT.shift(here.s)); add(CONTEXT.unit(here.u)); add(CONTEXT.season(here.n)); earnedU.forEach((u) => { const id = CONTEXT.unit(u); if (id && TRACKS[id] && u !== here.u) o.push(id); }); } // the season's arrangement too
     else if (mood === 'call' || mood === 'side') add(CONTEXT.unit(here.u)); else if (mood === 'water' && here.u === 'marine') add(CONTEXT.unit('marine')); return o; };
   const pool = (mood) => (POOLS[mood] || POOLS.day).concat(extra(mood)).filter((id) => !bad[id]);
   function draw(mood) { const P = pool(mood); if (!P.length) return null; let b = bags[mood];
@@ -102,6 +103,7 @@ export function createScore(getCtx, synth) {
       for (const k in bags) delete bags[k]; // rebuild the bags with the new arrangements in them
       const lead = nd ? CONTEXT.district(c.d) : nu ? CONTEXT.unit(c.u) : CONTEXT.shift(c.s); if (lead && TRACKS[lead]) { plan.day = plan.night = lead; } if (nd && on && ready && !failed && (cur === 'day' || cur === 'night') && performance.now() - lastJump > 15000) jump(cur); }, // a new district's theme fades in on arrival
     // a story moment asks for one arrangement next (a season's beat plays the season's own)
+    earned(list) { const L = (list || []).filter((u) => TRACKS[CONTEXT.unit(u) || '']); if (L.join() === earnedU.join()) return; earnedU = L; bags.day = null; bags.night = null; /* the next bag deals them in */ },
     feature(mood, id) { if (!TRACKS[id] || bad[id]) return; plan[mood] = id; if (on && ready && !failed && cur === mood) jump(mood); },
     set(mood) {
       if (!on || mood === cur) return; cur = mood;

@@ -17,12 +17,13 @@ import { DISTRICTS } from './data.js';
 const META = { kind: 'arc5', place: 'Eastside', mood: 'uneasy', cast: { a5_danny: { name: 'Danny Ortega', want: 'a way to help his grandmother that isn\'t a car', fear: 'going back in', hides: 'that he already met Sonny once' } } };
 export function danny5(H) { const L = { shirt: '#1d4ed8', pants: '#1f2937', hat: 'cap', hatCol: '#111827' }; return H.sayAs ? H.sayAs('a5_danny', { name: 'Danny Ortega', icon: '🧢', role: 'Home from county', look: L }) : 'a5_danny'; }
 // how much Danny weighs you: Rosa's warning dated, how you talked to him now, Rosa's trust, the verdict
-export function weigh(S, a5) { const F = S.flags || {}, ever = S.ever || {}; return (F.reportedThreat ? 1 : 0) + (a5.talk === 'glad' ? 1 : 0) + (((S.npc || {}).rosa || 0) >= 3 ? 1 : 0) + ((ever.who || {}).lassiter === 'prison' ? 1 : 0) + (a5.right ? 0 : -1) - (a5.wire ? 2 : 0); }
+export function weigh(S, a5) { const F = S.flags || {}, ever = S.ever || {}; return (F.rosaToldDate ? 1 : 0) /* Rosa was in the second row at his hearing */ + (F.reportedThreat ? 1 : 0) + (a5.talk === 'glad' ? 1 : 0) + (((S.npc || {}).rosa || 0) >= 3 ? 1 : 0) + ((ever.who || {}).lassiter === 'prison' ? 1 : 0) + (a5.right ? 0 : -1) - (a5.wire ? 2 : 0); }
 
 export function runArc5(H, a5, n, hookQ, done) {
   const D = danny5(H), run = (l, cb) => H.dialogue(l, cb, { kicker: 'THE GRAY SEDAN · ARC V · THE NEW BUYER', ts: META }), rosaShut = ((H.S.ever || {}).who || {}).rosa === 'closes at six';
   if (n === 1) { run([['narr', rosaShut ? 'Rosa\'s Bodega, ten to six. Danny is stacking the chairs for her, home from county two weeks, thinner, and quiet.' : 'Rosa\'s Bodega. Danny is behind the register, home from county two weeks, thinner, counting the change twice.'],
       [D, 'You\'re the one from the rail yard. ...It\'s okay. You were straight with me. That\'s more than most.', { ks: { topic: 'home' } }],
+      (H.S.flags || {}).rosaToldDate ? [D, 'Grandma was at my hearing. Second row. She closed the store for it. She never closes.', { ks: { topic: 'home', bridge: 1 } }] : [D, 'Grandma made the hearing late. She stood at the back. I didn\'t see her till after.', { ks: { topic: 'home', bridge: 1 } }],
       [D, 'A tow driver came by. Sonny. No sunglasses, real friendly. Five hundred a car, he said. Nobody\'s buying since Vic, so he is.', { ks: { topic: 'sonny', bridge: 1, learn: 'sonny:offer' } }],
       ['choice', [{ t: '"I\'m glad you\'re home. What do you want?"', fx: () => { a5.talk = 'glad'; }, reply: [[D, 'What I want? ...Brakes. Earl said he\'d teach me if I ever got out. I don\'t know if he meant it.']] },
         { t: '"One more car is years, Danny. Not months."', fx: () => { a5.talk = 'warn'; }, reply: [[D, 'I know the math. I did eleven months of the math.']] },
@@ -49,3 +50,14 @@ export function arc5Climax(a5) { const k = a5.out || 'sonny';
     radio: k === 'sonny' ? 'Eastside, for the log: Birch Lane is reopened. Speed humps are in. Drive it slow.' : 'Eastside, for the log: no car thefts from the plaza or the motel overnight.',
     rows, hook: k === 'job' ? 'a5j' : k === 'sonny' ? 'a5s' : 'a5t', front: k === 'sonny' ? 1 : -2 };
 }
+
+// a gray choice between Arc III and Arc V (STORYARCS.md section 8, "whether to tell Rosa the day Danny's court date moves"):
+// the public defender calls the substation, the hearing moved up, and it isn't confirmed yet. Tell Rosa now, and she
+// closes the store and sits in the second row, and Danny sees her; wait until it's sure, and she makes it late and
+// stands at the back. Both are kind and both are lawful; Danny weighs it in Arc V.
+export function runCourtMove(H, st, hookQ, done) { const R = H.sayAs ? H.sayAs('a5_rosa', { name: 'Rosa', icon: '🥫', role: 'Rosa\'s Bodega' }) : 'rosa', run = (l, cb) => H.dialogue(l, cb, { kicker: 'THE GRAY SEDAN · A COURT DATE', ts: { kind: 'arc5', place: 'Eastside', mood: 'quiet', cast: { a5_rosa: { name: 'Rosa', want: 'to be there for him', fear: 'getting her hopes up again', hides: 'how short the rent is' } } } });
+  run([['narr', 'Rosa\'s Bodega. The public defender called the substation this morning: Danny\'s hearing moved up to Thursday at nine. It isn\'t confirmed until the clerk sends it.'],
+    [R, 'You look like you came in to tell me something. Or not to.', { ks: { topic: 'date', learn: 'danny:hearing' } }],
+    ['choice', [{ t: '"Danny\'s hearing moved to Thursday at nine. Come."', fx: () => { st.told = 1; }, reply: [[R, 'Thursday. I\'ll close. I haven\'t closed on a weekday since his grandfather died.'], ['@think', 'If it moves again, she closed for nothing. If it doesn\'t, he sees her.']] },
+      { t: '"Nothing sure yet. I\'ll know tomorrow, and I\'ll tell you."', fx: () => { st.told = 0; }, reply: [[R, 'You\'re a bad liar. ...Fine. Tomorrow. I\'ll wait.'], ['@think', 'If it moves again, she was spared it. If it doesn\'t, she has one day\'s notice.']] }].sort(() => Math.random() - .5), 'Rosa waits']], () => { const q = hookQ('dcm'); if (q) run([['narr', q]], () => done()); else done(); }); }
+

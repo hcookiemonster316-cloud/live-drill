@@ -13,5 +13,6 @@ const url = require('url'), path = require('path'), fs = require('fs');
       if (last.indexOf(2) < 0 || last.indexOf(6) < 0 || last.indexOf(5) >= 0) errs.push('the win does not land on D major: ' + last); }
     else { const low = notes.filter((e) => e.t + e.d >= C.len - .3 && e.m < 52).map((e) => e.m % 12); if (low.indexOf(2) < 0 || low.indexOf(9) < 0) errs.push('the loss does not settle on a low open fifth: ' + low); if (last.some((m) => m === 5 || m === 6)) errs.push('the loss has a third over its fifth: ' + last); }
     console.log(k, notes.length + ' notes', [...kinds].join(' ')); }
+  { const B = M.STINGS.shiftBell; if (!B || B.notes.length !== 6 || B.voices[0] !== 'bell') errs.push('the Meridian Star\'s bell is not six strokes on a bell'); }
   const sc = fs.readFileSync(path.join(__dirname, '../academy/score.js'), 'utf8'); if (!/CLIMAX_CUES\[kind\]/.test(sc) || !/isOn: \(\) => on/.test(sc)) errs.push('score.js does not play the cue (or says it is never on)');
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();
