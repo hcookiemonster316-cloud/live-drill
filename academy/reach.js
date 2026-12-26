@@ -65,7 +65,7 @@ export function installReach(H) {
 
   // your call: after roll call, pick what this shift is for
   function offer(done) {
-    const t = top(3).filter((g) => g.here); { const w = (S.stat || {}).shifts >= 2 ? weakGoal() : null; if (w && !t.some((g) => g.k === w.k)) { if (t.length >= 3) t[2] = w; else t.push(w); } } /* item 416 */ if (!t.length || S.tutDone == null) { if (done) done(); return; }
+    const t = top(3).filter((g) => g.here); { const w = t.length && (S.stat || {}).shifts >= 2 ? weakGoal() : null; /* only on a card that was coming anyway: the weak spot never brings the card up on its own (tnopop) */ if (w && !t.some((g) => g.k === w.k)) { if (t.length >= 3) t[2] = w; else t.push(w); } } /* item 416 */ if (!t.length || S.tutDone == null) { if (done) done(); return; }
     if (H.want && !offer.q) { offer.q = 1; H.want('orders', () => { offer(done); offer.q = 0; }, { key: 'orders', expires: 120000 }); return; } // waits its turn (item 53)
     H.openModal('<div class="sceneHead"><b>YOUR CALL</b><h2>What\'s this shift for?</h2><p>Pick one to go after. It becomes one of your shift orders. You can always do something else.</p></div>' +
       '<div class="rchPick">' + t.map((g, i) => '<button type="button" data-rf="' + i + '">' + bar(g) + '</button>').join('') + '</div><div class="qAct"><button type="button" class="ghost" id="rchSkip">Just patrol</button></div>');
