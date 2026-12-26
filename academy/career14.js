@@ -135,15 +135,16 @@ const LV = (S, k) => Math.min(5, 1 + Math.floor(Math.sqrt(((S.ways || {})[k] || 
 export const SIG = {
   talk: { name: 'Hear me out', fits: (c) => /nervous|angry/.test((c.rules || {}).intent || '') },
   observe: { name: 'Second look', fits: (c) => (c.rules || {}).intent === 'lying' || /theft|stolen|burglar|shoplift|break|suspicious/i.test(c.title || '') },
-  enforce: { name: 'Exact procedure', fits: (c) => (c.rules || {}).intent === 'calm' || /traffic|parking|crash|alarm|noise/i.test(c.title || '') } };
-export const sigReady = (S, k) => LV(S, k) >= 5 && (S.sigM || {}).sh !== shNow();
+  enforce: { name: 'Exact procedure', fits: (c) => (c.rules || {}).intent === 'calm' || /traffic|parking|crash|alarm|noise/i.test(c.title || '') },
+  drive: { name: 'Shield the scene', fits: (c) => /crash|traffic|road|lane|stalled|debris|hazard|vehicle|fender|hit and run/i.test(c.title || '') } }; /* the Driver's signature (playstyle audit, mech-o): the one build that had none */
+export const sigReady = (S, k) => (k === 'drive' ? (S.build === 'driver' || /driver/.test(S.buildHy || '') || Object.values(S.drills || {}).filter((d) => d && d.m === 3).length >= 4) : LV(S, k) >= 5) && (S.sigM || {}).sh !== shNow();
 // MB.gen: the scene's three ways get a fourth choice when one of your mastered ways fits this person
 export function gen(c, lines, cid) { if (H && c && !c.ftp) onAccept(c); try { genSig(c, lines, cid); } finally { if (MB.c17gen) try { MB.c17gen(c, lines, cid); } catch (e) {} if (MB.c18gen) try { MB.c18gen(c, lines, cid); } catch (e) {} } } /* and your mentor's advice (160, career18.js) */ /* gold on a call type (148, career17.js) runs after the signature move, which wins the slot */
 function genSig(c, lines, cid) { if (!H || !c || c.ftp || (mock && !/[?&]sig\b/.test(location.search)) || c.ops || c.deesc || c.pursuit) return; const S = H.S; if ((S.sigM || {}).sh === shNow()) return;
   const ch = lines.slice().reverse().find((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.wayName).length >= 3); if (!ch) return;
-  const k = ['talk', 'observe', 'enforce'].find((w) => sigReady(S, w) && SIG[w].fits(c)); if (!k) return; const base = ch[1].find((o) => o && o.wayName && o.eff === (k === 'talk' ? 'quiet' : k === 'observe' ? 'observe' : 'direct')); if (!base) return;
+  const k = ['talk', 'observe', 'enforce', 'drive'].find((w) => sigReady(S, w) && SIG[w].fits(c)); if (!k) return; const base = ch[1].find((o) => o && o.wayName && o.eff === (k === 'talk' ? 'quiet' : k === 'observe' ? 'observe' : 'direct')); if (!base) return;
   ch[1].push(move(k, c, cid, base)); H.stat('sigOffer'); }
-const SIGT = { talk: '💬 "Hear me out. Take all the time you need."', observe: '👀 Take a second look before you go', enforce: '📋 Say every step out loud as you do it' };
+const SIGT = { talk: '💬 "Hear me out. Take all the time you need."', observe: '👀 Take a second look before you go', enforce: '📋 Say every step out loud as you do it', drive: '🚓 Angle the car as a shield and light the scene' };
 function move(k, c, cid, base) { const S = H.S, p = pc(), who = cid || 'caller', did = p.W && p.W.did;
   const o = { t: SIGT[k], lv: 5, wayName: 'Signature · ' + SIG[k].name, feeds: 'once a shift', eff: base.eff, mast: true, sig: k };
   if (k === 'talk') { o.reply = [['narr', 'You sit down on the step so you\'re below their eye line, and you stop talking.'], [who, rnd(['(a long breath) Okay. Okay, it wasn\'t only today. It\'s been going on since spring.', '(quieter) Nobody let me finish before. Here\'s the part I didn\'t say.', '(looks at you a while) Fine. I\'ll tell you the part that actually matters.'])], ['narr', 'They tell you the rest. You write down a name and a time.']];
@@ -151,10 +152,12 @@ function move(k, c, cid, base) { const S = H.S, p = pc(), who = cid || 'caller',
   else if (k === 'observe') { const F = rnd([['a pawn ticket folded into the planter', 'Pawn ticket'], ['a second set of shoe prints by the side gate', 'Shoe print photo'], ['a receipt on the dash with today\'s time on it', 'Receipt'], ['a sticker torn off the window, left in the gutter', 'Torn sticker']]);
     o.reply = [['narr', 'Everyone is ready to wrap it up. You walk the edge of the scene one more time, slowly.'], ['narr', 'There: ' + F[0] + '. Nobody looked twice at it.'], [who, '...I didn\'t think anyone would see that.']];
     o.fx = () => { base.fx && base.fx(); spend('observe'); S.insight = (S.insight || 0) + 2; try { (S.evid = S.evid || []).push({ k: F[1], at: c.where || '', sh: shNow(), sig: 1 }); } catch (e) {} try { H.CASE && H.CASE.note('Second look at ' + (c.where || 'the scene') + ': ' + F[0] + '.'); } catch (e) {} H.award(25, 'Second look'); H.saveS(); }; }
+  else if (k === 'drive') { o.reply = [['narr', 'You stop the cruiser at an angle a car length back, wheels turned away, every light on. Traffic bends around you before anyone steps out.'], [who, '(exhales) Okay. Nobody\'s going to hit us now.']];
+    o.fx = () => { base.fx && base.fx(); spend('drive'); try { p.blockTrust(1); } catch (e) {} H.stat('sceneShield'); H.award(25, 'Shield the scene'); H.saveS(); }; }
   else { o.reply = [['narr', 'You say each step before you take it: who you are, why you\'re here, what happens next and how long it takes.'], [who, '(nods along) Okay. That\'s fair. Thanks for telling me what you\'re doing.'], ['narr', 'It goes quick, and nobody argues.']];
     o.fx = () => { base.fx && base.fx(); spend('enforce'); try { p.blockTrust(1); } catch (e) {} S.sigRoll = { sh: shNow() + 1, where: c.where || '' }; H.award(25, 'Exact procedure'); H.saveS(); }; }
   return o; }
-function spend(k) { const S = H.S; S.sigM = { sh: shNow(), k }; H.stat('sig_' + k); H.stat('sigUsed'); H.beep(988, .08, 'triangle', .04); setTimeout(() => H.beep(1319, .12, 'triangle', .04), 90); try { H.PREM.buzz('ok'); } catch (e) {} H.banner(k === 'talk' ? '💬' : k === 'observe' ? '👀' : '📋', SIG[k].name, 'Your signature move. Back next shift.'); }
+function spend(k) { const S = H.S; S.sigM = { sh: shNow(), k }; H.stat('sig_' + k); H.stat('sigUsed'); H.beep(988, .08, 'triangle', .04); setTimeout(() => H.beep(1319, .12, 'triangle', .04), 90); try { H.PREM.buzz('ok'); } catch (e) {} H.banner(k === 'talk' ? '💬' : k === 'observe' ? '👀' : k === 'drive' ? '🚓' : '📋', SIG[k].name, 'Your signature move. Back next shift.'); }
 // the next roll call reads out an exact procedure (the sergeant's word, standing)
 export function rollLine() { if (!H) return null; const S = H.S, R = S.sigRoll; if (!R || R.sh > shNow()) return null; S.sigRoll = null; H.stat('sigRoll'); try { pc().COND.bump(1); } catch (e) {} H.saveS(); setTimeout(() => H.award(10, 'the sergeant read out your procedure'), 1500);
   return ['The sergeant', 'Last shift, ' + (S.cs || 'our cadet') + ' walked a person at ' + (R.where || 'a call') + ' through every step, out loud. Nobody argued.', 'Exact procedure, read at roll call: +1 standing, +10 RP']; }

@@ -110,6 +110,22 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
    - Below the bar (batch 2), fixed: the trial's stand plays in Courtroom 3, its discovery in the State Attorney's office, and every detail stage at Alma's door (2026-12-26); the trial's two procedure questions are written for the trial from facts_fa (survival stress, s. 776.05).
    - Below the bar, fixed: the stakeout is watched from your car (one car stage held for the whole watch, batch 13); its turning point opens on the binoculars; the fronts' turning points have sets of their own.
 
+## Playstyles (owner's call, 2026-12-26: "Every playstyle is catered to")
+Audit by mech-o, 2026-12-26, from the code (career14-18, builds.js, ways, units, conduct, partners, transport). Prefer one system that reads the player's style over a system per style.
+- **Styles the game recognizes:** the three ways (talk it through, look it over first, by the book) and their levels; the four builds (Talker, Observer, Driver, By the Book) and six hybrids (builds.js); signature moves at way Level 5 (career14.js); eight specialty units plus Patrol; standing tiers (conduct.js); partner choice (Walsh, Park, Castillo); transport (car, bike, moto, horse, boat, on foot); shift choice (day, mid, night, the shift bid); evenings (partner, regular, study, rest, details, community events); the career track you lean on (field training, certifications, boards, mentor).
+- **What each gets, and the gaps:**
+  - Talker / Observer / By the Book: dialogue (the fitting way glows, notes, quicker procedure), signature moves, calls that fit (variety.js FIT), units (neg/brt/hoi/det/sro/swat), mentor tips. Gap: no items or customization tied to a style (a Talker's notebook, an Observer's flashlight skin...); car talk doesn't comment on your style.
+  - Driver: first-on-scene pay, crash/traffic calls, drill certifications; now a signature move (Shield the scene, mech-o). Gap: no unit leans on driving (by owner's call driving stays light); no dialogue that notices how you drive beyond the partner's tip.
+  - Hybrids: both signatures (mech-o). Gap: no hybrid-only dialogue or item; the ceremony and the review don't name your style.
+  - Transport: bike, horse, moto and boat have their own movement and a few lines; gap: no career recognition (ribbon, title or perk) for a foot/bike/horse officer, no calls that only a bike or horse can reach first, no quests that ask for one. (Polish: transport and customization.)
+  - Standing: tiers open units; gap: a high-standing cadet gets little dialogue recognition beyond roll call; a low-standing path has no redemption arc of its own (Journey: story).
+  - Partners: trust, strengths, car talk; gap: the partner you pick doesn't change which calls or evenings you're offered. (Mech next: partners.)
+  - Shifts: night pay, quieter radio, rare finds, the bid; gap: day and mid shifts have no perk of their own.
+  - Evenings: social, study, rest, details; gap: a "loner" or "grinder" style (always rest or study) gets nothing back but its single effect.
+- **Next, Mech's share:** a style reader in the career (the five-shift review and the monthly awards name your style and give a style-fitting reward), partner choice shaping offers, a perk for day and mid shifts, a career title for foot/bike/horse officers (Polish draws it).
+- **For Journey:** style-aware lines in regulars' and partners' dialogue (a Talker gets confided in, an Observer gets asked what they noticed); a redemption arc for low standing; hybrid-only story beats.
+- **For Polish:** style-tied customization and items (a skin, badge or kit piece per build and hybrid), transport-specific HUD and recognition, calls only a bike or horse reaches first.
+
 ## Earlier lists still unfinished (go back to these next, highest impact first)
 2. **500 for making the game feel alive** (2026-12-20): https://claude.ai/artifact/VAP5UG8p1kQyeAg52ePuFQ.
    - About 82 of the ~84 core items are left. Done: 96 (promises) and 97 in part; the "a waiting tip opens the conversation" part of 97 is not built yet.
