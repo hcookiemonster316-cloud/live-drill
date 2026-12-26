@@ -86,19 +86,23 @@ export function onCall(c, res) { if (!H || !c || !c.ftp) return; hardOff(); cons
   if (pass) { F.ph++; F.tries = 0; unlock(); (F.log = F.log || []).push([P.n, shNow()]); if (F.ph > 4) { S.titles = S.titles || {}; S.titles['Solo Officer'] = 1; } H.stat('ftpPass'); (S.carLog = S.carLog || []).push(['phase', 'Signed field training Phase ' + P.n, shNow(), String(c.title || '').slice(0, 60)]); /* the career log (166, career15.js) */ } else { F.tries = (F.tries || 0) + 1; H.stat('ftpMiss'); }
   H.saveS(); H.PACE.beat(() => card(P, pass, acc, bad), { after: 2, key: 'ftpCard' }); } /* a beat after the debrief, never over a call */
 // the sign-off card: an evaluation form, Castillo's signature drawn across it and the stamp
-function card(P, pass, acc, bad) { css(); const S = H.S, F = FT(), nx = PH[F.ph], el = document.createElement('div'); el.className = 'c14G';
+// one interaction at a time: the card waits while a talk, a sheet, a minigame overlay or another card is up
+export function busy() { if (typeof document === 'undefined') return false; const d = document.getElementById('dlg'), m = document.getElementById('modal'); return !!((d && !d.hidden) || (m && !m.hidden) || document.querySelector('.flashG, .photoG, .tdirG, .flareG, .stopC, .cuffG, .stakeVig, .rplG, .footG, .perG, .gunG.in, .promo, .rv, .mlG.in, .lorePop')); }
+function card(P, pass, acc, bad, n) { if (busy()) { if ((n || 0) < 40) H.PACE.beat(() => card(P, pass, acc, bad, (n || 0) + 1), { after: 2, key: 'ftpCard' + ((n || 0) + 1) }); return; } css(); const S = H.S, F = FT(), nx = PH[F.ph], p = pc();
   const why = bad ? 'One choice out there would have hurt someone\'s trust or broken policy. Run it clean.' : 'You were under two in three on what the book says. Read it again, then ride.';
-  el.innerHTML = '<div class="c14P"><small class="k">FIELD TRAINING EVALUATION · PHASE ' + P.n + '</small><h3>' + E(pass ? 'Phase ' + P.n + ' signed: ' + P.name : 'Not yet: Phase ' + P.n) + '</h3>' +
+  const html = '<div class="c14P c14In"><small class="k">FIELD TRAINING EVALUATION · PHASE ' + P.n + '</small><h3>' + E(pass ? 'Phase ' + P.n + ' signed: ' + P.name : 'Not yet: Phase ' + P.n) + '</h3>' +
     '<div class="c14Form"><p><b>Trainee</b><span>' + E(S.cs || 'Cadet') + '</span></p><p><b>Book</b><span>' + Math.round(acc * 100) + '% right</span></p><p><b>Conduct</b><span>' + (bad ? 'A choice to fix' : 'Clean') + '</span></p>' +
     '<svg class="c14Sig" viewBox="0 0 220 46" aria-hidden="true">' + (pass ? '<path d="M6 34c10-22 18-26 20-14s-6 16 2 8 10-20 16-14-2 18 6 10 8-14 14-8 4 10 10 4 14-12 20-6 2 8 10 2 22-6 30-4 20 2 30-2" />' : '') + '</svg>' +
     '<em class="c14Who">Sgt. R. Castillo, training officer</em>' + (pass ? '<i class="c14Stamp">SIGNED</i>' : '') + '</div>' +
     '<p class="c14Say">“' + E(pass ? P.sign : why) + '”</p>' +
     (pass ? '<div class="c14Rows"><p>+' + P.rp + ' RP</p><p>New on the radio: ' + E(P.calls.map((x) => x[0].toLowerCase()).join('; ')) + '</p>' + (nx ? '<p>Next: Phase ' + nx.n + ', ' + E(nx.name) + ', at ' + E(RANKN[nx.rank]) + '</p>' : '<p>The Field Training ribbon and the Solo Officer title are yours</p>') + '</div>' : '<div class="c14Rows"><p>Nothing lost. She rides again next shift.</p></div>') +
-    '<div class="c14Act"><button type="button">' + (pass ? 'Shake her hand' : 'Next shift, then') + '</button></div></div>';
-  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); const p = pc(); if (p.setPaused) p.setPaused(true);
-  if (pass) { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => H.beep(f, .12, 'triangle', .04), 250 + i * 110)); setTimeout(() => { try { H.PREM.buzz('final'); } catch (e) {} }, 900); setTimeout(() => H.award(P.rp, 'Phase ' + P.n + ' signed'), 1100); }
+    '<div class="qAct c14Act"><button type="button" id="c14Ok">' + (pass ? 'Shake her hand' : 'Next shift, then') + '</button></div></div>';
+  p.openModal(html); /* the game's own modal: every other prompt, talk and minigame waits while it's up */
+  if (pass) { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => H.beep(f, .12, 'triangle', .04), 250 + i * 110)); setTimeout(() => { try { H.PREM.buzz('final'); } catch (e) {} }, 900); }
   else { H.beep(330, .1, 'sine', .03); setTimeout(() => H.beep(262, .16, 'sine', .03), 140); }
-  const b = el.querySelector('button'); setTimeout(() => b.focus({ preventScroll: true }), 60); b.onclick = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 220); if (p.setPaused) p.setPaused(false); unlock(); }; }
+  let paid = !pass; const pay = () => { if (paid) return; paid = true; setTimeout(() => H.award(P.rp, 'Phase ' + P.n + ' signed'), 250); }; /* the RP flies to the meter once the card is down, so nothing covers either */
+  const b = document.getElementById('c14Ok'); if (b) { setTimeout(() => b.focus({ preventScroll: true }), 60); b.onclick = () => { p.closeModal(); unlock(); pay(); }; }
+  const iv = setInterval(() => { const m = document.getElementById('modal'); if (m && (m.hidden || !m.querySelector('.c14P'))) { clearInterval(iv); pay(); } }, 500); }
 // passed phases add their calls to dispatch's rotation (the variety director serves the one you haven't seen longest)
 function unlock() { const p = pc(), V = p.VDIR || (p.late && p.late.VDIR), F = (H.S.ftp || { ph: 1 }); if (!V || !V.MECHS) return; for (let i = 1; i < Math.min(5, F.ph); i++) PH[i].calls.forEach((c, j) => { const k = 'ft' + i + j; if (!V.MECHS.some((m) => m.k === k)) V.MECHS.push({ k, c: () => c.slice() }); }); }
 
@@ -156,7 +160,7 @@ export function rollLine() { if (!H) return null; const S = H.S, R = S.sigRoll; 
 let CSS = false;
 function css() { if (CSS) return; CSS = true; const s = document.createElement('style'); s.textContent =
   '.c14G{position:fixed;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;background:#020617cc;opacity:0;transition:opacity .22s}.c14G.in{opacity:1}' +
-  '.c14P{width:min(520px,94vw);max-height:94vh;overflow:auto;background:#111827;border:1px solid #334155;border-radius:14px;padding:14px 16px;color:#e5e7eb;font:15px "Meridian Text",system-ui,sans-serif}' +
+  '.c14P{color:#e5e7eb;font:15px "Meridian Text",system-ui,sans-serif}.c14In{animation:c14Up .28s ease-out}@keyframes c14Up{from{opacity:0;transform:translateY(10px)}}' +
   '.c14P small.k{color:#f5b800;letter-spacing:.08em;font-size:.72rem}.c14P h3{margin:2px 0 8px;font:700 1.12rem Meridian,system-ui}' +
   '.c14Form{position:relative;background:#f4efe1;color:#1f2937;border-radius:8px;padding:10px 12px 8px;box-shadow:inset 0 0 0 1px #d6ccb0}.c14Form p{display:flex;justify-content:space-between;margin:0 0 3px;font-size:.84rem;border-bottom:1px dashed #cdbf98}.c14Form b{font-weight:700}' +
   '.c14Sig{display:block;width:70%;height:46px;margin:4px 0 0}.c14Sig path{fill:none;stroke:#1e3a8a;stroke-width:2;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:c14Sign 1.1s .35s ease-out forwards}' +
@@ -166,7 +170,7 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   '.c14Act{display:flex;justify-content:flex-end;margin-top:8px}.c14Act button{font:inherit;font-weight:700;padding:9px 16px;border-radius:10px;border:0;background:#f5b800;color:#0b1630;min-height:42px}' +
   '@keyframes c14Sign{to{stroke-dashoffset:0}}@keyframes c14Stamp{from{opacity:0;transform:rotate(-12deg) scale(2.2)}to{opacity:.9;transform:rotate(-12deg) scale(1)}}' +
   '.c14Rib p{display:flex;align-items:center;gap:8px;margin:4px 0}.c14Rib span{color:#a5b0c7;font-size:.82rem}.c14IdR small{color:#a5b0c7}' +
-  '@media (prefers-reduced-motion:reduce){.c14G *{animation:none!important}.c14Sig path{stroke-dashoffset:0}.c14Stamp{opacity:.9}}';
+  '@media (prefers-reduced-motion:reduce){.c14P *{animation:none!important}.c14Sig path{stroke-dashoffset:0}.c14Stamp{opacity:.9}}';
   document.head.appendChild(s); }
 
 let C15 = null; export const c15 = () => C15;
