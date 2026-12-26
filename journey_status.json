@@ -252,14 +252,14 @@
    "title": "The power map of Port Meridian",
    "impact": "High",
    "status": "partial",
-   "evidence": "factions.js: five crews + two allies + ClearDocket with standing; no six civic powers"
+   "evidence": "factions.js: five crews + two allies + ClearDocket with standing; no six civic powers; Journey7 powers.js: four civic powers beside the crews (IA, the union and the brass, the press, the defense bar), each with a face, want, symbol, place and standing (S.pow), on the case file's THE POWERS board"
   },
   {
    "n": 37,
    "title": "Internal Affairs is a faction, not a punishment screen",
    "impact": "High",
-   "status": "partial",
-   "evidence": "IA appears in conduct.js discipline ladder; not a faction with a want"
+   "status": "done",
+   "evidence": "IA appears in conduct.js discipline ladder; not a faction with a want; Journey7 powers.js: Internal Affairs is a power with a want (files that close clean): Lt. Croft asks a cadet what they saw on a fellow cadet's call; four answers, a secret page, standing that pulls against the union's"
   },
   {
    "n": 38,
@@ -279,8 +279,8 @@
    "n": 40,
    "title": "The union and the brass pull against each other",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey7 powers.js: the union (Officer Kerrigan) and the brass (Deputy Chief Hollis) pull over the festival overtime cut in one scene, both in the room; siding with one costs you with the other"
   },
   {
    "n": 41,
@@ -321,22 +321,22 @@
    "n": 46,
    "title": "The defense bar remembers your reports",
    "impact": "Medium",
-   "status": "not",
-   "evidence": "Halloran in trial.js only; no recurring public defender"
+   "status": "done",
+   "evidence": "Halloran in trial.js only; no recurring public defender; Journey7 powers.js + evenings.js: Attorney Soto remembers your reports (reportPerfect count), what you told him at Ray's block party, and whether you got him into the bar's lunch; his scene asks if you'll stand by a report"
   },
   {
    "n": 47,
    "title": "The press is a faction with a beat reporter",
    "impact": "Medium",
-   "status": "partial",
-   "evidence": "Della the reporter in the Ledger saga (epicdata.js); press not a faction"
+   "status": "done",
+   "evidence": "Della the reporter in the Ledger saga (epicdata.js); press not a faction; Journey7 powers.js: the press is a power with a beat reporter (Della Marsh of the Ledger) who comes to the district's diner for your words on the pursuit rule"
   },
   {
    "n": 48,
    "title": "Leaders of the powers are Stars",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "partial",
+   "evidence": "Journey7 powers.js: each power's leader is a named face with a look, a want and a secret (Croft, Kerrigan, Hollis, Della Marsh, Soto)"
   },
   {
    "n": 49,
@@ -363,8 +363,8 @@
    "n": 52,
    "title": "Each power has a secret",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "partial",
+   "evidence": "Journey7 powers.js: each power has a secret, earned by a straight answer, as a page on the timeline (Croft's second drawer, Kerrigan's 1998 sick-out or Hollis's March memo, Della's 1987 typewriter, Soto's wall)"
   },
   {
    "n": 53,
@@ -384,8 +384,8 @@
    "n": 55,
    "title": "Every group gets a symbol and a place",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "partial",
+   "evidence": "Journey7 powers.js: each power has a symbol and a place (IA and the union/brass at the station, the press at the district's diner, the defense bar at the Public Defender); groups meet in their own rooms (courts.js COURT.in)"
   },
   {
    "n": 56,
@@ -426,8 +426,8 @@
    "n": 61,
    "title": "The overtime budget is a pressure",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "partial",
+   "evidence": "Journey7 powers.js: the festival overtime cut is the union/brass scene's pressure; outcomes change the detail's staffing in the hook's answer"
   },
   {
    "n": 62,
@@ -3508,6 +3508,7 @@
   "Journey6 rooms (2026-12-26): rooms.js puts the heirs meetings, Ramos's review and three locked doors (Hattie's dumbwaiter, Station 3 cistern, Sunrise Bottling roof) indoors with people placed; trooms.",
   "Journey6 aftertalk (2026-12-26): aftertalk.js follows up the five talkers' confidences and three observers' oddities, shaped by the first answer (S.thR); taftertalk. Invitations as playable evenings still open.",
   "Journey7 evenings (2026-12-26): evenings.js turns the five community invitations into playable evenings in the host's own room (Delgado's Sunday table in First Light Chapel's new fellowship hall, Reyes's fight night at Iron Will, Johnson's last day party at Riverside School, Lupe's Thursday soup at the Lunch Pail, Ray's block party at the Gavel Grill), with guests placed, one moment of four scene-specific answers, a hook (cliff.js ev_*) the host answers next shift; tevenings.",
-  "Journey7 courting rooms (2026-12-26): courts.js groups meet in rooms of their own (COURT.in), the representative and the member who disagrees placed at the first table, each with a word after the choice for the rest of the shift; heirs.js brings the other family into the room after the meeting (Della Marsh at Claire's, Sal Romano in the mill office, Rosa at the gym); recurring people keep one face (courts.js FACES, face()); tcourts, trooms."
+  "Journey7 courting rooms (2026-12-26): courts.js groups meet in rooms of their own (COURT.in), the representative and the member who disagrees placed at the first table, each with a word after the choice for the rest of the shift; heirs.js brings the other family into the room after the meeting (Della Marsh at Claire's, Sal Romano in the mill office, Rosa at the gym); recurring people keep one face (courts.js FACES, face()); tcourts, trooms.",
+  "Journey7 powers (2026-12-26): powers.js, the four powers inside the system (IA, union vs brass, the press, the defense bar), one scene each with four scene-specific answers, standing that pulls between them, secrets, hooks cliff.js pw_*; tpowers."
  ]
 }

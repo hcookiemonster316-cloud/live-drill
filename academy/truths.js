@@ -98,13 +98,16 @@ export function installTruths(H, E) {
   function prove(t, by, title) { const r = rec(); if (!r.h[t.id]) r.h[t.id] = shifts(); r.p[t.id] = { by, h: title || '', sh: shifts(), line: t.seen(by) }; if (H.award) H.award(25, 'A truth of the city'); if (H.stat) H.stat('truth'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }
   // ---------- the checks that aren't turning points (the Ledger's last page), and the district roots ----------
   let lastK = -1;
-  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick(); if (HW) HW.tick(); if (MT) MT.tick(); if (HR) HR.tick(); if (WK) WK.tick(); if (ST) ST.tick(); if (RD) RD.tick(); if (CT) CT.tick(); if (RM) RM.tick(); if (AT) AT.tick(); if (EV) EV.tick();
+  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick(); if (HW) HW.tick(); if (MT) MT.tick(); if (HR) HR.tick(); if (WK) WK.tick(); if (ST) ST.tick(); if (RD) RD.tick(); if (CT) CT.tick(); if (RM) RM.tick(); if (AT) AT.tick(); if (EV) EV.tick(); if (PW) PW.tick();
     if (r.evAt !== shifts()) { r.evAt = shifts(); let ev = null; try { ev = eventOfWeek(); } catch (e) {} const o = ev && EV_ORIGINS[ev.id]; if (o) { const id = 'evo_' + ev.id; S.lore = S.lore || {}; if (!LORE.some((x) => x.id === id)) LORE.push({ id, title: o.title, when: 'chr:' + id, text: o.text }); if (!S.lore['chr:' + id]) { S.lore['chr:' + id] = 1; if (H.saveS) H.saveS(); } } } /* rec 30: the week's event brings its first year */ TRUTHS.forEach((t) => { if (!t.chk || proved(t.id) || !t.chk(S)) return; prove(t, t.id, ''); if (H.beat) H.beat(() => H.jot('📜 What this city knows, proved: ' + t.seen(t.id)), { after: 6, key: 'truth' + t.id }); });
     const dc = S.doneCalls || [], last = dc[dc.length - 1]; if (!last || last.at === lastK) return; const fresh = lastK !== -1; lastK = last.at; if (!fresh) return; /* only a call cleared while we watch */
     const W = H.W && H.W(); if (!W || W.did == null || r.rt[W.did] || !last.good) return; const f = FRONTS[W.did]; if (!f || f.feeds.indexOf(last.sc) < 0) return; r.rt[W.did] = shifts(); if (H.saveS) H.saveS();
     if (H.beat) H.beat(() => H.radio(H.disp ? H.disp().label : 'Dispatch', ROOTS[W.did]), { after: 10, key: 'root' + W.did }); }
   // ---------- the case file: under the pieces ----------
-  function html(esc) { const e = esc || ((x) => x); return truthsHtml(e) + courtHtml(e); }
+  function html(esc) { const e = esc || ((x) => x); return truthsHtml(e) + courtHtml(e) + powHtml(e); }
+  // the powers (powers.js, journey recs 36, 37): each one you've met and where you stand with it
+  function powHtml(e) { const rows = PW ? PW.rows() : []; if (!rows.length) return '';
+    return '<div class="fcBoard tru"><b>THE POWERS</b>' + rows.map((x) => '<div class="fcRow" style="--fc:' + (x.v >= 58 ? '#22c55e' : x.v >= 43 ? '#f5b800' : '#ef4444') + '">' + e(x.name) + ' · ' + x.v + '<small>' + e(x.word.charAt(0).toUpperCase() + x.word.slice(1)) + '</small></div>').join('') + '</div>'; }
   // who courts you (courts.js, journey rec 62): each group that knows you, its renown and what you are to it
   function courtHtml(e) { const rows = CT ? CT.rows() : []; if (!rows.length) return '';
     return '<div class="fcBoard tru"><b>WHO COURTS YOU</b>' + rows.map((x) => '<div class="fcRow" style="--fc:' + (x.renown >= 4 ? '#22c55e' : x.renown >= 2 ? '#f5b800' : '#94a3b8') + '">' + x.icon + ' ' + e(x.name) + ' · ' + (x.renown ? '★'.repeat(x.renown) + ' ' : '') + x.renown + ' of 5' + '<small>' + e(x.word.charAt(0).toUpperCase() + x.word.slice(1)) + (x.how ? ' · ' + e(x.how) : '') + '</small></div>').join('') + '</div>'; }
@@ -139,6 +142,8 @@ export function installTruths(H, E) {
   let AT = null; import('./aftertalk.js').then((M) => { AT = M.installAfterTalk(H); }).catch(() => {});
   // their evening, your seat: a community builder's invitation is an evening in the host's own room (evenings.js)
   let EV = null; import('./evenings.js').then((M) => { EV = M.installEvenings(H); }).catch(() => {});
+  // the powers inside the system: IA, the union and the brass, the press, the defense bar (powers.js)
+  let PW = null; import('./powers.js').then((M) => { PW = M.installPowers(H); }).catch(() => {});
   let HR = null; import('./heirs.js').then((M) => { HR = M.installHeirs(H); }).catch(() => {});
   let MT = null; import('./motto.js').then((M) => { MT = M.installMotto(H); }).catch(() => {});
   let HW = null; import('./highwater.js').then((M) => { HW = M.installHighWater(H); }).catch(() => {});

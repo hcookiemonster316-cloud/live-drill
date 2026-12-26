@@ -152,6 +152,7 @@
    "tcrewtalk",
    "tdistorder",
    "tevenings",
+   "tpowers",
    "ttalearc",
    "ttalearcs",
    "ttruths"
@@ -207,6 +208,9 @@
    "tmechj",
    "tmechl",
    "tquotes"
+  ],
+  "courts.js": [
+   "tpowers"
   ],
   "crewtalk.js": [
    "tcrewtalk"
@@ -785,6 +789,9 @@
   "portraitpx.js": [
    "tportrait"
   ],
+  "powers.js": [
+   "tpowers"
+  ],
   "practice.js": [
    "tpexam"
   ],
@@ -852,6 +859,7 @@
   "rooms.js": [
    "tevenings",
    "theirs",
+   "tpowers",
    "tredeem",
    "trooms"
   ],
@@ -1085,6 +1093,7 @@
   "truths.js": [
    "taftertalk",
    "tevenings",
+   "tpowers",
    "trooms",
    "ttruths"
   ],
