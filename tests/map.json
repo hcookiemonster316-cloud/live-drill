@@ -104,6 +104,7 @@
    "tfronts",
    "tlassiter",
    "tnodes",
+   "tpowers",
    "tsqboard",
    "tsqquote",
    "ttale",
@@ -149,6 +150,7 @@
    "tsound"
   ],
   "cliff.js": [
+   "tcrewcourt",
    "tcrewtalk",
    "tdistorder",
    "tevenings",
@@ -210,7 +212,14 @@
    "tquotes"
   ],
   "courts.js": [
+   "tcrewcourt",
    "tpowers"
+  ],
+  "crewcourt.js": [
+   "tcrewcourt"
+  ],
+  "crewcourtd.js": [
+   "tcrewcourt"
   ],
   "crewtalk.js": [
    "tcrewtalk"
@@ -694,6 +703,7 @@
    "tshift13",
    "tshift13b",
    "tstyle17",
+   "ttalearc",
    "ttrafficdir"
   ],
   "paper.js": [
@@ -760,6 +770,9 @@
   "pixelsign.js": [
    "tsign"
   ],
+  "playstyle.js": [
+   "tcrewcourt"
+  ],
   "playtest.js": [
    "tfirst",
    "tframed",
@@ -790,6 +803,10 @@
    "tportrait"
   ],
   "powers.js": [
+   "tcrewcourt",
+   "tpowers"
+  ],
+  "powerturn.js": [
    "tpowers"
   ],
   "practice.js": [
@@ -857,6 +874,7 @@
    "tweave"
   ],
   "rooms.js": [
+   "tcrewcourt",
    "tevenings",
    "theirs",
    "tpowers",
@@ -993,6 +1011,7 @@
    "tsilence",
    "tspeakers",
    "tstory",
+   "ttalearc",
    "ttrans"
   ],
   "styletalk.js": [
@@ -1092,6 +1111,7 @@
   ],
   "truths.js": [
    "taftertalk",
+   "tcrewcourt",
    "tevenings",
    "tpowers",
    "trooms",
@@ -1243,6 +1263,7 @@
    "tshift13",
    "tsmoothdrive",
    "tsys9",
+   "ttalearc",
    "ttalk2",
    "ttrans",
    "tweave",

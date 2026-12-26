@@ -54,7 +54,7 @@ export function installCasefile(H) {
   // logs written as you play
   const log = (k, row) => { const L = (S[k] = S[k] || []); L.push(row); if (L.length > 200) L.splice(0, L.length - 200); };
   function radio(who, msg) { if (!who || !msg || /^(You|Training|Tip|Academy)$/.test(who)) return; log('rlog', [Date.now(), S.mem ? S.mem.shift : 0, String(who), String(msg).slice(0, 240)]); }
-  function call(c, r, grade) { if (!c || !c.title) return; log('clog', [Date.now(), S.mem ? S.mem.shift : 0, c.title, c.where || '', r ? r.right + ' of ' + r.n : '', c.way || '', grade == null ? '' : grade]); }
+  function call(c, r, grade) { if (!c || !c.title) return; log('clog', [Date.now(), S.mem ? S.mem.shift : 0, c.title, c.where || '', r ? r.right + ' of ' + r.n : '', c.way || '', grade == null ? '' : grade, c.procOk != null ? 1 : 0]); } /* the last field: the call ended in an arrest (powers.js reads it) */
   // what you noticed on calls (The Observer writes these): searchable with everything else
   function note(text) { if (text) log('olog', [Date.now(), S.mem ? S.mem.shift : 0, String(text).slice(0, 240)]); }
   const ok = (w) => !w || [].concat(w.if || []).every((f) => S.flags[f]) && ![].concat(w.unless || []).some((f) => S.flags[f]);

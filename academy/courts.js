@@ -108,7 +108,7 @@ export function installCourts(H) {
     // the choice comes back, once, the next shift in that district: a word in the margin of your day, through the pacing director
     ['a', 'b'].forEach((x) => { const gid = d + x, c = r[gid]; if (c && c.word === 0 && now > c.sh) { c.word = now; const i = x === 'a' ? 0 : 1, G = GROUPS[d][i]; if (H.beat) H.beat(() => H.jot('🏛 ' + CHOICE[c.k].word(G, GROUPS[d][1 - i])), { after: 20, key: 'crt' + gid }); if (H.saveS) H.saveS(); } });
     { const C0 = H.cues && H.cues(); if (C0 && C0.drop) C0.list.filter((c) => /^crt_\d[ab]$/.test(c.id) && r[c.id.slice(4)]).forEach((c) => C0.drop(c)); } /* answered: the door cue goes */
-    if (shownSh === now || Object.keys(r).some((k) => r[k].sh === now)) return; const C = H.cues && H.cues(); if (!C) return; /* one courting a shift */
+    if (shownSh === now || Object.keys(r).some((k) => r[k].sh === now) || Object.keys(S.ccr || {}).some((k) => S.ccr[k].sh === now)) return; /* nor on a shift a crew courted you (crewcourt.js) */ const C = H.cues && H.cues(); if (!C) return; /* one courting a shift */
     for (const x of ['a', 'b']) { const gid = d + x; if (!ready(gid)) continue; const l = W.lots.find((q) => q.name === COURT[gid].at && q.door); if (!l) continue; const id = 'crt_' + gid; if (C.list.some((c) => c.id === id)) return;
       shownSh = now; const G = GROUPS[d][x === 'a' ? 0 : 1], rm = W.lots.find((q) => q.name === COURT[gid].in && q.door), P = globalThis.__pc;
       if (rm && P && P.enterBuilding) { pend = gid; C.add({ id, x: rm.door[0] + .5, y: rm.door[1] + 1.3, icon: G.icon, label: G.rep + ' wants a word, inside', tag: rm.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => P.enterBuilding(rm) }); return; } /* they meet in their own room */

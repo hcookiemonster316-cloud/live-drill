@@ -315,6 +315,20 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
 - What it changes, visibly: the front's pace (a broken faction fills every other shift, a risen one starts at one);
   its turf sign; what dispatch says about its people at the start of a shift in that district; and its row on the
   case file's board, with its color, leader and state.
+- The crews court you (built, `crewcourt.js`, data in `crewcourtd.js`): once a crew's front is moving and it isn't broken,
+  and you work in a way it could use, its go-between asks you once, indoors in its district (Dee at the Downtown Transit
+  Center courts a fast responder or an explorer: be five minutes late to the strip; Lonnie Briggs at the Eastgate Motel a
+  fast responder or an observer: don't run one plate; Whitney Gale at Riverside Feed & Seed a talker or a community
+  builder: vouch for Kittredge's offer to Hal; Merle Dobbs at the Big Rig Truck Stop an observer or an explorer: which
+  signal boxes get checked; Mr. Ansel at Quick Copy & Notary a by-the-book officer or an observer: which witness
+  statements are weak). Report it (the front loses a step, IA +3), turn it down (IA +1, the crew takes it elsewhere),
+  hear it out and write it up (gray: the front loses a step, but the crew knows you asked, IA -1), or keep it to
+  yourself (a slip: the front gains a step, your file, no RP). Castillo answers the hook (cliff.js `cc_*`) next shift.
+- The powers inside the system (`powers.js`): IA's and the defense bar's scenes ask about a call you really worked (the
+  newest closed call in S.clog from an earlier shift; the defense bar's must have ended in an arrest), and the hooks name
+  it. The powers' week (`powerturn.js`): every five shifts each power you know moves its goal one step (four to win it
+  for good) or loses ground, by what you did that week; the union and the brass never both move; the week's biggest move
+  runs in the Gazette; and standing pays a perk by level (58 and 70), shown on THE POWERS board.
 
 ## 4. Iconic people, places and items
 

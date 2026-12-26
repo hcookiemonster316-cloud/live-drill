@@ -21,10 +21,11 @@
 // (S.stat), the Gazette (S.gzB), the block party (S.eve, evenings.js) and the bar's courting (S.crt, courts.js); feeds
 // the powers' standing (S.pow), the file and standing, RP, the timeline (story.js LORE), the hooks and the case file.
 // Lazy: truths.js loads it; its check rides the truths' one-second tick and adds at most one cue a shift.
-// Save key: S.pow (not used anywhere else).
+// Save key: S.pow (not used anywhere else); S.pow.sc[id].c is the call a scene was about.
 import { SEATS } from './rooms.js';
 import { LORE } from './story.js';
 import { face } from './courts.js';
+import { weekTurn, boardLine } from './powerturn.js';
 
 const STATION = /^(Patrol HQ|Substation)$/;
 const L = (sex, shirt, pants, hair, skin, x) => Object.assign({ sex, shirt, pants, hair, skin }, x || {});
@@ -35,12 +36,21 @@ export const FACE = {
   marsh: { name: 'Della Marsh', icon: '📰', role: 'Reporter, the Port Meridian Ledger', look: L('f', '#7f1d1d', '#1f2937', '#9ca3af', '#8d5524', { glasses: true }) },
   soto: { name: 'Attorney Rafael Soto', icon: '⚖', role: 'The public defender\'s office', look: L('m', '#e5e7eb', '#1f2937', '#111827', '#a26a42', { tie: '#7f1d1d' }) } };
 const stat = (S, k) => ((S.stat || {})[k] || 0);
+// IA and the defense bar ask about a call you really worked (journey 37 and 46, below-bar note): the newest closed call
+// in your call log (S.clog rows [time, shift, title, where, checks, way, grade, arrest], casefile.js) from an earlier
+// shift, at a place, with people on it; the defense bar's must have ended in an arrest. The scene keeps the one it used.
+const NOPPL = /academy|range|drill|training|\bsim\b|roll call|motor pool|tree down|flood|lights out|power line|debris|pothole|abandoned|your (car|unit|cruiser)/i, ARREST = /arrest|warrant/i;
+const NAMES = ['Devon Pryor', 'Tyler Quarles', 'Corey Banfield', 'Evan Stroud', 'Nate Corriveau', 'Jalen Ostrow', 'Malik Treadway', 'Shane Lusk'];
+export function realCall(S, id) { const now = (S.mem || {}).shift || 0, L = (S.clog || []).filter((r) => r && r[3] && r[1] < now && !NOPPL.test(r[2] || '') && (id !== 'def' || r[7] === 1 || ARREST.test(r[2] || ''))), r = L[L.length - 1]; if (!r) return null;
+  return { t: String(r[2]).slice(0, 60), w: String(r[3]).slice(0, 40), sh: r[1] || 0, off: /lot|street|road|park|corner|bridge|lane|avenue|plaza|pier/i.test(r[3]) ? 'off the curb' : 'down the front steps', nm: NAMES[Math.abs(Math.floor(+r[0] || 0)) % NAMES.length] }; }
+// an answer from before this change was about Birch Lane and Devon Pryor: it stays that way
+export const OLDCALL = { t: 'Disturbance on a porch', w: 'Birch Lane', sh: 0, off: 'off his porch', nm: 'Devon Pryor' };
 // each power: who, what it wants, its symbol, where it meets you, when, the scene, four answers ([text, grade, reply,
 // standing changes, a file entry for the slip]), how the face closes it, and the secret a good answer earns
 export const POWERS = {
-  ia: { name: 'Internal Affairs', want: 'files that close clean', symbol: 'a gray folder with a red tab', who: ['iacroft'], at: 'station', need: (S) => stat(S, 'shifts') >= 8,
+  ia: { name: 'Internal Affairs', want: 'files that close clean', symbol: 'a gray folder with a red tab', who: ['iacroft'], at: 'station', need: (S) => stat(S, 'shifts') >= 8 && !!realCall(S, 'ia'),
     open: (S) => [['iacroft', ((S.cond || {}).file || []).some((x) => x && x.sev > 0) ? 'You\'ve sat in my chair once, and you told me the truth. That\'s why I\'m asking you.' : 'Your file is clean. That\'s why I\'m asking you, and not someone else.']],
-    set: [['iacroft', 'A complaint on Cadet Lowry. A man on Birch Lane says Lowry pushed him off his porch. Lowry\'s report says the man slipped.'], ['iacroft', 'CAD has your unit logged second on that call, Eastside, four minutes on scene before the next one took you. What did you see?'], ['@think', 'A hand on the man\'s shoulder, then the man on the steps. You didn\'t see a push. You didn\'t see a slip either.']],
+    set: (S, c) => [['iacroft', 'A complaint on Cadet Lowry. CAD: "' + c.t + '," ' + c.w + ', shift ' + (c.sh + 1) + '. Lowry came in as your second unit.'], ['iacroft', 'A man who was there says Lowry pushed him ' + c.off + '. Lowry\'s report says he slipped. You were standing right there. What did you see?'], ['@think', 'You remember ' + c.w + '. Lowry\'s hand on the man\'s shoulder while you talked, then the man on the ground. You didn\'t see a push. You didn\'t see a slip either.']],
     opts: [['Tell her exactly what I saw, and sign it.', 'good', [['iacroft', 'A hand on a shoulder, then the steps. Not a push, not a slip. (she writes) That\'s the most useful thing I\'ve heard all week.']], { ia: 6, union: -2 }],
       ['Say I\'ll write it up through my sergeant.', 'good', [['iacroft', 'Through the chain. Slower, and it\'ll hold. I\'ll have the form sent down.']], { ia: 4 }],
       ['Say I\'d rather not be the one who tells.', 'mixed', [['iacroft', 'Nobody would rather. That isn\'t one of the choices, cadet. (she closes the folder) I\'ll ask again, with a subpoena.']], { ia: -4, union: 3 }],
@@ -65,13 +75,13 @@ export const POWERS = {
       ['Tell her which sergeant hates the rule.', 'slip', [['marsh', 'I\'m not going to print that. You shouldn\'t have told me. Somebody else at this counter will.'], ['@think', 'Gossip about a sergeant, to a reporter, in a diner. It will get back.']], { press: 1, brass: -6 }, { what: 'Told a reporter which sergeant disagreed with department policy.', out: 'Unauthorized statement to the press, counseled.' }]],
     close: { good: 'You\'ll be in it, if you don\'t mind. "A cadet said." Nobody will know it was you except you.', mixed: 'Next time, at least tell me where to look.', slip: 'Be careful who you sit with at a counter, cadet. Including me.' },
     secret: { id: 'pw_press', title: 'The Typewriter, 1987', text: 'Della Marsh still writes every first draft on the typewriter her father bought her in 1987, the year the relief money vanished and she promised to find out where it went.' } },
-  def: { name: 'The defense bar', want: 'reports that hold up', symbol: 'Soto\'s wall of police reports', who: ['soto'], at: 'Public Defender', d: 4, need: (S) => stat(S, 'shifts') >= 9 && stat(S, 'report') >= 3,
+  def: { name: 'The defense bar', want: 'reports that hold up', symbol: 'Soto\'s wall of police reports', who: ['soto'], at: 'Public Defender', d: 4, need: (S) => stat(S, 'shifts') >= 9 && stat(S, 'report') >= 3 && !!realCall(S, 'def'),
     open: (S) => { const e = ((S.eve || {}).ray || {}).k, c = ((S.crt || {})['4a'] || {}).k, p = stat(S, 'reportPerfect'), out = [];
       out.push(['soto', p >= 3 ? 'I read police reports for a living. ' + p + ' of yours came back clean. I don\'t say that to many cadets.' : 'I read police reports for a living. Yours I read twice. Some of them hold up.']);
       if (e != null) out.push(['soto', ['You told me to ask through the office at Ray\'s party. I did. It was all there.', 'You told me to subpoena you, at Ray\'s party. I remember that.', 'At Ray\'s party you said the backup time didn\'t matter. It mattered.', 'At Ray\'s party you offered to refile a report for me. I remember that too.'][e]]);
       else if (c === 'both') out.push(['soto', 'Joan says you told the bar to invite me to the lunch. I spoke. Nobody walked out.']);
       return out; },
-    set: [['soto', 'Devon Pryor, nineteen. Your shoplifting arrest. Your report says "cooperative." The prosecutor wants to add resisting, to make the plea easier.'], ['soto', 'He put his hands behind his back before you asked. Will you say what you wrote?'], ['@think', 'Talking to the defense is allowed. What you say to them is what you\'d say under oath.']],
+    set: (S, c) => [['soto', c.nm + ', nineteen. Your arrest at ' + c.w + ', shift ' + (c.sh + 1) + '. Your report says "cooperative." The prosecutor wants to add resisting, to make the plea easier.'], ['soto', 'He put his hands behind his back before you asked. Will you say what you wrote?'], ['@think', 'Talking to the defense is allowed. What you say to them is what you\'d say under oath.']],
     opts: [['If I\'m asked, I\'ll say he cooperated.', 'good', [['soto', 'That\'s all I need. The truth, if asked. (he writes your name on the inside of the folder)']], { def: 6 }],
       ['It\'s in my report. My report stands.', 'good', [['soto', '"My report stands." I\'m going to quote that to the prosecutor. Politely.']], { def: 4, ia: 2 }],
       ['Ask the prosecutor if I can talk to you.', 'mixed', [['soto', 'You can talk to me. You just did. (he sighs) Go ask. I\'ll wait.']], { def: -2 }],
@@ -96,14 +106,15 @@ export function installPowers(H) {
   const lotFor = (P, W) => (W.lots || []).find((l) => l.door && (P.at === 'station' ? STATION.test(l.name || '') : P.at === 'diner' ? l.kind === 'diner' : l.name === P.at));
   function scene(id, place, at) { const P = POWERS[id], s = R().sc[id] = R().sc[id] || {};
     if (s.k != null) { H.dialogue(sub([[P.who[0], P.close[s.g] || P.close.good]]), () => {}, { kicker: P.name.toUpperCase(), focus: at, ts: ts(P, place) }); return; }
-    const lines = sub(P.open(S).concat(P.set)).concat([['choice', P.opts.map((o, k) => ({ t: o[0], keepT: 1, fx: () => { s.k = k; s.g = o[1]; }, reply: sub(o[2]) }))]]);
+    if (typeof P.set === 'function') s.c = s.c || realCall(S, id) || OLDCALL;
+    const lines = sub(P.open(S).concat(typeof P.set === 'function' ? P.set(S, s.c) : P.set)).concat([['choice', P.opts.map((o, k) => ({ t: o[0], keepT: 1, fx: () => { s.k = k; s.g = o[1]; }, reply: sub(o[2]) }))]]);
     H.dialogue(lines, () => { if (s.k == null) return; finish(id); H.dialogue(sub([[P.who[P.who.length > 1 && s.k === 1 ? 1 : 0], P.close[s.g] || P.close.good]]), () => {}, { kicker: P.name.toUpperCase(), ts: ts(P, place) }); }, { kicker: P.name.toUpperCase() + ' · ' + P.want.toUpperCase(), focus: at, ts: ts(P, place) }); }
   function finish(id) { const P = POWERS[id], s = R().sc[id], o = P.opts[s.k], r = R(); s.sh = shiftNow(S);
     for (const k in o[3]) r.v[k] = Math.max(0, Math.min(100, v(k) + o[3][k]));
     if (o[4]) { const c = S.cond = S.cond || {}; c.standing = Math.max(0, (c.standing == null ? 70 : c.standing) - (id === 'def' ? 8 : 4)); (c.file = c.file || []).push({ id: 'pw_' + id, kind: 'complaint', sev: id === 'def' ? 2 : 1, what: o[4].what, owned: true, ans: 'owned', out: o[4].out, sh: s.sh, when: Date.now() }); }
     let fresh = false; if (s.g === 'good') { const sc = P.secret; fresh = page(typeof sc === 'function' ? sc(s.k) : sc); }
     if (H.award) H.award(PAY[s.g] + (fresh ? 10 : 0), fresh ? 'a secret of ' + P.name.replace(/^The /, 'the ') : P.name.replace(/^The /, 'the ')); if (H.stat) H.stat('powerMet'); if (H.buzz) H.buzz(s.g === 'slip' ? 'bad' : 'ok');
-    const hk = HK(), q = hk && hk.open ? hk.open('pw_' + id, { k: s.k, g: s.g }) : null; if (q && H.beat) H.beat(() => H.jot('❓ ' + q), { after: 6, key: 'pwq' + id });
+    const hk = HK(), q = hk && hk.open ? hk.open('pw_' + id, Object.assign({ k: s.k, g: s.g }, s.c || {})) : null; if (q && H.beat) H.beat(() => H.jot('❓ ' + q), { after: 6, key: 'pwq' + id });
     if (H.saveS) H.saveS(); }
   // the faces in their place, from the cue to the end of the shift you answered
   let pend = null;
@@ -112,14 +123,15 @@ export function installPowers(H) {
   let shown = -1;
   function tick() { const W = H.W && H.W(), now = shiftNow(S); let ch = false;
     for (const id in POWERS) { const s = R().sc[id]; if (!s || s.k == null || s.p || now <= s.sh) continue; s.p = 1; ch = true; const hk = HK(), out = hk && hk.event ? hk.event('pow:' + id) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 8, key: 'pwa' + id }); }); }
+    { const met = Object.keys(BAR).filter((k) => R().v[k] != null); if (met.length) { const t = weekTurn(S, v, met, H); if (t) { ch = true; if (t.top && H.beat) H.beat(() => H.jot('📰 The powers\' week: ' + t.top.line + (t.pay.lines.length ? ' Where you stand pays: ' + t.pay.lines.join(', ') + '.' : '')), { after: 40, key: 'pwwk' }); if (H.stat) H.stat('powerWeek'); } } } /* the powers' week (powerturn.js) */
     const C = H.cues && H.cues();
     if (C && C.drop) C.list.filter((c) => /^pw_/.test(c.id) && !due(c.id.slice(3))).forEach((c) => C.drop(c));
-    if (W && W.did != null && !W.inside && C && shown !== now && !Object.keys(R().sc).some((k) => R().sc[k].sh === now)) for (const id in POWERS) { const P = POWERS[id]; if ((P.d != null && P.d !== W.did) || !due(id)) continue; const l = lotFor(P, W); if (!l) continue;
+    if (W && W.did != null && !W.inside && C && shown !== now && !Object.keys(R().sc).some((k) => R().sc[k].sh === now) && !Object.keys(S.ccr || {}).some((k) => S.ccr[k].sh === now)) for (const id in POWERS) { const P = POWERS[id]; if ((P.d != null && P.d !== W.did) || !due(id)) continue; const l = lotFor(P, W); if (!l) continue;
       const G = globalThis.__pc; if (G && G.shopShut && G.shopShut(l) != null) continue; shown = now; pend = id; ch = true;
       if (!C.list.some((c) => c.id === 'pw_' + id)) C.add({ id: 'pw_' + id, x: l.door[0] + .5, y: l.door[1] + 1.4, icon: FACE[P.who[0]].icon, label: FACE[P.who[0]].name + ' wants a word, inside', tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } });
       break; }
     if (ch && H.saveS) H.saveS(); }
   // the case file: THE POWERS, each one's want and where you stand
-  function rows() { const r = R(); return Object.keys(BAR).filter((k) => r.v[k] != null).map((k) => ({ k, name: BAR[k], v: v(k), word: WORD(v(k)) })); }
+  function rows() { const r = R(); return Object.keys(BAR).filter((k) => r.v[k] != null).map((k) => ({ k, name: BAR[k], v: v(k), word: WORD(v(k)), line: boardLine(S, k, v(k)) })); }
   return { tick, scene, finish, rows, due };
 }
