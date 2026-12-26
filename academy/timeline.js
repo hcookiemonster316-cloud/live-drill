@@ -9,7 +9,7 @@
 import { LORE } from './story.js';
 
 const YEAR = /\b(18[89]\d|19\d\d|20[012]\d)\b/g, FROM = 1880, TO = 2030;
-const SRC = (w) => (w === 'start' ? 'Your first day' : /^d\d$/.test(w) ? 'Working the district' : /^ch/.test(w) ? 'The main story' : /^visit:/.test(w) ? 'A place you went' : /^side:/.test(w) ? 'A case' : /^friend:/.test(w) ? 'A friend\'s story' : /^note:/.test(w) ? 'A note or a sign' : 'The city');
+const SRC = (w) => (w === 'start' ? 'found on your first shift' : /^d\d$/.test(w) ? 'found working the district' : /^ch/.test(w) ? 'found in the main story' : /^visit:/.test(w) ? 'found at ' + w.slice(6) : /^side:/.test(w) ? 'found on a case' : /^friend:/.test(w) ? 'found in a friend\'s story' : /^note:/.test(w) ? 'found on a note or a sign' : 'found around the city'); /* when you found the page, never the year it tells */
 // the pins: one per year, each with the entries that name it (an entry naming three years pins three times)
 export function pins(S, extra) { const got = LORE.filter((e) => (S.lore || {})[e.id]), by = new Map();
   const put = (y, p) => { if (y < FROM || y >= TO) return; const a = by.get(y) || []; if (!a.some((x) => x.id === p.id)) a.push(p); by.set(y, a); };

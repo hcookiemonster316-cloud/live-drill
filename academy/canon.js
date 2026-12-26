@@ -5,7 +5,7 @@
 // (sidequests.js, sidex.js), partners (variety.js, partners.js) and the timeline the journal will draw (journey #3).
 export const CANON = {
   founded: 1887, rail: 1902, judgeHorse: 1911, foundersDay: 1926, courthouse: 1932, highway: 1974, ledger: 1987, kiteDay: 1988, moreno: 1994, riverFest: 1961, nightMarket: 1975, toyDrive: 2004,
-  vicWashout: 2003, storm: 2004, academyRebuilt: 2019,
+  vicWashout: 2003, storm: 2004, academyRebuilt: 2019, streetcar: { opened: 1913, last: 1959 },
   // the depot clock: both stories are true on purpose. The hand-winding key went missing in 1932; in 1951 the
   // electrician who wired the clock set it five minutes slow so the last train would wait for the late shift.
   depotClock: { keyLost: 1932, wired: 1951, slowBy: 5 },
@@ -13,6 +13,7 @@ export const CANON = {
 };
 // the checks: [what, pattern over a line of text, the value the pattern's first group must equal]
 export const CANON_CHECKS = [
+  ['the streetcar\'s last car ran in 1959', /\blast (?:car|streetcar)\b[^.]{0,40}?\b(19\d\d)\b/i, String(CANON.streetcar.last)],
   ['the depot clock has been slow since 1951', /(?:clock|it)[^.]{0,60}\bslow since (\d{4})/i, String(CANON.depotClock.wired)],
   ['the clock is on time for the first time since 1951', /on time[^.]{0,40}first time since (\d{4})|first time since (\d{4})[^.]{0,40}on time/i, String(CANON.depotClock.wired)],
   ['the winding key went missing in 1932', /(?:winding )?key (?:went missing|vanished|was lost|disappeared)[^.]{0,20}?\b(?:in|that same year,? )?\s*(\d{4})/i, String(CANON.depotClock.keyLost)],

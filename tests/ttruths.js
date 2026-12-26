@@ -9,14 +9,14 @@ const url = require('url'), path = require('path'), fs = require('fs');
     const H = { S, award: (n) => { out.award += n; }, stat: (k) => { S.stat[k] = (S.stat[k] || 0) + 1; }, buzz: () => {}, saveS: () => {}, radio: (w, t) => out.radio.push(t), disp: () => ({ label: 'Dispatch' }), jot: (t) => out.jot.push(t), beat: (f) => { out.beats++; f(); }, W: () => W };
     return { H, out, E: () => ev, setW: (w) => { W = w; } }; };
   // roll call: nothing on the first shift; one a shift after; another screen keeps its place
-  MB._truths = 0; let mail = null; MB.rcScr = () => mail;
+  MB._truths = 0; MB.rcSlots = null; let mail = null; MB.rcScr = () => mail;
   const S = { stat: { shifts: 0 }, side: {} }, A = mk(S); A.setW({ did: -1 }); const TR = T.installTruths(A.H, A.E);
   if (MB.rcScr()) errs.push('a truth on the first shift');
   S.stat.shifts = 1; const s1 = MB.rcScr(); if (!s1 || s1[0] !== 'What this city knows' || s1[1] !== T.TRUTHS[0].line) errs.push('the first truth was not on the second shift\'s screen: ' + JSON.stringify(s1));
   if (MB.rcScr()) errs.push('two truths in one shift'); S.stat.shifts = 2; mail = ['Mail', 'x', 'y']; if (MB.rcScr()[0] !== 'Mail') errs.push('a truth took the screen from the mail'); mail = null;
   const s2 = MB.rcScr(); if (!s2 || s2[1] !== T.TRUTHS[1].line) errs.push('the second truth did not wait for a free screen');
   // the district's founding myth comes first, once a district (rec 26)
-  { const Sm = { stat: { shifts: 5 }, side: {} }, Mm = mk(Sm); MB._truths = 0; MB.rcScr = () => null; Mm.setW({ did: 3 }); const TRm = T.installTruths(Mm.H, Mm.E); const a1 = MB.rcScr(); if (!a1 || a1[1] !== T.MYTHS[3][0]) errs.push('the Industrial Park myth did not come first'); Sm.stat.shifts = 6; const a2 = MB.rcScr(); if (!a2 || a2[0] !== 'What this city knows') errs.push('the myth came twice'); MB._truths = 0; MB.rcScr = () => mail; T.installTruths(A.H, A.E); }
+  { const Sm = { stat: { shifts: 5 }, side: {} }, Mm = mk(Sm); MB._truths = 0; MB.rcSlots = null; MB.rcScr = () => null; Mm.setW({ did: 3 }); const TRm = T.installTruths(Mm.H, Mm.E); const a1 = MB.rcScr(); if (!a1 || a1[1] !== T.MYTHS[3][0]) errs.push('the Industrial Park myth did not come first'); Sm.stat.shifts = 6; const a2 = MB.rcScr(); if (!a2 || a2[0] !== 'What this city knows') errs.push('the myth came twice'); MB._truths = 0; MB.rcSlots = null; MB.rcScr = () => mail; T.installTruths(A.H, A.E); }
   // a turning point proves one: a row, 25 RP, the case file stamps it
   const c = { id: 'q2:storm', title: 'The Night After', rows: [] }; TR.land(c);
   const rows = c.rows.filter((r) => r[0] === 'truth'); if (rows.length !== 2) errs.push('the storm should prove the river and Velvet: ' + rows.length);
@@ -29,9 +29,9 @@ const url = require('url'), path = require('path'), fs = require('fs');
   S.stat.shifts = 3; MB.rcScr(); const h = TR.html(); if (!/WHAT THIS CITY KNOWS/.test(h) || !/Proved by The Night After/.test(h) || !/Not proved yet/.test(h)) errs.push('the case file does not show heard and proved truths');
   // the Ledger's last page proves the money; an old save's turning points are stamped quietly
   const { MYSTERY } = await mod('epicdata.js'); S.side.ledger5 = MYSTERY.find((m) => m.id === 'ledger5').steps.length; TR.tick(); if (!TR.proved('money')) errs.push('the Ledger did not prove the money'); if (!A.out.jot.some((t) => /proved/.test(t))) errs.push('the Ledger\'s truth said nothing');
-  const S2 = { stat: { shifts: 9 }, side: {} }, B = mk(S2, [{ id: 'sedan3', br: 'A', sh: 4, h: 'By the Book' }]); MB._truths = 0; const TR2 = T.installTruths(B.H, B.E); if (!TR2.proved('record') || B.out.award) errs.push('an old save\'s turning point was not stamped quietly');
+  const S2 = { stat: { shifts: 9 }, side: {} }, B = mk(S2, [{ id: 'sedan3', br: 'A', sh: 4, h: 'By the Book' }]); MB._truths = 0; MB.rcSlots = null; const TR2 = T.installTruths(B.H, B.E); if (!TR2.proved('record') || B.out.award) errs.push('an old save\'s turning point was not stamped quietly');
   // the roots: once a district, after a call of its front's kind cleared well, not for an old call
-  const S3 = { stat: { shifts: 3 }, side: {}, doneCalls: [{ at: 1, good: 1, sc: FRONTS[1].feeds[0] }] }, C = mk(S3); MB._truths = 0; const TR3 = T.installTruths(C.H, C.E); TR3.tick(); if (C.out.radio.length) errs.push('an old call brought the root');
+  const S3 = { stat: { shifts: 3 }, side: {}, doneCalls: [{ at: 1, good: 1, sc: FRONTS[1].feeds[0] }] }, C = mk(S3); MB._truths = 0; MB.rcSlots = null; const TR3 = T.installTruths(C.H, C.E); TR3.tick(); if (C.out.radio.length) errs.push('an old call brought the root');
   S3.doneCalls.push({ at: 2, good: 1, sc: 'zzz' }); TR3.tick(); if (C.out.radio.length) errs.push('a call of another kind brought the root');
   S3.doneCalls.push({ at: 3, good: 1, sc: FRONTS[1].feeds[0] }); TR3.tick(); if (C.out.radio[0] !== T.ROOTS[1]) errs.push('Eastside\'s root was not said after a car call');
   S3.doneCalls.push({ at: 4, good: 1, sc: FRONTS[1].feeds[0] }); TR3.tick(); if (C.out.radio.length !== 1) errs.push('a root was said twice');
@@ -80,10 +80,58 @@ const url = require('url'), path = require('path'), fs = require('fs');
   { const CHm = await mod('cityhist.js'), { THREADS } = await mod('convo.js'), { LORE } = await mod('story.js'); const S8 = { stat: { shifts: 1 }, lore: {}, flags: {}, thDone: {} }, M8 = mk(S8), CH8 = CHm.installCityHist(M8.H, () => ({}));
     ['ruth', 'hal'].forEach((id) => { if (!THREADS[id].some((x) => x.k === 'olddays')) errs.push(id + ' has no old-days talk'); }); CH8.tick(); if (S8.lore['chr:old_ruth']) errs.push('Ruth\'s page came before the talk');
     S8.thDone['ruth:olddays'] = 1; CH8.tick(); if (!S8.lore['chr:old_ruth'] || !LORE.some((e) => e.id === 'old_ruth' && e.when === 'chr:old_ruth')) errs.push('Ruth\'s old-days page did not come after the talk'); }
-  { const Sx = { stat: { shifts: 2 }, side: {} }, X = mk(Sx); MB._truths = 0; const TX = T.installTruths(X.H, X.E); MB.rcScr(); TX.tick(); if (X.E().tr) errs.push('the truths wrote S.ever.tr, which is the trial\'s state'); }
+  { const Sx = { stat: { shifts: 2 }, side: {} }, X = mk(Sx); MB._truths = 0; MB.rcSlots = null; const TX = T.installTruths(X.H, X.E); MB.rcScr(); TX.tick(); if (X.E().tr) errs.push('the truths wrote S.ever.tr, which is the trial\'s state'); }
   // one true thing in every tall tale (rumors.js, rec 29): each nonsense lead has a real piece of history and its page
   { const R = await mod('rumors.js'); if (R.TALL_TRUE.length !== 3) errs.push('a tall tale with no true thing'); R.TALL_TRUE.forEach((t) => { if (!/\b(19|20)\d\d\b/.test(t.page.title) || !/\b(19|20)\d\d\b/.test(t.line)) errs.push('a tall tale\'s true thing has no year: ' + t.page.id); }); }
   // seasonal events have origins (rec 30): each origin names a real event and a year
   { const ev = fs.readFileSync(path.resolve(__dirname, '../academy/events.js'), 'utf8'); for (const k in T.EV_ORIGINS) { if (ev.indexOf("{ id: '" + k + "'") < 0) errs.push('an origin for an event that does not exist: ' + k); if (!/\b(19|20)\d\d\b/.test(T.EV_ORIGINS[k].title)) errs.push(k + '\'s origin has no year'); } }
+  // ghost routes (ghostline.js, rec 13): the rails run on real road tiles in Central and Riverside, three stops beside
+  // them each with a page and a year, the letter opens the hook, Hal answers only after it, and his answer pays it
+  { const GLm = await mod('ghostline.js'), W0 = await mod('world.js'), { HOOKS } = await mod('cliff.js'), { THREADS } = await mod('convo.js'), { LORE } = await mod('story.js');
+    for (const d in W0.GHOST) { const G = W0.GHOST[d], Wd = W0.buildDistrict(+d); let road = 0; for (let x = G.x0; x <= G.x1; x++) if (Wd.at(x, G.row) === W0.T.ROAD) road++; if (road < (G.x1 - G.x0) * .8) errs.push('the rails in district ' + d + ' are not on a road: ' + road); }
+    const S9 = { stat: { shifts: 0 }, lore: {}, thDone: {}, flags: {} }, M9 = mk(S9), cues = { list: [], add: (c) => cues.list.push(c), drop: (c) => cues.list.splice(cues.list.indexOf(c), 1) }, opened = [], paid = [];
+    const Wc = W0.buildDistrict(0); M9.setW(Wc); M9.H.cues = () => cues; M9.H.arcs = { hooks: { open: (k) => { opened.push(k); return HOOKS[k].q; }, event: (ev) => { paid.push(ev); return []; } } }; M9.H.dialogue = (l, done) => done();
+    const GL = GLm.installGhostLine(M9.H, () => ({})); GL.tick(); if (cues.list.length) errs.push('a car stop on the first shift');
+    S9.stat.shifts = 1; GL.tick(); const ids = cues.list.map((c) => c.id).sort().join(); if (ids !== 'gl_letter,gl_plaque') errs.push('Central\'s two stops: ' + ids);
+    cues.list.forEach((c) => { if (Wc.at(Math.floor(c.x), Math.floor(c.y)) !== W0.T.WALK) errs.push(c.id + ' is not on a sidewalk'); });
+    const hal = THREADS.hal.filter(() => true).some((x) => x.k === 'streetcar'); if (hal) errs.push('Hal talks about the streetcar before the letter');
+    cues.list.find((c) => c.id === 'gl_plaque').act(); cues.list.find((c) => c.id === 'gl_letter').act(); if (opened.indexOf('gl_car') < 0) errs.push('the letter did not open its hook');
+    if (!S9.lore['chr:gl_letter'] || !LORE.some((e) => e.id === 'gl_letter' && /\b1959\b/.test(e.text))) errs.push('the letter\'s page with its year');
+    if (!THREADS.hal.filter(() => true).some((x) => x.k === 'streetcar')) errs.push('Hal does not answer after the letter');
+    M9.setW(W0.buildDistrict(2)); GL.tick(); if (cues.list.some((c) => c.id === 'gl_plaque' || c.id === 'gl_letter')) errs.push('a Central stop followed you to Riverside'); const rv = cues.list.find((c) => c.id === 'gl_river'); if (!rv) errs.push('no stop at the end of the line');
+    S9.thDone['hal:streetcar'] = 1; GL.tick(); if (paid.indexOf('gl:hal') < 0 || !S9.lore['chr:gl_hal']) errs.push('Hal\'s answer did not pay the hook or leave his page');
+    if (!HOOKS.gl_car || HOOKS.gl_car.pay[0] !== 'gl:hal') errs.push('the streetcar hook has no payer'); }
+  // three blanks on purpose (rarefinds.js, rec 15): never explained anywhere; two regulars disagree about each
+  { const RF = await mod('rarefinds.js'), B = RF.RARE.filter((r) => r.blank); if (B.length !== 3) errs.push('there should be three blanks: ' + B.length);
+    const dir = path.resolve(__dirname, '../academy'), src = fs.readdirSync(dir).filter((f) => /\.js$/.test(f) && f !== 'rarefinds.js').map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+    B.forEach((r) => { if (src.indexOf(r.id) >= 0 || src.indexOf(r.title) >= 0) errs.push('another module names the blank ' + r.id);
+      if (/\b(because|turned out|was really|it was just|explain)/i.test(r.lore + ' ' + r.opts.map((o) => JSON.stringify(o[2])).join(' '))) errs.push('the blank ' + r.id + ' is explained');
+      const th = r.theory || []; if (th.length !== 2 || th[0][0] === th[1][0]) errs.push('the blank ' + r.id + ' needs two regulars who disagree');
+      if (!r.opts.some((o) => o[1] === 1) || r.opts.filter((o) => o[1] === 1).length !== 1) errs.push('the blank ' + r.id + ' needs one right call'); }); }
+  // the Light's log (keeplog.js, rec 16): Roz's questions wait for her deal and for what you know; each answer is a page
+  // with its keeper and year; all four put your call sign in the book
+  { const KLm = await mod('keeplog.js'), { THREADS } = await mod('convo.js'), { LORE } = await mod('story.js'); const Sk = { stat: { shifts: 4 }, side: {}, lore: {}, thDone: {}, cs: '1-Alpha-12' }, Mk = mk(Sk);
+    const KL = KLm.installKeepLog(Mk.H), ks = () => THREADS.roz.filter(() => true).map((x) => x.k).filter((k) => /^log_/.test(k));
+    if (ks().length) errs.push('Roz answers before the deal: ' + ks()); Sk.side.keeper = 3; if (ks().join() !== 'log_first') errs.push('after the deal only the first keeper: ' + ks());
+    Sk.side.keeperlog = 1; Sk.side.meridianstar = 3; Sk.ever = { kn: { h: { velvet: 2 } } }; if (ks().length !== 4) errs.push('Roz\'s four questions: ' + ks());
+    KLm.LOG.forEach((l) => { if (!/\b(18|19|20)\d\d\b/.test(l.page.title) || !/Teague/.test(l.page.text)) errs.push('a log page without its year or keeper: ' + l.page.id); });
+    Sk.thDone['roz:log_first'] = 1; KL.tick(); if (!Sk.lore['chr:kl_1889'] || !LORE.some((e) => e.id === 'kl_1889')) errs.push('the first page did not come');
+    KLm.LOG.forEach((l) => { Sk.thDone['roz:' + l.th.k] = 1; }); const a0 = Mk.out.award; KL.tick(); if (!(Sk.keeper || {}).hand || Mk.out.award - a0 !== 100) errs.push('all four did not put the call sign in the book: ' + (Mk.out.award - a0)); }
+  // the 1926 map (mapold.js, rec 22): Okafor's question waits for the curb plate and the founding page; her answer
+  // turns on the full map's layer and leaves a page
+  { const MOm = await mod('mapold.js'), { OVERLAYS } = await mod('fullmap.js'), { THREADS } = await mod('convo.js'); const Sm = { stat: { shifts: 3 }, lore: { founding: 1 }, thDone: {}, flags: {} }, Mm = mk(Sm), MO = MOm.installMapOld(Mm.H), ok = () => THREADS.okafor.filter(() => true).some((x) => x.k === 'map1926');
+    const ov = OVERLAYS.find((o) => o.k === 'y1926'); if (!ov || ov.has(Sm)) errs.push('the 1926 layer is missing or shows before the map is found');
+    if (ok()) errs.push('Okafor offers the map before the curb plate'); Sm.lore.gl_plaque = 1; Sm.lore['chr:gl_plaque'] = 1; if (!ok()) errs.push('Okafor does not offer the map after the plate and the founding');
+    Sm.thDone['okafor:map1926'] = 1; MO.tick(); if (!ov.has(Sm) || !Sm.lore['chr:map1926']) errs.push('her answer did not turn on the layer or leave the page'); }
+  // roll call's screen goes by rule, not load order (rollscreen.js): a letter, then a truth, then today's condition;
+  // the one without the screen is said on the air (the condition by shift13, a truth on the roll call card)
+  { const RS = await mod('rollscreen.js'); for (const order of [0, 1]) { const Sq = { stat: { shifts: 2 }, side: {} }, Q = mk(Sq); Q.setW({ did: -1 }); MB._truths = 0; MB.rcSlots = null; let mail = null; MB.rcScr = () => mail; let condCalls = 0;
+    const cond = () => RS.rcSlot(MB, 3, 'cond', (free) => { if (!free) return null; condCalls++; return ['Today\'s conditions', 'Rain', 'Play to it.']; });
+    if (order) { cond(); T.installTruths(Q.H, Q.E); } else { T.installTruths(Q.H, Q.E); cond(); }
+    const a = MB.rcScr(); if (!a || a[0] !== 'What this city knows' || condCalls) errs.push('load order ' + order + ': the truth did not keep the screen over the condition: ' + JSON.stringify(a));
+    const b = MB.rcScr(); if (!b || b[0] !== 'Today\'s conditions') errs.push('load order ' + order + ': the condition did not get the screen once the truth was said');
+    Sq.stat.shifts = 3; mail = ['Mail', 'x', 'y']; const c = MB.rcScr(); if (c[0] !== 'Mail') errs.push('a letter lost the screen'); mail = null;
+    const g = globalThis.document; globalThis.document = { getElementById: () => ({ hidden: false }) }; const r0 = Q.out.radio.length; const d = MB.rcScr(); globalThis.document = g;
+    if (d) errs.push('something took the roll call card\'s letter slot'); if (Q.out.radio.length !== r0 + 1 || !/What this city knows/.test(Q.out.radio[r0] || '')) errs.push('on the roll call card the truth was not said on the air'); } }
   console.log('truths', T.TRUTHS.length, 'award', A.out.award);
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();

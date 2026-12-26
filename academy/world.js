@@ -369,6 +369,22 @@ const GPOOL = [];
 export function recycleGround(c) { if (c && c.canvas && !c.canvas.getContext) { if (c.canvas.close) c.canvas.close(); return; } /* a bitmap from the ground worker: free it */ if (c && c.canvas && GPOOL.length < 6 && GPOOL.indexOf(c.canvas) < 0) GPOOL.push(c.canvas); }
 function groundCanvas(w, h, k) { const W2 = Math.ceil(w * k), H2 = Math.ceil(h * k), i = GPOOL.findIndex((c) => c.width === W2 && c.height === H2); if (i < 0) return hiCanvas(w, h, k);
   const c = GPOOL.splice(i, 1)[0], g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.clearRect(0, 0, c.width, c.height); g.scale(k, k); return [c, g]; }
+// The Meridian Traction Company's streetcar line, 1913 to 1959 (journey rec 13, ghostline.js): paved over, never pulled
+// up. Where traffic wore the asphalt thin, the brick setts and both rails show through; elsewhere only the seam does, so
+// the route reads end to end and you can follow it. The rails run in one lane, along the tile's x axis. Deterministic per
+// tile (the ground worker paints the same), and drawn once into the ground chunk like the manhole covers.
+export const GHOST = { 0: { row: 55, x0: 0, x1: 62, end: 'depot' }, 2: { row: 77, x0: 0, x1: 126, end: 'river' } };
+function ghostRail(g, at, poly, seg, x, y) {
+  const h = ((x * 2654435761) >>> 0) % 100, worn = h < 58, u0 = worn ? (h % 7) * .03 : 0, u1 = worn ? 1 - (h % 5) * .04 : 1;
+  if (worn) { // the worn patch: brick setts the colour of old clay, edged where the asphalt broke away
+    poly([at(x, y, u0, .16), at(x, y, u1, .2), at(x, y, u1 - .04, .84), at(x, y, u0 + .05, .8)], '#5b4a3f');
+    for (let k = 0; k < 4; k++) { const v = .24 + k * .15; seg(at(x, y, u0 + .02, v), at(x, y, u1 - .03, v), 'rgba(24,18,14,.45)', .6); }
+    for (let k = 1; k < 6; k++) { const u = u0 + (u1 - u0) * k / 6; seg(at(x, y, u, .2), at(x, y, u + .02, .8), 'rgba(24,18,14,.3)', .5); }
+    seg(at(x, y, u0, .16), at(x, y, u1, .2), 'rgba(10,12,14,.5)', .8); }
+  if (!worn) { g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = .9; g.beginPath(); for (const v of [.3, .7]) { const a = at(x, y, 0, v), b = at(x, y, 1, v); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } g.stroke(); return; } /* only the seam: both rails, one stroke */
+  [.3, .7].forEach((v) => { if (worn) { seg(at(x, y, u0, v + .03), at(x, y, u1, v + .03), 'rgba(12,10,8,.7)', 1.6); seg(at(x, y, u0, v), at(x, y, u1, v), '#9aa1a8', 1.1); seg(at(x, y, u0, v - .02), at(x, y, u1, v - .02), 'rgba(236,240,244,.55)', .5); } /* the groove, the steel, the shine from the one light */
+  });
+}
 export function drawGround(W, cx, cy) {
   const x0 = cx * CH, y0 = cy * CH, x1 = Math.min(N, x0 + CH) - 1, y1 = Math.min(N, y0 + CH) - 1, pad = 4;
   const w = (x1 - x0 + y1 - y0 + 2) * TW / 2 + pad * 2, h = (x1 - x0 + y1 - y0 + 2) * TH / 2 + pad * 2, [c, g] = groundCanvas(w, h, GRES);
@@ -400,8 +416,9 @@ export function drawGround(W, cx, cy) {
       speck(x, y, 16, 1.2, 'rgba(255,255,255,.07)', 'rgba(0,0,0,.12)', .5);
       const rr = isRoadLine(y), rc = isRoadLine(x);
       if (v === T.ROAD && rr !== rc) { // lane wear: two darker wheel paths per lane
-        [.3, .7].forEach((t0) => { const a = rr ? at(x, y, 0, t0) : at(x, y, t0, 0), b = rr ? at(x, y, 1, t0) : at(x, y, t0, 1); seg(a, b, 'rgba(0,0,0,.09)', 4); });
+        g.strokeStyle = 'rgba(0,0,0,.09)'; g.lineWidth = 4; g.beginPath(); for (const t0 of [.3, .7]) { const a = rr ? at(x, y, 0, t0) : at(x, y, t0, 0), b = rr ? at(x, y, 1, t0) : at(x, y, t0, 1); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } g.stroke(); /* both wheel paths in one stroke (same pixels: they never overlap) */
       }
+      { const GL = GHOST[W.did]; if (v === T.ROAD && GL && y === GL.row && x >= GL.x0 && x <= GL.x1) ghostRail(g, at, poly, seg, x, y); } /* the 1913 streetcar line under the asphalt (ghostline.js) */
       if (R() < .07) { g.strokeStyle = 'rgba(15,17,20,.55)'; g.lineWidth = .8; g.beginPath(); let p = at(x, y, .2 + R() * .3, .2 + R() * .3); g.moveTo(p[0], p[1]); for (let s2 = 0; s2 < 4; s2++) { p = [p[0] + (R() - .3) * 9, p[1] + (R() - .5) * 5]; g.lineTo(p[0], p[1]); } g.stroke(); }
       if (R() < .05) { const u = .1 + R() * .4, vv = .1 + R() * .4, s2 = .3 + R() * .2; poly([at(x, y, u, vv), at(x, y, u + s2, vv), at(x, y, u + s2, vv + s2), at(x, y, u, vv + s2)], 'rgba(20,22,26,.35)'); }
       if (v === T.LOT && R() < .3) { const p = at(x, y, .3 + R() * .4, .3 + R() * .4); g.fillStyle = 'rgba(10,10,12,.28)'; g.beginPath(); g.ellipse(p[0], p[1], 6 + R() * 5, 3 + R() * 2, 0, 0, Math.PI * 2); g.fill(); }

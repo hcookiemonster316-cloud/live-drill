@@ -39,6 +39,11 @@ export const HOOKS = {
     pay: ['ch:4'], a: 'The photo was the academy class of 2003. Lassiter was Castillo\'s roommate, and she reported him in week nine.', sure: 'the main story' },
   // official history against street history (cityhist.js DISPUTES): the old-timer tells their side when you meet; the
   // Records Annex settles it (always there: its cue waits on Justice Row once the question is a shift old)
+  // the old streetcar line (ghostline.js): the motorman's letter asks who the boy on the last car was; Captain Hal
+  // answers at the marina (his talk opens once the letter is read)
+  gl_car: { from: 'gl', q: 'A motorman\'s letter from 1959: on the last streetcar, a little boy rang the bell at every stop. Who was he?',
+    up: 'Captain Hal asked the Riverside substation whether the cadet found "Brandt\'s letter." He wouldn\'t say who Brandt was.', who: ['hal', 'Somebody says you found a letter in an old car stop. Ask me about the streetcar sometime.'],
+    pay: ['gl:hal'], a: 'The boy on the last car was Captain Hal, six years old. His father held him up to ring the bell. He still touches the brass ring at the end of the line.', sure: 'Captain Hal answers once the letter is read; his talk waits at the marina' },
   dp_rat: { from: 'disp', q: 'The trail marker at Cypress Hammock says the oldest dock pilings on the river are from 1958. Captain Hal says his father tied up to them in 1931.',
     up: 'Captain Hal left word at the Riverside substation: "Tell the cadet the harbor books are at the Records Annex. Page forty, 1931."', who: ['hal', '1958 is when they bolted the marker on. My father tied his skiff to those pilings in 1931. Ask the Records Annex.'],
     pay: ['disp:rat'], a: 'The harbor book, 1931: pilings driven for the Teague ferry landing. Hal was right; the trail marker has a correction under it now.', sure: 'the Records Annex keeps the harbor book; its cue waits on Justice Row' },

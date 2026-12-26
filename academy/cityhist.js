@@ -47,7 +47,7 @@ export const OLD = {
     r: [['c:What happened to the ferry?', 'The bridge happened. Last trip, the whole town rode it for free and cried like it was a funeral. Then they drove home over the bridge.'], ['w:Your father must have known everybody.', 'Everybody who couldn\'t swim, which was most of them.'], ['f:Held the lantern yourself?', 'Union rules. Teague\'s rules, anyway. He said a man who holds his own light watches where he steps.']] },
     page: { id: 'old_hal', title: 'Captain Hal, on the Ferry', text: 'Captain Hal, from the marina: "Before the bridge you crossed on the Teague ferry or you didn\'t cross. My father ran the night trips at sixteen. Ten cents, and you held the lantern yourself. The last trip, the whole town rode for free and cried like it was a funeral. Then they drove home over the bridge."' } } };
 
-let CUR = null; const gated = (arr, S) => { CUR = S; if (!arr || arr._gated) return; arr._gated = 1; arr.filter = function (f, t) { return Array.prototype.filter.call(this, (x, i, a) => (!x.need || x.need(CUR || {})) && f.call(t, x, i, a)); }; }; /* a thread with need(S) only shows once it's true (game.js filters these lists) */
+const gated = (arr, S) => { if (!arr) return; arr._S = S; if (arr._gated) return; arr._gated = 1; arr.filter = function (f, t) { const S0 = this._S || {}; return Array.prototype.filter.call(this, (x, i, a) => (!x.need || x.need(S0)) && f.call(t, x, i, a)); }; }; /* a thread with need(S) only shows once it's true (game.js filters these lists) */
 
 export function installCityHist(H, rec) {
   const S = H.S, R = () => { const r = rec(); return (r.ch = r.ch || {}); }, shifts = () => (S.stat || {}).shifts || 0;

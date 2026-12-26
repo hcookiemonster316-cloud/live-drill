@@ -21,6 +21,7 @@
 // premium report, the case file, the ledger and the start screen; feeds RP, morale, trust, the case file, the review
 // queue, the foot chase and the share card.
 import { MB } from './mechb.js';
+import { rcSlot } from './rollscreen.js';
 const MOCK = typeof location !== 'undefined' && /[?&]mock\b/.test(location.search);
 const pc = () => (typeof window !== 'undefined' ? window.__pc : null);
 const rnd = (a) => a[(Math.random() * a.length) | 0];
@@ -59,7 +60,7 @@ export function install(H, S13) {
   let HLIMG = ''; let SH = { n: shNo(), calls: [], hl: [], parkT: 0, parkLast: 0 }; // this shift, in memory: the calls cleared, the highlight frames
 
   // ---------- 401/413 in the Briefing Room: the condition on the projector ----------
-  { const r0 = MB.rcScr; MB.rcScr = () => { const mail = r0(); if (mail) return mail; /* a resident's letter keeps the screen; the condition is then said on the air */ { const m = document.getElementById('modal'); if (m && !m.hidden) return null; } /* the roll call card (Settings: Card) keeps its letter slot for letters; the radio says the condition */ try { const k = S13.condNow(); if (k && S13.COND[k] && S13.X.condSaid !== shNo()) { S13.X.condSaid = shNo(); H.saveS(); stat('condBrief'); const C = S13.COND[k]; return ['Today\'s conditions', C[1] + '. ' + C[2], COND_SAY[k] || 'Play to it.']; } } catch (e) {} return null; }; }
+  rcSlot(MB, 3, 'cond', (free) => { if (!free) return null; /* a letter or a truth has the screen (or it's the roll call card): shift13.js onShift says the condition on the air */ try { const k = S13.condNow(); if (k && S13.COND[k] && S13.X.condSaid !== shNo()) { S13.X.condSaid = shNo(); H.saveS(); stat('condBrief'); const C = S13.COND[k]; return ['Today\'s conditions', C[1] + '. ' + C[2], COND_SAY[k] || 'Play to it.']; } } catch (e) {} return null; });
 
   // ---------- 408: night says what it brings, under the night pick on the start screen ----------
   // (the quieter radio is epic.js's chatter clock, the rare finds rarefinds.js's window; both read S.shift)

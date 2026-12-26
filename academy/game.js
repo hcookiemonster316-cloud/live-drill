@@ -2658,8 +2658,9 @@ function dialogue(lines, done, opts) { if (IA && IA.defer(lines, done, opts)) re
     if (flow && !skipping) {
       // radio traffic doesn't stop the scene: it plays in a strip at the top while the conversation keeps going
       if (radio && !mood && seq.slice(i + 1).some((x) => x && x[0] !== 'fx') && !allRadio()) { /* a whole conversation on the radio (two lines or more, nobody in person) stays in the box, where you can read it */ radioStrip(c.name, text.replace(/^\(over the radio\)\s*/, ''), speakerStyle(id, portraitLook(id)).col); log(c.name, text.replace(/^\(over the radio\)\s*/, ''), speakerStyle(id, portraitLook(id)).col); chirp(); clearTimeout(autoT); const at = i; autoT = setTimeout(() => alive && i === at && next(), 120); return; }
-      // an opening line of narration sets the scene as a caption over the map instead of a box you have to tap
-      if (narr && i === 0 && text.length < 170 && seq.length > 2 && !opts.noCaption) { sceneCaption(text); log('', text, '#94a3b8'); return next(); }
+      // an opening line of narration sets the scene as a caption over the map instead of a box you have to tap (not when
+      // more narration follows: two narrators at once)
+      if (narr && i === 0 && text.length < 170 && seq.length > 2 && seq[1][0] !== 'narr' && !opts.noCaption) { sceneCaption(text); log('', text, '#94a3b8'); return next(); }
       // short lines in a row from the same person read as one breath
       while (!mood && !THINK && seq[i + 1] && seq[i + 1][0] === ln[0] && typeof seq[i + 1][1] === 'string' && seq[i + 1].length === 2 && !/^\(over the radio\)/.test(seq[i + 1][1]) === !radio && (text + seq[i + 1][1]).length < 200 && !narr === !(seq[i + 1][0] === 'narr')) { i++; text = text + ' ' + seq[i][1].replace(/^\(over the radio\)\s*/, ''); }
     }

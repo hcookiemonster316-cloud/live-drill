@@ -13,6 +13,8 @@
 // loads it after boot. No per-frame
 // work: arcs.js calls land() when it writes a turning point, and tick() rides its one-second tick (two compares a second).
 import { MB } from './mechb.js';
+import { rcSlot } from './rollscreen.js';
+import { sergeantOf } from './districts.js';
 import { FRONTS } from './fronts.js';
 import { MYSTERY } from './epicdata.js';
 import { CHAPTERS, LORE } from './story.js';
@@ -85,7 +87,9 @@ export function installTruths(H, E) {
   const heard = (id) => !!rec().h[id], proved = (id) => rec().p[id] || null;
   // ---------- roll call: one truth a shift, from the second shift, when the screen is free ----------
   const shifts = () => (S.stat || {}).shifts || 0;
-  if (MB && !MB._truths) { const prev = MB.rcScr; MB._truths = 1; MB.rcScr = () => { const r = prev ? prev() : null; if (r) return r; return plant(); }; }
+  // the screen goes by rollscreen.js's rule: a letter, then this, then today's condition. On the roll call card (its
+  // letter slot is for letters) the sergeant says it on the air instead; behind a letter it waits a shift.
+  rcSlot(MB, 2, 'truths', (free, why) => { if (free) return plant(); if (why !== 'card') return null; const t = plant(); if (t && H.beat && H.radio) { const W = H.W && H.W(), sg = W ? sergeantOf(W.did) : null; H.beat(() => H.radio(sg ? sg.name : 'Sergeant', t[0] + ': ' + t[1] + ' ' + t[2]), { after: 18, key: 'truthAir' }); } return null; });
   function plant() { const r = rec(), now = shifts(); if (now < 1 || r.at === now) return null;
     { const W = H.W && H.W(), d = W ? W.did : -1, my = (r.my = r.my || {}); if (d >= 0 && MYTHS[d] && !my[d]) { const PC0 = globalThis.__pc || {}, wv0 = typeof PC0.WV === 'function' ? PC0.WV() : null; if (!(wv0 && wv0.urgent && wv0.urgent())) { my[d] = now; r.at = now; if (H.saveS) H.saveS(); return ['What ' + DISTRICTS[d].name + ' says about itself', MYTHS[d][0], MYTHS[d][1]]; } } } /* rec 26: the district's own story first, once */ const PC = globalThis.__pc || {}, wv = typeof PC.WV === 'function' ? PC.WV() : null; if (wv && wv.urgent && wv.urgent()) return null; /* a shift with something urgent keeps its screen */
     const t = TRUTHS.find((x) => !r.h[x.id]); if (!t) return null; r.h[t.id] = now; r.at = now; if (H.stat) H.stat('truthHeard'); if (H.saveS) H.saveS(); return ['What this city knows', t.line, t.say]; }
@@ -94,7 +98,7 @@ export function installTruths(H, E) {
   function prove(t, by, title) { const r = rec(); if (!r.h[t.id]) r.h[t.id] = shifts(); r.p[t.id] = { by, h: title || '', sh: shifts(), line: t.seen(by) }; if (H.award) H.award(25, 'A truth of the city'); if (H.stat) H.stat('truth'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }
   // ---------- the checks that aren't turning points (the Ledger's last page), and the district roots ----------
   let lastK = -1;
-  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick();
+  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick();
     if (r.evAt !== shifts()) { r.evAt = shifts(); let ev = null; try { ev = eventOfWeek(); } catch (e) {} const o = ev && EV_ORIGINS[ev.id]; if (o) { const id = 'evo_' + ev.id; S.lore = S.lore || {}; if (!LORE.some((x) => x.id === id)) LORE.push({ id, title: o.title, when: 'chr:' + id, text: o.text }); if (!S.lore['chr:' + id]) { S.lore['chr:' + id] = 1; if (H.saveS) H.saveS(); } } } /* rec 30: the week's event brings its first year */ TRUTHS.forEach((t) => { if (!t.chk || proved(t.id) || !t.chk(S)) return; prove(t, t.id, ''); if (H.beat) H.beat(() => H.jot('📜 What this city knows, proved: ' + t.seen(t.id)), { after: 6, key: 'truth' + t.id }); });
     const dc = S.doneCalls || [], last = dc[dc.length - 1]; if (!last || last.at === lastK) return; const fresh = lastK !== -1; lastK = last.at; if (!fresh) return; /* only a call cleared while we watch */
     const W = H.W && H.W(); if (!W || W.did == null || r.rt[W.did] || !last.good) return; const f = FRONTS[W.did]; if (!f || f.feeds.indexOf(last.sc) < 0) return; r.rt[W.did] = shifts(); if (H.saveS) H.saveS();
@@ -105,10 +109,16 @@ export function installTruths(H, E) {
   // every rule has a story in this city (origins.js): a found page once you master a fact it rests on, one a shift
   let OR = null; import('./origins.js').then((M) => { OR = M.installOrigins(H, rec); }).catch(() => {});
   // the academy's own history: the class photos in the HQ back hall (cityhist.js)
+  // the 1913 streetcar line under the asphalt: three forgotten stops and the man who rode the last car (ghostline.js)
+  // the Light's log, one book from 1889: Roz answers what really happened once her deal is made (keeplog.js)
+  // the 1926 survey map: Okafor's map drawer, then a layer on the full map (mapold.js)
+  let MO = null; import('./mapold.js').then((M) => { MO = M.installMapOld(H); }).catch(() => {});
+  let KL = null; import('./keeplog.js').then((M) => { KL = M.installKeepLog(H); }).catch(() => {});
+  let GL = null; import('./ghostline.js').then((M) => { GL = M.installGhostLine(H, rec); }).catch(() => {});
   let CH = null; import('./cityhist.js').then((M) => { CH = M.installCityHist(H, rec); }).catch(() => {});
   // the city's timeline in the journal's Lore tab (timeline.js): the lore you've found, and the truths you've heard
-  import('./timeline.js').then((M) => M.installTimeline(H, () => TRUTHS.filter((t) => heard(t.id)).map((t) => ({ id: 'truth:' + t.id, title: 'What this city knows', text: t.line, src: 'Roll call' }))
-    .concat(Object.keys(rec().cs || {}).map((d) => ({ id: 'case:' + d, title: CHAPTERS[+d] ? CHAPTERS[+d].title : 'A chapter', text: caseLine(TALE || 'sedan', +d), src: 'The case your chapter was written from' }))))).catch(() => {});
+  import('./timeline.js').then((M) => M.installTimeline(H, () => TRUTHS.filter((t) => heard(t.id)).map((t) => ({ id: 'truth:' + t.id, title: 'What this city knows', text: t.line, src: 'heard at roll call' }))
+    .concat(Object.keys(rec().cs || {}).map((d) => ({ id: 'case:' + d, title: CHAPTERS[+d] ? CHAPTERS[+d].title : 'A chapter', text: caseLine(TALE || 'sedan', +d), src: 'the real case behind a chapter' }))))).catch(() => {});
   // the chapter's end card says the real case it was written from (rec 19); the year goes on the timeline
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') { const m = document.getElementById('modal'); if (m) new MutationObserver(() => { const el = m.querySelector('.chEnd:not(.side):not([data-case]) .chStamp'); if (!el) return; const box = el.closest('.chEnd'); box.dataset.case = 1;
     const h2 = (box.querySelector('h2') || {}).textContent, c = CHAPTERS.find((x) => x.title === h2); if (!c) return; const t = caseLine(TALE || 'sedan', c.d); if (!t) return; const r = rec(); (r.cs = r.cs || {})[c.d] = 1; if (H.saveS) H.saveS();

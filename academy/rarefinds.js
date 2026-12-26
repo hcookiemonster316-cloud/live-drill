@@ -8,6 +8,8 @@
 // Loop: drive the city (exploring at odd hours pays). Reads the clock, the weather, the place you're near and the real
 // date; feeds the Field Journal (a lore entry each), the secret trophies and the Service Record (Exploration).
 
+import { TALE_MEMORY } from './tales.js';
+
 export const RARE_CAST = {
   rare_lotman: { name: 'Ernesto Ferro', role: 'Night lot attendant', look: { shirt: '#3f3f46', pants: '#27272a', hair: '#9ca3af', skin: '#c68e63' } },
   rare_bellman: { name: 'Capt. Luis Arceneaux (ret.)', role: 'Station 3, thirty years', look: { shirt: '#7f1d1d', pants: '#1f2937', hair: '#e5e7eb', skin: '#a26a42' } },
@@ -17,6 +19,9 @@ export const RARE_CAST = {
   rare_gator: { name: 'Wanda Pruett', role: 'Neighbor in a bathrobe', look: { shirt: '#f9a8d4', pants: '#94a3b8', hair: '#5a3825', skin: '#c68642' } },
   rare_turtle: { name: 'Dr. Imani Cole', role: 'Sea turtle volunteer', look: { shirt: '#0f766e', pants: '#1f2937', hair: '#1a1a1a', skin: '#8d5524' } },
   rare_ghost: { name: 'Arturo Quintero', role: 'Retired sergeant, Badge 77', look: { shirt: '#1e3a5f', pants: '#1f2937', hair: '#d1d5db', skin: '#c68642' } },
+  rare_baker: { name: 'Odile Marchand', role: 'Night baker, on her break', look: { shirt: '#f5f5f4', pants: '#44403c', hair: '#3b2a20', skin: '#c68642' } },
+  rare_fisher: { name: 'Sonny Vance', role: 'Night fisherman', look: { shirt: '#4d7c0f', pants: '#1f2937', hair: '#9ca3af', skin: '#e0b48f' } },
+  rare_guard: { name: 'Mr. Okonjo', role: 'Night guard, Records Annex', look: { shirt: '#1e3a8a', pants: '#1f2937', hair: '#1a1a1a', skin: '#8d5524' } },
   rare_dog: { name: 'Mrs. Dupree', role: 'Neighbor, 84', look: { shirt: '#a78bfa', pants: '#64748b', hair: '#f1f5f9', skin: '#ffdbac' } }
 };
 
@@ -81,11 +86,43 @@ export const RARE = [
     opts: [['Keep her still, check on her, and call rescue for a possible hip injury', 1, [['narr', 'You kneel, keep her still and warm, and call for rescue. The medics say a broken hip moved the wrong way could have made things much worse.'], ['rare_dog', 'Biscuit gets a whole hot dog tonight. And you get my peach pie, Sunday.']]],
       ['Take both her hands and help her up onto the garden bench to rest a bit', 0, [['narr', 'She cries out as you start to lift. You stop, set her down gently and call rescue. With a possible hip injury, you keep her still and let the medics move her.']]],
       ['Hand her your phone to call her family while you get back on patrol', 0, [['narr', 'You can\'t leave someone hurt on the ground. You stay, keep her still and call rescue for a possible hip injury.']]]],
-    lore: 'Biscuit, a mutt with a chewed leash, ran three blocks to find an officer when Mrs. Dupree fell in her garden. The street gave him a medal made from a jar lid. He wears it to the dog park.' }
+    lore: 'Biscuit, a mutt with a chewed leash, ran three blocks to find an officer when Mrs. Dupree fell in her garden. The street gave him a medal made from a jar lid. He wears it to the dog park.' },
+  // ---------- three blanks, on purpose (journey rec 15): nothing in the game ever explains these. No page, hook, quest,
+  // case file entry or person resolves them; the journal keeps only what you saw, and two regulars disagree about each
+  // (theory: [who, what they think], said once when you meet them after you've seen it). tests/ttruths.js checks that no
+  // other module names them and that nothing on their page explains them.
+  { id: 'bk_bell', blank: 1, icon: '🔔', title: 'Two Bells on a Dead Line', kinds: ['shop', 'plaza', 'parking', 'lot', 'marina', 'transit'], hours: [2.5, 4.5], mood: 'eerie', who: 'rare_baker', need: (H) => !!H.W && (H.W.did === 0 || H.W.did === 2) && !!((H.S.lore || {})['chr:gl_plaque'] || (H.S.lore || {})['chr:gl_river']),
+    card: 'A bell rings twice down the empty street.', hint: 'The bakery crew on the early shift swears they hear a bell down by the old rails before dawn.',
+    say: [['narr', 'Three in the morning, the street empty. Down the lane where the old rails show through, a bell rings. Twice. Clear as a struck glass.'], ['narr', 'There is nothing on the rails. There hasn\'t been for sixty-seven years.'], ['rare_baker', 'You heard it too. Don\'t write down that I said so.']],
+    ask: 'The baker waits to see what you do.',
+    opts: [['Walk the rails a block each way with your light and log what you heard', 1, [['narr', 'A block each way: nobody, no bicycle, no wire, no bell.'], ['narr', 'You log the time, 3:12 a.m., and what you heard. The log is all there is.']]],
+      ['Call it in as a disturbance and ask dispatch to send a second unit', 0, [['narr', 'Dispatch asks what the disturbance is. A bell, you say, and nobody there. A second unit for that pulls a car off a real call. You walk it yourself and log it.']]],
+      ['Pry up the loose brick beside the rail to see what\'s under it', 0, [['narr', 'It\'s city street and you have no reason to dig. You set the brick back. Whatever rang, it wasn\'t under a brick. You walk the rails and log it.']]]],
+    lore: 'Three in the morning by the old streetcar rails: a bell, twice, clear as struck glass. Nothing on the rails. A block each way, nobody. The log says 3:12 a.m. and nothing else.',
+    theory: [['delgado', 'A bell on the old rails? Kids on a bike. I\'d bet you a hot dog. Nobody\'s up at three but me and the bread.'], ['ruth', 'My mother said the old cars rang twice to say goodnight. I\'m not saying that\'s what you heard. I\'m saying that\'s what she said.']] },
+  { id: 'bk_lantern', blank: 1, icon: '🏮', title: 'A Lantern in the Dark Light', kinds: ['lighthouse'], hours: [0.5, 4.5], mood: 'eerie', who: 'rare_fisher',
+    card: 'A lantern is climbing the dark lighthouse.', hint: 'The night fishermen off Heron Point say they\'ve seen a light climb the tower when the Light is dark.',
+    say: [['narr', 'The Light\'s lamp is dark tonight for its cleaning. The notice is taped to the door.'], ['narr', 'In the tower windows, a small lantern climbs, window by window. At the top, it goes out.'], ['narr', 'The door at the base is chained. From the outside. The chain is cold and beaded with dew, as if nobody has touched it in hours.'], ['rare_fisher', 'Third time I\'ve seen it. I quit telling people after the second.']],
+    ask: 'The fisherman reels in and watches you.',
+    opts: [['Check the chain and windows from outside, log it, tell the keeper at dawn', 1, [['narr', 'The chain is whole, the windows latched. No ladder, no footprints in the dew.'], ['narr', 'At first light you tell Roz Teague. The only key never leaves her, she says. Nothing else.']]],
+      ['Cut the chain and climb the tower stairs to see who is up there', 0, [['narr', 'With no one in danger and no reason to enter, that\'s a search of a building that isn\'t yours. You leave the chain alone, check it from outside and log it.']]],
+      ['Shout up at the tower until whoever is up there comes down', 0, [['narr', 'Nobody comes down. A porch light comes on across the water. You check the chain and the windows from outside instead, and log it.']]]],
+    lore: 'The Light\'s lamp was dark for its cleaning. A lantern climbed the tower stairs, window by window, and went out at the top. The door was chained from the outside, the chain beaded with dew. Roz Teague says the only key never leaves her.',
+    theory: [['hal', 'Roz goes up there herself some nights and won\'t admit it. She\'d tell you I\'m wrong. I\'ve known her forty years.'], ['pruitt', 'Fog. The marina lights catch the tower glass and walk right up it. I watched it fool a harbor patrol once.']] },
+  { id: 'bk_typer', blank: 1, icon: '📝', title: 'The Typewriter Downstairs', kinds: ['records'], hours: [1.5, 4], mood: 'eerie', who: 'rare_guard',
+    card: 'A typewriter is going in a locked basement.', hint: 'The Records Annex guard has asked twice whether anybody works nights. Nobody does.',
+    say: [['narr', 'The Records Annex is locked and dark. At the basement window, a desk lamp is on.'], ['narr', 'A typewriter is going. A line, the bell, the return, another line.'], ['narr', 'Through one clear corner of the painted glass: the lamp, a stack of paper, a chair pushed back.'], ['narr', 'Nobody in it. The typing stops.'], ['rare_guard', 'The basement\'s on my rounds. I locked it at ten. I\'ll open it if you want, but I\'m not going down first.']],
+    ask: 'The guard holds up the key ring and waits.',
+    opts: [['Go down with the guard, who has the key, and log what you find', 1, [['narr', 'The basement: boxes to the ceiling, a desk, a lamp that is off and cold to the touch.'], ['narr', 'A typewriter with no paper in it. You log it: 2:40 a.m., nothing found.']]],
+      ['Break the window for a look before whoever it is gets away', 0, [['narr', 'That\'s county property, and the guard is standing there with a key. You wait for him to open it, go down together and log what you find.']]],
+      ['Note it and leave, since a locked county building isn\'t your concern', 0, [['narr', 'A light and a sound in a locked public building at night is exactly your concern. You turn back, go down with the guard and log what you find.']]]],
+    lore: 'The Records Annex, 2:40 a.m.: a lamp in the locked basement and a typewriter going, line after line. Downstairs with the guard\'s key: the lamp off and cold, a typewriter with no paper in it. The guard had locked the basement at ten.',
+    theory: [['hattie', 'Ms. Ada works late and would sooner die than say so. That\'s your typewriter. I\'d put money on it.'], ['okafor', 'Old buildings knock. Pipes, the floor settling, a draft on a lamp chain. My stacks do it every winter. I wouldn\'t read anything into it.']] }
 ];
 
 export function installRareFinds(H) {
   const S = H.S; S.rare = S.rare || {}; S.rareHint = S.rareHint || {};
+  RARE.forEach((r) => (r.theory || []).forEach(([who, line]) => { const M = (TALE_MEMORY[who] = TALE_MEMORY[who] || []); if (!M.some((m) => m[1] === line)) M.push(['flag:bkf_' + r.id, line]); })); /* a blank's two theories, once you've seen it (rec 15) */
   const inWin = (h, [a, b]) => (a < b ? h >= a && h < b : h >= a || h < b);
   let T = 3, busy = false, hintT = 40;
   function near(r) { const W = H.W, P = H.P; if (!W || H.inside) return null; let best = null, bd = 7.5;
@@ -108,7 +145,7 @@ export function installRareFinds(H) {
     const go = () => {
       const opts = r.opts.map(([t, ok, reply]) => ({ t, fx: () => { r._ok = !!ok; }, reply })).sort(() => Math.random() - .5);
       H.dialogue(r.say.concat([['choice', opts, r.ask]]), () => {
-        S.rare[r.id] = Date.now(); S.rareEcho = { id: r.id, sh: H.shiftNo() || 0 }; H.save(); H.stat('rare'); H.award(r._ok ? 150 : 60, 'rare find'); H.sting(r._ok ? 'done' : 'set'); if (r._ok && H.loot) H.loot('Rare find: ' + r.title, 1, 'r'); /* a rare find pays three ways: RP, a supply drop, and the radio gossip about it next shift (PLANSYS 14) */
+        S.rare[r.id] = Date.now(); if (r.blank) { S.flags = S.flags || {}; S.flags['bkf_' + r.id] = Date.now(); } S.rareEcho = { id: r.id, sh: H.shiftNo() || 0 }; H.save(); H.stat('rare'); H.award(r._ok ? 150 : 60, 'rare find'); H.sting(r._ok ? 'done' : 'set'); if (r._ok && H.loot) H.loot('Rare find: ' + r.title, 1, 'r'); /* a rare find pays three ways: RP, a supply drop, and the radio gossip about it next shift (PLANSYS 14) */
         H.banner(r.icon, 'Rare find: ' + r.title, Object.keys(S.rare).length + ' of ' + RARE.length + ' found · in your Field Journal'); busy = false;
       }, { kicker: 'RARE FIND · ' + r.title.toUpperCase(), focus: at });
     };
