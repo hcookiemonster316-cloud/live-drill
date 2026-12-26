@@ -59,7 +59,7 @@ export function install(H, S13) {
   let HLIMG = ''; let SH = { n: shNo(), calls: [], hl: [], parkT: 0, parkLast: 0 }; // this shift, in memory: the calls cleared, the highlight frames
 
   // ---------- 401/413 in the Briefing Room: the condition on the projector ----------
-  { const r0 = MB.rcScr; MB.rcScr = () => { try { const k = S13.condNow(); if (k && S13.COND[k] && S13.X.condSaid !== shNo()) { S13.X.condSaid = shNo(); H.saveS(); stat('condBrief'); const C = S13.COND[k]; return ['Today\'s conditions', C[1] + '. ' + C[2], COND_SAY[k] || 'Play to it.']; } } catch (e) {} return r0(); }; }
+  { const r0 = MB.rcScr; MB.rcScr = () => { const mail = r0(); if (mail) return mail; /* a resident's letter keeps the screen; the condition is then said on the air */ { const m = document.getElementById('modal'); if (m && !m.hidden) return null; } /* the roll call card (Settings: Card) keeps its letter slot for letters; the radio says the condition */ try { const k = S13.condNow(); if (k && S13.COND[k] && S13.X.condSaid !== shNo()) { S13.X.condSaid = shNo(); H.saveS(); stat('condBrief'); const C = S13.COND[k]; return ['Today\'s conditions', C[1] + '. ' + C[2], COND_SAY[k] || 'Play to it.']; } } catch (e) {} return null; }; }
 
   // ---------- 408: night says what it brings, under the night pick on the start screen ----------
   // (the quieter radio is epic.js's chatter clock, the rare finds rarefinds.js's window; both read S.shift)
