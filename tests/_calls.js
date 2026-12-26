@@ -26,6 +26,14 @@ async function play(a, o) {
     await a.evaluate(() => { const sv = document.querySelector('.stopC.in .scVer'); if (sv && !document.querySelector('.stopC .scMark:not([hidden])')) sv.click(); }); /* a traffic stop's document desk: the verdict */
     await a.evaluate(() => { const w = document.querySelectorAll('#dlg .dlgStmt [data-w]:not([disabled])'); if (w.length) w[Math.floor(w.length / 2)].click(); }); /* a witness statement (witness.js): tap a piece, like a player */
     await a.evaluate(() => { const g = document.querySelector('.cuffG'); if (g) g.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); }); /* the handcuffing sim (a 'wait' line) takes taps, not the dialogue's clicks */
+    /* a known fact may come back in any recall format (recall.js): answer it the way a player taps, whatever the format */
+    await a.evaluate(() => { const box = document.querySelector('#dlg .dlgRc'); if (!box) return; const $$ = (q) => [...box.querySelectorAll(q)].filter((b) => !b.disabled), go = () => { const g = box.querySelector('#qGo'); if (g && !g.disabled) g.click(); };
+      if ($$('.rcB').length) { $$('.rcT').filter((t) => !t.classList.contains('used')).slice(0, $$('.rcB').length).forEach((t) => t.click()); go(); return; } /* tiles: fill every blank */
+      if (box.querySelector('.rcSlot')) { $$('[data-s]').forEach((t) => { if (!t.classList.contains('used')) t.click(); }); go(); return; } /* order */
+      if (box.querySelector('.rcMatch')) { $$('[data-r]').forEach((r) => { if (!r.classList.contains('used')) r.click(); }); go(); return; } /* match: each right fills the next free left */
+      const g = $$('.rcG')[0]; if (g) { g.click(); const f = box.querySelector('[data-f]'); if (f) f.click(); return; } /* skip: a gap, then a step */
+      const w = $$('.rcW')[0]; if (w) { w.click(); const f = box.querySelector('#rcFix [data-f]'); if (f) f.click(); return; } /* spot */
+      const o = $$('[data-d],[data-p],[data-o]')[0]; if (o) o.click(); }); /* term, which is real, word for word or off */
     const st = await a.evaluate(() => { const d = document.getElementById('dlg'); if (!d || d.hidden) return { gone: 1 }; const plate = d.querySelector('.dlgPlate b'), sm = d.querySelector('.dlgPlate small'), p = d.querySelector('#dlgP'), qq = d.querySelector('.dlgQ'), rt = d.querySelector('.dlgRetry'); const ch = d.querySelectorAll('.dlgOpts:not(.q) [data-k]:not([disabled])'), q = d.querySelectorAll('.dlgOpts.q [data-k]:not([disabled])');
       return { who: plate ? plate.innerText : '', sub: sm ? sm.innerText : '', text: p ? p.innerText : qq ? qq.innerText : '', retry: rt ? rt.innerText : '', ch: [...ch].map((b) => b.innerText), q: q.length, wait: !!d.querySelector('.dlgPanel.dlgChoice') && !ch.length && !q.length }; });
     if (st.gone) break;
