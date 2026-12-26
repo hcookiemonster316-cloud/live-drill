@@ -38,12 +38,16 @@ const BURN = ['Whoever it was clocks your car. The watch is over.', 'Heads turn 
 export function runStakeout(H, d, id, at, done) {
   const W = WATCH[id]; if (!W) { done(0); return; } let watched = 0, burned = 0, tempted = 0;
   const q = H.gunQ ? H.gunQ('storage') : null; /* facts are the gate: the full payoff needs one question from this district's lessons */
-  const run = (lines, cb) => H.dialogue(lines, cb, { kicker: 'STAKEOUT · ' + String(at).toUpperCase() });
+  // the watch is seen from your car: one stage held for the whole watch (beats are separate talks, so each would open and
+  // close its own), let go when the watch ends
+  const P0 = globalThis.__pc || {}, SC = P0.SC; let stg = null; try { if (SC && SC.stage && !SC.on && !SC.stageOn && ((P0.S || {}).cfg || {}).stage !== 'off') stg = SC.stage({ kind: 'car', at: 'car' }); } catch (e) { stg = null; }
+  const fin = (r) => { if (stg) { try { stg.close(); } catch (e) {} stg = null; } done(r); };
+  const run = (lines, cb) => H.dialogue(lines, cb, { kicker: 'STAKEOUT · ' + String(at).toUpperCase(), noStage: !!stg });
   // one beat at a time: an early move or the wrong one ends the watch right there
-  function step(i) { if (burned || tempted) { done({ watched, burned, tempted, right: 0 }); return; }
+  function step(i) { if (burned || tempted) { fin({ watched, burned, tempted, right: 0 }); return; }
     if (i >= W.beats.length) { const tail = [['narr', 'It\'s all in your notebook: who, when, which car. Names to go with the faces: ' + W.names + '.']];
       if (q) tail.push(['@think', 'Before you write it up, one thing from class.'], ['q', q, 'castillo']);
-      run(tail, (r2) => done({ watched, burned: 0, tempted: 0, right: q ? ((r2 && r2.right) || 0) : 1, names: W.names })); return; }
+      run(tail, (r2) => fin({ watched, burned: 0, tempted: 0, right: q ? ((r2 && r2.right) || 0) : 1, names: W.names })); return; }
     const b = W.beats[i], opts = [{ t: b[1], fx: () => { watched++; }, reply: [['@think', i < 2 ? 'Not yet. Let it play out.' : 'Patient. That\'s the whole job tonight.']] },
       { t: b[2], fx: () => { burned = 1; }, reply: [['narr', rnd(BURN)]] }];
     if (W.tempt[0] === i) opts.push({ t: W.tempt[1], fx: () => { tempted = 1; burned = 1; }, reply: [['narr', W.tempt[2]]] });
