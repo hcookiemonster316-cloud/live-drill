@@ -13,6 +13,7 @@ export const COURSES = [
   { id: 'evoc', name: 'Advanced Driver Training', hrs: '16 hours', base: 400, perk: { drive: 6 }, does: 'The cruiser gets around 6% quicker', blurb: 'Skid pad, braking and backing at speed, on a closed course, with an instructor in the right seat.' },
   { id: 'interview', name: 'Interview and Interrogation', hrs: '24 hours', base: 500, perk: { rpCall: 8 }, does: '+8% RP from calls', blurb: 'Building rapport, reading a statement, and asking the question that opens the case.' },
   { id: 'tecc', name: 'Tactical Emergency Casualty Care', hrs: '16 hours', base: 450, perk: { rpCall: 5 }, does: '+5% RP from calls', blurb: 'Tourniquets, wound packing and moving the hurt, under pressure, before rescue gets there.' },
+  { id: 'cew', name: 'Less-Lethal: Conducted Energy Weapon', hrs: '16 hours', base: 400, perk: { rpCall: 3 }, does: '+3% RP from calls', blurb: 'When a Taser is allowed, when it isn\'t, and what you owe the person after. Ends in a scenario.' },
   { id: 'reports', name: 'Report Writing Workshop', hrs: '8 hours', base: 220, perk: { rpStudy: 10 }, does: '+10% RP from study', blurb: 'Who, what, when, where, why and how, in plain words a prosecutor can use.' }
 ];
 export const CAUSES = [
@@ -51,7 +52,7 @@ export function installSpend(H) {
   function buy(key) {
     const [k, id] = key.split(':');
     if (k === 'c') { const c = COURSES.find((x) => x.id === id); if (!c || S.courses[id] || !H.pay(price(c.base), c.name)) return; S.courses[id] = Date.now(); S.courseEve = c.name; H.saveS(); H.toast && H.toast('🎓 Enrolled. ' + c.name + ' takes your next evening off.'); H.perks(); H.stat('course'); H.sting('done');
-      if (id === 'cit') H.banner('🎓', 'Enrolled: ' + c.name, 'Forty hours, ending in a role-play. Pass it and mobile crisis answers when you call from a crisis talk.'); else H.banner('🎓', 'Certified: ' + c.name, c.blurb); } /* CIT certifies at the class (item 143, career16.js) */
+      if (id === 'cew') H.banner('🎓', 'Enrolled: ' + c.name, 'Sixteen hours, ending in a scenario. Pass it and the Taser becomes an option in tense talks, within policy.'); else if (id === 'cit') H.banner('🎓', 'Enrolled: ' + c.name, 'Forty hours, ending in a role-play. Pass it and mobile crisis answers when you call from a crisis talk.'); else H.banner('🎓', 'Certified: ' + c.name, c.blurb); } /* CIT certifies at the class (item 143, career16.js) */
     else { const c = CAUSES.find((x) => x.id === id); if (!c || S.causes[id] || !H.pay(price(c.base), c.name)) return; S.causes[id] = Date.now(); S.trust[c.d] = Math.min(100, (S.trust[c.d] == null ? 50 : S.trust[c.d]) + c.trust); { const B = ((S.btrust = S.btrust || {})[c.d] = S.btrust[c.d] || {}); Object.keys(B).forEach((k) => { B[k] = Math.min(10, B[k] + 1); }); } /* a cause and the blocks are one value: every block you know in the district warms by one (PLANSYS 20) */ H.saveS(); H.stat('cause'); H.sting('done');
       H.banner('🤝', 'Funded: ' + c.name, '+' + c.trust + ' community trust in ' + H.districts()[c.d].name); setTimeout(() => H.radio('Dispatch', c.thanks), 4000); }
     panel();

@@ -82,7 +82,7 @@ function css() { if (CSS || typeof document === 'undefined') return; CSS = true;
   '.c21T{display:grid;gap:7px;margin:0 0 8px}.c21T button{display:grid;grid-template-columns:28px 1fr;column-gap:8px;text-align:left;font:inherit;padding:10px;border-radius:10px;border:1px solid #334155;background:#111a2e;color:#e5e7eb}.c21T button.on{border-color:#f5b800}.c21T i{font-style:normal;grid-row:span 2;font-size:1.3rem}.c21T small{color:#a5b0c7;font-size:.78rem}' +
   '.c21Row{margin:8px 0;padding:9px 11px;border-radius:10px;background:#13244a;border:1px solid #f5b80066}.c21Row small{color:#f5b800;letter-spacing:.08em;font-size:.7rem}.c21Row p{margin:4px 0;font-size:.86rem}'; document.head.appendChild(s); }
 
-export function install(h) { H = h;
+export function install(h) { H = h; import('./career22.js').then((m) => m.install(h)).catch(() => {}); /* 156 */
   const lean0 = MB.ptLean; MB.ptLean = (c) => (lean0 ? lean0(c) : 1) * trackLean(c); /* the track leans the call mix beside the partner (career19.js) */
   const g18 = MB.c18gen; MB.c18gen = (c, l, cid) => { if (g18) g18(c, l, cid); try { genFto(c, l); } catch (e) {} };
   const mr = MB.mentorRow; MB.mentorRow = () => (mr ? mr() : '') + trackRow(); Object.assign(MB, { trackPick, capDue });

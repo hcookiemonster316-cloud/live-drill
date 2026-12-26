@@ -115,6 +115,8 @@ export const TEMPT = [
   // free for the uniform (mechanics item 110): a regular's coffee or the food truck's taco, taken because of the badge
   { id: 'freebie', re: /(?!)/, kind: 'corruption', sev: 1, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 },
     seen: .35, later: .3, what: 'Accepted free food for the uniform from a business on your beat.', epi: 'gift' },
+  { id: 'cew', re: /(?!)/, kind: 'force', sev: 3, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 }, /* item 156 (career22.js): a Taser used on someone who was not actively aggressive */
+    seen: 1, later: 0, what: 'Deployed a Taser on a person who was loud but had not come at you. CEW policy: active aggression or active resistance only. Your body camera recorded it.', epi: 'force' },
   { id: 'storage', re: /(?!)/, kind: 'misuse', sev: 1, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 }, /* item 145 (career16.js): the duty weapon left where a visiting child could reach it */
     seen: 1, later: 0, what: 'Left the duty weapon unlocked at home with a child under 16 in the house (s. 790.174).', epi: 'errand' }
 ];

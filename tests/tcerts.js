@@ -20,5 +20,5 @@ const G = (m) => ({ m, t: 20 });
   if (g.certs !== 'evo,judg,night,pursuit,vo') errs.push('golds did not certify: ' + g.certs); if (s.certs !== '') errs.push('silver certified: ' + s.certs);
   if (!(g.drive === s.drive + 10)) errs.push('Vehicle Operations did not make the cruiser quicker'); if (!g.code3 || s.code3) errs.push('certified Code 3 wrong');
   if (!(g.mult > s.mult * 1.1)) errs.push('night calls do not pay more'); if (!(g.air < s.air)) errs.push('Air One is not sooner');
-  if (!g.card.filter((x) => !/Crisis Intervention/.test(x)).every((x) => x[0] === '+') /* CIT comes from its course, not the drills (item 143) */ || !s.card.every((x) => x[0] === '-') || !/1 of 4|3 of 4/.test(s.card.join(' '))) errs.push('card wrong ' + JSON.stringify(s.card));
+  if (!g.card.filter((x) => !/Crisis Intervention|Less-Lethal/.test(x)).every((x) => x[0] === '+') /* CIT and less-lethal come from their courses, not the drills (items 143, 156) */ || !s.card.every((x) => x[0] === '-') || !/1 of 4|3 of 4/.test(s.card.join(' '))) errs.push('card wrong ' + JSON.stringify(s.card));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

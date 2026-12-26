@@ -35,7 +35,8 @@ export function installOffTime(H) {
     if (o.k === 'regular') { S.npc[o.who.id] = Math.min(6, (S.npc[o.who.id] || 0) + 1); H.saveS(); H.dialogue([['narr', 'Coffee at the counter. ' + o.who.name + ' does most of the talking.'], [o.who.id, 'You\'re one of the good ones. I\'ll keep an eye out on my end of the block.']], next); return; }
     if (o.k === 'study') { const les = H.weakLesson(), qs = H.facts([les], 2); const L = [['navarro', 'Okay. Flash round. Your worst lesson, because Pike says you\'re dodging it.'], ['pike', 'I said that once.']];
       qs.forEach((q, i) => L.push(['q', q, i ? 'pike' : 'navarro'])); L.push(['navarro', 'Same time next week. Bring snacks this time.']); H.dialogue(L, next); return; }
-    if (o.k === 'course' && MB.citClass && S.courseEve === MB.CIT_NAME && MB.citClass(next)) return; /* the CIT class ends in a role-play that certifies you (item 143, career16.js) */
+    if (o.k === 'course' && MB.citClass && S.courseEve === MB.CIT_NAME && MB.citClass(next)) return;
+    if (o.k === 'course' && MB.cewClass && S.courseEve === MB.CEW_NAME && MB.cewClass(next)) return; /* the less-lethal scenario (item 156, career22.js) */ /* the CIT class ends in a role-play that certifies you (item 143, career16.js) */
     if (o.k === 'course') { const nm = S.courseEve; S.courseEve = null; H.saveS(); H.dialogue([['narr', nm + '. A classroom that smells like coffee and dry-erase markers. You take more notes than anyone.'], ['narr', 'The certificate goes in your locker. It counts on the street from now on.']], next); return; }
     if (o.k === 'rest' && MB.homeStore && MB.homeStore(next)) return; /* home with a minor staying over: where the duty weapon goes (item 145, career16.js) */
     H.dialogue([['narr', 'Phone face down. Eight hours. You wake up before the alarm.']], next);
