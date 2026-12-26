@@ -27,7 +27,7 @@ const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now(
   if (process.env.SHOT2) await a.screenshot({ path: process.env.SHOT2 });
   await clear();
   // 430: the first use of something offers its page
-  await a.evaluate(() => { const pc = window.__pc; pc.S.stat.lookClose = 0; pc.S.s13.jit = Object.assign(pc.S.s13.jit || {}, { premise: 1 }); /* the How to Play check above ran the address three times */ document.querySelectorAll('.ackChip').forEach((x) => x.remove()); window.__s13.jitWatch(); pc.S.stat.lookClose = 1; });
+  await a.evaluate(() => { const pc = window.__pc; pc.S.stat.lookClose = 0; pc.S.s13.jit = Object.assign(pc.S.s13.jit || {}, { premise: 1 }); /* the How to Play check above ran the address three times */ document.querySelectorAll('.ackChip').forEach((x) => x.remove()); window.__s13.jitWatch(); pc.S.stat.lookClose = 1; window.__s13.jitWatch(); });
   const jit = await poll(a, () => { const c = [...document.querySelectorAll('.ackChip')].find((x) => /New to you/.test(x.textContent)); return c && c.textContent; }, null, 12000); console.log('jit', jit); if (!jit || !/Look closely/i.test(jit)) errs.push('the first use did not offer its page: ' + jit);
   // 445: the sergeant names one new thing
   await clear(); await a.evaluate(() => { const pc = window.__pc; pc.S.s13.news = {}; document.querySelectorAll('.ackChip').forEach((x) => x.remove()); window.__s13.newsBeat(); });

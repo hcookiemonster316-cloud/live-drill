@@ -31,6 +31,7 @@
 // the regulars; feeds the clock, the checkpoint, the report, morale, RP and the people on your beat.
 import { cadType } from './gametext.js';
 import { MB } from './mechb.js';
+const MOCK = typeof location !== 'undefined' && /[?&]mock\b/.test(location.search);
 const pc = () => (typeof window !== 'undefined' ? window.__pc : null);
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 export const LEN = { short: [2, 'Short', '8 min'], full: [1, 'Full', '16 min'], relaxed: [.67, 'Relaxed', '24 min'] };
@@ -106,7 +107,7 @@ export function install(H) {
     beat(() => radio(who, r ? 'Board\'s quiet for a bit after that. Good time to check on ' + r.n.name + at + '.' : 'Board\'s quiet for a bit after that. Good time to walk the beat and say hello.'), { after: 6, key: 's13lull' }); }
   // 399: the tick, once a shift, only when nothing is pending: no call, no beat waiting, nothing on screen
   const T0 = Date.now(); function stopWatch() { if (!X.stopDue || X.stop === shNo()) return; const late = P.clock > 720 * .66, long = Date.now() - T0 > 15 * 60000; if (!late && !long) { X.stopDue = 0; return; }
-    if (P.curCall || !P.free || (P.PACE && P.PACE.beats) || document.querySelector('.ackChip')) return; X.stopDue = 0; X.stop = shNo(); H.saveS();
+    if (P.curCall || !P.free || document.querySelector('.ackChip')) return; /* the beat queue itself keeps it apart from anything else waiting */ X.stopDue = 0; X.stop = shNo(); H.saveS();
     beat(() => { H.saveS(); tick('Saved · good place to stop', 4200); stat('stopTick'); }, { key: 's13stop' }); }
 
   // ---------- 411: halfway, a checkpoint ----------
@@ -136,7 +137,7 @@ export function install(H) {
     if (X.covered && X.covered.sh === shNo() - 1 && !X.covered.thanked) { X.covered.thanked = 1; beat(() => { radio(sgtName(), cs + ', thanks for covering two beats last night. It was noticed.'); try { P.COND.bump(1); } catch (e) {} stat('coverThanks'); }, { after: 8, key: 's13cov' }); }
     if (X.chMet && X.chMet.sh === shNo() - 1 && !X.chMet.said) { X.chMet.said = 1; beat(() => radio(sgtName(), 'Before you go out: ' + cs + ' met this week\'s challenge. That coin is earned.'), { after: 10, key: 's13chsaid' }); }
     const wk = Math.floor((((S.cal && S.cal.day) || 1) - 1) / 7); if (X.chWk !== wk && shNo() > 2) { X.chWk = wk; const k = rnd(['acks', 'people', 'calls']); X.ch = { k, sh: shNo(), a0: S.acks || 0, c0: S.calls || 0, n: 0, done: 0 }; beat(() => { radio(sgtName(), CH[k][0]); stat('chSet'); }, { after: 45, key: 's13ch' }); }
-    newsBeat();
+    if (!MOCK) newsBeat();
     if (X.cond) { const C = COND[X.cond]; beat(() => { radio(sgtName(), C[1] + '. ' + C[2]); stat('cond_' + X.cond); }, { after: 4, key: 's13cond' }); }
     H.saveS(); }
   const CH = { acks: ['This week\'s challenge, for this shift: answer every radio chip that comes your way. Four or more, none missed.', 'radio chips answered', 4],
@@ -171,7 +172,7 @@ export function install(H) {
   const NEWS = ['shiftlen', 'cond', 'pace', 'sgtch', 'weakpick', 'peakwarn', 'halfsave', 'openreq', 'tac', 'mdt', 'chan'];
   function newsBeat() { if ((((S.stat || {}).shifts) || 0) < 3) return; X.news = X.news || {}; const k = NEWS.find((x) => !X.news[x] && !(MB.htUSE && MB.htUSE[x] && ((S.stat || {})[MB.htUSE[x]] || 0) > 0)); if (!k) return;
     beat(() => { const nm = MB.htName ? MB.htName(k) : ''; if (!nm) return; X.news[k] = shNo(); H.saveS(); radio(sgtName(), 'Something new on the board: ' + nm + '. It\'s in How to Play if you want the short version.'); try { P.late.ackChip('Read: ' + nm, () => htOpen(k)); } catch (e) {} stat('newsSaid'); }, { after: 90, key: 's13news' }); }
-  setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); chCheck(); jitWatch(); } catch (e) {} }, 2000);
+  setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); chCheck(); if (!MOCK) jitWatch(); } catch (e) {} }, 2000); /* on ?mock (tests) the How to Play chips come only when asked for, as game.js firstLook does */
   const api = { tick, titleFor, lenRow, X, endTitle, onShift, jitWatch, newsBeat, setPace, payCall, onTalk, chCheck, condRow, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
   return api;
 }

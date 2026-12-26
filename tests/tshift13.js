@@ -36,7 +36,7 @@ const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now(
     if (lull[0]) { await a.evaluate((id) => { const pc = window.__pc, r = pc.regs.find((x) => x.n.id === id); pc.WV().emit('talk', r, id); }, lull[0]); if (!(await poll(a, () => (window.__pc.S.ledger || []).some((r) => /Used the quiet/.test(r[3])), null, 8000))) errs.push('checking on them in the quiet did not pay'); } }
   // 399: late in the shift, after that call, nothing pending: the tick
   const stop = await poll(a, () => [...document.querySelectorAll('.s13Tick')].some((x) => /good place to stop/.test(x.textContent)) || window.__pc.S.s13.stop === window.__pc.MEM.shiftNo, null, 45000);
-  if (!stop) errs.push('no good-place-to-stop tick');
+  if (!stop) errs.push('no good-place-to-stop tick: ' + JSON.stringify(await a.evaluate(() => { const pc = window.__pc, X = pc.S.s13; return { due: X.stopDue, stop: X.stop, sh: pc.MEM.shiftNo, clock: pc.clock, call: !!pc.curCall, free: pc.free, beats: pc.PACE.beats, chip: [...document.querySelectorAll('.ackChip')].map((x) => x.textContent) }; })));
   // 419: an hour in, your partner suggests a break
   await clear(); await a.evaluate(() => { window.__s13.playFor(60 * 60000 + 1000); window.__pc.S.s13.brkSaid = 0; });
   const brk = await poll(a, () => /stretch your legs|walk around/i.test(window.__rl), null, 45000); if (!brk) errs.push('no break reminder after an hour');
