@@ -24,9 +24,13 @@
 //  408        night shifts pay a night differential on every call (the payslip's ledger reads it).
 //  410        once an academy week the sergeant sets a challenge for a shift (every radio chip answered, three regulars,
 //             five calls); meeting it earns a challenge coin, 30 RP and her word at the next roll call.
+//  430        the first time you use a mechanic, a chip under the radio offers its How to Play page (one every three
+//             minutes at most, never on a call)
+//  445        what's new: once a shift, the sergeant names one mechanic added lately, with a chip to read about it
 // Loop: the shift (drive, take a call, the city remembers). Reads shiftarc.js, conduct.js, watchlog.js, the weave and
 // the regulars; feeds the clock, the checkpoint, the report, morale, RP and the people on your beat.
 import { cadType } from './gametext.js';
+import { MB } from './mechb.js';
 const pc = () => (typeof window !== 'undefined' ? window.__pc : null);
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 export const LEN = { short: [2, 'Short', '8 min'], full: [1, 'Full', '16 min'], relaxed: [.67, 'Relaxed', '24 min'] };
@@ -37,6 +41,8 @@ function css() { if (CSS || typeof document === 'undefined') return; CSS = true;
   '.s13Tick{position:fixed;z-index:30;left:50%;transform:translate(-50%,-4px);padding:3px 10px 3px 8px;border-radius:999px;background:rgba(6,11,24,.82);border:1px solid rgba(52,211,153,.45);color:#d1fae5;font:600 .72rem/1.3 "Meridian Text",system-ui;letter-spacing:.02em;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}' +
   '.s13Tick.in{opacity:1;transform:translate(-50%,0)}.s13Tick i{font-style:normal;color:#34d399;margin-right:5px}' +
   '.s13Pace{margin:10px 0 2px}.s13Pace small{display:block;font:700 .62rem "Meridian",system-ui;letter-spacing:.14em;text-transform:uppercase;color:#94a3b8;margin-bottom:4px}.shCond{margin:4px 0 0;font:600 .74rem/1.35 "Meridian Text",system-ui;color:#cbd5e1}' +
+  '.rkL{display:flex;flex-direction:column-reverse;gap:3px;margin-top:5px}.rkL i{font:600 .72rem "Meridian Text",system-ui;font-style:normal;color:#94a3b8;padding-left:10px;border-left:2px solid rgba(148,163,184,.35)}.rkL i:first-child{color:#cbd5e1;border-left-color:#34d399}' +
+  '.rkL b{display:block;font:700 .8rem "Meridian Text",system-ui;color:#f5b800;padding:2px 8px 2px 10px;border-left:2px solid #f5b800;border-radius:0 6px 6px 0;background:linear-gradient(90deg,rgba(245,184,0,.22) var(--p),rgba(245,184,0,.05) var(--p))}.rkL b small{font-weight:600;color:#e6ebf5;margin-left:4px}' +
   '.shTitle{margin:8px 0 2px;text-align:center}.shTitle small{display:block;font:700 .62rem "Meridian",system-ui;letter-spacing:.16em;color:#94a3b8}.shTitle b{display:block;font:800 1.15rem/1.25 "Meridian",system-ui;color:#f5b800;margin-top:2px}';
   document.head.appendChild(s); }
 
@@ -128,7 +134,8 @@ export function install(H) {
   function onShift() { X.cond = pickCond(); X.condSh = shNo(); X.pace = X.paceSh === shNo() ? X.pace : ''; X.talked = {}; const cs = S.cs || 'Cadet';
     if (X.covered && X.covered.sh === shNo() - 1 && !X.covered.thanked) { X.covered.thanked = 1; beat(() => { radio(sgtName(), cs + ', thanks for covering two beats last night. It was noticed.'); try { P.COND.bump(1); } catch (e) {} stat('coverThanks'); }, { after: 8, key: 's13cov' }); }
     if (X.chMet && X.chMet.sh === shNo() - 1 && !X.chMet.said) { X.chMet.said = 1; beat(() => radio(sgtName(), 'Before you go out: ' + cs + ' met this week\'s challenge. That coin is earned.'), { after: 10, key: 's13chsaid' }); }
-    const wk = Math.floor((((S.cal && S.cal.day) || 1) - 1) / 7); if (X.chWk !== wk && shNo() > 2) { X.chWk = wk; const k = rnd(['acks', 'people', 'calls']); X.ch = { k, sh: shNo(), a0: S.acks || 0, c0: S.calls || 0, n: 0, done: 0 }; beat(() => { radio(sgtName(), CH[k][0]); stat('chSet'); }, { after: 14, key: 's13ch' }); }
+    const wk = Math.floor((((S.cal && S.cal.day) || 1) - 1) / 7); if (X.chWk !== wk && shNo() > 2) { X.chWk = wk; const k = rnd(['acks', 'people', 'calls']); X.ch = { k, sh: shNo(), a0: S.acks || 0, c0: S.calls || 0, n: 0, done: 0 }; beat(() => { radio(sgtName(), CH[k][0]); stat('chSet'); }, { after: 45, key: 's13ch' }); }
+    newsBeat();
     if (X.cond) { const C = COND[X.cond]; beat(() => { radio(sgtName(), C[1] + '. ' + C[2]); stat('cond_' + X.cond); }, { after: 4, key: 's13cond' }); }
     H.saveS(); }
   const CH = { acks: ['This week\'s challenge, for this shift: answer every radio chip that comes your way. Four or more, none missed.', 'radio chips answered', 4],
@@ -154,7 +161,16 @@ export function install(H) {
   { const m = document.getElementById('modal'); if (m) new MutationObserver(paceRow).observe(m, { childList: true, attributes: true, attributeFilter: ['hidden'] }); }
   function condRow() { const out = []; if (X.cond && X.condSh === shNo()) out.push(COND[X.cond][0] + ' ' + COND[X.cond][1]); const c = X.ch; if (c && c.sh === shNo()) out.push((c.done ? '🪙 Challenge met: ' : '📋 Challenge: ') + Math.min(chHave(), CH[c.k][2]) + ' of ' + CH[c.k][2] + ' ' + CH[c.k][1]); return out.length ? '<p class="shCond">' + out.map(H.esc).join(' · ') + '</p>' : ''; }
 
-  setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); chCheck(); } catch (e) {} }, 2000);
-  const api = { tick, titleFor, lenRow, X, endTitle, onShift, setPace, payCall, onTalk, chCheck, condRow, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
+  // ---------- 430: the first time you use something, its page is a tap away ----------
+  const htOpen = (k) => { try { P.late.HOWTO.open(null, k); stat('jitOpen'); } catch (e) {} };
+  let jitLast = 0, jitBase = null; function jitWatch() { const U = MB.htUSE; if (!U || !MB.htName) return; const st = S.stat || {}; if (!jitBase) { jitBase = {}; for (const k in U) jitBase[k] = U[k] === '#calls' ? 1 : st[U[k]] || 0; return; }
+    if (Date.now() - jitLast < 180000 || P.curCall || !P.free || document.querySelector('.ackChip')) return; X.jit = X.jit || {};
+    for (const k in U) { if (U[k] === '#calls' || X.jit[k]) continue; const n = st[U[k]] || 0; if (n >= 1 && jitBase[k] === 0) { X.jit[k] = 1; jitBase[k] = n; jitLast = Date.now(); H.saveS(); const nm = MB.htName(k); if (!nm) return; try { P.late.ackChip('New to you: ' + nm, () => htOpen(k)); stat('jit'); } catch (e) {} return; } } }
+  // ---------- 445: what's new, at the start of a shift ----------
+  const NEWS = ['shiftlen', 'cond', 'pace', 'sgtch', 'weakpick', 'peakwarn', 'halfsave', 'openreq', 'tac', 'mdt', 'chan'];
+  function newsBeat() { if ((((S.stat || {}).shifts) || 0) < 3) return; X.news = X.news || {}; const k = NEWS.find((x) => !X.news[x] && !(MB.htUSE && MB.htUSE[x] && ((S.stat || {})[MB.htUSE[x]] || 0) > 0)); if (!k) return;
+    beat(() => { const nm = MB.htName ? MB.htName(k) : ''; if (!nm) return; X.news[k] = shNo(); H.saveS(); radio(sgtName(), 'Something new on the board: ' + nm + '. It\'s in How to Play if you want the short version.'); try { P.late.ackChip('Read: ' + nm, () => htOpen(k)); } catch (e) {} stat('newsSaid'); }, { after: 90, key: 's13news' }); }
+  setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); chCheck(); jitWatch(); } catch (e) {} }, 2000);
+  const api = { tick, titleFor, lenRow, X, endTitle, onShift, jitWatch, newsBeat, setPace, payCall, onTalk, chCheck, condRow, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
   return api;
 }

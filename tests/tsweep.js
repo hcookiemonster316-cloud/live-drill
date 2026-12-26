@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
   // the debrief shows the loop: what you chose, what the city keeps, how far your career moved
   const lp = await a.evaluate(() => new Promise((ok) => { const pc = window.__pc, c = { open: 'assess', wrap: 'case', where: 'Test St', swNotes: ['marked the skid marks'] }, loop = pc.loopOf(c, 40); pc.POL.debrief({ loop, title: 'Test call', where: 'Test St', right: 2, n: 3, fast: true, resp: 30, wrap: 'case', xp: 40, qs: [] }, () => {}); setTimeout(() => { const el = document.querySelector('.dbfLoop'); ok({ loop, text: el ? el.innerText.replace(/\s+/g, ' ') : '' }); }, 500); }));
   console.log('loop', lp.text.slice(0, 220)); await a.screenshot({ path: 'tsweep_debrief.png' });
-  if (!/You chose/i.test(lp.text) || !/took in the scene first/.test(lp.text) || !/remembers/i.test(lp.text) || !/to your next rank|Graduate/.test(lp.text)) errs.push('the debrief does not show the loop');
+  if (!/You chose/i.test(lp.text) || !/took in the scene first/.test(lp.text) || !/remembers/i.test(lp.text) || !/to your next rank|next rank ·|Graduate/i.test(lp.text)) errs.push('the debrief does not show the loop');
   // the person you helped stays at the address, waves as you pass and thanks you once
   await a.evaluate(() => window.__pc.closeModal());
   const th = await a.evaluate(() => new Promise((ok) => { const pc = window.__pc, P = pc.P, t = pc.W.walk.find(([x, y]) => Math.hypot(x - P.x, y - P.y) > 2 && Math.hypot(x - P.x, y - P.y) < 3.5); pc.thanks.at({ x: t[0] + .5, y: t[1] + .5 }, 'A'); pc.thanks.at({ x: t[0] + .5, y: t[1] + .5 }, 'D'); setTimeout(() => { const L = pc.thanks.list; ok({ n: L.length, said: L[0] && L[0].said, wave: L[0] && L[0].wave }); }, 600); }));

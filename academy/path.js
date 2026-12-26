@@ -53,10 +53,11 @@ export function installPath(H) {
       (H.hint ? '<div class="pathHint"><button type="button" class="ghost" id="pathHint">Stuck on a case? Get a hint</button><p id="pathHintT" hidden></p></div>' : '') +
       '<div class="pathBars"><div><b>' + have + ' / ' + tot + '</b><small>Facts learned</small><span class="grpBar"><span style="width:' + Math.round(100 * have / Math.max(1, tot)) + '%"></span></span></div>' +
       '<div><b>' + (nx ? Math.max(0, nx[0] - S.xp) + ' RP' : 'Top rank') + '</b><small>' + (nx ? 'to ' + H.esc(nx[1]) : 'Graduate rank reached') + '</small><span class="grpBar"><span style="width:' + (nx ? Math.round(100 * Math.min(1, S.xp / nx[0])) : 100) + '%"></span></span></div></div>' +
-      readyHTML() + (H.ledger ? H.ledger() : '') + /* one ledger: where your RP came from (PLANSYS 1) */
+      readyHTML() + (() => { const u = MB.htUntried ? MB.htUntried(3) : []; return u.length ? '<p class="finLbl">Not tried yet</p><div class="pathSides">' + u.map((x) => '<button type="button" class="pathSide" data-ht="' + x.k + '"><i>' + x.ico + '</i><span><b>' + H.esc(x.name) + '</b><small>' + H.esc(x.gets) + '</small></span></button>').join('') + '</div>' : ''; })() /* item 441: what you haven't tried that would help, from How to Play */ + (H.ledger ? H.ledger() : '') + /* one ledger: where your RP came from (PLANSYS 1) */
       '<p class="finLbl">The road</p><ol class="pathStops">' + stops + '</ol>' +
       '<p class="finLbl">What feeds it</p><div class="pathSides">' + side + '</div>' +
       '<div class="qAct">' + (n.exam ? '<button type="button" id="pathExam">Start the final exam</button>' : '') + '<button type="button" class="' + (n.exam ? 'ghost' : '') + '" id="pathClose">Back to patrol</button></div>');
+    document.querySelectorAll('[data-ht]').forEach((b) => { b.onclick = () => { const k = b.dataset.ht; H.closeModal(); setTimeout(() => { try { window.__pc.late.HOWTO.open(null, k); } catch (e) {} }, 250); }; });
     const hb = document.getElementById('pathHint'); if (hb) hb.onclick = () => { const p = document.getElementById('pathHintT'); p.textContent = H.hint(); p.hidden = false; hb.hidden = true; };
     const c = document.getElementById('pathClose'); if (c) c.onclick = () => H.closeModal();
     const e = document.getElementById('pathExam'); if (e) e.onclick = () => { H.closeModal(); H.exam(); };
