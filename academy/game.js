@@ -29,7 +29,7 @@ import { installWatch } from './watchlog.js';
 import { installRecord } from './record.js';
 const CLOCK = installClock({ allow: (id) => (TT ? TT.allow(id) : true), radio: (w, m) => radio(w, m) }); let RHY = null, RHYK = -1; // declared up front: load() can run before the rest of this file has been read
 import { sprite as folkSpriteOf, sexOfLook, oldOfLook, fromLook as folkFromLookG, SW as FSW, SH as FSH, OX as FOX, OY as FOY } from './pixelfolk.js';
-import { momentArt } from './moments.js';
+let momentArt = () => ''; import('./moments.js').then((m) => { momentArt = m.momentArt; }).catch(() => {}); // lazy: a story turn's art is first needed well after boot
 import { DISTRICTS, NPCS, LANDMARKS, CALLS, OBSERVE, SHIFTS, SHIFT_MIN, PHONETIC, QUICK, UNITS, STATS, unitName, RANKS } from './data.js';
 import * as L from './learn.js';
 import * as HUB from './hublink.js'; // the study hub link (LINK_CONTRACT.md)

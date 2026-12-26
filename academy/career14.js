@@ -128,7 +128,7 @@ export function ribEnd() { if (!H) return ''; ribTick(); const S = H.S, q = (S.r
   return '<div class="t2Line c14Rib"><small>RIBBON' + (rs.length > 1 ? 'S' : '') + ' · Sgt. Castillo pins ' + (rs.length > 1 ? 'them' : 'it') + ' on</small>' + rs.map((r) => '<p>' + ribSVG(r, 42) + ' <b>' + E(r[1]) + '</b> <span>' + E(r[2]) + '.</span></p>').join('') + '<p style="font-size:.78rem;color:#a5b0c7">It shows on your uniform and your ID card. +' + 30 * rs.length + ' RP</p></div>'; }
 // the top three, in precedence order, on the chest (pixelfolk.js 'rib:' mark)
 export function ribMark() { if (!H) return null; const R = earned(H.S).slice(0, 3); return R.length ? 'rib:' + R.map((r) => r[5]).join(',') : null; }
-export function ribId() { if (!H) return ''; const S = H.S, R = earned(S); return (C15 ? C15.tierId() : '') + (R.length ? '</p><p class="c14IdR">' + rack(S, 30) + ' <small>' + R.length + ' ribbon' + (R.length > 1 ? 's' : '') + ': ' + E(R.map((r) => r[1]).join(', ')) + '</small>' : ''); }
+export function ribId() { if (!H) return ''; const S = H.S, R = earned(S); return (C15 ? C15.tierId() : '') + (MB.c19id ? MB.c19id() : '') /* foot, bike, horse titles (career19.js) */ + (R.length ? '</p><p class="c14IdR">' + rack(S, 30) + ' <small>' + R.length + ' ribbon' + (R.length > 1 ? 's' : '') + ': ' + E(R.map((r) => r[1]).join(', ')) + '</small>' : ''); }
 
 // ------------------------------------------------------------------ 141: signature moves
 const LV = (S, k) => Math.min(5, 1 + Math.floor(Math.sqrt(((S.ways || {})[k] || 0) / 2)));
@@ -142,7 +142,7 @@ export const sigReady = (S, k) => (k === 'drive' ? (S.build === 'driver' || /dri
 export function gen(c, lines, cid) { if (H && c && !c.ftp) onAccept(c); try { genSig(c, lines, cid); } finally { if (MB.c17gen) try { MB.c17gen(c, lines, cid); } catch (e) {} if (MB.c18gen) try { MB.c18gen(c, lines, cid); } catch (e) {} } } /* and your mentor's advice (160, career18.js) */ /* gold on a call type (148, career17.js) runs after the signature move, which wins the slot */
 function genSig(c, lines, cid) { if (!H || !c || c.ftp || (mock && !/[?&]sig\b/.test(location.search)) || c.ops || c.deesc || c.pursuit) return; const S = H.S; if ((S.sigM || {}).sh === shNow()) return;
   const ch = lines.slice().reverse().find((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.wayName).length >= 3); if (!ch) return;
-  const k = ['talk', 'observe', 'enforce', 'drive'].find((w) => sigReady(S, w) && SIG[w].fits(c)); if (!k) return; const base = ch[1].find((o) => o && o.wayName && o.eff === (k === 'talk' ? 'quiet' : k === 'observe' ? 'observe' : 'direct')); if (!base) return;
+  const k = ['drive', 'talk', 'observe', 'enforce'].find(/* a road call is the Driver's: the narrowest fit goes first, so a talker who also drives isn't handed Hear me out on a crash */(w) => sigReady(S, w) && SIG[w].fits(c)); if (!k) return; const base = ch[1].find((o) => o && o.wayName && o.eff === (k === 'talk' ? 'quiet' : k === 'observe' ? 'observe' : 'direct')); if (!base) return;
   ch[1].push(move(k, c, cid, base)); H.stat('sigOffer'); }
 const SIGT = { talk: '💬 "Hear me out. Take all the time you need."', observe: '👀 Take a second look before you go', enforce: '📋 Say every step out loud as you do it', drive: '🚓 Angle the car as a shield and light the scene' };
 function move(k, c, cid, base) { const S = H.S, p = pc(), who = cid || 'caller', did = p.W && p.W.did;

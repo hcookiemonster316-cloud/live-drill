@@ -46,7 +46,7 @@ function css() { if (CSS || typeof document === 'undefined') return; CSS = true;
   '.s14Clip div{position:relative;aspect-ratio:16/9;overflow:hidden}.s14Clip img{width:100%;height:100%;object-fit:cover;display:block;animation:s14kb 7s ease-in-out infinite alternate;transform-origin:50% 60%}.s14Clip div b{position:absolute;left:6px;top:5px;padding:1px 6px;border-radius:6px;background:rgba(6,11,24,.8);color:#f5b800;font:700 .62rem "Meridian",system-ui;letter-spacing:.08em}' +
   '.s14Clip figcaption{padding:5px 7px 6px;font:600 .7rem/1.3 "Meridian Text",system-ui;color:#cbd5e1}@keyframes s14kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.16) translate(-4%,-3%)}}body.noMotion .s14Clip img,.a13rf .s14Clip img{animation:none}' +
   '.s14Lk{margin:2px 0 4px}.s14Lk button small{display:block;font:600 .66rem/1.2 "Meridian Text",system-ui;color:#94a3b8;margin-top:1px}.s14Park{display:flex;flex-direction:column;gap:6px;margin-top:8px}.s14Park button{text-align:left;padding:9px 12px}.s14Park button small{display:block;color:#94a3b8;font-weight:600}' +
-  '.stNight{margin:2px 0 0;font:600 .72rem/1.3 "Meridian Text",system-ui;color:#a5b4fc}';
+  '.stNight,.stDM{margin:2px 0 0;font:600 .72rem/1.3 "Meridian Text",system-ui;color:#a5b4fc}.stDM{color:#fcd34d}';
   document.head.appendChild(s); }
 
 export function install(H, S13) {
@@ -65,6 +65,8 @@ export function install(H, S13) {
   // ---------- 408: night says what it brings, under the night pick on the start screen ----------
   // (the quieter radio is epic.js's chatter clock, the rare finds rarefinds.js's window; both read S.shift)
   function nightNote() { const st = document.getElementById('start'); if (!st || st.hidden) return; const nb = st.querySelector('[data-s="night"]'); if (!nb) return; let n = st.querySelector('.stNight'); const on = nb.classList.contains('on');
+    { const NT = { day: '☀ Days: people are out. The first two regulars you stop for each lift the block\'s trust.', mid: '🌤 Mids: two squads overlap. +5 RP on every priority 1 or 2 call, and the day unit passes you a name to check on.' } /* paid by career19.js */, k = ['day', 'mid'].find((x) => { const b = st.querySelector('[data-s="' + x + '"]'); return b && b.classList.contains('on'); }); let d = st.querySelector('.stDayMid'); /* days and mids say what they bring too (career19.js) */
+      if (!k || !NT[k]) { if (d) d.remove(); } else if (!d || d.dataset.k !== k) { if (d) d.remove(); d = document.createElement('p'); d.className = 'stDM stDayMid'; d.dataset.k = k; d.textContent = NT[k]; const row = nb.parentElement; if (row) row.after(d); } }
     if (!on) { if (n) n.remove(); return; } if (n) return; n = document.createElement('p'); n.className = 'stNight'; n.textContent = '🌙 Nights: +5 RP a call, a quieter radio, and rare finds turn up more often.'; const row = nb.parentElement; if (row) row.after(n); }
 
   // ---------- 420: locker prep on the start screen ----------

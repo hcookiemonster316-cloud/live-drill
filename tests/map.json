@@ -166,6 +166,7 @@
   "conduct.js": [
    "tcareer16",
    "tcareer18",
+   "tcareer19",
    "tconduct",
    "tdrv15",
    "tinvest",
@@ -438,6 +439,7 @@
    "tmechk"
   ],
   "items.js": [
+   "tbuilds",
    "tdrv15",
    "tkbplay"
   ],
@@ -1056,6 +1058,7 @@
    "tcareer16",
    "tcareer17",
    "tcareer18",
+   "tcareer19",
    "tccard",
    "tcliff",
    "tcons",
@@ -1149,6 +1152,7 @@
    "t73",
    "tcareer14",
    "tcareer18",
+   "tcareer19",
    "tdlg3",
    "tmechk2",
    "tmq",

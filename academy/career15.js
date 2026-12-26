@@ -41,7 +41,7 @@ export function review() { if (!H) return ''; const S = H.S, st = S.stat || {}, 
   return '<div class="t2Line c15Rev"><small>PERFORMANCE REVIEW · Sgt. Castillo · your last ' + D.length + ' reports</small>' +
     (was ? '<p class="' + (met ? 'ok' : '') + '"><b>' + (met ? '✔ Goal met: ' : 'Last goal: ') + E(was.k) + '</b> ' + E(met ? PRAISE[was.k] + ' +50 RP' : 'Not there yet (' + wasRow[1].toFixed(1) + ' of 7). It stays on your list.') + '</p>' : '') +
     top.map((x) => '<p><b>' + E(x[0]) + ' ' + x[1].toFixed(1) + '</b> ' + E(GOOD[x[0]]) + '</p>').join('') +
-    '<p class="goal"><b>🎯 Goal: ' + E(low[0]) + '</b> ' + E(GOAL[low[0]]) + ' <i>Meet it by your next review for 50 RP.</i></p></div>'; }
+    '<p class="goal"><b>🎯 Goal: ' + E(low[0]) + '</b> ' + E(GOAL[low[0]]) + ' <i>Meet it by your next review for 50 RP.</i></p>' + (MB.c19rev ? MB.c19rev() : '') /* your style, named and paid (career19.js) */ + '</div>'; }
 
 // ------------------------------------------------------------------ 163: standing tiers
 export const TIERS = [[0, 'On probation', 'No unit will look at your file yet.'], [40, 'In good standing', 'The job, done straight. Nothing opens or closes.'], [60, 'Trusted', 'Opens the marine unit, then K9 and homeless outreach at 65.'], [70, 'Respected', 'Opens SWAT and school resource, then detectives, negotiators and the behavioral team at 75.'], [88, 'Above reproach', 'A unit lead may transfer you without a tryout.']];

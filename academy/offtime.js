@@ -20,7 +20,7 @@ export function installOffTime(H) {
     if (pt) out.push({ k: 'partner', icon: '🍽️', t: 'Late dinner with ' + pt.name, sub: 'They\'ll trust you more.', who: pt });
     const r = bestRegular(); if (r) out.push({ k: 'regular', icon: '☕', t: 'Coffee with ' + r.name, sub: 'The friendship grows.', who: r });
     out.push({ k: 'study', icon: '📚', t: 'Study group with Navarro and Pike', sub: 'Two questions on your weakest lesson.' });
-    { const x = MB.offOpt(S); if (x) out.push(x); else if (MB.xdOpt) { const xd = MB.xdOpt(S); if (xd) out.push(xd); } } /* an extra-duty detail never sits beside another special evening (item 155, career18.js) */ /* the youth league or a Coffee with a Cop table, one at a time, when due (mechf.js) */
+    { const x = MB.offOpt(S); if (x) out.push(x); else { const xd = MB.xdOpt && MB.xdOpt(S), pe = !xd && MB.ptEve && MB.ptEve(S); if (xd || pe) out.push(xd || pe); if (pe) out.splice(out.findIndex((x) => x.k === 'partner'), out[0] && out[0].k === 'partner' ? 1 : 0); } } /* or the partner's own evening (career19.js) */ /* an extra-duty detail never sits beside another special evening (item 155, career18.js) */ /* the youth league or a Coffee with a Cop table, one at a time, when due (mechf.js) */
     out.push({ k: 'rest', icon: '🛏️', t: 'Go home and sleep', sub: 'Calls wait longer for you next shift.' });
     return out;
   }
@@ -29,6 +29,7 @@ export function installOffTime(H) {
     N()[o.k] = (N()[o.k] || 0) + 1; (S.offLog = S.offLog || []).push({ sh: H.shiftNo(), k: o.k, who: o.who ? o.who.name : null }); if (S.offLog.length > 60) S.offLog.shift();
     S.offNext = { k: o.k, who: o.who ? o.who.name : null, id: o.who ? o.who.id : null, pk: o.who ? o.who.k : null }; H.saveS();
     if (o.k === 'xduty' && MB.xdPlay) { MB.xdPlay(o, next); return; }
+    if (o.k === 'pteve' && MB.ptEvePlay) { MB.ptEvePlay(o, next); return; }
     if (o.k === 'pal' || o.k === 'cwc' || o.k === 'read' || o.k === 'scan') { MB.offPlay(o, next); return; }
     if (o.k === 'partner') { const m = H.pmem(o.who.k); m.t = Math.min(100, m.t + 4); H.dialogue([['narr', 'The diner on Bay Street, the booth by the window. Nobody talks about work for the first ten minutes.'], [o.who.id, o.who.line]], next); return; }
     if (o.k === 'regular') { S.npc[o.who.id] = Math.min(6, (S.npc[o.who.id] || 0) + 1); H.saveS(); H.dialogue([['narr', 'Coffee at the counter. ' + o.who.name + ' does most of the talking.'], [o.who.id, 'You\'re one of the good ones. I\'ll keep an eye out on my end of the block.']], next); return; }
