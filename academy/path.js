@@ -49,7 +49,7 @@ export function installPath(H) {
       ['cal', '📅', 'Academy Calendar', 'Day ' + Math.min(day, H.TERM) + ' of ' + H.TERM + ' · your regulars\' hours']
     ].map(([k, ic, t, s]) => '<button type="button" class="pathSide" data-ps="' + k + '"><i>' + ic + '</i><span><b>' + t + '</b><small>' + H.esc(s) + '</small></span></button>').join('');
     H.openModal('<div class="sceneHead"><b>YOUR PATH</b><h2>' + H.esc(r.name) + '</h2><p>Learn the chapter, clear the five districts, pass the final exam. Everything else you do earns RP toward your next rank.</p></div>' +
-      '<div class="pathNext"><i>' + n.icon + '</i><span><small>Next step</small><b>' + H.esc(n.t) + '</b><em>' + H.esc(n.s) + '</em></span></div>' +
+      '<div class="pathNext"><i>' + n.icon + '</i><span><small>Next step</small><b>' + H.esc(n.t) + '</b><em>' + H.esc(n.s) + '</em></span></div>' + (MB.goalRow ? MB.goalRow() : '') /* the career goal you set (mechanics item 142, mechl.js) */ +
       (H.hint ? '<div class="pathHint"><button type="button" class="ghost" id="pathHint">Stuck on a case? Get a hint</button><p id="pathHintT" hidden></p></div>' : '') +
       '<div class="pathBars"><div><b>' + have + ' / ' + tot + '</b><small>Facts learned</small><span class="grpBar"><span style="width:' + Math.round(100 * have / Math.max(1, tot)) + '%"></span></span></div>' +
       '<div><b>' + (nx ? Math.max(0, nx[0] - S.xp) + ' RP' : 'Top rank') + '</b><small>' + (nx ? 'to ' + H.esc(nx[1]) : 'Graduate rank reached') + '</small><span class="grpBar"><span style="width:' + (nx ? Math.round(100 * Math.min(1, S.xp / nx[0])) : 100) + '%"></span></span></div></div>' +

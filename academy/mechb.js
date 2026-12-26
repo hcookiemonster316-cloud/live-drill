@@ -439,9 +439,12 @@ MB.desk = () => dk().then((m) => m.desk(MB.H));
 let ML = null, mlSh = -1; const ml = () => (ML ? Promise.resolve(ML) : import('./mechl.js').then((m) => (ML = m)));
 function mlTick() { const H = MB.H, S = H && H.S, p = typeof window !== 'undefined' && window.__pc; if (!S || !p || !p.late || !p.W || !p.hourNow || (mock() && !opt('mechl'))) return;
   const did = p.W.did; if ((Array.isArray(S.cold) ? S.cold : []).some((k) => !k.done && !k.hr && k.d === did && k.sp && k.sp.base != null)) ml().then((m) => m.hourCue(H)).catch(() => {});
-  const sh = shNow(); if (mlSh === sh || S.shadow || !p.rankIdx || p.rankIdx() < 2) return; mlSh = sh;
+  if (S.goal) ml().then((m) => m.goalTick(H)).catch(() => {}); /* 142: each bar row you cross toward your goal pays */
+  const sh = shNow(); if (mlSh === sh) return; mlSh = sh;
+  if (!S.goal && !S.goalAsked && p.rankIdx && p.rankIdx() >= 1) { ml().then((m) => { if (m.canGoal(S, p)) H.PACE.beat(() => H.ackChip('🎯 Castillo asks where you\'re headed', () => whenFree(() => m.goalAsk(H))), { key: 'goal' }); }).catch(() => {}); return; } /* one chip a shift: the goal first, the shadow day after */
+  if (S.shadow || !p.rankIdx || p.rankIdx() < 2) return;
   ml().then((m) => { if (!m.canShadow(S, p)) return; H.PACE.beat(() => H.ackChip('🔎 A detective asked for you: ride along for an hour?', () => whenFree(() => Promise.all([dk(), import('./learn.js'), import('./data.js')]).then(([d, L, D]) => m.shadowDay(H, d.DET, L.pickFacts, (D.DISTRICTS[did] || D.DISTRICTS[0]).lessons)))), { key: 'shadow' }); }).catch(() => {}); }
-MB.mlTick = mlTick;
+MB.mlTick = mlTick; MB.goalRow = () => (ML && MB.H ? ML.goalRow(MB.H) : '');
 function clerkLine() { const H = MB.H, S = H && H.S; if (!S) return ''; const sh = shNow(), n = (S.evid || []).filter((r) => r.sh === sh && !/Statement|Vehicle/.test(r.k)).length; if (!n || (S.clerk && S.clerk.sh === sh)) return '';
   return '<button type="button" data-clerk class="ghost" style="display:block;margin:8px auto 0;font:inherit;font-size:.86rem;padding:8px 14px;border-radius:10px;border:1px solid #f5b800;background:#1e293b;color:#f8fafc">🏷 Property room: ' + n + (n > 1 ? ' items' : ' item') + ' to log before you go</button>'; }
 MB.clerk = () => dk().then((m) => m.clerk(MB.H));

@@ -67,6 +67,12 @@ const { chromium } = require('playwright'); const fs = require('fs');
   // the crash diagram reaches court (mech-k's note)
   const ct = await a.evaluate(() => { const pc = window.__pc; pc.S.sceneEv = { k: 'skid', sc: 9, of: 10, line: 'The estimate holds', sh: pc.MEM.shiftNo }; pc.COURT.file({ how: 'arrest', where: 'Elm St', filed: true }); const p = pc.S.court.pend[pc.S.court.pend.length - 1]; return { scene: p.scene, used: pc.S.sceneEv.used }; });
   if (!ct.scene || ct.scene.k !== 'skid' || !ct.used) errs.push('the crash diagram did not go with the case to court: ' + JSON.stringify(ct));
+  // ---------- 142: the career goal ----------
+  const cg0 = await a.evaluate(() => import('./mechl.js').then((m) => m.canGoal(window.__pc.S, window.__pc)));
+  if (!cg0) errs.push('Castillo would not ask about a goal past the first rank');
+  await a.evaluate(new Function(host + ' return import("./mechl.js").then((m) => m.goalAsk(H));')); await clearTalk('K9');
+  const cg = await a.evaluate(async () => { const pc = window.__pc, MB = (await import('./mechb.js')).MB; MB.mlTick(); for (let i = 0; i < 30 && !MB.goalRow(); i++) await new Promise((r) => setTimeout(r, 100)); const row = MB.goalRow(); pc.S.goalN = 0; const xp = pc.S.xp; (await import('./mechl.js')).goalTick({ S: pc.S, award: pc.award, stat: () => {}, saveS: () => {} }); return { goal: pc.S.goal, row, paid: pc.S.xp > xp, n: pc.S.goalN, again: (await import('./mechl.js')).canGoal(pc.S, pc) }; });
+  if (cg.goal !== 'k9' || !/Your goal: K9/.test(cg.row)) errs.push('the goal is not on Your Path: ' + JSON.stringify(cg)); if (cg.n > 0 && !cg.paid) errs.push('crossing a row toward the goal paid nothing'); if (cg.again) errs.push('Castillo would ask again');
   // How to Play
   const ht = await a.evaluate(() => { const HT = window.__pc.late.HOWTO, all = HT.all(); return ['searchgrid', 'hourclue', 'shadowday', 'pinclue'].filter((k) => !all.find((e) => e.k === k) || !HT.gets(k) || !(HT.MECHANICS || {})[k]); }); if (ht.length) errs.push('How to Play is missing ' + ht);
   await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0);

@@ -46,7 +46,7 @@ function sheet(html) { css(); const el = document.createElement('div'); el.class
 const shut = (el) => { el.classList.remove('in'); setTimeout(() => el.remove(), 200); };
 const tone = (H, k) => { const b = (H && H.beep) || null, p = pc(); const bp = b || ((f, d, w, v) => { try { const A = p.AC && p.AC(); if (!A) return; const o = A.createOscillator(), g = A.createGain(); o.type = w; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + d); } catch (e) {} });
   if (k === 'hit') { bp(660, .07, 'triangle', .035); setTimeout(() => bp(880, .07, 'triangle', .035), 90); setTimeout(() => bp(1320, .16, 'triangle', .035), 180); } else if (k === 'warm') bp(520, .08, 'triangle', .025); else if (k === 'clr') bp(300, .05, 'sine', .015); else bp(440, .04, 'sine', .02);
-  if (k === 'hit' && typeof navigator !== 'undefined' && navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch (e) {} };
+  if (k === 'hit') { const P = pc().PREM; try { if (H && H.buzz) H.buzz('ok'); else if (P && P.buzz) P.buzz('ok'); } catch (e) {} } };
 const pause = (on) => { const p = pc(); if (p.setPaused) p.setPaused(on); };
 
 // ------------------------------------------------------------------ 78: the search grid
@@ -154,3 +154,21 @@ export function pins(box, notes, fell, label) { if (!box || notes.length < CAP -
 // when the case is read: a true pin pays insight, a wrong one says so
 export function pinPay(S, notes) { const P = notes.filter((n) => n.pin); if (!P.length) return ''; const ok = P.filter((n) => !n.bad).length, bad = P.length - ok; const g = Math.min(2, ok); S.insight = (S.insight || 0) + g; S.pinOK = (S.pinOK || 0) + ok;
   return ok && !bad ? 'Every note you pinned held up.' : ok ? ok + ' of your pins held up; ' + bad + ' didn\'t.' : 'None of your pins held up. Weigh the views next time.'; }
+
+// ------------------------------------------------------------------ 142: the career goal you set
+// Once you're past your first rank, Castillo asks where you're headed (one chip at a shift's start). The unit you name
+// becomes a line on Your Path with its next unmet bar row, and every row you cross pays RP and a word from Castillo.
+// Reads units.js's bars (the lead's rank, standing and street stats); feeds Your Path, RP and the unit's tryout.
+export const GOALN = { k9: 'K9', det: 'the detective bureau', neg: 'crisis negotiation', marine: 'the marine unit', brt: 'the behavioral resource team', hoi: 'homeless outreach', sro: 'school resource' };
+export const canGoal = (S, p) => !S.goal && !S.goalAsked && p.rankIdx && p.rankIdx() >= 1 && ((S.stat || {}).shifts || 0) >= 2 && !!p.UNITX;
+export function goalAsk(H) { const p = pc(), S = H.S; S.goalAsked = shNow(); const c = 'castillo', pick = (u) => () => { S.goal = u; S.goalN = goalMet(u); };
+  const opt = (u, t) => ({ t, fx: pick(u), reply: [[c, 'Then we start counting toward it today. It\'s on your Path.']] });
+  p.dlg([['narr', 'Castillo, coffee in hand, before you pull out.', { ks: { topic: 'goal', learn: 'goal:ask' } }], [c, 'Five years from now. Where do you want to be? Say it out loud and I\'ll hold you to it.', { ks: { topic: 'goal', bridge: 1 } }],
+    ['choice', [opt('k9', '"K9. I want a partner with four legs."'), opt('det', '"The detective bureau. I like the long cases."'), opt('neg', '"Crisis negotiation. Talking people down."'), opt('marine', '"The marine unit. Out on the water."'),
+      { t: '"Patrol, honestly. Ask me again later."', reply: [[c, 'Fair. I\'ll ask again when you\'ve seen more of it.']], fx: () => { S.goalAsked = shNow() + 10; } }], 'Castillo waits']], () => { if (H.saveS) H.saveS(); }); }
+export const goalMet = (u) => { const X = pc().UNITX, rows = (X && X.bar(u)) || []; return rows.filter((r) => r.ok).length; };
+export function goalTick(H) { const S = H.S, X = pc().UNITX; if (!S.goal || !X) return; const rows = X.bar(S.goal) || []; if (!rows.length) return; const n = rows.filter((r) => r.ok).length, was = S.goalN | 0; if (n <= was) { if (n < was) S.goalN = n; return; }
+  S.goalN = n; const done = n >= rows.length, p = pc(); if (H.award) H.award(done ? 40 : 20, done ? 'the bar for ' + GOALN[S.goal] : 'a step toward ' + GOALN[S.goal]); if (H.stat) H.stat('goalStep');
+  if (p.toast) p.toast(done ? '🎯 Castillo: "That\'s the bar for ' + GOALN[S.goal] + '. Go ask about the tryout."' : '🎯 Castillo: "One more row toward ' + GOALN[S.goal] + '. I saw."'); if (H.saveS) H.saveS(); }
+export function goalRow(H) { const S = H.S, X = pc().UNITX; if (!S.goal || !X) return ''; const rows = X.bar(S.goal) || [], nx = rows.find((r) => !r.ok);
+  return '<div class="pathNext"><i>🎯</i><span><small>Your goal: ' + E(GOALN[S.goal] || S.goal) + '</small><b>' + E(nx ? nx.label + ': ' + nx.v + ' of ' + nx.t : 'You meet the bar') + '</b><em>' + E(nx ? rows.filter((r) => r.ok).length + ' of ' + rows.length + ' rows met. Each one you cross pays.' : 'Talk to the unit\'s lead about the tryout.') + '</em></span></div>'; }
