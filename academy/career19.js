@@ -161,6 +161,6 @@ let CSS = false;
 function css() { if (CSS || typeof document === 'undefined') return; CSS = true; const s = document.createElement('style'); s.textContent =
   '.c19Sty{border-top:1px dashed #334155;padding-top:5px}.c19Sty b{color:#f5b800!important}.c19Sty small{color:#a5b0c7}.c19Sty i{display:block;color:#86efac;font-size:.76rem;font-style:normal}.c19Id{font-size:.82rem;color:#cbd5e1}.c19Id b{color:#f8fafc}'; document.head.appendChild(s); }
 
-export function install(h) { H = h; css(); Object.assign(MB, { c19rev: revLine, c19cere: cereLine, c19cerePay: cerePay, ptLean: lean, ptEve: eveOpt, ptEvePlay: evePlay, c19id: idLine, c19add: add });
+export function install(h) { H = h; css(); import('./career20.js').then((m) => m.install(h)).catch(() => {}); /* 167, 168, 170 */ Object.assign(MB, { c19rev: revLine, c19cere: cereLine, c19cerePay: cerePay, ptLean: lean, ptEve: eveOpt, ptEvePlay: evePlay, c19id: idLine, c19add: add });
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('shift', () => { try { onShift(); } catch (e) {} }); w.on('call', (c) => { try { payBoost(); onCallPt(c); onCallShift(c); perkCall(c); } catch (e) {} }); w.on('talk', (r) => { try { onTalkShift(r); perkTalk(r); } catch (e) {} }); }
   setInterval(() => { try { sample(); } catch (e) {} }, 2000); return { mine, title, give, lean, add }; }

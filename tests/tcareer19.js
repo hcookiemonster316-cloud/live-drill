@@ -11,8 +11,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const C = 
   let loaded = false; for (let i = 0; i < 80 && !loaded; i++) { loaded = await a.evaluate(async () => { const MB = (await import('./mechb.js')).MB; return !!(MB.c19rev && MB.ptLean && MB.ptEve); }); if (!loaded) await a.waitForTimeout(250); } if (!loaded) errs.push('career19.js did not load');
   const drain = async () => { for (let i = 0; i < 40; i++) { const d = await a.evaluate(() => { document.querySelectorAll('.promo button, .rv button').forEach((x) => x.click()); const d = document.getElementById('dlg'); if (d.hidden) return true; const o = d.querySelector('.dlgOpts [data-k]'); if (o) o.click(); else d.click(); return false; }); if (d) return; await a.waitForTimeout(220); } };
   // ---------- the review names your style and pays it ----------
-  const rv = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, N = [].concat(pc.NPCS), n = N.find((x) => x.id) || {}; S.build = 'talker'; S.npc[n.id] = 3; S.dor = [1, 2, 3, 4, 5].map(() => ({ r: [5, 4, 6, 3, 5] })); S.rev = null;
-    const m = await import('./career15.js'); const h = m.review(); return { h, n: n.id, v: S.npc[n.id] }; });
+  const rv = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, N = [].concat(pc.NPCS), n = N.find((x) => x.id) || {}; S.npc[n.id] = 3; S.dor = [1, 2, 3, 4, 5].map(() => ({ r: [5, 4, 6, 3, 5] })); S.rev = null;
+    const m = await import('./career15.js'); S.build = 'talker'; const h = m.review(); /* set after the await: the build check can run in between */ return { h, n: n.id, v: S.npc[n.id] }; });
   console.log('review', rv.h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(-260), 'friendship', rv.v);
   if (!/c19Sty/.test(rv.h) || !/a talker/.test(rv.h)) errs.push('the review did not name the talker'); if (rv.v !== 4) errs.push('the talker\'s reward did not reach the best regular');
   // a hybrid gets its own name and both rewards
