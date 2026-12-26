@@ -516,7 +516,8 @@
    "tmechb",
    "tmechk2",
    "tqual",
-   "trecon"
+   "trecon",
+   "tshift14"
   ],
   "mechk.js": [
    "tmechk",
@@ -556,6 +557,7 @@
    "tsara",
    "tshift13",
    "tshift13b",
+   "tshift14",
    "tsys9",
    "tweave",
    "tweb",
@@ -605,7 +607,8 @@
   "offtime.js": [
    "tkbplay",
    "tofftime",
-   "tpromo"
+   "tpromo",
+   "tshift14"
   ],
   "pacing.js": [
    "t101",
@@ -814,7 +817,8 @@
   ],
   "shared.js": [
    "tflags",
-   "tnotes"
+   "tnotes",
+   "tshift14"
   ],
   "sheet.js": [
    "tsheet"
@@ -1048,6 +1052,7 @@
    "trewrite",
    "trules",
    "tselfwork",
+   "tshift14",
    "ttalearc",
    "ttalearcs",
    "tthumbcall",
@@ -1109,6 +1114,7 @@
    "tmechb"
   ],
   "world.js": [
+   "ta11y13",
    "tbike",
    "tbudget",
    "tdrill",

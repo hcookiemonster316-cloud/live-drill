@@ -115,7 +115,7 @@ export function installEpic(H) {
   // ================= 5. background radio traffic =================
   let chatT = 30, chatQ = [], lastScene = null;
   function chatter(dt) {
-    if (H.cine() || H.S.offDuty || !H.W) return; chatT -= dt; if (chatT > 0) return; chatT = 45 + Math.random() * 60;
+    if (H.cine() || H.S.offDuty || !H.W) return; chatT -= dt; if (chatT > 0) return; chatT = (45 + Math.random() * 60) * (H.S.shift === 'night' ? 1.6 : 1); /* 408: nights are quieter on the air */
     if (H.brewing && H.brewing()) { chatQ = []; chatT = 15; return; } /* rec 84: "when you hear something brewing, shut up": other units keep off the air while your call is hot, and a half-told scene is dropped, not finished over it */
     if (!chatQ.length && H.radioScene) { const sc = H.radioScene(); if (!sc) return; chatQ = sc; } /* the radio on the shared state (radiolife.js): scenes that fit the hour, the weather, the district and what's been said */
     if (!chatQ.length && Math.random() < .65) { const night = H.S.shift === 'night', pool = RADIO_SCENES.filter((x) => !x.when || (x.when === 'night') === night); let sc = pool[Math.floor(Math.random() * pool.length)]; for (let k = 0; k < 3 && sc && sc === lastScene; k++) sc = pool[Math.floor(Math.random() * pool.length)]; if (sc) { lastScene = sc; chatQ = sc.l.slice(); } }

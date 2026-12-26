@@ -63,7 +63,7 @@ export function titleFor(texts, hour) {
 
 export function install(H) {
   const P = pc(); if (!P || install.done) return; install.done = true; css();
-  import('./a11y13.js').then((m) => m.install(H)).catch(() => {}); /* accessibility settings (items 451-468) */
+  import('./a11y13.js').then((m) => m.install(H)).catch(() => {}); /* accessibility settings (items 451-468) */ import('./shift14.js').then((m) => m.install(H, window.__s13)).catch(() => {}); /* the rest of Shift (398, 402, 403, 408, 414, 420) */
   const S = H.S; S.cfg = S.cfg || {}; const X = (S.s13 = S.s13 || {}); if (S.cfg.breakRem == null) S.cfg.breakRem = true;
   const shNo = () => (P.MEM && P.MEM.shiftNo) || 0, stat = (k) => { try { H.stat(k); } catch (e) {} };
   const radio = (w, m) => { try { P.late.radio(w, m); } catch (e) {} };
@@ -133,12 +133,14 @@ export function install(H) {
   function pickCond() { const FX = P.FX || {}, day = ((S.cal && S.cal.day) || 1) % 7, night = S.shift === 'night' || S.shift === 'mid';
     if (night && shNo() > 3 && Math.random() < .22) return 'short'; if (FX.rain || FX.storm) return 'rain'; if (FX.cold) return 'cold'; if ((day === 6 || day === 0) && Math.random() < .5) return 'crowd'; return ''; }
   const sgtName = () => 'Sgt. Castillo';
-  function onShift() { X.cond = pickCond(); X.condSh = shNo(); X.pace = X.paceSh === shNo() ? X.pace : ''; X.talked = {}; const cs = S.cs || 'Cadet';
+  // the condition is picked once a shift, as early as roll call asks for it (the Briefing Room's screen, shift14.js)
+  function condNow() { if (X.condSh !== shNo()) { X.cond = pickCond(); X.condSh = shNo(); H.saveS(); } return X.cond; }
+  function onShift() { condNow(); X.pace = X.paceSh === shNo() ? X.pace : ''; X.talked = {}; const cs = S.cs || 'Cadet';
     if (X.covered && X.covered.sh === shNo() - 1 && !X.covered.thanked) { X.covered.thanked = 1; beat(() => { radio(sgtName(), cs + ', thanks for covering two beats last night. It was noticed.'); try { P.COND.bump(1); } catch (e) {} stat('coverThanks'); }, { after: 8, key: 's13cov' }); }
     if (X.chMet && X.chMet.sh === shNo() - 1 && !X.chMet.said) { X.chMet.said = 1; beat(() => radio(sgtName(), 'Before you go out: ' + cs + ' met this week\'s challenge. That coin is earned.'), { after: 10, key: 's13chsaid' }); }
     const wk = Math.floor((((S.cal && S.cal.day) || 1) - 1) / 7); if (X.chWk !== wk && shNo() > 2) { X.chWk = wk; const k = rnd(['acks', 'people', 'calls']); X.ch = { k, sh: shNo(), a0: S.acks || 0, c0: S.calls || 0, n: 0, done: 0 }; beat(() => { radio(sgtName(), CH[k][0]); stat('chSet'); }, { after: 45, key: 's13ch' }); }
     if (!MOCK) newsBeat();
-    if (X.cond) { const C = COND[X.cond]; beat(() => { radio(sgtName(), C[1] + '. ' + C[2]); stat('cond_' + X.cond); }, { after: 4, key: 's13cond' }); }
+    if (X.cond && X.condSaid !== shNo()) { const C = COND[X.cond]; beat(() => { radio(sgtName(), C[1] + '. ' + C[2]); stat('cond_' + X.cond); }, { after: 4, key: 's13cond' }); } /* said on the air only when roll call didn't put it on the screen */
     H.saveS(); }
   const CH = { acks: ['This week\'s challenge, for this shift: answer every radio chip that comes your way. Four or more, none missed.', 'radio chips answered', 4],
     people: ['This week\'s challenge, for this shift: stop and talk to three of the regulars on your beat.', 'regulars talked to', 3], calls: ['This week\'s challenge, for this shift: clear five calls.', 'calls cleared', 5] };
@@ -173,6 +175,6 @@ export function install(H) {
   function newsBeat() { if ((((S.stat || {}).shifts) || 0) < 3) return; X.news = X.news || {}; const k = NEWS.find((x) => !X.news[x] && !(MB.htUSE && MB.htUSE[x] && ((S.stat || {})[MB.htUSE[x]] || 0) > 0)); if (!k) return;
     beat(() => { const nm = MB.htName ? MB.htName(k) : ''; if (!nm) return; X.news[k] = shNo(); H.saveS(); radio(sgtName(), 'Something new on the board: ' + nm + '. It\'s in How to Play if you want the short version.'); try { P.late.ackChip('Read: ' + nm, () => htOpen(k)); } catch (e) {} stat('newsSaid'); }, { after: 90, key: 's13news' }); }
   setInterval(() => { try { hook(); peakWatch(); stopWatch(); halfWatch(); breakWatch(); chCheck(); if (!MOCK) jitWatch(); } catch (e) {} }, 2000); /* on ?mock (tests) the How to Play chips come only when asked for, as game.js firstLook does */
-  const api = { tick, titleFor, lenRow, X, endTitle, onShift, jitWatch, newsBeat, setPace, payCall, onTalk, chCheck, condRow, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
+  const api = { condNow, COND, shNo, beat, radio, ptn, tick, titleFor, lenRow, X, endTitle, onShift, jitWatch, newsBeat, setPace, payCall, onTalk, chCheck, condRow, playFor: (ms) => { play = ms; }, ready: () => hooked }; if (typeof window !== 'undefined') window.__s13 = api; /* tests reach the installed copy here */
   return api;
 }
