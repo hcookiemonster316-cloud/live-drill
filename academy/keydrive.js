@@ -23,7 +23,7 @@ export function keyDriveTick(dt, top) {
   if (!H.P.inCar || H.P.boat || H.inside()) { KD.drive = false; KD.v = 0; return; }
   if (H.RING() || H.scene()) { KD.gas = 0; KD.brk = 1; KD.hold = 0; } /* on scene: you pull up, whatever the keys say */
   const now = performance.now(), pass = H.ridePass(), f = H.FW[KD.h], al = H.P.x * f[0] + H.P.y * f[1], wet = !!(H.FX().rain || H.FX().storm), v0 = KD.v, A = H.ACCK();
-  const okT = (x, y) => pass(x, y), tx = Math.floor(H.P.x), ty = Math.floor(H.P.y);
+  const okT = pass, tx = Math.floor(H.P.x), ty = Math.floor(H.P.y);
   // the road ahead: distance to the first tile the car can't enter (four tiles at most)
   let wall = 99; for (let k = 1; k <= 4; k++) { const x = tx + f[0] * k, y = ty + f[1] * k; if (!okT(x, y)) { wall = (x + .5) * f[0] + (y + .5) * f[1] - .95 - al; break; } } /* stop with the car in its own tile, not its nose on the curb */
   // the turn: the first tile from here on whose side opens the way you're steering and keeps right

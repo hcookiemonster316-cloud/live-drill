@@ -195,5 +195,7 @@ export function installCarTalk(H) {
     // parked by a place: one line about it, once a shift
     if (H.stopped()) { parkT += .5; if (parkT > 3) { const l = H.nearLot(); if (l && l.name && !saidPlace[l.name]) { const m = PLACE.find(([re]) => re.test(l.name + ' ' + (l.kind || ''))); if (m) { saidPlace[l.name] = 1; say(p.short, m[1][Math.floor(Math.random() * m[1].length)]); H.stat && H.stat('ctPlace'); setTimeout(() => { if (!cur) hide(); }, 4500); } } parkT = -999; } } else parkT = 0;
   }
-  return { dispute, DISPUTES, pick, checkIn, set force(v) { H.force = v; }, tick, interrupt, start, endChips, get cur() { return cur; }, get held() { return held; }, get chip() { return chip; }, PLACE };
+  // one line from the partner in the strip, when no story or answer is up (drv15.js's driving notes); false if it can't
+  const note = (l, ms) => { const p = H.partner(); if (!p || cur || ends || !H.inCar() || H.inside()) return false; say(p.short, l); setTimeout(() => { if (!cur) hide(); }, ms || 4500); return true; };
+  const API = { note, partnerK: () => { const p = H.partner(); return p ? p.k : null; }, dispute, DISPUTES, pick, checkIn, set force(v) { H.force = v; }, tick, interrupt, start, endChips, get cur() { return cur; }, get held() { return held; }, get chip() { return chip; }, PLACE }; globalThis.__ct = API; /* drv15.js's driving notes */ return API;
 }

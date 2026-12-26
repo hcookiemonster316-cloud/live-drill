@@ -113,14 +113,20 @@ export function install(H, S13) {
   // ---------- the calls this shift (402's reports row, 414's moments) ----------
   try { const R = P.PREM, r0 = R.report.bind(R); R.report = (c, done) => { if (c) c.s14rep = 1; return r0(c, done); }; } catch (e) {}
   const owedReports = () => SH.calls.filter((c) => !c.rep && !c.parked).length;
-  // 414: a frame of the street at the moment, kept small (240x135) and only for this shift's best six
-  function grab(w, t, kind) { if (MOCK && !X.grabOn) return; const cv = document.getElementById('view'); if (!cv || !cv.width) return; const L = SH.hl; if (L.length >= 6 && w <= Math.min(...L.map((x) => x.w))) return;
-    try { const c = document.createElement('canvas'); c.width = 240; c.height = 135; const s = c.width / c.height, sw = Math.min(cv.width, cv.height * s), sh = sw / s; c.getContext('2d').drawImage(cv, (cv.width - sw) / 2, (cv.height - sh) / 2, sw, sh, 0, 0, 240, 135);
+  // 414: a frame of the street at the moment, kept small (320x180), centred on the moment and only for this shift's best six
+  // the frame centres on where the moment happened: the call's spot if it's on screen, else the officer (or the car)
+  function focus(cv, at) { const P = pc(), r = cv.getBoundingClientRect(); if (!P || !P.scr || !r.width) return null; const k = cv.width / r.width;
+    const pts = []; if (at && isFinite(at.x) && isFinite(at.y)) pts.push(at); const me = P.P && P.P.inCar && P.pcar ? P.pcar : P.P; if (me) pts.push(me);
+    for (const q of pts) { try { const [sx, sy] = P.scr(q.x, q.y), x = (sx - r.left) * k, y = (sy - r.top) * k; if (x > 0 && y > 0 && x < cv.width && y < cv.height) return [x, y]; } catch (e) {} } return null; }
+  function grab(w, t, kind, at) { if (MOCK && !X.grabOn) return; const cv = document.getElementById('view'); if (!cv || !cv.width) return; const L = SH.hl; if (L.length >= 6 && w <= Math.min(...L.map((x) => x.w))) return;
+    try { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const s = c.width / c.height, f = focus(cv, at); if (!f) return; /* the moment isn't on screen: no frame beats a frame of somewhere else */ const z = .4, sw = Math.min(cv.width * z, cv.height * z * s), sh = sw / s;
+      const fx = f[0], fy = f[1] - sh * .08, x0 = Math.max(0, Math.min(cv.width - sw, fx - sw / 2)), y0 = Math.max(0, Math.min(cv.height - sh, fy - sh / 2));
+      const draw = () => c.getContext('2d').drawImage(cv, x0, y0, sw, sh, 0, 0, 320, 180); const Pc = pc(); if (Pc && Pc.clean) Pc.clean(draw); else draw(); /* a clean frame: no tags, pins or bubbles, only the moment */
       const hr = (() => { try { return P.hourNow(); } catch (e) { return 12; } })(), hh = String(Math.floor(hr) % 24).padStart(2, '0') + String(Math.floor((hr % 1) * 60)).padStart(2, '0');
       L.push({ w, t, kind, hh, c, at: Date.now() }); if (L.length > 6) { L.sort((a, b) => b.w - a.w || a.at - b.at); L.length = 6; } stat('hlGrab'); } catch (e) {} }
   function onCall(c) { if (!c || !c.title) return; const e = { t: c.title.replace(/\.$/, ''), where: c.where || '', rep: !!c.s14rep, c }; SH.calls.push(e);
-    const w = 3 + (c.prio === 1 ? 3 : c.prio === 2 ? 1 : 0) + (c.allRight || c.readRight ? 2 : 0) - (c.overtime ? 1 : 0); grab(w, e.t + (e.where ? ' on ' + e.where : ''), 'call'); }
-  function onTalk(r) { if (!r || !r.n || r.n.cat || !r.n.name || (S.npc || {})[r.n.id] < 1) return; if (SH.hl.some((x) => x.kind === 'talk' && x.who === r.n.id)) return; grab(4 + Math.min(3, (S.npc || {})[r.n.id] || 0) * .5, 'Stopped to talk with ' + r.n.name, 'talk'); const L = SH.hl[SH.hl.length - 1]; if (L && L.kind === 'talk') L.who = r.n.id; }
+    const w = 3 + (c.prio === 1 ? 3 : c.prio === 2 ? 1 : 0) + (c.allRight || c.readRight ? 2 : 0) - (c.overtime ? 1 : 0); grab(w, e.t + (e.where ? ' on ' + e.where : ''), 'call', c); }
+  function onTalk(r) { if (!r || !r.n || r.n.cat || !r.n.name || (S.npc || {})[r.n.id] < 1) return; if (SH.hl.some((x) => x.kind === 'talk' && x.who === r.n.id)) return; grab(4 + Math.min(3, (S.npc || {})[r.n.id] || 0) * .5, 'Stopped to talk with ' + r.n.name, 'talk', r.n); const L = SH.hl[SH.hl.length - 1]; if (L && L.kind === 'talk') L.who = r.n.id; }
 
   // ---------- 402 + 414 at end of watch ----------
   function rows() { const sh = shNo(), ev = (S.evid || []).filter((r) => r.sh === sh).length, pr = (S.ledger || []).filter((p) => p.sh === sh), owed = owedReports(), held = !!(S.cond && S.cond.held);
