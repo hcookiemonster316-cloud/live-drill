@@ -42,7 +42,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   // ---------- the detective's face on the radio card ----------
   await a.evaluate(async () => { const pc = window.__pc; pc.S.cold[1].xd = { det: 1, sh: -1 }; const M = await import('./desk.js'); M.xdReply((await import('./mechb.js')).MB.H); });
   await a.waitForTimeout(400); for (let i = 0; i < 4; i++) { const t = await a.evaluate(() => { const d = document.getElementById('dlg'); return d.hidden ? '' : d.innerText; }); if (/Fuentes/.test(t)) break; await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(250); }
-  const det = await a.evaluate(() => { const d = document.getElementById('dlg'), cvs = d.querySelector('canvas'); let ink = 0; if (cvs) { try { const px = cvs.getContext('2d').getImageData(0, 0, cvs.width, cvs.height).data; for (let i = 0; i < px.length; i += 16) if (px[i + 3] > 0 && (px[i] + px[i + 1] + px[i + 2]) > 120) ink++; } catch (e) { ink = -1; } } return { t: d.hidden ? '' : d.innerText.replace(/\s+/g, ' '), ink }; });
+  let det = null; for (let i = 0; i < 12 && !(det && det.ink > 0); i++) { if (i) await a.waitForTimeout(200); det = await a.evaluate(() => { const d = document.getElementById('dlg'), cvs = d.querySelector('canvas'); let ink = 0; if (cvs) { try { const px = cvs.getContext('2d').getImageData(0, 0, cvs.width, cvs.height).data; for (let i = 0; i < px.length; i += 16) if (px[i + 3] > 0 && (px[i] + px[i + 1] + px[i + 2]) > 120) ink++; } catch (e) { ink = -1; } } return { t: d.hidden ? '' : d.innerText.replace(/\s+/g, ' '), ink }; }); } /* the face is drawn a frame after the card opens */
   await a.screenshot({ path: shots + '/tmechm_detective.png' });
   console.log('detective', JSON.stringify(det).slice(0, 300));
   if (!/Fuentes/.test(det.t) || !/radio/i.test(det.t)) errs.push('the detective\'s answer is not a radio card in their name: ' + det.t.slice(0, 200)); if (det.ink === 0) errs.push('the detective\'s card has no face');
@@ -58,6 +58,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     console.log('ida', txt.replace(/\s+/g, ' ').slice(0, 300));
     if (!/Property room|tags|handwriting/.test(txt)) errs.push('Ms. Ida Bell did not speak as the clerk: ' + txt.slice(0, 200)); if (!/LOG/.test(txt)) errs.push('her counter offers no way to log the day\'s tags');
     await clear(); await a.waitForSelector('.dkG.in', { timeout: 5000 }).catch(() => errs.push('logging at her counter did not open the property room')); }
+  for (let i = 0; i < 20 && !(await a.evaluate(() => { const HT = window.__pc.late.HOWTO; return !!(HT && HT.all && HT.all().length > 50); })); i++) await a.waitForTimeout(250);
   const ht = await a.evaluate(() => { const HT = window.__pc.late.HOWTO, all = HT.all(); return ['sketchwalk'].filter((k) => !all.find((e) => e.k === k) || !HT.gets(k) || !(HT.MECHANICS || {})[k]); }); if (ht.length) errs.push('How to Play is missing ' + ht);
   await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0);
 })();

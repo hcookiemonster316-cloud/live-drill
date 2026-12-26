@@ -1994,16 +1994,16 @@ const sideOpenNoFacts = (q) => S.unlocked.includes(q.d) && (S.story[q.req[0]] ||
 const sideOpen = (q) => sideOpenNoFacts(q) && (!LF || LF.sideFactsOK(q) || S.side[q.id] != null);
 const sideAvailRaw = (q) => q.d === W.did && S.side[q.id] == null && sideOpen(q); // cheapest test first: most cases are in another district or already taken
 // the cases on offer, worked out twice a second instead of three times per case per frame (markers, minimap, bubbles)
-let AVC = null, AVT = 0, AVW = null;
+let AVC = null, AVT = 0, AVW = null, AVR = -1;
 // cases are spread out (owner's call, 2026-11-27: walking to one case, three others popped up on the way): at most two
 // new cases are posted in a district at a time, their people far apart, and after you take or close one the next is
 // posted only after a breather. The rest wait their turn, in story order.
 const SIDE_POST_N = 2, SIDE_POST_GAP = 16, SIDE_POST_REST = 150e3, POSTED = {};
-function availSet() { const now = performance.now(); if (AVC && AVW === W && now - AVT < 500) return AVC;
+function availSet() { if (AVC && AVW === W && AVR === RNOW) return AVC; /* same frame: no clock read (mech-m pass) */ const now = performance.now(); if (AVC && AVW === W && now - AVT < 500) { AVR = RNOW; return AVC; }
   const raw = SIDE.filter(sideAvailRaw), d = W.did, keep = (POSTED[d] || []).filter((id) => raw.some((q) => q.id === id));
   if (keep.length < SIDE_POST_N && Date.now() - (S.sideRest || 0) > SIDE_POST_REST) for (const q of raw) { if (keep.length >= SIDE_POST_N) break; if (keep.indexOf(q.id) >= 0) continue; const p = giverPos(q); if (!p) continue;
     if (keep.every((id) => { const o = giverPos(sideQ(id)); return !o || Math.hypot(o.x - p.x, o.y - p.y) >= SIDE_POST_GAP; })) keep.push(q.id); }
-  POSTED[d] = keep; AVC = new Set(raw.filter((q) => keep.indexOf(q.id) >= 0 || q.unit)); /* a specialty unit's quest is always posted: it is the lead asking for you, not a case on the board */ AVW = W; AVT = now; return AVC; }
+  POSTED[d] = keep; AVR = RNOW; AVC = new Set(raw.filter((q) => keep.indexOf(q.id) >= 0 || q.unit)); /* a specialty unit's quest is always posted: it is the lead asking for you, not a case on the board */ AVW = W; AVT = now; return AVC; }
 const sideAvail = (q) => availSet().has(q);
 const sideLive = (q) => S.side[q.id] != null && S.side[q.id] < q.steps.length;
 const sideClosed = (q) => S.side[q.id] != null && S.side[q.id] >= q.steps.length;
