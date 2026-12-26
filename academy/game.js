@@ -754,7 +754,7 @@ function update(dt, now) {
   if (PUR && PUR.sus) spW *= PUR.mode * (Math.hypot(PUR.sus.x - P.x, PUR.sus.y - P.y) < 2.2 ? .7 : 1);
   if (KDR) keyDriveTick(dt, spW);
   else if (KW.on || KW.v > 0) keyWalkTick(dt, spW);
-  else if (P.path.length) { const done = stepAlong(P, dt, spW); if (done && P.onArrive) { const f = P.onArrive; P.onArrive = null; IA.arrived(); f(); } }
+  else if (P.path.length && self.__pcXing && __pcXing(P)) P.moving = false; /* a lit railroad crossing (drv15.js) */ else if (P.path.length) { const done = stepAlong(P, dt, spW); if (done && P.onArrive) { const f = P.onArrive; P.onArrive = null; IA.arrived(); f(); } }
   else P.moving = false;
   if (P.inCar && pcar) { pcar.x = P.x; pcar.y = P.y; pcar.dir = P.dir; pcar.bar = !!(call && call.accepted); }
   FEEL.drive(dt, P, !!(FX.rain || FX.storm), inside || ATTRACT);
@@ -778,7 +778,7 @@ function update(dt, now) {
     // a marked car nearby makes drivers ease off; a scene makes them slow down and look
     c.spMul = (P.inCar && !lights && dme < 4 ? .7 : sceneAt && Math.hypot(c.x - sceneAt[0], c.y - sceneAt[1]) < 6 ? .45 : 1) * (FX.fog ? .8 : FX.rain ? .88 : 1); // weather slows everyone
     if (Math.abs(c.x - fv[0]) + Math.abs(c.y - fv[1]) > 22 && ci % 3 !== TRF) return; const cdt = Math.abs(c.x - fv[0]) + Math.abs(c.y - fv[1]) > 22 ? dt * 3 : dt;
-    if (c.stopped) return; if (c.stopT > 0) { c.stopT -= cdt; c.moving = false; return; } if (!c.path.length) { if (c.bus && !c.stopT0) { c.stopT = 3.5; c.stopT0 = 1; return; } c.stopT0 = 0; if ((c.retryT -= cdt) > 0) return; c.retryT = 1.2; for (let k = 0; k < 6; k++) { const x = Math.floor(c.x + (Math.random() - .5) * 40), y = Math.floor(c.y + (Math.random() - .5) * 40); if (roadPass(x, y)) { const p = roadRoute(c, x, y); if (p && p.length > 3) { c.path = p; break; } } } return; } if (carAhead(c)) { c.waitT = (c.waitT || 0) + cdt; if (c.waitT < 2.5) { c.moving = false; return; } } else c.waitT = 0; stepAlong(c, cdt, c.sp * (c.spMul || 1)); });
+    if (c.stopped) return; if (c.stopT > 0) { c.stopT -= cdt; c.moving = false; return; } if (!c.path.length) { if (c.bus && !c.stopT0) { c.stopT = 3.5; c.stopT0 = 1; return; } c.stopT0 = 0; if ((c.retryT -= cdt) > 0) return; c.retryT = 1.2; for (let k = 0; k < 6; k++) { const x = Math.floor(c.x + (Math.random() - .5) * 40), y = Math.floor(c.y + (Math.random() - .5) * 40); if (roadPass(x, y)) { const p = roadRoute(c, x, y); if (p && p.length > 3) { c.path = p; break; } } } return; } if (self.__pcXing && __pcXing(c)) { c.moving = false; return; } if (carAhead(c)) { c.waitT = (c.waitT || 0) + cdt; if (c.waitT < 2.5) { c.moving = false; return; } } else c.waitT = 0; stepAlong(c, cdt, c.sp * (c.spMul || 1)); });
   sweepTick();
   // arrive on a call
   if (call && call.pursuit && call.accepted && P.inCar && !PUR && !inside && Math.hypot(call.x - P.x, call.y - P.y) < 5) purStart(call);
@@ -1712,7 +1712,7 @@ function liveUpdate(dt) {
   if (W.railY != null) {
     if (!FX.train) { FX.trainT -= dt; if (FX.trainT <= 0) { FX.train = { x: -10, cars: 7, sp: 6 }; radio('Dispatch', 'Freight train coming through the Industrial Park crossings.'); } }
     else { FX.train.x += FX.train.sp * dt; if (FX.train.x - FX.train.cars * 2.2 > N + 4) { FX.train = null; FX.trainT = 60 + Math.random() * 60; } }
-    const tx = FX.train ? FX.train.x : -99; W.props.forEach((p) => { if (p.t === 'xing') { const on = !!FX.train && p.x > tx - FX.train.cars * 2.2 - 3 && p.x < tx + 9; if (on && !p.on && Math.hypot(p.x - P.x, p.y - P.y) < 10) { beep(880, .12, 'square', .02); } p.on = on; } });
+    const tx = FX.train ? FX.train.x : -99; (W._xg || (W._xg = W.props.filter((p) => p.t === 'xing'))).forEach((p) => { { const on = !!FX.train && p.x > tx - FX.train.cars * 2.2 - 3 && p.x < tx + 9; if (on && !p.on && Math.hypot(p.x - P.x, p.y - P.y) < 10) { beep(880, .12, 'square', .02); } p.on = on; } });
   }
   if (FX.sail) { FX.sail.y += FX.sail.dir * dt * .5; if (FX.sail.y > N - 4 || FX.sail.y < 3) FX.sail.dir *= -1; }
   if (FX.rain) { for (let i = 0; i < (FX.storm ? 16 : 6); i++) FX.drops.push({ x: Math.random() * 1.3, y: -.05, v: (FX.storm ? 1.5 : .9) + Math.random() * .5 }); FX.drops.forEach((d) => { d.y += d.v * dt; d.x -= (.12 + (FX.wind || 0) * .6) * dt; }); FX.drops = FX.drops.filter((d) => d.y < 1.05); }

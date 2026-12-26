@@ -267,6 +267,9 @@
   "drills.js": [
    "tdrill"
   ],
+  "drv15.js": [
+   "txing"
+  ],
   "echoes.js": [
    "tdecor",
    "tdecorcalm",
