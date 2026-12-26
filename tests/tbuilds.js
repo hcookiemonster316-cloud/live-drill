@@ -14,7 +14,7 @@ const SAVES = {
   // the five saves run side by side, each in its own page
   const one = async (k) => {
     const a = await b.newPage({ viewport: { width: 420, height: 860 } }); a.on('pageerror', (e) => errs.push(k + ': ' + e.message));
-    await a.goto('http://localhost:8765/academy/?mock&skiptitle');
+    await a.goto('http://localhost:8765/academy/?mock&skiptitle&seed=4');
     await a.evaluate((s) => localStorage.setItem('patrolcity:v1', JSON.stringify(s)), { ...base, ...SAVES[k] });
     await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone'); await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.BLD, null, { timeout: 20000 });
     const clear = async () => { for (let i = 0; i < 6; i++) { await a.evaluate(() => { document.querySelectorAll('.lorePop [data-a="ok"]').forEach((x) => x.click()); document.querySelectorAll('.tCard, .promo button, .rv button').forEach((x) => x.click()); const m = document.getElementById('modal'); if (!m.hidden) { const bt = m.querySelector('#mClose,#mDone,button'); if (bt) bt.click(); } }); await a.waitForTimeout(120); } };
