@@ -22,6 +22,8 @@ import { MARKS } from './act2.js';
 import { THREADS } from './convo.js';
 import { MYSTERY } from './epicdata.js';
 import { SEATS } from './rooms.js';
+import { NPCS } from './data.js';
+import { FACES, face } from './courts.js';
 
 const ledgerDone = (S) => { const q = MYSTERY.find((m) => m.id === 'ledger5'); return !!q && ((S.side || {}).ledger5 || 0) >= q.steps.length; };
 const T = (o) => o; /* a readable marker for a scene line list */
@@ -113,7 +115,15 @@ export function installHeirs(H) {
       if (shut) cue('hr_m_' + w, l, W0.label, W0.at, () => meet(w)); /* after hours, the meeting is on the step */ else cue('hr_m_' + w, l, W0.label + ', inside', W0.at, () => { if (P && P.enterBuilding) P.enterBuilding(l); }); } }
   // the meeting waits in the room it's about (rooms.js): she stands there when you walk in
   function due(w) { const W0 = WRONGS[w], st = R()[w] || {}; if (st.k || !W0.open(S)) return false; const t = W0.find ? st.f : st.o; return t != null && shifts() > t; }
-  SEATS.push((I) => { for (const w in WRONGS) { const W0 = WRONGS[w]; if (I.key !== W0.room) continue; const st = R()[w] || {}; if (!due(w) && !(st.k && shifts() <= (st.m || 0) + 1)) continue; /* after the meeting she's still there that shift and the next */
-    return [{ id: W0.who, name: W0.name, icon: CAST[W0.who].icon, look: W0.look, at: W0.seat, act() { const k = (R()[w] || {}).k; if (!k) return meet(w, [this.x, this.y]); H.dialogue([[W0.who, AFTER[w][k] || AFTER[w].meet]], () => {}, { kicker: W0.kicker, focus: [this.x, this.y], ts: { kind: 'talk', place: W0.at, mood: 'quiet', cast: {} } }); } }]; } return null; });
+  // the other family comes back into the room once the meeting sent them (Della to Claire's, Sal Romano to the mill
+  // office, Rosa to the gym): the payoff stands where the choice was made
+  const OTHER = { cobb: { meet: 'Coffee was Thursday. She showed me the study. Her grandfather\'s boxes are full of my father\'s name, in his handwriting.', fund: 'A scholarship from the wrong checkbook. I came to say that to her face. Then she made tea, and I stayed.' },
+    mill: { meet: 'She sold it to the hall. I\'m measuring this office for a welding class. My father\'s desk was right about here.', plaque: 'The brass goes on the gate Friday. She sent me the words first. I made her keep one: "sold."', record: 'Read it at Lupe\'s counter in the Gazette. Came to see where he signed it. It\'s a smaller room than I thought.' },
+    route: { meet: 'Laura brought a map and a shovel. Saturday, nine. I came to check she meant it. She meant it.' } };
+  const WHO2 = { cobb: { id: 'marsh', name: 'Della Marsh', icon: '📰', look: { sex: 'f', shirt: '#7f1d1d', pants: '#1f2937', hair: '#9ca3af', skin: '#8d5524', glasses: true } }, mill: { id: 'sal', name: 'Sal Romano', icon: '🔧', look: FACES['Sal Romano'] }, route: { id: 'rosa' } };
+  const other = (w, k, W0) => { const t = (OTHER[w] || {})[k], o = WHO2[w]; if (!t || !o) return null; const n = o.look ? o : NPCS.find((x) => x.id === o.id); if (!n) return null; const at = W0.seat.map(([c, r]) => [c + 1, r + 1]);
+    return { id: o.id, name: n.name, icon: n.icon, look: n.look, at, act() { const sp = o.look && H.sayAs ? H.sayAs(o.id, { name: n.name, icon: n.icon, role: o.id === 'sal' ? 'Millworkers Union Hall' : 'Reporter, the Port Meridian Ledger', look: face(o.look) }) : o.id; H.dialogue([[sp, t]], () => { const r = R()[w]; if (r && !r.o2) { r.o2 = 1; if (H.award) H.award(10, 'both families'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); } }, { kicker: W0.kicker, focus: [this.x, this.y], ts: { kind: 'talk', place: W0.at, mood: 'quiet', cast: {} } }); } }; };
+  SEATS.push((I) => { for (const w in WRONGS) { const W0 = WRONGS[w]; if (I.key !== W0.room) continue; const st = R()[w] || {}; if (!due(w) && !(st.k && shifts() <= (st.m || 0) + 3)) continue; /* after the meeting she's still there that shift and the next three */
+    return [{ id: W0.who, name: W0.name, icon: CAST[W0.who].icon, look: W0.look, at: W0.seat, act() { const k = (R()[w] || {}).k; if (!k) return meet(w, [this.x, this.y]); H.dialogue([[W0.who, AFTER[w][k] || AFTER[w].meet]], () => {}, { kicker: W0.kicker, focus: [this.x, this.y], ts: { kind: 'talk', place: W0.at, mood: 'quiet', cast: {} } }); } }].concat(st.k && shifts() > (st.m || 0) ? [other(w, st.k, W0)].filter(Boolean) : []); } return null; }); /* the other family: from the shift after the meeting */
   return { tick, find, meet };
 }

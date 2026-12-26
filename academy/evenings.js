@@ -22,7 +22,7 @@
 import { SEATS } from './rooms.js';
 import { BYNAME, PLANS, SECRETS, STAFF, DETAILS } from './interiors.js';
 import { NPCS } from './data.js';
-import { GROUPS } from './groups.js';
+import { FACES, face } from './courts.js';
 
 // First Light Chapel gets its fellowship hall: the sanctuary up front, the long tables and the kitchen behind it
 export const HALL = { lot: 'First Light Chapel', key: 'chapelhall', plan: { name: 'First Light Chapel', floor: 'wood', floor2: 'tile', rug: '#7f1d1d', wall: '#d8d0bf', blurb: 'The sanctuary up front, and behind it the fellowship hall: folding tables, a kitchen, and Sunday dinner for whoever comes.', plan: [
@@ -95,7 +95,7 @@ export const EVE = {
     job: 'The young one by the door. Rail yard jacket. He\'s been in line three times and walked out three times.',
     who: { id: 'ev_eli', name: 'Eli Navas', icon: '🦺', role: 'By the door, rail yard jacket', at: [14, 9], look: L('m', '#ea580c', '#1f2937', '#78350f', '#e0b48f', { top: 'jacket' }), wait: '(he steps aside to let someone past, for the third time)' },
     guests: [['gerald', [5, 2], 'I wash, she cooks. I\'ve washed four hundred bowls tonight. I counted the words for it. "Dishes."', { good: 'Kid\'s holding a ladle. Look at that. Lupe, he\'s doing big scoops.', mixed: 'He ate it on the corner. I saw from the window.', slip: 'Nobody pays out loud in here. Nobody.' }],
-      ['ev_sal', [5, 7], 'Sal Romano, the union hall. Forty-six tonight. In 1991 it was two hundred, and Lupe\'s mother fed every one.', { good: 'Navas. Walt Navas\'s boy? Tell him to come to the hall Monday. There\'s a fund.', mixed: 'He\'ll come back or he won\'t. Proud runs in that yard.', slip: 'You did a nice thing, loud. In this room that\'s two different things.' }, { name: 'Sal Romano', icon: '🔧', role: 'Millworkers Union Hall', look: L('m', '#57534e', '#1f2937', '#9ca3af', '#c68e63') }]],
+      ['ev_sal', [5, 7], 'Sal Romano, the union hall. Forty-six tonight. In 1991 it was two hundred, and Lupe\'s mother fed every one.', { good: 'Navas. Walt Navas\'s boy? Tell him to come to the hall Monday. There\'s a fund.', mixed: 'He\'ll come back or he won\'t. Proud runs in that yard.', slip: 'You did a nice thing, loud. In this room that\'s two different things.' }, { name: 'Sal Romano', icon: '🔧', role: 'Millworkers Union Hall', look: FACES['Sal Romano'] }]],
     set: [['narr', 'Steam off the pots, forty people at the booths. By the door a young man in a rail yard jacket holds his wallet like it\'s the problem.'], ['$who', 'I can pay. I\'m not... I can pay. They just cut the late shift, that\'s all.'], ['@think', 'Pay what you can. Tonight he can\'t, and he won\'t say it in front of a room.']],
     opts: [['Ask him to help you ladle until the line is done.', 'good', [['$who', '...Small scoops? (he takes the apron) Okay. Yeah. Okay.'], ['narr', 'An hour later he eats standing up behind the counter, the way the cooks do.']]],
       ['Take your bowl over and sit down at his table.', 'good', [['$who', '(after a while) My dad worked the yard thirty years. He\'d hate seeing me in this line.']]],
@@ -106,8 +106,8 @@ export const EVE = {
   ray: { d: 4, at: 'The Gavel Grill', title: 'The Block Party', tn: 'block party', grp: '4a', hostAt: [9, 5],
     greet: { w: 'You came! Good. Stay off the grill. Ramos is in back setting things on fire.', c: 'You asked if they get along. Watch. The lawyers are already arguing about one of your reports.', s: 'The radio let you go? Miracle. Grab a hot dog before Ramos seasons them.' },
     job: 'Soto and Liu have been at it since the mustard. They want the officer who wrote it. That\'s you.',
-    who: { id: 'ev_soto', name: 'Attorney Rafael Soto', icon: '⚖', role: 'The public defender\'s office', at: [4, 7], look: L('m', '#e5e7eb', '#1f2937', '#111827', '#a26a42', { tie: '#7f1d1d' }), wait: 'Officer. Your Court Street stop. Got a minute?' },
-    guests: [['ev_liu', [8, 7], 'Joan Liu, the courthouse bar. Don\'t let him cross-examine you over a hot dog. He does it to everyone.', { good: 'See, Rafael? Clean. Told you.', mixed: 'Thanks. Though I\'d rather the judge said it.', slip: 'Never change the original. Write a supplement. Always.' }, { name: 'Attorney Joan Liu', icon: '⚖', role: 'Courthouse Bar', look: L('f', '#1e3a8a', '#1f2937', '#111827', '#f1c9a5') }],
+    who: { id: 'ev_soto', name: 'Attorney Rafael Soto', icon: '⚖', role: 'The public defender\'s office', at: [4, 7], look: FACES['Attorney Rafael Soto'], wait: 'Officer. Your Court Street stop. Got a minute?' },
+    guests: [['ev_liu', [8, 7], 'Joan Liu, the courthouse bar. Don\'t let him cross-examine you over a hot dog. He does it to everyone.', { good: 'See, Rafael? Clean. Told you.', mixed: 'Thanks. Though I\'d rather the judge said it.', slip: 'Never change the original. Write a supplement. Always.' }, { name: 'Attorney Joan Liu', icon: '⚖', role: 'Courthouse Bar', look: FACES['Attorney Joan Liu'] }],
       ['ramos', [5, 2], null, { good: 'Heard that from the grill. Good answer. Hot dog?', mixed: 'Lawyers. Never pick a side at a party. Hot dog?', slip: 'You don\'t refile at a picnic, cadet. Hot dog. Eat it.' }],
       ['moore', [15, 9], 'The cat is on the judge\'s chair again. Nobody moves the cat.', { good: 'Soto wrote something down. That\'s a compliment, from him.', mixed: 'You picked a side. They\'ll both remember which.', slip: 'Bailiffs hear everything. That one I wish I hadn\'t.' }]],
     set: [['narr', 'The Gavel Grill with the doors propped open, bondsmen and clerks at the booths. Attorney Soto and Attorney Joan Liu have a report on the table between them. Yours.'], ['$who', 'Your Court Street stop. You wrote the time you called for backup. You didn\'t write when it got there.'], ['ev_liu', 'It doesn\'t matter, Rafael. The search was consent. Officer, tell him it doesn\'t matter.'], ['@think', 'A party, two lawyers, one of your reports, and a case that isn\'t over.']],
@@ -130,7 +130,7 @@ export function installEvenings(H) {
   const tone = (id) => { const t = (S.thR || {})[id + ':sty_community']; return t === 'w' || t === 'c' ? t : 's'; };
   const due = (id) => { const s = R()[id]; return !!s && s.o != null && s.k == null && shiftNow(S) > s.o; };
   const tonight = (id) => { const s = R()[id]; return !!s && s.k != null && s.sh === shiftNow(S); }; /* they're still there the rest of the shift */
-  const who = (E, id, x) => { if (/^ev_/.test(id)) { const p = id === E.who.id ? E.who : (x || {}); return H.sayAs ? H.sayAs(id, { name: p.name, icon: p.icon, role: p.role }) : id; } return id; };
+  const who = (E, id, x) => { if (/^ev_/.test(id)) { const p = id === E.who.id ? E.who : (x || {}); return H.sayAs ? H.sayAs(id, { name: p.name, icon: p.icon, role: p.role, look: face(p.look) }) : id; } return id; };
   const sub = (E, lines) => lines.map((l) => [l[0] === '$who' ? who(E, E.who.id) : /^ev_/.test(l[0]) ? who(E, l[0], (E.guests.find((g) => g[0] === l[0]) || [])[4]) : l[0], l[1]]);
   const ts = (E) => ({ kind: 'talk', place: E.at, mood: 'warm', cast: { [E.who.id]: { name: E.who.name, want: 'to get through the evening', fears: 'being the one everybody looks at', hides: E.who.id === 'ev_soto' ? 'that he already has the backup log' : 'how hard this week was' } } });
   const kick = (E) => HOST(Object.keys(EVE).find((k) => EVE[k] === E)).name.toUpperCase() + ' · ' + E.title.toUpperCase();

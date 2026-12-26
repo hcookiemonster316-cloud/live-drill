@@ -35,5 +35,10 @@ const url = require('url'), path = require('path');
   const cl = seat('cobbhome').find((p) => p.id === 'claire'); if (!cl || !cl.look || !cl.at) errs.push('Claire is not in her front room when the meeting is due'); else cl.act.call({ x: 1, y: 1 });
   if (!(S2.heirs.cobb || {}).k) errs.push('talking to Claire in the room is not the meeting');
   if (IN.BUILT.length !== before) errs.push('heirs added a BUILT hook per install');
+  // the other family comes back into the room once the meeting sent them: Della at Claire's from the next shift
+  if (seat('cobbhome').some((p) => p.id === 'marsh')) errs.push('Della is at the Cobb house the shift of the meeting');
+  S2.stat.shifts = 4; const dl = seat('cobbhome').find((p) => p.id === 'marsh'); if (!dl || !dl.look) errs.push('Della is not at Claire\'s the shift after "tell her yourself"');
+  else { let said = ''; const d0 = HH.dialogue; HH.dialogue = (l, d) => { said = l[0][1]; d(); }; dl.act.call({ x: 1, y: 1 }); HH.dialogue = d0; if (!/Thursday/.test(said)) errs.push('Della has nothing to say about the coffee'); }
+  S2.stat.shifts = 9; if (seat('cobbhome').length) errs.push('the Cobb house is still full long after');
   if (errs.length) { console.log('FAIL trooms\n - ' + errs.join('\n - ')); process.exit(1); } console.log('trooms: six rooms, people in them, three locked doors and their keys'); console.log('no errors');
 })().catch((e) => { console.log('FAIL trooms', e); process.exit(1); });
