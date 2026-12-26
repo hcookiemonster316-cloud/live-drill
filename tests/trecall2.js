@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
   // W23: a call whose shaky fact leads its questions
   const sf = await a.evaluate((id) => { const pc = window.__pc; pc.closeModal(); const q0 = pc.factQ('F1'); const qs = pc.shakyFirst({ shaky: id }, [q0, q0, q0]); return qs[0].fid === id && qs.length === 3; }, setup.out[0]); if (!sf) errs.push('the shaky fact did not lead the call\'s questions');
   // W21/W22: the narrative after a report; a wrong term sends it back
-  await a.evaluate((les) => { const pc = window.__pc; window.__nr = null; pc.narrative({ les }, (rows) => { window.__nr = rows; }); }, await a.evaluate((id) => window.__pc.factQ(id).les, setup.out[6]));
+  await a.evaluate((les) => { const pc = window.__pc; window.__nr = null; pc.S.rcFmt = { tiles: 0, spot: 99, off: 99, pair: 99, num: 99, list: 99, order: 99, skip: 99, match: 99, term: 99 }; pc.S.rcLastK = null; /* the narrative rotates formats (trecallmix); this one answers the tiles build */ pc.narrative({ les }, (rows) => { window.__nr = rows; }); }, await a.evaluate((id) => window.__pc.factQ(id).les, setup.out[6]));
   await a.waitForSelector('#modal .rcBox', { timeout: 6000 }).catch(() => errs.push('no narrative check after the report'));
   await a.evaluate(() => { const ts = [...document.querySelectorAll('.rcT')], bs = [...document.querySelectorAll('.rcB')]; for (let k = 0; k < bs.length; k++) ts[k].click(); document.getElementById('qGo').click(); });
   await a.evaluate(() => { const g = document.getElementById('qGo'); if (g) g.click(); }); const nr = await a.waitForFunction(() => window.__nr, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => null);

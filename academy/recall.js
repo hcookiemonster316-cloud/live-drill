@@ -18,6 +18,26 @@ const isNum = (w) => /^\d[\d,.]*(-[a-z]+)?$/i.test(w) || NUMW.indexOf(w.toLowerC
 const core = (tok) => { const m = tok.match(/^([("'“]*)(.*?)([)"'”.,;:!?]*)$/); return m ? { pre: m[1], w: m[2], post: m[3] } : { pre: '', w: tok, post: '' }; };
 const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const caseLike = (src, w) => (/^[A-Z]/.test(src) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+import { factQ as LQ, stepSeqs as LSEQ } from './learn.js';
+// who is asking shapes the card (owner's note, 2026-12-26: the title said "Explain it in the book's words" for every
+// format): the kicker and the line under the title fit the format and the person. vance = the teach-back, sarge =
+// the report narrative, lead = a partner's question on or after a call. A missing entry falls back to KICK.
+const SAY = {
+  vance: { words: ['Fill in what Vance left blank', 'Vance\'s notes have gaps. Fill them in the book\'s words.'], num: ['Vance left the number out', 'Vance wrote it all down but the number. Set it.'], list: ['Finish Vance\'s list', 'Vance only got part of the list. Give him the two he missed.'],
+    spot: ['Spot what Vance wrote wrong', 'Vance copied this off the board. One word is wrong.'], off: ['Did Vance copy it word for word?', 'Vance reads it back to you. The book, or one word off?'], pair: ['Which line did the instructor say?', 'Two versions in Vance\'s notes. Only one is the book.'],
+    order: ['Put the steps in order for him', 'Vance has every step, just not in order. Sort them out.'], skip: ['Which step did Vance skip?', 'Vance runs it from memory and leaves one step out.'], match: ['Match Vance\'s cards', 'Vance mixed up his cards. One on the pile is a fake.'], term: ['Tell Vance what it means', 'Vance keeps hearing this term in class. Give him the book\'s meaning.'] },
+  sarge: { words: [null, 'Your sergeant reads one line. Put the key words in the book\'s terms.'], num: [null, 'Your sergeant stops at a number in your narrative. Set it right.'], list: [null, 'Your narrative\'s list is short two items. Your sergeant wants them.'],
+    spot: ['Find the word she circled', 'Your sergeant circled one line. One word in it is wrong.'], off: [null, 'Your sergeant reads one line back. The book, or one word off?'], pair: ['Which draft gets filed?', 'Two drafts of one line. Only one is in the book\'s words.'],
+    order: [null, 'Your narrative lists the steps you took. Put them in the book\'s order.'], skip: [null, 'Your sergeant says the narrative skips a step. Find where.'], match: [null, 'Your narrative cites the law. Match each one to what it says.'], term: [null, 'Your sergeant underlines a term. What does it mean, word for word?'] },
+  lead: { words: 'One in the book\'s words, while it\'s fresh.', num: 'Quick one. What number does the book give?', list: 'The book has a list for this. Finish it.', spot: 'I wrote this down in class. Something\'s off. Find it.', off: 'Here\'s how I remember it. Word for word, or not?', pair: 'I\'ve heard it two ways. Which one is the book?', order: 'The steps, in order, from the book.', skip: 'Run it back. Somebody left a step out.', match: 'Match these up the way the book has them.' } };
+// the sergeant sends a narrative back for what was actually wrong in it (a radio line, then the debrief row)
+const BACK = { word: [['Your narrative came back. One term was off. Fix it before court sees it.', 'Narrative\'s back on your desk. Wrong word in the second line. Words matter.', 'I sent your report back. Close isn\'t the book.', 'Fix the narrative. A defense attorney will find that word before I do.', 'Report\'s returned. One term. Look it up.'], 'Sent back: one term was off'],
+  num: [['Your narrative came back. The number\'s wrong. Numbers get read out in court.', 'Report\'s back. Check the number against the book.'], 'Sent back: the number was off'],
+  list: [['Narrative\'s back. Your list is short. The book has all of them.', 'I sent it back. You left items off the list.'], 'Sent back: the list was short'],
+  order: [['Your narrative came back. The steps are out of order. Court reads them in order.', 'Report\'s back. You did it right; write it in the order you did it.'], 'Sent back: steps out of order'],
+  skip: [['Your narrative skips a step. A defense attorney will ask about the one that\'s missing.', 'Narrative\'s back. One step never made it onto the page.'], 'Sent back: a step left out'],
+  match: [['Your narrative cites the wrong law on one line. Fix it before court sees it.', 'Report\'s back. Check which case says what.'], 'Sent back: the wrong law cited'] };
+const kindOf = (it) => (it.kind === 'tiles' ? it.sub : it.kind);
 
 export function installRecall(H) {
   let IDF = null, NUMS = null, LISTS = null, BYLES = null, CTX = null, PROPER = null;
@@ -57,11 +77,22 @@ export function installRecall(H) {
     /* the formats rotate (owner's note, 2026-12-26: "This is the only question I get. There should be more variety."): each
        draw weighs every format this fact supports toward the ones you've seen least, and never repeats the last one when
        another fits. 'any' from a caller rotates; a format asked for by name is kept (a scene's premise) */
-    let order; if (want && want !== 'any') order = [want]; else order = fmtOrder(hasNum, L);
-    for (const kind of order) { const it = build(kind, f, ks, L, r); if (it) { asked(f, kind); return it; } }
+    /* 'any' also mixes in the formats the fact's lesson supports beyond the fact itself (owner, 2026-12-26): its
+       steps in order or the one skipped, its cases matched, a term's meaning */
+    let order; if (want && want !== 'any') order = [want]; else order = fmtOrder(hasNum, L, want === 'any' ? extras(f) : null);
+    for (const kind of order) { const it = build(kind, f, ks, L, r) || (XK.indexOf(kind) >= 0 ? extra(kind, f) : null); if (it) { asked(f, kind); return it; } }
     return null; }
-  const FMT = ['tiles', 'spot', 'off', 'pair', 'num', 'list'];
-  function fmtOrder(hasNum, L) { const S = H.S, C = S.rcFmt || {}, last = S.rcLastK; return FMT.filter((k) => (k !== 'num' || hasNum) && (k !== 'list' || L)).map((k) => [k, (k === last ? .02 : 1) * (.35 + Math.random()) / (1 + (C[k] | 0) / 3)]).sort((x, y) => y[1] - x[1]).map((x) => x[0]); }
+  const FMT = ['tiles', 'spot', 'off', 'pair', 'num', 'list'], XK = ['order', 'skip', 'match', 'term'];
+  // which of the lesson-wide formats this fact's lesson can carry (cached per lesson: the scan is the chapter)
+  const XC = new Map(); function extras(f) { if (XC.has(f.les)) return XC.get(f.les); const sq = LSEQ().filter((x) => x.les === f.les), cs = cases(), out = [];
+    if (sq.length) out.push('order'); if (sq.some((x) => x.steps.length >= 4) && LSEQ().length > 1) out.push('skip'); if (cs.length >= 3 && cs.some((c) => c.f.les === f.les)) out.push('match'); if (terms().filter((t) => t.f.les === f.les).length) out.push('term'); XC.set(f.les, out); return out; }
+  // build a lesson-wide item; it.q is the question it stands for (its id, fact and page), so the answer is recorded
+  // against the procedure, the cases or the term, not the fact that happened to be drawn
+  function extra(kind, f) { if (kind === 'order' || kind === 'skip') { const all = LSEQ(), sq = all.filter((x) => x.les === f.les && (kind === 'order' || x.steps.length >= 4)); if (!sq.length) return null; const one = sq[Math.floor(Math.random() * sq.length)], it = kind === 'order' ? order(one) : skip(one, all); if (it) it.q = { id: 'SEQ:' + one.title, fid: null, les: one.les, opts: ['', ''], c: 0, fact: one.title + ': ' + one.steps.join(' \u2192 '), pg: '' }; return it; }
+    if (kind === 'match') { const it = match(3, f); if (it) it.q = { id: 'CASE:' + it.fids.join(','), fid: null, les: it.les, opts: ['', ''], c: 0, fact: it.law === 'statute' ? 'Every statute here, the way the law is written, is in the chapter.' : 'Every holding here, the way the court wrote it, is in the chapter.', pg: '' }; return it; }
+    if (kind === 'term') { const ts = terms().filter((t) => t.f.les === f.les), pf = ts.length ? (ts.find((t) => t.f.id === f.id) || {}).f || pick(ts.map((x) => x.f)) : null, tf = pf && ts.find((t) => t.f === pf), it = tf ? term(tf) : null, q = it && LQ(it.fid); if (!it || !q) return null; if (it.fid !== f.id) { const A = (H.S.rcAsk = H.S.rcAsk || {}); A[it.fid] = (H.S.rcN | 0) + 1; } it.q = q; return it; }
+    return null; }
+  function fmtOrder(hasNum, L, xs) { const S = H.S, C = S.rcFmt || {}, last = S.rcLastK; return FMT.concat(xs || []).filter((k) => (k !== 'num' || hasNum) && (k !== 'list' || L)).map((k) => [k, (k === last ? .02 : 1) * (.35 + Math.random()) / (1 + (C[k] | 0) / 3)]).sort((x, y) => y[1] - x[1]).map((x) => x[0]); }
   // what was asked: the format's count, the last format, and when each fact last came up (pick() spreads facts out)
   function asked(f, kind) { const S = H.S, C = (S.rcFmt = S.rcFmt || {}), A = (S.rcAsk = S.rcAsk || {}); C[kind] = (C[kind] | 0) + 1; if (C[kind] > 400) Object.keys(C).forEach((k) => { C[k] = Math.ceil(C[k] / 2); }); S.rcLastK = kind; S.rcN = (S.rcN | 0) + 1; A[f.id] = S.rcN; S.rcLastL = f.les;
     const ks = Object.keys(A); if (ks.length > 600) ks.sort((x, y) => A[x] - A[y]).slice(0, 200).forEach((k) => delete A[k]); }
@@ -102,7 +133,7 @@ export function installRecall(H) {
   const STAT_RX = /^(?:Under |Section )(?:s\. )?(\d{3}\.\d{2,3}(?:\(\d\))?)(?:, F\.S\.)?,? /;
   function statutes() { prep(); return facts().map((f) => { const m = STAT_RX.exec(f.text); if (!m) return null; const h = f.text.slice(m[0].length); return { f, name: 's. ' + m[1], held: h.charAt(0).toUpperCase() + h.slice(1), law: 'statute' }; }).filter((c) => c && c.held.length > 20 && c.held.length < 200); }
   function cases() { const st = statutes(); if (st.length) return st; prep(); return facts().map((f) => { const m = CASE_RX.exec(f.text); if (!m) return null; let h = f.text.slice(m[0].length).replace(/^(the U\.S\. Supreme Court )?(held|holds) that /, ''); h = h.charAt(0).toUpperCase() + h.slice(1); return { f, name: m[1].replace(/ Department of Social Services$/, ''), held: h }; }).filter((c) => c && c.held.length > 20 && c.held.length < 200); }
-  function match(n) { const cs = []; for (const c of shuf(cases())) if (cs.length < (n || 3) && !cs.some((x) => x.name === c.name)) cs.push(c); /* one card per name: two facts of the same statute would make two right answers */ if (cs.length < 3) return null; const t = cs[Math.floor(Math.random() * cs.length)], ks = keys({ id: t.f.id, les: t.f.les, text: t.held }); if (!ks.length) return null; const m = misses(ks[0].w, { les: t.f.les, text: t.held }, 1); if (!m.length) return null;
+  function match(n, pf) { const cs = [], all = shuf(cases()); if (pf) all.sort((a, b) => (b.f.id === pf.id) * 2 + (b.f.les === pf.les) - (a.f.id === pf.id) * 2 - (a.f.les === pf.les)); for (const c of all) if (cs.length < (n || 3) && !cs.some((x) => x.name === c.name)) cs.push(c); /* one card per name: two facts of the same statute would make two right answers */ if (cs.length < 3) return null; const t = cs[Math.floor(Math.random() * cs.length)], ks = keys({ id: t.f.id, les: t.f.les, text: t.held }); if (!ks.length) return null; const m = misses(ks[0].w, { les: t.f.les, text: t.held }, 1); if (!m.length) return null;
     const toks = t.held.split(/\s+/), c0 = core(toks[ks[0].i]); toks[ks[0].i] = c0.pre + m[0] + c0.post; const right = cs.map((c, i) => ({ t: c.held, i })).concat([{ t: toks.join(' '), i: -1 }]);
     return { kind: 'match', left: cs.map((c) => c.name), right: shuf(right), fids: cs.map((c) => c.f.id), les: t.f.les, law: cs[0].law || 'case', kick: cs[0].law === 'statute' ? 'Match each statute to what it says' : null }; }
   // a book term and what it means (W14, W15): the term on one line, its meaning in the book's words among two other
@@ -117,7 +148,7 @@ export function installRecall(H) {
     const r = rung(q.fid), p = r >= 2 ? .75 : .5; if (Math.random() > p) return q; const it = make(f); if (!it) return q; return Object.assign({}, q, { rc: it, kind: 'rc' }); }
   // ---- rendering: everything is a tap -------------------------------------------------------------------------------
   const KICK = { term: 'What does it mean, word for word?', match: 'Match each case to its holding', skip: 'What did they skip?', pair: 'Which one is word for word?', order: 'Put the steps in order', spot: 'Spot the changed word', off: 'Word for word, or one word off?', words: 'Build it word for word', num: 'Set the number', list: 'Complete the list' };
-  function html(q, esc) { const it = q.rc, k = it.kind === 'tiles' ? KICK[it.sub] : it.kick || KICK[it.kind];
+  function html(q, esc) { const it = q.rc, sw = it.who && SAY[it.who] && SAY[it.who][kindOf(it)], k = (Array.isArray(sw) && sw[0]) || (it.kind === 'tiles' ? KICK[it.sub] : it.kick || KICK[it.kind]);
     let body = '';
     if (it.kind === 'tiles' && it.sub === 'list') body = '<p class="rcS">' + it.parts.map((p, i) => (i % 2 ? '<button type="button" class="rcB" data-b="' + p + '"></button>' : esc(p))).join('') + '</p>';
     else if (it.kind === 'tiles') body = '<p class="rcS">' + it.toks.map((t, i) => { const j = it.blanks.indexOf(i); if (j < 0) return esc(t); const c = core(t); return esc(c.pre) + '<button type="button" class="rcB" data-b="' + j + '"></button>' + esc(c.post); }).join(' ') + '</p>';
@@ -162,5 +193,10 @@ export function installRecall(H) {
       S.wfw = S.wfw || {}; if (d.length >= 2 && !S.wfw[id]) { S.wfw[id] = day; wfwNew = true; } }
     return { rung: S.rung[id], wfwNew }; }
   const wfwCount = (ids) => { const w = H.S.wfw || {}; return ids ? ids.filter((x) => w[x]).length : Object.keys(w).length; };
-  return { pick, morph, make, order, skip, match, cases, terms, term, html, wire, after, keys, misses, listOf, wfwCount, rung, core };
+  // the question a recall item stands for, said by who (the card's kicker follows), its subtitle and a partner's lead
+  function ask(q, it, who) { if (!it) return q; it.who = who || it.who; const base = it.q || q; delete it.q; /* no loop: dialogue walks the question */ return Object.assign(base, { rc: it, kind: 'rc' }); }
+  function sub(it, who) { const sw = SAY[who] && SAY[who][kindOf(it)]; return Array.isArray(sw) ? sw[1] : null; }
+  function back(it, row) { const b = BACK[kindOf(it)] || BACK.word; return row ? b[1] : b[0][Math.floor(Math.random() * b[0].length)]; }
+  function lead(it) { if (it.kind === 'term') return 'A term from the book: "' + it.term + '". What does it mean, word for word?'; return SAY.lead[kindOf(it)] || SAY.lead.words; }
+  return { extras, ask, sub, lead, back, SAY, kindOf, pick, morph, make, order, skip, match, cases, terms, term, html, wire, after, keys, misses, listOf, wfwCount, rung, core };
 }
