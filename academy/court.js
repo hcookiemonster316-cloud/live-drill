@@ -16,7 +16,7 @@ function logLine(p) { const S = (typeof window !== 'undefined' && window.__pc &&
 const AGO = ['this morning', 'last shift', 'two shifts ago', 'three shifts ago'];
 
 export function installCourt(H) {
-  const S = H.S, C = () => (S.court = S.court || { pend: [], hist: [] });
+  const S = H.S, C = () => { const c = (S.court = S.court || { pend: [], hist: [] }); if (!c.pend) c.pend = []; if (!c.hist) c.hist = []; return c; }; /* a save from 2026-12-26 kept courts.js's rows here for half an hour (now S.crt) */
   // a pursuit arrest files a case: what the report got wrong comes with it
   function file(o) { const c = C(); c.pend.push({ how: LAW[o.how] || o.how === 'arrest' ? o.how : 'sticks', les: o.les, miss: o.miss || [], x: o.x, y: o.y, did: o.did, title: o.title || '', ordered: !!o.ordered, wrong: o.wrong | 0, filed: !!o.filed, proc: o.procOk | 0, bwc: o.bwc !== false, where: o.where || 'the east side', mir: o.mir != null ? o.mir : MB.mirTake(), gun: o.gun || null, lu: o.lu || null, scene: (() => { const e = S.sceneEv; if (!e || e.used || e.sh !== H.shift()) return null; e.used = 1; return { k: e.k, sc: e.sc, of: e.of, line: e.line }; })(), /* the crash diagram or the casings from this call (epic.js) */ sh: H.shift(), due: H.shift() + 2, t: Date.now() }); while (c.pend.length > 3) c.pend.shift(); H.saveS(); }
   let wait = -1;

@@ -38,12 +38,13 @@ export const CHOICE = {
   both: { t: '"Bring them to the table too. I\'ll listen to both."', mine: 3, other: 3, rp: 20, word: (G, o) => 'The ' + G.short + ' met with the member who disagreed in the room. ' + cap(o.short) + ' heard about it and asked if you\'d do the same for them.' } };
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const RENOWN = ['unknown', 'heard of you', 'noticed', 'courting you', 'trusted', 'their officer'];
-export const renown = (S, gid) => { const [d, i] = [+gid[0], gid[1] === 'a' ? 0 : 1], g = (S.grp || {})[d], v = g ? g.v[i] : 50, c = ((S.court || {})[gid] || {}).k;
+export const renown = (S, gid) => { const [d, i] = [+gid[0], gid[1] === 'a' ? 0 : 1], g = (S.grp || {})[d], v = g ? g.v[i] : 50, c = ((S.crt || {})[gid] || {}).k;
   return Math.max(0, Math.min(5, Math.floor((v - 45) / 10) + (c === 'contact' ? 1 : 0))); };
 export const courted = (S, gid) => { const st = styles(S); return COURT[gid].st.filter((k) => st.indexOf(k) >= 0); };
 
 export function installCourts(H) {
-  const S = H.S, R = () => (S.court = S.court || {}), shifts = () => ((S.stat || {}).shifts || 0);
+  const S = H.S, R = () => (S.crt = S.crt || {}), shifts = () => ((S.stat || {}).shifts || 0);
+  if (S.court) for (const k of Object.keys(S.court)) if (COURT[k]) { R()[k] = R()[k] || S.court[k]; delete S.court[k]; } /* rows saved under the courthouse's key for half an hour on 2026-12-26 move to their own */
   const grp = (d) => ((S.grp || {})[d] = (S.grp || (S.grp = {}))[d] || { v: [50, 50], met: 0, last: [0, 0] });
   // ready: you matter to them (they think well of you, five shifts in) and you work the way they want
   const ready = (gid) => { const d = +gid[0], i = gid[1] === 'a' ? 0 : 1, g = (S.grp || {})[d]; return !R()[gid] && shifts() >= 5 && !!g && g.v[i] >= 60 && courted(S, gid).length > 0; };
