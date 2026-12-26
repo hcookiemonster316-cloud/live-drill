@@ -25,14 +25,14 @@
   },
   {
    "n": 4,
-   "title": "Today\u2019s trouble has a history",
+   "title": "Today’s trouble has a history",
    "impact": "High",
    "status": "done",
    "evidence": "truths.js ROOTS: each front's history said once by the dispatcher after a call of its kind; district lore entries carry it (story.js)"
   },
   {
    "n": 5,
-   "title": "Name the city\u2019s theme: who keeps the record",
+   "title": "Name the city’s theme: who keeps the record",
    "impact": "High",
    "status": "done",
    "evidence": "STYLE.md The story spine: stolen, faked, buried, misread, kept by the wrong person; Rosa's line"
@@ -109,7 +109,7 @@
   },
   {
    "n": 16,
-   "title": "The Light is the city\u2019s memory keeper",
+   "title": "The Light is the city’s memory keeper",
    "impact": "Medium",
    "status": "done",
    "evidence": "done: keeplog.js (the Light's log from 1889: four keepers; Roz answers the first keeper, the Lady Ann, the 1979 bell, the 2004 storm once her deal is made; pages with years; your call sign in the book); test ttruths"
@@ -137,14 +137,14 @@
   },
   {
    "n": 20,
-   "title": "1987 is the city\u2019s original sin",
+   "title": "1987 is the city’s original sin",
    "impact": "Medium",
    "status": "done",
    "evidence": "annex.js: the unanswered 1987 letters in the Annex basement; Ruth and Hal explain Eastside and Riverside distrust of city hall and say something else once the Ledger closes (Gazette brief); the held cabinet (hook ax87) opens with Mayor Cobb's memo; ttruths, tcliff"
   },
   {
    "n": 21,
-   "title": "The Gazette\u2019s back issues",
+   "title": "The Gazette’s back issues",
    "impact": "Medium",
    "status": "done",
    "evidence": "truths.js BACK: four Ledger front pages on microfilm at the Central Library (1974 highway, 1987 relief fund, 2004 storm and Velvet, 2019 the replica), pinned on the timeline"
@@ -160,12 +160,12 @@
    "n": 23,
    "title": "Places have two names",
    "impact": "Medium",
-   "status": "not",
-   "evidence": "no nicknames glossary"
+   "status": "done",
+   "evidence": "nicknames.js: fifteen local names, three a district (the Clock, the Barn, the Pencil, the Packing House, the Last Grove, Porch Row, the Bend, Paddle Street, the Basin, the Ice House, the Heller building, Mile Zero, the Jury Lawn, the Icebox, the Vault); a regular says each, dispatch never; callers wave you over with it; The city's words in the Lore tab and years on the timeline; a known word pays a block's trust once a shift; tnick"
   },
   {
    "n": 24,
-   "title": "History\u2019s villains have living families",
+   "title": "History’s villains have living families",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -195,8 +195,8 @@
    "n": 28,
    "title": "The weather has a past",
    "impact": "Low",
-   "status": "partial",
-   "evidence": "\"High Water Marks\" note in tales.js only"
+   "status": "done",
+   "evidence": "highwater.js: three flood gauge posts drawn in Riverside (marina with the frog, Paddle Street, the Riverwalk; 1926 highest), Miss Pearl dates her life by the lines (High Water page, timeline years), the storm quest cuts IRIS on every post and Pearl talks about that night; canon highWater; thighwater"
   },
   {
    "n": 29,
@@ -216,8 +216,8 @@
    "n": 31,
    "title": "The motto and the counter-motto",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "motto.js: Delgado, Earl and Hal say 'Cops come and go. The river stays.' first (any order: the later ones say you've heard it); after The Logbook Hal says 'Train like it matters. Because it will.' back and keeps it in the log (Junie if she took it); a page and 20 RP; tmotto"
   },
   {
    "n": 32,
@@ -438,7 +438,7 @@
   },
   {
    "n": 63,
-   "title": "Retire the blue \u201c!\u201d for hooks that happen in the world",
+   "title": "Retire the blue “!” for hooks that happen in the world",
    "impact": "High",
    "status": "done",
    "evidence": "8acdef4 (journey 63): no blue \"!\", givers wave you over"
@@ -599,14 +599,14 @@
   },
   {
    "n": 86,
-   "title": "The district sergeant\u2019s personal request",
+   "title": "The district sergeant’s personal request",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
   },
   {
    "n": 87,
-   "title": "A tip that\u2019s an attempt to use you",
+   "title": "A tip that’s an attempt to use you",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -767,7 +767,7 @@
   },
   {
    "n": 110,
-   "title": "A verb for every step, not only \u201ctalk to\u201d",
+   "title": "A verb for every step, not only “talk to”",
    "impact": "Medium",
    "status": "partial",
    "evidence": "stakeouts, searches (stakeout.js, mech-j/k investigation); steps still mostly talk"
@@ -991,7 +991,7 @@
   },
   {
    "n": 142,
-   "title": "The suspect\u2019s side of the story",
+   "title": "The suspect’s side of the story",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -1075,7 +1075,7 @@
   },
   {
    "n": 154,
-   "title": "Mystery recap from Park\u2019s notebook",
+   "title": "Mystery recap from Park’s notebook",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -1138,7 +1138,7 @@
   },
   {
    "n": 163,
-   "title": "Time is scarce: you can\u2019t see everyone",
+   "title": "Time is scarce: you can’t see everyone",
    "impact": "High",
    "status": "not",
    "evidence": ""
@@ -1180,7 +1180,7 @@
   },
   {
    "n": 169,
-   "title": "Velvet\u2019s last year",
+   "title": "Velvet’s last year",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -1201,7 +1201,7 @@
   },
   {
    "n": 172,
-   "title": "Requests you can\u2019t grant",
+   "title": "Requests you can’t grant",
    "impact": "Medium",
    "status": "partial",
    "evidence": "free for the uniform and a kind no (mech-d 110, mech-e 131)"
@@ -1292,7 +1292,7 @@
   },
   {
    "n": 185,
-   "title": "Each tale\u2019s antagonist gets Lassiter\u2019s presence",
+   "title": "Each tale’s antagonist gets Lassiter’s presence",
    "impact": "High",
    "status": "not",
    "evidence": "lassiter.js meetings only for Lassiter"
@@ -1341,7 +1341,7 @@
   },
   {
    "n": 192,
-   "title": "Antagonists who aren\u2019t criminals",
+   "title": "Antagonists who aren’t criminals",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -1355,7 +1355,7 @@
   },
   {
    "n": 194,
-   "title": "The villain\u2019s wound is told once, at the right moment",
+   "title": "The villain’s wound is told once, at the right moment",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -1390,7 +1390,7 @@
   },
   {
    "n": 199,
-   "title": "The villain\u2019s public face",
+   "title": "The villain’s public face",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -1404,21 +1404,21 @@
   },
   {
    "n": 201,
-   "title": "The villain\u2019s network on the case board",
+   "title": "The villain’s network on the case board",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
   },
   {
    "n": 202,
-   "title": "The villain\u2019s defeat changes the street",
+   "title": "The villain’s defeat changes the street",
    "impact": "Medium",
    "status": "done",
    "evidence": "turning points change the street: signs, faction people, dispatch, map marks (arcs.js, facfolk.js, fronts doom calls)"
   },
   {
    "n": 203,
-   "title": "Sometimes the case doesn\u2019t hold",
+   "title": "Sometimes the case doesn’t hold",
    "impact": "Medium",
    "status": "done",
    "evidence": "the trial can end Not Guilty (trial.js walks branch); story court dates hold or plead (courtdate.js)"
@@ -1432,7 +1432,7 @@
   },
   {
    "n": 205,
-   "title": "A villain\u2019s line comes back to haunt them",
+   "title": "A villain’s line comes back to haunt them",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -1446,7 +1446,7 @@
   },
   {
    "n": 207,
-   "title": "The villain\u2019s letter can be answered",
+   "title": "The villain’s letter can be answered",
    "impact": "Low",
    "status": "partial",
    "evidence": "Lassiter's letter (arc6.js); castbook letter logged/kept"
@@ -1488,7 +1488,7 @@
   },
   {
    "n": 213,
-   "title": "A \u201cwhat you changed\u201d page for each district",
+   "title": "A “what you changed” page for each district",
    "impact": "High",
    "status": "partial",
    "evidence": "\"Changed for good\" gold marks on the full map and THE PIECES view (arcs.js, casefile); no per-district page"
@@ -1593,7 +1593,7 @@
   },
   {
    "n": 228,
-   "title": "Don\u2019t telegraph the right answer",
+   "title": "Don’t telegraph the right answer",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -1705,7 +1705,7 @@
   },
   {
    "n": 244,
-   "title": "Pace by the player\u2019s session",
+   "title": "Pace by the player’s session",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -1726,7 +1726,7 @@
   },
   {
    "n": 247,
-   "title": "The tale\u2019s midpoint changes the map",
+   "title": "The tale’s midpoint changes the map",
    "impact": "Medium",
    "status": "partial",
    "evidence": "turning points change places (signs, closures); not at each tale's midpoint"
@@ -1761,7 +1761,7 @@
   },
   {
    "n": 252,
-   "title": "Long arcs pause, they don\u2019t stall",
+   "title": "Long arcs pause, they don’t stall",
    "impact": "Medium",
    "status": "partial",
    "evidence": "a quest left five shifts ends the weaker way (quests2.js)"
@@ -1838,7 +1838,7 @@
   },
   {
    "n": 263,
-   "title": "Interludes from someone else\u2019s side",
+   "title": "Interludes from someone else’s side",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -1866,7 +1866,7 @@
   },
   {
    "n": 267,
-   "title": "The map shows only what you\u2019ve found",
+   "title": "The map shows only what you’ve found",
    "impact": "High",
    "status": "done",
    "evidence": "fullmap.js soft circles on unseen ground (94f324e)"
@@ -1936,7 +1936,7 @@
   },
   {
    "n": 277,
-   "title": "An \u201cunfinished business\u201d layer on the map",
+   "title": "An “unfinished business” layer on the map",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2013,14 +2013,14 @@
   },
   {
    "n": 288,
-   "title": "Exploration notes in the cadet\u2019s voice",
+   "title": "Exploration notes in the cadet’s voice",
    "impact": "Low",
    "status": "not",
    "evidence": ""
   },
   {
    "n": 289,
-   "title": "A district\u2019s last street opens last",
+   "title": "A district’s last street opens last",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -2048,7 +2048,7 @@
   },
   {
    "n": 293,
-   "title": "A district\u2019s secret is a person",
+   "title": "A district’s secret is a person",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -2188,7 +2188,7 @@
   },
   {
    "n": 313,
-   "title": "Discoveries pay, walking doesn\u2019t",
+   "title": "Discoveries pay, walking doesn’t",
    "impact": "Medium",
    "status": "partial",
    "evidence": "clue cues pay 20 RP (coldcases.js, fronts portents)"
@@ -2237,7 +2237,7 @@
   },
   {
    "n": 320,
-   "title": "Velvet\u2019s direct line",
+   "title": "Velvet’s direct line",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -2258,7 +2258,7 @@
   },
   {
    "n": 323,
-   "title": "A busker\u2019s new song",
+   "title": "A busker’s new song",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -2321,7 +2321,7 @@
   },
   {
    "n": 332,
-   "title": "Classmates\u2019 arcs ride along",
+   "title": "Classmates’ arcs ride along",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2335,7 +2335,7 @@
   },
   {
    "n": 334,
-   "title": "The partner who isn\u2019t sure about you",
+   "title": "The partner who isn’t sure about you",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2356,7 +2356,7 @@
   },
   {
    "n": 337,
-   "title": "Castillo\u2019s story closes with you",
+   "title": "Castillo’s story closes with you",
    "impact": "Medium",
    "status": "partial",
    "evidence": "Castillo's week-nine story and Arc VI fate (arc6.js)"
@@ -2377,7 +2377,7 @@
   },
   {
    "n": 340,
-   "title": "A partner\u2019s bad day you can notice",
+   "title": "A partner’s bad day you can notice",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2405,21 +2405,21 @@
   },
   {
    "n": 344,
-   "title": "Partner commentary on the city\u2019s history",
+   "title": "Partner commentary on the city’s history",
    "impact": "Low",
    "status": "not",
    "evidence": ""
   },
   {
    "n": 345,
-   "title": "A partner\u2019s family meets you",
+   "title": "A partner’s family meets you",
    "impact": "Low",
    "status": "not",
    "evidence": ""
   },
   {
    "n": 346,
-   "title": "The partner\u2019s own mistake",
+   "title": "The partner’s own mistake",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -2475,7 +2475,7 @@
   },
   {
    "n": 354,
-   "title": "The cadet\u2019s want and need, stated",
+   "title": "The cadet’s want and need, stated",
    "impact": "High",
    "status": "not",
    "evidence": ""
@@ -2496,7 +2496,7 @@
   },
   {
    "n": 357,
-   "title": "Vic as the cadet\u2019s shadow",
+   "title": "Vic as the cadet’s shadow",
    "impact": "High",
    "status": "partial",
    "evidence": "Lassiter quotes your choices back at the arrest (story.js)"
@@ -2524,7 +2524,7 @@
   },
   {
    "n": 361,
-   "title": "The cadet\u2019s voice changes across the term",
+   "title": "The cadet’s voice changes across the term",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2538,7 +2538,7 @@
   },
   {
    "n": 363,
-   "title": "The cadet\u2019s home life carries the arc",
+   "title": "The cadet’s home life carries the arc",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2622,7 +2622,7 @@
   },
   {
    "n": 375,
-   "title": "The cadet\u2019s first and last call mirror each other",
+   "title": "The cadet’s first and last call mirror each other",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -2699,7 +2699,7 @@
   },
   {
    "n": 386,
-   "title": "Narrative Legos for regulars\u2019 passions",
+   "title": "Narrative Legos for regulars’ passions",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2776,7 +2776,7 @@
   },
   {
    "n": 397,
-   "title": "The city\u2019s mood quality",
+   "title": "The city’s mood quality",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2797,7 +2797,7 @@
   },
   {
    "n": 400,
-   "title": "Show the \u201cbecause\u201d",
+   "title": "Show the “because”",
    "impact": "Medium",
    "status": "partial",
    "evidence": "turning point cards name the cause (link rows, arcs.js)"
@@ -2832,7 +2832,7 @@
   },
   {
    "n": 405,
-   "title": "Players\u2019 own stories on the share card",
+   "title": "Players’ own stories on the share card",
    "impact": "Low",
    "status": "not",
    "evidence": ""
@@ -2895,7 +2895,7 @@
   },
   {
    "n": 414,
-   "title": "Callbacks that use the player\u2019s own words",
+   "title": "Callbacks that use the player’s own words",
    "impact": "High",
    "status": "not",
    "evidence": ""
@@ -2909,7 +2909,7 @@
   },
   {
    "n": 416,
-   "title": "Each district\u2019s last scene",
+   "title": "Each district’s last scene",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -2923,7 +2923,7 @@
   },
   {
    "n": 418,
-   "title": "The villain\u2019s ending is a scene, not a line",
+   "title": "The villain’s ending is a scene, not a line",
    "impact": "Medium",
    "status": "partial",
    "evidence": "Lassiter's letter from wherever the trial left him (arc6.js)"
@@ -2937,7 +2937,7 @@
   },
   {
    "n": 420,
-   "title": "The season finale gathers the season\u2019s people",
+   "title": "The season finale gathers the season’s people",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -3007,7 +3007,7 @@
   },
   {
    "n": 430,
-   "title": "Unfinished threads become next season\u2019s hooks",
+   "title": "Unfinished threads become next season’s hooks",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -3042,7 +3042,7 @@
   },
   {
    "n": 435,
-   "title": "Credits with the city\u2019s people",
+   "title": "Credits with the city’s people",
    "impact": "Low",
    "status": "partial",
    "evidence": "credits.js exists; check whether it lists the player's people"
@@ -3210,7 +3210,7 @@
   },
   {
    "n": 459,
-   "title": "Don\u2019t let Castillo carry every briefing",
+   "title": "Don’t let Castillo carry every briefing",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -3378,7 +3378,7 @@
   },
   {
    "n": 483,
-   "title": "Writers\u2019 QA in three passes",
+   "title": "Writers’ QA in three passes",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -3434,7 +3434,7 @@
   },
   {
    "n": 491,
-   "title": "A mystery template with Knox\u2019s checklist",
+   "title": "A mystery template with Knox’s checklist",
    "impact": "Medium",
    "status": "not",
    "evidence": ""
@@ -3455,7 +3455,7 @@
   },
   {
    "n": 494,
-   "title": "A \u201cwhat\u2019s live\u201d index of stories",
+   "title": "A “what’s live” index of stories",
    "impact": "Low",
    "status": "not",
    "evidence": ""

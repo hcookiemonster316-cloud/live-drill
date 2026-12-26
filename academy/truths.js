@@ -98,7 +98,7 @@ export function installTruths(H, E) {
   function prove(t, by, title) { const r = rec(); if (!r.h[t.id]) r.h[t.id] = shifts(); r.p[t.id] = { by, h: title || '', sh: shifts(), line: t.seen(by) }; if (H.award) H.award(25, 'A truth of the city'); if (H.stat) H.stat('truth'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }
   // ---------- the checks that aren't turning points (the Ledger's last page), and the district roots ----------
   let lastK = -1;
-  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick();
+  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick(); if (HW) HW.tick(); if (MT) MT.tick();
     if (r.evAt !== shifts()) { r.evAt = shifts(); let ev = null; try { ev = eventOfWeek(); } catch (e) {} const o = ev && EV_ORIGINS[ev.id]; if (o) { const id = 'evo_' + ev.id; S.lore = S.lore || {}; if (!LORE.some((x) => x.id === id)) LORE.push({ id, title: o.title, when: 'chr:' + id, text: o.text }); if (!S.lore['chr:' + id]) { S.lore['chr:' + id] = 1; if (H.saveS) H.saveS(); } } } /* rec 30: the week's event brings its first year */ TRUTHS.forEach((t) => { if (!t.chk || proved(t.id) || !t.chk(S)) return; prove(t, t.id, ''); if (H.beat) H.beat(() => H.jot('📜 What this city knows, proved: ' + t.seen(t.id)), { after: 6, key: 'truth' + t.id }); });
     const dc = S.doneCalls || [], last = dc[dc.length - 1]; if (!last || last.at === lastK) return; const fresh = lastK !== -1; lastK = last.at; if (!fresh) return; /* only a call cleared while we watch */
     const W = H.W && H.W(); if (!W || W.did == null || r.rt[W.did] || !last.good) return; const f = FRONTS[W.did]; if (!f || f.feeds.indexOf(last.sc) < 0) return; r.rt[W.did] = shifts(); if (H.saveS) H.saveS();
@@ -116,6 +116,10 @@ export function installTruths(H, E) {
   // the Records Annex's rooms, the 1987 letters in its basement and the held cabinet (annex.js)
   let AX = null; import('./annex.js').then((M) => { AX = M.installAnnex(H); }).catch(() => {});
   // places have two names: fifteen local words, heard from regulars and callers, in the Lore tab (nicknames.js)
+  // the weather has a past: flood gauge posts on Riverside's streets, and Miss Pearl's calendar (highwater.js)
+  // the motto and the counter-motto: three regulars say the street's saying, Hal says the academy's back (motto.js)
+  let MT = null; import('./motto.js').then((M) => { MT = M.installMotto(H); }).catch(() => {});
+  let HW = null; import('./highwater.js').then((M) => { HW = M.installHighWater(H); }).catch(() => {});
   let NK = null; import('./nicknames.js').then((M) => { NK = M.installNicknames(H); }).catch(() => {});
   let MN = null; import('./money.js').then((M) => { MN = M.installMoney(H); }).catch(() => {});
   let MO = null; import('./mapold.js').then((M) => { MO = M.installMapOld(H); }).catch(() => {});

@@ -149,9 +149,9 @@ export function installRewards(H) {
       H.stat('caches'); break; } }
   let MK = null, mkT = 0; const MSP = {};
   function marks() { const W = H.W(); if (!W || H.inside()) return []; const now = performance.now(); if (MK && MK.w === W && now - mkT < 3000) return MK.list; mkT = now;
-    const list = (H.MARKS || []).filter((m) => m.d === W.did && (m.ever || H.sideClosed(H.sideQ(m.q) || { id: '_', steps: [] }))).map((m) => { const l = W.lots.find((x) => x.name && x.door && x.name.indexOf(m.at) >= 0); if (!l) return null; const x = l.door[0] - 1.3 + (m.ox || 0), y = l.door[1] + .6, [sx, sy] = H.iso(x, y); return { m, x, y, sx, sy }; }).filter(Boolean);
+    const list = (H.MARKS || []).filter((m) => m.d === W.did && (m.ever || m.always || H.sideClosed(H.sideQ(m.q) || { id: '_', steps: [] }))).map((m) => { const l = W.lots.find((x) => x.name && x.door && x.name.indexOf(m.at) >= 0); if (!l) return null; const x = l.door[0] - 1.3 + (m.ox || 0), y = l.door[1] + .6 + (m.oy || 0), [sx, sy] = H.iso(x, y); return { m, x, y, sx, sy }; }).filter(Boolean);
     MK = { w: W, list }; return list; }
-  function markSprite(m) { const k = m.q; if (MSP[k]) return MSP[k]; if (m.px) return (MSP[k] = pxSprite(m)); const [c, g] = H.hiCanvas(52, 40, 3);
+  function markSprite(m) { const k = m.q; if (MSP[k]) return MSP[k]; if (m.spr) return (MSP[k] = m.spr()); /* a mark that paints itself (highwater.js's posts) */ if (m.px) return (MSP[k] = pxSprite(m)); const [c, g] = H.hiCanvas(52, 40, 3);
     g.fillStyle = '#3f3a33'; g.fillRect(12, 20, 2.4, 19); g.fillRect(38, 20, 2.4, 19);
     g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.fillStyle = '#1f2937'; g.beginPath(); g.roundRect(2, 2, 48, 21, 3); g.fill(); g.shadowBlur = 0;
     g.strokeStyle = m.col; g.lineWidth = 1.2; g.beginPath(); g.roundRect(3.5, 3.5, 45, 18, 2); g.stroke();

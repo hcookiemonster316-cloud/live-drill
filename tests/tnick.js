@@ -59,5 +59,5 @@ const url = require('url'), path = require('path'), fs = require('fs');
       if (!shown) errs.push('the Lore tab has no city\'s words'); else { const txt = await pg.evaluate(() => document.querySelector('#modal .nkSec').textContent); if (!/2\/15/.test(txt)) errs.push('the Lore tab count: ' + txt);
         if (process.env.SHOT) { await pg.evaluate(() => { const d = document.querySelector('#modal .nkSec'); d.open = true; d.querySelector('details').open = true; d.scrollIntoView(); }); await pg.screenshot({ path: process.env.SHOT }); } } }
     if (pe.length) errs.push('page errors: ' + pe.slice(0, 3).join(' | ')); await b.close(); }
-  if (errs.length) { console.log('FAIL tnick\n - ' + errs.join('\n - ')); process.exit(1); } console.log('PASS tnick: fifteen words, heard from regulars and callers, paid once, the Lore tab and the timeline');
+  if (errs.length) { console.log('FAIL tnick\n - ' + errs.join('\n - ')); process.exit(1); } console.log('tnick: fifteen words, heard from regulars and callers, paid once, the Lore tab and the timeline'); console.log('no errors');
 })().catch((e) => { console.log('FAIL tnick', e); process.exit(1); });

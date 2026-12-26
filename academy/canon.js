@@ -9,6 +9,7 @@ export const CANON = {
   // the depot clock: both stories are true on purpose. The hand-winding key went missing in 1932; in 1951 the
   // electrician who wired the clock set it five minutes slow so the last train would wait for the late shift.
   depotClock: { keyLost: 1932, wired: 1951, slowBy: 5 },
+  highWater: [1926, 1950, 1985, 2004, 2017], /* the flood lines on Riverside's gauge posts (tales.js n_marina, highwater.js) */
   walshYears: 24, parkMonths: 6
 };
 // the checks: [what, pattern over a line of text, the value the pattern's first group must equal]
