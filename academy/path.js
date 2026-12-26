@@ -48,9 +48,10 @@ export function installPath(H) {
       ['coll', '🗂', 'Collections', 'Things you find on patrol'],
       ['cal', '📅', 'Academy Calendar', 'Day ' + Math.min(day, H.TERM) + ' of ' + H.TERM + ' · your regulars\' hours']
     ].concat(MB.clogN && MB.clogN() ? [['clog', '📜', 'Career log', MB.clogN() + ' steps, in the order you earned them']] : []) /* 166 (career15.js) */
+    .concat(MB.treeCount ? [['tree', '🌳', 'What unlocks what', (() => { const [a, n] = MB.treeCount(); return a + ' of ' + n + ' open · districts, ranks, units, certifications'; })()]] : []) /* 158 (career18.js) */
     .map(([k, ic, t, s]) => '<button type="button" class="pathSide" data-ps="' + k + '"><i>' + ic + '</i><span><b>' + t + '</b><small>' + H.esc(s) + '</small></span></button>').join('');
     H.openModal('<div class="sceneHead"><b>YOUR PATH</b><h2>' + H.esc(r.name) + '</h2><p>Learn the chapter, clear the five districts, pass the final exam. Everything else you do earns RP toward your next rank.</p></div>' +
-      '<div class="pathNext"><i>' + n.icon + '</i><span><small>Next step</small><b>' + H.esc(n.t) + '</b><em>' + H.esc(n.s) + '</em></span></div>' + (MB.goalRow ? MB.goalRow() : '') + (MB.ftRow ? MB.ftRow() : '') /* field training phases (139, career14.js) */ /* the career goal you set (mechanics item 142, mechl.js) */ +
+      '<div class="pathNext"><i>' + n.icon + '</i><span><small>Next step</small><b>' + H.esc(n.t) + '</b><em>' + H.esc(n.s) + '</em></span></div>' + (MB.goalRow ? MB.goalRow() : '') + (MB.ftRow ? MB.ftRow() : '') + (MB.boardRow ? MB.boardRow() : '') + (MB.mentorRow ? MB.mentorRow() : '') /* 160 */ /* the oral board (146, career17.js) */ /* field training phases (139, career14.js) */ /* the career goal you set (mechanics item 142, mechl.js) */ +
       (H.hint ? '<div class="pathHint"><button type="button" class="ghost" id="pathHint">Stuck on a case? Get a hint</button><p id="pathHintT" hidden></p></div>' : '') +
       '<div class="pathBars"><div><b>' + have + ' / ' + tot + '</b><small>Facts learned</small><span class="grpBar"><span style="width:' + Math.round(100 * have / Math.max(1, tot)) + '%"></span></span></div>' +
       '<div><b>' + (nx ? Math.max(0, nx[0] - S.xp) + ' RP' : 'Top rank') + '</b><small>' + (nx ? 'to ' + H.esc(nx[1]) : 'Graduate rank reached') + '</small><span class="grpBar"><span style="width:' + (nx ? Math.round(100 * Math.min(1, S.xp / nx[0])) : 100) + '%"></span></span></div></div>' +
@@ -60,10 +61,11 @@ export function installPath(H) {
       '<div class="qAct">' + (n.exam ? '<button type="button" id="pathExam">Start the final exam</button>' : '') + '<button type="button" class="' + (n.exam ? 'ghost' : '') + '" id="pathClose">Back to patrol</button></div>');
     document.querySelectorAll('[data-ht]').forEach((b) => { b.onclick = () => { const k = b.dataset.ht; H.closeModal(); setTimeout(() => { try { window.__pc.late.HOWTO.open(null, k); } catch (e) {} }, 250); }; });
     const hb = document.getElementById('pathHint'); if (hb) hb.onclick = () => { const p = document.getElementById('pathHintT'); p.textContent = H.hint(); p.hidden = false; hb.hidden = true; };
+    document.querySelectorAll('[data-mentch]').forEach((b) => { b.onclick = () => { H.closeModal(); setTimeout(() => MB.mentorPick && MB.mentorPick(), 200); }; });
     const c = document.getElementById('pathClose'); if (c) c.onclick = () => H.closeModal();
     const e = document.getElementById('pathExam'); if (e) e.onclick = () => { H.closeModal(); H.exam(); };
     const px = document.getElementById('pathPx'); if (px) px.onclick = () => { H.closeModal(); H.practice(); };
-    document.querySelectorAll('[data-ps]').forEach((b) => { b.onclick = () => { H.closeModal(); (H.open[b.dataset.ps] || MB.clog)(); }; });
+    document.querySelectorAll('[data-ps]').forEach((b) => { b.onclick = () => { H.closeModal(); (H.open[b.dataset.ps] || (b.dataset.ps === 'tree' ? MB.utree : MB.clog))(); }; });
   }
   return { panel, nextStep };
 }

@@ -5,6 +5,7 @@
    "taar"
   ],
   "academy.js": [
+   "tcareer16",
    "tweekly"
   ],
   "act2.js": [
@@ -38,6 +39,7 @@
   ],
   "builds.js": [
    "tbuilds",
+   "tcareer18",
    "tfitcall",
    "tmechk"
   ],
@@ -162,6 +164,8 @@
    "tcold"
   ],
   "conduct.js": [
+   "tcareer16",
+   "tcareer18",
    "tconduct",
    "tdrv15",
    "tinvest",
@@ -216,6 +220,7 @@
   ],
   "deesc.js": [
    "t81",
+   "tcareer16",
    "tcrisis",
    "tdestreet",
    "tdlg3",
@@ -618,6 +623,8 @@
    "toffm"
   ],
   "offtime.js": [
+   "tcareer16",
+   "tcareer18",
    "tkbplay",
    "tofftime",
    "tpromo",
@@ -686,6 +693,7 @@
    "ttalkvoice"
   ],
   "perimeter.js": [
+   "tcareer18",
    "tfoot",
    "tkbgaps"
   ],
@@ -868,6 +876,7 @@
    "tspecial"
   ],
   "spend.js": [
+   "tcareer16",
    "tspend"
   ],
   "splash.js": [
@@ -1025,6 +1034,7 @@
    "tunitcalls2"
   ],
   "units.js": [
+   "tcareer18",
    "tsys9",
    "tunitfind",
    "tunits"
@@ -1039,6 +1049,9 @@
    "tarcs",
    "tbwcbolo",
    "tcareer14",
+   "tcareer16",
+   "tcareer17",
+   "tcareer18",
    "tccard",
    "tcliff",
    "tcons",
@@ -1131,6 +1144,7 @@
    "t70",
    "t73",
    "tcareer14",
+   "tcareer18",
    "tdlg3",
    "tmechk2",
    "tmq",

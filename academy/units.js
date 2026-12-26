@@ -161,7 +161,7 @@ export function installUnits(H) {
     const R = UNIT_REQ[u]; if (!R) return null; const rows = [];
     const ri = H.rankIdx(); rows.push({ label: 'Rank: ' + H.rankName(R.rank) + ' or higher', v: ri, t: R.rank, ok: ri >= R.rank });
     const st = H.standing(); rows.push({ label: 'Standing', v: st, t: R.standing, ok: st >= R.standing });
-    R.need.forEach(([label, f, t]) => { const v = f(H) || 0; rows.push({ label, v, t, ok: v >= t }); });
+    const mt = S.mentor && S.mentor.u === u ? .8 : 1; /* your mentor's unit asks a little less of you (mechanics item 160, career18.js) */ R.need.forEach(([label, f, t0]) => { const v = f(H) || 0, t = Math.max(1, Math.round(t0 * mt)); rows.push({ label: label + (mt < 1 ? ' (mentor)' : ''), v, t, ok: v >= t }); });
     rows.push({ label: 'District open: ' + H.districtName(R.d), v: H.unlocked(R.d) ? 1 : 0, t: 1, ok: H.unlocked(R.d) });
     return rows;
   }
@@ -197,16 +197,25 @@ export function installUnits(H) {
       () => accept(u, true), { noLeave: true });
   }
   // the tryout: three questions from the unit's subjects, then one call. Two right and the right call passes.
+  // practice first (mechanics item 152): the lead runs a practice version as often as you like, the same shape with
+  // other questions, and says whether it would have passed. A practice costs nothing and never counts as a fail.
   function tryout(u) {
+    const R = UNIT_REQ[u], T = trk()[u] = trk()[u] || {}, ready = barOk(u) && stage(u) === 'tryout'; let nx = null;
+    if (!ready) return run(u, true);
+    H.dialogue([[R.lead, T.prac ? 'Back. Practice again, or the real one?' : 'Before a tryout I run everyone through a practice version. As many times as you want. Or we go for real.'],
+      ['choice', [{ t: 'Run the practice version', reply: [[R.lead, 'Practice. Same shape, different questions.']], fx: () => { nx = 'p'; } }, { t: 'Take the tryout for real', reply: [[R.lead, 'Okay. For real.']], fx: () => { nx = 'r'; } }]]], () => { if (nx) run(u, nx === 'p'); }, { kicker: 'TRYOUT · ' + UNITS.find((x) => x.id === u).name.toUpperCase() });
+  }
+  function run(u, prac) {
     const U = UNITS.find((x) => x.id === u), R = UNIT_REQ[u], T = trk()[u] = trk()[u] || {};
-    if (T.failSh != null && T.failSh === H.shiftNo()) { H.toast(H.who(R.lead).name + ': Not today. Come back next shift.'); return; }
+    if (!prac && T.failSh != null && T.failSh === H.shiftNo()) { H.toast(H.who(R.lead).name + ': Not today. Come back next shift.'); return; }
     const qs = H.pickQs(U.fav, 3), call = TRYCALL[u];
-    const lines = [['narr', U.icon + ' ' + U.name + ' tryout. ' + call.set], [R.lead, call.open]];
+    const lines = [['narr', U.icon + ' ' + U.name + (prac ? ' practice run. ' : ' tryout. ') + call.set], [R.lead, call.open]];
     qs.forEach((q) => lines.push(['q', q, R.lead]));
     let good = false; lines.push(['choice', call.opts.map((o, i) => ({ t: o[0], say: [['@you', o[1]]], reply: [[R.lead, o[2]]], fx: () => { good = i === 0; } })).sort(() => Math.random() - .5), call.q]);
     H.dialogue(lines, (res) => { const pass = res.right >= 2 && good; if (res.halted) return;
+      if (prac) { T.prac = (T.prac || 0) + 1; T.pracOk = pass ? 1 : 0; S.stat = S.stat || {}; S.stat.tryPrac = (S.stat.tryPrac || 0) + 1; /* H.stat reads here */ H.saveS(); H.dialogue([[R.lead, pass ? H.pick('pracOk_' + u, ['That would pass. Do it like that when it counts.', 'That\'s a pass. Same again for real.']) : (good ? 'The call was right. ' : 'The call is the part that matters in my unit. ') + (res.right < 2 ? 'The questions weren\'t there yet. ' : '') + 'That one wouldn\'t pass. Run it again whenever you want.']], null, { noLeave: true, kicker: 'PRACTICE · ' + U.name.toUpperCase() }); return; }
       if (pass) { H.dialogue([[R.lead, call.pass]], () => accept(u, false), { noLeave: true }); }
-      else { T.failSh = H.shiftNo(); T.fails = (T.fails || 0) + 1; H.saveS(); H.dialogue([[R.lead, (good ? 'Good instincts. ' : 'That last call is the one that matters most in my unit. ') + (res.right < 2 ? 'And you need the fundamentals cold. ' : '') + 'Try again next shift.']], null, { noLeave: true }); } }, { kicker: 'TRYOUT · ' + U.name.toUpperCase() });
+      else { T.failSh = H.shiftNo(); T.fails = (T.fails || 0) + 1; H.saveS(); H.dialogue([[R.lead, (good ? 'Good instincts. ' : 'That last call is the one that matters most in my unit. ') + (res.right < 2 ? 'And you need the fundamentals cold. ' : '') + 'Try again next shift.']], null, { noLeave: true }); } }, { kicker: (prac ? 'PRACTICE · ' : 'TRYOUT · ') + U.name.toUpperCase() });
   }
   // the patch: in front of the squad at roll call, from the lead, with a word from your partner and from Castillo
   function accept(u, moved) {
@@ -226,10 +235,10 @@ export function installUnits(H) {
   // the career board: the units you have, and the road to each one you don't
   function boardHtml(sel) {
     return '<div class="uList">' + UNITS.map((U) => { const st = stage(U.id), b = bar(U.id), R = UNIT_REQ[U.id];
-      const status = st === 'in' ? (S.unit === U.id ? 'Your unit now' : tapw('Earned · tap to switch')) : st === 'tryout' ? 'Ready for tryout' : st === 'bar' ? 'Quests done · meet the bar for the tryout' : st === 'quests' ? 'On ' + esc(H.who(R.lead).name) + '\'s quests' : st === 'noticed' ? esc(H.who(R.lead).name) + ' noticed you · find them in ' + esc(H.districtName(R.d)) : 'Not yet';
+      const status = st === 'in' ? (S.unit === U.id ? 'Your unit now' : tapw('Earned · tap to switch')) : st === 'tryout' ? 'Ready for tryout' : st === 'bar' ? 'Quests done · meet the bar for the tryout' + ((trk()[U.id] || {}).prac ? ((trk()[U.id] || {}).pracOk ? ' · practice: would pass' : ' · practice: not yet') : '') : st === 'quests' ? 'On ' + esc(H.who(R.lead).name) + '\'s quests' : st === 'noticed' ? esc(H.who(R.lead).name) + ' noticed you · find them in ' + esc(H.districtName(R.d)) : 'Not yet';
       const rows = st === 'in' || !b ? '' : '<div class="uReq">' + b.map((r) => '<div class="' + (r.ok ? 'ok' : '') + '"><span>' + esc(r.label) + '</span><b>' + (r.label.indexOf('District open') === 0 ? (r.ok ? 'Yes' : 'No') : r.label.indexOf('Rank') === 0 ? (r.ok ? 'Yes' : 'Now ' + H.rankName(r.v)) : Math.min(r.v, 9999) + ' / ' + r.t) + '</b><i class="rchBar"><i style="width:' + Math.max(4, Math.min(100, Math.round(r.v / Math.max(1, r.t) * 100))) + '%"></i></i></div>').join('') + '</div>';
       return '<button type="button" class="uCard' + (st === 'in' ? ' have' : ' lock') + (U.id === sel ? ' on' : '') + '" data-u="' + U.id + '" data-st="' + st + '" style="--uc:' + U.color + '"><div class="uTop"><span class="uIco">' + U.icon + '</span><div><b>' + esc(U.name) + medal(st === 'in' ? 3 : st === 'tryout' ? 2 : st === 'quests' || st === 'bar' ? 1 : 0, U.name) + '</b><em>' + status + '</em></div></div>' +
-        '<p class="uPerk"><b>' + esc(U.perk) + ':</b> ' + esc(U.perkText) + '</p>' + rows + (st === 'tryout' ? '<span class="uTry">Start the tryout ▸</span>' : st === 'noticed' || st === 'quests' ? '<span class="uTry">Show me ▸</span>' : '') + '</button>'; }).join('') + '</div>';
+        '<p class="uPerk"><b>' + esc(U.perk) + ':</b> ' + esc(U.perkText) + '</p>' + rows + (st === 'tryout' ? '<span class="uTry">Start the tryout ▸' + ((trk()[U.id] || {}).prac ? ((trk()[U.id] || {}).pracOk ? ' · practice says pass' : ' · practice says not yet') : '') + '</span>' : st === 'bar' ? '<span class="uTry">Practice the tryout ▸</span>' : st === 'noticed' || st === 'quests' ? '<span class="uTry">Show me ▸</span>' : '') + '</button>'; }).join('') + '</div>';
   }
   return { bar, stage, has, own, tryout, transfer, accept, questDone, boardHtml, noticed, barOk, tick, openQuest, lead: (u) => UNIT_REQ[u] && UNIT_REQ[u].lead };
 }

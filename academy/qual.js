@@ -47,11 +47,12 @@ export function openQual(H, done) {
       b.style.borderColor = ok ? '#22c55e' : '#ef4444'; body.querySelector('.ggOut').textContent = ok ? 'Good.' : 'No. ' + (x.ex || x.fact || ''); setTimeout(() => { delete body.dataset.lock; k++; if (k < qs.length) ask(); else if (right >= 2) line(); else fail('safety'); }, ok ? 700 : 2200); }); }
   // stage 2: the course of fire
   let si = 0, pts = 0, shots = [], jamGold = false;
-  function line() { const st = STR[si]; q('h3').textContent = 'String ' + (si + 1) + ' of 3 · ' + st.yd + ' yards · ' + st.n + ' rounds in ' + st.t + ' seconds'; q('.qP').textContent = 'Press when the front sight settles in the middle. Tap the target or press Space.';
+  const RDY = !!S.wReady; /* a clean weapon from the armory bench: the sights settle a little steadier (item 144, career16.js) */
+  function line() { const st = STR[si]; q('h3').textContent = 'String ' + (si + 1) + ' of 3 · ' + st.yd + ' yards · ' + st.n + ' rounds in ' + st.t + ' seconds'; q('.qP').textContent = (RDY ? 'READY · you cleaned it yourself, and it shows. ' : '') + 'Press when the front sight settles in the middle. Tap the target or press Space.';
     body.innerHTML = '<canvas class="qCv" width="520" height="300" style="width:100%;border-radius:10px;background:#1a2236;touch-action:none"></canvas><div class="ggOut" aria-live="polite"></div><div class="ggAct" style="justify-content:space-between"><span class="qLeft"></span><div class="qJam" hidden role="group" aria-label="Clear the malfunction" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"></div></div>';
     const cv = body.querySelector('.qCv'), g = cv.getContext('2d'), out = body.querySelector('.ggOut'), jamB = body.querySelector('.qJam'), left = body.querySelector('.qLeft'); let jamAt = 0, jamStep = 0, jamMiss = 0, n = 0, t0 = performance.now(), jam = st.jam ? 2 + ((Math.random() * 3) | 0) : -1, jammed = false, hits = [], ph = Math.random() * 6, last = 0;
     const R = 120 * st.r, CX = 260, CY = 150;
-    const sight = (now) => { const s = (now - t0) / 1000, sway = 1 + Math.max(0, s - 3) * .12, a = R * .55 * sway; return [CX + Math.sin(s * 1.7 + ph) * a * .6 + Math.sin(s * 4.3) * a * .18, CY + Math.cos(s * 1.3 + ph) * a * .5 + Math.sin(s * 3.1 + 1) * a * .16]; };
+    const sight = (now) => { const s = (now - t0) / 1000, sway = 1 + Math.max(0, s - 3) * .12, a = R * .55 * sway * (RDY ? .88 : 1); return [CX + Math.sin(s * 1.7 + ph) * a * .6 + Math.sin(s * 4.3) * a * .18, CY + Math.cos(s * 1.3 + ph) * a * .5 + Math.sin(s * 3.1 + 1) * a * .16]; };
     const paper = silhouette(R, CX, CY); /* drawn once a string, not every frame */
     function draw(now) { g.clearRect(0, 0, 520, 300); g.drawImage(paper, 0, 0);
       g.fillStyle = '#f4ead2'; g.strokeStyle = 'rgba(12,16,28,.6)'; g.lineWidth = 1; hits.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); g.stroke(); }); /* holes show light through the dark cloth */
@@ -72,6 +73,7 @@ export function openQual(H, done) {
     cv.onpointerdown = (e) => { e.preventDefault(); if (fire) fire(); };
     let ended = false; function end() { if (ended) return; ended = true; fire = null; cancelAnimationFrame(raf); for (let i = n; i < st.n; i++) shots.push(0); si++; if (si < STR.length) setTimeout(line, 700); else result(); } }
   function result() { const max = STR.reduce((a, s) => a + s.n * 5, 0), pct = Math.min(100, Math.round(pts / max * 100)), b = badgeFor(pct), Q = (S.qual = S.qual || { hist: [] });
+    if (RDY) { S.wReady = 0; H.stat && H.stat('wReadyUsed'); } /* the Ready mark is spent on a course of fire you finished */
     Q.m = monthKey(); Q.hist.push([Q.m, pct]); if (jamGold) Q.jg = (Q.jg | 0) + 1; /* golds on the malfunction drill */ if (Q.hist.length > 12) Q.hist.shift();
     if (!b) return fail('score', pct);
     const better = !Q.b || BADGES.findIndex((x) => x[1] === Q.b) > BADGES.indexOf(b) || Q.bm !== Q.m; Q.b = b[1]; Q.bm = Q.m; Q.pct = pct; Q.rem = 0; H.saveS();

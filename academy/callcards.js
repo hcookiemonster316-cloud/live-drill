@@ -6,6 +6,7 @@
 // Reads the debrief (polish.js debrief0) and the CAD types; feeds the RP meter (award), the journal and the debrief.
 // Loaded by polish.js in idle time; draws only when the journal opens.
 import { cadType } from './gametext.js';
+import { MB } from './mechb.js';
 export const TYPES = [['WEAPONS CALL', '⚠️'], ['ARREST / FORCE REVIEW', '⚖️'], ['RANGE / FIREARMS', '🎯'], ['ANIMAL CALL', '🐾'], ['WELFARE CHECK', '🏠'], ['TRAFFIC', '🚦'], ['FIRE / SMOKE', '🔥'], ['MEDICAL ASSIST', '🩹'], ['HAZARD', '🚧'], ['ALARM', '🔔'], ['THEFT / BURGLARY', '🧳'], ['MISSING PERSON', '🔍'], ['DISTURBANCE', '📣'], ['SUSPICIOUS', '👀'], ['FOUND PROPERTY', '📦'], ['CALL FOR SERVICE', '📞']];
 const RANK = 'DCBAS';
 // after the grade lands: returns { k, isNew, n, full } so the debrief can say it, or null for a call with no kind
@@ -36,5 +37,5 @@ export function html(S, esc) {
   return '<div class="jLedger ccCard"><b>Call cards · ' + n + ' of ' + TYPES.length + '</b><small class="ccHint">' + (n < TYPES.length ? 'Every kind of call you clear stamps its square. A first stamp pays 10 RP.' : 'Every kind stamped. Chase the gold corners.') + '</small><div class="ccGrid">' +
     TYPES.map(([k, ic]) => { const e = C[k]; if (!e) return '<div class="ccSq off" title="Not cleared yet"><i>' + ic + '</i><span>' + esc(k.toLowerCase()) + '</span><em>?</em></div>';
       const L = e.last || {}, gold = e.g === 'S' || e.g === 'A';
-      return '<details class="ccSq' + (gold ? ' gold' : '') + '"><summary><i>' + ic + '</i><span>' + esc(k.toLowerCase()) + '</span><em>' + e.n + ' · ' + esc(e.g) + (e.h ? ' ' + '★'.repeat(Math.min(3, e.h)) : '') + '</em></summary><div class="ccBack"><b>' + esc(L.t || '') + '</b><small>' + esc(L.w || '') + (L.day ? ' · day ' + L.day : '') + '</small>' + (L.ch ? '<p>' + esc(L.ch) + '</p>' : '') + (L.q ? '<q>' + esc(L.q.t) + '</q><small>' + esc(L.q.who + ' · ' + L.q.felt) + '</small>' : '') + '<u>Grade ' + esc(L.g || e.g) + ' · best ' + esc(e.g) + '</u></div></details>'; }).join('') + '</div></div>';
+      return '<details class="ccSq' + (gold ? ' gold' : '') + '"><summary><i>' + ic + '</i>' + (MB.ccMedal ? MB.ccMedal(k) : '') /* bronze, silver, gold for the type (item 148, career17.js) */ + '<span>' + esc(k.toLowerCase()) + '</span><em>' + e.n + ' · ' + esc(e.g) + (e.h ? ' ' + '★'.repeat(Math.min(3, e.h)) : '') + '</em></summary><div class="ccBack"><b>' + esc(L.t || '') + '</b><small>' + esc(L.w || '') + (L.day ? ' · day ' + L.day : '') + '</small>' + (L.ch ? '<p>' + esc(L.ch) + '</p>' : '') + (L.q ? '<q>' + esc(L.q.t) + '</q><small>' + esc(L.q.who + ' · ' + L.q.felt) + '</small>' : '') + '<u>Grade ' + esc(L.g || e.g) + ' · best ' + esc(e.g) + '</u></div></details>'; }).join('') + '</div></div>';
 }

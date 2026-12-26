@@ -18,6 +18,9 @@ export const STYLES = {
   driver: { name: 'The Driver', icon: '🚓', b: 'pat', way: null, gear: ['drive', 'speed'], sig: 'You count as first on scene for much longer, and it pays more.' },
   book: { name: 'By the Book', icon: '📋', b: 'tac', way: 'enforce', gear: ['tac'], sig: 'Going straight to it never turns into an argument, and it\'s quicker.' }
 };
+// hybrids (mechanics item 151): when your top two styles both clear the bar and sit within a point of each other, you
+// are both, with both signatures and a name of your own. Playing several ways is rewarded, not diluted.
+export const HYBRID = { 'observer+talker': ['The Detective', '🔍'], 'book+talker': ['The Mediator', '🤝'], 'driver+talker': ['The Beat Cop', '🚓'], 'book+observer': ['The Inspector', '🔎'], 'driver+observer': ['The Scout', '🧭'], 'book+driver': ['The Road Sergeant', '🛣'] };
 export const BEST = { calm: 'enforce', nervous: 'talk', angry: 'talk', lying: 'observe' };
 const NEED_AT = 6; // points a style needs before it counts as yours
 // what an observer writes down: plain, specific, and searchable later
@@ -42,11 +45,13 @@ export function installBuilds(H) {
   let memo = null, memoKey = '';
   function style() { const key = (S.insight | 0) + '|' + JSON.stringify(S.skills || {}) + '|' + JSON.stringify(S.ways || {}) + '|' + JSON.stringify(S.gear || {}) + '|' + golds();
     if (key === memoKey) return memo; memoKey = key; const sc = Object.keys(STYLES).map((k) => [k, score(k)]).sort((a, b) => b[1] - a[1]);
-    memo = sc[0][1] >= NEED_AT && sc[0][1] > sc[1][1] ? sc[0][0] : null; return memo; }
-  const is = (k) => style() === k;
+    HY = sc[0][1] >= NEED_AT && sc[1][1] >= NEED_AT && sc[0][1] - sc[1][1] <= 1 ? [sc[0][0], sc[1][0]].sort().join('+') : null;
+    memo = sc[0][1] >= NEED_AT && (sc[0][1] > sc[1][1] || HY) ? sc[0][0] : null; return memo; }
+  let HY = null; const hybrid = () => (style(), HY);
+  const is = (k) => style() === k || (!!HY && HY.split('+').includes(k));
   // tell the player the moment they become (or stop being) a kind of officer
-  function check() { const s = style(); if (s === (S.build || null)) return; const was = S.build; S.build = s; H.saveS();
-    if (s) H.banner(STYLES[s].icon, 'You\'re ' + STYLES[s].name, STYLES[s].sig); else if (was) H.toast('Your style is shifting. No one way leads right now.'); }
+  function check() { const s = style(), hy = HY; if (hy !== (S.buildHy || null)) { S.buildHy = hy; H.saveS(); if (hy && HYBRID[hy]) { const [a, b] = hy.split('+'); H.stat && H.stat('hybrid'); H.banner(HYBRID[hy][1], 'You\'re ' + HYBRID[hy][0], 'Two ways at once: ' + STYLES[a].name.replace(/^The /, '') + ' and ' + STYLES[b].name.replace(/^The /, '') + '. Both signatures are yours.'); return; } } if (s === (S.build || null)) return; const was = S.build; S.build = s; H.saveS();
+    if (s && !hy) H.banner(STYLES[s].icon, 'You\'re ' + STYLES[s].name, STYLES[s].sig); else if (was) H.toast('Your style is shifting. No one way leads right now.'); }
   // hooks the call scene uses
   // the talker sees which way fits this person: that option glows and carries a small tag (no extra text to read)
   const read = (intent) => (is('talker') && intent && BEST[intent] ? BEST[intent] : null);
@@ -58,6 +63,6 @@ export function installBuilds(H) {
   // the card at the top of the skill tree: where each style stands and what yours does
   function card() { const s = style(); const rows = Object.keys(STYLES).map((k) => { const st = STYLES[k], v = Math.min(NEED_AT, score(k));
       return '<div class="bdRow' + (s === k ? ' on' : '') + '"><span>' + st.icon + ' ' + st.name + '</span><i><b style="width:' + Math.round(100 * v / NEED_AT) + '%"></b></i></div>'; }).join('');
-    return '<div class="bdCard"><small>YOUR STYLE</small><h4>' + (s ? STYLES[s].icon + ' ' + STYLES[s].name : 'Still finding it') + '</h4><p>' + (s ? STYLES[s].sig : 'Skills, gear and the way you handle calls add up. When one side clearly leads, it becomes your style and changes how calls play.') + '</p>' + rows + '</div>'; }
-  return { style, score, check, read, fastWin, fastPay, argue, bookTime, afterWay, card, STYLES };
+    const hy = HY && HYBRID[HY]; return '<div class="bdCard"><small>YOUR STYLE' + (hy ? ' · HYBRID' : '') + '</small><h4>' + (hy ? hy[1] + ' ' + hy[0] : s ? STYLES[s].icon + ' ' + STYLES[s].name : 'Still finding it') + '</h4><p>' + (hy ? HY.split('+').map((k) => STYLES[k].sig).join(' ') : s ? STYLES[s].sig : 'Skills, gear and the way you handle calls add up. When one side clearly leads, it becomes your style and changes how calls play.') + '</p>' + rows + '</div>'; }
+  return { style, hybrid, is, score, check, read, fastWin, fastPay, argue, bookTime, afterWay, card, STYLES };
 }

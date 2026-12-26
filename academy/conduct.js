@@ -114,7 +114,9 @@ export const TEMPT = [
     seen: .35, later: .4, what: 'Slept on duty and missed two radio calls.', epi: 'sleep' },
   // free for the uniform (mechanics item 110): a regular's coffee or the food truck's taco, taken because of the badge
   { id: 'freebie', re: /(?!)/, kind: 'corruption', sev: 1, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 },
-    seen: .35, later: .3, what: 'Accepted free food for the uniform from a business on your beat.', epi: 'gift' }
+    seen: .35, later: .3, what: 'Accepted free food for the uniform from a business on your beat.', epi: 'gift' },
+  { id: 'storage', re: /(?!)/, kind: 'misuse', sev: 1, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 }, /* item 145 (career16.js): the duty weapon left where a visiting child could reach it */
+    seen: 1, later: 0, what: 'Left the duty weapon unlocked at home with a child under 16 in the house (s. 790.174).', epi: 'errand' }
 ];
 
 // for the hearing: who complained, and what they have (what you see if you ask to review it first)

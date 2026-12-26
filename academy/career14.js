@@ -29,6 +29,7 @@
 // Loop: choose how to handle it -> the city remembers. Reads way levels (game.js S.ways) and the call's read; feeds
 // block trust, follow-up calls, evidence, insight and roll call.
 import { setHard } from './learn.js';
+import { MB } from './mechb.js';
 
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const shNow = () => (pc().MEM ? pc().MEM.shiftNo : 0);
@@ -62,7 +63,7 @@ export function pathRow() { if (!H) return ''; const S = H.S, F = S.ftp || { ph:
   const rd = ready(S, pc()), need = F.ph === 1 ? 'two shifts and five calls behind you' : RANKN[P.rank] + ' and a daily observation report averaging 5' + (F.ph === 4 ? ' two shifts running' : '');
   return '<div class="pathNext"><i>🔰</i><span><small>Field training · Phase ' + P.n + ' of IV</small><b>' + E(P.name) + (rd ? ': sign-off ride ready' : '') + '</b><em>' + E(rd ? 'Castillo offers the ride at the start of a shift. She only watches.' : 'Sign-off ride at ' + need + '.') + '</em></span></div>'; }
 let offSh = -1;
-export function tick() { if (!H) return; if (C15) C15.tick(); const S = H.S, p = pc(), F = FT(), sh = shNow(); unlock(); ribTick(); if (rideOn && rideC && p.curCall !== rideC && document.getElementById('dlg').hidden) { hardOff(); rideC = null; } /* a ride call dropped or handed off: the hard rules end with it (it stays armed for the next call) */
+export function tick() { if (!H) return; if (C15) C15.tick(); if (MB.c17tick) MB.c17tick(); /* 146, 147 (career17.js) */ const S = H.S, p = pc(), F = FT(), sh = shNow(); unlock(); ribTick(); if (rideOn && rideC && p.curCall !== rideC && document.getElementById('dlg').hidden) { hardOff(); rideC = null; } /* a ride call dropped or handed off: the hard rules end with it (it stays armed for the next call) */
   if (mock && !/[?&]ftp\b/.test(location.search)) return; if (!PH[F.ph] || offSh === sh || F.rd === sh || F.no === sh || !ready(S, p)) return; offSh = sh;
   H.PACE.beat(() => H.ackChip('🔰 Sign-off ride: Phase ' + PH[F.ph].n, () => free(offer)), { key: 'ftp' }); }
 function free(fn, n) { const d = document.getElementById('dlg'), m = document.getElementById('modal'); if ((d && !d.hidden) || (m && !m.hidden)) { if ((n || 0) < 120) setTimeout(() => free(fn, (n || 0) + 1), 500); return; } fn(); }
@@ -122,7 +123,7 @@ function ribTick() { const S = H.S, st = S.stat || {}; S.ribs = S.ribs || {}; fo
 export function ribSVG(r, w) { const W = w || 30, Hh = Math.round(W / 3), n = r[4].length; return '<svg width="' + W + '" height="' + Hh + '" viewBox="0 0 30 10" aria-label="' + E(r[1]) + ' ribbon" role="img" style="vertical-align:middle;border-radius:1px;box-shadow:0 1px 0 #0006">' + r[4].map((c, i) => '<rect x="' + (i * 30 / n).toFixed(2) + '" width="' + (30 / n + .05).toFixed(2) + '" height="10" fill="' + c + '"/>').join('') + '<rect width="30" height="10" fill="none" stroke="#0005" stroke-width=".6"/></svg>'; }
 export function rack(S, w) { const R = earned(S); if (!R.length) return ''; let out = ''; R.forEach((r, i) => { out += ribSVG(r, w); if (i % 3 === 2 && i < R.length - 1) out += '<br>'; }); return '<span class="c14Rack" style="display:inline-block;line-height:0;text-align:center">' + out + '</span>'; }
 // at the end of the watch Castillo pins what you earned (one row on the shift report)
-export function ribEnd() { if (!H) return ''; ribTick(); const S = H.S, q = (S.ribQ || []).splice(0); if (!q.length) return ''; q.forEach((k) => { S.ribs[k] = shNow(); (S.carLog = S.carLog || []).push(['ribbon', 'Pinned the ' + k + ' ribbon', shNow(), String(S.lastCallT || '')]); }); H.stat('ribbon', q.length); H.saveS(); const rs = RIB.filter((r) => q.includes(r[0]));
+export function ribEnd() { if (!H) return ''; ribTick(); const S = H.S, q = (S.ribQ || []).splice(0); if (!q.length) return ''; q.forEach((k) => { S.ribs[k] = shNow(); (S.carLog = S.carLog || []).push(['ribbon', 'Pinned the ' + ((RIB.find((r) => r[0] === k) || [0, k])[1]) + ' ribbon', shNow(), String(S.lastCallT || '')]); }); H.stat('ribbon', q.length); H.saveS(); const rs = RIB.filter((r) => q.includes(r[0]));
   setTimeout(() => { H.award(30 * rs.length, rs.length > 1 ? rs.length + ' ribbons' : 'the ' + rs[0][1] + ' ribbon'); try { H.PREM.buzz('ok'); } catch (e) {} H.beep(784, .1, 'triangle', .04); setTimeout(() => H.beep(1175, .14, 'triangle', .04), 120); }, 900);
   return '<div class="t2Line c14Rib"><small>RIBBON' + (rs.length > 1 ? 'S' : '') + ' · Sgt. Castillo pins ' + (rs.length > 1 ? 'them' : 'it') + ' on</small>' + rs.map((r) => '<p>' + ribSVG(r, 42) + ' <b>' + E(r[1]) + '</b> <span>' + E(r[2]) + '.</span></p>').join('') + '<p style="font-size:.78rem;color:#a5b0c7">It shows on your uniform and your ID card. +' + 30 * rs.length + ' RP</p></div>'; }
 // the top three, in precedence order, on the chest (pixelfolk.js 'rib:' mark)
@@ -137,7 +138,8 @@ export const SIG = {
   enforce: { name: 'Exact procedure', fits: (c) => (c.rules || {}).intent === 'calm' || /traffic|parking|crash|alarm|noise/i.test(c.title || '') } };
 export const sigReady = (S, k) => LV(S, k) >= 5 && (S.sigM || {}).sh !== shNow();
 // MB.gen: the scene's three ways get a fourth choice when one of your mastered ways fits this person
-export function gen(c, lines, cid) { if (H && c && !c.ftp) onAccept(c); if (!H || !c || c.ftp || (mock && !/[?&]sig\b/.test(location.search)) || c.ops || c.deesc || c.pursuit) return; const S = H.S; if ((S.sigM || {}).sh === shNow()) return;
+export function gen(c, lines, cid) { if (H && c && !c.ftp) onAccept(c); try { genSig(c, lines, cid); } finally { if (MB.c17gen) try { MB.c17gen(c, lines, cid); } catch (e) {} if (MB.c18gen) try { MB.c18gen(c, lines, cid); } catch (e) {} } } /* and your mentor's advice (160, career18.js) */ /* gold on a call type (148, career17.js) runs after the signature move, which wins the slot */
+function genSig(c, lines, cid) { if (!H || !c || c.ftp || (mock && !/[?&]sig\b/.test(location.search)) || c.ops || c.deesc || c.pursuit) return; const S = H.S; if ((S.sigM || {}).sh === shNow()) return;
   const ch = lines.slice().reverse().find((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.wayName).length >= 3); if (!ch) return;
   const k = ['talk', 'observe', 'enforce'].find((w) => sigReady(S, w) && SIG[w].fits(c)); if (!k) return; const base = ch[1].find((o) => o && o.wayName && o.eff === (k === 'talk' ? 'quiet' : k === 'observe' ? 'observe' : 'direct')); if (!base) return;
   ch[1].push(move(k, c, cid, base)); H.stat('sigOffer'); }
@@ -174,4 +176,4 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   document.head.appendChild(s); }
 
 let C15 = null; export const c15 = () => C15;
-export function install(h) { H = h; unlock(); import('./career15.js').then((m) => { C15 = m.install(h); }).catch(() => {}); /* 159, 163, 166 */ const w = pc().WV && pc().WV(); if (w && w.on) { w.on('accept', (c) => { try { onAccept(c); } catch (e) {} }); w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); w.on('end', () => { try { return ribEnd(); } catch (e) { return ''; } }); } return { tick, gen, onAccept, pathRow, ribMark, ribId, rollLine, riding, c15: () => C15 }; }
+export function install(h) { H = h; unlock(); import('./career15.js').then((m) => { C15 = m.install(h); }).catch(() => {}); /* 159, 163, 166 */ import('./career16.js').then((m) => m.install(h)).catch(() => {}); /* 143, 144, 145 */ const w = pc().WV && pc().WV(); if (w && w.on) { w.on('accept', (c) => { try { onAccept(c); } catch (e) {} }); w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); w.on('end', () => { try { return ribEnd(); } catch (e) { return ''; } }); } return { tick, gen, onAccept, pathRow, ribMark, ribId, rollLine, riding, c15: () => C15 }; }

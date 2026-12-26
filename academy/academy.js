@@ -1,5 +1,6 @@
 // Academy life: PT days (daily workout and a weekly PT test), inspection day (prep your uniform, then stand inspection),
 // and class standing (a weekly leaderboard with awards, shared between everyone playing).
+import { MB } from './mechb.js';
 const dayKey = () => new Date().toISOString().slice(0, 10);
 const weekKey = () => { const d = new Date(), j = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)), w = Math.ceil(((d - j) / 864e5 + j.getUTCDay() + 1) / 7); return d.getUTCFullYear() + 'w' + String(w).padStart(2, '0'); };
 
@@ -79,21 +80,24 @@ export function installAcademy(H) {
     const today = S.insp.day === dayKey(), list = checks();
     H.openModal('<div class="sceneHead"><b>INSPECTION</b><h2>Uniform inspection</h2><p>Once a day. Get every item ready, then stand inspection with Sgt. Castillo.</p></div>' +
       '<div class="inList">' + list.map((c) => '<div class="' + (c[1] ? 'ok' : '') + '"><i>' + (c[1] ? '✓' : '○') + '</i><b>' + c[0] + '</b><small>' + (c[1] ? 'Ready' : c[2]) + '</small></div>').join('') + '</div>' +
-      '<div class="qAct"><button type="button" id="inShine"' + (S.prep.shine === dayKey() ? ' disabled' : '') + '>Shine boots</button><button type="button" id="inBand"' + (S.prep.bands === dayKey() ? ' disabled' : '') + '>Blouse pants</button><button type="button" id="inTag"' + (S.prep.tag === dayKey() ? ' disabled' : '') + '>Align name tag</button></div>' +
+      (MB.cleanBench ? '<div class="inList inGun"><div class="' + (MB.cleanToday() ? 'ok' : '') + '"><i>' + (MB.cleanToday() ? '✓' : '+') + '</i><b>Duty weapon cleaned</b><small>' + (MB.cleanToday() ? 'Bonus row. Ready mark for your next qualification.' : 'A bonus: clean it at the armory bench below.') + '</small></div></div>' : '') /* item 144 (career16.js): a bonus, never a requirement */ +
+      '<div class="qAct"><button type="button" id="inShine"' + (S.prep.shine === dayKey() ? ' disabled' : '') + '>Shine boots</button><button type="button" id="inBand"' + (S.prep.bands === dayKey() ? ' disabled' : '') + '>Blouse pants</button><button type="button" id="inTag"' + (S.prep.tag === dayKey() ? ' disabled' : '') + '>Align name tag</button>' + (MB.cleanBench ? '<button type="button" id="inGun"' + (MB.cleanToday() ? ' disabled' : '') + '>Clean duty weapon</button>' : '') + '</div>' +
       '<div class="qAct"><button type="button" id="inGo"' + (today ? ' disabled' : '') + '>' + (today ? 'Inspected today: ' + S.insp.last : 'Stand inspection') + '</button><button type="button" class="ghost" id="mClose">Back</button></div>');
     H.$('mClose').onclick = H.closeModal;
     const sh = H.$('inShine'); if (sh) sh.onclick = () => rep('Shine boots', 'Small circles. Tap in the green to build up the shine.', 15, 7, .22, (n) => { if (n >= 8) { S.prep.shine = dayKey(); H.saveS(); H.toast('🥾 Mirror shine.'); } else H.toast('Not quite a mirror yet. Try again.'); inspMenu(); });
     const bd = H.$('inBand'); if (bd) bd.onclick = () => { S.prep.bands = dayKey(); H.saveS(); H.toast('Rubber bands, tucked and bloused. Boot bands would be faster.'); inspMenu(); };
     const tg = H.$('inTag'); if (tg) tg.onclick = () => rep('Align name tag', 'Tap when it lines up dead center. Three good taps.', 8, 3.5, .1, (n) => { if (n >= 3) { S.prep.tag = dayKey(); H.saveS(); H.toast('Name tag: perfectly level.'); } else H.toast('Crooked. Castillo will notice.'); inspMenu(); });
+    const gn = H.$('inGun'); if (gn) gn.onclick = () => MB.cleanBench(() => inspMenu());
     const go = H.$('inGo'); if (go && !today) go.onclick = () => { H.closeModal(); stand(); };
   }
   function stand() {
     const list = checks(), ok = list.filter((c) => c[1]).length, perfect = ok === list.length;
     const notes = list.map((c) => ['castillo', c[1] ? rnd({ Haircut: ['Haircut: squared away.'], 'Uniform pressed': ['Creases: sharp.'], 'Boots shined': ['Boots: I can see my reflection. Good.'], 'Pants bloused': ['Bloused. Even.'], 'Name tag aligned': ['Name tag: level.'], 'Wearing the class uniform': ['Uniform: correct.'] }[c[0]]) : { Haircut: 'Haircut: that is not regulation, cadet.', 'Uniform pressed': 'Did you sleep in this shirt?', 'Boots shined': 'Boots: dull. Fix it.', 'Pants bloused': 'Pants: not bloused. Two gigs.', 'Name tag aligned': 'Name tag is crooked.', 'Wearing the class uniform': 'Wrong uniform for inspection, cadet.' }[c[0]]]);
+    const gun = !!(MB.cleanToday && MB.cleanToday()); if (gun) notes.push(['castillo', rnd(['Weapon: clean. The armorer says so too.', 'Weapon: clean, and dry where it should be. Good.'])]);
     const grade = perfect ? 'Outstanding' : ok >= 5 ? 'Satisfactory' : ok >= 3 ? 'Needs work' : 'Unsatisfactory';
     H.dialogue([['narr', 'Attention! Sgt. Castillo walks the line slowly. She stops in front of you.']].concat(notes).concat([['castillo', perfect ? 'Outstanding, cadet. This is what the public deserves to see. Carry on.' : 'Fix what I told you. I\'ll be back tomorrow.']]), () => {
       S.insp.day = dayKey(); S.insp.last = grade; H.saveS(); H.stat('insp'); if (perfect) { H.stat('inspPerfect'); H.queueLoot('Perfect inspection', 1, 'r'); }
-      H.award(Math.round({ Outstanding: 120, Satisfactory: 70, 'Needs work': 30, Unsatisfactory: 10 }[grade] * (H.perk && H.perk('safe') ? 1.25 : 1)), 'inspection · ' + grade + (H.perk && H.perk('safe') ? ' · safe hands' : '')); H.banner('🎖️', 'Inspection: ' + grade, ok + ' of ' + list.length + ' items squared away.'); }, { kicker: 'ROLL CALL · UNIFORM INSPECTION' });
+      H.award(Math.round({ Outstanding: 120, Satisfactory: 70, 'Needs work': 30, Unsatisfactory: 10 }[grade] * (H.perk && H.perk('safe') ? 1.25 : 1)), 'inspection · ' + grade + (H.perk && H.perk('safe') ? ' · safe hands' : '')); if (gun) setTimeout(() => H.award(25, 'a clean duty weapon'), 1100); H.banner('🎖️', 'Inspection: ' + grade, ok + ' of ' + list.length + ' items squared away.'); }, { kicker: 'ROLL CALL · UNIFORM INSPECTION' });
   }
 
   // ---------- class standing ----------
