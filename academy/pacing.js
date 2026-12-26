@@ -63,7 +63,13 @@ export function installPacing(H) {
   function beat(fn, o) { o = o || {}; if (o.key && BQ.some((b) => b.key === o.key)) return; BQ.push({ fn, at: bClock + (o.after || 0), any: !!o.any, pay: !!o.pay, key: o.key || null }); }
   function beatTick(dt) { bClock += dt; for (let i = 0; i < BQ.length; i++) { const b = BQ[i]; if (b.at > bClock) continue; if (b.pay ? bClock - pLast < PAYGAP || bClock - bLast < 2 : bClock - bLast < GAP || bClock - pLast < 4) continue; /* a breath between a reward and an announcement, either way (polish15) */ if (!b.any && (!H.free() || (H.onCall && H.onCall()))) continue; /* never on a call: driving there and arriving are yours, and answer at once */
       BQ.splice(i, 1); if (b.pay) pLast = bClock; else bLast = bClock; try { b.fn(); } catch (e) {} return; } }
-  function tick(dt) { beatTick(dt);
+  // a quiet search indoors gets a breath (polish17; inside as well as outside, owner's call 2026-12-26): walk into a room
+  // with search spots you haven't found and dispatch holds routine calls for up to a minute, released when you've found
+  // them all or step back out. The 4 Hz tick notes when you went in; pick() asks.
+  let IN = { o: null, t: 0 };
+  function indoorHold() { const p = typeof window !== 'undefined' && window.__pc, io = p && p.inside; if (!io) { IN.o = null; return 0; } if (IN.o !== io) IN = { o: io, t: performance.now() };
+    const W = p.W, S = p.S || {}, left = W && (W.secrets || []).some((x) => !(S.found || {})[x.id]); if (!left) return 0; const rest = 60 - (performance.now() - IN.t) / 1000; return rest > 0 ? Math.max(5, Math.ceil(rest)) : 0; }
+  function tick(dt) { beatTick(dt); try { indoorHold(); } catch (e) {}
     // a call left on the card (pacing rule: never leave the player stuck): halfway to it going to another unit, dispatch
     // asks once, on the radio, in the dispatcher's plain words; the card gives one soft pulse. No pop-up.
     { const c = H.call && H.call(); if (c && !c.accepted && !c.nudged && H.clock() - c.t0 > H.callWait() * .5) { c.nudged = 1; H.radio('Dispatch', rnd([S.cs + ', you still with me? ' + c.title + ' at ' + c.where + ' is holding for you.', S.cs + ', that ' + String(c.title).toLowerCase() + ' at ' + c.where + ' is still waiting on a unit.', S.cs + ', can you take ' + c.where + '? It\'s been holding a while.'])); const el = document.getElementById('callCard'); if (el) { el.classList.remove('ccNudge'); void el.offsetWidth; el.classList.add('ccNudge'); } } }
@@ -90,7 +96,7 @@ export function installPacing(H) {
       if (old && Math.random() < .4) { const les = H.lessonOfFact ? H.lessonOfFact(old) : null; if (les != null && (H.districtLessons ? H.districtLessons() : []).indexOf(les) >= 0) { S.fback = S.fback || {}; S.fback[old] = now; return { k: 'review', les, fid: old, late: 1 }; } } }
     return { k: 'steady' }; }
   let lastPick = '';
-  function pick() { const m = mood(); if (m.k === lastPick && m.k !== 'steady' && m.k !== 'review') return { k: 'steady' }; lastPick = m.k;
+  function pick() { { let ih = 0; try { ih = indoorHold(); } catch (e) {} if (ih) return { k: 'steady', hold: ih }; } const m = mood(); if (m.k === lastPick && m.k !== 'steady' && m.k !== 'review') return { k: 'steady' }; lastPick = m.k;
     if (m.k === 'tired') { heavy('tired'); due = 3; H.radio('Dispatch', 'Board\'s quiet for a minute. Take five, you\'ve been running all shift.'); return { k: 'tired', hold: 45 }; }
     if (m.k === 'hot') { grades.length = 0; setTimeout(() => H.radio('Dispatch', "You're on a roll. This next one's a priority, and it's yours."), 400); return { k: 'hot', prio: 1 }; }
     if (m.k === 'review') { setTimeout(() => say(m.late ? 'Heads up. This one\'s the kind that tripped you up last time. Same rules apply out here.' : 'This one\'s like the one you missed earlier. Slow down and get it right this time.'), 2500); return m; }
@@ -106,5 +112,5 @@ export function installPacing(H) {
     const chip = () => { const c = document.querySelector('.wordChip, .lorePop'); return !!(c && c.getClientRects().length && getComputedStyle(c).opacity > .5); }; /* a chip already up holds a toast: one new thing on screen at a time */
     if (!OQ.length && now - oLast >= OPEN_GAP && !(tst && chip())) { oLast = now; return false; } if (OQ.length >= 6) OQ.shift(); OQ.push([who, msg, tst]); if (!oT) oT = setTimeout(openPump, Math.max(200, OPEN_GAP - (now - oLast))); return true; }
   function openPump() { oT = 0; const nx = OQ[0]; if (!nx) return; if (nx[2]) { const c = document.querySelector('.wordChip, .lorePop'); if (c && c.getClientRects().length && getComputedStyle(c).opacity > .5 && performance.now() - oLast < 20000) { oT = setTimeout(openPump, 1500); return; } } const it = OQ.shift(); oLast = performance.now(); oBy = true; try { if (it[2]) H.toast(it[1]); else H.radio(it[0], it[1]); } finally { oBy = false; } if (OQ.length) oT = setTimeout(openPump, OPEN_GAP); }
-  return { beat, get beats() { return BQ.length; }, hold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free() }; } };
+  return { beat, get beats() { return BQ.length; }, hold, indoorHold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free() }; } };
 }
