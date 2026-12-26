@@ -12,6 +12,10 @@
 // higher tier gets a word from Castillo. Reads conduct.js's standing and units.js's bars; feeds the ID card and the
 // career log.
 //
+// Item 157, a rested bonus after a break. Back after two or more days away, Castillo says so at the start, and your
+// first three calls each pay 15 RP more. The opposite of a streak penalty: coming back feels good. Reads when you last
+// played (S.lastSeen, kept by polish.js, read by mechb.js before this session counts); feeds RP.
+//
 // Item 166, the career log. A timeline of every rank, field training phase, ribbon, standing tier and unit, with the
 // shift and the call that got it, on Your Path. Reads S.ftp, S.ribs, the rank and units; feeds Your Path.
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
@@ -19,6 +23,7 @@ const shNow = () => (pc().MEM ? pc().MEM.shiftNo : 0);
 const E = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let H = null;
 import { UNITS } from './data.js';
+import { MB } from './mechb.js';
 
 // ------------------------------------------------------------------ 159: the review
 export const ROWS = ['Radio', 'Interviews', 'Community', 'Knowledge', 'Tone'];
@@ -70,4 +75,7 @@ function css() { if (CSS || typeof document === 'undefined') return; CSS = true;
   '.c15Log li:before{content:"";position:absolute;left:-20px;top:6px;width:9px;height:9px;border-radius:50%;background:#f5b800;box-shadow:0 0 0 3px #111827}.c15Log li i{font-style:normal}.c15Log li b{display:block;font-size:.9rem}.c15Log li small{color:#a5b0c7;font-size:.76rem}';
   document.head.appendChild(s); }
 
-export function install(h) { H = h; css(); const w = pc().WV && pc().WV(); if (w && w.on) { w.on('end', () => { try { return review(); } catch (e) { return ''; } }); w.on('call', (c) => { if (c && c.title) H.S.lastCallT = String(c.title).slice(0, 60); }); } /* the call that got it, for the log */ return { tick: () => { try { rankTick(); tierTick(); unitTick(); } catch (e) {} }, tierId, open, count, log, review }; }
+let REST0 = 0; export function restStart(away0, now) { const S = H.S; if (!away0 || (now - away0) / 864e5 < 2 || (S.rest && S.rest.at === away0)) return false; S.rest = { n: 3, at: away0, d: Math.floor((now - away0) / 864e5) }; H.saveS(); REST0 = 1;
+  H.PACE.beat(() => { const p = pc(); if (p.radio) p.radio('Sgt. Castillo', 'Look who\'s back after ' + S.rest.d + ' days. Rested. Your first three calls, I\'m counting extra.'); H.stat('restBack'); }, { after: 6, key: 'rest' }); return true; }
+function restCall() { const S = H.S, R = S.rest; if (!R || !(R.n > 0)) return; R.n--; H.stat('rested'); H.saveS(); setTimeout(() => H.award(15, 'rested' + (R.n ? '' : ': the last of it')), 1400); }
+export function install(h) { H = h; css(); try { restStart(MB.away0 || 0, Date.now()); } catch (e) {} const w = pc().WV && pc().WV(); if (w && w.on) { w.on('end', () => { try { return review(); } catch (e) { return ''; } }); w.on('call', (c) => { if (c && c.title) H.S.lastCallT = String(c.title).slice(0, 60); try { restCall(); } catch (e) {} }); } /* the call that got it, for the log */ return { restStart, tick: () => { try { rankTick(); tierTick(); unitTick(); } catch (e) {} }, tierId, open, count, log, review }; }

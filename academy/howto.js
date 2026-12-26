@@ -298,6 +298,7 @@ export const HOWTO = [
   // the rest of the menu (mechanics audit, 2026-12-24): every tile and every system has its page
   ['Academy and career', [
     ['fieldtrain', '🔰', 'Field training phases', 'Your field training runs in four phases with Castillo. Each one ends with a sign-off ride: one call where she rides along and only watches.', 'When a phase is ready (Your Path says what it needs), take the chip at a shift\'s start and say you\'re ready. Your next call has no hints, no notes and no second tries. Get two in three right with no bad choice to pass.', 'Real field training ends each phase with a ride where the training officer stays quiet. It shows what you do on your own.'],
+    ['rested', '☕', 'Rested after a break', 'Come back after two or more days away and you start the shift rested.', 'Just play. Castillo says so on the radio, and your first three calls each pay extra.', 'Time away isn\'t falling behind. You come back fresh, and the job is glad to see you.'],
     ['review', '📋', 'The five-shift review', 'Every fifth shift report, Castillo reviews your last five daily observation reports: three strengths and one goal.', 'Read it on the shift report. The goal becomes the report row you work on. Lift that row by a point (or to 5.5) before the next review.', 'Feedback you can act on, and someone noticing when you do.'],
     ['tiers', '📊', 'Standing tiers', 'Your standing shows as a named tier on the ID card: On probation, In good standing, Trusted, Respected, Above reproach.', 'Open your ID card. It says your tier, what it opens and the next tier\'s number. Honest choices raise standing; conduct notes lower it.', 'Units read your file before your record. Integrity opens doors you can see.'],
     ['careerlog', '📜', 'Career log', 'A timeline of every rank, training phase, ribbon, standing tier and unit you earned, with the shift and the call before it.', 'Open Your Path and tap Career log once it has its first entry.', 'A career reads like a story when you can see it in order.'],
@@ -325,6 +326,7 @@ export const HOWTO = [
 // that opens it (if any), and two systems it feeds or reads. tests/thowto.js fails if a mechanic here has no page or no
 // "What it gets you" line, or if a menu tile has no mechanic. Add a mechanic: add its row, its page and its GETS line.
 export const MECHANICS = {
+  rested: ['rested', null, 'RP', 'the days since you last played'],
   review: ['review', null, 'RP, the report row you work on and Castillo\'s praise', 'your daily observation reports'], tiers: ['tiers', null, 'the ID card and the units you can try for', 'your standing'], careerlog: ['careerlog', null, 'Your Path', 'ranks, phases, ribbons and units'],
   fieldtrain: ['fieldtrain', null, 'RP, dispatch\'s calls, Your Path and the ribbons', 'the daily observation report and your rank'], ribbons: ['ribbons', null, 'your uniform, the ID card and RP', 'the work the debrief counts'], sigmove: ['sigmove', null, 'block trust, leads, evidence, insight and roll call', 'your way levels'],
   notimer: ['notimer', null, 'every timed moment', 'Settings'], noflash: ['noflash', null, 'the warnings and effects', 'Settings'], oneatatime: ['oneatatime', null, 'the city\'s pace', 'Settings and the city\'s interruptions'], simplehud: ['simplehud', null, 'the HUD', 'Settings'], lefty: ['lefty', null, 'the phone layout', 'Settings'], bigbtn: ['bigbtn', null, 'every button', 'Settings'], stripes: ['stripes', null, 'every meter and screen readers', 'Settings'], vibe: ['vibe', null, 'every buzz', 'Settings'],
@@ -479,6 +481,7 @@ export const MECHANICS = {
   battery: ['battery', 'Settings', 'the frame rate', 'your device'] };
 // what each mechanic gets you, shown under Why (owner's rule, 2026-12-24)
 const GETS = {
+  rested: '15 RP more on each of your first three calls after two or more days away.',
   review: '50 RP and a line of real praise when you meet the goal by the next review, and the goal set as your report row.',
   tiers: 'A word from Castillo when you rise a tier, and the units each tier opens (Above reproach can bring a transfer with no tryout).',
   careerlog: 'Your whole career in order, on Your Path, with the call that got each step.',
@@ -751,7 +754,7 @@ const LINKS = {
 // that you haven't tried it yet, and pages added since your last visit carry a small New tag. Item 442: search also
 // reads what each mechanic gets you, so "trust", "leads" or "cash" finds the mechanics that pay it.
 export const USE = { moveover: 'moveOver', drvcond: 'condStretch', cleanmiles: 'cleanMiles', drvnotes: 'drvTipKept', map1926: 'map1926', keeplog: 'keepLog', ghostline: 'ghostStop', truths: 'truthHeard', timeline: 'timeline', origins: 'origin', disputes: 'dispute', actbtn: 'actBtn', lookclose: 'lookClose', cues: 'cueAct', unitcalls: 'unitCall', stop: 'stops', pursuit: 'pursuits', premise: 'premRun', inv: 'investigate', coldcases: 'invCold',
-  review: 'review', tiers: 'tierUp', careerlog: 'careerLog', fieldtrain: 'ftpRide', ribbons: 'ribbon', sigmove: 'sigUsed', /* career14.js, career15.js (mech-g2) */
+  rested: 'rested', review: 'review', tiers: 'tierUp', careerlog: 'careerLog', fieldtrain: 'ftpRide', ribbons: 'ribbon', sigmove: 'sigUsed', /* career14.js, career15.js (mech-g2) */
   trust: 'trustAct', waveback: 'waveBack', sqnick: 'sqNick', quote: 'quoteCard', stamps: 'stamp', holding: 'heldCalls', sup: 'c11SupNow', roles: 'c11Contact', look2: 'c11Look2', tools: 'c11Photos', asrole: 'asRole',
   mdt: 'mdtLine', claim: 'owedTook', sara: 'saraPlan', survey: 'survey', canvassmap: 'canvassFull', sketchwalk: 'sketchSeen', clerk: 'idaTalk', skid: 'skidDiagram', alibi: 'alibiAsk', leadwarm: 'leadWarm', camreg: 'camReg', propreturn: 'propReturned',
   caseclosed: 'caseClosed', lineup: 'lineup', gunproc: 'gunProc', judge: 'judgeSim', inspection: 'insp', daily: 'daily', pt: 'pt', units: 'unitsEarned', fping: 'factPing', edge: 'edgePulse', breakrem: 'breakTaken',

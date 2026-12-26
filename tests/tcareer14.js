@@ -60,5 +60,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const C = 
   console.log('review/tiers/log', JSON.stringify(b2));
   if (b2.err) errs.push(b2.err); else { if (!b2.met) errs.push('the review did not see last goal met'); if (b2.strengths !== 3) errs.push('the review lists ' + b2.strengths + ' strengths'); if (b2.goal !== 'Community' || b2.focus !== 'Community') errs.push('the goal is not the weakest row or not the focus'); if (b2.again) errs.push('the review ran twice in a shift');
     if (!/Above reproach/.test(b2.tier)) errs.push('the ID card does not show the standing tier: ' + b2.tier); if (!b2.log.some((t) => /Phase I/.test(t)) || !b2.log.some((t) => /De-escalation/.test(t)) || !b2.log.some((t) => /Above reproach/.test(t))) errs.push('the career log is missing steps: ' + b2.log.join('; ')); }
+  // ---------- 157 rested ----------
+  const rs = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, C5 = window.__c14.c15(); const at = Date.now() - 3 * 864e5, xp0 = S.xp; const on = C5.restStart(at, Date.now()), twice = C5.restStart(at, Date.now()); pc.WV().emit('call', { title: 'Test' }, { right: 1, n: 1, choices: [] }); await new Promise((r) => setTimeout(r, 1800)); return { on, twice, n: S.rest && S.rest.n, rp: S.xp - xp0 }; });
+  console.log('rested', JSON.stringify(rs)); if (!rs.on || rs.twice) errs.push('the rested bonus did not start once'); if (rs.n !== 2 || rs.rp < 15) errs.push('a rested call did not pay: ' + JSON.stringify(rs));
   if (errs.length) { console.log('ERRORS', errs.join(' | ')); process.exitCode = 1; } else console.log('no errors');
   await b.close(); })();
