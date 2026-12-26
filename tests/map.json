@@ -744,7 +744,8 @@
   ],
   "recall.js": [
    "tmechb",
-   "trecall"
+   "trecall",
+   "trecallmix"
   ],
   "recap.js": [
    "tnodes",

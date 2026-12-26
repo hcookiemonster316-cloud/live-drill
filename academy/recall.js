@@ -54,9 +54,22 @@ export function installRecall(H) {
   const rung = (fid) => ((H.S.rung || {})[fid] || 1);
   // a recall item for a fact the cadet has answered before (null keeps the ordinary question)
   function make(f, want) { if (!f) return null; prep(); const r = rung(f.id), ks = keys(f), L = listOf(f.text), hasNum = ks.some((k) => isNum(k.w.toLowerCase()));
-    let order; if (want) order = [want]; else { const base = r >= 2 ? ['tiles', 'spot', 'off'] : shuf(['spot', 'off', 'tiles']); const special = []; if (hasNum && Math.random() < .6) special.push('num'); if (L && Math.random() < .6) special.push('list'); order = shuf(special).concat(base); }
-    for (const kind of order) { const it = build(kind, f, ks, L, r); if (it) return it; }
+    /* the formats rotate (owner's note, 2026-12-26: "This is the only question I get. There should be more variety."): each
+       draw weighs every format this fact supports toward the ones you've seen least, and never repeats the last one when
+       another fits. 'any' from a caller rotates; a format asked for by name is kept (a scene's premise) */
+    let order; if (want && want !== 'any') order = [want]; else order = fmtOrder(hasNum, L);
+    for (const kind of order) { const it = build(kind, f, ks, L, r); if (it) { asked(f, kind); return it; } }
     return null; }
+  const FMT = ['tiles', 'spot', 'off', 'pair', 'num', 'list'];
+  function fmtOrder(hasNum, L) { const S = H.S, C = S.rcFmt || {}, last = S.rcLastK; return FMT.filter((k) => (k !== 'num' || hasNum) && (k !== 'list' || L)).map((k) => [k, (k === last ? .02 : 1) * (.35 + Math.random()) / (1 + (C[k] | 0) / 3)]).sort((x, y) => y[1] - x[1]).map((x) => x[0]); }
+  // what was asked: the format's count, the last format, and when each fact last came up (pick() spreads facts out)
+  function asked(f, kind) { const S = H.S, C = (S.rcFmt = S.rcFmt || {}), A = (S.rcAsk = S.rcAsk || {}); C[kind] = (C[kind] | 0) + 1; if (C[kind] > 400) Object.keys(C).forEach((k) => { C[k] = Math.ceil(C[k] / 2); }); S.rcLastK = kind; S.rcN = (S.rcN | 0) + 1; A[f.id] = S.rcN; S.rcLastL = f.les;
+    const ks = Object.keys(A); if (ks.length > 600) ks.sort((x, y) => A[x] - A[y]).slice(0, 200).forEach((k) => delete A[k]); }
+  // which fact: never one asked in the last dozen draws when another fits, the least recently asked first, and not the
+  // lesson you just had when another lesson has one
+  function pick(list) { if (!list || !list.length) return null; const S = H.S, A = S.rcAsk || {}, n = S.rcN | 0, lastL = S.rcLastL, recent = (f) => A[f.id] && n - A[f.id] < 12;
+    let pool = list.filter((f) => !recent(f)); if (!pool.length) pool = list; const other = pool.some((f) => f.les !== lastL);
+    return pool.map((f) => [f, (A[f.id] ? n - A[f.id] : 50 + Math.random() * 50) * (other && f.les === lastL ? .3 : 1) * (.6 + Math.random() * .8)]).sort((x, y) => y[1] - x[1])[0][0]; }
   function build(kind, f, ks, L, r) { const toks = f.text.split(/\s+/); if (!ks.length && kind !== 'list') return null;
     if (kind === 'num') { const k = ks.find((x) => isNum(x.w.toLowerCase())); if (!k) return null; const m = misses(k.w, f, 3); if (m.length < 3) return null; return { kind: 'tiles', sub: 'num', toks, blanks: [k.i], tray: shuf([k.w].concat(m)), want: [k.w] }; }
     if (kind === 'list') { if (!L) return null; const two = shuf(L.items).slice(0, 2), wc = (x) => x.split(' ').length, others = shuf(LISTS.filter((x) => x.fid !== f.id && L.items.indexOf(x.x) < 0 && Math.abs(wc(x.x) - wc(two[0])) <= 1)).sort((a, b) => ((H.factById(b.fid) || {}).les === f.les) - ((H.factById(a.fid) || {}).les === f.les)).slice(0, 2).map((x) => x.x); if (others.length < 2) return null;
@@ -97,7 +110,7 @@ export function installRecall(H) {
   const TERM_RX = /^([A-Z][A-Za-z()-]*(?: [a-z(][A-Za-z()-]*){0,2}) (is|means) ((?!not |also |clearly |driven |the most )[a-z].{14,170})$/;
   let TERMS = null;
   function terms() { if (TERMS) return TERMS; prep(); const seen = new Set(); return (TERMS = facts().map((f) => { const m = TERM_RX.exec(f.text); if (!m || /^(If|How|When|Something|Hitting|Most|Some|Many|This|That|It|A|An|The|Because|Sticking|Correct|Night|Emergency) /.test(m[1] + ' ')) return null; const k = m[1].toLowerCase(); if (seen.has(k)) return null; seen.add(k); return { f, term: m[1], def: m[3] }; }).filter(Boolean)); }
-  function term(t) { const all = terms(); if (!t) t = all[Math.floor(Math.random() * all.length)]; if (!t) return null; const others = shuf(all.filter((x) => x !== t && x.term !== t.term)).sort((a, b) => (b.f.les === t.f.les) - (a.f.les === t.f.les)).slice(0, 2).map((x) => x.def); if (others.length < 2) return null;
+  function term(t) { const all = terms(); if (!t && all.length) { const f = pick(all.map((x) => x.f)); t = all.find((x) => x.f === f); if (t) asked(t.f, 'term'); } /* terms spread out like facts */ if (!t) return null; const others = shuf(all.filter((x) => x !== t && x.term !== t.term)).sort((a, b) => (b.f.les === t.f.les) - (a.f.les === t.f.les)).slice(0, 2).map((x) => x.def); if (others.length < 2) return null;
     const ks = keys({ id: t.f.id, les: t.f.les, text: t.def }); let near = null; if (ks.length) { const m = misses(ks[0].w, { les: t.f.les, text: t.def }, 1); if (m.length) { const tk = t.def.split(/\s+/), c = core(tk[ks[0].i]); tk[ks[0].i] = c.pre + m[0] + c.post; near = tk.join(' '); } }
     const opts = [...new Set([t.def].concat(others, near ? [near] : []))]; return { kind: 'term', term: t.term, fid: t.f.id, les: t.f.les, opts: shuf(opts), right: t.def }; }
   function morph(q) { if (!q || !q.fid || q.multi || q.rc || H.off()) return q; const S = H.S; if (!(S.facts || {})[q.fid]) return q; const f = H.factById(q.fid); if (!f) return q;
@@ -149,5 +162,5 @@ export function installRecall(H) {
       S.wfw = S.wfw || {}; if (d.length >= 2 && !S.wfw[id]) { S.wfw[id] = day; wfwNew = true; } }
     return { rung: S.rung[id], wfwNew }; }
   const wfwCount = (ids) => { const w = H.S.wfw || {}; return ids ? ids.filter((x) => w[x]).length : Object.keys(w).length; };
-  return { morph, make, order, skip, match, cases, terms, term, html, wire, after, keys, misses, listOf, wfwCount, rung, core };
+  return { pick, morph, make, order, skip, match, cases, terms, term, html, wire, after, keys, misses, listOf, wfwCount, rung, core };
 }
