@@ -64,7 +64,7 @@ export function installOnboard(H) {
   // save or a big promotion never lands a wall of "new things in the menu"; the rest wait their turn (still gated)
   let gLast = -1e9;
   function gateTick(dt) { gT -= dt; if (gT > 0) return; gT = 3; if (Date.now() - gLast < 90000) return; let fresh = null; for (const [lbl, g] of Object.entries(GATES)) { if (S.menuSeen[lbl] || !g[0]()) continue; fresh = [lbl, g]; break; } if (!fresh) return;
-    const [lbl, g] = fresh; S.menuSeen[lbl] = Date.now(); gLast = Date.now(); H.saveS(); H.banner(g[1], (UNDER_PATH[lbl] ? 'New in Your Path: ' : 'New in the menu: ') + lbl.replace(' · Mini Games', ''), g[2]); }
+    const [lbl, g] = fresh; S.menuSeen[lbl] = Date.now(); gLast = Date.now(); H.saveS(); const show = () => H.banner(g[1], (UNDER_PATH[lbl] ? 'New in Your Path: ' : 'New in the menu: ') + lbl.replace(' · Mini Games', ''), g[2]); const PA = typeof window !== 'undefined' && window.__pc && window.__pc.PACE; if (PA && PA.beat) PA.beat(show, { key: 'menuGate', after: 6 }); else show(); } /* polish15: the unlock waits its turn in pacing.js (a breath after any reward, never in a scene) */
 
   // ================= 7. Continue card on the title screen =================
   function continueCard() {

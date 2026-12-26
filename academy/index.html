@@ -296,7 +296,7 @@ body.attract #start{background:linear-gradient(180deg,rgba(14,16,20,.55),rgba(14
 /* cinematic vignette over the world */
 .vign{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.42) 100%)}
 /* objective bar */
-.objBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + var(--safe-t));z-index:6;display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100% - 250px));padding:6px 12px 6px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(201,210,220,.18),rgba(18,20,24,.86) 40%);border:1px solid rgba(201,210,220,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:default}
+body:has(#banner:not([hidden])) .objBar{opacity:0;transition:opacity .2s}/* one banner at a time: the objective bar steps back while a banner is up (polish15) */.objBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + var(--safe-t));z-index:6;display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100% - 250px));padding:6px 12px 6px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(201,210,220,.18),rgba(18,20,24,.86) 40%);border:1px solid rgba(201,210,220,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:default}
 .objBar .objArr{font-style:normal;color:var(--steel);font-size:1.05rem;display:inline-block;transition:transform .3s}
 .objBar span{display:grid;line-height:1.2;min-width:0}.objBar small{font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}.objBar b{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .objBar.side .objArr,.objBar.side small{color:var(--side)}.objBar.side{border-color:rgba(157,176,195,.5)}
