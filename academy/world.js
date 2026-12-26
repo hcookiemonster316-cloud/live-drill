@@ -215,7 +215,7 @@ function features(W, R) {
     lighthouse(W);
   }
   if (W.D.theme === 'industrial') { // a freight line crossing the whole district; trains run on it during the shift
-    const ry = 98; for (let x = 0; x < N; x++) if (at(x, ry) !== T.BLDG) set(x, ry, T.RAIL);
+    const ry = 98; for (let x = 0; x < N; x++) if (at(x, ry) !== T.BLDG && at(x, ry) !== T.ROAD) set(x, ry, T.RAIL); /* a road keeps its tile where it crosses the line, so traffic and the cruiser drive over it */
     for (let x = 0; x < N; x++) if (at(x, ry - 1) === T.ROAD && at(x - 1, ry - 1) !== T.ROAD) { P(W, 'xing', x - .3, ry - .3); P(W, 'xing', x + 2.3, ry + 1.3); }
     W.railY = ry;
   }
@@ -472,6 +472,7 @@ export function drawGround(W, cx, cy) {
     } else if (v === T.FENCE) {
       g.strokeStyle = 'rgba(210,214,220,.6)'; g.lineWidth = .6; for (let k2 = 0; k2 <= 6; k2++) { seg(at(x, y, k2 / 6, 0), at(x, y, 0, k2 / 6), 'rgba(210,214,220,.45)', .6); seg(at(x, y, k2 / 6, 1), at(x, y, 1, k2 / 6), 'rgba(210,214,220,.45)', .6); }
     }
+    if (v === T.ROAD && y === W.railY) [.3, .7].forEach((vv) => { seg(at(x, y, 0, vv), at(x, y, 1, vv), '#2c2e32', 2.2); seg(at(x, y, 0, vv - .02), at(x, y, 1, vv - .02), '#b8bcc2', .9); }); // the rails set into the road at a level crossing
     // contact shadow where the ground meets a building, and a soft edge where lawns meet paving
     if (v !== T.BLDG && v !== T.WATER) [[x, y - 1, 0], [x + 1, y, 1], [x, y + 1, 2], [x - 1, y, 3]].forEach(([nx, ny, sd]) => {
       const nv = W.at(nx, ny);
