@@ -116,14 +116,14 @@ export function draw(T, best) { const pat = rnd([[1, 2], [1, 3], [2, 1], [2, 2]]
 const S = () => (MB.H && MB.H.S) || {};
 function wrongFx(k, c) { const s = S(); s.ways = s.ways || {}; s.ways[k] = (s.ways[k] || 0) + 1; if (c) c.way = k; try { pc().blockTrust(-1); } catch (e) {} try { MB.H.stat('apprMiss'); } catch (e) {} }
 // rewrite the three ways in lines into this call's own moves
-export function fit(c, lines) { if (!c || !Array.isArray(lines) || c.ops || c.deesc || c.apx) return false; const i = lines.length - 1 - lines.slice().reverse().findIndex((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.wayName && !o.sig && EFFW[o.eff]).length >= 3);
+export function fit(c, lines, cid) { if (!c || !Array.isArray(lines) || c.ops || c.deesc || c.apx) return false; const i = lines.length - 1 - lines.slice().reverse().findIndex((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.wayName && !o.sig && EFFW[o.eff]).length >= 3);
   if (i >= lines.length) return false; const T = typeOf(c); if (T === DEF) return false; const ch = lines[i], base = {}; ch[1].forEach((o) => { if (o && EFFW[o.eff] && !o.sig && !base[EFFW[o.eff]]) base[EFFW[o.eff]] = o; }); if (!base.talk || !base.observe || !base.enforce) return false;
   const best = Object.keys(base).find((k) => base[k].read) || null, keep = ch[1].filter((o) => o && o.sig); c.apx = T.id;
   const opts = draw(T, best).map(({ o, good }) => { const k = WAYK[o[0]], b = base[k], tail = (b.reply || []).filter((l) => l && l[0] !== 'narr' && (good || l[0] !== 'choice'));
     const out = Object.assign({}, b, { t: o[1], keepT: 1, good, apx: T.id, way: k, read: !!(good && b.read), reply: [['narr', o[2]]].concat(good ? tail : tail.filter((l) => l[0] === 'narr' || /^(caller|C|O)$/.test(l[0])).slice(0, 1)) });
-    if (!good) { delete out.odds; delete out.read; Object.defineProperty(out, 'read', { get: () => false, set() {}, enumerable: true }); /* contact or cover's read mark (core11.js) never lands on a mistake */ out.fx = () => wrongFx(k, c); out.bad = 1; } else { const f = b.fx; out.fx = (...a) => { try { MB.H.stat('apprRight'); } catch (e) {} return f ? f(...a) : undefined; }; }
+    if (!good) { /* the pushback chance stays on every fast-and-direct option, right or wrong, so the chip never marks the right one; a wrong one gets the same roll */ if (k === 'enforce' && b.odds != null) { const j = (b.reply || []).findIndex((l, n) => l && l[0] === cid && b.reply[n + 1] && b.reply[n + 1][0] === 'choice'); if (j >= 0 && !out.reply.some((l) => l === b.reply[j])) out.reply.push(b.reply[j]); } else delete out.odds; delete out.read; Object.defineProperty(out, 'read', { get: () => false, set() {}, enumerable: true }); /* contact or cover's read mark (core11.js) never lands on a mistake */ out.fx = () => wrongFx(k, c); out.bad = 1; } else { const f = b.fx; out.fx = (...a) => { try { MB.H.stat('apprRight'); } catch (e) {} return f ? f(...a) : undefined; }; }
     return out; });
   lines[i] = ['choice', opts.concat(keep), T.q || ch[2]]; try { MB.H.stat('apprSeen'); } catch (e) {} return true; }
 
 export function install() { if (MB.apx) return; MB.apx = { fit, typeOf, draw, TYPES };
-  const g0 = MB.gen; MB.gen = (c, lines, cid) => { try { fit(c, lines); } catch (e) {} return g0 ? g0(c, lines, cid) : undefined; }; }
+  const g0 = MB.gen; MB.gen = (c, lines, cid) => { try { fit(c, lines, cid); } catch (e) {} return g0 ? g0(c, lines, cid) : undefined; }; }
