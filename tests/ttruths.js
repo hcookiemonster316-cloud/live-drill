@@ -136,6 +136,22 @@ const url = require('url'), path = require('path'), fs = require('fs');
     if (!/Spool Men/.test(ask().a)) errs.push('money: Ray still names a broken crew: ' + ask().a);
     Sm.thDone['ray:money'] = 1; MN.tick(); if (Sm.fronts[3].n !== 1 || !Sm.lore['chr:money'] || !Sm.money.ray) errs.push('money: Ray\'s tip did not step the clock back or leave the page'); if (ask()) errs.push('money: Ray asked twice');
     for (const d in MNm.FLOW) for (const k of ['in', 'home']) { const f = MNm.FLOW[d][k]; if (f[1].length > 14 || f[2].length > 14) errs.push('money: a sign too long for the plate: ' + f[1] + ' ' + f[2]); } }
+  // the Records Annex (annex.js, recs 17 and 20): its own rooms, four search spots each a page (the cabinet's waits
+  // for its opening), the cabinet a hook Ms. Ada pays once the Ledger closes, and Ruth and Hal on city hall before and after
+  { const AXm = await mod('annex.js'), IN = await mod('interiors.js'), { THREADS } = await mod('convo.js'), { LORE } = await mod('story.js'); const Sa = { stat: { shifts: 2 }, lore: {}, thDone: {}, flags: {}, found: {}, side: {} }, Ma = mk(Sa), hk = { open: [], ev: [] };
+    Ma.H.arcs = { hooks: { open: (k) => { hk.open.push(k); return 'q'; }, event: (k) => { hk.ev.push(k); return []; } } }; const AX = AXm.installAnnex(Ma.H), th = (id, k) => THREADS[id].filter(() => true).find((x) => x.k === k);
+    if (IN.BYNAME['County Records Annex'] !== 'annex' || !IN.PLANS.annex) errs.push('annex: the Annex has no plan of its own');
+    { const P = AXm.PLAN.plan; if (P.some((r) => r.length !== P[0].length)) errs.push('annex: plan rows differ in length'); const st = P.map((r) => (r.match(/\*/g) || []).length); if (st.reduce((a, b) => a + b) !== 4 || st.some((n) => n > 1)) errs.push('annex: four spots, one a row'); if (!P.some((r) => /D/.test(r))) errs.push('annex: no door'); }
+    if (th('ruth', 'cityhall')) errs.push('annex: Ruth on city hall before the letters or four shifts');
+    [0, 1, 2, 3].forEach((n) => { Sa.found['in:4:annex:105:' + n] = 1; }); AX.tick();
+    if (!Sa.lore['chr:ax_letters'] || !Sa.lore['chr:ax_reel'] || Sa.lore['chr:ax_cabinet']) errs.push('annex: the spots left the wrong pages: ' + Object.keys(Sa.lore));
+    if (hk.open.indexOf('ax87') < 0) errs.push('annex: the cabinet did not open its hook');
+    const ru = th('ruth', 'cityhall'), ha = th('hal', 'cityhall'); if (!ru || !ha || !/RECEIVED|wrote back/.test(ru.a) || /Walter Marsh, with/.test(ru.a)) errs.push('annex: Ruth\'s city hall answer before the Ledger');
+    const ad = th('ada', 'cab87'); if (!ad || !/Della Marsh/.test(ad.a)) errs.push('annex: Ms. Ada\'s held cabinet before the case closes');
+    Sa.thDone['ada:cab87'] = 1; AX.tick(); if (Sa.annex.cab || hk.ev.length) errs.push('annex: the cabinet opened before the Ledger closed');
+    Sa.side.ledger5 = 1; AX.tick(); if (Sa.thDone['ada:cab87'] != null || !th('ada', 'cab87') || !/wrote "No."/.test(th('ada', 'cab87').a)) errs.push('annex: after the Ledger, Ms. Ada\'s question did not come back with the open cabinet');
+    if (!/Walter Marsh/.test(ru.a) || !/stilts/.test(ha.a) || !(Sa.gzB || []).some((g) => /Council/.test(g[0]))) errs.push('annex: solving the Ledger did not change how the districts talk about city hall');
+    Sa.thDone['ada:cab87'] = 1; AX.tick(); if (!Sa.annex.cab || hk.ev.indexOf('annex:cab') < 0 || !Sa.lore['chr:ax_cabinet']) errs.push('annex: the cabinet did not open, pay its hook or leave its page'); if (th('ada', 'cab87')) errs.push('annex: Ms. Ada offers the cabinet twice'); }
   // roll call's screen goes by rule, not load order (rollscreen.js): a letter, then a truth, then today's condition;
   // the one without the screen is said on the air (the condition by shift13, a truth on the roll call card)
   { const RS = await mod('rollscreen.js'); for (const order of [0, 1]) { const Sq = { stat: { shifts: 2 }, side: {} }, Q = mk(Sq); Q.setW({ did: -1 }); MB._truths = 0; MB.rcSlots = null; let mail = null; MB.rcScr = () => mail; let condCalls = 0;

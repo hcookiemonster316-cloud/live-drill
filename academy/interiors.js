@@ -9,7 +9,8 @@ export { ENTER }; // tests and tools still read it here
 //   @ staff  ? citizen with a question  i study point  * secret spot  $ lost & found  o something's off
 import { N, TW, TH, T, iso, person, personFast, drawProp, vehicle, hiCanvas, GRES, pixArt, RES, trimSprite } from './world.js';
 
-const PLANS = {
+export const BYNAME = {}; // a building with a plan of its own, by its name (annex.js: the County Records Annex)
+export const PLANS = {
   hq: { name: 'Patrol HQ', floor: 'tile', floor2: 'carpet', rug: '#1f3a6b', wall: '#3d4f7a', blurb: 'Locker room, the roll call briefing room, the watch commander\'s office and the front desk.', plan: [
     '##6###3##9999##1##',
     '#LLLLL#zhhhhh#dd&#',
@@ -459,7 +460,7 @@ const PLANS = {
 
 // staff: what they look like and what they say when you talk to them
 const K = (shirt, pants, hat, extra) => Object.assign({ shirt, pants, hat: hat || 'none' }, extra || {});
-const STAFF = {
+export const STAFF = {
   hq: [[K('#22355e', '#1b2a4a', 'cap', { hatCol: '#16213d', patch: '#f5b800' })], ['"Roll call is at 0545. That means 0530."', '"You call that a gig line? Fix it before the sergeant sees it."', '"Grab a radio, check your batteries, then check them again."', '"Shirt stays on? Boot bands on? Then why does your uniform look like that?"']],
   substation: [[K('#22355e', '#1b2a4a', 'cap', { hatCol: '#16213d', patch: '#f5b800' })], ['"The coffee maker was here before the building. Respect it."', '"Paperwork is due before end of watch. Ask me how I know."']],
   dispatch: [[K('#334155', '#1f2937', 'headset', { patch: '#9ca3af' })], ['"I hear everything. Yes, even that."', '"Clear and concise on the radio, cadet. Nobody needs the director\'s cut."', '"If you key up and say \'umm\' one more time..."']],
@@ -535,7 +536,7 @@ export const DETAILS = {
   marina: ['board', 'A tide chart, with the 2017 storm\'s water line drawn on the wall above it.'],
   truckstop: ['stack', 'A board of postcards from drivers, from every state but Hawaii.']
 };
-const SECRETS = {
+export const SECRETS = {
   hq: ['The Sergeant\'s Snack Drawer', 'Full of beef jerky and a note that says "I counted these."'],
   substation: ['The Lost Pen Graveyard', 'Under the report-room desk. Forty-one issued pens. None of them work.'],
   dispatch: ['The Calm Chair', 'Ergonomic, heated and legendary. Nobody else is allowed to sit in it.'],
@@ -595,7 +596,7 @@ const muteWall = (h) => { const p = [1, 3, 5].map((i) => parseInt(h.slice(i, i +
 const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 export function variantOf(lot, outW) { return Math.abs(((lot.ox || lot.x || 0) * 7 + (lot.oy || lot.y || 0) * 13 + ((outW && outW.did) || 0) * 3)) % 5; }
 export function buildInterior(lot, outW, idx) {
-  const key = ENTER[lot.kind], pl = PLANS[key], vi = lot.variant != null ? lot.variant : variantOf(lot, outW), st = ISTYLE[(outW && outW.D && outW.D.theme) || 'civic'] || ISTYLE.civic, sv = vi - 2;
+  const key = (lot.name && BYNAME[lot.name]) || ENTER[lot.kind], pl = PLANS[key], vi = lot.variant != null ? lot.variant : variantOf(lot, outW), st = ISTYLE[(outW && outW.D && outW.D.theme) || 'civic'] || ISTYLE.civic, sv = vi - 2;
   const rows = vi === 1 || vi === 3 ? pl.plan.map((r) => [...r].reverse().join('')) : pl.plan, h = rows.length, w = rows[0].length; // mirrored on variations 1 and 3
   const ox = Math.floor((N - w) / 2), oy = Math.floor((N - h) / 2);
   const g = new Uint8Array(N * N), at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : g[y * N + x]), set = (x, y, v) => { if (x >= 0 && y >= 0 && x < N && y < N) g[y * N + x] = v; };
@@ -624,7 +625,7 @@ export function buildInterior(lot, outW, idx) {
     if (k === 'i') I.infos.push([x + .5, y + .5]);
     if (k === '!') I.obs.push([x + .5, y + .5]);
     if (k === '$') I.caches.push({ x: x + .5, y: y + .5 });
-    if (k === '*') { const s2 = SECRETS[key] || SECRETS.office; I.secrets.push({ id: 'in:' + outW.did + ':' + key + ':' + idx, name: s2[0], text: s2[1], x: x + .5, y: y + .5 }); }
+    if (k === '*') { let s2 = SECRETS[key] || SECRETS.office; const many = Array.isArray(s2[0]), n2 = I.secrets.length; if (many) s2 = s2[n2 % s2.length]; /* a plan with several search spots lists one each, in plan order */ I.secrets.push({ id: 'in:' + outW.did + ':' + key + ':' + idx + (many ? ':' + n2 : ''), name: s2[0], text: s2[1], x: x + .5, y: y + .5 }); }
   }
   // the district's extras along the back wall (variations 2 to 4): only where nothing is in the way
   if (sv >= 0) { const busy = new Set(); [I.citz, I.infos, I.obs].forEach((L) => L.forEach(([x, y]) => busy.add(Math.floor(y) * N + Math.floor(x)))); I.caches.concat(I.secrets).forEach((q) => busy.add(Math.floor(q.y) * N + Math.floor(q.x)));

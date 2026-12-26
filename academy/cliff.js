@@ -41,6 +41,9 @@ export const HOOKS = {
   // Records Annex settles it (always there: its cue waits on Justice Row once the question is a shift old)
   // the old streetcar line (ghostline.js): the motorman's letter asks who the boy on the last car was; Captain Hal
   // answers at the marina (his talk opens once the letter is read)
+  ax87: { from: 'annex', q: 'A county cabinet in the Records Annex, stenciled 1987 and padlocked: HOLD, PENDING CASE. Which case, and who wanted it kept?',
+    up: 'Ms. Ada dusted the 1987 cabinet in the Annex this morning. She says a held cabinet is a promise somebody made to a case.', who: ['ada', 'You found the 1987 cabinet. Ask me about it. I\'ll tell you what it\'s waiting for.'],
+    pay: ['annex:cab'], a: 'The cabinet held Mayor Cobb\'s memo asking for the relief fund. Walter Marsh wrote "No" in the margin and moved the money where the mayor couldn\'t reach it.', sure: 'Ms. Ada opens it once the Ledger case closes; the Ledger runs through every district and its last part waits at Justice Row' },
   gl_car: { from: 'gl', q: 'A motorman\'s letter from 1959: on the last streetcar, a little boy rang the bell at every stop. Who was he?',
     up: 'Captain Hal asked the Riverside substation whether the cadet found "Brandt\'s letter." He wouldn\'t say who Brandt was.', who: ['hal', 'Somebody says you found a letter in an old car stop. Ask me about the streetcar sometime.'],
     pay: ['gl:hal'], a: 'The boy on the last car was Captain Hal, six years old. His father held him up to ring the bell. He still touches the brass ring at the end of the line.', sure: 'Captain Hal answers once the letter is read; his talk waits at the marina' },
