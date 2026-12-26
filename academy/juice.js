@@ -65,10 +65,10 @@ export function book() { css(); if (!S) S = (pc() || {}).S || {}; const st = S.s
   document.body.appendChild(el); const close = () => { el.remove(); removeEventListener('keydown', k, true); }; const k = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
   addEventListener('keydown', k, true); el.querySelector('button').onclick = close; el.querySelector('button').focus(); el.onclick = (e) => { if (e.target === el) close(); }; }
 // ---------------------------------------------------------------- 32: payday
-const SYS = { calls: 'Calls and stops', learning: 'Study and facts', people: 'People you helped', cases: 'Cases and side work', city: 'The city and finds', squad: 'Squad and co-op' };
-export function slip(o) { o = o || {}; css(); const p = pc(), sh = (p && p.MEM && p.MEM.shiftNo) || 0, since = S.paySh == null ? sh - 14 : S.paySh, g = {};
-  (S.ledger || []).forEach((r) => { if (Array.isArray(r) && r[0] > since && r[2] > 0) { const k = SYS[r[4]] || (r[4] ? String(r[4])[0].toUpperCase() + String(r[4]).slice(1) : 'Other'); g[k] = (g[k] || 0) + r[2]; } });
-  const certs = Object.keys(S.certs || {}).length, cp = certs * 10, rows = Object.keys(g).sort((a, b) => g[b] - g[a]).map((k) => [k, g[k]]);
+const NIGHT = 'Night differential'; let nn = 0; const SYS = { calls: 'Calls and stops', learning: 'Study and facts', people: 'People you helped', cases: 'Cases and side work', city: 'The city and finds', squad: 'Squad and co-op' };
+export function slip(o) { o = o || {}; css(); const p = pc(), sh = (p && p.MEM && p.MEM.shiftNo) || 0, since = S.paySh == null ? sh - 14 : S.paySh, g = {}; nn = 0;
+  (S.ledger || []).forEach((r) => { if (Array.isArray(r) && r[0] > since && r[2] > 0) { const k = /^Night differential/.test(r[3] || '') ? NIGHT : SYS[r[4]] || (r[4] ? String(r[4])[0].toUpperCase() + String(r[4]).slice(1) : 'Other'); g[k] = (g[k] || 0) + r[2]; if (k === NIGHT) nn++; } }); /* night pay on its own line (polish8's note: shift13.js pays it on every night call) */
+  const certs = Object.keys(S.certs || {}).length, cp = certs * 10, rows = Object.keys(g).filter((k) => k !== NIGHT).sort((a, b) => g[b] - g[a]).map((k) => [k, g[k]]); if (g[NIGHT]) rows.push([NIGHT + ' · ' + nn + ' night call' + (nn === 1 ? '' : 's'), g[NIGHT], 'Every call on a night shift pays a little more.']);
   rows.push(['Certification pay' + (certs ? ' · ' + certs + ' × $10' : ''), cp, certs ? '' : 'Earn a certification to draw it every payday.']);
   const tot = rows.reduce((a, r) => a + r[1], 0), el = document.createElement('div'); el.className = 'paySlip'; el.setAttribute('role', 'dialog');
   el.innerHTML = '<div><small>PORT MERIDIAN PD · PAYROLL</small><h3>Payslip · ' + esc(S.cs || 'Cadet') + '</h3><p>Since your last payday. Earned on the street, paid on the 1st and the 15th.</p>' +
@@ -130,12 +130,26 @@ function caught(c0) { const p = pc(), c = c0 || (p && p.call); if (!c || !c.acce
   if (cwCall !== c || c.bwcOff !== 0 || c.caught) return; c.caught = 1; cwCall = null; css(); const b = document.getElementById('hBwc'), t = document.createElement('div'); t.className = 'jCaught'; t.textContent = '✋ Caught it';
   const r = b && b.getBoundingClientRect(); t.style.left = Math.round(r && r.width ? r.left + r.width / 2 : innerWidth / 2) + 'px'; t.style.top = Math.round(r && r.height ? r.top - 8 : innerHeight * .3) + 'px'; document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
   answer('small', b || t); (c.mbRows = c.mbRows || []).push(['✋', 'Caught it', 0, 0, 'The camera was dark when you rolled up; you turned it on before contact.']); if (H.award) H.award(4, 'caught it: camera on before contact'); if (H.stat) H.stat('caughtIt'); }
+// and the pursuit half (polish16, polish8's note): you were inside the risk line (closer than the safe band, under 2.4
+// tiles, the pursuit HUD's red end) in the last three seconds and terminated it yourself: the same tag, 4 RP, a row on
+// the call's debrief, and your partner says so in the car. Ordered terminations and a bad call never count. Polled four
+// times a second (one property read when no pursuit runs).
+let pwR = null, pwT = 0;
+function pursuitWatch() { const p = pc(), R = p && p.PUR; if (!R) { pwR = null; return; } if (pwR !== R) { pwR = R; R._close = -99; } if (!R.end) { const s = R.sus; if (s && p.P && Math.hypot(s.x - p.P.x, s.y - p.P.y) < 2.4) R._close = R.t; return; }
+  if (R._caught) return; R._caught = 1; const mk = R.mk || [], bad = mk.some((m) => m.ok === false); if (R.end !== 'term' || bad || R.t - R._close > 3 || R._close < 0) return;
+  css(); const t = document.createElement('div'); t.className = 'jCaught'; t.textContent = '✋ Caught it'; t.style.left = Math.round(innerWidth / 2) + 'px'; t.style.top = Math.round(innerHeight * .3) + 'px'; document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
+  answer('small', t); const c = R.c; if (c) (c.mbRows = c.mbRows || []).push(['✋', 'Caught it', 0, 0, 'You were inside the risk line and backed it off yourself.']); if (H.award) H.award(4, 'caught it: terminated inside the risk line'); if (H.stat) H.stat('caughtIt');
+  setTimeout(() => { try { const CT = globalThis.__ct; if (CT && CT.note) CT.note('That was close. Good call letting him go. Air One has him.'); } catch (e) {} }, 2600); }
 // ---------------------------------------------------------------- 12: trust ripple on the block
 // When a block's trust rises, a wide soft green wave rolls out from where you stand (the game's own ping rings, at block
 // size) with a warm two-note chime; the block's dressing (flower boxes, porch lights) still changes at its tiers
 // (record.js). Read once a second from S.btrust.
 let btSum = null, btD = -1;
 function ripple() { const p = pc(); if (!p || !p.W || !p.P || !p.PINGS) return; const d = p.W.did, B = (S.btrust || {})[d] || {}; let t = 0; for (const k in B) t += B[k];
-  if (btD !== d) { btD = d; btSum = t; return; } if (t > btSum) { p.PINGS.push({ x: p.P.x, y: p.P.y, t: performance.now(), c: '#86efac', r: 210 }); if (S.sound && H.beep) { H.beep(523, .12, 'sine', .025); H.beep(784, .18, 'sine', .022, .12); } } btSum = t; }
-export function installJuice(H0) { H = H0; S = H.S; try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} try { caught(); } catch (e) {} try { ripple(); } catch (e) {} }, 1000);
+  if (btD !== d) { btD = d; btSum = t; recK = recKeys(p.W); return; } if (t > btSum) { p.PINGS.push({ x: p.P.x, y: p.P.y, t: performance.now(), c: '#86efac', r: 210 }); if (S.sound && H.beep) { H.beep(523, .12, 'sine', .025); H.beep(784, .18, 'sine', .022, .12); }
+    /* polish16 (polish8's note): what the block put out because of it (flowers, a bench, chalk; record.js dresses a block when it crosses a tier) lights up as the wave reaches it, nearest first */
+    const now = recKeys(p.W), x0 = p.P.x, y0 = p.P.y; let n = 0; for (const k of now) { if (recK && recK.has(k)) continue; const [, x, y] = k.split('|').map(Number), dd = Math.hypot(x - x0, y - y0); if (dd > 30 || n >= 6) continue; n++; setTimeout(() => { try { p.PINGS.push({ x, y, t: performance.now(), c: '#fde68a', r: 46 }); if (S.sound && H.beep) H.beep(1175 + n * 40, .06, 'triangle', .012); } catch (e) {} }, 250 + dd * 55); } recK = now; }
+  else if (t !== btSum) recK = recKeys(p.W); btSum = t; }
+let recK = null; const recKeys = (W) => new Set(((W && W.props) || []).filter((q) => q.rec && !q.down).map((q) => q.t + '|' + q.x + '|' + q.y)); /* read only when a district loads or trust moves */
+export function installJuice(H0) { H = H0; S = H.S; if (!pwT && typeof setInterval !== 'undefined') pwT = setInterval(() => { try { pursuitWatch(); } catch (e) {} }, 250); try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} try { caught(); } catch (e) {} try { ripple(); } catch (e) {} }, 1000);
   setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { chWatch(); } catch (e) {} try { payCheck(); } catch (e) {} import('./juice2.js').then((m) => { J2 = m.installJuice2(H); }).catch(() => {}); return { get j2() { return J2; },  book, slip, stampCheck, payCheck, walk, hush, chStrip, caught, ripple }; }

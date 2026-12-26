@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   const bk = await a.evaluate(() => document.querySelectorAll('.jBook .jg i').length); if (bk !== 3) errs.push('the book shows ' + bk + ' stamps, not 3'); await a.screenshot({ path: 'tjuice_book.png' });
   await a.keyboard.press('Escape'); await a.waitForTimeout(200); if (await a.$('.jBook')) errs.push('Escape did not close the book'); if (!(await a.evaluate(async () => (await import('./mechb.js')).MB.H.PACE.dbg.free))) errs.push('Escape on the book reached the game (the street is not free)');
   // payday
-  await a.evaluate(async () => { const pc = window.__pc; pc.S.cal.day = 15; pc.S.paySh = null; const sh = pc.MEM.shiftNo; pc.S.ledger = [[sh, 10, 40, 'call cleared', 'calls'], [sh, 5, 15, 'helped a regular', 'people'], [sh, 5, 0, 'fact', 'learning']]; const j = await import('./juice.js'); window.__pay = 0; });
+  await a.evaluate(async () => { const pc = window.__pc; pc.S.cal.day = 15; pc.S.paySh = null; const sh = pc.MEM.shiftNo; pc.S.ledger = [[sh, 10, 40, 'call cleared', 'calls'], [sh, 5, 15, 'helped a regular', 'people'], [sh, 5, 0, 'fact', 'learning'], [sh, 5, 2, 'Night differential', 'calls'], [sh, 5, 2, 'Night differential', 'calls']]; const j = await import('./juice.js'); window.__pay = 0; });
   await a.evaluate(async () => { const m = await import('./mechb.js'); const p = window.__pc; p.TT().payday() || (window.__notpay = 1); m.MB.ju.payCheck(); });
   if (await a.evaluate(() => window.__notpay)) errs.push('day 15 is not payday');
   const chip = await a.waitForFunction(() => [...document.querySelectorAll('.ackChip')].find((x) => /Payday/.test(x.textContent) && x.getClientRects().length), null, { timeout: 20000 }).catch(() => null);
@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
   console.log('slip', JSON.stringify(ps));
   if (!ps.rows.some((r) => /Calls and stops\$40/.test(r))) errs.push('the slip does not itemize calls');
   if (!ps.rows.some((r) => /Certification pay · 2 × \$10\$20/.test(r))) errs.push('the slip does not show certification pay');
-  if (!ps.rows.some((r) => /This period\$75/.test(r))) errs.push('the total is wrong');
+  if (!ps.rows.some((r) => /This period\$79/.test(r))) errs.push('the total is wrong'); if (!ps.rows.some((r) => /Night differential · 2 night calls\$4/.test(r))) errs.push('night pay is not its own line on the slip (polish16)');
   if (ps.cash - cash0 !== 20) errs.push('certification pay did not land once: ' + cash0 + ' -> ' + ps.cash);
   await a.click('.paySlip button'); await a.waitForTimeout(200); if (await a.$('.paySlip')) errs.push('Bank it did not close the slip');
   // 26: the end of watch walk lands icon by icon before the grade; 27: a priority-one call hushes the score, then it resolves
@@ -57,7 +57,8 @@ const { chromium } = require('playwright');
   // 10: caught it; 12: a block trust rise sends a wide ripple; 25: the eye's details pop in turn
   const ct = await a.evaluate(async () => { const m = await import('./mechb.js'), pc = window.__pc, c = { accepted: true, bwcOff: 1 }; window.__aw = []; m.MB.ju.caught(c); const t0 = !!document.querySelector('.jCaught'); c.bwcOff = 0; m.MB.ju.caught(c); const t1 = !!document.querySelector('.jCaught'); m.MB.ju.caught(c);
     const d = pc.W.did; pc.S.btrust = pc.S.btrust || {}; pc.S.btrust[d] = pc.S.btrust[d] || {}; m.MB.ju.ripple(); const n0 = pc.PINGS.length; pc.S.btrust[d]['1,1'] = (pc.S.btrust[d]['1,1'] || 0) + 1; m.MB.ju.ripple(); const big = pc.PINGS.slice(n0).filter((p) => p.r === 210).length;
-    return { t0, t1, rows: (c.mbRows || []).map((r) => r[1]), aw: window.__aw.filter((x) => /caught it/.test(x[1])).length, big }; });
-  console.log('caught', JSON.stringify(ct)); if (ct.t0 || !ct.t1 || ct.rows.join() !== 'Caught it' || ct.aw !== 1) errs.push('caught it did not tag once: ' + JSON.stringify(ct)); if (ct.big !== 1) errs.push('a trust rise sent no ripple');
+    /* polish16: a new bench the block put out lights up as the wave reaches it */ const n1 = pc.PINGS.length; pc.W.props.push({ t: 'bench', x: Math.floor(pc.P.x) + 3, y: Math.floor(pc.P.y), rec: 1 }); pc.S.btrust[d]['1,1'] += 1; m.MB.ju.ripple(); await new Promise((r) => setTimeout(r, 700)); const lit = pc.PINGS.slice(n1).filter((p) => p.r === 46).length;
+    return { t0, t1, rows: (c.mbRows || []).map((r) => r[1]), aw: window.__aw.filter((x) => /caught it/.test(x[1])).length, big, lit }; });
+  console.log('caught', JSON.stringify(ct)); if (ct.t0 || !ct.t1 || ct.rows.join() !== 'Caught it' || ct.aw !== 1) errs.push('caught it did not tag once: ' + JSON.stringify(ct)); if (ct.big !== 1) errs.push('a trust rise sent no ripple'); if (ct.lit !== 1) errs.push('the new bench did not light up as the wave passed: ' + ct.lit);
   if (!/PINGS\.push\(\{ x, y, t: tn \+ n \* 140/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'academy', 'game.js'), 'utf8'))) errs.push('the eye no longer pops its details in turn');
   console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

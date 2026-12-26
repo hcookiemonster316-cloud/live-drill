@@ -795,7 +795,7 @@ function update(dt, now) {
   // gates
   W.gates.forEach((g) => { if (Math.abs(P.x - (g.x + .5)) < 1.2 && Math.abs(P.y - (g.y + 1)) < 1.6 && !g.prompted) { g.prompted = true; gatePrompt(g); } else if (Math.hypot(P.x - (g.x + .5), P.y - (g.y + 1)) > 3) g.prompted = false; });
   // siren
-  sirenTick((P.inCar || P.boat) && call && call.accepted && (call.prio === 1 || !!(ABIL.code3 && ABIL.code3.until > clock))); /* siren on Code 3 only (213) */
+  sirenTick((P.inCar || P.boat) && (call && call.accepted && (call.prio === 1 || !!(ABIL.code3 && ABIL.code3.until > clock)) || globalThis.__pcC3 > Date.now())); /* siren on Code 3 only (213) */
   if (net && now - moveSent > 120) { moveSent = now; net.move(P.x, P.y, P.boat ? 2 : P.inCar ? 1 : 0, P.dir); }
   liveUpdate(dt);
   LIFE.update(dt); escTick(dt); evTick(dt); DSEAT.tick(dt); SROOM.tick(dt); CLOG.tick(dt); UIS.tick(dt); TG.tick(dt); SPEC.tick(dt, P.x, P.y); RF.tick(dt); OFF.tick(dt); OM.tick(dt); CADET.tick(dt); ACAD.tick(dt); EVT.dailyTick(dt); storyUpdate(dt); COLD.tick(dt); if (!CUT) objectiveHud(); trackerHud(dt); trailUpdate(dt); loreCheck(dt); tipsUpdate(dt); musicUpdate(dt); trophyCheck(dt); squadTick(dt); factWatch(); lampT -= dt; if (lampT <= 0) { lampT = 4; lampsUpdate(); }

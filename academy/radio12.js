@@ -11,7 +11,9 @@
 //
 // Item 241, officer down: everyone rolls. Rare (after 25 calls, at most once every six shifts, between calls, through
 // PACE.beat), another unit calls for help and dispatch sends every unit. The strip turns red. Tap Rolling: first how you
-// run it (lights and siren, and you still clear every red: a crash on the way in helps nobody), then, with four units
+// run it (lights and siren, and you still clear every red: a crash on the way in helps nobody), then the drive across the
+// district (polish16: the siren on, the route set to a red mark in the far half of the district, units sounding off as you
+// close in; a curb strike or hard stop while you drive yourself costs the safe run), then, with four units
 // already on the officer, where you are useful (the gap: the alley he ran down, or the street rescue needs). Both done
 // right: 60 RP, a commendation in your career file and a point of standing; the officer thanks you on the air later.
 // Reads the radio and the unit names; feeds RP, the career file (conduct.js), standing and the watch log.
@@ -56,11 +58,11 @@ const shNo = () => { const P = pc(); return P && P.MEM ? P.MEM.shiftNo : 0; };
 const mock = (k) => /[?&]mock\b/.test(location.search) && !new RegExp('[?&]' + k + '\\b').test(location.search);
 let S = null, H = null; const R = () => (S.r12 = S.r12 || {}); /* read fresh each time: nothing holds a stale copy */
 export function install(host) {
-  H = host; S = H.S; MB.pdHtml = pdHtml; MB.scanOpt = scanOpt; MB.scanPlay = scanPlay; MB.r12 = { pdBack, rqOffer, odStart, deadTick, mdtSend, chAck, tacTick, rqScene, meetTick }; /* tests reach the installed copy through MB */
+  H = host; S = H.S; MB.pdHtml = pdHtml; MB.scanOpt = scanOpt; MB.scanPlay = scanPlay; MB.r12 = { pdBack, rqOffer, odStart, odArrive, chOffer, chClear, deadTick, mdtSend, chAck, tacTick, rqScene, meetTick }; /* tests reach the installed copy through MB */
   document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('.r12Pd button'); if (b) pdPick(+b.dataset.k, b); });
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   setInterval(tick, 5000);
-  try { pc().WV().on('call', (c) => { mdtAfter(c); return ''; }); pc().WV().on('ack', () => { chAck(); return ''; }); } catch (e) {}
+  try { pc().WV().on('call', (c) => { mdtAfter(c); chAfter(c); return ''; }); pc().WV().on('ack', () => { chAck(); return ''; }); } catch (e) {}
   setInterval(deadTick, 1000);
   document.addEventListener('click', (e) => { if (!DEAD) return; const b = e.target && e.target.closest && e.target.closest('.ackChip'); if (!b || b.classList.contains('sent')) return; e.stopPropagation(); e.preventDefault(); try { pc().toast('📶 No signal in here. Step outside to call in.'); H.beep(220, .12, 'sawtooth', .02); pc().PREM.buzz('bad'); } catch (er) {} }, true);
   const el = document.getElementById('radio'); if (el) new MutationObserver(() => { const u = R().mdtU, t = (el.lastElementChild || {}).textContent || ''; if (u && t.indexOf(u + ', respond to back') >= 0) { R().mdtU = null; H.saveS(); setTimeout(() => { try { pc().late.radio(u, 'On my way, ' + (S.cs || 'partner') + '. Got your message last time.'); } catch (e) {} }, 3200); } }).observe(el, { childList: true });
@@ -119,10 +121,44 @@ function chTick() {
   const P = pc(); if (!P || !P.W || (S.calls || 0) < 5 || P.curCall || !P.free || mock('chan')) return; const d = P.W.did; R().ch = R().ch || {}; const c = R().ch[d] = R().ch[d] || { n: 0 }; if (c.told) return; c.told = 1; H.saveS();
   P.PACE.beat(() => { try { const D = P.dispatcher(); P.late.radio(D.label, CHAN[D.k] || CHAN.velvet); } catch (e) {} }, { key: 'r12ch', after: 50 });
 }
-export function chAck() {
-  const P = pc(); if (!P || !P.W) return; const c = ((R().ch = R().ch || {})[P.W.did] = R().ch[P.W.did] || { n: 0 }); if (!c.told || c.ok) return; c.n++; if (c.n < 5) { H.saveS(); return; }
+// polish16 (249's below-bar note): the channel is learned by how you talk on it, not by any chip you tap. After a call in
+// a district whose dispatcher has told you their rule, a chip under the radio offers to clear it on the air in one of two
+// ways: one the way this dispatcher wants it, one that's fine anywhere else. Three clears their way and they say you have
+// the hang of it (10 RP, their warmer tone); the other way gets their rule back, once a shift, and costs nothing. Once
+// you have it, the chip stops asking. Only one prompt at a time: it waits for the street and any other chip.
+const CHWAY = {
+  velvet: [(w) => w + '. ' + cs() + ' clear, Code 4.', (w) => cs() + ' clear, Code 4, at ' + w + '.', 'Location first, ' + '{cs}' + '. Then the rest.'],
+  disp_drummond: [(w) => 'Clear at ' + w + '. Zero hurt, one report, Code 4.', (w) => 'Clear at ' + w + '. Nobody hurt, report to follow, Code 4.', 'Numbers, {cs}. Zero hurt, one report. Count it for me.'],
+  disp_coleman: [(w) => 'I am clear at ' + w + ', and the call is Code 4.', (w) => 'Clear. ' + w + '. Code 4. Copy.', 'Full sentence, {cs}. Tell me what you mean.'],
+  disp_sloane: [(w) => 'Clear at ' + w + '. Code 4.', (w) => 'All done at ' + w + ', we are good here, Code 4.', 'Shorter, {cs}. Clear, where, Code 4.'],
+  disp_benavides: [(w) => 'Clear at ' + w + ', ' + hhmm() + ' hours. Code 4.', (w) => 'Clear at ' + w + ', a minute ago. Code 4.', 'The time, {cs}. Out loud. It goes in the record.']
+};
+const cs = () => S.cs || 'Unit', hhmm = () => { const P = pc(), h = (P && P.hourNow ? P.hourNow() : 12); return String(Math.floor(h)).padStart(2, '0') + String(Math.floor(h % 1 * 60)).padStart(2, '0'); };
+export function chAck() {} /* any chip used to count (polish12); now only a clear said the dispatcher's way does (chClear) */
+export function chAfter(c) {
+  const P = pc(); if (!P || !P.W || !c || !c.where) return false; const d = P.W.did, ch = (R().ch = R().ch || {})[d]; if (!ch || !ch.told || ch.ok) return false;
+  P.PACE.beat(() => chOffer(c.where), { key: 'r12way', after: 8 }); return true;
+}
+let CHO = null;
+export function chOffer(where, tries) {
+  const P = pc(); if (!P || !P.W || CHO) return false; const D = P.dispatcher(), way = CHWAY[D.k] || CHWAY.velvet, ch = ((R().ch = R().ch || {})[P.W.did]) || {}; if (!ch.told || ch.ok) return false;
+  const busy = P.curCall || !document.getElementById('modal').hidden || !document.getElementById('dlg').hidden || document.querySelector('.ackChip:not(.sent)') || !document.getElementById('banner').hidden || !document.getElementById('toast').hidden || DEAD;
+  if (busy) { if ((tries || 0) < 30) setTimeout(() => chOffer(where, (tries || 0) + 1), 2000); return false; } /* one prompt at a time; gives up after a minute */
+  const el = CHO = document.createElement('div'); el.className = 'ackChip r12Way'; const r = document.getElementById('radio') && document.getElementById('radio').getBoundingClientRect(); if (r && r.height) el.style.top = Math.round(r.bottom + 6) + 'px';
+  const up = (t) => t.charAt(0).toUpperCase() + t.slice(1), opts = [[up(way[0](where)), 1], [up(way[1](where)), 0]].sort(() => Math.random() - .5);
+  el.innerHTML = '<small>📻 Clear it on ' + esc(D.label.replace(/^Dispatch \((.*)\)$/, '$1')) + '\'s channel</small>' + opts.map(([t, k]) => '<button type="button" data-k="' + k + '">' + esc(t) + '</button>').join('');
+  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+  const gone = () => { if (CHO !== el) return; CHO = null; el.classList.remove('in'); setTimeout(() => el.remove(), 300); }, t = setTimeout(gone, 20000);
+  el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); clearTimeout(t); chClear(b.textContent, b.dataset.k === '1', way[2]); el.classList.add('sent'); b.classList.add('on'); setTimeout(gone, 600); });
+  return true;
+}
+export function chClear(said, fit, fix) {
+  const P = pc(); if (!P || !P.W) return; const D = P.dispatcher(), c = ((R().ch = R().ch || {})[P.W.did] = R().ch[P.W.did] || { n: 0 });
+  try { P.late.radio(cs(), said); P.PREM.buzz('ok'); } catch (e) {}
+  if (!fit) { const once = R().chFix !== shNo() + ':' + P.W.did; R().chFix = shNo() + ':' + P.W.did; H.saveS(); setTimeout(() => { try { P.late.radio(D.label, once ? fix.replace('{cs}', cs()) : 'Copy, ' + cs() + '.'); } catch (e) {} }, 1400); return; }
+  c.n = (c.n || 0) + 1; if (c.n < 3) { H.saveS(); setTimeout(() => { try { P.late.radio(D.label, 'Copy, ' + cs() + '. Like that.'); } catch (e) {} }, 1400); return; }
   c.ok = 1; (S.stat = S.stat || {}).chanKnown = ((S.stat || {}).chanKnown || 0) + 1; H.saveS();
-  setTimeout(() => { try { const D = P.dispatcher(); P.late.radio(D.label, (S.cs || 'Unit') + ', ' + (CHOK[D.k] || CHOK.velvet)); H.award(10, 'learning ' + D.d.short + '\'s channel'); P.PREM.buzz('ok'); } catch (e) {} }, 1600);
+  setTimeout(() => { try { P.late.radio(D.label, cs() + '. ' + (CHOK[D.k] || CHOK.velvet)); H.award(10, 'learning ' + D.d.short + '\'s channel'); P.PREM.buzz('ok'); } catch (e) {} }, 1600);
 }
 
 // ---------- 236: the tac channel ----------
@@ -147,28 +183,62 @@ function odTick() {
   R().od = shNo(); H.saveS(); P.PACE.beat(() => odStart(), { key: 'r12od', after: 90 });
 }
 export function odStart() {
-  const P = pc(); if (!P || !P.W || OD || P.curCall) return false; const lots = (P.W.lots || []).filter((l) => l.name), l = lots[(Math.random() * lots.length) | 0], where = l ? l.name : 'the rail yard', u = '2-Bravo-9', dn = ((P.dispatcher && P.dispatcher()) || {}).label || 'Dispatch'; OD = 1;
+  const P = pc(); if (!P || !P.W || OD || P.curCall) return false; const lots = (P.W.lots || []).filter((l) => l.name && l.door), d = (l) => Math.hypot(l.door[0] - P.P.x, l.door[1] - P.P.y);
+  /* across the district: the far half of the named places (polish16: 241 is a drive, not a talk in the car) */
+  const far = lots.slice().sort((a, b) => d(b) - d(a)).slice(0, Math.max(1, Math.ceil(lots.length / 2))).filter((l) => d(l) > 14), l = far.length ? far[(Math.random() * far.length) | 0] : lots[(Math.random() * lots.length) | 0];
+  const where = l ? l.name : 'the rail yard', u = '2-Bravo-9', dn = ((P.dispatcher && P.dispatcher()) || {}).label || 'Dispatch'; OD = 1;
   const el = document.getElementById('radio'); if (el) el.classList.add('r11ET');
   try { P.late.radio(u, 'Officer needs help! ' + where + '! He\'s fighting me!'); setTimeout(() => P.late.radio(dn, 'All units, officer needs assistance, ' + where + '. All units respond.'), 1100); H.beep(1050, .25, 'square', .03); H.beep(1050, .25, 'square', .03, .35); P.PREM.buzz('p1'); } catch (e) {}
-  const off = () => { OD = 0; if (el) el.classList.remove('r11ET'); };
+  const off = () => { OD = 0; ODR = null; globalThis.__pcC3 = 0; if (el) el.classList.remove('r11ET'); };
   setTimeout(() => { if (OD === 1) { off(); try { P.late.radio(dn, 'All units, ' + u + ' is code 4. Slow it down.'); } catch (e) {} } }, 60000);
-  try { P.late.ackChip('🚨 Rolling', () => { OD = 2; odScene(u, where, dn, off); }); } catch (e) { off(); return false; }
+  try { P.late.ackChip('🚨 Rolling', () => { OD = 2; odRoll(u, l, where, dn, off); }); } catch (e) { off(); return false; }
   return true;
 }
-function odScene(u, where, dn, off) {
-  const P = pc(), cs = S.cs || 'Unit'; let run = 0, role = 0;
+// Rolling: one choice, how you'll run it, then the drive itself: the siren on (game.js reads __pcC3), the route set, a
+// cue at the place, and the air filling up as units arrive one by one. Getting there (by the route, the keys or on foot)
+// opens the last choice: where you are useful. A curb or a crash on the way costs the safe-run half; the time it took is
+// on the scene's first line and in the file.
+let ODR = null;
+function odRoll(u, l, where, dn, off) {
+  const P = pc(), cs = S.cs || 'Unit'; let run = 0;
+  P.dialogue([['narr', 'Every unit in the district is rolling. ' + where + ' is across the district.'], ['choice', [
+    { t: 'Lights and siren, and clear every red before you go', fx: () => { run = 1; }, reply: [['narr', 'Siren on. Slow at each red, look both ways, then go. A crash on the way helps nobody.']] },
+    { t: 'Lights and siren, straight through every red you meet', fx: () => {}, reply: [['narr', dn + ': "All units, clear your intersections. We don\'t need a second scene." You ease off, but you meant it.']] },
+    { t: 'Lights and siren, the wrong way up the one-way to save a block', fx: () => {}, reply: [['narr', dn + ': "Negative on the one-way. Fire is coming down it." You will have to go around.']] }].sort(() => Math.random() - .5), 'How you get there matters']],
+  () => odDrive(u, l, where, dn, off, run), { kicker: 'OFFICER NEEDS ASSISTANCE · ' + where.toUpperCase() });
+}
+function odDrive(u, l, where, dn, off, run) {
+  const P = pc(); if (OD !== 2) return; const cs = S.cs || 'Unit', x = l ? l.door[0] + .5 : P.P.x, y = l ? l.door[1] + 1.1 : P.P.y, t0 = Date.now(), slips = () => { const v = S.drv || {}; return (v.curbs || 0) + (v.hard || 0); }, c0 = slips(); /* the Driving score's own count (smoothdrive.js): a curb strike or a hard stop while you drive yourself; the route never counts against you */
+  const R0 = ODR = { x, y, t0, c0, slips, run, u, where, dn, off, hit: 0 }; globalThis.__pcC3 = t0 + 240000; (S.stat = S.stat || {}).offDownRoll = (S.stat.offDownRoll || 0) + 1;
+  try { P.late.radio(cs, cs + ', rolling from ' + ((P.W && P.W.D && P.W.D.name) || 'my beat') + '.'); } catch (e) {}
+  let cue = null; try { if (P.ia && P.ia.CUES) cue = P.ia.CUES.add({ id: 'r12od', x, y, icon: '🚨', label: 'Officer down', tag: where, w: 3, ttl: 240000, seenR: 60, kind: 'look', remember: false, act: () => odArrive() }); R0.cue = cue; } catch (e) {}
+  try { P.goTo && P.goTo(x, y, () => odArrive()); P.pingAt && P.pingAt(x, y); } catch (e) {}
+  /* the air fills as you drive: units sound off as you close the distance (a quarter, half and three quarters of the way,
+     or on a clock if you're held up), so a short drive and a long one both hear all three before the scene */
+  const air = [[.2, 8, '2-Charlie-4', 'Charlie-4, on scene.'], [.45, 18, u, 'He\'s up! He\'s pulling away from me!'], [.7, 28, '1-Adam-3', 'Adam-3 on scene. Two more coming in behind me.']], d0 = Math.max(1, Math.hypot(P.P.x - x, P.P.y - y)); let ai = 0;
+  /* arriving any way counts: a 1 s check covers the keys and a walk (the route's own arrival calls in too); curbs on the way count */
+  const iv = setInterval(() => { if (ODR !== R0 || R0.done) { clearInterval(iv); return; } const p = pc() && pc().P, dd = p ? Math.hypot(p.x - x, p.y - y) : d0, el = (Date.now() - t0) / 1000;
+    if (ai < air.length && (1 - dd / d0 >= air[ai][0] || el >= air[ai][1])) { const [, , who, t] = air[ai++]; try { P.late.radio(who, t); } catch (e) {} } /* one line a second at most */
+    if (dd < 3.2) { clearInterval(iv); odArrive(); return; }
+    if (Date.now() - t0 > 240000) { clearInterval(iv); R0.done = 1; try { cue && P.ia.CUES.drop(cue); } catch (e) {} off(); try { P.late.radio(dn, 'All units, ' + u + ' is code 4. Suspect in custody. Slow it down.'); P.WL.add('assist', 'Officer down at ' + where + ': you rolled', ''); } catch (e) {} H.award(10, 'officer down: you rolled'); H.saveS(); } }, 1000);
+}
+export function odArrive() {
+  const R0 = ODR, P = pc(); if (!R0 || R0.done || !P) return false; R0.done = 1; R0.secs = Math.round((Date.now() - R0.t0) / 1000); globalThis.__pcC3 = 0; try { if (R0.cue) P.ia.CUES.drop(R0.cue); } catch (e) {}
+  const busy = () => !document.getElementById('modal').hidden || !document.getElementById('dlg').hidden; if (busy()) { const w = setInterval(() => { if (!busy()) { clearInterval(w); odScene(R0); } }, 400); return true; } /* the scene never opens under a card */
+  odScene(R0); return true;
+}
+function odScene(R0) {
+  const P = pc(), { u, where, dn, off } = R0, cs = S.cs || 'Unit', secs = R0.secs, tt = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), hit = R0.slips() > R0.c0, run = R0.run && !hit; let role = 0;
+  try { P.late.radio(cs, cs + ', on scene.'); P.PREM.buzz('ok'); } catch (e) {}
   const done = () => { off(); const good = run && role; (S.stat = S.stat || {})[good ? 'offDownOk' : 'offDownPart'] = ((S.stat || {})[good ? 'offDownOk' : 'offDownPart'] || 0) + 1;
-    if (good) { H.award(60, 'officer down: there safe, and useful'); try { const C = P.COND; if (C && C.state) { C.bump(1); C.state.file.push({ id: 'offdown', kind: 'record', sev: 0, what: 'Commended for answering an officer-down call safely and taking the gap at ' + where + '.', owned: true, ans: 'owned', out: 'Commendation', when: Date.now() }); } P.PREM.buzz('moment'); } catch (e) {} }
+    if (good) { H.award(60, 'officer down: there safe, and useful'); try { const C = P.COND; if (C && C.state) { C.bump(1); C.state.file.push({ id: 'offdown', kind: 'record', sev: 0, what: 'Commended for answering an officer-down call safely (across the district in ' + tt + ') and taking the gap at ' + where + '.', owned: true, ans: 'owned', out: 'Commendation', when: Date.now() }); } P.PREM.buzz('moment'); } catch (e) {} }
     else if (run || role) H.award(20, 'officer down: you got there');
-    try { P.WL.add('assist', 'Officer down at ' + where + ': ' + (good ? 'there safe, and on the gap' : 'you rolled'), good ? 'Every unit came. You were where nobody else was.' : '', null); } catch (e) {}
+    try { P.WL.add('assist', 'Officer down at ' + where + ': ' + (good ? 'there safe in ' + tt + ', and on the gap' : 'you rolled'), good ? 'Every unit came. You were where nobody else was.' : hit ? 'A rough drive in. Get there in one piece.' : '', null); } catch (e) {}
     setTimeout(() => { try { P.late.radio(dn, 'All units, ' + u + ' is code 4. Suspect in custody. Thank you all.'); } catch (e) {} }, 1200);
     if (good) P.PACE.beat(() => { try { P.late.radio(u, cs + ', I heard you had the gap at ' + where + '. Thank you. I mean it.'); } catch (e) {} }, { after: 60, key: 'r12odT' });
     H.saveS(); };
-  P.dialogue([['narr', 'Every unit in the district is rolling. Your hands are tight on the wheel.'], ['choice', [
-    { t: 'Lights and siren, and clear every red before you go', fx: () => { run = 1; }, reply: [['narr', 'You slow at each red, look both ways, and go. You get there in one piece.']] },
-    { t: 'Straight through every red at full speed', fx: () => {}, reply: [['narr', 'At Fifth, two cruisers lock brakes in front of you. You make it, shaking. One of them does not.']] },
-    { t: 'Cut the wrong way up the one-way to save a block', fx: () => {}, reply: [['narr', 'A delivery van fills the lane. You back out the way you came, a minute lost.']] }].sort(() => Math.random() - .5), 'How you get there matters'],
-    ['narr', 'Four units are already on the officer. ' + dn + ': "Nobody has the alley behind ' + where + ', and rescue can\'t get in."'], ['choice', [
+  const how = hit ? 'A curb, a hard stop: you are here in ' + tt + ', hands shaking. Fast and rattled helps nobody.' : R0.run ? 'Across the district in ' + tt + ', every red cleared. You are here in one piece.' : 'You are here in ' + tt + '. Nobody got hurt on the way, this time.';
+  P.dialogue([['narr', how], ['narr', 'Four units are already on the officer. ' + dn + ': "Nobody has the alley behind ' + where + ', and rescue can\'t get in."'], ['choice', [
     { t: 'Take the alley behind, where he was headed', fx: () => { role = 1; }, reply: [['narr', 'He comes over the back fence right into your light. He stops.']] },
     { t: 'Clear the street so rescue can get in', fx: () => { role = 1; }, reply: [['narr', 'You move two cruisers\' worth of onlookers back. Rescue rolls right up to the officer.']] },
     { t: 'Join the four already on the officer', fx: () => {}, reply: [['narr', 'Five of you on one spot. The alley stays empty, and the second suspect walks out of it.']] }].sort(() => Math.random() - .5), 'Where are you useful?']],
@@ -248,4 +318,4 @@ export function pdBack(d) {
   R().pd = null; (S.stat = S.stat || {}).passDownUsed = ((S.stat || {}).passDownUsed || 0) + 1; H.saveS(); return true;
 }
 
-export const CSS = '#radio.r12Dead{opacity:.55;filter:grayscale(1)}#radio.r12Dead::after{content:"NO SIGNAL";display:block;font:800 .58rem "Meridian Text",system-ui;letter-spacing:.16em;color:#fca5a5}#radio.r12Tac{box-shadow:inset 3px 0 0 #38bdf8}#radio.r12Tac::before{content:attr(data-tac);display:block;font:800 .58rem "Meridian Text",system-ui;letter-spacing:.16em;color:#7dd3fc}.r12Pd{margin-top:8px;display:grid;gap:6px}.r12Pd small{font:700 .6rem "Meridian Text",system-ui;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8}.r12Pd button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;background:rgba(148,163,184,.12);box-shadow:inset 0 0 0 1px rgba(148,163,184,.28);font-size:.8rem;color:#e2e8f0}.r12Pd button:hover,.r12Pd button:focus-visible{background:rgba(245,184,0,.16);box-shadow:inset 0 0 0 1px #f5b800}.r12Pd p{margin:0;font-size:.8rem;color:#e2e8f0}';
+export const CSS = '.ackChip.r12Way{display:grid;gap:5px;max-width:min(340px,calc(100vw - 24px));cursor:default;letter-spacing:.02em}.r12Way small{font:800 .58rem "Meridian Text",system-ui;letter-spacing:.14em;color:#e9c46a;text-transform:uppercase}.r12Way button{text-align:left;padding:7px 9px;border:1px solid rgba(233,196,106,.45);border-radius:3px;background:#1c180e;color:#fde68a;font:600 .74rem "Meridian Text",system-ui;cursor:pointer;line-height:1.3}.r12Way button:hover,.r12Way button:focus-visible{border-color:#fde68a;background:#2a2312}.r12Way.sent button{opacity:.4}body:has(#banner:not([hidden])) .r12Way,body:has(#toast:not([hidden])) .r12Way{opacity:0;pointer-events:none}.r12Way.sent button.on{opacity:1;border-color:#4ade80;color:#86efac}#radio.r12Dead{opacity:.55;filter:grayscale(1)}#radio.r12Dead::after{content:"NO SIGNAL";display:block;font:800 .58rem "Meridian Text",system-ui;letter-spacing:.16em;color:#fca5a5}#radio.r12Tac{box-shadow:inset 3px 0 0 #38bdf8}#radio.r12Tac::before{content:attr(data-tac);display:block;font:800 .58rem "Meridian Text",system-ui;letter-spacing:.16em;color:#7dd3fc}.r12Pd{margin-top:8px;display:grid;gap:6px}.r12Pd small{font:700 .6rem "Meridian Text",system-ui;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8}.r12Pd button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;background:rgba(148,163,184,.12);box-shadow:inset 0 0 0 1px rgba(148,163,184,.28);font-size:.8rem;color:#e2e8f0}.r12Pd button:hover,.r12Pd button:focus-visible{background:rgba(245,184,0,.16);box-shadow:inset 0 0 0 1px #f5b800}.r12Pd p{margin:0;font-size:.8rem;color:#e2e8f0}';

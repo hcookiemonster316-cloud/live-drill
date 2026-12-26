@@ -408,7 +408,7 @@ body.tCardOn #toast{opacity:0;transition:opacity .2s}
 /* the grand reveal */
 .rv{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(var(--rg),.0),rgba(6,8,12,.0));transition:background .5s;cursor:pointer;overflow:hidden}
 .rv.in{background:radial-gradient(circle at 50% 42%,rgba(var(--rg),.28),rgba(6,8,12,.93) 60%)}
-.rv.out{opacity:0;transition:opacity .25s}
+.rv.out{opacity:0;transition:opacity .25s}.rv.park{opacity:0;visibility:hidden;pointer-events:none}.rv.unpark{animation:rvBack .3s ease-out}@keyframes rvBack{from{opacity:0}}
 .rvFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .rvRays{position:absolute;left:50%;top:42%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;opacity:0;background:repeating-conic-gradient(from 0deg,rgba(var(--rg),.22) 0deg 8deg,transparent 8deg 22deg);animation:spin 14s linear infinite;transition:opacity .6s;-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%)}
 .rv.open .rvRays{opacity:1}

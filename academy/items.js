@@ -276,7 +276,7 @@ function reveal0(item, where, opts) {
       const n = { c: 60, u: 90, r: 140, e: 190, l: 240 }[item.r], cols = item.r === 'l' ? ['#f5b800', '#fff3b0', '#ffffff', '#ff9f1a'] : item.r === 'e' ? ['#a855f7', '#e9d5ff', '#ffffff', '#f5b800'] : [R.color, '#ffffff', '#f5b800'];
       for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 10) * dpr; parts.push({ x: fx.width / 2, y: fx.height * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4 * dpr, s: (3 + Math.random() * 5) * dpr, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1 }); }
     };
-    let lt = 0; const loop = (now) => { const k = lt && now ? Math.max(0, Math.min(3, (now - lt) / (1000 / 60))) : 1; lt = now || performance.now(); /* rec 269: steps by time, not by frame */ const kd = Math.pow(.985, k);
+    let lt = 0, parked = false; const loop = (now) => { if (parked) { raf = 0; return; } const k = lt && now ? Math.max(0, Math.min(3, (now - lt) / (1000 / 60))) : 1; lt = now || performance.now(); /* rec 269: steps by time, not by frame */ const kd = Math.pow(.985, k);
       g.clearRect(0, 0, fx.width, fx.height);
       parts.forEach((p) => { p.x += p.vx * k; p.y += p.vy * k; p.vy += .25 * dpr * k; p.vx *= kd; p.r += p.vr * k; p.life -= .008 * k; const co = Math.cos(p.r), si = Math.sin(p.r); g.globalAlpha = Math.max(0, p.life); g.setTransform(co, si, -si, co, p.x, p.y); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; /* pass 22: one transform per piece, no save and restore */
       parts = parts.filter((p) => p.life > 0 && p.y < fx.height + 40);
@@ -286,16 +286,22 @@ function reveal0(item, where, opts) {
     loop();
     const open = () => { if (stage) return; stage = 1; el.classList.add('open'); burst(); if (opts.sound) opts.sound(R.notes); setTimeout(() => { stage = 2; el.classList.add('shown'); if (big) burst(); }, 450); };
     setTimeout(() => el.classList.add('in'), 20);
-    const auto = setTimeout(open, { c: 1100, u: 1400, r: 1800, e: 2200, l: 2600 }[item.r]);
+    let auto = setTimeout(open, { c: 1100, u: 1400, r: 1800, e: 2200, l: 2600 }[item.r]);
+    // a card that opens over a reveal takes over cleanly (polish16): the reveal steps aside (hidden, its sparks and its
+    // timer paused, keys left to the card) and comes back where it was once the card closes, so no card ever draws over it
+    const mod = document.getElementById('modal'), park = () => { const on = !!(mod && !mod.hidden && el.isConnected); if (on === parked) return; parked = on; el.classList.toggle('park', on); el.classList.toggle('unpark', !on);
+      if (on) { cancelAnimationFrame(raf); raf = 0; if (!stage) clearTimeout(auto); return; }
+      lt = 0; raf = requestAnimationFrame(loop); if (!stage) auto = setTimeout(open, 900); else if (stage > 1) { const b = el.querySelector('[data-a]'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} } };
+    const mo = mod && typeof MutationObserver !== 'undefined' ? new MutationObserver(park) : null; if (mo) mo.observe(mod, { attributes: true, attributeFilter: ['hidden'] }); park();
     // keyboard (desktop rec 461): Enter or Space opens the box and then takes the first button (it gets focus once
     // shown); Esc puts it in the locker
-    const key = (e) => { if (!el.isConnected) { removeEventListener('keydown', key, true); return; } if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); if (stage < 2) { clearTimeout(auto); open(); return; } const b = e.key === 'Escape' ? el.querySelector('[data-a="keep"]') : (el.contains(document.activeElement) && document.activeElement.closest('[data-a]')) || el.querySelector('[data-a]'); if (b) b.click(); };
-    addEventListener('keydown', key, true); setTimeout(() => { const f = () => { if (!el.isConnected) return; if (stage < 2) { setTimeout(f, 150); return; } const b = el.querySelector('[data-a]'); if (b) b.focus({ preventScroll: true }); }; f(); }, 300);
+    const key = (e) => { if (!el.isConnected) { removeEventListener('keydown', key, true); return; } if (parked || (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape')) return; e.preventDefault(); e.stopImmediatePropagation(); if (stage < 2) { clearTimeout(auto); open(); return; } const b = e.key === 'Escape' ? el.querySelector('[data-a="keep"]') : (el.contains(document.activeElement) && document.activeElement.closest('[data-a]')) || el.querySelector('[data-a]'); if (b) b.click(); };
+    addEventListener('keydown', key, true); setTimeout(() => { const f = () => { if (!el.isConnected) return; if (stage < 2 || parked) { setTimeout(f, 150); return; } const b = el.querySelector('[data-a]'); if (b) b.focus({ preventScroll: true }); }; f(); }, 300);
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-a]');
       if (!b) { clearTimeout(auto); open(); return; }
       if (stage < 2) return;
-      removeEventListener('keydown', key, true); cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.remove(), 250); done(b.dataset.a);
+      if (parked) return; removeEventListener('keydown', key, true); if (mo) mo.disconnect(); cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.remove(), 250); done(b.dataset.a);
     });
   });
 }
