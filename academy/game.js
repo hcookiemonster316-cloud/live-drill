@@ -1291,7 +1291,7 @@ const OM = installOffMoments({ knownFace: () => { if (Math.random() > .4) return
   trust: (d, n) => { S.trust[d] = Math.max(0, Math.min(100, (S.trust[d] == null ? 50 : S.trust[d]) + n)); }, sting: (k) => { if (S.sound && music && music.sting) music.sting(k); }, wrong: (id) => COND.wrong(id) });
 // the cadet's own voice and story (cadet.js): a line now and then over your head, and five scenes across the career
 let ME_SAY = null;
-const CADET = installCadet({ S, shiftNo: () => MEM.shiftNo, saveS: () => saveS(), bubble: (t) => { ME_SAY = { t, until: performance.now() + 4200 }; }, free: () => streetFree() && !CIN.on && !SC.on, shift: () => (S.stat || {}).shifts || 0,
+const CADET = installCadet({ S, shiftNo: () => MEM.shiftNo, saveS: () => saveS(), bubble: (t) => { ME_SAY = { t, until: performance.now() + 4200 }; }, free: () => !CALM && streetFree() && !CIN.on && !SC.on, /* &calm holds the arc */ shift: () => (S.stat || {}).shifts || 0,
   cast: (C) => Object.keys(C).forEach((id) => sayAs(id, { name: C[id].name, icon: C[id].icon, look: Object.assign({ ph: hashStr(id) % 997, age: C[id].age }, C[id].look) })),
   scene: (b, d) => SC.beat(b, d), journal: (b) => jot('📓 Your story: ' + b.title), toast: (t) => jot(t), people: () => WL.people() });
 // contrast and a color script: the shift's tension and closed cases color the screen
