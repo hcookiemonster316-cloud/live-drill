@@ -101,5 +101,15 @@ export function installPhoneHud(H) {
   const view = document.getElementById('view'); let dn = null;
   if (view) { view.addEventListener('pointerdown', (e) => { dn = e.pointerType === 'touch' ? [e.clientX, e.clientY, performance.now()] : null; }, { passive: true });
     view.addEventListener('pointerup', (e) => { if (!dn || e.pointerType !== 'touch') return; const d = dn; dn = null; if (performance.now() - d[2] > 600 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10) return; const r = document.createElement('i'); r.className = 'tapRing'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; body.appendChild(r); setTimeout(() => r.remove(), 420); }, { passive: true }); }
-  return { on: () => body.classList.contains('phHud'), measure };
+  // the long-press ping (mobile rec 49): a ring grows under a still finger from 200 ms, and the ping fires at 650 ms while
+  // the finger is still down (it used to wait for the lift, with nothing on screen, so players lifted early). game.js's
+  // lift asks lp(e) first so the same press never pings twice. A move past 12 px, a second finger or a lift cancels it.
+  let lp = null, lpDone = -1; const ring = document.createElement('i'); ring.className = 'lpRing'; ring.hidden = true; ring.setAttribute('aria-hidden', 'true'); body.appendChild(ring);
+  const lpEnd = () => { if (lp) { clearTimeout(lp.t1); clearTimeout(lp.t2); lp = null; } ring.hidden = true; ring.classList.remove('go'); };
+  if (view) { view.addEventListener('pointerdown', (e) => { lpEnd(); lpDone = -1; if (e.pointerType !== 'touch' || !e.isPrimary) return; const x = e.clientX, y = e.clientY, id = e.pointerId, open = () => !$('modal').hidden || !$('dlg').hidden;
+      lp = { x, y, id, t1: setTimeout(() => { if (!lp || open()) return; ring.style.left = x + 'px'; ring.style.top = y + 'px'; ring.hidden = false; void ring.offsetWidth; ring.classList.add('go'); }, 200),
+        t2: setTimeout(() => { if (!lp) return; lpEnd(); if (open()) return; lpDone = id; if (H.ping) H.ping(x, y); }, 650) }; }, { passive: true });
+    view.addEventListener('pointermove', (e) => { if (lp && e.pointerId === lp.id && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 12) lpEnd(); }, { passive: true });
+    view.addEventListener('pointerup', (e) => { if (lp && e.pointerId === lp.id) lpEnd(); }, { passive: true }); view.addEventListener('pointercancel', lpEnd, { passive: true }); }
+  return { on: () => body.classList.contains('phHud'), measure, lp: (e) => { const r = lpDone === e.pointerId; lpDone = -1; return r; } };
 }

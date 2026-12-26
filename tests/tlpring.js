@@ -1,0 +1,22 @@
+// the long-press ping on a phone (mobile rec 49, phonehud.js + game.js): a still finger shows a ring from 200 ms, the
+// ping goes out at 650 ms while the finger is still down, the lift does not ping again, and a finger that moves cancels it
+// covers academy/phonehud.js
+const { chromium } = require('playwright');
+const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { const v = await a.evaluate(fn, arg); if (v) return v; await a.waitForTimeout(250); } return null; };
+(async () => { const b = await chromium.launch(); const errs = [];
+  const ctx = await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(e.message));
+  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&seed=4&calm');
+  await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, tutDone: 1, story: { 0: 99 }, stat: { shifts: 6 }, cfg: { rollCall: 'off', callCine: false } })));
+  await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
+  await a.waitForFunction(() => window.__pc && window.__pc.W, null, { timeout: 30000 });
+  await poll(a, () => { const pc = window.__pc; pc.closeModal(); if (pc.late && pc.late.unpause) pc.late.unpause(); return !pc.paused && document.getElementById('modal').hidden && document.getElementById('dlg').hidden; }, null, 10000);
+  // a held finger: real touch input through the browser (what a phone sends)
+  const cdp = await ctx.newCDPSession(a), W0 = 390 * .3, H0 = 664 * .45, touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  const st = () => a.evaluate(() => ({ n: (window.__pc.S.stat || {}).pings || 0, ring: !document.querySelector('.lpRing').hidden && document.querySelector('.lpRing').classList.contains('go') }));
+  const r = {}; const n0 = (await st()).n; await touch('touchStart', W0, H0); await a.waitForTimeout(100); r.early = (await st()).ring; await a.waitForTimeout(250); const m = await st(); r.ring = m.ring;
+  await a.screenshot({ path: 'tlpring.png' }); await a.waitForTimeout(450); const m2 = await st(); r.pinged = m2.n - n0; r.ringAfter = m2.ring; await touch('touchEnd'); await a.waitForTimeout(150); r.afterLift = (await st()).n - n0;
+  await a.waitForTimeout(10500); const n1 = (await st()).n; await touch('touchStart', W0, H0); await a.waitForTimeout(300); await touch('touchMove', W0 + 30, H0); await a.waitForTimeout(500); const m3 = await st(); r.moved = m3.n - n1; r.movedRing = m3.ring; await touch('touchEnd');
+  console.log(JSON.stringify(r));
+  if (r.early) errs.push('the ring showed before 200 ms'); if (!r.ring) errs.push('no ring under a still finger at 320 ms'); if (r.pinged !== 1) errs.push('the ping did not go out while held: ' + r.pinged); if (r.ringAfter) errs.push('the ring stayed after the ping');
+  if (r.afterLift !== 1) errs.push('the lift pinged again: ' + r.afterLift); if (r.moved) errs.push('a finger that moved still pinged'); if (r.movedRing) errs.push('the ring stayed after the finger moved');
+  console.log(errs.length ? errs : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();

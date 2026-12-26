@@ -2159,6 +2159,8 @@ body.phHud #dlg .dlgOpts.q{gap:8px!important}body.phHud #dlg .dlgOpts.q button{m
 @media (min-height:700px){body.phHud #dlg .dlgOpts.q button{min-height:52px!important}}
 body.phHud #dlg .dlgOpts.q button:active{transform:scale(.985);background:rgba(157,176,195,.2)!important;transition:transform .05s}
 @media (max-width:340px){#dlg .dlgOpts.q .kk{width:20px;height:20px;font-size:.68rem}}
+/* the long-press ping's ring under a still finger (mobile rec 49, phonehud.js): fills from 200 to 650 ms, then the ping goes out */
+@property --lp{syntax:'<number>';inherits:false;initial-value:0}.lpRing{position:fixed;z-index:60;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;pointer-events:none;background:conic-gradient(#93c5fd calc(var(--lp) * 1turn),rgba(147,197,253,.2) 0);-webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);mask:radial-gradient(circle,transparent 33px,#000 34px);opacity:.95}.lpRing[hidden]{display:none}.lpRing.go{animation:lpFill .45s linear forwards}@keyframes lpFill{to{--lp:1}}
 body.dlgRot #dlg .dlgPanel{animation:dlgRotIn .2s ease-out}@keyframes dlgRotIn{from{opacity:.25}to{opacity:1}}@media (prefers-reduced-motion:reduce){body.dlgRot #dlg .dlgPanel{animation:none}} /* turning the phone mid-talk: a 200 ms crossfade into the new layout (phonehud.js turned) */
 /* one type scale for phones (mobile rec 117): every phone-scoped rule sizes its text with these; tests/ttypescale.js
    fails on a hard-coded size in a phone rule */
