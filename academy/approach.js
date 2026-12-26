@@ -114,16 +114,36 @@ export function draw(T, best) { const pat = rnd([[1, 2], [1, 3], [2, 1], [2, 2]]
   if (best) { const i = ok.findIndex((o) => WAYK[o[0]] === best); if (i > 0) ok.unshift(ok.splice(i, 1)[0]); }
   return shuf(ok.slice(0, pat[0]).map((o) => ({ o, good: 1 })).concat(bad.slice(0, pat[1]).map((o) => ({ o, good: 0 })))); }
 const S = () => (MB.H && MB.H.S) || {};
-function wrongFx(k, c) { const s = S(); s.ways = s.ways || {}; s.ways[k] = (s.ways[k] || 0) + 1; if (c) c.way = k; try { pc().blockTrust(-1); } catch (e) {} try { MB.H.stat('apprMiss'); } catch (e) {} }
+function wrongFx(k, c, t) { try { if (MB.c27 && t) MB.c27.why(c, 'On the call at ' + (c.where || 'this block') + ' you chose to ' + t.charAt(0).toLowerCase() + t.slice(1).replace(/\.$/, '') + ', and the block saw it.'); } catch (e) {} const s = S(); s.ways = s.ways || {}; s.ways[k] = (s.ways[k] || 0) + 1; if (c) c.way = k; try { pc().blockTrust(-1); } catch (e) {} try { MB.H.stat('apprMiss'); } catch (e) {} }
 // rewrite the three ways in lines into this call's own moves
 export function fit(c, lines, cid) { if (!c || !Array.isArray(lines) || c.ops || c.deesc || c.apx) return false; const i = lines.length - 1 - lines.slice().reverse().findIndex((l) => l && l[0] === 'choice' && Array.isArray(l[1]) && l[1].filter((o) => o && o.wayName && !o.sig && EFFW[o.eff]).length >= 3);
   if (i >= lines.length) return false; const T = typeOf(c); if (T === DEF) return false; const ch = lines[i], base = {}; ch[1].forEach((o) => { if (o && EFFW[o.eff] && !o.sig && !base[EFFW[o.eff]]) base[EFFW[o.eff]] = o; }); if (!base.talk || !base.observe || !base.enforce) return false;
   const best = Object.keys(base).find((k) => base[k].read) || null, keep = ch[1].filter((o) => o && o.sig); c.apx = T.id;
   const opts = draw(T, best).map(({ o, good }) => { const k = WAYK[o[0]], b = base[k], tail = (b.reply || []).filter((l) => l && l[0] !== 'narr' && (good || l[0] !== 'choice'));
     const out = Object.assign({}, b, { t: o[1], keepT: 1, good, apx: T.id, way: k, read: !!(good && b.read), reply: [['narr', o[2]]].concat(good ? tail : tail.filter((l) => l[0] === 'narr' || /^(caller|C|O)$/.test(l[0])).slice(0, 1)) });
-    if (!good) { /* the pushback chance stays on every fast-and-direct option, right or wrong, so the chip never marks the right one; a wrong one gets the same roll */ if (k === 'enforce' && b.odds != null) { const j = (b.reply || []).findIndex((l, n) => l && l[0] === cid && b.reply[n + 1] && b.reply[n + 1][0] === 'choice'); if (j >= 0 && !out.reply.some((l) => l === b.reply[j])) out.reply.push(b.reply[j]); } else delete out.odds; delete out.read; Object.defineProperty(out, 'read', { get: () => false, set() {}, enumerable: true }); /* contact or cover's read mark (core11.js) never lands on a mistake */ out.fx = () => wrongFx(k, c); out.bad = 1; } else { const f = b.fx; out.fx = (...a) => { try { MB.H.stat('apprRight'); } catch (e) {} return f ? f(...a) : undefined; }; }
+    if (!good) { /* the pushback chance stays on every fast-and-direct option, right or wrong, so the chip never marks the right one; a wrong one gets the same roll */ if (k === 'enforce' && b.odds != null) { const j = (b.reply || []).findIndex((l, n) => l && l[0] === cid && b.reply[n + 1] && b.reply[n + 1][0] === 'choice'); if (j >= 0 && !out.reply.some((l) => l === b.reply[j])) out.reply.push(b.reply[j]); } else delete out.odds; delete out.read; Object.defineProperty(out, 'read', { get: () => false, set() {}, enumerable: true }); /* contact or cover's read mark (core11.js) never lands on a mistake */ out.fx = () => wrongFx(k, c, o[1]); out.bad = 1; } else { const f = b.fx; out.fx = (...a) => { try { MB.H.stat('apprRight'); } catch (e) {} return f ? f(...a) : undefined; }; }
     return out; });
   lines[i] = ['choice', opts.concat(keep), T.q || ch[2]]; try { MB.H.stat('apprSeen'); } catch (e) {} return true; }
 
-export function install() { if (MB.apx) return; MB.apx = { fit, typeOf, draw, TYPES };
+// Scene calls (callplay.js, patrolcalls.js) wear the ways too (mech-s): every option in a scene's choice gets the way
+// it is, from its tone (a careful question looks it over first, a warm word talks it through, a straight order is fast
+// and direct) or, untoned, from what it does; the same quiet badge and level as an unscripted call. The first choice
+// you make on a call is the call's way (S.ways, c.way, a level-up banner), right or wrong, as on an unscripted call.
+// The counts vary: a choice with a right, a half-right and a wrong answer drops the half-right one about a third of
+// the time (only when the others teach the same thing), so a scene isn't always one of each.
+export const WNAME = { talk: 'Talk it through', observe: 'Look it over first', enforce: 'Fast and direct' }, WCOST = { talk: 'slower, builds trust', observe: 'takes a minute, you notice more', enforce: 'quick, costs some trust' }, WICON = { talk: '\u{1F4AC}', observe: '\u{1F440}', enforce: '\u{1F4CB}' };
+const TONEW = { c: 'observe', w: 'talk', s: 'enforce' };
+export const lvlOf = (n) => Math.min(5, 1 + Math.floor(Math.sqrt((n || 0) / 2)));
+export function wayOfOpt(o) { if (!o) return null; if (o.learn === 'tell') return 'observe'; if (TONEW[o.tone]) return TONEW[o.tone]; const t = String(o.t || '');
+  if (/^["\u201C]/.test(t)) return /\b(now|need you to|step (out|back)|show me|hands|drop|put (it|the|your)|stop|turn around|open up|I'm going to|we're going to|you're under)\b/i.test(t) ? 'enforce' : 'talk';
+  return /\b(look|watch|light|slice|cover|behind|wait|hold|check|scan|listen|photo|notes?|count|read|corner|peek|hang back|before)\b/i.test(t) ? 'observe' : 'enforce'; }
+const learns = (o) => { const out = new Set(); (o.reply || []).forEach((l) => { const m = l && l[2]; const k = m && ((m.ks && m.ks.learn) || m.learn); if (k) out.add(k); }); if (o.learn) out.add(o.learn); return out; };
+// opts: the raw options (before callplay strips tone); ch: the built ones in the same order
+export function scene(opts, ch, c) { if (!Array.isArray(ch) || !c || c.deesc) return ch; const s = S(); s.ways = s.ways || {};
+  ch.forEach((o, i) => { if (!o || o.wayName || o.bye) return; const k = wayOfOpt(opts[i] || o); if (!k) return; o.way = k; o.wayName = WNAME[k]; o.lv = lvlOf(s.ways[k]); o.feeds = WCOST[k]; const f = o.fx;
+    o.fx = (...a) => { if (!c.way) { const n0 = s.ways[k] || 0; s.ways[k] = n0 + 1; c.way = k; try { MB.H.saveS(); } catch (e) {} if (lvlOf(n0 + 1) > lvlOf(n0) && n0 > 0) setTimeout(() => { try { MB.H.banner(WICON[k], WNAME[k] + ' \u00b7 Level ' + lvlOf(n0 + 1), 'You get better at what you actually do.'); MB.H.PREM.buzz('ok'); } catch (e) {} }, 600); try { MB.H.stat('sceneWay'); } catch (e) {} } return f ? f(...a) : undefined; }; });
+  const good = ch.filter((o) => o.good && !o.bad), bad = ch.filter((o) => o.bad), half = ch.filter((o) => !o.good && !o.bad && o.trust > 0);
+  if (ch.length >= 3 && good.length && bad.length && half.length === 1 && Math.random() < .34) { const h = half[0], L = learns(h); if ([...L].every((k) => ch.every((o) => o === h || learns(o).has(k)))) ch.splice(ch.indexOf(h), 1); }
+  return ch; }
+export function install() { if (MB.apx) return; MB.apx = { fit, typeOf, draw, TYPES, scene, wayOfOpt };
   const g0 = MB.gen; MB.gen = (c, lines, cid) => { try { fit(c, lines, cid); } catch (e) {} return g0 ? g0(c, lines, cid) : undefined; }; }

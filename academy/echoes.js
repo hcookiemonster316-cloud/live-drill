@@ -27,7 +27,7 @@ export function installEchoes(H) {
   // an observe that was a hazard: the scene is done, so put a cone up and start the clock
   function report(o) {
     if (!o || !o.fix) return; S.fixes.push({ k: o.fix, x: o.x, y: o.y, did: H.did(), at: Date.now(), t: 0, done: 0, where: H.nearName(o.x, o.y) });
-    while (S.fixes.length > 24) S.fixes.shift(); H.saveS();
+    while (S.fixes.length > 24) S.fixes.shift(); S.stat = S.stat || {}; S.stat.hazRep = (S.stat.hazRep || 0) + 1; /* prevention on the shift report (city26.js, item 192) */ H.saveS();
     setTimeout(() => H.radio('Dispatch', 'Copy, ' + S.cs + '. Public works has the ' + WHAT[o.fix] + ' near ' + H.nearName(o.x, o.y) + '. Thanks for calling it in.'), 1800);
   }
   // ---------- time passing: fixes happen ----------

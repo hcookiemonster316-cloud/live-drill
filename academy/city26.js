@@ -39,7 +39,7 @@ function balEnd() { const Z = X(), B = Z.bp; if (!B || B.sh !== shNow() || B.pai
   if (ks.length >= 9 && share <= 1 / 3) { const warm = ks.filter((k) => (bt[k] || 0) >= 0 && (bt[k] || 0) < 3).slice(0, 4); warm.forEach((k) => bump(B.did, k, 1)); H.stat('balPatrol'); H.saveS();
     setTimeout(() => { H.award(15, 'A balanced patrol: ' + ks.length + ' blocks'); try { H.PREM.buzz('ok'); } catch (e) {} }, 700);
     return '<div class="t2Line c26Row"><small>YOUR BEAT · a balanced patrol</small><p><b>' + ks.length + ' blocks</b> saw you this shift, and none of them felt watched.' + (warm.length ? ' ' + warm.length + (warm.length > 1 ? ' blocks' : ' block') + ' warmed to you (+1 trust).' : '') + ' +15 RP</p></div>'; }
-  if (share >= .5 && B.n >= 60 && (bt[top] || 0) < 5) { bump(B.did, top, -1); H.stat('balWatched'); H.saveS();
+  if (share >= .5 && B.n >= 60 && (bt[top] || 0) < 5) { bump(B.did, top, -1); H.stat('balWatched'); try { const [bx, by] = top.split(',').map(Number); if (MB.c27) MB.c27.why({ x: bx * 11 + 7, y: by * 11 + 7, did: B.did }, 'You parked on this block for most of a shift. People started to feel watched.'); } catch (e) {} H.saveS();
     return '<div class="t2Line c26Row"><small>YOUR BEAT · one block saw a lot of you</small><p>You spent ' + Math.round(share * 100) + '% of the shift on one block. The people there started to feel watched (-1 trust). Spread out: every block wants to see you, none wants to feel watched.</p></div>'; }
   return ''; }
 
@@ -94,7 +94,7 @@ function css() { if (typeof document === 'undefined' || document.getElementById(
   s.textContent = '.c26Hot{margin:8px 0 2px;padding:8px 10px;border-left:3px solid #f59e0b;background:rgba(245,158,11,.07);border-radius:6px}.c26Hot>b{font:800 .62rem "Meridian Text",system-ui;letter-spacing:.12em;color:#fbbf24}.c26Hot ol{margin:6px 0 0;padding-left:20px}.c26Hot li{margin:0 0 6px;font-size:.82rem;line-height:1.35}.c26Hot li i{color:#94a3b8;font-style:normal}.c26Hot small{color:#cbd5e1}.c26Hot button{margin:4px 6px 0 0;padding:4px 9px;font-size:.75rem;border:1px solid rgba(251,191,36,.45);border-radius:6px;text-align:left}.c26Opts{display:flex;flex-wrap:wrap}';
   document.head.appendChild(s); }
 
-export function install(h) { H = h; css(); import('./approach.js').then((m) => m.install()).catch(() => {}); /* choices fit the call */
+export function install(h) { H = h; css(); import('./approach.js').then((m) => m.install()).catch(() => {}); /* choices fit the call */ import('./city27.js').then((m) => m.install(h)).catch(() => {}); /* trust perks, thanks you can use, a way back (mech-s) */
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c) => { try { onCall(c); } catch (e) {} }); w.on('shift', () => { try { onShift(); } catch (e) {} }); w.on('end', () => { try { return balEnd() + prevEnd(); } catch (e) { return ''; } }); }
   { const sb = MB.saraBtn; MB.saraBtn = (d, e) => (sb ? sb(d, e) : '') + (() => { try { return board(d); } catch (er) { return ''; } })(); } /* the hot spot list sits under the project on the front board */
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-c26f]'); if (!b) return; e.stopPropagation(); try { respond(b.dataset.c26f, b.closest('li')); } catch (er) {} }, true);
