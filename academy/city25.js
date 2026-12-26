@@ -68,7 +68,7 @@ function pay(q, c) { const Z = X(); Z.cur = null; Z.done[q.k] = shNow(); H.stat(
   H.PACE.beat(() => { H.award(20, 'tried something new: ' + q.name); if (H.PREM) H.PREM.buzz('ok'); speak(p, line); }, { pay: true, any: q.lot ? true : false, after: 3, key: 'c25p' }); }
 function watch() { if (!TK) TK = setInterval(() => { try { check(); } catch (e) {} }, 2000); }
 
-export function install(h) { H = h; const P = pc();
+export function install(h) { H = h; const P = pc(); import('./city26.js').then((m) => m.install(h)).catch(() => {}); /* balanced patrol, prevention, hot spots */
   import('./career19.js').then((m) => { STYM = m; }).catch(() => {});
   import('./gametext.js').then((m) => { ENTM = m.ENTER; }).catch(() => {});
   const w = P.WV && P.WV(); if (w && w.on) w.on('call', () => { try { check(); offer(); } catch (e) {} });

@@ -98,6 +98,7 @@
    "tmechk2"
   ],
   "casefile.js": [
+   "tcity26",
    "tcold",
    "tcourt",
    "tfronts",
@@ -569,6 +570,7 @@
    "tcareer21",
    "tcity23",
    "tcity24",
+   "tcity26",
    "tcons",
    "tcore11",
    "tcourt",
@@ -1101,6 +1103,7 @@
    "tccard",
    "tcity23",
    "tcity24",
+   "tcity26",
    "tcliff",
    "tcons",
    "tcore10",
@@ -1199,6 +1202,7 @@
    "tcareer21",
    "tcity23",
    "tcity24",
+   "tcity26",
    "tdlg3",
    "tmechk2",
    "tmq",
