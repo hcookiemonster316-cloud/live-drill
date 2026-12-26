@@ -4380,7 +4380,7 @@ function chapterExam() {
     done: (r) => {
       // the score is the exam, unchanged; the ending around it shows who you helped on the way here
       const E = FIN.ending(r), pass = E.pass; if (pass) { S.graduated = Date.now(); stat('exam'); SH.graduated(); } saveS();
-      openModal(E.html + (pass ? gradReel() : '') + '<div class="qAct"><button type="button" id="mDone">' + (pass ? 'Carry on' : 'Back to patrol') + '</button></div>');
+      openModal(E.html + (pass ? gradReel() + (MB.gradCard ? MB.gradCard() : '') /* 169 (career18.js) */ : '') + '<div class="qAct"><button type="button" id="mDone">' + (pass ? 'Carry on' : 'Back to patrol') + '</button></div>');
       if (pass) { music.sting('promo'); shake(8, .6); }
       $('mDone').onclick = () => { closeModal(); award(pass ? 1000 : 50, pass ? 'chapter exam passed' : 'exam attempt'); if (pass) queueLoot(CHAPTER.exam, 1, 'l'); };
     } });

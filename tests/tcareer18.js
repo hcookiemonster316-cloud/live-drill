@@ -42,6 +42,12 @@ const { chromium } = require('playwright'); const fs = require('fs'); const C = 
   const mu = await a.evaluate(() => { const b = document.querySelector('[data-ment]'); b.click(); return b.dataset.ment; }); await drain();
   const ment = await a.evaluate((u) => ({ m: window.__pc.S.mentor, bar: (window.__pc.UNITX.bar(u) || []).some((r) => /\(mentor\)/.test(r.label)) }), mu); console.log('mentor', JSON.stringify(ment)); if (!ment.m || ment.m.u !== mu || !ment.bar) errs.push('picking a mentor did not lower their unit bar');
   const row = await a.evaluate(async () => (await import('./mechb.js')).MB.mentorRow()); if (!/Mentor/.test(row)) errs.push('no mentor row on Your Path');
+  // ---------- 161: advice on the air; 169: the graduation card; 166: the log's share ----------
+  await promo(); await a.evaluate(async () => { const MB = (await import('./mechb.js')).MB; window.__pc.S.r11 = {}; MB.askPlay('2-Baker-4', ['Found a wallet with cash and no ID on a call. Where does it go?', ['Into property with a receipt and a report', 'Back to the caller who handed it to me', 'Hold it in the car until somebody claims it'], 'Logged.']); });
+  await C.play(a, { choose: (ch) => Math.max(0, ch.findIndex((x) => /property with a receipt/.test(x))) }); await drain();
+  const ask = await a.evaluate(() => ({ owe: (window.__pc.S.r11 || {}).owe, n: (window.__pc.S.stat || {}).rankAskGood || 0 })); console.log('advice', JSON.stringify(ask)); if (!ask.n || !ask.owe) errs.push('good advice on the air did not pay');
+  const gc = await a.evaluate(async () => (await import('./mechb.js')).MB.gradCard()); if (!/HOW YOU GOT HERE/.test(gc) || !/data-c18share/.test(gc)) errs.push('no graduation card');
+  await a.evaluate(async () => (await import('./mechb.js')).MB.clog()); const lsh = await a.waitForSelector('#modal [data-c18share="log"]', { timeout: 3000 }).then(() => true).catch(() => false); if (!lsh) errs.push('the career log has no Share button'); await a.evaluate(() => window.__pc.closeModal());
   // ---------- 154 + 155: the evening card ----------
   await promo(); await a.evaluate(() => { const S = window.__pc.S; S.xduty = null; S.courseEve = null; window.__pc.OT.choose(() => { window.__eve = 1; }); }); await a.waitForSelector('.otPick');
   const ev = await a.evaluate(() => ({ bid: !!document.querySelector('.c18Bid [data-bid]'), opts: [...document.querySelectorAll('.otPick')].map((x) => x.innerText.split('\n')[0]) })); console.log('evening', JSON.stringify(ev));
