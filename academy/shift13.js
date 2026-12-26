@@ -62,6 +62,7 @@ export function titleFor(texts, hour) {
 
 export function install(H) {
   const P = pc(); if (!P || install.done) return; install.done = true; css();
+  import('./a11y13.js').then((m) => m.install(H)).catch(() => {}); /* accessibility settings (items 451-468) */
   const S = H.S; S.cfg = S.cfg || {}; const X = (S.s13 = S.s13 || {}); if (S.cfg.breakRem == null) S.cfg.breakRem = true;
   const shNo = () => (P.MEM && P.MEM.shiftNo) || 0, stat = (k) => { try { H.stat(k); } catch (e) {} };
   const radio = (w, m) => { try { P.late.radio(w, m); } catch (e) {} };

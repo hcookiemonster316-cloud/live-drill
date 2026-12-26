@@ -27,7 +27,7 @@ export function installPremium(H) {
     if (S.cfg.haptics === false || document.hidden || now - lastIn > 60000) { if (log) log.push([k, t, 'held']); return; }
     if (t === 'touch' && now - lastBz < 60) return; lastBz = now;
     if (log) log.push([k, t, 'buzz']);
-    if (navigator.vibrate) { try { navigator.vibrate(PAT[k] || 15); } catch (e) {} return; }
+    if (navigator.vibrate) { let pt = PAT[k] || 15; if (S.cfg.haptics === 'light') pt = Array.isArray(pt) ? pt.map((x, i) => (i % 2 ? x : Math.max(4, Math.round(x * .4)))) : Math.max(4, Math.round(pt * .4)); /* item 468: a lighter buzz */ try { navigator.vibrate(pt); } catch (e) {} return; }
     if (IOS && (t === 'moment' || t === 'event')) iosTap(); }
   ['touch', 'confirm', 'moment', 'event'].forEach((t) => { buzz[t] = () => buzz(t); });
 

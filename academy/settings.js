@@ -22,13 +22,20 @@ export function installSettings(H) {
       '<label>Break reminder after an hour' + seg('breakRem', [[true, 'On'], [false, 'Off']]) + '</label>' +
       '<label>Text speed' + seg('text', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['instant', 'Instant']]) + '<small class="setHint">Auto reads at about ' + Math.round(170 / (READ_K[S.cfg.text] || 1)) + ' words a minute</small></label>' +
       '<label>Camera shake' + seg('shake', [[true, 'On'], [false, 'Off']]) + '</label>' +
+      '<label>Reduce flashing' + seg('flash', [['normal', 'Off'], ['reduced', 'On']]) + '</label>' +
+      '<label>Vibration' + seg('haptics', [[true, 'Full'], ['light', 'Light'], [false, 'Off']]) + '</label>' +
+      '<label>One thing at a time (the city waits)' + seg('oneAtATime', [[false, 'Off'], [true, 'On']]) + '</label>' +
+      '<label>Simple HUD' + seg('simpleHud', [[false, 'Off'], [true, 'On']]) + '</label>' +
+      '<label>Left-handed layout' + seg('lefty', [[false, 'Off'], [true, 'On']]) + '</label>' +
+      '<label>Large buttons' + seg('bigTargets', [[false, 'Off'], [true, 'On']]) + '</label>' +
+      '<label>Striped meters' + seg('patternMeters', [[false, 'Off'], [true, 'On']]) + '</label>' +
       '<label>Motion effects' + seg('motion', [[true, 'Full'], [false, 'Reduced']]) + '</label>' +
       '<label>Voice acting' + seg('voice', [['story', 'Story scenes'], ['all', 'Everyone'], ['off', 'Off']]) + '</label>' +
       (matchMedia('(hover:hover)').matches && innerWidth >= 1100 ? '<label>Interface scale' + seg('uiScale', [['.8', '80%'], ['.9', '90%'], ['1', '100%'], ['1.15', '115%'], ['1.3', '130%'], ['1.5', '150%']].map((o) => [o[0], o[1]])) + '<small class="setNote">The whole HUD, on top of the size it picks for this screen. Text size below is separate.</small></label>' : '') +
       '<label>Text size' + seg('tsize', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large'], ['xxl', 'Huge']]) + '<small>Huge sets dialogue at 46 px on a 1080p screen (the accessibility guideline for subtitles).</small></label>' +
       '<label>Colour mode' + seg('cmode', [['none', 'Standard'], ['deut', 'Deuteranopia'], ['prot', 'Protanopia'], ['trit', 'Tritanopia'], ['hc', 'High contrast']]) + '</label>' +
       '<label>Font' + seg('font', [['default', 'Default'], ['readable', 'Device font']]) + '</label>' +
-      '<label>Conversation timers' + seg('timers', [['on', 'Timed'], ['off', 'No time limit']]) + '</label>' +
+      '<label>Timers in talks, questions and looks' + seg('timers', [['on', 'Timed'], ['off', 'No time limit']]) + '</label>' +
       '<h3 class="setH">Assists</h3><p class="setNote">Assists never cut what you earn. They are here so everyone can learn the chapter.</p>' +
       '<label>Challenge' + seg('challenge', [['story', 'Story'], ['standard', 'Standard'], ['veteran', 'Veteran']]) + '<small class="setNote">' + ({ story: 'More time to decide, steering help on the course, hints on.', veteran: 'Normal time, no steering help, no hints. The facts are the same in every mode.' }[c.challenge] || 'Normal time to decide, hints on. The facts are the same in every mode.') + '</small></label>' +
       '<label>Decision time' + seg('timeX', [[1, 'Normal'], [1.5, 'Longer'], [2, 'Double'], [3, 'Triple']]) + '</label>' +
