@@ -1794,7 +1794,7 @@ function quiet(me) { if (ATTRACT) return true; if (window.__pcHold) return false
   return !((me !== 'banner' && bannerOn) || (me !== 'trophy' && trBusy) || (me !== 'lore' && loreBusy) || (me !== 'loot' && looting)); }
 function banner(icon, title, sub, secret) { if (bannerQ.some((b) => b[1] === title)) return; bannerQ.push([icon, title, sub, secret]); pumpBanner(); }
 function pumpBanner() {
-  if (bannerOn || !bannerQ.length) return; if (stageBusy() || !quiet('banner') || loreFirst() || fullPanel()) { if (!bannerPoll) bannerPoll = setTimeout(() => { bannerPoll = 0; pumpBanner(); }, 600); return; }
+  if (bannerOn || !bannerQ.length) return; if (stageBusy() || !quiet('banner') || loreFirst() || fullPanel() || (inside && /^Disc/.test(bannerQ[0][1]))) { if (!bannerPoll) bannerPoll = setTimeout(() => { bannerPoll = 0; pumpBanner(); }, 600); return; }
   const [icon, title, sub, secret] = BANCUR = bannerQ.shift(), el = $('banner'); bannerOn = true;
   el.className = 'banner' + (secret ? ' secret' : ''); el.innerHTML = '<span>' + icon + '</span><div><b>' + esc(title) + '</b><small>' + esc(sub || '') + '</small></div>'; el.hidden = false;
   clearTimeout(bannerT); bannerT = setTimeout(() => { el.hidden = true; bannerOn = false; setTimeout(pumpBanner, 2600); /* a breath between banners: back to back they read as noise */ }, 4200);
@@ -1970,7 +1970,7 @@ function enterIn(l) {
   const [ix, iy] = iso(P.x, P.y); cam.x = ix; cam.y = iy;
   $('hDist').textContent = I.name; $('hExp').textContent = 'Inside'; beep(330, .08, 'triangle', .04); beep(440, .1, 'triangle', .04, .08);
   banner('🚪', I.name, I.blurb); ord('inside'); if (net && net.inside) net.inside(idx);
-  const k = W.did + ':in:' + l.kind; if (!S.disc[k]) { S.disc[k] = 1; saveS(); award(10, 'new place'); }
+  const k = W.did + ':in:' + l.kind; if (!S.disc[k]) { S.disc[k] = 1; saveS(); setTimeout(() => award(10, 'new place'), 2600); }
 }
 function exitBuilding() {
   if (!inside) return; const O = inside.O, l = inside.lot;

@@ -207,7 +207,7 @@ export function installVariety(H) {
     if (S.vpart && H.partnerBenched && H.partnerBenched(S.vpart)) S.vpart = H.partnerBenched('walsh') || S.vpart === 'walsh' ? null : 'walsh'; // Park sits out a few shifts after a cover-up (partners.js)
     LOG.length = 0; recentT = []; ambT = 50 + Math.random() * 30; void h;
     setTimeout(() => {
-      const C = COND[S.vcond]; if (C && C.radio) { const D = dispatcher(); H.radio(D.label, C.radio); H.toast('Tonight: ' + C.name + '.'); }
+      const C = COND[S.vcond]; if (C && C.radio) { const D = dispatcher(); H.radio(D.label, C.radio); const tt = () => { if (window.__pc && window.__pc.inside) { setTimeout(tt, 2000); return; } H.toast('Tonight: ' + C.name + '.'); }; tt(); } /* the shift's condition is said outside, never over a room (polish17) */
       const p = partner(); if (p) setTimeout(() => { H.toast((p.p.name || 'Sgt. Castillo') + ' is riding with you this shift.'); H.radio(p.p.name ? p.p.name.replace(/^Ofc\. /, '') : 'Castillo', timeWords((H.partnerStart && H.partnerStart(p.k)) || pLine(p, 'start'), H.hourNow())); /* the time of day it really is (talkfit.js) */ }, 2500);
     }, 2500);
   }

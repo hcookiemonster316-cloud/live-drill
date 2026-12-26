@@ -67,7 +67,8 @@ export function installPacing(H) {
   // with search spots you haven't found and dispatch holds routine calls for up to a minute, released when you've found
   // them all or step back out. The 4 Hz tick notes when you went in; pick() asks.
   let IN = { o: null, t: 0 };
-  function indoorHold() { const p = typeof window !== 'undefined' && window.__pc, io = p && p.inside; if (!io) { IN.o = null; return 0; } if (IN.o !== io) IN = { o: io, t: performance.now() };
+  function indoorHold() { const p = typeof window !== 'undefined' && window.__pc, io = p && p.inside; if (!io) { IN.o = null; return 0; } if (IN.o !== io) { IN = { o: io, t: performance.now() }; try { const l = io.lot, oW = io.O && io.O.W, S0 = p.S; if (l && l.name && oW && S0) (S0.inLots = S0.inLots || {})[oW.did + ':' + l.name] = 1; const bn = document.getElementById('banner'); if (bn && !bn.hidden && /Discovered/.test(bn.textContent) && !(l.name && bn.textContent.indexOf(l.name) >= 0)) bn.classList.add('bow'); /* a street discovery steps out as you go in: inside shows the room's own things */ } catch (e) {} } /* the full map marks the places you've been inside (fullmap.js) */
+    { const to = document.getElementById('toast'); if (to && !to.hidden && /^Tonight:/.test(to.textContent)) to.hidden = true; } /* the shift's condition tag stays outside (the radio already said it) */
     const W = p.W, S = p.S || {}, left = W && (W.secrets || []).some((x) => !(S.found || {})[x.id]); if (!left) return 0; const rest = 60 - (performance.now() - IN.t) / 1000; return rest > 0 ? Math.max(5, Math.ceil(rest)) : 0; }
   function tick(dt) { beatTick(dt); try { indoorHold(); } catch (e) {}
     // a call left on the card (pacing rule: never leave the player stuck): halfway to it going to another unit, dispatch
