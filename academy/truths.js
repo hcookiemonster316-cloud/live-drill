@@ -18,6 +18,7 @@ import { MYSTERY } from './epicdata.js';
 import { CHAPTERS, LORE } from './story.js';
 import { TALE } from './tale.js';
 import { DISTRICTS } from './data.js';
+import { eventOfWeek } from './events.js';
 
 // id, what the sergeant puts on the screen, what she says after it, what proves it (turning point ids, or a save check),
 // and what the card and the case file say once it's proved (by the branch where it matters)
@@ -72,6 +73,13 @@ export const BACK = [
   { id: 'gz_1987', title: 'The Ledger, October 1987', text: 'Microfilm, reel 31, October 1987: "RELIEF FUND COMES UP SHORT. Two million dollars in hurricane relief cannot be accounted for, the city auditor says." The reporter\'s name is cut off the bottom of the frame. Della Marsh has a printout of this page on her wall.' },
   { id: 'gz_2004', title: 'The Ledger, September 2004', text: 'Microfilm, reel 58, September 2004: "HURRICANE SHUTS THE CITY DOWN FOR TWO DAYS." On page three, one paragraph: "Police dispatch never went off the air. Officers credit a dispatcher they would only call Velvet."' },
   { id: 'gz_2019', title: 'The Ledger, June 2019', text: 'Microfilm, the last reel, June 2019: "STORM CLOSES POLICE ACADEMY; STAFF PROPOSE A REPLICA CITY." A training officer\'s sketch shows five districts as boxes on a grid. Somebody at the paper has drawn a little horse in the corner.' }];
+// seasonal events have origins on the timeline (rec 30): the week an event is on, the page about how it started turns
+// up in the journal, with the regular whose family was there
+export const EV_ORIGINS = {
+  parade: { title: 'The First Founders Day, 1926', text: 'The first Founders Day parade, 1926: one brass band, two floats and Judge at the front with the marshal. Sgt. Pruitt (Ret.) says his grandfather Amos walked beside the horse the whole way, because Judge didn\'t like drums.' },
+  riverfest: { title: 'The First River Fest, 1961', text: 'River Fest started in 1961 as a canoe race the River Rat Society dared the high school to lose. Captain Hal says he was the smallest kid in the losing canoe, and that the trophy was a bucket.' },
+  nightmarket: { title: 'The First Night Market, 1975', text: 'The year after the highway, the Eastside groves were parking lots, so the families who used to sell fruit from their trucks parked in the new lot after dark and sold it there. Rosa says the first Night Market was eleven trucks and one radio.' },
+  toydrive: { title: 'The First Toy Drive, 2004', text: 'The Blue Holiday Toy Drive started in December 2004, three months after the hurricane, when the dispatch room passed a hat for the families on Birch Lane. Velvet still keeps the hat. Nobody is allowed to wash it.' } };
 export function installTruths(H, E) {
   const S = H.S, rec = () => { const e = E(), r = (e.kn = e.kn || {}); r.h = r.h || {}; r.p = r.p || {}; r.rt = r.rt || {}; return r; }; /* S.ever.kn: what this city knows (S.ever.tr is the trial's) */
   const heard = (id) => !!rec().h[id], proved = (id) => rec().p[id] || null;
@@ -86,7 +94,8 @@ export function installTruths(H, E) {
   function prove(t, by, title) { const r = rec(); if (!r.h[t.id]) r.h[t.id] = shifts(); r.p[t.id] = { by, h: title || '', sh: shifts(), line: t.seen(by) }; if (H.award) H.award(25, 'A truth of the city'); if (H.stat) H.stat('truth'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }
   // ---------- the checks that aren't turning points (the Ledger's last page), and the district roots ----------
   let lastK = -1;
-  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); TRUTHS.forEach((t) => { if (!t.chk || proved(t.id) || !t.chk(S)) return; prove(t, t.id, ''); if (H.beat) H.beat(() => H.jot('📜 What this city knows, proved: ' + t.seen(t.id)), { after: 6, key: 'truth' + t.id }); });
+  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick();
+    if (r.evAt !== shifts()) { r.evAt = shifts(); let ev = null; try { ev = eventOfWeek(); } catch (e) {} const o = ev && EV_ORIGINS[ev.id]; if (o) { const id = 'evo_' + ev.id; S.lore = S.lore || {}; if (!LORE.some((x) => x.id === id)) LORE.push({ id, title: o.title, when: 'chr:' + id, text: o.text }); if (!S.lore['chr:' + id]) { S.lore['chr:' + id] = 1; if (H.saveS) H.saveS(); } } } /* rec 30: the week's event brings its first year */ TRUTHS.forEach((t) => { if (!t.chk || proved(t.id) || !t.chk(S)) return; prove(t, t.id, ''); if (H.beat) H.beat(() => H.jot('📜 What this city knows, proved: ' + t.seen(t.id)), { after: 6, key: 'truth' + t.id }); });
     const dc = S.doneCalls || [], last = dc[dc.length - 1]; if (!last || last.at === lastK) return; const fresh = lastK !== -1; lastK = last.at; if (!fresh) return; /* only a call cleared while we watch */
     const W = H.W && H.W(); if (!W || W.did == null || r.rt[W.did] || !last.good) return; const f = FRONTS[W.did]; if (!f || f.feeds.indexOf(last.sc) < 0) return; r.rt[W.did] = shifts(); if (H.saveS) H.saveS();
     if (H.beat) H.beat(() => H.radio(H.disp ? H.disp().label : 'Dispatch', ROOTS[W.did]), { after: 10, key: 'root' + W.did }); }
@@ -104,6 +113,7 @@ export function installTruths(H, E) {
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') { const m = document.getElementById('modal'); if (m) new MutationObserver(() => { const el = m.querySelector('.chEnd:not(.side):not([data-case]) .chStamp'); if (!el) return; const box = el.closest('.chEnd'); box.dataset.case = 1;
     const h2 = (box.querySelector('h2') || {}).textContent, c = CHAPTERS.find((x) => x.title === h2); if (!c) return; const t = caseLine(TALE || 'sedan', c.d); if (!t) return; const r = rec(); (r.cs = r.cs || {})[c.d] = 1; if (H.saveS) H.saveS();
     el.insertAdjacentHTML('afterend', '<p class="chCase" style="margin:6px 0 0;font-size:12px;letter-spacing:.04em;color:var(--soft,#a5b0c7)">🗂 ' + t + '</p>'); }).observe(m, { childList: true, subtree: true }); }
+  for (const k in EV_ORIGINS) { const id = 'evo_' + k; if ((S.lore || {})['chr:' + id] && !LORE.some((x) => x.id === id)) LORE.push({ id, title: EV_ORIGINS[k].title, when: 'chr:' + id, text: EV_ORIGINS[k].text }); } /* pages already found stay */
   BACK.forEach((x) => { if (!LORE.some((e) => e.id === x.id)) LORE.push({ id: x.id, title: x.title, when: 'visit:Central Library', text: x.text }); }); /* rec 21: found on the library's microfilm */
   SEEDS.forEach((x) => { if ((TALE || 'sedan') !== x.tale && !LORE.some((e) => e.id === x.id)) LORE.push({ id: x.id, title: x.title, when: x.when, text: x.text }); }); /* only the stories this career isn't playing */
   // a save from before the truths: what its turning points already proved is stamped quietly (no pay, no card)

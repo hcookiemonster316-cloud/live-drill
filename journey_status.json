@@ -202,15 +202,15 @@
    "n": 29,
    "title": "One true thing in every tall tale",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "rumors.js TALL_TRUE: each tall tale turns up one true piece of history (the Bay Street gator 1988, the Founders Day magician 1926, the Kite Day knight 1988) kept as a journal page and timeline pin"
   },
   {
    "n": 30,
    "title": "Seasonal events have origins on the timeline",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "truths.js EV_ORIGINS: the week Founders Day, River Fest, the Night Market or the Toy Drive is on, the page about its first year turns up with the regular whose family was there (canon rows added)"
   },
   {
    "n": 31,

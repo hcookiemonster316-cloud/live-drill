@@ -12,6 +12,7 @@
 // rewards' overlooks and notes, and the main story's next stop; feeds the case file (every lead is a note), the map
 // marks and the end-of-shift recap. Cheap: one check every few seconds, the candidates worked out once per district.
 import { styleOf } from './pixelfolk.js';
+import { LORE } from './story.js';
 import { nicknameOf } from './paper.js';
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -42,9 +43,16 @@ const TALL = [[['narr', 'Behind {where}: a six-foot inflatable alligator from a 
   [['narr', 'At {where}: a man pulling coins out of a teenager\'s ear for a dollar a pull. The teenager has paid him eleven dollars.'], ['@think', 'Not a crime. Just a bad investment.']],
   [['narr', 'At {where}: a renaissance-fair knight waiting for his ride, sweating through his chainmail.'], ['@think', 'Ten minutes I won\'t get back. Still. Armor.']]];
 
+// one true thing in every tall tale (journey rec 29): each wasted trip turns up a real piece of the city's history, kept
+// as a page in the journal (and a pin on the timeline)
+export const TALL_TRUE = [
+  { line: 'Taped inside the pool store\'s window: an old Ledger photo of a real alligator crossing Bay Street in 1988, traffic stopped both ways. The owner says that\'s why he stocks them.', page: { id: 'tall_gator', title: 'The Bay Street Gator, 1988', text: 'A Ledger photo taped in a pool store window: an eight-foot alligator crossing Bay Street in 1988 while two patrol cars hold traffic both ways. The caption says it took forty minutes and nobody honked once. Every alligator rumor in the city since has been some version of that afternoon.' } },
+  { line: 'His card says "The Great Ferrante, third generation." His grandfather did the same trick at the Founders Day fair in 1926. He shows you the photo.', page: { id: 'tall_magic', title: 'The Great Ferrante, 1926', text: 'A photo in a street magician\'s wallet: Founders Day, 1926, a man in a straw hat pulling a coin out of a farm boy\'s ear while half the plaza watches. "My grandfather," the magician says. "Same coin. Same ear, practically."' } },
+  { line: 'His banner says Kite Day, since 1988. The knight was the kids\' idea that first year, he says, and nobody has had the heart to retire him.', page: { id: 'tall_knight', title: 'The Kite Day Knight, 1988', text: 'The Kite Day knight has walked the Eastside field every spring since 1988, when the kids who painted the school mural voted for "a knight, for no reason." The armor is on its third owner. The reason is still no reason.' } }];
 // side cases you can only find by listening (Morrowind's journal-only quests): no marker until a passer-by tells you
 export const LEAD_ONLY = new Set(['overdue', 'donutstake', 'marketday', 'fizz', 'orderup']);
 export function installRumors(H) {
+  TALL_TRUE.forEach((t) => { if ((H.S.lore || {})['chr:' + t.page.id] && !LORE.some((e) => e.id === t.page.id)) LORE.push({ id: t.page.id, title: t.page.title, when: 'chr:' + t.page.id, text: t.page.text }); }); /* pages already found stay in the journal */
   const S = H.S; S.leads = S.leads || []; const L = () => S.leads;
   let t = 20, CAND = null, CT = 0, saidAt = 0, lastTall = false;
   // who's passing: a quick read of the person for how they talk
@@ -105,7 +113,7 @@ export function installRumors(H) {
   l.done = Date.now(); S.leadDone = S.leadDone || {}; S.leadDone[l.id] = 1; H.saveS(); H.stat('leads'); paid(l);
     if (l.k === 'hidden') { const did = H.W().did, h = HIDDEN[did % HIDDEN.length], id = H.sayAs ? H.sayAs('hid' + did, { name: h[0], icon: '\u{1f50d}', role: h[1] }) : 'narr'; S.hidden = S.hidden || {}; S.hidden[did] = Date.now(); H.saveS(); H.award(60, 'found ' + h[0]); H.dialogue(h[2].map((x) => [id, x[0]]).concat([['@think', 'Three tips to get here. Worth it.']]), () => {}, { kicker: 'SOMEONE NOBODY MENTIONS' }); return; }
     if (l.k === 'front') { const fc = H.CUES && H.CUES.list.find((x) => x.id === 'front'); H.award(15, 'followed a lead'); if (fc) H.CUES.act(fc); return; } /* the tip was the warning sign: walking up is looking into it */
-    if (l.k === 'tall') { H.dialogue(TALL[l.tall || 0].map((x) => [x[0], fill(x[1], l)]), () => {}, { kicker: 'A LEAD THAT WENT NOWHERE' }); H.wasteTime(10); return; } // the cost: ten minutes off the shift clock and a little pride
+    if (l.k === 'tall') { const tt = TALL_TRUE[l.tall || 0]; H.dialogue(TALL[l.tall || 0].map((x) => [x[0], fill(x[1], l)]).concat(tt ? [['narr', tt.line]] : []), () => { if (!tt) return; const S0 = H.S; S0.lore = S0.lore || {}; if (!LORE.some((e) => e.id === tt.page.id)) LORE.push({ id: tt.page.id, title: tt.page.title, when: 'chr:' + tt.page.id, text: tt.page.text }); if (!S0.lore['chr:' + tt.page.id]) { S0.lore['chr:' + tt.page.id] = 1; if (H.saveS) H.saveS(); } }, { kicker: 'A LEAD THAT WENT NOWHERE' }); /* rec 29: the true thing becomes a page */ H.wasteTime(10); return; } // the cost: ten minutes off the shift clock and a little pride
     if (l.k === 'deed') { /* the follow-up visit: the person is doing better, because of what you did */ const who = l.who || 'They'; H.award(25, 'follow-up visit'); H.stat('followUp'); H.dialogue([['narr', 'You stop by ' + l.where + '.'], ['@think', who + (who === 'They' ? ' look' : ' looks') + ' better than the last time you saw them. The porch light is fixed. Someone is laughing inside.'], ['narr', who + ': "You came back. Nobody comes back."']], () => {}, { kicker: 'A FOLLOW-UP VISIT' }); if (H.blockAt) H.blockAt(l.x, l.y, 1); return; }
     const pay = { quest: 30, place: 15, view: 20, note: 20, main: 25 }[l.k] || 15;
     H.award(pay, 'followed a lead'); H.sting && H.sting('card');

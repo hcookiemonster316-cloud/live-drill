@@ -81,5 +81,9 @@ const url = require('url'), path = require('path'), fs = require('fs');
     ['ruth', 'hal'].forEach((id) => { if (!THREADS[id].some((x) => x.k === 'olddays')) errs.push(id + ' has no old-days talk'); }); CH8.tick(); if (S8.lore['chr:old_ruth']) errs.push('Ruth\'s page came before the talk');
     S8.thDone['ruth:olddays'] = 1; CH8.tick(); if (!S8.lore['chr:old_ruth'] || !LORE.some((e) => e.id === 'old_ruth' && e.when === 'chr:old_ruth')) errs.push('Ruth\'s old-days page did not come after the talk'); }
   { const Sx = { stat: { shifts: 2 }, side: {} }, X = mk(Sx); MB._truths = 0; const TX = T.installTruths(X.H, X.E); MB.rcScr(); TX.tick(); if (X.E().tr) errs.push('the truths wrote S.ever.tr, which is the trial\'s state'); }
+  // one true thing in every tall tale (rumors.js, rec 29): each nonsense lead has a real piece of history and its page
+  { const R = await mod('rumors.js'); if (R.TALL_TRUE.length !== 3) errs.push('a tall tale with no true thing'); R.TALL_TRUE.forEach((t) => { if (!/\b(19|20)\d\d\b/.test(t.page.title) || !/\b(19|20)\d\d\b/.test(t.line)) errs.push('a tall tale\'s true thing has no year: ' + t.page.id); }); }
+  // seasonal events have origins (rec 30): each origin names a real event and a year
+  { const ev = fs.readFileSync(path.resolve(__dirname, '../academy/events.js'), 'utf8'); for (const k in T.EV_ORIGINS) { if (ev.indexOf("{ id: '" + k + "'") < 0) errs.push('an origin for an event that does not exist: ' + k); if (!/\b(19|20)\d\d\b/.test(T.EV_ORIGINS[k].title)) errs.push(k + '\'s origin has no year'); } }
   console.log('truths', T.TRUTHS.length, 'award', A.out.award);
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();

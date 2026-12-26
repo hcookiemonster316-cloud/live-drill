@@ -106,7 +106,8 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
    - J2 also: 18 the old days (Ruth and Hal answer from their own lives; a page with their name).
    - J2 also: 21 the Ledger's back issues on the library's microfilm, 25 the Ortega stone and Rosa's answer, 26 each district's founding myth at its first roll call.
    - Fixed on the way: ttalearc (CI 51894266862): stage one ends on its hook line, a second short dialogue that can open after the first closes; the test taps it through and waits for the arc to move on instead of a fixed 20 s. tsign and thowto read PORT. Caught by tcliff: the truths' record must not live at S.ever.tr (the trial's state); it is S.ever.kn.
-   - Next in list order: 13-17, 20, 22-24, 27-32, then Factions 35-62, Hooks 64-95, and on. Coordinate: Polish owns UI and onboarding, Mech owns people, investigation and career; check BACKLOG and the code before building an overlapping item.
+   - J3 (in progress): 29 one true thing in every tall tale (rumors.js); 30 the season's event brings the page about its first year; the hall's 2003 photo moved clear of the caption.
+   - Next in list order: 13-17, 20, 22-24, 27, 28, 31, 32, then Factions 35-62, Hooks 64-95, and on. Coordinate: Polish owns UI and onboarding, Mech owns people, investigation and career; check BACKLOG and the code before building an overlapping item.
 4. **500 for mobile players**: https://claude.ai/artifact/PxDpuxXtMoCWDJaR6Gb76D.
    - About 70 are done.
    - The high-impact items 117, 153, 178, 90 and 91 were finished 2026-12-24; the rest are lower impact, best first.

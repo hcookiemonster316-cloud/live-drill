@@ -102,9 +102,9 @@ export const PAINT = {
     Object.assign(P.L, P.day ? SUN : { x: 72, y: 60, r: 260, col: '255,240,210', a: .4 }); },
   // Patrol HQ's back hall: a class photo for every year, the 2003 one with a face scratched out; one fixture overhead
   hall(g, P) { const { R, W, H, fl, r } = P; R(g, '#1f2533', 0, 0, W, fl); R(g, '#2a3142', 0, fl - 40, W, 2); R(g, '#171c28', 0, fl, W, H - fl); for (let x = 0; x < W; x += 32) R(g, '#1b2130', x, fl, 1, H - fl); // the wall, the chair rail, the floor
-    for (let i = 0; i < 5; i++) { const x = 22 + i * 92, y = 84, yr = 2001 + i; R(g, '#3a2a1e', x, y, 76, 54); R(g, '#d8d2c0', x + 4, y + 4, 68, 46); box(g, x, y, 76, 54); // the frame and the print
+    for (let i = 0; i < 5; i++) { const x = 22 + i * 92, y = 84, yr = 1999 + i; /* 2003 at the right end, clear of the caption */ R(g, '#3a2a1e', x, y, 76, 54); R(g, '#d8d2c0', x + 4, y + 4, 68, 46); box(g, x, y, 76, 54); // the frame and the print
       for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const fx = x + 8 + k * 9 + (row % 2) * 4, fy = y + 10 + row * 12; R(g, ['#7a5a40', '#c99a74', '#5a3a26', '#e2b994'][(i * 7 + row * 3 + k) % 4], fx, fy, 4, 4); R(g, '#22355e', fx - 1, fy + 4, 6, 6); } // the class, three rows
-      if (yr === 2003 && /2003/.test(P.at || '')) { line(g, '#4b3b2b', [[x + 31, y + 33], [x + 37, y + 37], [x + 32, y + 38], [x + 38, y + 33]], 1); R(g, '#8a8170', x + 33, y + 34, 4, 4); } // a face in the third row, scratched out
+      if (yr === 2003 && /2003/.test(P.at || '')) { const fx = x + 8 + 4 * 9, fy = y + 34; R(g, '#efe9da', fx - 2, fy - 2, 8, 8); line(g, '#6b5a44', [[fx - 2, fy - 2], [fx + 5, fy + 5]], 1); line(g, '#6b5a44', [[fx + 5, fy - 2], [fx - 2, fy + 5]], 1); line(g, '#6b5a44', [[fx - 1, fy + 2], [fx + 6, fy + 1]], 1); } // a face in the third row, scratched out
       plate(g, P, 'CLASS ' + String(yr).slice(2), x + 38, y + 60, 1, yr === 2003); }
     R(g, '#475569', 236, 0, 8, 10); R(g, '#e5e7eb', 226, 10, 28, 5); // the fixture
     Object.assign(P.L, { x: 240, y: 18, r: 280, col: '240,236,220', a: .38 }); },

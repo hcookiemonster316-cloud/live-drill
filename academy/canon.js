@@ -4,7 +4,7 @@
 // Loop: the city that remembers. Read by the tests and by anyone writing a line; feeds lore (story.js), side cases
 // (sidequests.js, sidex.js), partners (variety.js, partners.js) and the timeline the journal will draw (journey #3).
 export const CANON = {
-  founded: 1887, rail: 1902, judgeHorse: 1911, foundersDay: 1926, courthouse: 1932, highway: 1974, ledger: 1987, kiteDay: 1988, moreno: 1994,
+  founded: 1887, rail: 1902, judgeHorse: 1911, foundersDay: 1926, courthouse: 1932, highway: 1974, ledger: 1987, kiteDay: 1988, moreno: 1994, riverFest: 1961, nightMarket: 1975, toyDrive: 2004,
   vicWashout: 2003, storm: 2004, academyRebuilt: 2019,
   // the depot clock: both stories are true on purpose. The hand-winding key went missing in 1932; in 1951 the
   // electrician who wired the clock set it five minutes slow so the last train would wait for the late shift.
