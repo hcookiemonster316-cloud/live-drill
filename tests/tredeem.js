@@ -4,7 +4,7 @@
 // city (the Gazette, Ramos's talk) and the file's own entry; both hooks open and are paid. Runs without a browser.
 const url = require('url'), path = require('path');
 (async () => { const errs = [], mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/' + f)).href);
-  const RD = await mod('redeem.js'), { THREADS } = await mod('convo.js'), { HOOKS } = await mod('cliff.js');
+  const RD = await mod('redeem.js'), { SEATS } = await mod('rooms.js'), { THREADS } = await mod('convo.js'), { HOOKS } = await mod('cliff.js');
   ['rd1', 'rd2'].forEach((k) => { if (!HOOKS[k] || !HOOKS[k].sure) errs.push(k + ' is not a registered hook'); });
   Object.values(RD.RIDE).forEach((o) => { if (!/report|log|property|call/i.test(o.t + o.out)) errs.push('a ride answer that does not report the watch: ' + o.t); });
   const lens = Object.values(RD.REVIEW).map((o) => o.t.length); if (Math.max(...lens) > Math.min(...lens) * 1.6) errs.push('review options differ too much in length: ' + lens);
@@ -21,7 +21,10 @@ const url = require('url'), path = require('path');
     I.tick(); if (C.list.length) errs.push('the ride the same shift');
     S.stat.shifts = 9; const s0 = S.cond.standing; if (!take()) errs.push('no ride next shift'); if (out.ev.indexOf('redeem:1') < 0 || out.open.indexOf('rd2') < 0) errs.push('the ride paid or opened no hook'); if (S.cond.standing <= s0) errs.push('the ride gave no standing');
     S.stat.shifts = 10; I.tick(); if (C.list.length) errs.push('the review one shift after the ride');
-    S.stat.shifts = 11; choose = pick; const s1 = S.cond.standing; if (!take()) { errs.push('no review'); continue; }
+    S.stat.shifts = 11; choose = pick; const s1 = S.cond.standing; I.tick(); const rc = C.list.pop(); if (!rc || !/inside/.test(rc.label)) { errs.push('no review cue at the station door'); continue; }
+    // the board sits in a side room (rooms.js SEATS): Lt. Croft and Ramos stand in the station's room; talking to either is the review
+    const ppl = SEATS.map((f) => f({ key: 'substation' }, { name: 'Substation' })).filter(Boolean).flat(); if (ppl.length !== 2 || ppl.some((p) => !p.at || !p.look)) { errs.push('the board is not in the room'); continue; }
+    if (SEATS.map((f) => f({ key: 'diner' }, { name: 'The Lunch Pail' })).filter(Boolean).length) errs.push('the board sat in a diner'); ppl[0].act.call({ x: 3, y: 3 });
     if (S.redeem.rv !== pick || out.ev.indexOf('redeem:2') < 0) errs.push(pick + ': the review did not land'); if (S.cond.standing - s1 !== 6) errs.push(pick + ': standing ' + (S.cond.standing - s1));
     if (!S.cond.file.some((x) => x.id === 'longway' && x.kind === 'record')) errs.push(pick + ': no file entry'); if (!(S.gzB || []).some((g) => g[0] === RD.REVIEW[pick].gz[0])) errs.push(pick + ': no Gazette');
     if (typeof HOOKS.rd2.a !== 'function' || !/board/.test(HOOKS.rd2.a(S))) errs.push('the hook\'s answer does not follow the review');

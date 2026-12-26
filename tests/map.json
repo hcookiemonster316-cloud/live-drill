@@ -404,6 +404,10 @@
    "tknock",
    "treport"
   ],
+  "heirs.js": [
+   "theirs",
+   "trooms"
+  ],
   "hitrun.js": [
    "tmechk",
    "trecon"
@@ -436,7 +440,8 @@
   ],
   "interiors.js": [
    "tbudget",
-   "tdecor"
+   "tdecor",
+   "trooms"
   ],
   "investigate.js": [
    "tcallvoice",
@@ -800,6 +805,10 @@
   "record.js": [
    "trecord"
   ],
+  "redeem.js": [
+   "tredeem",
+   "trooms"
+  ],
   "rewards.js": [
    "t68",
    "t70",
@@ -815,6 +824,11 @@
    "tpaid",
    "tpass3",
    "tweave"
+  ],
+  "rooms.js": [
+   "theirs",
+   "tredeem",
+   "trooms"
   ],
   "rumors.js": [
    "tcues",
@@ -1040,6 +1054,7 @@
    "tarcsets"
   ],
   "truths.js": [
+   "trooms",
    "ttruths"
   ],
   "uiscale.js": [

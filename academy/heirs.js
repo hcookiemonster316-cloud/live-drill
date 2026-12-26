@@ -21,11 +21,13 @@
 import { MARKS } from './act2.js';
 import { THREADS } from './convo.js';
 import { MYSTERY } from './epicdata.js';
+import { SEATS } from './rooms.js';
 
 const ledgerDone = (S) => { const q = MYSTERY.find((m) => m.id === 'ledger5'); return !!q && ((S.side || {}).ledger5 || 0) >= q.steps.length; };
 const T = (o) => o; /* a readable marker for a scene line list */
 export const WRONGS = {
-  cobb: { d: 4, at: 'Magnolia Terrace', who: 'claire', name: 'Claire Cobb', year: 1987, open: (S) => ledgerDone(S), find: null, regular: null,
+  cobb: { d: 4, at: 'Magnolia Terrace', room: 'cobbhome', seat: [[3, 7], [11, 7]], look: { sex: 'f', shirt: '#1d4ed8', pants: '#374151', hair: '#3b2414', skin: '#e0ac69', lanyard: '#15803d' },
+    inNarr: 'The Cobb house. The front door is open a crack. In the front room, a woman with a school lanyard stands by the window, the newspaper folded small in her hand.', who: 'claire', name: 'Claire Cobb', year: 1987, open: (S) => ledgerDone(S), find: null, regular: null,
     label: 'A woman waiting on the Cobb steps', kicker: 'MAGNOLIA TERRACE · THE COBB HOUSE',
     meet: (S) => T([['narr', 'Magnolia Terrace. A woman with a school lanyard sits on the Cobb house steps, the newspaper folded small in her lap.'],
       ['claire', 'Claire Cobb. Harlan is my grandfather.'], ['claire', '(holds up the fold) "CORRECTION, 1987." I read it four times on my lunch break.'],
@@ -37,7 +39,8 @@ export const WRONGS = {
     out: { meet: { sign: ['MARSH AND COBB', 'ONE BENCH'], at: 'Gavel Green', gz: ['Two Families, One Bench', 'Della Marsh and Claire Cobb gave a bench to Gavel Green together. Neither would say much. Both sat on it for an hour.'] },
       quiet: { sign: null, gz: ['The Cobbs Keep Quiet', 'A week after CORRECTION, 1987, nobody from the Cobb family has called the Gazette. The reporter who wrote it says she isn\'t waiting.'] },
       fund: { sign: ['MARSH FUND', 'FOR STUDENTS'], at: 'Founders Elementary', d: 0, gz: ['A Scholarship in Walter Marsh\'s Name', 'Harlan Cobb has paid for a scholarship at Founders Elementary in the name of the man he blamed. Della Marsh calls it "a start, from the wrong checkbook."'] } } },
-  route: { d: 1, at: 'Eastside Community Center', who: 'laura', name: 'Laura Larkin', year: 1974, open: (S) => { const D = S.thDone || {}; return D['rosa:stone'] != null || D['ruth:olddays'] != null; }, regular: 'rosa',
+  route: { d: 1, at: 'Eastside Community Center', room: 'larkin', seat: [[5, 6], [6, 6]], look: { sex: 'f', shirt: '#9a3412', pants: '#1f2937', hair: '#a16207', skin: '#f1c9a5' },
+    inNarr: 'The gym at the Eastside Community Center. Over its doors, in brass: LARKIN HALL. A woman with a key ring is turning off the lights one bank at a time.', who: 'laura', name: 'Laura Larkin', year: 1974, open: (S) => { const D = S.thDone || {}; return D['rosa:stone'] != null || D['ruth:olddays'] != null; }, regular: 'rosa',
     find: { title: 'the 1974 highway file', lines: [['narr', 'The State Road file, 1974, rolled maps in a tube. The first survey runs the highway west of Maple Court, straight through a grove marked LARKIN.'],
       ['narr', 'The second map is the same, except for one line in soft pencil, bending east through the Ortega trees. In the margin: "Move per Comm. R. Larkin."'], ['@think', 'Nobody asked Maple Court because somebody had already asked the commissioner.']],
       hook: 'The 1974 highway was moved in pencil, "per Comm. R. Larkin," off his grove and through Maple Court. The Larkin name is still on a building in Eastside.' },
@@ -51,7 +54,8 @@ export const WRONGS = {
     out: { meet: { sign: ['ORTEGA ROW', 'NEW TREES'], at: 'Maple Court', gz: ['Orange Trees Along the Sound Wall', 'Laura Larkin and Rosa Ortega planted a row of orange trees where the highway cut Maple Court. Rosa named the row for her father-in-law.'], line: 'Laura Larkin came to my register with a map and a shovel. We planted Teodoro\'s row together. I didn\'t expect to like her.' },
       rename: { sign: ['MAPLE COURT', 'HALL'], at: 'Eastside Community Center', gz: ['Larkin Hall Renamed', 'The community center board voted to rename Larkin Hall after the street the 1974 highway split. Laura Larkin cast the deciding vote.'], line: 'They took the brass down. Maple Court Hall. It\'s good. Nobody from the family came to say anything to us, though.' },
       record: { sign: null, gz: ['The Pencil Line', 'A 1974 survey shows the highway was moved through Maple Court at the request of Commissioner R. Larkin, whose grove it spared.'], line: 'I read it in the Gazette with everybody else. Fifty years of "nobody asked," and now everybody knows who did the asking.' } } },
-  mill: { d: 3, at: 'Palmetto Paper Co.', who: 'meredith', name: 'Meredith Pembrook', year: 1991, open: (S) => (S.thDone || {})['lupe:mill'] != null, regular: 'lupe',
+  mill: { d: 3, at: 'Palmetto Paper Co.', room: 'millofc', seat: [[4, 9], [5, 10]], look: { sex: 'f', shirt: '#57534e', pants: '#1f2937', hair: '#111827', skin: '#f1c9a5', top: 'jacket' },
+    inNarr: 'The Palmetto Paper machine floor, empty to the walls. In the office over it, a woman in a good coat is reading the realtor\'s listing like she wrote it.', who: 'meredith', name: 'Meredith Pembrook', year: 1991, open: (S) => (S.thDone || {})['lupe:mill'] != null, regular: 'lupe',
     find: { title: 'the Palmetto Paper file', lines: [['narr', 'Palmetto Paper Co., 1991: payroll, the strike notice, the closing notice. Under them, a bill of sale on a Georgia mill\'s letterhead.'],
       ['narr', 'Two paper machines, sold and to be shipped in the fall. Signed Edwin Pembrook, owner. Dated four months before Local 12 walked out.'], ['@think', 'The strike didn\'t close the mill. The mill was already sold.']],
       hook: 'Edwin Pembrook sold Palmetto Paper\'s machines four months before the strike that everybody blames for the closing. The Pembrook family still owns the empty mill.' },
@@ -71,6 +75,10 @@ const LUPE = { k: 'mill', o: 'Who used to eat here before the mill closed?', a: 
 const ADA = (w) => ({ k: 'hr_' + w, o: w === 'route' ? 'Does the Annex keep the 1974 highway file?' : 'Does the Annex keep anything on the paper mill?', a: w === 'route' ? 'The State Road file. Rolled maps in a tube in the stacks. Come by the counter, I\'ll pull it.' : 'Palmetto Paper Co., three boxes, 1991. Nobody\'s asked for them in thirty years. Come by the counter.',
   r: [['c:What will I find?', 'Whatever was written down. That\'s the only kind of answer I keep.'], ['w:Thank you, Ms. Ada.', 'Thank me when you\'ve read it.'], ['f:Is it dusty?', 'Everything is dusty. That\'s how you know nobody changed it.']] });
 
+// what she says if you stop by after (in the room, the same shift or later)
+const AFTER = { cobb: { meet: 'I called Della. We\'re having coffee Thursday. I\'ve changed my shirt three times and it\'s Monday.', quiet: 'I keep reading the correction. It doesn\'t get shorter.', fund: 'He wrote the check. His hand shook. I don\'t know if it was age.' },
+  route: { meet: 'Rosa says Saturday, nine, bring gloves. I own gloves now.', rename: 'The board meets Tuesday. I\'m bringing the map and a screwdriver.', record: 'The phone hasn\'t stopped. I\'m letting it ring.' },
+  mill: { meet: 'Sal Romano called back. He didn\'t yell. That was worse.', plaque: 'The brass people need the words by Friday. I keep writing "sold" and crossing it out.', record: 'The Gazette called. I told them where the file is. That\'s all I told them.' } };
 const CAST = { claire: { name: 'Claire Cobb', icon: '🍎', role: 'Fourth grade teacher · Harlan Cobb\'s granddaughter' }, laura: { name: 'Laura Larkin', icon: '🔑', role: 'Director, Eastside Community Center' }, meredith: { name: 'Meredith Pembrook', icon: '🧥', role: 'Owner of the old Palmetto Paper lot' } };
 export function installHeirs(H) {
   const cast = () => { const P = globalThis.__pc; if (!P || !P.TEMP) return; for (const k in CAST) if (!P.TEMP[k]) P.TEMP[k] = CAST[k]; }; cast();
@@ -91,16 +99,21 @@ export function installHeirs(H) {
     H.dialogue(W0.find.lines, () => { const r = R(); r[w] = Object.assign(r[w] || {}, { f: shifts() }); const hk = HK(); const q = hk && hk.open ? hk.open('hr_' + w) : null; if (q && H.beat) H.beat(() => H.jot('❓ ' + q), { after: 3, key: 'hrq' + w });
       if (H.award) H.award(20, 'the file'); if (H.stat) H.stat('heirFile'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }, { kicker: 'COUNTY RECORDS ANNEX · ' + W0.find.title.toUpperCase(), ts: { kind: 'look', place: 'County Records Annex', mood: 'quiet', cast: {} }, set }); }
   // the meeting: a gray choice, three cities
-  function meet(w) { cast(); const W0 = WRONGS[w], lines = W0.meet(S).slice();
+  function meet(w, at) { cast(); const W0 = WRONGS[w], lines = W0.meet(S).slice(); if (at && W0.inNarr) lines[0] = ['narr', W0.inNarr]; /* in the room itself */
     lines.push(['choice', W0.ch.map((c) => ({ t: c.t, fx: () => { const r = R(); r[w] = Object.assign(r[w] || {}, { k: c.k, m: shifts() }); }, reply: c.reply }))]);
     H.dialogue(lines, () => { const r = R(), k = (r[w] || {}).k; if (!k) return; const o = Object.assign({ _w: W0 }, W0.out[k]), signed = sign(o); if (o.gz) { const G = (S.gzB = S.gzB || []); G.push(o.gz); while (G.length > 3) G.shift(); }
       const hk = HK(); const out = hk && hk.event ? hk.event('heir:' + w) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 2, key: 'hra' + w }); });
       if (H.award) H.award(30, 'two families'); if (H.stat) H.stat('heirMet'); if (H.buzz) H.buzz('ok'); if (H.beat) H.beat(() => H.jot('🕯 ' + W0.name + (signed ? '. Something new on the street at ' + o.at + '.' : '. The Gazette has it next shift.')), { after: 6, key: 'hrm' + w }); if (H.saveS) H.saveS(); },
-      { kicker: W0.kicker, ts: { kind: 'talk', place: W0.at, mood: 'quiet', cast: { [W0.who]: { name: W0.name, want: 'to know what to do with the truth', fears: 'being the villain\'s family', hides: 'that she already suspected' } } } }); }
+      { kicker: W0.kicker, focus: at || undefined, ts: { kind: 'talk', place: W0.at, mood: 'quiet', cast: { [W0.who]: { name: W0.name, want: 'to know what to do with the truth', fears: 'being the villain\'s family', hides: 'that she already suspected' } } } }); }
   function tick() { const r = R(), W = H.W && H.W(); if (!W || W.did == null) return;
     for (const w in WRONGS) { const W0 = WRONGS[w], st = r[w] || {}; if (st.k || !W0.open(S)) continue;
       if (W0.find && st.f == null) { const D = S.thDone || {}; if (W.did === 4 && D['ada:hr_' + w] != null) { const l = lot(W, 'County Records Annex'); if (l) cue('hr_f_' + w, l, 'Read ' + W0.find.title, 'County Records Annex', () => find(w), 1.6); } continue; }
       if (!W0.find && st.o == null) { st.o = shifts(); r[w] = st; const hk = HK(); if (hk && hk.open) hk.open('hr_' + w); if (H.saveS) H.saveS(); continue; } /* the Ledger closed: the Cobb hook opens now and pays next shift */
-      if (shifts() <= (W0.find ? st.f : st.o) || W.did !== W0.d) continue; const l = lot(W, W0.at); if (l) cue('hr_m_' + w, l, W0.label, W0.at, () => meet(w)); } }
+      if (!due(w) || W.did !== W0.d) continue; const l = lot(W, W0.at); if (!l) continue; const P = globalThis.__pc, shut = P && P.shopShut ? P.shopShut(l) != null : true;
+      if (shut) cue('hr_m_' + w, l, W0.label, W0.at, () => meet(w)); /* after hours, the meeting is on the step */ else cue('hr_m_' + w, l, W0.label + ', inside', W0.at, () => { if (P && P.enterBuilding) P.enterBuilding(l); }); } }
+  // the meeting waits in the room it's about (rooms.js): she stands there when you walk in
+  function due(w) { const W0 = WRONGS[w], st = R()[w] || {}; if (st.k || !W0.open(S)) return false; const t = W0.find ? st.f : st.o; return t != null && shifts() > t; }
+  SEATS.push((I) => { for (const w in WRONGS) { const W0 = WRONGS[w]; if (I.key !== W0.room) continue; const st = R()[w] || {}; if (!due(w) && !(st.k && shifts() <= (st.m || 0) + 1)) continue; /* after the meeting she's still there that shift and the next */
+    return [{ id: W0.who, name: W0.name, icon: CAST[W0.who].icon, look: W0.look, at: W0.seat, act() { const k = (R()[w] || {}).k; if (!k) return meet(w, [this.x, this.y]); H.dialogue([[W0.who, AFTER[w][k] || AFTER[w].meet]], () => {}, { kicker: W0.kicker, focus: [this.x, this.y], ts: { kind: 'talk', place: W0.at, mood: 'quiet', cast: {} } }); } }]; } return null; });
   return { tick, find, meet };
 }

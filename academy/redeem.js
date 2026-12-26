@@ -17,6 +17,7 @@
 // the Gazette (S.gzB), Ramos's talk (convo.js THREADS) and RP. Lazy: truths.js loads it; its check rides the truths'
 // one-second tick and adds at most one cue.
 import { THREADS } from './convo.js';
+import { SEATS } from './rooms.js';
 
 const CAST = { okoro: { name: 'Mr. Okoro', icon: '⌚', role: 'In the back of the transport van' } };
 export const wronged = (S) => { const c = S.cond || {}; return (c.file || []).some((x) => x && x.kind !== 'record' && (x.sev || 0) > 0) && (c.standing == null ? 70 : c.standing) < 66; };
@@ -64,17 +65,23 @@ export function installRedeem(H) {
       const c = S.cond = S.cond || {}; c.standing = Math.min(100, (c.standing == null ? 70 : c.standing) + (r.ride === 'ramos' ? 2 : 3)); if (r.ride === 'ask') S.insight = (S.insight || 0) + 2;
       if (H.stat) H.stat('redeem'); hookQ('rd2'); if (H.saveS) H.saveS(); }, { kicker: 'A RIDE WITH RAMOS · THE SALLY PORT LANE', ts: ts(place) }); }
   // 3. the review
-  function review(place) { const r = R(), back = (RIDE[r.ride] || RIDE.log).back;
+  function review(place, at) { if (R().done) { H.dialogue([['ramos', '(straightening a collar that doesn\'t need it) Go on. The board writes it up. I\'ll be in the hall.']], () => {}, { kicker: 'OFFICER RAMOS', focus: at || undefined, ts: ts(place) }); return; } const r = R(), back = (RIDE[r.ride] || RIDE.log).back;
     const lines = [['narr', 'A side room at the station. Lt. Croft from Internal Affairs and the district sergeant at a folding table. Ramos in a pressed uniform he hasn\'t worn in ten years.'],
       ['iacroft', 'Cadet. You rode with Officer Ramos. You have a file of your own. We\'re asking you anyway.'], ['@think', back], ['iacroft', 'Is he ready to go back to patrol?'],
       ['choice', Object.keys(REVIEW).map((k) => ({ t: REVIEW[k].t, fx: () => { R().rv = k; }, reply: REVIEW[k].reply }))]];
     H.dialogue(lines, () => { const r = R(), o = REVIEW[r.rv] || REVIEW.ready; r.st = 3; r.sh = shifts(); r.done = 1; pay('redeem:2');
       const c = S.cond = S.cond || {}; c.standing = Math.min(100, (c.standing == null ? 70 : c.standing) + 6); (c.file = c.file || []).push({ id: 'longway', kind: 'record', sev: 0, what: o.file, owned: true, ans: 'owned', out: 'Came back the long way.', sh: shifts(), when: Date.now() });
       { const G = (S.gzB = S.gzB || []); G.push(o.gz); while (G.length > 3) G.shift(); } S.npc = S.npc || {}; if (r.rv !== 'notyet') S.npc.ramos = (S.npc.ramos || 0) + 1;
-      if (H.award) H.award(60, 'the long way back'); if (H.stat) H.stat('redeemDone'); if (H.buzz) H.buzz('moment'); if (H.beat) H.beat(() => H.jot('📁 Your file: came back the long way. Standing +6.'), { after: 4, key: 'rdfile' }); if (H.saveS) H.saveS(); }, { kicker: 'OFFICER RAMOS · REVIEW BOARD', ts: ts(place) }); }
+      if (H.award) H.award(60, 'the long way back'); if (H.stat) H.stat('redeemDone'); if (H.buzz) H.buzz('moment'); if (H.beat) H.beat(() => H.jot('📁 Your file: came back the long way. Standing +6.'), { after: 4, key: 'rdfile' }); if (H.saveS) H.saveS(); }, { kicker: 'OFFICER RAMOS · REVIEW BOARD', focus: at || undefined, ts: ts(place) }); }
   function tick() { const r = R(); if (r.done) return; const W = H.W && H.W(); if (!W || W.did == null) return; const l = lot(W); if (!l) return; const now = shifts();
     if (!r.st) { if (!wronged(S) || (r.no != null && now < r.no + 3)) return; cue('rd_0', l, 'The transport van', () => offer(l.name)); return; }
     if (now <= (r.sh || 0)) return; /* each beat waits for the next shift */
-    if (r.st === 1) cue('rd_1', l, 'Ride with Ramos', () => ride(l.name)); else if (r.st === 2 && now >= (r.sh || 0) + 2) cue('rd_2', l, 'Ramos\'s review', () => review(l.name)); }
+    if (r.st === 1) cue('rd_1', l, 'Ride with Ramos', () => ride(l.name)); else if (reviewDue()) cue('rd_2', l, 'Ramos\'s review, inside', () => { const P = globalThis.__pc; if (P && P.enterBuilding) P.enterBuilding(l); }); }
+  // the review board sits in a side room of the station (rooms.js): Lt. Croft at the table, Ramos standing by the wall
+  const reviewDue = () => { const r = R(); return !r.done && r.st === 2 && shifts() > (r.sh || 0) && shifts() >= (r.sh || 0) + 2; };
+  const SIDE = { hq: [[[15, 3], [15, 4]], [[16, 4], [14, 4]]], substation: [[[13, 3], [14, 3]], [[14, 4], [13, 4]]], courthouse: [[[13, 6], [14, 6]], [[15, 6], [12, 6]]] };
+  SEATS.push((I, l) => { if (!reviewDue() || !l || !l.name || !STATION.test(l.name)) return null; const at = SIDE[I.key] || SIDE.courthouse, place = l.name;
+    return [{ id: 'iacroft', name: 'Lt. Croft', icon: '📋', look: { sex: 'f', shirt: '#e5e7eb', pants: '#1f2937', hair: '#4b5563', skin: '#c68e63', tie: '#1e3a8a' }, at: at[0], act() { review(place, [this.x, this.y]); } },
+      { id: 'ramos', name: 'Officer Ramos', icon: '🚐', look: { sex: 'm', shirt: '#22355e', pants: '#1b2a4a', hair: '#1f2937', skin: '#a0663c' }, at: at[1], act() { review(place, [this.x, this.y]); } }]; });
   return { tick, offer, ride, review };
 }

@@ -10,6 +10,7 @@ export { ENTER }; // tests and tools still read it here
 import { N, TW, TH, T, iso, person, personFast, drawProp, vehicle, hiCanvas, GRES, pixArt, RES, trimSprite } from './world.js';
 
 export const BYNAME = {}; // a building with a plan of its own, by its name (annex.js: the County Records Annex)
+export const BUILT = []; // (I, lot) => void, run once a room is built: a story module places its people in it (rooms.js)
 export const PLANS = {
   hq: { name: 'Patrol HQ', floor: 'tile', floor2: 'carpet', rug: '#1f3a6b', wall: '#3d4f7a', blurb: 'Locker room, the roll call briefing room, the watch commander\'s office and the front desk.', plan: [
     '##6###3##9999##1##',
@@ -684,6 +685,7 @@ export function buildInterior(lot, outW, idx) {
     if (!pick) break;
     const k = keyOf(pick); I.props.splice(I.props.indexOf(pick), 1); I.blocked.delete(k); if (wallGap) { g[k] = T.PLAZA; I.mat[k] = 1; } I.walk.push([k % N, Math.floor(k / N)]); (I.opened = I.opened || []).push(pick.k);
   }
+  for (const f of BUILT) { try { f(I, lot); } catch (e) { /* a story's seat never breaks the room */ } }
   I.quiet = I.walk.slice();
   I.spawn = [I.door[0], I.door[1] - 1];
   I.walkable = (x, y) => at(x, y) === T.PLAZA && !I.blocked.has(y * N + x);
