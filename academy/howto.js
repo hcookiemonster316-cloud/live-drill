@@ -335,7 +335,7 @@ export const MECHANICS = {
   cond: ['cond', null, 'RP and standing (covering two beats)', 'the weather, the weekday and the shift'], pace: ['pace', null, 'RP and the people on your beat', 'dispatch and the shift\'s call card'], nightpay: ['nightpay', null, 'RP, the payslip and rare finds', 'the shift you pick, the radio and the rare finds'], weekplan: ['weekplan', null, 'RP and morale', 'the evenings and the academy calendar'], eowcheck: ['eowcheck', null, 'RP, the case file and the next roll call', 'evidence, reports and promises from the shift'], parked: ['parked', null, 'reports, leads and the review queue', 'the car, the MDT and your weakest lesson'], highlights: ['highlights', null, 'the shift report and the share card', 'the calls and the regulars of the shift'], lockerprep: ['lockerprep', null, 'the foot chase, the review queue and district trust', 'the start screen and your classmates'], sgtch: ['sgtch', null, 'RP, the challenge coin and the next roll call', 'the radio chips, the regulars and calls cleared'], weakpick: ['weakpick', null, 'the shift orders and dispatch', 'the lessons you know least'],
   shiftlen: ['shiftlen', null, 'the shift clock and the shift arc', 'Settings and the start screen'], halfsave: ['halfsave', null, 'the discipline reload', 'conduct standing and the shift clock'], stopok: ['stopok', null, 'the save', 'calls holding and the beat queue'], shtitle: ['shtitle', null, 'the career journal and the share card', 'the watch log'], breakrem: ['breakrem', null, 'morale', 'Settings and your partner'], peakwarn: ['peakwarn', null, 'RP', 'the shift arc and the radio chips'], lull: ['lull', null, 'RP and the people on your beat', 'the shift arc and dispatch'],
   actbtn: ['actbtn', null, 'every nearby person and cue', 'Look closely'], lookclose: ['lookclose', null, 'the next conversation', 'the case file'], cues: ['cues', null, 'cold cases and fronts', 'the case file'],
-  money: ['moneyTip', null, 'the crews\' standing and the fronts', 'street signs, the full map, the Gazette, Ray\'s talk and a front clock'],
+  money: ['money', null, 'the crews\' standing and the fronts', 'street signs, the full map, the Gazette, Ray\'s talk and a front clock'],
   map1926: ['map1926', null, 'the curb plate, the founding page and Ms. Okafor', 'the full map, the Lore tab and the Exploration track'],
   keeplog: ['keeplog', null, 'Roz\'s deal, her sagas and what you know', 'the Lore tab, the timeline and the Exploration track'],
   ghostline: ['ghostline', null, 'the rails in the road and where you walk', 'the Lore tab, the timeline, the Exploration track and a question for Captain Hal'],
@@ -481,6 +481,7 @@ export const MECHANICS = {
   battery: ['battery', 'Settings', 'the frame rate', 'your device'] };
 // what each mechanic gets you, shown under Why (owner's rule, 2026-12-24)
 const GETS = {
+  money: '30 RP for Ray\'s tip, and a read on which crew is rising before its front clock fills.',
   rested: '15 RP more on each of your first three calls after two or more days away.',
   review: '50 RP and a line of real praise when you meet the goal by the next review, and the goal set as your report row.',
   tiers: 'A word from Castillo when you rise a tier, and the units each tier opens (Above reproach can bring a transfer with no tryout).',
@@ -754,7 +755,7 @@ const LINKS = {
 // that you haven't tried it yet, and pages added since your last visit carry a small New tag. Item 442: search also
 // reads what each mechanic gets you, so "trust", "leads" or "cash" finds the mechanics that pay it.
 export const USE = { moveover: 'moveOver', drvcond: 'condStretch', cleanmiles: 'cleanMiles', drvnotes: 'drvTipKept', map1926: 'map1926', keeplog: 'keepLog', ghostline: 'ghostStop', truths: 'truthHeard', timeline: 'timeline', origins: 'origin', disputes: 'dispute', actbtn: 'actBtn', lookclose: 'lookClose', cues: 'cueAct', unitcalls: 'unitCall', stop: 'stops', pursuit: 'pursuits', premise: 'premRun', inv: 'investigate', coldcases: 'invCold',
-  rested: 'rested', review: 'review', tiers: 'tierUp', careerlog: 'careerLog', fieldtrain: 'ftpRide', ribbons: 'ribbon', sigmove: 'sigUsed', /* career14.js, career15.js (mech-g2) */
+  money: 'moneyTip', rested: 'rested', review: 'review', tiers: 'tierUp', careerlog: 'careerLog', fieldtrain: 'ftpRide', ribbons: 'ribbon', sigmove: 'sigUsed', /* career14.js, career15.js (mech-g2) */
   trust: 'trustAct', waveback: 'waveBack', sqnick: 'sqNick', quote: 'quoteCard', stamps: 'stamp', holding: 'heldCalls', sup: 'c11SupNow', roles: 'c11Contact', look2: 'c11Look2', tools: 'c11Photos', asrole: 'asRole',
   mdt: 'mdtLine', claim: 'owedTook', sara: 'saraPlan', survey: 'survey', canvassmap: 'canvassFull', sketchwalk: 'sketchSeen', clerk: 'idaTalk', skid: 'skidDiagram', alibi: 'alibiAsk', leadwarm: 'leadWarm', camreg: 'camReg', propreturn: 'propReturned',
   caseclosed: 'caseClosed', lineup: 'lineup', gunproc: 'gunProc', judge: 'judgeSim', inspection: 'insp', daily: 'daily', pt: 'pt', units: 'unitsEarned', fping: 'factPing', edge: 'edgePulse', breakrem: 'breakTaken',
