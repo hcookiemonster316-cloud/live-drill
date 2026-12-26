@@ -334,12 +334,12 @@ MB.cad = (c, esc) => { let r = ''; if (c && (!PRP || !C11) && !c.accepted && ((M
 MB.ccLean = (pool) => { const S = MB.H && MB.H.S; if (!S || S.focusK !== 'cc') return null; const C = S.ccard || {}; return pool.filter((c) => !C[cadType(c[0])]); };
 MB.prepLine = (c) => (PRP && c && c.prep ? PRP.line(MB.H, c) : null);
 MB.prepScene = (c, lines) => { if (PRP && c && c.prep) PRP.scene(MB.H, c, lines); };
-MB.ptSug = (c, lines) => { if (C11) C11.gen(MB.H, c, lines, c && c.cid, 1); if (PRP) PRP.suggest(MB.H, c, lines); }; /* your partner's suggestion on a tough call (item 60) */
+MB.ptSug = (c, lines) => { if (MB.nick) { try { MB.nick(c, lines, c && c.cid); } catch (e) {} } if (C11) C11.gen(MB.H, c, lines, c && c.cid, 1); if (PRP) PRP.suggest(MB.H, c, lines); }; /* your partner's suggestion on a tough call (item 60) */
 MB.prepNote = (S) => (PRP ? PRP.note(S) : null);
 // the rest of the Core loop (core11.js, lazy): one hook once a call's lines are built (game.js MB.gen; callplay.js via
 // MB.ptSug). Warmed by the same CAD card that warms prep.js
 let C11 = null, C11L = null; const c11 = () => C11L || (C11L = import('./core11.js').then((m) => (C11 = m)));
-MB.gen = (c, lines, cid) => { if (C11) C11.gen(MB.H, c, lines, cid); else if (((MB.H.S || {}).calls || 0) >= 6) c11().catch(() => {}); if (C14) { try { C14.gen(c, lines, cid); } catch (e) {} } if (PRP && !c.ftp) PRP.suggest(MB.H, c, lines); }; /* 139/141 (career14.js): the sign-off ride (Castillo only watches: no partner suggestion) and a mastered way's signature move */
+MB.gen = (c, lines, cid) => { if (MB.nick) { try { MB.nick(c, lines, cid); } catch (e) {} } /* the caller says the place's local name (nicknames.js) */ if (C11) C11.gen(MB.H, c, lines, cid); else if (((MB.H.S || {}).calls || 0) >= 6) c11().catch(() => {}); if (C14) { try { C14.gen(c, lines, cid); } catch (e) {} } if (PRP && !c.ftp) PRP.suggest(MB.H, c, lines); }; /* 139/141 (career14.js): the sign-off ride (Castillo only watches: no partner suggestion) and a mastered way's signature move */
 let C14 = null; const c14 = () => (C14 ? Promise.resolve(C14) : import('./career14.js').then((m) => (C14 = m.install(MB.H))));
 MB.c14 = () => c14(); MB.clog = () => { const c = C14 && C14.c15(); if (c) c.open(); }; MB.clogN = () => { const c = C14 && C14.c15(); return c ? c.count() : 0; }; MB.ribMark = () => (C14 ? C14.ribMark() : null); MB.ftRow = () => (C14 ? C14.pathRow() : ''); /* the extra beat first, so the partner's suggestion sits right before the choice it is about */
 MB.words = (d, g, esc) => (C11 ? C11.quote(MB.H, d, g, esc) : null); /* item 57: their words on the debrief */

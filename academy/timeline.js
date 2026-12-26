@@ -40,7 +40,7 @@ export function installTimeline(H, extra) {
     const strip = m.querySelector('.tlStrip'), note = strip.querySelector('.tlNote');
     strip.addEventListener('click', (ev) => { const b = ev.target.closest('.tlPin'); if (!b) return; ev.stopPropagation(); const y = +b.dataset.y, P = pins(S, extra ? extra() : []).find((p) => p[0] === y); if (!P) return;
       note.hidden = false; note.innerHTML = '<b>' + y + '</b> · ' + P[1].map((x) => esc(x.t) + ' <small>(' + esc(x.src) + ')</small>').join(' · ');
-      const d = [...m.querySelectorAll('details.jLore')].find((x) => (x.querySelector('summary') || {}).textContent === P[1][0].t); if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } if (H.buzz) H.buzz('tap'); }); }
+      const d = [...m.querySelectorAll('details.jLore')].find((x) => (x.querySelector('summary') || {}).textContent === P[1][0].t); if (d) { d.open = true; const up = d.parentElement && d.parentElement.closest('details'); if (up) up.open = true; /* a page inside a group (the city's words) */ d.scrollIntoView({ block: 'nearest' }); } if (H.buzz) H.buzz('tap'); }); }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') { const m = document.getElementById('modal'); if (m) new MutationObserver(() => fill(m)).observe(m, { childList: true, subtree: true }); }
   return { pins: (x) => pins(S, x), fill };
 }
