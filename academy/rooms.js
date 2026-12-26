@@ -178,7 +178,7 @@ export function installRooms(H) {
   // a locked spot until its regular opens it: the room is built with the lock in the spot's place
   BUILT.push((I) => { const o = ROOMS[I.key]; if (!o || !o.lock || opened(S, I.key)) return; const s0 = I.secrets[0]; if (!s0) return; s0.id += ':lock'; s0.name = o.lock[0]; s0.text = o.lock[1]; });
   // Clerk Hattie works behind her own counter: the clerk's place at it is hers, and a talk with her there is her usual talk
-  BUILT.push((I) => { if (I.key !== 'clerkofc') return; const n = NPCS.find((x) => x.id === 'hattie'), st = (I.staff || [])[0]; if (!n || !st) return; st.seat = 'hattie'; st.npc = n; st._look = Object.assign({ moving: false, face: -1 }, n.look); });
+  BUILT.push((I) => { if (I.key !== 'clerkofc' || (S.aftT || {}).hattie) return; /* once she's taken the buyout (aftertalk.js), the new clerk has the counter */ const n = NPCS.find((x) => x.id === 'hattie'), st = (I.staff || [])[0]; if (!n || !st) return; st.seat = 'hattie'; st.npc = n; st._look = Object.assign({ moving: false, face: -1 }, n.look); });
   // the keyholders' talk, for any style, once you've found their lock
   for (const key in ROOMS) { const o = ROOMS[key], list = THREADS[o.who]; if (!o.lock || !list) continue; gated(list, S); if (list.some((x) => x.k === 'rm_' + key)) continue;
     list.unshift(Object.assign({ k: 'rm_' + key, need: (S0) => foundIn(S0, key, ':lock') && !opened(S0, key) }, KEYS[o.who])); }

@@ -1965,7 +1965,7 @@ function enterIn(l) {
   const obsLes = /warehouse|storage|lumber/.test(l.kind) ? 17 : /jail|sallyport/.test(l.kind) ? 20 : null;
   observes = I.obs.map((p) => { const les = obsLes != null && I.D.lessons.indexOf(obsLes) >= 0 ? obsLes : rnd(I.D.lessons); const o = rnd(OBSERVE[les] || [['Something looks out of place', 'door']]); return { x: p[0], y: p[1], les, text: o[0], kind: o[1], seen: false }; });
   FX = { rain: false, drops: [], birds: [], events: [], train: null, trainT: 1e9, sail: null, caches: I.caches.filter(() => Math.random() < .6), disc: {} };
-  const free0 = I.staff.filter((x) => !x.seat); /* someone a story placed in the room (rooms.js) keeps their place */ (l.staffNpcs || []).forEach((n, k) => { const st = free0[k]; if (st) { st.npc = n; st.kit = n.kit; st.skin = n.skin; } else { const c = I.walk[Math.floor(I.walk.length / 2)]; I.staff.push({ x: c[0] + .5, y: c[1] + .5, kit: n.kit, skin: n.skin, npc: n }); I.blocked.add(c[1] * N + c[0]); } });
+  const free0 = I.staff.filter((x) => !x.seat); (l.staffNpcs || []).forEach((n, k) => { const st = free0[k]; if (st) { st.npc = n; st.kit = n.kit; st.skin = n.skin; } else { const c = I.walk[Math.floor(I.walk.length / 2)]; I.staff.push({ x: c[0] + .5, y: c[1] + .5, kit: n.kit, skin: n.skin, npc: n }); I.blocked.add(c[1] * N + c[0]); } });
   P.x = I.spawn[0]; P.y = I.spawn[1]; P.path = []; K9.x = P.x - .6; K9.y = P.y; cam.free = false;
   const [ix, iy] = iso(P.x, P.y); cam.x = ix; cam.y = iy;
   $('hDist').textContent = I.name; $('hExp').textContent = 'Inside'; beep(330, .08, 'triangle', .04); beep(440, .1, 'triangle', .04, .08);
@@ -2442,10 +2442,10 @@ function toneReply(n, id, kind, ctx) { ctx = ctx || {}; const first = (n.name ||
 // theirs, sometimes one round more. A tone they like builds trust once a shift, the same as every tone choice.
 const TCODE = { w: 'warm', c: 'curious', f: 'funny', s: 'straight' }, TICON = { warm: '🤝', curious: '🔍', funny: '😄', straight: '🎖' };
 function threadLines(n, id, th) { const first = (n.name || '').replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.|Sgt\.|Coach|Captain|Father|Grandma|Old|Miss|Doña|Tía|Officer|Judge|DJ|Big|Bait Shop|Trucker|Night Guard|Firefighter|Attorney|Bondsman|Clerk|Bailiff)\s+/, '').split(' ')[0];
-  const opt = (r) => { const m = /^([wcfs]):(.*)$/s.exec(r[0]) || [0, 's', r[0]], t = TCODE[m[1]];
-    return { t: TICON[t] + ' "' + m[2] + '"', fx: () => { (S.tone = S.tone || {})[t] = (S.tone[t] || 0) + 1; stat('tone_' + t); toneTrust(t); const lk = LIKE[n.id] || []; S.toneSh = S.toneSh || {}; if (lk.indexOf(t) >= 0 && S.toneSh[n.id] !== MEM.shiftNo) { S.toneSh[n.id] = MEM.shiftNo; trustSet(n.id, (S.npc[n.id] || 0) + 1); } saveS(); },
-      reply: [[id, r[1]]].concat(r[2] && r[2].length ? [['choice', r[2].map(opt), first + ' is still talking.', { noQuiet: 1 }]] : []) }; };
-  return [].concat(th.a).map((x) => [id, x]).concat([['choice', th.r.map(opt), 'You heard what ' + first + ' said.', { noQuiet: 1 }]]); }
+  const opt = (r, sub) => { const m = /^([wcfs]):(.*)$/s.exec(r[0]) || [0, 's', r[0]], t = TCODE[m[1]];
+    return { t: TICON[t] + ' "' + m[2] + '"', fx: () => { if (!sub) (S.thR = S.thR || {})[n.id + ':' + th.k] = m[1]; (S.tone = S.tone || {})[t] = (S.tone[t] || 0) + 1; stat('tone_' + t); toneTrust(t); const lk = LIKE[n.id] || []; S.toneSh = S.toneSh || {}; if (lk.indexOf(t) >= 0 && S.toneSh[n.id] !== MEM.shiftNo) { S.toneSh[n.id] = MEM.shiftNo; trustSet(n.id, (S.npc[n.id] || 0) + 1); } saveS(); },
+      reply: [[id, r[1]]].concat(r[2] && r[2].length ? [['choice', r[2].map((x) => opt(x, 1)), first + ' is still talking.', { noQuiet: 1 }]] : []) }; };
+  return [].concat(th.a).map((x) => [id, x]).concat([['choice', th.r.map((x) => opt(x)), 'You heard what ' + first + ' said.', { noQuiet: 1 }]]); }
 // your answer to the first thing they said (convo.js HEARD): three tones, each answered in kind
 let LTYPE = null;
 function heardChoice(n, id, k) { const H = HEARD[k], first = (n.name || '').replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.|Sgt\.|Coach|Captain|Father|Grandma|Old|Miss|Doña|Tía|Officer|Judge|DJ|Big|Bait Shop|Trucker|Night Guard|Firefighter|Attorney|Bondsman|Clerk|Bailiff)\s+/, '').split(' ')[0];

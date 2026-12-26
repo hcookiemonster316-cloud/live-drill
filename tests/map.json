@@ -15,6 +15,9 @@
   "actbtn.js": [
    "tinteract"
   ],
+  "aftertalk.js": [
+   "taftertalk"
+  ],
   "answer.js": [
    "tanswer"
   ],
@@ -962,6 +965,9 @@
    "tstory",
    "ttrans"
   ],
+  "styletalk.js": [
+   "taftertalk"
+  ],
   "subjects.js": [
    "t96"
   ],
@@ -1054,6 +1060,7 @@
    "tarcsets"
   ],
   "truths.js": [
+   "taftertalk",
    "trooms",
    "ttruths"
   ],
