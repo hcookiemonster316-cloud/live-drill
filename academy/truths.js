@@ -98,7 +98,7 @@ export function installTruths(H, E) {
   function prove(t, by, title) { const r = rec(); if (!r.h[t.id]) r.h[t.id] = shifts(); r.p[t.id] = { by, h: title || '', sh: shifts(), line: t.seen(by) }; if (H.award) H.award(25, 'A truth of the city'); if (H.stat) H.stat('truth'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }
   // ---------- the checks that aren't turning points (the Ledger's last page), and the district roots ----------
   let lastK = -1;
-  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick(); if (HW) HW.tick(); if (MT) MT.tick();
+  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick(); if (HW) HW.tick(); if (MT) MT.tick(); if (HR) HR.tick();
     if (r.evAt !== shifts()) { r.evAt = shifts(); let ev = null; try { ev = eventOfWeek(); } catch (e) {} const o = ev && EV_ORIGINS[ev.id]; if (o) { const id = 'evo_' + ev.id; S.lore = S.lore || {}; if (!LORE.some((x) => x.id === id)) LORE.push({ id, title: o.title, when: 'chr:' + id, text: o.text }); if (!S.lore['chr:' + id]) { S.lore['chr:' + id] = 1; if (H.saveS) H.saveS(); } } } /* rec 30: the week's event brings its first year */ TRUTHS.forEach((t) => { if (!t.chk || proved(t.id) || !t.chk(S)) return; prove(t, t.id, ''); if (H.beat) H.beat(() => H.jot('📜 What this city knows, proved: ' + t.seen(t.id)), { after: 6, key: 'truth' + t.id }); });
     const dc = S.doneCalls || [], last = dc[dc.length - 1]; if (!last || last.at === lastK) return; const fresh = lastK !== -1; lastK = last.at; if (!fresh) return; /* only a call cleared while we watch */
     const W = H.W && H.W(); if (!W || W.did == null || r.rt[W.did] || !last.good) return; const f = FRONTS[W.did]; if (!f || f.feeds.indexOf(last.sc) < 0) return; r.rt[W.did] = shifts(); if (H.saveS) H.saveS();
@@ -118,6 +118,10 @@ export function installTruths(H, E) {
   // places have two names: fifteen local words, heard from regulars and callers, in the Lore tab (nicknames.js)
   // the weather has a past: flood gauge posts on Riverside's streets, and Miss Pearl's calendar (highwater.js)
   // the motto and the counter-motto: three regulars say the street's saying, Hal says the academy's back (motto.js)
+  // history's villains have living families: three wrongs, both families still here (heirs.js)
+  // names on things: fifteen plates on benches and fountains, read with Look closely (plaques.js)
+  let PQ = null; import('./plaques.js').then((M) => { PQ = M.installPlaques(H); }).catch(() => {});
+  let HR = null; import('./heirs.js').then((M) => { HR = M.installHeirs(H); }).catch(() => {});
   let MT = null; import('./motto.js').then((M) => { MT = M.installMotto(H); }).catch(() => {});
   let HW = null; import('./highwater.js').then((M) => { HW = M.installHighWater(H); }).catch(() => {});
   let NK = null; import('./nicknames.js').then((M) => { NK = M.installNicknames(H); }).catch(() => {});
@@ -128,7 +132,7 @@ export function installTruths(H, E) {
   let CH = null; import('./cityhist.js').then((M) => { CH = M.installCityHist(H, rec); }).catch(() => {});
   // the city's timeline in the journal's Lore tab (timeline.js): the lore you've found, and the truths you've heard
   import('./timeline.js').then((M) => M.installTimeline(H, () => TRUTHS.filter((t) => heard(t.id)).map((t) => ({ id: 'truth:' + t.id, title: 'What this city knows', text: t.line, src: 'heard at roll call' }))
-    .concat(Object.keys(rec().cs || {}).map((d) => ({ id: 'case:' + d, title: CHAPTERS[+d] ? CHAPTERS[+d].title : 'A chapter', text: caseLine(TALE || 'sedan', +d), src: 'the real case behind a chapter' }))).concat(NK ? NK.pins() : []))).catch(() => {});
+    .concat(Object.keys(rec().cs || {}).map((d) => ({ id: 'case:' + d, title: CHAPTERS[+d] ? CHAPTERS[+d].title : 'A chapter', text: caseLine(TALE || 'sedan', +d), src: 'the real case behind a chapter' }))).concat(NK ? NK.pins() : []).concat(PQ ? PQ.pins() : []))).catch(() => {});
   // the chapter's end card says the real case it was written from (rec 19); the year goes on the timeline
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') { const m = document.getElementById('modal'); if (m) new MutationObserver(() => { const el = m.querySelector('.chEnd:not(.side):not([data-case]) .chStamp'); if (!el) return; const box = el.closest('.chEnd'); box.dataset.case = 1;
     const h2 = (box.querySelector('h2') || {}).textContent, c = CHAPTERS.find((x) => x.title === h2); if (!c) return; const t = caseLine(TALE || 'sedan', c.d); if (!t) return; const r = rec(); (r.cs = r.cs || {})[c.d] = 1; if (H.saveS) H.saveS();

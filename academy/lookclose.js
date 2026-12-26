@@ -12,6 +12,7 @@
 // the case file and the stats. Cheap: the scan runs three times a second only while the mode is on; marks are a dozen
 // DOM buttons moved with a transform; the dimming is one CSS gradient. Nothing runs while it is off.
 import { svg } from './icons.js';
+export const MORE = []; /* providers: (P, near) => [{ key, x, y, kind, txt, who, fn }] */
 const KIND = { hands: ['hand', 'Hands'], body: ['silhouette', 'Body'], item: ['magnifier', 'Item'], exit: ['exit', 'Exit'], plate: ['plate', 'Plate'], smell: ['nose', 'Smell'] };
 // what a walker might be going through, two things that give it away, and the line that fits once you've seen them
 export const STATES = {
@@ -53,6 +54,7 @@ export function installLookClose(H) {
     const bo = H.bolo && H.bolo(); for (const t of H.traffic()) { if (!near(t) || !(t.stopped || t.yieldT > 0 || t.moving === false)) continue; const hit = bo && bo.on && t.color === bo.color; out.push({ key: 't:' + plateOf(t), x: t.x, y: t.y, ent: t, kind: 'plate', txt: plateOf(t) + (hit ? ', the lookout\'s color' : ', idling'), who: 'car', bolo: hit ? t : null, note: hit ? 'Plate ' + plateOf(t) + ': same color as the lookout. Worth running.' : null }); if (out.length > 16) break; }
     for (const o of H.observes()) if (!o.seen && near(o)) out.push({ key: 'o:' + Math.round(o.x) + ',' + Math.round(o.y), x: o.x, y: o.y, kind: 'item', txt: o.text, who: 'obs', obs: o, note: 'Something off: ' + o.text + '.' });
     for (const k of H.caches()) if (!k.shown && near(k)) out.push({ key: 'k:' + Math.round(k.x) + ',' + Math.round(k.y), x: k.x, y: k.y, kind: 'item', txt: 'Something glints under there', who: 'cache', cache: k });
+    for (const f of MORE) { try { f(P, near).forEach((x) => out.push(x)); } catch (e) {} } /* other modules' things worth a look (plaques.js) */
     return out.slice(0, 18); }
   // one marker per person or thing, over their head; a person's details fan out beside it when you tap it. Markers are
   // spread so none overlaps another (a few passes of push-apart over a dozen boxes), and one caption at a time shows

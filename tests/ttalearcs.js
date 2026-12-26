@@ -10,7 +10,7 @@ const only = process.env.TALES ? process.env.TALES.split(',') : Object.keys(PLAN
   for (const tale of only) { const P = PLAN[tale], a = await (await b.newContext({ viewport: { width: 1100, height: 720 } })).newPage(); a.on('pageerror', (e) => errs.push(tale + ' page: ' + e.message));
     await C.boot(a, { home: P.home, unlocked: [0, 1, 2, 3, 4], xp: 20000, calls: 80, tale, story: { 0: 99, 1: 99, 2: 99, 3: 99, 4: 99 } }, '&seed=9&calm');
     await a.waitForFunction(() => window.__pc && window.__pc.UC && window.__pc.UC.AR, null, { timeout: 30000 });
-    await a.evaluate(async ([P]) => { const pc = window.__pc, S = pc.S, L = await import('/academy/learn.js'), D = (await import('/academy/data.js')).DISTRICTS; pc.closeModal(); pc.late.unpause(); if (pc.VAR) pc.VAR.wantPair = () => false; if (pc.call) pc.dropCall();
+    await a.evaluate(async ([P]) => { const pc = window.__pc, S = pc.S, L = await import('/academy/learn.js'), D = (await import('/academy/data.js')).DISTRICTS; pc.closeModal(); pc.late.unpause(); if (pc.VAR) pc.VAR.wantPair = () => false; pc.S.cfg = pc.S.cfg || {}; pc.S.cfg.callCine = false; /* no call intros: each hid the screen and paused the street, so the turning point never found a quiet moment (as in tcliff) */ if (pc.call) pc.dropCall();
       S.graduated = Date.now(); S.facts = S.facts || {}; D.forEach((d) => L.factList(d.lessons).forEach((f) => { S.facts[f.id] = 1; })); /* every district's facts known: the arcs' gates and their questions */
       const e = pc.UC.AR.ever; (P.seed || []).concat([P.pre]).forEach((id) => e.log.push({ id, br: id === 'ta:staged4' ? 'caught' : 'A', sh: -1, t: Date.now(), h: id, kind: 'win', rows: [] })); e.lastSh = -9; await pc.UC.AR.loadTA(); }, [P]);
     let k = 0;
