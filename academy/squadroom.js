@@ -13,7 +13,19 @@ export function installSquadRoom(H) {
   const S = H.S, esc = H.esc; let t = 0, chip = null;
   function tick(dt) { if ((t -= dt) > 0) return; t = .5; const lot = H.inside(), at = !!lot && /^(hq|substation)$/.test(lot.kind);
     if (!chip) { chip = document.getElementById('srChip'); if (!chip) { chip = document.createElement('div'); chip.id = 'srChip'; chip.className = 'dsChip'; chip.hidden = true; document.body.appendChild(chip); } }
+    if (at && lot.kind === 'hq') ida();
     if (at && chip.hidden && H.free()) { chip.innerHTML = '<button type="button">🛡️ ' + (S.squad ? 'Squad room' : 'Class room') + (MB.mailN && MB.mailN() ? ' · 📬 ' + MB.mailN() : '') + '</button>'; chip.hidden = false; chip.querySelector('button').onclick = () => { chip.hidden = true; open(); }; } else if (!at && !chip.hidden) chip.hidden = true; }
+  // the property clerk has a place (mech-k's note: Ms. Ida Bell lived only in the shift report): at HQ she stands by the
+  // lost and found, named, and you can log the day's tags at her counter any time instead of at the end of watch. She
+  // wants every tag right, fears the item that goes missing between hands, and knows every cadet by their handwriting.
+  function ida() { const p = typeof window !== 'undefined' && window.__pc, W = p && p.W; if (!W || !W.inside || !W.staff || W.staff.some((s) => s.ida)) return; const c = (W.caches || [])[0], x = c ? c.x - 1 : W.ox + 2.5, y = c ? c.y : W.oy + 8.5;
+    W.staff.push({ ida: 1, x, y, npc: { id: 'idabell', name: 'Ms. Ida Bell', icon: '🏷' }, _look: { sex: 'f', shirt: '#475569', pants: '#1f2937', hair: '#e5e7eb', skin: '#8d5524', top: 'jacket' }, act: () => idaTalk(p) }); }
+  function idaTalk(p) { const C = S.clerk || { t: 0, n: 0 }, sh = p.MEM ? p.MEM.shiftNo : 0, n = (S.evid || []).filter((r) => r.sh === sh && !/Statement|Vehicle/.test(r.k)).length, logged = C.sh === sh, id = p.sayAs('idabell', { name: 'Ms. Ida Bell', icon: '🏷', role: 'Property room clerk', look: { sex: 'f', shirt: '#475569', pants: '#1f2937', hair: '#e5e7eb', skin: '#8d5524' } });
+    const hi = C.t >= 3 ? 'There\'s my careful one. I know your handwriting from across the room now.' : C.t >= 1 ? 'You again. Good. Your last tags were readable, which puts you ahead of most.' : 'Property room. Every item that comes through that door leaves with the same number it came in with.';
+    const L = [[id, hi, { ks: { topic: 'property', place: 'Patrol HQ' } }]]; if (logged) L.push([id, 'You\'re logged for today. Go do something I\'ll have to tag tomorrow.']);
+    else if (n) L.push(['choice', [{ t: 'Log today\'s ' + (n > 1 ? n + ' items' : 'item') + ' now', fx: () => setTimeout(() => { if (MB.clerk) MB.clerk(); }, 300), reply: [[id, 'Bring them here. One at a time, tags facing me.']] }, { t: 'I\'ll log them at end of watch', reply: [[id, 'Then I\'ll see you at end of watch. Don\'t lose anything between now and then.']] }], 'The property room']);
+    else L.push([id, C.n ? 'Nothing from you today. The bins are quiet. I don\'t trust quiet.' : 'When you bag something on a call, it comes to me before you go home. Tag it right and we\'ll get along.']);
+    if (H.stat) H.stat('idaTalk'); if (p.dlg) p.dlg(L); }
   function shelf() { const st = S.stat || {};
     return '<div class="srShelf">' + SHELF.map(([k, icon, name, need]) => { const n = st[k] || 0, tier = need.filter((x) => n >= x).length;
       return '<div class="srCup' + (tier ? '' : ' off') + '" style="--c:' + (tier ? TIER[tier - 1][1] : '#3a3f48') + '"><i>' + (tier ? icon : '?') + '</i><b>' + esc(name) + '</b><small>' + (tier ? TIER[tier - 1][0] + ' · ' + n : 'Not yet') + (tier < 3 ? ' · next at ' + need[tier] : '') + '</small></div>'; }).join('') + '</div>'; }

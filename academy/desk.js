@@ -26,6 +26,8 @@ const DECOY = ['A gold chain, the seller\'s receipt on file', 'An acoustic guita
 export const DET = [{ n: 'Det. Sgt. Rourke', d: 'Central', say: (x) => 'Rourke. Ran your ' + x + '. ' }, { n: 'Det. Marisol Fuentes', d: 'Eastside', say: (x) => 'Fuentes, Eastside. Your ' + x + '. Short version: ' },
   { n: 'Det. Hollis Beaumont', d: 'Riverside', say: (x) => 'Beaumont, down on the river. Took my time with your ' + x + ', and it paid. ' }, { n: 'Det. Gus Pajari', d: 'Industrial Park', say: (x) => 'Pajari. Before the six o\'clock bell, your ' + x + '. ' },
   { n: 'Det. Imani Clarke', d: 'Justice Row', say: (x) => 'Clarke, Justice Row. For the record, on your ' + x + ': ' }];
+// the five detectives' faces (the shadow day, the radio card)
+export const DLOOK = [{ shirt: '#334155', pants: '#1f2937', hair: '#7c2d12', skin: '#e0b48f' }, { shirt: '#7f1d1d', pants: '#111827', hair: '#111827', skin: '#a26a42' }, { shirt: '#14532d', pants: '#334155', hair: '#d1d5db', skin: '#6b4226' }, { shirt: '#78350f', pants: '#1f2937', hair: '#facc15', skin: '#f1c9a5' }, { shirt: '#1e3a8a', pants: '#0f172a', hair: '#1f2937', skin: '#8d5524' }];
 const open = (S) => (Array.isArray(S.cold) ? S.cold : []).filter((k) => !k.done && !k.myst && k.sp && PAWN[k.sp.k] != null);
 export const canSweep = (S) => open(S).length > 0 && shNow() - ((S.desk || {}).pw == null ? -99 : S.desk.pw) >= 7;
 
@@ -77,7 +79,10 @@ export const MBX = {}; export const LAST = {};
 // next shift: the detective's answer, said on the radio (mechb.js calls this through PACE.beat)
 export function xdReply(H) { LAST.H = H; const S = H.S, k = open(S).find((x) => x.xd && x.xd.sh < shNow() && !x.xd.a); if (!k) return false; k.xd.a = 1; const d = DET[k.xd.det], took = ['laptops', 'power tools', 'purse', 'bike', 'mower and toolbox', 'packages', 'tools'][k.sp.k] || 'case';
   const line = d.say('case at ' + k.w) + 'Same ' + took + ' came through on one of ours. The seller has a name now, and an address on your side. It\'s on your desk.';
-  if (pc().late && pc().late.radio) pc().late.radio(d.n, line); close(k, 'xd', d.n + ' (' + d.d + ') tied it to a case of theirs and sent the name.'); return true; }
+  /* the detective's face comes with the voice (mech-k's note): the answer plays as a radio card with their portrait, the
+     same face as on the shadow day (mechl.js reads DLOOK too) */
+  const p = pc(), id = p.sayAs ? p.sayAs('ml_det' + k.xd.det, { name: d.n, icon: '📻', role: 'Detective, ' + d.d + ' · on the radio', look: DLOOK[k.xd.det] }) : null;
+  if (id && p.dlg) p.dlg([['narr', 'Your radio clicks. Another district\'s detective, on the case you sent over.', { ks: { topic: 'radio', bridge: 1 } }], [id, line]]); else if (p.late && p.late.radio) p.late.radio(d.n, line); close(k, 'xd', d.n + ' (' + d.d + ') tied it to a case of theirs and sent the name.'); return true; }
 
 // ---------------------------------------------------------------- 91: the property room
 export const CLERK = 'Ms. Ida Bell';

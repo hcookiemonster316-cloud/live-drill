@@ -143,7 +143,7 @@ function hourLook(H, k, C) { const p = pc(), S = H.S, h = hourOf(k), f = (t) => 
 // ------------------------------------------------------------------ 100: the detective shadow day
 export const SHADOW_RANK = 2; // Corporal
 export const canShadow = (S, p) => !S.shadow && p.rankIdx && p.rankIdx() >= SHADOW_RANK && ((S.stat || {}).shifts || 0) >= 3;
-const DLOOK = [{ shirt: '#334155', pants: '#1f2937', hair: '#7c2d12', skin: '#e0b48f' }, { shirt: '#7f1d1d', pants: '#111827', hair: '#111827', skin: '#a26a42' }, { shirt: '#14532d', pants: '#334155', hair: '#d1d5db', skin: '#6b4226' }, { shirt: '#78350f', pants: '#1f2937', hair: '#facc15', skin: '#f1c9a5' }, { shirt: '#1e3a8a', pants: '#0f172a', hair: '#1f2937', skin: '#8d5524' }];
+import { DLOOK } from './desk.js'; // the detectives' faces, shared with their radio card
 export function shadowDay(H, DET, pickFacts, LES) { const p = pc(), S = H.S, i = (p.W ? p.W.did : 0) % DET.length, D = DET[i];
   const det = p.sayAs('ml_det' + i, { name: D.n, icon: '🔎', role: 'Detective, ' + D.d, look: DLOOK[i] }), man = p.sayAs('ml_man', { name: 'Mr. Kessler', icon: '🚪', role: 'Saw nothing, last week' });
   let q = null; try { const f = pickFacts(S, LES, 1, { near: 'witness statement interview canvass' }); q = (p.VAR && p.VAR.actify ? p.VAR.actify(f) : f)[0]; } catch (e) {}

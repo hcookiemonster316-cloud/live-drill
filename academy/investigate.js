@@ -58,6 +58,7 @@ export function installInvestigate(H) {
     const K = kindOf(c), cul = person({}), t0 = 10 + Math.floor(Math.random() * 6) * 2;
     const doors = shuffle(['cam', 'saw', 'nosy', 'none', 'nothing', 'none']).map((r, i) => ({ r, name: i % 2 ? R(SPOTS)[0] : (100 + i * 2 + Math.floor(Math.random() * 3) * 20) + ' ' + R(['Palm', 'Ibis', 'Cedar', 'Harbor']) + ' Ave' }));
     const w = shuffle(NAMES); const used = {}; doors.forEach((d) => { while (used[d.name]) d.name += ' B'; used[d.name] = 1; });
+    { const W = typeof window !== 'undefined' && window.__pc && window.__pc.W; if (W && c.x != null) { const ls = (W.lots || []).filter((l) => l.door && Math.hypot(l.door[0] - c.x, l.door[1] - c.y) > 1.5).sort((a, b) => Math.hypot(a.door[0] - c.x, a.door[1] - c.y) - Math.hypot(b.door[0] - c.x, b.door[1] - c.y)).slice(0, 6); doors.forEach((d, i) => { const l = ls[i]; if (l) { d.x = l.door[0] + .5; d.y = l.door[1] + .6; } }); } } /* the six doors are the six nearest real doors, so the canvass can sit on the full map (mechk.js keep) */
     return { base: (H.nowMin ? H.nowMin() : 840) - 50, k: KINDS.indexOf(K), cul, dec: lookalike(cul), win: [t0, t0 + 10], doors, w1: w[0], w2: w[1], lit: Math.random() < .5, seed: Math.random() };
   }
 
@@ -162,7 +163,7 @@ export function installInvestigate(H) {
     // the canvass: six doors, four knocks before the trail goes cold
     function door() {
       body.innerHTML = '<p class="ivSay">The block around ' + esc(c.where) + '. You have time for ' + knocks + ' more ' + (knocks === 1 ? 'door' : 'doors') + '.</p><div id="ivHeat"></div><div class="ivDoors">' + sp.doors.map((d, i) => '<button type="button" class="ivDoor' + (d.k ? ' seen' : '') + '" data-i="' + i + '"' + (d.k || !knocks ? ' disabled' : '') + '><b>' + esc(d.name) + '</b><small>' + esc(d.k || (knocks ? 'Knock' : 'Out of time')) + '</small></button>').join('') + '</div><div id="ivDoorSay"></div>';
-      const cv = () => { if (!MK) return; MK.heat($('ivHeat'), { sp, esc }); const t = MK.canvassDone({ H, sp, knocks }); if (t) { if (/camera tab/.test(t)) { camOpen = true; tabs(); } const p = document.createElement('p'); p.className = 'ivLink'; p.textContent = t; $('ivDoorSay').appendChild(p); } }; /* the canvass drawn as the block, and a finished one pays (mechanics item 83, mechk.js) */ if (MK) MK.heat($('ivHeat'), { sp, esc });
+      const cv = () => { if (!MK) return; MK.heat($('ivHeat'), { sp, esc }); if (MK.keep) MK.keep(H, sp, c); const t = MK.canvassDone({ H, sp, knocks }); if (t) { if (/camera tab/.test(t)) { camOpen = true; tabs(); } const p = document.createElement('p'); p.className = 'ivLink'; p.textContent = t; $('ivDoorSay').appendChild(p); } }; /* the canvass drawn as the block, and a finished one pays (mechanics item 83, mechk.js) */ if (MK) MK.heat($('ivHeat'), { sp, esc });
       body.querySelectorAll('.ivDoor').forEach((b) => { b.onclick = () => { const d = sp.doors[+b.dataset.i]; knocks--; H.beep(); const cp = sp.cul; let say, extra = '';
         if (d.r === 'cam') { say = 'My camera points at the street. Take a look, it keeps a week.'; d.k = 'Camera'; camOpen = true; }
         else if (d.r === 'saw') { say = 'Somebody cut through my yard around then. ' + (cp.bag === 'none' ? 'Empty-handed' : BAG[cp.bag]) + ', going ' + cp.dir + '.'; d.k = 'Saw something'; note('bag', cp.bag, d.name); note('dir', cp.dir, d.name); }
@@ -231,7 +232,7 @@ export function installColdCases(H, INV) {
   const S = H.S; let t = 240 + Math.random() * 200;
   const list = () => { if (S.cold && !Array.isArray(S.cold)) { S.coldRec = S.coldRec || S.cold; S.cold = []; } return (S.cold = S.cold || []); }; /* a save from 539d789 kept the Records files here; they live in S.coldRec */
   function add(c, sp) { const L = list(), myst = Math.random() < .3 ? ODD[Math.floor(Math.random() * ODD.length)] : null;
-    L.push({ t: c.title, w: c.where, d: H.did(), at: Date.now(), sp: { base: sp.base, k: sp.k, cul: sp.cul, dec: sp.dec, win: sp.win, seed: sp.seed, doors: [], w1: sp.w1, w2: sp.w2 }, cards: (sp.cards || []).slice(0, 4), myst, done: 0 }); if (L.length > 12) L.shift();
+    L.push({ t: c.title, w: c.where, d: H.did(), at: Date.now(), sp: { base: sp.base, k: sp.k, cul: sp.cul, dec: sp.dec, win: sp.win, seed: sp.seed, doors: [], w1: sp.w1, w2: sp.w2, sketch: sp.sketch | 0, skf: sp.skf || null }, cards: (sp.cards || []).slice(0, 4), myst, done: 0 }); if (L.length > 12) L.shift();
     const hm = ((((sp.base | 0) + ((sp.win || [0])[0] | 0)) % 1440) + 1440) % 1440, hh = Math.floor(hm / 60); H.caseNote('Open case: ' + c.title + ' at ' + c.where + '.' + (myst ? ' Left behind: ' + myst + '.' : '') + (sp.base != null ? ' It happened around ' + ((hh % 12) || 12) + (hh < 12 ? ' a.m.' : ' p.m.') + '. Some things only show at that hour.' : '')); /* back at the hour (mechanics item 97, mechl.js) */ H.stat('invOpen'); }
   // every few minutes on duty, someone who has your card may call with the piece you were missing
   function tick(dt) { if (!H.ready()) return; t -= dt; if (t > 0) return; t = 300 + Math.random() * 240;

@@ -98,6 +98,12 @@ export function heat(el, X) { const { sp, esc } = X, D = sp.doors; if (!el || !D
     return '<g><rect x="' + x + '" y="' + y + '" width="80" height="46" rx="6" fill="' + c + '" fill-opacity="' + (d.k ? .9 : 1) + '" stroke="' + (warm(i) ? '#f59e0b' : '#334155') + '" stroke-width="' + (warm(i) ? 3 : 1.5) + '"' + (warm(i) ? ' stroke-dasharray="5 3"' : '') + '/>' +
       '<text x="' + (x + 40) + '" y="' + (y + 27) + '" text-anchor="middle" font-size="10" fill="' + (d.k && !/Saw nothing|Won/.test(d.k) ? '#0f172a' : '#cbd5e1') + '" font-family="Meridian Text, monospace">' + esc(d.k ? (d.k === 'Nobody home' && d.card ? 'Card left' : d.k) : warm(i) ? 'Try here' : '?') + '</text></g>'; };
   el.innerHTML = '<svg class="mkHeat" viewBox="0 0 302 148" role="img" aria-label="The canvass so far"><rect x="0" y="62" width="302" height="24" fill="#27272a"/><g fill="#eab308">' + [0, 1, 2, 3, 4, 5, 6, 7].map((k) => '<rect x="' + (6 + k * 38) + '" y="73" width="18" height="2"/>').join('') + '</g>' + D.map(box).join('') + '<circle cx="151" cy="74" r="7" fill="#dc2626" stroke="#fff" stroke-width="1.5"/></svg>'; }
+// the canvass on the full map (mech-k's note): each knocked door is a real door near the scene (investigate.js spec),
+// kept on the save for three shifts with what it gave you, so the AVL shows the block as you worked it (mechb.js marks)
+export function keep(H, sp, c) { const S = H.S, p = typeof window !== 'undefined' && window.__pc, d = p && p.W ? p.W.did : 0, sh = p && p.MEM ? p.MEM.shiftNo : 0; if (!sp.doors) return;
+  const ds = sp.doors.filter((x) => x.k && x.x != null).map((x) => ({ x: x.x, y: x.y, k: x.k === 'Nobody home' && x.card ? 'Card left' : x.k })); if (!ds.length) return;
+  const L = (S.canv = (S.canv || []).filter((v) => sh - v.sh <= 2 && v.id !== (c.inc || c.title))); L.push({ id: c.inc || c.title, d, sh, w: c.where || '', ds }); while (L.length > 3) L.shift(); }
+export const HUES = HUE;
 // called after each knock: a finished canvass pays once, and tells you about the camera if you missed it
 export function canvassDone(X) { const { H, sp } = X, D = sp.doors; if (sp.cvDone) return null;
   const answered = D.filter((d) => d.r !== 'none'), shut = D.filter((d) => d.r === 'none');
@@ -143,7 +149,7 @@ const FEAT = [['top', 'Top'], ['col', 'Color'], ['hat', 'Hat'], ['bag', 'Carryin
 export function sketchFeat(notes, asked, sp) { const openSrc = new Set([[sp.w1, 'w1'], [sp.w2, 'w2']].filter(([, k]) => asked[k] === 'open').map(([n]) => n.split(' ').pop()));
   return FEAT.map(([r, lab]) => { const solid = notes.find((n) => n.row === r && openSrc.has(base(n.src)) && !n.bad), any = notes.find((n) => n.row === r);
     return { r, lab, solid: !!solid, val: (solid || any || {}).val || null }; }); }
-export function sketch(el, X) { const { sp, notes, asked, esc, ROWS } = X; if (!el) return; const F = sketchFeat(notes, asked, sp), n = F.filter((f) => f.solid).length; sp.sketch = n;
+export function sketch(el, X) { const { sp, notes, asked, esc, ROWS } = X; if (!el) return; const F = sketchFeat(notes, asked, sp), n = F.filter((f) => f.solid).length; sp.sketch = n; sp.skf = {}; F.forEach((f) => { if (f.solid && f.val) sp.skf[f.r] = f.val; }); /* the solid features go with the case (the walker Look closely flags, mechb.js) */
   el.innerHTML = '<div class="mkSk"><div class="mkSkPic"></div><div><small>YOUR SKETCH · ' + n + ' OF 5 FROM OPEN ANSWERS</small>' + F.map((f) => '<div class="mkSkF' + (f.solid ? '' : ' guess') + '"><span>' + f.lab + '</span><b>' + (f.val ? esc(ROWS.find((x) => x[0] === f.r)[2][f.val]) : '—') + (f.solid ? '' : ' ?') + '</b></div>').join('') +
     '<p>' + (n >= 4 ? 'Good enough to go out with the BOLO.' : 'A guess where a witness didn\'t tell it their way.') + '</p></div></div>';
   if (X.draw) X.draw(el.querySelector('.mkSkPic'), F); }

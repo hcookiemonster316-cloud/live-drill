@@ -3404,7 +3404,7 @@ function tap(px, py) {
   if (pcar && !P.inCar && !P.boat && near(pcar.x, pcar.y, 34)) return reach(pcar.x, pcar.y, enterCar);
   if (inside) {
     if (near(W.door[0], W.door[1], 30)) return reach(W.door[0], W.door[1] - .6, exitBuilding);
-    for (const st of W.staff) if (near(st.x, st.y, 30)) return reach(st.x, st.y + 1, () => { if (st.npc) return npcTalk({ n: st.npc, x: st.x, y: st.y }); const L2 = INTM.STAFF_LINES(W.key), sw = STAFF_WHO[W.key] || ['Employee', '🙂'], id = sayAs('staff', { name: st.name || sw[0], icon: st.icon || sw[1], role: st.role || W.name, look: st.kit ? INTM.staffLook(st) : undefined }); if (!st.talked) { st.talked = true; award(3, 'small talk'); }
+    for (const st of W.staff) if (near(st.x, st.y, 30)) return reach(st.x, st.y + 1, () => { if (st.act) return st.act(); if (st.npc) return npcTalk({ n: st.npc, x: st.x, y: st.y }); const L2 = INTM.STAFF_LINES(W.key), sw = STAFF_WHO[W.key] || ['Employee', '🙂'], id = sayAs('staff', { name: st.name || sw[0], icon: st.icon || sw[1], role: st.role || W.name, look: st.kit ? INTM.staffLook(st) : undefined }); if (!st.talked) { st.talked = true; award(3, 'small talk'); }
       dialogue([[id, L2[Math.floor(Math.random() * L2.length)]], ['choice', [
         { t: 'Anything I should know about this place?', reply: [[id, W.blurb || 'Not much to tell. We keep it running, that\'s all.']] },
         { t: 'Mind if I take a look around?', reply: [[id, 'Go right ahead, officer. Just don\'t touch the coffee machine. It\'s temperamental.']], fx: () => { const sc = (W.secrets || []).find((x) => !S.found[x.id]); if (sc) PINGS.push({ x: sc.x, y: sc.y, t: performance.now(), c: '#a855f7' }); } },
