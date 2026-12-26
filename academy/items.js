@@ -18,6 +18,7 @@ export const OUTFITS = {
      sets globalThis.__pcStyle) and dresses it, inside policy: a uniform every time, cut for how you work */
   style: { get name() { const k = STY(); return k ? SKIT[k].name : 'Your Style'; }, get icon() { const k = STY(); return k ? SKIT[k].icon : '✨'; }, get kit() { const k = STY(); return k ? SKIT[k].kit : OUTFITS.std.kit; }, get perk() { const k = STY(); return k ? SKIT[k].perk : {}; }, get text() { const k = STY(); return k ? SKIT[k].text : 'Play your way for a few calls (talk, look closely, drive, or go by the book) and this becomes the uniform cut for it.'; } }
 };
+Object.keys(OUTFITS).forEach((k) => Object.defineProperty(OUTFITS[k], 'pl', { get() { const l = perkLines(this.perk); return l.length ? l.join(', ') : ''; } })); /* what it gets you, said on the start screen's card (polish16) */
 const STY = () => { const k = String(globalThis.__pcStyle || '').split('+')[0]; return SKIT[k] ? k : null; };
 const SKIT = {
   talker: { name: 'Community Polo', icon: '💬', kit: { shirt: '#3b5b8a', pants: '#1f2937', hat: 'none', patch: '#f5b800', boots: '#0b0b0b' }, perk: { rap: 1 }, text: 'The soft-collar navy polo community officers wear to the block meeting. No hat: people talk to a face.' },
@@ -261,7 +262,7 @@ let HOLD = null, HELD = 0;
    until it ends (owner: rewards gave up after 30 s and landed on the scene); ten minutes is only a guard against a stuck flag */
 export const holdReveals = (f) => { HOLD = f; };
 export function reveal(item, where, opts) {
-  if (HOLD && HOLD() && HELD < 1500) { HELD++; return new Promise((r) => setTimeout(() => r(reveal(item, where, opts)), 400)); }
+  if (((HOLD && HOLD()) || document.querySelector('.promo')) && HELD < 1500) { HELD++; return new Promise((r) => setTimeout(() => r(reveal(item, where, opts)), 400)); }
   HELD = 0; return reveal0(item, where, opts);
 }
 function reveal0(item, where, opts) {

@@ -256,7 +256,7 @@ canvas#view{position:fixed;inset:0;touch-action:none;display:block}
 .stD,.stS{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .stD button,.stS button{--dc:var(--steel);text-align:left;display:grid;gap:2px;padding:10px 12px;min-height:58px;border-radius:12px;background:rgba(255,255,255,.04);border:1.5px solid var(--line);border-left:5px solid var(--steel)}
 .stS button{border-left-color:var(--soft)}
-.stD button.on,.stS button.on{border-color:var(--steel);background:rgba(201,210,220,.1)}
+.stD button.on,.stS button.on{border-color:var(--steel);background:rgba(201,210,220,.1)}.stO button em{font-style:normal;font-size:.74rem;font-weight:700;color:#86efac}
 .stD b,.stS b{font:800 1.1rem 'Meridian','Arial Narrow',system-ui,sans-serif}.stD span,.stS span{font-size:.78rem;color:var(--soft)}.stS small{font-size:.72rem;color:var(--soft)}
 .stCsPick{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .stPre{min-width:46px;height:48px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font:800 1.4rem 'Meridian','Arial Narrow',system-ui,sans-serif;color:var(--soft)}
@@ -2004,6 +2004,8 @@ body.cine .phRecenter,body.dlgOpen .phRecenter,body.modalOpen .phRecenter{displa
 .ix .ixCrumb{white-space:nowrap;flex:0 1 auto;min-width:max-content}
 .ix .ixSearch{min-width:120px}
 @media (max-width:1280px){.ix .ixBrand small{display:none}}
+/* inside a card narrower than the window (the start screen), the crumb keeps its width and the search box takes what is left (polish16) */
+@media (min-width:761px){.ix .ixTop{grid-template-columns:auto auto max-content minmax(0,1fr) auto}.ix .ixCrumb{justify-self:start}.ix .ixSearch{min-width:0;width:100%;max-width:240px;justify-self:end;overflow:hidden}.ix .ixSearch input{width:100%}}
 /* the follow-up chip (What do you mean by that?) sits in the button row at the right, never on the portrait or the toolbar (desktop rec 8) */
 .dlgPanel .dlgPress{left:auto;right:40px;max-width:calc(100% - 300px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:520px){.dlgPanel .dlgPress{right:12px;bottom:auto;top:-30px;max-width:calc(100% - 24px)}}
