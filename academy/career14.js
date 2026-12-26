@@ -117,6 +117,7 @@ export const RIB = [
   ['inv', 'Investigations', 'Three cases closed', (st) => (st.caseClosed || 0) + (st.casesClosed || 0) >= 3, ['#4c1d95', '#a78bfa', '#4c1d95', '#a78bfa', '#4c1d95'], '#6d3fc0'],
   ['comd', 'Commendation', 'Three residents wrote in about you', (st, S) => ((S.mail && S.mail.cmd) || 0) >= 3, ['#f5b800', '#1e3a8a', '#f5b800', '#1e3a8a', '#f5b800'], '#e0a800'],
   ['mark', 'Marksmanship', 'Qualified Expert on the range', (st, S) => !!(S.qual && /Expert/.test(S.qual.b || '')), ['#7c2d12', '#f8fafc', '#7c2d12', '#f8fafc', '#7c2d12'], '#9a3b17'],
+  ['teach', 'Field Instructor', 'Coached a classmate through a shift', (st) => (st.ftoMate || 0) >= 1, ['#0e7490', '#f8fafc', '#f5b800', '#f8fafc', '#0e7490'], '#1b8aa6'], /* 162 (career21.js) */
   ['drive', 'Safe Driving', 'Three pursuits ended safely', (st) => (st.pursuitSafe || 0) >= 3, ['#0f172a', '#f5b800', '#f8fafc', '#f5b800', '#0f172a'], '#2a3550']];
 export const earned = (S) => RIB.filter((r) => (S.ribs || {})[r[0]]);
 function ribTick() { const S = H.S, st = S.stat || {}; S.ribs = S.ribs || {}; for (const r of RIB) if (!S.ribs[r[0]] && !(S.ribQ || []).includes(r[0]) && r[3](st, S)) (S.ribQ = S.ribQ || []).push(r[0]); }

@@ -77,7 +77,7 @@ let CSS = false;
 function css() { if (CSS || typeof document === 'undefined') return; CSS = true; const s = document.createElement('style'); s.textContent =
   '.ctRow.gold{box-shadow:inset 0 0 0 2px #f5b800;border-radius:8px;padding:4px 6px}.c20Rf{margin-left:auto;flex:none;font-size:.74rem;padding:5px 9px;border:1px solid #f5b80088;border-radius:8px;align-self:center}'; document.head.appendChild(s); }
 
-export function install(h) { H = h; css(); globalThis.__sigP = (u) => sigP(u); globalThis.__certGold = (id) => gold(id); globalThis.__certRow = (id) => rowBits(id); globalThis.__unitRows = (u) => cardRows(u);
+export function install(h) { H = h; css(); import('./career21.js').then((m) => m.install(h)).catch(() => {}); /* 162, 164, 165 */ globalThis.__sigP = (u) => sigP(u); globalThis.__certGold = (id) => gold(id); globalThis.__certRow = (id) => rowBits(id); globalThis.__unitRows = (u) => cardRows(u);
   Object.assign(MB, { certRefresh: refresh }); try { seen(); H.saveS(); } catch (e) {}
   document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-crf]'); if (!b) return; e.stopPropagation(); refresh(b.dataset.crf); }, true);
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c) => { try { if (isSig(c)) onSig(c); upTick(); } catch (e) {} }); w.on('shift', () => { try { lapseTick(); } catch (e) {} }); }
