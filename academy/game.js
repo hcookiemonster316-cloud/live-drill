@@ -634,7 +634,7 @@ function newObserve() { const did = W.did, ls = W.D.lessons.filter((l) => OBSERV
 // ---------- dispatch ----------
 let HOLD_MODE = false;
 // a call goes out on the air: the buzz, dispatch's voice, the card (a fresh call, or one that was holding)
-function announceCall(cc) { gEvent('lead', 'call'); /* the dispatch tone leads the call card in (transitions) */ caption(cc && cc.prio === 1 ? '[priority tone: an emergency call]' : '[dispatch tone]'); if (cc && Math.random() < .25) cc.termAt = 1; /* W14: a term from the book, gone over in the car (drillQ), never a pop-up */
+function announceCall(cc) { if (MB.reach) MB.reach(cc); gEvent('lead', 'call'); /* the dispatch tone leads the call card in (transitions) */ caption(cc && cc.prio === 1 ? '[priority tone: an emergency call]' : '[dispatch tone]'); if (cc && Math.random() < .25) cc.termAt = 1; /* W14: a term from the book, gone over in the car (drillQ), never a pop-up */
   PREM.buzz(cc.prio === 1 ? 'p1' : 'call'); setTimeout(() => { if (call && !call.accepted) PREM.callIntro(call); }, 650);
   if (cc.prio === 1) { shake(5, .5); EP.zoomPunch(); if (S.sound) setTimeout(() => music.sting('p1'), 300); } const dm = cc.pursuit ? { who: 'Dispatch', msg: S.cs + ', ' + cc.title.toLowerCase() + ' at ' + cc.where + '. ' + cc.text } : VAR.dispatchText(cc); radio(dm.who, dm.msg); chirp(); callCard(); }
 // build a call to hold while you're busy (holding.js): the same dispatcher, with nothing that can't wait or be lost
@@ -790,7 +790,7 @@ function update(dt, now) {
   // Known on the Beat: a regular who knows you waves you over and points out something that's off nearby
   IA.tick(dt); /* cues, and the regular who waves you over (interact.js) */
   // observation moments appear only up close
-  observes.forEach((o) => { if (!o.seen && Math.hypot(o.x - P.x, o.y - P.y) < spotR()) { o.seen = true; if (!IA.CUEFX) jot((S.unit === 'k9' ? 'Your K9 alerts. ' : '') + 'Something\'s off: ' + o.text + '. ' + tapw('Tap the ! to check it out.')); beep(880, .08, 'sine', .04); if (S.unit === 'k9') { beep(520, .07, 'square', .03, .1); beep(520, .07, 'square', .03, .22); } } });
+  observes.forEach((o) => { if (!o.seen && !window.__pcHold && Math.hypot(o.x - P.x, o.y - P.y) < spotR()) { o.seen = true; if (!IA.CUEFX) jot((S.unit === 'k9' ? 'Your K9 alerts. ' : '') + 'Something\'s off: ' + o.text + '. ' + tapw('Tap the ! to check it out.')); beep(880, .08, 'sine', .04); if (S.unit === 'k9') { beep(520, .07, 'square', .03, .1); beep(520, .07, 'square', .03, .22); } } });
   infos.forEach((i) => { if (i.cool > 0) i.cool -= dt; });
   // gates
   W.gates.forEach((g) => { if (Math.abs(P.x - (g.x + .5)) < 1.2 && Math.abs(P.y - (g.y + 1)) < 1.6 && !g.prompted) { g.prompted = true; gatePrompt(g); } else if (Math.hypot(P.x - (g.x + .5), P.y - (g.y + 1)) > 3) g.prompted = false; });
@@ -1207,7 +1207,7 @@ const CREATOR = installCreator({ S, esc: (x) => esc(x), openModal: (h) => openMo
 const CV = installCallVoice({ pick: (k, a) => VAR.pick(k, a), partnerId: () => { const p = VAR.partner(); return p ? p.id : null; }, me: () => S.lname || '', calls: () => S.calls || 0 });
 // choices that come back: people and places remember what you did and bring it up later (memory.js)
 // nothing else is on screen or going on: free to start a street moment
-function streetFree(pendingOK) { return !!W && !inside && !scene && !(call && (!pendingOK || call.accepted || call.prio === 1)) && !PUR && !storyBusy && !paused && $('dlg').hidden && $('modal').hidden && !ATTRACT && !OPSM.busy && !RIDING && !S.offDuty; }
+function streetFree(pendingOK) { return !!W && !inside && !scene && !(call && (!pendingOK || call.accepted || call.prio === 1)) && !PUR && !storyBusy && !paused && $('dlg').hidden && $('modal').hidden && !ATTRACT && !OPSM.busy && !RIDING && !S.offDuty && !window.__pcHold; }
 const REPS = installOffenders({ S, saveS: () => saveS(), sayAs: (...a) => sayAs(...a) });
 const FALL = installFallout({ S, saveS: () => saveS(), shiftNo: () => (MEM ? MEM.shiftNo : 0), logged: (x) => { WL.add('echo', x.text.length > 110 ? x.text.slice(0, 108).replace(/\s+\S*$/, '') + '…' : x.text, x.why ? 'Because you chose: "' + x.why + '"' : ''); if (S.sound && music.sting) setTimeout(() => music.sting('payoff'), 600); PREM.buzz('ok'); } });
 const MEM = installMemory({ grpKeep: (p) => GRP.concernScene(p), S, P, fallRows: () => FALL.rows(), arcSummary: () => SARC.takeSummary(), did: () => W.did, saveS: () => saveS(), toast: (t) => jot(t), dialogue: (...a) => dialogue(...a), sayAs: (...a) => sayAs(...a), award: (...a) => award(...a), esc,
@@ -1699,7 +1699,7 @@ function liveUpdate(dt) {
   // only the named places you haven't found yet, keys built once, checked when you've moved (this ran over every lot,
   // building a key string for each, every frame)
   if (DISC.W !== W || DISC.d !== S.disc) { DISC.W = W; DISC.d = S.disc; DISC.x = -99; DISC.left = W.lots.filter((l) => l.name && !S.disc[(l._dk = W.did + ':' + l.name)]); }
-  if (DISC.left.length && Math.abs(P.x - DISC.x) + Math.abs(P.y - DISC.y) > .3) { DISC.x = P.x; DISC.y = P.y;
+  if (DISC.left.length && !window.__pcHold && Math.abs(P.x - DISC.x) + Math.abs(P.y - DISC.y) > .3) { DISC.x = P.x; DISC.y = P.y;
     for (let i = DISC.left.length - 1; i >= 0; i--) { const l = DISC.left[i], k = l._dk; if (S.disc[k]) { DISC.left.splice(i, 1); continue; } if (Math.hypot(l.door[0] - P.x, l.door[1] - P.y) > 4.5) continue; DISC.left.splice(i, 1); S.disc[k] = 1;
       if (l.gen) { saveS(); ord('place'); FLOATS.push({ x: P.x, y: P.y, t: performance.now(), text: l.name, sub: 'new place' }); continue; } saveS(); ord('place'); discLog(l.name, 'place'); banner('📍', 'Discovered: ' + l.name, (LANDMARKS[l.kind] || {}).note || W.D.name); award(10, 'new place'); arrivalShot(l); } }
   if (W.promenade) { const k = W.did + ':prom'; if (!S.disc[k] && Math.hypot(W.promenade.x + 1 - P.x, W.promenade.y + 4 - P.y) < 4) { S.disc[k] = 1; saveS(); discLog(W.promenade.name, 'place'); banner('📍', 'Discovered: ' + W.promenade.name, 'Walk only. No cars, all vibes.'); award(10, 'new place'); } }
@@ -1790,7 +1790,7 @@ const bannerQ = []; let bannerOn = false, bannerPoll = 0, BANCUR = null;
 // then come one after another at the next lull
 let SHIFT_T0 = -1e9; const QUIET_MS = /[?&]mock\b/.test(location.search) && !/[?&]quiet\b/.test(location.search) ? 0 : 20000;
 const MINIG = '.flashG, .photoG, .tdirG, .flareG, .stopC, .cuffG, .stakeVig, .rplG, .footG, .perG';
-function quiet(me) { if (ATTRACT) return true; if (IA && IA.lookOn()) return false; if (FMAP.on) return false; /* nothing pops up over the map */ if (document.querySelector(MINIG)) return false; /* nor over a hands-on moment: flares, the flashlight, the camera, the whistle */ if (performance.now() - SHIFT_T0 < QUIET_MS) return false; if (call && call.accepted) return false;
+function quiet(me) { if (ATTRACT) return true; if (window.__pcHold) return false; if (IA && IA.lookOn()) return false; if (FMAP.on) return false; /* nothing pops up over the map */ if (document.querySelector(MINIG)) return false; /* nor over a hands-on moment: flares, the flashlight, the camera, the whistle */ if (performance.now() - SHIFT_T0 < QUIET_MS) return false; if (call && call.accepted) return false;
   return !((me !== 'banner' && bannerOn) || (me !== 'trophy' && trBusy) || (me !== 'lore' && loreBusy) || (me !== 'loot' && looting)); }
 function banner(icon, title, sub, secret) { if (bannerQ.some((b) => b[1] === title)) return; bannerQ.push([icon, title, sub, secret]); pumpBanner(); }
 function pumpBanner() {
@@ -2893,6 +2893,7 @@ function objectiveFlash(text) { replay($('objBar'), 'flash'); }
 function objSet(el, ang, dist) { if (el.hidden) el.hidden = false; const a = Math.round(ang * 40) / 40; if (el._a !== a) { el._a = a; el.querySelector('.objArr').style.transform = 'rotate(' + a + 'rad)'; } const D = $('objD'); if (D && D.textContent !== dist) D.textContent = dist; }
 function objectiveHud() {
   const el = $('objBar'), A = activeQ(), st = A && A.step, t = stepTarget();
+  if (window.__pcHold && __pcHold(el)) return; // radio12.js
   if ((!st || !t) && !scene) { const G = guideTarget(), q = S.track !== 'main' ? sideQ(S.track) : null; if (G && q && sideLive(q)) { const d = Math.hypot(G.x - P.x, G.y - P.y), [tx, ty] = iso(G.x, G.y), [px, py] = iso(P.x, P.y), txt = (inside ? 'Head outside, then to ' : 'Head to ') + DISTRICTS[q.d].name + ': ' + q.steps[S.side[q.id]].goal;
     if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<i class="objArr">➤</i><span><small>Side case · ' + esc(q.title) + '</small><b>' + esc(txt) + '</b></span><em id="objD"></em>'; el.classList.add('side'); }
     objSet(el, Math.atan2(ty - py, tx - px), Math.round(d * 4) * 5 + ' ft'); return; } }
@@ -3053,6 +3054,7 @@ function trackerHud(dt) {
 
 // the guide arrow: whenever a case is tracked, an arrow at your feet points the way (and one at the screen edge when it's off screen)
 function guideTarget() {
+  if (window.__pcHold && __pcHold.g) return __pcHold.g;
   if (BKGO && !inside) return { x: BKGO.x, y: BKGO.y, ax: BKGO.x, ay: BKGO.y, side: false, lab: 'Backup' };
   const t = stepTarget(); if (t) { const p = TRAIL.path, a = p && p.length > 4 ? p[Math.min(4, p.length - 1)] : null; return { x: t.x, y: t.y, ax: a ? a[0] : t.x, ay: a ? a[1] : t.y, side: (activeQ() || {}).side, lab: t.exit ? 'Exit' : '' }; }
   { const uq = S.unitGo ? sideQ(S.unitGo) : null; /* a unit lead waiting for you: their spot, or the way to their district */
@@ -3119,7 +3121,7 @@ function loreCheck(dt) {
 function fxBox() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; return { add(x, y, r) { x0 = Math.min(x0, x - r - 2); y0 = Math.min(y0, y - r - 2); x1 = Math.max(x1, x + r * 2 + 2); y1 = Math.max(y1, y + r * 2 + 2); }, clear(g) { if (x1 >= x0) { g.globalAlpha = 1; g.clearRect(Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0) + 1, Math.ceil(y1 - y0) + 1); } else g.clearRect(0, 0, g.canvas.width, g.canvas.height); x0 = y0 = 1e9; x1 = y1 = -1e9; } }; }
 // found pages never take the screen (owner, 2026-12-21): a chip says what's new, and the card opens when you tap it
 let LCHIP = null; function pageChip() { if (!LCHIP) { LCHIP = document.createElement('button'); LCHIP.type = 'button'; LCHIP.className = 'wordChip pageChip'; document.body.appendChild(LCHIP); LCHIP.onclick = (e) => { e.stopPropagation(); LCHIP.hidden = true; lorePop(1); }; }
-  const n = loreQ.reduce((a, q) => a + q.length, 0); if (!n) { LCHIP.hidden = true; return; } const t = loreQ[loreQ.length - 1].map((x) => x.title).slice(0, 2).join(' · ');
+  const n = loreQ.reduce((a, q) => a + q.length, 0); if (!n) { LCHIP.hidden = true; return; } if (window.__pcHold) return void setTimeout(pageChip, 4e3); const t = loreQ[loreQ.length - 1].map((x) => x.title).slice(0, 2).join(' · ');
   LCHIP.innerHTML = '<i>📜</i><span>' + (n > 1 ? n + ' new pages: ' : 'New page: ') + esc(t) + '</span><b>▸</b>'; LCHIP.hidden = false; LCHIP.classList.remove('in'); void LCHIP.offsetWidth; LCHIP.classList.add('in'); beep(880, .05, 'triangle', .02); beep(1175, .07, 'triangle', .02, .07);
   clearTimeout(pageChip.t); pageChip.t = setTimeout(() => { LCHIP.hidden = true; }, 90000); }
 function lorePop(mq) {

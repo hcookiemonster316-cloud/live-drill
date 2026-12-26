@@ -112,7 +112,7 @@ function hush(c) { const p = pc(), m = p && p.music; if (!c || !S.sound || !m ||
 // step lights its segment and a shimmer runs the strip's length. Re-attached whenever the bar redraws (a mutation
 // observer on that one element, so nothing runs per frame).
 let chObs = null, chLast = null;
-function chStrip() { const el = document.getElementById('objBar'), p = pc(); if (!el || !p || !p.W || el.hidden || el.classList.contains('side')) return; const C = (p.CHAPTERS || []).find((c) => c.d === p.W.did); if (!C || !C.steps) return;
+function chStrip() { const el = document.getElementById('objBar'), p = pc(); if (!el || !p || !p.W || el.hidden || el.classList.contains('side') || el.classList.contains('r12od')) return; const C = (p.CHAPTERS || []).find((c) => c.d === p.W.did); if (!C || !C.steps) return;
   const n = C.steps.length, i = Math.min(n, (S.story || {})[C.d] || 0); if (n < 2 || i >= n) { const o = el.querySelector('.chSeg'); if (o) o.remove(); return; }
   let s = el.querySelector('.chSeg'); const key = C.d + ':' + i + '/' + n; if (s && s.dataset.k === key) return; css();
   if (!s) { s = document.createElement('i'); s.className = 'chSeg'; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); }
@@ -151,5 +151,13 @@ function ripple() { const p = pc(); if (!p || !p.W || !p.P || !p.PINGS) return; 
     const now = recKeys(p.W), x0 = p.P.x, y0 = p.P.y; let n = 0; for (const k of now) { if (recK && recK.has(k)) continue; const [, x, y] = k.split('|').map(Number), dd = Math.hypot(x - x0, y - y0); if (dd > 30 || n >= 6) continue; n++; setTimeout(() => { try { p.PINGS.push({ x, y, t: performance.now(), c: '#fde68a', r: 46 }); if (S.sound && H.beep) H.beep(1175 + n * 40, .06, 'triangle', .012); } catch (e) {} }, 250 + dd * 55); } recK = now; }
   else if (t !== btSum) recK = recKeys(p.W); btSum = t; }
 let recK = null; const recKeys = (W) => new Set(((W && W.props) || []).filter((q) => q.rec && !q.down).map((q) => q.t + '|' + q.x + '|' + q.y)); /* read only when a district loads or trust moves */
-export function installJuice(H0) { H = H0; S = H.S; if (!pwT && typeof setInterval !== 'undefined') pwT = setInterval(() => { try { pursuitWatch(); } catch (e) {} }, 250); try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} try { caught(); } catch (e) {} try { ripple(); } catch (e) {} }, 1000);
+// a card that opens over a promotion takes over cleanly, like a loot reveal (polish17): the promotion steps aside (hidden,
+// its buttons out of reach) and comes back, its button focused, when the card closes. One observer on the modal's
+// hidden attribute; nothing per frame.
+let promoObs = null;
+function promoPark() { const mod = document.getElementById('modal'), el = document.querySelector('.promo:not(.out)'); if (!el || !mod) return; const on = !mod.hidden; if (on === el.classList.contains('park')) return;
+  el.classList.toggle('park', on); el.classList.toggle('unpark', !on); if (!on) { const b = el.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} } }
+function promoWatch() { const mod = typeof document !== 'undefined' && document.getElementById('modal'); if (!mod || promoObs || typeof MutationObserver !== 'function') return; promoObs = new MutationObserver(() => { try { promoPark(); } catch (e) {} }); promoObs.observe(mod, { attributes: true, attributeFilter: ['hidden'] });
+  const st = document.createElement('style'); st.textContent = '.promo.park{opacity:0!important;visibility:hidden;pointer-events:none}.promo.unpark{animation:rvBack .3s ease-out}'; document.head.appendChild(st); }
+export function installJuice(H0) { H = H0; S = H.S; try { promoWatch(); } catch (e) {} if (!pwT && typeof setInterval !== 'undefined') pwT = setInterval(() => { try { pursuitWatch(); } catch (e) {} }, 250); try { stampCheck(); } catch (e) {} /* seed the book before anything can be entered */ if (typeof setInterval !== 'undefined') setInterval(() => { try { stampCheck(); stampShow(); } catch (e) {} try { caught(); } catch (e) {} try { ripple(); } catch (e) {} }, 1000);
   setInterval(() => { try { payCheck(); } catch (e) {} }, 15000); { const t0 = setInterval(() => { const w = pc() && pc().WV && pc().WV(); if (w && w.on) { clearInterval(t0); w.on('end', walk); w.on('call', (c) => setTimeout(() => hush(c), 0)); } }, 1000); } try { chWatch(); } catch (e) {} try { payCheck(); } catch (e) {} import('./juice2.js').then((m) => { J2 = m.installJuice2(H); }).catch(() => {}); return { get j2() { return J2; },  book, slip, stampCheck, payCheck, walk, hush, chStrip, caught, ripple }; }

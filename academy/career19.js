@@ -27,7 +27,8 @@
 // three study groups in four and Navarro and Pike make you study captain (RP, and the group's notes come with you).
 import { MB } from './mechb.js';
 import { styles } from './playstyle.js';
-import { HYBRID } from './builds.js';
+import { HYBRID, STYLES } from './builds.js';
+import { img as patchImg, css as patchCss } from './patches.js'; /* polish17: the titles and the build as drawn shoulder patches */
 
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const shNow = () => (pc().MEM ? pc().MEM.shiftNo : 0);
@@ -136,12 +137,22 @@ function lotNear(x, y) { const W = pc().W; let b = null, bd = 1e9; ((W && W.lots
 const MILE = 10, AT = [40, 200]; /* miles (ten tiles each) on foot, a bike or a horse outside a call */
 let last = null, lastM = null;
 function mode() { const p = pc(), P = p.P; if (!P) return null; if (!P.inCar) return 'foot'; const r = H.S.ride; return MODES[r] ? r : null; }
-function sample() { const p = pc(), P = p.P; if (!P || !p.W || p.inside || H.S.offDuty) { last = null; return; } const m = mode(), here = [P.x, P.y]; if (last && m && m === lastM) { const d = Math.hypot(here[0] - last[0], here[1] - last[1]); if (d > .2 && d < 15) add(m, d); } last = here; lastM = m; }
-function add(m, d) { const Z = X(); Z.tm[m] = (Z.tm[m] || 0) + d; const mi = Z.tm[m] / MILE, have = Z.ttl[m] || 0, t = AT.filter((x) => mi >= x).length; if (t <= have) return; Z.ttl[m] = t; H.saveS(); H.stat('modeTitle');
+function sample() { const p = pc(), P = p.P; if (!P || !p.W || p.inside || H.S.offDuty) { last = null; return; } const m = mode(), here = [P.x, P.y]; if (m && m !== lastM && m !== 'foot') { const Z = X(), sh = shNow(); Z.mf = Z.mf || {}; if (Z.mf[m] !== sh) { Z.mf[m] = sh; milesFloat(m, (Z.tm[m] || 0) / MILE, 'mount'); } } if (last && m && m === lastM) { const d = Math.hypot(here[0] - last[0], here[1] - last[1]); if (d > .2 && d < 15) add(m, d); } last = here; lastM = m; }
+// polish17, transport recognition where you're already looking: a quiet float over your officer (the same one a new
+// place uses) when you mount the bike or Judge (once a shift each) and at every fifth mile, with the miles to the next
+// title; nothing on a car or a call, and never in the first half mile
+function milesFloat(m, mi, why) { const p = pc(), P = p && p.P; if (!P || p.curCall || !p.FLOATS || mi < .5) return; const have = X().ttl[m] || 0, nm = have ? MODES[m][have - 1] : { foot: 'On foot', bike: 'Bike patrol', horse: 'On Judge' }[m], nx = AT[have];
+  try { p.FLOATS.push({ x: P.x, y: P.y, t: performance.now(), text: nm, sub: nx ? Math.floor(mi) + ' of ' + nx + ' mi to ' + MODES[m][have] : Math.floor(mi) + ' mi ' + (m === 'foot' ? 'walked' : 'ridden') }); H.stat('modeFloat'); } catch (e) {} }
+function add(m, d) { const Z = X(), mi0 = (Z.tm[m] || 0) / MILE; Z.tm[m] = (Z.tm[m] || 0) + d; const mi = Z.tm[m] / MILE, have = Z.ttl[m] || 0, t = AT.filter((x) => mi >= x).length;
+  if (Math.floor(mi / 5) > Math.floor(mi0 / 5) && t <= have) milesFloat(m, mi, 'five'); if (t <= have) return; Z.ttl[m] = t; H.saveS(); H.stat('modeTitle');
   const nm = MODES[m][t - 1]; (H.S.carLog = H.S.carLog || []).push(['title', 'Earned the title ' + nm, shNow(), '']);
-  beat(() => { radio('Sgt. Castillo', t === 1 ? 'Heads up, everyone: ' + (H.S.cs || 'our cadet') + ' has put ' + AT[0] + ' miles on ' + (m === 'foot' ? 'foot' : m === 'bike' ? 'the bike' : 'Judge') + '. That\'s a ' + nm + '. It goes on your card.' : nm + '. Two hundred miles. I\'ve stopped counting, ' + (H.S.cs || 'cadet') + '.'); H.banner(MODES[m][2], 'Title: ' + nm, PERK[m]); buzz('final'); [392, 523, 659, 784].forEach((f, i) => H.beep(f, .12, 'triangle', .04, i * .12)); }, { after: 2, key: 'c19t' }); }
+  beat(() => { radio('Sgt. Castillo', t === 1 ? 'Heads up, everyone: ' + (H.S.cs || 'our cadet') + ' has put ' + AT[0] + ' miles on ' + (m === 'foot' ? 'foot' : m === 'bike' ? 'the bike' : 'Judge') + '. That\'s a ' + nm + '. It goes on your card.' : nm + '. Two hundred miles. I\'ve stopped counting, ' + (H.S.cs || 'cadet') + '.'); H.banner(patchImg(m, t > 1, 0, nm), 'Title: ' + nm, PERK[m]); buzz('final'); [392, 523, 659, 784].forEach((f, i) => H.beep(f, .12, 'triangle', .04, i * .12)); }, { after: 2, key: 'c19t' }); }
 export const PERK = { foot: 'People stop a cop on foot: regulars you talk to on foot pay +3 RP (three a shift).', bike: 'Calls you clear on the bike pay +5 RP.', horse: 'Calls you clear on horseback lift the block\'s trust (twice a shift).' };
-export function idLine() { if (!H) return ''; const T = X().ttl, ks = Object.keys(MODES).filter((m) => T[m]); if (!ks.length) return ''; return '</p><p class="c19Id">' + ks.map((m) => MODES[m][2] + ' <b>' + E(MODES[m][T[m] - 1]) + '</b>').join(' · '); }
+export function idLine() { if (!H) return ''; const T = X().ttl, ks = Object.keys(MODES).filter((m) => T[m]), S = H.S, hy = S.buildHy && HYBRID[S.buildHy], st = !hy && S.build && STYLES[S.build];
+  const bits = (hy ? [patchImg(S.buildHy, 0, 0, hy[0]) + '<b>' + E(hy[0]) + '</b>'] : st ? [patchImg(S.build, 0, 0, st.name) + '<b>' + E(st.name) + '</b>'] : []).concat(ks.map((m) => patchImg(m, T[m] > 1, 0, MODES[m][T[m] - 1]) + '<b>' + E(MODES[m][T[m] - 1]) + '</b>')); /* polish17: your build and your titles as patches */
+  return bits.length ? '</p><p class="c19Id">' + bits.map((x) => '<span>' + x + '</span>').join(' · ') : ''; }
+// the career log's title rows show the patch they earned (career15.js asks by the row's text)
+export function logPatch(t) { const m = Object.keys(MODES).find((k) => String(t || '').indexOf(MODES[k][0]) >= 0 || String(t || '').indexOf(MODES[k][1]) >= 0); return m ? patchImg(m, String(t).indexOf(MODES[m][1]) >= 0, 0, '') : null; }
 function perkCall(c) { const Z = X(), m = mode(); if (!m || !Z.ttl[m] || m === 'foot') return; const sh = shNow(); if ((Z.pk || {}).sh !== sh) Z.pk = { sh, n: 0 };
   if (m === 'bike') { H.stat('modePerk'); beat(() => H.award(5 * Z.ttl[m], MODES.bike[Z.ttl[m] - 1] + ': through the alleys first'), { pay: true, any: true, after: 3 }); }
   if (m === 'horse' && Z.pk.n < 2) { Z.pk.n++; H.stat('modePerk'); try { pc().blockTrust(Z.ttl[m]); } catch (e) {} beat(() => H.award(4, MODES.horse[Z.ttl[m] - 1] + ': everybody came to see Judge'), { pay: true, any: true, after: 3 }); } }
@@ -161,6 +172,6 @@ let CSS = false;
 function css() { if (CSS || typeof document === 'undefined') return; CSS = true; const s = document.createElement('style'); s.textContent =
   '.c19Sty{border-top:1px dashed #334155;padding-top:5px}.c19Sty b{color:#f5b800!important}.c19Sty small{color:#a5b0c7}.c19Sty i{display:block;color:#86efac;font-size:.76rem;font-style:normal}.c19Id{font-size:.82rem;color:#cbd5e1}.c19Id b{color:#f8fafc}'; document.head.appendChild(s); }
 
-export function install(h) { H = h; css(); import('./career20.js').then((m) => m.install(h)).catch(() => {}); /* 167, 168, 170 */ Object.assign(MB, { c19rev: revLine, c19cere: cereLine, c19cerePay: cerePay, ptLean: lean, ptEve: eveOpt, ptEvePlay: evePlay, c19id: idLine, c19add: add });
+export function install(h) { H = h; css(); patchCss(); import('./career20.js').then((m) => m.install(h)).catch(() => {}); /* 167, 168, 170 */ import('./bikefirst.js').then((m) => m.install(h)).catch(() => {}); /* calls only a bike or a horse reaches first (polish17) */ Object.assign(MB, { c19rev: revLine, c19cere: cereLine, c19cerePay: cerePay, ptLean: lean, ptEve: eveOpt, ptEvePlay: evePlay, c19id: idLine, c19add: add, c19patch: logPatch });
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('shift', () => { try { onShift(); } catch (e) {} }); w.on('call', (c) => { try { payBoost(); onCallPt(c); onCallShift(c); perkCall(c); } catch (e) {} }); w.on('talk', (r) => { try { onTalkShift(r); perkTalk(r); } catch (e) {} }); }
   setInterval(() => { try { sample(); } catch (e) {} }, 2000); return { mine, title, give, lean, add }; }
