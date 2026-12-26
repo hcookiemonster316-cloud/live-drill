@@ -32,7 +32,7 @@ export function installSettings(H) {
       '<label>Motion effects' + seg('motion', [[true, 'Full'], [false, 'Reduced']]) + '</label>' +
       '<label>Voice acting' + seg('voice', [['story', 'Story scenes'], ['all', 'Everyone'], ['off', 'Off']]) + '</label>' +
       (matchMedia('(hover:hover)').matches && innerWidth >= 1100 ? '<label>Interface scale' + seg('uiScale', [['.8', '80%'], ['.9', '90%'], ['1', '100%'], ['1.15', '115%'], ['1.3', '130%'], ['1.5', '150%']].map((o) => [o[0], o[1]])) + '<small class="setNote">The whole HUD, on top of the size it picks for this screen. Text size below is separate.</small></label>' : '') +
-      '<label>Text size' + seg('tsize', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large'], ['xxl', 'Huge']]) + '<small>Huge sets dialogue at 46 px on a 1080p screen (the accessibility guideline for subtitles).</small></label>' +
+      '<label>Text size' + seg('tsize', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large'], ['xxl', 'Huge']]) + '<small>' + (matchMedia('(pointer:coarse)').matches ? 'Huge sets dialogue as large as this screen can hold a line (the accessibility guideline for subtitles).' : 'Huge sets dialogue at 46 px on a 1080p screen (the accessibility guideline for subtitles).') + '</small></label>' +
       '<label>Colour mode' + seg('cmode', [['none', 'Standard'], ['deut', 'Deuteranopia'], ['prot', 'Protanopia'], ['trit', 'Tritanopia'], ['hc', 'High contrast']]) + '</label>' +
       '<label>Font' + seg('font', [['default', 'Default'], ['readable', 'Device font']]) + '</label>' +
       '<label>Timers in talks, questions and looks' + seg('timers', [['on', 'Timed'], ['off', 'No time limit']]) + '</label>' +
