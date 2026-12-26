@@ -3,7 +3,7 @@
 // map, the pause menu and end of watch into the evening, with no mouse event at all. The world is set up through
 // window.__pc (a call is dispatched, the drive to it is skipped: tkeydrive covers driving), never pressed through it.
 const { chromium } = require('playwright');
-(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = [], fail = []; a.on('pageerror', (e) => errs.push(e.message));
+(async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = [], fail = []; a.on('pageerror', (e) => { errs.push(e.message); console.log('pageerror stack:', String(e.stack || '').split('\n').slice(0, 4).join(' / ')); }); /* the stack names the module next time it flakes on CI */
   await a.goto('http://localhost:8765/academy/?mock&calm&seed=5');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ ch: 'fa', cs: '1-Alpha-12', home: 0, unlocked: [0, 1], shift: 'day', unit: 'patrol', sound: false, seenIntro: 1, seenCine: 1, tutDone: 1, story: { 0: 99 }, cfg: { autoQ: false, callCine: false, timers: 'off' } })));
   await a.reload();
