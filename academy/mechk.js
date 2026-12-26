@@ -60,12 +60,12 @@ export function nextLink(notes, sp) { const cut = (sp.cut = sp.cut || []);
     if (cut.includes(key)) continue; return [a, b, key]; } return null; }
 // the dotted string between two chips, drawn over the notes strip; the buttons sit under it
 export function drawLink(box, X) { const { H, sp, notes, esc } = X, S = H.S; const old = box.querySelector('.mkLink'); if (old) old.remove(); const old2 = box.querySelector('.mkLinkSvg'); if (old2) old2.remove();
-  const L = nextLink(notes, sp); if (!L) return; const [a, b, key] = L, ca = box.querySelector('[data-ni="' + notes.indexOf(a) + '"]'), cb = box.querySelector('[data-ni="' + notes.indexOf(b) + '"]'); if (!ca || !cb) return;
+  let L = nextLink(notes, sp); const SA = !!(S.cfg && S.cfg.storyAssist); while (SA && L && (L[0].bad || L[1].bad)) { sp.cut.push(L[2]); L = nextLink(notes, sp); } /* story assist (465): a wrong link is cut for you */ if (!L) return; const [a, b, key] = L, ca = box.querySelector('[data-ni="' + notes.indexOf(a) + '"]'), cb = box.querySelector('[data-ni="' + notes.indexOf(b) + '"]'); if (!ca || !cb) return;
   const r0 = box.getBoundingClientRect(), ra = ca.getBoundingClientRect(), rb = cb.getBoundingClientRect(), x1 = ra.left + ra.width / 2 - r0.left, y1 = ra.top + ra.height / 2 - r0.top, x2 = rb.left + rb.width / 2 - r0.left, y2 = rb.top + rb.height / 2 - r0.top;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mkLinkSvg'); svg.setAttribute('width', r0.width); svg.setAttribute('height', r0.height);
   const lift = Math.max(14, Math.abs(x2 - x1) * .18); svg.innerHTML = '<path d="M' + x1 + ' ' + y1 + ' Q' + (x1 + x2) / 2 + ' ' + (Math.min(y1, y2) - lift) + ' ' + x2 + ' ' + y2 + '" fill="none" stroke="#f5b800" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>';
   box.style.position = 'relative'; box.appendChild(svg); ca.classList.add('mkPair'); cb.classList.add('mkPair');
-  const bar = document.createElement('div'); bar.className = 'mkLink'; bar.innerHTML = '<span>' + esc(base(a.src)) + ' and ' + esc(base(b.src)) + ' say the same thing.</span><button type="button" data-l="1">Confirm the link</button><button type="button" data-l="0">Cut it</button>'; box.appendChild(bar);
+  const bar = document.createElement('div'); bar.className = 'mkLink'; bar.innerHTML = '<span>' + esc(base(a.src)) + ' and ' + esc(base(b.src)) + ' say the same thing.</span><button type="button" data-l="1"' + (SA ? ' class="mkSure"' : '') + '>Confirm the link</button><button type="button" data-l="0">Cut it</button>'; box.appendChild(bar);
   const real = !a.bad && !b.bad, HN = X.partner || 'Castillo';
   bar.querySelectorAll('button').forEach((bt) => { bt.onclick = () => { const yes = bt.dataset.l === '1', right = yes === real; let say;
     if (yes) { if (real) { a.conf = b.conf = 1; say = 'Two sources that stand on their own. Confirmed.'; } else { sp.cut.push(key); say = HN + ': "Do they? One of them only knows it because somebody told them."'; } }
@@ -80,6 +80,7 @@ export function css() { if (CSS || typeof document === 'undefined') return; CSS 
   '.mkVRow{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}.mkVRow span{width:72px;font-size:.8rem;color:#a5b0c7}.mkVRow button{font:inherit;font-size:.8rem;padding:4px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#e5e7eb;min-height:32px}' +
   '.mkVRow button.ok{border-color:#22c55e;background:#14532d}.mkVRow button.no{border-color:#ef4444;background:#450a0a}.mkVRow i{font-style:normal;font-size:.76rem;color:#cbd5e1;flex-basis:100%;padding-left:78px}.mkVRow i:empty{display:none}' +
   '.mkLinkSvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.mkLinkSvg path{animation:mkDash 1.2s linear infinite}@keyframes mkDash{to{stroke-dashoffset:-18}}.ivChip.mkPair{outline:2px dashed #f5b800;outline-offset:2px}' +
+  '.mkLink .mkSure{box-shadow:0 0 0 2px #34d399,0 0 14px rgba(52,211,153,.55);border-color:#34d399}' +
   '.mkLink{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.8rem}.mkLink span{color:#fde68a}.mkLink button{font:inherit;font-size:.78rem;padding:4px 10px;border-radius:8px;border:1px solid #f5b800;background:#1e293b;color:#f8fafc;min-height:32px}.mkLink button[data-l="0"]{border-color:#64748b}' +
   '@media (prefers-reduced-motion:reduce){.mkLinkSvg path{animation:none}}';
   document.head.appendChild(s); }

@@ -50,6 +50,7 @@ function css() { if (CSS || typeof document === 'undefined') return; CSS = true;
 
 export function install(H, S13) {
   const P = pc(); if (!P || install.done) return; install.done = true; css();
+  import('./onb14.js').then((m) => m.install(H)).catch(() => {}); import('./a11y14.js').then((m) => m.install(H)).catch(() => {}); /* the rest of Onboarding and Accessibility */
   const S = H.S, X = (S.s14 = S.s14 || {}), shNo = () => (P.MEM && P.MEM.shiftNo) || 0, stat = (k) => { try { H.stat(k); } catch (e) {} };
   const beat = (fn, o) => (P.PACE && P.PACE.beat ? P.PACE.beat(fn, o) : fn()), radio = (w, m) => { try { P.late.radio(w, m); } catch (e) {} }, chip = (l, go) => { try { P.late.ackChip(l, go); } catch (e) {} };
   const shifts = () => ((S.stat || {}).shifts) || 0, esc = H.esc, sgt = 'Sgt. Castillo';

@@ -36,14 +36,18 @@ export function installSettings(H) {
       '<label>Colour mode' + seg('cmode', [['none', 'Standard'], ['deut', 'Deuteranopia'], ['prot', 'Protanopia'], ['trit', 'Tritanopia'], ['hc', 'High contrast']]) + '</label>' +
       '<label>Font' + seg('font', [['default', 'Default'], ['readable', 'Device font']]) + '</label>' +
       '<label>Timers in talks, questions and looks' + seg('timers', [['on', 'Timed'], ['off', 'No time limit']]) + '</label>' +
+      '<label>Look closely' + seg('lookHold', [[false, 'Tap to toggle'], [true, 'Hold']]) + '</label>' +
       '<h3 class="setH">Assists</h3><p class="setNote">Assists never cut what you earn. They are here so everyone can learn the chapter.</p>' +
       '<label>Challenge' + seg('challenge', [['story', 'Story'], ['standard', 'Standard'], ['veteran', 'Veteran']]) + '<small class="setNote">' + ({ story: 'More time to decide, steering help on the course, hints on.', veteran: 'Normal time, no steering help, no hints. The facts are the same in every mode.' }[c.challenge] || 'Normal time to decide, hints on. The facts are the same in every mode.') + '</small></label>' +
       '<label>Decision time' + seg('timeX', [[1, 'Normal'], [1.5, 'Longer'], [2, 'Double'], [3, 'Triple']]) + '</label>' +
       '<label>Steering help on the driving course' + seg('steerAssist', [[false, 'Off'], [true, 'On']]) + '</label>' +
+      '<label>Story assist in investigations' + seg('storyAssist', [[false, 'Off'], [true, 'On']]) + '<small class="setNote">A link your notes suggest that is wrong is cut for you; a right one glows.</small></label>' +
+      '<label>Cuffing assist (a wider fit zone)' + seg('cuffAssist', [[false, 'Off'], [true, 'On']]) + '</label>' +
       '<label>Color-blind friendly colors' + seg('cvd', [[false, 'Off'], [true, 'On']]) + '<small class="setNote">Good and bad show as blue and orange instead of green and red.</small></label>' +
       '<label>Marker contrast' + seg('hiMark', [[false, 'Normal'], [true, 'High']]) + '</label>' +
       '<label>Read menus and dialogue aloud' + seg('readAloud', [[false, 'Off'], [true, 'On']]) + '</label>' + '<label>Read-aloud voices' + seg('raOne', [[false, 'One per character'], [true, 'One voice']]) + '</label>' +
       '<label>A sound that points to your next step' + seg('navPing', [[false, 'Off'], [true, 'On']]) + '</label>' +
+      '<label>Sounds for signals' + seg('sigSnd', [[false, 'Off'], [true, 'On']]) + '<small>A short chime when a study ping or something to look into appears.</small></label>' +
       '<label>Word-for-word drills' + seg('recall', [[true, 'On'], [false, 'Off']]) + '<small>Facts you already know come back as tiles to build, a changed word to catch, or one word off. All by tapping.</small></label>' +
       '<label>Skip' + seg('skipAll', [[false, 'Only what I\'ve read'], [true, 'Everything']]) + '<small>Skip stops at a line you haven\'t seen before, unless you pick Everything.</small></label>' +
       '<label>Sound captions' + seg('captions', [[true, 'On'], [false, 'Off']]) + '<small>Names sounds that matter as they play: sirens, horns, thunder, a door.</small></label>' +

@@ -521,7 +521,8 @@
   ],
   "mechk.js": [
    "tmechk",
-   "tmechk2"
+   "tmechk2",
+   "tonb14"
   ],
   "memory.js": [
    "t94",
@@ -1041,6 +1042,7 @@
    "tmechk2",
    "tmechl",
    "tnopop",
+   "tonb14",
    "tpart",
    "tpartnercmd",
    "tprep",
@@ -1099,6 +1101,7 @@
    "tdlg3",
    "tmechk2",
    "tmq",
+   "tonb14",
    "tping",
    "tradio12",
    "tradiodisc",
