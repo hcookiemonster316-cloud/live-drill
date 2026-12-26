@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const errs = [];
   const open = async (vp) => { const a = await b.newPage({ viewport: vp }); a.on('pageerror', (e) => errs.push(e.message));
-    await a.goto('http://localhost:8765/academy/?mock&skiptitle&calm&seed=4');
+    await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&calm&seed=4');
     await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 1500, calls: 12, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 99 }, cfg: { callCine: false } })));
     await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {});
     await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.late && window.__pc.late.ackChip, null, { timeout: 30000 }); await a.waitForTimeout(1200);
@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   const s = await a.evaluate(async () => { const pc = window.__pc, MB = window.__MB; pc.S.c11 = pc.S.c11 || {}; pc.S.c11.rn = pc.MEM.shiftNo; /* run-a-name (item 239) is tested in tradio12 */ pc.S.vpart = 'walsh'; pc.S.ptSugSh = -1; (pc.S.pmem = pc.S.pmem || {}).walsh = Object.assign(pc.S.pmem.walsh || { log: [] }, { t: 70 });
     const cid = pc.sayAs('caller', { name: 'Dee Rowan', icon: '👩', role: 'Caller' }), c = { title: 'Loud argument', where: 'Pine St', prio: 2, rules: { intent: 'nervous' }, cid }, qs = [{ stem: 'q', opts: ['a', 'b', 'c'], c: 0 }];
     const lines = [['narr', 'You pull up.'], pc.late.waysChoice(c, cid, qs)]; MB.gen(c, lines, cid); const i = lines.findIndex((l) => l[0] === 'choice'); const say = i > 0 ? lines[i - 1][1] : '';
-    const talk = lines[i][1].find((o) => o.eff === 'quiet'), t0 = pc.PART.trust('walsh'); if (talk && talk.fx) talk.fx(); const yl = (a) => (Array.isArray(a) && Array.isArray(a[0]) && a[0][0] === '@you' && typeof a[0][1] === 'string' ? a[0][1].replace(/^\([^)]*\)\s*/, '') : null); return { say, talk: talk && ((yl(talk.say) ? '" ' + yl(talk.say) : null) || talk.t), dt: pc.PART.trust('walsh') - t0, sh: pc.S.ptSugSh === pc.MEM.shiftNo }; });
+    const talk = lines[i][1].find((o) => o.eff === 'quiet'), t0 = pc.PART.trust('walsh'); if (talk && talk.fx) talk.fx(); const yl = (a) => (Array.isArray(a) && Array.isArray(a[0]) && a[0][0] === '@you' && typeof a[0][1] === 'string' ? a[0][1].replace(/^\([^)]*\)\s*/, '') : null); return { say, talk: talk && ((yl(talk.say) ? '" ' + yl(talk.say) : null) || (yl(talk.reply) ? '" ' + yl(talk.reply) : null) || talk.t) /* the button's spoken line, say or reply (game.js spokenT, prep.js 089962f) */, dt: pc.PART.trust('walsh') - t0, sh: pc.S.ptSugSh === pc.MEM.shiftNo }; });
   console.log('suggest', JSON.stringify(s));
   if (!/If it were me: .+ Your call/.test(s.say)) errs.push('no partner suggestion before the three ways'); else if (s.talk && s.say.indexOf(s.talk.replace(/^\S+\s/, '').slice(0, 18)) < 0) errs.push('a trusting partner did not name the way that fits a nervous caller');
   if (!(s.dt > 0)) errs.push('taking a right suggestion on the three ways did not add trust'); if (!s.sh) errs.push('the suggestion is not marked for the shift');

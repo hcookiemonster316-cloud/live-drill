@@ -94,7 +94,7 @@ function css() { if (typeof document === 'undefined' || document.getElementById(
   s.textContent = '.c26Hot{margin:8px 0 2px;padding:8px 10px;border-left:3px solid #f59e0b;background:rgba(245,158,11,.07);border-radius:6px}.c26Hot>b{font:800 .62rem "Meridian Text",system-ui;letter-spacing:.12em;color:#fbbf24}.c26Hot ol{margin:6px 0 0;padding-left:20px}.c26Hot li{margin:0 0 6px;font-size:.82rem;line-height:1.35}.c26Hot li i{color:#94a3b8;font-style:normal}.c26Hot small{color:#cbd5e1}.c26Hot button{margin:4px 6px 0 0;padding:4px 9px;font-size:.75rem;border:1px solid rgba(251,191,36,.45);border-radius:6px;text-align:left}.c26Opts{display:flex;flex-wrap:wrap}';
   document.head.appendChild(s); }
 
-export function install(h) { H = h; css();
+export function install(h) { H = h; css(); import('./approach.js').then((m) => m.install()).catch(() => {}); /* choices fit the call */
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c) => { try { onCall(c); } catch (e) {} }); w.on('shift', () => { try { onShift(); } catch (e) {} }); w.on('end', () => { try { return balEnd() + prevEnd(); } catch (e) { return ''; } }); }
   { const sb = MB.saraBtn; MB.saraBtn = (d, e) => (sb ? sb(d, e) : '') + (() => { try { return board(d); } catch (er) { return ''; } })(); } /* the hot spot list sits under the project on the front board */
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-c26f]'); if (!b) return; e.stopPropagation(); try { respond(b.dataset.c26f, b.closest('li')); } catch (er) {} }, true);
