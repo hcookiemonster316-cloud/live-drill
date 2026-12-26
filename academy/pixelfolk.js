@@ -158,6 +158,7 @@ function figure(D, v, mir, ph, mv) {
     const hip = (lx, y0, y1, w, mat) => { const p = place(lx * bw, 2.6); if (p.d > -1.5) rect('torso', tx + p.x - w, botY + y0, tx + p.x + w, botY + y1, mat, { f: .35 }); };
     if (m === 'bodycam') chest(0, 4.2, 6.6, .95, 'black'); else if (m === 'pen') chest(-3, 1.8, 4.4, .25, 'silver'); else if (m === 'marker') chest(-3, 1.8, 4.4, .3, 'black');
     else if (m === 'nametag') chest(-3.3, 5, 5.9, 1.15, 'gold'); else if (m === 'notebook') chest(-3, 2.2, 4.6, .9, 'paper'); else if (m === 'card') chest(0, 6.4, 9, 1.05, 'white');
+    else if (m.indexOf('rib:') === 0) { m.slice(4).split(',').slice(0, 3).forEach((c, i, A) => { D.cols['rb' + i] = c; chest(-3.3 + (i - (A.length - 1) / 2) * .95, 3.7, 4.6, .42, 'rb' + i); }); } /* ribbons over the nametag (mechanics item 140) */
     else if (m === 'brass') { chest(-2.3, .3, 1.2, .45, 'gold'); chest(2.3, .3, 1.2, .45, 'gold'); }
     else if (m.indexOf('cord') === 0) { D.cols.cord = m.slice(5) || '#c0c0c0'; const a1 = place(-4.6 * bw, 2.4), a2 = place(-1.6 * bw, 3.8); if (a2.d > 0) { limb('torso', tx + a1.x, topY + .6, tx + a2.x, topY + 4.6, .4, .4, 'cord'); limb('torso', tx + a1.x, topY + 1.6, tx + a2.x, topY + 5.6, .35, .35, 'cord'); } }
     else if (m === 'crease') { for (const lx of [-3, 3]) { const p = place(lx * bw, 3.7); if (p.d > 0) rect('torso', tx + p.x - .12, topY + 2.2, tx + p.x + .12, botY - 1, 'crease', { f: .6 }); } }
@@ -359,7 +360,7 @@ function render(D, v, mir, ph, mv) {
       const ents = extra; for (const n of seen) { ents.push({ n, m: S[n].mat, c: cnt[n], sx: sxs[n], sy: sys[n] }); cnt[n] = 0; sxs[n] = 0; sys[n] = 0; }
       if (cov < NS * .45) continue;
       // the commonest shape wins; small accents (badges, patches, props) win with less coverage
-      let win = null, wn = -1; for (const e of ents) { const q = S[e.n], small = /badge|patch|buckle|lens|strip|logo|top2|lanyard|strap|red|white|chev/.test(e.m) || q.g === 'prop'; const sc2 = small && e.c >= NS * .3 ? 1e3 + e.c + (q.g === 'prop' ? 50 : 0) : e.c; if (sc2 > wn) { wn = sc2; win = e; } }
+      let win = null, wn = -1; for (const e of ents) { const q = S[e.n], small = /badge|patch|buckle|lens|strip|logo|top2|lanyard|strap|red|white|chev|rb\d/.test(e.m) || q.g === 'prop'; const sc2 = small && e.c >= NS * .3 ? 1e3 + e.c + (q.g === 'prop' ? 50 : 0) : e.c; if (sc2 > wn) { wn = sc2; win = e; } }
       const q = S[win.n]; px[y * SW + x] = { g: q.g, m: win.m, f: q.tone(win.sx / win.c, win.sy / win.c), d: q.layer }; } }
   const at = (x, y) => x < 0 || y < 0 || x >= SW || y >= SH ? null : px[y * SW + x];
   const CAST = { hair: ['head'], hat: ['head', 'hair'], head: ['neck', 'torso'], neck: ['torso'], torso: ['hips'], armR: ['torso', 'hips'], armL: ['torso', 'hips'], hips: ['legL', 'legR'] };

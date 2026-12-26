@@ -425,6 +425,7 @@
   ],
   "investigate.js": [
    "tcallvoice",
+   "tcareer14",
    "tinvest",
    "tmechj",
    "tmechk"
@@ -539,6 +540,7 @@
    "tarc",
    "tbalance",
    "tcallback",
+   "tcareer14",
    "tcons",
    "tcore11",
    "tcourt",
@@ -1034,6 +1036,7 @@
    "tarc",
    "tarcs",
    "tbwcbolo",
+   "tcareer14",
    "tccard",
    "tcliff",
    "tcons",
@@ -1088,7 +1091,8 @@
    "tways"
   ],
   "vdir.js": [
-   "tbalance"
+   "tbalance",
+   "tcareer14"
   ],
   "veil.js": [
    "tnoblack"
@@ -1124,6 +1128,7 @@
   "weave.js": [
    "t70",
    "t73",
+   "tcareer14",
    "tdlg3",
    "tmechk2",
    "tmq",

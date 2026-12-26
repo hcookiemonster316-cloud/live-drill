@@ -366,7 +366,8 @@ export function installPolish(H) {
     document.querySelectorAll('[data-sk]').forEach((b) => b.onclick = () => { const k = b.dataset.sk; S.car = S.car || {}; if (S.car.skinId === k) { S.car.skinId = null; S.car.skinSpec = null; } else { S.car.skinId = k; S.car.skinSpec = S.carSkins[k]; } H.saveS(); wardrobe(); });
     document.querySelectorAll('[data-lk]').forEach((b) => b.onclick = () => { S.seasonWear = S.seasonWear === b.dataset.lk ? null : b.dataset.lk; H.saveS(); H.refreshLook(); wardrobe(); });
   }
-  const seasonLook = () => (S.seasonWear && S.seasonLooks && S.seasonLooks[S.seasonWear] ? S.seasonLooks[S.seasonWear].look : null);
+  const seasonLook0 = () => (S.seasonWear && S.seasonLooks && S.seasonLooks[S.seasonWear] ? S.seasonLooks[S.seasonWear].look : null);
+  const seasonLook = () => { const b = seasonLook0(), rm = MB.ribMark ? MB.ribMark() : null; return rm ? Object.assign({}, b, { marks: ((b && b.marks) || []).concat(rm) }) : b; }; /* 140: ribbons on the chest (career14.js) */
 
   // ================= per-frame =================
   function tick(dt) {
