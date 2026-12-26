@@ -1,5 +1,6 @@
 // the long-press ping on a phone (mobile rec 49, phonehud.js + game.js): a still finger shows a ring from 200 ms, the
-// ping goes out at 650 ms while the finger is still down, the lift does not ping again, and a finger that moves cancels it
+// ping goes out at 650 ms while the finger is still down, the lift does not ping again, and a finger that moves cancels it;
+// a short tap that walks you marks the spot you'll stop at (mobile rec 53)
 // covers academy/phonehud.js
 const { chromium } = require('playwright');
 const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { const v = await a.evaluate(fn, arg); if (v) return v; await a.waitForTimeout(250); } return null; };
@@ -16,7 +17,11 @@ const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now(
   const r = {}; const n0 = (await st()).n; await touch('touchStart', W0, H0); await a.waitForTimeout(100); r.early = (await st()).ring; await a.waitForTimeout(250); const m = await st(); r.ring = m.ring;
   await a.screenshot({ path: 'tlpring.png' }); await a.waitForTimeout(450); const m2 = await st(); r.pinged = m2.n - n0; r.ringAfter = m2.ring; await touch('touchEnd'); await a.waitForTimeout(150); r.afterLift = (await st()).n - n0;
   await a.waitForTimeout(10500); const n1 = (await st()).n; await touch('touchStart', W0, H0); await a.waitForTimeout(300); await touch('touchMove', W0 + 30, H0); await a.waitForTimeout(500); const m3 = await st(); r.moved = m3.n - n1; r.movedRing = m3.ring; await touch('touchEnd');
+  // a short tap that walks you somewhere marks the spot you'll stop at (mobile rec 53), as a click does on desktop
+  await a.evaluate(() => { window.__goMk = 0; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('goMark')) window.__goMk++; }))).observe(document.body, { childList: true }); });
+  await a.waitForTimeout(400); await touch('touchStart', 390 * .5, 664 * .62); await a.waitForTimeout(80); await touch('touchEnd'); await a.waitForTimeout(300); r.goMark = await a.evaluate(() => window.__goMk);
   console.log(JSON.stringify(r));
   if (r.early) errs.push('the ring showed before 200 ms'); if (!r.ring) errs.push('no ring under a still finger at 320 ms'); if (r.pinged !== 1) errs.push('the ping did not go out while held: ' + r.pinged); if (r.ringAfter) errs.push('the ring stayed after the ping');
+  if (!r.goMark) errs.push('a tap to walk did not mark the spot');
   if (r.afterLift !== 1) errs.push('the lift pinged again: ' + r.afterLift); if (r.moved) errs.push('a finger that moved still pinged'); if (r.movedRing) errs.push('the ring stayed after the finger moved');
   console.log(errs.length ? errs : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
