@@ -24,8 +24,10 @@ const glyph = (ch) => G[ch] || G[String(ch).toUpperCase()] || G['?'];
 const CACHE = new Map();
 const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 // the plate as a small canvas (1 pixel = 1 sign pixel); kind 'gold' for the police sign
+// a plate holds 14 letters: whole words only, so a long name drops its last word instead of reading "COUNTY COURTHO"
+const fit14 = (x) => { const s = String(x); if (s.length <= 14) return s; let o = ''; for (const w of s.split(/\s+/)) { if ((o ? o.length + 1 : 0) + w.length > 14) break; o += (o ? ' ' : '') + w; } return o || s.slice(0, 14); };
 export function pixelSign(text, night, gold) {
-  const t = String(text).slice(0, 14), key = t + '|' + (night ? 1 : 0) + (gold ? 'g' : ''); let c = CACHE.get(key); if (c) return c;
+  const t = fit14(text), key = t + '|' + (night ? 1 : 0) + (gold ? 'g' : ''); let c = CACHE.get(key); if (c) return c;
   const chars = [...t], gap = 1, pad = 3, tw = chars.length * (W5 + gap) - gap, w = tw + pad * 2 + 2, h = H7 + 4 + 2;
   c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
   const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data, put = (x, y, col) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const k = (y * w + x) * 4; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255; };

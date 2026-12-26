@@ -23,7 +23,7 @@ export function onSet(kind, at, lines, o) { const SC = (globalThis.__pc || {}).S
 const BY_ID = [[/^(arc4|court:)|^ta:(fire4|staged5)$/, 'courtroom'], [/^(detail|ta:staged4|ta:hour5)$/, 'stakeout'], [/^(ta:hour4|cold:)/, 'annex'],
   [/^(manhunt|front3|saga:meridianstar)/, 'crossing'], [/^(front2|q2:transport)/, 'dock'], [/^(saga:badge214)/, 'clock'], [/^front0/, 'strip'], [/^(front1|sedan3)/, 'backrow'],
   [/^front4/, 'steps'], [/^(saga:drowned)/, 'heron'], [/^saga:streetlight/, 'lamp'], [/^saga:blossomgate/, 'gate'], [/^saga:trail/, 'tower']];
-const BY_AT = [[/Hook, Line|Marina|Dock|Slip/, 'dock'], [/Rail Yard|Crossing/, 'crossing'], [/Evidence Storage|Records Annex/, 'annex'], [/Courtroom/, 'courtroom'], [/Founders P/, 'clock'], [/Palmetto Row|Urgent Care/, 'strip'],
+const BY_AT = [[/Hook, Line|Marina|Dock|Slip/, 'dock'], [/Rail Yard|Crossing/, 'crossing'], [/Evidence Storage|Records Annex/, 'annex'], [/Courtroom/, 'courtroom'], [/State Attorney/, 'office'], [/HQ Hall/, 'hall'], [/Founders P/, 'clock'], [/Palmetto Row|Urgent Care/, 'strip'],
   [/Eastside Plaza/, 'backrow'], [/Gavel Green|Courthouse Steps/, 'steps'], [/Heron Point|Riverwalk/, 'heron'], [/Magnolia Terrace/, 'lamp'], [/Old Grove/, 'gate'], [/Bayfront Tower/, 'tower']];
 export function sceneFor(o) { const id = (o && o.id) || '', at = (o && o.at) || ''; const a = BY_ID.find(([re]) => re.test(id)) || BY_AT.find(([re]) => re.test(at)); return a ? a[1] : null; }
 
@@ -88,6 +88,26 @@ export const PAINT = {
     R(g, '#a18b6a', 190, 150, 50, 26); R(g, '#8c7656', 186, 146, 58, 6); box(g, 190, 150, 50, 26); R(g, '#f1f5f9', 254, 166, 34, 10); R(g, '#cbd5e1', 258, 168, 26, 1); R(g, '#cbd5e1', 258, 171, 20, 1); // the box, open, and the page
     plate(g, P, /Evidence/.test(P.at || '') ? 'EVIDENCE ROOM' : 'RECORDS ANNEX', 240, 8, 1, false); /* the same stacks serve the evidence room's audit */
     Object.assign(P.L, { x: 240, y: 42, r: 240, col: '255,226,170', a: .42 }); },
+  // the State Attorney's office at seven in the morning (the trial's discovery): the blinds upper left are the light, file
+  // cabinets, the long desk and the defense's three motions on it, each with its red after-midnight time stamp, a cold lamp
+  office(g, P) { const { R, W, H, fl } = P; R(g, '#1d2230', 0, 0, W, fl); for (let x = 0; x < W; x += 60) R(g, '#222838', x, 0, 2, fl); R(g, '#151a26', 0, fl, W, H - fl); for (let x = 0; x < W; x += 24) R(g, '#191e2b', x, fl, 1, H - fl);
+    R(g, '#0d1220', 24, 20, 96, 96); R(g, '#c9d6ea', 28, 24, 88, 88); for (let y = 26; y < 112; y += 6) R(g, '#7d8daa', 28, y, 88, 2); box(g, 24, 20, 96, 96); // the blinds, morning through the slats
+    g.fillStyle = 'rgba(255,240,210,.07)'; g.beginPath(); g.moveTo(28, 112); g.lineTo(116, 112); g.lineTo(300, fl); g.lineTo(150, fl); g.closePath(); g.fill(); // their light on the floor
+    for (let i = 0; i < 2; i++) { const x = 380 + i * 46; R(g, '#3b4252', x, 92, 40, 122); for (let d = 0; d < 4; d++) { R(g, '#4a5263', x + 3, 96 + d * 30, 34, 26); R(g, '#9ca3af', x + 15, 106 + d * 30, 10, 2); } box(g, x, 92, 40, 122); } // the file cabinets
+    R(g, '#3b2717', 120, 150, 240, 10); R(g, '#2e1e12', 128, 160, 10, 54); R(g, '#2e1e12', 342, 160, 10, 54); R(g, '#33220f', 150, 160, 180, 30); box(g, 120, 150, 240, 10); // the desk
+    for (let i = 0; i < 3; i++) { const x = 168 + i * 50, h = 10 + i * 3; R(g, '#e5e7eb', x, 150 - h, 34, h); for (let y = 152 - h; y < 150; y += 3) R(g, '#cbd5e1', x, y, 34, 1); R(g, '#b91c1c', x + 22, 151 - h, 9, 4); box(g, x, 150 - h, 34, h); } // the three motions, each time-stamped in red
+    R(g, '#475569', 330, 126, 3, 24); R(g, '#1f2937', 322, 118, 20, 9); R(g, '#374151', 324, 147, 16, 3); // the desk lamp, off: the sun is enough
+    R(g, '#3a4458', 210, 80, 60, 40); R(g, '#1f2937', 214, 84, 52, 32); g.fillStyle = '#b8892b'; g.beginPath(); g.arc(240, 100, 9, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1f2937'; g.beginPath(); g.arc(240, 100, 6, 0, Math.PI * 2); g.fill(); box(g, 210, 80, 60, 40); // the county seal, framed
+    plate(g, P, 'STATE ATTORNEY', 240, 166, 1, true); // on the desk's front, where every crop keeps it
+    Object.assign(P.L, P.day ? SUN : { x: 72, y: 60, r: 260, col: '255,240,210', a: .4 }); },
+  // Patrol HQ's back hall: a class photo for every year, the 2003 one with a face scratched out; one fixture overhead
+  hall(g, P) { const { R, W, H, fl, r } = P; R(g, '#1f2533', 0, 0, W, fl); R(g, '#2a3142', 0, fl - 40, W, 2); R(g, '#171c28', 0, fl, W, H - fl); for (let x = 0; x < W; x += 32) R(g, '#1b2130', x, fl, 1, H - fl); // the wall, the chair rail, the floor
+    for (let i = 0; i < 5; i++) { const x = 22 + i * 92, y = 84, yr = 2001 + i; R(g, '#3a2a1e', x, y, 76, 54); R(g, '#d8d2c0', x + 4, y + 4, 68, 46); box(g, x, y, 76, 54); // the frame and the print
+      for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const fx = x + 8 + k * 9 + (row % 2) * 4, fy = y + 10 + row * 12; R(g, ['#7a5a40', '#c99a74', '#5a3a26', '#e2b994'][(i * 7 + row * 3 + k) % 4], fx, fy, 4, 4); R(g, '#22355e', fx - 1, fy + 4, 6, 6); } // the class, three rows
+      if (yr === 2003 && /2003/.test(P.at || '')) { line(g, '#4b3b2b', [[x + 31, y + 33], [x + 37, y + 37], [x + 32, y + 38], [x + 38, y + 33]], 1); R(g, '#8a8170', x + 33, y + 34, 4, 4); } // a face in the third row, scratched out
+      plate(g, P, 'CLASS ' + String(yr).slice(2), x + 38, y + 60, 1, yr === 2003); }
+    R(g, '#475569', 236, 0, 8, 10); R(g, '#e5e7eb', 226, 10, 28, 5); // the fixture
+    Object.assign(P.L, { x: 240, y: 18, r: 280, col: '240,236,220', a: .38 }); },
   // Founders Plaza at night: the old depot's face and its clock (five minutes slow), the pavers, a bench, Delgado's cart
   clock(g, P) { const { R, W, H, fl, r } = P; P.sky('#050916', '#18223c');
     for (let i = 0; i < 10; i++) { const h = 40 + Math.floor(r() * 70), x = i * 50 - 14; R(g, '#0a1122', x, 150 - h, 40, h); if (r() < .5) R(g, '#facc15', x + 10, 150 - h + 12, 2, 3); } // downtown behind it
@@ -147,6 +167,7 @@ export const PAINT = {
     R(g, '#1a1d24', 0, fl, W, H - fl); R(g, '#3a3f4a', 0, fl, W, 3);
     R(g, '#374151', 232, 44, 4, 172); box(g, 232, 44, 4, 172); R(g, '#374151', 232, 44, 30, 3); R(g, '#475569', 254, 46, 16, 4); R(g, '#fde68a', 256, 50, 12, 4); // the streetlight
     P.poly(g, '#dc2626', [[230, 128], [238, 128], [242, 142], [236, 136], [232, 144]]); // the ribbon
+    if (P.day) { R(g, '#fde68a', 199, 167, 4, 4); R(g, '#475569', 198, 165, 6, 2); P.glow(g, 201, 169, 10, '253,230,138', .35); } // Alma's porch light, on in daylight
     plate(g, P, 'MAGNOLIA TER.', 234, 30, 1, false);
     Object.assign(P.L, P.day ? SUN : { x: 262, y: 54, r: 230, col: '253,224,150', a: .44 }); },
   // Old Grove Farm at night: the grove's rows, the fence, the gate standing open, twelve white stones, a lantern on the post

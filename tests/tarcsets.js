@@ -11,7 +11,9 @@ const PORT = process.env.PORT || 8765, ROOT = process.env.ROOT_PATH || '';
     [{ id: 'ta:staged4', at: 'Big Rig Truck Stop' }, 'stakeout'], [{ id: 'saga:streetlight', at: 'Justice Plaza' }, 'lamp'], [{ id: 'ta:hour4', at: 'County Evidence Storage' }, 'annex'], [{ id: 'front3brk', at: 'Eastline Rail Yard' }, 'crossing'],
     [{ id: 'front2back', at: 'Hook, Line & Sinker' }, 'dock'], [{ id: 'sedan3', at: 'Eastside Plaza' }, 'backrow'], [{ id: 'front1lost', at: 'Eastside Plaza' }, 'backrow'], [{ id: 'front0brk', at: 'Downtown Urgent Care' }, 'strip'], [{ id: 'front4back', at: 'Gavel Green' }, 'steps'],
     [{ id: 'saga:badge214', at: 'Founders Park' }, 'clock'], [{ id: 'saga:blossomgate', at: 'Old Grove Farm' }, 'gate'], [{ id: 'saga:drowned', at: 'Bayou Senior Apartments' }, 'heron'], [{ id: 'saga:meridianstar', at: 'The Lunch Pail' }, 'crossing'],
-    [{ id: 'saga:trail', at: 'Eastside Community Center' }, 'tower'], [{ id: 'cold:payroll', at: 'County Records Annex' }, 'annex'], [{ id: 'unit:k9', at: 'Patrol HQ' }, null], [{ id: 'light', at: 'Port Meridian Light' }, null]];
+    [{ id: 'saga:trail', at: 'Eastside Community Center' }, 'tower'], [{ id: 'cold:payroll', at: 'County Records Annex' }, 'annex'], [{ id: 'unit:k9', at: 'Patrol HQ' }, null], [{ id: 'x', at: 'State Attorney\'s Office' }, 'office'], [{ id: 'light', at: 'Port Meridian Light' }, null]];
+  // every plate fits: a sign holds 14 letters (pixelsign.js), so no set's text is cut ("COUNTY COURTHO")
+  { const src = require('fs').readFileSync(path.resolve(__dirname, '../academy/arcsets.js'), 'utf8'); for (const m of src.matchAll(/plate\(g, P, ([^\n]*?), \d+, \d+, \d/g)) for (const t of m[1].matchAll(/'([^']*)'/g)) if (t[1].length > 14) errs.push('a plate too long for its sign: ' + t[1]); }
   WANT.forEach(([o, k]) => { const got = XS.sceneFor(o); if (got !== k) errs.push(o.id + ' got ' + got + ', wanted ' + k); });
   const b = await chromium.launch(); const a = await (await b.newContext({ viewport: { width: 1100, height: 720 } })).newPage(); a.on('pageerror', (e) => errs.push('page: ' + e.message));
   await a.goto('http://localhost:' + PORT + '/' + ROOT + 'academy/?mock&skiptitle&seed=2&calm&cuts');
@@ -34,6 +36,14 @@ const PORT = process.env.PORT || 8765, ROOT = process.env.ROOT_PATH || '';
     const pc = window.__pc; pc.dialogue([['t_a', 'The board will hear you now.'], ['t_b', 'I signed twelve.']], () => {}, { kicker: 'TEST', set: r.staged5 }); await new Promise((ok) => setTimeout(ok, 900));
     r.open = !!document.querySelector('.stage.k-courtroom'); return r; });
   console.log('stages', JSON.stringify(ks));
+  // the trial's discovery is across the ADA's desk, and the detail's later stages at Alma's door in daylight (Arcs4's note)
+  await a.evaluate(() => window.__pc.closeDialog && window.__pc.closeDialog()); await a.evaluate(() => { const m = document.querySelector('.stage'); if (m) m.remove(); });
+  const ds = await a.evaluate(async () => { const pc = window.__pc, T = await import('/academy/trial.js'), P = await import('/academy/protect.js'), out = {}; const Hh = { S: { flags: { gaveTV: 1, n4ray: 1 }, facts: {} }, sayAs: (i, o) => pc.sayAs(i, o), dialogue: (l, d, o) => { out.last = o && o.set ? o.set.kind + (o.set.day ? ':day' : '') : null; } };
+    T.runTrial(Hh, {}, 1, () => null, () => {}); out.trial = out.last; P.runStage(Object.assign({}, Hh, { S: { flags: {}, facts: {} } }), { r1: 1 }, 2, () => null, () => {}); out.d2 = out.last; out.qs = T.TRIAL_QS.length;
+    const L = await import('/academy/learn.js'); out.found = T.TRIAL_QS.filter((w) => L.allFacts().some((f) => f.text.indexOf(w.at) === 0)).length; return out; });
+  console.log('discovery', JSON.stringify(ds));
+  if (ds.trial !== 'office:day') errs.push('the trial\'s discovery is not in the State Attorney\'s office: ' + ds.trial); if (ds.d2 !== 'lamp:day') errs.push('the detail\'s second visit is not at Alma\'s door: ' + ds.d2);
+  if (ds.found !== ds.qs) errs.push('a trial question names a fact the book does not have (' + ds.found + ' of ' + ds.qs + ')');
   if (!ks.fire4 || ks.fire4.kind !== 'courtroom' || ks.fire4.who !== 't_a' || !(ks.fire4.extra[0] && ks.fire4.extra[0][0] === 't_b')) errs.push('Fire IV\'s hearing is not on the courtroom with its two speakers');
   if (!ks.hour5 || ks.hour5.kind !== 'steps' || !ks.hour5.day) errs.push('Two Witnesses\' morning on the steps has no set'); if (!ks.staged5 || ks.staged5.kind !== 'courtroom') errs.push('the clinic trial has no courtroom');
   if (ks.fire4one || ks.fire5) errs.push('a stage that is not a key moment got a set'); if (!ks.open) errs.push('a conversation with a set did not open its stage on it');

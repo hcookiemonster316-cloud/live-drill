@@ -1,0 +1,3506 @@
+{
+ "list": "https://claude.ai/artifact/YMqzHwU5oDGw42Z9HsaS66",
+ "rebuilt": "2026-12-26 by the arcs worker from a code and git-log audit (keyword greps plus commit bodies citing journey numbers); \"partial\" means a related system exists, not that the item's full ask is met. Re-check an item against the code before building it.",
+ "items": [
+  {
+   "n": 1,
+   "title": "One canon sheet, starting with the depot clock",
+   "impact": "High",
+   "status": "done",
+   "evidence": "canon.js + tests/tcanon.js (94f324e): clock key lost 1932, wired slow 1951; lore and Okafor agree"
+  },
+  {
+   "n": 2,
+   "title": "Six truths every cadet knows",
+   "impact": "High",
+   "status": "done",
+   "evidence": "truths.js: six truths, one a roll call from shift 2 (MB.rcScr), each proved by arcs (card row, 25 RP, case file stamp); ttruths"
+  },
+  {
+   "n": 3,
+   "title": "A city timeline that fills in as you play",
+   "impact": "High",
+   "status": "done",
+   "evidence": "timeline.js: the Lore tab strip, lore pins by year, dark decades, tap a pin to open the entry; truths and chapter cases pin too"
+  },
+  {
+   "n": 4,
+   "title": "Today\u2019s trouble has a history",
+   "impact": "High",
+   "status": "done",
+   "evidence": "truths.js ROOTS: each front's history said once by the dispatcher after a call of its kind; district lore entries carry it (story.js)"
+  },
+  {
+   "n": 5,
+   "title": "Name the city\u2019s theme: who keeps the record",
+   "impact": "High",
+   "status": "done",
+   "evidence": "STYLE.md The story spine: stolen, faked, buried, misread, kept by the wrong person; Rosa's line"
+  },
+  {
+   "n": 6,
+   "title": "Every rule has a story in this city",
+   "impact": "High",
+   "status": "done",
+   "evidence": "origins.js: six firearms rules each get a Port Meridian origin page (incident report, range log, shooting review, repair ticket, armorer board, channel log) once a fact it rests on is mastered, one a shift, New page chip, timeline year; ttruths"
+  },
+  {
+   "n": 7,
+   "title": "Lore arrives by finding, not by pop-up",
+   "impact": "High",
+   "status": "done",
+   "evidence": "cb21b75: lore pages wait on a \"New page\" chip (lorecard.js), nothing opens on its own (tnopop)"
+  },
+  {
+   "n": 8,
+   "title": "Seed the other three stories in shared lore",
+   "impact": "High",
+   "status": "done",
+   "evidence": "truths.js SEEDS: a page at a place for each story the career is not playing (Varga rezoning notice, Voss Towing first on scene, Jojo card in the newsstand)"
+  },
+  {
+   "n": 9,
+   "title": "Lore written as found documents",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "story.js core LORE rewritten as found documents with an author and a bias (program, pamphlet, memo, Delgado, Earl, Hal's log, Hattie's sheet...); tcanon passes"
+  },
+  {
+   "n": 10,
+   "title": "Official history and street history disagree",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "cityhist.js DISPUTES: three plaques vs old-timers (Hal: dock pilings 1931; Hattie: trustees built the bench; Delgado: the clock), hooks dp_* said on meeting, the Records Annex settles it, corrections as lasting signs (or the plaque stands); ttruths, tcliff"
+  },
+  {
+   "n": 11,
+   "title": "Descendants of the founders still live here",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "cityhist.js: two founders' stones at Old Grove (Amos Pruitt kept Judge; Elias Teague first keeper of the Light, 1889); Pruitt and Roz each get a talk thread that opens only after the stones (THREADS, need-gated); the harbor book's Teague ferry landing"
+  },
+  {
+   "n": 12,
+   "title": "The academy has a history of its own",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "cityhist.js: the HQ back hall class photos on a set (arcsets hall), Walsh 2002, Castillo 2003, a scratched face in Sedan careers; hook hall paid by ch:4; Castillo answers it (story.js hallPhoto)"
+  },
+  {
+   "n": 13,
+   "title": "Ghost routes of the old city",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "streetcar only a lore title (act2.js)"
+  },
+  {
+   "n": 14,
+   "title": "Money has a direction in Port Meridian",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "no economic flow"
+  },
+  {
+   "n": 15,
+   "title": "Leave three blanks on purpose",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "no deliberate blanks"
+  },
+  {
+   "n": 16,
+   "title": "The Light is the city\u2019s memory keeper",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Roz keeps a logbook (act2.js, keeper.js); not the city memory with history pages"
+  },
+  {
+   "n": 17,
+   "title": "The archives as places you explore",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "archives are doors only"
+  },
+  {
+   "n": 18,
+   "title": "History you can ask about",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "cityhist.js OLD: Ruth (Maple Court before the 1974 highway) and Hal (the Teague ferry before the bridge) answer an old-days talk; finishing it makes a lore page with their name, pinned on the timeline when it has a year"
+  },
+  {
+   "n": 19,
+   "title": "Every sim scenario names the real case behind it",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "truths.js CASES: every chapter end card says the PMPD case it was written from (number, district, year); the year pins on the timeline"
+  },
+  {
+   "n": 20,
+   "title": "1987 is the city\u2019s original sin",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "1987 Ledger exists; no distrust of city hall in districts"
+  },
+  {
+   "n": 21,
+   "title": "The Gazette\u2019s back issues",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "truths.js BACK: four Ledger front pages on microfilm at the Central Library (1974 highway, 1987 relief fund, 2004 storm and Velvet, 2019 the replica), pinned on the timeline"
+  },
+  {
+   "n": 22,
+   "title": "The 1926 map as an overlay",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "no 1926 map overlay"
+  },
+  {
+   "n": 23,
+   "title": "Places have two names",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "no nicknames glossary"
+  },
+  {
+   "n": 24,
+   "title": "History\u2019s villains have living families",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 25,
+   "title": "Graves with surnames you know",
+   "impact": "Low",
+   "status": "done",
+   "evidence": "cityhist.js: Pruitt, Teague and Ortega stones at Old Grove; Pruitt, Roz and Rosa each answer when you bring theirs up"
+  },
+  {
+   "n": 26,
+   "title": "A founding myth per district, told by its people",
+   "impact": "Low",
+   "status": "done",
+   "evidence": "truths.js MYTHS: the first roll call in each district puts what the district says about itself on the screen, its sergeant's echo under it"
+  },
+  {
+   "n": 27,
+   "title": "Names on things",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "a few dedications in act2.js lasting marks"
+  },
+  {
+   "n": 28,
+   "title": "The weather has a past",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "\"High Water Marks\" note in tales.js only"
+  },
+  {
+   "n": 29,
+   "title": "One true thing in every tall tale",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 30,
+   "title": "Seasonal events have origins on the timeline",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 31,
+   "title": "The motto and the counter-motto",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 32,
+   "title": "A walk with Captain Hal",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 33,
+   "title": "A front for every district",
+   "impact": "High",
+   "status": "done",
+   "evidence": "fronts.js (8acdef4, journey 33/34), test tfronts; turning points in arcs.js"
+  },
+  {
+   "n": 34,
+   "title": "Clocks you can see filling",
+   "impact": "High",
+   "status": "done",
+   "evidence": "six-segment clocks in the case file and squad board (8acdef4, cb21b75)"
+  },
+  {
+   "n": 35,
+   "title": "Factions that disagree inside themselves",
+   "impact": "High",
+   "status": "not",
+   "evidence": "groups.js: one opinion per group"
+  },
+  {
+   "n": 36,
+   "title": "The power map of Port Meridian",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "factions.js: five crews + two allies + ClearDocket with standing; no six civic powers"
+  },
+  {
+   "n": 37,
+   "title": "Internal Affairs is a faction, not a punishment screen",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "IA appears in conduct.js discipline ladder; not a faction with a want"
+  },
+  {
+   "n": 38,
+   "title": "A faction turn every week",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "factions.js: a broken/split crew clock and one dispatch line a shift; no weekly faction turn post"
+  },
+  {
+   "n": 39,
+   "title": "A neighborhood watch that could go too far",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "the Porch Watch is an ally faction (factions.js); no drift toward vigilantism"
+  },
+  {
+   "n": 40,
+   "title": "The union and the brass pull against each other",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 41,
+   "title": "Renown with each power",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "faction standing (factions.js) from what you do; no 0-5 renown with aid per civic power"
+  },
+  {
+   "n": 42,
+   "title": "Factions come to you once you matter",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 43,
+   "title": "A faction table for flavor",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 44,
+   "title": "Stakes questions you play to find out",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 45,
+   "title": "Two powers want the same evidence",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 46,
+   "title": "The defense bar remembers your reports",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": "Halloran in trial.js only; no recurring public defender"
+  },
+  {
+   "n": 47,
+   "title": "The press is a faction with a beat reporter",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Della the reporter in the Ledger saga (epicdata.js); press not a faction"
+  },
+  {
+   "n": 48,
+   "title": "Leaders of the powers are Stars",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 49,
+   "title": "Fronts move the factions",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "fronts' turning points change crews' standing and state (arcs.js, factions.js)"
+  },
+  {
+   "n": 50,
+   "title": "Neutral ground where power meets",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 51,
+   "title": "An election the department stays out of",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 52,
+   "title": "Each power has a secret",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 53,
+   "title": "Three-case faction lines",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 54,
+   "title": "Mediation between groups as a scene",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 55,
+   "title": "Every group gets a symbol and a place",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 56,
+   "title": "A faction can fall",
+   "impact": "Low",
+   "status": "done",
+   "evidence": "a crew can break or split for good (factions.js, arcs.js fronts turning points)"
+  },
+  {
+   "n": 57,
+   "title": "Factions in the season finale",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "finale epilogue lines exist; no per-power line"
+  },
+  {
+   "n": 58,
+   "title": "Rival departments next door",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 59,
+   "title": "Factions remember who they saw you with",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 60,
+   "title": "Coalitions across districts",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 61,
+   "title": "The overtime budget is a pressure",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 62,
+   "title": "Faction tags in the journal",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 63,
+   "title": "Retire the blue \u201c!\u201d for hooks that happen in the world",
+   "impact": "High",
+   "status": "done",
+   "evidence": "8acdef4 (journey 63): no blue \"!\", givers wave you over"
+  },
+  {
+   "n": 64,
+   "title": "Five hook types, mixed on purpose",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 65,
+   "title": "Every hook answers why the cadet cares",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 66,
+   "title": "Calls that turn into cases",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "callx/followups exist; no \"something more here\" seeds into cases (1 hit sidex)"
+  },
+  {
+   "n": 67,
+   "title": "In medias res for every chapter",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 68,
+   "title": "The rumor mill sells a story, not a marker",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "crewtalk rumors from allies; rumors.js leads not existential/access split"
+  },
+  {
+   "n": 69,
+   "title": "Hooks that come from your own past choices",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "choices add scenes (27d3275 journey 210); past choices opening new cases only via fallout"
+  },
+  {
+   "n": 70,
+   "title": "Patterns in the call log are hooks",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 71,
+   "title": "A personal hook for each cadet profile",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 72,
+   "title": "Hooks that come to you while you drive",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 73,
+   "title": "The radio as a quest giver",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "radio12 open requests from units (237+250); not personal dispatcher favours"
+  },
+  {
+   "n": 74,
+   "title": "Hooks with a deadline",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "quests left five shifts end the weaker way (quests2.js); not a third of cases"
+  },
+  {
+   "n": 75,
+   "title": "Refusal is a real answer",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 76,
+   "title": "A hook seeded three times before it opens",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 77,
+   "title": "Hooks inside the Gazette",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 78,
+   "title": "Hooks inside the case file",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 79,
+   "title": "Partners bring hooks too",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 80,
+   "title": "The unit leads hook you before you qualify",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "unit leads ride along/appear (units.js, together.js)"
+  },
+  {
+   "n": 81,
+   "title": "A request board in the squad room",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 82,
+   "title": "Subpoenas start cases",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "story court dates (courtdate.js) read choices back; no reopened case from a subpoena"
+  },
+  {
+   "n": 83,
+   "title": "A call you mishandled comes back as a hook",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "follow-ups after calls (radiolife.js, callx); a let-down regular can be apologised to (119)"
+  },
+  {
+   "n": 84,
+   "title": "Lost property leads somewhere",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "property handed back in person (mech-j 92); no owner story items"
+  },
+  {
+   "n": 85,
+   "title": "BOLOs from other districts",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "BOLO in investigate.js; another unit's stop comes back; not cross-district"
+  },
+  {
+   "n": 86,
+   "title": "The district sergeant\u2019s personal request",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 87,
+   "title": "A tip that\u2019s an attempt to use you",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 88,
+   "title": "File a hunch",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "mechk.js 96 links the notes suggest (confirm or cut); no player-filed hunch"
+  },
+  {
+   "n": 89,
+   "title": "Hooks that start as misunderstandings",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 90,
+   "title": "A hook for the player who stays out late",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 91,
+   "title": "The first hook after graduation",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "Arc VI mentorship with Cadet Brandt (arc6.js); trainee problems not a hook layer"
+  },
+  {
+   "n": 92,
+   "title": "Kids notice things",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 93,
+   "title": "Hooks you can only take with a squadmate",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "co-op jobs exist (coop.js); no two-officer story hooks"
+  },
+  {
+   "n": 94,
+   "title": "Every district has a signal like the Light",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "the Meridian Star bell at Industrial Park shift start (batch 9); not per district"
+  },
+  {
+   "n": 95,
+   "title": "Season hooks come from season people",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 96,
+   "title": "The player makes the deduction, not Castillo",
+   "impact": "High",
+   "status": "done",
+   "evidence": "8acdef4/27d3275 (journey 96): the cadet names the conclusion with reasons from found clues, all four tales (5af005b)"
+  },
+  {
+   "n": 97,
+   "title": "Three clues for every conclusion in the main stories",
+   "impact": "High",
+   "status": "done",
+   "evidence": "three sources per revelation (8acdef4, 27d3275 journey 97; 5af005b for the other tales)"
+  },
+  {
+   "n": 98,
+   "title": "Chapters as node maps, not lists",
+   "impact": "High",
+   "status": "done",
+   "evidence": "nodes.js node maps (27d3275 journey 98, 5af005b), tnodes"
+  },
+  {
+   "n": 99,
+   "title": "Prep the situation: what the other side does if you stay away",
+   "impact": "High",
+   "status": "done",
+   "evidence": "opposition timelines per chapter (fronts.js oppTick; 27d3275, 5af005b), read by scenes"
+  },
+  {
+   "n": 100,
+   "title": "A dramatic question for every case",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 101,
+   "title": "Five beats for side cases: entrance, talk, setback, climax, reveal",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 102,
+   "title": "Yes-but and no-and instead of plain success",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 103,
+   "title": "A sequel beat after every disaster",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "car talk exists (cartalk.js); no sequel beat after each disaster"
+  },
+  {
+   "n": 104,
+   "title": "Your first objective is already moving",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 105,
+   "title": "At least two resolutions per adventure",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "arcs branch (arcs.js, tales4.js) and sagas have endings; side cases mostly one resolution"
+  },
+  {
+   "n": 106,
+   "title": "Locations with three aspects",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 107,
+   "title": "Secrets that travel to wherever you go",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 108,
+   "title": "Branch and bottleneck for the main stories",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "choices add scenes (journey 210) and node maps; no fork that rejoins"
+  },
+  {
+   "n": 109,
+   "title": "Mazes and obstacle courses",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Founders Day crowd (quests2.js community event): lost child, a fight at once"
+  },
+  {
+   "n": 110,
+   "title": "A verb for every step, not only \u201ctalk to\u201d",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "stakeouts, searches (stakeout.js, mech-j/k investigation); steps still mostly talk"
+  },
+  {
+   "n": 111,
+   "title": "Proactive clues when the player stalls",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 112,
+   "title": "Climaxes that use what you found",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "ch5 reasons include Rosa's threat from ch2 (5af005b); endings pay off reasons given; trial reads choices back"
+  },
+  {
+   "n": 113,
+   "title": "Fail forward",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "a wrong read gets a second look (8acdef4); not general fail-forward branches"
+  },
+  {
+   "n": 114,
+   "title": "Racing clocks for chases and warrants",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "ticking clocks in the detail and missing person (protect.js, missing.js); not two clocks on screen"
+  },
+  {
+   "n": 115,
+   "title": "Scenic beats between story beats",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 116,
+   "title": "Two ways into every climax",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "ch5 inside vs outside arrest choice (story.js journey 96); not two entrances per climax"
+  },
+  {
+   "n": 117,
+   "title": "Quest templates from the job",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "quest types on one shape (quests2.js, STORYARCS section 7): transport, protection, missing person, manhunt, stakeout..."
+  },
+  {
+   "n": 118,
+   "title": "Each case has one image",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 119,
+   "title": "Kishotenketsu for gentle cases",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 120,
+   "title": "Every case ends by pointing somewhere",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "every arc/quest step ends on a hook (cliff.js); side cases don't"
+  },
+  {
+   "n": 121,
+   "title": "The quiz has a place in the structure",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 122,
+   "title": "Investigation nodes come back changed",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Lassiter moves the Lock-It between chapters (oppTick); not a revisited node per chapter"
+  },
+  {
+   "n": 123,
+   "title": "The middle of the case gets harder",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 124,
+   "title": "Ten lines, then a choice",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 125,
+   "title": "Encounters with a finish line",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 126,
+   "title": "Interiors as small dungeons",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 127,
+   "title": "The beat after the climax",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "turning points land later at their place (arcs.js); not a beat at the case's heart per case"
+  },
+  {
+   "n": 128,
+   "title": "One set piece in the side cases too",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "festivals and storm (quests2.js)"
+  },
+  {
+   "n": 129,
+   "title": "Scenes that can be skipped",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 130,
+   "title": "Weather and hour change the scene",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "turning point sets have morning versions (arcsets.js); chapter key scenes not"
+  },
+  {
+   "n": 131,
+   "title": "Fair play: every clue on screen before the reveal",
+   "impact": "High",
+   "status": "not",
+   "evidence": "no tfairplay"
+  },
+  {
+   "n": 132,
+   "title": "The culprit is met early, as an ordinary person",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 133,
+   "title": "Five record mysteries that each feel different",
+   "impact": "High",
+   "status": "done",
+   "evidence": "6920b8d + 539d789 (journey 133): each saga and cold case its own mystery type"
+  },
+  {
+   "n": 134,
+   "title": "A suspect list you narrow down",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "cold cases and the Ledger cross suspects off (coldcases.js, 6920b8d); no Suspects panel in main cases"
+  },
+  {
+   "n": 135,
+   "title": "Red herrings that are fair and fun",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 136,
+   "title": "The case goes to court and can be broken",
+   "impact": "High",
+   "status": "done",
+   "evidence": "Arc IV trial (trial.js): the defense reads back your evidence choices; convicted/plea/walks"
+  },
+  {
+   "n": 137,
+   "title": "A working theory you carry",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 138,
+   "title": "A revelation list per mystery, with fallbacks",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 139,
+   "title": "Existential and access leads, marked",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 140,
+   "title": "The timeline strip",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "investigate.js timeline tab; not across mystery chapters"
+  },
+  {
+   "n": 141,
+   "title": "Park is the Watson",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 142,
+   "title": "The suspect\u2019s side of the story",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 143,
+   "title": "Evidence takes time to come back",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "alibi by phone after the next call (mech-k 90); evidence not generally delayed"
+  },
+  {
+   "n": 144,
+   "title": "Chain of custody as play",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "evidence bag seals with time and call sign (polish8 17); trial asks about logs; no custody card"
+  },
+  {
+   "n": 145,
+   "title": "A cold-case wall",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "five cold cases on the Records wall (coldcases.js, 539d789); cold cases in turns.js"
+  },
+  {
+   "n": 146,
+   "title": "One question each tale never answers",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 147,
+   "title": "Crime scenes that tell a sequence",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "casings marked, crash diagram (mech-k); story scenes not sequences"
+  },
+  {
+   "n": 148,
+   "title": "Twins and doubles set up early",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 149,
+   "title": "Interviews that depend on how you ask",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "mech-k 88 interview in five stages (open answers earn details); not story interviews"
+  },
+  {
+   "n": 150,
+   "title": "Cases that cross districts",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "mech-k 95 ask another district's detective; no cross-district side cases"
+  },
+  {
+   "n": 151,
+   "title": "Reveals that reframe a scene you can replay",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 152,
+   "title": "An inverted mystery",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 153,
+   "title": "A caller who is wrong about what they saw",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 154,
+   "title": "Mystery recap from Park\u2019s notebook",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 155,
+   "title": "A mystery solved by a regular you befriended",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 156,
+   "title": "The Gazette gets it wrong",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 157,
+   "title": "Hard mode: no highlights",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 158,
+   "title": "Stars with passions, drawn fresh each playthrough",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 159,
+   "title": "Every regular has a want, a fear, a secret and a lie",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "talkstate cast want/fear/hides for generated people (callplay); regulars lack a lie"
+  },
+  {
+   "n": 160,
+   "title": "People act between your shifts",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "meche.js weekly check-ins, family.js; no offscreen project per Star"
+  },
+  {
+   "n": 161,
+   "title": "Arcs that change what the person wants",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 162,
+   "title": "Persona-style bonds with story perks, not shop perks",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "heart.js ranks give perks; family.js Family friend rung"
+  },
+  {
+   "n": 163,
+   "title": "Time is scarce: you can\u2019t see everyone",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 164,
+   "title": "A web of who knows whom",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 165,
+   "title": "Drones can become Stars",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 166,
+   "title": "Every important NPC has an archetype job",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 167,
+   "title": "First appearance shows the want",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 168,
+   "title": "Classmates with full arcs",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Pike rivalry quest (quests2.js), Pike in the lineup (mech-l); not four beats each"
+  },
+  {
+   "n": 169,
+   "title": "Velvet\u2019s last year",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 170,
+   "title": "A recurring minor character threads the cases",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 171,
+   "title": "People who change their mind about police",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 172,
+   "title": "Requests you can\u2019t grant",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "free for the uniform and a kind no (mech-d 110, mech-e 131)"
+  },
+  {
+   "n": 173,
+   "title": "Characters with their own records",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Roz's log, Hal's slip nine"
+  },
+  {
+   "n": 174,
+   "title": "A shapeshifter in every tale",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 175,
+   "title": "Selfless and selfish, high and low",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 176,
+   "title": "NPC goals pull against each other",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "meche.js introduce two people (109)"
+  },
+  {
+   "n": 177,
+   "title": "Secret passions revealed by trust",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 178,
+   "title": "Kids who grow across the term",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 179,
+   "title": "Ex-officers in the city",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "Pruitt (Ret.) rides along after Badge 214 (batch 13)"
+  },
+  {
+   "n": 180,
+   "title": "People who are funny on purpose",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 181,
+   "title": "NPCs with a voice tag in their name plate",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 182,
+   "title": "Characters who leave the city and write",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "Lassiter's letter from wherever the trial left him (arc6.js)"
+  },
+  {
+   "n": 183,
+   "title": "Every villain has a goal, a plan and assets",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "Lassiter has moves between chapters (oppTick) and in Arc IV-VI; other tales' antagonists have opposition beats (5af005b) but no 3-move plan with assets"
+  },
+  {
+   "n": 184,
+   "title": "The villain moves against you, not only toward you",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "Halloran's motions and Ray turning in the trial (trial.js); no lawful move against you mid-story"
+  },
+  {
+   "n": 185,
+   "title": "Each tale\u2019s antagonist gets Lassiter\u2019s presence",
+   "impact": "High",
+   "status": "not",
+   "evidence": "lassiter.js meetings only for Lassiter"
+  },
+  {
+   "n": 186,
+   "title": "Lieutenants you can turn",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "Ray turns or holds (trial.js); a source in every crew (informant.js)"
+  },
+  {
+   "n": 187,
+   "title": "The villain wins one round",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "tales4 arcs have loss branches; not a visible villain win in ch 4 every tale"
+  },
+  {
+   "n": 188,
+   "title": "The villain pressures someone you care about",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "the Gray Coats pressure Alma (protect.js); not the player's befriended regulars"
+  },
+  {
+   "n": 189,
+   "title": "Find the aftermath before you meet the villain",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 190,
+   "title": "A herald for the villain",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 191,
+   "title": "No narrow escapes",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 192,
+   "title": "Antagonists who aren\u2019t criminals",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 193,
+   "title": "One shadow across all four stories",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 194,
+   "title": "The villain\u2019s wound is told once, at the right moment",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 195,
+   "title": "Villains respond to your style",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 196,
+   "title": "Repeat offenders with arcs",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "mech-e 114 a referral for a repeat offender; polish11 61 repeat callers"
+  },
+  {
+   "n": 197,
+   "title": "The rival cadet has a turn",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "rivalry quest with Pike (quests2.js)"
+  },
+  {
+   "n": 198,
+   "title": "Villain music built from the three themes",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "climax arrangement from the hook (scoredata climaxScore); no per-antagonist theme variant"
+  },
+  {
+   "n": 199,
+   "title": "The villain\u2019s public face",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 200,
+   "title": "A calling card in the evidence",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 201,
+   "title": "The villain\u2019s network on the case board",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 202,
+   "title": "The villain\u2019s defeat changes the street",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "turning points change the street: signs, faction people, dispatch, map marks (arcs.js, facfolk.js, fronts doom calls)"
+  },
+  {
+   "n": 203,
+   "title": "Sometimes the case doesn\u2019t hold",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "the trial can end Not Guilty (trial.js walks branch); story court dates hold or plead (courtdate.js)"
+  },
+  {
+   "n": 204,
+   "title": "Small wins against the villain along the way",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 205,
+   "title": "A villain\u2019s line comes back to haunt them",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 206,
+   "title": "Villains have people who love them",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 207,
+   "title": "The villain\u2019s letter can be answered",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "Lassiter's letter (arc6.js); castbook letter logged/kept"
+  },
+  {
+   "n": 208,
+   "title": "Seasonal antagonists can return",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "Lassiter walks and returns as a rival (trial.js)"
+  },
+  {
+   "n": 209,
+   "title": "Districts gossip about the villain differently",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 210,
+   "title": "Choices change steps, not only lines",
+   "impact": "High",
+   "status": "done",
+   "evidence": "choices add steps (27d3275, 5af005b; journey 210)"
+  },
+  {
+   "n": 211,
+   "title": "Real dilemmas that match what players want to do",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "gray choices in arcs (detail's one night unit, informant); not every chapter"
+  },
+  {
+   "n": 212,
+   "title": "No one can fix everything",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "the detail's one night unit for two people (protect.js); storm loss (quests2.js)"
+  },
+  {
+   "n": 213,
+   "title": "A \u201cwhat you changed\u201d page for each district",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "\"Changed for good\" gold marks on the full map and THE PIECES view (arcs.js, casefile); no per-district page"
+  },
+  {
+   "n": 214,
+   "title": "What you tell your partner is a choice",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 215,
+   "title": "Choices that define the cadet without branching",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 216,
+   "title": "Arriving early is rewarded, not quizzed",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 217,
+   "title": "Consequences arrive at a rhythm",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "hooks pay a few shifts on (cliff.js); turning points queue one a shift"
+  },
+  {
+   "n": 218,
+   "title": "Earlier tales echo in later careers",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 219,
+   "title": "Some consequences are found, not announced",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 220,
+   "title": "Honor shapes tone, not only outcomes",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 221,
+   "title": "The world says yes to sensible plans",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 222,
+   "title": "Free choices that are really free",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 223,
+   "title": "Choices that close doors",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "arc branches close doors (people's fates in S.ever)"
+  },
+  {
+   "n": 224,
+   "title": "Temptations grow with rank",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 225,
+   "title": "You choose who backs you up",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 226,
+   "title": "Players name things",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 227,
+   "title": "Deciding before all the facts are in",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 228,
+   "title": "Don\u2019t telegraph the right answer",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 229,
+   "title": "A wrong choice can be owned and repaired",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "apology to a let-down regular (mech-d 119); not story choices"
+  },
+  {
+   "n": 230,
+   "title": "Choices have witnesses",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 231,
+   "title": "Consequences that change the call board",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "a doom sends more of its calls; a broken crew changes dispatch (fronts.js, factions.js)"
+  },
+  {
+   "n": 232,
+   "title": "The player picks the order of districts",
+   "impact": "Low",
+   "status": "done",
+   "evidence": "any district order (batch 10/12: tdistorder, tchorder)"
+  },
+  {
+   "n": 233,
+   "title": "Ask the player what their cadet would do",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 234,
+   "title": "Saying no to your partner",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 235,
+   "title": "People can say no to you",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 236,
+   "title": "Your report is a choice",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 237,
+   "title": "Let the story pull, not the fact count",
+   "impact": "High",
+   "status": "skipped",
+   "evidence": "owner's call: skip #237 (facts stay the gate)"
+  },
+  {
+   "n": 238,
+   "title": "Save the Cat beats across the whole term",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "STORYARCS escalation curve; tales have arcs to VI; not mapped to Save the Cat beats"
+  },
+  {
+   "n": 239,
+   "title": "Seasons with a big bad, like a TV show",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 240,
+   "title": "A-, B- and C-plots in every shift",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 241,
+   "title": "The storyteller picks story beats, not only call intensity",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 242,
+   "title": "MICE: close threads in the reverse order you opened them",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 243,
+   "title": "Signposts of progress for long arcs",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "THE PIECES view (casefile), faction board; not per-arc fill boards"
+  },
+  {
+   "n": 244,
+   "title": "Pace by the player\u2019s session",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 245,
+   "title": "One chapter per week of real study",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 246,
+   "title": "Kishotenketsu weeks between hard ones",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 247,
+   "title": "The tale\u2019s midpoint changes the map",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "turning points change places (signs, closures); not at each tale's midpoint"
+  },
+  {
+   "n": 248,
+   "title": "Chapters end on a cliffhanger, not a debrief",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "cliff.js: every chapter ends on a hook (batch 2), tcliff"
+  },
+  {
+   "n": 249,
+   "title": "Breathers that belong to the story",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 250,
+   "title": "A dark night of the soul for the cadet",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 251,
+   "title": "Weekly roll call opens like an episode",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 252,
+   "title": "Long arcs pause, they don\u2019t stall",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "a quest left five shifts ends the weaker way (quests2.js)"
+  },
+  {
+   "n": 253,
+   "title": "Season finales tie up a thread from each system",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 254,
+   "title": "Escalating stakes by chapter",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "STORYARCS escalation curve; arcs escalate by rank and progress (arcs.js)"
+  },
+  {
+   "n": 255,
+   "title": "Monster-of-the-week between chapters",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 256,
+   "title": "A shift budget for each chapter",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 257,
+   "title": "Three acts for the term",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 258,
+   "title": "Never two peaks in one shift",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "one big moment at a time: no call while a turning point waits or shows (variety.js hold); one turning point a shift"
+  },
+  {
+   "n": 259,
+   "title": "The quiet before the arrest",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 260,
+   "title": "A recap episode when a player returns",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "recap.js and the Previously on chip"
+  },
+  {
+   "n": 261,
+   "title": "Calendar beats from the real world",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 262,
+   "title": "Midterm as a turning point",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 263,
+   "title": "Interludes from someone else\u2019s side",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 264,
+   "title": "The last week is lighter on new threads",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 265,
+   "title": "The story knows the days to the exam",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 266,
+   "title": "Hot threads in the journal",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 267,
+   "title": "The map shows only what you\u2019ve found",
+   "impact": "High",
+   "status": "done",
+   "evidence": "fullmap.js soft circles on unseen ground (94f324e)"
+  },
+  {
+   "n": 268,
+   "title": "A pointcrawl of named places and paths",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 269,
+   "title": "Hidden paths that are found, not given",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 270,
+   "title": "Landmarks that block and reveal",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "vantage points lift fog (tworld); landmarks exist"
+  },
+  {
+   "n": 271,
+   "title": "Knowledge is the key to hidden places",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 272,
+   "title": "Key every block",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 273,
+   "title": "Specialty units open places",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 274,
+   "title": "Exploration is mapped as stories, not percentages",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 275,
+   "title": "Breadcrumbs of curiosity",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 276,
+   "title": "Places change on a second visit",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "turning points change places for good (arcs.js place marks)"
+  },
+  {
+   "n": 277,
+   "title": "An \u201cunfinished business\u201d layer on the map",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 278,
+   "title": "Overlooks that show the next story",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 279,
+   "title": "Off-duty exploration has its own discoveries",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 280,
+   "title": "The water as a second city",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 281,
+   "title": "Night-only places",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 282,
+   "title": "Rumors with a direction, not a pin",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 283,
+   "title": "Interiors with something to find",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "interiors have telling details (roomHistory)"
+  },
+  {
+   "n": 284,
+   "title": "Getting lost is short and pays",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 285,
+   "title": "A shared squad map",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 286,
+   "title": "Up and down",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 287,
+   "title": "Abandoned places that tell what happened",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 288,
+   "title": "Exploration notes in the cadet\u2019s voice",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 289,
+   "title": "A district\u2019s last street opens last",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 290,
+   "title": "Odd hours reveal odd stories",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 291,
+   "title": "Old photos to match",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 292,
+   "title": "Places named after people you meet",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 293,
+   "title": "A district\u2019s secret is a person",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 294,
+   "title": "The long way home",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 295,
+   "title": "Locals as guides",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 296,
+   "title": "Rewards that are people doing something for you",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "heart.js perks, friend skill on calls (mech-e 130)"
+  },
+  {
+   "n": 297,
+   "title": "Information is a reward",
+   "impact": "High",
+   "status": "done",
+   "evidence": "each chapter closed gives a true piece (THE PIECES, cliff.js closeChapter)"
+  },
+  {
+   "n": 298,
+   "title": "Gear with a story you earned",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "Quest Items: Rosa's dated note, Lassiter's card, Roz's log (batch 12)"
+  },
+  {
+   "n": 299,
+   "title": "Rank-ups come with a scene and a new kind of story",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 300,
+   "title": "Trust opens new options on calls",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "friend skill on a patrol call (mech-e 130)"
+  },
+  {
+   "n": 301,
+   "title": "A story reward for every unit",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "every unit has two quests and a tryout (units.js) and a By Name turning point (turns.js); no members-only two-case arc"
+  },
+  {
+   "n": 302,
+   "title": "Commendations name the people",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "residents' commendations read at roll call (mech-g 120), thank-you letters (125)"
+  },
+  {
+   "n": 303,
+   "title": "Trust unlocks scenes, not numbers",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "trust ladder on regulars' cards (mech-d 108); block trust thresholds are numbers"
+  },
+  {
+   "n": 304,
+   "title": "Titles from what you did",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "turning point titles wearable on the ID card (batch 13); not behaviour titles"
+  },
+  {
+   "n": 305,
+   "title": "A reward you give away",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 306,
+   "title": "Reputation is a reward that travels",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 307,
+   "title": "Story progress feeds the study hub",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 308,
+   "title": "No reward for the wrong choice, ever",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "policy spine: wrong choices never pay (conduct.js); no audit test of every reward"
+  },
+  {
+   "n": 309,
+   "title": "Story rewards travel to their meter",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "rewards travel to their meter (polish juice items); story rewards mostly toasts"
+  },
+  {
+   "n": 310,
+   "title": "Keys to the city, literally",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 311,
+   "title": "Rewards that arrive late",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 312,
+   "title": "Reward how you solved it",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "turning point branches by how you handled it (arcs); case RP flat"
+  },
+  {
+   "n": 313,
+   "title": "Discoveries pay, walking doesn\u2019t",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "clue cues pay 20 RP (coldcases.js, fronts portents)"
+  },
+  {
+   "n": 314,
+   "title": "Max bond with a unit lead",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 315,
+   "title": "Collections with a story",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 316,
+   "title": "Unlocks you can tell a friend about",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 317,
+   "title": "A favor bank in the journal",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 318,
+   "title": "The last reward is a place",
+   "impact": "Low",
+   "status": "done",
+   "evidence": "tale Arc VI turning points leave a sign/place changed for good (arcs.js place marks, tales4.js)"
+  },
+  {
+   "n": 319,
+   "title": "Patches for finished tales",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 320,
+   "title": "Velvet\u2019s direct line",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 321,
+   "title": "A classmate joins your car",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "Pruitt rides along once after Badge 214; ride-along regular (mech-e 113)"
+  },
+  {
+   "n": 322,
+   "title": "Exploration track points for story finds",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 323,
+   "title": "A busker\u2019s new song",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 324,
+   "title": "Every partner has a want, a need and a lie",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 325,
+   "title": "Partner stories in eight steps, not three",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 326,
+   "title": "Loyalty cases",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 327,
+   "title": "The partner is the B-story",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 328,
+   "title": "Partners disagree about the story, on screen",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 329,
+   "title": "Partners investigate differently",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "partner strengths (mech-b 251); not clue order on story nodes"
+  },
+  {
+   "n": 330,
+   "title": "Partners change how they ride with you",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 331,
+   "title": "The squad has a story together",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 332,
+   "title": "Classmates\u2019 arcs ride along",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 333,
+   "title": "Partners notice your story choices",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 334,
+   "title": "The partner who isn\u2019t sure about you",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 335,
+   "title": "A partner leaves",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Arc VI: Castillo may become your partner or leave for the river (arc6.js)"
+  },
+  {
+   "n": 336,
+   "title": "Partner-only places",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 337,
+   "title": "Castillo\u2019s story closes with you",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Castillo's week-nine story and Arc VI fate (arc6.js)"
+  },
+  {
+   "n": 338,
+   "title": "Squad members can cover for you, or not",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 339,
+   "title": "Partner beats never share a shift with a big story step",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "big moments hold other beats (variety.js, pacing beat queue)"
+  },
+  {
+   "n": 340,
+   "title": "A partner\u2019s bad day you can notice",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 341,
+   "title": "Partners see the villain differently",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 342,
+   "title": "Each partner has one secret",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 343,
+   "title": "Partners tell you more as they trust you",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 344,
+   "title": "Partner commentary on the city\u2019s history",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 345,
+   "title": "A partner\u2019s family meets you",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 346,
+   "title": "The partner\u2019s own mistake",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 347,
+   "title": "Partners talk to each other about you",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 348,
+   "title": "A team-up of all three partners",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 349,
+   "title": "Squad nicknames that come from stories",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 350,
+   "title": "A running gag in the squad",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 351,
+   "title": "Offline squadmates in the background",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 352,
+   "title": "The rookie you mentor",
+   "impact": "Low",
+   "status": "done",
+   "evidence": "Arc VI mentorship: Cadet Brandt, FTO title (arc6.js)"
+  },
+  {
+   "n": 353,
+   "title": "A reporter rides along",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 354,
+   "title": "The cadet\u2019s want and need, stated",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 355,
+   "title": "The theme stated to the cadet early",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 356,
+   "title": "Why the cadet joined",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 357,
+   "title": "Vic as the cadet\u2019s shadow",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "Lassiter quotes your choices back at the arrest (story.js)"
+  },
+  {
+   "n": 358,
+   "title": "Each tale tests a different need",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 359,
+   "title": "A personal rule the cadet sets",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 360,
+   "title": "A thought cabinet for beliefs",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 361,
+   "title": "The cadet\u2019s voice changes across the term",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 362,
+   "title": "Moments the cadet gets it wrong and grows",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 363,
+   "title": "The cadet\u2019s home life carries the arc",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 364,
+   "title": "A mentor who lets go",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 365,
+   "title": "A letter to yourself",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 366,
+   "title": "The cadet earns a first name from Castillo",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 367,
+   "title": "A family member who doubts the job",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 368,
+   "title": "An early call that comes back at the end",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 369,
+   "title": "Thoughts that weigh want against need",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 370,
+   "title": "The night before the exam",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 371,
+   "title": "A friend outside the job",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 372,
+   "title": "The cadet doubts, once",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 373,
+   "title": "A graduation speech from your reasons",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 374,
+   "title": "The cadet is recognized as a person",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 375,
+   "title": "The cadet\u2019s first and last call mirror each other",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 376,
+   "title": "A photo that ages with you",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 377,
+   "title": "What the cadet would tell a new cadet",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 378,
+   "title": "The case notes get better",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 379,
+   "title": "Who the cadet became, in one line",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "finale epilogue exists; not one line from the cadet's arc"
+  },
+  {
+   "n": 380,
+   "title": "Storylets for the street",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "street life on cues (cb21b75), radiolife.js gated scenes; no shared storylet pool"
+  },
+  {
+   "n": 381,
+   "title": "Qualities that are story, not stats",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "S.ever fates and faction states are story qualities (arcs.js, factions.js)"
+  },
+  {
+   "n": 382,
+   "title": "Salience: the most specific line wins",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "talkstate picks lines that fit; variety.js salience in places"
+  },
+  {
+   "n": 383,
+   "title": "Hades-style reactivity checks",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 384,
+   "title": "Wildermyth-style marks on the cadet",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "turning points can give the player a title (arcs.js you:)"
+  },
+  {
+   "n": 385,
+   "title": "A menace quality for each front",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "front clocks read by dispatch (fronts.js)"
+  },
+  {
+   "n": 386,
+   "title": "Narrative Legos for regulars\u2019 passions",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 387,
+   "title": "Overlapping incidents make stories",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 388,
+   "title": "The storyteller eases off when you struggle",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 389,
+   "title": "Weighted, not guaranteed",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 390,
+   "title": "Emergent hooks from call outcomes",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 391,
+   "title": "Stories that pass between players",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 392,
+   "title": "Legacy across careers",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "New Game+ keeps facts (ngplus.js)"
+  },
+  {
+   "n": 393,
+   "title": "Small time caves inside a storylet world",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 394,
+   "title": "A deck of district storylets",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 395,
+   "title": "Rumors come from storylets that happened",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 396,
+   "title": "Emergent rivals from repeated calls",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "repeat offender referral (mech-e 114)"
+  },
+  {
+   "n": 397,
+   "title": "The city\u2019s mood quality",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 398,
+   "title": "Choose a storyteller style",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 399,
+   "title": "Storylet chains",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "hooks open later beats (cliff.js); cross-links read flags (arcs.js)"
+  },
+  {
+   "n": 400,
+   "title": "Show the \u201cbecause\u201d",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "turning point cards name the cause (link rows, arcs.js)"
+  },
+  {
+   "n": 401,
+   "title": "Generated people have family",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 402,
+   "title": "Conversations that steer",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 403,
+   "title": "Storylets have cooldowns and memories",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 404,
+   "title": "Emergent moments recorded in the journal",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 405,
+   "title": "Players\u2019 own stories on the share card",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 406,
+   "title": "Writers can test a storylet alone",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 407,
+   "title": "Evidence as a hand of cards",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 408,
+   "title": "Emergent seeds in the epilogue",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 409,
+   "title": "Storylets where two regulars meet",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 410,
+   "title": "A payoff ledger for every setup",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "cliff.js hook ledger S.ever.hk + tcliff (every hook paid); not every setup"
+  },
+  {
+   "n": 411,
+   "title": "Ending slides for people and places",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "finale/credits exist; turning point cards show people's fates; no ending slides per person and place"
+  },
+  {
+   "n": 412,
+   "title": "The final image answers the opening image",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 413,
+   "title": "Endings that come in shades",
+   "impact": "High",
+   "status": "done",
+   "evidence": "tale arcs end in branches (win/cost/loss) decided by evidence and choices (tales4.js, trial.js, arcs.js)"
+  },
+  {
+   "n": 414,
+   "title": "Callbacks that use the player\u2019s own words",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 415,
+   "title": "A day-one temptation in every tale",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "Delgado's two dollars in the Sedan (story.js); free for the uniform (mech-d 110); not every tale"
+  },
+  {
+   "n": 416,
+   "title": "Each district\u2019s last scene",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 417,
+   "title": "Promises kept get scenes",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "promises (alive 96) and the hook ledger"
+  },
+  {
+   "n": 418,
+   "title": "The villain\u2019s ending is a scene, not a line",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Lassiter's letter from wherever the trial left him (arc6.js)"
+  },
+  {
+   "n": 419,
+   "title": "Small mysteries pay off late",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 420,
+   "title": "The season finale gathers the season\u2019s people",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 421,
+   "title": "District ending cards",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 422,
+   "title": "A callback in every chapter",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Lassiter quotes earlier choices; Ray's check from ch5 read in the trial"
+  },
+  {
+   "n": 423,
+   "title": "Side cases end where they started",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 424,
+   "title": "Failure has endings too",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "quests left five shifts end the weaker way with hooks answered (quests2.js); side cases not"
+  },
+  {
+   "n": 425,
+   "title": "Graduation remembers the hard moments",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 426,
+   "title": "The facts you learned show up in the ending",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 427,
+   "title": "Let some endings be sad",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "tragedy and loss climaxes in every arc set (STORYARCS kinds; Birch Lane, the storm)"
+  },
+  {
+   "n": 428,
+   "title": "A victory lap after the finale",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 429,
+   "title": "The last choice is where you go next",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "Arc VI choices (FTO, Castillo's place)"
+  },
+  {
+   "n": 430,
+   "title": "Unfinished threads become next season\u2019s hooks",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 431,
+   "title": "Bookends for each season",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 432,
+   "title": "Endings for the partners",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 433,
+   "title": "An epigraph for each chapter",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 434,
+   "title": "The last line of the game",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 435,
+   "title": "Credits with the city\u2019s people",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "credits.js exists; check whether it lists the player's people"
+  },
+  {
+   "n": 436,
+   "title": "A reason to replay at the end",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 437,
+   "title": "Small early details pay off as smiles",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 438,
+   "title": "An after-credits scene",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 439,
+   "title": "Withhold, then reveal",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 440,
+   "title": "Cut summaries and repetition",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 441,
+   "title": "Important information gets its own moment",
+   "impact": "High",
+   "status": "partial",
+   "evidence": "lead-closed stings and a silence before Castillo asks (b0ac28b tbeat)"
+  },
+  {
+   "n": 442,
+   "title": "Emotion over spectacle",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 443,
+   "title": "Let the paperwork carry the clue",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 444,
+   "title": "Body language carries the line",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "gesture tags at the start of a line are acted on the stage (storycine.js speak)"
+  },
+  {
+   "n": 445,
+   "title": "Variations for every repeated response",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "five to ten ways per beat for everyday calls (5f41d12); not per character responses"
+  },
+  {
+   "n": 446,
+   "title": "No plot holes: who knows what",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "tdialog fails on a known-information leak; tchorder for chapter knowledge"
+  },
+  {
+   "n": 447,
+   "title": "Every line reacts to something",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 448,
+   "title": "Characters lie with a reason",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 449,
+   "title": "Show the wound sideways",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 450,
+   "title": "Chapter titles that promise",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 451,
+   "title": "Write the hook line first",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 452,
+   "title": "Twist cards earn their place",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 453,
+   "title": "One voice per tale",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 454,
+   "title": "Stakes in the first three lines",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 455,
+   "title": "Comic relief after heavy beats",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 456,
+   "title": "Bury clues in ordinary talk",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 457,
+   "title": "A motif line that changes meaning",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 458,
+   "title": "Write to what the player knows",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "tchorder: lines gated on what the save has played"
+  },
+  {
+   "n": 459,
+   "title": "Don\u2019t let Castillo carry every briefing",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 460,
+   "title": "Every scene has a walk-away line",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "the player can walk away from any interaction (Leave button)"
+  },
+  {
+   "n": 461,
+   "title": "Thoughts that hint without solving",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 462,
+   "title": "Reading order matches the phone split",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 463,
+   "title": "Callers tell stories like people",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 464,
+   "title": "Names you can remember",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 465,
+   "title": "Each scene ends on a beat",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 466,
+   "title": "No game words in the fiction",
+   "impact": "Low",
+   "status": "partial",
+   "evidence": "tnatural limits game words in labels"
+  },
+  {
+   "n": 467,
+   "title": "Closing lines from someone other than the mentor",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 468,
+   "title": "A Florida tone bible",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 469,
+   "title": "The Call Sheet: a one-page adventure template",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 470,
+   "title": "A front sheet",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 471,
+   "title": "A Star sheet for every important person",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 472,
+   "title": "Clue matrix check",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 473,
+   "title": "Node map drawn from the data",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 474,
+   "title": "Midflight check before prose",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 475,
+   "title": "A tale bible for each story",
+   "impact": "High",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 476,
+   "title": "Payoff ledger tool",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "tcliff checks every hook is paid"
+  },
+  {
+   "n": 477,
+   "title": "A canon lint",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "tests/tcanon.js checks the clock and a few canon facts"
+  },
+  {
+   "n": 478,
+   "title": "A first-five-minutes story test",
+   "impact": "Medium",
+   "status": "done",
+   "evidence": "tests/tfirst.js and tnopop.js (nothing opens on its own in a fresh shift)"
+  },
+  {
+   "n": 479,
+   "title": "Story pacing chart from saves",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 480,
+   "title": "Hook-type and verb audit",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 481,
+   "title": "A session zero card for players",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 482,
+   "title": "Random tables for flavor",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 483,
+   "title": "Writers\u2019 QA in three passes",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 484,
+   "title": "A storylet format and validator",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 485,
+   "title": "Story tests that walk every branch",
+   "impact": "Medium",
+   "status": "partial",
+   "evidence": "tcliff, tdistorder, tchorder, ttalearcs walk the arc branches"
+  },
+  {
+   "n": 486,
+   "title": "A 10/10 checklist for story",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 487,
+   "title": "Choice telemetry",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 488,
+   "title": "Offer acceptance rate",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 489,
+   "title": "A playtest interview for story",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 490,
+   "title": "Templates for friendship, partner and season arcs",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 491,
+   "title": "A mystery template with Knox\u2019s checklist",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 492,
+   "title": "A density map of stories",
+   "impact": "Medium",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 493,
+   "title": "Seeded story runs for review",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 494,
+   "title": "A \u201cwhat\u2019s live\u201d index of stories",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 495,
+   "title": "Cast and timeline export",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 496,
+   "title": "Content budget per case",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 497,
+   "title": "Front clocks in a dev overlay",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 498,
+   "title": "A storyteller debug line",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 499,
+   "title": "A table-driven call sheet generator",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  },
+  {
+   "n": 500,
+   "title": "Canon change log",
+   "impact": "Low",
+   "status": "not",
+   "evidence": ""
+  }
+ ]
+}

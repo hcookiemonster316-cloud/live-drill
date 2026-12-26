@@ -45,20 +45,21 @@ export function runStage(H, pd, n, hookQ, done) {
         { t: 'Send it to the juror; walk Alma\'s plan again', fx: () => { pd.cover = 'juror'; }, reply: [[A, 'Go. She has kids. I have a deadbolt and a phone.'], ['@think', 'She says it like she means it. You hope she does.']] }], 'One night unit, two people'],
       Ht ? [Ht, '(on your work cell) Heard about your witness. The witness room opens at seven. I\'ll stamp her in myself, like I stamped that card.', { ks: { topic: 'room', bridge: 1 } }] : null,
       Ht ? ['fx', () => { pd.room = 1; }] : null].filter(Boolean),
-      () => { const hq = hookQ('pd2'); if (hq) run([['narr', hq]], () => done()); else done(); }); return; }
+      () => { const hq = hookQ('pd2'); if (hq) run([['narr', hq]], () => done()); else done(); }, onSet('lamp', 'Magnolia Terrace', [[A, '']], { day: 1 })); return; } /* her porch in daylight, the light on anyway */
   // the steps: whether she goes, how she goes in, and whether you can stand behind it
   const shaky = pd.cover === 'juror' && (pd.safe || 0) < 1 && !pd.room, Q = qs(H, 2, 'testimony court witness subpoena hearsay');
   const inside = [['choice', [{ t: 'The side door, with the deputy from the witness room', fx: () => { pd.way = 'side'; }, reply: [['narr', 'The deputy holds the side door. Nobody on Gavel Green sees her go in.']] },
       { t: 'The front steps. She wants them to see she isn\'t scared', fx: () => { pd.way = 'front'; }, reply: [['narr', 'Halfway up the steps, a man in a gray coat holds the door for her and says her first name. She stops. Then she goes in.']] },
       { t: 'Lights and siren, the four blocks to court', fx: () => { pd.tempt = 1; pd.way = 'siren'; }, reply: [['narr', 'Four blocks with the siren on. Everybody on Gavel Green turns to look at her. So does he.']] }].sort(() => Math.random() - .5), 'The way in'],
     ['@think', 'The defense will ask what you did and why. Know your answers.']].concat(Q.map((q) => ['q', q, 'castillo']));
+  const DOOR = () => onSet('lamp', 'Magnolia Terrace', [[A, '']], { day: 1 }); /* eight in the morning at her door (arcsets.js) */
   const finish = (r) => { pd.r3 = Q.length ? ((r && r.right) || 0) : 1; pd.out = pd.quit ? 'lost' : pd.r3 >= 1 && !pd.tempt && pd.cover === 'juror' ? 'kept' : 'cost'; done(); };
-  if (!shaky) { run([['narr', 'Eight o\'clock. Alma is on her step in her church coat, holding her purse with both hands. The lilies are in the trash can by the curb.'], [A, 'I\'m ready. Don\'t ask me if I\'m sure.', { ks: { topic: 'court' } }]].concat(inside), finish); return; }
+  if (!shaky) { run([['narr', 'Eight o\'clock. Alma is on her step in her church coat, holding her purse with both hands. The lilies are in the trash can by the curb.'], [A, 'I\'m ready. Don\'t ask me if I\'m sure.', { ks: { topic: 'court' } }]].concat(inside), finish, DOOR()); return; }
   run([['narr', 'Eight o\'clock. Alma is in the doorway, still in her house shoes. The lilies are on the mat.'], [A, 'He was on my porch at four. On my porch. I\'m not going. I\'m sorry.', { ks: { topic: 'court' } }],
     ['choice', [{ t: '"I can\'t promise. I\'ll walk every step with you."', fx: () => { if (!(pd.r1 && !pd.tempt)) pd.quit = 1; } },
       { t: 'Remind her she\'s under subpoena and has to go', fx: () => { pd.quit = 1; }, reply: [[A, 'Then arrest me. I\'m not going out that door.']] }].sort(() => Math.random() - .5), 'She\'s shaking']],
-    () => { if (pd.quit) { run([[A, 'I can\'t. Tell them I\'m sorry.']], () => finish({ right: 0 })); return; }
-      run([[A, '...Every step. You said it. Get my coat.'], ['narr', 'She changes her shoes. Her hands stop shaking somewhere around the second one.']].concat(inside), finish); }); }
+    () => { if (pd.quit) { run([[A, 'I can\'t. Tell them I\'m sorry.']], () => finish({ right: 0 }), DOOR()); return; }
+      run([[A, '...Every step. You said it. Get my coat.'], ['narr', 'She changes her shoes. Her hands stop shaking somewhere around the second one.']].concat(inside), finish, DOOR()); }, DOOR()); }
 
 // the turning point it ends on (arcs.js lands it): three branches, each with its own sign, fate, Gazette and hook
 export function detailClimax(pd, front) {

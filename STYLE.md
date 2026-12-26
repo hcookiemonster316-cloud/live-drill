@@ -68,6 +68,29 @@ boards, drawn in code.
 
 People talk like people. Short lines, real rhythm, no lectures. The fact is in the scene; nobody recites it.
 
+### The story spine: who keeps the record (journey rec 5, 2026-12-26)
+
+Port Meridian forgets; officers write it down. Every mystery in the game is one argument about that, each from its own
+side, so five record mysteries never read as five copies:
+- **Stolen**: the Paper Trail (files carried out of Records, box by box).
+- **Faked**: The Missing Hour (an evidence log with an hour written in after the fact).
+- **Buried**: the Ledger (1987's relief money, hidden in plain sight as roofs).
+- **Misread**: Page 213 (sworn testimony that one exhibit contradicts).
+- **Kept by the wrong person**: Badge 214 (a grandfather's shift, finished by a cadet nobody sent).
+
+Rosa's line is the spine said plainly: "Write the date too. Nobody writes the date." Say it straight once a tale, at its
+peak; everywhere else it is shown (a tab book, a gate log, a report that holds on cross).
+
+**Six truths every cadet hears** (truths.js, one a roll call from the second shift; each one an arc proves true):
+the river decides; Velvet held the channel through the 2004 storm; the 1987 relief money went somewhere; Judge stood
+in the street and didn't move; Patrol City was built after the 2019 hurricane closed the old academy; somebody always
+remembers who took what. A new arc that touches one of these pays it off in its own words, and nothing contradicts one.
+
+**Every district's trouble has a history** (rec 4): the front that works a district grew out of something that happened
+there (the highway through the Eastside groves in 1974, the docks rebuilt on borrowed money after 2004, the courthouse
+street that grew up around 1932). The lore entry says it; the dispatcher says it once, after you clear a call of that
+front's kind. History explains the present here; it doesn't decorate it.
+
 ### Every line earns its place (dialogue plan items 91 to 95, 2026-12-06)
 
 - **Want, obstacle, tactic.** Each line someone says serves what they want, what's in their way, or how they're trying

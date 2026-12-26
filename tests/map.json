@@ -23,7 +23,8 @@
    "tdistorder",
    "tfacfolk",
    "ttalearc",
-   "ttalearcs"
+   "ttalearcs",
+   "ttruths"
   ],
   "arcsets.js": [
    "tarcsets"
@@ -133,6 +134,9 @@
   "city.js": [
    "t70"
   ],
+  "cityhist.js": [
+   "ttruths"
+  ],
   "citysound.js": [
    "tsound"
   ],
@@ -140,7 +144,8 @@
    "tcrewtalk",
    "tdistorder",
    "ttalearc",
-   "ttalearcs"
+   "ttalearcs",
+   "ttruths"
   ],
   "clockwork.js": [
    "tworld3"
@@ -464,6 +469,7 @@
   ],
   "learn.js": [
    "tarcs",
+   "tarcsets",
    "tmechb",
    "tquestrp",
    "tready",
@@ -612,6 +618,9 @@
    "tpromo",
    "tshift14"
   ],
+  "origins.js": [
+   "ttruths"
+  ],
   "pacing.js": [
    "t101",
    "tdecorcalm",
@@ -729,6 +738,9 @@
    "thaptics",
    "tpurwin",
    "treportfill"
+  ],
+  "protect.js": [
+   "tarcsets"
   ],
   "qual.js": [
    "tqual"
@@ -884,7 +896,8 @@
    "tnodes",
    "tnodes2",
    "tquestrp",
-   "trewrite"
+   "trewrite",
+   "ttruths"
   ],
   "storycine.js": [
    "tarcsets",
@@ -973,6 +986,9 @@
   "thinkcall.js": [
    "tthink"
   ],
+  "timeline.js": [
+   "ttruths"
+  ],
   "together.js": [
    "tsq"
   ],
@@ -986,6 +1002,12 @@
   ],
   "trafficdir.js": [
    "ttrafficdir"
+  ],
+  "trial.js": [
+   "tarcsets"
+  ],
+  "truths.js": [
+   "ttruths"
   ],
   "uiscale.js": [
    "tultrawide",

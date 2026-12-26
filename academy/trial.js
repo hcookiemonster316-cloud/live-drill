@@ -12,8 +12,7 @@
 // lessons gate the cross-examination); feeds S.ever (Lassiter's, Hattie's and Ray's fates, a policy at roll call, the
 // Gray Coats), the hooks ledger and the Gazette. Lazy: arcs.js loads it when the trial opens. Plays as dialogue.
 import { onSet } from './arcsets.js';
-import { pickFacts } from './learn.js';
-import { DISTRICTS } from './data.js';
+import { allFacts } from './learn.js';
 
 // the soft spots: [flag that makes it, flag that closes it, what the defense says, the honest answer, the bad answer]
 export const SOFT = [
@@ -23,7 +22,19 @@ export const SOFT = [
 export const softSpots = (F) => SOFT.filter((x) => (!x[0] || F[x[0]]) && !F[x[1]]);
 // Ray holds if you heard him and checked his story against someone else's; the defense gets him otherwise
 export const rayHolds = (F) => !!(F.n4ray && (F.n4greer || F.n4wells));
-function qs(H, n) { const V = (globalThis.__pc || {}).VAR, f = pickFacts(H.S, DISTRICTS[4].lessons, n, { near: 'testimony court report evidence cross' }); return V && V.actify ? V.actify(f) : f; }
+// the stand's two procedure questions, written for this trial (Arcs4's note): Halloran asks them the way a defense lawyer
+// would, to make the cadet doubt the stand, and each is the book's own fact (facts_fa.json: survival stress in Lesson 12,
+// Justice Row's; s. 776.05 in Lesson 1). Wrong options are real neighbours from the same pages (a proven threat; s.
+// 776.07's escape clause), so only someone who knows the line word for word is sure. The answer counts toward its fact.
+export const TRIAL_QS = [
+  { at: 'Survival stress is the body and mind\'s response to a perceived threat', stem: 'My client never raised a hand. So there was nothing to be stressed about, was there? Tell the jury, Officer: survival stress is the body\'s response to what?',
+    opts: ['A perceived threat', 'A proven threat', 'A spoken threat', 'A visible threat'], c: 0 },
+  { at: 'Section 776.05, F.S., justifies an officer\'s force in two general areas', stem: 'He walked out of that courthouse with you, quietly. Remind the jury: section 776.05 lets an officer use force in two general areas. Which two?',
+    opts: ['Making an arrest, and defending yourself or others', 'Making an arrest, and preventing an escape from jail', 'Defending yourself, and protecting public property', 'Preventing a crime, and defending yourself or others'], c: 0 }];
+function qs(H) { let all = []; try { all = allFacts() || []; } catch (e) {} const out = [];
+  for (const w of TRIAL_QS) { const f = all.find((x) => x.text.indexOf(w.at) === 0); if (!f) continue; const order = w.opts.map((_, i) => i).sort(() => Math.random() - .5);
+    out.push({ id: 'TR' + f.id, fid: f.id, kind: 'fact', own: 1, les: f.les, stem: w.stem, opts: order.map((i) => w.opts[i]), c: order.indexOf(w.c), multi: false, ex: f.text, pg: f.pg, fact: f.text }); }
+  return out; }
 const META = { kind: 'trial', place: 'Justice Row', mood: 'tense', cast: { tr_ada: { name: 'ADA Okonjo', want: 'a case that holds', fear: 'a surprise on cross', hides: 'that she has two other trials this week' }, tr_def: { name: 'Mr. Halloran', want: 'one doubt', fear: 'a witness who admits the gap first', hides: 'who is paying him' } } };
 
 export function runTrial(H, tr, n, hookQ, done) {
@@ -40,9 +51,9 @@ export function runTrial(H, tr, n, hookQ, done) {
     if (F.n4ray) lines.push(['choice', [{ t: 'Walk down to Freedom Bail Bonds and go through Ray\'s book with him', fx: () => { tr.recheck = 1; }, reply: [[RAY, 'You want the dates? Fine. Here. ...Huh. He was late, that Tuesday. Twice that month. I never wrote it down as late.'], ['@think', 'Two sources now, if Greer\'s log says the same.']] },
         { t: 'Leave Ray alone. He told you what he knows', reply: [[ADA, 'Then we\'ll hear it in court with everybody else.']] }], 'Ray']);
     else lines.push(['@think', 'You never talked to Ray. Whatever he says, you\'ll hear it for the first time on the stand.']);
-    run(lines, () => { const q = hookQ('tr1'); if (q) run([['narr', q]], () => done()); else done(); }); return; }
+    run(lines, () => { const q = hookQ('tr1'); if (q) run([['narr', q]], () => done()); else done(); }, onSet('office', 'State Attorney\'s Office', lines, { day: 1 })); return; } /* seven in the morning, across the ADA's desk (arcsets.js) */
   // the stand
-  const Q = qs(H, 2), holds = rayHolds(F) || (tr.recheck && (F.n4greer || F.n4wells)), seq = [['narr', 'Courtroom 3. Castillo testifies first. She keeps her hands flat on the rail the whole time, and when Halloran says "week nine," she doesn\'t move them.'],
+  const Q = qs(H), holds = rayHolds(F) || (tr.recheck && (F.n4greer || F.n4wells)), seq = [['narr', 'Courtroom 3. Castillo testifies first. She keeps her hands flat on the rail the whole time, and when Halloran says "week nine," she doesn\'t move them.'],
     ['narr', 'Then the bailiff says your name.'], [DEF, 'Officer, let\'s start with your report. You wrote it yourself? Every word?', { ks: { topic: 'report' } }]];
   let held = 0; soft.forEach((x) => { seq.push([DEF, x[3], { ks: { topic: x[2], bridge: 1 } }], ['choice', [{ t: x[4], fx: () => { held++; }, reply: [['narr', tr.disc ? 'The jury already heard it from the State this morning. Halloran moves on faster than he wanted to.' : 'A juror writes something down. Halloran lets it sit, then moves on.']] }, { t: x[5], reply: [[DEF, 'Then you won\'t mind if I show the jury the log. ...No entry. Nothing further on that.']] }].sort(() => Math.random() - .5), 'Halloran waits']); });
   seq.push([DEF, 'A few questions about procedure, Officer. Take your time.', { ks: { topic: 'procedure', bridge: 1 } }]); Q.forEach((q) => seq.push(['q', q, DEF]));
