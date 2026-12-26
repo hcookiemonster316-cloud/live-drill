@@ -25,6 +25,9 @@ const url = require('url'), path = require('path');
   S.thDone['okafor:sty_hy'] = 4; const a0 = out.award; I.tick(); const pid = ST.pageId('okafor', 'hy'); if (out.award - a0 !== 35 || !S.lore['chr:' + pid] || !LORE.some((e) => e.id === pid)) errs.push('the hybrid beat paid nothing');
   // an explorer's page
   S.build = 'explorer'; S.thDone['sam:sty_explorer'] = 4; I.tick(); if (!S.lore['chr:' + ST.pageId('sam', 'explorer')]) errs.push('the explorer got no page');
+  // inside: the library's directory table, found, gives the page (and Okafor's observer more)
+  const ins1 = S.insight; S.found = { 'in:0:cenlib:77:1': 1 }; I.tick(); if (!S.lore['chr:sty_lib_dir'] || S.insight !== ins1 + 1) errs.push('the directory table inside paid nothing');
+  const { PLANS, BYNAME } = await mod('interiors.js'); if (BYNAME['Central Library'] !== 'cenlib' || (PLANS.cenlib.plan.join('').match(/\*/g) || []).length !== 3 || PLANS.cenlib.plan.some((r) => r.length !== 20)) errs.push('the library plan');
   // the car
   const C = { build: 'driver', ctHeard: {} }; if (ST.carStory(C, 'walsh', 2)) errs.push('a style word before the partner\'s first story'); C.ctHeard.walsh0 = 1; const cs = ST.carStory(C, 'walsh', 2);
   if (!cs || cs.sty !== 'walsh:driver') errs.push('Walsh has no word for a driver'); else { ST.carTold(C, cs.sty, 2); if (ST.carStory(C, 'walsh', 2) || ST.carStory(C, 'park', 2)) errs.push('two style words in a shift'); C.build = 'talker'; if (!ST.carStory(C, 'walsh', 3) || ST.carStory(C, 'walsh', 3).sty !== 'walsh:talker') errs.push('the next style next shift'); C.build = 'driver'; if (ST.carStory(C, 'walsh', 3)) errs.push('Walsh repeats the driver word'); }

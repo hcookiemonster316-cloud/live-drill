@@ -17,6 +17,27 @@
 import { THREADS } from './convo.js';
 import { LORE } from './story.js';
 import { styles, STYLE_NAME } from './playstyle.js';
+import { BYNAME, PLANS, SECRETS } from './interiors.js';
+
+// inside as well as outside (owner's call, 2026-12-26): Ms. Okafor's Central Library gets its own floor, and the table
+// she told an observer about is in it. Three search spots in plan order: the stacks, the directory table, the return slot
+export const LIBRARY = { name: 'Central Library', floor: 'carpet', floor2: 'wood', rug: '#7f1d1d', wall: '#8b7355', blurb: 'Ms. Okafor\'s stacks, the long reading tables, the public computers and the return slot.', plan: [
+  '#1##1##6##3##1##1###',
+  '#ss.ss.ss.ss.ss.ss.#',
+  '#..................#',
+  '#ss.ss*ss.ss.ss.ss.#',
+  '#..................#',
+  '#.TTh..TTh...kk.kk.#',
+  '#.h*...........h...#',
+  '#..........P.......#',
+  '#.cccc@cc.....*....#',
+  '#.......?..........#',
+  '#########D##########'] };
+export const LIB_SPOTS = [
+  ['The Highlighted Vehicle Operations Chapter', 'Every single line is yellow. A previous cadet was here.'],
+  ['The 1951 City Directory', 'Page 212 is soft from turning. Beside one line, Sorensen, A., tailor, 14 Bay Street, a column of small pencil ticks, one for every Tuesday.'],
+  ['The Return Slot', 'A cardboard box under the slot for whatever comes back with no card. On top: a library book due in 1962, and a note in shaky ink, "Sorry. Moved to Ohio. It was a good book."']];
+const LIB_PAGE = { id: 'sty_lib_dir', title: 'Tuesdays at Page 212', text: 'In the Central Library\'s 1951 city directory, page 212, the line for Sorensen, A., tailor, 14 Bay Street, has a pencil tick beside it for every Tuesday someone has read it. The shop burned in 1952.' };
 
 const orTold = (S, id) => !!((((S.ever || {}).kn || {}).or || {})[id]); /* origins.js: the rule's page is yours */
 // [regular, style, the thread (o your opener, a their answer, r your three replies), the page for an explorer]
@@ -25,7 +46,7 @@ export const REG = [
   ['dot', 'talker', { o: 'You\'ve topped off that cup three times, Dot.', a: ['You\'re easy to talk to. You know that? Half the cops in here just nod.', 'So. I put in for the day shift at the hospital cafeteria. I haven\'t told Hal at the counter. Twenty years of nights.'],
     r: [['w:Twenty years earns you some daylight.', 'That\'s what my daughter says. She says I\'ve never seen a noon.'], ['c:What\'s stopping you from telling him?', 'He\'ll say fine. That\'s what scares me. That nobody will miss the night girl.', [['w:I\'d miss the night girl.', '(laughs, and wipes her eyes with the order pad) Get out of here. Your eggs are getting cold.']]], ['s:Tell him tonight, before the rush.', 'Before the rush. Okay. You sound like a cop. In a good way.']] }],
   ['okafor', 'observer', { o: 'You look like you\'re counting something, Ms. Okafor.', a: ['I am. You notice things, so I\'ll ask you. A man reads the 1951 city directory every Tuesday. Same table, same page.', 'He never checks it out. He leaves a pencil mark in the margin. What would you look at first?'],
-    r: [['c:Whose name is next to the mark?', 'Good. A tailor on Bay Street, 1951. I\'ll find out if the man has the same last name.'], ['s:I\'d look at which hour he comes in.', 'Ten past four. The hour the old Bay Street shops closed. You\'re right, that\'s something.'], ['w:Maybe he\'s just remembering someone.', 'Maybe. People do read their way home. I\'ll leave him the table.']] }],
+    r: [['c:Whose name is next to the mark?', 'Good. Go and look, if you like: the directory table, inside, by the stacks. I\'ll find out if the man shares the name.'], ['s:I\'d look at which hour he comes in.', 'Ten past four. The hour the old Bay Street shops closed. You\'re right, that\'s something.'], ['w:Maybe he\'s just remembering someone.', 'Maybe. People do read their way home. I\'ll leave him the table.']] }],
   ['pruitt', 'book', { o: 'You\'ve got that look, Sergeant. Like a pop quiz.', a: ['You\'re a by-the-book one. Good. Then tell me, in your words, not the manual\'s.', 'Kid steals a hubcap, runs a red light. Why don\'t we chase him through downtown at noon?'],
     r: [['s:The chase is more dangerous than the hubcap.', 'That\'s the whole rule in nine words. Weigh the risk to everybody against what he did.'], ['c:Because we can find him later, safely?', 'Usually you can. A plate, a face, a mother. The street doesn\'t have to pay for it today.'], ['f:Because hubcaps are cheaper than lawsuits?', '(snorts) Cheaper than funerals. That\'s the part they don\'t print. Good answer anyway.']] }],
   ['marcus', 'driver', { o: 'You ride this whole grid every day, Marcus?', a: ['Every day. You drive like you\'ve got somewhere to be, so here\'s one for free.', 'The alley behind the library runs clear to the Transit Center. No lights, no lefts. Delivery trucks only before nine.'],
@@ -143,6 +164,9 @@ export function carTold(S, sty, sh) { const c = (S.ctSty = S.ctSty || {}); c.d =
 export function installStyleTalk(H) {
   const S = H.S, R = () => (S.styT = S.styT || {});
   const gated = (arr) => { arr._S = S; if (arr._gated) return; arr._gated = 1; arr.filter = function (f, t) { const S0 = this._S || {}; return Array.prototype.filter.call(this, (x, i, a) => (!x.need || x.need(S0)) && f.call(t, x, i, a)); }; }; /* same gate as money.js */
+  BYNAME[LIBRARY.name] = 'cenlib'; PLANS.cenlib = LIBRARY; SECRETS.cenlib = LIB_SPOTS;
+  const libFound = () => Object.keys(S.found || {}).some((k) => /^in:\d+:cenlib:/.test(k) && k.endsWith(':1'));
+  if ((S.lore || {})['chr:' + LIB_PAGE.id] && !LORE.some((e) => e.id === LIB_PAGE.id)) LORE.push({ id: LIB_PAGE.id, title: LIB_PAGE.title, when: 'chr:' + LIB_PAGE.id, text: LIB_PAGE.text });
   const pageOf = (id, st, p) => { const pid = pageId(id, st); if (!LORE.some((e) => e.id === pid)) LORE.push({ id: pid, title: p[0], when: 'chr:' + pid, text: p[1] }); return pid; };
   // first in the list, so the stable sort in game.js offers it before the talks you haven't had yet: they noticed you
   REG.forEach(([id, st, th, p]) => { const list = THREADS[id]; if (!list) return; gated(list); if (p && R()[id + ':' + st]) pageOf(id, st, p); if (list.some((x) => x.k === thKey(st))) return;
@@ -152,6 +176,10 @@ export function installStyleTalk(H) {
     list.unshift(Object.assign({}, th, { k: hyKey, hy, need: (S0) => { const D = S0.thDone || {}; return S0.buildHy === hy && D[id + ':' + hyKey] == null && (!own.length || own.some((x) => D[x] != null)); } })); }
   // a finished talk is paid once, after the talk closes, through the pacing director
   function tick() { const D = S.thDone || {}, r = R(); let any = false;
+    // the directory table, found inside: a page for anyone; an observer who heard Okafor's question gets her answer started
+    if (!r.lib && libFound()) { r.lib = 1; any = true; if (!LORE.some((e) => e.id === LIB_PAGE.id)) LORE.push({ id: LIB_PAGE.id, title: LIB_PAGE.title, when: 'chr:' + LIB_PAGE.id, text: LIB_PAGE.text }); S.lore = S.lore || {}; S.lore['chr:' + LIB_PAGE.id] = 1;
+      const heard = D['okafor:' + thKey('observer')] != null; if (heard) { S.insight = (S.insight || 0) + 1; S.npc = S.npc || {}; S.npc.okafor = (S.npc.okafor || 0) + 1; } if (H.award) H.award(heard ? 20 : 10, heard ? 'the name beside the ticks' : 'page 212'); if (H.stat) H.stat('styleLib');
+      if (heard && H.beat) H.beat(() => H.jot('📚 Sorensen, A., tailor. The pencil ticks are somebody\'s Tuesdays.'), { after: 4, key: 'stylib' }); }
     REG.forEach(([id, st, , p]) => { const k = id + ':' + st; if (r[k] || D[id + ':' + thKey(st)] == null) return; r[k] = D[id + ':' + thKey(st)] || 1; any = true; pay(id, st, p); });
     for (const hy in HY) { const [id, , p, what] = HY[hy]; if (r['hy:' + hy] || D[id + ':' + hyKey] == null || S.buildHy !== hy) continue; r['hy:' + hy] = 1; any = true;
       const pid = pageOf(id, 'hy', p); S.lore = S.lore || {}; S.lore['chr:' + pid] = 1; S.npc = S.npc || {}; S.npc[id] = (S.npc[id] || 0) + 1; if (H.award) H.award(35, 'only your pair hears this: ' + what); if (H.stat) H.stat('styleHy'); if (H.buzz) H.buzz('ok'); }
