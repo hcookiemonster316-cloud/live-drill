@@ -151,6 +151,7 @@
   "cliff.js": [
    "tcrewtalk",
    "tdistorder",
+   "tevenings",
    "ttalearc",
    "ttalearcs",
    "ttruths"
@@ -291,6 +292,9 @@
   ],
   "epicdata.js": [
    "tthink"
+  ],
+  "evenings.js": [
+   "tevenings"
   ],
   "events.js": [
    "ttruths",
@@ -448,6 +452,7 @@
   "interiors.js": [
    "tbudget",
    "tdecor",
+   "tevenings",
    "trooms"
   ],
   "investigate.js": [
@@ -845,6 +850,7 @@
    "tweave"
   ],
   "rooms.js": [
+   "tevenings",
    "theirs",
    "tredeem",
    "trooms"
@@ -982,7 +988,8 @@
    "ttrans"
   ],
   "styletalk.js": [
-   "taftertalk"
+   "taftertalk",
+   "tevenings"
   ],
   "subjects.js": [
    "t96"
@@ -1077,6 +1084,7 @@
   ],
   "truths.js": [
    "taftertalk",
+   "tevenings",
    "trooms",
    "ttruths"
   ],
