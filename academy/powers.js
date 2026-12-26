@@ -25,7 +25,7 @@
 import { SEATS } from './rooms.js';
 import { LORE } from './story.js';
 import { face } from './courts.js';
-import { weekTurn, boardLine } from './powerturn.js';
+import { weekTurn, boardLine, epiRows } from './powerturn.js';
 
 const STATION = /^(Patrol HQ|Substation)$/;
 const L = (sex, shirt, pants, hair, skin, x) => Object.assign({ sex, shirt, pants, hair, skin }, x || {});
@@ -115,6 +115,7 @@ export function installPowers(H) {
     let fresh = false; if (s.g === 'good') { const sc = P.secret; fresh = page(typeof sc === 'function' ? sc(s.k) : sc); }
     if (H.award) H.award(PAY[s.g] + (fresh ? 10 : 0), fresh ? 'a secret of ' + P.name.replace(/^The /, 'the ') : P.name.replace(/^The /, 'the ')); if (H.stat) H.stat('powerMet'); if (H.buzz) H.buzz(s.g === 'slip' ? 'bad' : 'ok');
     const hk = HK(), q = hk && hk.open ? hk.open('pw_' + id, Object.assign({ k: s.k, g: s.g }, s.c || {})) : null; if (q && H.beat) H.beat(() => H.jot('❓ ' + q), { after: 6, key: 'pwq' + id });
+    r.epi = epiRows(S, v, Object.keys(BAR).filter((k) => r.v[k] != null)); /* the finale's lines (powerturn.js) */
     if (H.saveS) H.saveS(); }
   // the faces in their place, from the cue to the end of the shift you answered
   let pend = null;

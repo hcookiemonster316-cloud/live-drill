@@ -30,6 +30,7 @@ const url = require('url'), path = require('path');
     if (id === 'ia' && !out.lines.some((x) => /Eastside Dog Park, shift 7/.test(x[1]))) errs.push('IA does not ask about the newest real call from an earlier shift');
     if (id === 'def' && !out.lines.some((x) => /arrest at Gas & Go, shift 6/.test(x[1]))) errs.push('Soto does not ask about your real arrest');
     if ((id === 'ia' || id === 'def') && out.hk[0] && !/(Eastside Dog Park|Gas & Go|Pryor|Quarles|Banfield|Stroud|Corriveau|Ostrow|Treadway|Lusk)/.test(String(out.hk[0][1].w) + HOOKS['pw_' + id].q(out.hk[0][1]))) errs.push(id + ': the hook forgets the call');
+    if (!(S.pow.epi || []).length) errs.push(id + ': no finale line after the scene');
     if (!I.rows().some((r) => r.name)) errs.push(id + ': no case file row');
     I.tick(); if (C.list.length) errs.push(id + ': the cue stays after the scene'); if (!seats().length) errs.push(id + ': gone the same shift');
     S.stat.shifts = 13; I.tick(); I.tick(); if (out.ev.length !== 1) errs.push(id + ' ' + pick + ': hook paid ' + out.ev.length + ' times'); if (!out.jot.some((t) => t.indexOf(HOOKS['pw_' + id].a(S, null, out.hk[0][1])) >= 0)) errs.push(id + ' ' + pick + ': the answer never came');
@@ -53,6 +54,7 @@ const url = require('url'), path = require('path');
     if (!/step \d of 4/.test(PT.boardLine(S, 'union', 60)) || !/You get/.test(PT.boardLine(S, 'union', 60)) || !/At 58/.test(PT.boardLine(S, 'press', 40))) errs.push('board line: ' + PT.boardLine(S, 'union', 60) + ' | ' + PT.boardLine(S, 'press', 40));
     for (let w = 5; w < 12; w++) { S.stat.shifts = w * 5; PT.weekTurn(S, v, met, H); } if (S.pow.g.ia !== 4 || !/Won/.test(PT.boardLine(S, 'ia', 72))) errs.push('IA\'s goal should be won after four moves: ' + S.pow.g.ia);
     if (!S.gzB.some((x) => x[0] === PT.TRACK.ia.head[0])) errs.push('a goal won makes the Gazette\'s headline');
+    if (!S.pow.epi || S.pow.epi.length !== 5 || !/^Won: early review/.test(S.pow.epi.find((x) => x[1] === 'Internal Affairs')[2]) || !/by name/.test(S.pow.epi[0][2])) errs.push('the finale lines for the powers: ' + JSON.stringify(S.pow.epi));
     for (const k in PT.TRACK) if (PT.TRACK[k].steps.length !== 4 || !PT.PERK[k] || PT.PERK[k].length !== 2) errs.push(k + ': four steps and two perks'); }
   // one power a shift, in order, at a shared station: IA first, then the union and the brass
   { const S = { stat: { shifts: 12 }, mem: { shift: 5 }, clog: [[1, 2, 'Noise complaint', 'Tonight Bar', '', '', '', 0]], cond: {}, lore: {} }, C = { list: [], add: (c) => C.list.push(c), drop: (c) => C.list.splice(C.list.indexOf(c), 1) }, H = { S, W: () => ({ did: 1, lots: [{ name: 'Substation', door: [1, 1] }] }), cues: () => C, saveS: () => {} };

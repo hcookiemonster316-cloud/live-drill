@@ -300,8 +300,8 @@
    "n": 43,
    "title": "A faction table for flavor",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "partial",
+   "evidence": "Journey8 npcgen.js ALLY: about one in three generated people belong to a district community group and say so; no rumor bias or standing effect yet"
   },
   {
    "n": 44,
@@ -398,8 +398,8 @@
    "n": 57,
    "title": "Factions in the season finale",
    "impact": "Low",
-   "status": "partial",
-   "evidence": "finale epilogue lines exist; no per-power line"
+   "status": "done",
+   "evidence": "Journey8: finale.js THE POWERS list, one line per power from its goal and standing (powerturn.js epiRows, S.pow.epi); crews and groups not yet"
   },
   {
    "n": 58,

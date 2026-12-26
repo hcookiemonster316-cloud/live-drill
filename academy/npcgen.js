@@ -79,6 +79,15 @@ const FALLBACK = [['Local Resident', '🧑', 'casual', 0, ['"Nice day for a patr
 const SKINS = ['#f1c9a5', '#e0b48f', '#c68e63', '#a26a42', '#7a4b2a', '#5a3620'], HAIRS = ['#2b1d14', '#4a3020', '#8a5a2b', '#d8b46a', '#1a1a1a', '#9a9a9a', '#e5e7eb'];
 function seedRng(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h >>>= 0; h ^= h >> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; }; }
 // people for one place: `need` of them, avoiding names already used in the district
+// who a stranger is with (journey 43): about one in three generated people belongs to one of their district's two
+// community groups (groups.js, the same groups that court you, courts.js) and says so in their own words. Seeded apart
+// from the names, so nobody already met is renamed. [group key, the line, the kinds of place it fits (none: any)]
+const ALLY = { 0: [['0a', '"I pay dues to the Downtown Business Association. Linda runs the meetings like a court."', /shop|store|bank|cafe|diner|books|pizza|barber|salon|pharmacy|mall|tower|office/], ['0b', '"I volunteer Tuesdays with the outreach folks at Founders Plaza. Marcus keeps us honest."']],
+  1: [['1a', '"I\'m in the Maple Court tenants\' group. Gloria has a sign-up sheet for everything."'], ['1b', '"I\'m one of the crossing parents at the middle school. Seven forty-five, rain or shine."']],
+  2: [['2a', '"I\'m with the Riverwalk Merchants. Tom says the weekend crowds are our whole year."', /shop|store|cafe|diner|bait|pawn|marina|park/], ['2b', '"I sit at the old-timers\' table on market day. Mae saves me a chair."']],
+  3: [['3a', '"The company\'s with the Business Park Owners. I\'m the one they call when the alarm trips."', /warehouse|storage|lumber|truckstop|railyard|scrapyard|industrial/], ['3b', '"I\'m union. Millworkers hall. Sal runs a tight meeting."']],
+  4: [['4a', '"I\'m in the courthouse bar. Mostly I go to Joan\'s lunches for the sandwiches."', /office|defender|bonds|courthouse|records|cafe/], ['4b', '"I\'m on the Terrace residents\' list. Otis reads every name out at every meeting."']] };
+const NOALLY = /^(pol|guard|fire)$/; /* officers, guards and firefighters stay out of it on duty */
 export function peopleFor(did, lot, need, used, lessons, info) {
   const roles = ROLES[lot.kind] || FALLBACK, out = [], R = seedRng('pc' + did + ':' + (lot.name || lot.kind) + ':' + lot.ox + ',' + lot.oy), pick = (a) => a[Math.floor(R() * a.length)];
   for (let i = 0; i < need; i++) {
@@ -88,7 +97,8 @@ export function peopleFor(did, lot, need, used, lessons, info) {
     used.add(name);
     const kit = KITS[role[2]] ? KITS[role[2]](pick) : KITS.casual(pick);
     out.push({ id: 'g:' + did + ':' + (lot.name || lot.kind) + ':' + lot.ox + ',' + lot.oy + ':' + i, d: did, name, role: role[0] + ' · ' + (lot.name || ''), icon: role[1], inside: !!role[3], kit, skin: pick(SKINS), hair: pick(HAIRS), glasses: R() < .2,
-      help: info != null && lessons.indexOf(info) >= 0 ? info : lessons[Math.floor(R() * lessons.length)], lines: role[4].slice(), temper: TEMPER_KEYS[Math.floor(R() * TEMPER_KEYS.length)], gen: true }); // a temperament of their own (temper.js) instead of the same stock goodbye
+      help: info != null && lessons.indexOf(info) >= 0 ? info : lessons[Math.floor(R() * lessons.length)], lines: role[4].slice(), temper: TEMPER_KEYS[Math.floor(R() * TEMPER_KEYS.length)], gen: true });
+    { const p = out[out.length - 1], A = ALLY[did], ra = seedRng('al:' + p.id); if (A && !NOALLY.test(role[2]) && ra() < .35) { const ok = A.filter((a) => !a[2] || a[2].test(lot.kind || '')), a = ok[Math.floor(ra() * ok.length)]; if (a) { p.ally = a[0]; p.lines.push(a[1]); } } } /* journey 43 */ // a temperament of their own (temper.js) instead of the same stock goodbye
   }
   return out;
 }

@@ -63,8 +63,18 @@ export function weekTurn(S, v, met, H) { const r = S.pow, wk = Math.floor(st(S, 
   if (pay.stand) { const c = S.cond = S.cond || {}; c.standing = Math.min(100, (c.standing == null ? 70 : c.standing) + pay.stand); }
   if (pay.trust && H && H.W) { const W = H.W(), d = W && W.did; if (d != null) { S.trust = S.trust || {}; S.trust[d] = Math.min(100, (S.trust[d] == null ? 50 : S.trust[d]) + pay.trust); } }
   if (pay.rp && H && H.award) H.award(pay.rp, 'the powers\' week');
+  r.epi = epiRows(S, v, met); /* the finale's lines for the powers (finale.js reads S.pow.epi, so the boot never loads this) */
   r.w0 = snap(); /* after the week's own brief, so next week counts only what you did */
   return { moves, pay, top }; }
 // the board's line for a power: where its goal stands this week and what your standing gets you
 export function boardLine(S, k, v) { const r = S.pow || {}, n = (r.g || {})[k] || 0, T = TRACK[k], m = ((r.last || {}).moves || []).find((x) => x[0] === k), p = perkOf(k, v), q = nextPerk(k, v);
   return (T ? (n >= 4 ? 'Won: ' + T.goal : 'Goal: ' + T.goal + ', step ' + n + ' of 4' + (m && m[2] === 'lost' ? ' (lost ground last week)' : '')) : '') + (p ? ' · You get: ' + p.line : q ? ' · At ' + q.at + ': ' + q.line : ''); }
+// the season finale's word on each power you know (journey 57): where its goal ended and what it thinks of you, written
+// from the week's turn so the finale (in the boot) needs only the saved lines
+const ICON = { ia: '📋', union: '🛡', brass: '⭐', press: '📰', def: '⚖' };
+const FACE = { ia: 'Lt. Croft', union: 'Officer Kerrigan', brass: 'Deputy Chief Hollis', press: 'Della Marsh', def: 'Attorney Soto' };
+export function epiRows(S, v, met) { const g = (S.pow || {}).g || {};
+  return met.filter((k) => TRACK[k]).map((k) => { const n = g[k] || 0, x = v(k), T = TRACK[k];
+    const goal = n >= 4 ? 'Won: ' + T.goal + '. ' : n >= 2 ? 'Halfway to ' + T.goal + ', still pushing. ' : 'Still fighting for ' + T.goal + '. ';
+    const you = x >= 70 ? FACE[k] + ' asks for you by name.' : x >= 58 ? FACE[k] + ' thinks well of you.' : x >= 43 ? FACE[k] + ' knows your name, and that\'s all.' : FACE[k] + ' would rather you were someone else.';
+    return [ICON[k], NAME[k], goal + you]; }); }
