@@ -23,6 +23,7 @@
 // you didn't pin falls off. Pins show only once the notebook is nearly full. A pinned note that turns out true when
 // the case is read pays insight (the Observer build); a pinned wrong one costs nothing but tells you so.
 import { GROUPS } from './groups.js';
+import { N } from './world.js';
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const shNow = () => (pc().MEM ? pc().MEM.shiftNo : 0);
 const E = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -40,6 +41,8 @@ function css() { if (CSS) return; CSS = true; const s = document.createElement('
   '.mlGrid button.hit{background:#14532d;border-color:#4ade80;color:#dcfce7;animation:mlHit .5s ease-out}@keyframes mlHit{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}' +
   '.mlAct{display:flex;gap:8px;align-items:center}.mlAct button{flex:1;font:inherit;padding:9px;border-radius:10px;border:1px solid #f5b800;background:#1e293b;color:#f8fafc;min-height:42px}.mlAct button:disabled{opacity:.45}' +
   '.mlClock{font:700 .9rem Meridian,system-ui;color:#fde68a;min-width:5.5em}' +
+  '.mlGrid.onMap{position:relative;overflow:hidden;background:#06101c}.mlGrid.onMap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}' +
+  '.mlGrid.onMap button{background:rgba(10,20,38,.28);border-color:rgba(203,213,225,.5);text-shadow:0 1px 2px #000,0 0 6px #000}.mlGrid.onMap button.as{background:rgba(59,47,11,.62)}.mlGrid.onMap button.clr{background:rgba(5,10,20,.78)}.mlGrid.onMap button.warm{background:rgba(124,45,18,.6)}.mlGrid.onMap button.hit{background:rgba(20,83,45,.72)}' +
   '.ivChip .mlPin{margin-left:4px;font-style:normal;opacity:.4;cursor:pointer}.ivChip.pin .mlPin{opacity:1}.ivChip.pin{outline:1px solid #f5b800}.mlFell{display:block;font-size:.72rem;color:#94a3b8;margin-top:2px}';
   document.head.appendChild(s); }
 function sheet(html) { css(); const el = document.createElement('div'); el.className = 'mlG'; el.innerHTML = '<div class="mlP" role="dialog" aria-modal="true">' + html + '</div>'; document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); return el; }
@@ -68,16 +71,29 @@ export function team(S, extra) { const p = pc(), T = [['You', 'you']]; const v =
   const did = p.W ? p.W.did : 0, g = (S.grp || {})[did]; const reps = GROUPS[did] || []; if (g && g.v) g.v.forEach((x, i) => { if (x >= 55 && reps[i] && T.length < 4) T.push([reps[i].rep.split(' ')[0] + ' (' + reps[i].short + ')', 'vol']); });
   (extra || []).forEach((x) => { if (T.length < 4) T.push(x); }); if (T.length < 2) T.push(['A neighbor', 'vol']); return T; }
 export function kidPlan(x, r) { const w = pick(KIDWHY, r == null ? Math.random() : r), j = Math.random() < .5 ? 0 : 1; x.why = w; x.gat = w[1][j]; x.seen = w[2][j]; x.kidL = w[3]; return x; }
-// the sheet; G: { kick, title, why, sq, at, cand, team, place }; done(result)
-export function grid(H, G, done) { const S = H.S, el = sheet(''), st = { r: 0, as: {}, clr: {}, warm: {}, over: 0 }, per = G.team.length, pz = pc().paused, paused = !(typeof pz === 'function' ? pz() : pz);
+// the grid on the map (mech-l's note: the grid was a sheet over the street): the nine squares sit over the district as
+// the cruiser's AVL draws it, turned the same way, the place they were last seen pinned in the middle. Painted once
+// per search from the minimap's cached base (no tile walk), then reused by every redraw of the sheet.
+const MAPK = 22; // canvas pixels per tile: the 3x3 covers about fourteen tiles across
+function mapCv(xy, pin) { const m = typeof document !== 'undefined' && document.getElementById('mini'), base = m && m.base; if (!base || !xy) return null;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 300; const g = cv.getContext('2d'), c = MAPK * Math.SQRT1_2;
+  g.fillStyle = '#06101c'; g.fillRect(0, 0, 300, 300); g.save(); g.setTransform(c, c, -c, c, 150 - c * (xy[0] - xy[1]), 150 - c * (xy[0] + xy[1])); g.imageSmoothingEnabled = false; g.globalAlpha = .95; g.drawImage(base, 0, 0, N, N); g.restore();
+  { const lg = g.createRadialGradient(110, 90, 20, 150, 150, 220); lg.addColorStop(0, 'rgba(255,236,190,.10)'); lg.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = lg; g.fillRect(0, 0, 300, 300); } /* one light, top left */
+  if (pin) { const px = 150 + c * ((pin[0] - xy[0]) - (pin[1] - xy[1])), py = 150 + c * ((pin[0] - xy[0]) + (pin[1] - xy[1])); if (px > 8 && px < 292 && py > 8 && py < 292) { g.strokeStyle = '#facc15'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 7, 0, 6.283); g.stroke(); g.fillStyle = '#facc15'; g.beginPath(); g.arc(px, py, 2.5, 0, 6.283); g.fill(); } } /* where they were last seen */
+  return cv; }
+// the world spot under a square's middle; the map is centered so the square they're in sits over the real place
+export function squareXY(xy, i) { const c = MAPK * Math.SQRT1_2, sx = ((i % 3) - 1) * 100 / c, sy = (Math.floor(i / 3) - 1) * 100 / c; return [xy[0] + (sx + sy) / 2, xy[1] + (sy - sx) / 2]; }
+// the sheet; G: { kick, title, why, sq, at, cand, team, place, xy? }; done(result)
+export function grid(H, G, done) { const S = H.S, el = sheet(''), st = { r: 0, as: {}, clr: {}, warm: {}, over: 0 }, per = G.team.length, pz = pc().paused, paused = !(typeof pz === 'function' ? pz() : pz), MAP = G.xy ? mapCv((() => { const o = squareXY([0, 0], G.at); return [G.xy[0] - o[0], G.xy[1] - o[1]]; })(), G.seen) : null;
   if (paused) pause(true);
   const draw = (say) => { const box = el.querySelector('.mlP'), nAs = Object.keys(st.as).length;
     box.innerHTML = '<small class="k">' + E(G.kick) + '</small><h3>' + E(G.title) + '</h3><p class="mlSay">' + G.why + '</p>' +
       '<div class="mlTeam">' + G.team.map((t, i) => '<span class="' + (Object.values(st.as).indexOf(i) >= 0 ? 'on' : '') + '">' + E(t[0]) + '</span>').join('') + '</div>' +
-      '<div class="mlGrid">' + G.sq.map((q, i) => { const c = st.over && i === G.at ? 'hit' : st.clr[i] ? 'clr' : st.warm[i] ? 'warm' : st.as[i] != null ? 'as' : '';
+      '<div class="mlGrid' + (MAP ? ' onMap' : '') + '">' + G.sq.map((q, i) => { const c = st.over && i === G.at ? 'hit' : st.clr[i] ? 'clr' : st.warm[i] ? 'warm' : st.as[i] != null ? 'as' : '';
         return '<button type="button" data-q="' + i + '" class="' + c + '"' + (st.clr[i] || st.warm[i] || st.over ? ' disabled' : '') + '><i>' + q[0] + '</i>' + E(q[1]) + (st.as[i] != null ? '<em>' + E(G.team[st.as[i]][0].split(' ')[0]) + '</em>' : st.warm[i] ? '<em>warm</em>' : '') + '</button>'; }).join('') + '</div>' +
       '<p class="mlSay" aria-live="polite">' + (say || (st.r ? '' : 'Tap a square to send the next searcher. ' + per + (per > 1 ? ' searchers' : ' searcher') + ', ten minutes a sweep.')) + '</p>' +
       '<div class="mlAct"><span class="mlClock">' + (st.r * 10) + ' min</span>' + (st.over ? '<button type="button" id="mlGo">' + E(G.go || 'Go to them') + '</button>' : '<button type="button" id="mlRun"' + (nAs ? '' : ' disabled') + '>Send them (' + nAs + '/' + per + ')</button>') + '</div>';
+    if (MAP) box.querySelector('.mlGrid').prepend(MAP); /* the same painted canvas, moved back under the new buttons */
     box.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { const i = +b.dataset.q; if (st.over || st.clr[i] || st.warm[i]) return; if (st.as[i] != null) delete st.as[i]; else { const used = Object.values(st.as); const f = G.team.findIndex((t, k) => used.indexOf(k) < 0); if (f < 0) return; st.as[i] = f; } tone(H, 'tap'); draw(); }; });
     const run = box.querySelector('#mlRun'); if (run) run.onclick = sweep; const go = box.querySelector('#mlGo'); if (go) go.onclick = () => { shut(el); if (paused) pause(false); done(st.res); }; };
   function sweep() { st.r++; const lines = []; let hit = false; Object.keys(st.as).forEach((k) => { const i = +k, who = G.team[st.as[i]][0];
@@ -88,17 +104,20 @@ export function grid(H, G, done) { const S = H.S, el = sheet(''), st = { r: 0, a
   function found() { st.over = 1; const min = st.r * 10, sm = st.r <= 1 ? 2 : st.r === 2 ? 1 : 0; tone(H, 'hit'); const p = pc();
     const rp = st.r <= 1 ? 45 : st.r === 2 ? 30 : 20; if (H.award) H.award(rp, 'the search grid'); else if (p.award) p.award(rp, 'the search grid');
     const tr = sm ? 2 : 1; if (H.trust) H.trust(tr); else if (p.blockTrust) p.blockTrust(tr); if (H.stat) H.stat('gridFind');
-    const R = (S.grid = S.grid || { n: 0, best: 99 }); R.n++; R.best = Math.min(R.best, min); if (H.saveS) H.saveS();
+    const R = (S.grid = S.grid || { n: 0, best: 99 }); R.n++; R.best = Math.min(R.best, min);
+    if (G.xy && p.W) { const w = G.xy; S.gridMk = { did: p.W.did, sh: shNow(), x: w[0], y: w[1], t: G.mk + ' · ' + G.sq[G.at][1].toLowerCase() + ', ' + min + ' min' }; } /* the full map keeps where you found them this shift (unitcalls.js marks) */
+    if (H.saveS) H.saveS();
     st.res = { r: st.r, min, sq: G.at, smart: !!sm }; draw('<b>' + E(G.sq[G.at][1]) + '.</b> ' + E(G.hit) + ' ' + min + ' minutes in.' + (sm ? ' What the family told you was the map.' : ' Found. Next time, start where the family pointed.')); }
   draw(); return el; }
 // another unit's missing child (unitcalls.js): the grid, then the scene at the square you found them in
 export function kidGrid(H, x, go) { kidPlan(x); const he = x.he ? 'he' : 'she', his = x.he ? 'his' : 'her', mom = x.why[0].replace(/\{k\}/g, x.k).replace(/\{his\}/g, his).replace(/\{He\}/g, he[0].toUpperCase() + he.slice(1));
-  grid(H, { kick: 'ASSIST · ' + x.u + ' · SEARCH GRID', title: x.k + ', six, yellow raincoat · around ' + x.w2, why: '<b>' + (x.he ? 'His' : 'Her') + ' mom:</b> ' + E(mom), sq: PARK, at: x.gat, cand: x.why[1], team: team(H.S), hit: 'A yellow raincoat, ' + x.seen + '.', go: 'Go to ' + x.k },
+  grid(H, { kick: 'ASSIST · ' + x.u + ' · SEARCH GRID', title: x.k + ', six, yellow raincoat · around ' + x.w2, why: '<b>' + (x.he ? 'His' : 'Her') + ' mom:</b> ' + E(mom), sq: PARK, at: x.gat, cand: x.why[1], team: team(H.S), hit: 'A yellow raincoat, ' + x.seen + '.', go: 'Go to ' + x.k, xy: x.xy, seen: x.seenXY, mk: 'Found ' + x.k },
     (res) => { x.grid = res; go(); }); }
+const depotXY = () => { const W = pc().W, l = W && W.lots.find((x) => x.name && /transit|depot|station/i.test(x.name) && x.door); return l ? [l.door[0] + .5, l.door[1] + .6] : null; };
 // Samuel at the depot (missing.js, the right place in time): the grid, then the ticket window
 export function elderGrid(H, mp, go) { const S = H.S, ruth = !!(S.flags || {}).ruthWatch;
   grid(H, { kick: 'MISSING · SAMUEL OKAFOR · SEARCH GRID', title: 'Downtown Transit Center', why: '<b>Ms. Okafor:</b> "He sold tickets there in 1962. He still talks about the windows."' + (ruth ? ' Grandma Ruth\'s watch saw him get off the 7 bus.' : ''),
-    sq: STATION, at: 1, cand: [1, 3], team: team(S, [['The station agent', 'vol']].concat(ruth ? [['Ruth\'s porch watch', 'vol']] : [])), hit: 'An old man in slippers and a conductor\'s cap, at the closed ticket window.', go: 'Sit down with him' },
+    sq: STATION, at: 1, cand: [1, 3], team: team(S, [['The station agent', 'vol']].concat(ruth ? [['Ruth\'s porch watch', 'vol']] : [])), hit: 'An old man in slippers and a conductor\'s cap, at the closed ticket window.', go: 'Sit down with him', xy: depotXY(), mk: 'Found Samuel' },
     (res) => { mp.grid = res; go(); }); }
 
 // ------------------------------------------------------------------ 97: back at the hour

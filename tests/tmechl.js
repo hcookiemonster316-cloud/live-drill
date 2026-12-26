@@ -15,9 +15,10 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const host = 'const pc = window.__pc, H = { S: pc.S, award: pc.award, trust: pc.blockTrust, stat: () => {}, saveS: () => {}, CASE: { note: (t) => (window.__mlN = (window.__mlN || []).concat([t])) } };';
   // ---------- 78: a missing child's grid ----------
   const xp0 = await a.evaluate(() => window.__pc.S.xp);
-  await a.evaluate(new Function(host + ' window.__x = { k: "Mia", he: 0, u: "2-Baker-4", w2: "Founders Park" }; window.__go = 0; return import("./mechl.js").then((m) => m.kidGrid(H, window.__x, () => { window.__go = 1; }));'));
+  await a.evaluate(new Function(host + ' window.__x = { k: "Mia", he: 0, u: "2-Baker-4", w2: "Founders Park", xy: [pc.P.x + 3, pc.P.y + 2], seenXY: [pc.P.x, pc.P.y] }; window.__go = 0; return import("./mechl.js").then((m) => m.kidGrid(H, window.__x, () => { window.__go = 1; }));'));
   await a.waitForSelector('.mlG.in .mlGrid', { timeout: 5000 }).catch(() => errs.push('the search grid did not open'));
-  const G = await a.evaluate(() => ({ n: document.querySelectorAll('.mlGrid [data-q]').length, team: [...document.querySelectorAll('.mlTeam span')].map((x) => x.textContent), at: window.__x.gat, cand: window.__x.why[1], why: document.querySelector('.mlP .mlSay').textContent }));
+  const G = await a.evaluate(() => ({ n: document.querySelectorAll('.mlGrid [data-q]').length, team: [...document.querySelectorAll('.mlTeam span')].map((x) => x.textContent), at: window.__x.gat, cand: window.__x.why[1], why: document.querySelector('.mlP .mlSay').textContent, map: !!document.querySelector('.mlGrid.onMap canvas') }));
+  if (!G.map) errs.push('the grid is not drawn on the map');
   if (G.n !== 9) errs.push('the grid has ' + G.n + ' squares, not nine'); if (G.team.length < 2) errs.push('no partner or volunteers on the team: ' + G.team);
   if (!G.team.some((t) => /Linda/.test(t))) errs.push('the shop owners (70/100) sent no volunteer: ' + G.team); if (!/Mia/.test(G.why)) errs.push('the mother\'s word is missing: ' + G.why);
   // a first sweep away from the child: squares come back clear or warm, the clock moves
@@ -33,6 +34,9 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const k1 = await a.evaluate(() => ({ go: window.__go, grid: window.__x.grid, seen: window.__x.seen, kidL: window.__x.kidL, S: window.__pc.S.grid, xp: window.__pc.S.xp, open: !!document.querySelector('.mlG') }));
   if (!k1.go || !k1.grid || k1.grid.r !== 2) errs.push('the grid did not hand back to the scene: ' + JSON.stringify(k1)); if (!k1.seen || !k1.kidL) errs.push('no square or first words for the scene'); if (!k1.S || k1.S.n !== 1) errs.push('the find was not kept');
   if (!(k1.xp > xp0)) errs.push('a find paid no RP'); if (k1.open) errs.push('the grid did not close');
+  // where she was found stays on the full map this shift, at the real place
+  const fm = await a.evaluate(() => { const pc = window.__pc, m = pc.S.gridMk, UC = pc.UC, out = []; if (UC && UC.marks) UC.marks((k, x, y, label) => out.push({ k, x, y, label })); return { m, mk: out.find((o) => /Found Mia/.test(o.label)), xy: window.__x.xy }; });
+  if (!fm.m || !fm.mk) errs.push('the find left no mark on the full map: ' + JSON.stringify(fm)); else if (Math.hypot(fm.mk.x - fm.xy[0], fm.mk.y - fm.xy[1]) > .5) errs.push('the full map mark is not where she was: ' + JSON.stringify(fm));
   // phone size
   await a.setViewportSize({ width: 390, height: 780 });
   await a.evaluate(new Function(host + ' const x = { k: "Leo", he: 1, u: "2-Baker-4", w2: "Founders Park" }; return import("./mechl.js").then((m) => m.kidGrid(H, x, () => {}));'));
@@ -74,6 +78,12 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const cg = await a.evaluate(async () => { const pc = window.__pc, MB = (await import('./mechb.js')).MB; MB.mlTick(); for (let i = 0; i < 30 && !MB.goalRow(); i++) await new Promise((r) => setTimeout(r, 100)); const row = MB.goalRow(); pc.S.goalN = 0; const xp = pc.S.xp; (await import('./mechl.js')).goalTick({ S: pc.S, award: pc.award, stat: () => {}, saveS: () => {} }); return { goal: pc.S.goal, row, paid: pc.S.xp > xp, n: pc.S.goalN, again: (await import('./mechl.js')).canGoal(pc.S, pc) }; });
   if (cg.goal !== 'k9' || !/Your goal: K9/.test(cg.row)) errs.push('the goal is not on Your Path: ' + JSON.stringify(cg)); if (cg.n > 0 && !cg.paid) errs.push('crossing a row toward the goal paid nothing'); if (cg.again) errs.push('Castillo would ask again');
   // How to Play
+  // Pike's payoff (mech-l's note): he held the photos, so he hears how court took them; his line stays in the class room
+  const pk = await a.evaluate(() => import('./lineup.js').then((m) => { const pc = window.__pc, heard = []; const R0 = pc.late.radio; pc.late.radio = (w, t) => heard.push([w, t]); const H = { S: pc.S, saveS: () => {}, stat: () => {}, PACE: { beat: (fn) => fn() } };
+    try { m.done(H, { lu: { admin: 'Officer Pike', counts: true, n: 0, pick: 'sus' } }, 'held'); m.done(H, { lu: { admin: 'You', counts: true, n: 1, pick: 'sus' } }, 'held'); } finally { pc.late.radio = R0; }
+    pc.late.SROOM.open(); const room = document.getElementById('modal').innerText; pc.closeModal(); return { heard, S: pc.S.pikeLu, room: /Pike\s*"/.test(room) && room.indexOf(pc.S.pikeLu && pc.S.pikeLu.t) >= 0 }; }));
+  console.log('pike', JSON.stringify(pk));
+  if (!pk.S || !pk.heard.some((h) => h[0] === 'Officer Pike')) errs.push('Pike said nothing after the array he held: ' + JSON.stringify(pk)); if (pk.heard.filter((h) => h[0] === 'Officer Pike').length !== 1) errs.push('Pike spoke about an array he did not hold'); if (!pk.room) errs.push('Pike\'s line is not under his name in the class room');
   const ht = await a.evaluate(() => { const HT = window.__pc.late.HOWTO, all = HT.all(); return ['searchgrid', 'hourclue', 'shadowday', 'pinclue'].filter((k) => !all.find((e) => e.k === k) || !HT.gets(k) || !(HT.MECHANICS || {})[k]); }); if (ht.length) errs.push('How to Play is missing ' + ht);
   await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0);
 })();

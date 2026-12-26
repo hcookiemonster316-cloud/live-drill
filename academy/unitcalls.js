@@ -133,7 +133,7 @@ export function installUnitCalls(H) {
     X.cue = C.add({ id: 'unitcall', x: p[0], y: p[1], ent: ent || undefined, icon: X.K.icon, label: fill(B.help, X), tag: X.kind === 'missing' ? 'Something yellow' : X.u + ' needs a hand', w: 2, ttl: 200000, seenR: 10, kind: 'look', remember: false, nodraw: false, act: () => help() }); }
   // helping: a short scene with the officer there (or the child), choices in policy, a firearms question where a gun is in it
   function help() { if (!X || X.done) return; const x = X; x.cue = null;
-    if (x.kind === 'missing' && !x.grid) { const go = () => { x.grid = x.grid || 1; help(); }; X = x; import('./mechl.js').then((m) => m.kidGrid(H, x, go)).catch(go); return; } /* the search grid first (mechanics item 78, mechl.js) */
+    if (x.kind === 'missing' && !x.grid) { const go = () => { x.grid = x.grid || 1; help(); }; X = x; x.xy = at(x.b); x.seenXY = at(x.a); import('./mechl.js').then((m) => m.kidGrid(H, x, go)).catch(go); return; } /* the search grid first (mechanics item 78, mechl.js) */
     if (x.kind === 'missing') { const kid = H.sayAs('uc_kid', { name: x.k, icon: '🧒', role: 'Six, yellow raincoat', look: x.kidp ? Object.assign({}, x.kidp, { x: 0, y: 0, path: null }) : undefined });
       H.dialogue([[kid, x.kidL || rnd(KID)], ['choice', KIDOPT.map((o) => ({ t: fill(o.t, x), ok: o.ok, fx: () => { x.found = 1; x.helped = o.ok ? 1 : -1; }, reply: [[kid, rnd(o.ok ? KIDR.good : KIDR.bad)]] })).sort(() => Math.random() - .5), 'Something yellow ' + (x.seen || 'under the slide') + ' at ' + x.w2 + '.']], (r) => { H.radio(S.cs || 'Unit', fill('{cs}, I have {k} at {w2}. {He}\'s okay. Bringing {him} to {his} mom.', x)); if (API.fast) H.radio(dl(), fill(rnd(DFOUND), x)); else setTimeout(() => H.radio(dl(), fill(rnd(DFOUND), x)), 2400); done(x, r); }, { kicker: 'ASSIST · ' + x.u + ' · MISSING CHILD' }); return; }
     const o = x.ofc, id = H.sayAs('uc_ofc', { name: o.name, icon: '🚓', role: x.u + ' · ' + x.K.name, look: o.look }), q = x.kind !== 'pursuit' && H.gunQ ? H.gunQ(x.kind) : null;
@@ -152,7 +152,7 @@ export function installUnitCalls(H) {
   // the map: a dot with the kind's color, and the label of where it stands now
   const COL = { pursuit: '#60a5fa', search: '#f59e0b', standoff: '#f87171', missing: '#facc15' };
   function miniDots(dot) { FR.miniDots(dot); const p = pos(); if (p) dot(p[0], p[1], COL[X.kind] || '#c9d2dc', 3.4); }
-  function marks(add) { FR.marks(add); AR.marks(add); const p = pos(); if (p) add('unit', p[0], p[1], X.u + ' · ' + mark, COL[X.kind], true); }
+  function marks(add) { FR.marks(add); AR.marks(add); const p = pos(); if (p) add('unit', p[0], p[1], X.u + ' · ' + mark, COL[X.kind], true); const gm = S.gridMk, W = H.W(); if (gm && W && gm.did === W.did && gm.sh === (H.shiftNo ? H.shiftNo() : gm.sh)) add('deed', gm.x, gm.y, gm.t, null, true); } /* where a search grid found them, this shift (mechl.js) */
   const API = { FR, CC, frontsHtml: (e) => FR.html(e) + AR.html(e) + CC.html(e), AR, tick, miniDots, marks, start: (k) => { if (k) { const ks = Object.keys(KINDS); S.ucDone = {}; ks.forEach((j) => { if (j !== k) S.ucDone[j] = 1; }); } return start(); }, beat, help, get cur() { return X; }, KINDS, HELP, ROLE, NAT, KID, KIDR, THANKS, THANKS_POOR, DFOUND, fast: 0 };
   return API;
 }

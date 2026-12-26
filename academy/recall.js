@@ -67,10 +67,15 @@ export function installRecall(H) {
       if (out.length < n) shuf([...BYLES.values()].flatMap((s) => [...s]).filter((x) => x.slice(-3) === lw.slice(-3) && x !== lw)).slice(0, n).forEach(add); }
     return out.slice(0, n); }
   // the key words of a fact, best first: numbers, near-miss words, then the rarest words in the chapter
-  function keys(f) { prep(); const toks = f.text.split(/\s+/); const sc = toks.map((t, i) => { const { w } = core(t), lw = w.toLowerCase(); if (!w || STOP.has(lw) || (lw.length < 4 && !isNum(lw)) || /[^a-z0-9.,-]/i.test(w) || /^[A-Z]{2,}$/.test(w) && w.length < 3) return null;
+  // optimization pass (mech-m, measured: RC.make 0.33 ms a draw before, most of it here): which words can be blanked
+  // never changes for a text, so the candidates and their near-miss check are kept per text; only the small random
+  // tie-break is drawn fresh each time, so the blanks still vary
+  const KC = new Map();
+  function keys(f) { prep(); let base = KC.get(f.text); if (!base) { base = keyBase(f); KC.set(f.text, base); }
+    const sc = base.map((k) => ({ i: k.i, w: k.w, s: k.s + Math.random() * .3 })).sort((a, b) => b.s - a.s), out = []; for (const k of sc) if (!out.some((o) => Math.abs(o.i - k.i) < 2)) out.push(k); return out; }
+  function keyBase(f) { const toks = f.text.split(/\s+/); return toks.map((t, i) => { const { w } = core(t), lw = w.toLowerCase(); if (!w || STOP.has(lw) || (lw.length < 4 && !isNum(lw)) || /[^a-z0-9.,-]/i.test(w) || /^[A-Z]{2,}$/.test(w) && w.length < 3) return null;
       if (isNum(lw) && /^(steps?|lesson|unit|and)$/i.test(core(toks[i - 1] || '').w)) return null;
-      return { i, w, s: (isNum(lw) ? 6 : 0) + (NEAR_MAP.has(lw) ? 5 : 0) + (IDF.get(lw) || 0) + Math.random() * .3 }; }).filter(Boolean).sort((a, b) => b.s - a.s);
-    const out = []; for (const k of sc) if (!out.some((o) => Math.abs(o.i - k.i) < 2) && misses(k.w, f, 2).length >= 2) out.push(k); return out; }
+      return { i, w, s: (isNum(lw) ? 6 : 0) + (NEAR_MAP.has(lw) ? 5 : 0) + (IDF.get(lw) || 0) }; }).filter((k) => k && misses(k.w, f, 2).length >= 2); }
   const rung = (fid) => ((H.S.rung || {})[fid] || 1);
   // a recall item for a fact the cadet has answered before (null keeps the ordinary question)
   function make(f, want) { if (!f) return null; prep(); const r = rung(f.id), ks = keys(f), L = listOf(f.text), hasNum = ks.some((k) => isNum(k.w.toLowerCase()));
