@@ -244,8 +244,8 @@
    "n": 35,
    "title": "Factions that disagree inside themselves",
    "impact": "High",
-   "status": "not",
-   "evidence": "groups.js: one opinion per group"
+   "status": "partial",
+   "evidence": "courts.js (Journey5): every community group has a member who disagrees with its representative, in the courting scene, and hearing both is a choice; groups.js still keeps one opinion number per group"
   },
   {
    "n": 36,
@@ -287,14 +287,14 @@
    "title": "Renown with each power",
    "impact": "Medium",
    "status": "partial",
-   "evidence": "faction standing (factions.js) from what you do; no 0-5 renown with aid per civic power"
+   "evidence": "courts.js renown 0-5 for each of the ten community groups (from their standing, +1 as their contact), on the case file Who courts you board; the aid is standing, their lines and graduation backers, not a per-level perk yet"
   },
   {
    "n": 42,
    "title": "Factions come to you once you matter",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "courts.js: once a group thinks well of you (60+), five shifts in, and you work the way it wants (playstyle.js), its representative waits for you with an offer; three gray answers within an officer's role; the choice comes back next shift; tcourts"
   },
   {
    "n": 43,
@@ -433,8 +433,8 @@
    "n": 62,
    "title": "Faction tags in the journal",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "partial",
+   "evidence": "truths.js case file board WHO COURTS YOU (courts.js rows: icon, renown, what you are to them); no tags on journal entries yet"
   },
   {
    "n": 63,
@@ -3502,5 +3502,6 @@
    "status": "not",
    "evidence": ""
   }
- ]
+ ],
+ "playstyles": "Journey5 (2026-12-26): styletalk.js (regulars and partners notice six styles; hybrid beats), redeem.js (the long way back with Ramos), courts.js (groups court the styles their wants fit). See BACKLOG ## Playstyles."
 }

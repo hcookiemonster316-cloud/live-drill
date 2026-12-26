@@ -1,0 +1,25 @@
+// Who courts you (courts.js, journey recs 35, 41, 42, 62): every one of the ten groups courts styles its want fits, every
+// style is courted in at least two districts; a group comes only once it thinks well of you, five shifts in, and you
+// work its way; a member who disagrees is in the scene; the three answers move the group and the other group their own
+// way; the choice comes back next shift; one courting a shift; renown and the case file rows. Runs without a browser.
+const url = require('url'), path = require('path');
+(async () => { const errs = [], mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/' + f)).href);
+  const CT = await mod('courts.js'), { GROUPS } = await mod('groups.js');
+  const by = {}; for (const gid in CT.COURT) { const c = CT.COURT[gid]; if (!GROUPS[+gid[0]]) errs.push(gid + ': no such group'); if (!c.dis || !c.dis[1] || !c.ask) errs.push(gid + ': no member who disagrees, or no ask'); c.st.forEach((k) => { (by[k] = by[k] || new Set()).add(gid[0]); }); }
+  ['talker', 'observer', 'book', 'driver', 'community', 'explorer'].forEach((k) => { if (!by[k] || by[k].size < 2) errs.push(k + ' is courted in fewer than two districts'); });
+  const lens = Object.values(CT.CHOICE).map((o) => o.t.length); if (Math.max(...lens) > Math.min(...lens) * 1.5) errs.push('choices differ in length: ' + lens);
+  for (const pick of Object.keys(CT.CHOICE)) {
+    const S = { stat: { shifts: 3 }, grp: { 4: { v: [70, 50], met: 0, last: [0, 0] } }, insight: 0 }, out = { award: 0, jot: [] }, C = { list: [], add: (c) => C.list.push(c) }; let seen = null;
+    const H = { S, W: () => ({ did: 4, lots: [{ name: 'Justice Plaza', door: [3, 3] }, { name: 'Magnolia Terrace', door: [9, 3] }] }), cues: () => C, award: (n) => { out.award += n; }, stat: () => {}, buzz: () => {}, saveS: () => {}, jot: (t) => out.jot.push(t), beat: (f) => f(), sayAs: (id) => id,
+      dialogue: (lines, done) => { seen = lines; const ch = lines.find((l) => l[0] === 'choice'); const o = ch[1].find((x) => x.t === CT.CHOICE[pick].t); if (o && o.fx) o.fx(); done(); } };
+    const I = CT.installCourts(H); S.build = 'book'; I.tick(); if (C.list.length) errs.push('courted before five shifts');
+    S.stat.shifts = 6; S.build = 'driver'; I.tick(); if (C.list.length) errs.push('the bar courted a driver');
+    S.build = 'book'; I.tick(); const c = C.list.pop(); if (!c || c.id !== 'crt_4a') { errs.push('the bar did not court a by-the-book officer'); continue; }
+    I.tick(); c.act(); if (!seen.some((l) => l[0] === 'crt4a' && /not one bar/.test(l[1]))) errs.push('no member who disagrees in the scene');
+    const v = S.grp[4].v, o = CT.CHOICE[pick]; if (v[0] !== 70 + o.mine || v[1] !== 50 + o.other) errs.push(pick + ': standing ' + v);
+    I.tick(); if (C.list.length) errs.push('a second courting the same shift');
+    if (CT.renown(S, '4a') < (pick === 'contact' ? 4 : 2)) errs.push(pick + ': renown ' + CT.renown(S, '4a')); if (!I.rows().some((r) => r.gid === '4a' && r.how)) errs.push('no case file row');
+    S.stat.shifts = 7; I.tick(); if (!out.jot.some((t) => /🏛/.test(t))) errs.push(pick + ': the choice did not come back'); const n = out.jot.length; I.tick(); if (out.jot.length !== n) errs.push('it came back twice');
+    if (C.list.some((x) => x.id === 'crt_4a')) errs.push('courted again'); }
+  if (errs.length) { console.log('FAIL tcourts\n - ' + errs.join('\n - ')); process.exit(1); } console.log('tcourts: ten groups court six styles, each of two minds'); console.log('no errors');
+})().catch((e) => { console.log('FAIL tcourts', e); process.exit(1); });
