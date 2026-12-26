@@ -13,7 +13,17 @@ export const ORDER = ['c', 'u', 'r', 'e', 'l'];
 export const OUTFITS = {
   std: { name: 'Academy Standard', icon: '👔', kit: { shirt: '#7c8189', pants: '#4b5320', hat: 'cap', hatCol: '#111827', patch: '#f5b800', boots: '#0b0b0b' }, look: { twinkle: true }, perk: { rap: 1 }, text: 'Ironed medium grey academy polo, ironed OD green BDU pants, black boots shined until they twinkle, belt, name tag and the baseball cap.' },
   pt: { name: 'Academy PT', icon: '🏃', kit: { shirt: '#c9cdd2', pants: '#111827', shorts: true, socks: '#111', hat: 'none', boots: '#111111', camelbak: true }, perk: { speed: 10 }, text: 'Light gray PT shirt (tucked), PT shorts, PT shoes, all-black ankle socks and a full CamelBak with your agency ID inside.' },
-  unit: { name: 'Specialty Unit Kit', icon: '⭐', kit: null, perk: {}, text: 'Your specialty unit\'s training uniform.' }
+  unit: { name: 'Specialty Unit Kit', icon: '⭐', kit: null, perk: {}, text: 'Your specialty unit\'s training uniform.' },
+  /* every playstyle is catered to (owner's call, 2026-12-26; polish16): one outfit that reads the style you play (builds.js
+     sets globalThis.__pcStyle) and dresses it, inside policy: a uniform every time, cut for how you work */
+  style: { get name() { const k = STY(); return k ? SKIT[k].name : 'Your Style'; }, get icon() { const k = STY(); return k ? SKIT[k].icon : '✨'; }, get kit() { const k = STY(); return k ? SKIT[k].kit : OUTFITS.std.kit; }, get perk() { const k = STY(); return k ? SKIT[k].perk : {}; }, get text() { const k = STY(); return k ? SKIT[k].text : 'Play your way for a few calls (talk, look closely, drive, or go by the book) and this becomes the uniform cut for it.'; } }
+};
+const STY = () => { const k = String(globalThis.__pcStyle || '').split('+')[0]; return SKIT[k] ? k : null; };
+const SKIT = {
+  talker: { name: 'Community Polo', icon: '💬', kit: { shirt: '#3b5b8a', pants: '#1f2937', hat: 'none', patch: '#f5b800', boots: '#0b0b0b' }, perk: { rap: 1 }, text: 'The soft-collar navy polo community officers wear to the block meeting. No hat: people talk to a face.' },
+  observer: { name: 'Field Notes Jacket', icon: '👀', kit: { shirt: '#2b3140', pants: '#1f2937', hat: 'cap', hatCol: '#1f2937', patch: '#cbd5e1', boots: '#0b0b0b' }, perk: { per: 1 }, text: 'A dark duty jacket with deep pockets for the notebook, the pen and the second pen.' },
+  driver: { name: 'Patrol Shell', icon: '🚓', kit: { shirt: '#1e3a5f', pants: '#111827', hat: 'cap', hatCol: '#0f172a', patch: '#e9c46a', boots: '#0b0b0b' }, perk: { drive: 5 }, text: 'A light patrol shell that doesn\'t bunch behind the wheel, reflective tabs on the shoulders.' },
+  book: { name: 'Class A, Pressed', icon: '📋', kit: { shirt: '#1b2a4a', pants: '#141f38', hat: 'cap', hatCol: '#0f1830', patch: '#d4a537', boots: '#050505' }, perk: { tac: 1 }, text: 'Creases you could cut paper on, brass lined up to the seam. Nobody argues with a pressed uniform.' }
 };
 // equipment slots: limited, and two of them open up as you rank up (RP needed)
 export const SLOTS = [

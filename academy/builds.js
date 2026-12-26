@@ -36,7 +36,7 @@ const NOTES = [
 ];
 
 export function installBuilds(H) {
-  const S = H.S;
+  const S = H.S; globalThis.__pcStyle = S.buildHy || S.build || null; /* the start screen dresses the style you left with (items.js OUTFITS.style) */
   const branchSkills = (b) => Object.keys(S.skills || {}).filter((id) => id.slice(0, 3) === b).length;
   const golds = () => Object.values(S.drills || {}).filter((d) => d && d.m === 3).length;
   function score(k) { const st = STYLES[k]; let s = 2 * branchSkills(st.b) + st.gear.reduce((a, g) => a + (k === 'driver' ? Math.floor(H.gp(g) / 10) : H.gp(g)), 0);
@@ -46,11 +46,12 @@ export function installBuilds(H) {
   function style() { const key = (S.insight | 0) + '|' + JSON.stringify(S.skills || {}) + '|' + JSON.stringify(S.ways || {}) + '|' + JSON.stringify(S.gear || {}) + '|' + golds();
     if (key === memoKey) return memo; memoKey = key; const sc = Object.keys(STYLES).map((k) => [k, score(k)]).sort((a, b) => b[1] - a[1]);
     HY = sc[0][1] >= NEED_AT && sc[1][1] >= NEED_AT && sc[0][1] - sc[1][1] <= 1 ? [sc[0][0], sc[1][0]].sort().join('+') : null;
-    memo = sc[0][1] >= NEED_AT && (sc[0][1] > sc[1][1] || HY) ? sc[0][0] : null; return memo; }
+    memo = sc[0][1] >= NEED_AT && (sc[0][1] > sc[1][1] || HY) ? sc[0][0] : null; globalThis.__pcStyle = memo; /* the Your Style outfit reads it (items.js) */ return memo; }
   let HY = null; const hybrid = () => (style(), HY);
   const is = (k) => style() === k || (!!HY && HY.split('+').includes(k));
   // tell the player the moment they become (or stop being) a kind of officer
   function check() { const s = style(), hy = HY; if (hy !== (S.buildHy || null)) { S.buildHy = hy; H.saveS(); if (hy && HYBRID[hy]) { const [a, b] = hy.split('+'); H.stat && H.stat('hybrid'); H.banner(HYBRID[hy][1], 'You\'re ' + HYBRID[hy][0], 'Two ways at once: ' + STYLES[a].name.replace(/^The /, '') + ' and ' + STYLES[b].name.replace(/^The /, '') + '. Both signatures are yours.'); return; } } if (s === (S.build || null)) return; const was = S.build; S.build = s; H.saveS();
+    if (s && !(S.skitSeen || {})[s]) { (S.skitSeen = S.skitSeen || {})[s] = 1; H.saveS(); setTimeout(() => H.toast('🧥 A uniform cut for it is in your locker: Outfit, Your Style.'), 7000); } /* every playstyle is catered to: the look follows (items.js OUTFITS.style) */
     if (s && !hy) H.banner(STYLES[s].icon, 'You\'re ' + STYLES[s].name, STYLES[s].sig); else if (was) H.toast('Your style is shifting. No one way leads right now.'); }
   // hooks the call scene uses
   // the talker sees which way fits this person: that option glows and carries a small tag (no extra text to read)
