@@ -3,6 +3,7 @@ import { pixelSign, SIGN_PX } from './pixelsign.js';
 import { fromLook as folkFromLook, rgba as folkRGBA, pixelize, SW as FSW, SH as FSH, OX as FOX, OY as FOY } from './pixelfolk.js';
 import { DISTRICTS, LANDMARKS } from './data.js';
 
+globalThis.__pcRF = globalThis.__pcRF || 0; // Reduce flashing (a11y13.js sets it): emergency lights glow steady
 export const N = 145, TW = 64, TH = 32; // 13 x 13 city blocks per district
 const NB = 13;
 // tile kinds
@@ -844,7 +845,7 @@ export function drawProp(g, p, sx, sy, t, night) {
       const C = ['#f5b800', '#ef4444', '#22c55e', '#3b82f6', '#f472b6']; for (let k = 1; k < 8; k++) { const u = k / 8, x = sx - 14 + 28 * u, y = sy - 39 + 22 * u * (1 - u); g.fillStyle = C[k % 5]; g.beginPath(); g.arc(x, y + 1.5, 1.8, 0, Math.PI * 2); g.fill(); } return; }
     case 'flowers': g.fillStyle = '#3f7d3a'; g.beginPath(); g.ellipse(sx, sy - 2, 9, 4, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = p.c || '#e84a5f'; for (let k = 0; k < 7; k++) { const a = k * 2.4; g.beginPath(); g.arc(sx + Math.cos(a) * 6, sy - 3 + Math.sin(a) * 2.5, 1.8, 0, Math.PI * 2); g.fill(); } return;
     case 'stall': { const c = p.color || '#d22d3d'; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx + 3, sy + 3, 16, 7, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#8a6a48'; g.fillRect(sx - 11, sy - 12, 22, 10); g.fillStyle = '#c9a77a'; g.fillRect(sx - 12, sy - 14, 24, 3); g.fillStyle = '#555'; g.fillRect(sx - 11, sy - 30, 2, 18); g.fillRect(sx + 9, sy - 30, 2, 18); g.fillStyle = c; g.beginPath(); g.moveTo(sx - 15, sy - 28); g.lineTo(sx, sy - 38); g.lineTo(sx + 15, sy - 28); g.lineTo(sx, sy - 22); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(sx - 7, sy - 33); g.lineTo(sx, sy - 38); g.lineTo(sx + 1, sy - 22); g.closePath(); g.fill(); ['#e74c3c', '#f1c40f', '#27ae60', '#e67e22'].forEach((f, k) => { g.fillStyle = f; g.beginPath(); g.arc(sx - 7 + k * 4.5, sy - 15, 2, 0, Math.PI * 2); g.fill(); }); return; }
-    case 'xing': { const on = p.on && Math.floor(t / 300) % 2; g.fillStyle = '#ddd'; g.fillRect(sx - 1, sy - 30, 2, 30); g.save(); g.translate(sx, sy - 26); g.rotate(.6); g.fillStyle = '#fff'; g.fillRect(-8, -1.5, 16, 3); g.rotate(-1.2); g.fillRect(-8, -1.5, 16, 3); g.restore(); g.fillStyle = '#222'; g.fillRect(sx - 6, sy - 21, 12, 5); g.fillStyle = on ? '#ff3b3b' : '#4a1515'; g.beginPath(); g.arc(sx - 3, sy - 18.5, 2, 0, Math.PI * 2); g.fill(); g.fillStyle = !on && p.on ? '#ff3b3b' : '#4a1515'; g.beginPath(); g.arc(sx + 3, sy - 18.5, 2, 0, Math.PI * 2); g.fill(); return; }
+    case 'xing': { const on = p.on && (__pcRF || Math.floor(t / 300) % 2); g.fillStyle = '#ddd'; g.fillRect(sx - 1, sy - 30, 2, 30); g.save(); g.translate(sx, sy - 26); g.rotate(.6); g.fillStyle = '#fff'; g.fillRect(-8, -1.5, 16, 3); g.rotate(-1.2); g.fillRect(-8, -1.5, 16, 3); g.restore(); g.fillStyle = '#222'; g.fillRect(sx - 6, sy - 21, 12, 5); g.fillStyle = on ? '#ff3b3b' : '#4a1515'; g.beginPath(); g.arc(sx - 3, sy - 18.5, 2, 0, Math.PI * 2); g.fill(); g.fillStyle = !on && p.on ? '#ff3b3b' : '#4a1515'; g.beginPath(); g.arc(sx + 3, sy - 18.5, 2, 0, Math.PI * 2); g.fill(); return; }
     case 'cone': g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx + 1, sy + 1, 5, 2.5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ff6b1a'; g.beginPath(); g.moveTo(sx - 4, sy); g.lineTo(sx, sy - 12); g.lineTo(sx + 4, sy); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.fillRect(sx - 2.4, sy - 6, 4.8, 2); return;
     case 'tree': case 'palm': {
       const s = p.s || 1; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx + 6, sy + 4, 16 * s, 7 * s, 0, 0, Math.PI * 2); g.fill();
@@ -1401,10 +1402,11 @@ export function drawVehicle(g, sx, sy, dir, v, t, night, on) {
   if (v.text) { const g0 = g; g = G0; const q = P(-.05, vE, H * .52), a = P(-1, vE, 0), b = P(1, vE, 0); let ex = b[0] - a[0], ey = b[1] - a[1]; if (ex < 0) { ex = -ex; ey = -ey; } const L = Math.hypot(ex, ey); g.save(); g.translate(q[0], q[1]); g.transform(ex / L, ey / L, 0, 1, 0, 0); g.fillStyle = v.stripe || v.doors ? '#0b0b0b' : '#ffffff'; g.font = '800 ' + 3.6 * s + 'px Meridian,system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v.text, 0, 0); g.restore(); g = g0; }
   if (v.onlyText) return;
   // light bar
-  const blink = on && Math.floor(t / 160) % 2;
-  if (v.bar === 'full') { const lbH = cH + 2.2, a0 = c.ta * .5 + c.tb * .5; vQuad(g, [P(a0 - .06, -.62, cH), P(a0 + .06, -.62, cH), P(a0 + .06, .62, cH), P(a0 - .06, .62, cH)], '#111'); vQuad(g, [P(a0 - .06, -.6, lbH), P(a0 + .06, -.6, lbH), P(a0 + .06, 0, lbH), P(a0 - .06, 0, lbH)], blink ? '#ff3b3b' : on ? '#7a1a1a' : '#5a1616'); vQuad(g, [P(a0 - .06, 0, lbH), P(a0 + .06, 0, lbH), P(a0 + .06, .6, lbH), P(a0 - .06, .6, lbH)], on && !blink ? '#3b7bff' : '#16285e'); vQuad(g, [P(uE > 0 ? a0 + .06 : a0 - .06, -.6, cH), P(uE > 0 ? a0 + .06 : a0 - .06, .6, cH), P(uE > 0 ? a0 + .06 : a0 - .06, .6, lbH), P(uE > 0 ? a0 + .06 : a0 - .06, -.6, lbH)], '#2a2f37'); }
-  else if (on) { const q = P(uE, blink ? .45 : -.45, H * .7); g.fillStyle = blink ? '#ff3b3b' : '#3b7bff'; g.beginPath(); g.arc(q[0], q[1], 1.6 * s, 0, Math.PI * 2); g.fill(); }
-  if (v.bar === 'grille' && on) { const q = P(uE, 0, H * .5); g.fillStyle = blink ? '#ff3b3b' : '#3b7bff'; g.fillRect(q[0] - 2 * s, q[1] - 1, 4 * s, 2); }
+  // 452 Reduce flashing: the bar holds a steady glow, both colors lit, instead of strobing (globalThis.__pcRF, a11y13.js)
+  const blink = on && Math.floor(t / 160) % 2, st = on && __pcRF;
+  if (v.bar === 'full') { const lbH = cH + 2.2, a0 = c.ta * .5 + c.tb * .5; vQuad(g, [P(a0 - .06, -.62, cH), P(a0 + .06, -.62, cH), P(a0 + .06, .62, cH), P(a0 - .06, .62, cH)], '#111'); vQuad(g, [P(a0 - .06, -.6, lbH), P(a0 + .06, -.6, lbH), P(a0 + .06, 0, lbH), P(a0 - .06, 0, lbH)], blink || st ? '#ff3b3b' : on ? '#7a1a1a' : '#5a1616'); vQuad(g, [P(a0 - .06, 0, lbH), P(a0 + .06, 0, lbH), P(a0 + .06, .6, lbH), P(a0 - .06, .6, lbH)], on && (!blink || st) ? '#3b7bff' : '#16285e'); vQuad(g, [P(uE > 0 ? a0 + .06 : a0 - .06, -.6, cH), P(uE > 0 ? a0 + .06 : a0 - .06, .6, cH), P(uE > 0 ? a0 + .06 : a0 - .06, .6, lbH), P(uE > 0 ? a0 + .06 : a0 - .06, -.6, lbH)], '#2a2f37'); }
+  else if (on) { for (const b of st ? [1, 0] : [blink]) { const q = P(uE, b ? .45 : -.45, H * .7); g.fillStyle = b ? '#ff3b3b' : '#3b7bff'; g.beginPath(); g.arc(q[0], q[1], 1.6 * s, 0, Math.PI * 2); g.fill(); } }
+  if (v.bar === 'grille' && on) { const q = P(uE, 0, H * .5); if (st) { g.fillStyle = '#ff3b3b'; g.fillRect(q[0] - 2 * s, q[1] - 1, 2 * s, 2); g.fillStyle = '#3b7bff'; g.fillRect(q[0], q[1] - 1, 2 * s, 2); } else { g.fillStyle = blink ? '#ff3b3b' : '#3b7bff'; g.fillRect(q[0] - 2 * s, q[1] - 1, 4 * s, 2); } }
   // lights on the visible end: headlights at the nose, tail lights at the back
   const lc = uE > 0 ? (night ? '#fff7d6' : '#eef2f5') : (night ? '#ff4a3d' : '#b42318');
   [-.62, .62].forEach((vv) => { const q = [P(uE, vv - .16, H * .55), P(uE, vv + .16, H * .55), P(uE, vv + .16, H * .78), P(uE, vv - .16, H * .78)]; vQuad(g, q, lc); });
@@ -1426,7 +1428,7 @@ const VPX = new Map(), EMPTYC = typeof document !== 'undefined' ? document.creat
 function vehicleFast(g, sx, sy, dir, v, t, night, on) {
   if (on && !PIXELFOLK) return drawVehicle(g, sx, sy, dir, v, t, night, on);
   if (PIXELFOLK) { // the pixel body does not depend on zoom, so zooming never rebuilds it; only the soft shadow is per zoom
-    const blink = on ? Math.floor(t / 160) % 2 : 0; let fs = v._fs; if (fs === undefined) { fs = ''; for (const f in v) if (f !== '_fs') fs += '|' + f + '=' + v[f]; Object.defineProperty(v, '_fs', { value: fs, writable: true }); } /* the spec's part of the key, written once per spec */ const k = 'px' + dir + '|' + (night ? 1 : 0) + '|' + (on ? 'on' + blink : '') + fs;
+    const blink = on ? (__pcRF ? 's' : Math.floor(t / 160) % 2) : 0; let fs = v._fs; if (fs === undefined) { fs = ''; for (const f in v) if (f !== '_fs') fs += '|' + f + '=' + v[f]; Object.defineProperty(v, '_fs', { value: fs, writable: true }); } /* the spec's part of the key, written once per spec */ const k = 'px' + dir + '|' + (night ? 1 : 0) + '|' + (on ? 'on' + blink : '') + fs;
     let pc = VPX.get(k); if (!pc) { if (VPX.size > 300) { let n = 50; for (const kk of VPX.keys()) { VPX.delete(kk); if (--n <= 0) break; } } pc = vehiclePix(Math.ceil(150 * (v.scale || 1)), Math.ceil(120 * (v.scale || 1)), dir, Object.assign({}, v, { noText: true }), night, on, blink) || EMPTYC; VPX.set(k, pc); }
     const sl = Math.round(SUNLEN); let ks = VSK.get(v); if (!ks) VSK.set(v, ks = {}); let sk = ks.d === dir && ks.s === sl && ks.r === RES ? ks.k : null; if (!sk) { sk = 'vs' + dir + '|' + (v.kind || 'sedan') + '|' + (v.scale || 1) + '|' + sl + '|' + RES; ks.k = sk; ks.d = dir; ks.s = sl; ks.r = RES; } /* pass 37: the shadow's key is kept on the car while its facing, sun and scale hold (a new string per car per frame) */ /* pass 26: painted at the sprite scale, so it copies 1:1 instead of being stretched from 1.5x */ let sh = VCACHE.get(sk); // a soft shadow looks the same at any zoom
     if (!sh) { if (VCACHE.size > 260) { let n = 40; for (const kk of VCACHE.keys()) { VCACHE.delete(kk); if (--n <= 0) break; } } const sc = v.scale || 1, W = Math.ceil(150 * sc), Hh = Math.ceil(120 * sc), [cv, cg] = hiCanvas(W, Hh, RES); drawVehicleShadow(cg, W / 2, Hh * .72, dir, v); sh = trimSprite(cv); sh.ax = W / 2 - sh.ox; sh.ay = Hh * .72 - sh.oy; VCACHE.set(sk, sh); }
@@ -1469,7 +1471,7 @@ function boat(g, sx, sy, dir, t, on, dry) { // dry: on a trailer, so it doesn't 
   poly([P(-1, 1, 2), P(.7, 1, 2), P(.7, 1, 3.2), P(-1, 1, 3.2)], '#0369a1');
   poly([P(-.4, .7, 5), P(.25, .7, 5), P(.15, .6, 12), P(-.35, .6, 12)], '#24323f');
   poly([P(-.35, -.6, 12), P(.15, -.6, 12), P(.15, .6, 12), P(-.35, .6, 12)], '#f2f2f2');
-  const blink = on && Math.floor(t / 180) % 2; g.fillStyle = blink ? '#ff2d2d' : on ? '#2d6bff' : '#1a2f7a'; const q = P(-.1, 0, 14); g.fillRect(q[0] - 3, q[1] - 2, 6, 3);
+  const blink = on && !__pcRF && Math.floor(t / 180) % 2; g.fillStyle = blink ? '#ff2d2d' : on ? (__pcRF ? '#8b3dff' : '#2d6bff') : '#1a2f7a'; const q = P(-.1, 0, 14); g.fillRect(q[0] - 3, q[1] - 2, 6, 3);
 }
 
 // ---------- a cyclist on the street: the bike is a cached sprite (8 wheel positions per heading), the rider a cached person ----------
@@ -1505,7 +1507,7 @@ function rideArt0(g, sx, sy, dir, kind, t, moving, rider, lights) {
     const [cx, cy] = at(0, 9); g.fillStyle = '#f2f2f2'; g.strokeStyle = OL; g.lineWidth = .8; g.beginPath(); g.ellipse(cx, cy, 13, 5, Math.atan2(F[1] * .5, fx), 0, Math.PI * 2); g.fill(); g.stroke();
     const [tx, ty] = at(-3, 13); g.fillStyle = '#14171c'; g.beginPath(); g.ellipse(tx, ty, 6, 3, 0, 0, Math.PI * 2); g.fill();
     const [wx, wy] = at(9, 17); g.fillStyle = 'rgba(180,220,255,.7)'; g.fillRect(wx - 3, wy - 5, 6, 6); g.fillStyle = '#111'; g.fillRect(wx - 5, wy + 1, 10, 1.6);
-    const [lx, ly] = at(-11, 14); const blink = Math.floor(t / 180) % 2; g.fillStyle = lights ? (blink ? '#ef4444' : '#2563eb') : '#7f1d1d'; g.beginPath(); g.arc(lx - 2, ly, 1.8, 0, 7); g.fill(); g.fillStyle = lights ? (blink ? '#2563eb' : '#ef4444') : '#1e3a8a'; g.beginPath(); g.arc(lx + 2, ly, 1.8, 0, 7); g.fill();
+    const [lx, ly] = at(-11, 14); const blink = !__pcRF && Math.floor(t / 180) % 2; g.fillStyle = lights ? (blink ? '#ef4444' : '#2563eb') : '#7f1d1d'; g.beginPath(); g.arc(lx - 2, ly, 1.8, 0, 7); g.fill(); g.fillStyle = lights ? (blink ? '#2563eb' : '#ef4444') : '#1e3a8a'; g.beginPath(); g.arc(lx + 2, ly, 1.8, 0, 7); g.fill();
     rider(sx, sy - 8, { moving: false, face: fx > 0 ? 1 : -1, back, s: .92 });
   } else if (kind === 'horse') {
     const c = moving ? t / 110 : 0, bob = moving ? Math.abs(Math.sin(c)) * 1.6 : Math.sin(t / 800) * .4, body = '#5a3a22', dark = '#3b2414';

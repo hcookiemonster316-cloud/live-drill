@@ -297,7 +297,7 @@ export function installDrills(H) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dk, 0, 0);
     // the stopped car's rear reflectors glint the moment your beams reach it; if it is past the edge of the screen,
     // the glint sits at the edge, pointing the way
-    if (R.seen && R.stall && !R.stopped) { const [ox, oy] = iso(R.stall.x, R.stall.y), px = w / 2 + (ox - cx) * z, py = h * .56 + (oy - cy - 4) * z, m = 26 * (cv._dpr || 1), ex = Math.max(m, Math.min(w - m, px)), ey = Math.max(m * 3, Math.min(h - m * 3, py)), off = ex !== px || ey !== py, on = Math.floor(now / 160) % 2;
+    if (R.seen && R.stall && !R.stopped) { const [ox, oy] = iso(R.stall.x, R.stall.y), px = w / 2 + (ox - cx) * z, py = h * .56 + (oy - cy - 4) * z, m = 26 * (cv._dpr || 1), ex = Math.max(m, Math.min(w - m, px)), ey = Math.max(m * 3, Math.min(h - m * 3, py)), off = ex !== px || ey !== py, on = __pcRF || Math.floor(now / 160) % 2;
       g.fillStyle = 'rgba(239,68,68,' + (on ? .95 : .55) + ')'; g.beginPath(); g.arc(ex - 5 * (cv._dpr || 1), ey, 3.5 * (cv._dpr || 1), 0, 7); g.arc(ex + 5 * (cv._dpr || 1), ey, 3.5 * (cv._dpr || 1), 0, 7); g.fill();
       if (off) { const an = Math.atan2(py - ey, px - ex); g.save(); g.translate(ex, ey); g.rotate(an); g.fillStyle = 'rgba(245,184,0,.9)'; g.beginPath(); g.moveTo(16 * cv._dpr, 0); g.lineTo(8 * cv._dpr, -6 * cv._dpr); g.lineTo(8 * cv._dpr, 6 * cv._dpr); g.closePath(); g.fill(); g.restore(); } }
     // in a pursuit, the violator's car is marked at the screen edge whenever it is out of view

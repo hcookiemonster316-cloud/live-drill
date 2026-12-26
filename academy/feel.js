@@ -60,7 +60,7 @@ export function installFeel(H) {
   function wetLights(g, sx, sy, now) {
     if (!H.wet() || !H.lightsOn()) return; const ph = Math.floor(now / 160) % 2, a = .35;
     g.save(); g.globalCompositeOperation = 'lighter';
-    [[-1, '255,40,60'], [1, '40,110,255']].forEach(([side, c], k) => { const on = (k === ph); let sp = WETL[k]; if (!sp) { sp = WETL[k] = document.createElement('canvas'); sp.width = 70; sp.height = 28; const sg = sp.getContext('2d'), gr = sg.createRadialGradient(35, 12, 0, 35, 12, 34); gr.addColorStop(0, 'rgba(' + c + ',1)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); sg.fillStyle = gr; sg.beginPath(); sg.ellipse(35, 14, 34, 12, 0, 0, 7); sg.fill(); } g.globalAlpha = on ? a : a * .25; g.drawImage(sp, sx + side * 10 - 35, sy - 4); g.globalAlpha = 1; }); /* pass 18: the two reflections are stamps, laid at their blink strength */
+    [[-1, '255,40,60'], [1, '40,110,255']].forEach(([side, c], k) => { const on = __pcRF || k === ph; let sp = WETL[k]; if (!sp) { sp = WETL[k] = document.createElement('canvas'); sp.width = 70; sp.height = 28; const sg = sp.getContext('2d'), gr = sg.createRadialGradient(35, 12, 0, 35, 12, 34); gr.addColorStop(0, 'rgba(' + c + ',1)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); sg.fillStyle = gr; sg.beginPath(); sg.ellipse(35, 14, 34, 12, 0, 0, 7); sg.fill(); } g.globalAlpha = on ? a : a * .25; g.drawImage(sp, sx + side * 10 - 35, sy - 4); g.globalAlpha = 1; }); /* pass 18: the two reflections are stamps, laid at their blink strength */
     g.restore();
   }
   // the rank bar under your rank: how close the next promotion is, filled as the RP lands

@@ -1011,7 +1011,7 @@ function renderBody(now, pr0) { if (CVR7.hid) { CVR7.run++; CVR7.hidF++; if (CVR
     if (GLON) gx.setTransform(1, 0, 0, 1, 0, 0);
     if (dk.a > .3) traffic.forEach((c) => { const cq = carIso(c), ix = cq[0], iy = cq[1], f = DIRF[c.dir]; glow(ix + f[0] * 22, iy + f[1] * 22 - 6, 26, 'rgba(255,245,210,.20)'); glow(ix - f[0] * 14, iy - f[1] * 14 - 6, 9, 'rgba(255,40,30,.45)'); });
     ambienceGlow(glow, now);
-    const bar = (x, y, on) => { const ph = Math.floor(now / 180) % 2; glow(x, y - 22, 46, on ? (ph ? 'rgba(255,40,40,.45)' : 'rgba(40,90,255,.45)') : 'rgba(0,0,0,0)'); };
+    const bar = (x, y, on) => { const ph = __pcRF || Math.floor(now / 180) % 2; glow(x, y - 22, 46, on ? (ph ? 'rgba(255,40,40,.45)' : 'rgba(40,90,255,.45)') : 'rgba(0,0,0,0)'); };
     if ((P.inCar || P.boat) && call && call.accepted) { const [ix, iy] = iso(P.x, P.y); bar(ix, iy, true); }
     eachOther((k, o) => { if (o.v && o.st === 'call') { const [ix, iy] = iso(o.rx, o.ry); bar(ix, iy, true); } });
     if (GPUON) { GLF.lcTex = LGL.done(); GLF.gcTex = glowN ? GGL.done() : (GGL.done(), null); GLF.lc = GLF.gc = null; lx = LX2; gx = GX2; } else if (GLON) GLF.gc = glowN ? glc : null; else if (glowN && !GDIR) { ctx.setTransform(1, 0, 0, 1, 0, 0); LT.blit(ctx, glc, LT.G, null, LT_OFF || SHEET); } if (s === 1 && !SHEET) { if (!GPREV || GPREV.length !== LT.G.length) GPREV = new Uint8Array(LT.G.length); GPREV.set(LT.G); GPREV.w = glc.width; } else GPREV = null; /* after a sheet frame the whole layer is cleared next time (it held the whole sheet); pass 7: next frame clears only these tiles */
@@ -3200,7 +3200,7 @@ function vfxGround(now, vis) { // under the objects: puddles in the rain, sparkl
       for (let i = 0; i < t.length; i += 3) { const k = Math.sin(tw + t[i]); if (k < .86) continue; const sx = t[i + 1], sy = t[i + 2]; if (!vis(sx, sy)) continue; const a = (k - .86) / .14; ctx.fillStyle = day ? 'rgba(255,255,255,' + (.8 * a) + ')' : 'rgba(255,240,200,' + (.45 * a) + ')'; ctx.beginPath(); ctx.moveTo(sx - 4 * a, sy); ctx.lineTo(sx, sy - 1.5 * a); ctx.lineTo(sx + 4 * a, sy); ctx.lineTo(sx, sy + 1.5 * a); ctx.fill(); } } }
 }
 function sirenWash(now) { // emergency lights wash over the street, day and night
-  if (inside) return; const ph = Math.floor(now / 160) % 2, night = NIGHT, src = [];
+  if (inside) return; const ph = __pcRF || Math.floor(now / 160) % 2, night = NIGHT, src = [];
   if ((P.inCar || P.boat) && call && call.accepted) src.push([P.x, P.y]);
   eachOther((k, o) => { if (o.v && o.st === 'call') src.push([o.rx, o.ry]); });
   if (!src.length) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';

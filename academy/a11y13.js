@@ -3,7 +3,8 @@
 //  451  no time limits: Timers in talks, questions and looks set to "No time limit" (game.js TXF) stretch every timed
 //       moment out of the way; the de-escalation already honored it
 //  452  reduce flashing: the CSS animations that blink or flash (the action button's flash, warnings, the body-camera
-//       light, hits, the edge pulse) play as one soft fade instead
+//       light, hits, the edge pulse) play as one soft fade instead; on the canvas, the light bars, their glow on the
+//       street and on wet roads, the crossing lights and the stalled car's reflectors hold a steady glow (__pcRF)
 //  453  one thing at a time: the city's own interruptions wait (unit leads, rumors, nudges, rare finds, flaggers,
 //       random events), the same quiet the tests run in (__pc.calm)
 //  456  meters speak: the HUD's bars carry role="meter" and a spoken value for screen readers
@@ -33,7 +34,7 @@ export function install(H) {
     const mast = document.getElementById('hMast'); if (mast) { const n = parseInt((document.getElementById('hMastN') || {}).textContent, 10); if (!isNaN(n)) set(mast, 'District mastery, percent', n, 100); }
     const rk = document.getElementById('hRank'); if (rk) rk.setAttribute('aria-label', 'Rank and RP: ' + rk.textContent.replace(/\s+/g, ' ').trim()); }
   let last = ''; function tick() { const c = S.cfg, k = [c.flash, c.oneAtATime, c.simpleHud, c.lefty, c.bigTargets, c.patternMeters, c.timers].join('|'); meters(); if (k === last) return; last = k;
-    const b = document.body.classList; b.toggle('a13simple', !!c.simpleHud); b.toggle('a13lefty', !!c.lefty); b.toggle('a13big', !!c.bigTargets); b.toggle('a13pattern', !!c.patternMeters); flashes(c.flash === 'reduced');
+    const b = document.body.classList; b.toggle('a13simple', !!c.simpleHud); b.toggle('a13lefty', !!c.lefty); b.toggle('a13big', !!c.bigTargets); b.toggle('a13pattern', !!c.patternMeters); flashes(c.flash === 'reduced'); globalThis.__pcRF = c.flash === 'reduced' ? 1 : 0; /* the canvas's emergency lights (world.js, game.js, feel.js) glow steady */
     try { if (c.oneAtATime) P.calm(true); else if (P.calm && last0 && !/[?&]calm\b/.test(location.search)) P.calm(false); } catch (e) {} last0 = !!c.oneAtATime; }
   let last0 = false; tick(); setInterval(tick, 1000);
   const api = { tick, flashes, meters }; window.__a13 = api; return api;
