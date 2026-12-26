@@ -852,6 +852,7 @@
   "squadroom.js": [
    "tcasereview",
    "tmechg",
+   "tmechl",
    "tnotes",
    "tsquadwall"
   ],

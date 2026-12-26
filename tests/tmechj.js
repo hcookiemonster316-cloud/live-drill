@@ -55,9 +55,14 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const kept = await a.evaluate(() => document.querySelectorAll('.ccCards button.on').length); if (kept !== 2) errs.push('the first draft was not kept for the second: ' + kept);
   const j2 = await wr1(['stop', 'carry', 'lease'], 'spec'); if (!/Signed/.test(j2)) errs.push('a good draft was not signed: ' + j2.replace(/\s+/g, ' ').slice(0, 300));
   await a.waitForSelector('.ccS.in', { timeout: 6000 }).catch(() => errs.push('the search did not open'));
-  await a.evaluate(() => document.querySelector('.ccS button[data-sp="pill"]').click()); await a.waitForTimeout(200);
+  // the search is a room (mech-m, mech-j's note): wait for it, then tap the nightstand on the picture itself
+  const roomIdle = async () => { for (let i = 0; i < 40; i++) { if (await a.evaluate(() => !!document.querySelector('.ccS button[data-sp]:not([disabled])') || !!document.querySelector('.ccS .ccOk'))) return; await a.waitForTimeout(100); } };
+  await a.waitForSelector('.ccS canvas.ccRoom', { timeout: 5000 }).catch(() => errs.push('the search is not drawn as a room'));
+  const tapAt = await a.evaluate(() => { const cv = document.querySelector('.ccS canvas.ccRoom'); if (!cv || !cv.room) return null; const r = cv.getBoundingClientRect(), b = cv.room.boxes().find((x) => x[0] === 'pill'); return [r.left + b[1] * r.width, r.top + b[2] * r.height]; });
+  if (tapAt) await a.mouse.click(tapAt[0], tapAt[1]); else await a.evaluate(() => document.querySelector('.ccS button[data-sp="pill"]').click()); /* the nightstand, tapped on the picture */
+  await a.waitForTimeout(150); await a.screenshot({ path: shots + '/tmechj_room_walk.png' }); await roomIdle();
   const outSay = await a.evaluate(() => document.querySelector('.ccS .ggOut').textContent); if (!/outside your warrant/.test(outSay)) errs.push('a pill bottle was not outside the scope: ' + outSay);
-  for (const k of ['closet', 'bed']) { if (await a.$('.ccS .ccOk')) break; await a.evaluate((k) => { const b = document.querySelector('.ccS button[data-sp="' + k + '"]'); if (b && !b.disabled) b.click(); }, k); await a.waitForTimeout(200); }
+  for (const k of ['closet', 'bed']) { if (await a.$('.ccS .ccOk')) break; await a.evaluate((k) => { const b = document.querySelector('.ccS button[data-sp="' + k + '"]'); if (b && !b.disabled) b.click(); }, k); await a.waitForTimeout(100); await roomIdle(); }
   await a.screenshot({ path: shots + '/tmechj_search.png' });
   await a.evaluate(() => document.querySelector('.ccS .ccOk').click()); await a.waitForTimeout(400);
   const c0 = await a.evaluate(() => { const S = window.__pc.S, p = S.court.pend.slice(-1)[0], L = window.__pc.UC.AR.hooks.ledger; return { st: S.chain && S.chain.st, wr: p.lu.wr, cc: L.cc0 ? 'open' : 'none', alv: (S.npc || {}).alvarez || 0 }; });
