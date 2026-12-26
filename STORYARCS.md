@@ -101,14 +101,16 @@ Every arc has rising action, an ebb (a breath where the player sees the cost or 
     her window, "DANNY · COME HOME"). A later arc can bring him back; nobody treats him as free before then.
   - **Item:** the gray sedan itself. Seized, then given to the academy motor pool as the car every new cadet learns
     to search. It's in the Gazette and on the ID card's case line.
-  - **Player:** the title "Closed the Sedan" and a line on the Gazette front page.
+  - **Player:** the title "Closed the Sedan" and a line on the Gazette front page. Every title a turning point gives
+    (`you`) is also a title you can wear on your ID card (`S.titles`, the title picker).
   - **City mood and economy:** Eastside stops calling about the back row at night; Rosa's tab book, which Vic paid off,
     gets a new first page.
   - Music: the climax cue (`STINGS.climax`), the Port Meridian hook in full on brass, landing on the tonic.
 
 **Arc IV. The People v. Victor Lassiter** (after graduation, Justice Row, stage 3). Built (`trial.js`, two stages: discovery at the State Attorney's Office, then the stand at the County Courthouse).
 - Rising: his lawyer files motions at 1 a.m.; the Gray Coats lean on Ray and Hattie; the jail letter.
-- Ebb: Castillo testifies first. You sit in the gallery and watch her hands.
+- Ebb: Castillo testifies first. You sit in the gallery and watch her hands. The stand plays in Courtroom 3 (`arcsets.js`),
+  Halloran opposite you and Ray at the witness box; the detail's first visit plays at Alma's door on Magnolia Terrace.
 - Climax: your testimony. What the defense can attack comes from your choices: `gaveTV` without `tvPhotos`,
   `heardOffer` without `cardLogged`, one source for nine o'clock instead of two. A betrayal waits here: Ray, the
   bondsman who said Vic was never late, testifies for the defense unless you checked his story twice.
@@ -128,7 +130,7 @@ Every arc has rising action, an ebb (a breath where the player sees the cost or 
 
 - A tragedy option: if the Back Row is risen, a driver Sonny hired crashes a stolen car on Birch Lane. Nobody you
   could have reached in time. The arc's last scene is the street afterwards, and Birch Lane gets speed humps and a
-  memorial (`echoes.js` already draws roadside memorials).
+  memorial (built: `echoes.js` draws it at Birch Lane's curb beside the SLOW sign, and says it once a shift as you pass).
 
 **Arc VI. Week Nine** (senior years, stage 5). Built (`arc6.js`, with the mentorship quest type: two shifts at Patrol HQ and on the road with Cadet Theo Brandt).
 - Rising: Lassiter writes you from wherever Arc IV left him; Castillo's twenty-third year; a new class arrives.
@@ -204,7 +206,8 @@ the faction gets bolder) while knowing at least half of the district's facts, an
   climax: it plays with the same weight as a win (the cinematic, the cue in its minor turn, the Gazette), because a
   loss that happens quietly isn't a turning point.
 - Services: a closed pharmacy means the Central regulars mention the bus to Eastside for prescriptions; a sold
-  co-op means Hook, Line & Sinker's prices go up in what people say.
+  co-op means Hook, Line & Sinker's prices go up in what people say. Built: the briefing carries it through the hooks
+  (`fl0`, `fl2`), and Dot at the Night Owl and Old Gus on the river say it when you meet (`arcPharmClosed`, `arcBaitSold`).
 
 **Arc II. Take It Back** (only after ground lost). Break it now and the place reopens under a new sign. The work is
 harder (the clock starts at one) but the ending is the best one the district has.
@@ -226,7 +229,8 @@ Each saga already runs several steps across districts. Each becomes three arcs: 
 card), the answer (the finale, which already leaves a sign through `act2.js` MARKS). Built (`turns.js`): the answer lands
 as a turning point with its own sign and fates, branching on the saga's own choices, and a hook. What each writes:
 - **The Last Shift of Badge 214**: Pruitt's partner's name goes on the depot clock (built as a mark); next arc, Pruitt
-  rides along once, and the ghost at 9:14 stops appearing.
+  rides along once, and the ghost at 9:14 stops appearing. Built: if you asked him the truth (`b214ask`), the next shift
+  he's in your passenger seat (`meche.js` ride-alongs, his own ask and goodbye lines).
 - **The Gate at Old Grove**: Sunny's fence stands; the Sunday cutter becomes a farmhand or leaves town.
 - **The House Under the River**: Cypress Landing's names go up at Heron Point (built as a mark); Miss Pearl's fate.
 - **The Bell of the Meridian Star**: the bell is found; it rings once at the rail yard, and from then on the Industrial
@@ -239,6 +243,13 @@ as a turning point with its own sign and fates, branching on the saga's own choi
 Already five parts. Arc map: I-II rising (the invoice, the tower), III ebb (Mrs. Fairley's ledger, fired for writing
 it down), IV turn (Unit 31), V climax (Tamsin testifies). Forever: ClearDocket **falls**; the 1,140 files go back to
 the Eastside Community Center (built as a mark); Royce Vane's fate; Mrs. Fairley's name on the records room door.
+Built (`turns.js` `saga:trail`): the turning point lands at Bayfront Tower's dock ("DOCK 2"). A quiet visit to Vane at the
+Tower lets the ledger, the dock log and the warrant land at once: he pleads to every count and Tamsin never testifies
+(win, "NO TRUCKS", ClearDocket **broken**). Telling him what you knew (`p2push`) gave him three weeks and three lawyers: it
+goes to trial and Tamsin testifies against her father for two days (cost, "EVIDENCE HOLD", ClearDocket **split**).
+Threatening Tamsin (`p5threat`) makes it a cost too, and she only nods at you from the Records Annex after. Mrs. Fairley's
+name goes on the records room door at County Administration; the certified copy of her ledger (`p3copy`) is Exhibit 1. The
+hook (`sgTrail`): box 0001, the one box never in Unit 31, paid a few shifts on (Mrs. Fairley's own personnel file).
 
 ### The cold cases (Records)
 
@@ -273,7 +284,7 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
 | Kittredge Bay Partners | Preston Kittredge | The waterfront, cleared | A co-op with a lawyer | Hook, Line & Sinker, the docks | A sanded-off heron logo; navy and teal |
 | The Spool Men | Wade Ormond, the Foreman | Copper, quietly | Locked boxes and a watchman who calls | Eastline Rail Yard, Rusty's Scrap | Box truck; copper orange |
 | The Gray Coats | Mr. Lisle, who sends flowers | Cases that fall apart | A witness who stays | Gavel Green, the courthouse steps | A gray coat; white lilies |
-| ClearDocket | Royce Vane | Paid to lose files, paid to find them | Somebody who writes it down | Bayfront Tower, Lock-It Unit 31 | Box truck, Thursdays, 3:10 a.m. |
+| ClearDocket (no front; built in `factions.js`, met at the Tower in the Paper Trail's part II) | Royce Vane | Paid to lose files, paid to find them | Somebody who writes it down | Bayfront Tower, Lock-It Unit 31 | Box truck, Thursdays, 3:10 a.m.; a company polo and a file box |
 | The Co-op (ally) | Captain Hal | To keep fishing | Selling out | Riverside Marina | Nets, a hand-painted sign |
 | The Porch Watch (ally) | Grandma Ruth | To be listened to | Being ignored | Maple Court | Notebooks; porch lights |
 
@@ -281,7 +292,7 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
 - On the street, built (`facfolk.js`): once you've met a crew, its people stand at its turf in its look (the Back Row's
   gray hoodies and sunglasses at Eastside Plaza, the Linings' silver jackets and foil bags at the urgent care, Kittredge's
   navy and teal at Hook, Line & Sinker, the Spool Men's copper work jackets at the rail yard, the Gray Coats with white
-  lilies on the courthouse steps). Rising: two at the door. Risen: three and a lookout. Holding: two, apart and still.
+  lilies on the courthouse steps, ClearDocket's polos and file boxes at Bayfront Tower's dock). Rising: two at the door. Risen: three and a lookout. Holding: two, apart and still.
   Split: two, backs turned, one pacing off. Broken: nobody in the colors, one of them walking past in plain clothes.
 - Walking up to them, built (`crewtalk.js`): a small speech mark over the nearest one you haven't talked to this shift; a
   tap starts a short talk on the shared conversation state, said the way the crew stands and what you did to it. Ask how
@@ -289,6 +300,11 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
   a crew on the rise tells you nothing. Say the corner is watched: a crew still finding its feet takes the night off (its
   clock holds a shift); a risen one says you'll see whose corner it is (a hook). A split crew's talker says somebody is
   leaving (a hook, paid by the front's turning point). A search with no reason gets your sergeant on the air and nothing else.
+  Each crew talks in its own voice (`crewtalk.js` CREW, every state, every reply): the Back Row's kids talk cars and bravado,
+  the Linings count out loud the way Odessa drills them, Kittredge's blazers talk like a sales brochure, the Spool Men are
+  working men who wave, the Gray Coats are polite in a way that frightens witnesses, ClearDocket talks contracts and
+  Thursdays (and, once it has fallen, points you to Ms. Ada: a rumor), the Co-op talks weather and nets, the Porch Watch
+  notebooks. `tests/tcrewtalk.js` fails on a crew missing a line or two crews sharing one.
 - The allies, built (`factions.js` `coop`, `porch`, state "On your side"): no front and no clock. The Co-op gains when
   Riverside's squeeze breaks (and loses when it wins); the Porch Watch when Eastside's lot is lit, when Maple Court's fire
   case ends in a garden, when Birch Lane holds (The Quiet Fire, Arc V) and when the missing man is found. Once one stands
@@ -321,7 +337,9 @@ Built from groups that already exist in the game. Each has a leader, wants, fear
   side thread; a saga or cold case is the third. The case tracker shows only the spine; the case file shows the rest.
 - **One live climax at a time.** `arcs.js` keeps a queue. A climax plays only on a quiet street, through
   `PACE.beat` with a long lead-in, and never in the same shift as another climax. The next one waits for the next
-  shift, and dispatch's start-of-shift line hints at it, so there is always a "what's next" without a pop-up.
+  shift, and dispatch's start-of-shift line hints at it, so there is always a "what's next" without a pop-up (built:
+  `arcs.js` hintNext, once per waiting turning point, through the beat: "Eastside, heads up for the cadet on the Gray
+  Sedan: people at Eastside Plaza say today's the day.").
 - After a climax there is a beat of nothing: no new prompt for the rest of that minute.
 - Each shift, at most one line about a faction's people goes on the air, and only in that faction's district.
 
@@ -358,7 +376,17 @@ Where each change shows up:
 - **Backdrop and cinematic**: the climax opens on the place, painted by `storycine.js`, with the change stamped over it. Some
   turning points have a set of their own (`arcsets.js`): the trial and the court cases in Courtroom 3, the protection
   detail and the rain watch through binoculars, Riverside's front at the dock and its bait shop, the Industrial Park's
-  front and the manhunt at the Eastline crossing, the audit and the records cases in the annex's stacks.
+  front and the manhunt at the Eastline crossing, the audit and the records cases in the annex's stacks (its plate reads
+  EVIDENCE ROOM at County Evidence Storage); and the sagas' and fronts' own places: the depot clock at Founders Plaza (Badge
+  214, at 9:14, Delgado's cart closed for the night), Palmetto Row's strip and its lit pharmacy counter (the Central front),
+  Eastside Plaza's back row under one floodlight (the Eastside front and the Gray Sedan's Arc III), the courthouse steps on
+  Gavel Green with two white lilies (the Justice Row front), Heron Point's boards of names (the drowned town; RIVERWALK on
+  the Riverwalk), Magnolia Terrace's streetlight with a ribbon on the pole (page 213), Old Grove's open gate and twelve
+  white stones (the gate saga), Bayfront Tower's loading dock and its box truck (the Paper Trail), and the Eastline crossing
+  for the Meridian Star's bell. A tale arc's key stages play on a set too (`tales4.js` ON_SET, through the conversation's
+  stage): Fire IV's hearing in Courtroom 3, the audit's findings in the evidence room, Two Witnesses' morning on the
+  courthouse steps, the walk on the Riverwalk, and the clinic trial in Courtroom 3; the rest stay on the street. A key
+  stage's set is painted in idle time while you drive to its cue.
 - **Case file**: the faction rows on the board.
 - Starting over clears `S.ever` with the rest of the run; New Game+ keeps facts, not climaxes.
 
@@ -430,8 +458,9 @@ them is a choice to break policy or the law; `conduct.js` and the policy spine d
 - **The TV at the pawn shop**: hold it as evidence, or give it back to its owner right away. Kindness now, a weaker
   case later (photos save most of it).
 - **The stakeout behind Rosa's**: let him drive off with the plate written down, or stop him for what you have.
-- To build: whom to protect when a detail can't cover two witnesses; whether to trust an informant who was right once;
-  whether to tell Rosa the day Danny's court date moves.
+- Built: whom to protect when a detail can't cover two witnesses (The Missing Hour, Arc V); whether to trust an informant
+  who was right once (`informant.js`, the second tip); whether to tell Rosa the day Danny's court date moves (`arc5.js`,
+  between Arc III and Arc V).
 
 **Small choices, big consequences.** Small-seeming choices that pay off shifts or arcs later:
 - Paying Delgado's two dollars (Chapter 1). Delgado tells the whole plaza you're honest. Many shifts later, when the
@@ -562,7 +591,8 @@ breaks one front and loses another, and checks the signs, the map marks, the fac
 ## 10. Facts stay the gate
 
 - A front's break climax needs half of its district's facts known (`learn.js` `factProgress`).
-- Arc IV (the trial) asks Justice Row's lessons; Arc V asks Eastside's; Arc VI needs every lesson mastered once.
+- Arc IV (the trial) asks Justice Row's lessons; Arc V asks Eastside's; Arc VI waits until most of every district's facts
+  are known (60 percent of each, `arcs.js`) and asks one of Central's.
 - Climaxes never ask more than three questions in one interaction, and never give a fact away in their lines.
 - An arc can open on a fact (Navarro texts the cold case at 10, 20, 30 facts), never in place of one.
 

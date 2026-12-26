@@ -11,6 +11,7 @@
 // (learn.js), an old choice (Lassiter's card logged with Hattie opens the witness room); feeds the front, the Gray
 // Coats' standing, S.ever (a person's fate, a sign at her house), the hooks ledger, the briefing and the Gazette.
 // Lazy: arcs.js loads it the first time a detail is offered. Plays as dialogue; nothing per frame.
+import { onSet } from './arcsets.js';
 import { pickFacts } from './learn.js';
 import { DISTRICTS } from './data.js';
 
@@ -23,16 +24,16 @@ const kick = (n) => 'PROTECTION DETAIL · ' + ['', 'THE HOUSE', 'THE NIGHT', 'TH
 
 // one stage; pd is the saved state (S.ever.pd), hookQ(id) opens a hook and gives back its line, done() when it's over
 export function runStage(H, pd, n, hookQ, done) {
-  const A = H.sayAs ? H.sayAs('pd_alma', { name: WITNESS.name, icon: WITNESS.icon, role: WITNESS.role, look: LOOK }) : 'pd_alma', run = (l, cb) => H.dialogue(l, cb, { kicker: kick(n), ts: META(WITNESS.at) });
+  const A = H.sayAs ? H.sayAs('pd_alma', { name: WITNESS.name, icon: WITNESS.icon, role: WITNESS.role, look: LOOK }) : 'pd_alma', run = (l, cb, st) => H.dialogue(l, cb, { kicker: kick(n), ts: META(WITNESS.at), set: st });
   if (n === 1) { const q = qs(H, 1, 'witness victim safety plan threat')[0];
-    run([['narr', 'Magnolia Terrace: a yellow house with flower boxes. The chain stays on the door until you hold your badge up to the gap.'],
+    const L1 = [['narr', 'Magnolia Terrace: a yellow house with flower boxes. The chain stays on the door until you hold your badge up to the gap.'],
       [A, 'The State Attorney said a car would come by. I\'m Alma Reyes. I saw what I saw at the Moreno warehouse, and I\'m going to say it.', { ks: { topic: 'testify', learn: 'alma:will' } }],
       [A, 'My son says drop it. He worries. I don\'t. Mostly.', { ks: { topic: 'testify' } }],
       ['choice', [{ t: 'Walk the house with her: doors, windows, the back gate', fx: () => { pd.safe = (pd.safe || 0) + 1; pd.gate = 1; }, reply: [['narr', 'The back gate\'s latch is off. Its screws are in the grass, as if somebody pulled them by hand.'], [A, 'I never go back there. I didn\'t know.'], ['@think', 'Somebody did. It goes in the report, and the landlord fixes it today.']] },
         { t: '"Keep the curtains shut, and call 911 for anything."', reply: [[A, 'That\'s what the letter from the State Attorney said. Word for word.'], ['@think', 'True, and not much of a plan.']] },
         { t: 'Give her your own cell: call you, not 911', fx: () => { pd.tempt = 1; pd.safe = (pd.safe || 0) - 1; }, reply: [['narr', 'She writes it on the fridge. At 2 a.m. it rings in your locker, and nothing goes on the log.']] }].sort(() => Math.random() - .5), 'Where do you start?'],
-      ['@think', 'A safety plan is only as good as what she remembers at 2 a.m.']].concat(q ? [['q', q, 'castillo']] : []),
-      (r) => { pd.r1 = q ? ((r && r.right) || 0) : 1; const hq = hookQ('pd1'); if (hq) run([['narr', hq]], () => done()); else done(); }); return; }
+      ['@think', 'A safety plan is only as good as what she remembers at 2 a.m.']].concat(q ? [['q', q, 'castillo']] : []);
+    run(L1, (r) => { pd.r1 = q ? ((r && r.right) || 0) : 1; const hq = hookQ('pd1'); if (hq) run([['narr', hq]], () => done()); else done(); }, onSet('lamp', 'Magnolia Terrace', L1)); return; } /* her door on Magnolia Terrace, under its one streetlight (arcsets.js) */
   if (n === 2) { const hattie = !!(H.S.flags || {}).cardLogged, Ht = hattie && H.sayAs ? H.sayAs('pd_hattie', { name: 'Hattie', icon: '🗂️', role: 'Clerk of Court' }) : null;
     run([['narr', 'Magnolia Terrace again. Alma has her porch light on in the middle of the day.'],
       [A, 'It came back at ten past two. Lights off, engine on. I called it in, like you said. It left before your people came.', { ks: { topic: 'car', learn: 'car:back' } }],

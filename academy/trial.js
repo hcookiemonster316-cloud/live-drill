@@ -11,6 +11,7 @@
 // Loop: the city remembers -> your career grows. Reads the main story's flags (story.js), the facts (Justice Row's
 // lessons gate the cross-examination); feeds S.ever (Lassiter's, Hattie's and Ray's fates, a policy at roll call, the
 // Gray Coats), the hooks ledger and the Gazette. Lazy: arcs.js loads it when the trial opens. Plays as dialogue.
+import { onSet } from './arcsets.js';
 import { pickFacts } from './learn.js';
 import { DISTRICTS } from './data.js';
 
@@ -26,7 +27,7 @@ function qs(H, n) { const V = (globalThis.__pc || {}).VAR, f = pickFacts(H.S, DI
 const META = { kind: 'trial', place: 'Justice Row', mood: 'tense', cast: { tr_ada: { name: 'ADA Okonjo', want: 'a case that holds', fear: 'a surprise on cross', hides: 'that she has two other trials this week' }, tr_def: { name: 'Mr. Halloran', want: 'one doubt', fear: 'a witness who admits the gap first', hides: 'who is paying him' } } };
 
 export function runTrial(H, tr, n, hookQ, done) {
-  const F = H.S.flags || {}, say = (id, o) => (H.sayAs ? H.sayAs(id, o) : id), run = (l, cb) => H.dialogue(l, cb, { kicker: 'THE PEOPLE V. VICTOR LASSITER · ' + (n === 1 ? 'DISCOVERY' : 'THE STAND'), ts: META });
+  const F = H.S.flags || {}, say = (id, o) => (H.sayAs ? H.sayAs(id, o) : id), run = (l, cb, st) => H.dialogue(l, cb, { kicker: 'THE PEOPLE V. VICTOR LASSITER · ' + (n === 1 ? 'DISCOVERY' : 'THE STAND'), ts: META, set: st });
   const ADA = say('tr_ada', { name: 'ADA Okonjo', icon: '⚖️', role: 'State Attorney\'s Office' }), DEF = say('tr_def', { name: 'Mr. Halloran', icon: '💼', role: 'For the defense' }), RAY = say('tr_ray', { name: 'Bondsman Ray', icon: '📄', role: 'Freedom Bail Bonds' });
   const soft = softSpots(F);
   if (n === 1) { const lines = [['narr', 'The State Attorney\'s Office, 7 a.m. Three motions from the defense are stacked on the desk, each one time-stamped after midnight.'],
@@ -47,7 +48,7 @@ export function runTrial(H, tr, n, hookQ, done) {
   seq.push([DEF, 'A few questions about procedure, Officer. Take your time.', { ks: { topic: 'procedure', bridge: 1 } }]); Q.forEach((q) => seq.push(['q', q, DEF]));
   seq.push(holds ? [RAY, '(on the stand, for the defense) Never late once, I told the officer. Then the officer made me check the book. He was late. Twice that month. I\'m sorry, Vic.', { ks: { topic: 'ray', bridge: 1 } }] : [RAY, '(on the stand, for the defense) Two years, Vic ran my paper. Never late once. That officer never asked me twice.', { ks: { topic: 'ray', bridge: 1 } }]);
   run(seq, (r) => { const right = Q.length ? ((r && r.right) || 0) : 2, weak = soft.length + (tr.disc ? 0 : soft.length - held) /* each soft spot costs one; hidden and denied on the stand, two */ + (holds ? 0 : 1) + (right < 1 ? 1 : 0) + (tr.tamper ? 2 : 0);
-    tr.ray = holds ? 'held' : 'betray'; tr.v = weak <= 0 ? 'convicted' : weak === 1 ? 'plea' : 'walks'; tr.right = right; done(); });
+    tr.ray = holds ? 'held' : 'betray'; tr.v = weak <= 0 ? 'convicted' : weak === 1 ? 'plea' : 'walks'; tr.right = right; done(); }, onSet('courtroom', 'County Courthouse', seq)); /* the stand, in Courtroom 3 (arcsets.js) */
 }
 
 // the turning point (arcs.js lands it): three verdicts, and Ray's betrayal on any of them

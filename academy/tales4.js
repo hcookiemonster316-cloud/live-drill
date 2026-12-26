@@ -21,13 +21,18 @@
 // Lazy: arcs.js loads this once a tale's Arc III has landed. Plays as dialogue on talkstate.js (META per arc).
 import { pickFacts } from './learn.js';
 import { DISTRICTS } from './data.js';
+import { onSet } from './arcsets.js';
 
 const say = (H, id, o) => (H.sayAs ? H.sayAs(id, o) : id), mix = (a) => a.sort(() => Math.random() - .5);
 const W0 = (S) => ((S.ever || {}).who || {}), F0 = (S) => S.flags || {};
 function q1(H, d, near) { const V = (globalThis.__pc || {}).VAR, f = pickFacts(H.S, DISTRICTS[d].lessons, 1, { near }); return (V && V.actify ? V.actify(f) : f)[0]; }
 // a stage: its lines, then (stage one) the hook as the last line
-function stage(H, A, n, lines, hookQ, done, cb) { const run = (l, k) => H.dialogue(l, k, { kicker: A.tale.toUpperCase() + ' · ARC ' + A.no + ' · ' + A.name.toUpperCase(), ts: A.meta });
-  run(lines, (r) => { if (cb) cb(r || {}); const q = n === 1 && A.hook1 ? hookQ(A.hook1) : null; if (q) run([['narr', q]], () => done()); else done(); }); }
+// the key stages play on a set of their own (arcsets.js, through the conversation's stage): the moment each arc turns on,
+// not every stage. Who you came for stands opposite you; up to two others who speak in person stand at the edges.
+const ON_SET = { fire4: [2, 'courtroom'], hour4: [2, 'annex'], hour5: [1, 'steps', 1], hour6: [2, 'heron', 1], staged5: [2, 'courtroom'] }; /* [stage, set, morning] */
+export function setFor(A, n, lines) { const k = ON_SET[A.id]; return k && k[0] === n ? onSet(k[1], A.st[n - 1][1], lines, { day: !!k[2] }) : null; }
+function stage(H, A, n, lines, hookQ, done, cb) { const set = setFor(A, n, lines), run = (l, k, st) => H.dialogue(l, k, { kicker: A.tale.toUpperCase() + ' · ARC ' + A.no + ' · ' + A.name.toUpperCase(), ts: A.meta, set: st });
+  run(lines, (r) => { if (cb) cb(r || {}); const q = n === 1 && A.hook1 ? hookQ(A.hook1) : null; if (q) run([['narr', q]], () => done()); else done(); }, set); } /* the hook is said back on the street */
 // a soft spot the other side can find: [what makes it, what they ask, the honest answer, the bad answer]
 function soft(H, a, spots, who, after) { const L = []; spots.forEach((x) => { L.push([who, x[1], { ks: { topic: x[0], bridge: 1 } }], ['choice', mix([{ t: x[2], fx: () => { a.held = (a.held || 0) + 1; }, reply: [['narr', a.disc ? 'It\'s already in the supplemental. The question loses its edge before it lands.' : 'Somebody at the table writes it down and nods.']] }, { t: x[3], reply: [['narr', 'A page turns. The record says otherwise, and now everybody in the room knows it.']] }]), 'They wait']); }); return L.concat(after || []); }
 const weak = (a, spots, right) => (spots.length >= 2 ? 1 : 0) /* two gaps, admitted or not, still cost */ + (a.disc ? 0 : spots.length - (a.held || 0)) + (right < 1 ? 1 : 0) + (a.lie ? 2 : 0);
@@ -48,7 +53,7 @@ const FIRE4 = { id: 'fire4', tale: 'The Quiet Fire', no: 'IV', name: 'The Inspec
       if (sp.length) L.push(SUPP(a, ADA, 'Write that Shaw came to you first, on her own', [[ADA, 'She didn\'t, and the hallway camera says so. Write what happened. Date it today.'], ['@think', 'A kinder story about her is still a story. It\'s the one thing that sinks her.']]));
       L.push([ADA, 'Shaw testifies first. Then the board will ask you what should happen to the other eleven.', { ks: { topic: 'eleven', bridge: 1, learn: 'board:eleven' } }]);
       stage(H, this, 1, L, hookQ, done); return; }
-    const q = q1(H, 4, 'testimony report court evidence'), L = [['narr', 'The hearing room. Shaw reads all twelve reports out loud. At the ninth one her voice goes, and she waits it out.'],
+    const q = q1(H, 4, 'testimony report court evidence'), L = [['narr', 'Courtroom 3, borrowed for the hearing. Shaw reads all twelve reports out loud. At the ninth one her voice goes, and she waits it out.'],
       [SH, 'I signed what I was told to sign. I\'m not asking you to forget that. I\'m asking you to check every one.', { ks: { topic: 'eleven' } }], [SH, 'The findings came to me on cream paper. Same as the offers on Maple Court. From Varga\'s fixer, Gideon Pell.', { ks: { topic: 'pell', bridge: 1, learn: 'pell:paper' } }]].concat(soft(H, a, sp, ADA, q ? [['q', q, ADA]] : []));
     L.push([ADA, 'Last thing, Officer. The other eleven fires. What do you recommend?', { ks: { topic: 'eleven', bridge: 1 } }], ['choice', mix([{ t: 'Reopen all twelve, even if it costs her the badge', fx: () => { a.pick = 'reopen'; }, reply: [[SH, '...Yes. Reopen them. All of them.']] },
       { t: 'Let Shaw reinspect them herself, in public', fx: () => { a.pick = 'badge'; }, reply: [[SH, 'With the families there. I can do that.']] }]), 'Your recommendation']);
@@ -327,7 +332,9 @@ export function tick(H, X, s, W) { const e = X.E(), C = H.cues && H.cues(), L = 
     if (!X.knows(W.did, .5)) { if (!e.taHint) { e.taHint = 1; if (H.jot) H.jot('📓 ' + A.tale + ' isn\'t finished. Knowing ' + DISTRICTS[W.did].name + '\'s lessons better is what opens it.'); } return; } /* facts gate: the district you're working */
     offering = 1; H.beat(() => { offering = 0; if (T[A.id]) return; T[A.id] = { n: 1, sh: -1, o: X.sh() }; e.introSh = X.sh(); if (H.saveS) H.saveS(); H.radio(H.disp().label, A.offer); }, { after: 25, key: 'ta' + A.id }); return; }
   if (typeof a.n !== 'number' || s <= a.sh) return; const at = A.st[a.n - 1]; if (W.did !== at[0] || C.list.some((x) => x.id === 'tarc')) return; const l = W.lots.find((x) => x.name === at[1] && x.door); if (!l) return;
-  C.add({ id: 'tarc', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: A.icon, label: at[2], tag: A.tale + ' · Arc ' + A.no + ' · ' + a.n + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => play(H, X, A) }); }
+  C.add({ id: 'tarc', x: l.door[0] + .5, y: l.door[1] + 1.1, icon: A.icon, label: at[2], tag: A.tale + ' · Arc ' + A.no + ' · ' + a.n + ' of 2', w: 2, ttl: 1e9, seenR: 9, kind: 'look', remember: false, act: () => play(H, X, A) }); warm(A, a.n); }
+// optimization: a key stage's set is painted while you drive to it (idle time), not on the stage's first frame
+function warm(A, n) { const k = ON_SET[A.id], SC = (globalThis.__pc || {}).SC; if (!k || k[0] !== n || !SC || !SC.warm || !SC.XS) return; const go = () => SC.warm(k[1], A.st[n - 1][1], !!k[2]); if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 500); }
 export function play(H, X, A) { const a = (X.E().ta || {})[A.id]; if (!a || typeof a.n !== 'number') return; const n = a.n;
   A.run(H, a, n, (id) => X.HK.open(id), () => { a.sh = X.sh(); if (n < 2) X.HK.event('ta:' + A.id + ':1').forEach((t) => { if (H.beat) H.beat(() => H.jot('🧩 ' + t), { after: 8, pay: true }); }); /* what the arc before left open */ if (H.stat) H.stat('taleArc'); if (H.award) H.award(40, A.type.toLowerCase()); if (H.buzz) H.buzz('touch');
     if (n === 2) { a.n = 'done'; X.queue('ta:' + A.id); } else { a.n = 2; if (H.jot) H.jot(A.icon + ' ' + A.tale + ', Arc ' + A.no + ': next shift, ' + A.st[1][1] + '.'); } if (H.saveS) H.saveS(); }); }

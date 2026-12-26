@@ -113,11 +113,15 @@ export function installEchoes(H) {
     if (k === 'open') { [c, g] = H.hiCanvas(16, 22, RES); g.fillStyle = '#1f2937'; g.beginPath(); g.moveTo(2, 21); g.lineTo(5, 2); g.lineTo(11, 2); g.lineTo(14, 21); g.closePath(); g.fill(); g.fillStyle = '#4ade80'; g.font = '800 3.6px Meridian,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 8, 8); g.fillStyle = '#f8fafc'; g.font = '600 2.4px Meridian,system-ui,sans-serif'; g.fillText('come on in', 8, 12); g.fillText('officers', 8, 15); }
     SPR[rk] = c; return c;
   }
+  // Arc V's tragedy (STORYARCS.md section 2): once Sonny's driver has crashed on Birch Lane, Eastside has a second memorial at
+  // Birch Lane's curb, beside its SLOW sign. Found once per map, then kept.
+  function birch(W, d) { if (H.did() !== 1 || ((S.ever || {}).who || {}).sonny !== 'tow yard') return null; if (d.birch === undefined) { const l = W.lots.find((x) => x.name === 'Birch Lane' && x.door); d.birch = l ? [l.door[0] - 1.2, l.door[1] + .6] : null; } return d.birch; }
   function drawDecor(list, vis, ctx) {
     if (H.inside()) return; const W = H.W(), d = decorFor(W), did = H.did();
     const put = (x, y, k, dz) => { const sx = (x - y) * H.TW / 2, sy = (x + y) * H.TH / 2; /* rec 30: no array per decoration per frame */ if (!vis(sx, sy)) return; list.push({ d: x + y + (dz || 0), f: () => { const s = sprite2(k); ctx.drawImage(s, sx - s.lw / 2, sy - s.lh + 2, s.lw, s.lh); } }); };
     if (d.mem) put(d.mem[0], d.mem[1], (S.beltTalk || {})[did] ? 'memorialNote' : 'memorial');
     if (d.board) put(d.board[0], d.board[1], 'board');
+    { const b = birch(W, d); if (b) put(b[0], b[1], 'memorial'); } /* the crash on Birch Lane (arc5.js, the Back Row risen) */
     for (const o of openDoors(W)) put(o[0], o[1], 'open', .4);
   }
   // walking past: the memorial and the board speak once a shift each
@@ -129,6 +133,7 @@ export function installEchoes(H) {
     const say = (k, at, txt) => { const go = () => { if (S.seenDecor[k] === sh) return; const p = H.P ? H.P() : P; if (p && Math.hypot(at[0] - p.x, at[1] - p.y) > 6) return; S.seenDecor[k] = sh; H.saveS(); H.toast(txt()); }; if (H.beat) H.beat(go, { key: 'decor' + k }); else go(); };
     if (d.mem && Math.hypot(d.mem[0] - P.x, d.mem[1] - P.y) < 2.6 && S.seenDecor['m' + did] !== sh) say('m' + did, d.mem, () => { const who = NAMES[did % NAMES.length], belt = (S.beltTalk || {})[did];
       return belt ? '🕯 Fresh flowers for ' + who + ', and a new note tucked in them: "Thank you for teaching the kids to buckle up."' : '🕯 A memorial for ' + who + ', killed in a crash at this corner. Somebody brings fresh flowers every week.'; });
+    { const b = birch(W, d); if (b && Math.hypot(b[0] - P.x, b[1] - P.y) < 2.6 && S.seenDecor.birch !== sh) say('birch', b, () => '🕯 Flowers on the curb on Birch Lane, for the driver Sonny hired. The speed hump is new. So is how slowly people drive here.'); }
     if (d.board && Math.hypot(d.board[0] - P.x, d.board[1] - P.y) < 2.4 && S.seenDecor['b' + did] !== sh) say('b' + did, d.board, () => '📌 Community board: ' + flyers()[0]);
   }
   return { decor: () => decorFor(H.W()), report, tick, onShift, draw: (list, vis, ctx, observes) => { draw(list, vis, ctx, observes); drawDecor(list, vis, ctx); }, afterCall, settled, walkBy, flyers, get fixes() { return S.fixes; }, get callers() { return S.callers; } };

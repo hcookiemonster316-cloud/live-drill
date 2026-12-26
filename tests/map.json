@@ -274,6 +274,7 @@
    "tfacfolk"
   ],
   "factions.js": [
+   "tcrewtalk",
    "tfacfolk"
   ],
   "fadata.js": [
@@ -925,6 +926,7 @@
    "ttale"
   ],
   "tales4.js": [
+   "tarcsets",
    "ttalearc",
    "ttalearcs"
   ],

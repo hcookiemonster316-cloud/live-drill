@@ -2817,7 +2817,7 @@ let PHONE_STEP = null; const BLK = { st: null, t: 0 };
 function skipBlocked() { const A = activeQ(), st = A && A.step; if (!st || stepLot(st) || storyBusy || scene || !$('dlg').hidden) return; PHONE_STEP = (st.who && stepName(st.who)) || null; stat('blockedSkips'); try { if (globalThis.__ptLog) globalThis.__ptLog('unstuck', 'blocked step played from here: ' + st.at); } catch (e) {} beep(660, .06, 'triangle', .03); PREM.buzz('tap'); BLK.st = null; $('objBar').dataset.t = ''; playStep(st); }
 function phoneStep() { const A = activeQ(), st = A && A.step; if (!phoneable(st) || storyBusy || scene || !$('dlg').hidden) return; PHONE_STEP = stepName(st.who) || 'them'; stat('phoneSteps'); playStep(st); }
 function playStep(st) {
-  if (st.need && !S.qitems[st.need]) { const it = QITEMS[st.need]; toast('You need ' + (it ? it.icon + ' ' + it.name : 'something') + ' for this. Check Quest Items.'); storyCool = 4; return; }
+  if (st.need && !S.qitems[st.need]) { const it = QITEMS[st.need]; toast(it && it.say || 'You need ' + (it ? it.icon + ' ' + it.name : 'something') + ' for this. Check Quest Items.'); storyCool = 4; return; }
   storyBusy = true; paused = true; P.path = []; const byPhone = PHONE_STEP; PHONE_STEP = null;
   const A = activeQ(), c = A.q, idx = A.i;
   learnFlowInit(); if (!A.side && !A.pre && LF.gateStep(c, A.node ? (S.story[c.d] || 0) : idx, st.who, () => { storyBusy = false; paused = false; storyCool = 4; })) return;
@@ -4094,7 +4094,7 @@ function placeOK(t, kind) { if (typeof t !== 'string' || !kind || OPEN_K.test(ki
 const reOK = (re, p) => (/^said:/.test(re) ? p === 'you' : re === 'event:answer' ? p === 'answer' : re === 'event:ending' ? p === 'ending' || p === 'you' || p === 'line' : re === 'event:choice' ? p === 'choice' || p === 'you' : true);
 // which stage a conversation opens on: a call's own place and type, else the nearest named place to where you talk.
 // Settings > Scene view: Full, Quick (always the short wipe), Off. A one-line exchange uses the short wipe.
-function stageFor(lines, opts) { if (!SC || !SC.stage || opts.noStage || !opts.focus || ATTRACT || S.cfg.stage === 'off' || SC.on) return null;
+function stageFor(lines, opts) { if (opts.set && SC && SC.stage && !SC.on && S.cfg.stage !== 'off') return SC.stage(opts.set); /* a story's own set (arcsets.js) */ if (!SC || !SC.stage || opts.noStage || !opts.focus || ATTRACT || S.cfg.stage === 'off' || SC.on) return null;
   const c = SCENE_C && opts.focus && Math.hypot(opts.focus[0] - (SCENE_C.x || 0), opts.focus[1] - (SCENE_C.y || 0)) < 3 ? SCENE_C : null, [fx, fy] = opts.focus;
   const lot = c ? null : (W.lots || []).filter((l) => l.door).sort((a, b) => Math.hypot(a.door[0] - fx, a.door[1] - fy) - Math.hypot(b.door[0] - fx, b.door[1] - fy))[0];
   const dsp = VAR.dispatcher ? VAR.dispatcher().id : 'velvet', who = INC.who(c, lines) || (c && c.cid) || (lines.find((l) => Array.isArray(l) && typeof l[1] === 'string' && !/^(narr|@you|@think|velvet|castillo)$/.test(l[0]) && l[0] !== dsp && !/^\(over the radio\)/.test(l[1]) && !/^\$/.test(l[0])) || [])[0] || null, pt = VAR.partner(), h = hourNow(); /* the person you came for, never the voice on the radio */

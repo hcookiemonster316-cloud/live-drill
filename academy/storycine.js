@@ -157,7 +157,7 @@ export function installStoryCine(X) {
       for (let i = 0; i < 3; i++) { R(g, '#0b0f17', 20 + i * 150, 50, 120, 150); for (let x = 24; x < 140; x += 10) R(g, '#6b7280', x + i * 150, 50, 3, 150); R(g, '#6b7280', 20 + i * 150, 50, 120, 4); R(g, '#6b7280', 20 + i * 150, 120, 120, 3); }
       R(g, '#e5e7eb', 200, 8, 80, 6); L.x = 240; L.y = 14; L.r = 300; L.col = '226,252,240'; L.a = .3;
     }
-    if (XS && XS.PAINT[kind]) XS.PAINT[kind](g, { R, poly, glow, sign: pixelSign, r, L, fl, day, sky, C, W, H }); /* the turning points' own sets (arcsets.js) */
+    if (XS && XS.PAINT[kind]) XS.PAINT[kind](g, { R, poly, glow, sign: pixelSign, r, L, fl, day, sky, C, W, H, at }); /* the turning points' own sets (arcsets.js) */
     if (tint) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = tint; g.globalAlpha = .18; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     // the one light, laid on once; its flicker is a second stamp of the same picture
     const [lc, lg] = C(W, H); glow(lg, L.x, L.y, L.r, L.col, L.a);
@@ -686,5 +686,6 @@ export function installStoryCine(X) {
     if (storm || !real) { const f = (t * 1.3) % 2.6; if (f < .12 || (f > .22 && f < .3)) { g.fillStyle = 'rgba(226,232,255,' + (f < .12 ? .55 : .3) + ')'; g.fillRect(0, 0, W, H); } } };
   // the GPU let go of the painted sets (a phone backgrounded the tab): they repaint on next use (owner's report, 2026-12-20)
   const flush = () => { GLW.clear(); SETS.clear(); SKY.clear(); SPR.clear(); FGS.clear(); RAINF = null; try { backdropCache().clear(); } catch (e) {} };
-  return { flush, setOf: (k, at) => set(k, at || k), get XS() { return XS; }, _run: (...a) => run(...a), _poses, carHold, stage: stageOpen, kindOf, get stageOn() { return STG; }, graduation, ride, callEnd, beat, side, part, finale, event, climax, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
+  const warm = (k, at, day) => { const b = BED, w = BEDWET; try { set(k, at || k, null, !!day); } catch (e) {} BED = b; BEDWET = w; }; /* paint a set ahead, in idle time, without touching the sound bed of the scene about to play */
+  return { flush, warm, setOf: (k, at) => set(k, at || k), get XS() { return XS; }, _run: (...a) => run(...a), _poses, carHold, stage: stageOpen, kindOf, get stageOn() { return STG; }, graduation, ride, callEnd, beat, side, part, finale, event, climax, firstLine, openLines, get on() { return !!live; }, end: () => live && live.end() };
 }

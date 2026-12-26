@@ -1,4 +1,4 @@
-// The side lines' turning points (STORYARCS.md section 2): the five record sagas, the cold cases in Records, the
+// The side lines' turning points (STORYARCS.md section 2): the five record sagas, the Paper Trail, the cold cases in Records, the
 // lighthouse and the specialty units each end on a turning point that writes S.ever, the same way the main story does.
 // Sagas already leave a sign through act2.js MARKS; their turning point changes the people and the city's routine (a
 // ghost that stops, a bell at shift start, a judge's old case). Cold cases go up on the Records wall, one plaque each, and
@@ -16,6 +16,7 @@ const UNIT = { swat: ['SWAT', 'Lt. Rhonda Keel', 3, 'spool', 'The Spool Men know
 // what's due: ids of turning points whose story is finished and that haven't landed
 export function due(S, landed) { const out = [], side = S.side || {}, cold = S.coldRec || {}, K = S.keeper || {}, U = S.units || {};
   SAGAS.forEach((q) => { if ((side[q.id] || 0) >= q.steps.length && !landed('saga:' + q.id)) out.push('saga:' + q.id); });
+  if ((side.trail5 || 0) >= 2 && !landed('saga:trail')) out.push('saga:trail'); /* the Paper Trail (act2.js): ClearDocket falls */
   COLD.forEach((c) => { if ((cold[c.id] || {}).done === 1 && !landed('cold:' + c.id)) out.push('cold:' + c.id); });
   if ((K.ans || 0) + (K.miss || 0) >= 6 && !landed('light')) out.push('light');
   Object.keys(UNIT).forEach((u) => { if (U[u] && !landed('unit:' + u)) out.push('unit:' + u); }); return out; }
@@ -23,7 +24,8 @@ export function due(S, landed) { const out = [], side = S.side || {}, cold = S.c
 const SAGA_T = {
   badge214: (f) => ({ at: 'Founders Park', d: 0, title: 'Nine-Fourteen', sign: ['BADGE 214', 'HOME AT HQ'], kind: 'win', rows: [['mood', 'Nobody stands at the depot clock at 9:14 anymore. The night bus crowd says the ghost went home.'],
       f.b214ask ? ['who', 'Pruitt told one more person the truth about the perimeter: his wife. He rides along with you once, and holds the door.'] : ['who', 'Pruitt still says he held the perimeter. He says it more quietly now.'], ['you', 'Badge 214 is in the memorial case at HQ, with its name and the receipt for the pie.']],
-    who: { pruitt: f.b214ask ? 'at peace' : 'quiet' }, gz: ['Badge 214 Comes Home', 'A cadet finds a fallen officer\'s badge, twenty-eight years on'], hook: 'sgBadge' }),
+    who: { pruitt: f.b214ask ? 'at peace' : 'quiet' }, gz: ['Badge 214 Comes Home', 'A cadet finds a fallen officer\'s badge, twenty-eight years on'], hook: 'sgBadge',
+    after: f.b214ask ? () => { import('./meche.js').then((M) => { const S = (globalThis.__pc || {}).S, R = S && M.rides(S); if (R && !R.pruitt) { R.pruitt = { st: 'yes', sh: (((globalThis.__pc || {}).MEM || {}).shiftNo || 0) + 1, calls: 0 }; } }).catch(() => {}); } : null }), /* the ride-along the row promises: next shift, Pruitt's in the passenger seat (meche.js) */
   blossomgate: (f) => ({ at: 'Old Grove Farm', d: 1, title: 'The Gate That Never Locks', sign: ['THE GATE', 'NEVER LOCKS'], kind: f.bgHard ? 'cost' : 'win', rows: [['place', 'Old Grove Farm has a gate that doesn\'t lock, and twelve stones with names painted on them in white.'],
       f.bgHard ? ['who', 'The Sunday cutter left town. Sunny says the fence is quieter, and she misses the argument.'] : ['who', 'The Sunday cutter works Sunny\'s grove now, Sundays included. He fixed the fence he used to cut.'], ['mood', 'Mr. Lewis brings his grandchildren to the stones on Sundays.']],
     who: { cutter: f.bgHard ? 'left town' : 'farmhand' }, gz: ['The Gate That Never Locks', 'Old Grove Farm\'s Sunday-night mystery solved'], hook: 'sgGate' }),
@@ -38,9 +40,26 @@ const SAGA_T = {
 const COLD_T = { payroll: 'Penn\'s family came to Records to see the plaque. His granddaughter read it out loud.', shelf: 'Harlan Dees brought the other fifty-four maps to Records in a grocery bag. He apologized to every one.',
   ex12: 'The public defender filed the motion. The man who was at the vet with his dog has a hearing date.', caller: 'Velvet reads "Unit Twelve, clear" at roll call every October 9. The Night Caller\'s daughter came to hear it.', seal: 'The hearing took four minutes. Seal 0417\'s hour is back in the log for good.' };
 
-export function turnFor(id, S, n) { const f = S.flags || {};
+// the Paper Trail's turning point: ClearDocket falls either way; how you went at it decides how. Telling Vane what you knew
+// at the Tower (p2push) gave him three weeks and three lawyers: it goes to trial and Tamsin testifies against her father in
+// open court (a cost); a quiet visit lets the ledger, the dock log and the warrant land at once and he pleads (a win).
+// Threatening Tamsin (p5threat) is remembered by her; the certified copy of the ledger (p3copy) is what the plea was built on.
+function trail(f) { const tr = !!f.p2push, cost = tr || !!f.p5threat;
+  const rows = [['fac', tr ? 'ClearDocket is finished, but not quietly. Vane hired three lawyers the day you visited him, and it went to trial.' : 'ClearDocket is finished. Royce Vane pleaded to every count before a jury was ever called.'],
+    ['who', tr ? 'Tamsin testified against her father in open court for two days. He watched her the whole time. She never looked away.' : 'Tamsin never had to testify. Her father signed the plea and asked the clerk to tell her he was proud of her.'],
+    ['place', 'Mrs. Fairley\'s name is on the records room door at County Administration, in gold, above the word SUPERVISOR.'],
+    f.p5threat ? ['mood', 'Tamsin works at the Records Annex now. She still nods at you, and nothing more.'] : ['mood', 'Tamsin works at the Records Annex now. She keeps an index card on her desk with your name on it.']];
+  if (f.p3copy) rows.splice(2, 0, ['item', 'The certified copy of Mrs. Fairley\'s ledger is Exhibit 1. The original stays in her lap.']);
+  return { id: 'saga:trail', arc: 'The Paper Trail · Arc III', title: tr ? 'Two Days on the Stand' : 'Every Count', kind: cost ? 'cost' : 'win', at: 'Bayfront Tower', d: 0, col: '#fde68a', br: tr ? 'trial' : 'plea',
+    line: tr ? 'Bayfront Tower, a Thursday, 3:10 a.m. The loading dock is dark. A sheriff\'s notice is taped to the roll-up door.' : 'Bayfront Tower, a Thursday, 3:10 a.m. The loading dock is empty. Nobody is coming for the boxes anymore.',
+    sign: ['DOCK 2', tr ? 'EVIDENCE HOLD' : 'NO TRUCKS'], place: [{ d: 0, at: 'Bayfront Tower', sign: 'DOCK 2', sub: tr ? 'EVIDENCE HOLD' : 'NO TRUCKS', col: '#fde68a' }], fac: [['cleardocket', tr ? -1 : -3, tr ? 'split' : 'broken']],
+    who: { vane: tr ? 'convicted' : 'pleaded', tamsin: f.p5threat ? 'annex, distant' : 'annex', fairley: 'name on the door' }, you: ['Closed the Paper Trail'], flags: ['arcTrail_' + (tr ? 'trial' : 'plea')],
+    gz: [tr ? 'ClearDocket Owner Convicted After Daughter Testifies' : 'ClearDocket Owner Pleads to Every Count', 'Seven years of lost county files, and the ledger that counted them', 'The records supervisor who was fired for writing it down has her name on the records room door.'],
+    radio: 'For the log: ClearDocket\'s truck won\'t be at Bayfront Tower this Thursday, or any Thursday.', rows, hook: 'sgTrail' }; }
+
+export function turnFor(id, S, n) { const f = S.flags || {}; if (id === 'saga:trail') return trail(f);
   if (/^saga:/.test(id)) { const sid = id.slice(5), q = SAGAS.find((x) => x.id === sid), T = SAGA_T[sid] && SAGA_T[sid](f); if (!q || !T) return null;
-    return { id, arc: q.title + ' · Arc III', title: T.title, kind: T.kind, at: T.at, d: T.d, col: '#fde68a', br: T.kind, line: T.rows[0][1], sign: T.sign, place: [{ d: T.d, at: T.at, sign: T.sign[0], sub: T.sign[1], col: '#fde68a' }], fac: [], who: T.who, you: ['Closed ' + q.title], flags: ['arcSaga_' + sid], gz: [T.gz[0], T.gz[1], T.rows[0][1]], radio: 'For the log: ' + q.title.replace(/^The /, 'the ') + ' is closed. Nice work.', rows: T.rows, hook: T.hook }; }
+    return { id, arc: q.title + ' · Arc III', title: T.title, kind: T.kind, at: T.at, d: T.d, col: '#fde68a', br: T.kind, line: T.rows[0][1], sign: T.sign, place: [{ d: T.d, at: T.at, sign: T.sign[0], sub: T.sign[1], col: '#fde68a' }], fac: [], who: T.who, you: ['Closed ' + q.title], flags: ['arcSaga_' + sid], gz: [T.gz[0], T.gz[1], T.rows[0][1]], radio: 'For the log: ' + q.title.replace(/^The /, 'the ') + ' is closed. Nice work.', rows: T.rows, hook: T.hook, after: T.after }; }
   if (/^cold:/.test(id)) { const c = COLD.find((x) => x.id === id.slice(5)); if (!c) return null; const k = n || 1;
     return { id, arc: 'Cold Case · ' + c.title, title: 'On the Records Wall', kind: 'win', at: 'County Records Annex', d: 4, col: '#a5b4fc', br: 'closed', line: 'Records, the morning after. Navarro is on a step stool, leveling a new plaque: ' + c.title + '.', sign: ['RECORDS WALL', k + (k === 1 ? ' CASE CLOSED' : ' CASES CLOSED')],
       place: [{ d: 4, at: 'County Records Annex', sign: 'RECORDS WALL', sub: k + (k === 1 ? ' CASE CLOSED' : ' CASES CLOSED'), col: '#a5b4fc' }], fac: [], who: { ['cold_' + c.id]: 'closed' }, you: k >= 3 ? ['Reads Every Page'] : [], flags: ['arcCold_' + c.id],

@@ -8,8 +8,8 @@
 // flag: [who remembers it (a regular's id) or null, what they say when you meet, what the briefing says or null]
 export const FALLOUT = {
   "p2polite": [null, null, "Mr. Vane's office sent a thank-you card to HQ for your \"courtesy.\" Castillo pinned it to the board, upside down."],
-  "p3copy": ["toby", "Ms. Odom keeps the original in a bread box now. Your certified copy is what the lawyers fight over.", null],
-  "p3news": ["toby", "Ms. Odom says you asked why she went quiet. She's telling people that.", null],
+  "p3copy": ["toby", "Mrs. Fairley keeps the original in a bread box now. Your certified copy is what the lawyers fight over.", null],
+  "p3news": ["toby", "Mrs. Fairley says you asked why she went quiet. She's telling people that.", null],
   "p5choice": [null, null, "Tamsin Vane testified. She asked the clerk to note that she chose to."],
   "p5threat": [null, null, "Tamsin Vane testified anyway. Her lawyer asked who told her she'd face charges. Your name is in the transcript."],
   "vargasSecret": [null, null, "Sgt. Vargas told roll call your question about \"the secret.\" Now three cadets have asked him. He loves it."],
@@ -243,6 +243,8 @@ export const FALLOUT = {
   "arcDannyEarl": ["earl", "Danny comes in Saturdays and learns brakes. Late twice, early forty times. I'm counting.", "Danny Ortega started Saturdays at Big Earl's, learning brakes. Rosa brought donuts to the substation and wouldn't say why."],
   "arcDannyCounty": ["rosa", "I write Danny every Sunday. Eleven months. I put the date on every letter, like you taught me.", "Danny Ortega started his eleven months in county. Rosa asked the jail for the visiting hours, in writing."],
   "arcRosaEarly": ["rosa", "I close at six now. The cars came at night, and nobody listened the first time.", "Rosa's Bodega put new hours on the door. Six o'clock, every night. The Eastside night units noticed first."],
+  "arcPharmClosed": ["dot", "Half my regulars take two buses to Eastside for their prescriptions now. They come in here after, worn out, and I pour them coffee.", null], /* the briefing already carries the hook fl0 (cliff.js) */
+  "arcBaitSold": ["gus", "Bait went up a dollar a dozen since the shop sold. Slip rent doubled. I fish off the bank now, like I did when I was nine.", null], /* the briefing carries the hook fl2 */
   "arcSedanSeized": [null, null, "Motor pool took the gray sedan. Navarro searched it twice for practice and found a hubcap in the trunk."]
 };
 // the people who were there remember: their line joins what they say when you meet them (first, so the newest

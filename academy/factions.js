@@ -14,12 +14,15 @@ export const FACTIONS = {
   kittredge: { name: 'Kittredge Bay Partners', pl: 1, d: 2, front: 2, icon: '⚓', col: '#38bdf8', leader: 'Preston Kittredge', tell: 'a heron logo, sanded off', want: 'the waterfront, cleared', fear: 'a co-op with a lawyer', turf: 'Hook, Line & Sinker' },
   spool: { name: 'The Spool Men', pl: 1, d: 3, front: 3, icon: '🔌', col: '#f59e0b', leader: 'Wade Ormond', tell: 'a box truck, and they wave', want: 'copper, quietly', fear: 'locked boxes and a watchman who calls', turf: 'Eastline Rail Yard' },
   graycoats: { name: 'The Gray Coats', pl: 1, d: 4, front: 4, icon: '⚖️', col: '#64748b', leader: 'Mr. Lisle', tell: 'a gray coat, white lilies', want: 'cases that fall apart', fear: 'a witness who stays', turf: 'Gavel Green' },
+  // a crew with no front: ClearDocket's arc is the Paper Trail (act2.js); you meet it at the Tower (trail2), and the trail's
+  // turning point (turns.js 'saga:trail') breaks it or splits it. Its insider is Tamsin, so it has no source of its own.
+  cleardocket: { name: 'ClearDocket', d: 0, meet: 'trail2', icon: '📦', col: '#e2e8f0', leader: 'Royce Vane', tell: 'a box truck, Thursdays, 3:10 a.m.', want: 'to be paid to lose files and paid to find them', fear: 'somebody who writes it down', turf: 'Bayfront Tower' },
   // the allies (STORYARCS.md section 3): no front and no clock; their standing rises with what you do for their people
   coop: { name: 'The Co-op', d: 2, ally: 1, icon: '🎣', col: '#22c55e', leader: 'Captain Hal', tell: 'nets and a hand-painted sign', want: 'to keep fishing', fear: 'selling out', turf: 'Riverside Marina' },
   porch: { name: 'The Porch Watch', d: 1, ally: 1, icon: '🧶', col: '#c4b5fd', leader: 'Grandma Ruth', tell: 'notebooks and porch lights', want: 'to be listened to', fear: 'being ignored', turf: 'Maple Court' }
 };
 export const BY_FRONT = Object.keys(FACTIONS).reduce((o, k) => { if (FACTIONS[k].front != null) o[FACTIONS[k].front] = k; return o; }, {});
-export const CREWS = Object.keys(FACTIONS).filter((k) => !FACTIONS[k].ally); /* the five behind the fronts; the allies are the other two */
+export const CREWS = Object.keys(FACTIONS).filter((k) => !FACTIONS[k].ally); /* the five behind the fronts and ClearDocket; the allies are the other two */
 export const STATES = { rising: 'Rising', holding: 'Holding', split: 'Split', broken: 'Broken', risen: 'Risen', ally: 'On your side' };
 // what dispatch says about a faction's people, once a shift in its district, by its state (the members act differently)
 export const TALK = {
@@ -52,7 +55,7 @@ export function installFactions(H) {
   function shiftLine(d, sh) { const id0 = forFront(d), al = Object.keys(FACTIONS).find((k) => FACTIONS[k].ally && FACTIONS[k].d === d && rec()[k] && rec()[k].s >= 2); const id = al && sh % 2 ? al : id0; /* an ally your work has won speaks every other shift in its district */ if (!id) return null; const f = of(id), T = TALK[id] && TALK[id][f.st]; if (!T || !T.length) return null; const said = (S.ever.facSaid = S.ever.facSaid || {}); if (said[id] === sh) return null; said[id] = sh; return T[sh % T.length]; }
   // the board in the case file: a row for each faction you've met (its front has started), with its standing
   function pips(s) { let o = ''; for (let i = -3; i <= 3; i++) if (i) o += '<i class="fcPip' + ((s < 0 && i < 0 && i >= s) || (s > 0 && i > 0 && i <= s) ? (i < 0 ? ' lo' : ' hi') : '') + '"></i>'; return '<span class="fcPips" aria-hidden="true">' + o + '</span>'; }
-  function html(esc) { const e = esc || ((x) => x), fr = S.fronts || {}; const rows = Object.keys(FACTIONS).filter((id) => fr[FACTIONS[id].front] && fr[FACTIONS[id].front].sh >= 0 || rec()[id]).map((id) => { const F = FACTIONS[id], f = of(id), lead = id === 'backrow' && (S.ever.who || {}).lassiter ? 'Lassiter is in county; nobody is buying yet' : F.leader;
+  function html(esc) { const e = esc || ((x) => x), fr = S.fronts || {}; const rows = Object.keys(FACTIONS).filter((id) => fr[FACTIONS[id].front] && fr[FACTIONS[id].front].sh >= 0 || rec()[id] || FACTIONS[id].meet && ((S.side || {})[FACTIONS[id].meet] || 0) >= 1).map((id) => { const F = FACTIONS[id], f = of(id), W0 = S.ever.who || {}, lead = id === 'backrow' && W0.lassiter ? 'Lassiter is in county; nobody is buying yet' : id === 'cleardocket' && W0.vane ? 'Royce Vane turned himself in' : F.leader;
     return '<div class="fcRow" style="--fc:' + F.col + '"><b>' + e(F.name) + '</b> ' + pips(f.s) + ' <em>' + e(STATES[f.st] || 'Rising') + '</em><small>' + e(lead + ' · ' + F.turf + ' · wants ' + F.want + '; fears ' + F.fear) + '</small></div>'; });
     return rows.length ? '<div class="fcBoard"><b>WHO\'S BEHIND IT</b>' + rows.join('') + '</div>' : ''; }
   return { of, set, paceOk, startAt, shiftLine, html, forFront, FACTIONS };
