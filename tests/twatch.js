@@ -1,4 +1,5 @@
 // end of watch and partners: the shift log fills from what you did, end of watch reads it back with why it mattered
+// covers academy/journal.js (the field journal, lazy)
 // and keeps it in the journal (searchable in the case file); a partner remembers a call you worked together, brings it
 // up at the start of a later shift, and their trust decides whether they back you on a call
 const { chromium } = require('playwright');

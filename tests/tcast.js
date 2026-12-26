@@ -1,4 +1,5 @@
 // each one a real person: the journal's Cast tab shows what the people at the center want, their flaw, their secret
+// covers academy/journal.js (the field journal, lazy)
 // and their turning point as you earn them (the rest stays locked), and learning a secret brings a short notice
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 420, height: 860 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));

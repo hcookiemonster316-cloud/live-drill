@@ -1,4 +1,5 @@
 // the world at the end and after (PLANWORLD 96, 97, 99): one line per district on the Districts board, the whole city on
+// covers academy/journal.js (the field journal, lazy)
 // one card at graduation; in New Game+ last run's good deeds stay on the full map marked "Last run", and Tran has heard
 // about the first one you drive past; the drive in for the last shift remembers whose stories you started (88)
 const { chromium } = require('playwright');

@@ -1,4 +1,5 @@
 // journey 98: chapters as node maps. Plays The Gray Sedan's chapters 1 to 3 with the leads taken in reverse order
+// covers academy/journal.js (the field journal, lazy)
 // (the last lead first), every added scene included, and checks: each chapter finishes, every scene that waits on
 // another lead still plays (on the way to the next one), no scene plays twice, the tracker shows the leads as chips
 // you can tap, the journal shows the node map, and a lead closing answers with the map card. node tests/tnodes.js

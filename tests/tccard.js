@@ -1,4 +1,5 @@
 // call cards (mechanics items 48 and 69): a cleared call stamps its kind on the Field Journal's call card; a first stamp
+// covers academy/journal.js (the field journal, lazy)
 // says so on the debrief's RP line and pays 10 RP, a repeat doesn't; the square keeps the best grade (gold corner at A
 // or S) and opens to the last call of that kind; the sixteenth kind fills the card for 150 RP once
 const { chromium } = require('playwright');

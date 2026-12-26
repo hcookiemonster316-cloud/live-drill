@@ -459,6 +459,14 @@
    "tdrv15",
    "tkbplay"
   ],
+  "journal.js": [
+   "tcast",
+   "tccard",
+   "tnodes",
+   "trecap",
+   "twatch",
+   "tworld6"
+  ],
   "judge.js": [
    "tmechb"
   ],

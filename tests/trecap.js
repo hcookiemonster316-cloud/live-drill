@@ -1,4 +1,5 @@
 // the story so far (recap.js): a case you've played opens as a short film from the Field Journal. Every step you
+// covers academy/journal.js (the field journal, lazy)
 // played is a shot (place, person, the moment, the choice you made), it can be stepped and skipped, and a case you
 // left a while ago offers "Previously on" at roll call. node tests/trecap.js
 const { chromium, devices } = require('playwright');
