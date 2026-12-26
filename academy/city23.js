@@ -35,6 +35,6 @@ function onShift() { const Z = X(), sh = shNow(), did = (pc().W || {}).did; cons
   beat(() => { radio('Dispatch', 'Quiet at ' + f.where + ' ' + (sh - f.sh) + ' shifts now. Nothing since you handled "' + String(f.t).slice(0, 48) + '". Whatever you did there held.'); H.award(10, 'A fix that lasted: ' + f.where); try { pc().blockTrust(1); } catch (e) {} }, { pay: true, any: true, after: 12, key: 'c23q' });
   Object.keys(Z.fix).forEach((x) => { if (Z.fix[x].said && sh - Z.fix[x].said > 10) delete Z.fix[x]; }); }
 
-export function install(h) { H = h; Object.assign(MB, { fcHelp });
+export function install(h) { H = h; import('./city24.js').then((m) => m.install(h)).catch(() => {}); /* indoor calls */ Object.assign(MB, { fcHelp });
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); w.on('shift', () => { try { onShift(); } catch (e) {} }); }
   return { fcHelp, onCall, onShift, helpedBy }; }

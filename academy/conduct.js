@@ -118,7 +118,9 @@ export const TEMPT = [
   { id: 'cew', re: /(?!)/, kind: 'force', sev: 3, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 }, /* item 156 (career22.js): a Taser used on someone who was not actively aggressive */
     seen: 1, later: 0, what: 'Deployed a Taser on a person who was loud but had not come at you. CEW policy: active aggression or active resistance only. Your body camera recorded it.', epi: 'force' },
   { id: 'storage', re: /(?!)/, kind: 'misuse', sev: 1, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 }, /* item 145 (career16.js): the duty weapon left where a visiting child could reach it */
-    seen: 1, later: 0, what: 'Left the duty weapon unlocked at home with a child under 16 in the house (s. 790.174).', epi: 'errand' }
+    seen: 1, later: 0, what: 'Left the duty weapon unlocked at home with a child under 16 in the house (s. 790.174).', epi: 'errand' },
+  { id: 'entry', re: /(?!)/, kind: 'misuse', sev: 2, set: [], q: '', right: [], wrong: { t: '', say: '', reply: '', lure: '', clock: 0 }, /* indoor calls (city24.js): walked into a home with no consent, no warrant and no emergency */
+    seen: 1, later: 0, what: 'Walked into a home on a disturbance call without consent, a warrant or an emergency. The Fourth Amendment protects the home first.', epi: 'errand' }
 ];
 
 // for the hearing: who complained, and what they have (what you see if you ask to review it first)
