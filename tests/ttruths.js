@@ -123,6 +123,19 @@ const url = require('url'), path = require('path'), fs = require('fs');
     const ov = OVERLAYS.find((o) => o.k === 'y1926'); if (!ov || ov.has(Sm)) errs.push('the 1926 layer is missing or shows before the map is found');
     if (ok()) errs.push('Okafor offers the map before the curb plate'); Sm.lore.gl_plaque = 1; Sm.lore['chr:gl_plaque'] = 1; if (!ok()) errs.push('Okafor does not offer the map after the plate and the founding');
     Sm.thDone['okafor:map1926'] = 1; MO.tick(); if (!ov.has(Sm) || !Sm.lore['chr:map1926']) errs.push('her answer did not turn on the layer or leave the page'); }
+  // which way the money runs (money.js, rec 14): a storefront per district follows its crew; a change makes a Gazette
+  // brief; after two seen, Ray names the crew paying cash and its front clock steps back one
+  { const MNm = await mod('money.js'), { THREADS } = await mod('convo.js'); const { MARKS } = await mod('act2.js'); const Sm = { stat: { shifts: 3 }, lore: {}, thDone: {}, flags: {}, ever: { fac: { kittredge: { s: 2, st: 'risen' }, spool: { s: 1, st: 'rising' } } }, fronts: { 2: { n: 3 }, 3: { n: 2 } } }, Mm = mk(Sm); Mm.setW({ did: 2 });
+    const MN = MNm.installMoney(Mm.H), ask = () => THREADS.ray.filter(() => true).find((x) => x.k === 'money');
+    MN.tick(); const p2 = Sm.ever.place['2:Riverside Feed & Seed']; if (!p2 || p2.sign !== 'SOLD' || !Sm.ever.place['3:Coastline Freight']) errs.push('money: the rising crews did not put up their signs: ' + JSON.stringify(Sm.ever.place));
+    if (Sm.ever.place['0:Downtown Pawn & Loan'] || Sm.ever.place['4:Courtside Lofts']) errs.push('money: a sign for a crew never seen');
+    if ((Sm.gzB || []).length) errs.push('money: the first look made a Gazette brief'); if (ask()) errs.push('money: Ray asked before two signs were seen');
+    Mm.setW({ did: 3 }); MN.tick(); if (!ask()) errs.push('money: Ray\'s question did not come after two signs'); else if (!/Kittredge/.test(ask().a)) errs.push('money: Ray names the wrong crew: ' + ask().a);
+    Sm.ever.fac.kittredge = { s: -3, st: 'broken' }; MN.tick(); const h2 = Sm.ever.place['2:Riverside Feed & Seed']; if (!h2 || h2.sign !== 'CO-OP OWNED' || !(Sm.gzB || []).some((g) => /Co-op Buys/.test(g[0]))) errs.push('money: breaking the crew did not bring the neighborhood back: ' + JSON.stringify(h2));
+    if (MARKS.some((m) => m.q === 'ever:2:Riverside Feed & Seed:SOLD')) errs.push('money: the old sign stayed on the street');
+    if (!/Spool Men/.test(ask().a)) errs.push('money: Ray still names a broken crew: ' + ask().a);
+    Sm.thDone['ray:money'] = 1; MN.tick(); if (Sm.fronts[3].n !== 1 || !Sm.lore['chr:money'] || !Sm.money.ray) errs.push('money: Ray\'s tip did not step the clock back or leave the page'); if (ask()) errs.push('money: Ray asked twice');
+    for (const d in MNm.FLOW) for (const k of ['in', 'home']) { const f = MNm.FLOW[d][k]; if (f[1].length > 14 || f[2].length > 14) errs.push('money: a sign too long for the plate: ' + f[1] + ' ' + f[2]); } }
   // roll call's screen goes by rule, not load order (rollscreen.js): a letter, then a truth, then today's condition;
   // the one without the screen is said on the air (the condition by shift13, a truth on the roll call card)
   { const RS = await mod('rollscreen.js'); for (const order of [0, 1]) { const Sq = { stat: { shifts: 2 }, side: {} }, Q = mk(Sq); Q.setW({ did: -1 }); MB._truths = 0; MB.rcSlots = null; let mail = null; MB.rcScr = () => mail; let condCalls = 0;
