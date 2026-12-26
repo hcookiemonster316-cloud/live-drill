@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   if (none) errs.push('a fact ping showed before the cadet knew any facts');
   await a.evaluate(() => { const pc = window.__pc; pc.S.facts = {}; pc.L.allFacts().forEach((f) => { pc.S.facts[f.id] = 1; }); document.getElementById('toast').hidden = true; });
   const el = await a.waitForSelector('.fPing.on', { timeout: 25000 }).catch(() => null);
-  if (!el) errs.push('no fact ping by a parked car'); else {
+  if (!el) { errs.push('no fact ping by a parked car'); console.log('no ping', JSON.stringify(await a.evaluate(async () => { const pc = window.__pc, H = (await import('./mechb.js')).MB.H; return { dbg: H.PACE && H.PACE.dbg, beats: H.PACE && H.PACE.beats, modal: !document.getElementById('modal').hidden, dlg: !document.getElementById('dlg').hidden, banner: !document.getElementById('banner').hidden, toast: !document.getElementById('toast').hidden, call: !!pc.curCall, chips: document.querySelectorAll('.ackChip:not(.sent)').length }; }))); } else {
     const pg = await a.evaluate(() => { const e = document.querySelector('.fPing'), fid = e.dataset.fid, f = window.__pc.L.allFacts().find((x) => x.id === fid); return { k: e.textContent, fid, text: f && f.text }; });
     console.log('ping', JSON.stringify(pg)); if (!/engine block|cover|bullet|trees and cars/i.test(pg.text || '')) errs.push('the ping is not about cover: ' + pg.text);
     await a.screenshot({ path: 'tjuice2_ping.png' });
