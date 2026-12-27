@@ -13,7 +13,7 @@ const url = require('url'), path = require('path');
       if (O.length !== 4) errs.push(tag + ': four answers'); if (Math.max(...len) - Math.min(...len) > 8) errs.push(tag + ': answers differ in length ' + len);
       if (O.filter((o) => o[1] === 'good').length !== 2) errs.push(tag + ': two good answers'); O.forEach((o) => { if (o[1] === 'slip' && !(o[4] && o[4].what)) errs.push(tag + ': a slip with no file entry'); if (!/^[A-Z][a-z]+/.test(o[0])) errs.push(tag + ': an answer that does not start with what you do: ' + o[0]); });
       const set = B.set({}, r); if (!set.length) errs.push(tag + ': no scene'); if (B.radio && !B.radio(r)) errs.push(tag + ': a call back with no radio line'); });
-    (ch.d == null ? [0, 1, 2, 3, 4] : [ch.d]).forEach((d) => { const at = typeof B.at === 'function' ? B.at(d) : B.at; if (at !== 'station' && names(d).indexOf(at) < 0) errs.push(ch.id + ': no ' + at + ' in district ' + d); });
+    (B.street ? [] : ch.d == null ? [0, 1, 2, 3, 4] : [ch.d]).forEach((d) => { const at = typeof B.at === 'function' ? B.at(d) : B.at; if (at !== 'station' && names(d).indexOf(at) < 0) errs.push(ch.id + ': no ' + at + ' in district ' + d); });
     if (B.hq && !HOOKS[HK.hookId(ch, n)]) errs.push(ch.id + ' beat ' + n + ': no hook');
     if (B.hq) [0, 1, 2, 3].forEach((k) => { const a = B.hq.a({ k }); if (!a || a.length < 20) errs.push(ch.id + ' beat ' + n + ': no answer for ' + k); }); }));
   [1, 2, 3, 4].forEach((d) => { if (!HK.CHAINS.some((c) => c.kind === 'sergeant' && c.d === d)) errs.push('no sergeant case in district ' + d); });
@@ -33,13 +33,14 @@ const url = require('url'), path = require('path');
     S.stat.shifts = 1; S.story = {}; I.tick(); S.story = { 0: 1, 1: 1 }; if (C.list.length) { errs.push(tag + ': a door before the district was known'); continue; }
     S.stat.shifts = 9; S.stat['d' + dd + 'shifts'] = 3;
     if (ch.kind === 'pattern') S.j13s = { p: { [ch.id]: [1, 2, 3] } }; /* the call log's three lines were heard (patterns.js, seeds.js) */
+    if (ch.kind === 'name') S.j14 = { pin: { [ch.id]: 1 } }; /* the name was pinned in the case file (names.js) */
     C.list.length = 0; T.did = dd; HK.CHAINS.forEach((o) => { if (o !== ch && (o.d === dd || o.d == null)) Object.assign(I.st(o), { end: 'good', said: 1 }); }); /* one chain at a time in this run */
     C.list.push({ id: 'sher' }); I.tick(); if (C.list.some((x) => x.id === 'j12')) errs.push(tag + ': a second door while the county waited'); C.list.length = 0;
-    I.tick(); const at = enter(T); if (!at || at === 'nobody') { errs.push(tag + ': no door or nobody at the first beat (' + at + ')'); continue; }
+    I.tick(); const at = ch.kind === 'lure' ? (I.next(ch) && ch.beats[0].street ? (I.scene(ch, [1, 1], ch.at0), ch.at0) : null) : enter(T); /* a lure's first beat is on the street (lures.js plays it) */ if (!at || at === 'nobody') { errs.push(tag + ': no door or nobody at the first beat (' + at + ')'); continue; }
     const r = I.st(ch); if (!r.c[0] || r.c[0].k !== pick) { errs.push(tag + ': the answer was not kept'); continue; }
     const o = ch.beats[0].opts({ n: 0, c: [] })[pick]; if (o[1] === 'slip' && !(S.cond && S.cond.file && S.cond.file.length)) errs.push(tag + ': the slip is not in the file');
     if (o[1] === 'slip' && out.rp) errs.push(tag + ': a slip paid RP');
-    if (C.list.some((x) => x.id === 'j12') && !(ch.beats[1] && ch.beats[1].gap === 0)) errs.push(tag + ': the door stayed after the scene');
+    if (C.list.some((x) => x.id === 'j12') && !(ch.beats[1] && !ch.beats[1].gap)) errs.push(tag + ': the door stayed after the scene');
     let guard = 0; while (r.n < ch.beats.length && !r.end && guard++ < 6) { const B = ch.beats[r.n]; S.stat.shifts += B.gap ? B.gap : 0; I.tick(); I.tick(); if (r.end) break; const at2 = enter(T); if (!at2) { errs.push(tag + ': beat ' + r.n + ' never opened its door'); break; } if (at2 === 'nobody') { errs.push(tag + ': nobody at beat ' + r.n); break; } }
     S.stat.shifts += 1; I.tick(); I.tick();
     r.c.forEach((c, i) => { if (!ch.beats[i].hq) return; const n = out.ev.filter((e) => e === 'j12:' + ch.id + ':' + i).length; if (n !== 1) errs.push(tag + ': hook ' + i + ' paid ' + n + ' times'); });

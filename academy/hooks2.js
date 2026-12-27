@@ -18,8 +18,10 @@ import { PTC } from './ptcase.js';
 import { applyWhy } from './hookwhy.js';
 import { PATTERNS } from './patterns.js';
 import { REQS } from './requests.js';
-export const CHAINS = SGT.concat(PTC, CIVIL, KIDS, PATTERNS, REQS);
-export const OTHER = /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$|atn$)/;
+import { LURES } from './luredata.js';
+import { NAMES } from './names.js';
+export const CHAINS = SGT.concat(PTC, CIVIL, KIDS, PATTERNS, REQS, LURES, NAMES);
+export const OTHER = /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$|atn$|lure$)/;
 export const PAY = { good: 30, mixed: 10, slip: 0 };
 const STATION = /^(Patrol HQ|Substation)$/;
 const shiftNow = (S) => ((S.stat || {}).shifts || 0);
@@ -36,17 +38,18 @@ export function installHooks2(H) {
   const atOf = (B, W) => (typeof B.at === 'function' ? B.at(W.did) : B.at), lotOf = (B, W) => { const at = atOf(B, W); return (W.lots || []).find((l) => l.door && (at === 'station' ? STATION.test(l.name || '') : l.name === at)); };
   const drop = () => { const C = H.cues && H.cues(); if (C && C.drop) C.list.filter((c) => c.id === 'j12').forEach((c) => C.drop(c)); };
   // another story beat already played this shift (the powers, the county, the paper, the groups...)
-  const others = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return (S.sher || {}).sh === n || (S.atn || {}).sh === n || (S.pwl || {}).sh === n || (S.porch || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n || a((S.pow || {}).sc) || a(S.cst); };
+  let oT = 0, oV = false; const others = () => { const t = Date.now(); if (t - oT < 250) return oV; oT = t; return (oV = others0()); }; /* asked once per chain per tick (30-odd chains): worked out once a quarter second */
+  const others0 = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return (S.sher || {}).sh === n || (S.atn || {}).sh === n || (S.pwl || {}).sh === n || (S.porch || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n || a((S.pow || {}).sc) || a(S.cst); };
   // the next beat of a chain, if it can play now; a beat whose condition fails ends the chain where it is
   function next(ch) { const r = st(ch); if (r.end) return null; const B = ch.beats[r.n]; if (!B) { r.end = (r.c[r.n - 1] || {}).g || 'good'; return null; } if (ch.need && !ch.need(S)) return null; /* a partner's case waits for that partner in the car */
     if (r.n === 0) { if (!B.start(S) || R().sh === now() || others()) return null; return B; }
     if (B.when && !B.when(r)) { r.end = (r.c[r.n - 1] || {}).g || 'good'; ended(ch); return null; }
     const last = r.c[r.n - 1]; if (B.gap) { if (now() - last.sh < B.gap || R().sh === now() || others()) return null; } return B; }
   const here = (ch, W) => (ch.d == null ? st(ch).d == null || st(ch).d === W.did : ch.d === W.did); /* a chain with no district plays where you are, then stays there */
-  const ready = (W) => { if (!W || W.did == null) return null; for (const ch of CHAINS) { if (!here(ch, W)) continue; const B = next(ch); if (B) return [ch, B]; } return null; };
+  const ready = (W) => { if (!W || W.did == null) return null; for (const ch of CHAINS) { if (!here(ch, W)) continue; const B = next(ch); if (B && !B.street) return [ch, B]; } return null; }; /* a street beat (luredata.js) is played by lures.js where it stands */
   function scene(ch, at, place) { const r = st(ch), n = r.n, B = ch.beats[n]; let k = null;
-    const opts = B.opts(r), lines = sub(ch, B.set(S, r)).concat([['choice', opts.map((o, j) => ({ t: o[0], keepT: 1, fx: () => { k = j; }, reply: sub(ch, o[2]) })), ({ civil: 'A civil matter', kid: 'A kid\'s drawing', partner: 'Your partner\'s case', pattern: 'A pattern in the log', request: 'A request on the board' })[ch.kind] || 'The sergeant', { noIdle: 1, noQuiet: 1 }]]);
-    H.dialogue(lines, () => { if (k == null || st(ch).n !== n) return; finish(ch, k); }, { kicker: B.kick, focus: at, ts: { kind: 'talk', place, mood: ch.kind === 'civil' ? 'tense' : ch.kind === 'kid' || ch.kind === 'pattern' ? 'mystery' : 'warm', cast: {} } }); }
+    const opts = B.opts(r), lines = sub(ch, B.set(S, r)).concat([['choice', opts.map((o, j) => ({ t: o[0], keepT: 1, fx: () => { k = j; }, reply: sub(ch, o[2]) })), ({ civil: 'A civil matter', kid: 'A kid\'s drawing', partner: 'Your partner\'s case', pattern: 'A pattern in the log', request: 'A request on the board', lure: 'Something on the street', name: 'A name in your notes' })[ch.kind] || 'The sergeant', { noIdle: 1, noQuiet: 1 }]]);
+    H.dialogue(lines, () => { if (k == null || st(ch).n !== n) return; finish(ch, k); }, { kicker: B.kick, focus: at, ts: { kind: 'talk', place, mood: ch.kind === 'civil' ? 'tense' : ch.kind === 'kid' || ch.kind === 'pattern' || ch.kind === 'lure' || ch.kind === 'name' ? 'mystery' : 'warm', cast: {} } }); }
   function finish(ch, k) { const r = st(ch), n = r.n, B = ch.beats[n], o = B.opts(r)[k], g = o[1], e = o[3] || {}, R0 = R();
     if (r.d == null) { const W = H.W && H.W(); r.d = ch.d != null ? ch.d : W ? W.did : 0; } const d = r.d; r.c[n] = { k, g, sh: now() }; if (e.f) r.c[n].f = e.f; if (!B.hq) r.c[n].p = 1; r.n++; R0.sh = now();
     if (e.trust) { S.trust = S.trust || {}; S.trust[d] = Math.max(0, Math.min(100, (S.trust[d] == null ? 50 : S.trust[d]) + e.trust)); }
@@ -55,8 +58,8 @@ export function installHooks2(H) {
     if (e.note) { const G = globalThis.__pc; try { if (G && G.CASE && G.CASE.note) G.CASE.note(typeof e.note === 'function' ? e.note() : e.note); } catch (er) {} }
     if (e.flag) { S.flags = S.flags || {}; S.flags[e.flag] = 1; }
     if (o[4]) { const c = S.cond = S.cond || {}; c.standing = Math.max(0, (c.standing == null ? 70 : c.standing) - 6); (c.file = c.file || []).push({ id: hookId(ch, n), kind: 'conduct', sev: 1, what: o[4].what, owned: true, ans: 'owned', out: o[4].out, sh: now(), when: Date.now() }); }
-    if (H.award && PAY[g]) H.award(PAY[g], ch.kind === 'civil' ? (g === 'good' ? 'a civil matter, handled' : 'a civil matter') : ch.kind === 'kid' ? (g === 'good' ? 'a child\'s witness, heard' : 'a child\'s drawing') : ch.kind === 'partner' ? (g === 'good' ? 'your partner\'s case' : 'a partner\'s favor') : ch.kind === 'pattern' ? (g === 'good' ? 'a pattern, read right' : 'a pattern in the log') : ch.kind === 'request' ? (g === 'good' ? 'a request, done right' : 'a request on the board') : (g === 'good' ? 'the sergeant\'s case' : 'the sergeant'));
-    if (H.stat) { H.stat(({ civil: 'civilBeat', kid: 'kidBeat', partner: 'ptCaseBeat', pattern: 'patternBeat', request: 'requestBeat' })[ch.kind] || 'sgtBeat'); if (ch.kind === 'civil' && n === 0 && g === 'good') H.stat('civilNo'); }
+    if (H.award && PAY[g]) H.award(PAY[g], ch.kind === 'civil' ? (g === 'good' ? 'a civil matter, handled' : 'a civil matter') : ch.kind === 'kid' ? (g === 'good' ? 'a child\'s witness, heard' : 'a child\'s drawing') : ch.kind === 'partner' ? (g === 'good' ? 'your partner\'s case' : 'a partner\'s favor') : ch.kind === 'pattern' ? (g === 'good' ? 'a pattern, read right' : 'a pattern in the log') : ch.kind === 'request' ? (g === 'good' ? 'a request, done right' : 'a request on the board') : ch.kind === 'lure' ? (g === 'good' ? 'you stopped, and it mattered' : 'something on the street') : ch.kind === 'name' ? (g === 'good' ? 'a name in your notes, followed' : 'a name in your notes') : (g === 'good' ? 'the sergeant\'s case' : 'the sergeant'));
+    if (H.stat) { H.stat(({ civil: 'civilBeat', kid: 'kidBeat', partner: 'ptCaseBeat', pattern: 'patternBeat', request: 'requestBeat', lure: 'lureBeat', name: 'nameBeat' })[ch.kind] || 'sgtBeat'); if (ch.kind === 'civil' && n === 0 && g === 'good') H.stat('civilNo'); }
     if (H.buzz) H.buzz(g === 'good' ? 'ok' : g === 'slip' ? 'bad' : 'touch');
     if (B.hq) { const hk = H.arcs && H.arcs.hooks, q = hk && hk.open ? hk.open(hookId(ch, n), { k, g }) : null; if (q && H.beat) H.beat(() => H.jot('❓ ' + q), { after: 6, key: 'j12q' }); }
     if (n === ch.beats.length - 1) { r.end = g; ended(ch); }
@@ -69,12 +72,13 @@ export function installHooks2(H) {
   function rollLine(ch) { const r = st(ch), s = sgt(ch); if (!s || !ch.rc || !r.end || !Array.isArray(s.rollcall)) return; const t = ch.rc(r); if (s.rollcall.indexOf(t) < 0) s.rollcall.push(t); }
   try { applyWhy(); } catch (e) {} /* every side case says why it's yours (hookwhy.js, journey 64-65) */
   let SD = null; import('./seeds.js').then((M) => { SD = M.installSeeds(H); }).catch(() => {}); /* each case is mentioned twice before it opens (seeds.js, journey 76) */
+  let LU = null, NM = null; const api = { next, st, scene, OTHER }; import('./lures.js').then((M) => { LU = M.installLures(H, api); }).catch(() => {}); import('./names.js').then((M) => { NM = M.installNames(H, api); }).catch(() => {}); /* lures seen from the road, names in your notes (journey 72, 78, 89) */
   CHAINS.forEach((ch) => { if (st(ch).end) rollLine(ch); }); /* a save that finished a sergeant's case: roll call says so again */
   SEATS.push((I, lot) => { const W = H.W && H.W(), x = ready(W); if (!x || !lot) return null; const [ch, B] = x; if (lotOf(B, W) !== lot) return null;
     return B.who.map((k, i) => { const p = person(ch, k); return p ? { id: 'j12_' + k, name: p.name, icon: p.icon, look: p.look, at: [[6 + i * 2, 5], [7 + i * 2, 6]], act() { if (ready(H.W && H.W()) && ready(H.W && H.W())[1] === B) scene(ch, [this.x, this.y], lot.name); } } : null; }).filter(Boolean); });
   let shown = null;
   function tick() { const W = H.W && H.W(), n = now(); let ch0 = false;
-    if (SD) SD.tick();
+    if (SD) SD.tick(); if (LU) LU.tick(); if (NM) NM.tick();
     CHAINS.forEach((ch) => { const r = st(ch); r.c.forEach((c, i) => { if (!c || c.p || n <= c.sh) return; c.p = 1; ch0 = true; const hk = H.arcs && H.arcs.hooks, out = hk && hk.event ? hk.event('j12:' + ch.id + ':' + i) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 10, key: 'j12a' }); }); }); });
     const C = H.cues && H.cues(); if (!W || W.did == null || W.inside || !C) { if (ch0 && H.saveS) H.saveS(); return; }
     const x = ready(W), mine = C.list.find((c) => c.id === 'j12');
@@ -84,5 +88,5 @@ export function installHooks2(H) {
         if (B.radio && r.ann !== r.n) { r.ann = r.n; ch0 = true; const t = B.radio(r); if (t && H.beat && H.radio) H.beat(() => H.radio(H.disp ? H.disp().label : 'Dispatch', (S.cs || 'Unit') + ', ' + t), { after: 4, key: 'j12r' }); }
         C.add({ id: 'j12', x: l.door[0] + .5, y: l.door[1] + 1.4, icon: B.icon, label: B.cue, tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } }); } }
     if (ch0 && H.saveS) H.saveS(); }
-  return (LIVE = { tick, scene, finish, ready, st, state: R, next, seeds: () => SD });
+  return (LIVE = { tick, scene, finish, ready, st, state: R, next, seeds: () => SD, lures: () => LU, names: () => NM });
 }

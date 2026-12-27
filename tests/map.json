@@ -112,6 +112,7 @@
    "tcourt",
    "tfronts",
    "tlassiter",
+   "tlures",
    "tnodes",
    "tpowers",
    "tsqboard",
@@ -261,6 +262,7 @@
   ],
   "cues.js": [
    "tcues",
+   "tlures",
    "trecall"
   ],
   "data.js": [
@@ -268,6 +270,7 @@
    "taround",
    "tcitymap",
    "tconvo",
+   "tlures",
    "tofftime",
    "tpromo",
    "tstreetpay",
@@ -513,6 +516,7 @@
    "tonemore"
   ],
   "hooks2.js": [
+   "tlures",
    "tseeds",
    "tsgtcivil"
   ],
@@ -651,6 +655,12 @@
   "lorecard.js": [
    "tkbplay"
   ],
+  "luredata.js": [
+   "tlures"
+  ],
+  "lures.js": [
+   "tlures"
+  ],
   "mainx.js": [
    "tchorder",
    "tnodes",
@@ -760,6 +770,9 @@
   "music.js": [
    "tclimaxcue",
    "tmood"
+  ],
+  "names.js": [
+   "tlures"
   ],
   "nearuse.js": [
    "tinteract",

@@ -503,8 +503,8 @@
    "n": 72,
    "title": "Hooks that come to you while you drive",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "lures.js + luredata.js (journey14): one lure a district by a fixed place, seen from the road with its own drawn art (flyers on a pole, smoke from a drum, a wet wall, a tripod, a sign) and a cue; you choose to stop (never opens itself, never during a call, indoors or a scene; one story door at a time); a street beat, then an inside beat the same shift; driven past three shifts the city goes on. How to Play 'lures'. Test tlures (shots j17_lure*)"
   },
   {
    "n": 73,
@@ -545,8 +545,8 @@
    "n": 78,
    "title": "Hooks inside the case file",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "names.js (journey14): two names (Odette Crane, Ellis Ward) come over the radio in passing, one a shift, any district (the line names a place where you are); after three, the case file says a name keeps turning up, a search finds it glowing in the hits with a Pin the name box; the pin opens a two-beat case inside (a witness for hire behind staged crashes; a runaway nobody ran). casefile.js asks globalThis.__pcDN for the line. How to Play 'danglingnames'. Test tlures (shots j17_names*)"
   },
   {
    "n": 79,
@@ -622,8 +622,8 @@
    "n": 89,
    "title": "Hooks that start as misunderstandings",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "luredata.js mu (journey14): two of the five lures are not what they look like (the smoke behind Iron Will is a fundraiser smoker; the man photographing the Gulf Packaging fence is a neighbor documenting a gap kids use to reach a pond), each still leading somewhere real inside; read right, one line says what it was. With the vet clinic pattern that makes three, rare enough that a strange sight is worth checking but never safe to assume. Test tlures"
   },
   {
    "n": 90,
@@ -3513,6 +3513,7 @@
   "Journey8 (2026-12-26): powers.js real calls for IA and Soto; powerturn.js the powers' week and per-level perks (38, 41); crewcourt.js the crews court playstyles; tpowers, tcrewcourt.",
   "Journey9 (2026-12-26): powers' week in person + won goals change rules; porchwatch.js (39, allies court styles); stakes.js (44).",
   "Journey10 (2026-12-27): ttalearc fix (test tapped a disabled quiz answer; arcs tick hardened); neutral.js (50); election.js (51); Ms. Ada at her counter (contest.js).",
-  "Journey10 batch 2: mediate.js (54), rumor slant (43), partner friction (59)."
+  "Journey10 batch 2: mediate.js (54), rumor slant (43), partner friction (59).",
+  "Journey14 (2026-12-27): lures seen from the road (72), not what it looks like (89), names in your case file (78)."
  ]
 }
