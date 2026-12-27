@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const C = 
     // ---------- 190 ----------
     const w = await a.evaluate(async () => { const pc = window.__pc, S = pc.S, did = pc.W.did, M = (await import('./mechb.js')).MB.c30, sh = pc.MEM.shiftNo; const st0 = (S.stat || {}).watchTrain || 0;
       self.__pcWatch(did, [true, true, true], 'Central Library'); const Z = M.X(), t = Z.w[did].t; Z.w[did].tip = sh - 2; M.watchShift(); const T = Z.tip; if (!T) return { t, none: 1 };
-      const xp0 = S.xp; pc.P.x = T.x + .5; pc.P.y = T.y; M.tipTick(pc.P); for (let i = 0; i < 80 && S.xp === xp0; i++) { try { pc.flush(); } catch (e) {} await new Promise((r) => setTimeout(r, 250)); } const got = { t, trainSt: ((S.stat || {}).watchTrain || 0) - st0, tip: !!T, done: T.done, tipSt: (S.stat || {}).watchTip || 0, paid: S.xp - xp0 };
+      const xp0 = S.xp; pc.P.x = T.x + .5; pc.P.y = T.y; M.tipTick(pc.P); for (let i = 0; i < 100 && S.xp - xp0 < 15; i++) /* wait for the tip's own 15, not any reward (CI 52047405387 broke out on an unrelated 11 RP) */ { try { pc.flush(); } catch (e) {} await new Promise((r) => setTimeout(r, 250)); } const got = { t, trainSt: ((S.stat || {}).watchTrain || 0) - st0, tip: !!T, done: T.done, tipSt: (S.stat || {}).watchTip || 0, paid: S.xp - xp0 };
       const t0 = S.trust[did] == null ? 50 : S.trust[did]; self.__pcWatch(did, [true, true, false], 'Central Library'); Z.w[did].sh = sh - 1; M.watchShift(); got.loose = Z.w[did].t; got.dt = S.trust[did] - t0; return got; });
     console.log(vp.tag, 'watch', JSON.stringify(w));
     if (w.t !== 'trained' || w.trainSt !== 1) errs.push(vp.tag + ': three right answers did not train the watch ' + JSON.stringify(w));

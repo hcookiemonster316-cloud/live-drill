@@ -321,6 +321,7 @@
    "tevenings"
   ],
   "events.js": [
+   "tcity32",
    "ttruths",
    "tworld3"
   ],
@@ -618,6 +619,7 @@
    "tcity29",
    "tcity30",
    "tcity31",
+   "tcity32",
    "tcons",
    "tcore11",
    "tcourt",
@@ -1193,6 +1195,7 @@
    "tcity29",
    "tcity30",
    "tcity31",
+   "tcity32",
    "tcliff",
    "tcons",
    "tcore10",

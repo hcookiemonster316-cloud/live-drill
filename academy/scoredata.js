@@ -271,6 +271,12 @@ export const STINGS = {
   // the Hornets' final whistle (mechf.js, mech-i): a win is the hook turned major (A, up to D, the C#-D-C# turn, A),
   // then its answer climbs (F#-A, up to D) and the gym lands on a D major chord, brass over marimba with a bell on top
   hornets: { voices: ['brass', 'marimba'], v: .058, bell: [[86, 1.2, 1.3]], notes: [[69, 0, .18], [74, .12, .18], [73, .24, .1], [74, .3, .12], [73, .36, .14], [69, .46, .3], [66, .8, .14], [69, .92, .14], [74, 1.04, .5], [50, 1.2, 1.4], [62, 1.2, 1.4], [66, 1.2, 1.4], [69, 1.2, 1.3]] },
+  // a landmark reopens (city32.js, mech-u): a town band's fanfare on the hook (D, F#, A, up to D, the C#-D turn), then
+  // the answer steps down to A and the whole street lands on D major, brass and strings, two bells like the ribbon falling
+  reopen: { voices: ['brass', 'strings', 'marimba'], v: .06, bell: [[86, 1.5, 1.8], [81, 1.62, 1.6]], notes: [[62, 0, .16], [66, .14, .16], [69, .28, .16], [74, .42, .36], [73, .78, .12], [74, .9, .3], [71, 1.1, .16], [69, 1.24, .26], [50, 1.5, 2.2], [62, 1.5, 2.2], [66, 1.5, 2.2], [69, 1.5, 2.2], [74, 1.5, 2]] },
+  // season playback (city28.js, item 195): the year turns over: a slow rise on vibes and Rhodes (A, D, E, F#) settling on a D major
+  // chord with one soft bell, so a season's work lands as a moment and resolves
+  seasonTurn: { voices: ['vibes', 'rhodes'], v: .055, bell: [[81, 1.1, 1.6]], notes: [[57, 0, .4], [62, .28, .4], [64, .56, .4], [66, .84, .7], [50, 1.1, 1.8], [62, 1.1, 1.8], [66, 1.1, 1.8], [69, 1.1, 1.8]] },
   // a loss the kids played well: the same opening, minor and unhurried on Rhodes and vibes, settling on D minor; it still resolves
   hornetsLoss: { voices: ['rhodes', 'vibes'], v: .06, notes: [[69, 0, .3], [74, .2, .3], [72, .4, .2], [69, .6, .5], [62, .95, 1.4], [65, .95, 1.4], [69, .95, 1.4]] },
   // Coffee with a Cop: the table opens on the coffee tune's lilt (E dorian, as in "Coffee and a Cruiser"), warm on Rhodes

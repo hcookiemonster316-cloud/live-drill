@@ -77,6 +77,7 @@ export function install(h) { H = h;
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c) => { try { onCall(c); } catch (e) {} }); w.on('shift', () => { try { thriveCheck(); routeShift(); } catch (e) {} }); }
   try { thriveCheck(); } catch (e) {}
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('.tmCell'); if (!b) return; try { const i = [...b.parentElement.children].indexOf(b), on = document.querySelector('.lkTabs [data-td].on'), did = on ? +on.dataset.td : didNow(), h = thriveInfo(did, (i % 13) + ',' + Math.floor(i / 13)), inf = document.getElementById('tmInfo'); if (h && inf) inf.insertAdjacentHTML('beforeend', '<span class="c27Box">' + h + '</span>'); } catch (er) {} }); /* the trust map says a block thrives, under its other gifts */
+  import('./city32.js').then((m) => m.install(h)).catch(() => {}); /* restore a landmark (mech-u) */
   if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} }, 3000);
   Object.assign(MB, { c31: { X, onCall, thriveCheck, sync, shopTick, thriveInfo, routeTalk, routeShift, routeTick, tick } });
   return MB.c31; }

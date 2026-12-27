@@ -40,6 +40,10 @@ export function eventOfWeek(d) {
   const md = (d.getMonth() + 1) * 100 + d.getDate(), inWin = (w) => { const a = w[0][0] * 100 + w[0][1], b = w[1][0] * 100 + w[1][1]; return a <= b ? md >= a && md <= b : md >= a || md <= b; }; const hol = EVENTS.find((e) => e.win && inWin(e.win)); if (hol) return hol;
   const pool = EVENTS.filter((e) => !e.date && !e.win && (!e.season || e.season === s.id)), k = hash(weekKey()) % pool.length; return pool[k];
 }
+// other modules' one-district, one-shift events (city32.js: a restored landmark's reopening): { did, id, name, icon,
+// blurb, at: [x, y], tasks: [[icon, title, text, opts]], done(ok) }. Their tasks join the week's markers in that district
+// and play the same way; they pay their own way (done) instead of the server goal. EVL.spawn() places them now.
+export const EVL = [];
 // what each event gives volunteers at 5 tasks: an outfit touch and a car skin
 export const EV_GEAR = {
   parade: { outfit: 'Parade dress: gold cord and campaign hat', look: { cord: '#f5b800', brass: true, hat: 'campaign', hatCol: '#1e3a8a' }, skin: { stripe: '#f5b800', text: 'FOUNDERS DAY' } },
@@ -144,8 +148,12 @@ export function installEvents(H) {
     for (let i = 0; i < 5; i++) { const t = q[Math.floor(r() * q.length)], id = W.did + ':' + i; if (!S.patches[id]) patches.push({ id, x: t[0] + .5, y: t[1] + .5 }); }
     const r2 = mul(hash('pigeons' + W.did)), open = W.walk;
     for (let i = 0; i < 6; i++) { const t = open[Math.floor(r2() * open.length)], id = W.did + ':' + i; if (!S.pigeons[id]) flocks.push({ id, x: t[0] + .5, y: t[1] + .5, n: 4 + Math.floor(r2() * 9) }); }
-    if (evActive(W.did)) spawnTasks();
+    if (evActive(W.did)) spawnTasks(); localTasks();
   }
+  function localTasks() { const W = H.W; if (!W || H.inside) return; tasks = tasks.filter((t) => !t.loc || EVL.indexOf(t.loc) >= 0);
+    for (const L of EVL) { if (L.did !== W.did || tasks.some((t) => t.loc === L)) continue; const dd = (t) => Math.hypot(t[0] + .5 - L.at[0], t[1] + .5 - L.at[1]), near = W.walk.filter((t) => dd(t) < 7 && dd(t) > 1.5); if (!near.length) continue;
+      (L.left || L.tasks).forEach((k, i) => { const t = near[Math.floor((i + .5) * near.length / L.tasks.length)]; tasks.push({ x: t[0] + .5, y: t[1] + .5, k, loc: L }); }); } }
+  EVL.spawn = localTasks;
   function spawnTasks() {
     const W = H.W, lot = ev.at ? W.lots.find((l) => (l.name || '').indexOf(ev.at) >= 0) : null, list = TASKS[ev.id] && ev.id !== 'any' ? TASKS[ev.id].concat(TASKS.any.slice(1, 3)) : TASKS.any;
     const near = lot ? (() => { const [dx, dy] = H.doorSpot(lot); return W.walk.filter((t) => Math.hypot(t[0] - dx, t[1] - dy) < 12); })() : W.walk.filter(() => Math.random() < .02);
@@ -162,9 +170,9 @@ export function installEvents(H) {
     if (n === 5 && EV_GEAR[ev.id] && !(S.evGear || {})[ev.id]) { S.evGear = S.evGear || {}; S.evGear[ev.id] = Date.now(); H.saveS(); H.banner(ev.icon, 'Event gear unlocked', EV_GEAR[ev.id].outfit + ' and a ' + EV_GEAR[ev.id].skin.text + ' car skin. Wear them from Collections.'); H.stat('evgear'); }
   }
   function runTask(t) {
-    const [icon, title, text, opts] = t.k, id = H.sayAs('evp', { name: title, icon, role: ev.name }), les = H.W.D.lessons.indexOf(15) >= 0 ? [15, 16] : H.W.D.lessons;
+    const E = t.loc || ev, [icon, title, text, opts] = t.k, id = H.sayAs('evp', { name: title, icon, role: E.name }), les = H.W.D.lessons.indexOf(15) >= 0 ? [15, 16] : H.W.D.lessons;
     const shuffled = opts.map((o) => ({ t: o[0], ok: o[1], trust: o[1] ? 1 : -1, reply: [['narr', o[1] ? 'That\'s the way to do it.' : 'Not the best call. Think about what keeps everyone safe.']] })).sort(() => Math.random() - .5);
-    H.dialogue([['narr', text], ['choice', shuffled], [id, 'One more thing, officer:'], ['q', H.L.pickFacts(S, les, 1)[0], id]], (r) => { tasks = tasks.filter((x) => x !== t); const ok = r.choices[0] && r.choices[0].ok; H.award(ok ? 50 : 25, ev.name); H.stat('evtasks'); contribute(); if (tasks.length < 3) spawnTasks(); }, { focus: [t.x, t.y], kicker: ev.icon + ' ' + ev.name.toUpperCase() + ' · ' + title.toUpperCase() });
+    H.dialogue([['narr', text], ['choice', shuffled], [id, 'One more thing, officer:'], ['q', H.L.pickFacts(S, les, 1)[0], id]], (r) => { tasks = tasks.filter((x) => x !== t); const ok = r.choices[0] && r.choices[0].ok; H.award(ok ? 50 : 25, E.name); H.stat('evtasks'); if (t.loc) { if (t.loc.left) t.loc.left = t.loc.left.filter((k) => k !== t.k); try { t.loc.done(ok); } catch (e) {} return; } contribute(); if (tasks.length < 3) spawnTasks(); }, { focus: [t.x, t.y], kicker: E.icon + ' ' + E.name.toUpperCase() + ' · ' + title.toUpperCase() });
   }
   // ---------- collectibles ----------
   function grabPatch(p) { S.patches[p.id] = Date.now(); H.saveS(); patches = patches.filter((x) => x !== p); const n = Object.keys(S.patches).length; H.banner('🎖️', 'Department patch found (' + n + '/25)', ['1911 marshal\'s patch', '1934 horse patrol patch', '1952 motor unit patch', '1970s dispatch patch', 'Hurricane 2004 relief patch'][Math.floor(Math.random() * 5)]); H.good(); H.stat('patches'); H.award(25, 'patch found'); if (n === 25) H.queueLoot('Every patch', 1, 'l'); }
@@ -187,7 +195,7 @@ export function installEvents(H) {
     const k = weekKey() + ev.id, mine = S.evMine[k] || 0, pct = Math.min(100, Math.round(evSum / GOAL * 100));
     H.openModal('<div class="sceneHead"><b>THIS WEEK IN PORT MERIDIAN · ' + season().icon + ' ' + season().name.toUpperCase() + '</b><h2>' + ev.icon + ' ' + H.esc(ev.name) + '</h2><p>' + H.esc(ev.blurb) + '</p></div>' +
       '<div class="evBar"><small>City goal: ' + evSum + ' / ' + GOAL + ' tasks by everyone on the server</small><div><i style="width:' + pct + '%"></i></div><small>Your tasks this week: ' + mine + ' · rewards at 5 and 15</small></div>' +
-      '<p class="lkSum">' + (ev.d === -1 ? 'Happening in every district.' : 'Happening in ' + H.esc(H.dname(ev.d)) + (ev.at ? ' around ' + H.esc(ev.at) : '') + '. Look for the task markers.') + '</p><p class="lkSum">Today\'s weather: ' + WX.label + '</p>' + (() => { const c = H.seasonStatus && H.seasonStatus(); if (!c) return ''; return '<p class="lkSum"><b>' + c.icon + ' This season\'s chapter: ' + H.esc(c.name) + '.</b> ' + (c.beat >= 3 ? 'Closed. The city remembers how you handled it.' : c.beat === 0 ? 'It starts on your next shift.' : 'Part ' + c.beat + ' of 3 played; ' + (c.calls >= c.next ? 'the next part finds you on patrol.' : (c.next - c.calls) + ' more of the season\'s calls before the next part.')) + '</p>'; })() +
+      '<p class="lkSum">' + (ev.d === -1 ? 'Happening in every district.' : 'Happening in ' + H.esc(H.dname(ev.d)) + (ev.at ? ' around ' + H.esc(ev.at) : '') + '. Look for the task markers.') + '</p>' + EVL.filter((L) => H.W && L.did === H.W.did).map((L) => '<p class="lkSum"><b>' + L.icon + ' Also today: ' + H.esc(L.name) + '.</b> ' + H.esc(L.blurb) + '</p>').join('') + '<p class="lkSum">Today\'s weather: ' + WX.label + '</p>' + (() => { const c = H.seasonStatus && H.seasonStatus(); if (!c) return ''; return '<p class="lkSum"><b>' + c.icon + ' This season\'s chapter: ' + H.esc(c.name) + '.</b> ' + (c.beat >= 3 ? 'Closed. The city remembers how you handled it.' : c.beat === 0 ? 'It starts on your next shift.' : 'Part ' + c.beat + ' of 3 played; ' + (c.calls >= c.next ? 'the next part finds you on patrol.' : (c.next - c.calls) + ' more of the season\'s calls before the next part.')) + '</p>'; })() +
       '<div class="qAct"><button type="button" id="mClose">Close</button></div>');
     H.$('mClose').onclick = H.closeModal;
   }
@@ -213,7 +221,7 @@ export function installEvents(H) {
     },
     draw(now) {
       const ctx = H.ctx, iso = H.iso, P = H.P;
-      tasks.forEach((t) => { const [sx, sy] = iso(t.x, t.y); H.bubble(sx, sy - 34, t.k[0], '#ec4899', now); if (Math.hypot(P.x - t.x, P.y - t.y) < 5) H.label(sx, sy - 58, ev.name + ': ' + t.k[1], '#fbcfe8'); });
+      tasks.forEach((t) => { const [sx, sy] = iso(t.x, t.y); H.bubble(sx, sy - 34, t.k[0], '#ec4899', now); if (Math.hypot(P.x - t.x, P.y - t.y) < 5) H.label(sx, sy - 58, (t.loc || ev).name + ': ' + t.k[1], '#fbcfe8'); });
       patches.forEach((p) => { const d = Math.hypot(P.x - p.x, P.y - p.y); if (d > 6) return; const [sx, sy] = iso(p.x, p.y); ctx.globalAlpha = Math.min(1, (6 - d) / 3); ctx.font = '16px Meridian,system-ui'; ctx.textAlign = 'center'; ctx.fillText('🎖️', sx, sy - 6 + Math.sin(now / 300) * 3); const tw = (now / 120) % 6; ctx.fillStyle = '#fff7c2'; ctx.beginPath(); ctx.arc(sx + 8, sy - 18 - tw, 1.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; });
       flocks.forEach((f) => { const d = Math.hypot(P.x - f.x, P.y - f.y); if (d > 14) return; const q = H.posOf(f), sx = q[0], sy = q[1]; for (let i = 0; i < f.n; i++) { const ox = ((i * 37) % 23) - 11, oy = ((i * 53) % 11) - 5, b = flap(now, i) > .85 ? -2 : 0; pigeon(ctx, sx + ox, sy + oy + b, i % 3 ? '#8a8f99' : '#6b7280'); } if (d < 6) H.label(sx, sy - 18, '🐦 Count the flock', '#e5e7eb'); });
     },
