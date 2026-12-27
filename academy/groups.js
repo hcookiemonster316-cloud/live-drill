@@ -65,7 +65,7 @@ export function installGroups(H) {
       ['choice', [
         { t: 'I hear the ' + A.name + '. That comes first this week.', reply: [[a, 'Thank you. We\'ll notice.'], [b, 'Of course you do.']], fx: () => { move(4, -2)(); if (H.concern) H.concern(did, 0); } },
         { t: 'The ' + B.name + ' has a point. I\'ll start there.', reply: [[b, 'Thank you. That means something here.'], [a, 'We\'ll see how that goes.']], fx: () => { move(-2, 4)(); if (H.concern) H.concern(did, 1); } },
-        { t: 'Both. Let\'s meet at the station and work out a plan together.', reply: [[a, 'Fine. Together.'], [b, 'Together. I can live with that.']], fx: move(1, 1) },
+        { t: 'Both. Let\'s meet at the station and work out a plan together.', reply: [[a, 'Fine. Together.'], [b, 'Together. I can live with that.']], fx: () => { move(1, 1)(); try { if (self.__pcMeet) self.__pcMeet(did); } catch (e) {} } }, /* a community meeting next shift (city29.js, item 186) */
         { t: 'Not now, I\'m sorry. Catch me another day.', reply: [[a, 'Another day, then.']], fx: () => { g.met = 0; mT = 600; H.saveS(); } }
       ], 'Whose concern comes first?']], () => { H.saveS(); });
   }

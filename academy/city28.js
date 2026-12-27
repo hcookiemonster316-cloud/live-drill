@@ -125,7 +125,7 @@ function css() { if (typeof document === 'undefined' || document.getElementById(
   document.head.appendChild(s); }
 
 export function install(h) { H = h; css();
-  import('./seasons.js').then((m) => { SEAS = m; try { seasonCheck(); } catch (e) {} }).catch(() => {}); import('./data.js').then((m) => { DN = m.DISTRICTS; }).catch(() => {});
+  import('./seasons.js').then((m) => { SEAS = m; try { seasonCheck(); } catch (e) {} }).catch(() => {}); import('./city29.js').then((m) => m.install(h)).catch(() => {}); /* crisis turnout, the community meeting, a person who changed (mech-t) */ import('./data.js').then((m) => { DN = m.DISTRICTS; }).catch(() => {});
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c) => { try { onCall(c); } catch (e) {} }); w.on('shift', () => { try { snapTrust(); crMeet(); gazTrend(); seasonCheck(); } catch (e) {} }); }
   { const sb = MB.saraBtn; MB.saraBtn = (d, e) => (sb ? sb(d, e) : '') + (() => { try { return crHTML(d); } catch (er) { return ''; } })(); } /* the council report sits under the hot spot list */
   if (typeof document !== 'undefined') { document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-c28go]'); if (!b) return; e.stopPropagation(); const box = b.closest('.c28Cr'); try { crStart(box, +box.dataset.c28d); } catch (er) {} }, true);

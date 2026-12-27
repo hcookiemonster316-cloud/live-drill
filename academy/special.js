@@ -152,8 +152,9 @@ export function installSpecial(H) {
   }
   function play(o) {
     const sp = SPECIAL[cur.id], S0 = sp.stops[o.i]; let right = 0;
-    const opts = S0.opts.map(([t, ok, reply]) => ({ t, fx: () => { right = ok; }, reply })).sort(() => Math.random() - .5); // the right call isn't always first
+    const opts = S0.opts.map(([t, ok, reply]) => ({ t, fx: () => { right = ok; }, reply, okay: ok })).sort(() => Math.random() - .5); // the right call isn't always first
     const lines = S0.scene.concat([['choice', opts, S0.ask]]);
+    try { if (self.__pcSpec) self.__pcSpec(cur.id, o, lines, S0.title); } catch (e) {} /* crisis turnout follows block trust (city29.js, item 180) */
     H.dialogue(lines, (r) => {
       lastStop = performance.now();
       o.done = true; cur.right += right ? 1 : 0; if (cur.posts && cur.posts.length) { const p = cur.posts[o.i % cur.posts.length]; setTimeout(() => H.radio(p.who, right ? 'Saw that from my post. Nice. We\'re all still holding.' : 'Copy from my post. We\'ll cover the gap.'), 2200); } H.ord('sp' + o.i); H.award(right ? 60 : 20, sp.name.toLowerCase());
