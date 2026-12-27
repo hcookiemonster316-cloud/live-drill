@@ -469,6 +469,7 @@
    "tbarkhud",
    "tbudget",
    "tcadtype",
+   "tcanvasb",
    "tdesk",
    "tdevset",
    "temptycard",
@@ -484,6 +485,7 @@
    "toffline",
    "tpass3",
    "tquestrp",
+   "tquick",
    "tres",
    "tspeedcard",
    "tspoken",
@@ -548,7 +550,8 @@
   ],
   "howto.js": [
    "thowtomech",
-   "tleave"
+   "tleave",
+   "tquick"
   ],
   "icons.js": [
    "tinteract"
@@ -918,6 +921,7 @@
   ],
   "patrolops.js": [
    "t85",
+   "tquick",
    "tstopdocs"
   ],
   "patterns.js": [
@@ -953,6 +957,7 @@
    "tcrewcourt"
   ],
   "playtest.js": [
+   "tcanvasb",
    "tfirst",
    "tframed",
    "tglloss",
@@ -1034,6 +1039,9 @@
   ],
   "qual.js": [
    "tqual"
+  ],
+  "quick.js": [
+   "tquick"
   ],
   "radioafter.js": [
    "tradio"

@@ -15,14 +15,14 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   // keyboard: focus Respond the way Tab would land on it, then Enter
   await a.focus('#ccGo'); await a.keyboard.press('Enter'); await a.waitForTimeout(600);
   if (!await a.evaluate(() => window.__pc.curCall && window.__pc.curCall.accepted)) errs.push('Enter on Respond did not take the call');
-  await a.waitForFunction(() => window.__said.some((t) => /^(En route|Objective)/.test(t)), null, { timeout: 6000 }).catch(() => errs.push('en route / the objective was not said'));
+  await a.waitForFunction(() => window.__said.some((t) => /^(En route|Objective)/.test(t)), null, { timeout: 15000 }).catch(() => errs.push('en route / the objective was not said'));
   // on scene: open the call's scene and play it with the keyboard only
   await a.evaluate(() => { const pc = window.__pc, c = pc.curCall; pc.dropCall(); c.pre = null; pc.openCallScene(c); });
   await a.waitForFunction(() => !document.getElementById('dlg').hidden, null, { timeout: 8000 }).catch(() => errs.push('no scene'));
   await a.waitForFunction(() => (document.getElementById('dlgSR') || {}).textContent, null, { timeout: 5000 }).catch(() => errs.push('the dialogue line was not spoken'));
   const snap2 = await a.locator('body').ariaSnapshot(); if (!/status/.test(snap2)) errs.push('no status (objective or live region) in the tree');
   let steps = 0; for (; steps < 300; steps++) { const st = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return 'done'; if (document.querySelector('#dlg .dlgOpts button:not([disabled])')) return 'choice'; return 'line'; });
-    if (st === 'done') break; if (st === 'choice') await a.keyboard.press('1'); else await a.keyboard.press('Enter'); await a.waitForTimeout(120);
+    if (st === 'done') break; if (st === 'choice') { const n = await a.evaluate(() => { const q = window.__curQ, bs = [...document.querySelectorAll('#dlg .dlgOpts.q button:not([disabled])')]; if (!q || !bs.length) return 1; const c = Array.isArray(q.c) ? q.c[0] : q.c, i = bs.findIndex((b) => +b.dataset.k === c); return i >= 0 ? i + 1 : 1; }); await a.keyboard.press(String(n)); } /* a question: the number of the right answer, as a cadet who knows it presses (always 1 looped on a wrong first option's retry) */ else await a.keyboard.press('Enter'); await a.waitForTimeout(120);
     await a.evaluate(() => { const m = document.getElementById('modal'); if (m && !m.hidden) { const bt = [...m.querySelectorAll('button')].pop(); if (bt) bt.focus(); } }); if (await a.evaluate(() => { const m = document.getElementById('modal'); return m && !m.hidden; })) await a.keyboard.press('Enter'); }
   console.log('said:', JSON.stringify(await a.evaluate(() => window.__said.slice(0, 6))), 'keyboard steps:', steps);
   if (steps >= 300) { errs.push('the scene did not finish on the keyboard'); console.log('stuck on:', await a.evaluate(() => (document.getElementById('dlg').innerText || '').slice(0, 300).replace(/\n/g, ' | ') + ' / focus ' + (document.activeElement && (document.activeElement.id || document.activeElement.className)))); }

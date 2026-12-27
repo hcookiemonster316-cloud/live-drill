@@ -351,7 +351,8 @@ export const HOWTO = [
     ['storyassist', '🧩', 'Story assist', 'In an investigation, a link your notes suggest that is wrong is cut for you, and a right one glows.', 'Settings, Assists, Story assist in investigations.', 'Mysteries stay solvable for everyone.'],
     ['cuffassist', '🔗', 'Cuffing assist', 'A wider fit zone and pin when you handcuff.', 'Settings, Assists, Cuffing assist.', 'Everyone can double-lock. The habit is the point.'],
     ['battery', '🔋', 'Battery saver and speed report', 'Battery saver holds a steady 30 frames a second (always, or automatically: on battery under 30%, or on an iPhone in Low Power Mode or after 20 minutes of play, when phones run warm). On a phone that has slowed by a quarter after ten minutes of a shift, the picture steps one notch softer and stays there, so the frame holds instead of lurching later. The speed report tests your device on both renderers and can send the numbers to the developer.', 'Menu › Settings › Battery saver. Menu › Settings › Speed report › Run speed test, then Copy or Send. Sending shares your device\'s model and the numbers, nothing else.', 'The game should run smoothly on the phone you have. Real numbers from real phones are how it gets there.'],
-    ['offline', '📶', 'Ready offline', 'After a shift ends, the game quietly saves what the next shift needs on this device: the chapter\'s facts and questions and the shift\'s music. When it\'s all saved, the pause menu\'s header says Ready offline.', 'Nothing to do: finish a shift with a connection (not on Data Saver) and leave the game open for half a minute. Check the pause menu\'s header.', 'An academy classroom or a bus with no signal still gets a full shift, with music and facts.']]],
+    ['offline', '📶', 'Ready offline', 'After a shift ends, the game quietly saves what the next shift needs on this device: the chapter\'s facts and questions and the shift\'s music. When it\'s all saved, the pause menu\'s header says Ready offline.', 'Nothing to do: finish a shift with a connection (not on Data Saver) and leave the game open for half a minute. Check the pause menu\'s header.', 'An academy classroom or a bus with no signal still gets a full shift, with music and facts.'],
+    ['quickp', '⏱', 'Quick patrol', 'A whole patrol in about five minutes, for a bus ride or the gap between classes: no roll call, one call from dispatch on the lesson you are weakest in, then a one-card report with the call, the choice the block will remember, the fact it turned on and the RP it paid.', 'After your first full shift, tap Quick patrol under Start roll call on the start screen, or under Start next shift on the shift report. Take the call when it comes in (inside half a minute) and play it as you would any call. From the card, go again, start a full shift, or stop for now.', 'A short session still counts. The call is a real call: the person and the block remember what you did, it goes in your case file, and the lesson you need most is the one you practice.']]],
   // the investigation's own mechanics (owner's rule, 2026-12-24: every mechanic has its page and says what it gets you)
   ['Cases and clues', [
     ['actbtn', '👆', 'The action button', 'One big button in thumb reach does whatever the nearest thing asks for, and says so: Talk, Enter, Look, Search, Help, Cuff, Respond.', 'Walk up to something and tap it. If two things are close, the button names the nearer one, and a brass ring at its feet shows which (on a keyboard, the ring sits under what E will use).', 'Your hands stay on the scene, not on menus.'],
@@ -672,7 +673,8 @@ export const MECHANICS = {
   knowhow: ['knowhow', null, 'tense talks, the officer\'s eye and Uniform Inspection', 'the lessons you master'],
   morale: ['morale', null, 'tense talks and your RP', 'meals, rest, evenings and your partner'],
   battery: ['battery', 'Settings', 'the frame rate', 'your device'],
-  offline: ['offline', 'Settings', 'the facts and music a shift needs', 'where you can play'] };
+  offline: ['offline', 'Settings', 'the facts and music a shift needs', 'where you can play'],
+  quickp: ['quickp', null, 'the case file, your RP and what the block remembers', 'your weakest lesson and the dispatcher'] };
 // what each mechanic gets you, shown under Why (owner's rule, 2026-12-24)
 const GETS = {
   annex: '15 RP and a timeline page for each search spot, 30 RP when the 1987 cabinet opens, and Ruth and Hal\'s side of 1987.',
@@ -999,7 +1001,8 @@ const GETS = {
   modetitle: 'A title on your ID card and in the career log. On foot: regulars you talk to pay +3 RP (three a shift). Bike: +5 RP a call cleared on the bike. Horse: block trust on calls cleared on Judge (twice a shift). Veterans get double.',
   evestyle: 'Three rests in four: your first two calls pay +10 RP each. Three study groups in four: study captain (30 RP and a line in the career log the first time, 15 RP after).',
   battery: 'A steady 30 frames a second on battery, and a speed report that helps the game run better on your phone.',
-  offline: 'A full shift with its music and facts wherever you are, signal or not, and a Ready offline tick to tell you so.' };
+  offline: 'A full shift with its music and facts wherever you are, signal or not, and a Ready offline tick to tell you so.',
+  quickp: 'The call\'s own RP and trust plus 25 RP for the patrol, a case-file note, and practice on the lesson you need most, in five minutes.' };
 const LINKS = {
   calls: 'Feeds your trust on the block, your RP, the case file and what people remember. Reads the facts you study and the shift\'s arc.',
   radio: 'Feeds how fast backup reaches you, the sergeant\'s note at roll call, your daily observation report and dispatch\'s thanks.',

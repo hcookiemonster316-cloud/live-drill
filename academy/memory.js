@@ -122,7 +122,7 @@ export function installMemory(H) {
   // walking around: an open promise you can keep, and people near places you made a mark bringing it up
   let t = 0;
   function tick(dt) {
-    if (briefDue > 0) { briefDue -= dt; if (briefDue <= 0) { if (H.free()) briefing(); else briefDue = 3; } }
+    if (briefDue > 0) { briefDue -= dt; if (briefDue <= 0) { if (H.free() && !(H.hold && H.hold())) briefing(); else briefDue = 3; } }
     t -= dt; if (t > 0) return; t = .5; const P = H.P, here = did();
     if (H.freeKeep ? H.freeKeep() : H.free()) { const pi = M.pr.findIndex((p) => p.did === here && Math.hypot(p.x - P.x, p.y - P.y) < 2.6);
       if (pi >= 0) { const p = M.pr.splice(pi, 1)[0]; keep(p); return; } }
