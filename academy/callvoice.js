@@ -78,6 +78,28 @@ export const TYPE_SAY = {
   annoyed: { good: ["...Fine. Okay. Third time this week, that's the thing.", "Alright. Here's what keeps happening."], bad: ["Unbelievable. I'm the one who called.", "Great. Forty minutes for this."] },
   regular: { good: ["See, you listen. Okay, so. It's the fence again.", "Right. So. Don't make the face. It's real this time."], bad: ["I know how this looks. It's real this time.", "Fine. Nobody believes the regular."] }
 };
+// a choice whose label is something the officer does shows that act with the words (polish20, Choices fit the call):
+// label -> [the act on the button, and the line you say when the pool's generic line wouldn't fit the act]
+export const DOES = {
+  "Get on their level and ask their name": ["Get on their level"], "Find somewhere to sit and hear them out": ["Find somewhere to sit"],
+  "Hang back and take in the whole scene": ["Hang back"], "Watch hands, exits and the ground first": ["Watch hands and exits"], "Take a minute and just look": ["Take a minute and look"], "Look before you ask anything": ["Look first"], "Walk the edge of the scene first": ["Walk the edge of the scene"],
+  "Get them sitting down and go slow": ["Get them sitting down"], "Find them something to hold, water or a jacket, and slow down": ["Hand them a water"], "Stand where they can see you and the street, and talk them down": ["Stand where they can see you"],
+  "Look at the notes with them": ["Look at their notes"], "Nod, then ask about what they called for": ["Nod"], "Get down to their eye level and talk gently": ["Kneel to their eye level"], "Laugh with them a little, then get into it": ["Laugh with them"],
+  "Watch and follow their lead": ["Watch their hands"], "Look at the log with them": ["Look at their log"], "Move somewhere quieter to talk": ["Step somewhere quieter"], "Keep your hands visible and talk calmly": ["Hands where they can see them"], "Give them space and explain why you're asking": ["Give them space"],
+  "Find them a place to sit and explain the process": ["Find them a seat"], "Point and ask simple questions": ["Point"], "Use yes-or-no questions and gestures": ["Use your hands"], "Get the basics with gestures": ["Use gestures"],
+  "Check the doorways and windows for other witnesses": ["Scan the doorways"], "Look for anyone who might have seen more": ["Look around"], "Look around for cameras and other witnesses": ["Look around"], "Look for other witnesses": ["Look around"], "Look for a second witness": ["Look around"], "Look for other witnesses who'll talk": ["Look around"], "Check the block for others": ["Check the block"], "See who else on the street was out": ["Look up the street"],
+  "Call for an interpreter on the radio": ["Radio for an interpreter", "(on the radio) Dispatch, can you patch a language line through to my phone?"], "Request a language line on the radio": ["Radio for a language line", "(on the radio) Dispatch, I need a language line at my location, please."],
+  "Find someone nearby who speaks their language": ["Look for a neighbor to help", "Does anyone here speak their language? I could use a hand."], "Ask if a neighbor or family member can translate": [null, "Is there a neighbor, or someone in your family, who could help us talk?"],
+  "Ask which neighbor they trust": [null, "Which neighbor do you trust? We can go get them."], "Ask if a neighbor can sit with them": [null, "Is there a neighbor who can sit with you for a bit?"], "Find a trusted adult on the block": ["Look for a trusted adult", "Is there a grown-up on this street you know? Let's go find them."], "Ask who else knows the family": [null, "Who else on this street knows your family?"],
+  "Ask staff for statements": [null, "Which of your staff saw it? I'll take their statements too."], "Ask which staff saw it": [null, "Which of your staff saw it? I'll take their statements too."], "Ask which employees were working": [null, "Who was working tonight? I'd like a word with each of them."], "Ask about repeat incidents": [null, "Has this happened here before? Same person, same time?"],
+  "Ask who else keeps track": [null, "Does anyone else on the street keep track like you do?"], "Ask who else keeps notes like that": [null, "Does anyone else on the street keep notes like this?"], "Ask if the dog's owner saw anything": [null, "Was the dog's owner out tonight? Did they see anything?"], "Ask about other times it happened": [null, "Has this happened before? When was the last time?"], "Ask if anyone else has complained": [null, "Has anyone else on the street complained about this?"],
+  "Wait with them until a parent gets here": ["Wait with them", "I'm not going anywhere. We'll wait for your mom together."], "Stay until an adult arrives": ["Stay with them", "I'll stay right here until a grown-up gets home."], "Give them the victim services number and stay until they call someone": ["Stay while they call"],
+  "Help them call a friend or family member to come over": ["Help them make a call", "Who can come sit with you tonight? Let's call them now."], "Connect them with family or a neighbor for tonight": [null, "Is there family or a neighbor who can be with you tonight? Let's call them."],
+  "Leave your card with the case number on the back": ["Hand them your card"], "Leave a card with your name and the case number": ["Hand them your card"], "Write down the case number for them": ["Write the number down"], "Write the case number down and tell them exactly what happens next": ["Write the number down"],
+  "Write the case number down clearly and point to it": ["Write it down and point"], "Write it all down simply: number, your name, what's next": ["Write it all down"], "Write your name and the case number for their mom": ["Write it down for their mom", "Here's my name and the case number. Give this to your mom, okay?"],
+  "Call the language line one more time to explain next steps": ["Call the language line", "(on the phone, to the interpreter) Can you tell her what happens next with the report?"], "Show them the report number and what it does": ["Show them the report number"], "Leave quietly and clear": ["Leave quietly"]
+};
+
 // when going straight to it turns into an argument, the caller pushes back in their own words (rec 59)
 export const ARGUE_BACK = {
   any: ["Hold on. You just walked up and started telling me what happens?", "Whoa. Can I say something first?"],
@@ -101,7 +123,7 @@ export const PT_SAY = {
 // the action each way names on the button, so the same three ways read like this call's choices
 export const WAY_ACT = {
   talk: ["Let them tell it from the beginning", "Get on their level and ask their name", "Ask what happened, then just listen", "Slow it down and let them talk", "Find somewhere to sit and hear them out"],
-  observe: ["Hang back and take in the whole scene", "Watch hands, exits and the ground first", "Say nothing for a minute and look", "Look before you ask anything", "Walk the edge of the scene first"],
+  observe: ["Hang back and take in the whole scene", "Watch hands, exits and the ground first", "Take a minute and just look", "Look before you ask anything", "Walk the edge of the scene first"],
   enforce: ["Get ID and a statement, short and direct", "State why you're here and what happens next", "Take charge: name, statement, done", "Run it by the book from the first word", "Ask the questions, set the pace"]
 };
 
@@ -294,12 +316,14 @@ export function installCallVoice(H) {
     return out;
   }
   // the mid-call and wrap-up choices: you say it your way, and they answer from a bigger pool than their type alone
-  function dressMid(ch, c, cid) { ch[1].forEach((o) => { const k = o.eff2; if (!YOU_MID[k]) return; o.say = [say('mid', k, c)]; const own = ((c.vc || {})[k] || []).concat(MID_REPLY[k]); o.reply = [[cid, pick('mr_' + k + ((c.vc || {}).k || ''), own), { re: 'said:mid' }]]; }); return ch; }
+  function dressMid(ch, c, cid) { ch[1].forEach((o) => { const k = o.eff2; if (!YOU_MID[k]) return; o.say = [does(o) || say('mid', k, c)]; const own = ((c.vc || {})[k] || []).concat(MID_REPLY[k]); o.reply = [[cid, pick('mr_' + k + ((c.vc || {}).k || ''), own), { re: 'said:mid' }]]; }); return ch; }
   const CRIME = /theft|stolen|burglar|break|assault|fight|dispute|disturbance|shout|yell|threat|death|notification|lockout|repossess|warrant|shots|alarm|package|wallet|pawn/i;
   const RES_T = ["Tell them who else can help with this", "Point them to someone who handles this every day", "Give them a number for help after tonight"];
-  function dressWrap(ch, c, cid) { const o1 = ch[1][1]; if (o1 && /victim services/i.test(o1.t) && !CRIME.test(c.title + ' ' + (c.text || ''))) o1.t = pick('rest', RES_T); ['case', 'resources', 'quick'].forEach((k, i) => { const o = ch[1][i]; if (!o) return; o.say = [say('wrap', k, c)]; if (!o.own) o.reply = WRAP_REPLY[k] ? [[cid, pick('wrr_' + k, WRAP_REPLY[k]), { re: 'said:wrap' }]] : []; /* a reply written for this kind of caller stays */ /* a quick goodbye: their last word is the reply */ }); return ch; }
+  function dressWrap(ch, c, cid) { const o1 = ch[1][1]; if (o1 && /victim services/i.test(o1.t) && !CRIME.test(c.title + ' ' + (c.text || ''))) o1.t = pick('rest', RES_T); ['case', 'resources', 'quick'].forEach((k, i) => { const o = ch[1][i]; if (!o) return; o.say = [does(o) || say('wrap', k, c)]; if (!o.own) o.reply = WRAP_REPLY[k] ? [[cid, pick('wrr_' + k, WRAP_REPLY[k]), { re: 'said:wrap' }]] : []; /* a reply written for this kind of caller stays */ /* a quick goodbye: their last word is the reply */ }); return ch; }
   // the button for a way: its name and level, then what it means on this call
-  const wayAct = (k) => pick('wa_' + k, WAY_ACT[k]);
+  let WA = ''; const wayAct = (k) => (WA = pick('wa_' + k, WAY_ACT[k])), wayDo = () => (DOES[WA] || [])[0] || undefined;
+  // the act a label names goes on the option (game.js spokenT shows it before the words); a line of its own when the pool's wouldn't fit
+  function does(o) { const d = DOES[o.t]; if (!d) return null; if (d[0]) o.act = d[0]; return d[1] ? ['@you', d[1]] : null; }
   // how the call ended, then the last word from the person you came for
   function ending(c, cid, res) {
     const n = res.n || 0, ratio = n ? res.right / n : 1, good = ratio >= .6 && c.readRight !== false || ratio === 1;
@@ -324,7 +348,7 @@ export function installCallVoice(H) {
   const argueBack = (c) => { const k = (c && c.vc && c.vc.k) || 'any'; return pick('ab_' + k, ARGUE_BACK[k] || ARGUE_BACK.any); };
   const pt = (pk, kind) => { const P = PT_SAY[pk] || PT_SAY.walsh; return pick('pt_' + pk + kind, P[kind] || P.read); };
   const askNext = () => pick('asknext', ASK_NEXT);
-  return { voice, partnerVoice, say, way, wayAct, ending, lastWord, dressMid, dressWrap, callName, fill, intentOf, argueBack, pt, askNext };
+  return { voice, partnerVoice, say, way, wayAct, wayDo, ending, lastWord, dressMid, dressWrap, callName, fill, intentOf, argueBack, pt, askNext };
 }
 // every line declares what it reacts to (cinematic rec 123, 2026-12-18): each pool above says what its lines answer:
 // an event in the scene (the choice you just made, the outcome, an answer you gave), a feeling, or what was just said
@@ -332,6 +356,6 @@ export function installCallVoice(H) {
 // pool without a cause. WAY_ACT holds button labels, not lines.
 export const RE = {
   YOU_WAY: 'event:choice', WAY_REPLY: 'said:way', YOU_EARLY: 'event:choice', TYPE_SAY: 'said:way', ARGUE_BACK: 'said:argue', PT_SAY: 'event:read',
-  WAY_ACT: 'label', YOU_ARGUE: 'event:choice', YOU_MID: 'event:choice', MID_REPLY: 'said:mid', YOU_WRAP: 'event:choice', WRAP_REPLY: 'said:wrap',
+  WAY_ACT: 'label', DOES: 'event:choice', YOU_ARGUE: 'event:choice', YOU_MID: 'event:choice', MID_REPLY: 'said:mid', YOU_WRAP: 'event:choice', WRAP_REPLY: 'said:wrap',
   YOU_COVER: 'event:backup', ASK_NEXT: 'event:ending', CUT_IN: 'said:talk', LAST_WORD: 'event:ending', ENDS: 'event:choice', ENDS_KIND: 'event:choice',
   ENDS_ANY: 'event:outcome', CALLER_REACT: 'event:answer', PARTNER_REACT: 'event:answer' };

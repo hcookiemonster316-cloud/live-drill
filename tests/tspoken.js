@@ -10,6 +10,12 @@ const y = (m) => [['@you', m]];
 const cases = [['Pound on the door and shout "Police, open up"', 'Police, open up', 'Pound on the door: "Police, open up"'], ['Knock and announce', 'Police, open up!', '"Police, open up!"'],
   ['Kneel to her level and ask "Are you hurt?"', 'Are you hurt?', 'Kneel to her level: "Are you hurt?"'], ['Tell them "Step back, please"', 'Step back, please', '"Step back, please"'],
   ['🚪 Knock, then call "Anyone home?"', 'Anyone home?', '🚪 Knock: "Anyone home?"'], ['Ask the neighbor', '(Leaning on the rail) Did you hear anything?', '"Did you hear anything?"'], ['"Hands where I can see them"', 'Hands where I can see them', '"Hands where I can see them"']];
+// an authored act (o.act, polish20): a label that names what you do, with no quoted words, shows that act before the line
+{ const o = { t: '👀 Hang back and take in the whole scene', act: 'Hang back', reply: y('Give me one second.') }; spokenT(o); if (o.t !== '👀 Hang back: "Give me one second."') errs.push('authored act showed ' + JSON.stringify(o.t)); }
+// every label callvoice.js DOES names is a real label in the pools (no stale key), and its act is short enough for a phone button
+{ const cv = fs.readFileSync(path.join(__dirname, '..', 'academy', 'callvoice.js'), 'utf8'), va = fs.readFileSync(path.join(__dirname, '..', 'academy', 'variety.js'), 'utf8'), ds = cv.slice(cv.indexOf('export const DOES'), cv.indexOf('\n};', cv.indexOf('export const DOES')));
+  let nd = 0; for (const m of ds.matchAll(/"((?:[^"\\]|\\.)+)": \[(null|"([^"]*)")/g)) { nd++; const k = m[1], rest = cv.replace(ds, ''); if (!rest.includes('"' + k + '"') && !va.includes('"' + k + '"')) errs.push('DOES names a label no pool has: ' + k); if (m[3] && m[3].length > 30) errs.push('act too long for a phone button: ' + m[3]); }
+  if (nd < 40) errs.push('DOES map not read (' + nd + ')'); console.log(nd + ' DOES labels checked'); }
 cases.forEach(([t, l, want]) => { const o = { t, reply: y(l) }; spokenT(o); if (o.t !== want) errs.push(JSON.stringify(t) + ' showed ' + JSON.stringify(o.t) + ', wanted ' + JSON.stringify(want)); });
 // every quoted label in the scene pools: the act before the quote survives (unless it is only a speech verb)
 const SPEECH = /^(?:\p{Extended_Pictographic}\uFE0F?\s*)?(?:say|shout|yell|call(?: out)?|ask|tell(?: them| him| her)?|answer|reply|add)\s*$/iu; let n = 0;
