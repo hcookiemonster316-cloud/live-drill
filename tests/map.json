@@ -868,6 +868,10 @@
    "t85",
    "tstopdocs"
   ],
+  "patterns.js": [
+   "tseeds",
+   "tsgtcivil"
+  ],
   "people2.js": [
    "tconvo",
    "ttalkvoice"
@@ -1007,6 +1011,10 @@
   "redeem.js": [
    "tredeem",
    "trooms"
+  ],
+  "requests.js": [
+   "tseeds",
+   "tsgtcivil"
   ],
   "rewards.js": [
    "t68",

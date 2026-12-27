@@ -12,10 +12,13 @@
 // mention at a time, at least 75 seconds of street time apart, never during a call, a scene or indoors.
 // Safety: a case that waits more than two shifts (or eight minutes on the street) for its mentions opens anyway; a
 // save from before this keeps every case it already had on offer; the tests' mock mode leaves the gate off unless the
-// URL says &seeds. Lazy: hooks2.js loads it. Save key: S.j13s = { h: { id: ['r'|'s', ...] }, ok: { id: 1 }, w: { id: shift }, g }.
+// URL says &seeds. It also plays the call log's patterns (patterns.js): one routine call a shift at the same place, on the
+// radio, from your second shift in that district, into the case file as a radio log line; after three, hooks2.js opens the
+// door. Lazy: hooks2.js loads it. Save key: S.j13s = { h: { id: ['r'|'s', ...] }, ok: { id: 1 }, w: { id: shift }, g, p: { lg: [shift] } }.
 import { SEEDS, RECALL } from './seeddata.js';
 import { cases } from './hookwhy.js';
-const GAP = 75e3, WAIT_SH = 2, WAIT_MS = 8 * 60e3;
+import { PATTERNS } from './patterns.js';
+const GAP = 75e3, WAIT_SH = 2, WAIT_MS = 8 * 60e3, UNITS = ['Central', 'Eastside', 'Riverside', 'Industrial', 'Justice Row'];
 export let LIVE = null; /* the running copy, for the tests */
 export function installSeeds(H) {
   const S = H.S, G = () => globalThis.__pc || {}, R = () => { const r = (S.j13s = S.j13s || {}); r.h = r.h || {}; r.ok = r.ok || {}; r.w = r.w || {}; return r; };
@@ -42,12 +45,19 @@ export function installSeeds(H) {
     else { if (!H.radio) return false; H.radio(H.disp ? H.disp().label : 'Dispatch', t); }
     h.push(k); lastT = Date.now(); if (H.note) { try { H.note((k === 's' ? 'Heard on the street: ' : 'Heard on the radio: ') + t); } catch (e) {} }
     if (H.stat) H.stat('seedHeard'); if (h.length >= 2) { r.ok[q.id] = 1; recall(q); } if (H.saveS) H.saveS(); return true; }
+  // patterns in the call log (patterns.js, journey 70): one routine call a shift at the same place, from your second shift in the district
+  const dsh = (d) => ((S.stat || {})['d' + d + 'shifts'] || 0);
+  function logDue(W) { const pt = PATTERNS.find((x) => x.d === W.did); if (!pt || dsh(W.did) < 1) return null; const p = (R().p = R().p || {})[pt.id] || []; return p.length < 3 && p[p.length - 1] !== shiftNow() ? pt : null; }
+  function logSay(pt) { const r = R(), p = (r.p[pt.id] = r.p[pt.id] || []), t = pt.log[p.length]; if (!t || !H.radio) return false; const line = UNITS[pt.d] + ' units, ' + t; H.radio(H.disp ? H.disp().label : 'Dispatch', line);
+    p.push(shiftNow()); lastT = Date.now(); if (H.note) { try { H.note('Radio log: ' + line); } catch (e) {} } if (H.stat) H.stat('patternLog'); if (H.saveS) H.saveS(); return true; }
   function tick() { if (!on) return; const W = H.W && H.W(); if (!W || W.did == null) return; const r = R();
     if (!armed) { /* a save from before the mentions keeps what it already had on offer */ if (!r.g) { r.g = 1; if (shiftNow() > 0 || Object.keys(S.side || {}).length) { const sa = G().sideAvail; ALL.forEach((q) => { if ((S.side || {})[q.id] != null || (sa && q.d === W.did && sa(q))) r.ok[q.id] = 1; }); } }
       armed = true; return; }
     cur = next(W);
-    if (pend && Date.now() - pend < 90e3 || W.inside || Date.now() - lastT < GAP || !free()) return; const q = cur; if (!q) return;
+    if (pend && Date.now() - pend < 90e3 || W.inside || Date.now() - lastT < GAP || !free()) return; const lg = logDue(W);
+    if (lg) { pend = Date.now(); if (H.beat) H.beat(() => { pend = 0; const W2 = H.W && H.W(); if (W2 && W2.did === lg.d && free() && logDue(W2) === lg) logSay(lg); }, { after: 4, key: 'j13l' }); else { pend = 0; logSay(lg); } return; }
+    const q = cur; if (!q) return;
     pend = Date.now(); const go = () => { pend = 0; const W2 = H.W && H.W(); if (!W2 || W2.did !== q.d || !free()) return; say(q, W2); };
     if (H.beat) H.beat(go, { after: 4, key: 'j13s' }); else go(); }
-  return (LIVE = { tick, next: () => next(H.W && H.W()), say: (q) => say(q, H.W && H.W()), state: R, get armed() { return armed; }, diag: () => ({ free: free(), pend, lastT, cur: cur && cur.id }), ALL });
+  return (LIVE = { tick, next: () => next(H.W && H.W()), say: (q) => say(q, H.W && H.W()), state: R, get armed() { return armed; }, diag: () => ({ free: free(), pend, lastT, cur: cur && cur.id }), logDue: () => logDue(H.W && H.W()), logSay, ALL });
 }

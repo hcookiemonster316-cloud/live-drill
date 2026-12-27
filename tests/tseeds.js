@@ -39,10 +39,21 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
   freeNow = false; const before = JSON.stringify(X.state().h); Date.now = () => now0() + 400e3; play(); if (JSON.stringify(X.state().h) !== before) errs.push('a mention played while not free'); freeNow = true; Date.now = now0;
   // a case that waits too long opens anyway
   const q1 = X.next(); X.tick(); if (!q1) errs.push('no next case'); else { q1.need(S); S.stat.shifts += 2; if (!q1.need(S)) errs.push(q1.id + ' never opens without its mentions'); S.stat.shifts -= 2; }
+  // the call log's pattern (patterns.js, journey 70): one line a shift on the radio, from the second shift in the district, three in all
+  { let tt = 1e6; const at = () => { tt += 100e3; Date.now = () => now0() + tt; play(); Date.now = now0; }, lg = () => (X.state().p || {}).lg3 || [];
+    W.did = 3; S.stat.d3shifts = 0; at(); if (lg().length) errs.push('the call log started on the first shift in the district');
+    S.stat.d3shifts = 1; at(); if (lg().length !== 1) errs.push('the first log line did not play: ' + JSON.stringify(lg()));
+    at(); if (lg().length !== 1) errs.push('two log lines in one shift');
+    S.stat.shifts++; at(); S.stat.shifts++; at(); S.stat.shifts++; at(); if (lg().length !== 3) errs.push('the log did not reach three lines: ' + JSON.stringify(lg()));
+    const PT = await mod('patterns.js'); if (PT.logged(S, 'lg3') !== 3) errs.push('patterns.js does not see the three lines');
+    const heard = radio.filter((t) => /^Industrial units, .*Railside/.test(t)); if (heard.length !== 3) errs.push('the log lines were not on the air: ' + heard.join(' | '));
+    if (notes.filter((t) => /^Radio log: /.test(t)).length !== 3) errs.push('the log lines did not reach the case file');
+    console.log('log', heard.map((t) => t.slice(0, 60)).join(' | ')); W.did = 1; }
   // an old save keeps what it had on offer
   globalThis.__pc.sideAvail = (q) => q.id === 'gloves'; const S2 = { stat: { shifts: 9 }, unlocked: [0, 1], story: { 1: 6 }, side: { ring: 2 } }, H2 = Object.assign({}, H, { S: S2 });
   const all2 = HW.cases(); all2.forEach((q) => { delete q._seedSaid; }); const X2 = SE.installSeeds(H2); X2.tick(); const ok2 = X2.state().ok; if (!ok2.gloves || !ok2.ring) errs.push('an old save lost a case it had: ' + JSON.stringify(ok2));
   // in the game: Central's first case waits for its mentions, the pacing director plays the first, and it posts after the second
+  if (process.env.NOBROWSER) { console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); }
   delete globalThis.location; delete globalThis.__pc;
   const { chromium } = require('playwright'), PORT = process.env.PORT || 8765, b = await chromium.launch();
   for (const [vw, vh, tag] of (process.env.ONE ? [[1280, 800, 'desk']] : [[1280, 800, 'desk'], [400, 860, 'phone']])) { const a = await b.newPage({ viewport: { width: vw, height: vh } }); a.on('pageerror', (e) => errs.push(tag + ': ' + e.message));
@@ -60,5 +71,23 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     if (!r2.said || (r2.h || []).length !== 2) errs.push(tag + ': the second mention did not play'); if (!r2.av) errs.push(tag + ': wallet did not open after its two mentions');
     if (!r2.offer.some((t) => /street.*radio|radio.*street/i.test(t))) errs.push(tag + ': the offer does not remember where it was heard');
     await a.screenshot({ path: '/home/claude/recs/shots/arcs/j16_seed2_' + tag + '.png' }).catch(() => {}); await a.close(); }
+  // a pattern in the log, in the game: three lines heard, the door at the Transit Center, the agent inside with the three reports
+  const CASES = [{ id: 'lg0', mod: 'patterns.js', key: 'PATTERNS', home: 0, place: 'Downtown Transit Center', stat: { shifts: 9, d0shifts: 4 }, j13s: { g: 1, p: { lg0: [5, 6, 7] } }, j12: { cv0: 1, kd: 1 }, shot: 'pattern', line: /bay four/i, choice: /5:40/ },
+    { id: 'rq1', mod: 'requests.js', key: 'REQS', home: 1, place: 'Substation', stat: { shifts: 9, d1shifts: 4 }, j13s: { g: 1 }, j12: { sg1: 1, cv1: 1, kd: 1 }, shot: 'request', line: /Eastgate Motel|motel/i, choice: /motel/ }];
+  for (const K of CASES) for (const [vw, vh, tag] of (process.env.ONE ? [[1280, 800, 'desk']] : [[1280, 800, 'desk'], [400, 860, 'phone']])) { const a = await b.newPage({ viewport: { width: vw, height: vh } }); a.on('pageerror', (e) => errs.push(tag + ' ' + K.id + ': ' + e.message));
+    await a.goto('http://localhost:' + PORT + '/academy/?mock&skiptitle&calm&seed=7');
+    await a.evaluate((K) => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Adam-7', home: K.home, unlocked: [0, 1], shift: 'day', unit: 'patrol', xp: 900, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 3, 1: 3 }, stat: K.stat, j13s: K.j13s, j12: { ch: Object.fromEntries(Object.keys(K.j12).map((k) => [k, { n: 1, c: [{ k: 0, g: 'good', sh: 1, p: 1 }], end: 'good', said: 1 }])) }, cfg: { callCine: false, text: 'instant', dlgAuto: 'tap' } })), K);
+    await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.click('#mDone', { timeout: 3000 }).catch(() => {});
+    let rd = null; for (let i = 0; i < 90 && !rd; i++) { rd = await a.evaluate(async () => { const M = await import('./hooks2.js'), pc = window.__pc; pc.holdCalls(9999); if (!M.LIVE || !pc.W) return null; const x = M.LIVE.ready(pc.W); return x ? x[0].id + ':' + x[1].at : null; }); if (!rd) await a.waitForTimeout(500); }
+    if (!rd || rd.indexOf(K.id + ':') !== 0) { errs.push(tag + ': the ' + K.id + ' door is not ready: ' + rd); await a.close(); continue; }
+    const sc = await a.evaluate(async (K) => { const M = await import('./hooks2.js'), pc = window.__pc; pc.closeModal(); const l = pc.W.lots.find((x) => (x.name === K.place || (K.place === 'Substation' && /Substation|Patrol HQ/.test(x.name || ''))) && x.door); await new Promise((ok) => { pc.enterBuilding(l); setTimeout(ok, 1500); });
+      const C = (await import('./' + K.mod))[K.key].find((x) => x.id === K.id); M.LIVE.scene(C, [pc.P.x, pc.P.y], l.name); return !!pc.inside; }, K);
+    if (!sc) errs.push(tag + ': not inside ' + K.place);
+    const seen = []; for (let i = 0; i < 20; i++) { await a.waitForTimeout(400); const t = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return null; const bs = [...d.querySelectorAll('.dlgOpts [data-k]')]; return (bs.length ? 'CHOICE ' + bs.map((x) => x.textContent).join(' | ') : d.innerText.replace(/\s+/g, ' ').slice(0, 120)); }); if (!t) break; if (seen[seen.length - 1] !== t) seen.push(t);
+      if (/^CHOICE/.test(t)) { await a.screenshot({ path: '/home/claude/recs/shots/arcs/j16_' + K.shot + '_' + tag + '.png' }); await a.evaluate(() => document.querySelector('#dlg .dlgOpts [data-k]').click()); continue; } if (i === 1) await a.screenshot({ path: '/home/claude/recs/shots/arcs/j16_' + K.shot + 'set_' + tag + '.png' }); await a.evaluate(() => document.getElementById('dlg').click()); }
+    console.log(tag, K.id, 'scene:', seen.join(' / ').slice(0, 500));
+    if (!seen.some((t) => K.line.test(t)) || !seen.some((t) => /^CHOICE/.test(t) && K.choice.test(t))) errs.push(tag + ': the ' + K.id + ' scene did not play its lines and choices');
+    const kept = await a.evaluate(async (K) => { const M = await import('./hooks2.js'); return M.LIVE.st((await import('./' + K.mod))[K.key].find((x) => x.id === K.id)); }, K); if (!kept.c[0] || kept.n !== 1) errs.push(tag + ': the ' + K.id + ' answer was not kept: ' + JSON.stringify(kept));
+    await a.close(); }
   await b.close();
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();

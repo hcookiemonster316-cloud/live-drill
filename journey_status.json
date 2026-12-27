@@ -489,8 +489,8 @@
    "n": 70,
    "title": "Patterns in the call log are hooks",
    "impact": "High",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "patterns.js + seeds.js + hooks2.js: one report-only call a shift at the same place in each district, three in the case file, then a door where you read the pattern and a beat inside next shift; tsgtcivil, tseeds"
   },
   {
    "n": 71,
@@ -566,8 +566,8 @@
    "n": 81,
    "title": "A request board in the squad room",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "requests.js + hooks2.js: four officers post requests at the substation (canvass, Creole witness, stakeout cover, midnight release), job inside the same shift, thanks at roll call; tsgtcivil, tseeds"
   },
   {
    "n": 82,
