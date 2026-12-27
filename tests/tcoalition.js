@@ -7,7 +7,7 @@ const url = require('url'), path = require('path');
   for (const c of CO.COAL) { if (c.a[0] === c.b[0]) errs.push(c.id + ': one district is not a coalition across districts');
     const S = { stat: { shifts: 5 }, grp: { [c.a[0]]: { v: [50, 50], met: 1 }, [c.b[0]]: { v: [50, 50], met: 0 } }, fronts: { [c.front]: { n: 1 } }, gzB: [] }, fr = [], out = [];
     globalThis.self = globalThis; globalThis.__pc = { UC: { FR: { bump: (d, k) => fr.push([d, k]) } } };
-    const H = { S, saveS: () => {}, stat: () => {}, award: () => {}, esc: (x) => x, districtName: (d) => 'D' + d, jot: (t) => out.push(t), beat: (f) => f() }, I = CO.installCoalition(H);
+    const H = { S, saveS: () => {}, stat: () => {}, award: () => {}, districtName: (d) => 'D' + d, jot: (t) => out.push(t), beat: (f) => f() }, I = CO.installCoalition(H);
     I.tick(); if (S.coal[c.id]) errs.push(c.id + ': formed before its front moved');
     S.fronts[c.front].n = 2; I.tick(); if (S.coal[c.id]) errs.push(c.id + ': formed with a group you never met');
     S.grp[c.b[0]].met = 1; I.tick(); if (!S.coal[c.id] || !S.gzB.length || !out.length) { errs.push(c.id + ': did not form'); continue; }
