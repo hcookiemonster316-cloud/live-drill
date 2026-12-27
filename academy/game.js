@@ -602,6 +602,9 @@ function load(did) {
 // a quip or a praise word doesn't come back twice in a row. Cheap: one small array per list, capped at 400 lists.
 const RND_MEM = new Map();
 const rnd = (a) => { if (!a || a.length < 3) return a && a[Math.floor(Math.random() * a.length)]; const key = typeof a[0] === 'string' ? a[0] : a; let m = RND_MEM.get(key); if (!m) { if (RND_MEM.size > 400) RND_MEM.clear(); RND_MEM.set(key, (m = [])); } const keep = Math.min(a.length - 1, Math.ceil(a.length / 2)); let i, n = 0; do { i = Math.floor(Math.random() * a.length); } while (m.indexOf(i) >= 0 && ++n < 12); m.push(i); while (m.length > keep) m.shift(); return a[i]; };
+// spaced picks (owner rule 2026-12-27): a list keeps its history in the save (S.pkH), unseen lines first, then the one
+// whose wait since it last played, divided by how often it has played, is longest: the more a line has come up, the longer it rests
+const rndS = (k, a) => { if (!a || a.length < 2) return a && a[0]; const P = S.pkH || (S.pkH = {}), h = P[k] || (P[k] = { N: 0 }); let b = 0, bs = -1; for (let i = 0; i < a.length; i++) { const e = h[i], s = e ? (h.N - e[0]) / (1 + e[1]) : 1e9 + Math.random(); if (s > bs) { bs = s; b = i; } } h[b] = [++h.N, ((h[b] || [])[1] || 0) + 1]; return a[b]; };
 const SKIN = ['#f1c9a5', '#e0b48f', '#c68e63', '#a26a42', '#7a4b2a', '#5a3620'], SHIRT = ['#c0392b', '#2980b9', '#27ae60', '#f39c12', '#8e44ad', '#ecf0f1', '#16a085', '#d35400', '#7f8c8d', '#f5b7b1'], HAIR = ['#2b1d14', '#4a3020', '#8a5a2b', '#d8b46a', '#1a1a1a', '#9a9a9a'];
 function spawnP(x, y, o) { const p = Object.assign(newPed(), o, { x, y, path: [], wait: 1e9, keep: 1 }); /* a person a story placed stays where it put them */ peds.unshift(p); return p; }
 function unspawnP(p) { const i = peds.indexOf(p); if (i >= 0) peds.splice(i, 1); }
@@ -2633,9 +2636,9 @@ function dialogue(lines, done, opts) { if (IA && IA.defer(lines, done, opts)) re
             // a decision plays out in the scene: what happens next, then the person with you says why
             ? ((po) => (q.quiet && (po.frame = null), ok ? (po.frame ? [['narr', po.frame]] : []).concat(!q.quiet && Math.random() < .35 && SUBJ.right(q.les) ? [SUBJ.right(q.les)] : []).concat([[sp, rnd(V.p), { quiz: 'ok', re: 'event:answer' }], noteFx(fact || po.rest)])
               // a wrong call is a story beat: what happens, then the subject's voice names the rule, then the scene goes on
-              : !q.quiet && SUBJ.wrong(q.les, fact) ? (po.frame ? [['narr', po.frame]] : []).concat([SUBJ.wrong(q.les, fact), noteFx(fact || po.rest), [sp, rnd(AFTER_NO), { quiz: 'no' }]]) : (po.frame ? [['narr', po.frame]] : []).concat([[sp, rnd(ACT_NO), { quiz: 'no' }], noteFx(fact || po.rest)])))(placeOut(ok ? q.good : q.bad, ok))
-            : !ok && !tries && !q.quiet && q.les != null && SUBJ.on() && Math.random() < .5 && SUBJ.wrong(q.les, fact) ? [SUBJ.wrong(q.les, fact), noteFx(fact), [sp, rnd(AFTER_NO), { quiz: 'no' }]]
-            : [[sp, ok ? rnd(tries ? V.r : V.p) : rnd(CORRECT), { quiz: ok ? 'ok' : 'no', re: 'event:answer' }]].concat(!ok && fact ? [noteFx(fact)] : []); // the reaction, then the book under the box (item 294)
+              : !q.quiet && SUBJ.wrong(q.les, fact) ? (po.frame ? [['narr', po.frame]] : []).concat([SUBJ.wrong(q.les, fact), noteFx(fact || po.rest), [sp, rndS('ano', AFTER_NO), { quiz: 'no' }]]) : (po.frame ? [['narr', po.frame]] : []).concat([[sp, rndS('act', ACT_NO), { quiz: 'no' }], noteFx(fact || po.rest)])))(placeOut(ok ? q.good : q.bad, ok))
+            : !ok && !tries && !q.quiet && q.les != null && SUBJ.on() && Math.random() < .5 && SUBJ.wrong(q.les, fact) ? [SUBJ.wrong(q.les, fact), noteFx(fact), [sp, rndS('ano', AFTER_NO), { quiz: 'no' }]]
+            : [[sp, ok ? rnd(tries ? V.r : V.p) : rndS('cor', CORRECT), { quiz: ok ? 'ok' : 'no', re: 'event:answer' }]].concat(!ok && fact ? [noteFx(fact)] : []); // the reaction, then the book under the box (item 294)
           { const k0 = add.filter((l) => !(Array.isArray(l) && l[0] !== sp && typeof l[1] === 'string' && TSTATE.said(l[1]))); add.length = 0; add.push(...k0); } /* a framing line or an inner voice already heard in this talk isn't said again */
           // a question is part of the conversation, not the end of it: when the scene goes on, the reaction leads straight
           // back into it; only when the question was the last thing does the person wrap up with a closing line
@@ -4263,7 +4266,7 @@ function teachOffer(n) { const C = CQ(); if (S.cfg.recall === false || !W || dri
   const kn = L.factList(W.D.lessons).filter((f) => (S.facts || {})[f.id] && ((S.rung || {})[f.id] || 1) >= 2); if (!kn.length) return; const f = RC.pick(kn), q = L.factQ(f.id), it = RC.make(f, 'any'), lk = castLook('vance'), t = [[1.6, .6], [.6, 1.6], [1.8, -.4], [-.4, 1.8], [2.2, 1.2], [1.2, 2.2]].map((o) => [P.x + o[0], P.y + o[1]]).find((w) => W.walkable(Math.floor(w[0]), Math.floor(w[1]))); /* a step in front of you, never behind a building */ if (!q || !it || !lk || !t) return;
   const p = Object.assign(newPed(), lk, { x: t[0], y: t[1], path: [], wait: 1e9, vance: 1, face: -1 }); peds.unshift(p);
   C.add({ id: 'vance', ent: p, icon: '🎖️', label: 'Talk to Vance', tag: 'Notes in hand', w: 1, ttl: 150000, kind: 'wave', remember: false, gone: (c, seen) => { const i = peds.indexOf(p); if (i >= 0) peds.splice(i, 1); return seen ? '🎖️ Vance found Park instead. He\'ll ask you another shift.' : null; },
-    act: () => dialogue([[sayAs('vance', TEMP.vance), rnd(VANCE_ASK)]], () => { p.wait = 2; drillRun(RC.sub(it, 'vance'), [RC.ask(q, it, 'vance')], 'teach'); }) }); }
+    act: () => dialogue([[sayAs('vance', TEMP.vance), rndS('van', VANCE_ASK)]], () => { p.wait = 2; drillRun(RC.sub(it, 'vance'), [RC.ask(q, it, 'vance')], 'teach'); }) }); }
 function partnerName() { return S.vpart ? ({ walsh: 'Walsh', park: 'Park', castillo: 'Castillo' })[S.vpart] || '' : ''; }
 function drillRun(sub, qs, kind, okOnCall) { (qs || []).forEach((q) => { if (q && !q.src) q.src = 'recall'; }); /* the hub's inbox: a drill is a recall */ if ((call && !(okOnCall && !call.onScene)) || scene) { toast('Clear your call first. The drill will keep.'); return; } runQuestions('<h2>' + (kind === 'radio' ? '\ud83d\udcfb Clear it on the radio' : kind === 'quick' ? '\u26a1 Quick drill' : kind === 'term' ? '\ud83d\udcd6 Word for word' : kind === 'teach' ? '\ud83c\udf93 Teach it back' : '\ud83d\udcd8 By the book') + '</h2><p class="mSub">' + esc(sub) + '</p>', qs, (res) => { closeModal(); stat('drills');
     if (res.right) flySpark(document.querySelector('.dlgPanel'), $('hMast'));
@@ -4796,7 +4799,7 @@ function opsTick(dt) {
   if (P.inCar && !inside && !call && !scene && !PUR && !OPSM.busy && $('dlg').hidden && $('modal').hidden && !ATTRACT) {
     v = traffic.find((c) => c.viol && !c.v && Math.hypot(c.x - P.x, c.y - P.y) < 6);
     if ((violT -= dt) <= 0) { violT = 35 + Math.random() * 40; traffic.forEach((c) => { if (c.viol && Math.hypot(c.x - P.x, c.y - P.y) > 14) c.viol = null; });
-      if (!traffic.some((c) => c.viol)) { const cand = traffic.filter((c) => !c.v && !c.bus && Math.hypot(c.x - P.x, c.y - P.y) < 12 && Math.hypot(c.x - P.x, c.y - P.y) > 3); if (cand.length) { rnd(cand).viol = rnd(VIOL); } } }
+      if (!traffic.some((c) => c.viol)) { const cand = traffic.filter((c) => !c.v && !c.bus && Math.hypot(c.x - P.x, c.y - P.y) < 12 && Math.hypot(c.x - P.x, c.y - P.y) > 3); if (cand.length) { rnd(cand).viol = rndS('vio', VIOL); } } }
   }
   if (!btn) return; if (!v) { if (!btn.hidden) btn.hidden = true; return; }
   if (btn.dataset.v !== v.viol) { btn.dataset.v = v.viol; btn.innerHTML = '<b>🚨 Make a traffic stop</b><small>' + esc(v.viol) + '</small>'; }
@@ -5260,7 +5263,7 @@ const THANKS = [];
 // feeds the city remembering (with the thank-you visitor below) and the score of the moment.
 const CHEER = [], CHEER_LINES = ['That\'s how it\'s done.', 'Thank you, officer.', 'See? Told you they\'d come.', 'Good job out here.', 'Appreciate y\'all.', 'Nice and calm. I like that.'];
 function cheerAt(c, g) { if (inside || c.x == null || !/[SA]/.test(g || '')) return; const now = performance.now(), near = peds.filter((p) => !p.bike && !p.dog && Math.hypot(p.x - c.x, p.y - c.y) < 9).sort((x, y) => Math.hypot(x.x - P.x, x.y - P.y) - Math.hypot(y.x - P.x, y.y - P.y)).slice(0, 4);
-  near.forEach((p, i) => { CHEER.push({ p, until: now + 8000 }); if (i === 0) { p._cheerLine = rnd(CHEER_LINES); p._cheerAt = now + 700; } }); }
+  near.forEach((p, i) => { CHEER.push({ p, until: now + 8000 }); if (i === 0) { p._cheerLine = rndS('chr', CHEER_LINES); p._cheerAt = now + 700; } }); }
 function cheerTick() { if (!CHEER.length) return; const now = performance.now(); for (let i = CHEER.length - 1; i >= 0; i--) { const c = CHEER[i], p = c.p; if (now > c.until || peds.indexOf(p) < 0) { p.wave = false; CHEER.splice(i, 1); continue; } p.wait = Math.max(p.wait || 0, .3); p.moving = false; p.wave = true; p.face = Math.sign((P.x - P.y) - (p.x - p.y)) || 1; } }
 function thanksAt(c, g) { if (inside || c.x == null || !/[SAB]/.test(g || '') || !W) return; const t = nearest(Math.floor(c.x), Math.floor(c.y), (x, y) => W.walkable(x, y)) || [Math.floor(c.x), Math.floor(c.y)]; const p = newPed0();
   Object.assign(p, { x: t[0] + .5, y: t[1] + .5, path: [], moving: false, wait: 1e9, did: W.did, until: performance.now() + 12 * 60000, said: false, line: rnd(['Thanks again, officer!', 'Hey! Thank you for earlier.', 'You made that a lot easier. Thanks.', 'Appreciate you coming out.']) }); if (THANKS.length > 4) THANKS.shift(); THANKS.push(p); }

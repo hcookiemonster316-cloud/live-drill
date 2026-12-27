@@ -11,9 +11,13 @@ const { chromium } = require('playwright');
   const click = (re) => a.evaluate((s) => { const r = new RegExp(s); const bs = [...document.querySelectorAll('.deOpts [data-k]')]; const x = bs.find((q) => r.test(q.innerText)); if (!x) return false; x.click(); return true; }, re.source);
   const T = () => a.evaluate(() => window.__pc.DE.state && window.__pc.DE.state.T);
   // the garage: first a safe move, then he hints
-  await a.evaluate(() => { window.__pc.closeModal(); window.__pc.DE.start({ deesc: 'garage', where: 'Harbor Street Garage' }, () => {}); }); await a.waitForSelector('.deOpts [data-k]');
+  await a.evaluate(() => { window.__pc.closeModal(); window.__pc.DE.start({ deesc: 'garage', deV: 0, where: 'Harbor Street Garage' }, () => {}); }); await a.waitForSelector('.deOpts [data-k]');
   if (!/anybody's problem/.test(await a.evaluate(() => document.querySelector('.deLine').innerText))) errs.push('he does not open with a hint');
-  if (!(await click(/Step back|slow this|What happened|Tell me what|time|going on/))) await click(/./);
+  // the safe move is picked by what it does (the calmest act on offer), not by its words, so a reworded line or a random
+  // offer can't send a risky move first and spike him before he hints (CI 52125156205)
+  const safe = await a.evaluate(() => { const DE = window.__pc.DE, st = DE.state, ks = st.opts.map((k, i) => [i, DE.eff(k, st)]).sort((x, y) => x[1] - y[1]); return ks[0]; });
+  if (!(safe[1] < 4)) errs.push('no safe move on offer: ' + JSON.stringify(safe));
+  await a.evaluate((i) => document.querySelector('.deOpts [data-k="' + i + '"]').click(), safe[0]);
   await a.waitForTimeout(200); const o2 = await opts();
   if (!o2.some((t) => /killing yourself|suicide/.test(t))) errs.push('the direct question is not offered after he hints: ' + o2.join(' | '));
   if (!o2.some((t) => /not here to hurt|going to hurt/.test(t))) errs.push('the kind-sounding wrong line is not beside it');
@@ -32,9 +36,9 @@ const { chromium } = require('playwright');
   if (!(fx.audit < -6)) errs.push('naming what she thinks of you does not help');
   await a.screenshot({ path: 'crisis.png' });
   // the man who hears things gets believe/notreal; the landlord call never sees crisis moves
-  await a.evaluate(() => { window.__pc.closeModal(); window.__pc.DE.start({ deesc: 'followed', where: 'Bus bench' }, () => {}); }); await a.waitForTimeout(300); await a.waitForSelector('.deOpts [data-k]');
+  await a.evaluate(() => { window.__pc.closeModal(); window.__pc.DE.start({ deesc: 'followed', deV: 0, where: 'Bus bench' }, () => {}); }); await a.waitForTimeout(300); await a.waitForSelector('.deOpts [data-k]');
   let seen = new Set(); for (let i = 0; i < 6; i++) { (await opts()).forEach((t) => seen.add(t.split('\n').pop())); await click(/Step back|Say nothing|Wait|Take your time|don't see|can't hear/) || await click(/./); await a.waitForTimeout(150); if (!(await a.$('.deOpts [data-k]'))) break; }
   console.log('followed moves', [...seen].join(' | '));
-  await a.evaluate(() => { window.__pc.closeModal(); window.__pc.DE.start({ deesc: 'lockout', where: 'Main St' }, () => {}); }); await a.waitForSelector('.deOpts [data-k]');
+  await a.evaluate(() => { window.__pc.closeModal(); window.__pc.DE.start({ deesc: 'lockout', deV: 0, where: 'Main St' }, () => {}); }); await a.waitForSelector('.deOpts [data-k]');
   for (let i = 0; i < 6; i++) { const o = await opts(); if (o.some((t) => /suicide|isn't real|hurt you/.test(t))) { errs.push('crisis moves leaked into the landlord call'); break; } await click(/./); await a.waitForTimeout(150); if (!(await a.$('.deOpts [data-k]'))) break; }
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
