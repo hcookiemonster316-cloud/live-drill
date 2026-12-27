@@ -102,7 +102,7 @@ export function lend(g, id) { const S = H.S, it = itemById(g); if (!solo() || !i
 /* after your next call, they bring it back */
 function giveBack(c) { const S = H.S, L = S.clsLent; if (!L || L.back || (c && c._clsl)) return false; if (c) c._clsl = 1; if (L.sh === shNow() && Date.now() - L.at < 60000) return false;
   L.back = 1; H.saveS(); H.stat('clsLend'); const m = mate(L.id), it = itemById(L.g) || { name: 'gear' }; trust(m.id); try { pc().refreshGear(); } catch (e) {}
-  later(() => { try { H.award(5, 'lent gear to ' + m.n); } catch (e) {} toast('🤝 ' + m.n + ' brought your ' + it.name + ' back: "' + BACK[(it.name.length + shNow()) % BACK.length] + '" +1 trust.'); ding(); }, 'clslendty'); return true; }
+  later(() => { try { H.award(5, 'lent gear to ' + m.n); } catch (e) {} toast('🤝 ' + m.n + ' brought your ' + it.name + ' back: "' + BACK[(S.clsBackN = ((S.clsBackN || 0) + 1)) % BACK.length] /* in turn, never the same line twice running */ + '" +1 trust.'); ding(); }, 'clslendty'); return true; }
 function perkWrap() { const SP = pc().SPEND; if (!SP || SP._cls) return; SP._cls = 1; const p0 = SP.perks; SP.perks = function () { const out = p0 ? Object.assign({}, p0.apply(this, arguments)) : {}; try { const S = H.S, L = S.clsLent, worn = Object.values(S.gear || {});
     if (L && !L.back && L.sh === shNow()) { const it = itemById(L.g); if (it && it.perk && worn.indexOf(it.id) >= 0) Object.keys(it.perk).forEach((k) => { out[k] = (out[k] || 0) - it.perk[k]; }); } } catch (e) {} return out; }; }
 function lendWire(m) { m.querySelectorAll('[data-clg]').forEach((b) => { b.onclick = () => { LG = LG === b.dataset.clg ? null : b.dataset.clg; H.beep(660, .03, 'triangle', .02); lendRe(m); }; });

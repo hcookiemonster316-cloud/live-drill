@@ -17,6 +17,7 @@ const BASE_ACTS = ['space', 'angle', 'approach', 'calm', 'firm', 'name', 'open',
     const tab = await a.evaluate(async ({ base }) => { const { SAYX } = await import('./deescsay.js'), { ENCOUNTERS } = await import('./deesc.js'), out = [], seen = {};
       ENCOUNTERS.forEach((e) => { const T = SAYX[e.id]; if (!T) { out.push('no table for ' + e.id); return; } base.concat(e.acts || []).forEach((k) => { if (!T[k] || !T[k].length) out.push(e.id + ' has no words for ' + k); }); });
       Object.keys(SAYX).forEach((id) => Object.keys(SAYX[id]).forEach((k) => SAYX[id][k].forEach((l) => { if (seen[l] && seen[l] !== id) out.push('shared line ' + seen[l] + '/' + id + ': ' + l); seen[l] = id; })));
+      const { VAR } = await import('./deescvar.js'); ENCOUNTERS.forEach((e) => { const vs = VAR[e.id] || []; if (!vs.length) out.push(e.id + ' has no second take'); vs.forEach((v) => { if (!v.who || v.who === e.who && !v.twist) out.push(e.id + ' take is the same person'); if (!v.sheet || !v.sheet.want || !v.sheet.fear || !v.sheet.hides) out.push(e.id + ' take has no want/fear/hides'); Object.keys(v.sayx || {}).forEach((k) => v.sayx[k].forEach((l) => { if (seen[l] && seen[l] !== e.id) out.push('shared take line ' + seen[l] + '/' + e.id + ': ' + l); seen[l] = e.id; })); }); });
       return out; }, { base: BASE_ACTS });
     tab.forEach((m) => errs.push(vp.tag + ': ' + m));
     // the smoky stairwell, live
@@ -47,9 +48,15 @@ const BASE_ACTS = ['space', 'angle', 'approach', 'calm', 'firm', 'name', 'open',
     if (/context, act|out of order:/.test(endTxt)) errs.push(vp.tag + ': the end card still uses step names: ' + endTxt);
     if (!/asked her to work with you before you told her why the building isn't safe/.test(endTxt)) errs.push(vp.tag + ': the order line is not in plain words: ' + endTxt);
     await a.evaluate(() => { window.__pc.closeModal(); });
+    // the second take of the stairwell: another person, her own words
+    const tk = await a.evaluate(async () => { const pc = window.__pc; pc.closeModal(); const L = pc.W.lots.find((l) => l.kind === 'apartments'); pc.DE.start({ deesc: 'smoke', deV: 1, where: (L && L.name) || 'Harbor View Apartments', x: L ? L.door[0] + .5 : pc.P.x, y: L ? L.door[1] + 1.5 : pc.P.y }, () => {}); await new Promise((r) => setTimeout(r, 900));
+      const out = { who: (document.querySelector('#deLive .deWho:not(.deThird) b') || {}).textContent, opts: [...document.querySelectorAll('#deLive .deOpts button .ot')].map((x) => (x.firstChild && x.firstChild.textContent) || x.textContent), line: (document.querySelector('#deLive .deLine') || {}).textContent }; return out; });
+    await a.waitForTimeout(400); await a.screenshot({ path: shots + '/tmechx_deesc_take2_' + vp.tag + '.png' });
+    console.log(vp.tag, 'take 2', JSON.stringify(tk)); if (tk.who !== 'Mrs. Ines Moreno' || tk.opts.some((o) => /Pickles|cat\b|Mrs\. Grant/.test(o)) || !/Teo/.test(tk.line || '')) errs.push(vp.tag + ': the second take of the stairwell is wrong ' + JSON.stringify(tk));
+    await a.evaluate(() => { const pc = window.__pc; if (pc.DE.state) pc.DE.end('walk'); pc.closeModal(); });
     // spacing: thirty shifts, three talk-downs asked for each shift
-    const sp = await a.evaluate(() => { const pc = window.__pc, S = pc.S; S.deSeen = {}; const last = {}, cnt = {}, bad = [], seq = [];
-      for (let sh = 1; sh <= 30; sh++) for (let k = 0; k < 3; k++) { const e = pc.DE.pick(sh); if (!e) continue; seq.push(sh + ':' + e.id); if (last[e.id] != null && sh - last[e.id] < pc.DE.gapOf(cnt[e.id] - 1)) bad.push(e.id + ' back at shift ' + sh + ' after ' + last[e.id]); last[e.id] = sh; cnt[e.id] = (cnt[e.id] || 0) + 1; }
+    const sp = await a.evaluate(() => { const pc = window.__pc, S = pc.S; S.deSeen = {}; const last = {}, cnt = {}, bad = [], seq = [], lastV = {};
+      for (let sh = 1; sh <= 30; sh++) for (let k = 0; k < 3; k++) { const e = pc.DE.pick(sh); if (!e) continue; seq.push(sh + ':' + e.id); const v = S.deSeen[e.id].v; if (lastV[e.id] != null && lastV[e.id] === v) bad.push(e.id + ' came back as the same take ' + v + ' at shift ' + sh); lastV[e.id] = v; if (last[e.id] != null && sh - last[e.id] < pc.DE.gapOf(cnt[e.id] - 1)) bad.push(e.id + ' back at shift ' + sh + ' after ' + last[e.id]); last[e.id] = sh; cnt[e.id] = (cnt[e.id] || 0) + 1; }
       return { bad, n: seq.length, kinds: Object.keys(cnt).length }; });
     console.log(vp.tag, 'spacing', JSON.stringify(sp)); if (sp.bad.length || sp.kinds < 8 || sp.n < 15) errs.push(vp.tag + ': encounters repeat too soon or too rarely ' + JSON.stringify(sp));
     await ctx.close(); }
