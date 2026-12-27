@@ -62,7 +62,7 @@ export function installElection(H) {
   const S = H.S, R = () => (S.elec = S.elec || { st: 0, k: [], g: [] }), now = () => shiftNow(S);
   const sp = (id) => { const P = CAND[id] || CAST[id]; return P && H.sayAs ? H.sayAs('el_' + id, Object.assign({}, P, { look: look(P.look) })) : id; };
   const sub = (lines) => lines.map((l) => [CAND[l[0]] || CAST[l[0]] ? sp(l[0]) : l[0], l[1]]);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n; };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || ((S.med || {}).last || {}).sh === n; };
   const ready = () => { const r = R(); return r.st < 3 && now() >= 12 && !!(S.grp || {})[1] && (r.sh == null || now() >= r.sh + STAGE_GAP); };
   const ts = (place) => ({ kind: 'talk', place, mood: 'tense', cast: {} });
   function scene(n, at) { const St = STAGES[n], s = { k: null }, lines = sub(St.set.slice());

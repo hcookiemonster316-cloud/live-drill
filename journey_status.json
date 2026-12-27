@@ -300,8 +300,8 @@
    "n": 43,
    "title": "A faction table for flavor",
    "impact": "Medium",
-   "status": "partial",
-   "evidence": "Journey8 npcgen.js ALLY: about one in three generated people belong to a district community group and say so; no rumor bias or standing effect yet"
+   "status": "done",
+   "evidence": "Journey8 npcgen ALLY + Journey10 rumor slant (rumors.js __pcSlant via neutral.js: a group take on tips, following up moves that group); tneutral. Generated people helped still do not move their group."
   },
   {
    "n": 44,
@@ -377,8 +377,8 @@
    "n": 54,
    "title": "Mediation between groups as a scene",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey10 mediate.js + mediated.js: weekly café sit-down, three de-escalation exchanges per district dispute, deal/good deal/none, Gazette, group trust, hooks med_*; tmediate"
   },
   {
    "n": 55,
@@ -412,8 +412,8 @@
    "n": 59,
    "title": "Factions remember who they saw you with",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey10 powers.js FRICTION: partner history cools a power on shared shifts until the partner story resolves, then pays back; tfriction"
   },
   {
    "n": 60,
@@ -3512,6 +3512,7 @@
   "Journey7 powers (2026-12-26): powers.js, the four powers inside the system (IA, union vs brass, the press, the defense bar), one scene each with four scene-specific answers, standing that pulls between them, secrets, hooks cliff.js pw_*; tpowers.",
   "Journey8 (2026-12-26): powers.js real calls for IA and Soto; powerturn.js the powers' week and per-level perks (38, 41); crewcourt.js the crews court playstyles; tpowers, tcrewcourt.",
   "Journey9 (2026-12-26): powers' week in person + won goals change rules; porchwatch.js (39, allies court styles); stakes.js (44).",
-  "Journey10 (2026-12-27): ttalearc fix (test tapped a disabled quiz answer; arcs tick hardened); neutral.js (50); election.js (51); Ms. Ada at her counter (contest.js)."
+  "Journey10 (2026-12-27): ttalearc fix (test tapped a disabled quiz answer; arcs tick hardened); neutral.js (50); election.js (51); Ms. Ada at her counter (contest.js).",
+  "Journey10 batch 2: mediate.js (54), rumor slant (43), partner friction (59)."
  ]
 }

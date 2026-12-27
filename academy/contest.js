@@ -47,7 +47,7 @@ const LATER = { memo: { gz: ['The Memo Goes Through Records', 'A 1987 memo held 
   cam: { gz: ['Video in Nine Days', 'Body camera footage in a Justice Row case went through discovery on schedule, both sides say.'], k: 'union', n: 3 } };
 export function installContest(H) {
   const S = H.S, R = () => (S.cst = S.cst || {}), now = () => shiftNow(S);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(R()) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || (S.elec || {}).sh === n; };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(R()) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n; };
   const ready = (id) => !R()[id] && now() >= 12 && CASES[id].need(S);
   const sp = (id) => (H.sayAs ? H.sayAs(id, Object.assign({}, FACE[id], { look: face(FACE[id].look) })) : id);
   const sub = (L) => L.map((l) => [FACE[l[0]] ? sp(l[0]) : l[0], l[1]]);

@@ -95,6 +95,13 @@ const BAR = { ia: 'Internal Affairs', union: 'The union', brass: 'The brass', pr
 const pidOf = (k) => (k === 'union' || k === 'brass' ? 'ub' : k);
 const shiftNow = (S0) => ((S0 || {}).stat || {}).shifts || 0;
 
+// factions remember who they saw you with (journey 59): each partner has a history with one power, and on a shift you
+// ride together that power is cooler (its face says so in the scene, and what you earn with it is halved) until the
+// partner's own story is resolved (partners.js S.pcase[k].out); then the face says what changed, and the standing comes
+export const FRICTION = { walsh: { p: 'union', sc: 'ub', face: 'kerrigan', line: '(Kerrigan nods at Walsh and doesn\'t smile) Bernie. You still drive through picket lines, or just ride with people who do?', end: 'Kerrigan: Walsh came to the union hall and said his piece about the 2009 sick-out. I bought the coffee. Tell him that.' },
+  park: { p: 'press', sc: 'press', face: 'marsh', line: '(Della looks past you, at Park) Officer Park. You gave me a quote once and took it back by morning. I remember.', end: 'Della Marsh: Park called me himself and gave me a quote he stood by. On the record. Tell him I printed every word.' },
+  castillo: { p: 'ia', sc: 'ia', face: 'iacroft', line: '(Croft and Castillo look at each other a beat too long) Sergeant. Your cadet can speak for themselves, I think.', end: 'Lt. Croft: Sergeant Castillo and I had a long talk. Overdue. Whatever you did with her, it helped.' } };
+const riding = () => { try { const P0 = globalThis.__pc, pt = P0 && P0.VAR && P0.VAR.partner && P0.VAR.partner(); return pt ? pt.k : null; } catch (e) { return null; } };
 export function installPowers(H) {
   const S = H.S, R = () => (S.pow = S.pow || { v: {}, sc: {} }), HK = () => H.arcs && H.arcs.hooks;
   const v = (k) => { const r = R(); return r.v[k] == null ? 50 : r.v[k]; }, sp = (id) => (H.sayAs ? H.sayAs(id, Object.assign({}, FACE[id], { look: face(FACE[id].look) })) : id);
@@ -108,10 +115,12 @@ export function installPowers(H) {
   function scene(id, place, at) { const P = POWERS[id], s = R().sc[id] = R().sc[id] || {};
     if (s.k != null) { H.dialogue(sub([[P.who[0], P.close[s.g] || P.close.good]]), () => {}, { kicker: P.name.toUpperCase(), focus: at, ts: ts(P, place) }); return; }
     if (typeof P.set === 'function') s.c = s.c || realCall(S, id) || OLDCALL;
-    const lines = sub(P.open(S).concat(typeof P.set === 'function' ? P.set(S, s.c) : P.set)).concat([['choice', P.opts.map((o, k) => ({ t: o[0], keepT: 1, fx: () => { s.k = k; s.g = o[1]; }, reply: sub(o[2]) }))]]);
+    const fk = cool(id), lines = sub(P.open(S).concat(typeof P.set === 'function' ? P.set(S, s.c) : P.set).concat(fk ? [[FRICTION[fk].face, FRICTION[fk].line]] : [])).concat([['choice', P.opts.map((o, k) => ({ t: o[0], keepT: 1, fx: () => { s.k = k; s.g = o[1]; }, reply: sub(o[2]) }))]]);
     H.dialogue(lines, () => { if (s.k == null) return; finish(id); H.dialogue(sub([[P.who[P.who.length > 1 && s.k === 1 ? 1 : 0], P.close[s.g] || P.close.good]]), () => {}, { kicker: P.name.toUpperCase(), ts: ts(P, place) }); }, { kicker: P.name.toUpperCase() + ' · ' + P.want.toUpperCase(), focus: at, ts: ts(P, place) }); }
-  function finish(id) { const P = POWERS[id], s = R().sc[id], o = P.opts[s.k], r = R(); s.sh = shiftNow(S);
-    for (const k in o[3]) r.v[k] = Math.max(0, Math.min(100, v(k) + o[3][k]));
+  // the partner riding with you, if this power has history with them and their story isn't resolved yet (journey 59)
+  const cool = (id) => { const k = riding(), F = k && FRICTION[k]; return F && F.sc === id && !((S.pcase || {})[k] || {}).out ? k : null; };
+  function finish(id) { const P = POWERS[id], s = R().sc[id], o = P.opts[s.k], r = R(); s.sh = shiftNow(S); const fk = cool(id);
+    for (const k in o[3]) { const d0 = o[3][k], d = fk && k === FRICTION[fk].p && d0 > 0 ? Math.floor(d0 / 2) : d0; r.v[k] = Math.max(0, Math.min(100, v(k) + d)); } if (fk) { s.cool = fk; if (H.stat) H.stat('powerCool'); }
     if (o[4]) { const c = S.cond = S.cond || {}; c.standing = Math.max(0, (c.standing == null ? 70 : c.standing) - (id === 'def' ? 8 : 4)); (c.file = c.file || []).push({ id: 'pw_' + id, kind: 'complaint', sev: id === 'def' ? 2 : 1, what: o[4].what, owned: true, ans: 'owned', out: o[4].out, sh: s.sh, when: Date.now() }); }
     let fresh = false; if (s.g === 'good') { const sc = P.secret; fresh = page(typeof sc === 'function' ? sc(s.k) : sc); }
     if (H.award) H.award(PAY[s.g] + (fresh ? 10 : 0), fresh ? 'a secret of ' + P.name.replace(/^The /, 'the ') : P.name.replace(/^The /, 'the ')); if (H.stat) H.stat('powerMet'); if (H.buzz) H.buzz(s.g === 'slip' ? 'bad' : 'ok');
@@ -124,11 +133,12 @@ export function installPowers(H) {
     return P.who.map((w, n) => ({ id: 'pw_' + w, name: FACE[w].name, icon: FACE[w].icon, look: FACE[w].look, at: [[8 + n, 6], [9 + n, 7], [7 + n, 8]], act() { scene(id, place, [this.x, this.y]); } })); });
   let shown = -1;
   function tick() { const W = H.W && H.W(), now = shiftNow(S); let ch = false;
+    for (const k in FRICTION) { const F = FRICTION[k], fr = R().fr = R().fr || {}; if (fr[k] || R().v[F.p] == null || !((S.pcase || {})[k] || {}).out || !Object.keys(R().sc).some((id) => R().sc[id].cool === k)) continue; fr[k] = now; ch = true; R().v[F.p] = Math.min(100, v(F.p) + 3); if (H.beat) H.beat(() => H.jot('🤝 ' + F.end), { after: 15, key: 'pwfr' + k }); if (H.award) H.award(15, 'an old grudge settled'); } /* the partner's story resolved the power's grudge (journey 59) */
     for (const id in POWERS) { const s = R().sc[id]; if (!s || s.k == null || s.p || now <= s.sh) continue; s.p = 1; ch = true; const hk = HK(), out = hk && hk.event ? hk.event('pow:' + id) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 8, key: 'pwa' + id }); }); }
     { const met = Object.keys(BAR).filter((k) => R().v[k] != null); if (met.length) { const t = weekTurn(S, v, met, H); if (t) { ch = true; if (t.top && H.beat) H.beat(() => H.jot('📰 The powers\' week: ' + t.top.line + (t.pay.lines.length ? ' Where you stand pays: ' + t.pay.lines.join(', ') + '.' : '')), { after: 40, key: 'pwwk' }); if (H.stat) H.stat('powerWeek'); if (t.top) R().nt = { k: t.top.k, kind: t.top.won ? 'won' : t.top.lost ? 'lost' : t.top.done ? 'held' : 'moved', line: t.top.line, sh: now }; } } } /* the powers' week (powerturn.js); the notice in person (NOTE) */
     const C = H.cues && H.cues();
     if (C && C.drop) C.list.filter((c) => /^pw_/.test(c.id) && !due(c.id.slice(3))).forEach((c) => C.drop(c));
-    if (W && W.did != null && !W.inside && C && shown !== now && !Object.keys(R().sc).some((k) => R().sc[k].sh === now) && !Object.keys(S.ccr || {}).some((k) => S.ccr[k].sh === now) && (S.porch || {}).sh !== now && (S.hal || {}).sh !== now && ((S.ovh || {}).last || {}).sh !== now && (S.elec || {}).sh !== now && !Object.keys(S.cst || {}).some((k) => S.cst[k].sh === now)) for (const id in POWERS) { const P = POWERS[id]; if ((P.d != null && P.d !== W.did) || !due(id)) continue; const l = lotFor(P, W); if (!l) continue;
+    if (W && W.did != null && !W.inside && C && shown !== now && !Object.keys(R().sc).some((k) => R().sc[k].sh === now) && !Object.keys(S.ccr || {}).some((k) => S.ccr[k].sh === now) && (S.porch || {}).sh !== now && (S.hal || {}).sh !== now && ((S.ovh || {}).last || {}).sh !== now && (S.elec || {}).sh !== now && ((S.med || {}).last || {}).sh !== now && !Object.keys(S.cst || {}).some((k) => S.cst[k].sh === now)) for (const id in POWERS) { const P = POWERS[id]; if ((P.d != null && P.d !== W.did) || !due(id)) continue; const l = lotFor(P, W); if (!l) continue;
       const G = globalThis.__pc; if (G && G.shopShut && G.shopShut(l) != null) continue; shown = now; pend = id; ch = true;
       if (!C.list.some((c) => c.id === 'pw_' + id)) C.add({ id: 'pw_' + id, x: l.door[0] + .5, y: l.door[1] + 1.4, icon: FACE[P.who[0]].icon, label: FACE[P.who[0]].name + ' wants a word, inside', tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } });
       break; }

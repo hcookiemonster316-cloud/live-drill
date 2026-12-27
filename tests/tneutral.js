@@ -36,5 +36,11 @@ const url = require('url'), path = require('path');
     if (d === 2 && !out.lines.slice(l0).some((x) => /second bend/.test(x[1] || ''))) errs.push('Hal\'s back channel is not remembered at the marina\'s booth');
     S.stat.shifts = 11; I.tick(); if (g2 === 'good' && !S.gzB.some((z) => z[0] === NG.SCENES[d].crime.gz[0])) errs.push(d + ': the reported crime never reached the Gazette'); if (g2 !== 'good' && S.gzB.length) errs.push(d + ': a slip made the Gazette');
     S.stat.shifts = 15; I.tick(); if (C.list.some((c) => c.id === 'ovh')) errs.push(d + ': a scene played twice'); }
+  // rumors carry a group's slant (journey 43): a tip from a district whose groups know you can carry one group's take,
+  // and following it up moves that group
+  { const S = { stat: { shifts: 3 }, grp: { 1: { v: [50, 50], met: 1 } }, leads: [] }, H = { S, W: () => null, cues: () => null, saveS: () => {}, stat: () => {} }; globalThis.self = globalThis; NG.installNeutral(H);
+    let sl = null; for (let i = 0; i < 60 && !sl; i++) sl = self.__pcSlant(1, { k: 'place', id: 'p' + i, where: 'Spot ' + i }); if (!sl || sl[0][0] !== '1' || !/tenants|parents/.test(sl[1])) errs.push('no group slant on an Eastside tip: ' + sl);
+    for (let i = 0; i < 60; i++) if (self.__pcSlant(1, { k: 'tall', id: 't' + i }) || self.__pcSlant(0, { k: 'place', id: 'p' + i })) { errs.push('a slant on a tall tale or from groups that never met you'); break; }
+    const I2 = NG.installNeutral(H); S.leads.push({ slant: '1b', done: 1 }, { slant: '1a' }); I2.tick(); I2.tick(); if (S.grp[1].v[1] !== 51 || S.grp[1].v[0] !== 50) errs.push('following a slanted tip did not move its group once: ' + S.grp[1].v); }
   if (errs.length) { console.log('FAIL tneutral\n - ' + errs.join('\n - ')); process.exit(1); } console.log('tneutral: the back booth, politics left alone, crimes reported'); console.log('no errors');
 })().catch((e) => { console.log('FAIL tneutral', e); process.exit(1); });

@@ -15,6 +15,7 @@ import { TA_HOOKS, TA_FALLOUT } from './tales4h.js';
 import { TROUBLE, INCIDENT, STORM, OPS, CONTEST } from './quests2s.js';
 import { CREW } from './crewcourtd.js';
 import { SCENES as NGS } from './neutrald.js';
+import { DISPUTES as MED } from './mediated.js';
 // a quest's scenario (quests2s.js) from the hook's options or the turning point's branch: the hook names the run it came from
 const TRo = (o) => TROUBLE[(o && o.tr) || 'linings'] || TROUBLE.linings, INo = (o) => INCIDENT[(o && o.inc) || 'alarm'] || INCIDENT.alarm, STo = (o) => STORM[(o && o.sc) || 'river'] || STORM.river, OPo = (o) => OPS[(o && o.fac) || 'backrow'] || OPS.backrow;
 Object.assign(FALLOUT, TA_FALLOUT); /* the other tales' Arc IV to VI (tales4.js): the people and the briefing read them before that module loads */
@@ -306,6 +307,9 @@ for (const id in CST) { const e = CST[id]; HOOKS['cst_' + id] = { from: 'power',
 // the District 2 election (election.js): the polls close, and the district decides; the answer by the winner
 HOOKS.el_vote = { from: 'ground', q: () => 'The polls on Eastside close at seven. Beckett or Albright: who does District 2 trust?', up: 'Yard signs on every lawn on Maple Court, half green and half blue. The Ledger calls District 2 too close to call.',
   who: ['castillo', 'Whoever wins District 2, we work for them on Monday. Come find me when the count is in.'], pay: ['elec:vote'], a: (S) => (((S.elec || {}).won === 'albright') ? 'Albright by four hundred votes. The parents\' group carried Harbor Street, and the tenants say they\'ll be at every council meeting.' : 'Beckett by three hundred votes. Maple Court turned out, and the parents\' group says it will try again with the cameras next year.'), sure: 'the count, the next shift (election.js)' };
+// mediation (mediate.js): whether the agreement holds, from the representatives the next shift; a by the deal (0-2)
+for (const d in MED) { const D = MED[d]; HOOKS['med_' + d] = { from: 'ground', q: (o) => (o && o.deal ? 'They shook on it over coffee. Will it hold past the first bad morning?' : 'They left the café without a deal. What happens the next time it comes to a head?'), up: 'Both of the district\'s groups have new flyers up this week. They mention each other by name.',
+  who: ['castillo', 'I heard you sat two people down over coffee. Go see how it\'s holding.'], pay: ['med:' + d], a: (S, br, o) => (o && o.deal === 2 ? 'It held. ' + D.deal[0] : o && o.deal ? 'Mostly. ' + D.deal[1] : D.fail), sure: 'the representatives, the next shift (mediate.js)' }; }
 // neutral ground (neutral.js): what you did with the back booth comes back the next shift; a by the grade (good, cost, slip)
 for (const d in NGS) for (const kind of ['pol', 'crime']) { const c = NGS[d][kind]; HOOKS['ng_' + kind + d] = { from: 'ground', q: () => c.q, up: kind === 'pol' ? 'The Ledger\'s calendar page lists a public meeting this week. Somebody at the diner already knows how it goes.' : 'The State Attorney\'s office asked the sergeant for a list of officers who were at a diner last week.',
   who: kind === 'pol' ? ['delgado', 'Politics at every counter this week. I heard how it came out. Ask me.'] : ['castillo', 'What you heard in that booth went somewhere, or it didn\'t. Come see me and I\'ll tell you which.'], pay: ['ovh:' + kind + d], a: (S, br, o) => c.a[{ good: 0, cost: 1, slip: 2 }[(o && o.g) || 'good']], sure: 'the diner\'s week has an answer the next shift (neutral.js)' }; }

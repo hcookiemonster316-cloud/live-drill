@@ -14,7 +14,7 @@
 // group trust, IA and the press (S.pow), your file (S.cond), RP, the Gazette (S.gzB) and the hooks.
 // Lazy: truths.js loads it; one cue a week at most, never on a shift another power scene spoke. Save key: S.ovh.
 import { SEATS } from './rooms.js';
-import { PEOPLE, OPTS, GRADE, SLIP, SCENES, look } from './neutrald.js';
+import { PEOPLE, OPTS, GRADE, SLIP, SCENES, SLANT, look } from './neutrald.js';
 
 const shiftNow = (S) => ((S.stat || {}).shifts || 0);
 export const WEEKLEN = 5;
@@ -23,7 +23,7 @@ export { PEOPLE, OPTS, GRADE, SCENES };
 export const pick = (S, d) => { const o = S.ovh || {}, dn = o.done || {}, a = ((o.n || 0) + (o.seed || 0)) % 2 ? 'crime' : 'pol', b = a === 'pol' ? 'crime' : 'pol'; return !dn[d + a] ? a : !dn[d + b] ? b : null; };
 export function installNeutral(H) {
   const S = H.S, R = () => (S.ovh = S.ovh || { n: 0, seed: Math.random() < .5 ? 0 : 1, know: {} }), now = () => shiftNow(S), wk = () => Math.floor(now() / WEEKLEN);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || (R().last || {}).sh === n || (S.elec || {}).sh === n; };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || (R().last || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n; };
   const ready = () => now() >= 8 && R().wk !== wk() && Object.keys(S.grp || {}).length > 0;
   const sp = (id) => (H.sayAs ? H.sayAs(id, Object.assign({}, PEOPLE[id], { look: look(PEOPLE[id].look) })) : id);
   const sub = (lines) => lines.map((l) => [PEOPLE[l[0]] ? sp(l[0]) : l[0], l[1]]);
@@ -45,12 +45,16 @@ export function installNeutral(H) {
     const hk = H.arcs && H.arcs.hooks, q = hk && hk.open ? hk.open('ng_' + kind + d, { d, k, g }) : null; if (q && H.beat) H.beat(() => H.jot('❓ ' + q), { after: 8, key: 'ovhq' });
     const C = H.cues && H.cues(); if (C && C.drop) C.list.filter((x) => x.id === 'ovh').forEach((x) => C.drop(x));
     if (H.saveS) H.saveS(); }
+  // rumors carry a group's slant (journey 43): a tip passed on in a district whose groups know you can come with one
+  // group's take; following it up tells that group you listened (+1)
+  if (typeof self !== 'undefined') self.__pcSlant = (did, c) => { const g = (S.grp || {})[did]; if (!g || !g.met || !SLANT[did] || c.k === 'tall') return null; const h = [...(String(c.id || '') + (c.where || ''))].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7); if (h % 10 >= 3) return null; const i = (h >> 5) & 1; /* a hash, not Math.random: seeded runs keep their sequence */ return [did + (i ? 'b' : 'a'), SLANT[did][i]]; };
+  const slantTick = () => { let ch = false; (S.leads || []).forEach((l) => { if (!l.slant || !l.done || l.slantP) return; l.slantP = 1; ch = true; const d = +l.slant[0], i = l.slant[1] === 'b' ? 1 : 0, g = (S.grp || {})[d]; if (g && g.v) g.v[i] = Math.min(100, g.v[i] + 1); if (H.stat) H.stat('slantHeard'); }); return ch; };
   let pend = null;
   SEATS.push((I, lot) => { const W = H.W && H.W(), r = R(), l = r.last, live = l && l.sh === now(); if (!W || !lot || lot.kind !== 'diner') return null; const D = diner(W); if (!D || D.name !== lot.name) return null;
     const d = live ? l.d : W.did, kind = live ? l.kind : pend; if (!kind || !SCENES[d]) return null; if (!live && (!ready() || d !== W.did)) return null;
     return SCENES[d][kind].who.map((w, n) => ({ id: 'ovh_' + w, name: PEOPLE[w].name, icon: PEOPLE[w].icon, look: PEOPLE[w].look, at: [[8 + n, 4], [9 + n, 4], [8 + n, 5]], act() { if (R().last && R().last.sh === now()) H.dialogue([[sp(w), n ? '(not looking at you) We\'re done here, officer.' : '(a glance at the uniform) Morning.']], () => {}, { focus: [this.x, this.y], ts: ts(lot.name) }); else scene(d, kind, [this.x, this.y], lot.name); } })); });
   let shown = -1;
-  function tick() { const W = H.W && H.W(), n = now(), r = R(); let ch = false;
+  function tick() { const W = H.W && H.W(), n = now(), r = R(); let ch = slantTick();
     { const l = r.last; if (l && !l.p && n > l.sh) { l.p = 1; ch = true; const hk = H.arcs && H.arcs.hooks, out = hk && hk.event ? hk.event('ovh:' + l.kind + l.d) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 12, key: 'ovha' }); });
       if (l.kind === 'crime' && l.g === 'good') { const G = (S.gzB = S.gzB || []), z = SCENES[l.d].crime.gz; if (!G.some((x) => x[0] === z[0])) { G.push(z.slice()); while (G.length > 3) G.shift(); } } } }
     const C = H.cues && H.cues(); if (C && C.drop && !ready()) C.list.filter((c) => c.id === 'ovh').forEach((c) => C.drop(c));

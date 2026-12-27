@@ -156,7 +156,9 @@
    "tdistorder",
    "telection",
    "tevenings",
+   "tmediate",
    "tneutral",
+   "tporch",
    "tpowers",
    "ttalearc",
    "ttalearcs",
@@ -397,6 +399,7 @@
    "telection",
    "tfronts",
    "tmechb",
+   "tstakes",
    "tunitcalls"
   ],
   "fullmap.js": [
@@ -436,6 +439,7 @@
   ],
   "groups.js": [
    "t98",
+   "tmediate",
    "tsys9"
   ],
   "handson.js": [
@@ -602,6 +606,12 @@
    "tmechk2",
    "tonb14"
   ],
+  "mediate.js": [
+   "tmediate"
+  ],
+  "mediated.js": [
+   "tmediate"
+  ],
   "memory.js": [
    "t94",
    "t95",
@@ -671,6 +681,7 @@
   ],
   "neutral.js": [
    "telection",
+   "tmediate",
    "tneutral"
   ],
   "neutrald.js": [
@@ -738,6 +749,7 @@
   ],
   "partners.js": [
    "tcore11",
+   "tfriction",
    "tmood",
    "tpart",
    "tpartend",
@@ -826,12 +838,16 @@
    "tsweep",
    "ttrans"
   ],
+  "porchwatch.js": [
+   "tporch"
+  ],
   "portraitpx.js": [
    "tportrait"
   ],
   "powers.js": [
    "tcontest",
    "tcrewcourt",
+   "tfriction",
    "tneutral",
    "tpowers"
   ],
@@ -908,7 +924,9 @@
    "telection",
    "tevenings",
    "theirs",
+   "tmediate",
    "tneutral",
+   "tporch",
    "tpowers",
    "tredeem",
    "trooms"
@@ -1010,6 +1028,9 @@
   ],
   "stakeout.js": [
    "tarcs"
+  ],
+  "stakes.js": [
+   "tstakes"
   ],
   "stepfit.js": [
    "tstepfit"
@@ -1148,9 +1169,12 @@
    "tcrewcourt",
    "telection",
    "tevenings",
+   "tmediate",
    "tneutral",
+   "tporch",
    "tpowers",
    "trooms",
+   "tstakes",
    "ttruths"
   ],
   "uiscale.js": [

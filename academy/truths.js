@@ -98,7 +98,7 @@ export function installTruths(H, E) {
   function prove(t, by, title) { const r = rec(); if (!r.h[t.id]) r.h[t.id] = shifts(); r.p[t.id] = { by, h: title || '', sh: shifts(), line: t.seen(by) }; if (H.award) H.award(25, 'A truth of the city'); if (H.stat) H.stat('truth'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }
   // ---------- the checks that aren't turning points (the Ledger's last page), and the district roots ----------
   let lastK = -1;
-  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick(); if (HW) HW.tick(); if (MT) MT.tick(); if (HR) HR.tick(); if (WK) WK.tick(); if (ST) ST.tick(); if (RD) RD.tick(); if (CT) CT.tick(); if (RM) RM.tick(); if (AT) AT.tick(); if (EV) EV.tick(); if (PW) PW.tick(); if (CC) CC.tick(); if (PO) PO.tick(); if (SK) SK.tick(); if (CS) CS.tick(); if (NG) NG.tick(); if (EL) EL.tick();
+  function tick() { const r = rec(); if (OR) OR.tick(); if (CH) CH.tick(); if (GL) GL.tick(); if (KL) KL.tick(); if (MO) MO.tick(); if (MN) MN.tick(); if (AX) AX.tick(); if (NK) NK.tick(); if (HW) HW.tick(); if (MT) MT.tick(); if (HR) HR.tick(); if (WK) WK.tick(); if (ST) ST.tick(); if (RD) RD.tick(); if (CT) CT.tick(); if (RM) RM.tick(); if (AT) AT.tick(); if (EV) EV.tick(); if (PW) PW.tick(); if (CC) CC.tick(); if (PO) PO.tick(); if (SK) SK.tick(); if (CS) CS.tick(); if (NG) NG.tick(); if (EL) EL.tick(); if (MD) MD.tick();
     if (r.evAt !== shifts()) { r.evAt = shifts(); let ev = null; try { ev = eventOfWeek(); } catch (e) {} const o = ev && EV_ORIGINS[ev.id]; if (o) { const id = 'evo_' + ev.id; S.lore = S.lore || {}; if (!LORE.some((x) => x.id === id)) LORE.push({ id, title: o.title, when: 'chr:' + id, text: o.text }); if (!S.lore['chr:' + id]) { S.lore['chr:' + id] = 1; if (H.saveS) H.saveS(); } } } /* rec 30: the week's event brings its first year */ TRUTHS.forEach((t) => { if (!t.chk || proved(t.id) || !t.chk(S)) return; prove(t, t.id, ''); if (H.beat) H.beat(() => H.jot('📜 What this city knows, proved: ' + t.seen(t.id)), { after: 6, key: 'truth' + t.id }); });
     const dc = S.doneCalls || [], last = dc[dc.length - 1]; if (!last || last.at === lastK) return; const fresh = lastK !== -1; lastK = last.at; if (!fresh) return; /* only a call cleared while we watch */
     const W = H.W && H.W(); if (!W || W.did == null || r.rt[W.did] || !last.good) return; const f = FRONTS[W.did]; if (!f || f.feeds.indexOf(last.sc) < 0) return; r.rt[W.did] = shifts(); if (H.saveS) H.saveS();
@@ -155,6 +155,8 @@ export function installTruths(H, E) {
   let NG = null; import('./neutral.js').then((M) => { NG = M.installNeutral(H); }).catch(() => {});
   // the District 2 election, worked in uniform and stayed out of (election.js)
   let EL = null; import('./election.js').then((M) => { EL = M.installElection(H); }).catch(() => {});
+  // a weekly sit-down between a district's two groups, over coffee (mediate.js)
+  let MD = null; import('./mediate.js').then((M) => { MD = M.installMediate(H); }).catch(() => {});
   let PO = null; import('./porchwatch.js').then((M) => { PO = M.installPorch(H); }).catch(() => {});
   let HR = null; import('./heirs.js').then((M) => { HR = M.installHeirs(H); }).catch(() => {});
   let MT = null; import('./motto.js').then((M) => { MT = M.installMotto(H); }).catch(() => {});
