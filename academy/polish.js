@@ -156,7 +156,8 @@ export function installPolish(H) {
         q.beginPath(); q.moveTo(-4, 0); q.lineTo(0, 5); q.lineTo(4, 0); q.closePath(); q.fill();
         q.fillStyle = '#0f172a'; q.textAlign = 'center'; q.textBaseline = 'middle'; b.lines.forEach((l, i) => q.fillText(l, 0, -hh + 9 + i * 12, 172)); b.spr = c; b.k = k; b.cw = cw; b.ch = ch; }
       const y0 = y - hh - 2; if (H.liftY) b.dy = Math.min(b.dy || 0, H.liftY(sx - b.cw / 2, y0, b.cw, b.ch) - y0); /* a bark never sits on a name tag: it rises above it and stays risen (320 px phone: 'Cold enough for you?' on Marisol's tag) */
-      g.drawImage(b.spr, sx - b.cw / 2, y0 + (b.dy || 0), b.cw, b.ch);
+      if (H.hudDodge) { const d = H.hudDodge(sx - b.cw / 2, y0 + (b.dy || 0), b.cw, b.ch); if (b.hx == null) { b.hx = d[0]; b.hy = d[1]; } else { b.hx += (d[0] - b.hx) * .3; b.hy += (d[1] - b.hy) * .3; } } /* nor under the HUD: at 568x320 a bark sat under the toast; it glides out the shortest way and back as the HUD comes and goes */
+      const bx = sx - b.cw / 2 + (b.hx || 0), by = y0 + (b.dy || 0) + (b.hy || 0); g.drawImage(b.spr, bx, by, b.cw, b.ch); const r = (b.r = b.r || []); r[0] = bx; r[1] = by; r[2] = bx + b.cw; r[3] = by + b.ch; /* where it was drawn (tests) */
     }
     g.globalAlpha = a0;
   }

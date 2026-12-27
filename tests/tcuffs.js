@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   const tapIn = async () => { for (let i = 0; i < 900; i++) { const inZ = await a.evaluate(() => { const z = document.querySelector('.cgZ').getBoundingClientRect(), m = document.querySelector('.cgM').getBoundingClientRect(), mx = m.left + m.width / 2; return mx > z.left + 3 && mx < z.right - 3; }); if (inZ) { await a.keyboard.press('Space'); return true; } await a.waitForTimeout(10); } return false; };
   if (!await tapIn()) errs.push('the marker never reached the fit zone'); await a.waitForTimeout(150);
   const t2 = await a.evaluate(() => document.querySelector('.cgBox b').textContent); if (t2 !== 'Double-lock') errs.push('the second step did not come up: ' + t2);
-  if (!await tapIn()) errs.push('the marker never reached the pin'); await a.waitForTimeout(400);
+  if (!await tapIn()) errs.push('the marker never reached the pin'); await a.waitForTimeout(800); /* the Cuffed stamp holds a beat (mobile 301) */
   const cq = await a.evaluate(() => [window.__cq, !!document.querySelector('.cuffG')]); console.log('cuffs', JSON.stringify(cq)); if (cq[0] !== 2) errs.push('two clean taps did not score two (' + cq[0] + ')'); if (cq[1]) errs.push('the cuffing panel stayed up');
   // Escape walks away
   await a.evaluate(() => { window.__cq = null; window.__pc.late.cuffGame((q) => { window.__cq = q; }); }); await a.waitForSelector('.cuffG.in'); await a.keyboard.press('Escape'); await a.waitForTimeout(400);

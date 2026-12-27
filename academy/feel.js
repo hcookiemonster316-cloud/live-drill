@@ -3,6 +3,7 @@
 import { RANKS } from './data.js';
 import { rankFull } from './learn.js';
 import { setAnswerHost, answer } from './answer.js';
+import { ACTIONS as KEYACTS } from './keymap.js';
 // where you stand between this rank and the next, 0 to 1
 const rankProg = (xp) => { const r = rankFull(xp); return r.rank >= 100 && xp >= r.hi ? 1 : (xp - r.lo) / Math.max(1, r.hi - r.lo); }; // toward the next rank, not the next tier
 const RM = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -27,6 +28,36 @@ export function installFeel(H) {
     coin: () => { H.beep(1568, .07, 'square', .012); H.beep(2093, .12, 'square', .01, .06); },
     tick: () => H.beep(1400 + Math.random() * 200, .02, 'triangle', .008)
   };
+  // mobile 301: the phone feedback table. Each core action answers in picture, sound and touch in the same frame as the
+  // tap: [picture, sound, haptic tier]. The caller shows the picture where the player is looking (the ring under the
+  // finger, the sheet sliding, the button dipping, the stamp on the cuffs); act() plays the sound and the buzz at once
+  // and marks the press as answered so the generic answer-back doesn't add a second. Loop: every step of it (walk, take
+  // the call, choose, arrest); reads the sound cap and the haptic tiers (premium.js), tests/tfeedback.js checks it.
+  // the press dip without a forced layout: add the class, or rewind its animation if it's already playing
+  const dip = (el) => { if (!el.classList.contains('ackP')) { el.classList.add('ackP'); clearTimeout(el._dipT); el._dipT = setTimeout(() => el.classList.remove('ackP'), 200); return; } const an = el.getAnimations ? el.getAnimations() : []; an.forEach((x) => { x.currentTime = 0; x.play(); }); clearTimeout(el._dipT); el._dipT = setTimeout(() => el.classList.remove('ackP'), 200); };
+  const step = () => { thud(1500, 1.5, .045, .05); H.beep(1250, .018, 'triangle', .009); };
+  const FEEDBACK = {
+    walk: ['ring', step, null],                                                                  // a soft step tick, no buzz
+    sheet: ['slide', () => UI.open(), 'touch'],
+    choice: ['dip', () => UI.tab(), 'confirm'],
+    accept: ['radio', () => { thud(3800, 3, .05, .05); H.beep(1900, .03, 'square', .012); }, 'moment'], // the mic key's click
+    acceptP1: ['radio', () => { thud(3800, 3, .05, .05); H.beep(1900, .03, 'square', .012); }, 'event'],
+    arrest: ['stamp', () => { thud(220, .7, .09, .14); H.beep(140, .09, 'square', .03); }, 'event']   // the stamp coming down
+  };
+  function act(k, el) { const f = FEEDBACK[k]; if (!f) return; globalThis.__sfxAt = performance.now(); f[1](); if (f[2] && H.buzz) H.buzz(f[2]); if (el && f[0] === 'dip') dip(el); const L = globalThis.__fbAct; if (L) L.push([k, performance.now(), f[0]]); }
+  // desktop 437: keyboard and mouse feel as good as touch. Every bound key answers in the frame it's pressed: its button
+  // on the action bar dips (where it has one) and, if nothing the key did made a sound of its own, a soft key tick.
+  // Listens last (window, bubbling), after every handler has had the key, so it only fills in; held keys and the
+  // movement keys (the officer walking is their answer) stay quiet. A remapped key arrives here as its default letter
+  // (keymap.js's layer re-sends it). Loop: every step of it; reads the sound cap's clock, feeds the press dip.
+  const KEYBTN = { car: 'bCar', radio: 'bRadio', status: 'bX', me: 'bMe', locker: 'bLock', map: 'bMap' }, MOVE = { up: 1, down: 1, left: 1, right: 1 };
+  let kT0 = 0;
+  document.addEventListener('keydown', () => { kT0 = performance.now(); }, true);
+  addEventListener('keydown', (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    const k = (e.key || '').toLowerCase(), a = KEYACTS.find((x) => x[2] === k), act0 = a ? a[0] : k === 'escape' ? 'pause' : null; if (!act0 || MOVE[act0]) return;
+    const vis = (id) => { const x = H.$(id); return !!(x && !x.hidden && x.offsetParent); }; if (act0 !== 'pause' && act0 !== 'log' && (vis('dlg') || vis('modal') || vis('fe') || vis('start'))) return; /* a street key over a talk or a card does nothing there, so it doesn't pretend to */
+    const b = H.$(KEYBTN[act0] || (act0 === 'pause' ? 'bPause' : '')); if (b && b.offsetParent) dip(b);
+    if ((globalThis.__sfxAt || 0) < kT0) UI.tick(); const L = globalThis.__fbAct; if (L) L.push(['key:' + act0, performance.now(), b && b.offsetParent ? 'dip' : 'tick']); });
   // tabs anywhere in the interface get a soft click
   document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-j], [data-cd], [data-lc], .lkTabs button, .seg button'); if (t) UI.tab(); }, true);
   // every press answers back (PLAN100 item 1, owner's call 2026-11-27: "every action answers back right away, in picture,
@@ -136,5 +167,5 @@ export function installFeel(H) {
       g.beginPath(); const n = r.pts.length; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const j = (k * n + i) * 2; if (i) g.lineTo(Q[j], Q[j + 1]); else g.moveTo(Q[j], Q[j + 1]); } g.stroke(); }
     g.restore(); }
   function tick(dt) { steps(dt); faces(dt); }
-  return { UI, answer, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length + PR.length; }, get skidN() { return nSkid; }, get prints() { return PR.length; } };
+  return { UI, act, FEEDBACK, answer, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length + PR.length; }, get skidN() { return nSkid; }, get prints() { return PR.length; } };
 }

@@ -374,8 +374,10 @@
   "feel.js": [
    "tdrill",
    "tdrive",
+   "tfeedback",
    "tfly",
-   "tjuice3"
+   "tjuice3",
+   "tkeyfeel"
   ],
   "flares.js": [
    "tflares",
@@ -427,10 +429,12 @@
    "tworld5"
   ],
   "game.js": [
+   "tbarkhud",
    "tbudget",
    "tcadtype",
    "tdesk",
    "temptycard",
+   "tfeedback",
    "tglpost",
    "tgpucity",
    "tgradefuse",
@@ -546,6 +550,7 @@
   ],
   "keymap.js": [
    "tkbplay",
+   "tkeyfeel",
    "trebind"
   ],
   "kids.js": [
@@ -727,7 +732,8 @@
    "tmood"
   ],
   "nearuse.js": [
-   "tinteract"
+   "tinteract",
+   "tkeyfeel"
   ],
   "neutral.js": [
    "telection",
@@ -878,6 +884,7 @@
    "t79",
    "tapproach",
    "tbalance",
+   "tbarkhud",
    "tccard",
    "tcore10",
    "tcore11",
@@ -933,6 +940,7 @@
    "t63",
    "t73",
    "ta11y13",
+   "tfeedback",
    "thaptics",
    "tpurwin",
    "treportfill"
@@ -1061,6 +1069,7 @@
    "tshift14"
   ],
   "sheet.js": [
+   "tfeedback",
    "tsheet"
   ],
   "sheriff.js": [

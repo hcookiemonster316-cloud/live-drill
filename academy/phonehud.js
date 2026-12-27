@@ -5,7 +5,7 @@ import { installSheet } from './sheet.js';
 // - everything you press lives at the bottom, in thumb reach; Locker and Sound move into the Menu, pinch replaces the zoom buttons
 // - tap the clock for Clean view: only the city, the objective and the action bar
 export function installPhoneHud(H) {
-  const $ = (id) => document.getElementById(id), body = document.body, SH = installSheet({ buzz: () => H.buzz && H.buzz(), tick: () => H.tick && H.tick() });
+  const $ = (id) => document.getElementById(id), body = document.body, SH = installSheet({ buzz: () => (H.act ? H.act('sheet') : H.buzz && H.buzz()), tick: () => !H.act && H.tick && H.tick() }); /* the sheet's row of the feedback table (feel.js, mobile 301): slide, page turn, touch */
   // a phone held upright, or a phone turned sideways (short and touch-first): the landscape phone got the desktop HUD,
   // which collided with itself at 844x390 (mobile recs 6, 154); it shares the phone HUD with a side rail (phLand)
   const mq = matchMedia('(max-width:620px) and (orientation:portrait), (max-height:500px) and (orientation:landscape) and (pointer:coarse)'), mqL = matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');

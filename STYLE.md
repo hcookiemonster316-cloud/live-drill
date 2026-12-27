@@ -286,3 +286,6 @@ obvious one; never "all of the above" or "none of the above".
 2. Voice: run `node tests/tvoice.js`; read new lines aloud; nobody recites the textbook.
 3. Music and sound: from the three themes; levels checked; it works with the music off.
 4. The protect list: which of the seven does this serve, and does it fight any of them?
+5. Feel: every press answers in the frame it happens. A tap or click gives its picture, sound and haptic tier from the
+   feedback table (`feel.js` FEEDBACK, through `FEEL.act`); a bound key dips its action-bar button or ticks; a click on
+   the street draws the destination ring. Checked by `tests/tfeedback.js` (phone) and `tests/tkeyfeel.js` (desktop).
