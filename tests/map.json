@@ -228,6 +228,9 @@
    "tdlgend",
    "tweekly"
   ],
+  "coop2.js": [
+   "tcoop2"
+  ],
   "court.js": [
    "tcontra",
    "tcourt",
@@ -333,6 +336,7 @@
    "tcase",
    "tcinema",
    "tcons",
+   "tcoop2",
    "tcourt",
    "tinvest",
    "tkbplay",
@@ -1125,6 +1129,7 @@
    "tsquad2"
   ],
   "squad3.js": [
+   "tcoop2",
    "tsquad2"
   ],
   "squadlink.js": [

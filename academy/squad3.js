@@ -153,6 +153,7 @@ export function install(h) { H = h; css(); perkWrap(); photoWrap();
   if (!MB._sq3) { MB._sq3 = 1; const c0 = MB.cad; MB.cad = function (c, e) { let r = ''; try { r = c0 ? c0.apply(this, arguments) : ''; } catch (er) {} try { r += rallyRow(c); } catch (er) {} return r; };
     if (typeof document !== 'undefined') document.addEventListener('click', (ev) => { const b = ev.target && ev.target.closest && ev.target.closest('[data-rally]'); if (!b) return; ev.stopPropagation(); rally(); }, true); }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._sq3) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { rallyEnd(c); } catch (e) {} return a0.call(this, c, done); }; EP._sq3 = 1; } }
+  import('./coop2.js').then((m) => m.install(h)).catch(() => {}); /* co-op 290, 299, 291 (mech-w) */
   MB.sq3 = { attach, tick, html, rally, rallyRow, openVote, cast, result, lend, take, frame, caption, bigNight, PICK, night };
   const s2 = Q(); if (s2) { try { s2.reattach(); } catch (e) {} }
   return MB.sq3; }
