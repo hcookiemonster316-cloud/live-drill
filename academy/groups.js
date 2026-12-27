@@ -44,7 +44,7 @@ export function installGroups(H) {
   function section(did) {
     if (!GROUPS[did]) return ''; const g = of(did);
     return '<p class="finLbl">Who thinks what</p><ul class="memList grpList">' + GROUPS[did].map((G, i) => '<li class="memRow ' + (g.v[i] >= 65 ? 'good' : g.v[i] <= 35 ? 'bad' : '') + '"><i>' + G.icon + '</i><span><b>' + H.esc(G.name) + '</b> · ' + Math.round(g.v[i]) + '/100<span class="grpBar"><span style="width:' + Math.round(g.v[i]) + '%"></span></span><small>Wants ' + H.esc(G.wants) + '.</small><small class="grpSay">"' + H.esc(lineFor(did, i)) + '"</small></span></li>').join('') + '</ul>' +
-      '<p class="calClass">They hear about the same calls and judge them differently. Ending a risky pursuit, talking someone down and keeping your word always win more than they lose.</p>';
+      '<p class="calClass">They hear about the same calls and judge them differently. Ending a risky pursuit, talking someone down and keeping your word always win more than they lose.</p>' + (typeof self !== 'undefined' && self.__pcCoal ? self.__pcCoal(did) : ''); /* coalitions (coalition.js) */
   }
   // the meeting: both representatives catch you on the street, once per academy day, and you choose whose concern goes first
   let mT = 150;

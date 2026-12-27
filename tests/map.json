@@ -175,6 +175,9 @@
    "tclosing",
    "tsidecine"
   ],
+  "coalition.js": [
+   "tcoalition"
+  ],
   "coldcases.js": [
    "tcold"
   ],
@@ -395,6 +398,7 @@
    "trewrite"
   ],
   "fronts.js": [
+   "tcoalition",
    "tcrewtalk",
    "telection",
    "tfronts",
@@ -439,6 +443,7 @@
   ],
   "groups.js": [
    "t98",
+   "tcoalition",
    "tmediate",
    "tsys9"
   ],
@@ -1165,6 +1170,7 @@
   ],
   "truths.js": [
    "taftertalk",
+   "tcoalition",
    "tcontest",
    "tcrewcourt",
    "telection",
