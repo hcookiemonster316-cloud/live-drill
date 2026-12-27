@@ -25,6 +25,7 @@ export const CASES = {
     set: () => [['narr', 'Ms. Ada\'s counter. The 1987 memo lies in a plastic sleeve, tagged HOLD, PENDING CASE. Della Marsh on one side of it, Deputy Chief Hollis on the other.'],
       ['marsh', 'My father wrote "No" in that margin. The city should read it. One copy, cadet. That\'s all I\'m asking.'],
       ['hollis', 'The Cobb family is suing the city. That memo is an exhibit. It stays sealed until a judge says otherwise.'],
+      ['ada', '(she doesn\'t look up from her log) Whatever happens to that page, it gets a line in this book first.'],
       ['@think', 'They want the same piece of paper for opposite reasons. Neither of them is the one who decides.']],
     opts: [['Log it into evidence; both of you go through records.', 'good', { press: -3, brass: -2, ia: 3 }, [['hollis', 'Logged. (a nod) I can live with logged.'], ['marsh', 'Logged. Fine. I\'ll file the request tonight, and the one after that.']]],
       ['Log it, and walk Della through a records request.', 'good', { press: -1, brass: -3, ia: 2 }, [['marsh', 'Form, fee, nine business days. (she writes it down) You\'d be amazed who doesn\'t know that.'], ['hollis', 'You told the press how to get it. (a pause) Through the front door. All right.']]],
@@ -46,7 +47,7 @@ const LATER = { memo: { gz: ['The Memo Goes Through Records', 'A 1987 memo held 
   cam: { gz: ['Video in Nine Days', 'Body camera footage in a Justice Row case went through discovery on schedule, both sides say.'], k: 'union', n: 3 } };
 export function installContest(H) {
   const S = H.S, R = () => (S.cst = S.cst || {}), now = () => shiftNow(S);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(R()) || (S.porch || {}).sh === n || (S.hal || {}).sh === n; };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(R()) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || (S.elec || {}).sh === n; };
   const ready = (id) => !R()[id] && now() >= 12 && CASES[id].need(S);
   const sp = (id) => (H.sayAs ? H.sayAs(id, Object.assign({}, FACE[id], { look: face(FACE[id].look) })) : id);
   const sub = (L) => L.map((l) => [FACE[l[0]] ? sp(l[0]) : l[0], l[1]]);
@@ -61,7 +62,8 @@ export function installContest(H) {
     if (H.saveS) H.saveS(); }
   let pend = null;
   SEATS.push((I, lot) => { const nm = lot && lot.name; const id = Object.keys(CASES).find((k) => CASES[k].at.test(nm || '') && ((pend === k && ready(k)) || (R()[k] && R()[k].sh === now()))); if (!id) return null;
-    return CASES[id].who.map((w, n) => ({ id: 'cst_' + w, name: FACE[w].name, icon: FACE[w].icon, look: FACE[w].look, at: [[8 + n * 2, 6], [9 + n * 2, 7]], act() { if (R()[id]) H.dialogue(sub([CASES[id].close[R()[id].g]]), () => {}, { kicker: CASES[id].kick, focus: [this.x, this.y] }); else scene(id, [this.x, this.y], nm); } })); });
+    const ada = id === 'memo' ? [{ id: 'cst_ada', name: 'Ms. Ada', icon: '🗃', look: { sex: 'f', shirt: '#6b4f7a', pants: '#3f3a33', hair: '#d1d5db', skin: '#8d5524', glasses: true }, at: [[5, 4], [6, 4], [5, 5]], act() { const r = R().memo; H.dialogue([['ada', !r ? 'They\'re both waiting on you, officer. The log is right here.' : r.g === 'good' ? 'Line forty-one in my book: the memo, tagged and held. Your initials. Good.' : 'My book has a gap where that memo should be. I don\'t like gaps.']], () => {}, { focus: [this.x, this.y] }); } }] : []; /* Ms. Ada at her own counter, her log open (below-bar note) */
+    return ada.concat(CASES[id].who.map((w, n) => ({ id: 'cst_' + w, name: FACE[w].name, icon: FACE[w].icon, look: FACE[w].look, at: [[8 + n * 2, 6], [9 + n * 2, 7]], act() { if (R()[id]) H.dialogue(sub([CASES[id].close[R()[id].g]]), () => {}, { kicker: CASES[id].kick, focus: [this.x, this.y] }); else scene(id, [this.x, this.y], nm); } }))); });
   let shown = -1;
   function tick() { const W = H.W && H.W(), n = now(); let ch = false;
     for (const id in R()) { const s = R()[id]; if (s.p || n <= s.sh) continue; s.p = 1; ch = true; const hk = H.arcs && H.arcs.hooks, out = hk && hk.event ? hk.event('cst:' + id) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 12, key: 'csta' + id }); });

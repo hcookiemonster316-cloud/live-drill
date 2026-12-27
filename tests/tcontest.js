@@ -17,7 +17,7 @@ const url = require('url'), path = require('path');
     const n0 = RM.SEATS.length, I = CT.installContest(H), seats = () => RM.SEATS.slice(n0).map((f) => f({}, lot)).filter(Boolean).flat();
     I.tick(); if (C.list.length) errs.push(id + ': came before its time');
     S.stat.shifts = 12; I.tick(); if (!C.list.some((c) => c.id === 'cst_' + id)) { errs.push(id + ': no cue at ' + lot.name + ' ' + C.list.map((c) => c.id)); continue; }
-    const f = seats(); if (f.length !== 2) { errs.push(id + ': ' + f.length + ' faces'); continue; } f[0].act.call({ x: 1, y: 1 });
+    const all = seats(), f = all.filter((x) => x.id !== 'cst_ada'); if ((id === 'memo') !== all.some((x) => x.id === 'cst_ada')) errs.push(id + ': Ms. Ada belongs at her counter for the memo only'); if (f.length !== 2) { errs.push(id + ': ' + f.length + ' faces'); continue; } f[0].act.call({ x: 1, y: 1 });
     const o = CT.CASES[id].opts[pick], r = S.cst[id]; if (!r || r.k !== pick) errs.push(id + ' ' + pick + ': answer not kept');
     if (o[1] === 'good' && !Object.keys(o[2]).filter((k) => k !== 'ia').every((k) => S.pow.v[k] <= 50)) errs.push(id + ': the lawful answer should disappoint both at first');
     if ((o[1] === 'slip') !== (S.cond.file.length === 1)) errs.push(id + ' ' + pick + ': file entry wrong');

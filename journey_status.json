@@ -349,15 +349,15 @@
    "n": 50,
    "title": "Neutral ground where power meets",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey10 neutral.js + neutrald.js: weekly back-booth scene at a district diner, politics (leave alone) or a crime (report), same four answers, group trust / IA / Gazette / file, hooks ng_*; tneutral"
   },
   {
    "n": 51,
    "title": "An election the department stays out of",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey10 election.js: District 2 race, three indoor events worked in uniform, district trust picks the winner, Eastside front moves, Gazette, hook el_vote; telection"
   },
   {
    "n": 52,
@@ -3511,6 +3511,7 @@
   "Journey7 courting rooms (2026-12-26): courts.js groups meet in rooms of their own (COURT.in), the representative and the member who disagrees placed at the first table, each with a word after the choice for the rest of the shift; heirs.js brings the other family into the room after the meeting (Della Marsh at Claire's, Sal Romano in the mill office, Rosa at the gym); recurring people keep one face (courts.js FACES, face()); tcourts, trooms.",
   "Journey7 powers (2026-12-26): powers.js, the four powers inside the system (IA, union vs brass, the press, the defense bar), one scene each with four scene-specific answers, standing that pulls between them, secrets, hooks cliff.js pw_*; tpowers.",
   "Journey8 (2026-12-26): powers.js real calls for IA and Soto; powerturn.js the powers' week and per-level perks (38, 41); crewcourt.js the crews court playstyles; tpowers, tcrewcourt.",
-  "Journey9 (2026-12-26): powers' week in person + won goals change rules; porchwatch.js (39, allies court styles); stakes.js (44)."
+  "Journey9 (2026-12-26): powers' week in person + won goals change rules; porchwatch.js (39, allies court styles); stakes.js (44).",
+  "Journey10 (2026-12-27): ttalearc fix (test tapped a disabled quiz answer; arcs tick hardened); neutral.js (50); election.js (51); Ms. Ada at her counter (contest.js)."
  ]
 }
