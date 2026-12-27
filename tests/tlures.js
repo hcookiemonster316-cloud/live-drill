@@ -41,6 +41,8 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     const ch = NM.NAMES[0]; if (ch.beats[0].start(S)) errs.push('names: the case opened before the pin');
     if (!X.pin('nm0')) errs.push('names: the pin failed'); if (!ch.beats[0].start(S)) errs.push('names: the pin did not open the case'); if (!/Pelican Diner/.test(jots.join(' '))) errs.push('names: the pin does not say where: ' + jots.join(' | '));
     S.stat.shifts++; play(); if ((X.state().nm.nm1 || []).length !== 1) errs.push('names: the second name did not start after the pin');
+    for (let k = 0; k < 12; k++) { S.stat.shifts++; play(); } if (new Set(radio).size !== radio.length) errs.push('names: a mention came back word for word over twelve shifts (repetition rule)'); if (radio.length !== 6) errs.push('names: ' + radio.length + ' mentions over the run, want each line once');
+    ['lures.js', 'luredata.js', 'names.js'].forEach((f) => { if (/Math\.random/.test(fs.readFileSync(path.resolve(__dirname, '../academy/' + f), 'utf8'))) errs.push(f + ' picks at random (the repetition rule: each lure and name plays once, in order)'); });
     console.log('names', radio.map((t) => t.slice(0, 70)).join(' | ')); delete globalThis.location; }
   if (process.env.NOBROWSER) { console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); }
   const { chromium } = require('playwright'), PORT = process.env.PORT || 8765, b = await chromium.launch();
