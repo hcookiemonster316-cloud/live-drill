@@ -37,6 +37,40 @@ export const PERK = {
   brass: [{ at: 58, line: 'Hollis notes your hours: +2 standing', fx: { stand: 2 } }, { at: 70, line: 'Named in the command memo: +3 standing, +15 RP', fx: { stand: 3, rp: 15 } }],
   press: [{ at: 58, line: 'Your good calls make the blotter: +3 trust here', fx: { trust: 3 } }, { at: 70, line: 'The Ledger quotes you by name: +5 trust here', fx: { trust: 5 } }],
   def: [{ at: 58, line: 'Soto\'s wall: +15 RP when a report holds', fx: { rp: 15, held: 1 } }, { at: 70, line: 'Reports read once, not twice: +30 RP when one holds', fx: { rp: 30, held: 1 } }] };
+// A won goal changes the game's rules, not just the board (Journey8 below-bar note): won(S, k) is read where the rule
+// lives. IA: an owned first-step wrong is an early review, a talk instead of a reprimand (conduct.js decide, once in ten
+// shifts); the union: the last call's overtime is paid by the posted rotation, 45 RP instead of 25 (game.js); the
+// brass: the river detail is staffed, so backup is sent sooner (game.js bkWait x .6); the press: a chase ended safely
+// counts in the monthly numbers, +3 trust in your district (game.js pursuit debrief); the defense bar: the curriculum
+// lets you strike one wrong sentence on an incident report and write it again (epic.js report).
+export const won = (S, k) => ((((S || {}).pow || {}).g || {})[k] || 0) >= 4;
+// The week in person (Journey8 below-bar note: the week was a Gazette brief and a board line). The power whose move was
+// the week's biggest posts it where it lives, and its face is there for the rest of the week, indoors: Croft at the roll
+// call board, Kerrigan at the hall door, Hollis by the overtime board, Della at the diner counter, Soto at his wall.
+// Walk in and they tell you what moved it and what moves it next week (the lever), or, once it's won, the new rule.
+// who: the face; act: what they're doing; moved/lost/won: what they say.
+export const NOTE = {
+  ia: { who: 'iacroft', act: 'Lt. Croft is pinning this week\'s complaint numbers to the roll call board.',
+    moved: 'A clean week from people like you is a file I never have to open. That\'s the whole of how this moves.', lost: 'Too many files and not enough weeks. One clean week from you is one fewer on my desk.',
+    won: 'It\'s policy now. Own a small mistake before I find it, and it\'s a talk in my office, not a reprimand. Once.' },
+  union: { who: 'kerrigan', act: 'Officer Kerrigan is taping a sheet to the union hall door, by the overtime board.',
+    moved: 'The hall counts who stands with us over the front office. This week it was us. Keep it that way.', lost: 'The brass had the better week. Next week\'s ours, if the people on this list stand with the hall.',
+    won: 'It\'s in the contract. Overtime goes by the posted list now, and the list pays in full. Take the last call.' },
+  brass: { who: 'hollis', act: 'Deputy Chief Hollis is reading a memo by the overtime board, a copy in her hand for the wall.',
+    moved: 'Hours logged as worked. Every one of them goes in my memo, and the memo is finally working.', lost: 'Tabled again. I\'ll write it again in March. Give me a week of hours I can count.',
+    won: 'The river detail is staffed. When you call for a second unit now, there\'s one close enough to come.' },
+  press: { who: 'marsh', act: 'Della Marsh has this morning\'s Ledger folded open on the counter, her pen on the briefs.',
+    moved: 'Something from your work made the paper this week. Readers notice that more than you think.', lost: 'Nothing I could print from the street this week. Give me something on the record, through the PIO.',
+    won: 'The numbers go up on the first of every month. End a chase safely, and the whole city reads it.' },
+  def: { who: 'soto', act: 'Attorney Soto is pinning a report to the wall behind his desk, squaring it with the others.',
+    moved: 'A report of yours held up this week. That\'s how a wall gets a second row, cadet.', lost: 'No report of yours came back this week. Write me one I can\'t argue with, and I\'ll pin it.',
+    won: 'It\'s in the curriculum. Get a sentence wrong on a report and you strike it and write it again, once.' } };
+// the lines for a notice: what they're doing, what moved, what they say, and what your standing gets you
+export function noteLines(S, k, v, kind, line) { const N = NOTE[k]; if (!N) return null; const p = perkOf(k, v), q = nextPerk(k, v), out = [['narr', N.act]];
+  if (kind === 'moved') out.push(['narr', line]);
+  out.push([N.who, kind === 'won' || kind === 'held' ? N.won : kind === 'lost' ? N.lost : N.moved]);
+  out.push(['@think', p ? 'Where you stand with ' + NAME[k].replace(/^The /, 'the ') + ' pays: ' + p.line.charAt(0).toLowerCase() + p.line.slice(1) + '.' : q ? 'If ' + NAME[k].replace(/^The /, 'the ') + ' thought better of you (' + q.at + '), it would pay: ' + q.line.charAt(0).toLowerCase() + q.line.slice(1) + '.' : 'The week moved without you. Next week doesn\'t have to.']);
+  return out; }
 export const perkOf = (k, v) => { const L = PERK[k] || []; let p = null; L.forEach((x) => { if (v >= x.at) p = x; }); return p; };
 export const nextPerk = (k, v) => (PERK[k] || []).find((x) => v < x.at) || null;
 const fileN = (S) => (((S.cond || {}).file) || []).filter((x) => x && x.sev > 0).length;

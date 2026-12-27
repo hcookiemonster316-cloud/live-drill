@@ -255,7 +255,9 @@ export function installConduct(H) {
   function decide(T, owned, prior, strong) {
     const k = C(); let step = T.sev + (owned === false ? 1 : 0) - (owned && T.sev <= 3 ? 1 : 0) + (prior >= 2 && T.sev >= 2 ? 1 : 0) + (strong ? 1 : 0); step = Math.max(1, Math.min(5, step)); // silence isn't held against you, but a crime caught on camera stands on its own
     if (step === 5 && T.sev < 4) step = 4; // only a crime gets you arrested
-    const R = LADDER[step], out = { lines: [], epi: T.epi };
+    let R = LADDER[step]; const out = { lines: [], epi: T.epi };
+    const er = step === 1 && owned === true && ((((S.pow || {}).g || {}).ia) || 0) >= 4 && !(k.er != null && shiftNo() - k.er < 10); /* IA's goal won (powerturn.js): an owned first wrong is an early review, once in ten shifts */
+    if (er) { k.er = shiftNo(); R = { name: 'Early review', standing: -3 }; out.lines.push(['iacroft', 'You owned it before I had to find it. Under the early review that makes this a talk, not a reprimand. This was the talk.']); }
     k.file.push({ id: T.id, kind: T.kind, sev: T.sev, what: T.what, owned: owned !== false, ans: owned === true ? 'owned' : owned === false ? 'denied' : 'silent', out: R.name, sh: shiftNo(), when: Date.now() });
     if (R.arrested) { out.arrested = true; out.lines.push(['iacroft', 'Stand up and turn around, please. You have the right to remain silent.']); }
     else if (R.fired) { out.fired = true; out.lines.push(['iacroft', 'Your employment is terminated, effective now. Leave your badge and your ID on the desk.']); }

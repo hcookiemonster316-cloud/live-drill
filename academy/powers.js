@@ -25,7 +25,7 @@
 import { SEATS } from './rooms.js';
 import { LORE } from './story.js';
 import { face } from './courts.js';
-import { weekTurn, boardLine, epiRows } from './powerturn.js';
+import { weekTurn, boardLine, epiRows, NOTE, noteLines, WEEK } from './powerturn.js';
 
 const STATION = /^(Patrol HQ|Substation)$/;
 const L = (sex, shirt, pants, hair, skin, x) => Object.assign({ sex, shirt, pants, hair, skin }, x || {});
@@ -92,6 +92,7 @@ export const GRADES = ['good', 'mixed', 'slip'];
 const PAY = { good: 25, mixed: 15, slip: 5 };
 export const WORD = (v) => (v >= 70 ? 'trusts you' : v >= 58 ? 'thinks well of you' : v >= 43 ? 'knows your name' : v >= 30 ? 'wary of you' : 'against you');
 const BAR = { ia: 'Internal Affairs', union: 'The union', brass: 'The brass', press: 'The press', def: 'The defense bar' };
+const pidOf = (k) => (k === 'union' || k === 'brass' ? 'ub' : k);
 const shiftNow = (S0) => ((S0 || {}).stat || {}).shifts || 0;
 
 export function installPowers(H) {
@@ -119,20 +120,27 @@ export function installPowers(H) {
     if (H.saveS) H.saveS(); }
   // the faces in their place, from the cue to the end of the shift you answered
   let pend = null;
-  SEATS.push((I, lot) => { const W0 = { lots: [lot] }; const id = Object.keys(POWERS).find((k) => lotFor(POWERS[k], W0) && ((pend === k && due(k)) || today(k))); if (!id) return null; const P = POWERS[id], place = lot.name;
+  SEATS.push((I, lot) => { const W0 = { lots: [lot] }; const id = Object.keys(POWERS).find((k) => lotFor(POWERS[k], W0) && ((pend === k && due(k)) || today(k))); if (!id) { const n = R().nt, P0 = n && !n.read && POWERS[pidOf(n.k)]; if (!P0 || !lotFor(P0, W0)) return null; const w = NOTE[n.k].who; return [{ id: 'pwn_' + w, name: FACE[w].name, icon: FACE[w].icon, look: FACE[w].look, at: [[8, 6], [9, 7], [7, 8]], act() { notice([this.x, this.y], lot.name); } }]; } const P = POWERS[id], place = lot.name;
     return P.who.map((w, n) => ({ id: 'pw_' + w, name: FACE[w].name, icon: FACE[w].icon, look: FACE[w].look, at: [[8 + n, 6], [9 + n, 7], [7 + n, 8]], act() { scene(id, place, [this.x, this.y]); } })); });
   let shown = -1;
   function tick() { const W = H.W && H.W(), now = shiftNow(S); let ch = false;
     for (const id in POWERS) { const s = R().sc[id]; if (!s || s.k == null || s.p || now <= s.sh) continue; s.p = 1; ch = true; const hk = HK(), out = hk && hk.event ? hk.event('pow:' + id) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 8, key: 'pwa' + id }); }); }
-    { const met = Object.keys(BAR).filter((k) => R().v[k] != null); if (met.length) { const t = weekTurn(S, v, met, H); if (t) { ch = true; if (t.top && H.beat) H.beat(() => H.jot('📰 The powers\' week: ' + t.top.line + (t.pay.lines.length ? ' Where you stand pays: ' + t.pay.lines.join(', ') + '.' : '')), { after: 40, key: 'pwwk' }); if (H.stat) H.stat('powerWeek'); } } } /* the powers' week (powerturn.js) */
+    { const met = Object.keys(BAR).filter((k) => R().v[k] != null); if (met.length) { const t = weekTurn(S, v, met, H); if (t) { ch = true; if (t.top && H.beat) H.beat(() => H.jot('📰 The powers\' week: ' + t.top.line + (t.pay.lines.length ? ' Where you stand pays: ' + t.pay.lines.join(', ') + '.' : '')), { after: 40, key: 'pwwk' }); if (H.stat) H.stat('powerWeek'); if (t.top) R().nt = { k: t.top.k, kind: t.top.won ? 'won' : t.top.lost ? 'lost' : t.top.done ? 'held' : 'moved', line: t.top.line, sh: now }; } } } /* the powers' week (powerturn.js); the notice in person (NOTE) */
     const C = H.cues && H.cues();
     if (C && C.drop) C.list.filter((c) => /^pw_/.test(c.id) && !due(c.id.slice(3))).forEach((c) => C.drop(c));
-    if (W && W.did != null && !W.inside && C && shown !== now && !Object.keys(R().sc).some((k) => R().sc[k].sh === now) && !Object.keys(S.ccr || {}).some((k) => S.ccr[k].sh === now)) for (const id in POWERS) { const P = POWERS[id]; if ((P.d != null && P.d !== W.did) || !due(id)) continue; const l = lotFor(P, W); if (!l) continue;
+    if (W && W.did != null && !W.inside && C && shown !== now && !Object.keys(R().sc).some((k) => R().sc[k].sh === now) && !Object.keys(S.ccr || {}).some((k) => S.ccr[k].sh === now) && (S.porch || {}).sh !== now && (S.hal || {}).sh !== now) for (const id in POWERS) { const P = POWERS[id]; if ((P.d != null && P.d !== W.did) || !due(id)) continue; const l = lotFor(P, W); if (!l) continue;
       const G = globalThis.__pc; if (G && G.shopShut && G.shopShut(l) != null) continue; shown = now; pend = id; ch = true;
       if (!C.list.some((c) => c.id === 'pw_' + id)) C.add({ id: 'pw_' + id, x: l.door[0] + .5, y: l.door[1] + 1.4, icon: FACE[P.who[0]].icon, label: FACE[P.who[0]].name + ' wants a word, inside', tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } });
       break; }
+    { const n = R().nt, P = n && POWERS[pidOf(n.k)]; /* the week's notice, once a shift and only when no scene asked first */
+      if (n && !n.read && now - n.sh >= WEEK && C && C.drop) { n.read = -1; ch = true; C.list.filter((c) => c.id === 'pwn').forEach((c) => C.drop(c)); }
+      else if (n && !n.read && P && W && W.did != null && !W.inside && C && shown !== now && (P.d == null || P.d === W.did) && !Object.keys(R().sc).some((k) => R().sc[k].sh === now) && !Object.keys(S.ccr || {}).some((k) => S.ccr[k].sh === now)) { const l = lotFor(P, W), G = globalThis.__pc, f = FACE[NOTE[n.k].who];
+        if (l && !(G && G.shopShut && G.shopShut(l) != null)) { shown = now; if (!C.list.some((c) => c.id === 'pwn')) C.add({ id: 'pwn', x: l.door[0] + .5, y: l.door[1] + 1.4, icon: f.icon, label: f.name.replace(/^(Lt|Officer|Deputy Chief|Attorney)\.? /, '') + ' has the week\'s news, inside', tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } }); } } }
     if (ch && H.saveS) H.saveS(); }
+  // the week in person (powerturn.js NOTE): the face tells you what moved it and what moves it next week, or the new rule
+  function notice(at, place) { const n = R().nt; if (!n || n.read) return; const N = NOTE[n.k], L = noteLines(S, n.k, v(n.k), n.kind, n.line); if (!L) return;
+    H.dialogue(sub(L), () => { if (n.read) return; n.read = 1; const C = H.cues && H.cues(); if (C && C.drop) C.list.filter((c) => c.id === 'pwn').forEach((c) => C.drop(c)); if (H.award) H.award(10, 'the week, from ' + FACE[N.who].name.split(' ').slice(-1)[0]); if (H.stat) H.stat('powerNote'); if (H.buzz) H.buzz('ok'); if (H.saveS) H.saveS(); }, { kicker: BAR[n.k].toUpperCase() + ' · THE WEEK', focus: at, ts: { kind: 'talk', place, mood: n.kind === 'lost' ? 'tense' : 'warm', cast: {} } }); }
   // the case file: THE POWERS, each one's want and where you stand
   function rows() { const r = R(); return Object.keys(BAR).filter((k) => r.v[k] != null).map((k) => ({ k, name: BAR[k], v: v(k), word: WORD(v(k)), line: boardLine(S, k, v(k)) })); }
-  return { tick, scene, finish, rows, due };
+  return { tick, scene, finish, rows, due, notice };
 }

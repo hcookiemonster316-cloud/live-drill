@@ -14,7 +14,7 @@ export function installSquadRoom(H) {
   function tick(dt) { if ((t -= dt) > 0) return; t = .5; const lot = H.inside(), at = !!lot && /^(hq|substation)$/.test(lot.kind);
     if (!chip) { chip = document.getElementById('srChip'); if (!chip) { chip = document.createElement('div'); chip.id = 'srChip'; chip.className = 'dsChip'; chip.hidden = true; document.body.appendChild(chip); } }
     if (at && lot.kind === 'hq') ida();
-    if (at && chip.hidden && H.free()) { chip.innerHTML = '<button type="button">🛡️ ' + (S.squad ? 'Squad room' : 'Class room') + (MB.mailN && MB.mailN() ? ' · 📬 ' + MB.mailN() : '') + '</button>'; chip.hidden = false; chip.querySelector('button').onclick = () => { chip.hidden = true; open(); }; } else if (!at && !chip.hidden) chip.hidden = true; }
+    if (at && chip.hidden && H.free()) { chip.innerHTML = '<button type="button">🛡️ ' + (S.squad ? 'Squad room' : 'Class room') + (MB.mailN && MB.mailN() ? ' · 📬 ' + MB.mailN() : '') + '</button>'; chip.hidden = false; chip.querySelector('button').onclick = () => { chip.hidden = true; open(); }; } else if ((!at || !H.free()) && !chip.hidden) chip.hidden = true; } /* a talk or a card at the station steps the chip aside (it sat between a choice's heading and its answers) */
   // the property clerk has a place (mech-k's note: Ms. Ida Bell lived only in the shift report): at HQ she stands by the
   // lost and found, named, and you can log the day's tags at her counter any time instead of at the end of watch. She
   // wants every tag right, fears the item that goes missing between hands, and knows every cadet by their handwriting.

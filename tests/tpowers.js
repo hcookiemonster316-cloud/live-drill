@@ -56,6 +56,25 @@ const url = require('url'), path = require('path');
     if (!S.gzB.some((x) => x[0] === PT.TRACK.ia.head[0])) errs.push('a goal won makes the Gazette\'s headline');
     if (!S.pow.epi || S.pow.epi.length !== 5 || !/^Won: early review/.test(S.pow.epi.find((x) => x[1] === 'Internal Affairs')[2]) || !/by name/.test(S.pow.epi[0][2])) errs.push('the finale lines for the powers: ' + JSON.stringify(S.pow.epi));
     for (const k in PT.TRACK) if (PT.TRACK[k].steps.length !== 4 || !PT.PERK[k] || PT.PERK[k].length !== 2) errs.push(k + ': four steps and two perks'); }
+  // the week in person (powerturn.js NOTE): the week's biggest move is posted where the power lives, its face waits
+  // indoors that week (one cue, only when no scene asked first), tells you what moved it and the lever, pays 10 RP once;
+  // a won goal changes a rule (conduct.js early review)
+  { const PT = await mod('powerturn.js'), lot = { name: 'Substation', door: [2, 2] }, S = { stat: { shifts: 24, reportPerfect: 0 }, mem: { shift: 24 }, clog: [], cond: { standing: 70, file: [] }, gzB: [], lore: {},
+      pow: { v: { ia: 72, union: 50, brass: 50, press: 50, def: 50 }, sc: { ia: { k: 0, g: 'good', sh: 3, p: 1 }, ub: { k: 2, g: 'good', sh: 4, p: 1 }, press: { k: 1, g: 'good', sh: 5, p: 1 }, def: { k: 0, g: 'good', sh: 6, p: 1 } }, wk: 4, w0: { file: 0, rp: 0, gz: '' }, g: { ia: 3 } } };
+    const C = { list: [], add: (c) => C.list.push(c), drop: (c) => C.list.splice(C.list.indexOf(c), 1) }, out = { rp: 0, lines: [], st: [] };
+    const H = { S, W: () => ({ did: 1, lots: [lot] }), cues: () => C, award: (n) => { out.rp += n; }, stat: (k) => out.st.push(k), buzz: () => {}, saveS: () => {}, jot: () => {}, beat: (f) => f(), sayAs: (x) => x, dialogue: (l, d) => { out.lines.push(...l); d(); } };
+    const n0 = RM.SEATS.length, I = PW.installPowers(H), seats = () => RM.SEATS.slice(n0).map((f) => f({ key: 'x' }, lot)).filter(Boolean).flat();
+    S.stat.shifts = 25; I.tick(); const n = S.pow.nt; if (!n || n.k !== 'ia' || n.kind !== 'won') errs.push('the week\'s notice should be IA\'s goal won: ' + JSON.stringify(n));
+    if (C.list.filter((c) => c.id === 'pwn').length !== 1 || !/week's news, inside/.test((C.list[0] || {}).label)) errs.push('no notice cue at the station: ' + C.list.map((c) => c.label));
+    const f = seats(); if (f.length !== 1 || f[0].id !== 'pwn_iacroft') errs.push('Croft is not waiting with the notice: ' + f.map((x) => x.id));
+    else { f[0].act.call({ x: 1, y: 1 }); if (!out.lines.some((x) => x[1] === PT.NOTE.ia.won) || !out.lines.some((x) => x[0] === 'narr' && x[1] === PT.NOTE.ia.act)) errs.push('the notice does not say the new rule');
+      if (out.rp !== 10 || out.st.indexOf('powerNote') < 0) errs.push('the notice should pay 10 RP once: ' + out.rp); f[0].act.call({ x: 1, y: 1 }); if (out.rp !== 10) errs.push('the notice paid twice'); }
+    if (C.list.some((c) => c.id === 'pwn') || seats().length) errs.push('the notice stays after it was heard'); I.tick(); if (C.list.some((c) => c.id === 'pwn')) errs.push('the notice came back');
+    for (const k in PT.NOTE) for (const kind of ['moved', 'lost', 'won']) { const L = PT.noteLines(S, k, k === 'ia' ? 72 : 50, kind, PT.TRACK[k].steps[1]); if (!L || L.length < 3 || L.some((x) => !x[1] || x[1].length > 140)) errs.push(k + ' ' + kind + ': notice lines'); }
+    const CD = (await mod('conduct.js')).installConduct({ S, esc: (x) => x, shiftNo: () => 25, pick: (k, a) => a[0], refresh: () => {}, saveS: () => {}, rankDrop: () => null, demote: () => null, itemName: (x) => x });
+    const T = { id: 't', kind: 'gift', sev: 2, what: 'x' }; const s0 = S.cond.standing; let o = CD.decide(T, true, 0, false); if (S.cond.file.slice(-1)[0].out !== 'Early review' || S.cond.debuffs.length || S.cond.standing !== s0 - 3 || !/early review/.test(o.lines[0][1])) errs.push('IA\'s won goal should make an owned first wrong an early review: ' + JSON.stringify(S.cond.file.slice(-1)[0]) + ' ' + S.cond.standing);
+    CD.decide(T, true, 0, false); if (S.cond.file.slice(-1)[0].out !== 'Written reprimand' || !S.cond.debuffs.length) errs.push('the early review comes once in ten shifts');
+    if (!PT.won(S, 'ia') || PT.won(S, 'press')) errs.push('won() reads the goals'); }
   // one power a shift, in order, at a shared station: IA first, then the union and the brass
   { const S = { stat: { shifts: 12 }, mem: { shift: 5 }, clog: [[1, 2, 'Noise complaint', 'Tonight Bar', '', '', '', 0]], cond: {}, lore: {} }, C = { list: [], add: (c) => C.list.push(c), drop: (c) => C.list.splice(C.list.indexOf(c), 1) }, H = { S, W: () => ({ did: 1, lots: [{ name: 'Substation', door: [1, 1] }] }), cues: () => C, saveS: () => {} };
     const I = PW.installPowers(H); I.tick(); I.tick(); if (C.list.length !== 1 || C.list[0].id !== 'pw_ia') errs.push('two powers at once, or IA not first: ' + C.list.map((c) => c.id)); }
