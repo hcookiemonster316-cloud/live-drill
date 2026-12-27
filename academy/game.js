@@ -2046,7 +2046,7 @@ const chStep = () => { const a = activeQ(); return a ? a.step : null; };
 // whatever you pick next (or before the turn). Older saves are marked from where they stood (S.preMig).
 function nodePres(c, k) { const d = c.d, ls = c.nodes.leads, f = NODE.funnelOf(c), PD = (S.preDone = S.preDone || {}), id = (j, x) => d + '.' + j + '.' + x;
   if (!(S.preMig = S.preMig || {})[d]) { S.preMig[d] = 1; const i0 = S.story[d] || 0, x0 = (S.storyX || {})[d] || 0; NODE.leadsDone(c, S).forEach((j) => (c.steps[j].pre || []).forEach((_, x) => { PD[id(j, x)] = 1; })); if (i0 >= ls[0] && i0 <= f && x0) (c.steps[i0].pre || []).slice(0, x0).forEach((_, x) => { PD[id(i0, x)] = 1; }); }
-  const ok = (j, x, p) => !PD[id(j, x)] && stepOn(p) && (!p.wait || S.flags[p.wait]) && !(p.once && c.steps.some((t, jj) => (t.pre || []).some((q, xx) => q.once === p.once && PD[id(jj, xx)]))), out = []; /* a scene on two leads plays once */
+  const ok = (j, x, p) => !PD[id(j, x)] && stepOn(p) && (!p.wait || S.flags[p.wait]) && !(p.once && c.steps.some((t, jj) => (t.pre || []).some((q, xx) => q.once === p.once && PD[id(jj, xx)]))), out = [];
   NODE.leadsDone(c, S).forEach((j) => (c.steps[j].pre || []).forEach((p, x) => { if (ok(j, x, p)) out.push({ p, x, id: id(j, x) }); }));
   (c.steps[k].pre || []).forEach((p, x) => { if (ok(k, x, p)) out.push({ p, x, id: id(k, x) }); }); return out; }
 function leadPick(c, op) { if (inside) { const k = op.find((j) => { const st = c.steps[j]; return st.inside && stepLot(st) === inside.lot; }); if (k != null) return k; }
@@ -2481,7 +2481,7 @@ function dialogue(lines, done, opts) { if (IA && IA.defer(lines, done, opts)) re
   const res = { right: 0, n: 0, choices: [] }; let said = '', lastC = null;
   const flow = !S.cfg || S.cfg.dlgFlow !== false; let allR = null; const allRadio = () => { if (allR === null) { const sp = seq.filter((x) => x && typeof x[1] === 'string' && !['narr', 'fx', 'beat', 'choice', 'q', 'you', 'think'].includes(x[0])); allR = sp.length >= 2 && sp.every((x) => /^\(over the radio\)/.test(x[1])); } return allR; }; // smart flow: merge short lines, radio in a strip, captions, beats
   const who = (id) => id === '@you' ? { name: 'You', icon: '', role: S.cs || '' } : speakerOf(id);
-  const kick = opts.kicker ? '<div class="dlgKick">' + esc(opts.kicker) + '</div>' + (opts.dq ? '<div class="dlgDQ">' + esc(opts.dq) + '</div>' : '') : ''; /* a case's question under its kicker (dq.js) */
+  const kick = opts.kicker ? '<div class="dlgKick">' + esc(opts.kicker) + '</div>' + (opts.dq ? '<div class="dlgDQ">' + esc(opts.dq) + '</div>' : '') : '';
   // the frame is built once; each line swaps the body so the portrait and controls can animate between speakers
   gEvent('fade-up', 'dialogue'); // the one scene grammar (rec 1)
   { const bn = $('banner'); if (bn && !bn.hidden) bn.classList.add('bow'); } { const tt = $('trToast'); if (tt && !tt.hidden && tt.classList.contains('in')) { tt.classList.remove('in'); tt.hidden = true; if (TRCUR && performance.now() - TRCUR[1] < 2200) trQ.unshift(TRCUR[0]); TRCUR = null; } } /* a trophy just up steps aside for the talk and comes back after it; one nearly read is done */ // a banner on screen bows out when a talk starts (transitions: nothing over a speaking line)

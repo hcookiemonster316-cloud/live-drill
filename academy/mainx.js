@@ -1,8 +1,6 @@
 // The main story, rebuilt (Phase 8, step 3). The five chapters keep every original step; these scenes play before the
 // step named by 'chapter|goal' (game.js stores them as step.pre, and S.storyX counts them, so saves and unlocks keep working).
-// Each chapter gains a set piece, a turn, a dilemma with two real goods, a quiet beat after a hard one, and Victor
-// Lassiter on screen: a stranger in sunglasses in Central, "Vic" in the Eastside rain, a man watching his sister at the
-// marina, a gray sedan outside the substation, and a long walk past Castillo in Justice Row.
+// Each chapter gains a set piece, a turn, a dilemma with two real goods, a quiet beat, and Victor Lassiter on screen.
 // In a chapter with leads (nodes.js), a scene that follows up another lead names it ({ wait: flag }) and waits for it.
 // Loop: the city remembers what you chose (flags read later in the same chapter and in the next), and every scene is
 // set at a place you already drive to.
@@ -361,8 +359,7 @@ export const MAIN_MORE = {
       ['theresa', '(in the hallway, to you) He meant it. He never says that about anything.', { if: 'theresaHonest' }],
       ['theresa', '(in the hallway, to you) I gave my statement. He knows. He looked at me like he was proud of me. I don\'t know what to do with that.', { if: 'theresaStatement' }]] } ] }
 };
-// Vargas's welcome plays before whichever of Earl's or Rosa's leads you take first (once: the first one played marks
-// both; game.js nodePres), so a cadet who goes to Rosa first is welcomed there and not after the chapter is half done
+// Vargas's welcome: before Earl's or Rosa's lead, whichever is first (once; game.js nodePres)
 { const V = MAIN_MORE['1|Ask around at Big Earl\'s Auto'].scenes[0], R = Object.assign({}, V, { say: V.say.map((l) => (/Earl knows them better/.test(l[1]) ? ['vargas', 'Castillo tells me you\'re hunting a gray sedan. Rosa sees every car that parks on her block from behind that register.'] : /^Go see Earl/.test(l[1]) ? ['vargas', 'Go see Rosa. Buy something small, or she\'ll feed you a whole lunch and you\'ll miss the next call.'] : l)) });
   MAIN_MORE['1|Check in with Rosa at Rosa\'s Bodega#2'] = { pos: 'end', scenes: [R] }; }
 for (const key in MAIN_MORE) { const m = MAIN_MORE[key], k = key.split('#')[0], cur = MAIN_PRE[k] || []; MAIN_PRE[k] = m.pos === 'start' ? m.scenes.concat(cur) : cur.concat(m.scenes); } // 'key#2' adds a second batch to the same step

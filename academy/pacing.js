@@ -54,7 +54,7 @@ export function installPacing(H) {
       return nm + ' is at ' + (r.lot && r.lot.name ? r.lot.name : place) + ' right now. Follow the marker on your map.'; }
     return (st.goal ? st.goal.replace(/\.$/, '') + '. ' : '') + (place ? 'It\'s at ' + place + '. Follow the marker on your map.' : 'Follow the marker on your map.');
   }
-  // the first nudge on a stalled step is an event in the world with a clue (stallclue.js, journey 111); the hint is second
+  // first nudge: an event with a clue (stallclue.js, journey 111)
   function stallEvent() { import('./stallclue.js').then((M) => { const t = M.stall(H, hint); if (t) last = t; else say(hint()); }).catch(() => say(hint())); }
   let last = '';
   function say(text) { last = text; const pt = H.partner(), who = pt ? (pt.p.name || 'Partner').replace(/^Ofc\. /, '') : 'Castillo'; H.radio(who, text); if (H.objectiveFlash) H.objectiveFlash(); }
