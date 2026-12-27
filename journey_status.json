@@ -629,8 +629,8 @@
    "n": 90,
    "title": "A hook for the player who stays out late",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "luredata.js night lures ln0-ln4 (journey14): one a district, only on a night shift between 0200 and 0600 (lures.js late()), gone at dawn; street beat then inside beat; How to Play 'lures'. Tests tlures, tsgtcivil"
   },
   {
    "n": 91,

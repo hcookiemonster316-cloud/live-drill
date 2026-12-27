@@ -15,14 +15,14 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     const ls = o.map((x) => x[0].length), lo = Math.min(...ls), hi = Math.max(...ls); if (hi > lo * 1.45) errs.push(id + ':' + n + ' answers differ in length ' + lo + '-' + hi);
     o.forEach((x) => { if (x[4] && x[1] !== 'slip') errs.push(id + ':' + n + ' a file entry on a non-slip answer'); if (/^(Ask|Tell|Suggest|Offer)\b/.test(x[0])) errs.push(id + ': an answer starts with ' + x[0].split(' ')[0]); });
     if (B.hq) { ['good'].forEach((k) => { if (!B.hq.q[k]) errs.push(id + ':' + n + ' hook has no ' + k + ' question'); }); for (let k = 0; k < 4; k++) if (typeof B.hq.a({ k }) !== 'string') errs.push(id + ':' + n + ' hook answer ' + k + ' missing'); if (!B.hq.up) errs.push(id + ':' + n + ' hook has no pick-up'); } };
-  const L = LD.LURES; if (L.length !== 5 || new Set(L.map((x) => x.d)).size !== 5) errs.push('not one lure a district');
+  const L = LD.LURES, DAY = L.filter((x) => !x.night), NIGHT = L.filter((x) => x.night); if (DAY.length !== 5 || new Set(DAY.map((x) => x.d)).size !== 5) errs.push('not one lure a district'); if (NIGHT.length !== 5 || new Set(NIGHT.map((x) => x.d)).size !== 5) errs.push('not one night lure a district (journey 90)');
   L.forEach((ch) => { if (ch.beats.length !== 2 || !ch.beats[0].street || ch.beats[1].street) errs.push(ch.id + ' is not a street beat then an inside beat');
     if (!fixed(ch.d, ch.at0)) errs.push(ch.id + ' stands at ' + ch.at0 + ', not a fixed place in its district'); if (!fixed(ch.d, ch.beats[1].at)) errs.push(ch.id + ' goes inside ' + ch.beats[1].at + ', not a fixed place');
     ch.beats.forEach((B, n) => chk(ch.id, B, n)); if (!ch.beats[1].hq) errs.push(ch.id + ' inside beat opens no hook'); if (!ch.beats[1].when) errs.push(ch.id + ' inside beat ignores the street');
     if (!LD.PASSED[ch.id]) errs.push(ch.id + ' has no line for driving past'); if (!ch.tag || !ch.art) errs.push(ch.id + ' has nothing to see');
-    if (!ch.beats[0].start({ stat: { ['d' + ch.d + 'shifts']: 1 } }) || ch.beats[0].start({ stat: {} })) errs.push(ch.id + ' does not wait for your second shift in the district');
+    if (!ch.beats[0].start({ shift: 'night', stat: { ['d' + ch.d + 'shifts']: 1 } }) || ch.beats[0].start({ shift: 'night', stat: {} })) errs.push(ch.id + ' does not wait for your second shift in the district'); if (ch.night && ch.beats[0].start({ shift: 'day', stat: { ['d' + ch.d + 'shifts']: 1 } })) errs.push(ch.id + ' shows by day');
     ch.beats[0].opts({ c: [] }).forEach((o) => { const r = { c: [{ g: o[1] }] }; if (ch.beats[1].when(r) !== (o[1] !== 'slip')) errs.push(ch.id + ' inside beat follows the street wrong'); }); });
-  const mu = L.filter((x) => x.mu); if (mu.length < 1 || mu.length > 2 || mu.some((x) => !LD.MU[x.id])) errs.push('misunderstandings: ' + mu.length + ' of 5 (want one or two, each with its line)');
+  const mu = L.filter((x) => x.mu); if (mu.length < 1 || mu.length > 3 || mu.some((x) => !LD.MU[x.id])) errs.push('misunderstandings: ' + mu.length + ' of ' + L.length + ' (want one to three, each with its line)');
   // names: data
   NM.THREADS.forEach((t) => { if (t.log.length !== 3 || t.log.some((x) => x.indexOf('{p}') < 0 || x.indexOf(t.name) < 0)) errs.push(t.id + ' log lines'); if (!NM.NAMES.find((c) => c.id === t.id)) errs.push(t.id + ' has no case'); });
   NM.NAMES.forEach((ch) => ch.beats.forEach((B, n) => chk(ch.id, B, n)));
@@ -64,6 +64,16 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
       console.log(tag, JSON.stringify(after)); if (after.n !== 1 || after.g !== 'good') errs.push(tag + ': the street answer was not kept'); if (after.ready !== 'lu1:Iron Will Boxing Gym') errs.push(tag + ': the inside beat is not ready the same shift: ' + after.ready); if (after.cur) errs.push(tag + ': the lure still stands after the street beat'); if (!after.mu) errs.push(tag + ': the misunderstanding was not marked');
       const sc = await a.evaluate(async () => { const M = await import('./hooks2.js'), pc = window.__pc, C = (await import('./luredata.js')).LURES[1]; pc.closeModal(); const l = pc.W.lots.find((x) => x.name === 'Iron Will Boxing Gym' && x.door); await new Promise((ok) => { pc.enterBuilding(l); setTimeout(ok, 1500); }); M.LIVE.scene(C, [pc.P.x, pc.P.y], l.name); return !!pc.inside; });
       if (!sc) errs.push(tag + ': not inside Iron Will'); const in2 = await talk(a, tag, 'j17_lureinside'); console.log(tag, 'inside:', in2.join(' / ').slice(0, 300)); if (!in2.some((t) => /Dario/.test(t))) errs.push(tag + ': the inside beat did not play');
+      await a.close(); }
+    // after two on a night shift: the girl at the truck stop cabs (journey 90)
+    { const a = await b.newPage({ viewport: { width: vw, height: vh } }); a.on('pageerror', (e) => errs.push(tag + ' night: ' + e.message));
+      await boot(a, save({ home: 3, unlocked: [0, 1, 3], shift: 'night', stat: { shifts: 6, d3shifts: 2 }, j12: { ch: {} } }), '&lures');
+      let up = null; for (let i = 0; i < 90 && !up; i++) { up = await a.evaluate(async () => { const M = await import('./hooks2.js'), pc = window.__pc; pc.holdCalls(9999); if (pc.curCall) pc.dropCall(); const LU = M.LIVE && M.LIVE.lures && M.LIVE.lures(); if (!LU) return null; pc.hourNow = () => 1.5; LU.tick(); const c0 = LU.cur(); if (c0 && c0.ch.night) return 'early:' + c0.ch.id; pc.hourNow = () => 3; LU.clear(); const ch = LU.LURES.find((x) => x.id === 'ln3'); if (!M.LIVE.next(ch)) return null; LU.place(ch); const c = LU.cur(); return c ? c.ch.id : null; }); if (!up) await a.waitForTimeout(500); }
+      if (up !== 'ln3') errs.push(tag + ': the night lure was not placed after two: ' + up);
+      await a.evaluate(async () => { const M = await import('./hooks2.js'), pc = window.__pc, c = M.LIVE.lures().cur(); pc.P.x = c.e.x - 3.2; pc.P.y = c.e.y + 2.2; }); await a.waitForTimeout(1500);
+      const kept = await a.evaluate(async () => { const M = await import('./hooks2.js'); M.LIVE.lures().tick(); return !!M.LIVE.lures().cur(); }); if (!kept) errs.push(tag + ': the night lure did not stay up after two');
+      await a.screenshot({ path: SHOTS + '/j17_lurenight_' + tag + '.png' });
+      const gone = await a.evaluate(async () => { const M = await import('./hooks2.js'), pc = window.__pc; pc.hourNow = () => 6.5; M.LIVE.lures().tick(); return !M.LIVE.lures().cur(); }); if (!gone) errs.push(tag + ': the night lure stayed after dawn');
       await a.close(); }
     // a name in the case file
     { const a = await b.newPage({ viewport: { width: vw, height: vh } }); a.on('pageerror', (e) => errs.push(tag + ' names: ' + e.message));

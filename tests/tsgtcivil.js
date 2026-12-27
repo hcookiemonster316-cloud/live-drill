@@ -33,7 +33,7 @@ const url = require('url'), path = require('path');
     S.stat.shifts = 1; S.story = {}; I.tick(); S.story = { 0: 1, 1: 1 }; if (C.list.length) { errs.push(tag + ': a door before the district was known'); continue; }
     S.stat.shifts = 9; S.stat['d' + dd + 'shifts'] = 3;
     if (ch.kind === 'pattern') S.j13s = { p: { [ch.id]: [1, 2, 3] } }; /* the call log's three lines were heard (patterns.js, seeds.js) */
-    if (ch.kind === 'name') S.j14 = { pin: { [ch.id]: 1 } }; /* the name was pinned in the case file (names.js) */
+    if (ch.kind === 'name') S.j14 = { pin: { [ch.id]: 1 } }; /* the name was pinned in the case file (names.js) */ if (ch.night) S.shift = 'night'; /* a night lure shows only on a night shift (journey 90) */
     C.list.length = 0; T.did = dd; HK.CHAINS.forEach((o) => { if (o !== ch && (o.d === dd || o.d == null)) Object.assign(I.st(o), { end: 'good', said: 1 }); }); /* one chain at a time in this run */
     C.list.push({ id: 'sher' }); I.tick(); if (C.list.some((x) => x.id === 'j12')) errs.push(tag + ': a second door while the county waited'); C.list.length = 0;
     I.tick(); const at = ch.kind === 'lure' ? (I.next(ch) && ch.beats[0].street ? (I.scene(ch, [1, 1], ch.at0), ch.at0) : null) : enter(T); /* a lure's first beat is on the street (lures.js plays it) */ if (!at || at === 'nobody') { errs.push(tag + ': no door or nobody at the first beat (' + at + ')'); continue; }
