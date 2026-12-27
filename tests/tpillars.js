@@ -10,7 +10,7 @@ const U = 'http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&ski
   const good = await run(['name', 'open', 'explain', 'options', 'confirm', 'firm']), rude = await run(['confirm', 'command', 'calmdown', 'explain']);
   const rep = await run(['command', 'repair']), ch = await run(['firm', 'explain', 'chance']); console.log(JSON.stringify(good)); console.log(JSON.stringify(rude)); console.log(JSON.stringify(rep.log), JSON.stringify(ch.log)); const bad = [];
   { const r1 = rep.log.find((l) => l[0] === 'repair'); if (!r1 || r1[1] >= 0) bad.push('owning a bad line did not help'); const c1 = ch.log.find((l) => l[0] === 'chance'); if (!c1 || c1[1] >= 0) bad.push('one more chance after setting the line did not help'); }
-  if (!good.pips) bad.push('no pillar row'); if (!good.vj.inOrder || !/kept the order/.test(good.line)) bad.push('in-order steps not recognised');
+  if (!good.pips) bad.push('no pillar row'); if (!good.vj.inOrder || !/That's the right order/.test(good.line) /* plain words since the owner's de-escalation bug (2026-12-27) */) bad.push('in-order steps not recognised');
   if (good.pj.respect < 2 || good.pj.voice < 2 || good.pj.neutral < 2) bad.push('respectful talk scored low');
-  if (rude.pj.respect > 0) bad.push('orders kept respect'); if (!rude.vj.skippedContext || !/before you explained|before you told him why/.test(rude.line)) bad.push('confirm before explain not called out');
+  if (rude.pj.respect > 0) bad.push('orders kept respect'); if (!rude.vj.skippedContext || !/asked him to work with you before you told him what happens next/.test(rude.line)) bad.push('confirm before explain not called out');
   console.log(bad.length || errs.length ? 'ERRORS ' + bad.concat(errs).join(' | ') : 'no errors'); await b.close(); process.exit(bad.length || errs.length ? 1 : 0); })();
