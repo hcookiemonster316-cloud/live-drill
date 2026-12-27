@@ -4739,6 +4739,8 @@ function pingsDraw(now) { for (let i = PINGS.length - 1; i >= 0; i--) { const p 
 // ---------- multiplayer ----------
 // ---------- vehicle pursuits, played by policy ----------
 // You follow at a safe distance with lights and siren, call out your location, and make the calls policy asks for:
+// T terminates a pursuit on the street as in the driving course; no key starts one (desktop rec 439)
+addEventListener('keydown', (e) => { if (e.repeat || (e.key !== 't' && e.key !== 'T') || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; const h = $('purHud'), b = $('puEnd'); if (h && !h.hidden && b && !b.disabled) { e.preventDefault(); b.click(); } });
 // terminate when the risk outweighs the offense, hand off to the air unit, never ram or box in alone. Sim rules.
 let PUR = null;
 // Pursuit Driving certification: Air One gets overhead sooner
@@ -4763,7 +4765,7 @@ function purStart(c) { if (PUR) return; caption('[siren wailing: a vehicle won\'
     { const R1 = PUR; setTimeout(() => { if (PUR === R1 && !R1.end) { radio('Dispatch', CPL.purPlate(R1.why)); chirp('Dispatch'); } }, 7000); } /* the plate comes back: a clue to why */
     if (sent && sent.notes.length) setTimeout(() => { radio('Sgt. Castillo', '(over the radio) ' + sent.notes[0]); chirp('castillo'); }, 1600);
     else if (sent && sent.full) setTimeout(() => { radio('Dispatch', 'Copy, ' + S.cs + '. All units, clear the channel. Pursuit in progress.'); chirp('Dispatch'); }, 1400); });
-  const el = $('purHud'); el.hidden = false; el.innerHTML = '<div class="puTop"><b>🚨 PURSUIT</b><span id="puT">0s</span></div><div class="puBar"><i class="puBand"></i><i id="puMe"></i></div><small>Stay in the green: close enough to see, far enough to stop.</small><div class="puBtns"><button type="button" id="puBack">Back off</button><button type="button" id="puCall" class="call">📻 Call it out</button><button type="button" id="puEnd" class="end">Terminate</button></div>';
+  const el = $('purHud'); el.hidden = false; el.innerHTML = '<div class="puTop"><b>🚨 PURSUIT</b><span id="puT">0s</span></div><div class="puBar"><i class="puBand"></i><i id="puMe"></i></div><small>Stay in the green: close enough to see, far enough to stop.</small><div class="puBtns"><button type="button" id="puBack">Back off</button><button type="button" id="puCall" class="call">📻 Call it out</button><button type="button" id="puEnd" class="end" title="Terminate (T)" aria-keyshortcuts="T">Terminate</button></div>';
   $('puBack').onclick = () => { PUR.mode = PUR.mode === 1 ? .78 : 1; $('puBack').textContent = PUR.mode === 1 ? 'Back off' : 'Close up'; };
   $('puCall').onclick = () => { if (!PUR || PUR.need <= 0) return; PUR.calls++; (PUR.mk = PUR.mk || []).push({ t: PUR.t, label: 'You called out the direction and the cross street.', ok: true }); PUR.need = 0; $('puCall').classList.remove('cue'); const dirs = ['east', 'south', 'west', 'north']; radio(S.cs, (PUR.handoff ? 'Relaying Air One: ' : 'Now ') + dirs[PUR.sus.dir & 3] + 'bound near ' + nearName(PUR.sus.x, PUR.sus.y) + ', speed increasing.'); chirp(S.cs); };
   $('puEnd').onclick = () => purEnd('term', true);
