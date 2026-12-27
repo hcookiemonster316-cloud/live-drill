@@ -85,3 +85,9 @@ function split(H, sim, log, el, pts, max, opp, rematch, sh) { const S = H.S, J =
     if (!rematch && !body.dataset.tr) { body.dataset.tr = 1; trust(S, opp.id); H.saveS(); } H.stat('simQuick'); try { H.PREM.buzz('touch'); } catch (e) {} H.beep(659, .05, 'triangle', .03); }); }
 const lc = (t) => t.charAt(0).toLowerCase() + t.slice(1), first = (t) => (t.match(/^[^.:]*[.:]/) || [t])[0].replace(/:$/, '.');
 const trust = (S, id) => { const N = (S.npc = S.npc || {}); N[id] = Math.min(6, (N[id] || 0) + 1); };
+// his journal page (castbook.js adds it at install): his arc is the rematch
+export const VANCE_SHEET = { id: 'vance', name: 'Cadet Devin Vance', icon: '🎖️', how: 'take his challenges and the sim room',
+    want: ['To be first in the class. Every week, at everything.', (S) => (S.side || {}).vance1 != null || ((S.jsim || {}).n || 0) >= 1],
+    flaw: ['Can\'t stand losing, so he never asks for help where anyone can see.', (S) => (S.side || {}).vance2 != null || ((S.jsim || {}).vw || 0) >= 1],
+    secret: ['His father worked River Stadium detail for twenty years and died in Vance\'s first academy year. Being first is how he keeps up with him.', (S) => ((S.side || {}).vance3 || 0) >= 1],
+    arc: ['The sim room rematch: his score on the screen, and whether you take it from him.', (S) => ((S.jsim || {}).vw || 0) >= 1, (S) => ((S.jsim || {}).vw || 0) >= 2 ? 'You took two sim scores from him. He stopped pretending he doesn\'t study.' : 'You took a sim score from him. He wants it back.'] };

@@ -1,10 +1,7 @@
 import { MB } from './mechb.js';
 import { DESHEET } from './callops.js';
-// De-escalation: tense calls play out as a live conversation instead of a quiz. The person has a tension level that
-// moves with every choice you make: where you stand, how you speak, whether you listen, and how long you take. Each
-// person needs something different (to be heard, respected, in control, safe, or given time) and has one thing that
-// sets them off. Win by bringing them down far enough that everyone goes home. Everything is recorded on your body
-// camera, and afterwards you can review the footage with your sergeant's notes on every decision.
+// De-escalation: a tense call as a live talk. Tension moves with where you stand, how you speak, listening and time;
+// each person needs one thing (heard, respect, control, safety, time) and has one trigger. The body cam records it.
 const ACT = {
   third: 'Deal with the person who cut in', space: 'Step back and give them some room', angle: 'Stand side-on, an arm\'s length off', approach: 'Move in closer so you can talk quietly', calm: 'Slow down and lower your voice', firm: 'Set one clear, calm boundary',
   name: 'Introduce yourself and ask their name', open: 'Ask what happened, in their own words', reflect: 'Name the feeling you are hearing', options: 'Offer two choices they can live with',
@@ -62,7 +59,7 @@ const SAYS = {
 /* the button says what you do on THIS call (deescsay.js, owner's call 2026-12-27: choices fit the call); SAYS is only the fallback before it loads */
 let SX = null;
 const sayFor = (a, id, p) => { const X = SX && SX.SAYX[id], L = (p && p.sayx && p.sayx[a]) || (X && X[a]) || SAYS[a]; if (!L) return null; const me = (S0 && S0.lname) || ''; return (PK ? PK('ds' + a, L) : L[(Math.random() * L.length) | 0]).replace(/I'm Officer \{me\}/g, me ? "I'm Officer " + me : "I'm a police officer").replace(/I'm \{me\}/g, me ? "I'm " + me : "I'm with the police").replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); }; /* no last name on the save: the officer says what they are, never a dangling "Officer." */
-let S0 = null, PK = null; /* PK: game.js's spaced pick (history in the save) */
+let S0 = null, PK = null; /* PK: game.js rndS */
 // options can only use what the player heard (item 127, 2026-12-17): saying it back mirrors the last thing this person
 // actually said, turned around to "you", never a fact they haven't told you ("You called twice" when all they'd said
 // was forty minutes). Nothing said yet, nothing to mirror: the option asks them to say it again.
@@ -192,7 +189,7 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
   function offer(st) {
     if (!st.acts) { const ex = (st.p.acts || []).concat(S.courses && S.courses.cit ? ['check', 'believe'] : []); /* the CIT course changes what you can say (PLANSYS 4) */ st.acts = Object.keys(ACT).filter((a) => !EXTRA.includes(a) || ex.includes(a)); st.risky0 = RISKY.concat(EXTRA_RISKY.filter((a) => ex.includes(a))); } /* the encounter's move set, worked out once per talk */
     const all = st.acts, risky = st.risky0.filter((a) => a !== st.last && !(st.used[a] && EXTRA_RISKY.includes(a))), good = all.filter((a) => !risky.includes(a) && !RISKY.includes(a) && !EXTRA_RISKY.includes(a)).sort((a, b) => eff(a, st) - eff(b, st));
-    const sp = (k, a) => (PK && a.length ? PK(k, a, 1) : a[Math.floor(Math.random() * a.length)]), pick = [sp('dg0', good.slice(0, 2)), sp('dg1', good.slice(2, 6)), sp('drk', risky)]; /* the buttons rest by name across sessions (S.pkH): the move you saw offered most lately waits */
+    const sp = (k, a) => (PK && a.length ? PK(k, a, 1) : a[Math.floor(Math.random() * a.length)]), pick = [sp('dg0', good.slice(0, 2)), sp('dg1', good.slice(2, 6)), sp('drk', risky)]; /* buttons rest by name across sessions */
     if (st.keyOpen && !st.used.key) pick[1] = 'key';
     if (st.turn === 1 && !st.p.crisis && !st.distAsk && st.T > 50) { st.distAsk = 1; return ['space', 'angle', 'approach'].sort(() => Math.random() - .5); } /* once a talk, where you stand is the whole choice (item 129) */
     if (st.thirdNow) pick[2] = 'third'; /* the person who just cut in can be dealt with this turn (item 203) */
@@ -207,7 +204,7 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
   const posture = (T) => T > 85 ? 'Shouting, pacing, fists clenched' : T > 65 ? 'Loud, arms crossed, won\'t sit' : T > 45 ? 'Talking fast, watching you closely' : T > 25 ? 'Shoulders down, listening' : 'Calm, nodding along';
   const col = (T) => T > 75 ? '#ff3b4e' : T > 50 ? '#e0707b' : T > 25 ? '#bfa9ae' : '#c9d2dc'; // gunmetal when calm, the lightbar red as it boils over (palette: red means urgent)
   function start(c, done) {
-    const p0 = ENCOUNTERS.find((x) => x.id === c.deesc) || ENCOUNTERS[0], vi = c.deV != null ? c.deV : ((S.deSeen || {})[p0.id] || {}).v || 0, V = vi && SX && SX.VAR && SX.VAR[p0.id] && SX.VAR[p0.id][vi - 1], p1 = V ? Object.assign({}, p0, V, { id: p0.id, v: vi }) : p0, z0 = (S.deSeen || {})[p0.id] || {}, bk = c.deV == null && z0.bk && backOf(p1, (z0.o || {})[vi]), p = bk ? Object.assign({}, p1, { back: bk.o, setup: 'Weeks later. ' + p1.setup, open: bk.line + ' ' + p1.open, t0: Math.max(20, Math.min(95, p1.t0 + bk.t)) }) : p1; /* a returning encounter is its next take (deescvar.js); a take you've had before is the same person again, who remembers you */
+    const p0 = ENCOUNTERS.find((x) => x.id === c.deesc) || ENCOUNTERS[0], vi = c.deV != null ? c.deV : ((S.deSeen || {})[p0.id] || {}).v || 0, V = vi && SX && SX.VAR && SX.VAR[p0.id] && SX.VAR[p0.id][vi - 1], p1 = V ? Object.assign({}, p0, V, { id: p0.id, v: vi }) : p0, z0 = (S.deSeen || {})[p0.id] || {}, bk = c.deV == null && z0.bk && backOf(p1, (z0.o || {})[vi]), p = bk ? Object.assign({}, p1, { back: bk.o, setup: 'Weeks later. ' + p1.setup, open: bk.line + ' ' + p1.open, t0: Math.max(20, Math.min(95, p1.t0 + bk.t)) }) : p1; /* the next take; or the same person again, who remembers */
     E = { p, c, done, T: p.t0, used: {}, turn: 0, log: [{ t: 0, a: null, T: p.t0, line: p.open }], keyOpen: false, last: null, t0: performance.now(), watch: (H.watcher && H.watcher(c)) || null };
     { const sh = V && V.sheet ? Object.assign({}, DESHEET[p.id], V.sheet) : DESHEET[p.id], TS = H.TS; E.sh = sh || null; if (TS) { const meta = { kind: 'deesc', place: c.where || p.where, cast: { [p.id]: Object.assign({ name: p.who }, sh || {}) }, truth: ['need:' + p.need], mood: p.t0 >= 75 ? 'angry' : 'nervous' }; E.ts = meta; TS.begin(meta); TS.see([p.id, p.open]); } } /* one state for the talk (talkstate.js): their sheet, what they've said */
     H.setPaused(true); H.buzz && H.buzz('ok'); if (p.crisis && H.duck) H.duck(true); /* a crisis talk: the music steps back (dialogue plan item 78) */ render(p.open, null);
@@ -296,10 +293,7 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
     if (vj.inOrder) return 'You ' + vj.seq.map(w).join(', then ') + '. That\'s the right order.';
     const i = vj.seq.findIndex((k, j) => j && k < vj.seq[j - 1]); return 'You ' + w(vj.seq[i - 1]) + ' before you ' + w(vj.seq[i]) + '. Hear them out, give the why, then offer a choice.'; }
   function judo(st) { const seq = []; st.log.forEach((l) => { const k = VJ.findIndex(([, as]) => as.includes(l.a)); if (k >= 0 && seq.indexOf(k) < 0) seq.push(k); }); const inOrder = seq.every((k, i) => !i || k > seq[i - 1]); return { seq, inOrder, skippedContext: seq.indexOf(3) >= 0 && (seq.indexOf(1) < 0 || seq.indexOf(1) > seq.indexOf(3)) }; }
-  // de-escalation happens on the street, not in a form (rec 8, 2026-12-18): each turn plays in a dialogue panel over the
-  // live city (no modal), the camera holds a two-shot of you and the person, the tension is a thin edge on the panel and
-  // the danger edge of the screen, and "Your voice" is three tone chips under the options. The technique names stay in
-  // the page for screen readers and come back in the debrief and the body cam log. Same state machine, same scoring.
+  // on the street, not in a form (rec 8): a panel over the live city, a two-shot, tension on the panel edge, voice chips
   function liveMount(html) { if (!document.getElementById('modal').hidden) H.closeModal(); let el = document.getElementById('deLive'); if (!el) { el = document.createElement('div'); el.id = 'deLive'; el.className = 'deLive'; el.setAttribute('role', 'dialog'); el.addEventListener('click', (e) => e.stopPropagation()); document.body.appendChild(el); }
     el.innerHTML = html; el.hidden = false; document.body.classList.add('cine', 'deOn');
     /* on a short screen the box scrolls: it opens at the person's line, so their words, the choices, your voice and the way out are in
@@ -312,7 +306,7 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
     st.citW = MB.citEnd ? MB.citEnd(st, how) : ''; /* a warm handoff to mobile crisis (item 143) */
     const cl = st.sh && st.sh.close && (st.sh.close[how === 'partial' ? 'walk' : how] || st.sh.close.walk), last = cl ? ((H.TS && st.ts && (H.TS.begin(st.ts), H.TS.pick('de:' + p.id + ':close' + how, cl))) || cl[0]) : ''; st.closing = last; /* the last word is theirs (closing statement), in their voice */
     const xp = how === 'cew' ? 30 /* a lawful less-lethal stop pays less than a talk-down (item 156, career22.js) */ : how === 'win' ? 110 + Math.max(0, 9 - st.turn) * 8 : how === 'walk' ? 35 : how === 'partial' ? 45 : 15, best = st.log.filter((l) => l.d <= -10).length;
-    { const z = (S.deSeen || {})[p.id]; if (z && st.c.deV == null) { z.o = z.o || {}; z.o[p.v || 0] = how; } } /* how it went with this person, for next time */
+    { const z = (S.deSeen || {})[p.id]; if (z && st.c.deV == null) { z.o = z.o || {}; z.o[p.v || 0] = how; } }
     S.de = S.de || { n: 0, win: 0 }; S.de.n++; if (how === 'win') S.de.win++; const pj = pillars(st), vj = judo(st); st.pj = pj; st.vj = vj; S.pj = S.pj || { n: 0 }; S.pj.n++; Object.keys(pj).forEach((k) => { S.pj[k] = (S.pj[k] || 0) + pj[k]; }); const pjSum = pj.voice + pj.neutral + pj.respect + pj.motive; { const top = Object.keys(pj).sort((x, y) => pj[y] - pj[x])[0]; if (pj[top] >= 3 && H.stat) H.stat('pj_' + top); } /* the sergeant's shift summary names your strongest pillar */ if (pjSum >= 10 && H.trustUp) H.trustUp(2); H.saveS();
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">■ STOP</span><b>' + (how === 'win' ? 'Everyone went home' : how === 'lose' ? 'It got away from you' : how === 'cew' ? 'Stopped, within policy' : 'Left for another day') + '</b><small>' + esc(p.title) + '</small></div><p class="deSet">' + esc(text + (st.citW ? ' ' + st.citW : '')) + '</p>' + (last ? '<blockquote class="deLine deClose">' + esc(last) + '<cite>' + esc(p.who) + '</cite></blockquote>' : '') +
       '<div class="deSum"><span>Turns <b>' + st.turn + '</b></span><span>Final tension <b>' + st.T + '</b></span><span>Strong moves <b>' + best + '</b></span>' + (st.tells || st.tellMiss ? '<span>Tells read <b>' + (st.tells || 0) + ' of ' + ((st.tells || 0) + (st.tellMiss || 0)) + '</b></span>' : '') + (st.watch ? '<span>Contact and cover <b>' + esc(st.watch) + ' watched, you talked</b></span>' : '') + '<span>+' + xp + ' RP</span></div>' +
@@ -321,9 +315,7 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
     document.getElementById('mClose').onclick = fin; document.getElementById('deCam').onclick = () => bodycam(st, fin); { const u = document.getElementById('deUof'); if (u) u.onclick = () => uof(st, fin); }
   }
   // ---------------- use-of-force timeline (interaction rec 52, L.A. Noire) ----------------
-  // when a talk gets away from you and force follows, you write down what happened, in order. The four biggest moments
-  // from the footage go on a strip in the order you remember them; then the footage is laid under it and anything out of
-  // order is flagged. Reads the body cam log; feeds conduct (an honest, accurate timeline) and the award.
+  // force followed: put the four biggest moments in order; the footage flags what's out of order (feeds conduct, award)
   function uof(st, fin) { const ev = st.log.filter((l) => l.a).slice().sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 4).sort((x, y) => x.t - y.t); if (ev.length < 2) return bodycam(st, fin);
     const lab = (l) => l.a === 'tell' ? 'You read a warning sign' : l.a === 'tellMiss' ? 'A warning sign went past' : l.a === 'wait' ? 'You hesitated' : l.a === 'key' ? (st.p.key[0]) : ACT[l.a] || l.a;
     const pool = ev.map((l, k) => ({ k, t: lab(l), at: Math.round(l.t) })).sort(() => Math.random() - .5), slots = [];
@@ -348,11 +340,8 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
     document.getElementById('mClose').onclick = fin;
   }
   const isOpen = () => !!E;
-  // repetition is spaced out (owner's call, 2026-12-27: "I keep getting this same scenario"): each encounter keeps when you
-  // last had it and how often (S.deSeen, saved across shifts). One you've had n times can't come back for 2 + 2n shifts,
-  // and of the ones allowed, the one you haven't had at all comes first, then the one you had longest ago. None allowed
-  // means no talk-down this call (the ordinary call plays instead), never a repeat too soon.
-  const gapOf = (n) => 2 + 2 * n; /* the pick (takes, clock, the same person again) lives in deescvar.js, loaded at install */
+  // repetition is spaced out (owner's call, 2026-12-27): S.deSeen; n plays rest 2 + 2n shifts; the pick is deescvar.js pickEnc
+  const gapOf = (n) => 2 + 2 * n;
   const fits = (id, v, h) => !SX || !SX.fits || SX.fits(id, v, h), backOf = (p, o) => SX && SX.backOf ? SX.backOf(S, p, o) : null;
   const pickEnc = (sh, hr) => SX && SX.pickEnc ? SX.pickEnc(S, ENCOUNTERS, sh, hr != null ? hr : H.hr ? Math.floor(H.hr()) : null, gapOf) : null;
   return { say: (a, id, p) => sayFor(a, id, p), pick: (sh, hr) => pickEnc(sh, hr), gapOf, fits, back: (p, o) => backOf(p, o), choose: (a) => choose(a), end: (h) => end(h), pillars: (st) => pillars(st), judo: (st) => judo(st), start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = fitP(TELLS[0], E.p); E.tellAt = E.turn; render('...', 0); } } };
