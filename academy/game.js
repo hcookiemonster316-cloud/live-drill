@@ -3468,7 +3468,7 @@ function floatSprite(f) { const r = RES; if (f._s && f._r === r) return f._s; co
   f._s = c; f._r = r; c.lw = w; c.lh = h; return c; }
 function floatsDraw(now) {
   for (let k = FLOATS.length - 1; k >= 0; k--) { const f = FLOATS[k], a = (now - f.t) / 1600; if (a > 1) { FLOATS.splice(k, 1); continue; } const [sx, sy] = iso(f.x, f.y), y = sy - 70 - a * 46 - k * 4, s = floatSprite(f);
-    ctx.globalAlpha = a < .15 ? a / .15 : 1 - Math.max(0, (a - .6) / .4); ctx.drawImage(s, sx - s.lw / 2, y - 19, s.lw, s.lh); ctx.globalAlpha = 1; }
+    const y0 = y - 19, ly = liftY(sx - s.lw / 2, y0, s.lw, s.lh); f.dy = Math.min(f.dy || 0, ly - y0); /* a reward never sits on a name tag: it rises above it and stays risen (coordinator, tmecht_thrive) */ ctx.globalAlpha = a < .15 ? a / .15 : 1 - Math.max(0, (a - .6) / .4); ctx.drawImage(s, sx - s.lw / 2, y0 + f.dy, s.lw, s.lh); ctx.globalAlpha = 1; }
 }
 // the promotion ceremony
 // your rank as a number (0 Cadet ... 9 Graduate): it shows on your sleeve, your collar, your cap and your cruiser
