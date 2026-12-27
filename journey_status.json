@@ -266,14 +266,14 @@
    "title": "A faction turn every week",
    "impact": "High",
    "status": "done",
-   "evidence": "Journey8 powerturn.js: every five shifts each power you know moves its goal one step or loses ground by what you did that week; the biggest move runs in the Gazette; THE POWERS board shows each goal"
+   "evidence": "Journey8 powerturn.js: every five shifts each power you know moves its goal one step or loses ground by what you did that week; the biggest move runs in the Gazette; THE POWERS board shows each goal; Journey9: the week's mover posts it in person (powers.js notice) and a won goal changes a rule (powerturn.js won)"
   },
   {
    "n": 39,
    "title": "A neighborhood watch that could go too far",
    "impact": "High",
-   "status": "partial",
-   "evidence": "the Porch Watch is an ally faction (factions.js); no drift toward vigilantism"
+   "status": "done",
+   "evidence": "the Porch Watch is an ally faction (factions.js); no drift toward vigilantism; Journey9 porchwatch.js: three beats (living room, Community Center, the morning after), Glen Haskett drifts the watch, model / close call / bad night endings change the ally, the Gazette and Ruth's talk; Ruth and Captain Hal court playstyles; tporch"
   },
   {
    "n": 40,
@@ -307,8 +307,8 @@
    "n": 44,
    "title": "Stakes questions you play to find out",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey9 stakes.js: two stakes questions per front (fronts.js STAKES, on the board as Play to find out), answered from the front, the crew, trust, the allies, the crews' offers and the defense bar; finale THE STAKES (S.stk); tstakes"
   },
   {
    "n": 45,
@@ -3510,6 +3510,7 @@
   "Journey7 evenings (2026-12-26): evenings.js turns the five community invitations into playable evenings in the host's own room (Delgado's Sunday table in First Light Chapel's new fellowship hall, Reyes's fight night at Iron Will, Johnson's last day party at Riverside School, Lupe's Thursday soup at the Lunch Pail, Ray's block party at the Gavel Grill), with guests placed, one moment of four scene-specific answers, a hook (cliff.js ev_*) the host answers next shift; tevenings.",
   "Journey7 courting rooms (2026-12-26): courts.js groups meet in rooms of their own (COURT.in), the representative and the member who disagrees placed at the first table, each with a word after the choice for the rest of the shift; heirs.js brings the other family into the room after the meeting (Della Marsh at Claire's, Sal Romano in the mill office, Rosa at the gym); recurring people keep one face (courts.js FACES, face()); tcourts, trooms.",
   "Journey7 powers (2026-12-26): powers.js, the four powers inside the system (IA, union vs brass, the press, the defense bar), one scene each with four scene-specific answers, standing that pulls between them, secrets, hooks cliff.js pw_*; tpowers.",
-  "Journey8 (2026-12-26): powers.js real calls for IA and Soto; powerturn.js the powers' week and per-level perks (38, 41); crewcourt.js the crews court playstyles; tpowers, tcrewcourt."
+  "Journey8 (2026-12-26): powers.js real calls for IA and Soto; powerturn.js the powers' week and per-level perks (38, 41); crewcourt.js the crews court playstyles; tpowers, tcrewcourt.",
+  "Journey9 (2026-12-26): powers' week in person + won goals change rules; porchwatch.js (39, allies court styles); stakes.js (44)."
  ]
 }

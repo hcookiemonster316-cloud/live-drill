@@ -69,6 +69,8 @@ export function installFinale(H) {
   const words = () => { const Y = H.S.yourLines || []; if (Y.length < 2) return ''; const pick = Y.length < 3 ? Y : [Y[0], Y[Math.floor(Y.length / 2)], Y[Y.length - 1]]; return '<p class="finLbl">In your own words</p><ul class="memList words">' + pick.map((y) => '<li class="memRow"><i>💬</i><span>\u201c' + H.esc(y.t) + '\u201d' + (y.who ? ' <small>to ' + H.esc(y.who) + '</small>' : '') + '</span></li>').join('') + '</ul>'; };
   // the powers inside the system get an ending too (journey 57): lines powerturn.js writes each week (S.pow.epi)
   const pows = () => { const L = ((S.pow || {}).epi || []).slice(0, 5); return L.length ? '<p class="finLbl">The powers</p><ul class="memList epi">' + L.map((x) => '<li class="memRow"><i>' + x[0] + '</i><span><b>' + H.esc(x[1]) + '</b> · ' + H.esc(x[2]) + '</span></li>').join('') + '</ul>' : ''; };
+  // the stakes questions, answered by how you played (journey 44): stakes.js writes them each shift (S.stk)
+  const stakes = () => { const L = (S.stk || []).slice(0, 10); return L.length ? '<p class="finLbl">The stakes</p><ul class="memList epi">' + L.map((x) => '<li class="memRow"><i>' + x[0] + '</i><span><b>' + H.esc(x[1]) + '</b> · ' + H.esc(x[2]) + '</span></li>').join('') + '</ul>' : ''; };
   const epi = (H) => { const L = H.epilogue ? H.epilogue() : []; return L.length ? '<p class="finLbl">Where they are now</p><ul class="memList epi">' + L.map((x) => '<li class="memRow"><i>' + x[0] + '</i><span><b>' + H.esc(x[1]) + '</b> · ' + H.esc(x[2]) + '</span></li>').join('') + '</ul>' : ''; };
   // PLANWORLD 81: every thread converges on one place. On the courthouse steps in Justice Row: the five chapters and how
   // they ended, the community groups that back you (or don't), and where the case's people stand. PLANWORLD 95: then the
@@ -87,7 +89,7 @@ export function installFinale(H) {
     return { pass, pct, tier, key, html: '<div class="sceneHead ' + (pass ? 'done' : 'p1') + '"><b>' + T[0] + '</b><h2>' + H.esc(T[1]) + '</h2><p>' + H.esc(T[2]) + '</p></div>' +
       '<div class="finRow"><div><b>' + r.right + ' of ' + r.n + '</b><small>What you learned</small></div><div><b>' + h.length + '</b><small>People you helped</small></div><div><b>' + cd.good + ' / ' + cd.bad + '</b><small>Calls by the book / to talk about</small></div></div>' +
       (who ? '<p class="finLbl">' + (pass ? 'Who came to your graduation' : 'Who came by anyway') + '</p><ul class="memList">' + who + '</ul>' : '<p class="finLbl">Nobody you helped on patrol is there yet. Calls, promises and friendships on your beat change that.</p>') +
-      steps() + firstCorner() + (H.world ? H.world() : '') + epi(H) + pows() + words() +
+      steps() + firstCorner() + (H.world ? H.world() : '') + epi(H) + stakes() + pows() + words() +
       (pass ? '<p class="finLbl">Graduation endings found: ' + seen + ' of 4. Trust and how you work decide which one you get.</p>' : '') };
   }
   return { kick, beat, intro, ending, helpers, clock, conduct };

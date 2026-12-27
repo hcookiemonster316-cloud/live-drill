@@ -31,7 +31,7 @@ export const courtsYou = (S, id) => { const st = styles(S); return CREW[id].st.f
 export function installCrewCourt(H) {
   const S = H.S, R = () => (S.ccr = S.ccr || {});
   const ready = (id) => { const C = CREW[id], f = (S.fronts || {})[C.d]; return !R()[id] && shiftNow(S) >= 7 && !!f && f.sh >= 0 && crewState(S, id) !== 'broken' && courtsYou(S, id).length > 0; };
-  const busy = () => { const n = shiftNow(S), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(R()); }; /* one scene a shift from any of the powers, the groups or the crews */
+  const busy = () => { const n = shiftNow(S), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(R()) || (S.porch || {}).sh === n || (S.hal || {}).sh === n; }; /* one scene a shift from any of the powers, the groups or the crews */
   const sp = (id) => { const w = CREW[id].who; return H.sayAs ? H.sayAs('cc_' + id, { name: w.name, icon: w.icon, role: w.role, look: face(w.look) }) : 'narr'; };
   function scene(id, at) { const C = CREW[id], w = sp(id), stl = courtsYou(S, id)[0], s = { sh: shiftNow(S) }, sub = (L0) => L0.map((l) => [l[0] === '$w' ? w : l[0], l[1]]);
     const lines = [['narr', C.who.name + ' is waiting for you at ' + C.in + ', like someone who already knows your schedule.'], [w, C.notice[stl]], [w, C.offer], ['@think', C.think],
