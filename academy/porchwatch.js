@@ -17,6 +17,7 @@
 // porchGone), and leaves a hook (cliff.js pch_*) Ruth answers the next shift.
 // Captain Hal courts too (the Co-op, Riverside Marina): a talker for the co-op's meeting, an explorer for the back
 // channels on his skiff, anyone for a straight answer about Kittredge's offer. One scene, a hook (pch_hal).
+// The Eastside watch meeting (city30.js) is the same watch: how you trained it there counts toward the drift.
 // Loop: drive the city -> the city remembers -> your career grows. Reads the flags (ruthWatch), your style
 // (playstyle.js), the allies' standing (S.ever.fac); feeds the allies' standing and state, district trust, the
 // Kittredge front (fronts.js bump), your file (a slip), RP, the Gazette and the hooks.
@@ -95,8 +96,10 @@ export function installPorch(H) {
   const halReady = () => !S.hal && now() >= 9;
   const sp = (id) => { const F = id === 'glen' ? GLEN : id === 'mom' ? MOM : null; return F && H.sayAs ? H.sayAs('pch_' + id, F) : id; };
   const sub = (L) => L.map((l) => [l[0] === 'glen' || l[0] === 'mom' ? sp(l[0]) : l[0], l[1]]);
+  // the Eastside watch meeting (city30.js, S.c30.w[1]) is Ruth's watch too: a watch you trained to report pulls it back a step, one you told to follow or hold people pushes it on
+  const eff = (p) => { const t = ((((S.c30 || {}).w) || {})[1] || {}).t; return Object.assign({}, p, { d: (p.d || 0) + (t === 'trained' ? -1 : t === 'loose' ? 1 : 0) }); };
   const opts = (b, p) => { const o = BEATS[b].opts; if (Array.isArray(o)) { const L = o.slice(); const al = BEATS[b].alt; if (al && p.glen === 'out') L[al[0]] = al[1]; return L; } return o[BEATS[2].end(p)]; };
-  function scene(at) { const p = P(), b = p.n, B = BEATS[b], e = b === 2 ? B.end(p) : null, L = opts(b, p), stl = styles(S)[0], s = { k: null };
+  function scene(at) { const p = eff(P()), b = p.n, B = BEATS[b], e = b === 2 ? B.end(p) : null, L = opts(b, p), stl = styles(S)[0], s = { k: null };
     const pre = b === 0 && stl && NOTICE[stl] ? [['ruth', NOTICE[stl]]] : [];
     const lines = sub(pre.concat(B.set(p, e))).concat([['choice', L.map((o, k) => ({ t: o[0], keepT: 1, fx: () => { s.k = k; }, reply: sub(b === 2 ? o[2] : o[3]) }))]]);
     H.dialogue(lines, () => { if (s.k == null) return; finish(b, s.k, L, e, stl); H.dialogue(sub([['ruth', b === 2 ? B.close[e] : B.close[L[s.k][1] === 'good' ? 'good' : 'mixed']]]), () => {}, { kicker: B.kick, ts: ts(B) }); }, { kicker: B.kick, focus: at, ts: ts(B) }); }

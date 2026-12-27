@@ -10,8 +10,8 @@ const url = require('url'), path = require('path');
   lenOk(PO.BEATS[0].opts, 'beat 1'); lenOk(PO.BEATS[1].opts.concat([PO.BEATS[1].alt[1]]), 'beat 2'); for (const e in PO.BEATS[2].opts) lenOk(PO.BEATS[2].opts[e], 'morning ' + e); lenOk(PO.HAL.opts, 'Hal');
   for (const n of ['1', '2', '3', 'hal']) if (!HOOKS['pch_' + n]) errs.push('no hook pch_' + n);
   // a run: picks for beats 1 and 2 (and the morning after), the ending it should reach
-  const run = (p1, p2, p3, want, style) => { const lot = (n) => ({ name: n, door: [3, 3] }), lots = ['Maple Court', 'Eastside Community Center', 'Riverside Marina'].map(lot);
-    const S = { stat: { shifts: 9 }, flags: { ruthWatch: 1 }, build: style || 'observer', trust: {}, gzB: [], ever: {} }, C = { list: [], add: (c) => C.list.push(c), drop: (c) => C.list.splice(C.list.indexOf(c), 1) }, out = { rp: 0, lines: [], hk: [], ev: [] };
+  const run = (p1, p2, p3, want, style, c30) => { const lot = (n) => ({ name: n, door: [3, 3] }), lots = ['Maple Court', 'Eastside Community Center', 'Riverside Marina'].map(lot);
+    const S = { stat: { shifts: 9 }, flags: { ruthWatch: 1 }, build: style || 'observer', trust: {}, gzB: [], ever: {}, c30 }, C = { list: [], add: (c) => C.list.push(c), drop: (c) => C.list.splice(C.list.indexOf(c), 1) }, out = { rp: 0, lines: [], hk: [], ev: [] };
     let did = 1; const picks = [p1, p2, p3];
     const H = { S, W: () => ({ did, lots }), cues: () => C, award: (n) => { out.rp += n; }, stat: () => {}, buzz: () => {}, saveS: () => {}, jot: (t) => out.lines.push(['jot', t]), beat: (f) => f(), sayAs: (id) => id,
       dialogue: (l, d) => { l.forEach((x) => { out.lines.push(x); if (x[0] === 'choice') { const o = x[1][picks[S.porch.n]]; o.fx(); o.reply.forEach((r) => out.lines.push(r)); } }); d(); },
@@ -30,6 +30,7 @@ const url = require('url'), path = require('path');
     if (style === 'observer' && !out.lines.some((x) => x[1] === PO.NOTICE.observer)) errs.push('Ruth does not read your style');
     return Object.assign(S, { out }); };
   run(2, 0, 0, 'model', 'observer'); run(0, 2, 1, 'close', 'community'); const B = run(3, 2, 3, 'bad', 'talker'); if (!B.cond || !B.cond.file.length) errs.push('the bad night\'s slip should go in the file');
+  run(2, 2, 1, 'model', 'book', { w: { 1: { t: 'trained' } } }); run(0, 2, 1, 'bad', 'book', { w: { 1: { t: 'loose' } } }); run(2, 2, 1, 'close', 'book'); /* the Eastside watch meeting (city30.js) counts */
   const G = run(1, 0, 0, 'model'); run(1, 3, 1, 'bad'); if (G.porch.glen !== 'out' || !G.out.lines.some((x) => /Glen's bunch/.test(x[1]))) errs.push('sending Glen away should change beat two');
   const G2 = run(1, 2, 0, 'model'); if (G2.porch.glen !== 'warned') errs.push('the warning on the record should replace the defend answer when Glen is out');
   // Hal, and one scene a shift
