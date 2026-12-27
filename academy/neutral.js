@@ -23,7 +23,7 @@ export { PEOPLE, OPTS, GRADE, SCENES };
 export const pick = (S, d) => { const o = S.ovh || {}, dn = o.done || {}, a = ((o.n || 0) + (o.seed || 0)) % 2 ? 'crime' : 'pol', b = a === 'pol' ? 'crime' : 'pol'; return !dn[d + a] ? a : !dn[d + b] ? b : null; };
 export function installNeutral(H) {
   const S = H.S, R = () => (S.ovh = S.ovh || { n: 0, seed: Math.random() < .5 ? 0 : 1, know: {} }), now = () => shiftNow(S), wk = () => Math.floor(now() / WEEKLEN);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || (R().last || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n; };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || (R().last || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n || (S.pwl || {}).sh === n; };
   const ready = () => now() >= 8 && R().wk !== wk() && Object.keys(S.grp || {}).length > 0;
   const sp = (id) => (H.sayAs ? H.sayAs(id, Object.assign({}, PEOPLE[id], { look: look(PEOPLE[id].look) })) : id);
   const sub = (lines) => lines.map((l) => [PEOPLE[l[0]] ? sp(l[0]) : l[0], l[1]]);

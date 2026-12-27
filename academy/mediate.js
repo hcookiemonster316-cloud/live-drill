@@ -12,6 +12,9 @@
 // a hook (cliff.js med_*) the representatives answer the next shift.
 // Lazy: truths.js loads it; one cue a week at most, never on a shift another scene spoke. Save key: S.med.
 import { SEATS } from './rooms.js';
+import { MARKS } from './act2.js';
+// a deal that holds goes up on the street (Journey10 below-bar note): a sign where the agreement lives, for good
+export const STREET = { 0: ['Founders Plaza', 'VAN 7-9 AM', 'COFFEE AT 8'], 1: ['Eastside Middle School', 'WALK TOGETHER', 'CALL, THEN 911'], 2: ['Riverwalk', 'OLDEST SPOT', 'FISHING TIL 10'], 3: ['Gulf Packaging', 'MIDDLE OPEN', 'TRUCKS THROUGH'], 4: ['Magnolia Terrace', 'PERMIT PARKING', 'COURT SHUTTLE'] };
 import { GROUPS } from './groups.js';
 import { DISPUTES } from './mediated.js';
 export { DISPUTES };
@@ -26,7 +29,7 @@ export const REPLOOK = { 'Linda Park': RL('f', '#be123c', '#111827', '#f1c9a5'),
 const stageLook = (l) => (l ? { kit: { shirt: l.shirt, pants: l.pants, hat: 'none', hatCol: '#f5d000', vest: null, vestText: '', tie: l.tie, plain: !!l.tie, patch: null }, hair: l.hair, skin: l.skin, glasses: !!l.glasses } : undefined);
 export function installMediate(H) {
   const S = H.S, R = () => (S.med = S.med || {}), now = () => shiftNow(S), wk = () => Math.floor(now() / WEEKLEN);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || (S.elec || {}).sh === n || ((R().last || {}).sh === n); };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || (S.elec || {}).sh === n || ((R().last || {}).sh === n) || (S.pwl || {}).sh === n; };
   const ready = (d) => now() >= 10 && R().wk !== wk() && !!DISPUTES[d] && !(R()[d]) && !!((S.grp || {})[d] || {}).met;
   const cafe = (W) => (W.lots || []).find((l) => l.door && l.kind === 'cafe');
   const reps = (d) => GROUPS[d].map((G, i) => (H.sayAs ? H.sayAs('grp' + d + (i ? 'b' : 'a'), { name: G.rep, icon: G.icon, role: G.name, look: stageLook(REPLOOK[G.rep]) }) : G.rep));
@@ -42,6 +45,7 @@ export function installMediate(H) {
     if (g && g.v) { g.v = g.v.map((x) => Math.max(0, Math.min(100, x + (deal === 2 ? 4 : deal ? 2 : -1)))); if (H.day) g.met = H.day(); } /* this week's sit-down is the day's meeting too (groups.js) */
     if (deal) { const G = (S.gzB = S.gzB || []), z = [GROUPS[d][0].short.replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()) + ' and ' + GROUPS[d][1].short.replace(/^the /, '') + ' agree', DISPUTES[d].deal[deal === 2 ? 0 : 1]]; if (!G.some((x) => x[0] === z[0])) { G.push(z); while (G.length > 3) G.shift(); } }
     if (H.award) H.award(deal === 2 ? 40 : deal ? 25 : 5, deal ? 'an agreement' : 'the sit-down'); if (H.stat) { H.stat('mediation'); if (deal) H.stat('deeswin'); } if (H.buzz) H.buzz(deal ? 'ok' : 'bad');
+    if (deal === 2 && STREET[d]) { const [at, sign, sub] = STREET[d], e = (S.ever = S.ever || {}), k = d + ':' + at; e.place = e.place || {}; if (!e.place[k]) { e.place[k] = { sign, sub, col: '#fde68a', why: 'An agreement over coffee' }; MARKS.push({ q: 'ever:' + k + ':' + sign, ever: 1, px: 1, d: +d, at, text: sign, sub, col: '#fde68a', ox: 0 }); } }
     const hk = H.arcs && H.arcs.hooks, q = hk && hk.open ? hk.open('med_' + d, { deal }) : null; if (q && H.beat) H.beat(() => H.jot('❓ ' + q), { after: 8, key: 'medq' });
     const C = H.cues && H.cues(); if (C && C.drop) C.list.filter((x) => x.id === 'med').forEach((x) => C.drop(x));
     if (H.saveS) H.saveS(); }

@@ -370,8 +370,8 @@
    "n": 53,
    "title": "Three-case faction lines",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "powerline.js + powerlined.js (Journey11): three cases per power, opened by standing 50/58/64 (favor, real problem, loyalty test), ask at the face's place then work inside a café/diner in any district, refusal and lapse are real answers, climax moves the goal and the ally perk; hooks pl_*; tpowerline"
   },
   {
    "n": 54,
@@ -405,8 +405,8 @@
    "n": 58,
    "title": "Rival departments next door",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "sheriff.js (Journey11): Sgt. Roy Dekker, county side of each tale, three beats (notes, radio/jurisdiction briefing, credit with Della), partner or rival on the POWERS board, mutual aid RP; hooks sh_*; tsheriff"
   },
   {
    "n": 59,

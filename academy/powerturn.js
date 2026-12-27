@@ -87,7 +87,7 @@ export function weekTurn(S, v, met, H) { const r = S.pow, wk = Math.floor(st(S, 
     if (n >= 4) { moves.push({ k, n, done: 1, line: NAME[k] + ' holds what it won: ' + T.goal + '.' }); }
     else if (fwd[k]) { g[k] = n + 1; moves.push({ k, n: n + 1, line: T.steps[n], won: n + 1 === 4 }); }
     else moves.push({ k, n, lost: 1, line: T.lost });
-    const p = perkOf(k, v(k)); if (!p) return; const f = p.fx; if (f.clean && !clean) return; if (f.held && !held) return;
+    const p = perkOf(k, v(k)) || ((r.ally || {})[k] != null ? (PERK[k] || [])[0] : null); if (!p) return; const f = p.fx; if (f.clean && !clean) return; if (f.held && !held) return;
     pay.stand += f.stand || 0; pay.rp += f.rp || 0; pay.trust += f.trust || 0; pay.lines.push(NAME[k] + ': ' + p.line.split(':')[0].toLowerCase()); });
   r.last = { wk, ub, moves: moves.map((m) => [m.k, m.n, m.lost ? 'lost' : m.done ? 'held' : 'moved', m.line]) };
   // the week's biggest move goes in the Gazette's briefs: a goal won, else a step forward, else a lost week
@@ -101,7 +101,7 @@ export function weekTurn(S, v, met, H) { const r = S.pow, wk = Math.floor(st(S, 
   r.w0 = snap(); /* after the week's own brief, so next week counts only what you did */
   return { moves, pay, top }; }
 // the board's line for a power: where its goal stands this week and what your standing gets you
-export function boardLine(S, k, v) { const r = S.pow || {}, n = (r.g || {})[k] || 0, T = TRACK[k], m = ((r.last || {}).moves || []).find((x) => x[0] === k), p = perkOf(k, v), q = nextPerk(k, v);
+export function boardLine(S, k, v) { const r = S.pow || {}, n = (r.g || {})[k] || 0, T = TRACK[k], m = ((r.last || {}).moves || []).find((x) => x[0] === k), p = perkOf(k, v) || ((r.ally || {})[k] != null ? (PERK[k] || [])[0] : null), q = nextPerk(k, v);
   return (T ? (n >= 4 ? 'Won: ' + T.goal : 'Goal: ' + T.goal + ', step ' + n + ' of 4' + (m && m[2] === 'lost' ? ' (lost ground last week)' : '')) : '') + (p ? ' · You get: ' + p.line : q ? ' · At ' + q.at + ': ' + q.line : ''); }
 // the season finale's word on each power you know (journey 57): where its goal ended and what it thinks of you, written
 // from the week's turn so the finale (in the boot) needs only the saved lines

@@ -25,6 +25,7 @@
 // shift a power, a group or a crew already spoke to you. Save keys: S.porch, S.hal (not used anywhere else).
 import { styles } from './playstyle.js';
 import { SEATS } from './rooms.js';
+import { MARKS } from './act2.js';
 
 const shiftNow = (S) => ((S.stat || {}).shifts || 0);
 const GLEN = { name: 'Glen Haskett', icon: '🔦', role: 'Porch Watch, retired mall security', look: { sex: 'm', shirt: '#f59e0b', pants: '#374151', hair: '#d1d5db', skin: '#e0b48f', top: 'vest' } };
@@ -88,7 +89,11 @@ export const HAL = { at: 'Riverside Marina', notice: { talker: 'You can talk to 
     ['Promise him the department will stop Kittredge.', 'mixed', '', [['hal', 'You can\'t promise that. (he says it kindly) But I\'ll remember you wanted to.']]]],
   close: { good: 'Fish don\'t vote, but my captains do. Come Friday, there\'s a fry.', mixed: 'Weather\'s weather. We\'ll see.' } };
 
+// a model watch puts its motto on Maple Court for good (the street signs and the full map: S.ever.place, act2.js MARKS)
+export const SIGN = { k: '1:Maple Court', sign: 'WE CALL', sub: 'WE DON\'T CHASE', col: '#86efac', why: 'The Porch Watch' };
 export function installPorch(H) {
+  const weCall = () => { const e = (H.S.ever = H.S.ever || {}); e.place = e.place || {}; if (e.place[SIGN.k]) return; e.place[SIGN.k] = { sign: SIGN.sign, sub: SIGN.sub, col: SIGN.col, why: SIGN.why }; MARKS.push({ q: 'ever:' + SIGN.k + ':' + SIGN.sign, ever: 1, px: 1, d: 1, at: 'Maple Court', text: SIGN.sign, sub: SIGN.sub, col: SIGN.col, ox: 0 }); };
+  if ((H.S.flags || {}).porchModel) weCall(); /* saves that ended a model watch before the sign existed */
   const S = H.S, P = () => (S.porch = S.porch || { n: 0, d: 0, k: [] }), now = () => shiftNow(S);
   const flag = (k) => !!(S.flags || {})[k], fac = () => ((S.ever = S.ever || {}).fac = S.ever.fac || {});
   const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || P().sh === n || (S.hal || {}).sh === n; }; /* one scene a shift across powers, groups, crews and allies */
@@ -108,7 +113,7 @@ export function installPorch(H) {
     if (b < 2) { p.d += o[2]; if (o[4]) p.glen = o[4]; }
     let rp = g === 'good' ? 25 : g === 'mixed' ? 15 : 5, trust = 0;
     if (b === 0 && g === 'good' && COURT.indexOf(stl) >= 0) { trust += 4; rp += 10; } /* Ruth courted your style, and you answered it */
-    if (b === 2) { p.end = e; S.flags = S.flags || {}; if (e === 'model') { S.flags.porchModel = 1; pc.s = Math.min(3, pc.s + 2); trust += 6; } else if (e === 'bad') { S.flags.porchGone = k === 1 ? 0 : 1; if (k === 1) S.flags.porchSmall = 1; pc.s = Math.max(-3, pc.s - 2); pc.st = k === 1 ? 'ally' : 'split'; trust -= 3; } else { pc.s = Math.min(3, pc.s + 1); trust += 2; }
+    if (b === 2) { p.end = e; S.flags = S.flags || {}; if (e === 'model') { S.flags.porchModel = 1; pc.s = Math.min(3, pc.s + 2); trust += 6; weCall(); } else if (e === 'bad') { S.flags.porchGone = k === 1 ? 0 : 1; if (k === 1) S.flags.porchSmall = 1; pc.s = Math.max(-3, pc.s - 2); pc.st = k === 1 ? 'ally' : 'split'; trust -= 3; } else { pc.s = Math.min(3, pc.s + 1); trust += 2; }
       if (g === 'slip') { pc.s = Math.max(-3, pc.s - 1); if (o[3]) { const c = S.cond = S.cond || {}; c.standing = Math.max(0, (c.standing == null ? 70 : c.standing) - 6); (c.file = c.file || []).push({ id: 'pch_bad', kind: 'neglect', sev: 1, what: o[3].what, owned: true, ans: 'owned', out: o[3].out, sh: p.sh, when: Date.now() }); } }
       const G = (S.gzB = S.gzB || []), gz = BEATS[2].gz[e]; if (!G.some((x) => x[0] === gz[0])) { G.push(gz.slice()); while (G.length > 3) G.shift(); } rp += 20; }
     else if (g === 'good') pc.s = Math.min(3, pc.s + (b === 1 ? 1 : 0));

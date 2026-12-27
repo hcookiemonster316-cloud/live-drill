@@ -47,13 +47,15 @@ const LATER = { memo: { gz: ['The Memo Goes Through Records', 'A 1987 memo held 
   cam: { gz: ['Video in Nine Days', 'Body camera footage in a Justice Row case went through discovery on schedule, both sides say.'], k: 'union', n: 3 } };
 export function installContest(H) {
   const S = H.S, R = () => (S.cst = S.cst || {}), now = () => shiftNow(S);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(R()) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n; };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(R()) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || (S.elec || {}).sh === n || ((S.med || {}).last || {}).sh === n || (S.pwl || {}).sh === n; };
   const ready = (id) => !R()[id] && now() >= 12 && CASES[id].need(S);
   const sp = (id) => (H.sayAs ? H.sayAs(id, Object.assign({}, FACE[id], { look: face(FACE[id].look) })) : id);
   const sub = (L) => L.map((l) => [FACE[l[0]] ? sp(l[0]) : l[0], l[1]]);
+  // the memo is argued over at Ms. Ada's counter: the Annex's own painted room behind them, not the station's (heirs.js does the same)
+  const annexSet = (id) => { const SC = (globalThis.__pc || {}).SC; return id === 'memo' && SC && SC.XS && SC.XS.PAINT && SC.XS.PAINT.annex ? { kind: 'annex', at: 'County Records Annex', who: null, extra: [] } : undefined; };
   function scene(id, at, place) { const C = CASES[id], c = id === 'cam' ? realCall(S, 'def') : null, s = { k: null };
     const lines = sub(C.set(S, c)).concat([['choice', C.opts.map((o, k) => ({ t: o[0], keepT: 1, fx: () => { s.k = k; }, reply: sub(o[3]) }))]]);
-    H.dialogue(lines, () => { if (s.k == null) return; finish(id, s.k, c); const o = C.opts[s.k]; H.dialogue(sub([C.close[o[1]]]), () => {}, { kicker: C.kick, ts: { kind: 'talk', place, mood: 'tense', cast: {} } }); }, { kicker: C.kick, focus: at, ts: { kind: 'talk', place, mood: 'tense', cast: {} } }); }
+    H.dialogue(lines, () => { if (s.k == null) return; finish(id, s.k, c); const o = C.opts[s.k]; H.dialogue(sub([C.close[o[1]]]), () => {}, { kicker: C.kick, ts: { kind: 'talk', place, mood: 'tense', cast: {} }, set: annexSet(id) }); }, { kicker: C.kick, focus: at, ts: { kind: 'talk', place, mood: 'tense', cast: {} }, set: annexSet(id) }); }
   function finish(id, k, c) { const C = CASES[id], o = C.opts[k], r = R(), pw = S.pow = S.pow || { v: {}, sc: {} }; r[id] = Object.assign({ k, sh: now(), g: o[1] }, c ? { w: c.w, nm: c.nm } : {});
     for (const p in o[2]) pw.v[p] = Math.max(0, Math.min(100, (pw.v[p] == null ? 50 : pw.v[p]) + o[2][p]));
     if (o[4]) { const d = S.cond = S.cond || {}; d.standing = Math.max(0, (d.standing == null ? 70 : d.standing) - (o[4].sev === 2 ? 10 : 6)); (d.file = d.file || []).push({ id: 'cst_' + id, kind: 'evidence', sev: o[4].sev, what: o[4].what, owned: true, ans: 'owned', out: o[4].out, sh: now(), when: Date.now() }); }

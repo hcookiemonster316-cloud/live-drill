@@ -14,6 +14,11 @@
 // (fronts.js bump), group trust, IA (S.pow), your file (S.cond), the Gazette (S.gzB) and a hook (cliff.js el_vote).
 // Lazy: truths.js loads it; one cue a shift at most, never on a shift another power scene spoke. Save key: S.elec.
 import { SEATS } from './rooms.js';
+import { MARKS } from './act2.js';
+// lawn signs (Journey10 below-bar note): from the first event to the count, a Beckett sign on Birch Lane and an Albright
+// sign at Eastgate Apartments; after the count they come down, and the winner's thank-you stays at the Community Center
+export const YARD = [{ q: 'elec:yard:b', always: 1, px: 1, d: 1, at: 'Birch Lane', text: 'BECKETT', sub: 'DISTRICT 2', col: '#4ade80', ox: 0 }, { q: 'elec:yard:a', always: 1, px: 1, d: 1, at: 'Eastgate Apartments', text: 'ALBRIGHT', sub: 'DISTRICT 2', col: '#60a5fa', ox: 0 }];
+export const THANKS = { k: '1:Eastside Community Center', beckett: ['THANK YOU D2', 'BECKETT'], albright: ['THANK YOU D2', 'ALBRIGHT'] };
 
 const shiftNow = (S) => ((S.stat || {}).shifts || 0);
 const L = (sex, shirt, pants, hair, skin, x) => Object.assign({ sex, shirt, pants, hair, skin }, x || {});
@@ -62,7 +67,7 @@ export function installElection(H) {
   const S = H.S, R = () => (S.elec = S.elec || { st: 0, k: [], g: [] }), now = () => shiftNow(S);
   const sp = (id) => { const P = CAND[id] || CAST[id]; return P && H.sayAs ? H.sayAs('el_' + id, Object.assign({}, P, { look: look(P.look) })) : id; };
   const sub = (lines) => lines.map((l) => [CAND[l[0]] || CAST[l[0]] ? sp(l[0]) : l[0], l[1]]);
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || ((S.med || {}).last || {}).sh === n; };
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || (S.porch || {}).sh === n || (S.hal || {}).sh === n || ((S.ovh || {}).last || {}).sh === n || ((S.med || {}).last || {}).sh === n || (S.pwl || {}).sh === n; };
   const ready = () => { const r = R(); return r.st < 3 && now() >= 12 && !!(S.grp || {})[1] && (r.sh == null || now() >= r.sh + STAGE_GAP); };
   const ts = (place) => ({ kind: 'talk', place, mood: 'tense', cast: {} });
   function scene(n, at) { const St = STAGES[n], s = { k: null }, lines = sub(St.set.slice());
@@ -91,7 +96,10 @@ export function installElection(H) {
     if (!live && !(pend && here(n) && ready())) return null; const i = live ? n - 1 : n;
     return STAGES[i].who.map((w, j) => { const P = CAND[w] || CAST[w]; return { id: 'el_' + w, name: P.name, icon: P.icon, look: P.look, at: [[7 + j * 2, 5], [8 + j * 2, 6]], act() { if (live || R().st > i) H.dialogue([[sp(w), j ? '(not looking at you) Okay, officer. Okay.' : 'Thank you for being here, officer.']], () => {}, { focus: [this.x, this.y], ts: ts(nm) }); else scene(i, [this.x, this.y]); } }; }); });
   let shown = -1;
-  function tick() { const W = H.W && H.W(), n = now(), r = R(); let ch = false;
+  function yard() { const r = R(), up = r.st > 0 && !r.won, has = MARKS.some((m) => m.q === YARD[0].q);
+    if (up && !has) YARD.forEach((m) => MARKS.push(Object.assign({}, m))); else if (!up && has) for (let i = MARKS.length - 1; i >= 0; i--) if (/^elec:yard/.test(MARKS[i].q || '')) MARKS.splice(i, 1);
+    if (r.won && THANKS[r.won]) { const e = (S.ever = S.ever || {}); e.place = e.place || {}; if (!e.place[THANKS.k]) { const t = THANKS[r.won]; e.place[THANKS.k] = { sign: t[0], sub: t[1], col: r.won === 'beckett' ? '#4ade80' : '#60a5fa', why: 'The District 2 election' }; MARKS.push({ q: 'ever:' + THANKS.k + ':' + t[0], ever: 1, px: 1, d: 1, at: 'Eastside Community Center', text: t[0], sub: t[1], col: e.place[THANKS.k].col, ox: 0 }); } } }
+  function tick() { const W = H.W && H.W(), n = now(), r = R(); let ch = false; yard();
     if (r.st === 3 && r.res == null && n > r.sh) { result(); ch = true; }
     const C = H.cues && H.cues(); if (C && C.drop && !ready()) C.list.filter((c) => c.id === 'elec').forEach((c) => C.drop(c));
     if (W && W.did === 1 && !W.inside && C && shown !== n && ready() && !busy()) { const St = STAGES[r.st], l = (W.lots || []).find((x) => x.door && x.name === St.at), G = globalThis.__pc;

@@ -16,6 +16,8 @@ import { TROUBLE, INCIDENT, STORM, OPS, CONTEST } from './quests2s.js';
 import { CREW } from './crewcourtd.js';
 import { SCENES as NGS } from './neutrald.js';
 import { DISPUTES as MED } from './mediated.js';
+import { HQ as PLQ, LINES as PLL } from './powerlined.js';
+import { HQ as SHQ } from './sheriff.js';
 // a quest's scenario (quests2s.js) from the hook's options or the turning point's branch: the hook names the run it came from
 const TRo = (o) => TROUBLE[(o && o.tr) || 'linings'] || TROUBLE.linings, INo = (o) => INCIDENT[(o && o.inc) || 'alarm'] || INCIDENT.alarm, STo = (o) => STORM[(o && o.sc) || 'river'] || STORM.river, OPo = (o) => OPS[(o && o.fac) || 'backrow'] || OPS.backrow;
 Object.assign(FALLOUT, TA_FALLOUT); /* the other tales' Arc IV to VI (tales4.js): the people and the briefing read them before that module loads */
@@ -310,6 +312,12 @@ HOOKS.el_vote = { from: 'ground', q: () => 'The polls on Eastside close at seven
 // mediation (mediate.js): whether the agreement holds, from the representatives the next shift; a by the deal (0-2)
 for (const d in MED) { const D = MED[d]; HOOKS['med_' + d] = { from: 'ground', q: (o) => (o && o.deal ? 'They shook on it over coffee. Will it hold past the first bad morning?' : 'They left the café without a deal. What happens the next time it comes to a head?'), up: 'Both of the district\'s groups have new flyers up this week. They mention each other by name.',
   who: ['castillo', 'I heard you sat two people down over coffee. Go see how it\'s holding.'], pay: ['med:' + d], a: (S, br, o) => (o && o.deal === 2 ? 'It held. ' + D.deal[0] : o && o.deal ? 'Mostly. ' + D.deal[1] : D.fail), sure: 'the representatives, the next shift (mediate.js)' }; }
+// the powers' three-case lines (powerline.js): each case's answer, from the face who asked, the next shift; q by grade
+// (ref: turned down, lapse: left three shifts), a by answer (0-3, 4 turned down, 5 lapsed)
+const PLW = { ia: ['castillo', 'Croft asked me if you finished what she gave you. I said ask the cadet. Come tell me.'], ub: ['castillo', 'Kerrigan and Hollis both asked after you this week. Same question. Come find me.'], press: ['delgado', 'That Ledger reporter was at my cart asking about you again. Nice things. Ask me.'], def: ['moore', 'Soto asked if you\'re in court this week. About one of his cases. Come find me.'] };
+for (const id in PLL) PLL[id].forEach((C, n) => { const e = PLQ[id + n]; HOOKS['pl_' + id + n] = { from: 'power', q: (o) => e.q[(o && o.g) || 'good'] || e.q.good, up: 'Somebody from ' + ({ ia: 'Internal Affairs', ub: 'the union hall', press: 'the Ledger', def: 'the public defender\'s office' })[id] + ' called the substation and asked for the cadet by name.', who: PLW[id], pay: ['pl:' + id + n], a: (S, br, o) => e.a[(o && o.k) || 0], sure: 'the face who asked has the answer the next shift (powerline.js)' }; });
+// the county sheriff next door (sheriff.js): each beat's answer the next shift, by the answer (0-3)
+SHQ.forEach((e, i) => { HOOKS['sh_' + (i + 1)] = { from: 'power', q: (o) => e.q[(o && o.g) || 'good'] || e.q.good, up: 'A county cruiser was parked at the substation this morning. The deputy asked which cadet works the case.', who: e.who, pay: ['sher:' + (i + 1)], a: (S, br, o) => e.a[(o && o.k) || 0], sure: 'the next shift has the answer (sheriff.js)' }; });
 // neutral ground (neutral.js): what you did with the back booth comes back the next shift; a by the grade (good, cost, slip)
 for (const d in NGS) for (const kind of ['pol', 'crime']) { const c = NGS[d][kind]; HOOKS['ng_' + kind + d] = { from: 'ground', q: () => c.q, up: kind === 'pol' ? 'The Ledger\'s calendar page lists a public meeting this week. Somebody at the diner already knows how it goes.' : 'The State Attorney\'s office asked the sergeant for a list of officers who were at a diner last week.',
   who: kind === 'pol' ? ['delgado', 'Politics at every counter this week. I heard how it came out. Ask me.'] : ['castillo', 'What you heard in that booth went somewhere, or it didn\'t. Come see me and I\'ll tell you which.'], pay: ['ovh:' + kind + d], a: (S, br, o) => c.a[{ good: 0, cost: 1, slip: 2 }[(o && o.g) || 'good']], sure: 'the diner\'s week has an answer the next shift (neutral.js)' }; }

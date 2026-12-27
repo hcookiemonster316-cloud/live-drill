@@ -10,7 +10,8 @@
   ],
   "act2.js": [
    "tarcs",
-   "trewrite"
+   "trewrite",
+   "tstreetpay"
   ],
   "actbtn.js": [
    "tinteract"
@@ -159,7 +160,9 @@
    "tmediate",
    "tneutral",
    "tporch",
+   "tpowerline",
    "tpowers",
+   "tsheriff",
    "ttalearc",
    "ttalearcs",
    "ttruths"
@@ -203,7 +206,9 @@
   ],
   "contest.js": [
    "tcontest",
-   "tneutral"
+   "tneutral",
+   "tpowerline",
+   "tstreetpay"
   ],
   "convo.js": [
    "tconvo"
@@ -247,6 +252,7 @@
    "tconvo",
    "tofftime",
    "tpromo",
+   "tstreetpay",
    "ttalearc",
    "ttalearcs",
    "ttalkvoice"
@@ -305,7 +311,9 @@
    "tpass3"
   ],
   "election.js": [
-   "telection"
+   "telection",
+   "tpowerline",
+   "tstreetpay"
   ],
   "epic.js": [
    "t51",
@@ -455,6 +463,8 @@
   ],
   "holding.js": [
    "tkeydrive",
+   "tpowerline",
+   "tsheriff",
    "tstack"
   ],
   "hooks.js": [
@@ -605,7 +615,9 @@
    "tonb14"
   ],
   "mediate.js": [
-   "tmediate"
+   "tmediate",
+   "tpowerline",
+   "tstreetpay"
   ],
   "mediated.js": [
    "tmediate"
@@ -680,7 +692,8 @@
   "neutral.js": [
    "telection",
    "tmediate",
-   "tneutral"
+   "tneutral",
+   "tpowerline"
   ],
   "neutrald.js": [
    "tneutral"
@@ -845,19 +858,30 @@
    "ttrans"
   ],
   "porchwatch.js": [
-   "tporch"
+   "tporch",
+   "tstreetpay"
   ],
   "portraitpx.js": [
    "tportrait"
+  ],
+  "powerline.js": [
+   "tpowerline",
+   "tsheriff"
+  ],
+  "powerlined.js": [
+   "tpowerline"
   ],
   "powers.js": [
    "tcontest",
    "tcrewcourt",
    "tfriction",
    "tneutral",
-   "tpowers"
+   "tpowerline",
+   "tpowers",
+   "tsheriff"
   ],
   "powerturn.js": [
+   "tpowerline",
    "tpowers"
   ],
   "practice.js": [
@@ -933,9 +957,11 @@
    "tmediate",
    "tneutral",
    "tporch",
+   "tpowerline",
    "tpowers",
    "tredeem",
-   "trooms"
+   "trooms",
+   "tsheriff"
   ],
   "rumors.js": [
    "tcues",
@@ -986,6 +1012,9 @@
   ],
   "sheet.js": [
    "tsheet"
+  ],
+  "sheriff.js": [
+   "tsheriff"
   ],
   "shiftarc.js": [
    "tarc",
@@ -1091,6 +1120,7 @@
    "topus"
   ],
   "tale.js": [
+   "tsheriff",
    "ttale"
   ],
   "tale_fire.js": [
@@ -1185,8 +1215,10 @@
    "tmediate",
    "tneutral",
    "tporch",
+   "tpowerline",
    "tpowers",
    "trooms",
+   "tsheriff",
    "tstakes",
    "ttruths"
   ],
