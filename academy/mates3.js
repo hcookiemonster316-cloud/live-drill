@@ -103,5 +103,6 @@ export function install(h) { H = h; css();
   { const d = document.getElementById('dlg'); if (d && typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (!RQ) RQ = requestAnimationFrame(() => { try { scan(); } catch (e) { RQ = 0; } }); }).observe(d, { childList: true, subtree: true }); }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._mt3) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { afterCall(c); } catch (e) {} return a0.call(this, c, done); }; EP._mt3 = 1; } }
   if (!TK) TK = setInterval(() => { try { walkUp(); } catch (e) {} }, 3000);
+  import('./mates4.js').then((m) => m.install(h)).catch(() => {}); /* Partners 258, 259, 271 (mech-v) */
   Object.assign(MB, { mates3: { X, quiet, quietLine, ask, canAsk, onChoice, afterCall, repairTalk, coffeeTalk, walkUp, scan, READ } });
   return MB.mates3; }
