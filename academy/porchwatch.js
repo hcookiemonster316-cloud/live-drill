@@ -90,9 +90,9 @@ export const HAL = { at: 'Riverside Marina', notice: { talker: 'You can talk to 
   close: { good: 'Fish don\'t vote, but my captains do. Come Friday, there\'s a fry.', mixed: 'Weather\'s weather. We\'ll see.' } };
 
 // a model watch puts its motto on Maple Court for good (the street signs and the full map: S.ever.place, act2.js MARKS)
-export const SIGN = { k: '1:Maple Court', sign: 'WE CALL', sub: 'WE DON\'T CHASE', col: '#86efac', why: 'The Porch Watch' };
+export const SIGN = { k: '1:Maple Court', sign: 'WE CALL', sub: 'WE DON\'T CHASE', col: '#86efac', why: 'The Porch Watch', ox: -3.5 }; /* off the door, where Ruth and the regulars stand (coordinator, j14 shot) */
 export function installPorch(H) {
-  const weCall = () => { const e = (H.S.ever = H.S.ever || {}); e.place = e.place || {}; if (e.place[SIGN.k]) return; e.place[SIGN.k] = { sign: SIGN.sign, sub: SIGN.sub, col: SIGN.col, why: SIGN.why }; MARKS.push({ q: 'ever:' + SIGN.k + ':' + SIGN.sign, ever: 1, px: 1, d: 1, at: 'Maple Court', text: SIGN.sign, sub: SIGN.sub, col: SIGN.col, ox: 0 }); };
+  const weCall = () => { const e = (H.S.ever = H.S.ever || {}); e.place = e.place || {}; if (e.place[SIGN.k]) { if (e.place[SIGN.k].why === SIGN.why && e.place[SIGN.k].ox == null) e.place[SIGN.k].ox = SIGN.ox; return; } /* a sign placed before it moved off the regulars' spot */ e.place[SIGN.k] = { sign: SIGN.sign, sub: SIGN.sub, col: SIGN.col, why: SIGN.why, ox: SIGN.ox }; MARKS.push({ q: 'ever:' + SIGN.k + ':' + SIGN.sign, ever: 1, px: 1, d: 1, at: 'Maple Court', text: SIGN.sign, sub: SIGN.sub, col: SIGN.col, ox: SIGN.ox }); };
   if ((H.S.flags || {}).porchModel) weCall(); /* saves that ended a model watch before the sign existed */
   const S = H.S, P = () => (S.porch = S.porch || { n: 0, d: 0, k: [] }), now = () => shiftNow(S);
   const flag = (k) => !!(S.flags || {})[k], fac = () => ((S.ever = S.ever || {}).fac = S.ever.fac || {});
