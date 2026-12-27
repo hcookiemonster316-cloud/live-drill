@@ -48,6 +48,7 @@
    "tbuilds",
    "tcareer18",
    "tfitcall",
+   "tmates4",
    "tmechk"
   ],
   "cadet.js": [
@@ -659,6 +660,8 @@
    "tjuice3",
    "tlighthouse",
    "tmates2",
+   "tmates3",
+   "tmates4",
    "tmechb",
    "tmeche",
    "tmechf",
@@ -1300,6 +1303,8 @@
    "tlook",
    "tmates",
    "tmates2",
+   "tmates3",
+   "tmates4",
    "tmeche",
    "tmechf",
    "tmechg",
