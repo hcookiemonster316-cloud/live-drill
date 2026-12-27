@@ -15,4 +15,9 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
         const c0 = say.find((l) => Array.isArray(l) && l[0] === 'castillo' && !(l[2] && (l[2].if || l[2].unless))); if (!c0 || !/^\(over the radio\)/.test(say.find((l) => Array.isArray(l) && l[0] === 'castillo')[1])) errs.push(id + ' the first Castillo line is not on the radio'); }
       if (s.pick != null) { const p = c.steps[s.pick]; if (!p || !p.node || p.at !== s.at) errs.push(id + ' pick is not a lead at the same place'); if (!c.nodes || c.nodes.leads.indexOf(s.pick) < 0) errs.push(id + ' pick is not one of the leads'); }
       if (s.radio && c.nodes && s.pick == null && c.steps.some((x, k) => x.node && x.at === s.at)) errs.push(id + ' opens at a lead without following it'); }); }
+  // Eastside's sergeant welcomes you before the first lead you take after the opening, whichever it is, once (mainx.js
+  // once: 'vargasHi'), and each copy sends you to the lead it plays before
+  { const MX = await mod('mainx.js'), ST = await mod('story.js'), c = ST.CHAPTERS.find((x) => x.d === 1), pick = c.steps[0].pick;
+    c.nodes.leads.filter((j) => j !== pick).forEach((j) => { const st = c.steps[j], v = (MX.MAIN_PRE['1|' + st.goal] || []).find((p) => p.once === 'vargasHi'); if (!v) { errs.push('Vargas does not welcome you before ' + st.goal); return; }
+      const t = v.say.map((l) => (typeof l[1] === 'string' ? l[1] : '')).join(' '), name = st.at.split(/['\s]/)[st.at.indexOf('Big') === 0 ? 1 : 0]; if (t.indexOf('Go see ' + name) < 0) errs.push('Vargas before ' + st.goal + ' sends you somewhere else'); }); }
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();

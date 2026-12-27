@@ -27,13 +27,21 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     r().calls = 9; r().last = 0; dlg.length = 0; SEA.tick(); if (dlg.length) errs.push('rules: the person\'s beat played over the radio'); const c0 = X.cur(); if (!c0 || c0.at !== 'the Substation') errs.push('rules: the person is not waiting at the Substation: ' + (c0 && c0.at));
     if (cues.length !== 1 || cues[0].label !== 'Talk: Benny Tran') errs.push('rules: no cue for the person: ' + JSON.stringify(cues.map((x) => x.label)));
     SEA.tick(); if (cues.length !== 1 || peds.length !== 1) errs.push('rules: the person was placed twice');
-    cues[0].act(); const ls = (dlg[0] || [[]])[0]; if (!ls.length || ls[0][0] !== 'narr' || !/Benny Tran.*the Substation/.test(ls[0][1]) || ls[1][0] !== 'mallchief') errs.push('rules: the beat did not open on their lines: ' + JSON.stringify(ls.slice(0, 2)));
+    cues[0].act(); const f0 = (dlg[0] || [])[1] || {}; if (!f0.focus || Math.abs(f0.focus[0] - 11.6) > .01) errs.push('rules: the camera does not look at the person: ' + JSON.stringify(f0.focus)); const ls = (dlg[0] || [[]])[0]; if (!ls.length || ls[0][0] !== 'narr' || !/Benny Tran.*the Substation/.test(ls[0][1]) || ls[1][0] !== 'mallchief') errs.push('rules: the beat did not open on their lines: ' + JSON.stringify(ls.slice(0, 2)));
     if (!ls.some((l) => /corporate wants a plan/.test(l[1] || ''))) errs.push('rules: the season\'s scene did not follow their lines');
     if (r().beat !== 2) errs.push('rules: the beat did not advance'); X.tick(); if (X.cur() || peds.length) errs.push('rules: the person stayed after the beat');
     // driven past on three shifts: the word on the radio
     r().last = 0; dlg.length = 0; cues.length = 0; for (let k = 0; k < 3; k++) { S.stat.shifts++; X.clear(); SEA.tick(); } if (dlg.length) errs.push('rules: a beat played while the person waited');
     S.stat.shifts++; X.clear(); SEA.tick(); const l2 = (dlg[0] || [[]])[0]; if (dlg.length !== 1 || l2.some((l) => /by the door of/.test(l[1] || ''))) errs.push('rules: after three shifts passed the beat did not come the old way');
-    // another story door's cue up: the person waits their turn
+    // another story door's cue up: near their door (or just up) the person waits; far away and left up for minutes, not
+    { const S2 = { stat: { shifts: 5 }, sea: { ['holiday' + yr]: { beat: 1, calls: 9, pick: null, last: 0 } } }; peds.length = 0; cues.length = 0;
+      const X2 = SF.installSeasonFace({ S: S2, W: () => W, cues: () => C, spawn: (x, y) => { const e = { x, y }; peds.push(e); return e; }, unspawn: (e) => peds.splice(peds.indexOf(e), 1), sayAs: (id) => id, stat: () => {}, saveS: () => {}, buzz: () => {} }, { OTHER: /^lure$/ });
+      const c = SE.SEASONS.find((x) => x.id === 'holiday'), rr = S2.sea['holiday' + yr];
+      cues.push({ id: 'lure', x: 14, y: 12, born: Date.now() - 9e5 }); X2.claim(c, rr, () => {}); if (X2.cur()) errs.push('rules: the person stood beside another door\'s cue');
+      cues[0].x = 80; cues[0].born = Date.now(); X2.claim(c, rr, () => {}); if (X2.cur()) errs.push('rules: the person stood while another cue was fresh');
+      if ((S2.j15.sf['holiday' + yr + ':1'] || []).length) errs.push('rules: a shift held back counted as one they stood');
+      cues[0].born = Date.now() - 9e5; X2.claim(c, rr, () => {}); if (!X2.cur()) errs.push('rules: a stale cue far away still held the person back');
+      X2.clear(); cues.length = 0; cues.push({ id: 'lure', x: 12, y: 12, born: 0 }); for (let k = 0; k < 4; k++) { S2.stat.shifts++; X2.clear(); } let rad = 0; for (let k = 0; k < 4; k++) { S2.stat.shifts++; if (!X2.claim(c, rr, () => {})) rad++; } if (!rad) errs.push('rules: held back four shifts, the beat never went to the radio'); }
     delete globalThis.__pc; }
   if (process.env.NOBROWSER) { console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); }
   const { chromium } = require('playwright'), PORT = process.env.PORT || 8765, b = await chromium.launch();

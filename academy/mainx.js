@@ -256,9 +256,10 @@ export const MAIN_MORE = {
 
   // ---------- Chapter 2, Where the Car Came From: Vargas's roll call; a canvass with Duarte ----------
   '1|Ask around at Big Earl\'s Auto': { pos: 'start', scenes: [
-    { at: 'Substation', who: 'vargas', inside: true, goal: 'Meet Sgt. Vargas at the Eastside Substation', say: [
+    { at: 'Substation', who: 'vargas', inside: true, once: 'vargasHi', goal: 'Meet Sgt. Vargas at the Eastside Substation', say: [
       ['narr', 'The Eastside substation is louder than HQ. A radio plays salsa in the break room. On the wall behind the sergeant\'s desk, a whiteboard says WINS in red, with forty-one tally marks under it.'],
       ['vargas', 'You\'re Castillo\'s! Welcome to Eastside, where we don\'t have time for drama because we have too much drama. I\'m Vargas. Teddy if you bring donuts.'],
+      ['vargas', 'And room twelve was yelling at you before anybody got you a coffee. Good. Eastside likes a cadet who starts with the loud one.', { if: 'n1motel' }],
       ['vargas', 'That board? Every time somebody on this shift does something good that nobody saw, it goes up there.'], ['vargas', 'Somebody changed a tire for a grandma in the rain. A WIN. Somebody talked a kid off a roof. A WIN.'],
       ['vargas', 'Castillo tells me you\'re hunting a gray sedan. Eastside knows cars. Earl knows them better.'], ['vargas', 'Go see Earl. Bring him a coffee or he\'ll talk for an hour. He\'ll talk for an hour anyway.'],
       ['choice', [{ t: '"What was the forty-first win?"', set: 'vargasWin', reply: [['vargas', 'Duarte. Last week. Old man lost his wife\'s ashes on the bus.'], ['vargas', 'She rode the route twice and found them under a seat. He hugged her for a full minute. A WIN.']] },
@@ -360,4 +361,8 @@ export const MAIN_MORE = {
       ['theresa', '(in the hallway, to you) He meant it. He never says that about anything.', { if: 'theresaHonest' }],
       ['theresa', '(in the hallway, to you) I gave my statement. He knows. He looked at me like he was proud of me. I don\'t know what to do with that.', { if: 'theresaStatement' }]] } ] }
 };
+// Vargas's welcome plays before whichever of Earl's or Rosa's leads you take first (once: the first one played marks
+// both; game.js nodePres), so a cadet who goes to Rosa first is welcomed there and not after the chapter is half done
+{ const V = MAIN_MORE['1|Ask around at Big Earl\'s Auto'].scenes[0], R = Object.assign({}, V, { say: V.say.map((l) => (/Earl knows them better/.test(l[1]) ? ['vargas', 'Castillo tells me you\'re hunting a gray sedan. Rosa sees every car that parks on her block from behind that register.'] : /^Go see Earl/.test(l[1]) ? ['vargas', 'Go see Rosa. Buy something small, or she\'ll feed you a whole lunch and you\'ll miss the next call.'] : l)) });
+  MAIN_MORE['1|Check in with Rosa at Rosa\'s Bodega#2'] = { pos: 'end', scenes: [R] }; }
 for (const key in MAIN_MORE) { const m = MAIN_MORE[key], k = key.split('#')[0], cur = MAIN_PRE[k] || []; MAIN_PRE[k] = m.pos === 'start' ? m.scenes.concat(cur) : cur.concat(m.scenes); } // 'key#2' adds a second batch to the same step

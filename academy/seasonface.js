@@ -49,15 +49,20 @@ export function installSeasonFace(H, J) {
   const key = (c, i) => c.id + new Date().getFullYear() + ':' + i;
   let cur = null; /* { c, i, e, cue, d, at } */
   const lotFor = (W, c) => { const F = FACE[c.id], ls = (W.lots || []).filter((l) => l.door); return ls.find((l) => F.home.indexOf(l.name) >= 0) || ls.find((l) => STATION.test(l.name || '')); };
-  const others = (C) => C.list.some((x) => x.id === 'j12' || x.id === 'lure' || (J && J.OTHER && J.OTHER.test(String(x.id)) && x.id !== 'season'));
+  // another door's cue holds them back while it is fresh or near their door; one left up far away for minutes does not
+  // (a sergeant's door ignored all shift no longer keeps a season's person home; two cues are never in view together)
+  const pos = (x) => (x.ent ? [x.ent.x, x.ent.y] : x.x != null ? [x.x, x.y] : null);
+  const others = (C, l) => C.list.some((x) => { if (!(x.id === 'j12' || x.id === 'lure' || (J && J.OTHER && J.OTHER.test(String(x.id)) && x.id !== 'season'))) return false;
+    const p = pos(x); if (!p || !l) return true; return Math.hypot(p[0] - l.door[0], p[1] - l.door[1]) < 30 || Date.now() - (x.born || 0) < 180000; });
   function clear() { if (!cur) return; const C = H.cues && H.cues(); if (C && cur.cue) C.drop(cur.cue); if (cur.e && H.unspawn) { try { H.unspawn(cur.e); } catch (e) {} } cur = null; }
   // seasons.js asks here first when a beat comes due: true means the person has it (standing, or waiting their turn)
   function claim(c, r, go) { if (!on) return false; const i = r.beat, F = FACE[c.id]; if (!F || !F.b[i]) return false;
     const k = key(c, i), sh = R()[k] || [], n = shiftNow(); if (sh.length >= 3 && sh[sh.length - 1] !== n) return false; /* passed by on three shifts: the word on the radio instead */
     if (cur && cur.k === k) { cur.go = go; return true; }
     const W = H.W && H.W(), C = H.cues && H.cues(); if (!W || W.did == null || W.inside || !C || !H.spawn) return false; const l = lotFor(W, c); if (!l) return false;
+    if (!cur && others(C, l)) { const wk = k + '~', ws = R()[wk] || []; if (ws[ws.length - 1] !== n) { ws.push(n); R()[wk] = ws; } return ws.length < 4 || ws[ws.length - 1] !== n ? true : false; } /* held back on four shifts: the radio */
+    if (cur) return true; /* another door's cue is up nearby or just went up: they wait their turn (a shift spent waiting is not one they stood) */
     if (sh[sh.length - 1] !== n) { sh.push(n); R()[k] = sh; if (H.saveS) H.saveS(); }
-    if (cur || others(C)) return true; /* another door's cue is up: they wait their turn */
     const lk = F.look, p = c.who[1], e = H.spawn(l.door[0] + 1.6, l.door[1] + 1.5, { shirt: lk.shirt, pants: lk.pants, hair: lk.hair, skin: lk.skin, glasses: !!lk.glasses, face: -1 });
     const spec = { id: 'season', ent: e, icon: p.icon, label: 'Talk: ' + p.name, tag: p.role, w: 1, ttl: 1e9, seenR: 12, kind: 'look', remember: false, act: () => stop() };
     cur = { k, c, i, e, spec, cue: C.add(spec), d: W.did, at: atName(l.name), go }; if (H.stat) H.stat('seasonFaceSeen'); return true; }
@@ -68,6 +73,8 @@ export function installSeasonFace(H, J) {
     return F.b[i].map((l) => [l[0] === 'WHO' ? who : l[0], l[1].replace('{at}', cur.at)]); }
   function tick() { if (!cur) return; const W = H.W && H.W(), rec = ((S.sea || {})[cur.c.id + new Date().getFullYear()]) || {}, G = globalThis.__pc || {};
     if (!W || W.did !== cur.d || W.inside || (rec.beat || 0) !== cur.i || !(G.peds || []).includes(cur.e)) clear(); }
-  globalThis.__pcSeaFace = { claim, pre };
-  return (LIVE = { tick, claim, pre, stop, clear, cur: () => cur, state: R, FACE, cues: () => H.cues && H.cues() });
+  // the camera looks at them while they speak (seasons.js dialogue opts, only on a beat they opened)
+  const focus = () => (cur && cur.live && cur.e ? [cur.e.x, cur.e.y] : undefined);
+  globalThis.__pcSeaFace = { claim, pre, focus };
+  return (LIVE = { tick, claim, pre, focus, stop, clear, cur: () => cur, state: R, FACE, cues: () => H.cues && H.cues() });
 }
