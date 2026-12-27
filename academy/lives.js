@@ -110,6 +110,7 @@ export function installLives(H) {
     H.openModal('<div class="gzBox"><div class="gzMast"><small>' + wday + ', ' + d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toUpperCase() + ' · 50¢</small><h1>Port Meridian Gazette</h1><small>' + esc(w) + ' · Serving the city since 1926</small></div>' +
       '<article class="gzLead"><h2>' + esc(lead[0]) + '</h2><p class="gzDek">' + esc(lead[1]) + '</p><p>' + esc(ev && ev.body ? ev.body : (S.cs || 'A cadet') + ' of the Port Meridian Police Academy was on the call. Neighbors described the cadet as ' + quote + (/\."$/.test(quote) ? '' : '.')) + '</p></article>' +
       (briefs.length ? '<div class="gzCols">' + briefs.map((b) => '<article><h3>' + esc(b[0]) + '</h3><p>' + esc(b[1]) + '</p></article>').join('') + '</div>' : '') +
+      (globalThis.__pcAround ? globalThis.__pcAround(esc) : '') + /* Around town (aroundtown.js, lazy) */
       (blot.length ? '<div class="gzBlot"><b>POLICE BLOTTER</b>' + blot.map((x) => '<span><em>' + x[0] + '</em> ' + esc(x[1]) + '</span>').join('') + '</div>' : '') +
       '</div><div class="qAct"><button type="button" id="mClose">Fold the paper</button></div>');
     const x = document.getElementById('mClose'); if (x) x.onclick = H.closeModal; H.stat('gazette');

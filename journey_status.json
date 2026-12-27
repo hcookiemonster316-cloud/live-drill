@@ -538,8 +538,8 @@
    "n": 77,
    "title": "Hooks inside the Gazette",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "aroundtown.js (Journey11): Around town column in the Gazette (lives.js), three items a week, one a hook per district found by reading the paper (circled), scene at the place, hooks atn_*; taround"
   },
   {
    "n": 78,

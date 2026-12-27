@@ -34,6 +34,9 @@
   "arcsets.js": [
    "tarcsets"
   ],
+  "aroundtown.js": [
+   "taround"
+  ],
   "board.js": [
    "tquizrows"
   ],
@@ -151,6 +154,7 @@
    "tsound"
   ],
   "cliff.js": [
+   "taround",
    "tcontest",
    "tcrewcourt",
    "tcrewtalk",
@@ -248,6 +252,7 @@
   ],
   "data.js": [
    "tarcs",
+   "taround",
    "tcitymap",
    "tconvo",
    "tofftime",
@@ -589,6 +594,7 @@
   "lives.js": [
    "t82",
    "tarcs",
+   "taround",
    "tnodes2",
    "tsara"
   ],
@@ -653,7 +659,6 @@
    "tjuice3",
    "tlighthouse",
    "tmates2",
-   "tmates3",
    "tmechb",
    "tmeche",
    "tmechf",
@@ -953,6 +958,7 @@
    "tweave"
   ],
   "rooms.js": [
+   "taround",
    "tcontest",
    "tcrewcourt",
    "telection",
@@ -1211,6 +1217,7 @@
   ],
   "truths.js": [
    "taftertalk",
+   "taround",
    "tcoalition",
    "tcontest",
    "tcrewcourt",
@@ -1293,7 +1300,6 @@
    "tlook",
    "tmates",
    "tmates2",
-   "tmates3",
    "tmeche",
    "tmechf",
    "tmechg",
