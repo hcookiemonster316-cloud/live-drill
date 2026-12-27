@@ -37,7 +37,7 @@ const ASKED = {}; let JOIN = null;
 export function nearCalls() { const p = pc(), c = CM(), o = (c && c.others) || {}; if (!p.P) return []; return Object.keys(o).filter((k) => o[k] && o[k].st === 'call' && mine(k, o[k]) && ox(o[k]) != null && Math.hypot(ox(o[k]) - p.P.x, oy(o[k]) - p.P.y) < 6); }
 function offerTick() { const p = pc(); if (JOIN || p.curCall || p.inside || !p.P) return; const ks = nearCalls(); for (const k of ks) { const key = k + ':' + shNow(); if (ASKED[key]) continue; ASKED[key] = 1; const o = CM().others[k];
   try { H.PACE.beat(() => H.ackChip('🚓 ' + (o.c || 'Your squadmate') + ' is on a call. Join as the second officer', () => join(k)), { after: 1, key: 'joincall' }); } catch (e) {} return; } }
-export function join(uid) { const p = pc(), c = CM(), o = c && c.others && c.others[uid], n = net(); if (!o || o.st !== 'call' || p.curCall || JOIN) return false; JOIN = { uid, c: o.c, t: Date.now() };
+export function join(uid) { const p = pc(), c = CM(), o = c && c.others && c.others[uid], n = net(); if (!o || o.st !== 'call') { toast('🚓 They\'ve already cleared that call.'); return false; } if (p.curCall || JOIN) return false; /* a chip that waited in line can outlast the call */ JOIN = { uid, c: o.c, t: Date.now() };
   try { if (n) n.assist(uid); } catch (e) {} H.stat('joinCall'); try { pc().late.radio(H.S.cs, 'Show me on scene with ' + (o.c || 'the unit') + '.'); } catch (e) {}
   const id = (() => { try { return p.sayAs('joinmate', { name: o.c || 'Cadet', icon: '🚓', role: 'Cadet on a call · ' + (sq() && o.g === sq().code ? 'your squad' : 'your partner') }); } catch (e) { return 'narr'; } })();
   const pay = () => { H.stat('assists'); if (sq() && o.g === sq().code) H.stat('sqAssist'); try { pc().COOP.ptAdd(uid, 5); } catch (e) {} later(() => { try { H.award(10, 'joined ' + (o.c || 'a call') + ' in progress'); } catch (e) {} toast('🚓 Second officer on ' + (o.c || 'their') + '\'s call. The assist is on both your records.'); ding(); }, 'joinpay'); };
@@ -66,4 +66,4 @@ export function install(h) { H = h;
   if (!MB._cp3) { MB._cp3 = 1; const m0 = MB.mir; MB.mir = function (c) { let r = []; try { r = m0 ? m0.apply(this, arguments) : []; } catch (e) {} return [['fx', () => { try { return cuffLines(c); } catch (e) { return []; } }]].concat(r || []); }; }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._cp3) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { cuffEnd(c); } catch (e) {} return a0.call(this, c, done); }; EP._cp3 = 1; } }
   if (!TK) TK = setInterval(() => { try { offerTick(); joinTick(); } catch (e) {} }, 2000);
-  MB.coop3 = { nearCalls, join, coverOf, cuffLines, cuffEnd, get JOIN() { return JOIN; } }; return MB.coop3; }
+  MB.coop3 = { asked: ASKED, nearCalls, join, coverOf, cuffLines, cuffEnd, get JOIN() { return JOIN; } }; return MB.coop3; }
