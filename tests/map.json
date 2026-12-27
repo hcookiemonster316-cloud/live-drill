@@ -338,7 +338,8 @@
    "tkbplay",
    "tmechk",
    "tpass3",
-   "trecon"
+   "trecon",
+   "tsquad2"
   ],
   "epicdata.js": [
    "tthink"
@@ -647,7 +648,8 @@
    "tmates4"
   ],
   "mates5.js": [
-   "tmates5"
+   "tmates5",
+   "tsquad2"
   ],
   "mechb.js": [
    "tmechb",
@@ -767,7 +769,8 @@
    "tmechh",
    "tmechi",
    "tmorale",
-   "tpersona"
+   "tpersona",
+   "tsquad2"
   ],
   "offenders.js": [
    "treps"
@@ -802,6 +805,7 @@
    "tpacebeat",
    "tshift13",
    "tshift13b",
+   "tsquad2",
    "tstyle17",
    "ttalearc",
    "ttrafficdir"
@@ -1117,6 +1121,12 @@
   "splash.js": [
    "tkbplay"
   ],
+  "squad2.js": [
+   "tsquad2"
+  ],
+  "squad3.js": [
+   "tsquad2"
+  ],
   "squadlink.js": [
    "tsquadlink"
   ],
@@ -1125,6 +1135,7 @@
    "tmechg",
    "tmechl",
    "tnotes",
+   "tsquad2",
    "tsquadwall"
   ],
   "stage.js": [

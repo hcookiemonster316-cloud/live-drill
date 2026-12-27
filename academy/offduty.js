@@ -14,7 +14,7 @@ const HOMES = [{ id: 'apt', name: 'River Bend Apartments, Unit 2C', d: 2, at: 'R
 const FOOD = { diner: ['Patty melt and fries', 'Cherry pie and coffee', 'Breakfast for dinner'], cafe: ['Café con leche and a pastry', 'Iced coffee', 'A muffin the size of your head'], pizza: ['Two slices and a soda', 'The Founders Special', 'Garlic knots'] };
 
 export function installOffDuty(H) {
-  const S = H.S; if (S.morale == null) S.morale = 70; S.fish = S.fish || {}; S.homes = S.homes || []; S.wall = S.wall || {}; S.arcs = S.arcs || {};
+  const S = H.S; if (S.morale == null) S.morale = 70; S.fish = S.fish || {}; S.homes = S.homes || []; S.hwall = S.hwall || (S.wall && !Array.isArray(S.wall) ? S.wall : {}); if (!Array.isArray(S.wall)) S.wall = []; /* home walls apart from the photo wall (mech-w) */ S.arcs = S.arcs || {};
   const rnd = (a) => a[Math.floor(Math.random() * a.length)], money = (n) => '$' + Math.round(n);
   let acts = [], rideDone = {}, mT = 0, lowSaid = false;
   const pay = (n, what) => { if ((S.cash || 0) < n) { H.toast('Not enough cash for ' + what + ' (' + money(n) + ').'); H.bad(); return false; } S.cash -= n; H.saveS(); H.hud(); return true; };
@@ -128,7 +128,7 @@ export function installOffDuty(H) {
   }
   function home(h) {
     if (H.after) H.after('home'); // fires once you close the door behind you (waits for the street to be free)
-    const ITEMS = H.items(), owned = ITEMS.filter((i) => (S.items || {})[i.id]), wall = S.wall[h.id] = S.wall[h.id] || [], tro = H.trophies();
+    const ITEMS = H.items(), owned = ITEMS.filter((i) => (S.items || {})[i.id]), wall = S.hwall[h.id] = S.hwall[h.id] || [], tro = H.trophies();
     const draw = () => {
       H.openModal('<div class="sceneHead"><b>HOME</b><h2>' + H.esc(h.name) + '</h2><p>' + H.esc(h.look) + '</p></div>' +
         '<div class="homeRoom ' + h.id + '"><div class="hrShelf"><small>Trophy shelf · ' + tro.n + ' earned</small><div>' + (tro.list.slice(-8).map((t) => '<span title="' + H.esc(t) + '">🏆</span>').join('') || '<em>Empty for now</em>') + '</div></div>' +

@@ -34,5 +34,6 @@ export function install(h) { H = h; css();
   if (!MB._mt5) { MB._mt5 = 1; const m0 = MB.mail; MB.mail = function (e) { let r = ''; try { r = m0 ? m0.call(this, e) : ''; } catch (er) {} try { r += html(); } catch (er) {} return r; };
     const r0 = MB.rcScr; MB.rcScr = function () { try { const Z = X(), t = Z.tell; if (t && shNow() > t.sh) { Z.tell = null; H.saveS(); const G = GOALS[t.g]; return ['SQUAD GOAL', who() + ' made last week\'s goal: ' + G[2] + ' ' + G[1].toLowerCase() + '.', 'The cup is on the shelf. Do it again.']; } } catch (e) {} return r0 ? r0.apply(this, arguments) : null; }; }
   const w = pc().WV && pc().WV(); if (w && w.on) w.on('shift', () => { try { check(); } catch (e) {} });
+  import('./squad2.js').then((m) => m.install(h)).catch(() => {}); /* squads: roles, emblem, callsign, rally, vote, lend, photo (mech-w) */
   Object.assign(MB, { wkGoal: { X, GOALS, choose, progress, html, check, afterCall } });
   return MB.wkGoal; }
