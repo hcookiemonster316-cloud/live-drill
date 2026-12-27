@@ -6,7 +6,7 @@ import { RES } from './world.js'; // the sprite scale, so small sprites are pain
 // Also here: a business that stops calling once you've handled it well, a roadside memorial, and a community board.
 const REPAIR = 5 * 60; // seconds of play from your report to the fix
 const KEEP = 7 * 864e5; // how long a fix stays marked in the world
-const WHAT = { pothole: 'pothole', light: 'streetlight', sign: 'stop sign' };
+const WHAT = { pothole: 'pothole', light: 'streetlight', sign: 'stop sign', tag: 'graffiti' };
 
 export function installEchoes(H) {
   const S = H.S; S.fixes = S.fixes || [];
@@ -14,12 +14,15 @@ export function installEchoes(H) {
   const SPR = {};
   function sprite(k) {
     if (SPR[k]) return SPR[k];
-    const big = k === 'lightOff' || k === 'lightOn' || k === 'signDown' || k === 'signUp', [c, g] = H.hiCanvas(big ? 30 : 34, big ? 58 : 20, 2);
+    const big = k === 'lightOff' || k === 'lightOn' || k === 'signDown' || k === 'signUp', [c, g] = H.hiCanvas(big ? 30 : 34, big ? 58 : k[0] === 'w' ? 26 : 20, 2);
     if (k === 'pothole') { g.fillStyle = 'rgba(15,15,18,.85)'; g.beginPath(); g.ellipse(17, 10, 13, 6, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(80,80,90,.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(4, 10); g.lineTo(1, 8); g.moveTo(30, 11); g.lineTo(33, 13); g.moveTo(17, 4); g.lineTo(18, 1); g.stroke(); g.fillStyle = 'rgba(56,189,248,.35)'; g.beginPath(); g.ellipse(19, 11, 6, 2.4, 0, 0, 7); g.fill(); }
     if (k === 'patch') { g.fillStyle = '#26262b'; g.beginPath(); g.roundRect(3, 3, 28, 14, 5); g.fill(); g.strokeStyle = 'rgba(148,163,184,.55)'; g.lineWidth = 1; g.setLineDash([3, 2]); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(8, 7, 14, 2); }
     if (k === 'cone') { g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(17, 1); g.lineTo(23, 17); g.lineTo(11, 17); g.closePath(); g.fill(); g.fillStyle = '#f8fafc'; g.fillRect(13.5, 9, 7, 2.4); g.fillStyle = '#9a3412'; g.fillRect(9, 17, 16, 2.5); }
     if (k === 'lightOff' || k === 'lightOn') { g.fillStyle = '#475569'; g.fillRect(14, 10, 2.4, 46); g.fillRect(14, 8, 10, 2.4); g.fillStyle = k === 'lightOn' ? '#fef3c7' : '#1f2937'; g.beginPath(); g.ellipse(23, 11, 4, 2.4, 0, 0, 7); g.fill(); if (k === 'lightOff') { g.strokeStyle = '#64748b'; g.lineWidth = .8; g.beginPath(); g.moveTo(21, 10); g.lineTo(25, 12.5); g.stroke(); } }
     if (k === 'signDown' || k === 'signUp') { const up = k === 'signUp'; g.save(); if (!up) { g.translate(15, 56); g.rotate(-1.1); g.translate(-15, -56); } g.fillStyle = '#94a3b8'; g.fillRect(14, 20, 2.2, 36); g.fillStyle = '#dc2626'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; g.lineTo(15 + Math.cos(a) * 9, 13 + Math.sin(a) * 9); } g.closePath(); g.fill(); g.strokeStyle = '#f8fafc'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#f8fafc'; g.font = '800 4.6px Meridian,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('STOP', 15, 14.6); g.restore(); }
+    if (k === 'wallTag' || k === 'wallClean') { g.fillStyle = '#8c8174'; g.fillRect(2, 4, 30, 20); g.fillStyle = '#a39889'; g.fillRect(2, 4, 30, 3); g.strokeStyle = '#4a4038'; g.lineWidth = 1; g.strokeRect(2.5, 4.5, 29, 19); /* a low stucco wall, ink line */
+      if (k === 'wallTag') { g.lineCap = 'round'; g.lineWidth = 2; [['#e11d48', [[6, 18], [9, 10], [12, 18], [15, 10]]], ['#2563eb', [[16, 17], [20, 9], [23, 16], [27, 10]]]].forEach(([col, pts]) => { g.strokeStyle = col; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }); g.fillStyle = '#facc15'; g.fillRect(24, 18, 3, 2); }
+      else { g.fillStyle = '#b3a895'; g.fillRect(5, 9, 24, 11); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(6, 10, 10, 2); } } /* fresh paint where the tag was */
     SPR[k] = c; return c;
   }
   const here = (f) => f.did === H.did() && !H.inside();
@@ -35,13 +38,13 @@ export function installEchoes(H) {
   function tick(dt) {
     tT -= dt; if (tT > 0) return; tT = 1; const now = Date.now(); let dirty = false;
     for (const f of S.fixes) {
-      if (!f.done) { f.t += 1; if (f.t >= REPAIR) { f.done = now; dirty = true; H.radio('Public Works', 'Crew\'s done with the ' + WHAT[f.k] + ' near ' + f.where + '. That one came in from ' + S.cs + '.'); if (here(f)) H.toast('🛠 The ' + WHAT[f.k] + ' you reported near ' + f.where + ' is fixed.'); } }
+      if (!f.done && f.rep !== 0) { f.t += 1; if (f.t >= REPAIR) { f.done = now; dirty = true; H.radio('Public Works', 'Crew\'s done with the ' + WHAT[f.k] + ' near ' + f.where + '. That one came in from ' + S.cs + '.'); if (here(f)) H.toast('🛠 The ' + WHAT[f.k] + ' you reported near ' + f.where + ' is fixed.'); } }
     }
     const keep = S.fixes.filter((f) => !f.done || now - f.done < KEEP); if (keep.length !== S.fixes.length) { S.fixes = keep; dirty = true; }
     if (dirty) H.saveS();
   }
   // a new shift: anything still waiting got done overnight
-  function onShift() { const now = Date.now(); S.fixes.forEach((f) => { if (!f.done) f.done = now; }); H.saveS(); }
+  function onShift() { const now = Date.now(); S.fixes.forEach((f) => { if (!f.done && f.rep !== 0) f.done = now; }); H.saveS(); }
   // ---------- drawing: unfixed hazards still out there, cones on reported ones, and the fixes you caused ----------
   function draw(list, vis, ctx, observes) {
     if (H.inside()) return;
@@ -50,9 +53,10 @@ export function installEchoes(H) {
       if (k === 'pothole') { if (state === 'fixed') put(x, y, 'patch', -.9, 0, 10); else { put(x, y, 'pothole', -.9, 0, 10); if (state === 'coned') put(x + .35, y - .2, 'cone', 0); } }
       if (k === 'light') { put(x, y, state === 'fixed' ? 'lightOn' : 'lightOff', 0, 0, 2); if (state === 'coned') put(x + .5, y + .2, 'cone', .1); }
       if (k === 'sign') { put(x, y, state === 'fixed' ? 'signUp' : 'signDown', 0, 0, 2); if (state === 'coned') put(x + .5, y + .2, 'cone', .1); }
+      if (k === 'tag') { put(x, y, state === 'fixed' ? 'wallClean' : 'wallTag', 0, 0, 2); if (state === 'coned') put(x + .55, y + .25, 'cone', .1); } /* graffiti logged and cleaned (city30.js, item 193) */
     };
     for (const o of observes) if (o.fix) art(o.fix, o.x, o.y, 'bad');
-    for (const f of S.fixes) if (f.did === H.did()) art(f.k, f.x, f.y, f.done ? 'fixed' : 'coned');
+    for (const f of S.fixes) if (f.did === H.did()) art(f.k, f.x, f.y, f.done ? 'fixed' : f.rep === 0 ? 'bad' : 'coned');
   }
   // ---------- the caller who stops calling ----------
   // a business that keeps calling about the same trouble: handle it well three times and it settles down. Dispatch

@@ -113,6 +113,7 @@ export function change(h) { const p = pc(), Z = X(), w = sid('c29p', h.who, 'ðŸ™
   p.dialogue(L, () => {}, { kicker: 'SOMEONE YOU HELPED', ts: { kind: 'street', place: h.where || 'the street', mood: 'warm', cast: { c29p: { name: h.who, want: 'for you to see how they are doing', fear: 'that you won\'t remember them', hides: 'how close it came to going the other way' } } } }); }
 
 export function install(h) { H = h;
+  import('./city30.js').then((m) => m.install(h)).catch(() => {}); /* the watch you train, graffiti (mech-t) */
   if (typeof self !== 'undefined') { self.__pcSpec = (id, o, lines, t) => { try { turnout(id, o, lines, t); } catch (e) {} }; self.__pcMeet = (did) => { try { call(did); } catch (e) {} }; }
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); w.on('shift', () => { try { prCheck(); meetDue(); } catch (e) {} }); }
   if (!TK) TK = setInterval(() => { try { tick(); meetDue(); } catch (e) {} }, 3000);
