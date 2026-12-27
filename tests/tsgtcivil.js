@@ -13,21 +13,23 @@ const url = require('url'), path = require('path');
       if (O.length !== 4) errs.push(tag + ': four answers'); if (Math.max(...len) - Math.min(...len) > 8) errs.push(tag + ': answers differ in length ' + len);
       if (O.filter((o) => o[1] === 'good').length !== 2) errs.push(tag + ': two good answers'); O.forEach((o) => { if (o[1] === 'slip' && !(o[4] && o[4].what)) errs.push(tag + ': a slip with no file entry'); if (!/^[A-Z][a-z]+/.test(o[0])) errs.push(tag + ': an answer that does not start with what you do: ' + o[0]); });
       const set = B.set({}, r); if (!set.length) errs.push(tag + ': no scene'); if (B.radio && !B.radio(r)) errs.push(tag + ': a call back with no radio line'); });
-    if (B.at !== 'station' && names(ch.d).indexOf(B.at) < 0) errs.push(ch.id + ': no ' + B.at + ' in district ' + ch.d);
+    (ch.d == null ? [0, 1, 2, 3, 4] : [ch.d]).forEach((d) => { const at = typeof B.at === 'function' ? B.at(d) : B.at; if (at !== 'station' && names(d).indexOf(at) < 0) errs.push(ch.id + ': no ' + at + ' in district ' + d); });
     if (B.hq && !HOOKS[HK.hookId(ch, n)]) errs.push(ch.id + ' beat ' + n + ': no hook');
     if (B.hq) [0, 1, 2, 3].forEach((k) => { const a = B.hq.a({ k }); if (!a || a.length < 20) errs.push(ch.id + ' beat ' + n + ': no answer for ' + k); }); }));
   [1, 2, 3, 4].forEach((d) => { if (!HK.CHAINS.some((c) => c.kind === 'sergeant' && c.d === d)) errs.push('no sergeant case in district ' + d); });
+  ['walsh', 'park', 'castillo'].forEach((k) => { if (!HK.CHAINS.some((c) => c.pt === k)) errs.push('no case from ' + k); });
   [0, 1, 2, 3, 4].forEach((d) => { if (!HK.CHAINS.some((c) => c.kind === 'civil' && c.d === d)) errs.push('no civil matter in district ' + d); });
+  { const KD = await mod('kids.js'); ['sedan', 'fire', 'staged', 'hour'].forEach((tl) => { const x = KD.DRAW[tl]; if (!x || !x.pic || !x.clue || !x.calls) errs.push('no drawing for ' + tl); }); }
   const mk = (did) => { const S = { stat: { shifts: 2 }, flags: {}, trust: {} }, C = { list: [], add: (c) => C.list.push(c), drop: (c) => C.list.splice(C.list.indexOf(c), 1) }, out = { rp: 0, hk: [], ev: [], radio: [], jot: [] }; let pick = 0;
     const lots = [{ name: 'Substation', door: [1, 1] }].concat(names(did).map((n, j) => ({ name: n, door: [j * 3 + 4, 3] })));
     const H = { S, W: () => ({ did: T.did, lots }), cues: () => C, award: (n) => { out.rp += n; }, stat: () => {}, buzz: () => {}, saveS: () => {}, jot: (t) => out.jot.push(t), beat: (f) => f(), sayAs: (x) => x, radio: (w, t) => out.radio.push(t),
       dialogue: (l, d) => { l.forEach((x) => { if (x[0] === 'choice') x[1][pick].fx(); }); d(); }, arcs: { hooks: { open: (k, o) => { out.hk.push([k, o]); return HOOKS[k].q(o); }, event: (e) => { out.ev.push(e); return ['answered']; } } } };
     const T = { S, C, out, H, did, lots, set: (p) => { pick = p; } }, n0 = RM.SEATS.length; T.I = HK.installHooks2(H); T.seats = (lot) => RM.SEATS.slice(n0).map((f) => f({}, lot)).filter(Boolean).flat(); return T; };
   const enter = (T) => { const cue = T.C.list.find((x) => x.id === 'j12'); if (!cue) return null; const lot = T.lots.find((l) => l.name === cue.tag), p = T.seats(lot); if (!p.length) return 'nobody'; p[0].act.call({ x: 1, y: 1 }); return cue.tag; };
-  for (const ch of HK.CHAINS) for (let pick = 0; pick < 4; pick++) { const T = mk(ch.d), { S, C, out, I } = T, tag = ch.id + ' pick ' + pick; T.did = ch.d; T.set(pick);
-    S.stat.shifts = 1; I.tick(); if (C.list.length) { errs.push(tag + ': a door before the district was known'); continue; }
-    S.stat.shifts = 9; S.stat['d' + ch.d + 'shifts'] = 3; T.did = (ch.d + 1) % 5; I.tick(); if (C.list.some((x) => x.id === 'j12' && T.lots.every((l) => l.name !== x.tag || l.name === 'Substation'))) {}
-    C.list.length = 0; T.did = ch.d; HK.CHAINS.forEach((o) => { if (o !== ch && o.d === ch.d) Object.assign(I.st(o), { end: 'good', said: 1 }); }); /* one chain at a time in this run */
+  for (const ch of HK.CHAINS) for (let pick = 0; pick < 4; pick++) { const dd = ch.d == null ? pick % 5 : ch.d, T = mk(dd), { S, C, out, I } = T, tag = ch.id + ' pick ' + pick; T.did = dd; T.set(pick); S.story = { 0: 1, 1: 1 }; if (ch.pt) { globalThis.window = { __pc: { VAR: { partner: () => ({ k: ch.pt }) } } }; S.pmem = { [ch.pt]: { t: 70 } }; S.pcase = { [ch.pt]: { rides: 4 } }; } else delete globalThis.window;
+    S.stat.shifts = 1; S.story = {}; I.tick(); S.story = { 0: 1, 1: 1 }; if (C.list.length) { errs.push(tag + ': a door before the district was known'); continue; }
+    S.stat.shifts = 9; S.stat['d' + dd + 'shifts'] = 3;
+    C.list.length = 0; T.did = dd; HK.CHAINS.forEach((o) => { if (o !== ch && (o.d === dd || o.d == null)) Object.assign(I.st(o), { end: 'good', said: 1 }); }); /* one chain at a time in this run */
     C.list.push({ id: 'sher' }); I.tick(); if (C.list.some((x) => x.id === 'j12')) errs.push(tag + ': a second door while the county waited'); C.list.length = 0;
     I.tick(); const at = enter(T); if (!at || at === 'nobody') { errs.push(tag + ': no door or nobody at the first beat (' + at + ')'); continue; }
     const r = I.st(ch); if (!r.c[0] || r.c[0].k !== pick) { errs.push(tag + ': the answer was not kept'); continue; }
@@ -39,7 +41,11 @@ const url = require('url'), path = require('path');
     r.c.forEach((c, i) => { if (!ch.beats[i].hq) return; const n = out.ev.filter((e) => e === 'j12:' + ch.id + ':' + i).length; if (n !== 1) errs.push(tag + ': hook ' + i + ' paid ' + n + ' times'); });
     if (ch.kind === 'civil') { const comes = ch.beats[1].when({ c: [{ k: pick }] }); if (comes !== (r.c.length === 2)) errs.push(tag + ': the call came back ' + (r.c.length === 2) + ', expected ' + comes); if (comes && !out.radio.length) errs.push(tag + ': the call back was not on the radio'); if (!comes && out.radio.length) errs.push(tag + ': a radio call for a matter that was settled'); }
     if (ch.kind === 'sergeant') { if (r.c.length !== 2 || !r.end) errs.push(tag + ': the sergeant\'s case did not finish'); const s = DCAST[ch.d].sgt; if (!s.rollcall.includes(ch.rc(r))) errs.push(tag + ': roll call does not say how it ended'); }
+    if (ch.d == null && r.d !== dd) errs.push(tag + ': the chain did not stay where it started');
+    if (ch.pt && !((S.pmem[ch.pt].t > 70) === (r.c.every((c) => c.g === 'good')))) errs.push(tag + ': partner trust ' + S.pmem[ch.pt].t + ' does not follow the answers');
     if (!r.end) errs.push(tag + ': the chain never ended'); }
+  delete globalThis.window;
+  { const T = mk(0), { S, C, I } = T; T.did = 0; S.stat.shifts = 9; S.story = { 0: 1, 1: 1 }; S.pmem = { walsh: { t: 90 } }; S.pcase = { walsh: { rides: 9 } }; HK.CHAINS.forEach((o) => { if (o.id !== 'pw') Object.assign(I.st(o), { end: 'good', said: 1 }); }); I.tick(); if (C.list.some((x) => x.id === 'j12')) errs.push('a partner\'s case opened without the partner in the car'); }
   // two chains in one district never play on the same shift
   { const T = mk(1), { S, C, I } = T; T.did = 1; S.stat.shifts = 9; S.stat.d1shifts = 3; I.tick(); enter(T); I.tick(); const second = C.list.find((x) => x.id === 'j12'); if (second) { const lot = T.lots.find((l) => l.name === second.tag); if (lot && T.seats(lot).length) errs.push('a second story door on the same shift'); } }
   if (errs.length) { console.log('FAIL tsgtcivil\n - ' + errs.slice(0, 40).join('\n - ')); process.exit(1); } console.log('tsgtcivil: the sergeant\'s case and the civil matter'); console.log('no errors');

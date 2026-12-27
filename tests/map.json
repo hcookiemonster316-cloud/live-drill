@@ -548,6 +548,9 @@
    "tkbplay",
    "trebind"
   ],
+  "kids.js": [
+   "tsgtcivil"
+  ],
   "knowhow.js": [
    "tknowhow"
   ],
@@ -937,6 +940,9 @@
   "protect.js": [
    "tarcsets"
   ],
+  "ptcase.js": [
+   "tsgtcivil"
+  ],
   "qual.js": [
    "tqual"
   ],
@@ -1165,6 +1171,7 @@
    "topus"
   ],
   "tale.js": [
+   "tsgtcivil",
    "tsheriff",
    "ttale"
   ],
