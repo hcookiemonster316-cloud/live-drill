@@ -26,7 +26,7 @@ export const OTHER = /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$
 export const PAY = { good: 30, mixed: 10, slip: 0 };
 const STATION = /^(Patrol HQ|Substation)$/;
 const shiftNow = (S) => ((S.stat || {}).shifts || 0);
-const look = (l) => ({ kit: { shirt: l.shirt, pants: l.pants, hat: 'none', hatCol: '#f5d000', vest: null, vestText: '', tie: l.tie, plain: !!l.tie, patch: null }, hair: l.hair, skin: l.skin, glasses: !!l.glasses });
+const look = (l) => ({ kit: { shirt: l.shirt, pants: l.pants, hat: 'none', hatCol: '#f5d000', vest: null, vestText: '', tie: l.tie, plain: !!l.tie, patch: null }, hair: l.hair, skin: l.skin, glasses: !!l.glasses, kid: !!l.kid, s: l.kid ? .72 : undefined }); /* a child is drawn as one (Ruby, kids.js) */
 export const hookId = (ch, n) => 'j12_' + ch.id + '_' + n;
 export let LIVE = null; /* the running copy, for the tests */
 export function installHooks2(H) {

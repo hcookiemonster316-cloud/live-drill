@@ -12,6 +12,22 @@ const open = (d) => (S) => dsh(S, d) >= 3 && tot(S) >= 5;
 const of = (d, id, sex) => { const o = (DCAST[d].ofc || []).find((x) => x.id === id) || {}; return { name: o.name || id, icon: o.icon || '👮', role: o.role || '', look: Object.assign({ sex }, o.look || {}) }; };
 const L = (sex, shirt, pants, hair, skin, x) => Object.assign({ sex, shirt, pants, hair, skin }, x || {});
 export const REQS = [
+  { id: 'rq0', d: 0, kind: 'request', sgt: 'castillo', people: { wylie: { name: 'Ofc. Corwin Wylie', icon: '👮', role: 'Central day watch, nine years', look: L('m', '#1e3a8a', '#1f2937', '#3b2416', '#c68e63') }, alv: { name: 'Mrs. Pilar Alvarado', icon: '🧶', role: 'Harbor View Apartments, 4C', look: L('f', '#9d174d', '#374151', '#e5e7eb', '#a86b45', { glasses: 1 }) } },
+    rc: (r) => (r.end === 'good' ? 'Wylie says thank you for Mrs. Alvarado. Her insulin comes to the door now. That is a good morning\'s work.' : 'Wylie checked on Mrs. Alvarado himself after court. She is fine. Next time, finish it.'),
+    beats: [
+      { at: 'station', cue: 'Ofc. Wylie posted a request on the board, inside', icon: '📌', kick: 'THE BOARD · A WELFARE CHECK', who: ['wylie'], start: open(0),
+        set: () => [['narr', 'The squad board at Patrol HQ. A card in neat block print: WELFARE CHECK, HARBOR VIEW 4C, MRS. ALVARADO. MISSED HER PHARMACY PICKUP. I\'M IN COURT. WYLIE.'], ['wylie', 'She\'s diabetic, lives alone, and she has never once missed a pickup. I\'m on the stand at ten.'], ['@think', 'Never once missed. That\'s the part that worries him.']],
+        opts: () => [['Take it, and call the pharmacy on the way.', 'good', [['wylie', 'Good. The pharmacy is Bayfront Drug. Ask what they last sent.']], { f: 'pharm' }],
+          ['Take it, and ask who her emergency contact is.', 'good', [['wylie', 'A daughter in Tampa. The number is on the card. Thank you.']], { f: 'kin' }],
+          ['Tell him a missed pickup can wait a day.', 'mixed', [['wylie', 'For a diabetic? (he takes the card back down) I\'ll go at lunch.']], { trust: -1 }],
+          ['Say a welfare check is a call for dispatch.', 'mixed', [['wylie', 'Dispatch has a queue. She has a fridge. Your call, Cadet.']], {}]] },
+      { at: 'Harbor View Apartments', cue: 'The welfare check at Harbor View, inside', icon: '🧶', kick: 'THE BOARD · APARTMENT 4C', who: ['alv'],
+        set: (S, r) => [['narr', 'Harbor View Apartments, fourth floor. You knock twice. A chain, a long pause, and a woman in a cardigan with a crochet hook still in one hand.']].concat(r.c[0] && r.c[0].f === 'pharm' ? [['@think', 'Bayfront Drug stopped delivering to this building last week. She never got the notice.']] : []).concat([['alv', 'Officer? I\'m fine. I\'m a little dizzy. The insulin didn\'t come, and the bus to the pharmacy takes an hour.']]),
+        opts: () => [['Check her sugar with her, then call for the medics.', 'good', [['narr', 'The meter reads low. Medics come in eight minutes and stay until it\'s back up. She offers them all coffee.']], { trust: 2, note: 'Harbor View 4C: Mrs. Alvarado was low on insulin and dizzy; medics treated her on scene.' }],
+          ['Call the pharmacy and set up delivery to her door.', 'good', [['alv', 'To my door? (she sits down, relieved) My daughter has been after me to do that for a year.']], { trust: 2, note: 'Harbor View 4C: Bayfront Drug will deliver Mrs. Alvarado\'s insulin to her door again.' }],
+          ['Tell her to take a cab to the pharmacy today.', 'mixed', [['alv', 'A cab. Yes. (she looks at her purse and doesn\'t move)']], { trust: -1 }],
+          ['Tell her she seems fine, and log it as checked.', 'mixed', [['narr', 'She closes the door on the chain. Down the hall, you hear her sit down hard.']], {}]],
+        end: { good: 'Mrs. Alvarado\'s insulin comes to her door on Tuesdays now. She crocheted Wylie a scarf, and one for the cadet he sent.', mixed: 'Wylie went to Harbor View after court and drove Mrs. Alvarado to the pharmacy himself.' } }] },
   { id: 'rq1', d: 1, kind: 'request', sgt: 'vargas', people: { duarte: of(1, 'duarte', 'f'), mgr: { name: 'Mr. Pell', icon: '🛏', role: 'Eastgate Motel manager', look: L('m', '#7c2d12', '#1f2937', '#6b7280', '#e0b48f') } },
     rc: (r) => (r.end === 'good' ? 'Duarte says thanks for the motel canvass! She says you did it right! Then she said nothing else! That is Duarte!' : 'Duarte says the motel canvass is done. That is all she said.'),
     beats: [

@@ -468,8 +468,8 @@
    "n": 67,
    "title": "In medias res for every chapter",
    "impact": "High",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey15: no chapter after the first opens at the substation: Castillo briefs over the radio as you pull up to the first lead (st.radio, st.pick) or meets you at the scene (st.open); tmedias"
   },
   {
    "n": 68,
@@ -496,8 +496,8 @@
    "n": 71,
    "title": "A personal hook for each cadet profile",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "backgrounds.js (Journey15): creator asks where you come from (Riverside, dispatcher parent, military); each owns a two-beat hooks2 case opened by someone who knew your family; tbackground"
   },
   {
    "n": 72,
@@ -664,8 +664,8 @@
    "n": 95,
    "title": "Season hooks come from season people",
    "impact": "Low",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "seasonface.js (Journey15): each season person waits by the door of their place or your station with a cue; stop and they open the beat in person; three shifts passed -> radio word; tseasonface"
   },
   {
    "n": 96,
@@ -699,8 +699,8 @@
    "n": 100,
    "title": "A dramatic question for every case",
    "impact": "High",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "dq.js + dqdata.js (Journey15): a dramatic question for all 20 main chapters and 76 side cases, shown under the title in tracker and journal; tdq"
   },
   {
    "n": 101,

@@ -23,7 +23,7 @@ const LEAD = { sedan: 'Ask Ruby if the car was gray, like the others.', fire: 'A
 export const KIDS = [
   { id: 'kd', d: null, kind: 'kid', people: {
       dent: { name: 'Mrs. Paula Dent', icon: '🧑', role: 'Ruby\'s mother', look: L('f', '#0f766e', '#1f2937', '#3f2a1d', '#8d5a3b') },
-      ruby: { name: 'Ruby Dent, age 8', icon: '🧒', role: 'Drew it', look: L('f', '#f59e0b', '#1e3a8a', '#1c1917', '#8d5a3b') } },
+      ruby: { name: 'Ruby Dent, age 8', icon: '🧒', role: 'Drew it', look: L('f', '#f59e0b', '#1e3a8a', '#1c1917', '#8d5a3b', { kid: true, s: .72 }) } },
     beats: [
       { at: (d) => WHERE[d], cue: 'A mother with a child\'s drawing is asking for an officer, inside', icon: '🖍', kick: 'A KID\'S DRAWING · WHAT RUBY SAW', who: ['dent', 'ruby'],
         start: (S) => tot(S) >= 8 && Object.keys(S.story || {}).length >= 2,
