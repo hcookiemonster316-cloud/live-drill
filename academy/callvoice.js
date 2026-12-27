@@ -78,27 +78,9 @@ export const TYPE_SAY = {
   annoyed: { good: ["...Fine. Okay. Third time this week, that's the thing.", "Alright. Here's what keeps happening."], bad: ["Unbelievable. I'm the one who called.", "Great. Forty minutes for this."] },
   regular: { good: ["See, you listen. Okay, so. It's the fence again.", "Right. So. Don't make the face. It's real this time."], bad: ["I know how this looks. It's real this time.", "Fine. Nobody believes the regular."] }
 };
-// a choice whose label is something the officer does shows that act with the words (polish20, Choices fit the call):
-// label -> [the act on the button, and the line you say when the pool's generic line wouldn't fit the act]
-export const DOES = {
-  "Get on their level and ask their name": ["Get on their level"], "Find somewhere to sit and hear them out": ["Find somewhere to sit"],
-  "Hang back and take in the whole scene": ["Hang back"], "Watch hands, exits and the ground first": ["Watch hands and exits"], "Take a minute and just look": ["Take a minute and look"], "Look before you ask anything": ["Look first"], "Walk the edge of the scene first": ["Walk the edge of the scene"],
-  "Get them sitting down and go slow": ["Get them sitting down"], "Find them something to hold, water or a jacket, and slow down": ["Hand them a water"], "Stand where they can see you and the street, and talk them down": ["Stand where they can see you"],
-  "Look at the notes with them": ["Look at their notes"], "Nod, then ask about what they called for": ["Nod"], "Get down to their eye level and talk gently": ["Kneel to their eye level"], "Laugh with them a little, then get into it": ["Laugh with them"],
-  "Watch and follow their lead": ["Watch their hands"], "Look at the log with them": ["Look at their log"], "Move somewhere quieter to talk": ["Step somewhere quieter"], "Keep your hands visible and talk calmly": ["Hands where they can see them"], "Give them space and explain why you're asking": ["Give them space"],
-  "Find them a place to sit and explain the process": ["Find them a seat"], "Point and ask simple questions": ["Point"], "Use yes-or-no questions and gestures": ["Use your hands"], "Get the basics with gestures": ["Use gestures"],
-  "Check the doorways and windows for other witnesses": ["Scan the doorways"], "Look for anyone who might have seen more": ["Look around"], "Look around for cameras and other witnesses": ["Look around"], "Look for other witnesses": ["Look around"], "Look for a second witness": ["Look around"], "Look for other witnesses who'll talk": ["Look around"], "Check the block for others": ["Check the block"], "See who else on the street was out": ["Look up the street"],
-  "Call for an interpreter on the radio": ["Radio for an interpreter", "(on the radio) Dispatch, can you patch a language line through to my phone?"], "Request a language line on the radio": ["Radio for a language line", "(on the radio) Dispatch, I need a language line at my location, please."],
-  "Find someone nearby who speaks their language": ["Look for a neighbor to help", "Does anyone here speak their language? I could use a hand."], "Ask if a neighbor or family member can translate": [null, "Is there a neighbor, or someone in your family, who could help us talk?"],
-  "Ask which neighbor they trust": [null, "Which neighbor do you trust? We can go get them."], "Ask if a neighbor can sit with them": [null, "Is there a neighbor who can sit with you for a bit?"], "Find a trusted adult on the block": ["Look for a trusted adult", "Is there a grown-up on this street you know? Let's go find them."], "Ask who else knows the family": [null, "Who else on this street knows your family?"],
-  "Ask staff for statements": [null, "Which of your staff saw it? I'll take their statements too."], "Ask which staff saw it": [null, "Which of your staff saw it? I'll take their statements too."], "Ask which employees were working": [null, "Who was working tonight? I'd like a word with each of them."], "Ask about repeat incidents": [null, "Has this happened here before? Same person, same time?"],
-  "Ask who else keeps track": [null, "Does anyone else on the street keep track like you do?"], "Ask who else keeps notes like that": [null, "Does anyone else on the street keep notes like this?"], "Ask if the dog's owner saw anything": [null, "Was the dog's owner out tonight? Did they see anything?"], "Ask about other times it happened": [null, "Has this happened before? When was the last time?"], "Ask if anyone else has complained": [null, "Has anyone else on the street complained about this?"],
-  "Wait with them until a parent gets here": ["Wait with them", "I'm not going anywhere. We'll wait for your mom together."], "Stay until an adult arrives": ["Stay with them", "I'll stay right here until a grown-up gets home."], "Give them the victim services number and stay until they call someone": ["Stay while they call"],
-  "Help them call a friend or family member to come over": ["Help them make a call", "Who can come sit with you tonight? Let's call them now."], "Connect them with family or a neighbor for tonight": [null, "Is there family or a neighbor who can be with you tonight? Let's call them."],
-  "Leave your card with the case number on the back": ["Hand them your card"], "Leave a card with your name and the case number": ["Hand them your card"], "Write down the case number for them": ["Write the number down"], "Write the case number down and tell them exactly what happens next": ["Write the number down"],
-  "Write the case number down clearly and point to it": ["Write it down and point"], "Write it all down simply: number, your name, what's next": ["Write it all down"], "Write your name and the case number for their mom": ["Write it down for their mom", "Here's my name and the case number. Give this to your mom, okay?"],
-  "Call the language line one more time to explain next steps": ["Call the language line", "(on the phone, to the interpreter) Can you tell her what happens next with the report?"], "Show them the report number and what it does": ["Show them the report number"], "Leave quietly and clear": ["Leave quietly"]
-};
+// a choice whose label is something the officer does shows that act with the words (polish20): the map lives in does.js, loaded after boot (until then a label shows only its line)
+let DOES = {}; import('./does.js').then((m) => { DOES = m.DOES; }).catch(() => {});
+
 
 // when going straight to it turns into an argument, the caller pushes back in their own words (rec 59)
 export const ARGUE_BACK = {
@@ -356,6 +338,6 @@ export function installCallVoice(H) {
 // pool without a cause. WAY_ACT holds button labels, not lines.
 export const RE = {
   YOU_WAY: 'event:choice', WAY_REPLY: 'said:way', YOU_EARLY: 'event:choice', TYPE_SAY: 'said:way', ARGUE_BACK: 'said:argue', PT_SAY: 'event:read',
-  WAY_ACT: 'label', DOES: 'event:choice', YOU_ARGUE: 'event:choice', YOU_MID: 'event:choice', MID_REPLY: 'said:mid', YOU_WRAP: 'event:choice', WRAP_REPLY: 'said:wrap',
+  WAY_ACT: 'label', YOU_ARGUE: 'event:choice', YOU_MID: 'event:choice', MID_REPLY: 'said:mid', YOU_WRAP: 'event:choice', WRAP_REPLY: 'said:wrap',
   YOU_COVER: 'event:backup', ASK_NEXT: 'event:ending', CUT_IN: 'said:talk', LAST_WORD: 'event:ending', ENDS: 'event:choice', ENDS_KIND: 'event:choice',
   ENDS_ANY: 'event:outcome', CALLER_REACT: 'event:answer', PARTNER_REACT: 'event:answer' };
