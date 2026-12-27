@@ -249,3 +249,19 @@ VAR.followed.push({ who: 'Odette Fairley', icon: '👵', sex: 'f', why: 'told he
     joke: ['"These old machines do make a racket."'], check: ['"First thing, are you hurt? When did you last eat?"'], believe: ['"I don\'t hear her. But I believe you hear it, and I\'m staying right here with you."'],
     notreal: ['"There\'s no voice. It\'s just the dryers spinning."'], reassure: ['"Hey. I\'m not here to hurt you, ma\'am."'] },
   third: ['the laundromat attendant', '🧑', 'ally', '"Miss Odette, it\'s me, Ray. You come in every Tuesday. Let the officer help."', '"Thanks, Ray. Stay close, she knows you."', 'Ray turns the nearest dryer off. "There. Quieter."', 'Ray goes back behind the counter.'] });
+
+// which takes name a time of day, and when it is (hours, wrapping past midnight): deesc.js plays a take only when the
+// clock agrees, so "just after dawn" never plays at night (Mech-Z 2026-12-27)
+export const TOD = { lockout: { 2: [5, 10] }, fender: { 2: [13, 17] }, followed: { 2: [18, 2] }, garage: { 0: [16, 21], 1: [23, 5], 2: [14, 19] }, noise: { 0: [11, 18], 1: [20, 2], 2: [22, 5] } };
+// the same person again, once every take has played: what they say first, by how it went last time (deesc.js backOf)
+export const BACK = { win: ['Oh. It\'s you. Okay. You were fair to me last time.', 'You again. Good. You listened last time.'], lose: ['You again. Last time didn\'t go well, did it?', 'Great. You. Let\'s not do last time again.'], walk: ['You came back. You said you would. Nothing\'s fixed.', 'You again. It never really got settled, you know.'],
+    cwin: ['You. You came last time too.', 'It\'s you. I kept your card. I just didn\'t call it.'], close: ['You again. I didn\'t think you\'d come back up here.', 'You. Last time I didn\'t make it easy.'] };
+// DE.pick (deesc.js): which encounter this call, and which take: spaced across shifts (2 + 2n), each take when the clock
+// fits, a take you haven't had waits for its hour (up to three tries), and once every take has played, the same person again
+export const fits = (id, v, h) => { const w = (TOD[id] || {})[v]; return !w || h == null || (w[0] < w[1] ? h >= w[0] && h < w[1] : h >= w[0] || h < w[1]); };
+export function pickEnc(S, ENCOUNTERS, sh, h, gapOf) { const Z = (S.deSeen = S.deSeen || {}), nT = (e) => 1 + (VAR[e.id] || []).length, can = (e) => [...Array(nT(e)).keys()].filter((v) => fits(e.id, v, h)), tk = (z, n) => (z && z.t) || [...Array(n).keys()].map((i) => z ? Math.floor(z.n / n) + (i < z.n % n ? 1 : 0) : 0), ok = ENCOUNTERS.filter((e) => { const z = Z[e.id]; if (!(!z || sh - z.sh >= gapOf(z.n)) || !can(e).length) return false; const t = tk(z, nT(e)); if (z && can(e).every((v) => t[v]) && t.some((x) => !x) && (z.sk || 0) < 3) { z.sk = (z.sk || 0) + 1; return false; } return true; }); /* a take you haven't had waits for its hour (up to three tries) before one you have comes back */ if (!ok.length) return null;
+  ok.sort((a, b) => { const A = Z[a.id], B = Z[b.id]; if (!A !== !B) return A ? 1 : -1; if (!A) return Math.random() - .5; return A.sh - B.sh || A.n - B.n; }); const e = ok[0], z = Z[e.id] || { n: 0, sh: 0 }, takes = nT(e);
+  const t = tk(Z[e.id], takes), l = z.l || []; /* how often each take has played, and when */
+  const v = can(e).sort((x, y) => (t[x] || 0) - (t[y] || 0) || (l[x] || 0) - (l[y] || 0) || x - y)[0]; t[v] = (t[v] || 0) + 1; l[v] = sh;
+  Z[e.id] = { n: z.n + 1, sh: sh, v, t, l, o: z.o || {}, bk: t[v] > 1 ? 1 : 0, sk: 0 }; return e; } /* each return is the next take: another person, the same call with a new twist, or, once every take has played, the same person again, weeks later, who remembers how it went */
+export const backOf = (S, p, out) => { const B = BACK, o = out === 'win' ? 'win' : out === 'lose' || out === 'cew' ? 'lose' : 'walk', L = p.crisis ? B[o === 'win' ? 'cwin' : 'close'] : B[o], k = ((S.deSeen[p.id] || {}).n || 0) % L.length; return { line: L[k], t: o === 'win' ? -15 : o === 'lose' ? 8 : 0, o }; };

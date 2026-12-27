@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     await a.evaluate(([m, tx]) => { const pc = window.__pc; pc.closeModal(); if (pc.seed) pc.seed(42); /* the same draws every run, so only morale differs */ pc.S.morale = m; pc.S.cfg.timeX = tx; pc.DE.start({ deesc: 'garage', where: 'Harbor Street Garage' }, () => {}); }, [m, timeX]);
     await a.waitForSelector('.deOpts [data-k]'); const secs = await a.evaluate(() => window.__pc.DE.state.secs), comp = await a.evaluate(() => { const c = document.querySelector('.deComp'); return c ? c.innerText : ''; });
     if (!(await click(/Step back|slow this|What happened|Tell me what|time|going on/))) await click(/./); await a.waitForTimeout(200);
-    const hit = await click(/not here to hurt|going to hurt/); await a.waitForTimeout(200); const dr = await a.evaluate(() => window.__pc.DE.state.dRaw || null);
+    const hit = (await click(/not here to hurt|going to hurt/)) || (await a.evaluate(() => { const D = window.__pc.DE; if (!D.state) return false; D.choose('reassure'); return true; })); /* the buttons rest across talks now (spaced picks), so the wrong line may not be on screen: say it anyway */ await a.waitForTimeout(200); const dr = await a.evaluate(() => window.__pc.DE.state.dRaw || null);
     if (m === (+process.env.SHOTM || 90) && timeX === 1 && process.env.SHOT) await a.screenshot({ path: process.env.SHOT });
     await a.evaluate(() => { const l = document.getElementById('deLeave'); if (l) l.click(); }); await a.waitForTimeout(400); await a.evaluate(() => window.__pc.closeModal());
     return { secs, comp, raw: hit && dr ? dr[0] : null, spike: hit && dr ? dr[1] : null };

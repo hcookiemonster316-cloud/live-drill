@@ -61,8 +61,8 @@ const SAYS = {
 };
 /* the button says what you do on THIS call (deescsay.js, owner's call 2026-12-27: choices fit the call); SAYS is only the fallback before it loads */
 let SX = null;
-const sayFor = (a, id, p) => { const X = SX && SX.SAYX[id], L = (p && p.sayx && p.sayx[a]) || (X && X[a]) || SAYS[a]; if (!L) return null; const me = (S0 && S0.lname) || ''; return L[(Math.random() * L.length) | 0].replace(/I'm Officer \{me\}/g, me ? "I'm Officer " + me : "I'm a police officer").replace(/I'm \{me\}/g, me ? "I'm " + me : "I'm with the police").replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); }; /* no last name on the save: the officer says what they are, never a dangling "Officer." */
-let S0 = null;
+const sayFor = (a, id, p) => { const X = SX && SX.SAYX[id], L = (p && p.sayx && p.sayx[a]) || (X && X[a]) || SAYS[a]; if (!L) return null; const me = (S0 && S0.lname) || ''; return (PK ? PK('ds' + a, L) : L[(Math.random() * L.length) | 0]).replace(/I'm Officer \{me\}/g, me ? "I'm Officer " + me : "I'm a police officer").replace(/I'm \{me\}/g, me ? "I'm " + me : "I'm with the police").replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); }; /* no last name on the save: the officer says what they are, never a dangling "Officer." */
+let S0 = null, PK = null; /* PK: game.js's spaced pick (history in the save) */
 // options can only use what the player heard (item 127, 2026-12-17): saying it back mirrors the last thing this person
 // actually said, turned around to "you", never a fact they haven't told you ("You called twice" when all they'd said
 // was forty minutes). Nothing said yet, nothing to mirror: the option asks them to say it again.
@@ -170,7 +170,7 @@ export const ENCOUNTERS = [
 
 import { talkSceneHTML } from './board.js';
 export { mirror as deescMirror };
-export function installDeesc(H) { S0 = H.S; if (!SX) Promise.all([import('./deescsay.js'), import('./deescvar.js')]).then(([m, v]) => { SX = Object.assign({}, m, v); }).catch(() => {}); /* the words and the second takes */
+export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.all([import('./deescsay.js'), import('./deescvar.js')]).then(([m, v]) => { SX = Object.assign({}, m, v); }).catch(() => {}); /* the words and the second takes */
   const S = H.S, esc = H.esc;
   let E = null, timer = 0, tick = 0;
   function eff(a, st) {
@@ -192,7 +192,7 @@ export function installDeesc(H) { S0 = H.S; if (!SX) Promise.all([import('./dees
   function offer(st) {
     if (!st.acts) { const ex = (st.p.acts || []).concat(S.courses && S.courses.cit ? ['check', 'believe'] : []); /* the CIT course changes what you can say (PLANSYS 4) */ st.acts = Object.keys(ACT).filter((a) => !EXTRA.includes(a) || ex.includes(a)); st.risky0 = RISKY.concat(EXTRA_RISKY.filter((a) => ex.includes(a))); } /* the encounter's move set, worked out once per talk */
     const all = st.acts, risky = st.risky0.filter((a) => a !== st.last && !(st.used[a] && EXTRA_RISKY.includes(a))), good = all.filter((a) => !risky.includes(a) && !RISKY.includes(a) && !EXTRA_RISKY.includes(a)).sort((a, b) => eff(a, st) - eff(b, st));
-    const pick = [good[Math.floor(Math.random() * 2)], good[2 + Math.floor(Math.random() * 4)], risky[Math.floor(Math.random() * risky.length)]];
+    const sp = (k, a) => (PK && a.length ? PK(k, a, 1) : a[Math.floor(Math.random() * a.length)]), pick = [sp('dg0', good.slice(0, 2)), sp('dg1', good.slice(2, 6)), sp('drk', risky)]; /* the buttons rest by name across sessions (S.pkH): the move you saw offered most lately waits */
     if (st.keyOpen && !st.used.key) pick[1] = 'key';
     if (st.turn === 1 && !st.p.crisis && !st.distAsk && st.T > 50) { st.distAsk = 1; return ['space', 'angle', 'approach'].sort(() => Math.random() - .5); } /* once a talk, where you stand is the whole choice (item 129) */
     if (st.thirdNow) pick[2] = 'third'; /* the person who just cut in can be dealt with this turn (item 203) */
@@ -207,7 +207,7 @@ export function installDeesc(H) { S0 = H.S; if (!SX) Promise.all([import('./dees
   const posture = (T) => T > 85 ? 'Shouting, pacing, fists clenched' : T > 65 ? 'Loud, arms crossed, won\'t sit' : T > 45 ? 'Talking fast, watching you closely' : T > 25 ? 'Shoulders down, listening' : 'Calm, nodding along';
   const col = (T) => T > 75 ? '#ff3b4e' : T > 50 ? '#e0707b' : T > 25 ? '#bfa9ae' : '#c9d2dc'; // gunmetal when calm, the lightbar red as it boils over (palette: red means urgent)
   function start(c, done) {
-    const p0 = ENCOUNTERS.find((x) => x.id === c.deesc) || ENCOUNTERS[0], vi = c.deV != null ? c.deV : ((S.deSeen || {})[p0.id] || {}).v || 0, V = vi && SX && SX.VAR && SX.VAR[p0.id] && SX.VAR[p0.id][vi - 1], p = V ? Object.assign({}, p0, V, { id: p0.id, v: vi }) : p0; /* a returning encounter is its next take (deescvar.js) */
+    const p0 = ENCOUNTERS.find((x) => x.id === c.deesc) || ENCOUNTERS[0], vi = c.deV != null ? c.deV : ((S.deSeen || {})[p0.id] || {}).v || 0, V = vi && SX && SX.VAR && SX.VAR[p0.id] && SX.VAR[p0.id][vi - 1], p1 = V ? Object.assign({}, p0, V, { id: p0.id, v: vi }) : p0, z0 = (S.deSeen || {})[p0.id] || {}, bk = c.deV == null && z0.bk && backOf(p1, (z0.o || {})[vi]), p = bk ? Object.assign({}, p1, { back: bk.o, setup: 'Weeks later. ' + p1.setup, open: bk.line + ' ' + p1.open, t0: Math.max(20, Math.min(95, p1.t0 + bk.t)) }) : p1; /* a returning encounter is its next take (deescvar.js); a take you've had before is the same person again, who remembers you */
     E = { p, c, done, T: p.t0, used: {}, turn: 0, log: [{ t: 0, a: null, T: p.t0, line: p.open }], keyOpen: false, last: null, t0: performance.now(), watch: (H.watcher && H.watcher(c)) || null };
     { const sh = V && V.sheet ? Object.assign({}, DESHEET[p.id], V.sheet) : DESHEET[p.id], TS = H.TS; E.sh = sh || null; if (TS) { const meta = { kind: 'deesc', place: c.where || p.where, cast: { [p.id]: Object.assign({ name: p.who }, sh || {}) }, truth: ['need:' + p.need], mood: p.t0 >= 75 ? 'angry' : 'nervous' }; E.ts = meta; TS.begin(meta); TS.see([p.id, p.open]); } } /* one state for the talk (talkstate.js): their sheet, what they've said */
     H.setPaused(true); H.buzz && H.buzz('ok'); if (p.crisis && H.duck) H.duck(true); /* a crisis talk: the music steps back (dialogue plan item 78) */ render(p.open, null);
@@ -312,6 +312,7 @@ export function installDeesc(H) { S0 = H.S; if (!SX) Promise.all([import('./dees
     st.citW = MB.citEnd ? MB.citEnd(st, how) : ''; /* a warm handoff to mobile crisis (item 143) */
     const cl = st.sh && st.sh.close && (st.sh.close[how === 'partial' ? 'walk' : how] || st.sh.close.walk), last = cl ? ((H.TS && st.ts && (H.TS.begin(st.ts), H.TS.pick('de:' + p.id + ':close' + how, cl))) || cl[0]) : ''; st.closing = last; /* the last word is theirs (closing statement), in their voice */
     const xp = how === 'cew' ? 30 /* a lawful less-lethal stop pays less than a talk-down (item 156, career22.js) */ : how === 'win' ? 110 + Math.max(0, 9 - st.turn) * 8 : how === 'walk' ? 35 : how === 'partial' ? 45 : 15, best = st.log.filter((l) => l.d <= -10).length;
+    { const z = (S.deSeen || {})[p.id]; if (z && st.c.deV == null) { z.o = z.o || {}; z.o[p.v || 0] = how; } } /* how it went with this person, for next time */
     S.de = S.de || { n: 0, win: 0 }; S.de.n++; if (how === 'win') S.de.win++; const pj = pillars(st), vj = judo(st); st.pj = pj; st.vj = vj; S.pj = S.pj || { n: 0 }; S.pj.n++; Object.keys(pj).forEach((k) => { S.pj[k] = (S.pj[k] || 0) + pj[k]; }); const pjSum = pj.voice + pj.neutral + pj.respect + pj.motive; { const top = Object.keys(pj).sort((x, y) => pj[y] - pj[x])[0]; if (pj[top] >= 3 && H.stat) H.stat('pj_' + top); } /* the sergeant's shift summary names your strongest pillar */ if (pjSum >= 10 && H.trustUp) H.trustUp(2); H.saveS();
     H.openModal('<div class="deBox"><div class="deHead"><span class="deRec">■ STOP</span><b>' + (how === 'win' ? 'Everyone went home' : how === 'lose' ? 'It got away from you' : how === 'cew' ? 'Stopped, within policy' : 'Left for another day') + '</b><small>' + esc(p.title) + '</small></div><p class="deSet">' + esc(text + (st.citW ? ' ' + st.citW : '')) + '</p>' + (last ? '<blockquote class="deLine deClose">' + esc(last) + '<cite>' + esc(p.who) + '</cite></blockquote>' : '') +
       '<div class="deSum"><span>Turns <b>' + st.turn + '</b></span><span>Final tension <b>' + st.T + '</b></span><span>Strong moves <b>' + best + '</b></span>' + (st.tells || st.tellMiss ? '<span>Tells read <b>' + (st.tells || 0) + ' of ' + ((st.tells || 0) + (st.tellMiss || 0)) + '</b></span>' : '') + (st.watch ? '<span>Contact and cover <b>' + esc(st.watch) + ' watched, you talked</b></span>' : '') + '<span>+' + xp + ' RP</span></div>' +
@@ -351,8 +352,8 @@ export function installDeesc(H) { S0 = H.S; if (!SX) Promise.all([import('./dees
   // last had it and how often (S.deSeen, saved across shifts). One you've had n times can't come back for 2 + 2n shifts,
   // and of the ones allowed, the one you haven't had at all comes first, then the one you had longest ago. None allowed
   // means no talk-down this call (the ordinary call plays instead), never a repeat too soon.
-  const gapOf = (n) => 2 + 2 * n;
-  function pickEnc(sh) { const Z = (S.deSeen = S.deSeen || {}), ok = ENCOUNTERS.filter((e) => { const z = Z[e.id]; return !z || sh - z.sh >= gapOf(z.n); }); if (!ok.length) return null;
-    ok.sort((a, b) => { const A = Z[a.id], B = Z[b.id]; if (!A !== !B) return A ? 1 : -1; if (!A) return Math.random() - .5; return A.sh - B.sh || A.n - B.n; }); const e = ok[0], z = Z[e.id] || { n: 0, sh: 0 }, takes = 1 + ((SX && SX.VAR && SX.VAR[e.id]) || []).length; Z[e.id] = { n: z.n + 1, sh: sh, v: z.n % takes }; return e; } /* each return is the next take: another person, or the same call with a new twist */
-  return { say: (a, id, p) => sayFor(a, id, p), pick: (sh) => pickEnc(sh), gapOf, choose: (a) => choose(a), end: (h) => end(h), pillars: (st) => pillars(st), judo: (st) => judo(st), start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = fitP(TELLS[0], E.p); E.tellAt = E.turn; render('...', 0); } } };
+  const gapOf = (n) => 2 + 2 * n; /* the pick (takes, clock, the same person again) lives in deescvar.js, loaded at install */
+  const fits = (id, v, h) => !SX || !SX.fits || SX.fits(id, v, h), backOf = (p, o) => SX && SX.backOf ? SX.backOf(S, p, o) : null;
+  const pickEnc = (sh, hr) => SX && SX.pickEnc ? SX.pickEnc(S, ENCOUNTERS, sh, hr != null ? hr : H.hr ? Math.floor(H.hr()) : null, gapOf) : null;
+  return { say: (a, id, p) => sayFor(a, id, p), pick: (sh, hr) => pickEnc(sh, hr), gapOf, fits, back: (p, o) => backOf(p, o), choose: (a) => choose(a), end: (h) => end(h), pillars: (st) => pillars(st), judo: (st) => judo(st), start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = fitP(TELLS[0], E.p); E.tellAt = E.turn; render('...', 0); } } };
 }

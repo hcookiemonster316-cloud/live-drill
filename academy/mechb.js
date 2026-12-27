@@ -178,7 +178,7 @@ function qualTick() { const H = MB.H, S = H && H.S, pc = typeof window !== 'unde
 let jOff = -1;
 function judgeTick(S, pc, sh) { const J = S.jsim || {}; if (jOff === sh || qOff === sh || (J.sh != null && sh - J.sh < 3)) return;
   if (Object.keys(S.facts || {}).filter((k) => { const f = pc.L && pc.L.factById ? pc.L.factById(k) : null; return f && f.les === 1; }).length < 2) return;
-  jOff = sh; MB.H.PACE.beat(() => pc.late.ackChip('🖥 Sim room: a judgment scenario', () => openJ()), { key: 'jsim' }); }
+  jOff = sh; MB.H.PACE.beat(() => pc.late.ackChip(J.re ? '🖥 Sim room: Vance\'s score is still on the screen. Rematch' : '🖥 Sim room: a judgment scenario', () => openJ(J.re)), { key: 'jsim' }); } /* item 296: the rematch, on the scenario he beat you on */
 function openJ(id) { const H = MB.H, S = H.S, pc = window.__pc; S.jsim = S.jsim || { best: {} }; S.jsim.sh = pc.MEM ? pc.MEM.shiftNo : 0;
   import('./judge.js').then((m) => { css(); const n = S.jsim.n || 0, sim = (id && m.SIMS.find((x) => x.id === id)) || m.SIMS[n % m.SIMS.length]; m.openJudge(H, sim, () => {}); }).catch(() => {}); }
 MB.judge = openJ;

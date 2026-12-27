@@ -126,5 +126,6 @@ export function install(h) { H = h; css(); perkWrap(); photoWrap();
     if (typeof document !== 'undefined') document.addEventListener('click', (ev) => { const b = ev.target && ev.target.closest && ev.target.closest('[data-clsrally]'); if (!b) return; ev.stopPropagation(); rally(); }, true); }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._cls) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { rallyEnd(c); giveBack(c); } catch (e) {} return a0.call(this, c, done); }; EP._cls = 1; } }
   if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} }, 3000);
+  import('./clsjoin.js').then((m) => { MB.clsJoin = m.install(h, MB.cls); }).catch(() => {}); /* solo 289: join a classmate's call in progress (mech-z) */
   MB.cls = { MATES, solo, onShift, rallyRow, rally, openVote, cast, result, lend, giveBack, bigNight, ALT, offerVote: (c, id) => offerVote(c, mate(id)), rallyEnd, thank: (id) => { if (MATES.some((m) => m.id === id)) trust(id); } };
   return MB.cls; }

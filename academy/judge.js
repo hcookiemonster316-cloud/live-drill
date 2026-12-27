@@ -62,6 +62,7 @@ export function openJudge(H, sim, done) {
     q('h3').textContent = pts === max ? 'Lawful and proportionate, start to finish' : pts >= max / 2 ? 'Lawful, with room to do better' : 'The review board would have questions';
     body.innerHTML = '<p><span class="ggStamp">' + pts + ' OF ' + max + '</span></p>' + log.map((o) => { const f = factQ(o[2]); return '<p style="font-size:.84rem"><b>' + H.esc(o[0]) + '.</b> ' + H.esc(o[3]) + (f && f.fact ? '<br><i style="color:#a5b0c7">' + H.esc(f.fact) + '</i>' : '') + '</p>'; }).join('');
     q('.ggLeave').textContent = 'Back to patrol'; q('.ggLeave').onclick = () => { close({ pts, max }); if (pts) H.award(pts * 8, 'study: judgment simulator'); };
+    import('./simvs.js').then((m) => { if (live) m.endCard(H, sim, log, el, pts, max); }).catch(() => {}); /* the class ran it too (items 277, 293, 296) */
     H.stat('judgeSim'); if (pts === max) H.stat('judgeClean'); try { H.PREM.buzz(pts === max ? 'moment' : 'confirm'); } catch (e) {} }
   beat();
 }

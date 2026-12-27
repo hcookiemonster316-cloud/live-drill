@@ -64,9 +64,17 @@ const BASE_ACTS = ['space', 'angle', 'approach', 'calm', 'firm', 'name', 'open',
     if (t3.who !== 'Len Kowalczyk' || !t3.haze) errs.push(vp.tag + ': the third take of the stairwell is wrong ' + JSON.stringify({ who: t3.who, haze: t3.haze }));
     t3.said.forEach((o) => { if (/Officer\s*[.,!?"]|\{me\}|I'm\s*[.,]/.test(o)) errs.push(vp.tag + ': a line with no name filled: ' + o); });
     await a.evaluate(() => { const pc = window.__pc; if (pc.DE.state) pc.DE.end('walk'); pc.closeModal(); });
+    // the fourth visit: every take has played, so Hector Ruiz is back weeks later and remembers you were fair with him
+    const bk = await a.evaluate(async () => { const pc = window.__pc; pc.closeModal(); const L = pc.W.lots.find((l) => l.kind === 'apartments'), x = L ? L.door[0] + .5 : pc.P.x, y = L ? L.door[1] + 1.5 : pc.P.y; pc.P.x = x; pc.P.y = y + 1;
+      pc.S.deSeen = Object.assign(pc.S.deSeen || {}, { lockout: { n: 4, sh: 14, v: 1, t: [1, 2, 1], l: [3, 14, 9], o: { 1: 'win' }, bk: 1 } }); pc.DE.start({ deesc: 'lockout', where: (L && L.name) || 'Harbor View Apartments', x, y }, () => {}); await new Promise((r) => setTimeout(r, 900));
+      const st = pc.DE.state; return { who: (document.querySelector('#deLive .deWho:not(.deThird) b') || {}).textContent, text: (document.querySelector('#deLive') || {}).innerText || '', T: st && st.T, t0: st && st.p.t0, back: st && st.p.back }; });
+    await a.waitForTimeout(300); await a.screenshot({ path: shots + '/tmechz_deesc_back_' + vp.tag + '.png' });
+    console.log(vp.tag, 'back', JSON.stringify({ who: bk.who, T: bk.T, back: bk.back }));
+    if (bk.who !== 'Hector Ruiz' || bk.back !== 'win' || !/last time/i.test(bk.text) || !(bk.t0 < 75)) errs.push(vp.tag + ': the returning person does not remember you ' + JSON.stringify(bk).slice(0, 400));
+    await a.evaluate(() => { const pc = window.__pc; if (pc.DE.state) pc.DE.end('walk'); pc.closeModal(); });
     // spacing: thirty shifts, three talk-downs asked for each shift
     const sp = await a.evaluate(() => { const pc = window.__pc, S = pc.S; S.deSeen = {}; const last = {}, cnt = {}, bad = [], seq = [], lastV = {};
-      for (let sh = 1; sh <= 30; sh++) for (let k = 0; k < 3; k++) { const e = pc.DE.pick(sh); if (!e) continue; seq.push(sh + ':' + e.id); const v = S.deSeen[e.id].v; if (lastV[e.id] != null && lastV[e.id] === v) bad.push(e.id + ' came back as the same take ' + v + ' at shift ' + sh); lastV[e.id] = v; if (last[e.id] != null && sh - last[e.id] < pc.DE.gapOf(cnt[e.id] - 1)) bad.push(e.id + ' back at shift ' + sh + ' after ' + last[e.id]); last[e.id] = sh; cnt[e.id] = (cnt[e.id] || 0) + 1; }
+      for (let sh = 1; sh <= 30; sh++) for (let k = 0; k < 3; k++) { const hr = (sh * 5 + k * 7) % 24, e = pc.DE.pick(sh, hr); if (!e) continue; seq.push(sh + ':' + e.id); const v = S.deSeen[e.id].v; if (!pc.DE.fits(e.id, v, hr)) bad.push(e.id + ' take ' + v + ' at ' + hr + ':00 does not fit the clock'); if (lastV[e.id] != null && lastV[e.id] === v && !S.deSeen[e.id].bk) bad.push(e.id + ' came back as the same take ' + v + ' at shift ' + sh); lastV[e.id] = v; if (last[e.id] != null && sh - last[e.id] < pc.DE.gapOf(cnt[e.id] - 1)) bad.push(e.id + ' back at shift ' + sh + ' after ' + last[e.id]); last[e.id] = sh; cnt[e.id] = (cnt[e.id] || 0) + 1; }
       return { bad, n: seq.length, kinds: Object.keys(cnt).length }; });
     console.log(vp.tag, 'spacing', JSON.stringify(sp)); if (sp.bad.length || sp.kinds < 8 || sp.n < 15) errs.push(vp.tag + ': encounters repeat too soon or too rarely ' + JSON.stringify(sp));
     await ctx.close(); }
