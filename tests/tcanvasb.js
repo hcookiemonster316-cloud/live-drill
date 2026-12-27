@@ -6,23 +6,23 @@
 const { chromium, devices } = require('playwright'); const C = require('./_calls.js');
 (async () => { const errs = []; const b = await chromium.launch();
   const a = await (await b.newContext(devices['iPhone SE'])).newPage(); a.on('pageerror', (e) => errs.push(e.message));
-  await a.addInitScript(() => { window.__cvMax = 0; const f = () => { try { const pc = window.__pc; if (pc && pc.PT && pc.W) window.__cvMax = Math.max(window.__cvMax, pc.PT.speedReport().canvas[0]); } catch (e) {} setTimeout(f, 500); }; setTimeout(f, 500); }); // from the first frame on, twice a second
+  await a.addInitScript(() => { window.__cvMax = 0; const f = () => { try { const pc = window.__pc; if (pc && pc.PT && pc.W) window.__cvMax = Math.max(window.__cvMax, pc.PT.speedReport().cvmem[0]); } catch (e) {} setTimeout(f, 500); }; setTimeout(f, 500); }); // from the first frame on, twice a second
   await C.boot(a, { cfg: { sound: false, callCine: false, perf: true } }, '&seed=7&calm');
   await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.PT, null, { timeout: 30000 });
-  const cap = await a.evaluate(() => window.__pc.PT.speedReport().canvas); console.log('start', JSON.stringify(cap));
+  const cap = await a.evaluate(() => window.__pc.PT.speedReport().cvmem); console.log('start', JSON.stringify(cap));
   if (!cap || cap[1] !== 220) errs.push('iPhone SE budget is not 220 MB: ' + JSON.stringify(cap));
   let max = 0, n = 0; const N = await a.evaluate(() => window.__pc.W.N || 143);
   const pts = [[8, 8], [N - 9, 8], [N - 9, N - 9], [8, N - 9], [Math.round(N / 2), Math.round(N / 2)]];
   for (const [x, y] of pts) {
     await a.evaluate(([x, y]) => { const pc = window.__pc; pc.P.x = x; pc.P.y = y; }, [x, y]);
     for (let i = 0; i < 6; i++) { await a.evaluate(() => new Promise((r) => { let k = 0; const f = () => (++k >= 150 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); })); // 150 frames: the trims run every 20 and 128
-      const r = await a.evaluate(() => window.__pc.PT.speedReport().canvas); n++; if (r[0] > max) max = r[0]; if (r[0] > r[1]) errs.push('over the budget at ' + x + ',' + y + ': ' + r[0] + ' MB'); }
+      const r = await a.evaluate(() => window.__pc.PT.speedReport().cvmem); n++; if (r[0] > max) max = r[0]; if (r[0] > r[1]) errs.push('over the budget at ' + x + ',' + y + ': ' + r[0] + ' MB'); }
   }
   const whole = await a.evaluate(() => window.__cvMax); console.log('samples', n, 'max', max, 'MB; the whole session', whole, 'MB'); if (whole > 220) errs.push('over the budget during the session: ' + whole + ' MB');
   const txt = await a.evaluate(() => { const pc = window.__pc; return pc.PT.speedText(pc.PT.speedReport()).split('\n').find((l) => /^Canvas:/.test(l)) || ''; });
   console.log(txt); if (!/MB of the 220 MB budget/.test(txt)) errs.push('speed text has no canvas line: ' + txt);
   const d = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); d.on('pageerror', (e) => errs.push(e.message));
   await C.boot(d, { cfg: { sound: false, callCine: false } }, '&seed=7&calm'); await d.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.PT, null, { timeout: 30000 });
-  const dc = await d.evaluate(() => window.__pc.PT.speedReport().canvas); console.log('desktop', JSON.stringify(dc)); if (!dc || dc[1] !== 0) errs.push('desktop got an iOS budget: ' + JSON.stringify(dc));
+  const dc = await d.evaluate(() => window.__pc.PT.speedReport().cvmem); console.log('desktop', JSON.stringify(dc)); if (!dc || dc[1] !== 0) errs.push('desktop got an iOS budget: ' + JSON.stringify(dc));
   console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0);
 })();
