@@ -3367,6 +3367,7 @@ function tap(px, py) {
   if (paused || scene) return;
   const [ix, iy] = toWorld(px, py), near = (x, y, r) => { const [sx, sy] = iso(x, y); return Math.hypot(sx - ix, (sy - 20) - iy) < Math.max(r, TAPR / cam.z); }; /* a finger gets 24 screen px at any zoom (mobile rec 45) */
   const reach = (x, y, fn) => IA.reach(x, y, fn, 'search'); /* you act it out when you get there */
+  if (call && TAPR && near(call.x, call.y, 34)) { call.accepted = true; callCard(); return goTo(call.x, call.y); } /* a finger on the call marker takes the call before anyone standing near it (mobile rec 54) */
   if (!inside && BOLO && BOLO.on) for (const c of traffic) if (c.color === BOLO.color && near(c.x, c.y, 30)) return boloCheck(c); /* a car that could be the BOLO: run it (rec 53) */
   if (!inside && LIFE.tapViolator(near)) return;
   if (!inside && EVT.tap(near, reach)) return;
