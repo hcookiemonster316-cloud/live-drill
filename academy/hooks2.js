@@ -14,6 +14,7 @@ import { SGT } from './sgtcase.js';
 import { CIVIL } from './civil.js';
 import { KIDS } from './kids.js';
 import { PTC } from './ptcase.js';
+import { applyWhy } from './hookwhy.js';
 export const CHAINS = SGT.concat(PTC, CIVIL, KIDS);
 export const OTHER = /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$|atn$)/;
 export const PAY = { good: 30, mixed: 10, slip: 0 };
@@ -62,6 +63,7 @@ export function installHooks2(H) {
     const gz = lastB.end ? ch.gz || lastB.gz : null; if (gz && g === 'good') { const G = (S.gzB = S.gzB || []); if (!G.some((x) => x[0] === gz[0])) { G.push(gz.slice()); while (G.length > 3) G.shift(); } }
     rollLine(ch); if (H.saveS) H.saveS(); }
   function rollLine(ch) { const r = st(ch), s = sgt(ch); if (!s || !ch.rc || !r.end || !Array.isArray(s.rollcall)) return; const t = ch.rc(r); if (s.rollcall.indexOf(t) < 0) s.rollcall.push(t); }
+  try { applyWhy(); } catch (e) {} /* every side case says why it's yours (hookwhy.js, journey 64-65) */
   CHAINS.forEach((ch) => { if (st(ch).end) rollLine(ch); }); /* a save that finished a sergeant's case: roll call says so again */
   SEATS.push((I, lot) => { const W = H.W && H.W(), x = ready(W); if (!x || !lot) return null; const [ch, B] = x; if (lotOf(B, W) !== lot) return null;
     return B.who.map((k, i) => { const p = person(ch, k); return p ? { id: 'j12_' + k, name: p.name, icon: p.icon, look: p.look, at: [[6 + i * 2, 5], [7 + i * 2, 6]], act() { if (ready(H.W && H.W()) && ready(H.W && H.W())[1] === B) scene(ch, [this.x, this.y], lot.name); } } : null; }).filter(Boolean); });

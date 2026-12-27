@@ -19,6 +19,9 @@ const url = require('url'), path = require('path');
   [1, 2, 3, 4].forEach((d) => { if (!HK.CHAINS.some((c) => c.kind === 'sergeant' && c.d === d)) errs.push('no sergeant case in district ' + d); });
   ['walsh', 'park', 'castillo'].forEach((k) => { if (!HK.CHAINS.some((c) => c.pt === k)) errs.push('no case from ' + k); });
   [0, 1, 2, 3, 4].forEach((d) => { if (!HK.CHAINS.some((c) => c.kind === 'civil' && c.d === d)) errs.push('no civil matter in district ' + d); });
+  { const HW = await mod('hookwhy.js'), by = {}; HW.cases().forEach((q) => { const w = HW.WHY[q.id]; if (!w || HW.TYPES.indexOf(w[0]) < 0 || !w[1] || w[1].split(' ').length > 14) errs.push(q.id + ': no hook type or reason to care'); (by[q.d] = by[q.d] || new Set()).add(w && w[0]); });
+    for (const d in by) HW.TYPES.forEach((t) => { if (!by[d].has(t)) errs.push('district ' + d + ' has no ' + t + ' hook'); });
+    const q0 = HW.cases()[0], n0 = q0.offer.length; HW.applyWhy(); HW.applyWhy(); if (q0.offer.length !== n0 + 1 || q0.offer[q0.offer.length - 1][0] !== '@think') errs.push('the reason to care is not said once, last, in the offer'); }
   { const KD = await mod('kids.js'); ['sedan', 'fire', 'staged', 'hour'].forEach((tl) => { const x = KD.DRAW[tl]; if (!x || !x.pic || !x.clue || !x.calls) errs.push('no drawing for ' + tl); }); }
   const mk = (did) => { const S = { stat: { shifts: 2 }, flags: {}, trust: {} }, C = { list: [], add: (c) => C.list.push(c), drop: (c) => C.list.splice(C.list.indexOf(c), 1) }, out = { rp: 0, hk: [], ev: [], radio: [], jot: [] }; let pick = 0;
     const lots = [{ name: 'Substation', door: [1, 1] }].concat(names(did).map((n, j) => ({ name: n, door: [j * 3 + 4, 3] })));

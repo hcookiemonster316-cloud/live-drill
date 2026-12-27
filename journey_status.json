@@ -447,15 +447,15 @@
    "n": 64,
    "title": "Five hook types, mixed on purpose",
    "impact": "High",
-   "status": "not",
-   "evidence": ""
+   "status": "partial",
+   "evidence": "Journey12 hookwhy.js: every side case tagged patron/faction/rumor/personal/happenstance/call (q.hookType), every district has all six; the delivery itself is still a giver waving you over (a rumor case is not yet seeded as a rumor first)"
   },
   {
    "n": 65,
    "title": "Every hook answers why the cadet cares",
    "impact": "High",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Journey12 hookwhy.js (lazy via hooks2.js): every one of the 51 side cases says, as the cadet's own thought at the end of its offer, why it is theirs (their beat, they asked for you, your department's name); tsgtcivil"
   },
   {
    "n": 66,

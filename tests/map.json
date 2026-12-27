@@ -493,6 +493,9 @@
   "hooks2.js": [
    "tsgtcivil"
   ],
+  "hookwhy.js": [
+   "tsgtcivil"
+  ],
   "howto.js": [
    "thowtomech"
   ],
@@ -1083,6 +1086,7 @@
   "sidequests.js": [
    "tquestrp",
    "trewrite",
+   "tsgtcivil",
    "tways"
   ],
   "sidex.js": [
@@ -1147,6 +1151,7 @@
    "tnodes2",
    "tquestrp",
    "trewrite",
+   "tsgtcivil",
    "ttruths"
   ],
   "storycine.js": [
