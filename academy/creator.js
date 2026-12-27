@@ -35,7 +35,7 @@ export function installCreator(H) {
       document.querySelectorAll('.cc [data-k]').forEach((b) => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v;
         if (k === 'sex') d.sex = v; else if (k === 'skin') skin = v; else if (k === 'hst') d.hst = v; else if (k === 'hair') d.hair = v; else if (k === 'beard') d.beard = v || null;
         else if (k === 'off') { const o = OFF.find((x) => x[0] === v); d.off.top = v; d.off.pants = o[2]; d.off.shorts = !!o[3]; } else if (k === 'offc') d.off.shirt = v; draw(); });
-      document.getElementById('ccDone').onclick = () => { S.me = d; S.skin = skin; S.civShirt = d.off.shirt; H.saveS(); H.changed(); H.closeModal(); if (done) done(); };
+      document.getElementById('ccDone').onclick = () => { S.me = d; S.skin = skin; S.civShirt = d.off.shirt; H.saveS(); H.changed(); H.closeModal(); const fin = () => { if (done) done(); }; if (S.bg == null) import('./backgrounds.js').then((m) => m.pick(H, fin)).catch(fin); else fin(); }; /* where you come from, once (journey 71) */
       preview(document.getElementById('ccOn'), H.lookFor(d, skin, false)); preview(document.getElementById('ccOff'), H.lookFor(d, skin, true));
     };
     draw();
