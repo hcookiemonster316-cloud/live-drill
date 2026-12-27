@@ -1,12 +1,5 @@
-// Speed readout and playtest kit (task 178). Two tools for testing on real phones:
-//  - Speed readout (Settings > Speed readout, or ?perf): a small corner card with frames per second, the slowest
-//    frames (95th percentile, in ms), graphics quality and pixel ratio. It reads its own animation-frame clock, so it
-//    measures what the player actually sees, and redraws twice a second.
-//  - Playtest mode (Settings > Playtest log, or ?playtest): records where people stop, what they skip and which facts
-//    they miss, with times, in this browser only. "Copy report" puts a short summary on the clipboard to paste into a
-//    message. Nothing leaves the phone unless the player sends it.
-// Loop: none directly; it measures the loop. Reads the frame clock, the fact checks and scene skips; feeds Settings.
-// Cheap: one rAF reading and an array of the last 240 frame times; the log is capped at 400 entries.
+// Speed readout (Settings or ?perf: fps, slow frames, quality, memory; redrawn twice a second) and playtest log (?playtest:
+// where people stop, skip and miss facts; kept on the device, "Copy report" to share). Task 178. Loop: measures it; feeds Settings.
 import { onGrammar } from './grammar.js';
 const KEY = 'patrolcity:playtest';
 export function installPlaytest(H) {
@@ -19,14 +12,10 @@ export function installPlaytest(H) {
       const hf = H.half && H.half(), lv = H.lever ? H.lever() : ''; /* even pacing: the game draws every second refresh */ const top = Math.round(1000 / (avg || 16.7) / (hf ? 2 : 1)) + ' fps' + (hf ? ' (steady half rate)' : '') + (/^capped by the browser/.test(lv) ? ' (' + lv + ')' : '') + ' · slow frames ' + p95.toFixed(1) + ' ms · ' + ((S.cfg && S.cfg.quality) || 'high') + ' · x' + (window.devicePixelRatio || 1).toFixed(1) + (V ? ' · ' + V.width + '×' + V.height : '') + (mem ? ' · ' + mem : '');
       card.textContent = top + (DET ? '\n' + DET : ''); if (t - detAt > 2000) { detAt = t; details(); } }
     raf = requestAnimationFrame(frame); }
-  // the second and third lines (recs 88, 93, 81, 62, 129-134): how frames land against the screen's own refresh, what
-  // each part of the frame costs, canvas and decoded-audio memory, storage, what this launch downloaded, how long the
-  // title and the first shift took, and main-thread long tasks. Worked out every two seconds, never per frame.
+  // lines two and three (recs 88, 93, 81, 62, 129-134): frame landing, pass costs, memory, storage, downloads, load times, long tasks; every 2 s
   let DET = '', detAt = 0, LT = 0, LTMAX = 0, LTWHERE = {}, BLD = 0, BLDAT = 0, BLDR = 0, STO = '', stoAt = 0, NETN = 0, NETB = 0, NETF = 0;
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { LT++; if (e.duration > LTMAX) LTMAX = Math.round(e.duration); let w = 'start'; try { w = String(H.where ? H.where() : '').split(',')[0].slice(0, 30) || 'start'; } catch (x) {} LTWHERE[w] = (LTWHERE[w] || 0) + 1; } }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
-  // rec 305: how long taps and key presses take to show a result (Event Timing, entries over 16 ms), kept as the last 120
-  // durations with the worst one's target; rec 461: frames over 50 ms (Long Animation Frames, Chromium) attributed to the
-  // scripts that ran in them, the top five by time. Both go in the readout and the shared speed report.
+  // rec 305 tap/key latency (Event Timing, last 120 over 16 ms); rec 461 long animation frames by script (top five)
   const INP = [], INPW = { d: 0, t: '' }, LOAF = {}; let LOAFN = 0;
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (!e.interactionId && e.entryType === 'event') continue; INP.push(e.duration); if (INP.length > 120) INP.shift(); if (e.duration > INPW.d) { INPW.d = Math.round(e.duration); const tg = e.target; INPW.t = e.name + (tg ? ' ' + (tg.id ? '#' + tg.id : tg.className && typeof tg.className === 'string' ? '.' + tg.className.split(' ')[0] : tg.tagName || '') : ''); } } }).observe({ type: 'event', durationThreshold: 16, buffered: true }); } catch (e) {}
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (e.duration < 50) continue; LOAFN++; for (const sc of e.scripts || []) { const k = String(sc.sourceURL || '').split('/').pop().split('?')[0] + ':' + (sc.sourceFunctionName || sc.invoker || '?'); LOAF[k] = (LOAF[k] || 0) + Math.round(sc.duration || 0); } } }).observe({ type: 'long-animation-frame', buffered: true }); } catch (e) {}
@@ -56,10 +45,7 @@ export function installPlaytest(H) {
   function report() { const n = (k) => LOG.filter((x) => x[1] === k).length, miss = {}, skip = {}; LOG.forEach(([, k, d]) => { if (k === 'miss') miss[d] = (miss[d] || 0) + 1; if (k === 'skip') skip[d] = (skip[d] || 0) + 1; });
     const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => '  ' + v + 'x ' + k).join('\n') || '  none';
     return 'Patrol City playtest, ' + (S.cs || 'cadet') + ', ' + new Date().toLocaleDateString() + '\nSessions left or closed: ' + (n('left') + n('closed')) + framedText() + '\nScenes skipped: ' + n('skip') + '\n' + top(skip) + '\nFacts missed: ' + n('miss') + '\n' + top(miss) + (H.repeats ? '\nLines heard more than 5 times this session:\n' + (H.repeats(5).slice(0, 5).map(([k, v]) => '  ' + v + 'x ' + k).join('\n') || '  none') : '') + (H.nuisance ? '\nStreet chatter nuisance score: ' + JSON.stringify(H.nuisance()) : '') + '\nWhere people stopped:\n' + LOG.filter((x) => x[1] === 'left' || x[1] === 'closed').slice(-8).map((x) => '  ' + new Date(x[0]).toLocaleTimeString() + ' ' + x[2]).join('\n'); }
-  // cinematic coverage per minute (item 483, 2026-12-17): once a second, is the frame "framed"? A scene grammar is up (a
-  // story or call scene, the arrival ring, the dialogue camera, roll call, a cinema shot) or the player is driving with
-  // nothing laid over the street. Kept per minute of play for the first hour; the report shows the curve and flags any
-  // five-minute stretch after minute five that falls below 70% of the first five minutes.
+  // cinematic coverage per minute (item 483): share of play time in a scene, ring, dialogue or overlay, and dips after minute five
   const FR = { min: [], t0: 0, cur: [0, 0] }, BC = document.body.classList, GR = {}; onGrammar((e) => { GR[e[0]] = (GR[e[0]] || 0) + 1; }); // the scene grammar's events (rec 1) count toward the feel report
   function frameTick() { if (document.hidden) return; const now = Date.now(); if (!FR.t0) FR.t0 = now; const m = Math.floor((now - FR.t0) / 60000); if (m >= 60) return;
     const scene = BC.contains('cine') || BC.contains('cnOn') || BC.contains('ringOn') || !!document.querySelector('.brief'), over = !!document.querySelector('#modal:not([hidden]), .tCard, .lorePop'), drive = H.driving && H.driving() && !over;
