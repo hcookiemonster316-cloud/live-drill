@@ -128,7 +128,8 @@
   ],
   "castbook.js": [
    "tcovered",
-   "tcrewtalk"
+   "tcrewtalk",
+   "tstatkey"
   ],
   "certs.js": [
    "tcerts"
@@ -313,7 +314,8 @@
    "tdcast",
    "tnick",
    "tradio",
-   "tsgtcivil"
+   "tsgtcivil",
+   "tstatkey"
   ],
   "drills.js": [
    "tdrill",
@@ -346,7 +348,8 @@
    "tmechk",
    "tpass3",
    "trecon",
-   "tsquad2"
+   "tsquad2",
+   "tstatkey"
   ],
   "epicdata.js": [
    "tthink"
@@ -501,9 +504,11 @@
    "tonemore"
   ],
   "hooks2.js": [
+   "tseeds",
    "tsgtcivil"
   ],
   "hookwhy.js": [
+   "tseeds",
    "tsgtcivil"
   ],
   "howto.js": [
@@ -1071,6 +1076,12 @@
   ],
   "seasons.js": [
    "tseason"
+  ],
+  "seeddata.js": [
+   "tseeds"
+  ],
+  "seeds.js": [
+   "tseeds"
   ],
   "sergeant.js": [
    "tsergeant"

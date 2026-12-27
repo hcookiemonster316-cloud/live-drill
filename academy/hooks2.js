@@ -64,11 +64,13 @@ export function installHooks2(H) {
     rollLine(ch); if (H.saveS) H.saveS(); }
   function rollLine(ch) { const r = st(ch), s = sgt(ch); if (!s || !ch.rc || !r.end || !Array.isArray(s.rollcall)) return; const t = ch.rc(r); if (s.rollcall.indexOf(t) < 0) s.rollcall.push(t); }
   try { applyWhy(); } catch (e) {} /* every side case says why it's yours (hookwhy.js, journey 64-65) */
+  let SD = null; import('./seeds.js').then((M) => { SD = M.installSeeds(H); }).catch(() => {}); /* each case is mentioned twice before it opens (seeds.js, journey 76) */
   CHAINS.forEach((ch) => { if (st(ch).end) rollLine(ch); }); /* a save that finished a sergeant's case: roll call says so again */
   SEATS.push((I, lot) => { const W = H.W && H.W(), x = ready(W); if (!x || !lot) return null; const [ch, B] = x; if (lotOf(B, W) !== lot) return null;
     return B.who.map((k, i) => { const p = person(ch, k); return p ? { id: 'j12_' + k, name: p.name, icon: p.icon, look: p.look, at: [[6 + i * 2, 5], [7 + i * 2, 6]], act() { if (ready(H.W && H.W()) && ready(H.W && H.W())[1] === B) scene(ch, [this.x, this.y], lot.name); } } : null; }).filter(Boolean); });
   let shown = null;
   function tick() { const W = H.W && H.W(), n = now(); let ch0 = false;
+    if (SD) SD.tick();
     CHAINS.forEach((ch) => { const r = st(ch); r.c.forEach((c, i) => { if (!c || c.p || n <= c.sh) return; c.p = 1; ch0 = true; const hk = H.arcs && H.arcs.hooks, out = hk && hk.event ? hk.event('j12:' + ch.id + ':' + i) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 10, key: 'j12a' }); }); }); });
     const C = H.cues && H.cues(); if (!W || W.did == null || W.inside || !C) { if (ch0 && H.saveS) H.saveS(); return; }
     const x = ready(W), mine = C.list.find((c) => c.id === 'j12');
@@ -78,5 +80,5 @@ export function installHooks2(H) {
         if (B.radio && r.ann !== r.n) { r.ann = r.n; ch0 = true; const t = B.radio(r); if (t && H.beat && H.radio) H.beat(() => H.radio(H.disp ? H.disp().label : 'Dispatch', (S.cs || 'Unit') + ', ' + t), { after: 4, key: 'j12r' }); }
         C.add({ id: 'j12', x: l.door[0] + .5, y: l.door[1] + 1.4, icon: B.icon, label: B.cue, tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } }); } }
     if (ch0 && H.saveS) H.saveS(); }
-  return { tick, scene, finish, ready, st, state: R, next };
+  return { tick, scene, finish, ready, st, state: R, next, seeds: () => SD };
 }

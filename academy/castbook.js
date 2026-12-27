@@ -65,7 +65,7 @@ export const SHEETS = [
 ];
 // the district casts (districts.js): you learn what they want when you meet them, what doesn't add up about them
 // after a few shifts in their district, their secret after many, and where they stand with you from your first talk
-{ const sh = (S, d) => ((S.stats || {})['d' + d + 'shifts'] || 0), met = (S, d) => !!(S.dmet && S.dmet[d]);
+{ const sh = (S, d) => ((S.stat || {})['d' + d + 'shifts'] || 0), met = (S, d) => !!(S.dmet && S.dmet[d]);
   const PICK = { vargasSecret: 'You asked for his secret. He tells it to every new cadet, and he lights up every time.', vargasBoard: 'You asked about the whiteboard. He put your first call on it in red.', whitRiver: 'You asked about the river. He said more to you that day than to anyone that month.', whitFast: 'You promised to learn fast. He\'s waiting to see you learn it right.', saitoZero: 'You asked about day zero. She hasn\'t told you, and she straightened the number.', saitoCat: 'You asked about the cat. She brings you up whenever Bolt is mentioned.', moreauSaw: 'You told her what you saw. She sent your next report back once, not four times.', moreauFelt: 'You told her it was a feeling. She\'s been teaching you to find the thing behind it.' };
   DCAST.forEach((c, d) => { if (!d) return; [c.disp, c.sgt, ...c.ofc].forEach((p) => { if (SHEETS.some((x) => x.id === p.id)) return;
     SHEETS.push({ id: p.id, name: p.name, icon: p.icon, how: 'work shifts in ' + ['Central', 'Eastside', 'Riverside', 'Industrial Park', 'Justice Row'][d],

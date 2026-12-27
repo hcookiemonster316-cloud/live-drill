@@ -447,8 +447,8 @@
    "n": 64,
    "title": "Five hook types, mixed on purpose",
    "impact": "High",
-   "status": "partial",
-   "evidence": "Journey12 hookwhy.js: every side case tagged patron/faction/rumor/personal/happenstance/call (q.hookType), every district has all six; the delivery itself is still a giver waving you over (a rumor case is not yet seeded as a rumor first)"
+   "status": "done",
+   "evidence": "hookwhy.js types every case (six types, every district has all six); seeds.js: rumor cases are heard as rumors on the street twice before they open; tsgtcivil, tseeds"
   },
   {
    "n": 65,
@@ -531,8 +531,8 @@
    "n": 76,
    "title": "A hook seeded three times before it opens",
    "impact": "Medium",
-   "status": "not",
-   "evidence": ""
+   "status": "done",
+   "evidence": "seeds.js + seeddata.js (lazy via hooks2.js): every side case mentioned twice (radio aside or a passer-by) before it opens; case file notes; offer recalls it; tseeds"
   },
   {
    "n": 77,
