@@ -61,3 +61,39 @@ export const DQ_SIDE = {
   newmember: 'Will the Eastside chess club make room for a kid from Central?', f_hollis: 'Will Hollis get his rematch, and his peace?',
   f_bea: 'Why did the shelter volunteer stop coming for Tía Bea\'s donuts?', f_nash: 'Will people listen the next time the lightning horn sounds?',
   f_lou: 'Where is Diesel, and can he be home before Dee is?', f_greer: 'What was the one word Mrs. Greer got wrong in 28 years?' };
+// the side cases that come to you (hooks2.js chains), by chain id: shown in the journal's "In your notes" list and under
+// the scene's kicker on its first beat (dq.js chainDQ)
+export const DQ_CHAIN = {
+  sg1: 'Can three minutes at a commission meeting get Eastside its fair share of units?', sg2: 'Will you sign a swim qual you never saw?',
+  sg3: 'Why isn\'t Sgt. Saito\'s father answering the phone?', sg4: 'Can a case Warren Holt walked on once hold up the second time?',
+  pw: 'Can Walsh keep an old promise to his informant without breaking the rules?', pp: 'Who is selling Mina\'s shop protection, and from what?',
+  pc: 'Is the job that pays Castillo\'s niece before she starts too good to be true?', cv0: 'Is a chair renter who walked out a crime, or a debt?',
+  cv1: 'Is the camper on Birch Lane the problem, or the fence?', cv2: 'Can a boat held for a repair bill be taken back by force?',
+  cv3: 'Why does a stranger know so much about unit 31?', cv4: 'Does a notarized will let you take the Buick back today?',
+  kd: 'What did Ruby see from the plaza fountain, and who is watching her back?', lg0: 'Who is waiting for the 5:40 at bay four?',
+  lg1: 'Who keeps driving off from pump six on Thursday nights?', lg2: 'Who sets off the clinic\'s alarm on Mondays without taking anything?',
+  lg3: 'Where are the Railside converters being sold on Wednesdays?', lg4: 'What does the man in the suit want notarized on first Mondays?',
+  rq0: 'Why did Mrs. Alvarado miss the one pickup she never misses?', rq1: 'Did anyone at the Eastgate Motel see the silver sedan hit the cyclist?',
+  rq2: 'Can a fight with one witness be heard when the witness speaks only Creole?', rq3: 'Can you cover Carrasco\'s unit 41 watch so she makes the recital?',
+  rq4: 'Will a seventy-two-year-old released at midnight have a bed by morning?', lu0: 'Where does an eighty-one-year-old go when his memory takes him back?',
+  lu1: 'What is burning behind Iron Will Boxing Gym, and why?', lu2: 'Who paints the marks on River Pawn\'s wall, and what day do they mean?',
+  lu3: 'Is the man photographing the Gulf Packaging fence casing it, or something else?', lu4: 'What happened to the son of the woman on the courthouse steps?',
+  ln0: 'Who is the man with the bat waiting outside the urgent care every night?', ln1: 'Who is sitting in Spin City Laundromat three hours after it closed?',
+  ln2: 'What is the skiff with no lights going out for?', ln3: 'Who is the girl knocking on cab doors, and who is in the silver car?',
+  ln4: 'Why is a man in wedding clothes waiting on a bondsman\'s steps at two in the morning?', nm0: 'Why is Odette Crane at every crash, and gone before the unit comes?',
+  nm1: 'Why does Ellis Ward keep running, and who keeps sending him on?', bg_river: 'What was in the shoebox under your family\'s old house, and whose was it?',
+  bg_disp: 'Who calls 911 every night at two and asks for your parent?', bg_mil: 'Will a veteran who won\'t talk to police talk to someone who served?' };
+// the arcs' turning points: the question each card answers, by arc (the card shows it above what changed for good)
+export const DQ_TURN = {
+  'The Gray Sedan · Arc III': 'Will Victor Lassiter be in handcuffs before the noon bus leaves?', 'The Gray Sedan · Arc IV': 'Will your arrest report survive the defense reading every word of it aloud?',
+  'The Gray Sedan · Arc V': 'Will Danny take the new buyer\'s five hundred a car?', 'The Gray Sedan · Arc VI': 'Can you teach a new cadet the mistakes you made, or didn\'t?',
+  'The Quiet Fire · Arc III': 'Will the case against Celeste Varga hold up in a courtroom?', 'The Quiet Fire · Arc IV': 'Will the review board call Owen Shaw\'s twelve "electrical" fires what they were?',
+  'The Quiet Fire · Arc V': 'Will Birch Lane take Gideon Pell\'s cream envelopes and sell?', 'The Quiet Fire · Arc VI': 'Will Dez, the kid the fires were nearly pinned on, get into Explorer Post 3?',
+  'The Missing Hour · Arc III': 'Will the evidence hold when the defense pulls on every link?', 'The Missing Hour · Arc IV': 'Will every evidence bag you ever logged survive the county\'s audit?',
+  'The Missing Hour · Arc V': 'Lilies on two doorsteps and one car for the night: who do you protect?', 'The Missing Hour · Arc VI': 'Can Lyle and Jojo sit across a table from each other, and who paid for the bumper?',
+  'Staged · Arc III': 'Will the people who staged the crashes answer for them in court?', 'Staged · Arc IV': 'How does a wrecker get to Route 9 before the call does?',
+  'Staged · Arc V': 'Will Dr. Granger\'s forty names come out in court, or in a plea?', 'Staged · Arc VI': 'Walt is making his last run on Route 9. Who drives it next?',
+  'The Paper Trail · Arc III': 'Will ClearDocket\'s records hold up in court?', 'The Keeper · Arc II': 'Will the Port Meridian Light stay lit?',
+  'Protection Detail · The Moreno Trial': 'Will Alma Reyes make it to the witness stand?', 'Missing · Samuel Okafor': 'Can Samuel Okafor be found before night falls?',
+  'Manhunt': 'Will the man you\'re hunting be caught without a pursuit?', 'Court Date': 'Will your arrest hold up in court?', 'Cold Case': 'Will the old file finally be closed right?',
+  'A Source': 'What will your source tell you, and what will it cost them?' };

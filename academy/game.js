@@ -2477,7 +2477,7 @@ function dialogue(lines, done, opts) { if (IA && IA.defer(lines, done, opts)) re
   const res = { right: 0, n: 0, choices: [] }; let said = '', lastC = null;
   const flow = !S.cfg || S.cfg.dlgFlow !== false; let allR = null; const allRadio = () => { if (allR === null) { const sp = seq.filter((x) => x && typeof x[1] === 'string' && !['narr', 'fx', 'beat', 'choice', 'q', 'you', 'think'].includes(x[0])); allR = sp.length >= 2 && sp.every((x) => /^\(over the radio\)/.test(x[1])); } return allR; }; // smart flow: merge short lines, radio in a strip, captions, beats
   const who = (id) => id === '@you' ? { name: 'You', icon: '', role: S.cs || '' } : speakerOf(id);
-  const kick = opts.kicker ? '<div class="dlgKick">' + esc(opts.kicker) + '</div>' : '';
+  const kick = opts.kicker ? '<div class="dlgKick">' + esc(opts.kicker) + '</div>' + (opts.dq ? '<div class="dlgDQ">' + esc(opts.dq) + '</div>' : '') : ''; /* a case's question under its kicker (dq.js) */
   // the frame is built once; each line swaps the body so the portrait and controls can animate between speakers
   gEvent('fade-up', 'dialogue'); // the one scene grammar (rec 1)
   { const bn = $('banner'); if (bn && !bn.hidden) bn.classList.add('bow'); } { const tt = $('trToast'); if (tt && !tt.hidden && tt.classList.contains('in')) { tt.classList.remove('in'); tt.hidden = true; if (TRCUR && performance.now() - TRCUR[1] < 2200) trQ.unshift(TRCUR[0]); TRCUR = null; } } /* a trophy just up steps aside for the talk and comes back after it; one nearly read is done */ // a banner on screen bows out when a talk starts (transitions: nothing over a speaking line)

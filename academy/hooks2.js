@@ -21,6 +21,8 @@ import { REQS } from './requests.js';
 import { LURES } from './luredata.js';
 import { NAMES } from './names.js';
 import { BGCASES } from './backgrounds.js';
+import { DQ_CHAIN } from './dqdata.js'; /* each case's question under the scene's kicker (journey 100) */
+if (typeof document !== 'undefined' && !document.getElementById('dqDlgCss')) { const st = document.createElement('style'); st.id = 'dqDlgCss'; st.textContent = '.dlgBar.top .dlgDQ{position:absolute;left:12px;right:12px;bottom:26px;text-align:center;font:italic 400 13px/1.25 "Meridian Text",system-ui;color:#fde68a;opacity:0;transition:opacity .4s .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlg.on .dlgBar.top .dlgDQ{opacity:.92}body.phHud .dlgBar.top .dlgDQ{bottom:auto;top:calc(100% + 6px);white-space:normal;font-size:12px;text-shadow:0 1px 3px #000,0 0 8px #000;animation:dqFade 6s forwards}@keyframes dqFade{0%,75%{opacity:.95}100%{opacity:0}}'; document.head.appendChild(st); }
 export const CHAINS = SGT.concat(PTC, CIVIL, KIDS, PATTERNS, REQS, LURES, NAMES, BGCASES);
 export const OTHER = /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$|atn$|lure$|season$)/;
 export const PAY = { good: 30, mixed: 10, slip: 0 };
@@ -50,7 +52,7 @@ export function installHooks2(H) {
   const ready = (W) => { if (!W || W.did == null) return null; for (const ch of CHAINS) { if (!here(ch, W)) continue; const B = next(ch); if (B && !B.street) return [ch, B]; } return null; }; /* a street beat (luredata.js) is played by lures.js where it stands */
   function scene(ch, at, place) { const r = st(ch), n = r.n, B = ch.beats[n]; let k = null;
     const opts = B.opts(r), lines = sub(ch, B.set(S, r)).concat([['choice', opts.map((o, j) => ({ t: o[0], keepT: 1, fx: () => { k = j; }, reply: sub(ch, o[2]) })), ({ civil: 'A civil matter', kid: 'A kid\'s drawing', partner: 'Your partner\'s case', pattern: 'A pattern in the log', request: 'A request on the board', lure: 'Something on the street', name: 'A name in your notes', bg: 'Where you come from' })[ch.kind] || 'The sergeant', { noIdle: 1, noQuiet: 1 }]]);
-    H.dialogue(lines, () => { if (k == null || st(ch).n !== n) return; finish(ch, k); }, { kicker: B.kick, focus: at, ts: { kind: 'talk', place, mood: ch.kind === 'civil' ? 'tense' : ch.kind === 'kid' || ch.kind === 'pattern' || ch.kind === 'lure' || ch.kind === 'name' ? 'mystery' : 'warm', cast: {} } }); }
+    H.dialogue(lines, () => { if (k == null || st(ch).n !== n) return; finish(ch, k); }, { kicker: B.kick, dq: DQ_CHAIN[ch.id], focus: at, ts: { kind: 'talk', place, mood: ch.kind === 'civil' ? 'tense' : ch.kind === 'kid' || ch.kind === 'pattern' || ch.kind === 'lure' || ch.kind === 'name' ? 'mystery' : 'warm', cast: {} } }); }
   function finish(ch, k) { const r = st(ch), n = r.n, B = ch.beats[n], o = B.opts(r)[k], g = o[1], e = o[3] || {}, R0 = R();
     if (r.d == null) { const W = H.W && H.W(); r.d = ch.d != null ? ch.d : W ? W.did : 0; } const d = r.d; r.c[n] = { k, g, sh: now() }; if (e.f) r.c[n].f = e.f; if (!B.hq) r.c[n].p = 1; r.n++; R0.sh = now();
     if (e.trust) { S.trust = S.trust || {}; S.trust[d] = Math.max(0, Math.min(100, (S.trust[d] == null ? 50 : S.trust[d]) + e.trust)); }
@@ -80,6 +82,7 @@ export function installHooks2(H) {
   let shown = null;
   function tick() { const W = H.W && H.W(), n = now(); let ch0 = false;
     if (SD) SD.tick(); if (LU) LU.tick(); if (NM) NM.tick(); if (SF) SF.tick();
+    if (S.bg == null && !S.bgAsk && n >= 3 && H.beat && H.dialogue && W && !W.inside && (!H.idle || H.idle()) && (!H.quiet || H.quiet())) { S.bgAsk = n; H.beat(() => { if (S.bg != null) return; import('./backgrounds.js').then((M) => H.dialogue(M.askLines(H), null, { kicker: 'BEFORE THE BADGE', ts: { kind: 'talk', place: 'the patrol car', mood: 'warm', cast: {} } })).catch(() => {}); }, { after: 40, key: 'bgAsk' }); } /* an older save is asked once, in the car (backgrounds.js) */
     CHAINS.forEach((ch) => { const r = st(ch); r.c.forEach((c, i) => { if (!c || c.p || n <= c.sh) return; c.p = 1; ch0 = true; const hk = H.arcs && H.arcs.hooks, out = hk && hk.event ? hk.event('j12:' + ch.id + ':' + i) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 10, key: 'j12a' }); }); }); });
     const C = H.cues && H.cues(); if (!W || W.did == null || W.inside || !C) { if (ch0 && H.saveS) H.saveS(); return; }
     const x = ready(W), mine = C.list.find((c) => c.id === 'j12');

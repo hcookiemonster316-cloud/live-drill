@@ -21,6 +21,15 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
       Bt.set({}, { c: [{ f: 'x' }] }).concat(...o.map((x) => x[2])).forEach((l) => { if (/Ostrander|11:40/.test(l[1])) errs.push(ch.id + ': borrows Mr. Ostrander'); }); });
     if (!ch.beats[1].end || !ch.beats[1].end.good || !ch.beats[1].end.mixed) errs.push(ch.id + ' has no ending lines'); if (typeof ch.rc({ end: 'good' }) !== 'string') errs.push(ch.id + ' has no roll call line'); });
   if (/Math\.random/.test(fs.readFileSync(path.resolve(__dirname, '../academy/backgrounds.js'), 'utf8'))) errs.push('backgrounds.js picks at random');
+  // each case leaves a hook question after its first scene, with an answer for each of the four picks, and ends in the Gazette
+  B.BGCASES.forEach((ch) => { const h = ch.beats[0].hq; if (!h || !h.q.good || !h.q.mixed || !h.up) errs.push(ch.id + ' has no hook question'); else if (new Set([0, 1, 2, 3].map((k) => h.a({ k }))).size !== 4) errs.push(ch.id + ' hook answers repeat');
+    const gz = ch.beats[ch.beats.length - 1].gz; if (!gz || gz.length !== 2 || /\b(he|she|his|her)\b/i.test(gz[1].replace(/Mrs\. Fontenot/, ''))) errs.push(ch.id + ' has no Gazette line (or guesses a pronoun)'); });
+  // an older save is asked once in the car: four answers (every background and rather not say), each sets the save and
+  // gets its own reply; the hook is in hooks2's tick, behind the pacing director
+  { const S = {}, ls = B.askLines({ S, sayAs: (id) => id, saveS: () => {} }), ch = ls.find((l) => l[0] === 'choice'); if (!ch || ch[1].length !== 4) errs.push('the in-car ask does not offer four answers');
+    else { const ks = ch[1].map((o) => { o.fx(); return S.bg; }); if (ks.join() !== 'river,disp,mil,none') errs.push('the in-car answers set ' + ks); if (new Set(ch[1].map((o) => o.reply[0][1])).size !== 4) errs.push('two in-car answers share a reply');
+      const L0 = ch[1].map((o) => o.t.length); if (Math.max(...L0) > Math.min(...L0) * 1.6) errs.push('the in-car answers differ a lot in length: ' + L0); }
+    if (!/S\.bg == null && !S\.bgAsk[^\n]*H\.beat/.test(fs.readFileSync(path.resolve(__dirname, '../academy/hooks2.js'), 'utf8'))) errs.push('hooks2 does not ask an older save through the pacing director'); }
   if (process.env.NOBROWSER) { console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); }
   const { chromium } = require('playwright'), PORT = process.env.PORT || 8765, b = await chromium.launch();
   for (const [vw, vh, tag] of (process.env.ONE ? [[1280, 800, 'desk']] : [[1280, 800, 'desk'], [400, 860, 'phone']])) {

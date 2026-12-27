@@ -3,7 +3,8 @@
 // to walk. Loop: take a call or a case -> the question you're answering -> the city remembers the answer. Reads the
 // case (its title or id) and dqdata.js; feeds the tracker and the journal. Loaded with the journal in idle time after
 // boot; one lookup per row drawn, nothing per frame. A case with no written question shows nothing extra.
-import { DQ_MAIN, DQ_SIDE } from './dqdata.js';
+import { DQ_MAIN, DQ_SIDE, DQ_CHAIN } from './dqdata.js';
+export const chainDQ = (id) => DQ_CHAIN[id] || '';
 export function dqOf(q) { if (!q) return ''; return q.dq || (q.steps && q.id && DQ_SIDE[q.id]) || DQ_MAIN[q.title] || ''; }
 const esc0 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export function dqHtml(q, cls, esc) { const t = dqOf(q); return t ? '<em class="' + (cls || 'qtQ') + '">' + (esc || esc0)(t) + '</em>' : ''; }
