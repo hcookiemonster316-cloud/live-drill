@@ -29,7 +29,7 @@ const BASE_ACTS = ['space', 'angle', 'approach', 'calm', 'firm', 'name', 'open',
       await a.waitForSelector('#deLive .deOpts button', { timeout: 8000 }).catch(() => errs.push(vp.tag + ': no smoke options on turn ' + turn));
       const opts = await a.evaluate(() => [...document.querySelectorAll('#deLive .deOpts button .ot')].map((x) => (x.firstChild && x.firstChild.textContent) || x.textContent));
       opts.forEach((o) => seen.add(o)); if (turn === 0) { const hz = await a.evaluate(() => document.body.classList.contains('deHaze')); if (!hz) errs.push(vp.tag + ': the smoky stairwell has no haze'); await a.waitForTimeout(500); await a.screenshot({ path: shots + '/tmechx_deesc_choices_' + vp.tag + '.png' }); }
-      const ok = await a.evaluate(async (opts) => { const { SAYX } = await import('./deescsay.js'), { ENCOUNTERS } = await import('./deesc.js'), p = ENCOUNTERS.find((e) => e.id === 'smoke'), me = window.__pc.S.lname || '', all = [].concat(...Object.values(SAYX.smoke)).map((l) => l.replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'));
+      const ok = await a.evaluate(async (opts) => { const { SAYX } = await import('./deescsay.js'), { ENCOUNTERS } = await import('./deesc.js'), p = ENCOUNTERS.find((e) => e.id === 'smoke'), me = window.__pc.S.lname || '', all = [].concat(...Object.values(SAYX.smoke)).map((l) => l.replace(/I'm Officer \{me\}/g, me ? "I'm Officer " + me : "I'm a police officer").replace(/I'm \{me\}/g, me ? "I'm " + me : "I'm with the police").replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'));
         return opts.filter((o) => all.indexOf(o) < 0 && o !== p.key[2] && !/^"So what I'm hearing is/.test(o) && !/She listens to you/.test(o)); }, opts);
       if (ok.length) errs.push(vp.tag + ': smoke options not from her table: ' + JSON.stringify(ok));
       if (opts.some((o) => /car or on the curb/.test(o))) errs.push(vp.tag + ': the stairwell still offers the car or the curb');
@@ -53,6 +53,16 @@ const BASE_ACTS = ['space', 'angle', 'approach', 'calm', 'firm', 'name', 'open',
       const out = { who: (document.querySelector('#deLive .deWho:not(.deThird) b') || {}).textContent, opts: [...document.querySelectorAll('#deLive .deOpts button .ot')].map((x) => (x.firstChild && x.firstChild.textContent) || x.textContent), line: (document.querySelector('#deLive .deLine') || {}).textContent }; return out; });
     await a.waitForTimeout(400); await a.screenshot({ path: shots + '/tmechx_deesc_take2_' + vp.tag + '.png' });
     console.log(vp.tag, 'take 2', JSON.stringify(tk)); if (tk.who !== 'Mrs. Ines Moreno' || tk.opts.some((o) => /Pickles|cat\b|Mrs\. Grant/.test(o)) || !/Teo/.test(tk.line || '')) errs.push(vp.tag + ': the second take of the stairwell is wrong ' + JSON.stringify(tk));
+    await a.evaluate(() => { const pc = window.__pc; if (pc.DE.state) pc.DE.end('walk'); pc.closeModal(); });
+    // the third take, staged where players meet it (the apartment block, haze on), on a save with no last name: the super,
+    // his words, and the officer never says a dangling "Officer." in any encounter or take (coordinator 2026-12-27)
+    const t3 = await a.evaluate(async () => { const pc = window.__pc; pc.closeModal(); const L = pc.W.lots.find((l) => l.kind === 'apartments'), x = L ? L.door[0] + .5 : pc.P.x, y = L ? L.door[1] + 1.5 : pc.P.y; pc.P.x = x; pc.P.y = y + 1; const ln = pc.S.lname; delete pc.S.lname;
+      const V = await import('./deescvar.js'), said = []; pc.DE.ENCOUNTERS.forEach((e) => [null].concat(V.VAR[e.id] || []).forEach((t) => ['name', 'space', 'believe'].forEach((k) => { for (let r = 0; r < 4; r++) { const l = pc.DE.say(k, e.id, t); if (l) said.push(l); } })));
+      pc.DE.start({ deesc: 'smoke', deV: 2, where: (L && L.name) || 'Harbor View Apartments', x, y }, () => {}); await new Promise((r) => setTimeout(r, 900));
+      const out = { who: (document.querySelector('#deLive .deWho:not(.deThird) b') || {}).textContent, haze: document.body.classList.contains('deHaze'), said: said.concat([...document.querySelectorAll('#deLive .deOpts button')].map((b) => b.innerText)) }; if (ln) pc.S.lname = ln; return out; });
+    await a.waitForTimeout(300); await a.screenshot({ path: shots + '/tmechy_deesc_take3_' + vp.tag + '.png' });
+    if (t3.who !== 'Len Kowalczyk' || !t3.haze) errs.push(vp.tag + ': the third take of the stairwell is wrong ' + JSON.stringify({ who: t3.who, haze: t3.haze }));
+    t3.said.forEach((o) => { if (/Officer\s*[.,!?"]|\{me\}|I'm\s*[.,]/.test(o)) errs.push(vp.tag + ': a line with no name filled: ' + o); });
     await a.evaluate(() => { const pc = window.__pc; if (pc.DE.state) pc.DE.end('walk'); pc.closeModal(); });
     // spacing: thirty shifts, three talk-downs asked for each shift
     const sp = await a.evaluate(() => { const pc = window.__pc, S = pc.S; S.deSeen = {}; const last = {}, cnt = {}, bad = [], seq = [], lastV = {};

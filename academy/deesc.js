@@ -61,7 +61,7 @@ const SAYS = {
 };
 /* the button says what you do on THIS call (deescsay.js, owner's call 2026-12-27: choices fit the call); SAYS is only the fallback before it loads */
 let SX = null;
-const sayFor = (a, id, p) => { const X = SX && SX.SAYX[id], L = (p && p.sayx && p.sayx[a]) || (X && X[a]) || SAYS[a]; if (!L) return null; const me = (S0 && S0.lname) || ''; return L[(Math.random() * L.length) | 0].replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); };
+const sayFor = (a, id, p) => { const X = SX && SX.SAYX[id], L = (p && p.sayx && p.sayx[a]) || (X && X[a]) || SAYS[a]; if (!L) return null; const me = (S0 && S0.lname) || ''; return L[(Math.random() * L.length) | 0].replace(/I'm Officer \{me\}/g, me ? "I'm Officer " + me : "I'm a police officer").replace(/I'm \{me\}/g, me ? "I'm " + me : "I'm with the police").replace(/Officer \{me\}/g, me ? 'Officer ' + me : 'Officer').replace(/\{me\}/g, me || 'Officer'); }; /* no last name on the save: the officer says what they are, never a dangling "Officer." */
 let S0 = null;
 // options can only use what the player heard (item 127, 2026-12-17): saying it back mirrors the last thing this person
 // actually said, turned around to "you", never a fact they haven't told you ("You called twice" when all they'd said
@@ -354,5 +354,5 @@ export function installDeesc(H) { S0 = H.S; if (!SX) Promise.all([import('./dees
   const gapOf = (n) => 2 + 2 * n;
   function pickEnc(sh) { const Z = (S.deSeen = S.deSeen || {}), ok = ENCOUNTERS.filter((e) => { const z = Z[e.id]; return !z || sh - z.sh >= gapOf(z.n); }); if (!ok.length) return null;
     ok.sort((a, b) => { const A = Z[a.id], B = Z[b.id]; if (!A !== !B) return A ? 1 : -1; if (!A) return Math.random() - .5; return A.sh - B.sh || A.n - B.n; }); const e = ok[0], z = Z[e.id] || { n: 0, sh: 0 }, takes = 1 + ((SX && SX.VAR && SX.VAR[e.id]) || []).length; Z[e.id] = { n: z.n + 1, sh: sh, v: z.n % takes }; return e; } /* each return is the next take: another person, or the same call with a new twist */
-  return { pick: (sh) => pickEnc(sh), gapOf, choose: (a) => choose(a), end: (h) => end(h), pillars: (st) => pillars(st), judo: (st) => judo(st), start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = fitP(TELLS[0], E.p); E.tellAt = E.turn; render('...', 0); } } };
+  return { say: (a, id, p) => sayFor(a, id, p), pick: (sh) => pickEnc(sh), gapOf, choose: (a) => choose(a), end: (h) => end(h), pillars: (st) => pillars(st), judo: (st) => judo(st), start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = fitP(TELLS[0], E.p); E.tellAt = E.turn; render('...', 0); } } };
 }
