@@ -221,6 +221,7 @@ export function install(h) { H = h;
   XDRAW.push(draw);
   { const E0 = pc().EVT; if (E0 && !E0._c32) { const t0 = E0.tap; E0.tap = function (near, reach) { const p = pc(), sp = !p.inside && p.P && spot(p.W); if (sp && Math.hypot(sp.x - p.P.x, sp.y - p.P.y) < 14 && near(sp.x, sp.y - .4, 34)) { reach(sp.x, sp.y + 1, () => act(p.W.did)); return true; } return t0.call(this, near, reach); }; E0._c32 = 1; } }
   try { const did = didNow(); if (did != null) eventOn(did); } catch (e) {}
+  import('./mates.js').then((m) => m.install(h)).catch(() => {}); /* Partners 252, 256, 268 (mech-u) */
   if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} }, 3000);
   Object.assign(MB, { c32: { X, R, LM, spot, pending, askTalk, rallyTalk, workTalk, ribbonTalk, act, sprite, tick, onShift, eventOn, eventOff, WORK } });
   return MB.c32; }
