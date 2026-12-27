@@ -150,10 +150,13 @@
    "tsound"
   ],
   "cliff.js": [
+   "tcontest",
    "tcrewcourt",
    "tcrewtalk",
    "tdistorder",
+   "telection",
    "tevenings",
+   "tneutral",
    "tpowers",
    "ttalearc",
    "ttalearcs",
@@ -191,6 +194,10 @@
    "tquotes",
    "tradio12",
    "treplay"
+  ],
+  "contest.js": [
+   "tcontest",
+   "tneutral"
   ],
   "convo.js": [
    "tconvo"
@@ -291,6 +298,9 @@
    "techo",
    "tpass3"
   ],
+  "election.js": [
+   "telection"
+  ],
   "epic.js": [
    "t51",
    "t60",
@@ -383,6 +393,7 @@
   ],
   "fronts.js": [
    "tcrewtalk",
+   "telection",
    "tfronts",
    "tmechb",
    "tunitcalls"
@@ -656,6 +667,13 @@
   "nearuse.js": [
    "tinteract"
   ],
+  "neutral.js": [
+   "telection",
+   "tneutral"
+  ],
+  "neutrald.js": [
+   "tneutral"
+  ],
   "ngplus.js": [
    "t58"
   ],
@@ -810,7 +828,9 @@
    "tportrait"
   ],
   "powers.js": [
+   "tcontest",
    "tcrewcourt",
+   "tneutral",
    "tpowers"
   ],
   "powerturn.js": [
@@ -881,9 +901,12 @@
    "tweave"
   ],
   "rooms.js": [
+   "tcontest",
    "tcrewcourt",
+   "telection",
    "tevenings",
    "theirs",
+   "tneutral",
    "tpowers",
    "tredeem",
    "trooms"
@@ -1119,8 +1142,11 @@
   ],
   "truths.js": [
    "taftertalk",
+   "tcontest",
    "tcrewcourt",
+   "telection",
    "tevenings",
+   "tneutral",
    "tpowers",
    "trooms",
    "ttruths"
