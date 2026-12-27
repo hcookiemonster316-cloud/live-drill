@@ -76,5 +76,14 @@ export const BOOK = {
     return { id: 'sig:lull', kind: 'beat', scale: 'beat', set: 'car', wet: !!m.wet, mood: 'resolve', turn: 'the shift lets you breathe', hook: 'the radio, eventually', cue: { start: 'resolve', end: 'open' }, lights: 1,
       cast: { '@you': { mark: 'L' }, [m.pt || 'partner']: { mark: 'R' } },
       rows: [['', 'UNIT ' + (m.cs || '') + ' \u00b7 ' + (X && X.hour ? X.hour() : ''), { d: 4.2, light: 'blue' }],
-        ['@think', m.wet ? 'Rain on the glass. Nothing on the radio. Just breathe.' : 'Nothing on the radio. The whole city asleep but us.', { sil: 'post', light: 'blue' }]] }; }
+        ['@think', m.wet ? 'Rain on the glass. Nothing on the radio. Just breathe.' : 'Nothing on the radio. The whole city asleep but us.', { sil: 'post', light: 'blue' }]] }; },
+  // 421: the mediation deal. The two representatives started on opposite sides of the table; the deal moves them to the
+  // same side, with the cadet at the head of it (225).
+  'sig:deal': (m) => { const a = m.a || 'med_0', b = m.b || 'med_1'; return { id: 'sig:deal', kind: 'beat', scale: 'side', set: 'shop', at: m.at || 'the caf\u00e9', mood: 'hope', turn: 'two sides at one table', hook: 'whether the deal holds', cue: { start: 'hope', end: 'resolve' }, lights: 1,
+    cast: { [a]: { mark: 'FL' }, [b]: { mark: 'FR' }, '@you': { mark: 'BC' } },
+    rows: [['', 'Three coffees gone cold. One napkin, both their handwriting on it.', { tr: 'dissolve', light: 'warm', d: 4.2 }],
+      ['', 'One chair scrapes around the table. Then the other.', { marks: { [a]: 'L', [b]: 'C' }, d: 3.8 }],
+      ['@think', 'Same side of the table. That\'s the deal, really.', { light: 'warm', sil: 'post' }]] }; }
 };
+// the gallery's names for the scenes (the case file's Signature scenes row)
+export const TITLES = { 'sig:dekker': 'The county next door', 'sig:memo87': 'The memo at the Annex', 'sig:porch:bad': 'The morning after', 'sig:porch:model': 'We call', 'sig:lull': 'Four in the morning', 'sig:deal': 'The same side of the table' };

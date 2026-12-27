@@ -108,6 +108,7 @@ export function lint(sc0) {
     if (o.light && LIGHTS.indexOf(o.light) < 0) E(at + ': unknown light ' + o.light);
     if (o.gest && GESTS.indexOf(o.gest) < 0) E(at + ': unknown gesture ' + o.gest);
     if (o.mark && !MARKS[o.mark]) E(at + ': unknown mark ' + o.mark);
+    if (o.marks) for (const [who, mk] of Object.entries(o.marks)) if (!MARKS[mk]) E(at + ': ' + who + ' moves to an unknown mark ' + mk);
     if (o.on && o.on !== '@you' && !(sc.cast || {})[o.on] && !sc.rows.some((x) => x.id === o.on)) E(at + ': the camera is on ' + o.on + ', who is not in the scene');
     const cuts = (o.tr ? 1 : 0) + (o.react ? 1 : 0) + (o.insert ? 1 : 0) + (cams.some((c) => !MOVES[c] && c !== 'hold') ? 1 : 0);
     if (cuts > 2) E(at + ': cuts ' + cuts + ' times on one line (two at most)');
@@ -243,7 +244,7 @@ export function compile(sc0, kit, X) {
   const ids = Object.keys(sc.cast || {}); sc.rows.forEach((r) => { if (r.id && r.id !== 'narr' && r.id !== '@think' && ids.indexOf(r.id) < 0) ids.push(r.id); });
   const others = ids.filter((id) => id !== '@you'), me = kit.cast('@you', 1), them = others[0] ? kit.cast(others[0], 7) : null, group = others.length >= 2;
   const actors = {}; ids.forEach((id) => { actors[id] = id === '@you' ? me : id === others[0] ? them : kit.cast(id, 7); });
-  const markOf = (id, k) => { const r = sc.rows.slice(0, k + 1).reverse().find((x) => x.id === id && x.o.mark); return MARKS[(r && r.o.mark) || ((sc.cast || {})[id] || {}).mark || (id === '@you' ? 'L' : group ? ['C', 'R', 'BR', 'FR'][Math.max(0, others.indexOf(id))] : 'R')]; };
+  const markOf = (id, k) => { const r = sc.rows.slice(0, k + 1).reverse().find((x) => (x.id === id && x.o.mark) || (x.o.marks && x.o.marks[id])); if (r && r.o.marks && r.o.marks[id] && !(r.id === id && r.o.mark)) return MARKS[r.o.marks[id]]; return MARKS[(r && r.o.mark) || ((sc.cast || {})[id] || {}).mark || (id === '@you' ? 'L' : group ? ['C', 'R', 'BR', 'FR'][Math.max(0, others.indexOf(id))] : 'R')]; };
   // a group stage (245): everyone on their marks, the one speaking lit (151) and a little forward; back rows smaller
   // phones held upright crop the stage's sides (45, 469): the marks draw closer together so nobody stands off the edge
   let VIS = 0; const vis = () => { if (VIS) return VIS; try { const cv = document.querySelector('.brief.sc .bfCv'), r = cv && cv.getBoundingClientRect(); VIS = r && r.width ? Math.min(1, innerWidth / r.width) : 1; } catch (e) { VIS = 1; } return VIS; };
@@ -251,7 +252,7 @@ export function compile(sc0, kit, X) {
   const mx = (x) => { const v = vis(); return v >= .98 ? x : 240 + (x - 240) * Math.max(.45, v * 1.05 - .12); };
   const groupShot = (r, k) => { const d = r.o.d || kit.fit(r.line), sp = r.id;
     return { d, cap: [!r.id || r.id === 'narr' ? '' : ((X && X.who && X.who(r.id)) || {}).name || '', r.line], _row: k,
-      draw: (g, t) => { const cast = ids.map((id) => { const m = markOf(id, k), a = actors[id]; const [s] = id === sp && kit.acting ? kit.acting(a, r.line, t, .3, r.o.gest || MOOD_GEST[r.o.mood] || null) : [a && a.rest]; return [s, mx(m[0]), DEPTH_SC[m[1]], null, id === sp ? .6 : 0, 0, DEPTH_DY[m[1]]]; }).sort((a, b) => b[6] - a[6]);
+      draw: (g, t) => { const cast = ids.map((id) => { const m1 = markOf(id, k), m0 = k > 0 ? markOf(id, k - 1) : m1, u = still() || m0 === m1 ? 1 : EASE.inOut(cl(t / 1.4)), m = [m0[0] + (m1[0] - m0[0]) * u, u < .5 ? m0[1] : m1[1]], a = actors[id]; /* a mark that changes on this line is walked to, eased (248) */ const [s] = id === sp && kit.acting ? kit.acting(a, r.line, t, .3, r.o.gest || MOOD_GEST[r.o.mood] || null) : [a && a.rest]; return [s, mx(m[0]), DEPTH_SC[m[1]], null, id === sp ? .6 : 0, 0, DEPTH_DY[m[1]]]; }).sort((a, b) => b[6] - a[6]);
         const rz = restOf(kind, 'wide'); kit.wide(g, sv, t / Math.max(1, d), rz[0] + .03, rz[0], cast, 0, true); if (sp && actors[sp]) lightDraw(g, 'key', t, { x: mx(markOf(sp, k)[0]) }); } }; };
   const lines = sc.rows.map((r) => [r.id === 'narr' ? '' : r.id, r.line]);
   const staged = group ? sc.rows.map((r, k) => (r.id === '@think' ? kit.thinkShot(sv, me, r.line) : groupShot(r, k))) : kit.stage(lines, sv, me, them, !them, null);
@@ -274,6 +275,12 @@ export function compile(sc0, kit, X) {
     if (o.freeze) { const fd = s.draw, at = Math.min(s.d - .2, 1.2), who = o.freeze === true ? null : o.freeze; out.push({ d: 1.6, hush: 1, who: who || s.who, draw: (g) => { fd(g, at); lightDraw(g, 'desat', 0); } }); } // the frame freezes on a face, with the name (129, 306)
     if (o.lcut && s.cap) { const nx = staged[staged.indexOf(s) + 1]; if (nx && nx.draw) { const d1 = Math.max(1.4, s.d * .55), tail = { d: s.d - d1 + .3, cap: s.cap, capAt: .3 - d1, draw: (g, t) => nx.draw(g, t * .25), lcut: 1 }; s.d = d1; out.push(tail); } } // the words follow them out: the line keeps running over the next picture (105)
     if (o.sil === 'post' || o.sil === 'both') out.push({ d: 1.2, hush: 1, draw: (g, t) => s.draw(g, s.d) }); }); // silence after it, then the room comes back (259)
+  // a character's motif when they first speak (251): the same gateway the dialogue box uses, once a minute at most
+  { const said = {}; out.forEach((s) => { const k = s._row, r = k != null ? sc.rows[k] : null; if (!r || !r.id || r.id === 'narr' || r.id === '@you' || r.id === '@think' || said[r.id]) return; said[r.id] = 1; const g0 = s.go; s.go = () => { try { const pc = globalThis.__pc; if (pc && pc.charMotif) pc.charMotif(r.id); } catch (e) {} if (g0) g0(); }; }); }
+  // the cue sheet's last chord on the outcome line (256), left open on a cliffhanger (257), and a row's own sting on a reveal (255)
+  const sting = (k) => { try { const pc = globalThis.__pc; if (pc && pc.S && pc.S.sound && pc.music && pc.music.sting) pc.music.sting(k); } catch (e) {} };
+  out.forEach((s) => { const r = s._row != null ? sc.rows[s._row] : null; if (r && r.o.sting) { const g0 = s.go; s.go = () => { sting(r.o.sting); if (g0) g0(); }; } });
+  { const lastK = sc.rows.length - 1, ls = out.filter((s) => s._row === lastK).pop(), end = sc.cue && sc.cue.end; if (ls && (end === 'resolve' || end === 'open') && !(sc.rows[lastK].o.sting)) { const g0 = ls.go; ls.go = () => { setTimeout(() => sting(end === 'open' ? 'leadOpen' : 'lead'), 700); if (g0) g0(); }; } }
   if (sc.tr0 && out[0]) out[0].tr = sc.tr0;
   out.lb = lbClass(sc.scale || 'story'); out.cueEnd = sc.cue && sc.cue.end;
   return out;
@@ -287,6 +294,7 @@ function style() { if (STYLED || typeof document === 'undefined') return; STYLED
   '.sdCtl button{min-height:44px;min-width:52px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:var(--g2,#dfe4ec);font:700 .78rem \'Meridian Text\',system-ui;letter-spacing:.08em}' +
   '.sdCtl button[aria-pressed=true]{color:var(--gold,#f5b800);border-color:rgba(245,184,0,.55)}.sdLog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--safe-b,0px));z-index:5;width:min(520px,calc(100% - 24px));max-height:52vh;overflow:auto;padding:12px 14px;border-radius:14px;background:rgba(11,22,48,.96);border:1px solid rgba(201,210,220,.3);font:400 .92rem/1.45 \'Meridian Text\',system-ui;color:var(--ink,#eef2fa)}' +
   '.sdLog p{margin:0 0 8px}.sdLog b{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft,#a5b0c7)}.sdLog .k{color:var(--soft,#a5b0c7);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}' +
+  '.sdGalRow{display:flex;flex-wrap:wrap;gap:8px}.sdGalI{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border-radius:10px;border:1px solid rgba(201,210,220,.3);background:rgba(11,22,48,.6);color:var(--ink,#eef2fa);font:600 .86rem \'Meridian Text\',system-ui}.sdGalI i{width:44px;height:26px;border-radius:5px;background:linear-gradient(160deg,#2a3758,#0b1630);box-shadow:inset 0 0 0 1px rgba(245,184,0,.4)}.sdGalI.lock{color:var(--soft,#a5b0c7);opacity:.7}.sdGalI.lock i{background:#0b0f1a;box-shadow:inset 0 0 0 1px rgba(201,210,220,.2)}.sdGalI em{font-style:normal;color:var(--gold,#f5b800);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}' +
   '@media (max-width:420px){.sdCtl{right:auto;left:calc(12px + var(--safe-l,0px))}}'; document.head.appendChild(s); }
 // the controls under a playing scene: speed (remembered) and the log; h: the scene's handle from run()
 export function chrome(el, h, S) { style(); if (!el || !h) return; const c = document.createElement('div'); c.className = 'sdCtl';
@@ -304,7 +312,16 @@ export function skipped(S, key, cut, from) { if (!key) return; const k1 = cut.sl
 // ---------- install: the director, wired to the scene player ----------
 export function installSceneDir(SC, X) { setCfg(() => X.S.cfg || {}); style();
   const play = (sc, done) => { const L = lint(sc); if (!L.ok) { try { console.warn('scene ' + sc.id + ': ' + L.err.join('; ')); } catch (e) {} } const cut = compile(sc, SC.kit(), X); SC._run(sc.id, sc.mood || 'hope', cut, (shown) => done && done(shown)); return L; };
-  // a signature scene by id (scenebook.js): once each, the content module's call waits for it (401-450)
-  const sig = (id, done, map) => { const S = X.S; if ((S.cutSeen || {})[id]) { done && done(false); return; } import('./scenebook.js').then((m) => { setPics(m.PIC); const f = m.BOOK[id], sc = f && f(map || {}, X); if (!sc) { done && done(false); return; } play(sc, done); }).catch(() => done && done(false)); };
-  return { sig, play, compile: (sc) => compile(sc, SC.kit(), X), lint, parse, estimate, TRANS, CAMS, LIGHTS, GESTS, MARKS, REST, EASE, LB, drawTr, trOf, camWrap, lightDraw, chrome: (el, h) => chrome(el, h, X.S), skipped: (key, cut, from) => skipped(X.S, key, cut, from), lbClass, restOf, still, soft, flush };
+  // a signature scene by id (scenebook.js): once each, the content module's call waits for it (401-450); what it was
+  // played with is kept so the case file's gallery can play it again (334, 450), and it's marked new there once (496)
+  let BK = null; const book = () => (BK ? Promise.resolve(BK) : import('./scenebook.js').then((m) => { setPics(m.PIC); return (BK = m); }));
+  const sig = (id, done, map) => { const S = X.S; if ((S.cutSeen || {})[id]) { done && done(false); return; } book().then((m) => { const f = m.BOOK[id], sc = f && f(map || {}, X); if (!sc) { done && done(false); return; } (S.cutM = S.cutM || {})[id] = map || {}; (S.cutNew = S.cutNew || {})[id] = 1; play(sc, done); }).catch(() => done && done(false)); };
+  const replay = (id) => book().then((m) => { const f = m.BOOK[id], sc = f && f((X.S.cutM || {})[id] || {}, Object.assign({}, X, { hour: () => '0400 HRS' })); if (sc && !SC.on) play(Object.assign({}, sc, { id: sc.id + ':again' + Date.now() }), () => {}); });
+  // the gallery in the case file: every signature scene, the ones you've earned playable, the rest a locked outline
+  const gallery = () => { if (!BK) { book(); return ''; } const S = X.S, seen = S.cutSeen || {}, ids = Object.keys(BK.BOOK), got = ids.filter((id) => seen[id]); const nw = S.cutNew || {};
+    const h = '<div class="jLedger sdGal"><b>Signature scenes · ' + got.length + ' of ' + ids.length + '</b><div class="sdGalRow">' + ids.map((id) => { const t = (BK.TITLES || {})[id] || id; return seen[id] ? '<button type="button" class="sdGalI" data-sig="' + esc(id) + '"><i></i>' + esc(t) + (nw[id] ? ' <em>New</em>' : '') + '</button>' : '<span class="sdGalI lock"><i></i>Not yet</span>'; }).join('') + '</div></div>';
+    S.cutNew = {}; return h; };
+  if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-sig]'); if (b) { e.preventDefault(); replay(b.dataset.sig); } });
+  setTimeout(() => book().catch(() => {}), 4000);
+  return { sig, replay, gallery, play, compile: (sc) => compile(sc, SC.kit(), X), lint, parse, estimate, TRANS, CAMS, LIGHTS, GESTS, MARKS, REST, EASE, LB, drawTr, trOf, camWrap, lightDraw, chrome: (el, h) => chrome(el, h, X.S), skipped: (key, cut, from) => skipped(X.S, key, cut, from), lbClass, restOf, still, soft, flush };
 }
