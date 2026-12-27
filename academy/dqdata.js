@@ -82,7 +82,10 @@ export const DQ_CHAIN = {
   ln2: 'What is the skiff with no lights going out for?', ln3: 'Who is the girl knocking on cab doors, and who is in the silver car?',
   ln4: 'Why is a man in wedding clothes waiting on a bondsman\'s steps at two in the morning?', nm0: 'Why is Odette Crane at every crash, and gone before the unit comes?',
   nm1: 'Why does Ellis Ward keep running, and who keeps sending him on?', bg_river: 'What was in the shoebox under your family\'s old house, and whose was it?',
-  bg_disp: 'Who calls 911 every night at two and asks for your parent?', bg_mil: 'Will a veteran who won\'t talk to police talk to someone who served?' };
+  bg_disp: 'Who calls 911 every night at two and asks for your parent?', bg_mil: 'Will a veteran who won\'t talk to police talk to someone who served?',
+  gb0: 'The boy from bay four got away once. Will he get away twice?', gb1: 'Why does the gray hatchback follow Marisol from job to job?',
+  gb2: 'Where does a woman walked out of the clinic go to sleep legally?', gb3: 'The converter seller moved to the river. Can his van be named?',
+  gb4: 'The man in the gray suit is filing a second deed. Will this one stick?' };
 // the arcs' turning points: the question each card answers, by arc (the card shows it above what changed for good)
 export const DQ_TURN = {
   'The Gray Sedan · Arc III': 'Will Victor Lassiter be in handcuffs before the noon bus leaves?', 'The Gray Sedan · Arc IV': 'Will your arrest report survive the defense reading every word of it aloud?',

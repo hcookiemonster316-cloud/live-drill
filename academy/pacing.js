@@ -54,6 +54,8 @@ export function installPacing(H) {
       return nm + ' is at ' + (r.lot && r.lot.name ? r.lot.name : place) + ' right now. Follow the marker on your map.'; }
     return (st.goal ? st.goal.replace(/\.$/, '') + '. ' : '') + (place ? 'It\'s at ' + place + '. Follow the marker on your map.' : 'Follow the marker on your map.');
   }
+  // the first nudge on a stalled step is an event in the world with a clue (stallclue.js, journey 111); the hint is second
+  function stallEvent() { import('./stallclue.js').then((M) => { const t = M.stall(H, hint); if (t) last = t; else say(hint()); }).catch(() => say(hint())); }
   let last = '';
   function say(text) { last = text; const pt = H.partner(), who = pt ? (pt.p.name || 'Partner').replace(/^Ofc\. /, '') : 'Castillo'; H.radio(who, text); if (H.objectiveFlash) H.objectiveFlash(); }
   // the beat queue (owner's pacing rule, 2026-12-24: "too fast the player can't keep up, too slow they lose interest"):
@@ -82,7 +84,7 @@ export function installPacing(H) {
     if (cool > 0) cool -= dt;
     if (!H.free()) return; const a = H.activeQ(), k = (a ? a.title + '#' + a.i : 'none') + '|' + H.did() + '|' + (S.track || '');
     if (k !== stallK) { stallK = k; stallT = 0; hinted = 0; return; }
-    stallT += dt; if (stallT >= STALL * (hinted + 1) && hinted < 2) { hinted++; say(hint()); }
+    stallT += dt; if (stallT >= STALL * (hinted + 1) && hinted < 2) { hinted++; if (hinted === 1) stallEvent(); else say(hint()); }
   }
   // ---------- the shift storyteller: reads how the shift is going and picks what comes next ----------
   // tired (calls back to back, or morale running low): the radio goes quiet for a bit and a breather comes;

@@ -21,9 +21,10 @@ import { REQS } from './requests.js';
 import { LURES } from './luredata.js';
 import { NAMES } from './names.js';
 import { BGCASES } from './backgrounds.js';
+import { GRAY } from './graydata.js'; /* a pattern that ended gray comes back (journey15 note) */
 import { DQ_CHAIN } from './dqdata.js'; /* each case's question under the scene's kicker (journey 100) */
 if (typeof document !== 'undefined' && !document.getElementById('dqDlgCss')) { const st = document.createElement('style'); st.id = 'dqDlgCss'; st.textContent = '.dlgBar.top .dlgDQ{position:absolute;left:12px;right:12px;bottom:26px;text-align:center;font:italic 400 13px/1.25 "Meridian Text",system-ui;color:#fde68a;opacity:0;transition:opacity .4s .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlg.on .dlgBar.top .dlgDQ{opacity:.92}body.phHud .dlgBar.top .dlgDQ{bottom:auto;top:calc(100% + 6px);white-space:normal;font-size:12px;text-shadow:0 1px 3px #000,0 0 8px #000;animation:dqFade 6s forwards}@keyframes dqFade{0%,75%{opacity:.95}100%{opacity:0}}'; document.head.appendChild(st); }
-export const CHAINS = SGT.concat(PTC, CIVIL, KIDS, PATTERNS, REQS, LURES, NAMES, BGCASES);
+export const CHAINS = SGT.concat(PTC, CIVIL, KIDS, PATTERNS, REQS, LURES, NAMES, BGCASES, GRAY);
 export const OTHER = /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$|atn$|lure$|season$)/;
 export const PAY = { good: 30, mixed: 10, slip: 0 };
 const STATION = /^(Patrol HQ|Substation)$/;

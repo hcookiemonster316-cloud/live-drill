@@ -2,7 +2,8 @@
 // first). Anticipation grows when a thing is mentioned before you can go to it (Sanderson's promise and progress; the
 // Alexandrian's existential lead before the access lead). A side case used to appear the moment its facts were
 // learned, with no earlier mention. Now the next case in line in your district is mentioned twice first, in the world:
-// Dispatch says it on the air as an aside, or someone passing says it as you go by (seeddata.js has both lines for
+// Dispatch says it on the air as an aside, or someone passing says it as you go by (a regular you have met, when one
+// stands close, and the case file credits them by name) (seeddata.js has both lines for
 // every case). Each mention goes in your case file. Only after the second does its person wait for you, and the
 // cadet's first thought when it opens remembers where they heard it.
 // Loop: drive the city (the radio and the street talk about it) -> take the case. Reads the side cases (story.js,
@@ -40,10 +41,12 @@ export function installSeeds(H) {
   // the next case in line in this district that still needs a mention
   function next(W) { const r = R(); for (const q of ALL) { if (q.d !== W.did || (S.side || {})[q.id] != null || r.ok[q.id] || (r.h[q.id] || []).length >= 2 || !reqOK(q) || (q._need0 && !q._need0(S))) continue; return q; } return null; }
   function say(q, W) { const r = R(), h = (r.h[q.id] = r.h[q.id] || []), sd = SEEDS[q.id][h.length]; if (!sd) return false; const [k, t] = sd;
+    let from = null; /* a regular you know says it, when one is close; otherwise whoever is passing */
     if (k === 's') { const P = G().P, peds = G().peds || [], bk = (G().POLB && G().POLB()) || null; if (!P || !bk) return false;
-      const p = peds.find((e) => !e.busy && !e.bike && !e.dog && Math.hypot(e.x - P.x, e.y - P.y) < 5 && !bk.some((b) => b.e === e)); if (!p) return false; bk.push({ e: p, text: t, t: 6.5, t0: 6.5 }); }
+      const rg = (G().regs || []).find((r) => r.n && !r.n.gen && r.n.name && r.n.id !== q.giver && !String(r.n.name).replace(/^(Mr|Mrs|Ms|Sgt|Dr)\.\s*|\s*\(.*\)$/g, '').split(' ').some((w) => w.length > 2 && t.indexOf(w) >= 0) && ((S.npc || {})[r.n.id] || 0) > 0 && Math.hypot(r.x - P.x, r.y - P.y) < 8 && !bk.some((b) => b.e === r));
+      const p = rg || peds.find((e) => !e.busy && !e.bike && !e.dog && Math.hypot(e.x - P.x, e.y - P.y) < 5 && !bk.some((b) => b.e === e)); if (!p) return false; bk.push({ e: p, text: t, t: 6.5, t0: 6.5 }); if (rg) { from = rg.n.name; if (H.stat) H.stat('seedRegular'); } }
     else { if (!H.radio) return false; H.radio(H.disp ? H.disp().label : 'Dispatch', t); }
-    h.push(k); lastT = Date.now(); if (H.note) { try { H.note((k === 's' ? 'Heard on the street: ' : 'Heard on the radio: ') + t); } catch (e) {} }
+    h.push(k); lastT = Date.now(); if (H.note) { try { H.note((from ? 'Heard from ' + from + ': ' : k === 's' ? 'Heard on the street: ' : 'Heard on the radio: ') + t); } catch (e) {} }
     if (H.stat) H.stat('seedHeard'); if (h.length >= 2) { r.ok[q.id] = 1; recall(q); } if (H.saveS) H.saveS(); return true; }
   // patterns in the call log (patterns.js, journey 70): one routine call a shift at the same place, from your second shift in the district
   const dsh = (d) => ((S.stat || {})['d' + d + 'shifts'] || 0);

@@ -282,6 +282,7 @@
    "tbackground",
    "tcitymap",
    "tconvo",
+   "tgrayback",
    "tlures",
    "tofftime",
    "tpromo",
@@ -875,6 +876,7 @@
    "tshift13",
    "tshift13b",
    "tsquad2",
+   "tstallclue",
    "tstyle17",
    "ttalearc",
    "ttrafficdir"
@@ -1465,6 +1467,7 @@
    "tcore9",
    "tcourt",
    "tcrewtalk",
+   "tdeesc2",
    "tdlg3",
    "tdlgend",
    "tfacfolk",

@@ -21,9 +21,11 @@ const not = (r) => (r.c[0] || {}).g !== 'slip';
 const said = (r, f) => r.c.some((c) => c && c.f === f);
 export const THREADS = [
   { id: 'nm0', name: 'Odette Crane', words: ['odette', 'crane'], who: 'she',
+    street: 'Little rear-end crash at {p} this morning. A lady with a crossword gave the officer a statement, Odette Crane, and was gone before the tow.',
     log: ['a two-car fender bender by {p}, nobody hurt. The witness who called it in, an Odette Crane, signed a statement and left. Report only.', 'a rear-end crash at {p}, minor, both drivers want it on paper. Statement from a passer-by, Odette Crane. Report only.', 'a sideswipe outside {p}, no injuries. One witness, Odette Crane, saw the whole thing, she says. Report only.'],
     pinT: (d) => 'Pinned: Odette Crane. Three crashes, three statements, the same witness, gone before the unit came. Someone at ' + DINER[d] + ' knows her.' },
   { id: 'nm1', name: 'Ellis Ward', words: ['ellis', 'ward'], who: 'he',
+    street: 'A cop stopped a boy with a backpack by {p} last night, asked his name, Ellis Ward, and let him go. Kid looked like he hadn\'t slept in a week.',
     log: ['a juvenile out past curfew near {p} gave his name as Ellis Ward, fourteen. Sent home. Report only.', 'a shoplift at {p}, a juvenile, gave the name Ellis Ward. Released to an adult who came for him. Report only.', 'a boy sleeping in a doorway at {p} said he was Ellis Ward and walked off before the unit arrived. Report only.'],
     pinT: () => 'Pinned: Ellis Ward. Three stops, three units, and nobody ran the name. The records terminal at the station will.' }];
 export const NAMES = [
@@ -75,8 +77,11 @@ export function installNames(H, J) {
   // one name at a time: the next starts once the one before is pinned, or has waited ten shifts unpinned
   function live() { for (const t of THREADS) { const h = R().nm[t.id] || []; if (h.length < 3) return t; if (R().pin[t.id] == null && shiftNow() - h[2] < 10) return null; } return null; }
   let lastT = 0, pend = 0;
+  // the middle mention comes from someone passing, when someone is close (a name heard on the street as well as the air)
+  function streetSay(t, h, pl) { if (h.length !== 1 || !t.street) return null; const G = globalThis.__pc || {}, P = G.P, bk = (G.POLB && G.POLB()) || null; if (!P || !bk) return null;
+    const p = (G.peds || []).find((e) => !e.busy && !e.bike && !e.dog && !e.kid && Math.hypot(e.x - P.x, e.y - P.y) < 5 && !bk.some((b) => b.e === e)); if (!p) return null; const tx = t.street.replace('{p}', pl[h.length % pl.length]); bk.push({ e: p, text: tx, t: 7, t0: 7 }); return tx; }
   function mention(t, W) { const h = (R().nm[t.id] = R().nm[t.id] || []), raw = t.log[h.length]; if (!raw || !H.radio) return false; const pl = PLACES[W.did] || PLACES[0], line = UNITS[W.did] + ' units, ' + raw.replace('{p}', pl[h.length % pl.length]);
-    H.radio(H.disp ? H.disp().label : 'Dispatch', line); h.push(shiftNow()); lastT = Date.now(); if (H.note) { try { H.note('Radio log: ' + line); } catch (e) {} } if (H.stat) H.stat('nameHeard'); if (H.saveS) H.saveS(); return true; }
+    const st = streetSay(t, h, pl); if (!st) H.radio(H.disp ? H.disp().label : 'Dispatch', line); h.push(shiftNow()); lastT = Date.now(); if (H.note) { try { H.note(st ? 'Heard on the street: ' + st : 'Radio log: ' + line); } catch (e) {} } if (H.stat) H.stat('nameHeard'); if (H.saveS) H.saveS(); return true; }
   function tick() { if (!on) return; const W = H.W && H.W(); if (!W || W.did == null || W.inside || pend && Date.now() - pend < 90e3 || Date.now() - lastT < 90e3) return; if (shiftNow() < 2) return;
     const t = live(); if (!t) return; const h = R().nm[t.id] || []; if (h[h.length - 1] === shiftNow() || !idle()) return;
     pend = Date.now(); const go = () => { pend = 0; const W2 = H.W && H.W(); if (W2 && W2.did != null && !W2.inside && idle() && live() === t) mention(t, W2); }; if (H.beat) H.beat(go, { after: 6, key: 'j14n' }); else go(); }
@@ -89,7 +94,7 @@ export function installNames(H, J) {
   function html(res) { if (typeof document === 'undefined') return ''; if (!css) { css = true; const st = document.createElement('style'); st.textContent = '.cfDN{margin:0 0 10px;padding:9px 11px;border-radius:10px;border:1px solid rgba(253,230,138,.55);background:rgba(253,230,138,.08);box-shadow:0 0 14px rgba(253,230,138,.22);display:grid;gap:4px}.cfDN b{color:#fde68a}.cfDN span{font-size:.8rem;opacity:.85}.cfDN button{justify-self:start;background:#fde68a;color:#2a2418;border:0;border-radius:8px;padding:5px 12px;font-weight:600}.cfDNh{margin:0 0 10px;font-size:.78rem;opacity:.7;font-style:italic}.cfGlow{background:rgba(234,179,8,.28);box-shadow:0 0 6px rgba(234,179,8,.5);border-radius:3px}'; document.head.appendChild(st); }
     const D = dangling(), words = (res && res.words) || [], hit = D.find((t) => t.words.some((w) => words.includes(w)));
     if (hit) { setTimeout(() => glow(hit), 0); const n = res.n || 0; return '<div class="cfDN" data-dnbox="' + hit.id + '"><b>✦ ' + esc(hit.name) + '</b><span>In ' + n + ' of your entries, and nothing in your file says who ' + hit.who + ' is.</span><button type="button" data-dn="' + hit.id + '">Pin the name</button></div>'; }
-    if (D.length && !words.length) return '<p class="cfDNh">✦ A name keeps turning up in your radio log, three times now. Nothing says who it is.</p>';
+    if (D.length && !words.length) return '<p class="cfDNh">✦ A name keeps turning up in your notes, three times now. Nothing says who it is.</p>';
     return ''; }
   function glow(t) { document.querySelectorAll('#modal .cfHit p').forEach((p) => { if (p.querySelector('.cfGlow')) return; const re = new RegExp('(' + t.name + ')', 'g'); if (re.test(p.textContent)) p.innerHTML = p.innerHTML.replace(new RegExp('(?![^<]*>)(' + t.name.split(' ').map((w) => '(?:<mark>)?' + w + '(?:</mark>)?').join(' ') + ')', 'g'), '<span class="cfGlow">$1</span>'); }); }
   if (typeof document !== 'undefined') { globalThis.__pcDN = html; document.addEventListener('click', (ev) => { const b = ev.target && ev.target.closest && ev.target.closest('[data-dn]'); if (b) { ev.preventDefault(); pin(b.dataset.dn); } }); }
