@@ -1646,6 +1646,7 @@ body.phHud .stopBtn{bottom:calc(172px + var(--safe-b))}
 @media not (max-aspect-ratio:3/4){body.dlgOn .saving{top:calc(9vh + 10px + var(--safe-t,0px))!important;right:14px!important}}
 /* a card (debrief, report, hearing) owns the light: the radio strip steps back while it's open; the lines are still in the radio log */
 body.modalOpen .dlgRadio{opacity:0;transition:opacity .25s}
+.dlgRadio.drTight .drRow{padding:5px 10px}.dlgRadio.drTight .drRow b{display:inline;margin-right:6px}.dlgRadio.drTight .drRow>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dlgRadio.drTight .drRow span{font-size:var(--t-small,.8rem)}.dlgRadio.drLow{top:auto!important;bottom:calc(6px + var(--safe-b,0px))}
 /* a card owns the screen: the objective bar under it dims and can't be tapped (on phones it showed below the roll-call card, and its call button started the first scene behind the card) */
 body.modalOpen #objBar{opacity:.3;pointer-events:none;transition:opacity .25s}
 .drRow{display:flex;gap:9px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:rgba(13,15,19,.94);border:1px solid rgba(255,255,255,.12);border-left:3px solid var(--steel);box-shadow:0 8px 22px rgba(0,0,0,.45);animation:drIn .3s cubic-bezier(.2,.9,.3,1.1)}
