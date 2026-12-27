@@ -42,7 +42,7 @@ const LATER = { walsh: ['About earlier. You\'d have done the same for me. That\'
 function cond() { try { const C = pc().COND; return (C && C.state) || {}; } catch (e) { return {}; } }
 export function save(o, list, q, kind, c0) { const p = partner(); if (!H || !p || !o || !Array.isArray(list)) return false; const Z = X(), sh = shNow(); if (Z.save === sh) return false; if (trustOf(p.k) < 70) return false; if (MB.mates3 && MB.mates3.quiet(p.k)) return false; /* a partner who went quiet lets you make your own mistakes (263) */
   const rest = list.filter((x) => x && x !== o && x.t !== o.t); /* the shown option may be a copy of the one in the list */ if (rest.length < 1) return false; if (kind === 'tempt' && ((cond().pending || []).length || (cond().debuffs || []).length)) return false; /* already on notice: they let you own it */
-  Z.save = sh; const k = HAND[p.k] ? p.k : 'walsh', c = c0 || pc().curCall || pc().call || null, nm = nameOf(p);
+  Z.save = sh; const k = HAND[p.k] ? p.k : 'walsh', c = c0 || cur() || null, nm = nameOf(p);
   o.say = []; o.reply = [['narr', pick(HAND[k])], [p.id, pick(STOP[k][kind === 'tempt' ? 'tempt' : 'miss'])], ['choice', rest, q || 'What do you do?']]; delete o.bad; o.good = null; o.trust = 0; o.npc = 0; o.saved = 1;
   addTrust(p.k, kind === 'tempt' ? 1 : 2); H.stat('ptSave'); try { H.PREM.buzz('tap'); } catch (e) {} H.beep(440, .06, 'triangle', .03); setTimeout(() => H.beep(660, .08, 'triangle', .03), 90);
   if (c) { c.ptSaved = { k: p.k, kind }; (c.mbRows = c.mbRows || []).push(['🤝', nm + ' caught one', 0, 0, kind === 'tempt' ? nm + ' stopped you before the camera caught something you\'d regret.' : nm + ' stopped you before a mistake landed. Once a shift, from a partner who trusts you.']); }
@@ -64,7 +64,9 @@ const QUOTE = {
   castillo: { clean: ['That was right. All of it.', 'Clean. That goes in your evaluation.'], even: ['Most of it was right. Read the rest tonight.', 'Adequate. You know which part.'],
     rough: ['That was not your best. We\'ll go over it.', 'Slow down next time. The call can wait for you to think.'], saved: ['One catch from me. The rest was yours.', 'I stepped in once. Otherwise, sound work.'], plain: ['Routine. Good.', 'Nothing to correct.'] } };
 const TALLY = new WeakMap();
-function onChoice(o) { const c = pc().curCall; if (!c || !o) return; const t = TALLY.get(c) || { g: 0, b: 0 }; if (o.saved) { TALLY.set(c, t); return; } if (o.bad || o.good === 0 || o.trust < 0 || o.npc < 0) t.b++; else if (o.good || o.trust > 0 || o.npc > 0) t.g++; TALLY.set(c, t); }
+let LASTC = null; /* the call whose scene is open (set by INC.arrive; curCall can be empty on a scene opened from the card) */
+export const cur = () => pc().curCall || LASTC;
+function onChoice(o) { const c = cur(); if (!c || !o) return; const t = TALLY.get(c) || { g: 0, b: 0 }; if (o.saved) { TALLY.set(c, t); return; } if (o.bad || o.good === 0 || o.trust < 0 || o.npc < 0) t.b++; else if (o.good || o.trust > 0 || o.npc > 0) t.g++; TALLY.set(c, t); }
 export function quoteFor(c) { const p = partner(); if (!p || !c) return null; const k = QUOTE[p.k] ? p.k : 'walsh', Q = QUOTE[k], t = TALLY.get(c) || { g: 0, b: 0 }, Z = X();
   if (MB.mates3 && MB.mates3.quiet(p.k)) return { k, tier: 'quiet', line: MB.mates3.quietLine(p.k), name: nameOf(p) }; /* 263 */
   let tier = t.b > t.g ? 'rough' : t.b ? 'even' : t.g >= 2 ? 'clean' : 'plain'; if (c.ptSaved && tier !== 'rough') tier = 'saved';
@@ -80,8 +82,9 @@ function onCall(c, res) { const p = partner(); if (!p || !c) return; const t = T
   setTimeout(() => { try { H.ackChip('👊 ' + pick(BUMP[k]), () => { if (took) return; took = true; const Z = X(); Z.bumps = (Z.bumps || 0) + 1; addTrust(p.k, 1); H.stat('ptBump'); H.saveS(); try { H.PREM.buzz('ok'); } catch (e) {} H.beep(220, .05, 'square', .03); setTimeout(() => H.beep(880, .07, 'triangle', .03), 60); try { pc().jot('👊 ' + nameOf(p) + ': ' + pick(BACK[k])); } catch (e) {} try { if (pc().VAR.ptFace) pc().VAR.ptFace(true); } catch (e) {} }); } catch (e) {} }, 1800); } /* the answer to a great call comes right away; ackChip keeps it to one chip at a time */
 
 export function install(h) { H = h; self.__pcSave = save;
-  const w = pc().WV && pc().WV(); if (w && w.on) { w.on('choice', (o) => { try { onChoice(o); } catch (e) {} }); w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); }
+  const w = pc().WV && pc().WV(); if (w && w.on) { w.on('choice', (o) => { try { onChoice(o); } catch (e) {} }); w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} LASTC = null; }); }
+  { const I = pc().INC; if (I && I.arrive && !I._mt) { const a0 = I.arrive; I.arrive = function (c) { LASTC = c || null; return a0.apply(this, arguments); }; I._mt = 1; } }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._mt) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { addQuote(c); } catch (e) {} return a0.call(this, c, done); }; EP._mt = 1; } }
   import('./mates2.js').then((m) => m.install(h)).catch(() => {}); /* Partners 254, 264, 266 (mech-v) */
-  Object.assign(MB, { mates: { X, save, quoteFor, addQuote, onChoice, onCall, partner, TALLY } });
+  Object.assign(MB, { mates: { X, cur, save, quoteFor, addQuote, onChoice, onCall, partner, TALLY } });
   return MB.mates; }
