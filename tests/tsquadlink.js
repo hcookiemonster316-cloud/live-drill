@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(e.message));
   await C.boot(a, { cfg: { sound: false, callCine: false } }, '&seed=5&calm&squad=AB12CD');
   const v = await a.waitForFunction(() => { const i = document.getElementById('sqCodeIn'); return i && i.value === 'AB12CD' && !document.getElementById('quick').hidden && i.value; }, null, { timeout: 30000 }).then((h) => h.jsonValue(), () => null);
-  await a.screenshot({ path: '/home/claude/recs/shots/mech/p21_squadlink_390.png' }).catch(() => {});
+  await a.screenshot({ path: (process.env.SHOTS || __dirname) + '/w_squadlink_390.png' }).catch(() => {});
   if (v !== 'AB12CD') errs.push('the squad link did not open the join box with the code: ' + JSON.stringify(await a.evaluate(() => ({ q: !document.getElementById('quick').hidden, v: (document.getElementById('sqCodeIn') || {}).value }))));
   const url = await a.evaluate(() => location.search); if (/squad=/.test(url)) errs.push('the code stayed in the address (a reload would open it again): ' + url);
   // a squad of your own: Invite shares a link with its code

@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   await press(13); /* D-pad down: no action on the street, just the pad in use */
   const on = await a.waitForFunction(() => document.body.classList.contains('padOn'), null, { timeout: 3000 }).then(() => true, () => false); if (!on) errs.push('a pad press did not switch to pad glyphs');
   const look = await a.evaluate(() => { const cap = (id) => { const e = document.getElementById(id); if (!e) return null; const cs = getComputedStyle(e, '::after'); return cs.display === 'none' ? 'none' : cs.backgroundImage.slice(0, 40); }; const ab = document.getElementById('actBtn'); return { car: cap('bCar'), menu: cap('bPause'), act: ab ? getComputedStyle(ab, '::before').backgroundImage.slice(0, 40) : 'no act button', a: getComputedStyle(document.body).getPropertyValue('--padA').includes('3ddc84') }; });
-  console.log('pad', JSON.stringify(look)); await a.screenshot({ path: '/home/claude/recs/shots/mech/p21_padglyph_1280.png' });
+  console.log('pad', JSON.stringify(look)); await a.screenshot({ path: (process.env.SHOTS || __dirname) + '/w_padglyph_1280.png' }).catch(() => {});
   if (look.car !== 'none') errs.push('the Car key cap still shows with a pad'); if (!/url/.test(look.menu || '')) errs.push('Menu does not wear the Start glyph'); if (!look.a) errs.push('not the Xbox A glyph');
   if (look.act !== 'no act button' && !/url/.test(look.act)) errs.push('the act button does not wear A');
   await a.keyboard.press('Shift'); const back = await a.evaluate(() => !document.body.classList.contains('padOn')); if (!back) errs.push('a key press did not switch back to key caps');
