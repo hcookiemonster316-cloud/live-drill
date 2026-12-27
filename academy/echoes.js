@@ -77,7 +77,7 @@ export function installEchoes(H) {
   }
   // the doors that put out an OPEN sign, worked out once per district and again only when a place settles (was every frame)
   let openV = 0, openMemo = { W: null, v: -1, pts: [] };
-  const openDoors = (W) => { if (openMemo.W !== W || openMemo.v !== openV) openMemo = { W, v: openV, pts: W.lots.filter((l) => l.name && l.door && settled(l.name)).map((l) => [l.door[0] + .9, l.door[1] + .3]) }; return openMemo.pts; };
+  const openDoors = (W) => { const v = openV + '|' + (S.thriveN || 0); if (openMemo.W !== W || openMemo.v !== v) openMemo = { W, v, pts: W.lots.filter((l) => l.name && l.door && (settled(l.name) || (S.thrive && S.thrive[H.did() + ':' + l.name]))).map((l) => [l.door[0] + .9, l.door[1] + .3]) }; return openMemo.pts; };
   const settled = (where) => { const r = S.callers[ck(where)]; return !!(r && r.settled); };
 
   // ---------- a roadside memorial, and a community board whose flyers change ----------

@@ -73,6 +73,7 @@ function caseOpen(crew) { stat('tagCase'); const G = (H.S.gzB = H.S.gzB || []), 
 function tick() { const p = pc(), me = p.P, W = p.W; if (!H || !me || !W || p.inside || p.curCall || (p.streetFree && !p.streetFree(true)) || (typeof document !== 'undefined' && document.hidden)) return; seed(); tipTick(me); tagTick(me); }
 
 export function install(h) { H = h;
+  import('./city31.js').then((m) => m.install(h)).catch(() => {}); /* shops thrive, a safe route to school (mech-t) */
   if (typeof self !== 'undefined') self.__pcWatch = (did, oks, place) => { try { onWatch(did, oks, place); } catch (e) {} };
   const w = pc().WV && pc().WV(); if (w && w.on) w.on('shift', () => { try { watchShift(); seed(); } catch (e) {} });
   if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} }, 3000);
