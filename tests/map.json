@@ -277,6 +277,7 @@
    "tlures",
    "tofftime",
    "tpromo",
+   "tseasonface",
    "tstreetpay",
    "ttalearc",
    "ttalearcs",
@@ -522,6 +523,7 @@
   ],
   "hooks2.js": [
    "tlures",
+   "tseasonface",
    "tseeds",
    "tsgtcivil"
   ],
@@ -668,6 +670,7 @@
   ],
   "mainx.js": [
    "tchorder",
+   "tmedias",
    "tnodes",
    "trewrite"
   ],
@@ -1123,8 +1126,12 @@
    "t77",
    "tclimaxcue"
   ],
+  "seasonface.js": [
+   "tseasonface"
+  ],
   "seasons.js": [
-   "tseason"
+   "tseason",
+   "tseasonface"
   ],
   "seeddata.js": [
    "tseeds"
@@ -1232,6 +1239,7 @@
   "story.js": [
    "tchorder",
    "tdistorder",
+   "tmedias",
    "tnodes",
    "tnodes2",
    "tquestrp",
@@ -1278,18 +1286,21 @@
   ],
   "tale_fire.js": [
    "tchorder",
+   "tmedias",
    "tnodes",
    "trewrite",
    "ttale"
   ],
   "tale_hour.js": [
    "tchorder",
+   "tmedias",
    "tnodes",
    "trewrite",
    "ttale"
   ],
   "tale_staged.js": [
    "tchorder",
+   "tmedias",
    "tnodes",
    "trewrite",
    "ttale"

@@ -103,8 +103,8 @@ export const CHAPTERS = [
   ] },
   { d: 1, title: 'Round Up', sub: 'Eastside · 1400 hrs', nodes: { leads: [1, 2, 3], need: 3 },
     opp: { from: [0, 7], to: 4, beats: [['s1a', 'Eastside, the Eastgate Motel says room 14 was paid through Sunday by a third party. Cash, at the desk.'], ['s1b', 'Eastside, the Fuel Depot reports the camera over pump three was knocked off its mount overnight.'], ['s1c', 'Eastside, Big Earl\'s reports three messages overnight from an insurance adjuster named Kip. Earl wanted it on record.']] }, steps: [
-    { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', pre: [{ at: 'Substation', inside: true, onlyIf: 'tookWord', set: 'suppFiled', goal: 'File the supplement on the bus crash', who: 'duarte', say: [['duarte', 'Cadet. Castillo says you owe a supplement. Desk\'s free.'], ['narr', 'You write what you left out. The cut-in. No reason to brake. No skid marks from the sedan.'], ['duarte', 'Late. But true. Sign it.']] }] /* journey 210: a report written the easy way adds fixing it */, say: [
-      ['castillo', 'Somebody is staging crashes: a car cuts in front of a bus and brakes for nothing. Swoop and squat. A clinic bills the necks.', { unless: 'chd0' }], ['castillo', 'Insurance fraud needs a body shop that writes big numbers. Earl\'s shop wrote two of them.'],
+    { at: 'Eastgate Motel', open: 1, pick: 2, radio: 1, goal: 'Castillo\'s on the radio: head for the Eastgate Motel', who: 'castillo', after: [['castillo', 'You\'re at the motel now. The squat car\'s room is fourteen, and somebody in there just moved the curtain.']], pre: [{ at: 'Substation', inside: true, onlyIf: 'tookWord', set: 'suppFiled', goal: 'File the supplement on the bus crash', who: 'duarte', say: [['duarte', 'Cadet. Castillo says you owe a supplement. Desk\'s free.'], ['narr', 'You write what you left out. The cut-in. No reason to brake. No skid marks from the sedan.'], ['duarte', 'Late. But true. Sign it.']] }] /* journey 210: a report written the easy way adds fixing it */, say: [
+      ['narr', 'Castillo comes over the radio as you pull into the Eastgate Motel lot.'], ['castillo', '(over the radio) Somebody is staging crashes: a car cuts in front of a bus and brakes for nothing. Swoop and squat. A clinic bills the necks.', { unless: 'chd0' }], ['castillo', 'Insurance fraud needs a body shop that writes big numbers. Earl\'s shop wrote two of them.'],
       ['castillo', 'I\'ve known Earl fifteen years. Go anyway. Especially because I know him.'],
       ['castillo', 'The squat car\'s registered to a room at the Eastgate Motel. The Fuel Depot sees every car before rush hour.'], ['castillo', 'All three, any order.'],
       ['castillo', 'You called it a crash on purpose. Now find out who plans them.', { if: 'sSaid0' }]] },
@@ -156,7 +156,7 @@ export const CHAPTERS = [
   ] },
   { d: 2, title: 'Same Three Injuries', sub: 'Riverside · 1800 hrs', nodes: { leads: [1, 2, 3], need: 2 } /* any two of three */,
     opp: { from: [1, 5], to: 4, beats: [['s2a', 'Riverside, the three passengers from the Willow Street crash all checked in at Meridian Wellness this morning. A lawyer drove them.'], ['s2b', 'Riverside units, the Voss wrecker at the marina boat ramp is gone. Tire tracks only.'], ['s2c', 'Riverside, River Market\'s manager reports a man asked to buy the delivery van\'s dash camera. Cash. She said no.']] }, steps: [
-    { at: 'Willow Street', goal: 'Respond to the crash on Willow Street in the rain', who: 'castillo', say: [
+    { at: 'Willow Street', open: 1, goal: 'Respond to the crash on Willow Street in the rain', who: 'castillo', say: [
       ['narr', 'Rain on the windshield. A delivery van has rear-ended a black SUV on Willow. Three passengers out of the SUV, all holding their necks. The van driver is crying.'],
       ['narr', 'An orange tow truck is already parked half a block up, lights off, waiting.'],
       ['@think', 'They didn\'t even wait for the rain to stop. They waited for it to start.'],
@@ -243,8 +243,8 @@ export const CHAPTERS = [
   ] },
   { d: 4, title: 'Totaled', sub: 'Justice Row · 0200 hrs',
     opp: { from: [3, 4], to: 3, beats: [['s4a', 'Justice Row, Meridian Wellness Clinic filed to withdraw eleven pending claims at one this morning.'], ['s4b', 'Justice Row, an orange Voss tow truck is double-parked outside the County Courthouse.'], ['s4c', 'Justice Row, the jail reports Dr. Haller asked whether a plea deal comes with a different cell block.']] }, steps: [
-    { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
-      ['castillo', 'Warrants for Voss and Haller. Fraud, conspiracy, and the SUV driver for aggravated assault.', { if: 'yardWarrant' }],
+    { at: 'County Courthouse', open: 1, goal: 'Meet Castillo on the courthouse steps', who: 'castillo', say: [
+      ['narr', 'Castillo is on the County Courthouse steps when you pull up, the warrants in a folder under one arm.'], ['castillo', 'Warrants for Voss and Haller. Fraud, conspiracy, and the SUV driver for aggravated assault.', { if: 'yardWarrant' }],
       ['castillo', 'A warrant for Haller and the SUV driver. Not Voss. The yard was searched without one, and the ledger is gone.', { unless: 'yardWarrant' }],
       ['@think', 'A crate on Rusty\'s side of the fence. That was the case.', { if: 'yardWarrant' }],
       ['@think', 'Six inches of open gate. That was the case.', { unless: 'yardWarrant' }],

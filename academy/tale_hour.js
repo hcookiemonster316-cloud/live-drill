@@ -92,8 +92,8 @@ export const CHAPTERS = [
   ] },
   { d: 1, title: 'Graphite', sub: 'Eastside · 1400 hrs', nodes: { leads: [1, 2, 3], need: 3 },
     opp: { from: [0, 5], to: 4, beats: [['h1a', 'Eastside, a flatbed driver asked the Eastgate Motel clerk about the graphite SUV in the back row at four this morning. Clerk sent him off.'], ['h1b', 'Eastside, Big Earl\'s reports a caller offering five hundred dollars cash for old work orders. Earl declined.'], ['h1c', 'Eastside, Rosa\'s Bodega reports another large order of white lilies. Delivery to Riverside.']] }, steps: [
-    { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
-      ['castillo', 'Three months ago a bike messenger named Jojo was hit on Main and left in the road. A judge threw the case out.', { unless: 'chd0' }], ['castillo', 'The SUV belongs to Preston Lyle. His father owns half the Riverwalk. Somebody fixed that front bumper fast.', { intro: 1 }],
+    { at: 'Eastgate Motel', open: 1, pick: 2, goal: 'Meet Castillo outside the Eastgate Motel', who: 'castillo', say: [
+      ['narr', 'Castillo\'s car is nosed in at the Eastgate Motel, across the lot from the back row. She waves you over.'], ['castillo', 'Three months ago a bike messenger named Jojo was hit on Main and left in the road. A judge threw the case out.', { unless: 'chd0' }], ['castillo', 'The SUV belongs to Preston Lyle. His father owns half the Riverwalk. Somebody fixed that front bumper fast.', { intro: 1 }],
       ['castillo', 'Every body shop on this side of town knows Earl. The SUV sits at the Eastgate Motel now. And Rosa hears everything on that block.'],
       ['castillo', 'You said somebody inside let somebody in. Out here we find who paid for it.', { if: 'hSaid0' }]] },
     { at: 'Big Earl\'s Auto', inside: true, node: 'Earl\'s', set: 'h1earl', goal: 'Ask Big Earl about a graphite SUV', who: 'earl', npc: 'earl', say: [
@@ -223,8 +223,8 @@ export const CHAPTERS = [
   ] },
   { d: 4, title: 'Chain of Custody', sub: 'Justice Row · 0200 hrs',
     opp: { from: [3, 3], to: 3, beats: [['h4a', 'Justice Row, new counsel for Preston Lyle filed a motion to dismiss at one this morning. Grounds: chain of custody.'], ['h4b', 'Justice Row, a man in a dark suit asked the courthouse front desk which floor the cadet\'s case is on.'], ['h4c', 'Justice Row, the jail reports a delivery of white lilies for an inmate. Refused.']] }, steps: [
-    { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
-      ['castillo', 'Earl\'s dust came back orange. Same paint as Jojo\'s bike. The State Attorney is reopening the case.', { if: 'bagChain' }],
+    { at: 'County Courthouse', open: 1, goal: 'Meet Castillo on the courthouse steps', who: 'castillo', say: [
+      ['narr', 'Castillo is waiting on the County Courthouse steps, phone to her ear. She hangs up when she sees you.'], ['castillo', 'Earl\'s dust came back orange. Same paint as Jojo\'s bike. The State Attorney is reopening the case.', { if: 'bagChain' }],
       ['castillo', 'Earl\'s dust came back orange. But the defense is already calling the chain broken. It\'ll be a fight.', { if: 'bagOpen' }],
       ['castillo', 'There\'s a warrant for Kade. Evidence tampering, bribery of a public servant.', { if: 'noraPath' }],
       ['castillo', 'No warrant for Kade. Without Nora, it\'s his word against a dead phone line.', { unless: 'noraPath' }],

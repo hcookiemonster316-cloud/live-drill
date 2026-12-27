@@ -199,7 +199,7 @@ export const MAIN_MORE = {
       ['choice', [{ t: '"Being scared after is how you get careful."', set: 'pikeCareful', reply: [['pike', 'Scared afterward. Careful next time. Okay. I can do afterward. I\'m great at afterward.']] },
         { t: '"Talk to Castillo about it."', set: 'pikeTalk', reply: [['pike', 'Castillo? She\'ll make me write it up. ...She\'ll make me write it up, and then she\'ll sit with me while I do it. Yeah. Okay.']] }], 'Pike'],
       ['narr', 'He finally drinks the coffee. It\'s cold. He drinks all of it anyway.']] } ] },
-  '2|Meet Castillo at the Riverside Substation': { pos: 'start', scenes: [
+  '2|Castillo\'s on the radio: head for Riverside School': { pos: 'start', scenes: [
     { at: 'Riverside Park', who: 'bramlett', goal: 'Meet Ofc. Bramlett at Riverside Park', say: [
       ['narr', 'Riverside Park at seven a.m. A heron on the dock, a jogger with a stroller, and Ofc. Pete Bramlett waving both arms at you from the bridge like you\'re a plane he\'s landing.'],
       ['bramlett', 'YOU\'RE the cadet! Bramlett! Pete! Born on this river, raised on this river, will probably be buried in this river.'], ['bramlett', 'Welcome to Riverside! Nothing happens here! Until it does!'],
@@ -216,7 +216,7 @@ export const MAIN_MORE = {
       ['johnson', 'You go find who\'s selling stolen TVs. I\'ll be right here, watching the cars. Somebody has to watch the cars.'],
       ['johnson', 'She asked about you. The officer who went in. She said, "Tell my rescuer the bathroom door\'s still broken and I don\'t care."', { if: 'benoitForce' }],
       ['johnson', 'She asked about you. She said the four minutes felt like an hour, but she knows you were scared too.', { if: 'benoitWait' }]] } ] },
-  '3|Meet Castillo at the Industrial Park Substation': { pos: 'start', scenes: [
+  '3|Meet Castillo at the Lock-It Storage gate': { pos: 'start', scenes: [
     { at: 'The Lunch Pail', who: 'castillo', goal: 'Breakfast with Castillo at The Lunch Pail', say: [
       ['narr', 'Five a.m., Industrial Park. The Lunch Pail truck is the only light on the block. Castillo orders two breakfast tacos without asking what you want. She\'s right about what you want.'],
       ['castillo', 'My training officer was a woman named Gwen Pardo. Twenty-six years on. She never raised her voice.'], ['castillo', 'She used to say, "The job is mostly listening, and the rest is paperwork."'],

@@ -110,11 +110,11 @@ export const CHAPTERS = [
   ] },
   { d: 1, title: 'Maple Court', sub: 'Eastside · 1400 hrs', nodes: { leads: [2, 3, 4], need: 3 },
     opp: { from: [0, 6], to: 5, beats: [['f1a', 'Eastside, a neighbor on Maple Court reports a smell of gasoline at a second vacant unit. Engine checked. Nothing burning.'], ['f1b', 'Eastside, Big Earl\'s says a white F-250 was dropped off overnight for a full detail, cab and bed. Earl wanted it noted.'], ['f1c', 'Eastside, Coach Reyes reports a group of neighbors gathering outside Dez\'s building. No disturbance yet.']] }, steps: [
-    { at: 'Substation', inside: true, goal: 'Meet Castillo at the Eastside Substation', who: 'castillo', say: [
-      ['castillo', 'Vacant unit on Maple Court burned at three this morning. Fire got into the attic of the unit next door.', { intro: 1 }],
+    { at: 'Maple Court', open: 1, radio: 1, goal: 'Castillo\'s on the radio: get to Maple Court', who: 'castillo', say: [
+      ['narr', 'Castillo comes over the radio as you turn onto Maple Court, smoke still hanging over the row.'], ['castillo', '(over the radio) Vacant unit on Maple Court burned at three this morning. Fire got into the attic of the unit next door.', { intro: 1 }],
       ['castillo', 'Next door is Ruth\'s.'],
       ['castillo', 'You called it clearing lots. This one wasn\'t empty.', { if: 'fSaid0' }],
-      ['narr', 'She doesn\'t say anything else. She\'s already got her keys out.']] },
+      ['narr', 'She doesn\'t say anything else. The radio clicks off.']] },
     { at: 'Maple Court', goal: 'Talk to Grandma Ruth at Maple Court', who: 'ruth', npc: 'ruth', say: [
       ['narr', 'The vacant unit is a black hole in the middle of the row. Ruth\'s porch is wet from the hoses. She\'s sitting on it anyway.'],
       ['ruth', 'My husband built that porch rail the summer we moved in. It\'s scorched now. I keep touching it.'],
@@ -243,8 +243,8 @@ export const CHAPTERS = [
   ] },
   { d: 3, title: 'The Unit at the End of the Row', sub: 'Industrial Park · 2200 hrs',
     opp: { from: [2, 5], to: 2, beats: [['f3a', 'Industrial units, Lock-It Storage reports a white truck at unit 31 for forty minutes at one this morning. Gone before patrol arrived.'], ['f3b', 'Industrial, Lock-It\'s night guard says unit 31 has a second padlock on it today.'], ['f3c', 'Industrial, Coastline Freight reports a man with a ring of keys walking the loading dock after hours. Varga Holdings property.']] }, steps: [
-    { at: 'Substation', inside: true, goal: 'Meet Castillo at the Industrial Park Substation', who: 'castillo', say: [
-      ['castillo', 'Lock-It Storage. Boone rents unit thirty-one under a company name. He\'s there every night around one.', { if: 'chd1' }], ['castillo', 'Lock-It Storage. A man named Boone Tackett rents unit thirty-one under a company name. White truck. There every night around one.', { unless: 'chd1' }],
+    { at: 'Lock-It Storage', open: 1, goal: 'Meet Castillo at the Lock-It Storage gate', who: 'castillo', say: [
+      ['narr', 'Castillo meets you at the Lock-It Storage gate, her engine still ticking.'], ['castillo', 'Lock-It Storage. Boone rents unit thirty-one under a company name. He\'s there every night around one.', { if: 'chd1' }], ['castillo', 'Lock-It Storage. A man named Boone Tackett rents unit thirty-one under a company name. White truck. There every night around one.', { unless: 'chd1' }],
       ['castillo', 'Lock-It. The sticker Dez drew on a napkin. Same place.', { if: 'lockSticker' }],
       ['castillo', 'He was there last night, forty minutes. Whatever he moved, he moved.', { if: 'f3a' }],
       ['castillo', 'We go look. We don\'t touch anything we don\'t have a right to touch.'],
@@ -296,8 +296,8 @@ export const CHAPTERS = [
   ] },
   { d: 4, title: 'The Whole Truth', sub: 'Justice Row · 0200 hrs',
     opp: { from: [3, 4], to: 3, beats: [['f4a', 'Justice Row, Varga Holdings counsel filed an emergency motion at one this morning to seal the Maple Court rezoning file.'], ['f4b', 'Justice Row, a silver sedan with a driver is idling at the courthouse loading dock, engine running.'], ['f4c', 'Justice Row, the jail says Tackett asked to call a number that isn\'t his lawyer\'s. Request denied.']] }, steps: [
-    { at: 'Substation', inside: true, goal: 'Meet Castillo at the Justice Row Substation', who: 'castillo', say: [
-      ['castillo', 'The State Attorney read everything last night. Every statement, every receipt, the lab, the unit.'],
+    { at: 'County Courthouse', open: 1, goal: 'Meet Castillo on the courthouse steps', who: 'castillo', say: [
+      ['narr', 'Castillo is on the County Courthouse steps when you pull up, a thick folder under one arm.'], ['castillo', 'The State Attorney read everything last night. Every statement, every receipt, the lab, the unit.'],
       ['castillo', 'There\'s a warrant for Celeste Varga. Conspiracy, arson, insurance fraud. She\'s at the courthouse filing her rezoning appeal.', { if: 'warrantFire' }],
       ['castillo', 'There\'s no warrant for Varga. The unit was opened without one, so everything inside it is gone. We have Boone, and Boone isn\'t talking.', { unless: 'warrantFire' }],
       ['@think', 'One hour and fifteen minutes. That was the whole case.', { if: 'warrantFire' }],
