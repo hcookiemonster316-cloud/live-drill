@@ -66,7 +66,7 @@ function fade() { const Z = X(), q = Z.quiet; if (!q) return; Z.quiet = null; H.
 const TALK = {
   walsh: { open: [['narr', 'Walsh takes the booth by the window and wraps both hands around the mug.'], ['walsh', 'So. That call.']],
     own: 'You were right about that person. I should have listened.', why: 'I read it differently. Here\'s what I saw, and why I went the other way.', dodge: 'It worked out mostly. Let\'s not make it a thing.',
-    ownR: ['walsh', 'Okay. That\'s all I needed. You\'re buying next time too.'], whyR: ['walsh', 'Huh. I still think you\'re wrong. But you thought about it. That\'s the job.'], dodgeR: ['walsh', 'Sure. Not a thing. (He drinks his coffee and looks out the window.)'] },
+    ownR: ['walsh', 'Okay. That\'s all I needed. You\'re buying next time too.'], whyR: ['walsh', 'Huh. I still think you\'re wrong. But you thought it through, and you told me why. I\'ll take that.'], dodgeR: ['walsh', 'Sure. Not a thing. (He drinks his coffee and looks out the window.)'] },
   park: { open: [['narr', 'Park sits down across from you and lines the sugar packets up in a row.'], ['park', 'Can we talk about the call? I\'ve been thinking about it. A lot.']],
     own: 'You read that person right, Park. I should have listened to you.', why: 'I saw it a different way. Let me walk you through what I was thinking.', dodge: 'It\'s fine, Park. Calls go sideways sometimes.',
     ownR: ['park', 'Really? Okay. Wow. Okay. I\'m going to remember you said that.'], whyR: ['park', 'Oh. Okay, I didn\'t see that part. I still had a feeling, though.'], dodgeR: ['park', 'Right. Sure. Sideways. (He stops lining up the sugar.)'] },
