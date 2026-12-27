@@ -440,6 +440,7 @@
    "tgradefuse",
    "thudtags",
    "tkbjourney",
+   "tleave",
    "tnightlayers",
    "tpass3",
    "tquestrp",
@@ -497,7 +498,8 @@
    "tsgtcivil"
   ],
   "howto.js": [
-   "thowtomech"
+   "thowtomech",
+   "tleave"
   ],
   "icons.js": [
    "tinteract"
