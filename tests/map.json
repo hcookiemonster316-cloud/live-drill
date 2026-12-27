@@ -610,6 +610,23 @@
    "tnodes",
    "trewrite"
   ],
+  "mates.js": [
+   "tmates",
+   "tmates2",
+   "tmates3"
+  ],
+  "mates2.js": [
+   "tmates2"
+  ],
+  "mates3.js": [
+   "tmates3"
+  ],
+  "mates4.js": [
+   "tmates4"
+  ],
+  "mates5.js": [
+   "tmates5"
+  ],
   "mechb.js": [
    "tmechb",
    "tmechk2",

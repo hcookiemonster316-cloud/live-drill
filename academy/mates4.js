@@ -20,6 +20,8 @@
 // Loop: partners first -> take a call -> choose how to handle it -> your career grows. Cheap: the afterCall wrapper,
 // a 2 s check for the car and the found spot (only on a shift with a note), nothing per frame.
 import { MB } from './mechb.js';
+import { ITEMS } from './items.js';
+import { STYLES } from './builds.js';
 
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const shNow = () => (pc().MEM ? pc().MEM.shiftNo : 0);
@@ -68,11 +70,27 @@ function tick() { const Z = X(), n = Z.note, p = pc(); if (!n || n.sh !== shNow(
   if (n.read && !n.found && (S.found || {})[n.id]) { n.found = 1; Z.ask = { k: n.k }; H.saveS(); beat(() => { H.award(10, NAME[n.k] + '\'s tip'); toast('📝 ' + NAME[n.k] + '\'s tip was good.'); try { H.PREM.buzz('ok'); } catch (e) {} }, { pay: true, after: 1, key: 'pt4found' }); } }
 function askAbout(p) { const Z = X(); if (!Z.ask || Z.ask.k !== p.k) return; const k = p.k; Z.ask = null; addTrust(k, 1); H.saveS(); beat(() => { radio(NAME[k], pick(ASK[k])); try { pc().ptnHud(true); } catch (e) {} }, { after: 10, key: 'pt4ask' }); }
 
+// ------------------------------------------------------------------ 275: a gear tip
+// Every third shift with a partner, a minute in, they point at something in your locker you aren't wearing that fits
+// the officer you are (builds.js STYLES gear perks), or, before you have a style, the one they suit. Wear it that shift:
+// +2 trust and a word. Reads items.js and builds.js; feeds the locker and trust.
+const WHY = { talker: 'People talk to somebody who looks like they\'ll listen.', observer: 'You see more when your kit helps you look.', driver: 'Gets you there quicker. Getting there is half of it.', book: 'Look the part and the part gets easier.' };
+const TIP = { walsh: (n, w) => 'That ' + n + ' in your locker. Wear it. ' + w, park: (n, w) => 'Um, you have the ' + n + ', right? You should wear it! ' + w, castillo: (n, w) => 'Wear the ' + n + ' next time you\'re at your locker. ' + w };
+const NOD = { walsh: (n) => 'Walsh looks at the ' + n + ' and nods once. "Better."', park: (n) => 'Park sees the ' + n + ' and gives you two thumbs up.', castillo: (n) => 'Castillo notes the ' + n + '. "Good."' };
+export function gearPick(k) { const S = H.S, have = S.items || {}, worn = Object.values(S.gear || {}), st = myStyles()[0] || (SUIT[k] || [])[0], keys = (STYLES[st] || {}).gear || []; if (!keys.length) return null;
+  const c = ITEMS.filter((x) => x.slot && have[x.id] && worn.indexOf(x.id) < 0 && x.perk && keys.some((g) => x.perk[g] > 0) && !keys.some((g) => { const w = S.gear && S.gear[x.slot], wi = w && ITEMS.find((y) => y.id === w); return wi && wi.perk && (wi.perk[g] || 0) >= x.perk[g]; }));
+  return c.length ? { it: c[Math.floor(Math.random() * c.length)], st } : null; }
+function gearShift() { const Z = X(), p = partner(), sh = shNow(); if (!p || (Z.gt && sh - Z.gt < 3)) return; const g = gearPick(p.k); if (!g) return; Z.gt = sh; Z.tip = { sh, k: p.k, id: g.it.id, n: g.it.name }; H.saveS();
+  beat(() => { const q = partner(); if (!q || q.k !== p.k) return; radio(NAME[p.k], TIP[p.k](g.it.name, WHY[g.st] || '')); H.stat('ptTip'); }, { after: 60, key: 'pt4tip' }); }
+function gearTick() { const Z = X(), t = Z.tip; if (!t || t.sh !== shNow() || t.done) return; if (Object.values(H.S.gear || {}).indexOf(t.id) < 0) return; t.done = 1; addTrust(t.k, 2); H.stat('ptGear'); H.saveS();
+  beat(() => { toast('✅ ' + NOD[t.k](t.n) + ' +2 trust.'); try { pc().ptnHud(true); } catch (e) {} try { H.PREM.buzz('ok'); } catch (e) {} H.beep(587, .05, 'triangle', .03); setTimeout(() => H.beep(880, .07, 'triangle', .03), 80); }, { pay: true, after: 1, key: 'pt4gear' }); }
+
 let TK = 0;
 export function install(h) { H = h;
-  const w = pc().WV && pc().WV(); if (w && w.on) w.on('shift', () => { try { onShift(); } catch (e) {} });
+  const w = pc().WV && pc().WV(); if (w && w.on) w.on('shift', () => { try { onShift(); } catch (e) {} try { gearShift(); } catch (e) {} });
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._mt4) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { afterCall(c); } catch (e) {} return a0.call(this, c, done); }; EP._mt4 = 1; } }
   try { onShift(); } catch (e) {}
-  if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} }, 2000);
-  Object.assign(MB, { mates4: { X, SUIT, suits, suitLine, habit, afterCall, onShift, tick, author } });
+  if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} try { gearTick(); } catch (e) {} }, 2000);
+  import('./mates5.js').then((m) => m.install(h)).catch(() => {}); /* the week's goal, 261 (mech-v) */
+  Object.assign(MB, { mates4: { X, gearPick, gearShift, gearTick, SUIT, suits, suitLine, habit, afterCall, onShift, tick, author } });
   return MB.mates4; }

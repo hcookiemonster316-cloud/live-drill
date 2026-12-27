@@ -2,7 +2,8 @@
 // clean call, not on a call with a wrong choice, not for a style they don't suit; 259 six calls one way with a partner
 // and they pick it up (a radio line in their voice), and calls handled that way then count as in step; 271 on a shift
 // alone the most trusted partner leaves a note read when you get in the car, pinging an unfound spot; finding it
-// pays 10 RP and next ride they ask about it (+1 trust).
+// pays 10 RP and next ride they ask about it (+1 trust); 275 a partner points at locker gear that fits your style, and
+// wearing it pays +2 trust.
 const { chromium } = require('playwright'); const fs = require('fs'); const C = require('./_calls.js');
 (async () => { const errs = [];
   const shots = process.env.SHOTS || 'out'; try { fs.mkdirSync(shots, { recursive: true }); } catch (e) {}
@@ -36,5 +37,12 @@ const { chromium } = require('playwright'); const fs = require('fs'); const C = 
       if (!paid) errs.push(vp.tag + ': finding the tip did not pay');
       const ask = await a.evaluate(async () => { const MB = (await import('./mechb.js')).MB, M = MB.mates4, S = window.__pc.S; S.vpart = 'walsh'; const t0 = S.pmem.walsh.t; const c = { way: 'observe' }; MB.mates.TALLY.set(c, { g: 0, b: 1 }); M.afterCall(c); return S.pmem.walsh.t - t0; });
       if (ask !== 1) errs.push(vp.tag + ': the partner did not ask about the tip ' + ask); }
+    // ---------- 275: a gear tip ----------
+    const g = await a.evaluate(async () => { const M = (await import('./mechb.js')).MB.mates4, I = await import('./items.js'), pc = window.__pc, S = pc.S, B = pc.BLD, s0 = B.style; S.vpart = 'park'; B.style = () => 'observer';
+      const it = I.ITEMS.find((x) => x.slot && x.perk && x.perk.per > 0); S.items = Object.assign({}, S.items, { [it.id]: 1 }); S.gear = Object.assign({}, S.gear); delete S.gear[it.slot]; M.X().gt = null; M.X().tip = null; window.__rad = []; M.gearShift(); B.style = s0; const t = M.X().tip; return { id: it.id, slot: it.slot, name: it.name, tip: t && t.id }; });
+    let tipped = null; for (let i = 0; i < 200 && !tipped; i++) { tipped = await a.evaluate((n) => { const f = (window.__rad || []).find((x) => x[0] === 'Park' && x[1].indexOf(n) >= 0); return f ? f[1] : null; }, g.name); if (!tipped) await a.waitForTimeout(400); }
+    console.log(vp.tag, 'gear', JSON.stringify(g), JSON.stringify(tipped));
+    if (!g.tip || !tipped) errs.push(vp.tag + ': no gear tip from Park ' + JSON.stringify(g));
+    else { const t0 = await a.evaluate((g) => { const S = window.__pc.S; S.gear[g.slot] = g.id; return S.pmem.park.t; }, g); let t1 = t0; for (let i = 0; i < 40 && t1 === t0; i++) { await a.waitForTimeout(250); t1 = await a.evaluate(() => window.__pc.S.pmem.park.t); } if (t1 !== t0 + 2) errs.push(vp.tag + ': wearing the tip did not pay ' + t0 + ' -> ' + t1); }
     await a.close(); }
   await b.close(); console.log(errs.length ? errs.join('\n') : 'no errors'); process.exit(errs.length ? 1 : 0); })();
