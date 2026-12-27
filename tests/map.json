@@ -22,6 +22,9 @@
   "aftertalk.js": [
    "taftertalk"
   ],
+  "annex.js": [
+   "tscenedir"
+  ],
   "answer.js": [
    "tanswer"
   ],
@@ -146,7 +149,8 @@
    "ttrans"
   ],
   "cinesound.js": [
-   "tcinema"
+   "tcinema",
+   "tscenedir"
   ],
   "citizens.js": [
    "tcallx"
@@ -964,6 +968,7 @@
   ],
   "porchwatch.js": [
    "tporch",
+   "tscenedir",
    "tstreetpay"
   ],
   "portraitpx.js": [
@@ -1099,6 +1104,12 @@
    "tfinal",
    "trewrite"
   ],
+  "scenebook.js": [
+   "tscenedir"
+  ],
+  "scenedir.js": [
+   "tscenedir"
+  ],
   "schedbook.js": [
    "tschedbook"
   ],
@@ -1140,6 +1151,7 @@
    "tsheet"
   ],
   "sheriff.js": [
+   "tscenedir",
    "tsgtcivil",
    "tsheriff"
   ],

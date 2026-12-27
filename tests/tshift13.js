@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { const v = await a.evaluate(fn, arg); if (v) return v; await a.waitForTimeout(250); await a.evaluate(() => { const pc = window.__pc; if (!pc || !pc.W) return; pc.closeModal(); document.querySelectorAll('.tCard,.lorePop').forEach((x) => x.remove()); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); if (pc.curCall) pc.dropCall(); pc.holdCalls(999); pc.late.unpause(); }); } return null; }; /* the street is kept clear while waiting: a time jump can bring a card up */
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 1100, height: 760 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message));
-  await a.goto('http://localhost:8765/academy/?mock&skiptitle&seed=5&calm');
+  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&seed=5&calm');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ cs: '1-Alpha-12', home: 0, unlocked: [0], shift: 'day', unit: 'patrol', xp: 3000, calls: 30, sound: false, seenIntro: 1, seenCine: 1, seenBrief: 1, ch: 'fa', tutDone: 1, story: { 0: 2 }, stat: { shifts: 4 }, cfg: { rollCall: 'off' } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])');
   // 396/412: three lengths under the shift picker

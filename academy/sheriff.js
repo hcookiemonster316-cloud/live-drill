@@ -67,7 +67,7 @@ export function installSheriff(H) {
   const drop = () => { const C = H.cues && H.cues(); if (C && C.drop) C.list.filter((c) => c.id === 'sher').forEach((c) => C.drop(c)); };
   function scene(at, place) { const r = R(), n = r.n, B = BEATS[n]; let k = null;
     const lines = sub(B.set(S, t())).concat([['choice', B.opts.map((o, i) => ({ t: o[0], keepT: 1, fx: () => { k = i; }, reply: sub(o[2]) })), 'The county', { noIdle: 1, noQuiet: 1 }]]);
-    H.dialogue(lines, () => { if (k == null || R().n !== n) return; finish(k); }, { kicker: B.kick, focus: at, ts: { kind: 'talk', place, mood: 'tense', cast: {} } }); }
+    const talk = () => H.dialogue(lines, () => { if (k == null || R().n !== n) return; finish(k); }, { kicker: B.kick, focus: at, ts: { kind: 'talk', place, mood: 'tense', cast: {} } }); if (n === 0 && globalThis.__pcScene) globalThis.__pcScene('sig:dekker', talk, { dekker: sp('dekker') }); else talk(); } // his entrance first (scene rec 414)
   function finish(k) { const r = R(), n = r.n, o = BEATS[n].opts[k], g = o[1]; r.c[n] = { k, g, sh: now() }; r.n++; r.sh = now();
     for (const p in o[3]) { const d = g === 'slip' ? Math.min(0, o[3][p]) : o[3][p]; if (p === 'v') r.v = Math.max(0, Math.min(100, r.v + d)); else bump(p, d); }
     if (o[4]) { const c = S.cond = S.cond || {}; c.standing = Math.max(0, (c.standing == null ? 70 : c.standing) - 6); (c.file = c.file || []).push({ id: 'sh_' + n, kind: 'conduct', sev: 1, what: o[4].what, owned: true, ans: 'owned', out: o[4].out, sh: now(), when: Date.now() }); }

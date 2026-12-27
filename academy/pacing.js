@@ -38,7 +38,8 @@ export function installPacing(H) {
     const keys = Object.keys(SCENES).filter((k) => (k !== 'friend' || f) && (k !== 'talk' || why === 'notify' || why === 'deeslose' || Math.random() < .5));
     const k = keys.slice().sort((a, b) => (S.pace.seen[a] || 0) - (S.pace.seen[b] || 0))[0] || 'coffee'; // the one you've seen least
     S.pace.seen[k] = Date.now(); H.saveS(); cool = 480;
-    H.dialogue(SCENES[k](pn, sp, f), () => { if (H.mood) H.mood(4); H.saveS(); }, { kicker: 'BREATHER' });
+    const talk = () => H.dialogue(SCENES[k](pn, sp, f), () => { if (H.mood) H.mood(4); H.saveS(); }, { kicker: 'BREATHER' });
+    if (globalThis.__pcScene) globalThis.__pcScene('sig:lull', talk, { pt: pt ? 'partner' : null, cs: S.cs, wet: !!(H.wet && H.wet()) }); else talk(); // the night lull first, once, between two and five (scene rec 437)
   }
   // ---------- hints ----------
   let stallT = 0, stallK = '', hinted = 0;

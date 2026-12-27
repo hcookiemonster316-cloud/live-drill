@@ -107,7 +107,9 @@ export function installPorch(H) {
   function scene(at) { const p = eff(P()), b = p.n, B = BEATS[b], e = b === 2 ? B.end(p) : null, L = opts(b, p), stl = styles(S)[0], s = { k: null };
     const pre = b === 0 && stl && NOTICE[stl] ? [['ruth', NOTICE[stl]]] : [];
     const lines = sub(pre.concat(B.set(p, e))).concat([['choice', L.map((o, k) => ({ t: o[0], keepT: 1, fx: () => { s.k = k; }, reply: sub(b === 2 ? o[2] : o[3]) }))]]);
-    H.dialogue(lines, () => { if (s.k == null) return; finish(b, s.k, L, e, stl); H.dialogue(sub([['ruth', b === 2 ? B.close[e] : B.close[L[s.k][1] === 'good' ? 'good' : 'mixed']]]), () => {}, { kicker: B.kick, ts: ts(B) }); }, { kicker: B.kick, focus: at, ts: ts(B) }); }
+    const set = b === 2 && e === 'bad' ? sub(B.set(p, e)) : null, sig = globalThis.__pcScene; // the morning after, staged (scene recs 411, 412): the bad night is told on the cadet's face; the model watch's sign goes up after
+    const talk = (shown) => H.dialogue(shown === true && set ? lines.slice(pre.length + set.length) : lines, () => { if (s.k == null) return; finish(b, s.k, L, e, stl); H.dialogue(sub([['ruth', b === 2 ? B.close[e] : B.close[L[s.k][1] === 'good' ? 'good' : 'mixed']]]), () => { if (b === 2 && e === 'model' && sig && H.beat) H.beat(() => sig('sig:porch:model', () => {}), { after: 3, key: 'sigmodel' }); }, { kicker: B.kick, ts: ts(B) }); }, { kicker: B.kick, focus: at, ts: ts(B) });
+    if (set && sig) sig('sig:porch:bad', talk, { lines: set }); else talk(); }
   const ts = (B) => ({ kind: 'talk', place: B.at, mood: 'tense', cast: {} });
   function finish(b, k, L, e, stl) { const p = P(), o = L[k], f = fac(), pc = f.porch || { s: 0, st: 'ally' }, g = o[1]; p.k[b] = k; p.sh = now(); p.n = b + 1; p.p = 0;
     if (b < 2) { p.d += o[2]; if (o[4]) p.glen = o[4]; }

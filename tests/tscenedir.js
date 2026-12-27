@@ -3,7 +3,7 @@
 // and a cue sheet), then played: its transitions report through the one grammar stream, three people stand on their
 // marks, the speed control and the log work (the log pauses the scene), the pacing director holds its beats while the
 // scene is up, and a skipped scene leaves its line in the case file's album. Reduced motion turns moving transitions
-// into a dissolve. Screenshots: tscenedir_<w>x<h>.png beside the test or in $SHOTS.
+// into a dissolve. A signature scene (the 1987 memo) plays once from the scene book. Screenshots: tscenedir_<w>x<h>.png beside the test or in $SHOTS.
 const { chromium } = require('playwright'); const C = require('./_calls.js'); const path = require('path');
 const OUT = (n) => (process.env.SHOTS ? process.env.SHOTS + '/' : path.join(__dirname, '/')) + n;
 const SCENE = (id) => ({ id, kind: 'signature', scale: 'story', set: 'shop', at: 'Lupe\u2019s Diner', mood: 'hope', turn: 'the partner says thanks', hook: 'what comes next', cue: { start: 'hope', end: 'resolve' },
@@ -17,6 +17,9 @@ const SCENE = (id) => ({ id, kind: 'signature', scale: 'story', set: 'shop', at:
   const good = D.lint(SCENE('g')); if (!good.ok) fail.push('a good scene failed lint: ' + good.err.join('; '));
   const bad = D.lint({ id: 'b', rows: [['walsh', 'One.', { cam: ['push', 'pull'] }], ['walsh', 'Two.', { tr: 'spin' }], ['walsh', 'Three.', { choice: 1, tr: 'wipe' }], ['walsh', 'Four.', { tr: 'wipe', react: 1, insert: 'phone', cam: 'wide' }], ['walsh', 'Five.', { mark: 'Q' }]] });
   for (const [re, what] of [[/more than one camera move/, 'two moves on a line'], [/unknown transition spin/, 'an unknown transition'], [/cuts while choice/, 'a cut under a choice'], [/cuts [3-9] times/, 'three cuts on a line'], [/no turn/, 'no turn'], [/no cue sheet/, 'no cue sheet'], [/unknown mark Q/, 'an unknown mark']]) if (!bad.err.some((e) => re.test(e))) fail.push('lint missed ' + what);
+  // every signature scene in the book passes the rules (scenebook.js)
+  const BK = await import(path.join(__dirname, '..', 'academy', 'scenebook.js'));
+  for (const [id, f] of Object.entries(BK.BOOK)) { const sc = f({ lines: [['narr', 'Maple Court, the morning after.'], ['ruth', 'They put him on the hood of a car.']] }, { hour: () => '0300 HRS' }); if (!sc) { fail.push(id + ' made no scene'); continue; } const L = D.lint(sc); if (!L.ok) fail.push(id + ': ' + L.err.join('; ')); if (sc.id !== id) fail.push(id + ' is filed as ' + sc.id); (sc.rows || []).forEach((r) => { const o = r[2] || {}; if (o.pic && !BK.PIC[o.pic]) fail.push(id + ' cuts to a picture nobody painted: ' + o.pic); }); }
   for (const n of Object.keys(D.TRANS)) if (typeof D.TRANS[n].draw !== 'function') fail.push('transition ' + n + ' has no draw');
   for (const k of [0, .3, .5, .8, 1]) for (const e of Object.keys(D.EASE)) { const v = D.EASE[e](k); if (!isFinite(v)) fail.push('ease ' + e + ' at ' + k); }
   if (D.EASE.inOut(0) !== 0 || Math.abs(D.EASE.inOut(1) - 1) > 1e-9) fail.push('inOut does not start at 0 and end at 1');
@@ -42,6 +45,11 @@ const SCENE = (id) => ({ id, kind: 'signature', scale: 'story', set: 'shop', at:
     await a.click('.sdCtl .sdLogB'); await a.click('.sdCtl .sdSpd'); await a.click('.sdCtl .sdSpd'); // back to 1x for the next scene
     if (w >= 900) { await a.waitForFunction(() => (globalThis.__grammar || []).some((e) => e[0] === 'tr:gazette'), null, { timeout: 25000 }).catch(() => fail.push('the gazette transition never played')); await a.waitForFunction(() => window.__gd, null, { timeout: 25000 }).catch(() => fail.push('the scene never ended')); }
     else { await a.click('.brief.sc .bfSkip'); await a.waitForFunction(() => window.__gd, null, { timeout: 5000 }).catch(() => fail.push(w + ': skip did not end the scene')); const al = await a.evaluate((k) => ((window.__pc.S.cutT || {})[k] || [])[2] || '', id); if (!al) fail.push(w + ': a skipped scene left no line in the album'); }
+    // a signature scene from the book (scenebook.js) at its story beat: the memo at the Annex, with its own pictures and the iris into 1987
+    if (w >= 900) { await a.evaluate(() => { globalThis.__grammar = []; window.__gs = 0; globalThis.__pcScene('sig:memo87', () => { window.__gs = 1; }); });
+      await a.waitForFunction(() => (globalThis.__grammar || []).some((e) => e[0] === 'tr:iris'), null, { timeout: 30000 }).then(() => a.waitForTimeout(1900)).catch(() => fail.push('the memo scene never reached 1987'));
+      await a.screenshot({ path: OUT('tscenedir_memo87_' + w + 'x' + h + '.png') }); await a.waitForFunction(() => window.__gs, null, { timeout: 25000 }).catch(() => fail.push('the memo scene never ended'));
+      const again = await a.evaluate(() => new Promise((r) => globalThis.__pcScene('sig:memo87', (shown) => r(shown)))); if (again !== false) fail.push('a signature scene played twice'); }
     const tr = await a.evaluate(() => [...new Set((globalThis.__grammar || []).map((e) => e[0]).filter((k) => /^tr:/.test(k)))]); console.log(w + 'x' + h + ' transitions: ' + tr.join(', '));
     // reduced motion: moving transitions become a dissolve
     const rm = await a.evaluate(() => { const S = window.__pc.S; const was = S.cfg.motion; S.cfg.motion = false; const d = window.__pc.SC.dir, r = [d.trOf('wipe') === d.TRANS.dissolve, d.trOf('static') === d.TRANS.static]; S.cfg.motion = was; return r; });

@@ -66,7 +66,7 @@ const DEPTH_SC = [1.6, 1.35, 1.1], DEPTH_DY = [0, -14, -26];
 // ---------- the vocabularies a row can use ----------
 export const CAMS = ['wide', 'two', 'close', 'clean', 'ots', 'group', 'push', 'pull', 'punch', 'tiltdown', 'tiltup', 'whip', 'drift', 'shake', 'dutch', 'low', 'high', 'hold', 'rest:wide', 'rest:two', 'rest:close'];
 export const MOVES = { push: 1, pull: 1, punch: 1, tiltdown: 1, tiltup: 1, whip: 1, drift: 1, shake: 1, dutch: 1, low: 1, high: 1 };
-export const LIGHTS = ['key', 'blinds', 'golden', 'blue', 'dawn', 'noon', 'sepia', 'flicker', 'bar', 'under', 'desat', 'cold', 'warm', 'vignette'];
+export const LIGHTS = ['flare', 'key', 'blinds', 'golden', 'blue', 'dawn', 'noon', 'sepia', 'flicker', 'bar', 'under', 'desat', 'cold', 'warm', 'vignette'];
 export const GESTS = ['ask', 'point', 'open', 'hips', 'arms', 'wave', 'hands', 'argue', 'phone', 'rest'];
 // mood picks the acting when a row names no gesture (249): the conversation state's mood, said with the body
 export const MOOD_GEST = { tense: 'arms', angry: 'hips', hostile: 'hips', warm: 'open', glad: 'open', calm: 'rest', sad: 'rest', hurt: 'arms', scared: 'hands', pleading: 'hands', curious: 'ask', proud: 'open' };
@@ -108,11 +108,14 @@ export function lint(sc0) {
     if (o.light && LIGHTS.indexOf(o.light) < 0) E(at + ': unknown light ' + o.light);
     if (o.gest && GESTS.indexOf(o.gest) < 0) E(at + ': unknown gesture ' + o.gest);
     if (o.mark && !MARKS[o.mark]) E(at + ': unknown mark ' + o.mark);
+    if (o.on && o.on !== '@you' && !(sc.cast || {})[o.on] && !sc.rows.some((x) => x.id === o.on)) E(at + ': the camera is on ' + o.on + ', who is not in the scene');
     const cuts = (o.tr ? 1 : 0) + (o.react ? 1 : 0) + (o.insert ? 1 : 0) + (cams.some((c) => !MOVES[c] && c !== 'hold') ? 1 : 0);
     if (cuts > 2) E(at + ': cuts ' + cuts + ' times on one line (two at most)');
     if (o.choice && (o.tr || cams.some((c) => !MOVES[c]))) E(at + ': cuts while choice buttons are up');
     if (words(r.line) > 25 && !o.monologue) Wn(at + ': ' + words(r.line) + ' words in one box (short lines; a monologue says so)');
     if (/\b(lesson|remember this|that's the job)\b[:.]?/i.test(r.line) && r.id !== 'narr') Wn(at + ': reads like a lecture tail'); });
+  // repetition is spaced out (owner's rule, 2026-12-27): the same transition, picture or light move never comes twice in a row
+  sc.rows.forEach((r, k) => { const p = sc.rows[k - 1]; if (!p) return; if (r.o.tr && r.o.tr === p.o.tr) Wn('row ' + k + ': the same transition (' + r.o.tr + ') twice in a row'); if (r.o.pic && r.o.pic === p.o.pic) Wn('row ' + k + ': the same picture twice in a row'); if (r.o.cam && MOVES[r.o.cam] && r.o.cam === p.o.cam) Wn('row ' + k + ': the same camera move (' + r.o.cam + ') twice in a row'); });
   const motifs = sc.rows.filter((r) => r.o.cue && /^@/.test(r.o.cue)); for (let i = 1; i < motifs.length; i++) if (motifs[i].k === motifs[i - 1].k) E('two motifs on one line');
   const tg = TARGET[sc.kind || 'beat'], len = estimate(sc); if (tg && len > tg[1]) Wn('runs about ' + Math.round(len) + ' s, past the ' + tg[1] + ' s ceiling for a ' + (sc.kind || 'beat'));
   return { ok: !err.length, err, warn, len: Math.round(len), shots: sc.shots };
@@ -158,6 +161,14 @@ const mapBg = () => once('map', () => { const [c, g] = MK(W, H); if (!c) return 
 const pin = () => once('pin', () => { const [c, g] = MK(24, 34); if (!c) return null; g.fillStyle = INK; g.beginPath(); g.arc(12, 11, 11, 0, 7); g.fill(); g.beginPath(); g.moveTo(3, 15); g.lineTo(12, 33); g.lineTo(21, 15); g.fill(); g.fillStyle = '#d63b3b'; g.beginPath(); g.arc(12, 11, 9, 0, 7); g.fill(); g.beginPath(); g.moveTo(5, 15); g.lineTo(12, 30); g.lineTo(19, 15); g.fill(); g.fillStyle = '#ffb3b3'; g.fillRect(7, 6, 3, 3); g.fillStyle = '#fff'; g.beginPath(); g.arc(12, 11, 3, 0, 7); g.fill(); return c; });
 const vigStamp = () => once('vig', () => { const [c, g] = MK(W, H); if (!c) return null; const r = Math.hypot(W, H) / 2, gr = g.createRadialGradient(W / 2, H / 2, r * .35, W / 2, H / 2, r); gr.addColorStop(0, 'rgba(2,4,10,0)'); gr.addColorStop(1, 'rgba(2,4,10,.75)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); return c; });
 const glowStamp = (col) => once('glow' + col, () => { const [c, g] = MK(200, 240); if (!c) return null; const gr = g.createRadialGradient(100, 96, 4, 100, 110, 110); gr.addColorStop(0, 'rgba(' + col + ',.16)'); gr.addColorStop(.55, 'rgba(' + col + ',.07)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 200, 240); return c; });
+// one lens flare from a light pointing at the lens (193): the hot spot, a soft streak and three ghosts along the line
+// through the frame's centre; painted once
+const flareStamp = () => once('flare', () => { const [c, g] = MK(W, H); if (!c) return null; const sx = 392, sy = 118, ln = (k) => [sx + (W / 2 - sx) * k, sy + (H / 2 - sy) * k];
+  const blob = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  blob(sx, sy, 90, '255,236,200', .55); blob(sx, sy, 22, '255,255,245', .9); const st = g.createLinearGradient(sx - 220, 0, sx + 90, 0); st.addColorStop(0, 'rgba(255,230,190,0)'); st.addColorStop(.7, 'rgba(255,230,190,.22)'); st.addColorStop(1, 'rgba(255,230,190,0)'); g.fillStyle = st; g.fillRect(sx - 220, sy - 2, 310, 4);
+  [[1.3, 14, '160,200,255', .18], [1.75, 26, '255,200,150', .12], [2.3, 9, '200,255,220', .2]].forEach(([k, r, col, a]) => { const [x, y] = ln(k); blob(x, y, r, col, a); }); return c; });
+// a person as an outline against the light (27, 185): the sprite filled with ink, a thin warm rim on the lit side
+export const silOf = (s) => { if (!s) return null; if (s._sil) return s._sil; const [c, g] = MK(s.width, s.height); if (!c) return null; g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0c101c'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = .55; g.drawImage(s, 1, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,214,160,.55)'; g.fillRect(c.width - 2, 0, 2, c.height); return (s._sil = c); };
 const blindsStamp = () => once('blinds', () => { const [c, g] = MK(W, H); if (!c) return null; g.save(); g.translate(W * .1, 0); g.transform(1, 0, -.35, 1, 0, 0); for (let y = 0; y < H + 40; y += 18) { g.fillStyle = 'rgba(255,226,170,.16)'; g.fillRect(-60, y, W + 200, 7); g.fillStyle = 'rgba(4,6,14,.28)'; g.fillRect(-60, y + 7, W + 200, 11); } g.restore(); return c; });
 
 // ---------- the transition library (149) ----------
@@ -209,6 +220,7 @@ export function camWrap(draw, cam, d, focus) {
 // overlays painted once and stamped; o.x is the speaker's x for the key light
 export function lightDraw(g, light, t, o) { o = o || {};
   switch (light) {
+    case 'flare': { const s = flareStamp(); if (s) { const a = soft() ? .55 : 1; g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * Math.min(1, t / .5); g.drawImage(s, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } break; } // headlights into the lens, once (193)
     case 'key': { const s = glowStamp('255,226,170'); if (s) { g.globalCompositeOperation = 'lighter'; g.drawImage(s, (o.x || 330) - 100, 30); g.globalCompositeOperation = 'source-over'; } break; } // whoever speaks is lit a step brighter (151)
     case 'blinds': { const s = blindsStamp(); if (s) g.drawImage(s, 0, 0); break; } // noir slats (158)
     case 'golden': fill(g, 'rgb(255,170,80)', .14); break; case 'warm': fill(g, 'rgb(255,190,120)', .08); break; // good endings (160)
@@ -225,8 +237,9 @@ export function lightDraw(g, light, t, o) { o = o || {};
 
 // ---------- compile a scene for the player (482) ----------
 // kit: storycine's staging (set, cast, stage, wide, closeUp, acting, reactShot, thinkShot, fit, kindOf)
+let PICS = null; export const setPics = (p) => { PICS = p; };
 export function compile(sc0, kit, X) {
-  const sc = parse(sc0), kind = sc.set || (kit.kindOf ? kit.kindOf(sc.at) : 'plaza'), sv = kit.set(kind, sc.at || sc.id, null, X && X.day ? X.day() : true);
+  const sc = parse(sc0), kind = sc.set || (kit.kindOf ? kit.kindOf(sc.at) : 'plaza'), car = kind === 'car' && kit.carSet, sv = car ? kit.carSet(!!sc.wet) : kit.set(kind, sc.at || sc.id, null, X && X.day ? X.day() : true);
   const ids = Object.keys(sc.cast || {}); sc.rows.forEach((r) => { if (r.id && r.id !== 'narr' && r.id !== '@think' && ids.indexOf(r.id) < 0) ids.push(r.id); });
   const others = ids.filter((id) => id !== '@you'), me = kit.cast('@you', 1), them = others[0] ? kit.cast(others[0], 7) : null, group = others.length >= 2;
   const actors = {}; ids.forEach((id) => { actors[id] = id === '@you' ? me : id === others[0] ? them : kit.cast(id, 7); });
@@ -247,12 +260,19 @@ export function compile(sc0, kit, X) {
   const out = []; const seenRow = {};
   staged.forEach((s) => { const k = s._row; if (k == null || seenRow[k]) { out.push(s); return; } seenRow[k] = 1; const r = sc.rows[k], o = r.o, cam = Array.isArray(o.cam) ? o.cam[0] : o.cam;
     if (o.sil === 'pre' || o.sil === 'both') out.push({ d: .9, hush: 1, draw: (g, t) => s.draw(g, 0) }); // silence before the big line (258)
-    if (cam === 'wide' || /^rest:/.test(cam || '')) { const rz = restOf(kind, (cam || 'rest:wide').replace(/^rest:|^wide$/, '') || 'wide'), cast = [[me && me.rest, 150, 1.6]].concat(them ? [[them.rest, 318, 1.6]] : []); const d0 = s.d; s.draw = (g, t) => kit.wide(g, sv, t / Math.max(1, d0), rz[0] + .04, rz[0], cast, 0, false); }
+    if (car && (cam === 'wide' || !r.id || r.id === 'narr')) { const two = [[me && me.rest, 170, 1.6]].concat(them ? [[them.rest, 310, 1.6]] : []); s.draw = (g, t) => kit.carWide(g, sv, t + k * 3, two); } // the car is a set: you at the wheel, the street sliding away behind
+    else if (cam === 'wide' || /^rest:/.test(cam || '')) { const rz = restOf(kind, (cam || 'rest:wide').replace(/^rest:|^wide$/, '') || 'wide'), cast = [[me && me.rest, 150, 1.6]].concat(them ? [[them.rest, 318, 1.6]] : []); const d0 = s.d; s.draw = (g, t) => kit.wide(g, sv, t / Math.max(1, d0), rz[0] + .04, rz[0], cast, 0, false); }
+    if (o.pic && PICS && PICS[o.pic]) { const pic = PICS[o.pic](); if (pic) { if (o.d) s.d = o.d; s.draw = (g, t) => { const z = 1.02 + (still() ? 0 : .05 * EASE.inOut(cl(t / Math.max(2, s.d)))); g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.drawImage(pic, -W / 2, -H / 2); g.restore(); }; } } // the scene's own picture (a document, a place in 1987)
+    else if (o.on && kit.closeUp && actors[o.on]) { const a = actors[o.on], side = o.on === '@you' ? -1 : 1; s.draw = (g, t) => kit.closeUp(g, sv, a.rest, t, .025, side, { bob: Math.sin(t * 1.2) * .12 }); } // the camera stays on the one listening (93, 132): the words land on their face
+    else if ((o.silhouette || cam === 'clean') && kit.closeUp && actors[r.id]) { const a = actors[r.id], side = r.id === '@you' ? -1 : 1; s.draw = (g, t) => { const [sp] = kit.acting ? kit.acting(a, r.line, t, .3, o.gest || null) : [a.rest]; kit.closeUp(g, sv, o.silhouette ? silOf(a.rest) : sp, t, .04, side, {}); }; } // an outline before a face (27); a clean single with nothing between them and the lens (10)
     if (cam && MOVES[cam]) s.draw = camWrap(s.draw, cam, s.d);
     if (o.light) { const d0 = s.draw, x = o.light === 'key' ? (r.id === '@you' ? 170 : 310) : 0; s.draw = (g, t) => { d0(g, t); lightDraw(g, o.light, t, { x }); }; }
+    ['card', 'title', 'stamp', 'who'].forEach((f) => { if (o[f]) s[f] = o[f]; }); if (o.title) s.keepTitle = false; // a time stamp card (327), a date card (328), a name plate (48), a stamp
     if (o.tr) s.tr = o.tr; if (o.hush) s.hush = 1; if (o.hold) s.d += o.hold; // hold the pose for the punchline (214)
     if (o.cue) s.cue = o.cue; out.push(s);
     if (o.react && !(staged[staged.indexOf(s) + 1] || {}).react) { const lis = r.id === '@you' ? them : me; if (lis && kit.reactShot) { const rs = kit.reactShot(sv, lis, r.id === '@you' ? 1 : -1, null); rs.react = 1; out.push(rs); } } // hold on the person it affected (31)
+    if (o.freeze) { const fd = s.draw, at = Math.min(s.d - .2, 1.2), who = o.freeze === true ? null : o.freeze; out.push({ d: 1.6, hush: 1, who: who || s.who, draw: (g) => { fd(g, at); lightDraw(g, 'desat', 0); } }); } // the frame freezes on a face, with the name (129, 306)
+    if (o.lcut && s.cap) { const nx = staged[staged.indexOf(s) + 1]; if (nx && nx.draw) { const d1 = Math.max(1.4, s.d * .55), tail = { d: s.d - d1 + .3, cap: s.cap, capAt: .3 - d1, draw: (g, t) => nx.draw(g, t * .25), lcut: 1 }; s.d = d1; out.push(tail); } } // the words follow them out: the line keeps running over the next picture (105)
     if (o.sil === 'post' || o.sil === 'both') out.push({ d: 1.2, hush: 1, draw: (g, t) => s.draw(g, s.d) }); }); // silence after it, then the room comes back (259)
   if (sc.tr0 && out[0]) out[0].tr = sc.tr0;
   out.lb = lbClass(sc.scale || 'story'); out.cueEnd = sc.cue && sc.cue.end;
@@ -284,5 +304,7 @@ export function skipped(S, key, cut, from) { if (!key) return; const k1 = cut.sl
 // ---------- install: the director, wired to the scene player ----------
 export function installSceneDir(SC, X) { setCfg(() => X.S.cfg || {}); style();
   const play = (sc, done) => { const L = lint(sc); if (!L.ok) { try { console.warn('scene ' + sc.id + ': ' + L.err.join('; ')); } catch (e) {} } const cut = compile(sc, SC.kit(), X); SC._run(sc.id, sc.mood || 'hope', cut, (shown) => done && done(shown)); return L; };
-  return { play, compile: (sc) => compile(sc, SC.kit(), X), lint, parse, estimate, TRANS, CAMS, LIGHTS, GESTS, MARKS, REST, EASE, LB, drawTr, trOf, camWrap, lightDraw, chrome: (el, h) => chrome(el, h, X.S), skipped: (key, cut, from) => skipped(X.S, key, cut, from), lbClass, restOf, still, soft, flush };
+  // a signature scene by id (scenebook.js): once each, the content module's call waits for it (401-450)
+  const sig = (id, done, map) => { const S = X.S; if ((S.cutSeen || {})[id]) { done && done(false); return; } import('./scenebook.js').then((m) => { setPics(m.PIC); const f = m.BOOK[id], sc = f && f(map || {}, X); if (!sc) { done && done(false); return; } play(sc, done); }).catch(() => done && done(false)); };
+  return { sig, play, compile: (sc) => compile(sc, SC.kit(), X), lint, parse, estimate, TRANS, CAMS, LIGHTS, GESTS, MARKS, REST, EASE, LB, drawTr, trOf, camWrap, lightDraw, chrome: (el, h) => chrome(el, h, X.S), skipped: (key, cut, from) => skipped(X.S, key, cut, from), lbClass, restOf, still, soft, flush };
 }
