@@ -357,17 +357,6 @@
    "tfly",
    "tjuice3"
   ],
-  "finale.js": [
-   "t95",
-   "t98",
-   "tending",
-   "tfinal",
-   "tmechh",
-   "trecord",
-   "treplay",
-   "tworld",
-   "tworld6"
-  ],
   "flares.js": [
    "tflares",
    "ttrafficdir"
@@ -419,10 +408,13 @@
   "game.js": [
    "tbudget",
    "tcadtype",
+   "tdesk",
    "temptycard",
    "tglpost",
    "tgpucity",
    "tgradefuse",
+   "thudtags",
+   "tkbjourney",
    "tnightlayers",
    "tpass3",
    "tquestrp",
@@ -750,6 +742,9 @@
    "ttalearc",
    "ttrafficdir"
   ],
+  "padglyph.js": [
+   "tpadglyph"
+  ],
   "paper.js": [
    "tletter"
   ],
@@ -835,12 +830,17 @@
    "tcore9",
    "tdlgend",
    "tesc",
+   "thudtags",
+   "tkbjourney",
+   "tpadglyph",
    "tperfrow",
    "tprep",
    "tptn",
    "tradio11",
    "trebind",
    "treport",
+   "tsoundchip",
+   "tsquadlink",
    "tsweep",
    "ttrans"
   ],
@@ -1006,6 +1006,9 @@
   "smoothdrive.js": [
    "tsmoothdrive"
   ],
+  "soundwatch.js": [
+   "tsoundchip"
+  ],
   "special.js": [
    "tcity29",
    "tposts",
@@ -1018,6 +1021,9 @@
   ],
   "splash.js": [
    "tkbplay"
+  ],
+  "squadlink.js": [
+   "tsquadlink"
   ],
   "squadroom.js": [
    "tcasereview",

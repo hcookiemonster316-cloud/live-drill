@@ -9,7 +9,7 @@ import { installKeyMap } from './keymap.js';
 import { RANKS } from './data.js';
 const slotOf = (h) => h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2;
 export function installPolish(H) {
-  let CC = null; setTimeout(() => import('./callcards.js').then((m) => { CC = m; }).catch(() => {}), 7000); import('./shift13.js').then((m) => m.install(H)).catch(() => {}); /* shift structure and pacing (items 396-419): right away, so the start screen carries the shift length */ let R11 = null; setTimeout(() => import('./radio11.js').then((m) => { R11 = m; MB.owe = m.owe; m.install(H); }).catch(() => {}), 9000); /* the radio glossary and emergency traffic (items 246, 235) */ /* call cards (items 48, 69): loaded in idle time, read at the debrief and in the journal */
+  let CC = null; setTimeout(() => import('./callcards.js').then((m) => { CC = m; }).catch(() => {}), 7000); setTimeout(() => Promise.all([import('./soundwatch.js'), import('./squadlink.js')]).then(([m, q]) => { H.SW8 = m.installSoundWatch(H); H.SQL = q.installSquadLink(H); }).catch(() => {}), 3000); /* mobile 299-300: a sound chip after an iOS interruption, one audio session; 428: squad invite links */ import('./shift13.js').then((m) => m.install(H)).catch(() => {}); /* shift structure and pacing (items 396-419): right away, so the start screen carries the shift length */ let R11 = null; setTimeout(() => import('./radio11.js').then((m) => { R11 = m; MB.owe = m.owe; m.install(H); }).catch(() => {}), 9000); /* the radio glossary and emergency traffic (items 246, 235) */ /* call cards (items 48, 69): loaded in idle time, read at the debrief and in the journal */
   const S = H.S, esc = H.esc;
   // item 446: the ranks count down inside a title (Squad Leader 3, then 2, then 1), so the debrief names the next rank
   // and draws a short ladder that reads upward: where you are, the next rung filling, the one after
@@ -155,7 +155,8 @@ export function installPolish(H) {
         q.font = '600 10px Meridian Text, system-ui, sans-serif'; q.fillStyle = 'rgba(255,255,255,.95)'; q.strokeStyle = 'rgba(15,23,42,.35)'; q.lineWidth = 1; q.beginPath(); q.roundRect(-w / 2, -hh, w, hh, 9); q.fill(); q.stroke();
         q.beginPath(); q.moveTo(-4, 0); q.lineTo(0, 5); q.lineTo(4, 0); q.closePath(); q.fill();
         q.fillStyle = '#0f172a'; q.textAlign = 'center'; q.textBaseline = 'middle'; b.lines.forEach((l, i) => q.fillText(l, 0, -hh + 9 + i * 12, 172)); b.spr = c; b.k = k; b.cw = cw; b.ch = ch; }
-      g.drawImage(b.spr, sx - b.cw / 2, y - hh - 2, b.cw, b.ch);
+      const y0 = y - hh - 2; if (H.liftY) b.dy = Math.min(b.dy || 0, H.liftY(sx - b.cw / 2, y0, b.cw, b.ch) - y0); /* a bark never sits on a name tag: it rises above it and stays risen (320 px phone: 'Cold enough for you?' on Marisol's tag) */
+      g.drawImage(b.spr, sx - b.cw / 2, y0 + (b.dy || 0), b.cw, b.ch);
     }
     g.globalAlpha = a0;
   }
@@ -275,10 +276,10 @@ export function installPolish(H) {
   // gamepad: polled each frame
   const padPrev = {}; let padMove = 0, padDrv = '', padWalk = '';
   // no gamepad polling until one is plugged in (getGamepads ran every frame for everyone)
-  let padOn = false; try { addEventListener('gamepadconnected', () => { padOn = true; }); addEventListener('gamepaddisconnected', () => { try { padOn = [...navigator.getGamepads()].some((g) => g && g.connected); } catch (e) {} }); } catch (e) {}
+  let padOn = false; try { addEventListener('gamepadconnected', () => { padOn = true; if (!H.PADG) { H.PADG = 1; import('./padglyph.js').then((m) => { H.PADG = m.installPadGlyph(H); }).catch(() => {}); } }); /* desktop 145: pad glyphs in place of key caps */ addEventListener('gamepaddisconnected', () => { try { padOn = [...navigator.getGamepads()].some((g) => g && g.connected); } catch (e) {} }); } catch (e) {}
   function pad(dt) {
     if (!padOn) return; let gp = null; try { gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find((g) => g && g.connected); } catch (e) {} if (!gp) return;
-    if (!S.padHello) { S.padHello = 1; H.toast('🎮 Gamepad connected. Start pauses, A talks, B backs out.'); }
+    if (!S.padHello) { S.padHello = 1; H.toast(/054c/i.test(gp.id) ? '🎮 Controller connected. Options pauses, Cross talks, Circle backs out.' : '🎮 Gamepad connected. Start pauses, A talks, B backs out.'); }
     const btn = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = (i) => { const p = btn(i), was = padPrev[i]; padPrev[i] = p; return p && !was; };
     const key = (k) => { const t = document.activeElement && document.activeElement !== document.documentElement ? document.activeElement : document.body; t.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); };
     const dlg = !H.$('dlg').hidden, menu = !H.$('modal').hidden || !H.fe().hidden;

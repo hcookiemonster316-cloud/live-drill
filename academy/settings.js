@@ -70,7 +70,7 @@ export function installSettings(H) {
       '<label>Family mode: only my squad online' + seg('family', [[false, 'Off'], [true, 'On']]) + '</label>' +
       '<label>Ride with' + seg('rideWith', [['any', 'Whoever\'s on'], ['walsh', 'Walsh'], ['park', 'Park'], ['castillo', 'Castillo'], ['solo', 'Alone']]) + '</label>' +
       '<label>Soundtrack offline<button type="button" class="feBtn" id="sndAll">Save the whole soundtrack</button><small class="setNote" id="sndAllN"></small></label>' +
-      '<label>Battery saver' + seg('saver', [[false, 'Off'], ['auto', 'On battery, under 30%'], [true, 'Always']]) + '<small class="setNote">A steady 30 frames a second. Looks the same, uses less power.</small></label>' +
+      '<label>Battery saver' + seg('saver', [[false, 'Off'], ['auto', navigator.getBattery ? 'On battery, under 30%' : matchMedia('(pointer:coarse)').matches ? 'Low Power Mode, or after 20 min' : 'In Low Power Mode'], [true, 'Always']]) + '<small class="setNote">A steady 30 frames a second. Looks the same, uses less power.</small></label>' +
       '<label>Ask how a shift went' + seg('rateAsk', [[true, 'On'], [false, 'Off']]) + '</label>' +
       '<label>Speed readout' + seg('perf', [[false, 'Off'], [true, 'On']]) + '</label>' +
       '<label>Speed report<span class="spBtns"><button type="button" class="feBtn" id="spRun">Run speed test</button><button type="button" class="feBtn" id="spCopy">Copy report</button></span><small class="setNote" id="spNote">Twelve seconds standing where you are: six on each renderer. The numbers stay on this device unless you share them below.</small></label>' +

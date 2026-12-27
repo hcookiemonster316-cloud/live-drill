@@ -48,7 +48,7 @@
 <link rel="modulepreload" href="city.js"><link rel="modulepreload" href="incident.js">
 <link rel="modulepreload" href="sagas.js">
 <link rel="modulepreload" href="tales.js">
-<link rel="modulepreload" href="districts.js"><link rel="modulepreload" href="sidex.js"><link rel="modulepreload" href="mainx.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="dispatchseat.js"><link rel="modulepreload" href="squadroom.js"><link rel="modulepreload" href="citylog.js"><link rel="modulepreload" href="memory.js"><link rel="modulepreload" href="finale.js"><link rel="modulepreload" href="calendar.js"><link rel="modulepreload" href="groups.js"><link rel="modulepreload" href="path.js"><link rel="modulepreload" href="pacing.js"><link rel="modulepreload" href="subjects.js"><link rel="modulepreload" href="phonehud.js"><link rel="modulepreload" href="sheet.js"><link rel="modulepreload" href="heart.js"><link rel="modulepreload" href="patrolops.js"><link rel="modulepreload" href="learnflow.js"><link rel="modulepreload" href="variety.js">
+<link rel="modulepreload" href="districts.js"><link rel="modulepreload" href="sidex.js"><link rel="modulepreload" href="mainx.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="dispatchseat.js"><link rel="modulepreload" href="squadroom.js"><link rel="modulepreload" href="citylog.js"><link rel="modulepreload" href="memory.js"><link rel="modulepreload" href="calendar.js"><link rel="modulepreload" href="groups.js"><link rel="modulepreload" href="path.js"><link rel="modulepreload" href="pacing.js"><link rel="modulepreload" href="subjects.js"><link rel="modulepreload" href="phonehud.js"><link rel="modulepreload" href="sheet.js"><link rel="modulepreload" href="heart.js"><link rel="modulepreload" href="patrolops.js"><link rel="modulepreload" href="learnflow.js"><link rel="modulepreload" href="variety.js">
 <link rel="modulepreload" href="npcgen.js">
 <link rel="modulepreload" href="offduty.js">
 <link rel="modulepreload" href="onboard.js">
@@ -1560,7 +1560,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-gold);o
 @media (orientation:landscape) and (max-height:520px){
   .hBot{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(6px + var(--safe-b))!important;gap:4px!important}
   .hBot button{width:46px!important;min-width:0!important;height:40px!important;padding:2px!important}
-  .hBot button span{display:none}
+  .hBot button span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* icon-only, but each still says its name to a screen reader (mobile 464) */
   #callCard,.bkCard,.coCard,.purHud{bottom:calc(54px + var(--safe-b))!important;width:min(400px,calc(100% - 200px))!important}
   .ptt{left:calc(10px + var(--safe-x,0px))!important;right:auto!important;bottom:calc(8px + var(--safe-b))!important;width:42px;height:42px}
   .pttW{left:calc(10px + var(--safe-x,0px))!important;right:auto!important;bottom:calc(58px + var(--safe-b))!important;justify-items:start!important}
@@ -2061,7 +2061,7 @@ body.phHud.footOn :is(.trToast,.banner,#toast){opacity:0!important}
 .chQuick button{min-height:44px;white-space:normal}}
 /* the phone map: one close, top right and 44 px; the filter row scrolls with a fade; the district name drops
    "District" on a narrow screen instead of being cut (mobile rec 14) */
-@media (max-width:640px),(max-height:560px){.fmKey .fmKClose{display:none!important}.fmClose{min-width:44px!important;min-height:44px}.fmKey{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}.fmKey button{min-height:40px}}
+@media (max-width:640px),(max-height:560px){.fmKey .fmKClose{display:none!important}.fmClose{min-width:44px!important;min-height:44px}.fmKey{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}.fmKey button{min-height:44px}}
 /* settings sliders: a thumb-sized track (mobile rec 28) */
 @media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)!important}} /* iOS zooms the page on a smaller input (mobile rec 280) */@media (pointer:coarse){.setGrid input[type=range]{min-height:44px;accent-color:var(--ui-gold,#d4a537)}}
 /* the game's own slider (mobile rec 28): a 6 px track filled in gold up to the value and a 28 px thumb (22 px with a
@@ -2161,7 +2161,9 @@ body.phHud #dlg .dlgOpts.q{gap:8px!important}body.phHud #dlg .dlgOpts.q button{m
 @media (min-height:700px){body.phHud #dlg .dlgOpts.q button{min-height:52px!important}}
 body.phHud #dlg .dlgOpts.q button:active{transform:scale(.985);background:rgba(157,176,195,.2)!important;transition:transform .05s}
 @media (max-width:340px){#dlg .dlgOpts.q .kk{width:20px;height:20px;font-size:.68rem}}
-@media (max-width:340px){body.phHud .hCard.hMe{gap:6px;padding-right:8px;flex-shrink:0}body.phHud .hMe .hRing{width:30px;height:30px}body.phHud .hMe .hRing span{width:24px;height:24px}body.phHud .hMe .hId b{font-size:var(--t-small);letter-spacing:0}body.phHud .hBot button>span{letter-spacing:0;overflow:visible}body.phHud .hShN{display:none}} /* the SE: the whole call sign and COMMS fit (polish20: '1-Alph', 'COMM' at 320) */
+body.phHud .chHead button,body.phHud .fmZoom button{width:44px;height:44px}body.phHud .ixSearch{height:44px} /* mobile 484: the Comms close and the map's zoom reach 44 px */
+.sndChip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 160px);z-index:60;transform:translate(-50%,-8px);opacity:0;transition:opacity .22s,transform .22s;min-height:44px;padding:0 16px;border-radius:99px;font:700 var(--t-small,13px) Meridian,system-ui,sans-serif;color:#f8fafc;background:linear-gradient(180deg,rgba(31,33,37,.92),rgba(13,15,19,.94));border:1px solid rgba(245,184,0,.55);box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;cursor:pointer}.sndChip.on{opacity:1;transform:translate(-50%,0)}.sndChip i{font-style:normal}
+@media (max-width:340px){body.phHud .hCard.hMe{gap:6px;padding-right:8px;flex-shrink:0}body.phHud .hMe .hRing{width:30px;height:30px}body.phHud .hMe .hRing span{width:24px;height:24px}body.phHud .hMe .hId b{font-size:var(--t-small);letter-spacing:0}body.phHud .hBot button>span{letter-spacing:0;overflow:visible}body.phHud .hShN{display:none}body.phHud .hArc{width:20px;height:12px;top:11px;left:7px}} /* the SE: the whole call sign and COMMS fit (polish20: '1-Alph', 'COMM' at 320) */
 /* the long-press ping's ring under a still finger (mobile rec 49, phonehud.js): fills from 200 to 650 ms, then the ping goes out */
 @property --lp{syntax:'<number>';inherits:false;initial-value:0}.lpRing{position:fixed;z-index:60;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;pointer-events:none;background:conic-gradient(#93c5fd calc(var(--lp) * 1turn),rgba(147,197,253,.2) 0);-webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);mask:radial-gradient(circle,transparent 33px,#000 34px);opacity:.95}.lpRing[hidden]{display:none}.lpRing.go{animation:lpFill .45s linear forwards}@keyframes lpFill{to{--lp:1}}
 body.dlgRot #dlg .dlgPanel{animation:dlgRotIn .2s ease-out}@keyframes dlgRotIn{from{opacity:.25}to{opacity:1}}@media (prefers-reduced-motion:reduce){body.dlgRot #dlg .dlgPanel{animation:none}} /* turning the phone mid-talk: a 200 ms crossfade into the new layout (phonehud.js turned) */
@@ -2174,7 +2176,7 @@ body.phHud:not(.ts-l):not(.ts-xl):not(.sub-l):not(.sub-xl) #dlg .dlgPanel:not(.d
 /* the bottom sheet for Orders, Cases and Goals on an upright phone (mobile recs 90, 91, sheet.js) */
 .hSheet[hidden]{display:none}
 body.phHud .hSheet{position:fixed;z-index:6;left:6px;bottom:calc(var(--obB,140px) + 4px);transform:translateY(var(--shDrag,0px));transition:transform .18s}
-body.phHud .hSheet .shGrip{display:flex;align-items:center;gap:8px;min-height:40px;max-width:calc(100vw - 120px);padding:4px 12px 4px 10px;border-radius:12px;border:1px solid var(--mdtEdge,rgba(148,163,184,.35));background:var(--mdtPanel,rgba(13,15,19,.9));color:#e3e8ee;font:700 var(--t-label) 'Meridian Text',system-ui;letter-spacing:.04em;box-shadow:0 8px 20px -10px #000;touch-action:none}
+body.phHud .hSheet .shGrip{display:flex;align-items:center;gap:8px;min-height:44px;max-width:calc(100vw - 120px);padding:4px 12px 4px 10px;border-radius:12px;border:1px solid var(--mdtEdge,rgba(148,163,184,.35));background:var(--mdtPanel,rgba(13,15,19,.9));color:#e3e8ee;font:700 var(--t-label) 'Meridian Text',system-ui;letter-spacing:.04em;box-shadow:0 8px 20px -10px #000;touch-action:none}
 body.phHud .hSheet .shSum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.phHud .hSheet .shHandle{display:none}body.phHud .hSheet .shArr{color:var(--mdt,#f5b800);font-size:var(--t-small)}
 body.phHud .hSheet .shTabs,body.phHud .hSheet .shBody{display:none}
