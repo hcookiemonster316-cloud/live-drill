@@ -119,6 +119,7 @@ function css() { if (typeof document === 'undefined' || document.getElementById(
 
 export function install(h) { H = h; css();
   import('./seasons.js').then((m) => { SEAS = m; }).catch(() => {});
+  import('./city28.js').then((m) => m.install(h)).catch(() => {}); /* the council report, the safety board, the season on the map (mech-t) */
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); w.on('shift', () => { try { seasonTurn(); } catch (e) {} }); }
   { const g0 = MB.gen; MB.gen = (c, lines, cid) => { const r = g0 ? g0(c, lines, cid) : undefined; try { gen(c, lines); } catch (e) {} return r; }; } /* after approach.js has drawn the call's own moves */
   if (typeof document !== 'undefined') { document.addEventListener('click', (e) => { const ad = e.target && e.target.closest && e.target.closest('[data-c27ad]'); if (ad) { const [d, k, n] = ad.dataset.c27ad.split('|'); if (adopt(+d, k, n)) { ad.parentElement.outerHTML = adoptInfo(+d, k, n); const g = document.querySelector('.tmGrid'); if (g) { const [x, y] = k.split(',').map(Number); const cel = g.children[y * 13 + x]; if (cel) cel.classList.add('c27Ad1'); } } return; } try { onMapClick(e); } catch (er) {} }); const mo = new MutationObserver(() => { if (document.querySelector('.tmGrid:not([data-c27])')) try { markMap(); } catch (e) {} }); mo.observe(document.body, { childList: true, subtree: false }); const m = document.getElementById('modal'); if (m) mo.observe(m, { childList: true, subtree: true }); }

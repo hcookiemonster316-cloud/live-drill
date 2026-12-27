@@ -99,5 +99,5 @@ export function install(h) { H = h; css(); import('./approach.js').then((m) => m
   { const sb = MB.saraBtn; MB.saraBtn = (d, e) => (sb ? sb(d, e) : '') + (() => { try { return board(d); } catch (er) { return ''; } })(); } /* the hot spot list sits under the project on the front board */
   if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-c26f]'); if (!b) return; e.stopPropagation(); try { respond(b.dataset.c26f, b.closest('li')); } catch (er) {} }, true);
   if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} }, 3000);
-  Object.assign(MB, { c26: { list, board, choose, onShift, onCall, balEnd, prevEnd, tick, X } });
+  Object.assign(MB, { c26: { list, board, choose, whyOf, onShift, onCall, balEnd, prevEnd, tick, X } });
   return MB.c26; }
