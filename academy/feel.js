@@ -26,7 +26,8 @@ export function installFeel(H) {
     close: () => { thud(1800, .9, .035, .09); },
     tab: () => { H.beep(1180, .03, 'triangle', .02); thud(3200, 2, .02, .04); },
     coin: () => { H.beep(1568, .07, 'square', .012); H.beep(2093, .12, 'square', .01, .06); },
-    tick: () => H.beep(1400 + Math.random() * 200, .02, 'triangle', .008)
+    tick: () => H.beep(1400 + Math.random() * 200, .02, 'triangle', .008),
+    none: () => { thud(520, .7, .03, .06); H.beep(330, .035, 'sine', .006); }               // a key with nothing to do: a soft, low tap, not the success tick
   };
   // mobile 301: the phone feedback table. Each core action answers in picture, sound and touch in the same frame as the
   // tap: [picture, sound, haptic tier]. The caller shows the picture where the player is looking (the ring under the
@@ -52,12 +53,16 @@ export function installFeel(H) {
   // (keymap.js's layer re-sends it). Loop: every step of it; reads the sound cap's clock, feeds the press dip.
   const KEYBTN = { car: 'bCar', radio: 'bRadio', status: 'bX', me: 'bMe', locker: 'bLock', map: 'bMap' }, MOVE = { up: 1, down: 1, left: 1, right: 1 };
   let kT0 = 0;
-  document.addEventListener('keydown', () => { kT0 = performance.now(); }, true);
+  let KMO = null; document.addEventListener('keydown', (e) => { kT0 = performance.now(); if (KMO) KMO.disconnect(); KMO = null; if (!e.repeat && (e.key || '').toLowerCase() === (KEYACTS.find((x) => x[0] === 'use') || [])[2]) { KMO = new MutationObserver(() => {}); KMO.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); } }, true); /* Talk's handlers run inside the key's own task: what they changed is on the page by the time the key reaches us */
   addEventListener('keydown', (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
     const k = (e.key || '').toLowerCase(), a = KEYACTS.find((x) => x[2] === k), act0 = a ? a[0] : k === 'escape' ? 'pause' : null; if (!act0 || MOVE[act0]) return;
     const vis = (id) => { const x = H.$(id); return !!(x && !x.hidden && x.offsetParent); }; if (act0 !== 'pause' && act0 !== 'log' && (vis('dlg') || vis('modal') || vis('fe') || vis('start'))) return; /* a street key over a talk or a card does nothing there, so it doesn't pretend to */
     const b = H.$(KEYBTN[act0] || (act0 === 'pause' ? 'bPause' : '')); if (b && b.offsetParent) dip(b);
-    if ((globalThis.__sfxAt || 0) < kT0) UI.tick(); const L = globalThis.__fbAct; if (L) L.push(['key:' + act0, performance.now(), b && b.offsetParent ? 'dip' : 'tick']); });
+    /* a key with nothing to answer (Say again or backup with no call; Talk with no one in reach and nothing changed) gets a softer 'nothing here' tap instead of the success tick */
+    const L = globalThis.__fbAct, pc = globalThis.__pc, quiet = () => (globalThis.__sfxAt || 0) < kT0, mark = (w) => { if (L) L.push(['key:' + act0, performance.now(), w]); };
+    if ((act0 === 'again' || act0 === 'backup') && pc && !pc.curCall) { if (quiet()) UI.none(); mark('none'); return; }
+    if (act0 === 'use' && KMO) { const n = KMO.takeRecords().length; KMO.disconnect(); KMO = null; if (quiet()) { if (n) UI.tick(); else UI.none(); } mark(n ? 'tick' : 'none'); return; }
+    if (quiet()) UI.tick(); mark(b && b.offsetParent ? 'dip' : 'tick'); });
   // tabs anywhere in the interface get a soft click
   document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-j], [data-cd], [data-lc], .lkTabs button, .seg button'); if (t) UI.tab(); }, true);
   // every press answers back (PLAN100 item 1, owner's call 2026-11-27: "every action answers back right away, in picture,

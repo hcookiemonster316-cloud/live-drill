@@ -287,5 +287,7 @@ obvious one; never "all of the above" or "none of the above".
 3. Music and sound: from the three themes; levels checked; it works with the music off.
 4. The protect list: which of the seven does this serve, and does it fight any of them?
 5. Feel: every press answers in the frame it happens. A tap or click gives its picture, sound and haptic tier from the
-   feedback table (`feel.js` FEEDBACK, through `FEEL.act`); a bound key dips its action-bar button or ticks; a click on
-   the street draws the destination ring. Checked by `tests/tfeedback.js` (phone) and `tests/tkeyfeel.js` (desktop).
+   feedback table (`feel.js` FEEDBACK, through `FEEL.act`); a bound key dips its action-bar button or ticks, and a key
+   with nothing to do (Say again with no call) gives the softer nothing-here tap, never the success tick; a click on
+   the street draws the destination ring. On phones, `tests/tdevset.js` walks five device profiles for overlaps,
+   off-screen controls and the 12 px type floor. Checked by `tests/tfeedback.js` (phone) and `tests/tkeyfeel.js` (desktop).

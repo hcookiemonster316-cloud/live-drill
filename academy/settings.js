@@ -89,7 +89,7 @@ export function installSettings(H) {
     { const b = $('ptCopy'); if (b) b.onclick = async (e) => { e.preventDefault(); const r = await PT.copy(); b.textContent = r === true ? 'Copied. Paste it in a message.' : 'Copy failed: long-press to select'; if (r !== true) { const t = document.createElement('textarea'); t.value = r; t.className = 'ptText'; b.after(t); } }; }
     el.querySelectorAll('[data-d]').forEach((r) => r.onchange = () => { c[r.dataset.d] = r.value || ''; S.examTold = null; saveS(); feSound('move'); });
     { const b = $('sndAll'); if (b) { b.onclick = (e) => { e.preventDefault(); feSound('move'); saveSoundtrack($('sndAllN')); }; soundtrackLeft().then((m) => { const n = $('sndAllN'); if (n && m) n.textContent = m.left.length ? m.left.length + ' of ' + m.all + ' tracks still to save' : 'All ' + m.all + ' tracks saved on this device'; }); } }
-    $('setBack').onclick = () => { feSound('back'); back(); };
+    $('setBack').onclick = () => { feSound('back'); if (typeof back === 'function') back(); else { const f = $('fe'); f.hidden = true; f.innerHTML = ''; } }; /* opened with nowhere to go back to (a test, a deep link): just close */
   }
   return { open: settingsPanel };
 }

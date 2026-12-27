@@ -1,7 +1,8 @@
 // covers academy/feel.js (key answer-back), academy/keymap.js, academy/nearuse.js (the destination ring): desktop 437,
 // keyboard and mouse feel as good as touch. On a 1280x800 desktop every bound key (not the held movement keys) answers
 // within 16 ms of the key going down: a sound, and its action-bar button dips where it has one; a click on the street
-// draws the destination ring with its step tick. Polish22.
+// draws the destination ring with its step tick. Polish22. Polish23: a key with nothing to do (Say again or backup with
+// no call) answers with the softer nothing-here tap, not the success tick.
 const { chromium } = require('playwright'); const C = require('./_calls.js');
 const SHOTS = process.env.SHOTS ? process.env.SHOTS + '/' : '';
 (async () => { const errs = [], rows = []; const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -19,6 +20,7 @@ const SHOTS = process.env.SHOTS ? process.env.SHOTS + '/' : '';
     const L = await a.evaluate(() => window.__fb), t0 = (L.find((x) => x[0] === 'key') || [0, 0])[1], ms = (x) => (x ? Math.round(x[1] - t0) : null);
     const ac = L.find((x) => x[0] === 'act' && /^key:/.test(x[2])), snd = L.find((x) => x[0] === 'snd' && x[1] >= t0);
     rows.push({ key: k, action: ac ? ac[2].slice(4) + ' (' + ac[3] + ')' : 'none', answer: ac ? ms(ac) : null, sound: ms(snd) });
+    if ((k === 'g' || k === 'h') && ac && !(await a.evaluate(() => !!window.__pc.curCall)) && ac[3] !== 'none') errs.push(k + ' with no call: the success tick (' + ac[3] + '), not the softer nothing-here tap'); /* item 4 (polish23) */
     if (!ac || ms(ac) > 16) errs.push(k + ': no answer-back within 16 ms'); if (!snd || ms(snd) > 16) errs.push(k + ': sound ' + (snd ? ms(snd) + ' ms' : 'missing'));
     if (process.env.DBG) console.log(k, await a.evaluate(() => ['dlg', 'modal', 'fe', 'start'].map((id) => { const x = document.getElementById(id); return id + ':' + (x ? (x.hidden ? 'h' : 'shown' + (x.offsetParent ? '' : '/noparent')) : '-'); }).join(' ')));
     if (k === 'm') await a.screenshot({ path: SHOTS + 'w_keyfeel_map.png' });

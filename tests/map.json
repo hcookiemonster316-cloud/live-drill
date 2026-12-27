@@ -447,11 +447,13 @@
    "tbudget",
    "tcadtype",
    "tdesk",
+   "tdevset",
    "temptycard",
    "tfeedback",
    "tglpost",
    "tgpucity",
    "tgradefuse",
+   "theat",
    "thudtags",
    "tkbjourney",
    "tleave",
@@ -484,6 +486,9 @@
    "thands",
    "tknock",
    "treport"
+  ],
+  "heat.js": [
+   "theat"
   ],
   "heirs.js": [
    "theirs",
@@ -907,6 +912,7 @@
    "tfirst",
    "tframed",
    "tglloss",
+   "theat",
    "tspeedcard",
    "tspeedrep"
   ],
