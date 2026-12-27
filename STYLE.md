@@ -280,6 +280,67 @@ obvious one; never "all of the above" or "none of the above".
 - **Levels.** Rendered tracks average about -26 dB with peaks under -4 dB; check new renders with ffmpeg's
   volumedetect.
 
+## Cut scenes (scene recs 499, 500, 2026-12-27)
+
+How a scripted scene is staged. The scene director (`academy/scenedir.js`) plays scenes written as data; the scene
+player (`storycine.js` run()) draws them. Writers (story, arcs, partners) write the rows; the director owns the camera,
+cuts, light and sound grammar, so every system stages the same way. Check a new scene with `SC.dir.lint(scene)`.
+
+**The format** (one row per beat, the same shape as every other line in the game):
+`{ id, kind, scale, set, at, mood, turn, hook, cue: { start, end }, lights, cast: { id: { mark } }, rows: [[speaker, line, { cam, light, tr, gest, mood, mark, sil, react, hold, d }]] }`.
+Speaker `''` is narration, `@you` the cadet, `@think` the cadet's thought; a partner on the ride is `partner`.
+`kind` sets the length target (arrival 4 s, beat 12, side 15-35, interview 60-90, story 30-60, finale up to 120);
+`scale` sets the letterbox (call: none, beat: thin, side, story, finale: widest). Three or more people on a stage
+stand on named marks (L, C, R, FL, FR, ML, MR, BL, BC, BR); the one speaking is lit a step brighter.
+
+**Shot grammar.**
+- Eye level by default; low angle for authority the cadet hasn't earned yet, high angle for someone vulnerable, and
+  the camera kneels when the cadet does. A dutch tilt only where the world is off balance (the bad night, a hearing).
+- Wide to say where and when, then who. Close on the line that matters, over the listener's shoulder; a clean single
+  (nothing in the foreground) for a confession. After a choice lands, hold on the person it affected for one beat.
+- At most one camera move per line, and no more than two cuts on one line. Nothing cuts while choice buttons are up.
+- Moves (`cam`): push (realization, the quiet line), pull (a choice's reach), punch (an impact, four frames), tilt
+  up/down (the building, the clue), whip (between arguing speakers, or to the radio), drift (long lines), shake (chaos
+  only, and it stops cold when it's safe), dutch, low, high. Every move eases in and out; reduced motion lands on the
+  end frame instead.
+- Camera rest positions: every set has `rest:wide`, `rest:two` and `rest:close`; reuse them before inventing an angle.
+
+**Transitions** (`tr`), one shared set: cut (the default: films mostly cut), dissolve, dip (through black), black
+(smash to black, two seconds, for the end of a bad night), white (memory only; the present never fades through white),
+color (travel between districts, through the district's tint), iris (1987 only), wipe (the cruiser crosses the lens),
+door, static (radio static and its squelch), page (the case file), gazette (the Ledger spins in and its photo becomes the
+scene), pin (the camera dives into a map pin). Moving ones become a dissolve with reduced motion.
+
+**Light.** One light, one line, always: the light has a source you can see. `light`: key (on the speaker), blinds
+(secrets), golden (a case closed well), blue (an ending that cost something), dawn (new starts), noon (scrutiny), sepia
+(1987), desat (after a loss), cold (institutions), warm (homes, the diner), under (once, for menace), flicker (a failing
+tube), bar (the light bar's wash), vignette (a tense hold). Nothing flashes faster than three times a second; with
+Reduce flashing the bar and the tube slow down and dim. At most two lights a scene.
+
+**Sound.** Every scene starts and ends a cue, and the cue's last chord lands on the outcome line; a cliffhanger ends
+unresolved and the next chapter resolves it. A character's motif plays when they enter, softly, never two at once.
+`sil: 'pre'` drops everything for a beat before the line that matters, `'post'` holds the silence after it; the room
+comes back first, the music last. Sound leads picture by 0.3 s (J-cut); a witness's last line can run over the walk
+away (L-cut). A wrong choice never gets a reward cue.
+
+**Pacing.** Enter late, leave early; one turn per scene (`turn`), a hook out (`hook`). Big techniques (slow motion,
+freeze, smash cuts) are rationed so they keep their weight. One cinematic at a time: the pacing director holds every
+beat while a scene is up and gives the street four seconds of free play after it. Never take control away for more
+than a few seconds unless the player chose to watch.
+
+**The player's controls.** Every scene can be skipped (the line that mattered most comes up on the way out and stays
+in the case file's album), sped up (1x, 1.5x, 2x, remembered), and paused on its log (the lines so far). A hidden tab
+holds the scene at its line.
+
+**What 10 out of 10 means for a cut scene** (add to the RPG Design Reference's "What 10 out of 10 means"):
+1. It has a turn (something changes), a hook out, and a shot plan written in its data (`lint` passes with no errors).
+2. Its cue starts and resolves on the outcome line (or is left open on purpose for a cliffhanger).
+3. Every frame reads at a glance on a 320-pixel phone held upright and on a wide desktop, with one light.
+4. It holds the frame-rate floor (30 fps) on the lowest setting: overlays are painted once and stamped.
+5. It can be skipped, sped up and paused, keeps its meaning when skipped, and works with reduced motion and reduced
+   flashing.
+6. It stays inside its length target, and the pacing director gives it room on both sides.
+
 ## Before it ships
 
 1. Art: one light, one line; ink outline, not black; rank and expressions where people are shown.
@@ -291,3 +352,5 @@ obvious one; never "all of the above" or "none of the above".
    with nothing to do (Say again with no call) gives the softer nothing-here tap, never the success tick; a click on
    the street draws the destination ring. On phones, `tests/tdevset.js` walks five device profiles for overlaps,
    off-screen controls and the 12 px type floor. Checked by `tests/tfeedback.js` (phone) and `tests/tkeyfeel.js` (desktop).
+6. Cut scenes: written as scene data, `SC.dir.lint(scene)` passes, and the scene meets the 10 out of 10 list in "Cut
+   scenes" above. Checked by `tests/tscenedir.js`.

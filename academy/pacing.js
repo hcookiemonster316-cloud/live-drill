@@ -60,8 +60,11 @@ export function installPacing(H) {
   // the street is free (no dialogue, no card, not mid-call) unless it says any, and at least GAP seconds after the last
   // beat, so two never land together; payoffs (pay) only need PAYGAP after another payoff. key drops a duplicate.
   const BQ = [], GAP = 8, PAYGAP = 1.4; let bLast = -1e9, pLast = -1e9, bClock = 0;
+  // one cinematic at a time (scene recs 349, 489, 490): no beat lands while a cut scene is up (the story stage, a call's
+  // shot list or a call intro), and the street gets CINE_GAP seconds of free play after one before the next beat
+  const CINE_GAP = 4; let cineT = -1e9; const cineUp = () => { const e = typeof document !== 'undefined' && document.querySelector('.brief.sc:not(.out), .cn, .cIntro'); if (e) cineT = bClock; return !!e || bClock - cineT < CINE_GAP; };
   function beat(fn, o) { o = o || {}; if (o.key && BQ.some((b) => b.key === o.key)) return; BQ.push({ fn, at: bClock + (o.after || 0), any: !!o.any, pay: !!o.pay, key: o.key || null }); }
-  function beatTick(dt) { bClock += dt; for (let i = 0; i < BQ.length; i++) { const b = BQ[i]; if (b.at > bClock) continue; if (b.pay ? bClock - pLast < PAYGAP || bClock - bLast < 2 : bClock - bLast < GAP || bClock - pLast < 4) continue; /* a breath between a reward and an announcement, either way (polish15) */ if (!b.any && (!H.free() || (H.onCall && H.onCall()))) continue; /* never on a call: driving there and arriving are yours, and answer at once */
+  function beatTick(dt) { bClock += dt; for (let i = 0; i < BQ.length; i++) { const b = BQ[i]; if (b.at > bClock) continue; if (b.pay ? bClock - pLast < PAYGAP || bClock - bLast < 2 : bClock - bLast < GAP || bClock - pLast < 4) continue; /* a breath between a reward and an announcement, either way (polish15) */ if (!b.any && (!H.free() || (H.onCall && H.onCall()) || cineUp())) continue; /* never on a call: driving there and arriving are yours, and answer at once */
       BQ.splice(i, 1); if (b.pay) pLast = bClock; else bLast = bClock; try { b.fn(); } catch (e) {} return; } }
   // a quiet search indoors gets a breath (polish17; inside as well as outside, owner's call 2026-12-26): walk into a room
   // with search spots you haven't found and dispatch holds routine calls for up to a minute, released when you've found
@@ -113,5 +116,5 @@ export function installPacing(H) {
     const chip = () => { const c = document.querySelector('.wordChip, .lorePop'); return !!(c && c.getClientRects().length && getComputedStyle(c).opacity > .5); }; /* a chip already up holds a toast: one new thing on screen at a time */
     if (!OQ.length && now - oLast >= OPEN_GAP && !(tst && chip())) { oLast = now; return false; } if (OQ.length >= 6) OQ.shift(); OQ.push([who, msg, tst]); if (!oT) oT = setTimeout(openPump, Math.max(200, OPEN_GAP - (now - oLast))); return true; }
   function openPump() { oT = 0; const nx = OQ[0]; if (!nx) return; if (nx[2]) { const c = document.querySelector('.wordChip, .lorePop'); if (c && c.getClientRects().length && getComputedStyle(c).opacity > .5 && performance.now() - oLast < 20000) { oT = setTimeout(openPump, 1500); return; } } const it = OQ.shift(); oLast = performance.now(); oBy = true; try { if (it[2]) H.toast(it[1]); else H.radio(it[0], it[1]); } finally { oBy = false; } if (OQ.length) oT = setTimeout(openPump, OPEN_GAP); }
-  return { beat, get beats() { return BQ.length; }, hold, indoorHold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free() }; } };
+  return { beat, cineUp, get beats() { return BQ.length; }, hold, indoorHold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free() }; } };
 }

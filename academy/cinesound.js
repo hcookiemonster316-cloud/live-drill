@@ -43,6 +43,8 @@ export function installCineSound(H) {
     else if (k === 'door') { env(.3, .3); tone('sine', 95, 60, .3); nz('lowpass', 900, 1, .08); }
     else if (k === 'chirp') { env(.05, .26); tone('square', 1450, 0, .12); const o2 = a.createOscillator(); o2.type = 'square'; o2.frequency.value = 1900; o2.connect(g); o2.start(t + .14); o2.stop(t + .24); }
     else if (k === 'drip') { env(.06, .18); tone('sine', 1900, 700, .16); }
+    else if (k === 'car') { env(.16, .9); nz('bandpass', 380, .8, .9); tone('sawtooth', 70, 110, .8); } /* the cruiser passing the lens (scene rec 118) */
+    else if (k === 'static') { env(.07, .5); nz('bandpass', 2400, .6, .45); tone('square', 1200, 0, .05); } /* radio static and its squelch tail (scene rec 120) */
     else if (k === 'clank') { env(.06, .9); tone('triangle', 310, 290, .9); tone('triangle', 467, 450, .7); } }
   // a place's bed, faded in under the music; returns stop()
   function bed(kind, o) { const a = A(); const none = () => {}; if (!a) return none; const name = KIND_BED[kind] || (kind ? 'room' : null); if (!name) return none;
