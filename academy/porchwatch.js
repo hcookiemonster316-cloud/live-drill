@@ -91,7 +91,7 @@ export const HAL = { at: 'Riverside Marina', notice: { talker: 'You can talk to 
 export function installPorch(H) {
   const S = H.S, P = () => (S.porch = S.porch || { n: 0, d: 0, k: [] }), now = () => shiftNow(S);
   const flag = (k) => !!(S.flags || {})[k], fac = () => ((S.ever = S.ever || {}).fac = S.ever.fac || {});
-  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || P().sh === n || (S.hal || {}).sh === n; }; /* one scene a shift across powers, groups, crews and allies */
+  const busy = () => { const n = now(), a = (o) => Object.keys(o || {}).some((k) => o[k] && o[k].sh === n); return a((S.pow || {}).sc) || a(S.crt) || a(S.ccr) || a(S.cst) || P().sh === n || (S.hal || {}).sh === n; }; /* one scene a shift across powers, groups, crews and allies */
   const ready = () => { const p = P(), n = now(); return flag('ruthWatch') && p.n < 3 && n >= 9 && (p.n === 0 || n >= (p.sh || 0) + 3); };
   const halReady = () => !S.hal && now() >= 9;
   const sp = (id) => { const F = id === 'glen' ? GLEN : id === 'mom' ? MOM : null; return F && H.sayAs ? H.sayAs('pch_' + id, F) : id; };
