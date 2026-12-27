@@ -458,11 +458,13 @@
    "tkbjourney",
    "tleave",
    "tnightlayers",
+   "toffline",
    "tpass3",
    "tquestrp",
    "tres",
    "tspeedcard",
    "tspoken",
+   "tstall",
    "tunitfind"
   ],
   "gametext.js": [
@@ -795,6 +797,9 @@
   ],
   "offenders.js": [
    "treps"
+  ],
+  "offline.js": [
+   "toffline"
   ],
   "offmoments.js": [
    "toffm"
@@ -1234,6 +1239,7 @@
    "t96"
   ],
   "sw.js": [
+   "toffline",
    "topus"
   ],
   "tale.js": [
