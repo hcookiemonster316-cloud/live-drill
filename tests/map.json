@@ -340,8 +340,10 @@
    "t60",
    "tcase",
    "tcinema",
+   "tclass",
    "tcons",
    "tcoop2",
+   "tcoop3",
    "tcourt",
    "tinvest",
    "tkbplay",
@@ -806,6 +808,7 @@
   "pacing.js": [
    "t101",
    "tcity24",
+   "tcoop3",
    "tdecorcalm",
    "tjuice",
    "tjuice2",
@@ -1161,6 +1164,7 @@
   ],
   "squadroom.js": [
    "tcasereview",
+   "tclass",
    "tmechg",
    "tmechl",
    "tnotes",

@@ -63,4 +63,7 @@ export function install(h) { H = h; css(); wkBase();
   { const EP = pc().EP; if (EP && !EP._c2) { EP._c2 = 1; EP.boards = (c) => boards(c); if (EP.afterCall) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { afterCall(c); } catch (e) {} return a0.call(this, c, done); }; } } }
   if (!MB._c2) { MB._c2 = 1; const i0 = MB.id; MB.id = function () { let r = ''; try { r = i0 ? i0.apply(this, arguments) : ''; } catch (e) {} try { r += idRow(); } catch (e) {} return r; }; }
   if (!TK) TK = setInterval(() => { try { push(false); } catch (e) {} }, 30000);
+  import('./coop3.js').then((m) => m.install(h)).catch(() => {}); /* co-op 289 join a call in progress, 300 co-op cuffing (mech-x) */
+  import('./factnote.js').then((m) => m.install(h)).catch(() => {}); /* learning 309 fact of the shift, 312 the Missed-it notebook (mech-x) */
+  import('./classmates.js').then((m) => m.install(h)).catch(() => {}); /* the class as stand-ins for solo cadets: rally, review, lend, photo (mech-x) */
   MB.coop2 = { boards, friend, idRow, CATS, push, afterCall }; return MB.coop2; }
