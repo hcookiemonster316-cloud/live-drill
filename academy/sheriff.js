@@ -87,7 +87,7 @@ export function installSheriff(H) {
     if (r.end === 'ally' && r.c[2] && n > r.c[2].sh && Math.floor(n / 5) !== r.wk) { r.wk = Math.floor(n / 5); ch = true; if (H.award) H.award(15, 'the county\'s mutual aid'); if (H.stat) H.stat('sheriffAid'); } /* a partner next door: county backup, every powers' week */
     const C = H.cues && H.cues(); if (!W || W.did == null || W.inside || !C) { if (ch && H.saveS) H.saveS(); return; }
     if (pend && !ready()) { pend = false; drop(); }
-    const other = C.list.some((c) => /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_)/.test(String(c.id)));
+    const other = C.list.some((c) => /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|j12$)/.test(String(c.id)));
     if (shown !== n && !other && ready() && !busy()) { const B = BEATS[r.n], l = lotOf(B.go, W), G = globalThis.__pc; if (l && !(G && G.shopShut && G.shopShut(l) != null)) { shown = n; pend = true; ch = true;
       if (!C.list.some((c) => c.id === 'sher')) C.add({ id: 'sher', x: l.door[0] + .5, y: l.door[1] + 1.4, icon: r.n === 2 ? FACE.marsh.icon : PEOPLE.dekker.icon, label: B.cue, tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } }); } }
     if (ch && H.saveS) H.saveS(); }

@@ -58,7 +58,7 @@ export function installNeutral(H) {
     { const l = r.last; if (l && !l.p && n > l.sh) { l.p = 1; ch = true; const hk = H.arcs && H.arcs.hooks, out = hk && hk.event ? hk.event('ovh:' + l.kind + l.d) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 12, key: 'ovha' }); });
       if (l.kind === 'crime' && l.g === 'good') { const G = (S.gzB = S.gzB || []), z = SCENES[l.d].crime.gz; if (!G.some((x) => x[0] === z[0])) { G.push(z.slice()); while (G.length > 3) G.shift(); } } } }
     const C = H.cues && H.cues(); if (C && C.drop && !ready()) C.list.filter((c) => c.id === 'ovh').forEach((c) => C.drop(c));
-    if (W && W.did != null && SCENES[W.did] && !W.inside && C && shown !== n && ready() && !busy() && pick(S, W.did)) { const l = diner(W), G = globalThis.__pc; if (l && !(G && G.shopShut && G.shopShut(l) != null)) { shown = n; pend = pick(S, W.did); ch = true;
+    if (W && W.did != null && SCENES[W.did] && !W.inside && C && shown !== n && !C.list.some((c) => c.id === 'j12') && (S.j12 || {}).sh !== n && ready() && !busy() && pick(S, W.did)) { const l = diner(W), G = globalThis.__pc; if (l && !(G && G.shopShut && G.shopShut(l) != null)) { shown = n; pend = pick(S, W.did); ch = true;
       if (!C.list.some((c) => c.id === 'ovh')) C.add({ id: 'ovh', x: l.door[0] + .5, y: l.door[1] + 1.4, icon: '☕', label: 'Two voices in the back booth, inside', tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } }); } }
     if (ch && H.saveS) H.saveS(); }
   return { tick, scene, finish, ready, know: () => R().know || {} };

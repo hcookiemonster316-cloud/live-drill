@@ -19,6 +19,7 @@ import { DISPUTES as MED } from './mediated.js';
 import { HQ as PLQ, LINES as PLL } from './powerlined.js';
 import { HQ as SHQ } from './sheriff.js';
 import { ITEMS as ATN } from './aroundtown.js';
+import { CHAINS as J12, hookId as j12id } from './hooks2.js';
 // a quest's scenario (quests2s.js) from the hook's options or the turning point's branch: the hook names the run it came from
 const TRo = (o) => TROUBLE[(o && o.tr) || 'linings'] || TROUBLE.linings, INo = (o) => INCIDENT[(o && o.inc) || 'alarm'] || INCIDENT.alarm, STo = (o) => STORM[(o && o.sc) || 'river'] || STORM.river, OPo = (o) => OPS[(o && o.fac) || 'backrow'] || OPS.backrow;
 Object.assign(FALLOUT, TA_FALLOUT); /* the other tales' Arc IV to VI (tales4.js): the people and the briefing read them before that module loads */
@@ -319,6 +320,7 @@ const PLW = { ia: ['castillo', 'Croft asked me if you finished what she gave you
 for (const id in PLL) PLL[id].forEach((C, n) => { const e = PLQ[id + n]; HOOKS['pl_' + id + n] = { from: 'power', q: (o) => e.q[(o && o.g) || 'good'] || e.q.good, up: 'Somebody from ' + ({ ia: 'Internal Affairs', ub: 'the union hall', press: 'the Ledger', def: 'the public defender\'s office' })[id] + ' called the substation and asked for the cadet by name.', who: PLW[id], pay: ['pl:' + id + n], a: (S, br, o) => e.a[(o && o.k) || 0], sure: 'the face who asked has the answer the next shift (powerline.js)' }; });
 // the county sheriff next door (sheriff.js): each beat's answer the next shift, by the answer (0-3)
 SHQ.forEach((e, i) => { HOOKS['sh_' + (i + 1)] = { from: 'power', q: (o) => e.q[(o && o.g) || 'good'] || e.q.good, up: 'A county cruiser was parked at the substation this morning. The deputy asked which cadet works the case.', who: e.who, pay: ['sher:' + (i + 1)], a: (S, br, o) => e.a[(o && o.k) || 0], sure: 'the next shift has the answer (sheriff.js)' }; });
+J12.forEach((ch) => ch.beats.forEach((B, n) => { const e = B.hq; if (!e) return; HOOKS[j12id(ch, n)] = { from: ch.kind, q: (o) => e.q[(o && o.g) || 'good'] || e.q.good, up: e.up, pay: ['j12:' + ch.id + ':' + n], a: (S, br, o) => e.a(o || {}), sure: 'the next shift has the answer (hooks2.js)' }; }));
 // Around town (aroundtown.js): the ad you circled in the Gazette, answered the next shift by what you did (0-3)
 ATN.forEach((e, i) => { HOOKS['atn_' + i] = { from: 'paper', q: () => e.q, up: 'The Gazette\'s classifieds desk says somebody called about an ad this week. Twice.', who: ['delgado', 'Saw you with the paper folded to the back page. Come tell me what you circled.'], pay: ['atn:' + i], a: (S, br, o) => e.a[(o && o.k) || 0], sure: 'the next shift has the answer (aroundtown.js)' }; });
 // neutral ground (neutral.js): what you did with the back booth comes back the next shift; a by the grade (good, cost, slip)

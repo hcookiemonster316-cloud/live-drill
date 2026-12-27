@@ -92,7 +92,7 @@ export function installAround(H) {
   function tick() { const W = H.W && H.W(), n = now(), r = R(); let ch = false;
     { const c = r.cur; if (c && c.k != null && !c.p && n > c.sh) { c.p = 1; ch = true; const hk = H.arcs && H.arcs.hooks, out = hk && hk.event ? hk.event('atn:' + c.i) : []; (out || []).forEach((a) => { if (H.beat) H.beat(() => H.jot('🧩 ' + a), { after: 10, key: 'atna' }); }); } }
     const c = pending(), C = H.cues && H.cues(); if (c && n - c.read > WEEK * 2) { c.k = -1; c.g = 'gone'; c.p = 1; ch = true; if (C && C.drop) C.list.filter((x) => x.id === 'atn').forEach((x) => C.drop(x)); } /* an ad stays circled two weeks */
-    if (c && c.k == null && W && W.did === ITEMS[c.i].d && !W.inside && C && !C.list.some((x) => x.id === 'atn') && !C.list.some((x) => /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$)/.test(String(x.id)))) { const l = (W.lots || []).find((x) => x.door && x.name === ITEMS[c.i].at), G = globalThis.__pc;
+    if (c && c.k == null && W && W.did === ITEMS[c.i].d && !W.inside && C && !C.list.some((x) => x.id === 'atn') && !C.list.some((x) => /^(pw_|pwn$|cst_|ovh$|cc_|ev_|elec$|med$|crt_|pch|pl_|sher$|j12$)/.test(String(x.id)))) { const l = (W.lots || []).find((x) => x.door && x.name === ITEMS[c.i].at), G = globalThis.__pc;
       if (l) { ch = true; C.add({ id: 'atn', x: l.door[0] + .5, y: l.door[1] + 1.4, icon: '📰', label: 'The ad from the Gazette: ' + ITEMS[c.i].head.toLowerCase() + ', inside', tag: l.name, w: 1, ttl: 1e9, seenR: 7, kind: 'look', remember: false, act: () => { if (G && G.enterBuilding) G.enterBuilding(l); } }); } }
     if (ch && H.saveS) H.saveS(); }
   return { tick, scene, finish, cur, pending, state: R };
