@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
   await a.evaluate(() => { window.__pad.b[0] = 1; }); await a.waitForTimeout(300); await a.evaluate(() => { window.__pad.b[0] = 0; }); await a.waitForTimeout(1200);
   const st0 = await a.evaluate(() => { const R = window.__D.state; return { paused: R.paused, done: R.done, card: !document.getElementById('drCard') || document.getElementById('drCard').hidden }; });
   if (st0.paused || !st0.card) fail.push('A did not start the drill: ' + JSON.stringify(st0));
-  await a.evaluate(() => { window.__pad.b[7] = 1; window.__pad.ax[0] = .8; }); await a.waitForTimeout(1500);
+  await a.evaluate(() => { window.__pad.b[7] = 1; window.__pad.ax[0] = .8; }); for (let i = 0; i < 30 && !(await a.evaluate(() => window.__D.state.car.v > .5 && window.__D.state.car.steer > .3)); i++) await a.waitForTimeout(200); /* poll: a loaded machine draws fewer frames a second */
   const r1 = await a.evaluate(() => { const c = window.__D.state.car; return { v: c.v, gas: c.gas, steer: c.steer }; });
   if (!(r1.v > .5)) fail.push('RT did not move the car: ' + JSON.stringify(r1)); if (!(r1.steer > .3)) fail.push('the stick did not steer: ' + JSON.stringify(r1));
   await a.evaluate(() => { window.__pad.b[7] = .5; window.__pad.ax[0] = 0; }); await a.waitForTimeout(800);
