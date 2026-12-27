@@ -3,7 +3,7 @@
 // stays shut until both are heard, one at a time and apart; each goes in the case file; the offer then remembers where
 // you heard it; a case that waits too long opens anyway; an old save keeps the cases it had on offer. Then in the game
 // (&seeds): the radio mention plays from the pacing director, a passer-by says the street one, and the case posts.
-const url = require('url'), path = require('path');
+const url = require('url'), path = require('path'), SHOTS = process.env.SHOTS || path.join(__dirname, 'out'); require('fs').mkdirSync(SHOTS, { recursive: true });
 const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/' + f)).href);
 (async () => { const errs = [];
   const SD = await mod('seeddata.js'), HW = await mod('hookwhy.js'), SE = await mod('seeds.js');
@@ -64,13 +64,13 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
     const pre = await a.evaluate(() => { const pc = window.__pc, q = pc.SIDE.find((x) => x.id === 'wallet'); return { av: pc.sideAvail(q), need: q.need ? q.need(pc.S) : true, st: pc.S.j13s, sh: (pc.S.stat || {}).shifts, side: pc.S.side }; }); if (pre.av || pre.need) errs.push(tag + ': wallet opened before any mention ' + JSON.stringify(pre));
     for (let i = 0; i < 120; i++) { const st = await a.evaluate(() => { const pc = window.__pc; pc.holdCalls(9999); pc.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); if (pc.curCall) pc.dropCall(); return ((window.__pc.S.j13s || {}).h || {}).wallet; }); if (st && st.length) break; await a.waitForTimeout(1000); }
     const h1 = await a.evaluate(() => ((window.__pc.S.j13s || {}).h || {}).wallet || []); if (h1.length !== 1) errs.push(tag + ': the first mention did not play in the game: ' + JSON.stringify(h1));
-    await a.waitForTimeout(500); await a.screenshot({ path: '/home/claude/recs/shots/arcs/j16_seed1_' + tag + '.png' }).catch(() => {});
+    await a.waitForTimeout(500); await a.screenshot({ path: SHOTS + '/j16_seed1_' + tag + '.png' }).catch(() => {});
     const r2 = await a.evaluate(async () => { const M = await import('./seeds.js'), pc = window.__pc, q = pc.SIDE.find((x) => x.id === 'wallet'); const said = M.LIVE.say(q); await new Promise((r) => setTimeout(r, 700));
       const bk = (pc.POLB() || []).map((x) => x.text), feed = document.body.innerText; return { said, h: pc.S.j13s.h.wallet, av: q.need ? q.need(pc.S) : false, bark: bk.some((t) => /Night Owl/.test(t)), radio: /found property at the Night Owl/.test(feed) || /found property at the Night Owl/.test(JSON.stringify(pc.late.feed || '')), offer: q.offer.filter((l) => l[0] === '@think').map((l) => l[1]) }; });
     console.log(tag, JSON.stringify(r2).slice(0, 400));
     if (!r2.said || (r2.h || []).length !== 2) errs.push(tag + ': the second mention did not play'); if (!r2.av) errs.push(tag + ': wallet did not open after its two mentions');
     if (!r2.offer.some((t) => /street.*radio|radio.*street/i.test(t))) errs.push(tag + ': the offer does not remember where it was heard');
-    await a.screenshot({ path: '/home/claude/recs/shots/arcs/j16_seed2_' + tag + '.png' }).catch(() => {}); await a.close(); }
+    await a.screenshot({ path: SHOTS + '/j16_seed2_' + tag + '.png' }).catch(() => {}); await a.close(); }
   // a pattern in the log, in the game: three lines heard, the door at the Transit Center, the agent inside with the three reports
   const CASES = [{ id: 'lg0', mod: 'patterns.js', key: 'PATTERNS', home: 0, place: 'Downtown Transit Center', stat: { shifts: 9, d0shifts: 4 }, j13s: { g: 1, p: { lg0: [5, 6, 7] } }, j12: { cv0: 1, kd: 1 }, shot: 'pattern', line: /bay four/i, choice: /5:40/ },
     { id: 'rq1', mod: 'requests.js', key: 'REQS', home: 1, place: 'Substation', stat: { shifts: 9, d1shifts: 4 }, j13s: { g: 1 }, j12: { sg1: 1, cv1: 1, kd: 1 }, shot: 'request', line: /Eastgate Motel|motel/i, choice: /motel/ }];
@@ -84,7 +84,7 @@ const mod = (f) => import(url.pathToFileURL(path.resolve(__dirname, '../academy/
       const C = (await import('./' + K.mod))[K.key].find((x) => x.id === K.id); M.LIVE.scene(C, [pc.P.x, pc.P.y], l.name); return !!pc.inside; }, K);
     if (!sc) errs.push(tag + ': not inside ' + K.place);
     const seen = []; for (let i = 0; i < 20; i++) { await a.waitForTimeout(400); const t = await a.evaluate(() => { const d = document.getElementById('dlg'); if (d.hidden) return null; const bs = [...d.querySelectorAll('.dlgOpts [data-k]')]; return (bs.length ? 'CHOICE ' + bs.map((x) => x.textContent).join(' | ') : d.innerText.replace(/\s+/g, ' ').slice(0, 120)); }); if (!t) break; if (seen[seen.length - 1] !== t) seen.push(t);
-      if (/^CHOICE/.test(t)) { await a.screenshot({ path: '/home/claude/recs/shots/arcs/j16_' + K.shot + '_' + tag + '.png' }); await a.evaluate(() => document.querySelector('#dlg .dlgOpts [data-k]').click()); continue; } if (i === 1) await a.screenshot({ path: '/home/claude/recs/shots/arcs/j16_' + K.shot + 'set_' + tag + '.png' }); await a.evaluate(() => document.getElementById('dlg').click()); }
+      if (/^CHOICE/.test(t)) { await a.screenshot({ path: SHOTS + '/j16_' + K.shot + '_' + tag + '.png' }); await a.evaluate(() => document.querySelector('#dlg .dlgOpts [data-k]').click()); continue; } if (i === 1) await a.screenshot({ path: SHOTS + '/j16_' + K.shot + 'set_' + tag + '.png' }); await a.evaluate(() => document.getElementById('dlg').click()); }
     console.log(tag, K.id, 'scene:', seen.join(' / ').slice(0, 500));
     if (!seen.some((t) => K.line.test(t)) || !seen.some((t) => /^CHOICE/.test(t) && K.choice.test(t))) errs.push(tag + ': the ' + K.id + ' scene did not play its lines and choices');
     const kept = await a.evaluate(async (K) => { const M = await import('./hooks2.js'); return M.LIVE.st((await import('./' + K.mod))[K.key].find((x) => x.id === K.id)); }, K); if (!kept.c[0] || kept.n !== 1) errs.push(tag + ': the ' + K.id + ' answer was not kept: ' + JSON.stringify(kept));
