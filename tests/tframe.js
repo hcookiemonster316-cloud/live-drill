@@ -22,6 +22,6 @@ const { chromium } = require('playwright'); const C = require('./_calls.js');
     if (!lab) fail.push(tag + ': ring class not set during the arrival');
     await a.evaluate(() => window.__pc.ringClose()); await a.close();
   }
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'academy', 'game.js'), 'utf8'); if (!/if \(CUT \|\| LBLA < \.02\) return; \/\/ name tags/.test(src) || !/LBLA = CINEB( \|\| BODYCL\.contains\('pcStage'\))? \? Math\.max\(0, LBLA - dt \/ \.25\) : Math\.min\(1, LBLA \+ dt \/ \.4\)/.test(src)) fail.push('label layer does not fade out of scenes (250 ms out, 400 ms back)');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'academy', 'game.js'), 'utf8'); if (!/if \(CUT \|\| LBLA < \.02(?: \|\| ftOff\(sx, sy\))?\) return; \/\/ name tags/.test(src) || !/LBLA = CINEB( \|\| BODYCL\.contains\('pcStage'\))? \? Math\.max\(0, LBLA - dt \/ \.25\) : Math\.min\(1, LBLA \+ dt \/ \.4\)/.test(src)) fail.push('label layer does not fade out of scenes (250 ms out, 400 ms back)');
   console.log(fail.length ? 'ERRORS ' + fail.join(' | ') : 'no errors'); await b.close(); process.exit(fail.length ? 1 : 0);
 })();

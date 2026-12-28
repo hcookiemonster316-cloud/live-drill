@@ -102,6 +102,12 @@ const NOTE = {
   notreal: ['', 'You argued with what he hears. Now you\'re one of them. Don\'t debate it, don\'t agree with it.'],
   key: ['That\'s the one. You found what this was really about.', ''], wait: ['', 'You froze. Hesitation reads as not caring, or not knowing. Pick something.']
 };
+// one look per person, shared by their face on the talk card and their sprite in the street (shown.js: the person you
+// talked down walks up later to thank you, and it's the same face)
+const FACE0 = { '👵': { sex: 'f', old: 1 }, '👴': { sex: 'm', old: 1 }, '👩': { sex: 'f' }, '🧔': { sex: 'm' }, '👨': { sex: 'm' }, '🧒': { age: 15 } };
+export function deLook(p) { let h = 0; for (const ch of String(p.who)) h = (h * 31 + ch.charCodeAt(0)) % 997; const k = FACE0[p.icon] || {};
+  return Object.assign({ ph: h, skin: ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#a0662f'][h % 6], hair: k.old ? ['#9a9a9a', '#d1d5db', '#e5e7eb'][(h >> 3) % 3] : ['#2b1d14', '#5a3825', '#1a1a1a', '#b07b3c', '#3b2416'][(h >> 3) % 5],
+    shirt: ['#c0392b', '#2e86de', '#16a085', '#8e44ad', '#e67e22', '#2c3e50', '#d35400', '#27ae60'][(h >> 5) % 8], pants: ['#1e293b', '#3b4a5c', '#5d4037', '#334155'][(h >> 7) % 4] }, k, p.sex ? { sex: p.sex } : {}, p.age ? { age: p.age } : {}); }
 export const ENCOUNTERS = [
   { id: 'lockout', title: 'Man yelling at a landlord', where: 'apartments', who: 'Ray Kessler', icon: '🧔', need: 'heard', trigger: 'calmdown', t0: 78,
     setup: 'A man is pounding on the leasing office glass. The manager is behind the locked door with a phone to her ear. A few neighbors have their doors cracked open.',
@@ -219,7 +225,7 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
   const FACEK = { '👵': { sex: 'f', old: 1 }, '👴': { sex: 'm', old: 1 }, '👩': { sex: 'f' }, '🧔': { sex: 'm' }, '👨': { sex: 'm' }, '🧒': { age: 15 } };
   function faceIn(st) { const pc = window.__pc, ico = document.querySelector('#deLive .deWho:not(.deThird) .deIco'); if (!pc || !pc.drawFace || !pc.sayAs || !ico) return; const p = st.p, id = 'de_' + p.id + (p.v ? '_' + p.v : ''); /* a second take is another face */
     const tmp = () => Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
-    if (!st.fid) { let h = 0; for (const ch of String(p.who)) h = (h * 31 + ch.charCodeAt(0)) % 997; pc.sayAs(id, { name: p.who, icon: p.icon, look: Object.assign({ ph: h }, FACEK[p.icon] || {}, p.age ? { age: p.age } : {}) }); st.fid = id; ['', 'angry', 'worried', 'proud'].forEach((e) => pc.drawFace(tmp(), id, e)); /* the portrait worker paints all four now, so a change of mood never waits */ }
+    if (!st.fid) { let h = 0; for (const ch of String(p.who)) h = (h * 31 + ch.charCodeAt(0)) % 997; pc.sayAs(id, { name: p.who, icon: p.icon, look: deLook(p) }); void h; st.fid = id; ['', 'angry', 'worried', 'proud'].forEach((e) => pc.drawFace(tmp(), id, e)); /* the portrait worker paints all four now, so a change of mood never waits */ }
     const ex = st.T > 75 ? 'angry' : st.T > 50 ? 'worried' : st.T <= 30 ? 'proud' : '', cv = st.fcv || (st.fcv = Object.assign(tmp(), { className: 'deFace' }));
     if (st.fex !== ex) { const t = tmp(), r = pc.drawFace(t, id, ex); if (!r) { if ((st.fTry = (st.fTry || 0) + 1) < 20) setTimeout(() => { if (E === st) try { faceIn(st); } catch (e) {} }, 250); if (st.fex == null) return; } else { cv.getContext('2d').drawImage(t, 0, 0); st.fex = ex; st.fTry = 0; } } /* drawn off screen first: a face still painting never blanks the one showing */
     cv.setAttribute('aria-hidden', 'true'); ico.replaceWith(cv); if (!faceCss) { faceCss = 1; const c = document.createElement('style'); c.textContent = '.deFace{width:44px;height:44px;flex:none;border-radius:8px;image-rendering:pixelated;box-shadow:0 0 0 1px rgba(148,163,184,.4)}'; document.head.appendChild(c); } }

@@ -697,6 +697,9 @@
    "tnodes",
    "trewrite"
   ],
+  "marks21.js": [
+   "tmarks21"
+  ],
   "mates.js": [
    "tmates",
    "tmates2",
@@ -986,6 +989,7 @@
    "tesc",
    "thudtags",
    "tkbjourney",
+   "tmarks21",
    "tpadglyph",
    "tperfrow",
    "tprep",
@@ -1201,6 +1205,7 @@
    "tworld"
   ],
   "shown.js": [
+   "tmarks21",
    "tshown"
   ],
   "shown2.js": [
@@ -1585,6 +1590,7 @@
    "tcity27",
    "tcity28",
    "tdlg3",
+   "tmarks21",
    "tmechk2",
    "tmq",
    "tonb14",
