@@ -1,13 +1,20 @@
 // Learning engine: question pools by lesson, picking (missed and unseen first), mastery and district unlocks.
-import { DISTRICTS, RANKS, PROCS } from './data.js';
+import { DISTRICTS, RANKS, PROCS, SHIFTS } from './data.js';
+import { heal } from './savefix.js';
 import * as HUB from './hublink.js'; // the study hub link: answers go to its inbox, its memorize record orders the facts
 const KEY = 'patrolcity:v1', CHAPTER_ID = 'fa';
 
+const DEFS0 = () => ({ cs: '', home: null, unlocked: [], cleared: [], shift: 'day', xp: 0, log: {}, seen: {}, miss: {}, calls: 0, answered: 0, right: 0, sound: true, trust: {}, zoom: 0, shiftStats: null, unit: '' });
 export function loadState() {
-  let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+  let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; try { const raw = localStorage.getItem(KEY); (globalThis.__pcSaveFix = globalThis.__pcSaveFix || []).push('save: does not parse (' + e.message.slice(0, 60) + '), ' + raw.length + ' chars kept'); localStorage.setItem('patrolcity:keep:bad-' + new Date().toISOString().slice(0, 16), raw); } catch (er) {} } /* polish30: a save that won't parse is kept, never overwritten and lost */
   // a damaged or missing save falls back to the newest hourly backup
   if (!s || typeof s !== 'object') { try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('patrolcity:bak:') === 0) ks.push(k); } ks.sort().reverse(); for (const k of ks) { const b = JSON.parse(localStorage.getItem(k)); if (b && b.cs) { s = b; break; } } } catch (e) {} }
-  s = s || {};
+  let safe = false; try { safe = sessionStorage.getItem('pcSafeSave') === '1'; if (safe) sessionStorage.removeItem('pcSafeSave'); } catch (e) {} /* polish30: "Start with a backup" on the boot panel (index.html) */
+  s = heal(s, DEFS0(), safe);
+  { const fix = globalThis.__pcSaveFix, note = (t) => { if (fix && fix.length < 40) fix.push(t); }, okD = (d) => Number.isInteger(d) && !!DISTRICTS[d]; /* fields that name a district or a shift must name a real one (a bad home crashed Press to start: 'river' of undefined) */
+    if (s.home != null && !okD(s.home)) { note('home: ' + JSON.stringify(s.home).slice(0, 20) + ' -> 0'); s.home = 0; }
+    if (Array.isArray(s.unlocked) && s.unlocked.some((d) => !okD(d))) { note('unlocked: dropped ' + s.unlocked.filter((d) => !okD(d)).length + ' unknown districts'); s.unlocked = s.unlocked.filter(okD); }
+    if (s.shift != null && !SHIFTS.some((x) => x.id === s.shift)) { note('shift: ' + JSON.stringify(s.shift).slice(0, 20) + ' -> day'); s.shift = 'day'; } }
   // the game switched chapters (Chapter 5, then Vehicle Operations, now Criminal Justice Firearms): progress tied to the old
   // chapter's lessons and facts is set aside under its chapter id (ch5 for a save from before chapters had ids; not deleted), and the new chapter starts fresh. Rank, RP, gear, people and places all carry over.
   if (s.ch !== CHAPTER_ID) {
@@ -17,7 +24,7 @@ export function loadState() {
     }
     s.ch = CHAPTER_ID;
   }
-  return Object.assign({ cs: '', home: null, unlocked: [], cleared: [], shift: 'day', xp: 0, log: {}, seen: {}, miss: {}, calls: 0, answered: 0, right: 0, sound: true, trust: {}, zoom: 0, shiftStats: null, unit: '' }, s);
+  return Object.assign(DEFS0(), s);
 }
 export function saveState(S) { if (globalThis.__pcNotOwner) return; /* another window owns this save (winguard.js) */ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 // ranks as tiers (owner's call, 2026-11-28): each of the ten titles is a tier of ten ranks, 100 in all ("Cadet · Rank

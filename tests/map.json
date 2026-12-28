@@ -4,13 +4,6 @@
   "a11y.js": [
    "ta11ycall"
   ],
-  "aar.js": [
-   "taar"
-  ],
-  "academy.js": [
-   "tcareer16",
-   "tweekly"
-  ],
   "act2.js": [
    "tarcs",
    "tdq",
@@ -53,25 +46,13 @@
    "tquizrows"
   ],
   "brief.js": [
-   "tbrief",
    "topus"
   ],
   "builds.js": [
-   "tbuilds",
-   "tcareer18",
-   "tfitcall",
-   "tmates4",
    "tmechk"
   ],
   "cadet.js": [
-   "tcadet",
-   "tcomfort",
    "tthink"
-  ],
-  "calendar.js": [
-   "t97",
-   "tsquadwall",
-   "tworld"
   ],
   "callheat.js": [
    "tcallheat"
@@ -80,19 +61,11 @@
    "tscenes"
   ],
   "callplay.js": [
-   "tagree",
    "tapproachfit",
-   "tcallmix",
-   "tcity24",
-   "tconsist",
-   "tdeduce",
    "tdialog",
-   "tincident",
    "tlook",
    "tmechb",
-   "tpartnercmd",
-   "tscenes",
-   "tstmt"
+   "tscenes"
   ],
   "calltone.js": [
    "tcalltone"
@@ -110,10 +83,6 @@
   "career21.js": [
    "trankpace"
   ],
-  "careers.js": [
-   "tcareer",
-   "tstyletalk"
-  ],
   "carstop.js": [
    "tcarstop"
   ],
@@ -126,29 +95,16 @@
    "tmechk2"
   ],
   "casefile.js": [
-   "tcity26",
    "tcold",
-   "tcourt",
    "tfronts",
-   "tlassiter",
    "tlures",
    "tnodes",
-   "tpowers",
-   "tsqboard",
-   "tsqquote",
-   "ttale",
-   "twatch",
-   "tweave"
-  ],
-  "casereview.js": [
-   "tcasereview"
+   "tpowers"
   ],
   "casings.js": [
    "tmechk"
   ],
   "castbook.js": [
-   "tcovered",
-   "tcrewtalk",
    "tstatkey"
   ],
   "certs.js": [
@@ -158,21 +114,12 @@
    "t93",
    "tthink"
   ],
-  "cinema.js": [
-   "tarrive",
-   "tgrammar",
-   "tsys9",
-   "ttrans"
-  ],
   "cinesound.js": [
    "tcinema",
    "tscenedir"
   ],
   "citizens.js": [
    "tcallx"
-  ],
-  "city.js": [
-   "t70"
   ],
   "city29.js": [
    "tmeetcrowd"
@@ -184,7 +131,6 @@
    "ttruths"
   ],
   "citysound.js": [
-   "tsound",
    "twarm"
   ],
   "civil.js": [
@@ -210,9 +156,6 @@
    "ttalearcs",
    "ttruths"
   ],
-  "clockwork.js": [
-   "tworld3"
-  ],
   "closeouts.js": [
    "tclose",
    "tways"
@@ -228,24 +171,6 @@
    "tcold"
   ],
   "conduct.js": [
-   "tcareer16",
-   "tcareer18",
-   "tcareer19",
-   "tcareer22",
-   "tcity24",
-   "tconduct",
-   "tdrv15",
-   "tinvest",
-   "tmates",
-   "tmechd",
-   "tmechg",
-   "tmechi",
-   "tmend",
-   "toffm",
-   "tpurwin",
-   "tquotes",
-   "tradio12",
-   "treplay",
    "tsours"
   ],
   "contest.js": [
@@ -257,24 +182,11 @@
   "convo.js": [
    "tconvo"
   ],
-  "coop.js": [
-   "t65",
-   "tdlgend",
-   "tweekly"
-  ],
   "coop2.js": [
    "tcoop2"
   ],
   "court.js": [
-   "tcontra",
-   "tcourt",
-   "tcourts",
-   "tkeane",
-   "tmechb",
-   "tmechd",
-   "tmechj",
-   "tmechl",
-   "tquotes"
+   "tmechb"
   ],
   "courts.js": [
    "tcrewcourt",
@@ -318,36 +230,10 @@
    "t93"
   ],
   "deesc.js": [
-   "t81",
-   "tcareer16",
-   "tcareer20",
-   "tcrisis",
-   "tdeesc2",
-   "tdestreet",
-   "tdlg3",
-   "tdlgend",
-   "tdrain",
-   "tkeys",
-   "tmechb",
-   "tmechg",
-   "tmorale",
-   "tnoblack",
-   "tpillars",
-   "tposts",
-   "tscenes",
-   "tsys9",
-   "ttalk2",
-   "tuof",
-   "tvoiceladder"
+   "tmechb"
   ],
   "desk.js": [
    "tmechk2"
-  ],
-  "dilemmas.js": [
-   "tdilemma"
-  ],
-  "dispatchseat.js": [
-   "ttrafficdir"
   ],
   "districts.js": [
    "tdcast",
@@ -370,8 +256,6 @@
    "txing"
   ],
   "echoes.js": [
-   "tdecor",
-   "tdecorcalm",
    "techo",
    "tmarks24",
    "tpass3"
@@ -382,21 +266,10 @@
    "tstreetpay"
   ],
   "epic.js": [
-   "t51",
-   "t60",
-   "tcase",
-   "tcinema",
-   "tclass",
-   "tcons",
-   "tcoop2",
-   "tcoop3",
-   "tcourt",
-   "tinvest",
    "tkbplay",
    "tmechk",
    "tpass3",
    "trecon",
-   "tsquad2",
    "tstatkey"
   ],
   "epicdata.js": [
@@ -406,9 +279,7 @@
    "tevenings"
   ],
   "events.js": [
-   "tcity32",
-   "ttruths",
-   "tworld3"
+   "ttruths"
   ],
   "facfolk.js": [
    "tcrewtalk",
@@ -424,9 +295,6 @@
    "tdayone",
    "tthink"
   ],
-  "failure.js": [
-   "tfail"
-  ],
   "fallout.js": [
    "tcliff",
    "tfallout",
@@ -434,27 +302,13 @@
   ],
   "feel.js": [
    "tdrill",
-   "tdrive",
    "tfeedback",
-   "tfly",
-   "tjuice3",
    "tkeyfeel"
   ],
   "fest.js": [
    "tfest"
   ],
-  "flares.js": [
-   "tflares",
-   "ttrafficdir"
-  ],
-  "flashlight.js": [
-   "tflashlight"
-  ],
   "footchase.js": [
-   "tcity23",
-   "tfoot",
-   "tfootport",
-   "thide",
    "tmechb"
   ],
   "fresh.js": [
@@ -485,13 +339,7 @@
   "fullmap.js": [
    "tcallheat",
    "tcitymap",
-   "tcovered",
-   "tesc",
-   "tkbjourney",
-   "trebind",
-   "tworld",
-   "tworld2",
-   "tworld5"
+   "trebind"
   ],
   "game.js": [
    "ta11ycall",
@@ -527,7 +375,6 @@
    "tplacename"
   ],
   "glpost.js": [
-   "tglloss",
    "tglpost",
    "tgpucity"
   ],
@@ -535,10 +382,8 @@
    "tgpucity"
   ],
   "groups.js": [
-   "t98",
    "tcoalition",
-   "tmediate",
-   "tsys9"
+   "tmediate"
   ],
   "grown.js": [
    "tgrown"
@@ -559,20 +404,8 @@
    "tmechk",
    "trecon"
   ],
-  "holding.js": [
-   "tkeydrive",
-   "tpowerline",
-   "tsheriff",
-   "tstack"
-  ],
   "home.js": [
    "thome"
-  ],
-  "hooks.js": [
-   "tfail",
-   "thooks",
-   "tlassiter",
-   "tonemore"
   ],
   "hooks2.js": [
    "tbackground",
@@ -594,10 +427,6 @@
   "icons.js": [
    "tinteract"
   ],
-  "incident.js": [
-   "tagree",
-   "tincident"
-  ],
   "index.html": [
    "tbudget"
   ],
@@ -615,11 +444,6 @@
    "trooms"
   ],
   "investigate.js": [
-   "ta11ycall",
-   "tcallvoice",
-   "tcareer14",
-   "tinvest",
-   "tmechj",
    "tmechk"
   ],
   "items.js": [
@@ -641,10 +465,6 @@
   "judge.js": [
    "tmechb"
   ],
-  "keeper.js": [
-   "tlighthouse",
-   "tphonehud"
-  ],
   "kept.js": [
    "tkept"
   ],
@@ -662,24 +482,12 @@
   "kids.js": [
    "tsgtcivil"
   ],
-  "knowhow.js": [
-   "tknowhow"
-  ],
   "landmark.js": [
    "tworld"
   ],
   "lassiter.js": [
-   "tlassiter",
    "tnodes2",
-   "trewrite",
-   "ttale"
-  ],
-  "layers.js": [
-   "tesc",
-   "tkbgaps",
-   "tkeydrive",
-   "tkeywalk",
-   "tpedtap"
+   "trewrite"
   ],
   "learn.js": [
    "tarcs",
@@ -693,22 +501,8 @@
    "tunlock",
    "tvo"
   ],
-  "learnflow.js": [
-   "t87",
-   "t88",
-   "tchapter",
-   "tleadchip",
-   "tnodes"
-  ],
-  "leftflares.js": [
-   "tweather"
-  ],
   "life.js": [
-   "tselfwork",
    "tsmoothdrive"
-  ],
-  "lifeday.js": [
-   "tlife"
   ],
   "lines.js": [
    "tcoverage",
@@ -716,11 +510,8 @@
    "tvoice"
   ],
   "lives.js": [
-   "t82",
-   "tarcs",
    "taround",
-   "tnodes2",
-   "tsara"
+   "tnodes2"
   ],
   "lookclose.js": [
    "tlook"
@@ -805,74 +596,6 @@
   "mediated.js": [
    "tmediate"
   ],
-  "memory.js": [
-   "t94",
-   "t95",
-   "t98",
-   "talive96",
-   "tarc",
-   "tbalance",
-   "tcallback",
-   "tcallheat",
-   "tcareer14",
-   "tcareer21",
-   "tcity23",
-   "tcity24",
-   "tcity26",
-   "tcity28",
-   "tcity29",
-   "tcity30",
-   "tcity31",
-   "tcity32",
-   "tcons",
-   "tcore11",
-   "tcourt",
-   "tcrewtalk",
-   "tdilemma",
-   "tdlgend",
-   "tfallout",
-   "tfallwhy",
-   "tfest",
-   "tgrown",
-   "thome",
-   "tinfspot",
-   "tjuice",
-   "tjuice3",
-   "tkept",
-   "tlighthouse",
-   "tmarks24",
-   "tmarks25",
-   "tmates2",
-   "tmates3",
-   "tmates4",
-   "tmechb",
-   "tmeche",
-   "tmechf",
-   "tmechi",
-   "tmechk2",
-   "tmechl",
-   "tmechm",
-   "tphotos",
-   "tprep",
-   "tquotes",
-   "tradio12",
-   "trecon",
-   "treps",
-   "tsara",
-   "tshift13",
-   "tshift13b",
-   "tshift14",
-   "tshown",
-   "tshown2",
-   "tsours",
-   "tsquad2",
-   "tstyle17",
-   "tsys9",
-   "tweave",
-   "tweb",
-   "tworld4",
-   "tworld6"
-  ],
   "menus.js": [
    "t58",
    "tcareer",
@@ -917,101 +640,37 @@
   "nightlayers.js": [
    "tnightlayers"
   ],
-  "nightrun.js": [
-   "tnight",
-   "tshift13b"
-  ],
   "nodes.js": [
    "tnodes",
    "tnodes2"
   ],
   "offduty.js": [
-   "tmechh",
-   "tmechi",
-   "tmorale",
-   "tpersona",
    "tsquad2"
-  ],
-  "offenders.js": [
-   "treps"
   ],
   "offline.js": [
    "toffline"
   ],
-  "offmoments.js": [
-   "toffm"
-  ],
   "offtime.js": [
-   "tcareer16",
-   "tcareer18",
-   "tkbplay",
-   "tofftime",
-   "tpromo",
-   "tshift14"
+   "tkbplay"
   ],
   "origins.js": [
    "ttruths"
   ],
   "pacing.js": [
-   "t101",
-   "tcity24",
-   "tcity30",
-   "tcoop3",
-   "tdecorcalm",
-   "tdisphold",
-   "tdrip",
-   "tjuice",
-   "tjuice2",
-   "tmates",
-   "tmechd",
-   "tmeche",
-   "tmechf",
-   "tmechg",
-   "tmechh",
-   "tmechk2",
    "topening",
-   "tpacebeat",
-   "tradio12",
    "tscenedir",
-   "tshift13",
-   "tshift13b",
-   "tshown2",
-   "tsquad2",
-   "tstallclue",
-   "tstyle17",
-   "ttalearc",
-   "ttrafficdir"
+   "tstallclue"
   ],
   "padglyph.js": [
    "tpadglyph"
   ],
-  "paper.js": [
-   "tletter"
-  ],
   "partners.js": [
-   "tcore11",
    "tfriction",
-   "tmates2",
-   "tmood",
-   "tpart",
-   "tpartend",
-   "tprep",
-   "tptn",
-   "trecord",
-   "ttonetrust",
-   "twatch"
+   "tpart"
   ],
   "path.js": [
-   "t101",
-   "t99",
    "tmechb",
-   "tmeche",
-   "tonboard13",
-   "tpexam",
-   "tready",
-   "ttalk2",
-   "tweave",
-   "txfer"
+   "tready"
   ],
   "patrolcalls.js": [
    "tconsist",
@@ -1022,11 +681,6 @@
   "patrolfam.js": [
    "tradio"
   ],
-  "patrolops.js": [
-   "t85",
-   "tquick",
-   "tstopdocs"
-  ],
   "patterns.js": [
    "tseeds",
    "tsgtcivil"
@@ -1034,11 +688,6 @@
   "people2.js": [
    "tconvo",
    "ttalkvoice"
-  ],
-  "perimeter.js": [
-   "tcareer18",
-   "tfoot",
-   "tkbgaps"
   ],
   "personsheet.js": [
    "ttoday"
@@ -1049,9 +698,6 @@
    "tsheet",
    "ttablet",
    "ttopslot"
-  ],
-  "photos.js": [
-   "tphotos"
   ],
   "pinstage.js": [
    "tpinstage"
@@ -1064,48 +710,19 @@
   ],
   "playtest.js": [
    "tcanvasb",
-   "tfirst",
-   "tframed",
-   "tglloss",
    "theat",
-   "tspeedcard",
-   "tspeedrep"
+   "tspeedcard"
   ],
   "polish.js": [
-   "t79",
-   "tapproach",
-   "tbalance",
    "tbarkhud",
-   "tccard",
-   "tcore10",
-   "tcore11",
-   "tcore9",
-   "tdlgend",
-   "tesc",
-   "tfest",
-   "tgrown",
-   "thelper",
    "thudtags",
    "tkbjourney",
-   "tkept",
    "tmarks21",
-   "tmarks22",
-   "tmarks23",
-   "tmarks24",
-   "tmarks25",
    "tpadglyph",
-   "tperfrow",
-   "tprep",
-   "tptn",
-   "tradio11",
    "trebind",
    "treport",
-   "tshown",
    "tsoundchip",
-   "tsours",
-   "tsquadlink",
-   "tsweep",
-   "ttrans"
+   "tsquadlink"
   ],
   "porchwatch.js": [
    "tporch",
@@ -1136,17 +753,8 @@
    "tpowerline",
    "tpowers"
   ],
-  "practice.js": [
-   "tpexam"
-  ],
   "premium.js": [
-   "t63",
-   "t73",
-   "ta11y13",
-   "tfeedback",
-   "thaptics",
-   "tpurwin",
-   "treportfill"
+   "tfeedback"
   ],
   "protect.js": [
    "tarcsets"
@@ -1167,26 +775,16 @@
    "tradio",
    "tunitcalls"
   ],
-  "rarefinds.js": [
-   "trare"
-  ],
-  "reach.js": [
-   "tgoalhud",
-   "tlate",
-   "tmechi"
-  ],
   "recall.js": [
    "tmechb",
-   "trecall",
-   "trecallmix"
+   "trecall"
   ],
   "recap.js": [
    "tnodes",
    "trecap"
   ],
   "record.js": [
-   "tdeco",
-   "trecord"
+   "tdeco"
   ],
   "redeem.js": [
    "tredeem",
@@ -1197,21 +795,11 @@
    "tsgtcivil"
   ],
   "rewards.js": [
-   "t68",
-   "t70",
-   "t74",
-   "t75",
-   "t76",
-   "tanswer",
    "tdecor",
    "tfacfolk",
-   "tkbgaps",
-   "tmechi",
-   "tmeters",
    "tpaid",
    "tpass3",
-   "trankpace",
-   "tweave"
+   "trankpace"
   ],
   "rooms.js": [
    "taround",
@@ -1233,17 +821,7 @@
   "rumors.js": [
    "tcues",
    "tmechk2",
-   "trumors",
-   "tsource",
-   "ttruths",
-   "tweave",
-   "tweb"
-  ],
-  "safewins.js": [
-   "tpurwin",
-   "tradio11",
-   "tradio12",
-   "tradiodisc"
+   "ttruths"
   ],
   "sagas.js": [
    "tdistorder",
@@ -1256,9 +834,6 @@
   ],
   "scenedir.js": [
    "tscenedir"
-  ],
-  "schedbook.js": [
-   "tschedbook"
   ],
   "score.js": [
    "t77",
@@ -1275,7 +850,6 @@
   ],
   "seasons.js": [
    "tfest",
-   "tseason",
    "tseasonface"
   ],
   "seeddata.js": [
@@ -1284,19 +858,11 @@
   "seeds.js": [
    "tseeds"
   ],
-  "sergeant.js": [
-   "tsergeant"
-  ],
   "settings.js": [
    "tultrawide"
   ],
   "sgtcase.js": [
    "tsgtcivil"
-  ],
-  "shared.js": [
-   "tflags",
-   "tnotes",
-   "tshift14"
   ],
   "sheet.js": [
    "tfeedback",
@@ -1348,15 +914,7 @@
    "tsours"
   ],
   "special.js": [
-   "tcity29",
-   "tmarks23",
-   "tposts",
-   "tradio12",
    "tspecial"
-  ],
-  "spend.js": [
-   "tcareer16",
-   "tspend"
   ],
   "splash.js": [
    "tkbplay"
@@ -1371,21 +929,6 @@
   "squadlink.js": [
    "tsquadlink"
   ],
-  "squadroom.js": [
-   "tcasereview",
-   "tclass",
-   "tmechg",
-   "tmechl",
-   "tnotes",
-   "tsquad2",
-   "tsquadwall"
-  ],
-  "stage.js": [
-   "tagree",
-   "tfirstcar",
-   "tnear",
-   "tstage"
-  ],
   "stakeout.js": [
    "tarcs"
   ],
@@ -1394,10 +937,6 @@
   ],
   "stepfit.js": [
    "tstepfit"
-  ],
-  "stopconsole.js": [
-   "tcleanstop",
-   "tradio11"
   ],
   "story.js": [
    "tchorder",
@@ -1413,34 +952,13 @@
   ],
   "storycine.js": [
    "tarcsets",
-   "tbackdrop",
    "tbudget",
-   "tcadet",
-   "tcinema",
-   "tcliff",
    "tclosing",
-   "tfest",
-   "tgrammar",
-   "thome",
-   "tinserts",
-   "tlegs",
-   "tmeetcrowd",
-   "tnoblack",
-   "tscenedir",
-   "tscenestage",
-   "tsidecine",
-   "tsilence",
-   "tspeakers",
-   "tstory",
-   "ttalearc",
-   "ttrans"
+   "tscenedir"
   ],
   "styletalk.js": [
    "taftertalk",
    "tevenings"
-  ],
-  "subjects.js": [
-   "t96"
   ],
   "sw.js": [
    "toffline",
@@ -1484,12 +1002,6 @@
    "ttalearc",
    "ttalearcs"
   ],
-  "talk2.js": [
-   "tdlg3",
-   "tsys9",
-   "ttalk2",
-   "tworld4"
-  ],
   "talkmore.js": [
    "ttalkvoice"
   ],
@@ -1506,13 +1018,6 @@
    "ttalkvoice",
    "tvoiceregs"
   ],
-  "teach.js": [
-   "tstage"
-  ],
-  "termtime.js": [
-   "tjuice",
-   "tworld3"
-  ],
   "thinkcall.js": [
    "tthink"
   ],
@@ -1522,17 +1027,9 @@
   "together.js": [
    "tsq"
   ],
-  "topics.js": [
-   "talloc",
-   "taskedtwice"
-  ],
   "touch.js": [
    "tcues",
-   "tpinstage",
-   "ttouch"
-  ],
-  "trafficdir.js": [
-   "ttrafficdir"
+   "tpinstage"
   ],
   "trial.js": [
    "tarcsets"
@@ -1575,108 +1072,12 @@
    "tunitcalls2"
   ],
   "units.js": [
-   "tcareer18",
-   "tsys9",
-   "tunitfind",
-   "tunits"
+   "tunitfind"
   ],
   "variety.js": [
-   "t89",
-   "t90",
-   "t91",
-   "t93",
-   "t96",
-   "tarc",
-   "tarcs",
-   "tbwcbolo",
-   "tcallfit",
-   "tcareer14",
-   "tcareer16",
-   "tcareer17",
-   "tcareer18",
-   "tcareer19",
-   "tcareer20",
-   "tcareer21",
-   "tcareer22",
-   "tccard",
-   "tcity23",
-   "tcity24",
-   "tcity26",
-   "tcity27",
-   "tcity28",
-   "tcity29",
-   "tcity30",
-   "tcity31",
-   "tcity32",
-   "tcliff",
-   "tcons",
-   "tcore10",
-   "tcore11",
-   "tcore9",
-   "tcourt",
-   "tcrewtalk",
    "tdayone",
-   "tdeesc2",
-   "tdlg3",
-   "tdlgend",
-   "tfacfolk",
-   "tfitcall",
-   "tflags",
-   "tgrammar",
-   "tinvest",
-   "tjuice2",
-   "tjuice3",
-   "tkbplay",
-   "tkeydrive",
-   "tkeys",
-   "tlanes",
-   "tlastfact",
-   "tlook",
-   "tmates",
-   "tmates2",
-   "tmates3",
-   "tmates4",
-   "tmeche",
-   "tmechf",
-   "tmechg",
-   "tmechh",
-   "tmechi",
-   "tmechj",
-   "tmechk",
-   "tmechk2",
-   "tmechl",
-   "tmechm",
-   "tmeetcrowd",
-   "tnopop",
-   "tonb14",
    "tpart",
-   "tpartnercmd",
-   "tprep",
-   "tpurwin",
-   "tradio11",
-   "tradio12",
-   "tradiodisc",
-   "treps",
-   "trewrite",
-   "trules",
-   "tsceneway",
-   "tselfwork",
-   "tshift14",
-   "ttalearc",
-   "ttalearcs",
-   "tthumbcall",
-   "tvo",
-   "tways"
-  ],
-  "vdir.js": [
-   "tbalance",
-   "tcareer14"
-  ],
-  "veil.js": [
-   "tnoblack"
-  ],
-  "vignettes.js": [
-   "tcovered"
+   "trewrite"
   ],
   "vodata.js": [
    "t91",
@@ -1689,58 +1090,11 @@
   "warm.js": [
    "twarm"
   ],
-  "watchlog.js": [
-   "tcadet",
-   "tcommend",
-   "tdilemma",
-   "teow",
-   "tfallwhy",
-   "tletter",
-   "tmoments",
-   "tradio12",
-   "trecord",
-   "twatch"
-  ],
   "ways.js": [
    "tclose",
    "tdq",
    "tends",
    "tways"
-  ],
-  "weave.js": [
-   "t70",
-   "t73",
-   "tarrive",
-   "tcareer14",
-   "tcareer18",
-   "tcareer19",
-   "tcareer20",
-   "tcareer21",
-   "tcity23",
-   "tcity24",
-   "tcity26",
-   "tcity27",
-   "tcity28",
-   "tdlg3",
-   "tmarks21",
-   "tmarks22",
-   "tmarks23",
-   "tmarks25",
-   "tmechk2",
-   "tmq",
-   "tonb14",
-   "tping",
-   "tradio12",
-   "tradiodisc",
-   "tshift13",
-   "tshown",
-   "tsmoothdrive",
-   "tsys9",
-   "ttalearc",
-   "ttalk2",
-   "ttrans",
-   "tweave",
-   "tworld3"
   ],
   "witness.js": [
    "tmechb"
