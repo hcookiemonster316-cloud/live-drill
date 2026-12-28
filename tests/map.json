@@ -119,6 +119,7 @@
   ],
   "cartalk.js": [
    "tconvo",
+   "thome",
    "tvoice"
   ],
   "casechain.js": [
@@ -564,6 +565,9 @@
    "tsheriff",
    "tstack"
   ],
+  "home.js": [
+   "thome"
+  ],
   "hooks.js": [
    "tfail",
    "thooks",
@@ -836,6 +840,7 @@
    "tkept",
    "tlighthouse",
    "tmarks24",
+   "tmarks25",
    "tmates2",
    "tmates3",
    "tmates4",
