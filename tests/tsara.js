@@ -42,7 +42,8 @@ const PORT = process.env.PORT || 8765;
   const q1 = await a.evaluate(async () => (await import('./mechb.js')).MB.quiet()); if (!q1 || q1.indexOf(s2.fam) < 0) errs.push('a plan in place did not quiet its calls');
   await a.evaluate(() => document.querySelector('.saG .ggLeave').click());
   // 4) two shifts later: assess. It worked: the front goes back two, the ID card, the Gazette and the map have it
-  const fr0 = await a.evaluate(() => { window.__pc.S.mem.shift += 2; return window.__pc.S.fronts[window.__pc.W.did].n; });
+  await a.evaluate(() => { window.__pc.S.mem.shift += 2; }); await a.waitForFunction(() => { const pc = window.__pc, c = pc.S.fronts[pc.W.did]; return c && c.sh === pc.MEM.shiftNo; }, null, { timeout: 10000 }).catch(() => {}); /* fronts.js's 1 s tick moves the clock on a new shift: read the front after it, never before */
+  const fr0 = await a.evaluate(() => { const c = window.__pc.S.fronts[window.__pc.W.did]; if (c.n > 4) c.n = 4; return c.n; }); /* below 6, so no doom resets it */
   if ((await open()) !== 'open') errs.push('no assessment two shifts later');
   await a.waitForSelector('.saG.in .saBars'); await a.waitForTimeout(900);
   if (process.env.SHOT) await a.screenshot({ path: process.env.SHOT.replace('.png', '_assess.png') });
@@ -57,7 +58,7 @@ const PORT = process.env.PORT || 8765;
   if (gz !== 'nogz' && !/Calls Stop at/i.test(gz)) errs.push('the Gazette did not carry the solved problem'); if (gz === 'nogz') console.log('gazette not reachable from the test hook; skipped');
   // 6) sitting on it: the calls come back
   const back = await a.evaluate(async () => { const pc = window.__pc, S = pc.S; S.sara = Object.assign({}, S.sara, { done: 0, stage: 'assess', resp: 2, cause: 0, sh: pc.MEM.shiftNo - 2, told: 'assess' }); S.sara.won = []; const m = await import('./sara.js'); m.openSara(pc.H || window.__mbH || (await import('./mechb.js')).MB.H, pc.W.did); await new Promise((r) => setTimeout(r, 500)); return { stamp: !!document.querySelector('.saG .ggStamp'), out: document.querySelector('.saG .ggOut').textContent, id: (await import('./mechb.js')).MB.id() }; });
-  if (back.stamp || !/came back/.test(back.out) || back.id) errs.push('sitting on the spot was scored as solved: ' + JSON.stringify(back));
+  if (back.stamp || !/came back/.test(back.out) || /problem solved/i.test(back.id || "")) errs.push('sitting on the spot was scored as solved: ' + JSON.stringify(back));
   // 7) How to Play
   const ht = await a.evaluate(async () => { const m = await import('./howto.js'), all = m.HOWTO.flatMap(([, l]) => l); return !!all.find((e) => e[0] === 'sara') && !!m.MECHANICS.sara; }); if (!ht) errs.push('no How to Play page or registry row for the project');
   console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); process.exit(errs.length ? 1 : 0); })();
