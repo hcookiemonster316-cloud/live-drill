@@ -101,6 +101,6 @@ function vTick() { const p = pc(), S = H && H.S; if (!S || !vMet(S) || p.curCall
 export function install(h) { H = h; if (MB._l2) return; MB._l2 = 1;
   MB.qOn = (q, body) => qOn(q, body);
   MB.qOk = (q, ok, tries, body) => { sureDone(q, ok); if (ok && !tries) whyAsk(q); };
-  { const i0 = MB.id; MB.id = function () { let r = ''; try { r = i0 ? i0.apply(this, arguments) : ''; } catch (e) {} try { if ((H.S.calib || {}).badge) { const c = calibration(H.S); r += ' · 🎯 Calibrated (' + c.pct + '% honest)'; } } catch (e) {} return r; }; }
+  { const i0 = MB.id; MB.id = function () { let r = ''; try { r = i0 ? i0.apply(this, arguments) : ''; } catch (e) {} try { if ((H.S.calib || {}).badge) { const c = calibration(H.S); r += ' · 🎯 Calibrated (' + c.pct + '% honest)'; } const cup = (H.S.jsim || {}).cup; if (cup) r += ' · 🏆 Class cup' + (cup > 1 ? ' ×' + cup : ''); } catch (e) {} return r; }; }
   rcWrap(); setInterval(() => { try { vTick(); } catch (e) {} }, 5000); setInterval(() => { const d = document.getElementById('dlg'); if (d && d.hidden) whyConvo = false; }, 1000); /* one "why" a conversation */
   return { calibration, reasons, warm, up, mixed, vanceDuel }; }

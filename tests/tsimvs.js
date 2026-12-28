@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   for (const vp of [{ width: 1280, height: 800, tag: 'desk' }, { width: 390, height: 844, tag: 'phone' }]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height } }); const a = await ctx.newPage(); a.on('pageerror', (e) => errs.push(vp.tag + ': ' + e.message));
     const facts = {}; for (let i = 1; i <= 24; i++) facts['F' + i] = { n: 2, ok: 1 };
-    await C.boot(a, { xp: 1300, calls: 40, stat: { shifts: 6 }, facts, jsim: { best: {}, n: 2, v: { run: 4 } } }, '&calm&seed=31');
+    await C.boot(a, { xp: 1300, calls: 40, stat: { shifts: 6 }, facts, jsim: { best: {}, n: 0, v: { run: 4 } } }, '&calm&seed=31');
     await a.evaluate(() => { const pc = window.__pc; pc.holdCalls(99999); if (pc.curCall) pc.dropCall(); pc.closeModal(); });
     const play = async (want) => { await a.evaluate(async () => { const m = await import('./mechb.js'); m.MB.judge('run'); }); await a.waitForSelector('.judgeG.in [data-j]', { timeout: 8000 });
       for (let i = 0; i < 2; i++) { await a.waitForFunction(() => !!document.querySelector('.judgeG .qBody:not([data-lock]) [data-j]'), null, { timeout: 8000 });
@@ -47,5 +47,12 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const r2 = await a.evaluate(async () => { const S = window.__pc.S, cb = await import('./castbook.js'), v = cb.SHEETS.find((x) => x.id === 'vance'); return { say: (document.querySelector('.judgeG .svSay') || {}).textContent || '', vw: S.jsim.vw, re: S.jsim.re, xp: S.xp, arc: v && v.arc[1](S) }; });
     console.log(vp.tag, 'rematch', JSON.stringify(r2)); if (r2.vw !== 1 || r2.re || !/Vance:/.test(r2.say) || !r2.arc) errs.push(vp.tag + ': beating Vance\'s score did not land ' + JSON.stringify(r2)); if (!(r2.xp > xp0)) errs.push(vp.tag + ': the rematch did not pay');
     await a.waitForTimeout(250); await a.screenshot({ path: shots + '/tmechz_simvs_rematch_' + vp.tag + '.png' });
+    // 287: the third round is the class scrimmage
+    await a.evaluate(() => document.querySelector('.judgeG .ggLeave').click()); await a.waitForFunction(() => !document.querySelector('.judgeG'), null, { timeout: 4000 });
+    await play([2, 2]); const go3 = await a.evaluate(() => (document.querySelector('.judgeG .svGo') || {}).textContent || '');
+    if (!/Scrimmage/.test(go3)) errs.push(vp.tag + ': the third round is not the scrimmage ' + go3); else { await a.click('.judgeG .svGo'); await a.waitForSelector('.judgeG .svScrim', { timeout: 4000 }).catch(() => {});
+      const sc = await a.evaluate(() => ({ cols: document.querySelectorAll('.judgeG .svScrim > div').length, rows: document.querySelectorAll('.judgeG .svScrim .svC').length, res: (document.querySelector('.judgeG .svRes') || {}).textContent, cup: window.__pc.S.jsim.cup || 0, wide: document.querySelector('.judgeG .ggBox').scrollWidth > innerWidth }));
+      console.log(vp.tag, 'scrim', JSON.stringify(sc)); if (sc.cols !== 2 || sc.rows !== 6 || !/Class 26/.test(sc.res || '') || sc.wide) errs.push(vp.tag + ': the scrimmage board is wrong ' + JSON.stringify(sc));
+      if (/26-10 takes/.test(sc.res) && !sc.cup) errs.push(vp.tag + ': the class won but no cup'); await a.waitForTimeout(250); await a.screenshot({ path: shots + '/tmechz_simvs_scrim_' + vp.tag + '.png' }); }
     await ctx.close(); }
   await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();

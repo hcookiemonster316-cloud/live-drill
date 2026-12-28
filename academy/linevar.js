@@ -24,7 +24,7 @@ export const LV = {
   'That\'s how it\'s done.': ['That\'s how you do it.', 'See, that\'s how it\'s done.'],
   'Thank you, officer.': ['Thanks, officer.', 'Officer. Thank you.'],
   'See? Told you they\'d come.': ['Told you. They always come.', 'See? They came.'],
-  'Good job out here.': ['Good work out here.', 'Nice work. Really.'],
+  'Good job out here.': ['Good work out here.', 'That was good to see.'],
   'Appreciate y\'all.': ['Appreciate you all.', 'We appreciate y\'all.'],
   'Nice and calm. I like that.': ['Calm. I like that.', 'Nice and easy. Good.'],
   // Vance asks you to teach him (gametext.js VANCE_ASK): the second time he admits it's the second time
