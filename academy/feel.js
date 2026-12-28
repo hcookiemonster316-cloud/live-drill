@@ -21,7 +21,7 @@ export function installFeel(H) {
     g.gain.setValueAtTime(.0001, t); for (let k = 0; k < 9; k++) { const tk = t + k * D / 9; g.gain.linearRampToValueAtTime(v * (k % 2 ? .45 : 1) * (1 - k / 14), tk + .012); } g.gain.exponentialRampToValueAtTime(.0001, t + D);
     s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t + D + .03); }
   const UI = {
-    pen: () => scratch(),
+    pen: () => scratch(), carDoor: (i) => carDoor(i), door: (i) => bldDoor(i), trunk: () => trunk(),
     open: () => { thud(2600, .8, .05, .12); H.beep(740, .05, 'sine', .015, .02); },           // a page turning
     close: () => { thud(1800, .9, .035, .09); },
     tab: () => { H.beep(1180, .03, 'triangle', .02); thud(3200, 2, .02, .04); },
@@ -174,6 +174,18 @@ export function installFeel(H) {
       const Q = r._q || (r._q = []); if (Q.length !== r.pts.length * 4) { Q.length = 0; for (const side of [-.16, .16]) r.pts.forEach(([x, y, px, py]) => { const q = iso(x + px * side, y + py * side); Q.push(q[0], q[1]); }); }
       g.beginPath(); const n = r.pts.length; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const j = (k * n + i) * 2; if (i) g.lineTo(Q[j], Q[j + 1]); else g.moveTo(Q[j], Q[j + 1]); } g.stroke(); }
     g.restore(); }
-  function tick(dt) { steps(dt); faces(dt); }
+  // satisfaction 157 (polish26): doors answer, each in its own voice. The car door: a heavy low thunk with the latch
+  // catching a beat later and a light buzz, in or out (the car already rocks on its springs as you climb out). A
+  // building door: the latch, then the air of it swinging (it swings in picture already, interact.js), and a softer
+  // close behind you on the way out. The trunk: a pop, the lid's spring, and the lid shutting, whenever what you
+  // pick says it comes from the trunk (the blanket, the vest, the cones). Read off the frame (in the car or not,
+  // inside or not), so every way in and out sounds the same; two booleans a frame, nothing else.
+  let wasCar = null, wasIn = null;
+  function carDoor(inn) { thud(150, .9, .12, .16); H.beep(92, .1, 'sine', .045); setTimeout(() => { thud(2600, 3, .035, .03); if (inn) H.beep(1900, .015, 'square', .006); }, inn ? 90 : 60); if (H.buzz) H.buzz('tap'); }
+  function bldDoor(inn) { if (inn) { thud(2900, 4, .03, .025); setTimeout(() => thud(600, .6, .04, .28), 50); } else setTimeout(() => thud(240, 1, .07, .12), 140); }
+  function trunk() { thud(1800, 3, .04, .03); H.beep(240, .18, 'sine', .02, .04); setTimeout(() => { thud(170, .9, .1, .14); thud(2400, 3, .03, .03); }, 650); }
+  function doors() { const P = H.P; if (!P) return; const c = !!P.inCar, i = !!H.inside; if (wasCar !== null && c !== wasCar && !P.boat && (!S.ride || S.ride === 'car')) carDoor(c); if (wasIn !== null && i !== wasIn) bldDoor(i); wasCar = c; wasIn = i; }
+  try { document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (b && /\btrunk\b/i.test(b.textContent || '')) trunk(); }, true); } catch (e) {}
+  function tick(dt) { steps(dt); faces(dt); doors(); }
   return { UI, act, FEEDBACK, answer, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length + PR.length; }, get skidN() { return nSkid; }, get prints() { return PR.length; } };
 }

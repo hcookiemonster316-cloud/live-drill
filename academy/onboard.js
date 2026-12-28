@@ -20,24 +20,34 @@ export function installOnboard(H) {
   ];
   let tut = null, coach = null, hand = null, clicked = {};
   function startTut() {
-    if (S.tutDone || tut) return; tut = { i: -1 }; coach = document.createElement('div'); coach.className = 'coach'; hand = document.createElement('div'); hand.className = 'tHand'; hand.innerHTML = '<span>👆</span>';
+    if (S.tutDone || tut) return; tut = { i: -1 };
+    try { for (const l of H.W.lots || []) if (l.name && l.kind === 'hq') (S.disc = S.disc || {})[H.W.did + ':' + l.name] = 1; } catch (e) {} /* you've just stood at roll call in it: no 'Discovered: Patrol HQ' after the tutorial (polish26) */ coach = document.createElement('div'); coach.className = 'coach'; hand = document.createElement('div'); hand.className = 'tHand'; hand.innerHTML = '<span>👆</span>';
     document.body.appendChild(coach); document.body.appendChild(hand); next();
     document.addEventListener('click', (e) => { const s = STEPS[tut && tut.i]; if (s && s.click && e.target.closest && e.target.closest(s.click)) clicked[s.id] = 1; }, true);
   }
   function next() {
-    tut.i++; if (tut.i >= STEPS.length) return finish(); const s = STEPS[tut.i]; tut.x0 = H.P.x; tut.y0 = H.P.y; tut.story0 = S.story[H.W.did] || 0; tut.entered = false;
+    tut.i++; if (tut.i >= STEPS.length) return finish(); const s = STEPS[tut.i]; tut.x0 = H.P.x; tut.y0 = H.P.y; tut.story0 = S.story[H.W.did] || 0; tut.entered = false; tut.shown = 0;
     coach.innerHTML = '<div class="coIn"><small>FIRST SHIFT · ' + (tut.i + 1) + ' OF ' + STEPS.length + '</small><p>' + esc(typeof s.text === 'function' ? s.text() : s.text) + '</p><button type="button" class="coSkip">Skip tutorial</button></div>';
     coach.classList.remove('pop'); void coach.offsetWidth; coach.classList.add('pop'); coach.querySelector('.coSkip').onclick = (e) => { e.stopPropagation(); finish(true); };
   }
-  function finish(skipped) { S.tutDone = 1; H.saveS(); if (coach) coach.remove(); if (hand) hand.remove(); coach = hand = null; tut = null; if (!skipped) { H.banner('🎓', 'First shift basics: done', 'Castillo has the rest. Keep following the gold arrow.'); H.award(25, 'tutorial'); } }
+  function finish(skipped) { S.tutDone = 1; self.__pcFT = false; H.saveS(); if (coach) coach.remove(); if (hand) hand.remove(); coach = hand = null; tut = null; if (!skipped) { H.banner('🎓', 'First shift basics: done', 'Castillo has the rest. Keep following the gold arrow.'); H.award(25, 'tutorial'); } }
+  // the guided first shift is calm (polish26, satisfaction 202/207/208): while it runs, self.__pcFT lists the world spots
+  // that matter right now (the step's target, the call, your car on the car step); game.js draws only the name tags and
+  // pins near them, holds the field events, discoveries, banners, trophies and loot until the tutorial is done, and
+  // pacing.js holds the ambient radio and toasts. Plain ?mock (tests) keeps the old behaviour, like the 20 s quiet window.
+  const MQ = /[?&]mock\b/.test(location.search) && !/[?&]quiet\b/.test(location.search);
+  let ftN = 0; self.__pcFT = S.tutDone || MQ ? false : []; /* from the first frame: you spawn beside HQ's door */
+  function ftPts() { if (S.tutDone || MQ) return false; const o = [], p = window.__pc; try { const g = p && p.guideTarget && p.guideTarget(); if (g) o.push(g); const c = H.call(); if (c) o.push(c); const s = tut && STEPS[tut.i]; if (s && s.id === 'car' && p.pcar) o.push(p.pcar); } catch (e) {} return o; }
   function tutTick() {
+    if (!(ftN++ % 6) || S.tutDone) self.__pcFT = ftPts(); /* every sixth frame is plenty: the spots barely move */
     if (!tut) { if (!S.tutDone && H.ready() && H.W) startTut(); return; }
     const s = STEPS[tut.i], quiet = (H.ready() || (s.id === 'goal' && (H.storyBusy() || H.dlgOpen()))) && !((s.id === 'radio' || s.id === 'menu') && H.call()); /* first-hour playtest: Radio and Menu were taught 1 s after Respond, while you drove to your first call; they wait until it clears */
     coach.classList.toggle('hide', !quiet); hand.classList.toggle('hide', !quiet);
     if (!quiet) return;
     if (!tut.entered && s.enter) { tut.entered = true; s.enter(); }
     if (typeof s.text === 'function') { const tx = s.text(), pe = coach.querySelector('.coIn p'); if (pe && pe.textContent !== tx) pe.textContent = tx; } /* the words follow where you are (inside or out) */
-    const ok = s.click ? clicked[s.id] : s.done(tut); if (ok) { H.beep(880, .08, 'triangle', .04); H.beep(1320, .12, 'triangle', .03, .08); return next(); }
+    if (s.click) tut.shown = (tut.shown || 0) + 1 / 60; /* about seconds at 60 fps; a look-only step (Radio, Menu) moves on by itself after ~15 s (polish26) */
+    const ok = s.click ? clicked[s.id] || tut.shown > 15 : s.done(tut); if (ok) { H.beep(880, .08, 'triangle', .04); H.beep(1320, .12, 'triangle', .03, .08); return next(); }
     const t = s.target(); let x = null, y = null;
     if (t && t.el) { const e = document.querySelector(t.el); if (e && e.offsetParent) { const r = e.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; } }
     else if (t && t.world) { const p = H.toScreen(t.world[0], t.world[1]); x = p[0]; y = p[1]; }
@@ -74,5 +84,5 @@ export function installOnboard(H) {
     const ago = S.lastSeen ? Math.round((Date.now() - S.lastSeen) / 60000) : null, when = ago == null ? '' : ago < 2 ? 'just now' : ago < 60 ? ago + ' min ago' : ago < 1440 ? Math.round(ago / 60) + ' hr ago' : Math.round(ago / 1440) + ' days ago';
     return '<div class="tiCont"><small>CONTINUE' + (S.fto ? ' · NEW GAME+ ' + (S.ng || 1) + ' · FTO' : '') + (when ? ' · LAST PLAYED ' + esc(when.toUpperCase()) : '') + '</small><b>' + esc(H.dname(d)) + (ch ? ' · Chapter ' + (d + 1) + ': ' + esc(ch.title) : '') + '</b><p>➤ ' + esc(goal) + '</p></div>';
   }
-  return { tick: (dt) => { tutTick(); gateTick(dt); }, gateMenu, continueCard, get active() { return !!tut; }, /* true until the guided shift reaches its own call: random calls wait so the first minutes teach one thing at a time */ get holdCalls() { return !S.tutDone && (!tut || tut.i < 0 || STEPS[tut.i].id !== 'call' && STEPS.findIndex((x) => x.id === 'call') > tut.i); }, finish };
+  return { tick: (dt) => { tutTick(); gateTick(dt); }, gateMenu, continueCard, get active() { return !!tut; }, /* true until the guided shift reaches its own call: random calls wait so the first minutes teach one thing at a time */ get holdCalls() { if (S.tutDone) return false; const ci = STEPS.findIndex((x) => x.id === 'call'); if (!tut || tut.i < ci) return true; if (tut.i === ci) return false; if (H.call()) return false; tut.after = tut.after || Date.now(); return Date.now() - tut.after < 45000; } /* and after it, while Radio and Menu are taught (up to 45 s), so the next call doesn't land on them and keep the tutorial open (polish26) */, finish };
 }
