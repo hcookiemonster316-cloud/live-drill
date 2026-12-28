@@ -138,12 +138,7 @@ export function installPacing(H) {
   // dropped, ambient lines come one every 10 s, and on a call only one line that isn't yours gets through every 10 s
   // (the partner's tip, the sergeant's tip and a rank shout-out used to land within five seconds of each other)
   const SEC_MS = 150000, SEC_GAP = 10000; let sLast = -1e9; const sec = (now) => ftEnd > 0 && now - ftEnd < SEC_MS; const gap = () => (sec(performance.now()) ? SEC_GAP : OPEN_GAP);
-  // a shown moment has the stage (shown.js, self.__pcStg): the city's radio chatter waits and comes after it, a breath
-  // apart (coordinator, 2026-12-28: a roll-call line sat under a payoff's bubble); your own lines and a live call's don't
-  const STGQ = []; let STGB = 0, STGT = 0;
-  function stgHold(who, msg) { if (STGB || !self.__pcStg || typeof msg !== 'string' || who === S.cs || msg.indexOf(S.cs) >= 0 || (H.onCall && H.onCall()) || STGQ.length > 6) return false; STGQ.push([who, msg]);
-    if (!STGT) STGT = setInterval(() => { if (self.__pcStg) return; clearInterval(STGT); STGT = 0; STGQ.splice(0).forEach(([w, m], i) => setTimeout(() => { STGB = 1; try { H.radio(w, m); } catch (e) {} STGB = 0; }, 1200 + i * 1500)); }, 400); return true; }
-  function hold(who, msg, tst) { if (stgHold(who, msg)) return true; if (oBy || !H.t0 || H.t0() === 0) return false; /* t0 0: tests on ?mock without &quiet, which get every line at once, as the 20 s quiet window does */ const now = performance.now(); ftEdge(now); const t0 = Math.max(ftEnd, H.t0() > 0 ? H.t0() : (oBoot || (oBoot = now)));
+  function hold(who, msg, tst) { if (oBy || !H.t0 || H.t0() === 0) return false; /* t0 0: tests on ?mock without &quiet, which get every line at once, as the 20 s quiet window does */ const now = performance.now(); ftEdge(now); const t0 = Math.max(ftEnd, H.t0() > 0 ? H.t0() : (oBoot || (oBoot = now)));
     if (!tst && typeof msg === 'string' && who !== S.cs && msg.indexOf(S.cs) < 0) { const k = who + '|' + msg, t = SAID.get(k); if (t && now - t < 180000) return true; SAID.set(k, now); if (SAID.size > 160) SAID.delete(SAID.keys().next().value); }
     if (ft()) { const onc = H.onCall && H.onCall();
       if (echo(who, msg, tst)) return true; /* dispatch's echo of your en route or on scene (the ring answers your arrival) */
