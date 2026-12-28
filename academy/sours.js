@@ -22,7 +22,7 @@ export function installSours(H) {
     if (!pend.length && !file.length) return null; return { heard: !pend.length, at: (S.sour || []).filter((x) => s - x.sh <= SPAN) }; }
   const near = (e, r) => { const P = pc().P; return P && Math.hypot(e.x - P.x, e.y - P.y) < r; };
   const faceTo = (e, away) => { const P = pc().P; if (!P) return; const f = (P.x - P.y) - (e.x - e.y) >= 0 ? 1 : -1; e.face = away ? -f : f; };
-  function say(e, t) { const sw = globalThis.__pcShown; if (sw && sw.bark && !(sw.stage && sw.stage())) { try { sw.bark(e, t, 4400); return true; } catch (x) {} } return false; }
+  function say(e, t) { const sw = globalThis.__pcShown; if (sw && sw.bark && !(sw.stage && sw.stage()) && !(sw.quiet && !sw.quiet())) { try { sw.bark(e, t, 4400); return true; } catch (x) {} } return false; }
   function station(W) { const L = (W.lots || []).filter((l) => l.door); return L.find((l) => /Patrol HQ|Substation|Police Station|Precinct/i.test(l.name || '')) || L.find((l) => /^(County )?Courthouse$/i.test(l.name || '')); } /* a district whose station is the courthouse: she waits on its steps (Mech-AE) */
   function clearCa() { if (CA) { clearInterval(CA.iv); try { H.unspawn && H.unspawn(CA.e); } catch (e) {} CA = null; } }
   function tick() { const p = pc(), W = p.W; if (!W || p.inside || !H.spawn) { clearCa(); return; } const st = state(); if (!st) { clearCa(); return; }

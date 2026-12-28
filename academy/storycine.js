@@ -218,7 +218,7 @@ export function installStoryCine(X) {
     if (o && o.ots) { const k = 9.4, ox = side < 0 ? 446 : 34; g.drawImage(o.ots, ox - (o.ots.width / 2) * k, 70 - 6 * k, o.ots.width * k, o.ots.height * k); }
     const gr = g.createLinearGradient(0, H - 80, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, H - 80, W, 80); }
   // how a temperament stands still (rec 147): [rhythm, size, a quick shift now and then]; a worrier never settles
-  const TEMPO = { calm: [1, 1, 0], worrier: [1.8, 1.3, 1.2], shy: [1.3, .8, .8], chatty: [1.5, 1.2, .6], nosy: [1.4, 1, .9], hustler: [1.7, 1.2, .7], tired: [.6, .7, 0], gruff: [.8, .7, 0], formal: [.7, .6, 0], proud: [.8, .8, 0], cheerful: [1.3, 1.1, .4], dry: [.7, .7, 0] };
+  const TEMPO = { still: [1, 0, 0], /* a thing on the stage (a chair): no breath */ calm: [1, 1, 0], worrier: [1.8, 1.3, 1.2], shy: [1.3, .8, .8], chatty: [1.5, 1.2, .6], nosy: [1.4, 1, .9], hustler: [1.7, 1.2, .7], tired: [.6, .7, 0], gruff: [.8, .7, 0], formal: [.7, .6, 0], proud: [.8, .8, 0], cheerful: [1.3, 1.1, .4], dry: [.7, .7, 0] };
   // the set softened behind the people while they talk (rec 169): the walls blurred, the floor they stand on sharp; made once per set
   const softOf = (st) => { if (st.cSoft) return st.cSoft; const [c, g] = C(W, H); g.drawImage(st.c, 0, 0); try { g.filter = 'blur(2px)'; } catch (e) {} g.save(); g.beginPath(); g.rect(0, 0, W, st.fl - 6); g.clip(); g.drawImage(st.c, 0, 0); g.restore(); g.filter = 'none'; return (st.cSoft = c); };
 

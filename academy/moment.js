@@ -58,14 +58,31 @@ export function bumpLines(p, line, pay, told) { let hit = false;
 // the knock: a small ring of the stage's one light where the knuckles meet, drawn by the stage inside its own camera
 function knock(st, x, y) { try { pc().PREM.buzz('ok'); } catch (e) {} try { H.beep(220, .05, 'square', .03); H.beep(880, .07, 'triangle', .03, .06); } catch (e) {}
   if (still()) return; const t0 = performance.now(); st.moAfter = (g, now) => { const k = (now - t0) / 420; if (k >= 1) { st.moAfter = null; return; } g.save(); g.globalAlpha = .7 * (1 - k); g.strokeStyle = '#fde68a'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 3 + k * 12, 0, 7); g.stroke(); g.globalAlpha = .35 * (1 - k); g.fillStyle = '#fff7d6'; g.beginPath(); g.arc(x, y, 2.5 * (1 - k) + 1, 0, 7); g.fill(); g.restore(); }; }
-// ---------- 78: the meeting's crowd (Mech-AE) ----------
-// the people in the folding chairs, drawn behind whoever is talking: how many came and how they sit is your standing
-// (city29.js meeting). cold: few, arms folded, one turned half away; warm: the room full, two wave as you come in.
-// ids are the district's people (their own looks); sprites come from the stage's cache, drawn once a pose.
+// ---------- 78: the meeting's crowd (Mech-AE; seated and framed for a phone, Mech-AF) ----------
+// the room's folding chairs, and who sat in them: how many came and how they sit is your standing (city29.js meeting).
+// cold: a handful in the back rows, arms folded, one turned half away, the empty chairs in front of them; warm: every
+// chair taken and people standing along the back wall, two wave as you come in. The rows fit what the screen shows:
+// a phone held upright sees the middle of the stage (about x 140-340), so the chairs there are three rows of three,
+// staggered; a wide screen gets two rows of five. ids are the district's people (their own looks); each seated pose is
+// composed once from the stage's cached sprite (a chair behind and under them, the thighs foreshortened toward you).
+const SEAT = new WeakMap(); let CHAIR = null;
+function chairOn(q, y0) { q.fillStyle = '#3f4757'; q.fillRect(15, y0 - 18, 2, 27); q.fillRect(31, y0 - 18, 2, 27); q.fillStyle = '#596273'; q.fillRect(16, y0 - 17, 16, 7); q.fillStyle = '#6b7484'; q.fillRect(14, y0, 20, 3); q.fillStyle = '#2f3644'; q.fillRect(15, y0 + 3, 2, 7); q.fillRect(31, y0 + 3, 2, 7); q.fillRect(14, y0 + 3, 20, 1); } /* the back's two posts and panel, the seat, the legs */
+function chair() { if (CHAIR) return CHAIR; const c = document.createElement('canvas'); c.width = 48; c.height = 64; chairOn(c.getContext('2d'), 52); return (CHAIR = c); }
+function seated(s) { if (!s) return null; let c = SEAT.get(s); if (c) return c; c = document.createElement('canvas'); c.width = 48; c.height = 64; const q = c.getContext('2d'); q.imageSmoothingEnabled = false;
+  chairOn(q, 52); q.drawImage(s, 0, 0, 48, 47, 0, 6, 48, 47); /* head and body, lowered onto the seat */ q.drawImage(s, 0, 47, 48, 4, 0, 52, 48, 3); /* the thighs, coming toward you */ q.drawImage(s, 0, 53, 48, 9, 0, 55, 48, 8); /* the shins and shoes */
+  q.fillStyle = '#2f3644'; q.fillRect(14, 55, 2, 7); q.fillRect(32, 55, 2, 7); SEAT.set(s, c); return c; }
 export function crowd(ids, mood) { const st = pc().SC && pc().SC.stageOn; if (!st || st.car || !ids.length) return false;
-  const PZ = { cold: ['cross', 'cross'], mid: null, warm: ['hip', 'hip'] }[mood] || null, n = ids.length, t0 = performance.now(), W = 480;
-  const row = (i) => (n > 7 && i % 2 ? 1 : 0), X = ids.map((id, i) => { const r = row(i), k = r ? Math.floor(i / 2) : n > 7 ? Math.floor(i / 2) : i, m = r ? Math.floor(n / 2) : n > 7 ? Math.ceil(n / 2) : n; return 34 + (k + .5 + r * .5) * (W - 68) / Math.max(1, m); });
-  const P = ids.map((id, i) => { const d = mood === 'cold' && i === 1 ? 3 : i % 2 ? 1 : 7, pz = mood === 'warm' && i % 3 === 2 ? null : PZ; return { rest: st.body(id, d, pz), wave: mood === 'warm' && i < 2 ? st.body(id, d, ['up', null]) : null, x: X[i], r: row(i) }; }).filter((p) => p.rest);
-  const fn = (now, cast) => { const t = (now - t0) / 1000; for (let i = P.length - 1; i >= 0; i--) { const p = P[i], s = p.wave && t > .6 && t < 2.4 ? p.wave : p.rest; cast.unshift([s, p.x, p.r ? .92 : 1.08, 'calm', 0, 0, p.r ? -34 : -18, undefined, '@crowd' + i]); } return null; };
-  st.crowd = fn; if (!st.mo) st.mo = fn; try { H && H.stat && H.stat('meetCrowd'); } catch (e) {} return P.length; }
+  const PZ = { cold: ['cross', 'cross'], mid: null, warm: ['hip', 'hip'] }[mood] || null, t0 = performance.now();
+  const P0 = ids.map((id, i) => { const d = mood === 'cold' && i === 1 ? 3 : i % 2 ? 1 : 7, pz = mood === 'warm' && i % 3 === 2 ? null : PZ; return { rest: st.body(id, d, pz), wave: mood === 'warm' && i < 2 ? st.body(id, d, ['up', null]) : null }; }).filter((p) => p.rest);
+  let lay = null; const plan = () => { const tl = tall(), cols = tl ? 3 : 5, rows = tl ? 3 : 2, x0 = tl ? 172 : 92, dx = tl ? 68 : 74, R = [];
+    for (let r = rows - 1; r >= 0; r--) for (let c = 0; c < cols; c++) R.push({ r, x: x0 + c * dx + (r % 2 ? dx / 2 - (tl ? 0 : 10) : 0) - (r % 2 && c === cols - 1 && tl ? dx : 0), sc: 1 - r * .08, dy: -26 - r * 8 }); /* back row first */
+    const n = P0.length, seats = R.length, sat = Math.min(n, seats), order = mood === 'cold' ? R.map((_, k) => k).filter((k) => R[k].r > 0).concat(R.map((_, k) => k).filter((k) => R[k].r === 0)) : R.map((_, k) => k).reverse(); /* a doubting room sits at the back; the rest fill from the front */
+    const who = new Array(seats).fill(null); for (let k = 0; k < sat; k++) who[order[mood === 'cold' ? (k * 2) % Math.max(1, order.length) : k]] = P0[k]; for (let k = 0; k < sat; k++) if (!who.includes(P0[k])) who[who.indexOf(null)] = P0[k]; /* spread out, never side by side, when few came */
+    const stand = P0.slice(sat).map((p, k, A) => ({ p, x: (tl ? 150 : 70) + (k + .5) * ((tl ? 180 : 340) / Math.max(1, A.length)), sc: 1 - rows * .08 - .02, dy: -26 - rows * 8 - 4 })); /* along the back wall */
+    return { tl, seats: R.map((s, k) => Object.assign({ p: who[k] }, s)), stand }; };
+  const fn = (now, cast) => { const t = (now - t0) / 1000; if (!lay || lay.tl !== tall()) lay = plan(); const L = [];
+    lay.stand.forEach((o, k) => { const p = o.p, s = p.wave && t > .6 && t < 2.4 ? p.wave : p.rest; L.push([s, o.x, o.sc, 'calm', 0, 0, o.dy, undefined, '@crowdS' + k]); });
+    lay.seats.forEach((o, k) => { const p = o.p; if (!p) { L.push([chair(), o.x, o.sc, 'still', 0, 0, o.dy, undefined, '@chair' + k]); return; } const s = p.wave && t > .6 && t < 2.4 ? p.wave : p.rest; L.push([seated(s), o.x, o.sc, 'calm', 0, 0, o.dy, undefined, '@crowd' + k]); });
+    for (let i = L.length - 1; i >= 0; i--) cast.unshift(L[i]); return null; };
+  st.crowd = fn; if (!st.mo) st.mo = fn; st.crowdLay = () => lay; try { H && H.stat && H.stat('meetCrowd'); } catch (e) {} return P0.length; }
 export function install(h) { H = h; return { grab, release, bumpLines, crowd }; }
