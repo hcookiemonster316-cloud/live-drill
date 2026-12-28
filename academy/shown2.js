@@ -6,8 +6,7 @@
 // Loop: take a call -> the city remembers (the district's trust and your conduct record, read here) -> the radio. Reads
 // the weave's call event, district trust (S.trust), conduct (S.cond); feeds the radio log and the stats How to Play counts
 // (dispWarm, dispCool). Pacing: one beat a shift through PACE.beat, never on a call. Cheap: nothing per frame.
-// (53 and 54, the partner's hand and the fist bump on the sprites, were held back: they need a staged frame on the two
-// officers, see BACKLOG.)
+// (53 and 54, the partner's hand and the fist bump, play on the stage's sprites: moment.js, Mech-AC.)
 const pc = () => globalThis.__pc || {};
 export function installShown2(H) {
   const S = H.S, X = () => (S.s2 = S.s2 || {}), sh = () => (pc().MEM ? pc().MEM.shiftNo : 0);

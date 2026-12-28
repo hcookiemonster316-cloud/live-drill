@@ -72,7 +72,7 @@ export function installTogether(H) {
   }
   function check() {
     if (!code) return; const w = wk(); S.sqwDone = S.sqwDone || {};
-    for (const g of progress()) { const key = w + ':' + code + ':' + g.k; if (!g.done || S.sqwDone[key]) continue; S.sqwDone[key] = 1; H.saveS(); H.toast('🏅 Squad goal met: ' + g.name + '. +150 RP for everyone in ' + (H.squad().i ? H.squad().i.n : 'your squad') + '.'); H.award(150, 'squad goal: ' + g.name.toLowerCase()); }
+    for (const g of progress()) { const key = w + ':' + code + ':' + g.k; if (!g.done || S.sqwDone[key]) continue; S.sqwDone[key] = 1; H.saveS(); H.toast('🏅 Squad goal met: ' + g.name + '. Everyone in ' + (H.squad().i ? H.squad().i.n : 'your squad') + ' gets it.'); H.award(150, /* the 150 flies to the counter (game.js award, satisfaction 82) */ 'squad goal: ' + g.name.toLowerCase()); }
     for (const k of Object.keys(S.sqwDone)) if (k.slice(0, w.length) !== w) delete S.sqwDone[k];
   }
   function tick(dt) { flushT -= dt; if (flushT > 0) return; flushT = 60; watch(); flush(); }

@@ -248,10 +248,13 @@ export function looks(ids) { const L = {}; (ids || []).forEach((id) => { const i
   if (v.m) L.marks = (L.marks || []).concat(v.m); ['prop', 'shirt', 'boots', 'lanyard', 'camelbak'].forEach((k) => { if (v[k] != null) L[k] = v[k]; }); });
   if (L.shine) L.marks = (L.marks || []).concat('shine'); if (L.brass) L.marks = (L.marks || []).concat('brass'); if (L.cord) L.marks = (L.marks || []).concat('cord:' + L.cord); return L; }
 
+// the reward ladder (first-hour playtest, Mech-AC): a new cadet's finds start small. Honor Guard (IV) opens after a
+// first shift or 8 calls, Academy Legend (V) after three shifts or 25 calls; a find that names its floor (min) keeps it.
+export function ceil(S) { const n = S.calls || 0, sh = (S.stat || {}).shifts || 0; return sh >= 3 || n >= 25 ? 4 : sh >= 1 || n >= 8 ? 3 : 2; }
 // pick a rank, then an item; min raises the floor. Nine pulls without Inspection Ready or better guarantees one.
 export function roll(S, min) {
   const floor = ORDER.indexOf(min || 'c'), dry = (S.dry || 0) >= 9 ? 2 : 0, from = Math.max(floor, dry);
-  const pool = ORDER.slice(from); let t = Math.random() * pool.reduce((a, k) => a + RARITY[k].w, 0), r = pool[0];
+  const pool = ORDER.slice(from, Math.max(from, ceil(S)) + 1); let t = Math.random() * pool.reduce((a, k) => a + RARITY[k].w, 0), r = pool[0];
   for (const k of pool) { t -= RARITY[k].w; if (t <= 0) { r = k; break; } }
   S.dry = ORDER.indexOf(r) >= 2 ? 0 : (S.dry || 0) + 1;
   const list = ITEMS.filter((x) => x.r === r), owned = list.filter((x) => !(S.items || {})[x.id]);

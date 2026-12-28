@@ -587,6 +587,7 @@
    "tbuilds",
    "tdrv15",
    "tkbplay",
+   "tloot5",
    "tshown"
   ],
   "journal.js": [
@@ -871,6 +872,7 @@
    "tdecorcalm",
    "tjuice",
    "tjuice2",
+   "tmates",
    "tmechd",
    "tmeche",
    "tmechf",

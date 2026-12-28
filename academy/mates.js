@@ -12,8 +12,9 @@
 // their voice: frank when it went wrong, even when it was mixed, and praise only when the call was clean and they
 // haven't praised you in the last two, so it means something. Reads the call's choices and partners.js; feeds the debrief.
 //
-// Item 268, a partner fist bump. After a clean call of three or more right choices, your partner holds out a fist (a
-// chip); tap it within a few seconds for a bump, a sound, a buzz and +1 trust. Reads the call's result; feeds trust.
+// Item 268, a partner fist bump. After a clean call of three or more right choices, once the street is free (a pacing
+// payoff beat), a short staged two-shot: your partner holds out a fist and you meet it (moment.js, satisfaction 54),
+// a knock, a buzz, +1 trust flying to their pips, and their word. The save (252) is staged too (satisfaction 53).
 //
 // Loop: take a call -> choose how to handle it -> your career grows (a partner who trusts you). Cheap: event handlers
 // only (the weave's choice and call events, one wrapped afterCall); nothing per frame.
@@ -43,8 +44,9 @@ function cond() { try { const C = pc().COND; return (C && C.state) || {}; } catc
 export function save(o, list, q, kind, c0) { const p = partner(); if (!H || !p || !o || !Array.isArray(list)) return false; const Z = X(), sh = shNow(); if (Z.save === sh) return false; if (trustOf(p.k) < 70) return false; if (MB.mates3 && MB.mates3.quiet(p.k)) return false; /* a partner who went quiet lets you make your own mistakes (263) */
   const rest = list.filter((x) => x && x !== o && x.t !== o.t); /* the shown option may be a copy of the one in the list */ if (rest.length < 1) return false; if (kind === 'tempt' && ((cond().pending || []).length || (cond().debuffs || []).length)) return false; /* already on notice: they let you own it */
   Z.save = sh; const k = HAND[p.k] ? p.k : 'walsh', c = c0 || cur() || null, nm = nameOf(p);
-  o.say = []; o.reply = [['narr', pick(HAND[k])], [p.id, pick(STOP[k][kind === 'tempt' ? 'tempt' : 'miss'])], ['choice', rest, q || 'What do you do?']]; delete o.bad; o.good = null; o.trust = 0; o.npc = 0; o.saved = 1;
-  addTrust(p.k, kind === 'tempt' ? 1 : 2); H.stat('ptSave'); try { H.PREM.buzz('tap'); } catch (e) {} H.beep(440, .06, 'triangle', .03); setTimeout(() => H.beep(660, .08, 'triangle', .03), 90);
+  const st = MO && pc().SC && pc().SC.stageOn, staged = !!(st && st.pt === p.id && !st.car && !(H.S.cfg && H.S.cfg.stage === 'off')); /* 53: on the call's stage the hand is seen, not told (moment.js) */
+  o.say = []; o.reply = (staged ? [['fx', () => { MO.grab(); return null; }], ['beat', { ms: 650, hush: false }]] : [['narr', pick(HAND[k])]]).concat([[p.id, pick(STOP[k][kind === 'tempt' ? 'tempt' : 'miss'])]], staged ? [['fx', () => { MO.release(); return null; }]] : [], [['choice', rest, q || 'What do you do?']]); delete o.bad; o.good = null; o.trust = 0; o.npc = 0; o.saved = 1;
+  addTrust(p.k, kind === 'tempt' ? 1 : 2); H.stat('ptSave'); if (!staged) { try { H.PREM.buzz('tap'); } catch (e) {} H.beep(440, .06, 'triangle', .03); setTimeout(() => H.beep(660, .08, 'triangle', .03), 90); } /* staged: the buzz and the sound land with the hand */
   if (c) { c.ptSaved = { k: p.k, kind }; (c.mbRows = c.mbRows || []).push(['🤝', nm + ' caught one', 0, 0, kind === 'tempt' ? nm + ' stopped you before the camera caught something you\'d regret.' : nm + ' stopped you before a mistake landed. Once a shift, from a partner who trusts you.']); }
   Z.later = { k: p.k, sh }; H.saveS(); return true; }
 function laterTalk() { const Z = X(), L = Z.later, p = partner(); if (!L || !p || p.k !== L.k || L.done) return; L.done = 1; H.saveS(); beat(() => radio(nameOf(p), pick(LATER[HAND[p.k] ? p.k : 'walsh'])), { after: 40, key: 'mtLater' }); }
@@ -78,13 +80,21 @@ function addQuote(c) { if (!c || c._mtq) return; c._mtq = 1; const q = quoteFor(
 const BUMP = { walsh: ['Walsh holds out a fist without looking over', 'Walsh offers a fist, eyes on the road'], park: ['Park holds out a fist, grinning', 'Park offers a fist bump, a little too eager'], castillo: ['Castillo gives you a single nod and holds out a fist'] };
 const BACK = { walsh: ['"Don\'t make it weird."', '"Yeah. That one was good."'], park: ['"Yes. Okay. Yes."', '"That\'s going in the notebook."'], castillo: ['"Good work."'] };
 function onCall(c, res) { const p = partner(); if (!p || !c) return; const t = TALLY.get(c) || { g: 0, b: 0 }; laterTalk(); if (t.b || t.g < 3 || (res && res.n && res.right < res.n)) return;
-  const k = BUMP[p.k] ? p.k : 'walsh'; let took = false;
-  setTimeout(() => { try { H.ackChip('👊 ' + pick(BUMP[k]), () => { if (took) return; took = true; const Z = X(); Z.bumps = (Z.bumps || 0) + 1; addTrust(p.k, 1); H.stat('ptBump'); H.saveS(); try { H.PREM.buzz('ok'); } catch (e) {} H.beep(220, .05, 'square', .03); setTimeout(() => H.beep(880, .07, 'triangle', .03), 60); try { pc().jot('👊 ' + nameOf(p) + ': ' + pick(BACK[k])); } catch (e) {} try { if (pc().VAR.ptFace) pc().VAR.ptFace(true); } catch (e) {} }); } catch (e) {} }, 1800); } /* the answer to a great call comes right away; ackChip keeps it to one chip at a time */
+  const k = BUMP[p.k] ? p.k : 'walsh'; const at = c.where || c.kind || ''; beat(() => bump(p, k, at), { pay: true, key: 'mtBump' }); } /* 54: a pacing payoff beat, never on a call or over a card */
+// the bump, staged (moment.js): a two-shot of you and your partner at the call's place, fists, a knock, their word;
+// the trust flies to the partner's pips. Without the stage (Stage off), the same beat as one line.
+function bump(p0, k, at) { const p = partner(); if (!p || p.k !== p0.k) return; let paid = false; const pay = (st) => { if (paid) return; paid = true; const Z = X(); Z.bumps = (Z.bumps || 0) + 1; addTrust(p.k, 1); H.stat('ptBump'); H.saveS();
+    try { const cv = st && st.el && st.el.querySelector('.bfCv'), r = cv && cv.getBoundingClientRect(); if (r && pc().FEEL) pc().FEEL.fly(6, r.left + r.width / 2, r.top + r.height * .45, 'hPtn', 'trust'); } catch (e) {} try { if (pc().VAR.ptFace) pc().VAR.ptFace(true); } catch (e) {} };
+  const line = pick(BACK[k]).replace(/^"|"$/g, ''), P = pc().P; if (!MO || !P || !pc().dialogue || (H.S.cfg && H.S.cfg.stage === 'off')) { pay(null); try { H.PREM.buzz('ok'); } catch (e) {} H.beep(220, .05, 'square', .03); setTimeout(() => H.beep(880, .07, 'triangle', .03), 60); radio(nameOf(p), line); return; }
+  try { pc().holdCalls(8); } catch (e) {} const L = MO.bumpLines(p, line, pay, pick(BUMP[k]) + '. You meet it.'); const SC = pc().SC, h = pc().hourNow ? pc().hourNow() : 12, FX = pc().FX || {}; /* the set is the place of the call you just cleared, the two of you alone in it (or the car) */
+  const set = { kind: P.inCar ? 'car' : (SC && SC.kindOf ? SC.kindOf(at) : 'plaza'), at: at || 'street', who: p.id, pt: null, quick: true, day: h >= 6 && h < 18.75, wet: !!(FX.rain || FX.storm) };
+  pc().dialogue(L, () => {}, { focus: [P.x, P.y], set }); }
 
-export function install(h) { H = h; self.__pcSave = save;
+let MO = null;
+export function install(h) { H = h; self.__pcSave = save; import('./moment.js').then((m) => { MO = m.install(h); }).catch(() => {});
   const w = pc().WV && pc().WV(); if (w && w.on) { w.on('choice', (o) => { try { onChoice(o); } catch (e) {} }); w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} LASTC = null; }); }
   { const I = pc().INC; if (I && I.arrive && !I._mt) { const a0 = I.arrive; I.arrive = function (c) { LASTC = c || null; return a0.apply(this, arguments); }; I._mt = 1; } }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._mt) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { addQuote(c); } catch (e) {} return a0.call(this, c, done); }; EP._mt = 1; } }
   import('./mates2.js').then((m) => m.install(h)).catch(() => {}); /* Partners 254, 264, 266 (mech-v) */
-  Object.assign(MB, { mates: { X, cur, save, quoteFor, addQuote, onChoice, onCall, partner, TALLY } });
+  Object.assign(MB, { mates: { X, cur, save, quoteFor, addQuote, onChoice, onCall, partner, TALLY, bump, get MO() { return MO; } } });
   return MB.mates; }

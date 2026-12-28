@@ -59,7 +59,7 @@ export function installLife(H) {
     } else if (a.kind === 'fuel') {
       const need = Math.ceil((1 - S.car.fuel) * 45); if (need < 2) { H.toast('Tank is already full.'); return; }
       if (pay(need, 'a fill-up')) { S.car.fuel = 1; H.toast('⛽ Filled up for ' + money(need) + '. Full tank.'); H.stat('fuel'); }
-    } else if (a.kind === 'wash') { if (S.car.dirt < .08) { H.toast('Your car is already spotless.'); return; } if (pay(12, 'a car wash')) { S.car.dirt = 0; H.toast('🧽 Spotless. A clean cruiser earns a little more respect (+5% RP).'); H.stat('wash'); } }
+    } else if (a.kind === 'wash') { if (S.car.dirt < .08) { H.toast('Your car is already spotless.'); return; } if (pay(12, 'a car wash')) { S.car.dirt = 0; H.toast('🧽 Spotless. The cruiser shines under the lights.'); /* the bonus shows as the RP that flies after each call (satisfaction 82) */ H.stat('wash'); } }
     else if (a.kind === 'tune') shop(a);
     else if (a.kind === 'pool') H.motorPool();
   }

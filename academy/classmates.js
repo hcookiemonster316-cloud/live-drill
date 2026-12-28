@@ -61,7 +61,7 @@ export function rally() { const p = pc(), c = p.curCall; if (!c || c.clsR || c.b
   try { p.requestBackup(c, bkKey(m)); } catch (e) { return false; } H.stat('clsRally'); ding(523, 784); row(c); return true; }
 function row(c) { const el = typeof document !== 'undefined' && document.getElementById('ccCls'); if (el) el.outerHTML = rallyRow(c) || '<span hidden></span>'; }
 function arrivals() { const c = pc().curCall; if (!c || !c.clsR || c.clsR.on) return; const b = c.aiBk; if (!b || b.n !== 'cls_' + c.clsR.id || !b.arrived) return; c.clsR.on = 1; H.stat('clsRallyIn');
-  const m = mate(c.clsR.id); toast('🚓 ' + m.n + ' is on scene and ' + m.job + '. +10 RP at the end of the call.'); ding(659, 988); row(c); }
+  const m = mate(c.clsR.id); toast('🚓 ' + m.n + ' is on scene and ' + m.job + '.'); /* the RP flies to the counter when the call ends (satisfaction 82) */ ding(659, 988); row(c); }
 function rallyEnd(c) { if (!c || !c.clsR || c._clsr) return; c._clsr = 1; arrivals(); if (!c.clsR.on) return; const m = mate(c.clsR.id);
   (c.mbRows = c.mbRows || []).push(['🚓', 'Rally', 0, 0, m.n + ' answered your call to the class: +10 RP.']); trust(m.id);
   later(() => { try { H.award(10, 'the class answered: ' + m.n); } catch (e) {} ding(); }, 'clspay');

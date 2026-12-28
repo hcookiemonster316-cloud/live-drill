@@ -1,12 +1,13 @@
 // Partners (mates.js, mech-u): 252 a partner at 70+ trust catches one mistake a shift on a typed call (approach.js):
 // the wrong move never lands, the choice comes back without it, +2 trust, a debrief row, and only once a shift; a
 // temptation save is refused while a conduct matter is open; 256 every debrief gets one line from the partner, praise
-// only when clean and rare; 268 a clean call of three right choices offers a fist bump that pays a point of trust.
+// only when clean and rare; 268 a clean call of three right choices ends on a fist bump that pays a point of trust.
+// Satisfaction 53/54 (Mech-AC, moment.js): the save and the bump play on the two officers on the stage; shots tmechac_*.
 const { chromium } = require('playwright'); const fs = require('fs'); const C = require('./_calls.js');
 (async () => { const errs = [];
   const shots = process.env.SHOTS || 'out'; try { fs.mkdirSync(shots, { recursive: true }); } catch (e) {}
   const b = await chromium.launch();
-  for (const vp of [{ width: 1100, height: 760, tag: 'desk' }, { width: 390, height: 780, tag: 'phone' }].filter((v) => !process.env.VP || v.tag === process.env.VP)) {
+  for (const vp of [{ width: 1280, height: 800, tag: 'desk' }, { width: 390, height: 844, tag: 'phone' }].filter((v) => !process.env.VP || v.tag === process.env.VP)) {
     const a = await b.newPage({ viewport: { width: vp.width, height: vp.height } }); a.on('pageerror', (e) => errs.push(vp.tag + ': ' + e.message));
     await C.boot(a, { xp: 1300, calls: 60, stat: { shifts: 15 }, cal: { day: 6 }, vpart: 'walsh', pmem: { walsh: { t: 80, log: [] } } }, '&calm&seed=41');
     await a.evaluate(() => { const pc = window.__pc; pc.S.vpart = 'walsh'; pc.S.pmem = pc.S.pmem || {}; pc.S.pmem.walsh = { t: 80, log: [] }; pc.VAR.wantPair = () => false; pc.holdCalls(99999); if (pc.curCall) pc.dropCall(); const bn = document.getElementById('banner'); if (bn) bn.style.visibility = 'hidden'; });
@@ -39,7 +40,14 @@ const { chromium } = require('playwright'); const fs = require('fs'); const C = 
     const q = await a.evaluate(async () => { const M = (await import('./mechb.js')).MB.mates, out = []; for (let i = 0; i < 4; i++) { const c = {}; M.TALLY.set(c, { g: 3, b: 0 }); out.push(M.quoteFor(c).tier); } const r = {}; M.TALLY.set(r, { g: 0, b: 2 }); out.push(M.quoteFor(r).tier); return out; });
     console.log(vp.tag, 'tiers', q.join(',')); if (q[0] !== 'clean' || q[1] === 'clean' || q[2] === 'clean' || q[4] !== 'rough') errs.push(vp.tag + ': praise is not rare or a rough call was not frank ' + q);
     const t0 = await a.evaluate(async () => { const M = (await import('./mechb.js')).MB.mates, c = {}; M.TALLY.set(c, { g: 3, b: 0 }); M.onCall(c, { n: 3, right: 3 }); return window.__pc.S.pmem.walsh.t; });
-    let bump = null; for (let i = 0; i < 200 && !bump; i++) { bump = await a.evaluate(() => { const c = [...document.querySelectorAll('.ackChip')].find((x) => /fist/.test(x.textContent)); if (c) { const t = c.textContent; c.click(); return t; } return null; }); if (!bump) await a.waitForTimeout(250); }
-    const t1 = await a.evaluate(() => window.__pc.S.pmem.walsh.t); if (!bump || t1 !== t0 + 1) errs.push(vp.tag + ': no fist bump or it did not pay ' + JSON.stringify({ bump, t0, t1 }));
+    // 54: the bump plays on the two officers (moment.js): a staged two-shot through the pacing director, not a chip
+    let bump = null; for (let i = 0; i < 240 && !bump; i++) { bump = await a.evaluate(() => { const S = window.__pc.S; if ((S.stat || {}).ptBumpStaged) return 1; const d = document.getElementById('dlg'); if (d && !d.hidden) { const o = d.querySelector('.dlgOpts [data-k]:not([disabled])'); if (o) o.click(); else d.click(); } else if (!document.getElementById('modal').hidden) window.__pc.closeModal(); return null; }); /* past whatever conversation the city opened meanwhile, as a player would */ if (!bump) await a.waitForTimeout(250); }
+    const shotsB = []; for (const ms of [250, 700, 1150, 1700]) { await a.waitForTimeout(ms === 250 ? 250 : ms - shotsB[shotsB.length - 1]); shotsB.push(ms); await a.screenshot({ path: shots + '/tmechac_bump_' + vp.tag + '_' + ms + '.png' }); }
+    const chip = await a.evaluate(() => [...document.querySelectorAll('.ackChip')].some((x) => /fist/i.test(x.textContent)));
+    let said = null; for (let i = 0; i < 60 && !said; i++) { said = await a.evaluate(() => { const d = document.getElementById('dlg'), t = d && !d.hidden ? d.innerText : ''; return /Don't make it weird|That one was good/.test(t) ? t : null; }); if (!said) await a.waitForTimeout(150); }
+    await a.waitForTimeout(1200); await a.screenshot({ path: shots + '/tmechac_bump_' + vp.tag + '_line.png' });
+    const t1 = await a.evaluate(() => window.__pc.S.pmem.walsh.t); console.log(vp.tag, 'bump', JSON.stringify({ bump, chip, t0, t1, said: said && said.slice(0, 120) }));
+    if (!bump || t1 !== t0 + 1) errs.push(vp.tag + ': no staged fist bump or it did not pay ' + JSON.stringify({ bump, t0, t1, dbg: await a.evaluate(() => { const p = window.__pc; return { beats: p.PACE.beats, pace: p.PACE.dbg, busy: p.busy(), onCall: !!p.curCall, cls: document.body.className }; }) })); if (chip) errs.push(vp.tag + ': the bump is still a chip');
+    if (!said || !/(Don't make it weird\.|Yeah\. That one was good\.)/.test(said)) errs.push(vp.tag + ': the partner\'s line after the bump did not print in full ' + JSON.stringify(said));
     await a.close(); }
   await b.close(); console.log(errs.length ? errs.join('\n') : 'no errors'); process.exit(errs.length ? 1 : 0); })();
