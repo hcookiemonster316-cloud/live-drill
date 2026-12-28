@@ -128,6 +128,26 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
       polish.js + game.js hudDodge null), tkeydrive (re-plans when the call's spot moves after Respond; lets go of
       S once stopped), tquick (leaves the Piece it together sheet on the board), run.sh retries only real test
       names.
+  - polish27 urgent fix (503fe73, live; Deploy 52289086704 green): the owner's stuck PRESS TO START. A new career keeps
+    uiStage 1 until every HUD piece is announced; reloaded with one due, uistage.js saved during install, game.js's
+    `let SAVEQ` threw (TDZ) and the boot died behind the static gate. Saves there are deferred; SAVEQ is a var.
+    tests/ttitle.js (no skiptitle, fresh and staged saves, Galaxy S9+/iPhone/desktop) is first in the quick set, so
+    pages.yml runs it on _site. Pushed batch 1 as 3726616 + 819a7fe (tkeydrive: a call that moves indoors ends the
+    drive at the street).
+  - polish27 next (handoff):
+    1. Watch regression for 819a7fe; tquick still flaked once locally on a loot reveal over the debrief (the test now
+       takes it); tfeedback crashed once and passed on retry.
+    2. CI 52280647789: tcanvasb (session peak 226-242 MB vs 220 on CI; 168 MB locally: likely boot-time paint before
+       the 20/128-frame trims run on a slow runner: trim at allocation when IOSB is set), tkeyfeel (Escape: sound
+       missing about 1 in 2 locally, the pause sound is sometimes not logged: check the sound cap's clock), tphtap
+       (passes on retry; not looked at).
+    3. Long first-hour re-runs not done: tests/firsthour.js phone MIN=60 and desk MIN=20, compare with recs/p26fh/,
+       add numbers under the Polish27 section of recs/firsthour_report.md. Twice the bot sat idle ~150 s with a call
+       taken and the street not free (investigate).
+    4. Order item 4 untouched: phone shots of built items, desktop 212/425, smooth items, non-cut-scene cinematic,
+       Leave for now at the line, COPY (the action button's Copy verb, actbtn.js) over Request backup at 750x342,
+       speed A/B, light driving; and the mobile/desktop/smooth/cinematic status files in recs/.
+    5. Satisfaction 451 still needs a human tester.
   - polish27 below the bar: tpass3 fails on main (pause menu draws at full rate; not mine); a P1 "capstone" cover
     call (career21) reached a new cadet ~4 min in (Mech: rank pace); the dialogue's radio card can sit over the
     incident report's header (shots/mech/p27_pins_4min_phone.png); Begin your career needed two taps headless.
