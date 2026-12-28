@@ -10,7 +10,11 @@ export const CANON = {
   // electrician who wired the clock set it five minutes slow so the last train would wait for the late shift.
   depotClock: { keyLost: 1932, wired: 1951, slowBy: 5 },
   highWater: [1926, 1950, 1985, 2004, 2017], /* the flood lines on Riverside's gauge posts (tales.js n_marina, highwater.js) */
-  walshYears: 24, parkMonths: 6
+  walshYears: 24, parkMonths: 6,
+  // the partners' families (home.js, ptcase.js, partners.js): Walsh's granddaughter Nell is seven and calls on test days (his
+  // wife, her grandma, is the one who listens to Sloane); Castillo's brother Marco died eleven years ago, when his
+  // daughter Lucia was eight; she is nineteen now. Park's cousin Mina runs the shop; her son Jun draws.
+  family: { nell: 7, marcoYearsAgo: 11, luciaAge: 19, luciaAtLoss: 8 }
 };
 // the checks: [what, pattern over a line of text, the value the pattern's first group must equal]
 export const CANON_CHECKS = [
@@ -20,6 +24,10 @@ export const CANON_CHECKS = [
   ['the winding key went missing in 1932', /(?:winding )?key (?:went missing|vanished|was lost|disappeared)[^.]{0,20}?\b(?:in|that same year,? )?\s*(\d{4})/i, String(CANON.depotClock.keyLost)],
   ['the clock runs five minutes slow', /clock[^.]{0,40}\b(\w+) minutes slow/i, 'five'],
   ['Port Meridian was founded in 1887', /\b(?:Port Meridian|the town|the city)[^.]{0,30}\bfounded in (\d{4})|\bFounded in (\d{4}) at the bend/i, String(CANON.founded)],
+  ['Walsh has 24 years on the job (said in words)', /\b(Twenty-\w+) years of this job\b/i, 'Twenty-four'],
+  ['Marco died eleven years ago', /\b(\w+) years ago a wrong-way driver\b/i, 'Eleven'],
+  ['Lucia was eight when Marco died', /\bShe was (\w+) when he died\. She's nineteen/i, 'eight'],
+  ['Nell is seven', /\bNell\. (\w+)\. She calls on test days/i, 'Seven'],
   ['Walsh has 24 years on', /\bWalsh\b[^.]{0,40}\b(\d+) years on\b|\b(\d+) years on\b[^.]{0,30}\bWalsh\b/i, String(CANON.walshYears)],
   ['the storm Velvet talked the city through was 2004', /\b(?:the )?(\d{4}) (?:storm|hurricane)\b[^.]{0,60}\bVelvet\b|\bVelvet\b[^.]{0,60}\b(?:the )?(\d{4}) (?:storm|hurricane)\b/i, String(CANON.storm)]
 ];

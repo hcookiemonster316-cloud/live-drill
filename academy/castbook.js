@@ -22,6 +22,11 @@ export const SHEETS = [
     flaw: ['Jokes his way past anything that matters, and carries the worst day of his career alone.', (S) => (pc(S, 'walsh').rides || 0) >= 3 || (pc(S, 'walsh').stage || 0) >= 1],
     secret: ['2004. A kid in a stolen Civic ran the light at Ibis and hit a minivan; the boy in the back seat was nine. Walsh kept chasing two blocks past the point policy said to stop.', (S) => (pc(S, 'walsh').stage || 0) >= 2],
     arc: ['The academy asks him, again, to talk to cadets about pursuits.', (S) => !!pc(S, 'walsh').out, (S) => pc(S, 'walsh').out === 'talk' ? 'He told your class to end it when it gets dangerous. Now he has to listen to himself.' : 'He said no again. He\'s making his last two years quiet ones.'] },
+  { id: 'nell', name: 'Nell, Walsh\'s granddaughter', icon: '🖍️', how: 'ride with Walsh once he trusts you (60)', /* home.js: canon.js family.nell, seven */
+    want: ['To spell every word on the test herself. Grandpa gives her one word over the phone; the rest are hers.', (S) => !!(S.ctHeard || {}).home_walsh_call],
+    flaw: ['Calls Grandpa at work on every test day, whatever he\'s in the middle of.', (S) => !!(S.ctHeard || {}).home_walsh_call],
+    secret: ['The little figure at the top of her lighthouse is Grandpa, keeping the light on.', (S) => !!(S.ctHeard || {}).home_walsh_draw],
+    arc: ['The spelling test with "lighthouse" on it.', (S) => !!(S.ctHeard || {}).home_walsh_draw, () => 'She got it right and drew the lighthouse the same day. It\'s taped to the dash of Walsh\'s car.'] },
   { id: 'park', name: 'Ofc. Theo Park', icon: '👮', how: 'ride with him',
     want: ['To make sergeant and show his parents the job isn\'t temporary. His mother keeps a white apron on his hook.', (S) => (pc(S, 'park').rides || 0) >= 1],
     flaw: ['Hides small mistakes and hopes they stay small.', (S) => (pc(S, 'park').rides || 0) >= 3 || (pc(S, 'park').stage || 0) >= 1],

@@ -38,6 +38,8 @@ export function installMarks25(H, SH) {
       w.used = n; Z.sh = n; c.wvol = w; save(); if (H.buzz) H.buzz('tap');
       { const st = lines[i][1], f0 = st.fx; st.fx = (ok) => { if (f0) f0(ok); if (H.stat) H.stat('witnessBack'); setTimeout(() => { if (H.award) H.award(5, 'A witness came back'); if (H.trust) H.trust(1); }, 1200); }; } /* paid when the statement they helped with is done */
       const add = [['narr', 'Someone at the edge of the scene raises a hand. You know them.'], [id, 'Officer. It\'s ' + first(w.who) + ', from ' + (w.what ? 'the ' + w.what.replace(/^(a|an|the)\s+/, '') + ' at ' : '') + w.where + '. I saw this one too. ' + desc, { ks: { topic: 'witness', learn: 'witnessBack' } }], ['@think', 'Hold on to that. Check what comes next against it.']];
+      const tl = lines.findIndex((l, k) => k < i && l && l[0] === 'narr' && /^Before you talk to anyone/.test(String(l[1] || ''))); /* a tool pick before the statement (core11.js tools): she raises her hand as you arrive, before it, and the pick no longer says nobody has talked to you yet */
+      if (tl >= 0) { const L2 = lines.slice(); L2[tl] = ['narr', 'Before you take a statement, how do you want to work it?']; return L2.slice(0, tl).concat(add, L2.slice(tl)); }
       return lines.slice(0, i).concat(add, lines.slice(i)); } catch (e) { return lines; } }
   self.__pcInj = inj;
   // ---------- 81: the person you arrested, back on the block ----------
