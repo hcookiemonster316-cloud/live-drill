@@ -1,3 +1,4 @@
+// covers academy/menus.js (the pause menu, promotion card, transfers and Leave for now; lazy)
 // phone HUD layout (owner's Android screenshots, 2026-12-20): on phones held upright no two HUD pieces overlap, with a
 // partner riding (the shift card grows a line), in the car with a partner's story chip up, with a call on offer; the
 // objective's call link is readable (it was dark text on nothing: --side pointed at itself); the car panel says what it

@@ -1,3 +1,4 @@
+// covers academy/menus.js (the pause menu, promotion card, transfers and Leave for now; lazy)
 // transfer orders: passing a district's Final Call earns a transfer and you choose which district it opens (any you
 // haven't opened), from the City map or a district line; the path says to choose
 const { chromium } = require('playwright');

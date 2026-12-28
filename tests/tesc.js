@@ -1,3 +1,4 @@
+// covers academy/menus.js (the pause menu, promotion card, transfers and Leave for now; lazy)
 // one Esc, one layer (desktop rec 35, layers.js): every overlay type opens, and one Esc closes exactly that layer and
 // nothing under it. Settings opened from the pause menu steps back to the pause menu; a card over a conversation closes
 // and leaves the conversation; the conversation's log closes before the conversation; the comms panel, the key sheet,

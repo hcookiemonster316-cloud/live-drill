@@ -1,3 +1,4 @@
+// covers academy/menus.js (the pause menu, promotion card, transfers and Leave for now; lazy)
 // covers academy/game.js (leaveNow, resumeAt, the pause menu), academy/howto.js: mobile 409, stop anywhere, continue
 // anywhere. Mid-shift with a call up, Menu > Leave for now saves the spot, the clock and the call and goes to the title;
 // the next start of the same shift lands on the same spot with the "Picked up where you left off" card, the partner's (or

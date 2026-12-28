@@ -1,3 +1,4 @@
+// covers academy/menus.js (the pause menu, promotion card, transfers and Leave for now; lazy)
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const errs = [];

@@ -843,6 +843,14 @@
    "tworld4",
    "tworld6"
   ],
+  "menus.js": [
+   "t58",
+   "tcareer",
+   "tesc",
+   "tleave",
+   "tphonehud",
+   "txfer"
+  ],
   "minimap.js": [
    "tminimap"
   ],

@@ -1,3 +1,4 @@
+// covers academy/menus.js (the pause menu, promotion card, transfers and Leave for now; lazy)
 // a career path for every unit: calls cleared in a unit climb its three rungs (a title, the unit's signature call
 // from dispatch, the unit's own gear); each unit keeps its own ladder
 const { chromium } = require('playwright');
