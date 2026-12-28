@@ -1,5 +1,6 @@
 // covers academy/precinct.js, academy/interiors.js (satisfaction 70, Mech-AG): your station changes over your career.
-// A new cadet's HQ has the old wooden desks and no photo (a case only for trophies already earned). A graduate with three trophies walks in to
+// A new cadet's HQ has the old wooden desks and no photo, and never more cups than trophies earned (a trophy won
+// after you walked in puts a case up from the next visit). A graduate with three trophies walks in to
 // new desks with monitors, a trophy case with a cup for each trophy (up to eight), their photo by the front desk in a gold frame, and the front
 // desk says what's new (once; the next visit says nothing). Shots on phone and desktop inside the station.
 const { chromium } = require('playwright'); const C = require('./_calls.js');
@@ -9,7 +10,7 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
   // a new cadet: nothing yet
   { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const a = await ctx.newPage(); const pe = []; a.on('pageerror', (e) => pe.push(e.message));
     await C.boot(a, { xp: 50, trophies: {}, cfg: { sound: false, callCine: false } }, '&seed=70&calm'); await a.evaluate(() => { const pc = window.__pc; pc.holdCalls(99999); if (pc.curCall) pc.dropCall(); pc.closeModal(); });
-    const r = await enter(a); console.log('cadet', JSON.stringify(r)); if (!r.inside) errs.push('cadet: could not walk into the station ' + JSON.stringify(r)); else if (r.up || r.tcase !== r.cups || r.photo.length) errs.push('cadet: the station already showed a career ' + JSON.stringify(r));
+    const r = await enter(a); console.log('cadet', JSON.stringify(r)); if (!r.inside) errs.push('cadet: could not walk into the station ' + JSON.stringify(r)); else if (r.up || r.tcase > r.cups || r.photo.length) errs.push('cadet: the station already showed a career ' + JSON.stringify(r));
     if (pe.length) errs.push('cadet page errors: ' + pe.slice(0, 2).join(' / ')); await ctx.close(); }
   for (const vp of [{ tag: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true }, { tag: 'desk', width: 1280, height: 800 }]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch }); const a = await ctx.newPage(); const pe = []; a.on('pageerror', (e) => pe.push(e.message));
