@@ -19,8 +19,9 @@ async function precache() {
   const meta = await caches.open('pc-meta'), oldName = await currentCode(), old = oldName ? await caches.open(oldName) : null, oldHashes = old ? await (await meta.match('hashes') || new Response('{}')).json() : {};
   const c = await caches.open(name), paths = Object.keys(m.files); let i = 0;
   const one = async (p) => { const url = new URL(p, base).href; if (await c.match(url)) return; const h = m.files[p]; const prev = old && oldHashes[p] === h ? await old.match(url) : null; if (prev) { await safePut(name, url, prev); return; } const res = await fetch(url, { cache: old ? 'reload' : 'default' }); /* rec 347: on the first install the page has just downloaded these very files, so the HTTP cache answers (reload, which skips it, stays for updates, where hashes changed) */ if (!res.ok) throw new Error(p + ' ' + res.status); if (!(await safePut(name, url, res))) throw new Error('no room for ' + p); };
-  await Promise.all(Array.from({ length: 6 }, async () => { while (i < paths.length) await one(paths[i++]); })); // six at a time
-  await meta.put('hashes', new Response(JSON.stringify(m.files))); if (oldName && oldName !== name) await meta.put('prev', new Response(oldName)); await meta.put('current', new Response(name));
+  const miss = []; const try3 = async (p) => { for (let k = 0; k < 3; k++) { try { await one(p); return; } catch (e) { if (k === 2) miss.push(p); else await new Promise((ok) => setTimeout(ok, 800 * (k + 1))); } } }; /* polish29: one file that failed used to fail the whole precache, so 'current' kept pointing at the old code for good (an old, broken copy kept loading on the owner's phone); now each file tries three times and the new version takes over either way, the missing ones fetched from the network when asked */
+  await Promise.all(Array.from({ length: 6 }, async () => { while (i < paths.length) await try3(paths[i++]); })); // six at a time
+  const got = Object.assign({}, m.files); miss.forEach((p) => delete got[p]); await meta.put('hashes', new Response(JSON.stringify(got))); await meta.put('miss', new Response(JSON.stringify(miss))); if (oldName && oldName !== name) await meta.put('prev', new Response(oldName)); await meta.put('current', new Response(name));
 }
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
@@ -38,7 +39,7 @@ async function played(url) { if (!playedLoaded) { playedLoaded = true; try { Obj
 async function evictMusic(n) { try { const c = await caches.open(CACHE), keys = (await c.keys()).filter((k) => /\.(mp3|ogg|opus)(\?|$)/.test(k.url)); keys.sort((a, b) => (PLAYED[a.url.split('?')[0]] || 0) - (PLAYED[b.url.split('?')[0]] || 0)); for (const k of keys.slice(0, n)) await c.delete(k); return keys.length; } catch (e) { return 0; } }
 async function safePut(name, key, res) { const url = typeof key === 'string' ? key : key.url;
   try { const c = await caches.open(name); if (/\?v=/.test(url)) { const path = url.split('?')[0]; for (const k of await c.keys()) if (k.url !== url && k.url.split('?')[0] === path && /\?v=/.test(k.url)) await c.delete(k); } await c.put(key, res); return true; }
-  catch (e) { if (!e || e.name !== 'QuotaExceededError') return false; if (!(await evictMusic(8))) return false; try { await (await caches.open(name)).put(key, res); return true; } catch (e2) { return false; } } }
+  catch (e) { if (!e || e.name !== 'QuotaExceededError') return false; if (!(await evictMusic(name.indexOf(CODE) === 0 ? 1e4 : 8))) return false; /* code wins: a full disk drops every saved track before it drops a code file (polish29) */ try { await (await caches.open(name)).put(key, res); return true; } catch (e2) { return false; } } }
 // a versioned file (music?v=10) is matched exactly, so a new version is never answered with the old one (rec 15)
 const look = (r) => caches.match(r, { ignoreSearch: !new URL(r.url).search });
 async function stale(r) { if (/\.(mp3|ogg|opus)(\?|$)/.test(r.url)) played(r.url);
@@ -54,7 +55,7 @@ async function pinFor(id) { if (!id) return currentCode(); if (!PINS) { try { PI
   const n = await currentCode(); if (!n) return null; PINS[id] = n; try { const live = new Set((await self.clients.matchAll({ includeUncontrolled: true })).map((c) => c.id)); for (const k in PINS) if (!live.has(k) && k !== id) delete PINS[k]; await (await caches.open('pc-meta')).put('pins', new Response(JSON.stringify(PINS))); } catch (e) {} return n; }
 async function code(r, cid) {
   const n = await pinFor(cid); if (n) { const hit = await (await caches.open(n)).match(r, { ignoreSearch: true }); if (hit) return hit; }
-  const net = fetch(r, { cache: 'no-cache' }).then((res) => put(r, res)), slow = new Promise((ok) => setTimeout(ok, 3000, null)); // rec 12: a weak signal waits 3 s at most
+  const net = fetch(r, { cache: 'no-cache' }).then((res) => put(r, res)), slow = new Promise((ok) => setTimeout(ok, n ? 20000 : 3000, null)); // rec 12: a weak signal waits 3 s at most; a file this version is missing waits for the network, so an old copy of the same name isn't mixed in
   try { const res = await Promise.race([net, slow]); if (res && res.ok) return res; } catch (e) {}
   const hit = await caches.match(r, { ignoreSearch: true }); if (hit) return hit; return net.then((res) => res || Response.error(), () => Response.error());
 }

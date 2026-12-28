@@ -24,4 +24,15 @@ const { chromium, devices } = require('playwright');
     }
     const pe2 = pe.filter((x) => !/Failed to load resource/.test(x)); if (pe2.length) errs.push(dev + (sv ? ' (staged save)' : '') + ' page errors: ' + pe2.slice(0, 3).join(' | '));
     await ctx.close(); }
+  // polish29: a title that stops answering (the owner's phone ran an old saved copy) must say so: a dead Press to start
+  // brings the reload panel with what went wrong, and the panel's clean reload keeps the save
+  { const ctx = await b.newContext(devices['Galaxy S9+']); const a = await ctx.newPage();
+    await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/' + (process.env.TQS || '?mock&seed=3')); await a.evaluate(() => { localStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ ch: 'fa', cs: '1-Alpha-12', home: 0, unlocked: [0, 1], seenIntro: 1, seenCine: 1, tutDone: 1, calls: 9, sound: false })); }); await a.reload();
+    await a.waitForFunction(() => window.__booted && document.querySelector('#fe .bootGate .bgGo'), null, { timeout: 45000 }).catch(() => {});
+    await a.evaluate(() => { const f = document.getElementById('fe'); f.onclick = null; setTimeout(() => { throw new Error('test: the title is dead'); }, 0); }); await a.waitForTimeout(300);
+    await a.locator('#fe .bgGo').first().tap().catch(() => {});
+    const pan = await a.waitForFunction(() => { const d = document.getElementById('bootFail'); return d && d.innerText; }, null, { timeout: 12000 }).then((h) => h.jsonValue()).catch(() => '');
+    if (!pan) errs.push('a dead title brought no reload panel'); else if (!/did not answer/.test(pan) || !/title is dead/.test(pan)) errs.push('the reload panel does not say what went wrong: ' + pan.slice(0, 200));
+    else { await a.click('#bootRe'); await a.waitForFunction(() => /[?&]r=/.test(location.search) && document.readyState !== 'loading', null, { timeout: 20000 }).catch(() => {}); const kept = await a.evaluate(() => { try { return JSON.parse(localStorage.getItem('patrolcity:v1')).calls; } catch (e) { return null; } }); if (kept !== 9) errs.push('the clean reload lost the save: ' + kept); }
+    await ctx.close(); }
   await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); })();

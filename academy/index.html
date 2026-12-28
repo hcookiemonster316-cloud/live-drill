@@ -2278,17 +2278,32 @@ body.phLand .banner small{display:-webkit-box;-webkit-box-orient:vertical;-webki
 <script>
 // boot guard: if the game's code fails to load (a bad network, or an old copy of one file mixed with new ones), say so
 // and offer a clean reload instead of leaving a dark, empty screen
-(function () { var shown = false;
-  function fail(why) { if (shown || window.__booted) return; shown = true; var d = document.createElement('div'); d.id = 'bootFail';
+(function () { var shown = false, E = (window.__pcErrs = window.__pcErrs || []), add = function (t) { t = String(t || '').slice(0, 220); if (t && E.length < 6 && E.indexOf(t) < 0) E.push(t); };
+  // polish29 (owner's stuck title, 2026-12-28): every error from our own code is kept (before and after boot), so a
+  // screen that stops answering can say what went wrong; a clean reload drops the worker and the saved code, never the save
+  addEventListener('error', function (e) { if (e && e.message && (!e.filename || e.filename.indexOf(location.origin) === 0)) add(e.message + (e.filename ? ' (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : '')); }, true);
+  addEventListener('unhandledrejection', function (e) { var r = e && e.reason; if (r && !/firebase|gstatic|Failed to fetch/i.test(String(r && r.message || r))) add('promise: ' + (r.message || r)); });
+  function clean(done) { try { Promise.all([navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }) : 0, window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { if (k !== 'pc-v3') return caches.delete(k); /* music stays; pages and code go */ return caches.open(k).then(function (c) { return c.keys().then(function (rq) { return Promise.all(rq.filter(function (q) { return !/\.(mp3|ogg|opus)(\?|$)/.test(q.url); }).map(function (q) { return c.delete(q); })); }); }); })); }) : 0]).then(done, done); } catch (e) { done(); } }
+  window.__pcClean = clean;
+  function fail(why, force) { if (shown || (window.__booted && !force)) return; shown = true;
+    if (!/25 seconds/.test(why) && !/[?&]mock\b/.test(location.search)) { var tried = ''; try { tried = sessionStorage.getItem('pcClean') || ''; } catch (e) {} if (!tried) { try { sessionStorage.setItem('pcClean', '1'); } catch (e) {} clean(function () { location.replace(location.pathname + '?r=' + Date.now()); }); return; } } /* the first failure in a session reloads clean on its own (old saved code is the usual cause); the second shows the panel */ var d = document.createElement('div'); d.id = 'bootFail';
     d.setAttribute('style', 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#161b2e;color:#eef2f7;font:16px/1.45 sans-serif;text-align:center');
-    d.innerHTML = '<div style="max-width:360px"><div style="font-size:22px;font-weight:700;margin-bottom:8px">Patrol City didn\'t load</div><div style="opacity:.8;margin-bottom:18px">Part of the game didn\'t come through. A clean reload fixes this.</div><button id="bootRe" style="border:0;border-radius:12px;padding:14px 22px;background:#f5b800;color:#161b2e;font-weight:700;font-size:16px">Reload the game</button><div style="opacity:.45;font-size:12px;margin-top:14px">' + String(why || '').slice(0, 140).replace(/</g, '&lt;') + '</div></div>';
+    d.innerHTML = '<div style="max-width:360px"><div style="font-size:22px;font-weight:700;margin-bottom:8px">Patrol City didn\'t load</div><div style="opacity:.8;margin-bottom:18px">Part of the game didn\'t come through. A clean reload fixes this.</div><button id="bootRe" style="border:0;border-radius:12px;padding:14px 22px;background:#f5b800;color:#161b2e;font-weight:700;font-size:16px">Reload the game</button><div style="opacity:.6;font-size:12px;margin-top:14px;text-align:left;word-break:break-word">' + [String(why || '')].concat(E).slice(0, 5).map(function (x) { return String(x).slice(0, 220).replace(/</g, '&lt;'); }).join('<br>') + '<br>page ' + ((document.querySelector('meta[name=pc-build]') || {}).content || '?') + ' · code ' + (window.__pcCode || 'old') + '</div></div>';
     document.body.appendChild(d);
-    document.getElementById('bootRe').onclick = function () { var done = function () { location.replace(location.pathname + '?r=' + Date.now()); };
-      try { Promise.all([navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }) : 0, window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : 0]).then(done, done); } catch (e) { done(); } }; }
+    document.getElementById('bootRe').onclick = function () { this.disabled = true; this.textContent = 'Reloading\u2026'; clean(function () { location.replace(location.pathname + '?r=' + Date.now()); }); }; }
   window.__bootFail = fail;
   addEventListener('error', function (e) { if (window.__booted || !e) return; var t = e.target; if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf(location.origin) === 0) return fail('Could not load ' + t.src.split('/').pop()); if (e.message && e.filename && e.filename.indexOf(location.origin) === 0) fail(e.message); }, true); // only our own code counts; a missing sound or a blocked third-party script does not
   addEventListener('unhandledrejection', function (e) { if (!window.__booted && e.reason && /import|module|export/i.test(String(e.reason))) fail(String(e.reason)); });
   setTimeout(function () { if (!window.__booted) fail('Still loading after 25 seconds.'); }, 25000);
+  // the title must answer a tap: if Press to start is still up 6 s after a tap on a booted game, the code is stuck (an old
+  // saved copy, or an error). The first time in a session it reloads clean on its own (the save is kept); after that it
+  // shows the reload panel with the errors it saw, so the player can tell us what it says
+  var tapT = 0; function gateUp() { var f = document.getElementById('fe'), g = f && !f.hidden && f.querySelector('.bootGate .bgGo'); return !!(g && g.getBoundingClientRect().width > 0); }
+  function stuck() { tapT = 0; if (!gateUp() || !window.__booted || shown) return; fail('The title did not answer the tap.', true); }
+  function onTap(e) { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (!tapT && gateUp()) tapT = setTimeout(stuck, 6000); }
+  addEventListener('pointerup', onTap, true); addEventListener('keydown', onTap, true);
+  // a game that never boots still checks for a new version (the worker is registered at the end of game.js)
+  addEventListener('load', function () { try { if (navigator.onLine !== false && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () {}); } catch (e) {} });
 })();
 </script>
 <script type="module" src="game.js" fetchpriority="high"></script>

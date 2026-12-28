@@ -173,7 +173,7 @@ const heardKind = (key) => { if (!key) return null; if (/^wx-(rain|storm)$/.test
 import { callExchange } from './callx.js';
 import { CIT, BUSK as BUSKL, TRUCK } from './citizens.js';
 import { thinkGroup } from './thinkcall.js';
-import { PC_BUILD } from './build.js';
+import { PC_BUILD } from './build.js'; window.__pcCode = PC_BUILD; /* index.html's stuck-title guard tells new code from an old saved copy */
 // rec 69: the talk text (about 340 KB of lines in talkvoice, talkmore, talkreply and calltone) is not needed on the title
 // screen, so it loads just after the title is up, in idle time, instead of being parsed before the first frame. Every use
 // already falls back to the older lines while it isn't there, and starting a shift asks for it too (it is long done by then).
@@ -5003,7 +5003,7 @@ function bootSequence(done) {
   const el = fe(); el.hidden = false; el.className = 'fe boot'; const pre = !!window.__preTap; /* tapped on the early title (G1): no second tap */
   el.innerHTML = '<div class="bootGate"><div class="bgMark">PATROL CITY</div><button type="button" class="bgGo">Press to start</button><small>🎧 Best with sound</small></div>';
   // the studio and engine cards play on every launch: they're the first impression (owner's call, 2026-11-27); Skip is always there
-  const go = () => { el.onclick = null; if (S.sound) audio(); logos(); };
+  const go = () => { el.onclick = null; try { if (S.sound) audio(); logos(); } catch (e) { if (window.__bootFail) window.__bootFail('Title: ' + (e && e.message), true); } };
   el.onclick = go; addEventListener('keydown', function k(e) { if (el.querySelector('.bootGate')) { removeEventListener('keydown', k); go(); } }); if (pre) setTimeout(go, 0);
   const logos = () => {
     const seq = [
