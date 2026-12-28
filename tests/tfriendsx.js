@@ -3,7 +3,7 @@
 // pull in another regular, and flags set in a visit are read later where the scene says so. Runs without a browser.
 (async () => {
   const B = require('url').pathToFileURL(require('path').resolve(__dirname, '../academy')).href + '/', errs = [];
-  const f = await import(B + 'friends.js'), fx = await import(B + 'friendsx.js'), st = await import(B + 'story.js'), dt = await import(B + 'data.js'), p2 = await import(B + 'people2.js'), sq = await import(B + 'sidequests.js'), sx = await import(B + 'sidex.js'), dc = await import(B + 'districts.js'), sg = await import(B + 'sagas.js');
+  const f = await import(B + 'friends.js'); await f.growArcs(); /* the grown scenes load lazily (friends.js growArcs) */ const fx = await import(B + 'friendsx.js'), st = await import(B + 'story.js'), dt = await import(B + 'data.js'), p2 = await import(B + 'people2.js'), sq = await import(B + 'sidequests.js'), sx = await import(B + 'sidex.js'), dc = await import(B + 'districts.js'), sg = await import(B + 'sagas.js');
   const known = new Set(['narr', 'you', 'fx'].concat(Object.keys(st.CAST), dt.NPCS.map((n) => n.id), p2.NPCS2.map((n) => n.id), Object.keys(sq.SIDE_CAST), Object.keys(sx.EXP_CAST), Object.keys(dc.DPEOPLE), Object.keys(sg.SAGA_CAST), Object.keys(fx.ARC_CAST || {})));
   let words = 0, n = 0, crossing = 0; const short = [];
   const walk = (L, cb) => (L || []).forEach((l) => { if (!Array.isArray(l)) return; if (l[0] === 'choice') return l[1].forEach((o) => walk(o.reply, cb)); if (typeof l[1] === 'string') cb(l); });

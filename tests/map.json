@@ -166,7 +166,8 @@
    "ttruths"
   ],
   "citysound.js": [
-   "tsound"
+   "tsound",
+   "twarm"
   ],
   "civil.js": [
    "tsgtcivil"
@@ -491,7 +492,8 @@
    "tspeedcard",
    "tspoken",
    "tstall",
-   "tunitfind"
+   "tunitfind",
+   "twarm"
   ],
   "gametext.js": [
    "tplacename"
@@ -1537,6 +1539,9 @@
   ],
   "voices.js": [
    "ttalkvoice"
+  ],
+  "warm.js": [
+   "twarm"
   ],
   "watchlog.js": [
    "tcadet",

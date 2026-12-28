@@ -8,7 +8,7 @@
 // traffic, crowds and the clock; it plays under the score and with the radio.
 
 export function installCitySound(H) {
-  const S = H.S; let a = null, bus = null, L = null, birdT = 0, hornT = 0, crackT = 0, passT = 0, crickT = 0, thT = 8;
+  const S = H.S; let winT = 12, winN = 0, md = 0; let a = null, bus = null, L = null, birdT = 0, hornT = 0, crackT = 0, passT = 0, crickT = 0, thT = 8;
   // looping noise, made once: white (rain), pink (wind, crowd) and brown (traffic, water)
   function noise(kind, sec) { const n = Math.floor(a.sampleRate * sec), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, last = 0;
     for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (kind === 'white') d[i] = w * .5; else if (kind === 'pink') { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .11; } else { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; } }
@@ -56,7 +56,22 @@ export function installCitySound(H) {
     if (hornT <= 0 && day && st.cars >= 5) { hornT = 25 + Math.random() * 50; if (Math.random() < .6) (H.caption && H.caption('[a car horn, somewhere downtown]'), horn)(t + Math.random()); }
     if (st.storm && (thT -= dt) <= 0) { thT = 18 + Math.random() * 35; (H.caption && H.caption('[thunder rolling in]'), thunder)(t + Math.random() * 2); }
     if ((sigT -= dt) <= 0) { sigT = 45 + Math.random() * 45; const d0 = st.did | 0, day0 = st.hour >= 6 && st.hour < 22; if (day0 || d0 === 3) { if (H.caption) H.caption(SIG_CAP[d0]); sig(d0, t + Math.random()); } }
+    // the block's mood in its sound (satisfaction 72, show don't tell): a block that trusts you (block trust 4+) has music
+    // drifting out of an open window or a porch radio by day; one that doesn't (-4 or less) has a door slamming or a dog
+    // behind a fence. Every 18-40 s at most, alternating, so the street says how it feels before anyone tells you
+    if ((winT -= dt) <= 0) { winT = 18 + Math.random() * 22; const p = typeof window !== 'undefined' && window.__pc && window.__pc.P; if (p && !st.rain) { const tr = (((S.btrust || {})[st.did | 0] || {})[Math.floor((p.x - 2) / 11) + ',' + Math.floor((p.y - 2) / 11)]) || 0;
+      if (tr >= 4 && st.hour >= 8 && st.hour < 22) { winN++; if (H.caption) H.caption(winN % 2 ? '[music drifting from an open window]' : '[a radio playing on a porch]'); tune(t + Math.random() * .5, st.inCar, winN); md = 1; }
+      else if (tr <= -4) { winN++; if (winN % 2) { if (H.caption) H.caption('[a door slams somewhere down the block]'); slam(t + Math.random() * .5); } else { if (H.caption) H.caption('[a dog barking behind a fence]'); bark(t + Math.random() * .5); } md = -1; } else md = 0; } }
     if (crackT <= 0 && st.inCar) { crackT = 20 + Math.random() * 25; staticBurst(t + Math.random(), .05 + Math.random() * .08, .012); } }
+  // a few bars through a window (made here: a triangle lead over a sine bass, muffled by a low-pass, panned off to a side)
+  const TUNES = [[0, 2, 4, 2, 5, 4], [4, 5, 7, 5, 4, 2], [2, 4, 5, 4, 2, 0], [7, 5, 4, 5, 2, 4]], PENT = [262, 294, 330, 392, 440, 523, 587, 659];
+  function tune(t0, inCar, n) { const ph = TUNES[n % TUNES.length], f = a.createBiquadFilter(), g = a.createGain(), pn = a.createStereoPanner ? a.createStereoPanner() : null; f.type = 'lowpass'; f.frequency.value = inCar ? 900 : 1500; g.gain.value = inCar ? .6 : 1;
+    f.connect(g); if (pn) { pn.pan.value = n % 2 ? .55 : -.55; g.connect(pn); pn.connect(bus); } else g.connect(bus);
+    ph.forEach((k, i) => { const t = t0 + i * .26, o = a.createOscillator(), e = a.createGain(); o.type = 'triangle'; o.frequency.value = PENT[k] * 2; e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(.016, t + .02); e.gain.exponentialRampToValueAtTime(.0001, t + .24); o.connect(e); e.connect(f); o.start(t); o.stop(t + .26); });
+    [0, 3].forEach((k, i) => { const t = t0 + i * .78, o = a.createOscillator(), e = a.createGain(); o.frequency.value = PENT[ph[k]] / 2; e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(.014, t + .03); e.gain.exponentialRampToValueAtTime(.0001, t + .74); o.connect(e); e.connect(f); o.start(t); o.stop(t + .78); }); }
+  // a door slammed (a low thump of brown noise and a short rattle) and a dog (two rough barks)
+  function slam(t) { const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = L.traffic.s.buffer; f.type = 'lowpass'; f.frequency.value = 260; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .45); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random()); s.stop(t + .5); }
+  function bark(t0) { for (let i = 0; i < 2; i++) { const t = t0 + i * .28, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430, t); o.frequency.exponentialRampToValueAtTime(260, t + .12); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 1.2; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.02, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t + .15); } }
   // another unit rolling somewhere else (alive 258, 2026-12-21): a wail, far off, panned to where it is and duller the
   // farther it is; synthesized here (two detuned saws through a lowpass), about five seconds, under the music
   function farSiren(dx, dy) { if (!L || !S.sound || a.state !== 'running' || H.state().inside) return false; const t = a.currentTime + .1, d = Math.hypot(dx, dy), pan = Math.max(-.9, Math.min(.9, (dx - dy) / 40)), far = Math.min(1, d / 70);
@@ -67,5 +82,5 @@ export function installCitySound(H) {
     if (H.caption) H.caption(pan < -.3 ? '[a siren, far off to the west]' : pan > .3 ? '[a siren, far off to the east]' : '[a siren, somewhere across the district]'); return true; }
   // the radio keys up: a burst of static before dispatch talks and the squelch after
   function radio() { if (!L || !S.sound || a.state !== 'running') return; const t = a.currentTime; staticBurst(t, .14, .03); }
-  return { update, radio, farSiren, sigCaps: SIG_CAP, get levels() { return lv; } };
+  return { update, radio, farSiren, sigCaps: SIG_CAP, get levels() { return lv; }, get mood() { return md; }, moodNow: () => { winT = 0; } };
 }

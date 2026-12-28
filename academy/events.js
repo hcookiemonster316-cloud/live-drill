@@ -136,8 +136,8 @@ export function installEvents(H) {
   // the front for this district, worked out from the shift clock: null when it has already passed (or never comes)
   function front(clock) { const f = WX && WX.front; if (!f || clock > f.off) return null; return { on: Math.max(clock + 2, f.on), off: f.off, st: 0 }; }
   // roll call's forecast, in plain words (alive #182)
-  function forecast(clock) { const w = WX || {}, f = w.front, hh = (m) => { const t = ((H.shiftStart ? H.shiftStart() : 7) * 60 + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + '00'; };
-    if (w.storm) return 'Tropical storm conditions all shift.'; if (f && clock < f.off) return 'Rain after ' + hh(f.on) + ', clearing by ' + hh(f.off) + '.'; if (w.fog) return 'Fog early, thickest by the water.'; if (w.cold) return 'Cold tonight. Low around ' + (w.temp - 8) + '.'; return 'Dry all shift, high around ' + w.temp + '.'; }
+  function forecast(clock) { const w = WX && WX.temp != null ? WX : weather(), f = w.front, hh = (m) => { const t = ((H.shiftStart ? H.shiftStart() : 7) * 60 + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + '00'; };
+    if (w.storm) return 'Tropical storm conditions all shift.'; if (f && clock < f.off) return 'Rain after ' + hh(f.on) + ', clearing by ' + hh(f.off) + '.'; if (w.fog) return 'Fog early, thickest by the water.'; if (w.cold) return S.shift === 'night' ? 'Cold all night. Low around ' + (w.temp - 8) + '.' : 'Cold snap. High only around ' + w.temp + ', colder tonight.'; return 'Dry all shift, high around ' + w.temp + '.'; }
   const STORM_CALLS = [['Tree down blocking the road', 2, 'any', 'Large oak across both lanes. Public works is en route.'], ['Flooded intersection, car stalled', 2, 'any', 'Driver is stuck in rising water.'], ['Traffic lights out at a major intersection', 2, 'any', 'Power is out. Cars are not taking turns.'], ['Downed power line, sparking', 1, 'any', 'Line is down across a sidewalk. Keep people back.'], ['Older resident without power, needs oxygen', 1, 'any', 'Caller says her oxygen machine is off.']];
 
   // ---------- this week's event ----------

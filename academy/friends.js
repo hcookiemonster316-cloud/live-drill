@@ -83,8 +83,12 @@ for (const k in ARCS2) if (!ARCS[k]) ARCS[k] = ARCS2[k];
 import { ARCS3 } from './friends3.js';
 for (const k in ARCS3) if (!ARCS[k]) ARCS[k] = ARCS3[k];
 // every visit grows into a short scene (friendsx.js): lines before set the place, lines after give the moment
-import { ARCX } from './friendsx.js';
-for (const k in ARCX) { const A = ARCS[k]; if (!A || A.grown) continue; A.parts = A.parts.map((p, i) => { const x = ARCX[k][i]; return x ? (x.pre || []).concat(p, x.add || []) : p; }); A.grown = 1; }
+// friendsx.js and friends3x.js (about 125 KB) load just after boot instead of in the boot set (mobile 378): the parts
+// keep their count, so a visit played before they land is the short version of the same scene; growArcs() is awaited
+// wherever a visit opens
+let GROW = null;
+export function growArcs() { return GROW || (GROW = import('./friendsx.js').then(({ ARCX }) => { for (const k in ARCX) { const A = ARCS[k]; if (!A || A.grown) continue; A.parts = A.parts.map((p, i) => { const x = ARCX[k][i]; return x ? (x.pre || []).concat(p, x.add || []) : p; }); A.grown = 1; } return true; }).catch(() => { GROW = null; return false; })); }
+if (typeof window !== 'undefined') setTimeout(growArcs, 1500);
 // Meet the family (mechanics item 122, mech-h): each of the first ten regulars has one person at home who matters to
 // them. The last part of their story waits until you've met that person; meeting them (family.js, a lazy scene) opens
 // it, gives a heart, puts a rung above Best friends on their trust ladder (Family friend) and brings the family member

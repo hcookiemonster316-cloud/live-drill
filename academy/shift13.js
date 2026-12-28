@@ -63,12 +63,15 @@ export function titleFor(texts, hour) {
 
 export function install(H) {
   const P = pc(); if (!P || install.done) return; install.done = true; css();
-  import('./a11y13.js').then((m) => m.install(H)).catch(() => {}); /* accessibility settings (items 451-468) */ import('./shift14.js').then((m) => m.install(H, window.__s13)).catch(() => {}); /* the rest of Shift (398, 402, 403, 408, 414, 420) */
+  import('./a11y13.js').then((m) => m.install(H)).catch(() => {}); /* accessibility settings (items 451-468) */ import('./shift14.js').then((m) => m.install(H, window.__s13)).catch(() => {}); import('./warm.js').then((m) => m.install(H)).catch(() => {}); /* a turned-around district looks it (satisfaction 88) */ /* the rest of Shift (398, 402, 403, 408, 414, 420) */
   const S = H.S; S.cfg = S.cfg || {}; const X = (S.s13 = S.s13 || {}); if (S.cfg.breakRem == null) S.cfg.breakRem = true;
   const shNo = () => (P.MEM && P.MEM.shiftNo) || 0, stat = (k) => { try { H.stat(k); } catch (e) {} };
   const radio = (w, m) => { try { P.late.radio(w, m); } catch (e) {} };
   const ptn = () => { try { const p = P.VAR.partner(); return p && p.p && p.p.name ? p.p.name : 'Sgt. Castillo'; } catch (e) { return 'Sgt. Castillo'; } };
   const beat = (fn, o) => (P.PACE && P.PACE.beat ? P.PACE.beat(fn, o) : fn());
+  // show, don't tell (satisfaction 100): a pay here starts where it was earned (the person, your officer, the tick) and flies to the RP meter
+  const fly = (src) => { try { const to = document.getElementById('hRank'); if (!P.flySpark || !to || !src) return; let el = src; if (src.x != null && !src.getBoundingClientRect) { const q = P.scr(src.x, src.y); el = document.createElement('i'); el.style.cssText = 'position:fixed;width:2px;height:2px;pointer-events:none;left:' + Math.round(q[0]) + 'px;top:' + Math.round(q[1] - 28) + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 60); } P.flySpark(el, to); } catch (e) {} };
+  const regAt = (id) => (P.regs || []).find((x) => x && x.n && x.n.id === id);
   // a small pill under the clock: where the player already looks for time, so a save or a stop reads there
   function tick(text, ms) { const c = document.getElementById('hClock'); if (!c) return; const r = c.getBoundingClientRect(); if (!r.height) return; const t = document.createElement('div'); t.className = 's13Tick'; t.innerHTML = '<i>✓</i>' + H.esc(text); t.style.top = Math.round(r.bottom + 6) + 'px'; t.style.left = Math.round(r.left + r.width / 2) + 'px'; document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('in')); try { H.buzz && H.buzz('tap'); } catch (e) {} setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, ms || 3600); return t; }
 
@@ -86,7 +89,7 @@ export function install(H) {
     w.on('shift', () => { X.sh = shNo(); X.stop = 0; X.peakW = 0; X.prep = 0; X.lull = null; onShift(); });
     w.on('accept', (c) => { try { if (c && c.s13ph == null && P.S.arc && P.S.arc.slot != null) c.s13ph = phaseAt(P.S.arc.slot - 1); } catch (e) {} }); /* the slot moved on when dispatch sent it */
     w.on('call', (c) => { afterCall(c); payCall(c); });
-    w.on('talk', (r) => { onTalk(r); const L = X.lull; if (L && r && r.n && r.n.id === L.id && Date.now() < L.until && !L.paid) { L.paid = 1; H.saveS(); beat(() => { H.award(10, 'Used the quiet: checked on ' + L.name); stat('lullPaid'); }, { pay: true, any: true }); } });
+    w.on('talk', (r) => { onTalk(r); const L = X.lull; if (L && r && r.n && r.n.id === L.id && Date.now() < L.until && !L.paid) { L.paid = 1; H.saveS(); beat(() => { H.award(10, 'Used the quiet: checked on ' + L.name); fly(regAt(L.id) || P.P); stat('lullPaid'); }, { pay: true, any: true }); } });
     w.on('end', () => endTitle()); }
   // the shift arc's phase for a slot (shiftarc.js ARC; the tail never peaks)
   const ARC = ['calm', 'calm', 'rise', 'rise', 'peak', 'cool', 'cool', 'rise', 'cool'];
@@ -146,17 +149,17 @@ export function install(H) {
     people: ['This week\'s challenge, for this shift: stop and talk to three of the regulars on your beat.', 'regulars talked to', 3], calls: ['This week\'s challenge, for this shift: clear five calls.', 'calls cleared', 5] };
   const chHave = () => { const c = X.ch; if (!c || c.sh !== shNo()) return 0; return c.k === 'acks' ? (S.acks || 0) - c.a0 : c.k === 'calls' ? (S.calls || 0) - c.c0 : c.n; };
   function chCheck() { const c = X.ch; if (!c || c.sh !== shNo() || c.done) return; if (chHave() < CH[c.k][2]) return; c.done = 1; X.coins = (X.coins || 0) + 1; X.chMet = { sh: shNo() }; H.saveS(); stat('chMet');
-    beat(() => { H.award(30, 'The sergeant\'s challenge: a coin'); tick('Challenge met · coin earned', 3600); }, { pay: true, any: true }); }
+    beat(() => { H.award(30, 'The sergeant\'s challenge: a coin'); fly(tick('Challenge met · coin earned', 3600)); }, { pay: true, any: true }); }
   // the pace you asked for, and the condition, move dispatch's clock (nightrun.js's pace is the one knob it reads)
   try { const NR = P.NR, p0 = NR.pace.bind(NR); NR.pace = () => p0() * (X.cond === 'short' && X.condSh === shNo() ? 1.35 : 1) * (X.paceSh === shNo() ? (X.pace === 'busy' ? 1.3 : X.pace === 'quiet' ? .7 : 1) : 1); } catch (e) {}
   function payCall(c) { if (!c || !c.title) return; let cad = ''; try { cad = cadType(c.title) || ''; } catch (e) {} if (!cad) cad = c.title.toUpperCase(); const o = { cad: cad + ' ' + c.title.toUpperCase() };
     const pays = []; if (X.cond && X.condSh === shNo() && COND[X.cond][3](o)) pays.push([X.cond === 'short' ? 8 : 10, X.cond === 'short' ? 'Short-staffed: covering two beats' : 'Today\'s conditions: ' + COND[X.cond][1].toLowerCase()]);
     if (X.cond === 'short' && X.condSh === shNo()) X.covered = { sh: shNo() };
     if (X.paceSh === shNo() && X.pace === 'busy') pays.push([5, 'Asked for a busy one']); if (S.shift === 'night') pays.push([5, 'Night differential']);
-    pays.forEach((p, i) => beat(() => { H.award(p[0], p[1]); stat('s13pay'); }, { pay: true, any: true, after: 2 + i })); chCheck(); }
+    pays.forEach((p, i) => beat(() => { H.award(p[0], p[1]); fly(P.P); stat('s13pay'); }, { pay: true, any: true, after: 2 + i })); chCheck(); }
   function onTalk(r) { if (!r || !r.n || r.n.cat) return; const id = r.n.id; X.talked = X.talked || {}; if (X.talked[id] === shNo()) return; X.talked[id] = shNo();
     if (X.ch && X.ch.k === 'people' && X.ch.sh === shNo()) { X.ch.n++; chCheck(); }
-    if (X.paceSh === shNo() && X.pace === 'quiet') beat(() => { H.award(5, 'Asked for a quiet one: time for ' + r.n.name); stat('quietPay'); }, { pay: true, any: true }); H.saveS(); }
+    if (X.paceSh === shNo() && X.pace === 'quiet') beat(() => { H.award(5, 'Asked for a quiet one: time for ' + r.n.name); fly(r); stat('quietPay'); }, { pay: true, any: true }); H.saveS(); }
   // 404: the ask, on the shift's call card (reach.js YOUR CALL); also reachable from tests
   function setPace(k) { X.pace = k; X.paceSh = shNo(); H.saveS(); stat('pace_' + k); if (k) beat(() => radio('Dispatch', k === 'busy' ? 'Copy, ' + S.cs + '. You asked for it: I\'ll keep them coming.' : 'Copy, ' + S.cs + '. I\'ll send the others first when I can.'), { after: 3, key: 's13pace' }); }
   function paceRow() { const m = document.getElementById('modal'); if (!m || m.hidden || m.querySelector('.s13Pace') || !/What's this shift for\?/.test(m.textContent)) return; const q = m.querySelector('.qAct'); if (!q) return; const d = document.createElement('div'); d.className = 's13Pace';

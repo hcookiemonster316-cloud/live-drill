@@ -11,7 +11,7 @@ const TIER = [['Bronze', '#cd7f32'], ['Silver', '#c9d2dc'], ['Brass', '#d4a537']
 const CLASSMATES = [['Pike', 'Patrol · Rank 4'], ['Navarro', 'Detective track · Rank 14'], ['Mbeki', 'K9 · Rank 18'], ['Tremblay', 'Field training · Rank 26']];
 export function installSquadRoom(H) {
   const S = H.S, esc = H.esc; let t = 0, chip = null;
-  function tick(dt) { if ((t -= dt) > 0) return; t = .5; const lot = H.inside(), at = !!lot && /^(hq|substation)$/.test(lot.kind);
+  function tick(dt) { if ((t -= dt) > 0) return; t = .5; const lot = H.inside(), dg = document.getElementById('dlg'), md = document.getElementById('modal'), up = (dg && !dg.hidden) || (md && !md.hidden) || !!document.querySelector('.brief.sc:not(.out)'), at = !!lot && /^(hq|substation)$/.test(lot.kind) && !up; /* first-hour playtest: the chip sat over First Watch's dialogue at HQ (a story scene counts as free) */
     if (!chip) { chip = document.getElementById('srChip'); if (!chip) { chip = document.createElement('div'); chip.id = 'srChip'; chip.className = 'dsChip'; chip.hidden = true; document.body.appendChild(chip); } }
     if (at && lot.kind === 'hq') ida();
     if (at && chip.hidden && H.free()) { chip.innerHTML = '<button type="button">🛡️ ' + (S.squad ? 'Squad room' : 'Class room') + (MB.mailN && MB.mailN() ? ' · 📬 ' + MB.mailN() : '') + '</button>'; chip.hidden = false; chip.querySelector('button').onclick = () => { chip.hidden = true; open(); }; } else if ((!at || !H.free()) && !chip.hidden) chip.hidden = true; } /* a talk or a card at the station steps the chip aside (it sat between a choice's heading and its answers) */

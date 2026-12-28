@@ -4,14 +4,7 @@
 // Loop: drive the city -> stop by a regular -> choose -> the city remembers (flags read in later visits and by other
 // regulars) -> friendship rewards (rp, loot, the cast book).
 
-export const ARC_CAST = {
-  otis: { name: 'Otis', icon: '💈', role: 'Sharp Edges Barbershop' },
-  tomas: { name: 'Tomás', icon: '🌮', role: 'Cook at The Lunch Pail, learning fast' },
-  tre: { name: 'Tre', icon: '🥊', role: 'Iron Will Boxing, nineteen' },
-  raymond: { name: 'Raymond', icon: '⚓', role: 'Navy veteran, twenty years in' },
-  linda: { name: 'Linda', icon: '🏠', role: 'Gerald\'s wife of thirty-four years' },
-  tavion: { name: 'Tavion', icon: '⛑', role: 'Green Bin summer crew' }
-};
+export { ARC_CAST } from './arccast.js';
 
 export const ARCX = {
   delgado: [

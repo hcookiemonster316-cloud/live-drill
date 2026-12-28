@@ -15,7 +15,10 @@ export function installLearnFlow(H) {
   const sideNeed = (q) => { const o = sideOrder()[q.id]; if (!o || !o[0]) return 0; return Math.round(dFacts(q.d).total * .9 * o[0] / o[1]); };
   const sideFactsOK = (q) => dFacts(q.d).done >= sideNeed(q);
   // the main story: step i of a chapter needs i/n of 45% of the district's facts
-  const mainNeed = (c, i) => (c.side || !c.steps) ? 0 : Math.round(dFacts(c.d).total * .45 * i / c.steps.length);
+  // the first-hour playtest (satisfaction 458): a brand-new cadet was quizzed by the watch commander 26 s into First
+  // Watch, and again at each step after. The guided shift is never gated, and a district's opening chapter lets its
+  // first two steps play before the climb starts, so the first fact check comes after the first call, not before it
+  const OPEN = 2, mainNeed = (c, i) => { if (c.side || !c.steps) return 0; if (!S.tutDone) return 0; const first = (H.CHAPTERS || []).find((x) => x.d === c.d) === c, k = first ? Math.max(0, i - OPEN) : i, n = first ? Math.max(1, c.steps.length - OPEN) : c.steps.length; return Math.round(dFacts(c.d).total * .45 * k / n); };
   // regulars: the second wave arrives at 10%, 20% ... 60% of the district's facts; anyone a story needs is always there
   const NEW = new Set(H.NPCS2.map((n) => n.id));
   const npcNeed = (n) => { if (!NEW.has(n.id) || n.always) return 0; /* always: the keeper lives at her landmark from day one */ const peers = H.NPCS2.filter((x) => x.d === n.d), r = peers.findIndex((x) => x.id === n.id); return Math.round(dFacts(n.d).total * .1 * (r + 1)); };
