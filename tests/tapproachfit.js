@@ -17,5 +17,5 @@ const path = require('path'), { pathToFileURL } = require('url'); const A = (f) 
   const street = { title: 'Suspicious vehicle', prio: 3, kind: 'street', text: 'A car has been parked with the engine running for an hour.' };
   if (!T.some((x) => x.fit(street))) errs.push('no way-in question fits an ordinary street call any more');
   if (!onsite) errs.push('no on-site calls found in fadata (test is not checking anything)');
-  if (errs.length) { console.log('ERRORS ' + errs.slice(0, 12).join(' / ')); process.exit(1); } console.log('no errors (' + n + ' calls, ' + onsite + ' on site)');
+  if (errs.length) { console.log('ERRORS ' + errs.slice(0, 12).join(' / ')); process.exit(1); } console.log(n + ' calls, ' + onsite + ' on site'); console.log('no errors'); /* run.sh reads the last line, word for word */
 })().catch((e) => { console.log('FAIL tapproachfit ' + e.message); process.exit(1); });

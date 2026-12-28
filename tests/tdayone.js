@@ -14,5 +14,5 @@ const path = require('path'), fs = require('fs'), { pathToFileURL } = require('u
   const D = F.DISTRICT_LESSONS || []; D.forEach((e, d) => { const ls = Array.isArray(e) && Array.isArray(e[1]) ? e[1] : e; const n = (ls || []).reduce((a, l) => a + ((F.CALLS[l] || []).filter((c) => V.dayOneW(c, 0) > 0).length), 0); if (Array.isArray(ls) && !n) errs.push('district ' + d + ' has no day-one call to fall back on'); });
   const G = fs.readFileSync(path.join(__dirname, '..', 'academy', 'game.js'), 'utf8');
   for (const [k, re] of [['ops job', /S\.calls > 5 && Math\.random\(\) < \.16\) \{ opsId/], ['de-escalation', /S\.calls > 2 && Math\.random\(\) < \.13\) \{ const e = DE\.pick/], ['variety director', /S\.calls > 5 \? VDIR\.pick\(\)/], ['pursuit', /S\.calls > 5; \/\/ a pursuit waits/], ['routine clock call', /rcOk = rc && VAR\.d1\(rc\)/]]) if (!re.test(G)) errs.push('dispatch no longer holds the ' + k + ' for a new cadet');
-  if (errs.length) { console.log('ERRORS ' + errs.join(' / ')); process.exit(1); } console.log('no errors (' + fit.length + ' day-one calls)');
+  if (errs.length) { console.log('ERRORS ' + errs.join(' / ')); process.exit(1); } console.log(fit.length + ' day-one calls'); console.log('no errors'); /* run.sh reads the last line, word for word */
 })().catch((e) => { console.log('FAIL tdayone ' + e.message); process.exit(1); });
