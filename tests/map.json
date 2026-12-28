@@ -586,7 +586,8 @@
   "items.js": [
    "tbuilds",
    "tdrv15",
-   "tkbplay"
+   "tkbplay",
+   "tshown"
   ],
   "journal.js": [
    "tcast",
@@ -1196,6 +1197,9 @@
   "shiftarc.js": [
    "tarc",
    "tworld"
+  ],
+  "shown.js": [
+   "tshown"
   ],
   "sidequests.js": [
    "tdq",

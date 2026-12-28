@@ -10,6 +10,8 @@
 //      the street.
 //  74  A dog you got home (a good animal call with a named caller) is seen on a later shift out on a walk with its owner,
 //      near where it happened, and the owner says so as you pass.
+//  75  A neighbor you came out for (a good welfare, wandering, fall, smoke or alarm call with a named caller) walks up to
+//      your car on a later night shift with a coffee, says why, and you get 10 RP for the cup.
 //  97  Someone you talked down (a de-escalation won, S.deSeen) finds you on the street two or more shifts later, walks up
 //      and thanks you in person, in the district where it happened.
 // Loop: drive the city (a face you know) -> the city remembers (what you did is standing there). Reads city31's route
@@ -17,7 +19,7 @@
 // home) and the de-escalation record (S.deSeen, names from deesc.js and deescvar.js); feeds the street (peds), the
 // bark lane (POL.barks), the stats How to Play counts (routeSeen, changedSeen) and the buzz.
 // Cheap: nothing per frame; one look a hooks2 tick, a walk-tile search once per walker (capped), at most six walkers.
-// Save key: S.j17 = { cp: [{ who, t, where, did, x, y, sh, k, seen: [shift...] }], rs: { did: shift }, de: { '<id>:<take>:<shift>': { did, at, said } } }.
+// Save key: S.j17 = { cp: [{ who, t, where, did, x, y, sh, k, seen: [shift...] }], rs: { did: shift }, de: { '<id>:<take>:<shift>': { did, at, said } }, vi: [{ who, did, sh, said }] }.
 const pc = () => globalThis.__pc || {};
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [3, 0], [-3, 0], [0, 3], [0, -3]]; // sidewalk tiles have gaps (a driveway, a two-lane street): a hop of up to three tiles crosses it, the way a kid crosses at the corner
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -35,6 +37,7 @@ const KINDS = [
   ['walk', /./, /./, {}, ['Still better, Officer.', 'Good day today. Thought you should know.', 'Just out. Doing all right.']]];
 const GUARD = ['Morning, Officer. Forty-two kids this morning.', 'Slow down, they\'re crossing. Oh, it\'s you. Thank you.', 'Not one near miss all week on this corner.', 'The little ones high-five me now. Every single one.'];
 const THANKS = ['You listened that day. I kept it together after.', 'I never said thank you. So: thank you.', 'It worked out. You had a lot to do with that.'];
+const COFFEE = ['Night shift again? Brought you a coffee. For the other night.', 'Here. It\'s hot. Least I can do after you came out for us.', 'Saw your car from the window. Cream, no sugar. Thank you, really.'];
 const KIDS = [{ shirt: '#f59e0b', pants: '#1e3a8a' }, { shirt: '#22c55e', pants: '#334155' }, { shirt: '#ec4899', pants: '#1e293b' }, { shirt: '#38bdf8', pants: '#3b4a5c' }];
 
 export function installShown(H) {
@@ -52,9 +55,20 @@ export function installShown(H) {
   const lookOf = (who) => { const h = hash(who); return { skin: SKIN[h % 6], hair: HAIR[(h >> 3) % 6], shirt: SHIRT[(h >> 6) % 8], pants: PANTS[(h >> 9) % 4] }; };
   function put(x, y, look, kit, role, extra) { if (!H.spawn) return null; const e = H.spawn(x, y, Object.assign({}, look, kit ? { kit: Object.assign({}, look, kit) } : {}, extra || {}, { face: -1 })); live.push(Object.assign({ e, role, t0: performance.now() }, extra && extra.meta)); return e; }
   function drop(L) { const i = live.indexOf(L); if (i >= 0) live.splice(i, 1); if (H.unspawn) try { H.unspawn(L.e); } catch (e) {} }
-  const quiet = () => !pc().curCall && !document.querySelector('.cutscene, .cn, .brief.sc:not(.out)');
-  const bark = (e, text) => { const B = pc().POL && pc().POL.barks; if (B && e) B.push({ e, text, t: 4.6, t0: 4.6 }); };
+  const quiet = () => { if (pc().curCall || document.querySelector('.cutscene, .cn, .brief.sc:not(.out), .lorePop, .rv')) return false; const m = document.getElementById('modal'), d = document.getElementById('dlg'); return (!m || m.hidden) && (!d || d.hidden); }; /* a clear screen: no call, scene, sheet, dialogue or keepsake reveal (a reveal also waits while the stage is ours: items.js reads .pcStage) */
+  // a shown payoff has the stage to itself for its moment: name tags and pins fade (game.js LBLA reads body.pcStage), the
+  // prompts and chips near the bottom fade, and other people's bubbles are held, so the line is never covered
+  if (typeof document !== 'undefined' && !document.getElementById('pcStageCss')) { const st = document.createElement('style'); st.id = 'pcStageCss'; st.textContent = 'body.pcStage .usePrompt,body.pcStage .hoverTag,body.pcStage .useRing,body.pcStage .pageChip,body.pcStage .wordChip,body.pcStage .ackChip,body.pcStage #actBtn,body.pcStage #lookBtn{opacity:0!important;pointer-events:none!important;transition:opacity .25s}'; document.head.appendChild(st); }
+  let stageT = 0, stageE = null, stageB = null;
+  function holdBarks(A) { if (!A) return; for (let i = A.length - 1; i >= 0; i--) if (A[i] !== stageB) A.splice(i, 1); if (!Object.prototype.hasOwnProperty.call(A, 'push')) A.push = function (...x) { return Array.prototype.push.apply(this, stageE ? x.filter((b) => b === stageB) : x); }; } /* anyone else's bubble waits its turn (held at the push, not swept after) */
+  function stage(e, ms) { stageE = e; const B = document.body.classList, P = pc().POL, A = P && P.barks; B.add('pcStage'); clearTimeout(stageT);
+    holdBarks(A);
+    clearInterval(stage.iv); stage.iv = setInterval(() => { if (stageE) holdBarks((pc().POL || {}).barks); }, 100); /* and a sweep for any bubble added another way */
+    stageT = setTimeout(() => { stageT = 0; stageE = null; stageB = null; clearInterval(stage.iv); B.remove('pcStage'); }, ms); }
+  const bark = (e, text) => { const B = pc().POL && pc().POL.barks; if (B && e) { stage(e, 4600); stageB = { e, text, t: 4.6, t0: 4.6 }; B.push(stageB); } };
   const faceMe = (e) => { const me = pc().P; if (me && e) { e.face = Math.sign((me.x - me.y) - (e.x - e.y)) || 1; e.back = (me.x + me.y) < (e.x + e.y); } };
+  // every shown moment starts through the pacing director, spaced from the other beats and only on a free street
+  const TESTNOW = typeof location !== 'undefined' && /[?&]shown\b/.test(location.search), beat = (f, key) => (H.beat && !TESTNOW ? H.beat(f, { key, after: 2, any: true }) : f()); /* &shown (tests): no queue to wait behind */ /* any: the director spaces it from the other beats; the spawn checks the clear screen itself (quiet) */
   const walkTo = (e, path, delay) => { if (!e || !path) return; e.path = path; e.wait = delay || 0; e.keep = 1; };
 
   // ---------- 51: the kids walk the safe route, the guard at her post ----------
@@ -80,7 +94,8 @@ export function installShown(H) {
   function lifeTick(me) { const Z = J(), d = did(), n = sh(); let L = live.find((x) => x.role === 'life');
     if (L) { const e = L.e, c = L.c; if (Math.hypot(e.x - me.x, e.y - me.y) > 34 || did() !== c.did || L.n !== n) { /* left behind, another district, or a new shift */ live.filter((x) => x.role === 'life' || x.role === 'lifeMate').forEach(drop); return; }
       if (!L.said && quiet() && Math.hypot(e.x - me.x, e.y - me.y) < 4) { L.said = 1; c.seen.push(n); H.saveS && H.saveS(); faceMe(e); e.wave = true; setTimeout(() => { e.wave = false; }, 1600); const K = KINDS.find((k) => k[0] === c.k) || KINDS[6]; bark(e, K[4][(c.seen.length - 1) % K[4].length]); if (H.stat) H.stat('changedSeen'); if (H.buzz) H.buzz('tap'); L.leave = performance.now() + 20000; } else if (L.leave && performance.now() > L.leave) live.filter((x) => x.role === 'life' || x.role === 'lifeMate').forEach(drop); return; } /* said their line: back to their day, and the street is free for the next face */
-    if (lifeTick.at === n) return; const c = Z.cp.filter((x) => x.did === d && n > x.sh && x.seen.length < 3 && (!x.seen.length || n - x.seen[x.seen.length - 1] >= 3)).sort((x, y) => x.seen.length - y.seen.length || y.sh - x.sh)[0]; /* one face a shift: someone you haven't seen yet first */ if (!c) return; lifeTick.at = n;
+    if (lifeTick.at === n || !quiet()) return; const c = Z.cp.filter((x) => x.did === d && n > x.sh && x.seen.length < 3 && (!x.seen.length || n - x.seen[x.seen.length - 1] >= 3)).sort((x, y) => x.seen.length - y.seen.length || y.sh - x.sh)[0]; /* one face a shift: someone you haven't seen yet first */ if (!c) return; lifeTick.at = n; beat(() => spawnLife(c, n), 'shLife'); }
+  function spawnLife(c, n) { const me = pc().P; if (!me || !quiet() || live.some((x) => x.role === 'life')) { lifeTick.at = -1; return; } let L;
     const W = W0(), K = KINDS.find((k) => k[0] === c.k) || KINDS[6], lots = (W.lots || []).filter((l) => l.door && K[2].test(l.kind || '')), lot = lots.sort((a, b) => Math.hypot(a.door[0] - c.x, a.door[1] - c.y) - Math.hypot(b.door[0] - c.x, b.door[1] - c.y))[0];
     const spot = lot ? nearWalk(lot.door[0], lot.door[1], .5, 3) : nearWalk(c.x, c.y, 0, 4); if (!spot) return; const lk = lookOf(c.who), kid = c.k === 'school';
     put(spot[0] + .5, spot[1] + .5, lk, K[3], 'life', Object.assign({ meta: { c } }, kid ? { s: .86 } : {}, c.k === 'pet' ? { dog: true, sp: .8 } : {})); L = live[live.length - 1]; L.c = c; L.n = n;
@@ -90,7 +105,10 @@ export function installShown(H) {
   // ---------- 74: a dog you got home (the weave's call event) ----------
   function onCall(c, res) { if (!c || c.ops || !c.vcn || !/^[A-Z]/.test(c.vcn) || !/\bdog|pupp/i.test((c.title || '') + ' ' + (c.desc || ''))) return; const good = c.ended ? c.ended.good !== false : !((res && res.choices) || []).some((o) => o && (o.bad || o.trust < 0)); if (!good) return;
     changed({ k: 'pet', who: String(c.vcn).slice(0, 30), t: String(c.title || ''), where: String(c.where || '').slice(0, 40), x: c.x, y: c.y, did: c.did != null ? c.did : did() }); }
-  { const w = pc().WV && pc().WV(); if (w && w.on) w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); }
+  const RESCUE = /welfare|wander|fell\b|fall|elder|older|confused|stuck|trapped|smoke|check on|locked out|alarm/i;
+  function onVisit(c, res) { if (!c || c.ops || !c.vcn || !/^[A-Z]/.test(c.vcn) || !RESCUE.test(c.title || '')) return; const good = c.ended ? c.ended.good !== false : !((res && res.choices) || []).some((o) => o && (o.bad || o.trust < 0)); if (!good) return;
+    const Z = J(); Z.vi = Z.vi || []; if (Z.vi.some((v) => v.who === c.vcn)) return; Z.vi.push({ who: String(c.vcn).slice(0, 30), did: c.did != null ? c.did : did(), sh: sh(), said: 0 }); while (Z.vi.length > 8) Z.vi.shift(); H.saveS && H.saveS(); }
+  { const w = pc().WV && pc().WV(); if (w && w.on) w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} try { onVisit(c, res); } catch (e) {} }); }
   // ---------- 97: the person you talked down thanks you in person ----------
   let DE = null, DV = null; import('./deesc.js').then((M) => { DE = M.ENCOUNTERS; }).catch(() => {}); import('./deescvar.js').then((M) => { DV = M.VAR; }).catch(() => {});
   function deScan() { const Z = J(); Z.de = Z.de || {}; /* a handful of encounters: cheap to look at each tick */ for (const [id, z] of Object.entries(S.deSeen || {})) { if (!z || (z.o || {})[z.v || 0] !== 'win' || z.sh == null) continue; const k = id + ':' + (z.v || 0) + ':' + z.sh; if (!Z.de[k]) { Z.de[k] = { did: did(), at: z.sh }; H.saveS && H.saveS(); } } }
@@ -98,11 +116,23 @@ export function installShown(H) {
   function thankTick(me) { const Z = J(), n = sh(), d = did(); deScan(); let L = live.find((x) => x.role === 'thanks');
     if (L) { const e = L.e; if (!L.said && quiet() && Math.hypot(e.x - me.x, e.y - me.y) < 2.6) { L.said = 1; Z.de[L.k].said = n; H.saveS && H.saveS(); e.wave = false; e.path = []; e.wait = 1e9; faceMe(e); bark(e, 'It\'s ' + L.who.split(' ')[0] + '. ' + THANKS[Object.values(Z.de).filter((x) => x.said).length % THANKS.length]); L.leave = performance.now() + 7000; if (H.stat) H.stat('thankedInPerson'); if (H.buzz) H.buzz('moment'); }
       else if (L.leave && performance.now() > L.leave) drop(L); else if (!L.said && performance.now() - L.t0 > 40000) drop(L); else if (!L.said && (!e.path || !e.path.length)) { const t = nearWalk(me.x, me.y, 0, 2.5), p = t && route(e.x, e.y, t[0], t[1]); if (p) walkTo(e, p); } return; }
-    if (thankTick.at === n || !quiet() || (pc().P || {}).inCar) return; const k = Object.keys(Z.de || {}).find((x) => { const r = Z.de[x]; return r.did === d && !r.said && n - r.at >= 2; }); if (!k) return; const who = whoOf(k); if (!who) return; thankTick.at = n;
+    if (thankTick.at === n || !quiet() || (pc().P || {}).inCar) return; const k = Object.keys(Z.de || {}).find((x) => { const r = Z.de[x]; return r.did === d && !r.said && n - r.at >= 2; }); if (!k) return; const who = whoOf(k); if (!who) return; thankTick.at = n; beat(() => spawnThanks(k, who), 'shThanks'); }
+  function spawnThanks(k, who) { const me = pc().P; if (!me || !quiet() || live.some((x) => x.role === 'thanks')) { thankTick.at = -1; return; } let L;
     const st = farWalk(me.x, me.y, 5, 8); if (!st) return; const e = put(st[0] + .5, st[1] + .5, lookOf(who), null, 'thanks', { sp: 1.3 }); if (!e) return; L = live[live.length - 1]; L.k = k; L.who = who; e.wave = true; const t = nearWalk(me.x, me.y, 0, 2.5), p = t && route(st[0], st[1], t[0], t[1]); if (p) walkTo(e, p); }
 
-  function tick() { const me = pc().P, W = W0(); if (!me || !W || W.inside || pc().inside) { live.slice().forEach(drop); return; } const G = pc().peds || []; live.slice().forEach((L) => { if (!G.includes(L.e)) { const i = live.indexOf(L); if (i >= 0) live.splice(i, 1); } });
-    try { routeTick(me); } catch (e) {} try { waverTick(me); } catch (e) {} try { lifeTick(me); } catch (e) {} try { thankTick(me); } catch (e) {} }
-  const api = { tick, wave, changed, onCall, deScan, live: () => live.map((L) => ({ role: L.role, x: L.e.x, y: L.e.y, kit: L.e.kit, wave: !!L.e.wave, dog: !!L.e.dog, path: (L.e.path || []).length })), route, state: J, KINDS };
+  // ---------- 75: coffee to the car on a night shift ----------
+  const night = () => { const h = hour(); return h >= 19 || h < 5; };
+  function visitTick(me) { const Z = J(), n = sh(), d = did(); let L = live.find((x) => x.role === 'coffee');
+    if (L) { const e = L.e; if (!L.said && quiet() && Math.hypot(e.x - me.x, e.y - me.y) < 2.4) { L.said = 1; L.v.said = n; H.saveS && H.saveS(); e.path = []; e.wait = 1e9; faceMe(e); bark(e, COFFEE[(Z.vi.filter((v) => v.said).length - 1 + COFFEE.length) % COFFEE.length]); { const nm = L.v.who.split(' ')[0]; setTimeout(() => { if (H.award) H.award(10, 'A coffee from ' + nm); }, 2600); } /* the line first, then the reward flies to the meter */ if (H.stat) H.stat('coffeeVisit'); if (H.buzz) H.buzz('moment'); L.leave = performance.now() + 7000; }
+      else if ((L.leave && performance.now() > L.leave) || (!L.said && performance.now() - L.t0 > 45000)) drop(L); else if (!L.said && (!e.path || !e.path.length)) { const t = nearWalk(me.x, me.y, 0, 2.5), p = t && route(e.x, e.y, t[0], t[1]); if (p) walkTo(e, p.concat([[me.x + .6, me.y + .4]])); } return; }
+    if (visitTick.at === n || !night() || !quiet() || !me.inCar || me.moving) return; const v = (Z.vi || []).find((x) => x.did === d && !x.said && n - x.sh >= 2); if (!v) return; visitTick.at = n;
+    beat(() => spawnVisit(v), 'shCoffee'); }
+  function spawnVisit(v) { const me = pc().P, n = sh(); if (!me || !quiet() || live.some((x) => x.role === 'coffee')) { visitTick.at = -1; return; } let L;
+    const st = farWalk(me.x, me.y, 5, 8); if (!st) return; const e = put(st[0] + .5, st[1] + .5, lookOf(v.who), { prop: 'coffee' }, 'coffee', { sp: 1.1 }); if (!e) return; L = live[live.length - 1]; L.v = v; const t = nearWalk(me.x, me.y, 0, 2.5), p = t && route(st[0], st[1], t[0], t[1]); if (p) walkTo(e, p.concat([[me.x + .6, me.y + .4]])); }
+
+  const CALM = typeof location !== 'undefined' && /[?&]calm\b/.test(location.search) && !/[?&]shown\b/.test(location.search); /* &calm holds the city's own moments (these too); &shown lets a test see them */
+  function tick() { const me = pc().P, W = W0(); if (CALM || !me || !W || W.inside || pc().inside) { live.slice().forEach(drop); return; } if (stageE) { const P = pc().POL; holdBarks(P && P.barks); if (P && P.barks && stageB && stageB.t > 0 && P.barks.indexOf(stageB) < 0) P.barks.push(stageB); } /* the bark list can be swapped for a new array: hold that one too */ const G = pc().peds || []; live.slice().forEach((L) => { if (!G.includes(L.e)) { const i = live.indexOf(L); if (i >= 0) live.splice(i, 1); } });
+    try { routeTick(me); } catch (e) {} try { waverTick(me); } catch (e) {} try { lifeTick(me); } catch (e) {} try { thankTick(me); } catch (e) {} try { visitTick(me); } catch (e) {} }
+  const api = { tick, wave, changed, onCall, deScan,  live: () => live.map((L) => ({ role: L.role, x: L.e.x, y: L.e.y, kit: L.e.kit, wave: !!L.e.wave, dog: !!L.e.dog, path: (L.e.path || []).length })), route, state: J, KINDS };
   globalThis.__pcShown = api; return api;
 }
