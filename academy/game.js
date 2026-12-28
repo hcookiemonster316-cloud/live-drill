@@ -648,7 +648,7 @@ function holdBuild() { const cur = call, nc0 = nextCall; let nc = null; HOLD_MOD
   return nc && nc !== cur && !nc.pursuit && !nc.thread && !nc.ops && !nc.deesc && !nc.overtime && !nc.cons && !nc.rep && !nc.follow && !HOLD_NOT.test(nc.title + ' ' + (nc.text || '')) ? nc : null; }
 const HOLD_NOT = /\byou(r)?\b|\bunit\b|patrol car|cruiser|motor pool|roll[- ]?out|sergeant|roll call/i; // in-house jobs (your car, a unit's tire, the sergeant's errand) have no caller waiting on them
 function dispatchCall() {
-  if (ON.holdCalls) { nextCall = 5; return; } // the guided first shift sends its own call when it's time
+  if (ON.holdCalls) { nextCall = 5; return; } if (!HOLD_MODE) { const ph = PACE.dispHold(); if (ph) { nextCall = ph; return; } } /* the debrief closes and breathes first (pacing.js) */ // the guided first shift sends its own call when it's time
   /* the guided first call (__pcFT) goes the Quick patrol way: one street call on the weakest lesson (polish26) */
   if (SPEC.holdCalls()) { nextCall = 6; return; } // a special shift holds routine calls until its stops are done (special.js)
   { const hd = VAR.hold(); if (hd) { nextCall = hd; return; } }

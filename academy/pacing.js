@@ -92,7 +92,7 @@ export function installPacing(H) {
   // a missed fact still fresh: the next call comes from that lesson, and your partner says why;
   // otherwise the usual mix. The choice is made when dispatch is about to send a call.
   const recent = [], grades = [];
-  function onCallDone() { recent.push(Date.now()); while (recent.length > 8) recent.shift(); }
+  function onCallDone() { recent.push(Date.now()); while (recent.length > 8) recent.shift(); DQ = { t: performance.now(), up: 0 }; }
   function onGrade(g) { grades.push(g); while (grades.length > 5) grades.shift(); }
   function mood() { const now = Date.now(), last12 = recent.filter((t) => now - t < 12 * 60000).length, morale = S.morale == null ? 70 : S.morale;
     if ((last12 >= 4 || morale < 35) && cool <= 0) return { k: 'tired' };
@@ -158,6 +158,13 @@ export function installPacing(H) {
   let bigOn = false, breathTo = 0, bigT = 0; const BIG = '#modal:not([hidden]), #dlg:not([hidden]), .promo, .rv';
   function bigTick(dt) { bigT -= dt; if (bigT > 0) return; bigT = .25; let up = false; try { up = !!document.querySelector(BIG); } catch (e) {} if (bigOn && !up) breathTo = performance.now() + 3000; bigOn = up; }
   const breath = () => { if (MQ) return false; if (bigOn) { let up = true; try { up = !!document.querySelector(BIG); } catch (e) {} if (!up) { bigOn = false; breathTo = performance.now() + 3000; } } return performance.now() < breathTo; }; /* polish28: a close is seen when asked, not up to 0.25 s later at bigTick (a banner and a chip came in that gap after the debrief) */
+  // polish29: the next call waits for the paperwork. From the clear, through the resolve shot, the report, the beat card
+  // and the debrief, dispatch holds; once the last of them closes it gives a 6 s breath, then sends. Before, the next
+  // call's radio line and CAD card could land while the debrief was still up. A debrief that never comes lets go after
+  // 30 s; a debrief left open past 4 minutes lets go too. game.js asks only from dispatchCall (one call every 2 s at most).
+  let DQ = null; const DQSEL = '#modal:not([hidden]), #dlg:not([hidden]), .beatCard, .promo, .rv';
+  function dispHold() { if (MQ || !DQ) return 0; const n = performance.now(); let up = false; try { up = !!document.querySelector(DQSEL); } catch (e) {} if (up) DQ.up = n;
+    if (n - DQ.t > 240000) { DQ = null; return 0; } if (up) return 2; if (!DQ.up) { if (n - DQ.t < 30000) return 2; DQ = null; return 0; } if (n - DQ.up < 6000) return Math.max(.5, (6000 - (n - DQ.up)) / 1000); DQ = null; return 0; }
   const full = () => !MQ && (breath() || prompts() >= 2); /* two prompts up: the next chip or banner waits its turn (satisfaction 202) */
-  return { beat, cineUp, full, get beats() { return BQ.length; }, hold, indoorHold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free(), bClock: +bClock.toFixed(1), bLast: +bLast.toFixed(1), pLast: +pLast.toFixed(1), cine: cineUp(), q: BQ.map((b) => [+b.at.toFixed(1), b.key, b.any, b.pay]) }; } };
+  return { beat, cineUp, full, dispHold, get dq() { return DQ; }, get beats() { return BQ.length; }, hold, indoorHold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free(), bClock: +bClock.toFixed(1), bLast: +bLast.toFixed(1), pLast: +pLast.toFixed(1), cine: cineUp(), q: BQ.map((b) => [+b.at.toFixed(1), b.key, b.any, b.pay]) }; } };
 }
