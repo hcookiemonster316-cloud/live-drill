@@ -566,6 +566,10 @@ export function sceneFits(id, stem, scenes) { const sc = scenes.find((x) => x.id
 export const APPROACH_BONUS = { quiet: 1.25, smart: 1.2, neighbors: 1.1, observe: 1.2, loud: .9, front: .85, direct: 1, contact: .95 };
 // how you drive in (moved from game.js): each fits a lesson and a call; reads the hour. why: what the debrief says when
 // you chose another way (mechanics item 38: the Approach row names the moment and what would have fit)
+// a call you drive to (approach questions, a walk-around of the car): not one on the academy's own grounds, the range or HQ,
+// where you walk over from roll call (firsthour report: the range's dropped-pistol call played the walk-around)
+export const ONSITE = /\b(range|lane \w+|on the line|qualif\w*|instructor|cadet|recruit|armorer|roll call|briefing room|locker room|academy)\b/i;
+export const onRoad = (c) => !!c && c.kind !== 'hq' && c.kind !== 'academy' && !ONSITE.test((c.title || '') + ' ' + (c.text || ''));
 export const approachTable = (G) => { const isNight = (h) => G.isNight(h), hourNow = () => G.hourNow(); const FX = new Proxy({}, { get: (o, k) => (G.FX || {})[k] }); return [
   { les: [10, 11], fit: (c) => c.prio === 1, q: 'Running code to this one. How do you drive it?', why: 'Not every driver hears a siren. Stopping at each intersection is what gets you there.', opts: [
     { t: 'Lights and siren, slowing at every intersection', eff: 'smart', reply: [['velvet', ['(over the radio) Copy, emergency response. Clear each intersection.', '(over the radio) Copy, running code. Every intersection, all the way stopped if you have to.']]] },
@@ -579,7 +583,8 @@ export const approachTable = (G) => { const isNight = (h) => G.isNight(h), hourN
   { les: [1, 3, 11], fit: (c) => /vehicle|car\b|truck|van\b|driver|plate|tag\b|bolo|stolen|speed|reckless|swerv|weav|follow/i.test((c.title || '') + ' ' + (c.text || '')) && !/stockroom|inside|apartment|house|store/i.test(c.text || ''), q: 'The car you\'re looking for hasn\'t seen you yet.', why: 'A minute of watching tells you where it\'s headed and who is inside before they know you\'re there.', opts: [
     { t: 'Hang back and watch it for a minute', eff: 'observe', reply: [['castillo', '(over the radio) Good. Where is it headed? Who is inside?']] },
     { t: 'Pull right up behind it', eff: 'contact', reply: [['castillo', '(over the radio) Okay. Leave yourself room, and tell dispatch where you are.']] }] }
-].map((r) => { /* the Approach row remembers a miss (mechanics item 38): the next time the same way-in question comes
+].map((r) => { { const f0 = r.fit; r.fit = (c) => onRoad(c) && (!f0 || f0(c)); } /* every way-in question is about driving there: never on a call you're already standing at (the range, the academy, HQ) */
+  /* the Approach row remembers a miss (mechanics item 38): the next time the same way-in question comes
   // up, the way that fits carries the notebook mark (a 📓 note, as a missed fact does) until you take it once. Read
   // through the save the debrief writes (S.apxMiss); the mark costs nothing and puts nothing new on the screen */
   const raw = r.opts, best = () => raw.slice().sort((x, y) => (APPROACH_BONUS[y.eff] || 1) - (APPROACH_BONUS[x.eff] || 1))[0];

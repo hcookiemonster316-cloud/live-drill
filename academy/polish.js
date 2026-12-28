@@ -145,7 +145,7 @@ export function installPolish(H) {
     if (!BARKS.length) return;
     const k = Math.min(6, Math.max(1, g.getTransform().a)), a0 = g.globalAlpha;
     for (const b of BARKS) {
-      const q = H.posOf(b.e), sx = q[0], sy = q[1], a = Math.min(1, b.t / .3, (b.t0 - b.t) / .2 + .2), y = sy - (b.urgent ? 88 : 62) - Math.min(1, (b.t0 - b.t) * 4) * 4; /* a flagger's shout sits above their 'Officer!' bubble (game.js, sy - 81 to sy - 54), not on it */
+      const q = H.posOf(b.e), sx = q[0], sy = q[1], a = Math.min(1, b.t / .3, (b.t0 - b.t) / .2 + .2), y = sy - (b.urgent ? 88 : 62) + ((b.e && b.e.barkDy) || 0) - Math.min(1, (b.t0 - b.t) * 4) * 4; /* a flagger's shout sits above their 'Officer!' bubble (game.js, sy - 81 to sy - 54), not on it */
       g.globalAlpha = Math.max(0, a);
       if (!b.lines) { const f0 = g.font; g.font = '600 10px Meridian Text, system-ui, sans-serif'; const words = (Array.isArray(b.text) ? b.text.join(' ') : String(b.text == null ? '' : b.text)).split(' '), out = []; /* a bark's text can arrive as a list of lines (treps, CI) */ let cur = ''; for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > 168 && cur) { out.push(cur); cur = wd; } else cur = t; } out.push(cur); b.lines = out; b.w = Math.min(182, Math.max(...out.map((l) => g.measureText(l).width))) + 14; g.font = f0; } // wrapped once per bark
       const w = b.w, hh = 6 + b.lines.length * 12;
@@ -157,7 +157,7 @@ export function installPolish(H) {
         q.fillStyle = '#0f172a'; q.textAlign = 'center'; q.textBaseline = 'middle'; b.lines.forEach((l, i) => q.fillText(l, 0, -hh + 9 + i * 12, 172)); b.spr = c; b.k = k; b.cw = cw; b.ch = ch; }
       const y0 = y - hh - 2; if (H.liftY) b.dy = Math.min(b.dy || 0, H.liftY(sx - b.cw / 2, y0, b.cw, b.ch) - y0); /* a bark never sits on a name tag: it rises above it and stays risen (320 px phone: 'Cold enough for you?' on Marisol's tag) */
       if (H.hudDodge) { const d = H.hudDodge(sx - b.cw / 2, y0 + (b.dy || 0), b.cw, b.ch); if (b.hx == null) { b.hx = d[0]; b.hy = d[1]; } else { b.hx += (d[0] - b.hx) * .3; b.hy += (d[1] - b.hy) * .3; } } /* nor under the HUD: at 568x320 a bark sat under the toast; it glides out the shortest way and back as the HUD comes and goes */
-      const bx = sx - b.cw / 2 + (b.hx || 0), by = y0 + (b.dy || 0) + (b.hy || 0); g.drawImage(b.spr, bx, by, b.cw, b.ch); const r = (b.r = b.r || []); r[0] = bx; r[1] = by; r[2] = bx + b.cw; r[3] = by + b.ch; /* where it was drawn (tests) */
+      let bx = sx - b.cw / 2 + (b.hx || 0); { const T = g.getTransform(), m = 6 * (self.devicePixelRatio || 1), lo = (m - T.e) / T.a, hi = (g.canvas.width - m - T.e) / T.a - b.cw; if (hi > lo) bx = Math.max(lo, Math.min(hi, bx)); } /* never off the side of the screen: a pushed-in camera on a phone put a long line half off the left edge */ const by = y0 + (b.dy || 0) + (b.hy || 0); g.drawImage(b.spr, bx, by, b.cw, b.ch); const r = (b.r = b.r || []); r[0] = bx; r[1] = by; r[2] = bx + b.cw; r[3] = by + b.ch; /* where it was drawn (tests) */
     }
     g.globalAlpha = a0;
   }

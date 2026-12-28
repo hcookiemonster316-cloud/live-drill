@@ -1,5 +1,6 @@
 import { FAMILIES, GUN_TOPIC } from './patrolfam.js';
 import { MB, gunFound } from './mechb.js';
+import { dayOneW } from './variety.js'; // a new cadet's first calls (day one)
 // The everyday patrol calls as scenes, how dispatch mixes them with the firearms calls, and how they're staged on the
 // street (owner, 2026-12-21: "the firearm related calls are fine but I'd also like to get other types of calls with
 // variety"). Since the switch to the Firearms chapter almost every call was a gun call; now dispatch sends gun calls
@@ -63,9 +64,9 @@ export function installCallMix(H) {
   function sent(c, gun) { const m = M(); m.n++; if (gun) m.g++; if (m.n > 60) { m.n = Math.round(m.n / 2); m.g = Math.round(m.g / 2); } const f = c && (c.fam || (c.ops ? 'op:' + c.ops : '') || (c.deesc ? 'de:' + c.deesc : '') || c.title); if (f) { m.last.push(String(f)); while (m.last.length > 6) m.last.shift(); } }
   const gunShare = () => { const m = M(); return m.n ? m.g / m.n : 0; };
   // a patrol call: the family heard longest ago (never one of the last six), and within it a call that fits the hour
-  function patrol(prio1) { const m = M(), h = H.hour ? H.hour() : 12, night = h >= 20 || h < 6;
-    let pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && m.last.indexOf(c.fam) < 0 && fitsHour(c, night) && fitsPlace(c));
-    if (!pool.length) pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && fitsHour(c, night) && fitsPlace(c)); if (!pool.length) return null;
+  function patrol(prio1) { const m = M(), h = H.hour ? H.hour() : 12, night = h >= 20 || h < 6, nC = S.calls || 0, d1 = (c) => nC >= 6 || dayOneW(c, nC) > 0; /* day one: nothing heavy, priority 3 first */
+    let pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && d1(c) && m.last.indexOf(c.fam) < 0 && fitsHour(c, night) && fitsPlace(c));
+    if (!pool.length) pool = PATROL_CALLS.filter((c) => (!prio1 || c[1] === 1) && d1(c) && fitsHour(c, night) && fitsPlace(c)); if (!pool.length) return null;
     const seen = S.cmixSeen = S.cmixSeen || {}, age = (f) => (seen[f] == null ? -1e9 : seen[f]), oldest = Math.min(...pool.map((c) => age(c.fam)));
     let cand = pool.filter((c) => age(c.fam) <= oldest + 3); { const tone = cityTone(), want = tone > 0 ? HELP : TROUBLE, tp = pool.filter((c) => want.has(c.fam)); if (tone && tp.length && Math.random() < Math.abs(tone) * .5) cand = tp.filter((c) => age(c.fam) <= oldest + 6).length ? tp.filter((c) => age(c.fam) <= oldest + 6) : tp; } /* the city you made sets the mix (mechanics item 173) */ { const qt = MB.quiet ? MB.quiet() : null, kp = qt && cand.filter((c) => qt.indexOf(c.fam) < 0); if (kp && kp.length && kp.length < cand.length && Math.random() < .85) cand = kp; } /* a solved problem stays solved (mechanics item 171, sara.js) */ { const fed = H.fed ? H.fed() : null, ff = fed && pool.filter((c) => fed.indexOf(c.fam) >= 0); if (ff && ff.length && Math.random() < .35) cand = ff; } /* a front that got where it was going sends more of what fed it (fronts.js) */ { const cl = MB.ccLean ? MB.ccLean(pool) : null; if (cl && cl.length && Math.random() < .6) cand = cl; } /* your call for the shift is the call card: kinds you haven't cleared come first (item 62) */ const c = rnd(cand.length ? cand : pool); seen[c.fam] = (S.cmixN = (S.cmixN || 0) + 1); return c.slice ? Object.assign(c.slice(), { fam: c.fam }) : c; }
   // the call needs a place of its kind in this district (a kiosk theft at the mall, never on a residential block)

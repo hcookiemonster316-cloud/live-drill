@@ -10,6 +10,12 @@ import { ACTS } from './fadata.js'; // the chapter's scene decisions (Chapter 5'
 // - chapter mini-games (observe, BOLO, clear a room, set a perimeter) and fact checks in new shapes (the decision is the question,
 //   radio decodes, what's missing, put in order, timed questions)
 // - the same treatment for quests: moments, partners, mini-games, new question shapes, and people from closed cases coming back
+// Day one (first-hour playtest, coordinator 2026-12-28): a fresh career's first calls come from a day-one pool: low
+// stakes, teachable, one clear right way in (a found item, a lost person, a noise complaint, a range safety check), never
+// a force review, a priority one, a seizure or a weapon. It opens up as the career grows: calls 1-3 priority 3 only,
+// calls 4-6 priority 2 at a third of the weight, heavy calls still out; from the seventh call the whole mix.
+export const HEAVY = /\bforce\b|use-of-force|review|shots?\b|shooting|gun\b|firearm (?:theft|stolen)|weapon|armed|\bstab|knife|seizure|overdose|unresponsive|not breathing|death|\bdead\b|\bbody\b|suicid|active (?:threat|shooter|killer)|hostage|officer down|bomb|explosive|robbery|pursuit|fails to stop|carjack|assault|domestic|\bbat\b|barricad|warrant|fight|riot|kidnap|abduct/i;
+export function dayOneW(c, calls) { if (calls >= 6 || !c) return 1; if (HEAVY.test((c[0] || '') + ' ' + (c[3] || ''))) return 0; if (c[1] === 1) return 0; if (c[1] === 2) return calls >= 3 ? .33 : 0; return 1; }
 export function installVariety(H) {
   const S = H.S, L = H.L, rnd = (a) => a[Math.floor(Math.random() * a.length)], shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const clock = () => H.clock();
@@ -34,9 +40,10 @@ export function installVariety(H) {
   // (half again as likely, never more, so the mix stays varied) and now and then the dispatcher says why
   const FIT = { talker: /argu|dispute|upset|refus|yell|loiter|neighbor|welfare|won't leave|shelter|family|noise|complain/i, observer: /theft|stolen|suspicious|burglar|\bID\b|missing|someone else|found|open door|prowler/i, driver: /crash|traffic|road|speed|vehicle|car\b|driver|lane|pursuit/i, book: /warrant|trespass|detain|shoplift|fight|security|refusing|bat\b/i };
   let lastFit = null;
-  function pickCall(list) {
-    const h = heat(), cond = COND[S.vcond || 'normal'], fresh = list.filter((c) => recentT.indexOf(c[0]) < 0), pool = fresh.length ? fresh : list, sty = H.style ? H.style() : null, fx = sty && S.cfg.fitCalls !== false ? FIT[sty] : null;
-    const w = pool.map((c) => { let x = (H.arcBias ? H.arcBias(c) : 1) * (MB.ptLean ? MB.ptLean(c) : 1); /* your partner's kind of call (career19.js) */ if (fx && fx.test(c[0] + ' ' + (c[3] || ''))) x *= 1.7; /* the fresh-call filter dilutes it: 1.7 here comes out at about half again */ if (h > 3.5 && c[1] === 1) x *= .3; if (h < 1 && c[1] <= 2) x *= 1.8; if (cond && cond.bias && cond.bias.test(c[0])) x *= 2.6; return x; });
+  function pickCall(list) { const nC = S.calls || 0;
+    if (nC < 6) { const ok = (c) => dayOneW(c, nC) > 0 && recentT.indexOf(c[0]) < 0; if (!list.some(ok)) { const P0 = globalThis.__pc, C = H.CALLS || {}, own = (P0 && P0.W && P0.W.D && P0.W.D.lessons) || [], from = (ls) => { const o = []; for (const l of ls) for (const c of C[l] || []) if (ok(c)) { const t = c.slice(); t.les0 = +l; o.push(t); } return o; }; const alt = from(own).length ? from(own) : from(Object.keys(C)); if (alt.length) list = alt; } } /* day one: nothing new in this lesson fits a new cadet, so a day-one call from another of the district's lessons (then the chapter's), keeping its own lesson and never the one just heard */
+    const h = heat(), cond = COND[S.vcond || 'normal'], fresh = list.filter((c) => recentT.indexOf(c[0]) < 0 && (nC >= 6 || dayOneW(c, nC) > 0)), pool = fresh.length ? fresh : nC < 6 && list.some((c) => dayOneW(c, nC) > 0) ? list.filter((c) => dayOneW(c, nC) > 0) : list, sty = H.style ? H.style() : null, fx = sty && S.cfg.fitCalls !== false ? FIT[sty] : null;
+    const w = pool.map((c) => { let x = (H.arcBias ? H.arcBias(c) : 1) * (MB.ptLean ? MB.ptLean(c) : 1) * dayOneW(c, nC); /* a new cadet's first calls (dayOneW) */ /* your partner's kind of call (career19.js) */ if (fx && fx.test(c[0] + ' ' + (c[3] || ''))) x *= 1.7; /* the fresh-call filter dilutes it: 1.7 here comes out at about half again */ if (h > 3.5 && c[1] === 1) x *= .3; if (h < 1 && c[1] <= 2) x *= 1.8; if (cond && cond.bias && cond.bias.test(c[0])) x *= 2.6; return x; });
     let r = Math.random() * w.reduce((a, b) => a + b, 0), out = pool[0]; for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) { out = pool[i]; break; } }
     recentT.push(out[0]); while (recentT.length > 5) recentT.shift(); lastFit = fx && fx.test(out[0] + ' ' + (out[3] || '')) ? sty : null; if (lastFit && H.ss) { const ss = H.ss(); if (ss) { ss.fit = (ss.fit || 0) + 1; ss.fitK = lastFit; } } return out;
   }
@@ -674,7 +681,7 @@ export function installVariety(H) {
   }
 
   return {
-    PARTNERS, pick, ruleLine, hold, pickCall, logEvent, heat, dispatcher, dispatchText, caller, callerLines, complication, midChoice, wrapChoice, afterLines, afterScene, enRoute,
+    PARTNERS, pick, ruleLine, hold, pickCall, d1: (c) => dayOneW(c, S.calls || 0) > 0, logEvent, heat, dispatcher, dispatchText, caller, callerLines, complication, midChoice, wrapChoice, afterLines, afterScene, enRoute,
     wantPair, offerPair, otherOutcome, mixQs, formatQ, actify, decisionQ, decisionsFor, ACTS, sceneMini, miniLine, GAMES, tick, onShift, partner, questSeq, questDone, questShape, stepShape, offerOK, splitLong,
     cond: () => COND[S.vcond || 'normal'], aKey, warmDecisions,
     placeTest: (m) => { m = m == null ? 2 : m; place(m, () => MOMENTS[m]()); const C = H.cues(); return C && C.list.find((c) => c.id === 'moment'); } /* tests: a street moment stands now */

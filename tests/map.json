@@ -77,6 +77,7 @@
   ],
   "callplay.js": [
    "tagree",
+   "tapproachfit",
    "tcallmix",
    "tcity24",
    "tconsist",
@@ -398,7 +399,9 @@
    "tfacfolk"
   ],
   "fadata.js": [
+   "tapproachfit",
    "tcallmix",
+   "tdayone",
    "tthink"
   ],
   "failure.js": [
@@ -472,6 +475,7 @@
    "tbudget",
    "tcadtype",
    "tcanvasb",
+   "tdayone",
    "tdesk",
    "tdevset",
    "temptycard",
@@ -699,7 +703,11 @@
    "trewrite"
   ],
   "marks21.js": [
-   "tmarks21"
+   "tmarks21",
+   "tmarks22"
+  ],
+  "marks22.js": [
+   "tmarks22"
   ],
   "mates.js": [
    "tmates",
@@ -993,6 +1001,7 @@
    "thudtags",
    "tkbjourney",
    "tmarks21",
+   "tmarks22",
    "tpadglyph",
    "tperfrow",
    "tprep",
@@ -1209,6 +1218,7 @@
   ],
   "shown.js": [
    "tmarks21",
+   "tmarks22",
    "tshown"
   ],
   "shown2.js": [
@@ -1488,6 +1498,7 @@
    "tcore9",
    "tcourt",
    "tcrewtalk",
+   "tdayone",
    "tdeesc2",
    "tdlg3",
    "tdlgend",
@@ -1594,6 +1605,7 @@
    "tcity28",
    "tdlg3",
    "tmarks21",
+   "tmarks22",
    "tmechk2",
    "tmq",
    "tonb14",
