@@ -21,12 +21,39 @@ target, the call, your car on the car step). Plain `?mock` test pages keep the o
 | Pacing beats (story and payoff beats) | Wait | `pacing.js` beatTick |
 | Auto-graphics toast | Waits | `game.js` DRS tell() |
 | Patrol HQ | Marked discovered when the tutorial starts (you just stood at roll call in it) | `onboard.js` startTut |
-| After the tutorial | The next minute is a second opening: one ambient line at a time, 5.2 s apart | `pacing.js` ftEdge |
+| After the tutorial | A second opening for 2.5 minutes: one ambient line every 10 s, one line on a call that isn't yours every 10 s, the next call held about 40 s; pins come back one kind at a time | `pacing.js` ftEdge/sec, `onboard.js` holdCalls, `pinstage.js` |
 
 ## The screen, piece by piece (new careers)
 `uistage.js` STAGES: the map when the tutorial is done; Radio with the first call; status, shift orders and mastery
 after the first call; cases and the quick bar after the second; the locker after the third (or 300 RP). Each one is
 announced on its own, at least 8 s apart (the piece itself shows at once).
+
+## Map pins (new careers)
+`pinstage.js` (lazy, from `uistage.js`; game.js asks `self.__pcPin` before a pin, ring or tag draws). After the
+tutorial, nothing new for 20 s, then one kind at a time, at least 30 s of play apart, never behind a card or a
+conversation, each fading in over a second. A pin within reach of the gold arrow's target always shows.
+
+| Order | Kind | Pins | When |
+|---|---|---|---|
+| 1 | talk | 💬 people to talk to, 💛 a regular's story ready | at once |
+| 2 | life | motor pool, plate check, house, kid, lamp (and their tags) | at once |
+| 3 | help | ? citizens with a question | 1 call |
+| 4 | facts | 📖 fact spots | 1 call |
+| 5 | field | ! something off (and its ring) | 1 call |
+| 6 | stops | the violator's ! and tag | 2 calls |
+| 7 | touch | things to touch | 2 calls |
+| 8 | events | an event's tasks and tags | 2 calls |
+| 9 | academy | PT, inspection, barber, pressing | 2 calls |
+| 10 | explore | 🔭 lookouts, ✦ caches | 3 calls |
+| 11 | rumor | 👂 rumors, ? rumor pins | 3 calls |
+
+Always on: the call's pin and tag, backup, the flashlight sweep, doors, people reacting to you, special shifts' stops,
+call cues, story and case givers, your own map pins (`pins.js`). Careers from before this never stage.
+
+## After the tutorial (polish27)
+- The next call waits 40 s after the basics close and 20 s after the last card or conversation (at most 90 s).
+- For 2.5 minutes (the second opening): ambient lines one every 10 s, dispatch's echo stays dropped, and on a call
+  only one line that isn't yours every 10 s (`pacing.js` sec()).
 
 ## Menu entries
 `onboard.js` GATES, one unlock at a time and at least 90 s apart (item 438), each with its reason, through pacing.js:

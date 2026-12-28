@@ -113,6 +113,24 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
     2. Re-run firsthour.js (phone 60, desk 20) and compare with recs/p26fh/.
     3. Order item 4: phone shots of built items, desktop 212/425, smooth items, non-cut-scene cinematic, Leave for now
        at the line, COPY over Request backup at 750x342, speed A/B, light driving. None of these were started.
+  - polish27 batch 1 (2026-12-28):
+    - Pins after the tutorial come back one kind at a time (pinstage.js, lazy from uistage.js; game.js asks
+      self.__pcPin before a pin, ring or tag): talk and life first, facts/questions/field events after 1 call,
+      stops/touch/events/academy after 2, lookouts and rumors after 3; 30 s apart, fading in, never behind a card;
+      the gold arrow's target always shows. UNLOCKS.md "Map pins". How to Play 'pinwave'. Test tpinstage.
+    - Tags: one in the way steps under, else over, else waits (only the call's own tag fades in place).
+    - Minute 2 ~24 -> 14-16 (phone, seeds 8/9): pacing.js second opening for 2.5 min (ambient one per 10 s, one
+      not-yours line per 10 s on a call, dispatch echo dropped), the next call held 40 s after the basics close
+      (onboard.js), the season's first beat waits for the third call (seasons.js).
+    - Fix: a save reloaded mid-staging (uiStage 1) failed to boot (uistage.js saved during install; now deferred).
+    - Satisfaction 155 choice hold, 156 footstep bob on phones, 157 trunk lid (feel.js).
+    - CI: tbarkhud (barks glide on time, step out at once when a box comes up over them, wait when boxed in:
+      polish.js + game.js hudDodge null), tkeydrive (re-plans when the call's spot moves after Respond; lets go of
+      S once stopped), tquick (leaves the Piece it together sheet on the board), run.sh retries only real test
+      names.
+  - polish27 below the bar: tpass3 fails on main (pause menu draws at full rate; not mine); a P1 "capstone" cover
+    call (career21) reached a new cadet ~4 min in (Mech: rank pace); the dialogue's radio card can sit over the
+    incident report's header (shots/mech/p27_pins_4min_phone.png); Begin your career needed two taps headless.
   - polish25 (2026-12-27/28): c7efded, 40b7d65, 00229dc, bb33fb4. CI: tcanvasb (iOS ground evicts off-view chunks at once when over budget: 324 -> 134 MB), tquick (condition wait 200 steps; a missing card fails with its stuck state), tjuice2 (calls held; the ping's 90 s wait: pacing beats run on frame time), tdevset (.rwLine 12 px floor on touch), tframe (label fade regex with shown.js's pcStage), t87/t88 start at story step 3. Boot (378): friendsx+friends3x lazy (friends.js growArcs, arccast.js), 5600 -> 5483 KB. 0600 brightened (dawn dark on a cubic, warm first light; shots p25_dawn*). Satisfaction 72 (block mood in citysound.js), 88 (warm.js: a turned-around district reads warmer, partner notices), 99 (ttold + tools/told.js: read-only payoffs may not grow; baseline tests/told_base.json), 100 (audit; shift13/polish/quick pays fly to the meter), 158 (mic key-up click). First-hour playtest (recs/firsthour_report.md, tests/firsthour.js on &quiet): no story fact gate in the guided shift or the opening chapter's first two steps (learnflow.js OPEN); the tutorial's car step knows you're inside HQ and Radio/Menu wait for the first call to clear (onboard.js); forecast 'undefined' fixed; 'This shift:' toast by day; Class room chip steps aside for dialogue.
   - polish25 audit for others (satisfaction 100, `node tools/told.js --read` lists each line): read-only payoffs by file: game.js 19, career19 9, variety 6, squad3 4, mechb 4, investigate 4, career14 4, rewards 3, mechl 3, mechg 3, factnote 3, classmates 3, career21 3, polish 1, and 1-2 in ~60 more. Convert in impact order (a person arriving, a mark, a spark to its meter, a sound), then lower tests/told_base.json. Note the scanner is a heuristic window (about 260 chars around the award); a payoff it calls read that is really shown can be marked seen by putting the visual in the same statement.
   - polish25 routed from the first-hour playtest: Polish: hold the 'Something's off' field event and ambient toasts until tutDone on a fresh save; the auto-quality toast after the tutorial; re-run tests/firsthour.js (bot now takes loot and resumes from pause) until the first minute is 12 messages or fewer (it is 20-26). Mech: a Rank V 'Academy Legend' loot drop in a new cadet's first 20 minutes, and the reveal lets the HUD bleed through. Journey/Scenes: First Watch takes ~4 min before the first call on desktop (target 2:00); fold the tutorial coach into First Watch. Mech/Polish: up to nine map pins and five labels in the first frame; unlock pins with their systems; drop 'Your marked patrol car' once the car has been used. tdecorcalm fails locally on clean main too (a call on the card holds the board's beat). tsara/tcity28 notes from polish24 are closed (tsara fixed upstream; tcity28 guards streetFree).

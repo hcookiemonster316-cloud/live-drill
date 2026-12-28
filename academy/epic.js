@@ -274,9 +274,9 @@ export function installEpic(H) {
       return ['🔎', 'Scene work', sc10, 10, st.found + ' of ' + st.real + ' clues' + (st.wrong ? ', ' + st.wrong + ' red herring' + (st.wrong > 1 ? 's' : '') : '') + ' · ' + (open ? n + ' of ' + F.length + ' confirmed, left open on the board' : 'pieced together' + (st.tries <= 1 ? ' first try' : ''))]; };
     const pay = () => { if (st.rp) { const n = st.rp; st.rp = 0; setTimeout(() => H.award(n, 'investigation: confirmed sets on the sheet'), 400); } };
     const leave = () => { pay(); const R = RC(); R.open = R.open.filter((o) => o !== st.ref); st.ref = { id: sc.id, v: sc.v || 0, where: st.where, who: st.who, x: st.x, y: st.y, found: st.found, real: st.real, wrong: st.wrong, pick: st.pick, lock: st.lock, ord: st.ord, tries: st.tries, t: Date.now() };
-      R.open.push(st.ref); while (R.open.length > 5) R.open.shift(); H.saveS(); H.toast('🔎 Left open on the mystery board. Come back to it any time.'); done([row(true)]); };
+      R.open.push(st.ref); while (R.open.length > 5) R.open.shift(); H.saveS(); H.toast('🔎 Left open on the mystery board. Come back to it any time.'); H.closeModal(); done([row(true)]); }; /* the sheet closes before what comes next, so it never stays up over a held debrief (tquick, CI 52260709943) */
     const finish = () => { pay(); const R = RC(); if (st.ref) R.open = R.open.filter((o) => o.t !== st.ref.t); R.solved++; H.saveS(); H.stat('investigate'); if (st.tries <= 1 && !st.wrong) H.stat('invPerfect');
-      if (H.watch) H.watch(sc.title, st.where); if (H.memNote && st.where) H.memNote('solved', { who: st.who, where: st.where, x: st.x, y: st.y }); done([row(false)]); };
+      if (H.watch) H.watch(sc.title, st.where); if (H.memNote && st.where) H.memNote('solved', { who: st.who, where: st.where, x: st.x, y: st.y }); H.closeModal(); done([row(false)]); };
     draw();
   }
   // reopen a scene left open, from the board; it pays out like the original would have

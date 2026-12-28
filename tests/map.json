@@ -977,6 +977,9 @@
   "photos.js": [
    "tphotos"
   ],
+  "pinstage.js": [
+   "tpinstage"
+  ],
   "pixelsign.js": [
    "tsign"
   ],
@@ -1428,6 +1431,7 @@
   ],
   "touch.js": [
    "tcues",
+   "tpinstage",
    "ttouch"
   ],
   "trafficdir.js": [
@@ -1458,6 +1462,9 @@
   "uiscale.js": [
    "tultrawide",
    "twidecol"
+  ],
+  "uistage.js": [
+   "tpinstage"
   ],
   "unitcalls.js": [
    "tcold",

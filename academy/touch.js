@@ -60,6 +60,7 @@ const SIGHTS = [
   ['\u{1f408}', 'The car cat', 'A gray cat asleep on the warm hood of the same parked car, every day. The owner leaves the hood for it.'],
   ['\u{1f3a3}', 'A quiet fishing spot', 'A culvert where the water runs clear. An old bucket, a folding chair, and nobody around. Someone\'s secret spot.'],
   ['\u{1f4dc}', 'A historic marker', 'A small metal marker on a corner: SITE OF THE FIRST TELEPHONE EXCHANGE IN PORT MERIDIAN, 1898. It is a parking lot now.']];
+export const TICONS = new Set(T.map((t) => t.icon)); // the pins (pinstage.js) know these as things to touch
 export function installTouch(H) {
   const S = H.S; S.touch = S.touch || {}; let PL = null, near = null, t = 0;
   // eight spots per district, the same every visit, on sidewalk tiles spread across the map

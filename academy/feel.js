@@ -75,20 +75,37 @@ export function installFeel(H) {
   // button at once (a quick dip), sound or not. Loop: every step of it; reads the sound cap's clock, feeds the buzz.
   const HEAVY = /^(#?mDone|stGo)$|accept|commit|confirm|submit|arrest|take (the|this) call|sign|file|start/i, LIGHT = /close|back|skip|cancel|later|not now|^x$|ghost|^mClose$/i;
   const weight = (b) => { const id = b.id || '', c = typeof b.className === 'string' ? b.className : '', t = (b.textContent || '').trim().slice(0, 40); if (LIGHT.test(id) || LIGHT.test(c) || LIGHT.test(t)) return 1; if (HEAVY.test(id) || /primary|go\b/.test(c) || HEAVY.test(t)) return 3; return 2; };
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button, [role="button"], .ackChip'); if (!b || b.disabled) return; const w = weight(b), t0 = performance.now();
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button, [role="button"], .ackChip'); if (!b || b.disabled || b._held) return; const w = weight(b), t0 = performance.now();
     b.classList.remove('ackP'); void b.offsetWidth; b.classList.add('ackP'); setTimeout(() => b.classList.remove('ackP'), 200);
     setTimeout(() => { if ((globalThis.__sfxAt || 0) >= t0) return; if (w === 1) UI.close(); else if (w === 2) UI.tab(); else { H.beep(784, .05, 'triangle', .022); H.beep(1175, .08, 'triangle', .018, .05); } if (w > 1 && H.buzz) H.buzz(w === 3 ? 'ok' : 'tap'); }, 35); }, true);
+  // satisfaction 155 (polish27): a choice holds for a breath before its result. The chosen line lights and stays down,
+  // the others step back, then the scene answers; about a quarter second, so the choice feels made, not skipped past.
+  // Taps and clicks on a conversation's choices only (keys and number presses stay instant); plain ?mock test pages
+  // without &quiet skip it, as the pacing director does.
+  const HOLDMQ = /[?&]mock\b/.test(location.search) && !/[?&]quiet\b/.test(location.search);
+  if (!document.getElementById('chHoldCss')) { const st = document.createElement('style'); st.id = 'chHoldCss'; st.textContent = '#dlg .dlgOpts.chHolding button{transition:opacity .18s,transform .18s}#dlg .dlgOpts.chHolding button:not(.chHeld){opacity:.35}#dlg .dlgOpts button.chHeld{transform:translateX(6px) scale(.985);background:rgba(201,210,220,.28);border-color:#e3e8ee}@media (prefers-reduced-motion:reduce){#dlg .dlgOpts button.chHeld{transform:none}}'; document.head.appendChild(st); }
+  document.addEventListener('click', (e) => { if (HOLDMQ || !e.isTrusted) return; const b = e.target.closest && e.target.closest('#dlg .dlgOpts button'); if (!b || b.disabled || b._held) return; const box = b.parentElement;
+    if (box.classList.contains('chHolding')) { e.stopImmediatePropagation(); e.preventDefault(); return; } /* a second tap during the hold does nothing */
+    if (/^\W*(Leave|More below|Walk away)/i.test((b.textContent || '').trim())) return; e.stopImmediatePropagation(); e.preventDefault(); box.classList.add('chHolding'); b.classList.add('chHeld');
+    setTimeout(() => { box.classList.remove('chHolding'); b.classList.remove('chHeld'); if (!b.isConnected) return; b._held = 1; try { b.click(); } finally { b._held = 0; } }, 240); }, true);
   // footsteps
   let stepT = 0, lastFace = 0;
   const SURF = { 1: [900, 1.2, .05, .07], 2: [1300, 1.4, .045, .06], 3: [480, .8, .05, .09], 4: [1500, 1.6, .045, .06], 5: [950, 1.2, .05, .07], 9: [2400, .7, .05, .11], 10: [2800, .6, .06, .1], 11: [1100, 1, .05, .08] };
   function steps(dt) {
     const P = H.P; if (!P || !P.moving || P.inCar || H.paused() || H.cine()) { stepT = 0; return; } stepT -= dt; if (stepT > 0) return; stepT = .31;
+    bob();
     if (H.inside) { thud(700, 1.4, .05, .06); return; } const t = H.W && H.W.at ? H.W.at(Math.floor(P.x), Math.floor(P.y)) : 2, s = SURF[t] || SURF[2]; thud(s[0] * (.94 + Math.random() * .12), s[1], s[2] * (H.wet() ? 1.25 : 1), s[3]);
     if (H.wet() && Math.random() < .5) thud(3600, 3, .02, .05);
     // mechanics item 33: the ground answers in picture too: prints in sand and on wet ground, a splash ring in the rain
     const wet = H.wet() && t !== 3 && t !== 6, sand = t === 9; if ((wet || sand) && H.W) { stepS = -stepS; PR.push({ x: P.x, y: P.y, s: stepS, t: performance.now(), sand, wet, did: H.W.did }); if (PR.length > 30) PR.shift(); }
   }
   let stepS = 1;
+  // satisfaction 156 (polish27): on a phone the view dips a pixel with each footstep, in time with the sound, so walking
+  // has weight. Only on foot, only on touch screens, never with Motion off in Settings or the system's reduced motion.
+  // It uses the canvas's CSS translate (the screen shake owns transform), one style write per step, eased by CSS.
+  const BOBOK = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })(); let bobEl = null, bobT = 0;
+  function bob() { if (!BOBOK || S.cfg.motion === false) return; try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {} const el = bobEl && bobEl.isConnected ? bobEl : (bobEl = document.getElementById('view')); if (!el) return;
+    if (!el._bob) { el._bob = 1; el.style.transition = (el.style.transition ? el.style.transition + ',' : '') + 'translate .14s ease-out'; } el.style.translate = '0 1.2px'; clearTimeout(bobT); bobT = setTimeout(() => { el.style.translate = '0 0'; }, 150); }
   // ---------- people react to you ----------
   let fT = 0;
   function faces(dt) { fT -= dt; if (fT > 0) return; fT = .25; const P = H.P; for (const r of H.regs) { const d = Math.hypot(r.x - P.x, r.y - P.y); if (d < 3.4 && !r.moving) r.face = P.x < r.x ? -1 : 1; } }
@@ -183,9 +200,18 @@ export function installFeel(H) {
   let wasCar = null, wasIn = null;
   function carDoor(inn) { thud(150, .9, .12, .16); H.beep(92, .1, 'sine', .045); setTimeout(() => { thud(2600, 3, .035, .03); if (inn) H.beep(1900, .015, 'square', .006); }, inn ? 90 : 60); if (H.buzz) H.buzz('tap'); }
   function bldDoor(inn) { if (inn) { thud(2900, 4, .03, .025); setTimeout(() => thud(600, .6, .04, .28), 50); } else setTimeout(() => thud(240, 1, .07, .12), 140); }
-  function trunk() { thud(1800, 3, .04, .03); H.beep(240, .18, 'sine', .02, .04); setTimeout(() => { thud(170, .9, .1, .14); thud(2400, 3, .03, .03); }, 650); }
+  let lidT = -1e9; // satisfaction 157 (polish27): the lid you hear is seen too, on the parked cruiser (lid() below)
+  function trunk() { lidT = performance.now(); thud(1800, 3, .04, .03); H.beep(240, .18, 'sine', .02, .04); setTimeout(() => { thud(170, .9, .1, .14); thud(2400, 3, .03, .03); }, 650); }
   function doors() { const P = H.P; if (!P) return; const c = !!P.inCar, i = !!H.inside; if (wasCar !== null && c !== wasCar && !P.boat && (!S.ride || S.ride === 'car')) carDoor(c); if (wasIn !== null && i !== wasIn) bldDoor(i); wasCar = c; wasIn = i; }
   try { document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (b && /\btrunk\b/i.test(b.textContent || '')) trunk(); }, true); } catch (e) {}
   function tick(dt) { steps(dt); faces(dt); doors(); }
-  return { UI, act, FEEDBACK, answer, tick, rollIn, wetLights, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length + PR.length; }, get skidN() { return nSkid; }, get prints() { return PR.length; } };
+  // the trunk lid swings up off the cruiser's back in time with the pop, holds while you reach in, and drops on the
+  // shut (650 ms). Drawn on the parked car only (game.js calls lid() after the vehicle), a few path points, no cache
+  // needed; nothing at all outside its 0.8 s.
+  const HEAD = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  function lid(g, sx, sy, dir) { const t = (performance.now() - lidT) / 1000; if (t < 0 || t > .8) return; const k = t < .14 ? t / .14 : t < .5 ? 1 : t < .65 ? 1 - (t - .5) / .15 : 0; if (k <= 0) return;
+    const h = HEAD[((dir | 0) % 4 + 4) % 4], hx = (h[0] - h[1]) * 32, hy = (h[0] + h[1]) * 16, rx = sx - hx * .36, ry = sy - hy * .36 - 11, px = (-h[1] - h[0]) * 32 * .22, py = (h[0] - h[1]) * 16 * .22, up = 12 * k, back = 4 * (1 - k);
+    g.save(); g.fillStyle = '#6b7280'; g.strokeStyle = '#f1f5f9'; g.lineWidth = 1.2; /* the lid's lit inside faces you: it reads on a black or white car */ g.beginPath(); g.moveTo(rx - px, ry - py); g.lineTo(rx + px, ry + py); g.lineTo(rx + px - hx * .06 * back, ry + py - up - hy * .06 * back); g.lineTo(rx - px - hx * .06 * back, ry - py - up - hy * .06 * back); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(rx + px - hx * .06 * back, ry + py - up - hy * .06 * back); g.lineTo(rx - px - hx * .06 * back, ry - py - up - hy * .06 * back); g.stroke(); g.restore(); }
+  return { UI, act, FEEDBACK, answer, tick, rollIn, wetLights, lid, trunk, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length + PR.length; }, get skidN() { return nSkid; }, get prints() { return PR.length; } };
 }

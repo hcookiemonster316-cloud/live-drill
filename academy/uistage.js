@@ -35,7 +35,9 @@ export function installUiStage(H) {
     if (STAGES.every((s) => S.uiSeen[s.k])) { S.uiStage = 0; save(); document.body.classList.remove('uiStaged'); } // everything is out: back to the normal screen
   }
   let t = 0;
-  function tick(dt) { t += dt; if (t < .8) return; t = 0; apply(true); }
+  let PN = null, pnL = 0; // map pins come back one system at a time on a new career (pinstage.js, lazy)
+  function pins(dt) { if (PN) return PN.tick(dt); if (pnL || !(S.pinStage === 1 || (S.pinStage == null && S.uiStage === 1 && !S.tutDone))) return; pnL = 1; import('./pinstage.js').then((m) => { PN = m.installPinStage({ S, saveS: H.saveS }); }).catch(() => { pnL = 0; }); }
+  function tick(dt) { pins(dt); t += dt; if (t < .8) return; t = 0; apply(true); }
   // one line, what to do next, for the bottom of any card
   function nextLine() {
     const ob = document.getElementById('objBar'); if (ob && !ob.hidden && ob.dataset.t) return ob.dataset.t.split('|p')[0]; // the key carries the phone contact after '|p'; the Next line wants only the goal
@@ -45,5 +47,5 @@ export function installUiStage(H) {
   }
   function footer(html) { if (/class="(whatNext|chNext)"|data-nonext|>Next: /.test(html)) return html; /* a card with its own next step never gets a second, different one (sweep 2026-12-18) */ const n = nextLine(); return n ? html + '<p class="whatNext"><b>Next</b>' + H.esc(n) + '</p>' : html; }
   apply(false);
-  return { apply, tick, nextLine, footer, start: () => { S.uiStage = 1; S.uiSeen = {}; H.saveS(); apply(false); } };
+  return { apply, tick, nextLine, footer, start: () => { S.uiStage = 1; S.uiSeen = {}; S.pinStage = 1; S.pinSeen = {}; H.saveS(); apply(false); } };
 }
