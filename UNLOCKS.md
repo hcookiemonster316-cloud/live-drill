@@ -26,13 +26,18 @@ target, the call, your car on the car step). Plain `?mock` test pages keep the o
 ## The screen, piece by piece (new careers)
 `uistage.js` STAGES: the map when the tutorial is done; Radio with the first call; status, shift orders and mastery
 after the first call; cases and the quick bar after the second; the locker after the third (or 300 RP). Each one is
-announced with a toast when it appears.
+announced on its own, at least 8 s apart (the piece itself shows at once).
 
 ## Menu entries
 `onboard.js` GATES, one unlock at a time and at least 90 s apart (item 438), each with its reason, through pacing.js:
 Academy Season and Class Standing after the first call, Rec Room after two calls (or 200 RP), Leaderboards after five,
 Case Files at five lore pages, Mystery Board at the first torn page (or chapter step 6), Rival: Cadet Vance at chapter
 step 2, New Game+ after graduation.
+
+## Breathers
+After a card, a conversation, a promotion or a loot reveal closes, the next chip, banner or ambient toast waits
+about 3 s and story beats about 4 s (`pacing.js` breath, item 205). The hand-off note card skips a cadet's first call
+and waits for a clear screen (`shared.js` offer).
 
 ## Calls and situations
 - Two-call choice ("two calls holding"): from your fourth call, and never in a shift's first minute (`game.js`).
