@@ -8,7 +8,7 @@
 // Loop: a call that went well -> the kid at the board -> a later shift shows what came of them -> the city remembers.
 // Reads marks23's cards (S.j23.cards), the lots and walk tiles; feeds the street (a spawned teen through shown's
 // stage), block trust, RP and the stats How to Play counts (grownSeen).
-// Cheap: one spawned person in range, checked on marks23's tick; nothing per frame.
+// Cheap: one check a tick on marks23's clock, at most one person sent a minute; shown.js walks them; nothing per frame.
 import { mline } from './markline.js';
 const pc = () => globalThis.__pc || {};
 const hs = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -19,19 +19,19 @@ const LATER = (k) => [{ t: 'Training the new kid. Somebody had to train me.' }, 
 const JOBS = { cafe: ['cafe', 'Making the coffee'], pizza: ['pizza', 'Folding boxes'], shop: ['shop', 'Stocking shelves'], books: ['books', 'Shelving books'], diner: ['diner', 'Bussing tables'], laundromat: ['laundromat', 'Folding'] };
 export function installGrown(H, SH) {
   const S = H.S, sh = () => (pc().MEM ? pc().MEM.shiftNo : 0), save = () => H.saveS && H.saveS();
-  let L = null; // the one in range: { c, e, lot, stage }
+  let L = null; // the one sent this shift: { c, lot, st, said }
   const cards = () => ((S.j23 || {}).cards || []).filter((c) => c.seen && c.kid);
   function lotFor(W, c) { const ls = (W.lots || []).filter((l) => JOBS[l.kind] && l.door); if (!ls.length) return null; return ls[hs(c.kid + c.who + W.did) % ls.length]; }
   function stageOf(c) { const n = sh(), g = (c.gw = c.gw || {}); if (g.d == null) return null; const since = n - (c.seen || 0); return since >= 16 ? 2 : since >= 8 ? 1 : 0; }
-  function tick() { const me = pc().P, W = pc().W; if (!me || !W || pc().inside || W.inside || W.did == null) { if (L) drop(); return; }
-    if (L) { const e = L.e, d = Math.hypot(e.x - me.x, e.y - me.y); if (d > 26 || L.did !== W.did) { drop(); return; }
-      const g = L.c.gw; if (!L.said && !me.inCar && d < 3 && SH && SH.quiet() && !SH.stage()) { L.said = 1; const k = L.c.kid; g['s' + L.st] = sh(); save(); e.face = Math.sign((me.x - me.y) - (e.x - e.y)) || 1; e.wave = true; setTimeout(() => { e.wave = false; }, 1500);
-        const line = mline('grown' + L.st, L.st === 1 ? FIRST(k, (JOBS[L.lot.kind] || JOBS.shop)[1]) : LATER(k), { who: k, place: L.lot.name, mood: 'warm', topic: 'grown' }); SH.say(e, line);
-        if (L.st === 1) { if (H.stat) H.stat('grownSeen'); if (H.buzz) H.buzz('moment'); setTimeout(() => { if (H.trust) H.trust(1); if (H.award) H.award(10, k + ', all grown up'); }, 1400); } else if (H.stat) H.stat('grownLater'); }
-      return; }
-    for (const c of cards()) { const g = (c.gw = c.gw || {}); if (g.d == null) { g.d = W.did; save(); } if (g.d !== W.did) continue; const st = stageOf(c); if (!st || g['s' + st]) continue; const l = lotFor(W, c); if (!l) continue; const x = l.door[0] + .5, y = l.door[1] + .9; if (Math.hypot(x - me.x, y - me.y) > 18 || !H.spawn) continue;
-      const k = kidLook(c), lk = { shirt: k.shirt, pants: k.pants, skin: k.skin, hair: k.hair, sex: k.sex, age: 'teen', young: 1, face: -1, kit: { shirt: k.shirt, pants: k.pants, hat: 'none', apron: st === 2 ? '#1e3a8a' : '#14532d' } };
-      const e = H.spawn(x, y, lk); if (!e) continue; e.path = []; e.wait = 1e9; e.keep = 1; L = { c, e, lot: l, st, did: W.did }; break; } }
-  function drop() { if (L && H.unspawn) try { H.unspawn(L.e); } catch (x) {} L = null; }
-  return { tick, live: () => (L ? { kid: L.c.kid, st: L.st, x: L.e.x, y: L.e.y, said: !!L.said, at: L.lot.name } : null), drop };
+  // through shown.js's helper: they come out of the shop door and walk up to you, so the bubble is theirs and you see
+  // who it is; the stage holds the radio chatter, chips and cards while they speak; a word back follows
+  let sent = 0;
+  function tick() { const me = pc().P, W = pc().W, SW = globalThis.__pcShown; if (!me || !W || pc().inside || W.inside || W.did == null || !SW || !SW.helper || me.inCar) return; if (sent && performance.now() - sent < 60000) return;
+    for (const c of cards()) { const g = (c.gw = c.gw || {}); if (g.d == null) { g.d = W.did; save(); } if (g.d !== W.did) continue; const st = stageOf(c); if (!st || g['s' + st] || g['q' + st] === sh()) continue; const l = lotFor(W, c); if (!l) continue; const x = l.door[0] + .5, y = l.door[1] + .9; if (Math.hypot(x - me.x, y - me.y) > 14 || !(SH && SH.quiet())) continue;
+      const k = kidLook(c), kd = c.kid, lk = { shirt: k.shirt, pants: k.pants, skin: k.skin, hair: k.hair, sex: k.sex, age: 'teen', young: 1, kit: { shirt: k.shirt, pants: k.pants, hat: 'none', apron: st === 2 ? '#1e3a8a' : '#14532d' } };
+      const sid = H.sayAs ? H.sayAs('grown_' + kd, { name: kd, icon: '🧑', role: 'Works at ' + l.name, look: lk }) : null, line = mline('grown' + st, st === 1 ? FIRST(kd, (JOBS[l.kind] || JOBS.shop)[1]) : LATER(kd), { who: kd, place: l.name, mood: 'warm', topic: 'grown' });
+      g['q' + st] = sh(); sent = performance.now(); L = { c, st, lot: l, did: W.did };
+      SW.helper({ who: kd, sid, lk, place: l.name, from: [x, y], line, said: () => { g['s' + st] = sh(); save(); if (L) L.said = 1; if (st === 1) { if (H.stat) H.stat('grownSeen'); } else if (H.stat) H.stat('grownLater'); }, paid: () => { if (st === 1) { if (H.trust) H.trust(1); if (H.award) H.award(10, kd + ', all grown up'); } }, told: () => {} }); break; } }
+  function drop() { L = null; }
+  return { tick, live: () => (L ? { kid: L.c.kid, st: L.st, x: L.lot.door[0] + .5, y: L.lot.door[1] + .9, said: !!L.said, at: L.lot.name } : null), drop };
 }
