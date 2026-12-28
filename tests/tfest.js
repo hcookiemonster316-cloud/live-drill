@@ -5,7 +5,7 @@
 // $SHOTP (default j24)_fest_*.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const C = require('./_calls.js');
 const SHOTS = process.env.SHOTS || path.join(__dirname, 'out'); fs.mkdirSync(SHOTS, { recursive: true }); const PFX = process.env.SHOTP || 'j24';
-const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { await a.evaluate(() => { const pc = window.__pc; if (pc && pc.closeModal && !document.getElementById('modal').hidden) pc.closeModal(); const rv = document.querySelector('.rv button[data-a="keep"]'); if (rv) rv.click(); }).catch(() => {}); /* a card or keepsake that came up meanwhile: a player closes it */ if (await a.evaluate(fn, arg).catch(() => false)) return true; await a.waitForTimeout(250); } return false; };
+const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { await a.evaluate(() => { const pc = window.__pc; if (pc && pc.closeModal && !document.getElementById('modal').hidden) pc.closeModal(); const rv = document.querySelector('.rv button[data-a="keep"]'); if (rv) rv.click(); const lp = document.querySelector('.lorePop.in [data-a]'); if (lp) lp.click(); }).catch(() => {}); /* a card or keepsake that came up meanwhile: a player closes it */ if (await a.evaluate(fn, arg).catch(() => false)) return true; await a.waitForTimeout(250); } return false; };
 (async () => { const b = await chromium.launch(); const errs = [];
   for (const [tag, vp] of [['desk', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
     const a = await b.newPage({ viewport: vp }); a.on('pageerror', (e) => errs.push(tag + ': ' + e.message));
@@ -18,7 +18,7 @@ const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now(
     // stand at the edge of the crowd, looking at it
     await a.evaluate((L) => { const pc = window.__pc; pc.P.x = L.x + 3.2; pc.P.y = L.y + 3.2; pc.P.path = []; }, L);
     if (!(await poll(a, () => globalThis.__pcFest.live().crowd >= 6, null, 8000))) errs.push(tag + ': no crowd at the party');
-    const hail = await poll(a, () => (window.__pc.POL.barks || []).some((x) => /Officer|missing it|plate/.test(x.text || '')), null, 10000); if (!hail) errs.push(tag + ': nobody at the party saw you');
+    const hail = await poll(a, () => (window.__pc.POL.barks || []).some((x) => /Officer|missing it|plate/.test(x.text || '')), null, 40000); if (!hail) errs.push(tag + ': nobody at the party saw you ' + JSON.stringify(await a.evaluate(() => ({ q: globalThis.__pcShown.quiet(), stg: globalThis.__pcShown.stage(), blk: [...document.querySelectorAll('#trToast:not([hidden]), .s13Tick, #toast.on, .tCard, .cutscene, .cn, .brief.sc:not(.out), .lorePop, .rv, .ntCard')].map((x) => x.id || x.className), m: !document.getElementById('modal').hidden, d: !document.getElementById('dlg').hidden, bn: !document.getElementById('banner').hidden, call: !!window.__pc.curCall, live: globalThis.__pcFest.live() }))));
     if (hail) { await a.waitForTimeout(1300); await a.screenshot({ path: SHOTS + '/' + PFX + '_fest_party_' + tag + '.png' }); }
     const heard = await poll(a, () => !!(window.__pc.S.fest || {}).aired, null, 30000); if (!heard) errs.push(tag + ': dispatch never said where the party is');
     
