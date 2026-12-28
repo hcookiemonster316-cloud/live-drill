@@ -1,0 +1,22 @@
+// The Community Trust Map (moved word for word from game.js by Polish28 so game.js stays under its 1.1 MB cap; lazy:
+// loaded on the first open or at idle after boot). game.js's trustMap() passes the host; Loop: unchanged (reads the
+// trust and block maps, feeds the district tabs and the mini-map toggle).
+import { DISTRICTS } from './data.js';
+export function openTrustMap(H, did) {
+  const { $, GRP, S, TMAP, closeModal, esc, openModal, saveS, stat, tmapOf, warmTmap, tapw } = H, W = H.W, P = H.P, inside = H.inside, trustMap = (d) => H.trustMap(d);
+  did = did == null ? W.did : did; tmapOf(did);
+  const blocks = {}; TMAP[did].forEach((l) => { const k = l.bx + ',' + l.by; if (!blocks[k] || (!l.gen && blocks[k].gen)) blocks[k] = l; });
+  const T2 = (S.btrust || {})[did] || {}, ZC = { core: '#64748b', civic: '#6d5f8f', commercial: '#8a6a3c', residential: '#3b5b8a', industrial: '#6b625a', rural: '#7c7445', waterfront: '#2b6a7a' };
+  // what happened on each block: a party they threw you, cases from arrests made there
+  const MK = {}; Object.values(S.bparty || {}).forEach((p) => { if (p.did === did) (MK[p.k] = MK[p.k] || []).push(['🎉', 'They threw you a block party']); });
+  ((S.court && S.court.hist) || []).forEach((h) => { if (h.did !== did || h.x == null) return; const k = Math.floor((h.x - 2) / 11) + ',' + Math.floor((h.y - 2) / 11); (MK[k] = MK[k] || []).push(h.v === 'lost' ? ['⚠️', 'An arrest here fell apart in court'] : ['⚖️', h.v === 'held' ? 'An arrest here held up in court' : 'An arrest here ended in a plea']); });
+  const cells = []; for (let by = 0; by < 13; by++) for (let bx = 0; bx < 13; bx++) { const mk = MK[bx + ',' + by] || [], b = blocks[bx + ',' + by], v = T2[bx + ',' + by] || 0, here = !inside && did === W.did && Math.floor((P.x - 2) / 11) === bx && Math.floor((P.y - 2) / 11) === by;
+    cells.push('<button type="button" class="tmCell' + (here ? ' here' : '') + '" style="--z:' + (b ? ZC[b.zone] || '#334155' : '#0c4a6e') + ';--t:' + (v > 0 ? 'rgba(34,197,94,' + (.25 + v / 10 * .65) + ')' : v < 0 ? 'rgba(239,68,68,' + (.25 - v / 10 * .65) + ')' : 'transparent') + '" title="' + esc((b && b.name) || (b ? b.zone : 'River')) + (v ? ' · trust ' + (v > 0 ? '+' : '') + v : '') + '" data-tc="' + esc(((b && b.name) || (b ? b.zone : 'River')) + '|' + v + '|' + mk.map((m) => m[1]).join('. ')) + '">' + (mk.length ? '<i class="tmMk">' + mk[mk.length - 1][0] + '</i>' : '') + '</button>'); }
+  const tabs = DISTRICTS.map((D, d) => S.unlocked.includes(d) ? '<button type="button" data-td="' + d + '" class="' + (d === did ? 'on' : '') + '">' + esc(D.name) + '</button>' : '').join('');
+  openModal('<div class="sceneHead"><b>COMMUNITY TRUST</b><h2>' + esc(DISTRICTS[did].name) + '</h2><p>Every block remembers how you treated people there. Green: they trust you. Red: you have work to do. District trust: ' + Math.round(S.trust[did] == null ? 50 : S.trust[did]) + '/100.</p></div><div class="lkTabs">' + tabs + '</div><div class="tmGrid">' + cells.join('') + '</div>' + (cells.some((x) => /rgba\((34|239),/.test(x)) ? '' : '<p class="tmNone">No block has made up its mind about you yet. Work calls here and the map fills in, green or red.</p>') + '<div class="tmLeg"><span style="--c:#22c55e">Trusts you</span><span style="--c:#ef4444">Work to do</span>' + Object.keys(ZC).map((z) => '<span style="--c:' + ZC[z] + '">' + z + '</span>').join('') + '</div><p class="lkSum" id="tmInfo">' + tapw('Tap a block to see what people there think of you.') + '</p>' +
+    GRP.section(did) + '<div class="qAct"><button type="button" class="ghost" id="tmMini">' + (S.cfg.trustMini ? 'Hide on minimap' : 'Show on minimap') + '</button><button type="button" id="mClose">Close</button></div>');
+  $('mClose').onclick = closeModal; $('tmMini').onclick = () => { S.cfg.trustMini = !S.cfg.trustMini; saveS(); trustMap(did); };
+  document.querySelectorAll('[data-td]').forEach((b) => { const td = +b.dataset.td; b.onclick = () => trustMap(td); if (!TMAP[td]) warmTmap(td); }); /* lay out the other districts' blocks while the player reads this one (the game is paused under the map), so switching tabs is instant */
+  document.querySelectorAll('[data-tc]').forEach((b) => b.onclick = () => { const [n, v, m] = b.dataset.tc.split('|'); $('tmInfo').textContent = n + ': ' + (+v > 0 ? 'trust +' + v + '. People here know you.' : +v < 0 ? 'trust ' + v + '. Rebuild it: listen, explain, follow through.' : 'neutral. Nothing memorable yet, good or bad.') + (m ? ' ' + m + '.' : ''); });
+  stat('trustMap');
+}

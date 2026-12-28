@@ -1482,6 +1482,12 @@
   "trial.js": [
    "tarcsets"
   ],
+  "trustmap.js": [
+   "t98",
+   "tcity27",
+   "tcity28",
+   "trecord"
+  ],
   "truths.js": [
    "taftertalk",
    "taround",
