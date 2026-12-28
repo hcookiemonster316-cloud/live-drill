@@ -70,7 +70,7 @@ export function start(m, sc) { const S = H.S, at = spot(); if (!at || LIVE) retu
 function tick() { const p = pc(), S = H && H.S; if (!S) return; if (LIVE && LIVE.sh !== shNow()) drop(); /* a new shift: their call is long cleared */ if (LIVE) { show(); if (LIVE.pay) { const dl = document.getElementById('dlg'); if (!dl || dl.hidden) { const f = LIVE.pay; LIVE.pay = null; f(); } } /* paid as soon as the scene is closed */ const d = p.P ? Math.hypot(LIVE.x - p.P.x, LIVE.y - p.P.y) : 99;
     if (LIVE.done && Date.now() - LIVE.done > 20000) return drop();
     if (!LIVE.done && !LIVE.on && Date.now() - LIVE.t > 150000) { radio(LIVE.m.n, 'Code 4. Clearing ' + LIVE.sc.name + '.'); LIVE.done = Date.now(); return; }
-    if (!LIVE.done && !LIVE.on && !LIVE.asked && d < 6 && !p.curCall && !p.inside) { LIVE.asked = 1; try { H.PACE.beat(() => { if (LIVE && !LIVE.done && !pc().curCall) H.ackChip('🚓 ' + LIVE.m.n + ' is on ' + LIVE.sc.name + '. Join as the second officer', () => join()); }, { key: 'clsjoin', after: 1 }); } catch (e) {} }
+    if (!LIVE.done && !LIVE.on && !LIVE.asked && d < 6 && !p.curCall && !p.inside) { LIVE.asked = 1; try { H.PACE.beat(() => { if (LIVE && !LIVE.done && !pc().curCall) H.ackChip('🚓 ' + LIVE.m.n + ' is on ' + LIVE.sc.name + '. Join as the second officer', () => join()); }, { key: 'clsjoin', after: 1, now: true }); } catch (e) {} }
     return; }
   /* once a shift, solo, after a cleared call, and never the first minutes */ if (!CL || !CL.solo() || S.clsJs === shNow() || p.curCall || p.inside || !(((pc().SS || {}).calls || 0) >= 1)) return;
   S.clsJs = shNow(); try { H.PACE.beat(() => { if (!pc().curCall) start(); }, { key: 'clsjstart', after: 30 }); } catch (e) {} }

@@ -273,7 +273,7 @@ let HOLD = null, HELD = 0;
 export const holdReveals = (f) => { HOLD = f; };
 export function reveal(item, where, opts) {
   if (((HOLD && HOLD()) || document.querySelector('.promo, .pcStage')) && HELD < 1500) { HELD++; return new Promise((r) => setTimeout(() => r(reveal(item, where, opts)), 400)); }
-  HELD = 0; return reveal0(item, where, opts);
+  HELD = 0; if (opts && opts.open) try { opts.open(); } catch (e) {} /* the street pauses only once the card is really up: a reveal waiting its turn left the game paused with nothing on screen until the watchdog let go 15 s later (tmeche, tcity30) */ return reveal0(item, where, opts);
 }
 function reveal0(item, where, opts) {
   opts = opts || {};

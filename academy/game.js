@@ -1822,8 +1822,8 @@ function giverLine(where, item) { const w = String(where || ''), r = /^Rank (\d+
 async function runLoot() {
   if (looting || !lootQ.length) return; if (!quiet('loot') || scene || storyBusy || DE.isOpen() || loreBusy || !$('modal').hidden || !$('dlg').hidden || (typeof EP !== 'undefined' && EP.busy) || document.querySelector('.tCard, .lorePop, .introCine, .gradCred, .recap')) { setTimeout(runLoot, 600); return; }
   looting = true; const [where, min] = lootQ.shift(), item = roll(S, min), isNew = !S.items[item.id];
-  S.items[item.id] = (S.items[item.id] || 0) + 1; saveS(); paused = true;
-  const act = await reveal(item, where, { from: giverLine(where, item), isNew, canEquip: item.slot && slotOpen(item.slot) && (S.gear || {})[item.slot] !== item.id, lockHint: item.slot && !slotOpen(item.slot) ? 'Goes in your ' + slotOf(item.slot).name + ' slot. ' + slotOf(item.slot).hint + '.' : '', sound: (notes) => { if (!S.sound) return; notes.forEach((f, i) => beep(f, .22 + (i === notes.length - 1 ? .4 : 0), 'triangle', .05, i * .09)); } });
+  S.items[item.id] = (S.items[item.id] || 0) + 1; saveS();
+  const act = await reveal(item, where, { open: () => { paused = true; }, from: giverLine(where, item), isNew, canEquip: item.slot && slotOpen(item.slot) && (S.gear || {})[item.slot] !== item.id, lockHint: item.slot && !slotOpen(item.slot) ? 'Goes in your ' + slotOf(item.slot).name + ' slot. ' + slotOf(item.slot).hint + '.' : '', sound: (notes) => { if (!S.sound) return; notes.forEach((f, i) => beep(f, .22 + (i === notes.length - 1 ? .4 : 0), 'triangle', .05, i * .09)); } });
   paused = false; looting = false; useItem(item, act); if (lootQ.length) setTimeout(runLoot, 500);
 }
 const slotOpen = (sid) => S.xp >= slotOf(sid).need;

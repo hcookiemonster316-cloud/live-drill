@@ -36,7 +36,7 @@ const ASKED = {}; let JOIN = null;
 /* the squadmates and partners on a call near you right now */
 export function nearCalls() { const p = pc(), c = CM(), o = (c && c.others) || {}; if (!p.P) return []; return Object.keys(o).filter((k) => o[k] && o[k].st === 'call' && mine(k, o[k]) && ox(o[k]) != null && Math.hypot(ox(o[k]) - p.P.x, oy(o[k]) - p.P.y) < 6); }
 function offerTick() { const p = pc(); if (JOIN || p.curCall || p.inside || !p.P) return; const ks = nearCalls(); for (const k of ks) { const key = k + ':' + shNow(); if (ASKED[key]) continue; ASKED[key] = 1; const o = CM().others[k];
-  try { H.PACE.beat(() => H.ackChip('🚓 ' + (o.c || 'Your squadmate') + ' is on a call. Join as the second officer', () => join(k)), { after: 1, key: 'joincall' }); } catch (e) {} return; } }
+  try { H.PACE.beat(() => H.ackChip('🚓 ' + (o.c || 'Your squadmate') + ' is on a call. Join as the second officer', () => join(k)), { after: 1, key: 'joincall', now: true }); } catch (e) {} return; } }
 export function join(uid) { const p = pc(), c = CM(), o = c && c.others && c.others[uid], n = net(); if (!o || o.st !== 'call') { toast('🚓 They\'ve already cleared that call.'); return false; } if (p.curCall || JOIN) return false; /* a chip that waited in line can outlast the call */ JOIN = { uid, c: o.c, t: Date.now() };
   try { if (n) n.assist(uid); } catch (e) {} H.stat('joinCall'); try { pc().late.radio(H.S.cs, 'Show me on scene with ' + (o.c || 'the unit') + '.'); } catch (e) {}
   const id = (() => { try { return p.sayAs('joinmate', { name: o.c || 'Cadet', icon: '🚓', role: 'Cadet on a call · ' + (sq() && o.g === sq().code ? 'your squad' : 'your partner') }); } catch (e) { return 'narr'; } })();

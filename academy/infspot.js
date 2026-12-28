@@ -24,7 +24,7 @@ export function installInfSpot(H, E) {
   let L = null; /* { fac, mood, e, iv, said } */
   function want(W) { const e = E(); let inf = e.inf, k = null;
     if (inf && inf.n === 2) k = inf.off || inf.cash ? 'nerv' : 'easy';
-    else if (!inf && e.infLast && e.infLast.out) { inf = e.infLast; k = { cost: 'easy', burned: 'cold', win: Z()['last_' + inf.fac] ? null : 'last' }[inf.out] || null; } /* after a win: one last look before the bus, once */
+    else if (e.infLast && e.infLast.out && (!inf || inf.fac !== e.infLast.fac)) { inf = e.infLast; /* a new source offered since (arcs.js infOffer) never takes the old one's goodbye or cold shoulder away: they stand at their own spot */ k = { cost: 'easy', burned: 'cold', win: Z()['last_' + inf.fac] ? null : 'last' }[inf.out] || null; } /* after a win: one last look before the bus, once */
     if (!k || !inf || !SOURCES[inf.fac] || SOURCES[inf.fac].d !== W.did) return null; return { inf, k, src: SOURCES[inf.fac] }; }
   function clear() { if (!L) return; clearInterval(L.iv); try { H.unspawn && H.unspawn(L.e); } catch (e) {} L = null; }
   const dist = (e) => { const P = pc().P; return P ? Math.hypot(e.x - P.x, e.y - P.y) : 99; };
