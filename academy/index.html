@@ -159,7 +159,7 @@ canvas#view{position:fixed;inset:0;touch-action:none;display:block}
 .ccTop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ccT{font:800 1.2rem/1.15 'Meridian','Arial Narrow',system-ui,sans-serif;margin:2px 0}
 .ccW{font-size:.82rem;color:var(--soft)}
-.ccB{display:flex;gap:8px;margin-top:8px}
+.ccB{display:flex;gap:8px;margin-top:8px}#callCard .ccB{position:sticky;bottom:-10px;z-index:1;margin:8px -12px -10px;padding:6px 12px 10px;background:#0d1219} /* polish28: on a short screen the card scrolls and Respond stays in view (750x342 clipped the buttons) */
 .ccB button{flex:1;min-height:42px;border-radius:10px;background:var(--steel);color:var(--navy);font-weight:800}
 .ccB button.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);font-weight:600}
 @keyframes pop{from{opacity:0;transform:translate(-50%,10px)}}
