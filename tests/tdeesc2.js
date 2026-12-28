@@ -67,10 +67,12 @@ const BASE_ACTS = ['space', 'angle', 'approach', 'calm', 'firm', 'name', 'open',
     // the fourth visit: every take has played, so Hector Ruiz is back weeks later and remembers you were fair with him
     const bk = await a.evaluate(async () => { const pc = window.__pc; pc.closeModal(); const L = pc.W.lots.find((l) => l.kind === 'apartments'), x = L ? L.door[0] + .5 : pc.P.x, y = L ? L.door[1] + 1.5 : pc.P.y; pc.P.x = x; pc.P.y = y + 1;
       pc.S.deSeen = Object.assign(pc.S.deSeen || {}, { lockout: { n: 4, sh: 14, v: 1, t: [1, 2, 1], l: [3, 14, 9], o: { 1: 'win' }, bk: 1 } }); pc.DE.start({ deesc: 'lockout', where: (L && L.name) || 'Harbor View Apartments', x, y }, () => {}); await new Promise((r) => setTimeout(r, 900));
-      const st = pc.DE.state; return { who: (document.querySelector('#deLive .deWho:not(.deThird) b') || {}).textContent, text: (document.querySelector('#deLive') || {}).innerText || '', T: st && st.T, t0: st && st.p.t0, back: st && st.p.back }; });
+      const st = pc.DE.state; return { who: (document.querySelector('#deLive .deWho:not(.deThird) b') || {}).textContent, text: (document.querySelector('#deLive') || {}).innerText || '', T: st && st.T, t0: st && st.p.t0, back: st && st.p.back, later: !!(st && st.p.later), setup: st && st.p.setup, key: st && st.p.key && st.p.key[0], opts: [...document.querySelectorAll('#deLive .deOpts button')].map((b) => b.innerText), want: (st && st.sh || {}).want }; });
     await a.waitForTimeout(300); await a.screenshot({ path: shots + '/tmechz_deesc_back_' + vp.tag + '.png' });
     console.log(vp.tag, 'back', JSON.stringify({ who: bk.who, T: bk.T, back: bk.back }));
     if (bk.who !== 'Hector Ruiz' || bk.back !== 'win' || !/last time/i.test(bk.text) || !(bk.t0 < 75)) errs.push(vp.tag + ': the returning person does not remember you ' + JSON.stringify(bk).slice(0, 400));
+    if (!bk.later || !/envelope/.test(bk.setup || '') || !/receipt/i.test(bk.key || '') || !/paid/.test(bk.want || '')) errs.push(vp.tag + ': the return after a win is not its own situation (Mech-AB): ' + JSON.stringify({ later: bk.later, setup: bk.setup, key: bk.key, want: bk.want }));
+    if (bk.opts.some((o) => /tools the night before|six tomorrow|keys on the hook/i.test(o))) errs.push(vp.tag + ': a return button still talks about the first lockout: ' + bk.opts.join(' | '));
     await a.evaluate(() => { const pc = window.__pc; if (pc.DE.state) pc.DE.end('walk'); pc.closeModal(); });
     // spacing: thirty shifts, three talk-downs asked for each shift
     const sp = await a.evaluate(() => { const pc = window.__pc, S = pc.S; S.deSeen = {}; const last = {}, cnt = {}, bad = [], seq = [], lastV = {};

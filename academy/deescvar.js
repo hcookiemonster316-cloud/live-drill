@@ -4,6 +4,7 @@
 // base encounter's fields (who, setup, lines, key, ending), its talk sheet (callops.js DESHEET: want, fear, hides, lie,
 // first, close), the person who cuts in, and the buttons that name the person or the details (sayx; the rest of the
 // encounter's words in deescsay.js still fit). Lazy: loaded with deescsay.js.
+export { LATER } from './deeslater.js'; // the same person weeks later, with their own new situation (Mech-AB)
 export const VAR = {
   lockout: [{ who: 'Hector Ruiz', icon: '👨',
     setup: 'A man in paint-spattered work clothes is yanking at the leasing office door. The manager is on the phone behind the glass. His pickup idles at the curb with the driver door open.',
