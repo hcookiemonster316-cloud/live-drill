@@ -305,12 +305,12 @@ function reveal0(item, where, opts) {
     const open = () => { if (stage) return; stage = 1; el.classList.add('open'); burst(); if (opts.sound) opts.sound(R.notes); setTimeout(() => { stage = 2; el.classList.add('shown'); if (big) burst(); }, 450); };
     setTimeout(() => el.classList.add('in'), 20);
     let auto = setTimeout(open, { c: 1100, u: 1400, r: 1800, e: 2200, l: 2600 }[item.r]);
-    // a card that opens over a reveal takes over cleanly (polish16): the reveal steps aside (hidden, its sparks and its
+    // a card or a conversation that opens over a reveal takes over cleanly (polish16; the dialogue too, Mech-AB): the reveal steps aside (hidden, its sparks and its
     // timer paused, keys left to the card) and comes back where it was once the card closes, so no card ever draws over it
-    const mod = document.getElementById('modal'), park = () => { const on = !!(mod && !mod.hidden && el.isConnected); if (on === parked) return; parked = on; el.classList.toggle('park', on); el.classList.toggle('unpark', !on);
+    const mod = document.getElementById('modal'), dlg = document.getElementById('dlg'), park = () => { const on = !!(((mod && !mod.hidden) || (dlg && !dlg.hidden)) && el.isConnected); if (on === parked) return; parked = on; el.classList.toggle('park', on); el.classList.toggle('unpark', !on);
       if (on) { cancelAnimationFrame(raf); raf = 0; if (!stage) clearTimeout(auto); return; }
       lt = 0; raf = requestAnimationFrame(loop); if (!stage) auto = setTimeout(open, 900); else if (stage > 1) { const b = el.querySelector('[data-a]'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} } };
-    const mo = mod && typeof MutationObserver !== 'undefined' ? new MutationObserver(park) : null; if (mo) mo.observe(mod, { attributes: true, attributeFilter: ['hidden'] }); park();
+    const mo = mod && typeof MutationObserver !== 'undefined' ? new MutationObserver(park) : null; if (mo) { mo.observe(mod, { attributes: true, attributeFilter: ['hidden'] }); if (dlg) mo.observe(dlg, { attributes: true, attributeFilter: ['hidden'] }); } park();
     // keyboard (desktop rec 461): Enter or Space opens the box and then takes the first button (it gets focus once
     // shown); Esc puts it in the locker
     const key = (e) => { if (!el.isConnected) { removeEventListener('keydown', key, true); return; } if (parked || (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape')) return; e.preventDefault(); e.stopImmediatePropagation(); if (stage < 2) { clearTimeout(auto); open(); return; } const b = e.key === 'Escape' ? el.querySelector('[data-a="keep"]') : (el.contains(document.activeElement) && document.activeElement.closest('[data-a]')) || el.querySelector('[data-a]'); if (b) b.click(); };
