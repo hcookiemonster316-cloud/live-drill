@@ -25,6 +25,7 @@ const fill = (s, o) => s.replace(/\{place\}/g, o.at || 'the corner');
 export function installKept(H) {
   const S = H.S, sh = () => (pc().MEM ? pc().MEM.shiftNo : 0), K = () => (S.kept = S.kept || {}), SW = () => globalThis.__pcShown;
   const stat = (k) => { try { (H.stat || pc().stat)(k); } catch (e) {} }, award = (n, why) => { try { (H.award || pc().award)(n, why); } catch (e) {} };
+  const pay = (e, n, why) => { try { const sw = SW(); if (sw && sw.flySpark && e) sw.flySpark(e); } catch (x) {} award(n, why); }; /* a spark flies from them to the RP meter, then the pay lands */
   const hearts = (id) => (S.npc || {})[id] || 0, first = (n) => String(n.name || '').replace(/^(Mr|Mrs|Ms|Dr|Miss)\.\s+/, '').split(' ')[0];
   const free = () => { const sw = SW(), p = pc(); return !!(sw && sw.bark && !(sw.stage && sw.stage()) && !(sw.quiet && !sw.quiet()) && !p.curCall && !p.inside); };
   // ---------- what they wear: the regular's own sprite, patched ----------
@@ -34,7 +35,7 @@ export function installKept(H) {
   // ---------- the talk beat (meche.js): the payoff first, then the ask ----------
   function talk(H2, n, sid, now) { const L = S.lost; if (!L || L.st !== 'carry' || L.id !== n.id) return null; const t = BY[L.k]; if (!t) return null;
     K()[n.id] = { k: L.k, sh: now, w: now }; S.lost = null; S.lostSh = now; try { if (pc().trustSet) pc().trustSet(n.id, hearts(n.id) + 1); } catch (e) {} H.saveS && H.saveS(); stat('keptBack');
-    try { const P = pc().PACE; if (P && P.beat) P.beat(() => award(20, 'got back what ' + first(n) + ' lost'), { after: 1.2, pay: true, any: true }); else setTimeout(() => award(20, 'got back what ' + first(n) + ' lost'), 1500); } catch (e) {}
+    try { const P = pc().PACE; if (P && P.beat) P.beat(() => pay((pc().regs || []).find((q) => q.n.id === n.id), 20, 'got back what ' + first(n) + ' lost'), { after: 1.2, pay: true, any: true }); else setTimeout(() => pay((pc().regs || []).find((q) => q.n.id === n.id), 20, 'got back what ' + first(n) + ' lost'), 1500); } catch (e) {}
     return [['@you', fill(t.give, L)], [sid, t.back, { expr: 'laugh' }], ['narr', t.narr]]; }
   function ask(H2, n, sid, now) { if (n.cat || hearts(n.id) < 2 || K()[n.id] || (S.lost && now - S.lost.sh < 6) || (S.lostSh != null && now - S.lostSh < 3)) return null; const W = pc().W; if (!W) return null;
     const r = (pc().regs || []).find((q) => q.n.id === n.id), lots = (W.lots || []).filter((l) => l.door && l.name && !/Patrol HQ|Substation/i.test(l.name)), me = r || pc().P;
@@ -52,13 +53,13 @@ export function installKept(H) {
         const e = H.spawn(ox, oy, { skin: '#c68e63', hair: '#3b2a20', shirt: '#4b6584', pants: '#2d3436', acc: 'none', top: 'jacket', ph: 7 + n % 5 }); if (e) { FIND = { e, t, at: performance.now() }; e.path = [[P.x + .7, P.y + .7]]; e.wait = 0; e.keep = 1; } } }
     if (FIND) { const e = FIND.e, d = Math.hypot(e.x - P.x, e.y - P.y), age = performance.now() - FIND.at;
       if (!FIND.said && d < 1.8) { FIND.said = 1; e.path = []; e.wait = 1e9; e.face = P.x < e.x ? -1 : 1; e.gest = 'raise'; e.gestT = performance.now() + 2600; try { SW().bark(e, fill(FIND.t.find, S.lost || {}), 4600); } catch (x) {} stat('keptFound'); try { (p.PREM || H.PREM).buzz('good'); } catch (x) {}
-        setTimeout(() => { if (S.lost && S.lost.st === 'open') { S.lost.st = 'carry'; H.saveS && H.saveS(); } award(5, 'took a lost ' + FIND.t.what + ' in hand'); }, 2000);
+        setTimeout(() => { if (S.lost && S.lost.st === 'open') { S.lost.st = 'carry'; H.saveS && H.saveS(); } pay(FIND && FIND.e, 5, 'took a lost ' + FIND.t.what + ' in hand'); }, 2000);
         setTimeout(() => { if (!FIND) return; const f = FIND; f.e.path = [[f.e.x + 4, f.e.y + 3]]; f.e.wait = 0; setTimeout(() => { try { H.unspawn && H.unspawn(f.e); } catch (x) {} if (FIND === f) FIND = null; }, 5000); }, 5200); }
       else if (!FIND.said && age > 25000) { try { H.unspawn && H.unspawn(e); } catch (x) {} FIND = null; } return; }
     // passing someone who has your coffee, or wears what you got back for them
     for (const r of p.regs || []) { if (!r.n || r.n.cat || Math.hypot(r.x - P.x, r.y - P.y) > 3) continue; const id = r.n.id, o = r._o, kp = K()[id];
-      if ((S.gift || {})[id] === n && !said['c' + id + n]) { if (!said['t' + id]) { said['t' + id] = performance.now(); continue; } if (performance.now() - said['t' + id] < 45000) continue; said['c' + id + n] = 1; if (o) { o.gest = 'raise'; o.gestT = performance.now() + 2200; } try { SW().bark(r, COFFEE[(id.length + n) % COFFEE.length], 4200); } catch (x) {} stat('keptSeen'); setTimeout(() => award(3, 'a coffee, still in hand'), 1600); return; }
-      if (kp && BY[kp.k] && n - (kp.w || 0) >= 3) { kp.w = n; H.saveS && H.saveS(); if (o) { o.wave = true; setTimeout(() => { o.wave = false; }, 1600); } try { SW().bark(r, BY[kp.k].worn[(kp.n = (kp.n || 0) + 1) % 2], 4400); } catch (x) {} stat('keptSeen'); setTimeout(() => award(3, 'still has it'), 1600); return; } } }
+      if ((S.gift || {})[id] === n && !said['c' + id + n]) { if (!said['t' + id]) { said['t' + id] = performance.now(); continue; } if (performance.now() - said['t' + id] < 45000) continue; said['c' + id + n] = 1; if (o) { o.gest = 'raise'; o.gestT = performance.now() + 2200; } try { SW().bark(r, COFFEE[(id.length + n) % COFFEE.length], 4200); } catch (x) {} stat('keptSeen'); setTimeout(() => pay(r, 3, 'a coffee, still in hand'), 1600); return; }
+      if (kp && BY[kp.k] && n - (kp.w || 0) >= 3) { kp.w = n; H.saveS && H.saveS(); if (o) { o.wave = true; setTimeout(() => { o.wave = false; }, 1600); } try { SW().bark(r, BY[kp.k].worn[(kp.n = (kp.n || 0) + 1) % 2], 4400); } catch (x) {} stat('keptSeen'); setTimeout(() => pay(r, 3, 'still has it'), 1600); return; } } }
   setInterval(() => { try { tick(); } catch (e) {} }, 1000);
   const api = { talk, ask, tick, wearOf, THINGS, get finder() { return FIND && { x: FIND.e.x, y: FIND.e.y, said: !!FIND.said }; } };
   globalThis.__pcKept = api; return api;
