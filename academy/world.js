@@ -19,6 +19,7 @@ const isRoadLine = (v) => v % 11 === 0 || v % 11 === 1;
 
 // ---------- building the district map ----------
 export function buildDistrict(did) {
+  if (!DISTRICTS[did]) did = 0; // a bad district number never stops a build (it stopped the owner's boot, Dec 28)
   const D = DISTRICTS[did], R = rng(9001 + did * 7919);
   const g = new Uint8Array(N * N), at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : g[y * N + x]);
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < N && y < N) g[y * N + x] = v; };

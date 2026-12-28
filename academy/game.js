@@ -242,6 +242,14 @@ const $ = (id) => document.getElementById(id);
 const LOREPOPS = document.getElementsByClassName('lorePop'), TCARDS = document.getElementsByClassName('tCard'); // live lists: their length is the check (pass 39)
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const S = L.loadState();
+/* a district number the save can't use (null, NaN, a string, out of range) stopped the boot at buildDistrict ("reading 'river'",
+   the owner's phone, Dec 28): every district field is repaired to a real district before anything builds a map */
+{ const okD = (d) => Number.isInteger(+d) && +d >= 0 && +d < DISTRICTS.length && d !== null && d !== '';
+  if (Array.isArray(S.unlocked)) S.unlocked = S.unlocked.filter(okD).map(Number).filter((d, i, a) => a.indexOf(d) === i);
+  if (S.home != null && !okD(S.home)) S.home = S.unlocked && S.unlocked.length ? S.unlocked[0] : 0; else if (S.home != null) S.home = +S.home;
+  if (S.home != null && Array.isArray(S.unlocked) && !S.unlocked.includes(S.home)) S.unlocked.unshift(S.home);
+  if (S.lastD != null && !okD(S.lastD)) delete S.lastD; else if (S.lastD != null) S.lastD = +S.lastD;
+  if (S.resume && !okD(S.resume.did)) delete S.resume; }
 // The Gray Sedan's chapter 5 grew three leads before the arrest (item 2): a save from before has the arrest at step 2, so
 // anything past it moves up three. Once per save; a new save starts marked.
 if (!S.ch5m) { S.ch5m = 1; if (!VTALE && (S.story || {})[4] >= 3) S.story[4] += 3; }
