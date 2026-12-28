@@ -24,7 +24,7 @@ const DEV = process.env.DEV || 'phone', MIN = +(process.env.MIN || 60), OUT = pr
   await a.evaluate(() => { localStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ sound: false })); }); await a.reload();
   await a.waitForSelector('#start:not([hidden]), #stGo', { timeout: 60000 }).catch(() => {});
   await a.evaluate(() => { window.__fh.t0 = performance.now(); });
-  const T0 = Date.now(); let busiest = [-1, -1], shots = 0, lastAct = '', stuck = 0;
+  const T0 = Date.now(); let busiest = [-1, -1], shots = 0, lastAct = '', lastAct2 = '', stuck = 0;
   const act = () => a.evaluate(() => { const vis = (e) => { if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }; const p = window.__pc, $ = (i) => document.getElementById(i); const click = (e, w) => { e.click(); return w; };
     { const g = $('stGo'); if (vis(g)) return click(g, 'start'); }
     { const pm = document.querySelector('.fe.pauseBg'); if (vis(pm)) { const r = [...pm.querySelectorAll('button')].find((x) => /resume/i.test(x.innerText)); if (r) return click(r, 'pause:resume'); } } /* a player looks at the menu, then goes back */
@@ -44,13 +44,14 @@ const DEV = process.env.DEV || 'phone', MIN = +(process.env.MIN || 60), OUT = pr
     { const tb = [...document.querySelectorAll('button')].find((x) => vis(x) && !x.closest('#dlg, #modal') && /^(💬\s*)?TALK\b|^Talk to /i.test(x.innerText.trim())); if (tb && Math.random() < .7) return click(tb, 'talk-button'); }
     { const g = p.guideTarget && p.guideTarget(); if (g && !p.curCall && !p.P.path.length) { const dd = Math.hypot(g.x - p.P.x, g.y - p.P.y); if (dd > 2) { p.goTo(g.x, g.y, () => {}); return 'follow-arrow'; } if (dd <= 2.5) { const k = Math.round(g.x) + ',' + Math.round(g.y); if (window.__fhEk !== k) { window.__fhEk = k; window.__fhE = 0; } if (window.__fhE++ < 4) return 'key:e'; } } } /* a player who pressed E four times at a spot and got 'come back later' stops pressing */
     { const g = $('ccGo'); if (vis(g) && /Respond/.test(g.innerText)) return click(g, 'respond'); }
-    if (p.curCall && p.curCall.accepted && !p.P.path.length && p.free) { const c = p.curCall; if (Math.hypot(c.x - p.P.x, c.y - p.P.y) > 3) { p.goTo(c.x, c.y, () => {}); return 'drive-to-call'; } }
+    if (p.curCall && p.curCall.accepted && !p.P.path.length && !vis($('dlg')) && !vis($('modal')) && !p.paused) { const c = p.curCall; if (Math.hypot(c.x - p.P.x, c.y - p.P.y) > 3) { p.goTo(c.x, c.y, () => {}); return 'drive-to-call'; } } /* polish28: p.free is false for as long as a call is taken, so the bot never drove to one it had accepted (the ~150 s idle stretches) */
     if (p.free && !p.curCall && !p.P.path.length) { const near = (p.regs || []).find((r) => r && r.n && Math.hypot(r.x - p.P.x, r.y - p.P.y) < 2.2 && !r._fh); if (near && Math.random() < .3) { near._fh = 1; try { p.npcTalk(near); } catch (e) {} return 'talk-regular'; }
       const g = p.guideTarget && p.guideTarget(); if (g && Math.hypot(g.x - p.P.x, g.y - p.P.y) > 2) { p.goTo(g.x, g.y, () => {}); return 'follow-arrow'; } }
+    if (p.curCall && p.curCall.accepted) { const c = p.curCall; return 'idle-call:' + Math.round(Math.hypot(c.x - p.P.x, c.y - p.P.y)) + (p.inside ? ':in' : '') + (p.P.inCar ? ':car' : '') + (p.paused ? ':paused' : '') + ':' + String(c.title).slice(0, 24); }
     return 'idle'; });
   while (Date.now() - T0 < MIN * 60000) { await a.waitForTimeout(700); let w = 'err'; try { w = await act(); } catch (e) { w = 'err:' + e.message.slice(0, 60); }
     if (w === 'key:e') await a.keyboard.press('e').catch(() => {});
-    if (w === lastAct && /idle|wait|follow|drive/.test(w)) stuck++; else stuck = 0; lastAct = w; if (w !== 'idle' && w !== 'wait') await a.evaluate((w) => window.__fh.ev.push([+((performance.now() - window.__fh.t0) / 1000).toFixed(1), 'act', w]), w).catch(() => {});
+    if (w === lastAct && /idle|wait|follow|drive/.test(w)) stuck++; else stuck = 0; lastAct2 = lastAct; lastAct = w; if (w !== 'idle' && w !== 'wait' && !(w === lastAct2 && /^idle-call/.test(w))) await a.evaluate((w) => window.__fh.ev.push([+((performance.now() - window.__fh.t0) / 1000).toFixed(1), 'act', w]), w).catch(() => {});
     if (stuck > 120) { await a.evaluate(() => { const p = window.__pc; if (p) { p.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); } }).catch(() => {}); stuck = 0; }
     const s = await a.evaluate(() => { const S = window.__fh.samp; return S[S.length - 1] || null; }).catch(() => null);
     if (s && s[1] * 3 + s[2] > busiest[0] * 3 + busiest[1] && shots < 6) { busiest = [s[1], s[2]]; shots++; await a.screenshot({ path: OUT + (process.env.PFX || '/p25_busiest_') + DEV + '_' + shots + '.png' }); } }

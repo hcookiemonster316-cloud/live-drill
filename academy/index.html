@@ -1647,7 +1647,7 @@ body.phHud .stopBtn{bottom:calc(172px + var(--safe-b))}
 @media not (max-aspect-ratio:3/4){body.dlgOn .dlgRadio{top:calc(9vh + 10px + var(--safe-t,0px))}} /* wide screens: the radio sits under the letterbox bar, not over its caption */
 @media not (max-aspect-ratio:3/4){body.dlgOn .saving{top:calc(9vh + 10px + var(--safe-t,0px))!important;right:14px!important}}
 /* a card (debrief, report, hearing) owns the light: the radio strip steps back while it's open; the lines are still in the radio log */
-body.modalOpen .dlgRadio{opacity:0;transition:opacity .25s}
+body.modalOpen .dlgRadio,body.rptOn .dlgRadio{opacity:0;transition:opacity .25s}
 .srOnly{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .dlgRadio.drTight .drRow{padding:5px 10px}.dlgRadio.drTight .drRow b{display:inline;margin-right:6px}.dlgRadio.drTight .drRow>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dlgRadio.drTight .drRow span{font-size:var(--t-small,.8rem)}.dlgRadio.drLow{top:auto!important;bottom:calc(6px + var(--safe-b,0px))}
 /* a card owns the screen: the objective bar under it dims and can't be tapped (on phones it showed below the roll-call card, and its call button started the first scene behind the card) */
