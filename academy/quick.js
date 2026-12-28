@@ -33,7 +33,7 @@ export function installQuick(H) {
   function pickChoice(res) { const ch = (res && res.choices || []).filter((o) => o && o.t && !o.bye && !o.accept); /* the one that moved something, else the last */ return ch.filter((o) => o.trust || o.good != null || o.bad).pop() || ch.pop() || null; }
   function card() { const { c, res } = done, o = pickChoice(res), qs = (res && res.qs) || [], q = qs.find((x) => x && (x.fact || x.fid)) || null, f = q && q.fid ? H.fact(q.fid) : null;
     const fact = String((f && (f.text || f.t)) || (q && q.fact) || '').trim(), right = qs.filter((x) => x && x.ok).length, n = qs.length;
-    H.award(25, 'quick patrol'); const rp = Math.max(0, H.rp() - rp0); H.stat('quickDone'); if (n && right === n) H.stat('quickClean');
+    H.award(25, 'quick patrol'); setTimeout(() => { const P = window.__pc, from = document.querySelector('.qpRpt .rptGrid > div:nth-child(3)'), to = document.getElementById('hRank'); if (P && P.flySpark && from && to) P.flySpark(from, to); }, 450); /* the RP on the card flies to the meter (satisfaction 100) */ const rp = Math.max(0, H.rp() - rp0); H.stat('quickDone'); if (n && right === n) H.stat('quickClean');
     H.note('Quick patrol, ' + H.district() + ': ' + c.title + (c.where ? ' at ' + c.where : '') + '.' + (o ? ' You chose: ' + stop(o.t.replace(/\s+/g, ' ').slice(0, 90)) : ''));
     const sgt = said(n && right === n ? 'clean' : n && right ? 'miss' : n ? 'rough' : 'none');
     const les = c.les != null ? String(H.lessonName(c.les) || '').replace(/^[\d.]+:\s*/, '') : '';

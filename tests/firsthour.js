@@ -1,5 +1,5 @@
 // the first-hour playtest (satisfaction 451-460; run by hand, not part of the suite): a brand-new save on a seeded city,
-// played like a first-time player for MIN minutes: the guided shift, then every call answered, every dialogue read
+// played like a first-time player (&quiet: the shift's real opening, its 20 s quiet window and the opening radio queue) for MIN minutes: the guided shift, then every call answered, every dialogue read
 // through, quizzes answered, chips tapped after a moment, and the gold arrow followed when there is nothing to do.
 // It logs every message the player is shown (radio lines, toasts, banners, chips, cards, pings, ticks, cut scenes,
 // dialogue and modals), samples the screen twice a second (prompts at once, floating labels on the street), and saves
@@ -20,7 +20,7 @@ const DEV = process.env.DEV || 'phone', MIN = +(process.env.MIN || 60), OUT = pr
     setInterval(() => { hookRadio(); if (!L.t0) return; const p = window.__pc; let labels = 0; try { labels = p.tagsHud()[0].length / 4; } catch (e) {}
       const prompts = ['.ackChip', '.tCard', '.lorePop', '.fPing', '.s13Tick', '.coach'].reduce((n, s) => n + [...document.querySelectorAll(s)].filter(vis).length, 0) + ['toast', 'banner', 'callCard'].filter((i) => vis(document.getElementById(i))).length;
       const busy = !!(p && (p.curCall || !p.free)); L.samp.push([+now().toFixed(1), prompts, labels, busy ? 1 : 0, vis(document.getElementById('dlg')) ? 1 : 0, vis(document.getElementById('modal')) ? 1 : 0]); }, 500); });
-  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle&seed=' + SEED);
+  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&quiet&skiptitle&seed=' + SEED);
   await a.evaluate(() => { localStorage.clear(); localStorage.setItem('patrolcity:v1', JSON.stringify({ sound: false })); }); await a.reload();
   await a.waitForSelector('#start:not([hidden]), #stGo', { timeout: 60000 }).catch(() => {});
   await a.evaluate(() => { window.__fh.t0 = performance.now(); });
@@ -34,7 +34,7 @@ const DEV = process.env.DEV || 'phone', MIN = +(process.env.MIN || 60), OUT = pr
         if (M[ttl] > 40) { const ex = bs.find((x) => /^(Close|Later|Not now|Back|Skip|Leave|Done|×|✕)/i.test(x.innerText.trim())); if (ex) return click(ex, 'modal-exit:' + ex.innerText.trim().slice(0, 12)); p && p.closeModal(); M[ttl] = 0; return 'modal-close'; } /* a player gives up on something they can't work out */
         const tap = bs.find((x) => /^TAP$/i.test(x.innerText.trim())); if (tap) { for (let i = 0; i < 6; i++) setTimeout(() => tap.click(), i * 110); return 'minigame-tap'; } const quiz = bs.filter((x) => x.closest('.qOpts, .opts, .ans, .quiz')); if (quiz.length) return click(quiz[Math.floor(Math.random() * quiz.length)], 'modal:answer');
         const go = bs.find((x) => /^(Back to patrol|Continue|Done|Got it|Close|Keep patrolling|Clear|Start|Next|OK|Let's go|Respond)/i.test(x.innerText.trim())) || bs.find((x) => !x.classList.contains('ghost')) || bs[0]; if (go) return click(go, 'modal:' + go.innerText.trim().slice(0, 20)); } }
-    { const c = document.querySelector('.coach'); if (vis(c) && p && p.W) { const t = c.innerText; if (/street to walk/.test(t)) { p.tapAt(p.P.x + 2.5, p.P.y + 1); return 'coach:walk'; } if (/Car to get in/.test(t) && vis($('bCar'))) return click($('bCar'), 'coach:car'); if (/Respond/.test(t) && vis($('ccGo'))) return click($('ccGo'), 'coach:respond'); if (/Radio is/.test(t) && vis($('bRadio'))) return click($('bRadio'), 'coach:radio'); if (/Menu holds/.test(t) && vis($('bPause'))) return click($('bPause'), 'coach:menu'); } }
+    { const c = document.querySelector('.coach'); if (vis(c) && p && p.W) { const t = c.innerText; if (/street to walk/.test(t)) { p.tapAt(p.P.x + 2.5, p.P.y + 1); return 'coach:walk'; } if (/First head outside/.test(t) && p.inside) { try { p.exitBuilding(); } catch (e) {} return 'coach:exit'; } if (/Car to get in/.test(t) && vis($('bCar'))) return click($('bCar'), 'coach:car'); if (/Respond/.test(t) && vis($('ccGo'))) return click($('ccGo'), 'coach:respond'); if (/Radio is/.test(t) && vis($('bRadio'))) return click($('bRadio'), 'coach:radio'); if (/Menu holds/.test(t) && vis($('bPause'))) return click($('bPause'), 'coach:menu'); } }
     { const t = [...document.querySelectorAll('.tCard')].find(vis); if (t) return click(t, 'card'); }
     { const c = [...document.querySelectorAll('.ackChip')].find((x) => vis(x) && !x.classList.contains('sent')); if (c) { c._fhT = c._fhT || performance.now(); if (performance.now() - c._fhT > 2500 && Math.random() < .6) return click(c, 'chip'); } }
     if (!p || !p.W) return 'wait';

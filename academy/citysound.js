@@ -81,6 +81,10 @@ export function installCitySound(H) {
     [0, 7].forEach((det) => { const o = a.createOscillator(); o.type = 'sawtooth'; o.detune.value = det; const fr = o.frequency; fr.setValueAtTime(620, t); for (let k = 0; k < 2; k++) { fr.linearRampToValueAtTime(1350, t + k * 2.6 + 1.3); fr.linearRampToValueAtTime(640, t + k * 2.6 + 2.6); } o.connect(f); o.start(t); o.stop(t + 5.8); });
     if (H.caption) H.caption(pan < -.3 ? '[a siren, far off to the west]' : pan > .3 ? '[a siren, far off to the east]' : '[a siren, somewhere across the district]'); return true; }
   // the radio keys up: a burst of static before dispatch talks and the squelch after
-  function radio() { if (!L || !S.sound || a.state !== 'running') return; const t = a.currentTime; staticBurst(t, .14, .03); }
+  // you key up (satisfaction 158): the mic's click and a short breath of carrier before your words; dispatch keeps the
+  // burst of static, and its squelch tail closes the line
+  function radio(me) { if (!L || !S.sound || a.state !== 'running') return; const t = a.currentTime;
+    if (me) { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 2100; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.02, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .03); o.connect(g); g.connect(bus); o.start(t); o.stop(t + .04); staticBurst(t + .03, .06, .012); return; }
+    staticBurst(t, .14, .03); staticBurst(t + 1.4, .09, .018); }
   return { update, radio, farSiren, sigCaps: SIG_CAP, get levels() { return lv; }, get mood() { return md; }, moodNow: () => { winT = 0; } };
 }
