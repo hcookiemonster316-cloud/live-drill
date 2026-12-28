@@ -6,7 +6,7 @@
 // (plaqueRead). Shots j22_m22_*.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const C = require('./_calls.js');
 const SHOTS = process.env.SHOTS || path.join(__dirname, 'out'); fs.mkdirSync(SHOTS, { recursive: true });
-const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { await a.evaluate(() => { const pc = window.__pc; if (pc && pc.closeModal && !document.getElementById('modal').hidden) pc.closeModal(); }); const v = await a.evaluate(fn, arg).catch(() => null); if (v) return v; await a.waitForTimeout(250); } return null; };
+const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { await a.evaluate(() => { const pc = window.__pc; if (pc && pc.closeModal && !document.getElementById('modal').hidden) pc.closeModal(); const rv = document.querySelector('.rv button[data-a="keep"]'); if (rv) rv.click(); }); /* a keepsake reveal (loot from the RP) waits for a tap, like a player */ const v = await a.evaluate(fn, arg).catch(() => null); if (v) return v; await a.waitForTimeout(250); } return null; };
 const said = (a, re, stat) => poll(a, ([re, stat]) => { const pc = window.__pc; return (pc.POL.barks || []).some((x) => new RegExp(re).test(x.text)) && (pc.S.stat || {})[stat]; }, [re, stat], 15000);
 (async () => { const b = await chromium.launch(); const errs = [];
   for (const [tag, vp] of [['desk', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
