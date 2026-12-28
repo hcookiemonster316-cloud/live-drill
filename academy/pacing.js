@@ -157,7 +157,7 @@ export function installPacing(H) {
   // before the next thing asks for you. A quarter-second look at four selectors; nothing per frame.
   let bigOn = false, breathTo = 0, bigT = 0; const BIG = '#modal:not([hidden]), #dlg:not([hidden]), .promo, .rv';
   function bigTick(dt) { bigT -= dt; if (bigT > 0) return; bigT = .25; let up = false; try { up = !!document.querySelector(BIG); } catch (e) {} if (bigOn && !up) breathTo = performance.now() + 3000; bigOn = up; }
-  const breath = () => !MQ && performance.now() < breathTo;
+  const breath = () => { if (MQ) return false; if (bigOn) { let up = true; try { up = !!document.querySelector(BIG); } catch (e) {} if (!up) { bigOn = false; breathTo = performance.now() + 3000; } } return performance.now() < breathTo; }; /* polish28: a close is seen when asked, not up to 0.25 s later at bigTick (a banner and a chip came in that gap after the debrief) */
   const full = () => !MQ && (breath() || prompts() >= 2); /* two prompts up: the next chip or banner waits its turn (satisfaction 202) */
   return { beat, cineUp, full, get beats() { return BQ.length; }, hold, indoorHold, pick, onCallDone, onGrade, mood, afterCall, onNote, heavy, breather, hint, say, tick, SCENES, get lastHint() { return last; }, get dbg() { return { due, cool, stallT, hinted, free: H.free(), bClock: +bClock.toFixed(1), bLast: +bLast.toFixed(1), pLast: +pLast.toFixed(1), cine: cineUp(), q: BQ.map((b) => [+b.at.toFixed(1), b.key, b.any, b.pay]) }; } };
 }
