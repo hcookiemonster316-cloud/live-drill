@@ -3,7 +3,7 @@
 // throws a block party you can stop by
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const a = await b.newPage({ viewport: { width: 900, height: 640 } }); const errs = []; a.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
-  await a.goto('http://localhost:8765/academy/?mock&skiptitle');
+  await a.goto('http://localhost:' + (process.env.PORT || 8765) + '/academy/?mock&skiptitle');
   await a.evaluate(() => localStorage.setItem('patrolcity:v1', JSON.stringify({ ch: 'fa', cs: '1-Alpha-12', home: 0, unlocked: [0, 1, 2, 3, 4], story: { 0: 99, 1: 99, 2: 99, 3: 99, 4: 99 }, shift: 'day', unit: 'patrol', sound: false, seenIntro: 1, seenCine: 1, tutDone: 1, cfg: { autoQ: false, text: 'instant', pursuits: false } })));
   await a.reload(); await a.waitForSelector('#start:not([hidden])'); await a.click('#stGo'); await a.waitForTimeout(300); await a.click('#mDone').catch(() => {}); await a.waitForFunction(() => window.__pc && window.__pc.W && window.__booted, null, { timeout: 20000 }); await a.waitForTimeout(1500);
   await a.addStyleTag({ content: '.lorePop,.tCard{display:none!important}' });
@@ -28,6 +28,7 @@ const { chromium } = require('playwright');
   console.log('burned block', bad.join(' ')); if (process.env.V) console.log(await a.evaluate((kb) => { const W = window.__pc.W, [bx, by] = kb.split(',').map(Number), ox = 2 + bx * 11, oy = 2 + by * 11; return JSON.stringify(W.props.filter((p) => p.x >= ox && p.x < ox + 11 && p.y >= oy + 7 && p.y < oy + 11).map((p) => [p.t, p.x, p.y, p.rec ? 1 : 0])); }, r.kb)); if (bad.filter((x) => x === 'board@' + r.kb).length < 2 || !bad.includes('litter@' + r.kb)) errs.push('burned block did not board up'); if (!bad.includes('wall')) errs.push('plywood is not on the storefront');
   // 3) the party pays once when you stop by (the player is standing on the block)
   await a.waitForFunction(() => Object.values(window.__pc.S.bparty || {}).some((p) => p.seen), null, { timeout: 8000 }).catch(() => errs.push('stopping by the party did nothing'));
+  await a.waitForFunction(() => ((window.__pc.S.stat || {}).partyGreet || 0) > 0, null, { timeout: 15000 }).catch(() => errs.push('nobody from the party came over to greet you (Mech-AF: it was a toast)')); await a.waitForTimeout(700); await a.screenshot({ path: (process.env.SHOTS || '.') + '/tmechaf_party_greet.png' });
   const pw = await a.evaluate(() => ((window.__pc.S.pmem || {}).walsh || { log: [] }).log.map((e) => e.w)); console.log('partner at the party', JSON.stringify(pw)); if (!pw.some((w) => /block party/.test(w))) errs.push('the partner did not remember the block party');
   await a.waitForFunction(() => Object.values(window.__pc.S.bparty || {}).some((p) => p.ally), null, { timeout: 8000 }).catch(() => errs.push('the regular who turned it around was not at the party'));
   const g = await a.evaluate(() => window.__pc.REC._peds().filter((p) => p.party).length); console.log('party guests', g); if (g < 5) errs.push('no crowd at the block party');
