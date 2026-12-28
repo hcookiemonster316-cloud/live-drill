@@ -46,10 +46,26 @@ function watchShift() { const Z = X(), did = didNow(), w = Z.w[did], sh = shNow(
   if (w.t === 'loose' && sh > w.sh && !w.hit) { w.hit = sh; w.t = 'retrain'; const S = H.S; S.trust[did] = Math.max(0, (S.trust[did] == null ? 50 : S.trust[did]) - 2); stat('watchTrouble'); H.saveS();
     beat(() => { radio('Dispatch', 'Units be advised, a watch member from ' + w.place + ' followed someone two blocks and it turned into a shoving match. Both okay.'); setTimeout(() => jot('🏘️ The watch needs retraining. The next watch meeting is your chance: report, never confront.'), 2600); }, { any: true, after: 16, key: 'c30w' }); return; }
   if (w.t === 'trained' && sh - (w.tip || 0) >= 2 && !(Z.tip && Z.tip.sh === sh)) { const L = shuf(lots()); if (L.length < 2) return; const a = L[0], b = L[1], i = Math.floor(Math.random() * DESC.length); w.tip = sh;
-    Z.tip = { x: a.door[0] + .5, y: a.door[1] + 1, name: a.name, i, sh, did }; H.saveS();
+    let ds = null; try { ds = pc().doorSpot && pc().doorSpot(a); } catch (e) {} Z.tip = { x: ds ? ds[0] + .7 : a.door[0] + .5, y: ds ? ds[1] + .3 : a.door[1] + 1, name: a.name, i, sh, did }; /* on the sidewalk by the door, where you can stand and pick it up */ H.saveS();
     beat(() => { radio('Watch captain Rosa', 'Officer, the watch saw ' + DESC[i] + ' behind ' + a.name + ', headed toward ' + b.name + '. We stayed inside and called it in.'); try { pc().PINGS.push({ x: Z.tip.x, y: Z.tip.y, t: performance.now(), c: '#a78bfa' }); } catch (e) {} setTimeout(() => jot('🏘️ The watch\'s tip is marked on your map: behind ' + a.name + '.'), 1800); }, { any: true, after: 40, key: 'c30t' }); } }
-function tipTick(me) { const Z = X(), T = Z.tip; if (!T || T.done || T.did !== didNow() || T.sh !== shNow() || Math.hypot(me.x - T.x, me.y - T.y) > 3) return; T.done = 1; stat('watchTip'); bump(T.did, blk(T.x, T.y), 1); H.saveS();
-  beat(() => { jot('🔦 Behind ' + T.name + ': ' + FOUND[T.i] + ', right where the watch said. It goes in your report.'); H.award(15, 'A trained watch\'s tip paid off'); fly(); ok(); H.beep(660, .07, 'triangle', .035); setTimeout(() => H.beep(990, .1, 'triangle', .035), 90); }, { any: true, after: 1, key: 'c30f' }); }
+// satisfaction 52 (Mech-AC): what the watch saw is really there, a thing on the ground at the spot (the screwdriver by
+// the pried door, the torn box, the glass, the cut padlock), painted once; walk up and pick it up (E, the action button
+// or a tap, through the cues), and it goes in your report. Ignored, it's still there until the shift ends.
+const THING = ['Pick up the dropped screwdriver', 'Pick up the torn package box', 'Bag the broken glass', 'Pick up the cut padlock'];
+const ART = []; function thingArt(i) { if (ART[i]) return ART[i]; const c = document.createElement('canvas'); c.width = 20; c.height = 12; const g = c.getContext('2d'), R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  R('rgba(0,0,0,.35)', 2, 9, 16, 2);
+  if (i === 0) { R('#1f2937', 3, 6, 9, 2); R('#9ca3af', 4, 6, 7, 1); R('#facc15', 12, 5, 5, 3); R('#a16207', 12, 7, 5, 1); R('#fef08a', 13, 5, 2, 1); }
+  else if (i === 1) { R('#1f2937', 4, 3, 12, 7); R('#b45309', 5, 4, 10, 5); R('#d97706', 5, 4, 10, 1); R('#78350f', 9, 4, 2, 5); R('#fbbf24', 3, 2, 5, 2); R('#e5e7eb', 12, 6, 3, 2); }
+  else if (i === 2) { R('#bfdbfe', 4, 7, 2, 1); R('#e0f2fe', 7, 6, 3, 2); R('#93c5fd', 11, 8, 2, 1); R('#f8fafc', 14, 7, 2, 1); R('#bae6fd', 9, 9, 3, 1); R('#ffffff', 8, 6, 1, 1); }
+  else { R('#1f2937', 6, 4, 8, 6); R('#9ca3af', 7, 5, 6, 4); R('#d1d5db', 7, 5, 6, 1); R('#1f2937', 9, 1, 1, 4); R('#6b7280', 12, 2, 1, 3); R('#4b5563', 10, 7, 1, 2); R('#78350f', 15, 9, 3, 1); R('#78350f', 2, 9, 3, 1); }
+  return (ART[i] = c); }
+function tipCue() { const Z = X(), T = Z.tip, C = (H.cues && H.cues()) || pc().CUES; if (!T || T.done || T.cue === shNow() || T.did !== didNow() || T.sh !== shNow() || !C) return !!(C || !T); T.cue = shNow();
+  C.add({ id: 'c30tip', x: T.x, y: T.y, icon: '🔦', label: THING[T.i] || THING[0], tag: 'What the watch saw', w: 1, ttl: 1e9, seenR: 9, kind: 'touch', remember: false, col: '#c4b5fd',
+    art: (ctx, x, y, t) => { const a = thingArt(T.i); ctx.drawImage(a, x - 15, y - 14, 30, 18); if (Math.sin(t / 420) > .9) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(x + 2, y - 7, 1, 1); } },
+    act: () => found(T) }); return true; }
+function found(T) { if (!T || T.done) return; T.done = 1; stat('watchTip'); stat('watchTipPick'); bump(T.did, blk(T.x, T.y), 1); H.saveS(); ok(); H.beep(660, .07, 'triangle', .035); setTimeout(() => H.beep(990, .1, 'triangle', .035), 90);
+  jot('🔦 Behind ' + T.name + ': ' + FOUND[T.i] + ', right where the watch said. Bagged for your report.'); beat(() => { H.award(15, 'A trained watch\'s tip paid off'); }, { any: true, after: .6, pay: true, key: 'c30f' }); }
+function tipTick(me) { const Z = X(), T = Z.tip; if (!T || T.done || T.did !== didNow() || T.sh !== shNow()) return; if (tipCue()) return; if (Math.hypot(me.x - T.x, me.y - T.y) > 3) return; found(T); } /* without the cues (a host without them), walking up finds it as before */
 
 // ------------------------------------------------------------------ 193: graffiti
 const CREW = ['VEX', 'KOI', 'NOMAD', 'ZEST'];
@@ -77,5 +93,5 @@ export function install(h) { H = h;
   if (typeof self !== 'undefined') self.__pcWatch = (did, oks, place) => { try { onWatch(did, oks, place); } catch (e) {} };
   const w = pc().WV && pc().WV(); if (w && w.on) w.on('shift', () => { try { watchShift(); seed(); } catch (e) {} });
   if (!TK) TK = setInterval(() => { try { tick(); } catch (e) {} }, 3000);
-  Object.assign(MB, { c30: { X, onWatch, watchShift, tipTick, seed, tagTick, logTag, caseOpen, tick } });
+  Object.assign(MB, { c30: { X, onWatch, watchShift, tipTick, tipCue, found, thingArt, seed, tagTick, logTag, caseOpen, tick } });
   return MB.c30; }

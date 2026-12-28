@@ -3,6 +3,7 @@
 //  94  Dispatch's voice follows your record: once a shift, after a call you cleared well, the district's dispatcher has a
 //      word for you in their own voice that matches how the district sees you: warm, with a joke, when its trust in you
 //      is high; flat and clipped when trust is low or you're on notice (conduct.js), and a sergeant listening.
+//  58  The style bonus shows on the city: people who saw a call cleared your way raise a hand, a kid copies your stance.
 // Loop: take a call -> the city remembers (the district's trust and your conduct record, read here) -> the radio. Reads
 // the weave's call event, district trust (S.trust), conduct (S.cond); feeds the radio log and the stats How to Play counts
 // (dispWarm, dispCool). Pacing: one beat a shift through PACE.beat, never on a call. Cheap: nothing per frame.
@@ -28,6 +29,24 @@ export function installShown2(H) {
     p.PACE.beat(() => { try { const D = p.dispatcher(), L = (TONE[D.k] || TONE.velvet)[tier], i = (Z.tn = (Z.tn || 0) + 1) % L.length; p.late.radio(D.label, when(L[i])); stat(tier === 'warm' ? 'dispWarm' : 'dispCool'); if (tier === 'warm') buzz('tap'); } catch (e) {} }, { key: 's2tone', after: 6 }); }
   { const w = pc().WV && pc().WV(); if (w && w.on) w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); }
 
-  const api = { toneOf, onCall, TONE, when };
+  // ---------- 58: the style bonus shows on the city (Mech-AC) ----------
+  // A call you cleared in your own style (builds.js: the way your build is known for, taken on the call) is seen: up to
+  // three people near you stop and turn to you with a small raised hand, and a kid nearby copies your stance for a few
+  // seconds (the talker's open hands, the observer's folded arms, by the book's hand on the belt).
+  // Once a shift at most, a pacing beat after the call, on the street where you're already looking. Peds' own cached
+  // gesture poses (interact.js's gest), nothing new drawn.
+  const WAYOF = { talker: 'talk', observer: 'observe', book: 'enforce' }, STANCE = { talker: 'hold', observer: 'cross', book: 'hip' };
+  function styleSeen(st) { const p = pc(), P = p.P, peds = p.peds || []; if (!P || p.inside || P.inCar) return 0; const tn = performance.now(), d = (q) => Math.hypot(q.x - P.x, q.y - P.y);
+    const near = peds.filter((q) => q && !q.dog && !q.flag && !q.wave && d(q) < 9 && d(q) > 1.2).sort((a, b) => d(a) - d(b)); const kid = near.find((q) => q.kid || q.age === 'teen'), grown = near.filter((q) => q !== kid).slice(0, 3);
+    const face = (q) => { q.face = (P.x - P.y) - (q.x - q.y) >= 0 ? 1 : -1; q.wait = Math.max(q.wait || 0, 2.4); };
+    grown.forEach((q, i) => { setTimeout(() => { face(q); q.gest = 'raise'; q.gestT = performance.now() + 1500; }, 250 + i * 260); });
+    if (kid) setTimeout(() => { face(kid); kid.gest = STANCE[st] || 'hold'; kid.gestT = performance.now() + 4200; kid.wait = Math.max(kid.wait || 0, 4.6); stat('styleCopy'); try { if (H.beep) { H.beep(784, .05, 'triangle', .02); H.beep(988, .06, 'triangle', .02, .07); } } catch (e) {} }, 900);
+    const n = grown.length + (kid ? 1 : 0); if (n) { stat('styleSeen'); buzz('tap'); } return n; }
+  function onStyle(c, res) { if (!c || c.ops) return; const st0 = String(globalThis.__pcStyle || ''), st = st0.split('+').find((k) => WAYOF[k]); /* the driver's signature is the drive itself, already paid on arrival */ if (!st) return; const Z = X(), n = sh(); if (Z.styleSh === n) return;
+    const ch = (res && res.choices) || [], fit = ch.some((o) => o && o.way === WAYOF[st] && !o.bad && !(o.trust < 0)); if (!fit) return; Z.styleSh = n; H.saveS && H.saveS();
+    const p = pc(); if (p.PACE) p.PACE.beat(() => { try { styleSeen(st); } catch (e) {} }, { key: 's2style', after: 1.5, pay: true }); }
+  { const w = pc().WV && pc().WV(); if (w && w.on) w.on('call', (c, res) => { try { onStyle(c, res); } catch (e) {} }); }
+
+  const api = { toneOf, onCall, TONE, when, styleSeen, onStyle };
   globalThis.__pcShown2 = api; return api;
 }
