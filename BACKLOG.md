@@ -171,6 +171,27 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
     smooth items, non-cut-scene cinematic, "Leave for now" resuming at the line, speed A/B, light driving; the
     mobile/smooth/cinematic status files; (4) satisfaction 457: Begin your career took two taps headless (not found in
     code: plain onclick); (5) trewrite on 52311365796 fails on closings.js (8df1b64; not polish).
+  - polish30 (2026-12-28): a8b4afd drip after the paperwork (pacing.js: settle 6 s, then one prompt at a time with 4.5 s
+    of clear screen between, radio every 9 s, for 90 s; tdrip); a read banner that steps aside for a panel doesn't come
+    back. 132a061 end of watch once a shift (EOWBOX; teowonce); thudtags: stepping off a tag never lands under the HUD.
+    69de012 phone taps timed by event timestamps (a slow frame between press and lift was a dead tap; 600-649 ms presses
+    did nothing; tphtap). Owner's stuck start: 23b70cf savefix.js heals the save in learn.js (types from the code's own
+    "S.k = S.k || {}", nulls, runaway lists, bad home/unlocked/shift, unparseable text kept under patrolcity:keep:bad-*),
+    every installX in game.js goes through SI() (logged, rethrown after boot, inert stand-in), boot panel with plain-view
+    errors, Copy details (window.__pcDetails) and Start with a backup (full save kept under patrolcity:keep:<time>, start
+    from the core copy via sessionStorage pcSafeSave); tbadsave. 301fb26 ROOT CAUSE of the bad home: offduty.js buying a
+    house wrote its id into S.home (now S.house; an old save gets its house back and home = first unlocked district).
+    e5b09b1 paper(): the next shift's opening drips too; firsthour.js plays #vgMini field-skill games.
+  - polish30 notes: tdevset iPhone 13 overlap didn't recur on CI (52375821659, 52390663693 green for tdevset; iPhone 13
+    quiz/dialogue clean locally, shots /tmp only); tclass and tkbplay green on CI since 60b5055. CI reds not polish:
+    tsours (Mech-AG; e23ed73 removed stgHold), tnatural/tmarks25/tinfspot/tcity30/ttalearc/tclsjoin (52377705915 and
+    earlier). The coordinator's own sanitizer after loadState (game.js) and buildDistrict guard (world.js) sit beside
+    savefix.js; leave those two spots to them.
+  - polish30 next: (1) phone 60-min run 2 in recs/p30fh2 (minutes 36-60 with the bot fix), numbers in
+    recs/firsthour_report.md; (2) the comms panel's busiest frame (p30fh/p30_busiest_phone_6.png) shows the tabs as bare
+    lines mid-open; check if it's only the transition; (3) Leave for now at the line (needs the scene's seed and line index
+    in S.resume; callplay.js), desktop 425, smooth 9-14/17/19-22, speed A/B, light driving: not started this session;
+    (4) a variety.js minigame left open with no way out except Leave? check a real player can always close it.
   - polish29 (2026-12-28): URGENT owner bug, the title stuck on PRESS TO START in a normal Android Chrome tab (incognito
     worked). The service worker's precache failed on one file (a fetch, or no room), so the whole update failed and
     pc-meta 'current' kept pointing at the old code (the pre-503fe73 boot crash) for good. 67e030e: each file tries 3
