@@ -641,6 +641,9 @@
    "tlighthouse",
    "tphonehud"
   ],
+  "kept.js": [
+   "tkept"
+  ],
   "keydrive.js": [
    "tkeydrive",
    "tsmoothdrive",
@@ -782,6 +785,9 @@
    "trecon",
    "tshift14"
   ],
+  "meche.js": [
+   "tkept"
+  ],
   "mechk.js": [
    "tmechk",
    "tmechk2",
@@ -827,6 +833,7 @@
    "tinfspot",
    "tjuice",
    "tjuice3",
+   "tkept",
    "tlighthouse",
    "tmarks24",
    "tmates2",
@@ -1073,6 +1080,7 @@
    "thelper",
    "thudtags",
    "tkbjourney",
+   "tkept",
    "tmarks21",
    "tmarks22",
    "tmarks23",
@@ -1305,6 +1313,7 @@
   ],
   "shown2.js": [
    "tcarstop",
+   "tkept",
    "tshown2",
    "tsours"
   ],

@@ -65,6 +65,7 @@ export function installShown2(H) {
   { const M = pc().MEM; if (M && M.pursuit && !M._s2p) { const f0 = M.pursuit; M.pursuit = function (c, how) { try { onPursuit(c, how); } catch (e) {} return f0.apply(this, arguments); }; M._s2p = 1; } }
 
   import('./sours.js').then((M) => M.installSours(H)).catch(() => {}); /* 77: the wrong choice sours on the street (Mech-AD) */
+  import('./kept.js').then((M) => M.installKept(H)).catch(() => {}); /* 65: what you gave or got back, kept and worn (Mech-AF) */
   import('./carstop.js').then((M) => M.installCarStop(H)).catch(() => {}); /* 85: the block's opinion walks up to the car (Mech-AD) */
   const api = { toneOf, onCall, TONE, when, styleSeen, onStyle, onPursuit };
   globalThis.__pcShown2 = api; return api;

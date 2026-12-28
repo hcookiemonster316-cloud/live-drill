@@ -110,8 +110,9 @@ export function talk(H, n, sid, now) { const S = H.S;
   const w = (S.want || {})[n.id]; if (w && w.st === 'done' && !w.thx) { w.thx = 1; H.saveS(); const W = WBY[n.id]; return [[sid, W[5], { expr: 'laugh' }]]; }
   const gv = PAIRS.find((p) => p[1] === n.id && ((S.intro || {})[p[0]] || {}).st === 'done' && !S.intro[p[0]].thx); if (gv) { S.intro[gv[0]].thx = 1; H.saveS(); return [[sid, gv[4], { expr: 'laugh' }]]; }
   { const h = holTalk(H, n, sid, now); if (h) return h; }
+  { const k = globalThis.__pcKept, h = k && k.talk(H, n, sid, now); if (h) return h; } /* 65: you bring back what they lost (kept.js) */
   if (S.peSh === now || S.mqSh === now || S.fbSh === now || (!opt('people') && Math.random() > .4) || (/[?&]mock\b/.test(location.search) && !opt('people'))) return null;
-  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now) || welfAsk(H, n, sid, now) || bwAsk(H, n, sid, now) || badAsk(H, n, sid, now) || favorAsk(H, n, sid, now) || greetAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
+  const out = rideAsk(H, n, sid, now) || introAsk(H, n, sid, now) || wantAsk(H, n, sid, now) || welfAsk(H, n, sid, now) || bwAsk(H, n, sid, now) || badAsk(H, n, sid, now) || favorAsk(H, n, sid, now) || (globalThis.__pcKept && globalThis.__pcKept.ask(H, n, sid, now)) || greetAsk(H, n, sid, now); if (out) { S.peSh = now; H.saveS(); } return out; }
 
 // ------------------------------------------------------------------ item 114: a second chance for a repeat offender
 // [who, the referral that fits their trouble, what they say taking it, what dispatch says when it worked]
