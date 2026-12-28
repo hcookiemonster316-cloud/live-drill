@@ -38,7 +38,7 @@ function commsPanel() {
     }
   }
   if (T === 'p') {
-    const ks = Object.keys(H.others).sort((a, b) => Math.hypot(H.others[a].rx - H.P.x, H.others[a].ry - H.P.y) - Math.hypot(H.others[b].rx - H.P.x, H.others[b].ry - H.P.y));
+    const ks = Object.keys(H.others).filter((k) => !H.others[k].cls).sort((a, b) => Math.hypot(H.others[a].rx - H.P.x, H.others[a].ry - H.P.y) - Math.hypot(H.others[b].rx - H.P.x, H.others[b].ry - H.P.y));
     body = '<div class="pplList"><p class="pplNote">' + (ks.length ? ks.length + ' cadet' + (ks.length === 1 ? '' : 's') + ' on shift in ' + H.esc(H.W.D.name) + (H.S.shift === 'mid' ? ' (Day and Night can see you too)' : '') : 'Nobody else is on shift in ' + H.esc(H.W.D.name) + ' right now. Try the City channel to find squadmates.') + '</p>' +
       ks.map((k) => { const o = H.others[k], u = H.UNITS.find((x) => x.id === o.u) || H.UNITS[0], d = Math.hypot(o.rx - H.P.x, o.ry - H.P.y); return '<button type="button" class="pplRow" data-pp="' + H.esc(k) + '"><span class="pplIco">' + u.icon + '</span><span><b>' + (o.k ? '<em>[' + H.esc(o.k) + ']</em> ' : '') + H.esc(o.c) + '</b><small>' + H.esc(H.unitName(u)) + ' · ' + H.esc(o.r || 'Cadet') + ' · ' + ({ day: 'Day', mid: 'Mid', night: 'Night' }[o.sh] || '') + (o.st === 'call' ? ' · on a call' : '') + '</small></span><em>' + Math.round(d * 4) * 5 + ' ft</em></button>'; }).join('') + '</div>';
   }
