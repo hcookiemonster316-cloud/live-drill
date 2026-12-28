@@ -28,7 +28,7 @@ export function installKept(H) {
   const hearts = (id) => (S.npc || {})[id] || 0, first = (n) => String(n.name || '').replace(/^(Mr|Mrs|Ms|Dr|Miss)\.\s+/, '').split(' ')[0];
   const free = () => { const sw = SW(), p = pc(); return !!(sw && sw.bark && !(sw.stage && sw.stage()) && !(sw.quiet && !sw.quiet()) && !p.curCall && !p.inside); };
   // ---------- what they wear: the regular's own sprite, patched ----------
-  function patch(r, w) { const o = r._o; if (!o || !o.folk) return; if (!r._kBase || r._kO !== o) { r._kBase = o.folk; r._kO = o; r._kSig = ''; } const sig = w ? JSON.stringify(w) : ''; if (r._kSig === sig) return; r._kSig = sig;
+  function patch(r, w) { const o = r._o; if (!o || !o.folk) return; if (!r._kBase || r._kO !== o) { r._kBase = o.folk; r._kO = o; r._kSig = ''; } const sig = w ? JSON.stringify(w) : ''; if (r._kSig === sig && (!sig || String(r._key || '').indexOf('|kept') >= 0)) return; r._kSig = sig; /* regO re-keys a regular when their pose phase moves: put the mark back */
     o.folk = w ? Object.assign({}, r._kBase, w, { cols: Object.assign({}, r._kBase.cols, w.cols || {}) }) : r._kBase; r._key = String(r._key || ('rg' + r.n.id)).split('|kept')[0] + (sig ? '|kept' + sig.length + (w.prop || w.glasses || (w.hat && 'cap') || (w.scarf && 'scarf') || '') : ''); }
   function wearOf(id) { const k = K()[id]; if (k && BY[k.k]) return BY[k.k].wear; if ((S.gift || {})[id] === sh()) return { prop: 'coffee' }; return null; }
   // ---------- the talk beat (meche.js): the payoff first, then the ask ----------
