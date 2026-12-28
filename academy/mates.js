@@ -96,5 +96,6 @@ export function install(h) { H = h; self.__pcSave = save; import('./moment.js').
   { const I = pc().INC; if (I && I.arrive && !I._mt) { const a0 = I.arrive; I.arrive = function (c) { LASTC = c || null; return a0.apply(this, arguments); }; I._mt = 1; } }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._mt) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { addQuote(c); } catch (e) {} return a0.call(this, c, done); }; EP._mt = 1; } }
   import('./mates2.js').then((m) => m.install(h)).catch(() => {}); /* Partners 254, 264, 266 (mech-v) */
+  import('./ptback.js').then((m) => m.install(h)).catch(() => {}); /* satisfaction 254: a partner names an old choice weeks later, on the same kind of call (Journey22) */
   Object.assign(MB, { mates: { X, cur, save, quoteFor, addQuote, onChoice, onCall, partner, TALLY, bump, get MO() { return MO; } } });
   return MB.mates; }

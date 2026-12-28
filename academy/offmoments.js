@@ -130,7 +130,7 @@ export function installOffMoments(H) {
     H.saveS();
   }
   function payLead(L) {
-    H.radio('Dispatch', L.text); H.caseNote('📝 Off duty, paid forward · ' + L.text); H.award(30, 'Off-duty lead'); H.trust(L.d, 2); H.sting('done'); H.saveS();
+    H.radio('Dispatch', (S.cs ? S.cs + ', for you: ' : '') + L.text); /* addressed to you: your lead's payoff goes through even while a street moment has the stage (pacing.js stgHold lets your own lines by) */ H.caseNote('📝 Off duty, paid forward · ' + L.text); H.award(30, 'Off-duty lead'); H.trust(L.d, 2); H.sting('done'); H.saveS();
   }
   // some moments follow what you just did: a meal, a ball game, getting home
   function after(k) {
