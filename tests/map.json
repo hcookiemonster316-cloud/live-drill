@@ -170,6 +170,9 @@
   "city.js": [
    "t70"
   ],
+  "city30.js": [
+   "tmarks24"
+  ],
   "cityhist.js": [
    "ttruths"
   ],
@@ -361,6 +364,7 @@
    "tdecor",
    "tdecorcalm",
    "techo",
+   "tmarks24",
    "tpass3"
   ],
   "election.js": [
@@ -582,7 +586,8 @@
    "tinfspot"
   ],
   "interact.js": [
-   "tinteract"
+   "tinteract",
+   "tmarks25"
   ],
   "interiors.js": [
    "tbudget",
@@ -713,6 +718,9 @@
    "tnodes",
    "trewrite"
   ],
+  "markline.js": [
+   "tmarks24"
+  ],
   "marks21.js": [
    "tmarks21",
    "tmarks22"
@@ -723,6 +731,12 @@
   ],
   "marks23.js": [
    "tmarks23"
+  ],
+  "marks24.js": [
+   "tmarks24"
+  ],
+  "marks25.js": [
+   "tmarks25"
   ],
   "mates.js": [
    "tmates",
@@ -793,6 +807,7 @@
    "tjuice",
    "tjuice3",
    "tlighthouse",
+   "tmarks24",
    "tmates2",
    "tmates3",
    "tmates4",
@@ -1024,6 +1039,7 @@
    "tmarks21",
    "tmarks22",
    "tmarks23",
+   "tmarks24",
    "tpadglyph",
    "tperfrow",
    "tprep",
@@ -1270,6 +1286,7 @@
   ],
   "special.js": [
    "tcity29",
+   "tmarks23",
    "tposts",
    "tradio12",
    "tspecial"
@@ -1635,6 +1652,7 @@
    "tmarks21",
    "tmarks22",
    "tmarks23",
+   "tmarks25",
    "tmechk2",
    "tmq",
    "tonb14",

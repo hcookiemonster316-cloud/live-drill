@@ -9,7 +9,7 @@ import { MB } from './mechb.js';
 // Nothing here runs per frame: every piece waits for an event on the bus.
 const rnd = (a) => a[(Math.random() * a.length) | 0];
 export function installTalk2(H) {
-  const S = H.S, esc = H.esc, WV = H.WV;
+  const S = H.S, esc = H.esc, WV = H.WV; globalThis.__pcAck = (l, g) => H.ackChip(l, g); /* the one-chip lane for lazy modules whose host has none (marks23.js knock) */
   const sh = () => H.shiftNo();
   const Q = () => !H.force && H.quiet(); /* tests hold these unless they ask (?talk2) */
   // 139: texts between shifts. Someone whose number you have and who trusts you texts at the start of a shift; you

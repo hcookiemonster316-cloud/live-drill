@@ -18,15 +18,23 @@
 // Cheap: vector strokes and cached sprites, drawn only on screen; one check a second; lists capped per kind.
 // Save key: S.j22 = { op: [{ x, y, did, sh, w, said }], pk: [...], lp: [...], pq: [{ x, y, did, sh, t, said }] }.
 import { iso, personFast } from './world.js';
+import { mline } from './markline.js';
 import { pixelSign, SIGN_PX } from './pixelsign.js';
 const pc = () => globalThis.__pc || {};
 const SHOPK = /shop|pawn|pharmacy|mall|diner|gas|market|bak|cafe|store|deli|groc|strip/;
 const SHOPT = /shoplift|theft|stole|robbery|robbed|vandal|smash|break-?in|burglar|loiter|trespass|harass|threat|nuisance|won't leave|refus/i;
 const PARKT = /drug|deal|needle|syringe|loiter|fight|suspicious|vandal|camp|sleeping|after dark|trespass|bat\b|threat|harass|drunk|intox/i;
 const LAMPT = /prowler|mugg|purse|followed|stalk|car break|break-?ins? (?:to|into) cars|cars? broken into|catcall|grabbed|attack|robbery|robbed|suspicious person|peeping|lurking/i;
-const OWNER = ['Open again. First full week since the trouble. Come in sometime, coffee\'s on me.', 'Shutter\'s up, regulars are back. I didn\'t think they would be. Thank you, Officer.', 'We almost didn\'t reopen. Then you handled it, and people came back. Simple as that.'];
-const PARENT = ['We stopped bringing the kids here last spring. Look at it now.', 'First time in a year I let them on the swings. It\'s a park again.', 'The other parents told me it\'s safe now. Said it was you.'];
-const CREW = ['Neighbors asked for brighter lights after your call. City actually listened.', 'New bulbs on the whole block. Folks walk home after dark again.', 'Work order came in the day after your report. Said a cop pushed for it.'];
+// what each person says, picked through talkstate (markline.js): the lines that fit the hour, the weather and what they
+// know, the one heard longest ago first
+const OWNER = (w) => ['Open again. First full week since the trouble. Come in sometime, coffee\'s on me.', 'Shutter\'s up, regulars are back. I didn\'t think they would be. Thank you, Officer.', 'We almost didn\'t reopen. Then you handled it, and people came back. Simple as that.',
+  { t: 'Morning rush is back. Line out the door at ' + (w || 'the shop') + ' by seven. First time since the trouble.', is: 'morning' }, { t: 'Staying open late again. I wasn\'t sure I\'d ever lock up after dark without shaking.', is: 'evening' }, { t: 'Rain and all, they\'re coming in. Couldn\'t say that a month ago.', is: 'rain' }];
+const PARENT = ['We stopped bringing the kids here last spring. Look at it now.', 'First time in a year I let them on the swings. It\'s a park again.', 'The other parents told me it\'s safe now. Said it was you.', { t: 'After school and the whole class is out here. That used to be an empty lot with a bench.', is: 'afternoon' }, { t: 'Morning swings before school. That\'s our thing now.', is: 'morning' }];
+const CREW = ['Neighbors asked for brighter lights after your call. City actually listened.', 'New bulbs on the whole block. Folks walk home after dark again.', 'Work order came in the day after your report. Said a cop pushed for it.', { t: 'They\'ve been up that pole since eight this morning. All for one call you made.', is: 'morning' }];
+// the plaque's neighbor: the caller who stood there that day when the call had a name, else someone from the block
+const PLAQUE = (q, cs) => { const r = '"' + q.t + (q.w ? ', ' + q.w : '') + '. Closed by ' + cs + '. This block remembers."';
+  return [{ t: 'It says ' + r + ' I was the one who called that day.', needs: 'caller' }, { t: r + ' That\'s my name on the report. I read this every morning.', needs: 'caller', is: 'morning' }, { t: 'Read it with me. ' + r + ' I still remember your car pulling up.', needs: 'caller' },
+    { t: 'It says ' + r + ' The whole block chipped in for it.', not: 'caller' }, { t: r + ' My kids touch it on the way to school.', not: 'caller', is: 'day' }, { t: r + ' We put it up the week after. Nobody\'s scratched it once.', not: 'caller' }]; };
 const SKIN = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#a56b46'], SHIRT = ['#2563eb', '#16a34a', '#dc2626', '#7c3aed', '#0891b2', '#ea580c', '#be185d'];
 const hs = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const look = (seed, o) => { const h = hs(seed); return Object.assign({ skin: SKIN[h % 6], shirt: SHIRT[(h >>> 4) % 7], pants: ['#1e293b', '#3b4a5c', '#5d4037'][(h >>> 8) % 3], face: -1 }, o || {}); };
@@ -41,9 +49,11 @@ export function installMarks22(H, SH) {
     if (SHOPK.test(k) && SHOPT.test(t)) { const l = lotAt(c.x, c.y); if (l) { const ds = (pc().doorSpot && pc().doorSpot(l)) || [l.door[0] + .5, l.door[1] - .2]; push(Z.op, { x: ds[0], y: ds[1] + .35, did: d, sh: n, w: l.name || c.where || '', said: 0 }, 4, 2); } } /* at the shop's own front door (game.js doorSpot), not the lot's corner */
     if (k === 'park' && PARKT.test(t)) { const l = lotAt(c.x, c.y); if (l) push(Z.pk, { x: l.ox, y: l.oy, did: d, sh: n, said: 0 }, 3, 3); }
     if (LAMPT.test(t) && !/inside|stockroom|apartment \d|upstairs/i.test(t)) push(Z.lp, { x: c.x, y: c.y, did: d, sh: n, said: 0 }, 4, 6);
-    if (c.prio === 1 && !c.pursuit) push(Z.pq, { x: Math.round(c.x * 2) / 2, y: Math.round(c.y * 2) / 2, did: d, sh: n, t: String(c.title || 'a priority call').replace(/\s+/g, ' ').slice(0, 70), w: c.where || '', said: 0 }, 6, 3);
+    if (c.prio === 1 && !c.pursuit) { const who = c.vcn && /^[A-Z]/.test(c.vcn) ? String(c.vcn).slice(0, 30) : ''; push(Z.pq, { x: Math.round(c.x * 2) / 2, y: Math.round(c.y * 2) / 2, did: d, sh: n, t: String(c.title || 'a priority call').replace(/\s+/g, ' ').slice(0, 70), w: c.where || '', said: 0, who, lk: who ? callerLook(who) : null }, 6, 3); }
     save(); }
   { const w = pc().WV && pc().WV(); if (w && w.on) w.on('call', (c, res) => { try { onCall(c, res); } catch (e) {} }); }
+  // the call's own caller, read as the call ends (shown.js does the same): the neighbor at the plaque is that person
+  function callerLook(name) { const p = pc(), sp = p.speakerOf && p.speakerOf('caller'); if (!sp || String(sp.name) !== String(name) || !p.castLook) return null; const l = p.castLook('caller'); if (!l) return null; const o = {}; for (const k of ['ph', 'shirt', 'pants', 'skin', 'hair', 'sex', 'age']) if (l[k] != null) o[k] = l[k]; return o; }
 
   // what shows today, by the save (cached a second)
   const live = () => { const n = sh(), d = did(), Z = J(), here = (o) => o.did === d;
@@ -89,20 +99,39 @@ export function installMarks22(H, SH) {
   const speak = (e, t, o, pay, stat) => { o.said = sh(); save(); SH.say(e, t); if (pay) setTimeout(() => { if (H.trust) H.trust(1); if (H.award) H.award(5, pay); }, 2400); /* the line first, then the reward flies to its meter */ if (H.stat) H.stat(stat); if (H.buzz) H.buzz('tap'); };
   function shopTick(me, C) { for (const o of C.open) { const d = Math.hypot(o.x - me.x, o.y - me.y); let L = people.find((p) => p.o === o);
       if (!L && d < 16 && H.spawn) { const ow = H.spawn(o.x + 1.1, o.y + .6, look(o.w + 'own', { kit: look(o.w + 'own', { apron: '#14532d', prop: 'broom' }) })), c1 = H.spawn(o.x - 2.2, o.y + 1.6, look(o.w + 'c1')); if (c1) { c1.path = [[o.x - 1, o.y + .9], [o.x - .2, o.y + .3]]; c1.wait = 1.5; } L = { o, e: ow, es: [ow, c1] }; people.push(L); }
-      if (L && d > 22) { drop(L); continue; } if (L && !o.said && d < 3.6 && SH.quiet() && !SH.stage()) speak(L.e, OWNER[hs(o.w) % OWNER.length], o, 'The shop is back', 'shopBack'); } }
+      if (L && d > 22) { drop(L); continue; } if (L && !o.said && d < 3.6 && SH.quiet() && !SH.stage()) speak(L.e, mline('owner', OWNER(o.w), { who: 'owner', place: o.w, topic: 'shop' }), o, 'The shop is back', 'shopBack'); } }
   function parkTick(me, C) { const day = hour() >= 8 && hour() < 19; for (const o of C.park) { const W = pc().W; if (!W) continue; let P = parks.find((p) => p.o === o), d0 = P ? Math.hypot(P.x - me.x, P.y - me.y) : 99;
       if (!P && day) { const g = spot(o); if (g && Math.hypot(g[0] - me.x, g[1] - me.y) < 18) { P = { o, x: g[0], y: g[1], kids: [0, 1].map((i) => look(o.x + ':' + i, { kid: true, s: .8, sit: true, face: -1, key: 'swk' + o.x + o.y + i, kit: look(o.x + ':' + i, { kid: true, sit: true }) })), es: [] }; const pa = H.spawn && H.spawn(g[0] + 1.6, g[1] + 1.1, look(o.y + 'pa', { face: -1 })), kr = H.spawn && H.spawn(g[0] - 1.4, g[1] + 1.6, look(o.y + 'kr', { kid: true })); P.e = pa; P.es = [pa, kr]; if (kr) { kr.path = [[g[0] - 1.4, g[1] + 2.6], [g[0] + .4, g[1] + 2.4], [g[0] - 1.4, g[1] + 1.6]]; kr.wait = 0; kr.keep = 0; } parks.push(P); d0 = Math.hypot(P.x - me.x, P.y - me.y); } }
-      if (P && (d0 > 24 || !day)) { parks.splice(parks.indexOf(P), 1); drop(P); continue; } if (P && P.e && !o.said && d0 < 4 && SH.quiet() && !SH.stage()) speak(P.e, PARENT[hs(o.x + ',' + o.y) % PARENT.length], o, 'The park is full again', 'parkBack'); } }
+      if (P && (d0 > 24 || !day)) { parks.splice(parks.indexOf(P), 1); drop(P); continue; } if (P && P.e && !o.said && d0 < 4 && SH.quiet() && !SH.stage()) speak(P.e, mline('parent', PARENT, { who: 'parent', place: 'park', topic: 'park' }), o, 'The park is full again', 'parkBack'); if (P) try { swingTick(P); } catch (e) {} } }
+  // the swings are a park in use, not a picture: now and then a kid hops off and runs off across the grass, the seat
+  // swings empty a while, and another kid comes running over and takes it (a new kid each time, so it reads as a park
+  // full of different families). Two seats, each on its own clock; the walkers are spawned people, cleaned up with the park.
+  function swingTick(P) { const t = performance.now(), sw = P.sw || (P.sw = [0, 1].map((i) => ({ st: 'on', at: t + 14000 + i * 9000 + Math.random() * 12000, n: 0 })));
+    const seat = (i) => [P.x - .9 + 1.8 * (i + 1) / 3, P.y + .35], edge = (i) => [P.x - 3.2 - i * 1.4, P.y + 4.2 + i * .8];
+    const gone = (e) => !e || !e.path || !e.path.length;
+    sw.forEach((z, i) => { if (z.st === 'on' && t > z.at) { const sp = seat(i), k = P.kids[i], e = H.spawn && H.spawn(sp[0], sp[1] + .2, look(P.x + ':' + i + ':' + z.n, Object.assign({ kid: true, s: .8 }, k && k.shirt ? { shirt: k.shirt, skin: k.skin } : {})));
+        P.kids[i] = null; z.st = 'off'; z.at = t + 7000 + Math.random() * 9000; if (e) { const ed = edge(i); e.path = [[sp[0] - .6, sp[1] + 1.6], ed]; e.wait = 0; e.sp = 1.3; e.mk22w = 'out'; P.es.push(e); z.e = e; } return; } /* hops off and runs for the edge of the grass */
+      if (z.st === 'off') { if (z.e && gone(z.e)) { try { H.unspawn(z.e); } catch (x) {} P.es.splice(P.es.indexOf(z.e), 1); z.e = null; } if (t > z.at) { z.n++; const ed = edge(1 - i), sp = seat(i), e = H.spawn && H.spawn(ed[0], ed[1], look(P.x + ':' + i + ':' + z.n, { kid: true, s: .8 }));
+          z.st = 'come'; z.at = t + 14000; if (e) { e.path = [[sp[0] - .5, sp[1] + 1.4], sp]; e.wait = 0; e.sp = 1.3; P.es.push(e); z.e = e; } } return; } /* a different kid runs over for the empty seat */
+      if (z.st === 'come' && (gone(z.e) || t > z.at)) { const e = z.e, L = look(P.x + ':' + i + ':' + z.n, { kid: true, s: .8 }); if (e) { try { H.unspawn(e); } catch (x) {} P.es.splice(P.es.indexOf(e), 1); }
+        P.kids[i] = Object.assign({}, L, { sit: true, face: -1, key: 'swk' + P.x + P.y + i + ':' + z.n, kit: Object.assign({}, L, { sit: true }) }); if (e) { P.kids[i].shirt = e.shirt || L.shirt; P.kids[i].skin = e.skin || L.skin; P.kids[i].kit = Object.assign({}, P.kids[i].kit, { shirt: P.kids[i].shirt, skin: P.kids[i].skin }); }
+        z.e = null; z.st = 'on'; z.at = t + 22000 + Math.random() * 26000; if (H.stat && i === 0) H.stat('swingTurn'); } }); } /* the same kid who ran over sits down: their shirt and skin carry to the seat */
   // a grass spot in the park, on the camera's side of its path, for the swings
   function spot(o) { if (o.g !== undefined) return o.g; const W = pc().W; let best = null; for (let y = o.y + 6; y >= o.y + 2 && !best; y--) for (let x = o.x + 5; x <= o.x + 7; x++) { if ((W.props || []).some((p) => Math.hypot(p.x - (x + .5), p.y - (y + .5)) < 1.7)) continue; best = [x + .5, y + .5]; break; } Object.defineProperty(o, 'g', { value: best, enumerable: false }); return best; } /* the grass east of the park's path (world.js: the path runs down x0+3), clear of trees and benches */
   function crewTick(me, C) { if (night()) return; for (const o of C.crew) { const L0 = lampOf(o); if (!L0) continue; const d = Math.hypot(L0.x - me.x, L0.y - me.y); let L = people.find((p) => p.o === o);
       if (!L && d < 16 && H.spawn) { const nb = H.spawn(L0.x - .8, L0.y + 1.2, look(o.x + 'nb')); L = { o, e: nb, es: [nb] }; people.push(L); }
-      if (L && d > 22) { drop(L); continue; } if (L && !o.said && d < 4 && SH.quiet() && !SH.stage()) speak(L.e, CREW[hs(o.x + ':' + o.y) % CREW.length], o, 'New lights on the block', 'lampsFixed'); } }
-  function plaqueTick(me, C) { for (const q of C.plaques) { if (q.said || Math.hypot(q.x - me.x, q.y - me.y) > 2.2 || !SH.quiet() || SH.stage() || me.inCar) continue; const cs = S.cs || 'Unit', t = 'The plaque reads: "' + q.t + (q.w ? ', ' + q.w : '') + '. Closed by ' + cs + '. This block remembers."'; speak({ x: q.x, y: q.y, barkDy: 30 }, t, q, 'A plaque where it happened', 'plaqueRead'); return; } }
+      if (L && d > 22) { drop(L); continue; } if (L && !o.said && d < 4 && SH.quiet() && !SH.stage()) speak(L.e, mline('crew', CREW, { who: 'neighbor', place: 'block', topic: 'lights' }), o, 'New lights on the block', 'lampsFixed'); } }
+  // 96 with a face: someone stands at the plaque as you come up (the caller from that day, in their own look, or a
+  // neighbor), turns to you and reads it aloud with what it meant to them; then they go on their way
+  function plaqueTick(me, C) { for (const q of C.plaques) { const d = Math.hypot(q.x - me.x, q.y - me.y); let L = people.find((p) => p.o === q);
+      if (!L && !q.said && d < 14 && H.spawn) { const lk = q.lk ? Object.assign({ face: -1 }, q.lk) : look(q.t + 'pq'), e = H.spawn(q.x + .8, q.y + .7, lk); if (e) { e.face = -1; e.back = true; } L = { o: q, e, es: [e] }; people.push(L); } /* at the plaque, reading it, back to you */
+      if (!L) continue; if (d > 22 || (q.said && L.bye && performance.now() > L.bye)) { drop(L); continue; }
+      if (!q.said && d < 3 && SH.quiet() && !SH.stage() && L.e) { const e = L.e; e.back = (me.x + me.y) < (e.x + e.y); e.face = Math.sign((me.x - me.y) - (e.x - e.y)) || 1; /* turns to you */
+        speak(e, mline('plaque', PLAQUE(q, S.cs || 'Unit'), { who: q.who || 'neighbor', place: q.w, topic: 'plaque', known: q.who ? ['caller'] : [] }), q, 'A plaque where it happened', 'plaqueRead'); L.bye = performance.now() + 14000; setTimeout(() => { if (L.e && people.indexOf(L) >= 0) { L.e.path = [[q.x + 3, q.y + 3.5], [q.x + 6, q.y + 6]]; L.e.wait = 0; } }, 8000); return; } } }
   let M23 = null; import('./marks23.js').then((M) => { M23 = M.installMarks23(H, SH); }).catch(() => {}); /* a family's thank-you at HQ, a shop that gave up on you, the county car (satisfaction 66, 90, 57) */
   const CALM = typeof location !== 'undefined' && /[?&]calm\b/.test(location.search) && !/[?&]shown\b/.test(location.search);
   function tick() { if (M23 && !CALM) try { M23.tick(); } catch (e) {} const me = pc().P; if (CALM || !me || pc().inside || (pc().W || {}).inside) { people.slice().forEach(drop); parks.slice().forEach((P) => { parks.splice(parks.indexOf(P), 1); drop(P); }); return; } const C = cache || live();
     try { shopTick(me, C); } catch (e) {} try { parkTick(me, C); } catch (e) {} try { crewTick(me, C); } catch (e) {} try { plaqueTick(me, C); } catch (e) {} }
-  const api = { tick, onCall, live: () => ({ marks: live(), people: people.length, parks: parks.map((P) => ({ x: P.x, y: P.y, kids: P.kids.length })) }), state: J, refresh: () => { cache = null; } };
+  const api = { tick, onCall, _parks: () => parks, live: () => ({ marks: live(), people: people.length, parks: parks.map((P) => ({ x: P.x, y: P.y, kids: P.kids.filter(Boolean).length, sw: (P.sw || []).map((z) => z.st) })) }), state: J, refresh: () => { cache = null; } };
   globalThis.__pcMarks22 = api; return api;
 }

@@ -73,7 +73,7 @@ function seed() { const Z = X(), did = didNow(), sh = shNow(); if (did == null |
   if (S.fixes.some((f) => f.k === 'tag' && f.did === did && f.rep === 0) || Math.random() > .55) { H.saveS(); return; }
   const l = pick(lots()); if (!l) return; const crew = Math.random() < .7 ? CREW[did % CREW.length] : pick(CREW);
   S.fixes.push({ k: 'tag', x: l.door[0] + 1.3, y: l.door[1] - .3, did, at: Date.now(), t: 0, done: 0, rep: 0, where: l.name, crew }); while (S.fixes.length > 24) { const i = S.fixes.findIndex((f) => f.rep !== 0); S.fixes.splice(i >= 0 ? i : 0, 1); } H.saveS(); }
-function tagTick(me) { const Z = X(), did = didNow(), f = (H.S.fixes || []).find((q) => q.k === 'tag' && q.rep === 0 && q.did === did && Math.hypot(q.x - me.x, q.y - me.y) < 2.4); if (!f) return; const key = f.at + ''; if (Z.ask[key] === shNow()) return; Z.ask[key] = shNow(); H.saveS();
+function tagTick(me) { const Z = X(), did = didNow(), f = (H.S.fixes || []).find((q) => q.k === 'tag' && q.rep === 0 && q.did === did && Math.hypot(q.x - me.x, q.y - me.y) < 2.4); if (!f || (self.__pcMural && self.__pcMural(f))) return; /* a block that painted over its tag (marks24.js) has nothing to report */ const key = f.at + ''; if (Z.ask[key] === shNow()) return; Z.ask[key] = shNow(); H.saveS();
   beat(() => H.ackChip('📷 Log the tag on the wall by ' + f.where, () => logTag(f)), { key: 'c30g', after: 1 }); }
 export function logTag(f) { const p = pc(), Z = X(); if (!p.dialogue) return;
   const right = () => { f.rep = 1; f.t = 0; f.at = Date.now(); stat('tagLog'); const n = (Z.tg[f.crew] = (Z.tg[f.crew] || 0) + 1); H.saveS(); H.award(6, 'Graffiti logged'); fly(); ok();

@@ -56,7 +56,7 @@ export function installEchoes(H) {
       if (k === 'tag') { put(x, y, state === 'fixed' ? 'wallClean' : 'wallTag', 0, 0, 2); if (state === 'coned') put(x + .55, y + .25, 'cone', .1); } /* graffiti logged and cleaned (city30.js, item 193) */
     };
     for (const o of observes) if (o.fix) art(o.fix, o.x, o.y, 'bad');
-    for (const f of S.fixes) if (f.did === H.did()) art(f.k, f.x, f.y, f.done ? 'fixed' : f.rep === 0 ? 'bad' : 'coned');
+    for (const f of S.fixes) if (f.did === H.did()) { if (f.k === 'tag' && self.__pcMural && self.__pcMural(f)) continue; art(f.k, f.x, f.y, f.done ? 'fixed' : f.rep === 0 ? 'bad' : 'coned'); } /* a block you turned around paints over its tag: marks24.js draws the mural (satisfaction 60) */
   }
   // ---------- the caller who stops calling ----------
   // a business that keeps calling about the same trouble: handle it well three times and it settles down. Dispatch
@@ -140,5 +140,5 @@ export function installEchoes(H) {
     { const b = birch(W, d); if (b && Math.hypot(b[0] - P.x, b[1] - P.y) < 2.6 && S.seenDecor.birch !== sh) say('birch', b, () => '🕯 Flowers on the curb on Birch Lane, for the driver Sonny hired. The speed hump is new. So is how slowly people drive here.'); }
     if (d.board && Math.hypot(d.board[0] - P.x, d.board[1] - P.y) < 2.4 && S.seenDecor['b' + did] !== sh) say('b' + did, d.board, () => '📌 Community board: ' + flyers()[0]);
   }
-  return { decor: () => decorFor(H.W()), report, tick, onShift, draw: (list, vis, ctx, observes) => { draw(list, vis, ctx, observes); drawDecor(list, vis, ctx); }, afterCall, settled, walkBy, flyers, get fixes() { return S.fixes; }, get callers() { return S.callers; } };
+  return { decor: () => decorFor(H.W()), report, tick, onShift, draw: (list, vis, ctx, observes) => { draw(list, vis, ctx, observes); drawDecor(list, vis, ctx); }, afterCall, settled: (w) => settled(w) || !!(self.__pcShut && self.__pcShut(w)), /* dispatch's lot pick: a place that's quiet now, or a shop that stopped calling you (marks23.js) */ walkBy, flyers, get fixes() { return S.fixes; }, get callers() { return S.callers; } };
 }
