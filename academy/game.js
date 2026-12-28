@@ -5513,7 +5513,7 @@ function chapterCard(force) {
 let saveVisT = 0;
 // saves made during one action (end of watch alone saved five times) are written once, at the end of that action:
 // the write happens before control returns to the browser, so nothing is lost on a reload or a closed tab
-let SAVEQ = false;
+var SAVEQ = false; /* var: a save during install must not throw (owner bug 12-28) */
 function saveS() { if (SAVEQ) return; SAVEQ = true; queueMicrotask(() => { SAVEQ = false; saveNow(); }); }
 function saveNow() { if (window.__pcEnded || window.__pcNotOwner) return; /* a second window on the same save never writes it (desktop rec 302) */ /* a career just ended: the next save is already written */ exFlush(true); L.saveState(S); const now = performance.now(); if (now - saveVisT < 5000 || ATTRACT) return; if (CUT || BODYCL.contains('cine') || BODYCL.contains('cnOn') || BODYCL.contains('ringOn') || document.querySelector('.brief') || !$('dlg').hidden) return; /* "Saving" never shows during a scene (item 258); the save itself already happened */ saveVisT = now; const el = $('saving'); el.hidden = false; el.classList.add('in'); setTimeout(() => { el.classList.remove('in'); setTimeout(() => { el.hidden = true; }, 400); }, 1400); }
 // ---- camera shake ----

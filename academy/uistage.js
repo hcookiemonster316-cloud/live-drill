@@ -4,7 +4,7 @@
 //    existed keep the full screen.
 // 2) Every card and panel ends with one line saying what's next.
 export function installUiStage(H) {
-  const S = H.S;
+  const S = H.S; const save = () => setTimeout(() => { try { H.saveS(); } catch (e) {} }, 0); // never inside install: at boot game.js's save queue isn't initialised yet, and a save reloaded mid-staging threw there and the game never booted (owner's bug, 2026-12-28: stuck on PRESS TO START)
   // each piece of the screen, when it shows up, and the one line that introduces it
   const STAGES = [
     { k: 'map', sel: ['.mini', '#hExp', '#bMap', '#bMe'], when: () => !!S.tutDone, say: 'Your map is on. The gold arrow and the map always point to your next stop.' },
@@ -29,10 +29,10 @@ export function installUiStage(H) {
     let said = false; const now = performance.now();
     for (const s of STAGES) { if (!s.when()) continue; if (!document.body.classList.contains('ui-' + s.k)) { document.body.classList.add('ui-' + s.k); grew = true; } if (S.uiSeen[s.k]) continue;
       if (announce && s.say && (said || now - sayT < 8000)) continue; /* one at a time, 8 s apart (polish26: after the first call four came at once); the piece itself is already on screen */
-      S.uiSeen[s.k] = 1; H.saveS();
+      S.uiSeen[s.k] = 1; save();
       if (announce && s.say) { said = true; sayT = now; H.toast(s.say); for (const q of s.sel) { const e = document.querySelector(q); if (e) { e.classList.remove('uiNew'); void e.offsetWidth; e.classList.add('uiNew'); setTimeout(() => e.classList.remove('uiNew'), 4000); } } } }
     if (grew && H.relayout) H.relayout(); // panels that stack under the radio log find their place again
-    if (STAGES.every((s) => S.uiSeen[s.k])) { S.uiStage = 0; H.saveS(); document.body.classList.remove('uiStaged'); } // everything is out: back to the normal screen
+    if (STAGES.every((s) => S.uiSeen[s.k])) { S.uiStage = 0; save(); document.body.classList.remove('uiStaged'); } // everything is out: back to the normal screen
   }
   let t = 0;
   function tick(dt) { t += dt; if (t < .8) return; t = 0; apply(true); }

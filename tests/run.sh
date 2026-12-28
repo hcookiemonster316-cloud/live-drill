@@ -10,7 +10,7 @@
 # Starts its own test server and one shared browser, cuts long fixed pauses in half (fast.js), retries anything that
 # failed once on its own, prints a summary, and exits non-zero if a test still fails (known failures excepted).
 cd "$(dirname "$0")"; T=$(pwd); REPO=$(cd .. && pwd)
-QUICK="t21 t28 t61 t68 t95 tvo tarc tready thands treport techo tdecor tunlock tmood tbike tpart tways tspecial tsq tframecalls talloc"
+QUICK="ttitle t21 t28 t61 t68 t95 tvo tarc tready thands treport techo tdecor tunlock tmood tbike tpart tways tspecial tsq tframecalls talloc"
 FULL=$(ls t*.js | sed 's/\.js$//' | grep -v '^mkmap$' | sort -V | tr '\n' ' ')
 KNOWN="t85 t90" # failing before Phase 4; reported, not retried, never fail the run
 # tests whose fixed pauses carry real waiting (loading, travel, a scene finishing): they run with full-length pauses.
@@ -55,7 +55,9 @@ cd "$OUTD"
 mkdir -p "$OUTD/logs"
 echo $LIST | tr ' ' '\n' | grep . | xargs -P"$JOBS" -I{} sh -c "case ' $WHOLE ' in *' {} '*) export FAST=1;; esac; timeout 300 node -r '$T/fast.js' '$T/{}.js' > '$OUTD/logs/{}.txt' 2>&1; echo \"{}: \$(tail -1 '$OUTD/logs/{}.txt')\"" > "$OUT"
 FAILS=""
-for t in $(grep -v ": no errors$" "$OUT" | cut -d: -f1); do case " $KNOWN " in *" $t "*) continue;; esac
+# retry only real test names from this run: a failure message can span lines, and its words are not tests (polish27)
+RETRY=$(grep -v ": no errors$" "$OUT" | grep -oE '^t[A-Za-z0-9_]+:' | tr -d : | sort -u)
+for t in $RETRY; do [ -f "$T/$t.js" ] || continue; case " $LIST " in *" $t "*) ;; *) continue;; esac; case " $KNOWN " in *" $t "*) continue;; esac
   # the first try's full log stays in out/logs/<test>.txt; the retry's goes beside it
   PW_WS= FAST=1 timeout 400 node -r "$T/fast.js" "$T/$t.js" > "$OUTD/logs/$t.retry.txt" 2>&1; r=$(grep -v '^\s*at ' "$OUTD/logs/$t.retry.txt" | tail -1 | cut -c1-200)
   echo "$t retry: $r" >> "$OUT"; [ "$r" = "no errors" ] || FAILS="$FAILS $t"; done
