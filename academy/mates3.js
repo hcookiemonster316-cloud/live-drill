@@ -91,7 +91,7 @@ export function coffeeTalk(k, lot) { const p = pc(); if (!COFFEE[k] || !p.dialog
 
 // the diner's door: one chip on walking up, whichever fits (the talk first)
 function diner() { const p = pc(), W = p.W; return W && W.lots && W.lots.find((l) => l.kind === 'diner' && l.door); }
-export function walkUp() { const p = pc(), P = p.P, pt = partner(); if (!pt || !P || p.inside || p.curCall || !p.free) return null; const l = diner(); if (!l || Math.hypot(l.door[0] + .5 - P.x, l.door[1] + .5 - P.y) > 3) return null;
+export function walkUp() { const p = pc(), P = p.P, pt = partner(); if (!pt || !P || p.inside || p.curCall || !p.free || document.querySelector('.ackChip:not(.sent)')) return null; /* another chip is up: wait, so this shift's offer isn't spent in a queue */ const l = diner(); if (!l || Math.hypot(l.door[0] + .5 - P.x, l.door[1] + .5 - P.y) > 3) return null;
   const Z = X(), sh = shNow(), q = quiet(pt.k); let kind = q ? 'talk' : (late() && Z.coffee !== sh ? 'coffee' : null); if (!kind) return null; const key = kind + sh + ':' + l.name; if (Z.chip === key) return null; Z.chip = key; H.saveS();
   H.ackChip(kind === 'talk' ? '☕ Talk it out with ' + NAME[pt.k] + ' over coffee ($3)' : '☕ Buy ' + NAME[pt.k] + ' a coffee ($3)', () => { if (kind === 'talk') repairTalk(pt.k, l); else coffeeTalk(pt.k, l); }); return kind; } /* an answer to walking up to the diner, one chip at a time (ackChip) */
 
