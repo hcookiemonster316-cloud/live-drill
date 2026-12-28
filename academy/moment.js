@@ -18,7 +18,7 @@ let H = null;
 
 // a moment on the open stage: fn(t, cast) edits the cast and returns the camera's push {k, fx, fy, z}
 function run(st, fn) { const t0 = performance.now(); let camK = 0, last = null;
-  st.mo = (now, cast) => { const r = fn((now - t0) / 1000, cast) || null; if (!r) return null; camK = still() ? (r.k > .5 ? 1 : 0) : r.k; last = r; const z = 1 + (r.z - 1) * camK, W = 480, Hh = 270; return { z, x: W / 2 + (r.fx - W / 2) * camK, y: Hh / 2 + (r.fy - Hh / 2) * camK }; };
+  st.mo = (now, cast) => { if (st.crowd) st.crowd(now, cast); const r = fn((now - t0) / 1000, cast) || null; if (!r) return null; camK = still() ? (r.k > .5 ? 1 : 0) : r.k; last = r; const z = 1 + (r.z - 1) * camK, W = 480, Hh = 270; return { z, x: W / 2 + (r.fx - W / 2) * camK, y: Hh / 2 + (r.fy - Hh / 2) * camK }; };
   return { get k() { return camK; }, get last() { return last; } }; }
 const find = (cast, id) => cast.find((e) => e[8] === id);
 const chestY = (st, e) => st.set.fl + 20 - 36 * (e ? e[2] : 1.6);
@@ -32,7 +32,7 @@ export function grab() { const st = pc().SC && pc().SC.stageOn; if (!st || !st.p
     if (relT == null || t - relT < .2) { if (reach && t > .12) p[0] = reach; if (meL && t > .3) me[0] = meL; }
     if (!land && t >= .38 && relT == null) { land = true; touch(); }
     if (t > .38 && t < .62) me[5] = (me[5] || 0) + Math.sin((t - .38) * 40) * 1.2 * (1 - (t - .38) / .24); /* a small start where the hand lands */
-    if (relT != null && t - relT > .9) { setTimeout(() => { if (st.mo && GRAB === api) { st.mo = null; GRAB = null; } }, 0); }
+    if (relT != null && t - relT > .9) { setTimeout(() => { if (st.mo && GRAB === api) { st.mo = st.crowd || null; GRAB = null; } }, 0); }
     const k = relT == null ? ease(t / .6) : 1 - ease((t - relT) / .6); return { k, z: tall() ? 1.32 : 1.48, fx: (p[1] + me[1]) / 2, fy: chestY(st, me) }; });
   const api = { st, ctl, release: () => { if (relT == null) relT = (performance.now() - t0) / 1000; } }; const t0 = performance.now();
   GRAB = api; hush(700); try { H.stat('ptSaveStaged'); } catch (e) {} return api; }
@@ -58,4 +58,14 @@ export function bumpLines(p, line, pay, told) { let hit = false;
 // the knock: a small ring of the stage's one light where the knuckles meet, drawn by the stage inside its own camera
 function knock(st, x, y) { try { pc().PREM.buzz('ok'); } catch (e) {} try { H.beep(220, .05, 'square', .03); H.beep(880, .07, 'triangle', .03, .06); } catch (e) {}
   if (still()) return; const t0 = performance.now(); st.moAfter = (g, now) => { const k = (now - t0) / 420; if (k >= 1) { st.moAfter = null; return; } g.save(); g.globalAlpha = .7 * (1 - k); g.strokeStyle = '#fde68a'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 3 + k * 12, 0, 7); g.stroke(); g.globalAlpha = .35 * (1 - k); g.fillStyle = '#fff7d6'; g.beginPath(); g.arc(x, y, 2.5 * (1 - k) + 1, 0, 7); g.fill(); g.restore(); }; }
-export function install(h) { H = h; return { grab, release, bumpLines }; }
+// ---------- 78: the meeting's crowd (Mech-AE) ----------
+// the people in the folding chairs, drawn behind whoever is talking: how many came and how they sit is your standing
+// (city29.js meeting). cold: few, arms folded, one turned half away; warm: the room full, two wave as you come in.
+// ids are the district's people (their own looks); sprites come from the stage's cache, drawn once a pose.
+export function crowd(ids, mood) { const st = pc().SC && pc().SC.stageOn; if (!st || st.car || !ids.length) return false;
+  const PZ = { cold: ['cross', 'cross'], mid: null, warm: ['hip', 'hip'] }[mood] || null, n = ids.length, t0 = performance.now(), W = 480;
+  const row = (i) => (n > 7 && i % 2 ? 1 : 0), X = ids.map((id, i) => { const r = row(i), k = r ? Math.floor(i / 2) : n > 7 ? Math.floor(i / 2) : i, m = r ? Math.floor(n / 2) : n > 7 ? Math.ceil(n / 2) : n; return 34 + (k + .5 + r * .5) * (W - 68) / Math.max(1, m); });
+  const P = ids.map((id, i) => { const d = mood === 'cold' && i === 1 ? 3 : i % 2 ? 1 : 7, pz = mood === 'warm' && i % 3 === 2 ? null : PZ; return { rest: st.body(id, d, pz), wave: mood === 'warm' && i < 2 ? st.body(id, d, ['up', null]) : null, x: X[i], r: row(i) }; }).filter((p) => p.rest);
+  const fn = (now, cast) => { const t = (now - t0) / 1000; for (let i = P.length - 1; i >= 0; i--) { const p = P[i], s = p.wave && t > .6 && t < 2.4 ? p.wave : p.rest; cast.unshift([s, p.x, p.r ? .92 : 1.08, 'calm', 0, 0, p.r ? -34 : -18, undefined, '@crowd' + i]); } return null; };
+  st.crowd = fn; if (!st.mo) st.mo = fn; try { H && H.stat && H.stat('meetCrowd'); } catch (e) {} return P.length; }
+export function install(h) { H = h; return { grab, release, bumpLines, crowd }; }

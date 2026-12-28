@@ -173,6 +173,9 @@
   "city.js": [
    "t70"
   ],
+  "city29.js": [
+   "tmeetcrowd"
+  ],
   "city30.js": [
    "tmarks24"
   ],
@@ -862,6 +865,9 @@
   "minimap.js": [
    "tminimap"
   ],
+  "moment.js": [
+   "tmeetcrowd"
+  ],
   "mood.js": [
    "tbudget",
    "tmood"
@@ -1155,6 +1161,7 @@
    "trecap"
   ],
   "record.js": [
+   "tdeco",
    "trecord"
   ],
   "redeem.js": [
@@ -1390,6 +1397,7 @@
    "tgrammar",
    "tinserts",
    "tlegs",
+   "tmeetcrowd",
    "tnoblack",
    "tscenedir",
    "tscenestage",
@@ -1611,6 +1619,7 @@
    "tmechk2",
    "tmechl",
    "tmechm",
+   "tmeetcrowd",
    "tnopop",
    "tonb14",
    "tpart",
@@ -1713,6 +1722,7 @@
    "ta11y13",
    "tbike",
    "tbudget",
+   "tdeco",
    "tdrill",
    "tpass3",
    "tworld",

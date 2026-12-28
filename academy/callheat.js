@@ -40,9 +40,11 @@ export function install(H) {
     cap.textContent = 'Cooler since you last looked: ' + (names.length > 2 ? names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more' : names.join(' and ')); v.appendChild(cap);
     setTimeout(() => { cap.classList.add('on'); try { if (H.S.sound !== false && H.beep) { H.beep(880, .09, 'sine', .03); H.beep(659, .1, 'sine', .03, .14); H.beep(523, .16, 'sine', .025, .3); } } catch (e) {} try { (H.PREM || p.PREM).buzz('tap'); } catch (e) {} }, DELAY + 200);
     setTimeout(() => cap.classList.remove('on'), DELAY + DUR + 4200); names.forEach(() => { try { H.stat('heatCooled'); } catch (e) {} }); }
-  if (!OVERLAYS.some((o) => o.k === 'heat')) OVERLAYS.push({ k: 'heat', name: 'Call heat', col: '#f97316', has: () => { const W = pc().W; return !!(W && spots(W.did).length); }, img, open });
+  // a tap on a hot spot names it and its calls, with Route like any mark (fullmap.js reads marks())
+  function marks(W) { if (!W || W.inside) return []; return spots(W.did).map((s) => ({ k: 'heat', x: s.x + .5, y: s.y + .5, c: s.fixed ? '#7dd3fc' : '#f97316', label: s.where + (s.fixed ? ' · quiet now: you fixed it' : ' · ' + s.n + (s.n === 1 ? ' call' : ' calls') + ' in 20 shifts') })); }
+  if (!OVERLAYS.some((o) => o.k === 'heat')) OVERLAYS.push({ k: 'heat', name: 'Call heat', col: '#f97316', has: () => { const W = pc().W; return !!(W && spots(W.did).length); }, img, open, marks });
   if (!document.getElementById('chmCss')) { const st = document.createElement('style'); st.id = 'chmCss';
     st.textContent = '.chmCap{position:absolute;left:50%;bottom:12px;transform:translate(-50%,8px);max-width:min(92%,460px);padding:7px 12px;border-radius:9px;background:rgba(6,10,18,.88);border:1px solid rgba(125,211,252,.55);color:#e0f2fe;font:600 13px/1.3 "Meridian Text",system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;z-index:3}.chmCap.on{opacity:1;transform:translate(-50%,0)}@media (prefers-reduced-motion:reduce){.chmCap{transition:none}}';
     document.head.appendChild(st); }
-  return { spots, img, open, get anim() { return A; } };
+  return { spots, img, open, marks, get anim() { return A; } };
 }

@@ -22,6 +22,8 @@
 // Loop: choose how to handle it -> the city remembers -> your career grows.
 import { MB } from './mechb.js';
 import { GROUPS } from './groups.js';
+import { NPCS } from './data.js';
+import { crowd } from './moment.js'; /* 78: the meeting's crowd on the stage */
 
 const pc = () => (typeof window !== 'undefined' && window.__pc) || {};
 const shNow = () => (pc().MEM ? pc().MEM.shiftNo : 0);
@@ -70,13 +72,17 @@ export function meeting(did) { const p = pc(), G = GROUPS[did] || GROUPS[0], Z =
     { t: '"I\'ll walk ' + pl.name + ' at least once in each of my next two shifts."', fx: () => track(did, pl, who, 2), reply: [[w, 'Two shifts. We\'ll be watching for you.']] },
     { t: '"There will be an officer at ' + pl.name + ' every hour, starting tonight."', fx: () => track(did, pl, who, 99), reply: [[w, 'Every hour? Okay. We\'ll hold you to that.']] },
     { t: '"We\'ll look into ' + pl.name + ' and get back to all of you soon."', fx: () => { mv(-2, -2); H.stat('meetVague'); H.saveS(); }, reply: [[w, 'Well... that\'s what the last officer said.'], ['narr', 'A few people in the folding chairs look at each other. Nobody writes anything down.']] }]), 'What do you promise?']];
-  const L = [['narr', 'Folding chairs, a coffee urn, about twenty people. ' + A.rep + ' and ' + B.rep + ' sit at opposite ends of the front row.'],
+  // 78 (Mech-AE): who came, and how they sit, is your standing here: district trust and both groups' view of you
+  const T = (H.S.trust || {})[did], sc = ((T == null ? 50 : T) + (g ? (g.v[0] + g.v[1]) / 2 : 50)) / 2, mood = sc < 38 ? 'cold' : sc >= 64 ? 'warm' : 'mid', N = mood === 'cold' ? 4 : mood === 'warm' ? 13 : 8;
+  const known = (id) => ((H.S.npc || {})[id] || 0), folk = NPCS.filter((n) => n.d === did && !n.cat && n.id).sort((x, y) => known(y.id) - known(x.id) || (x.id < y.id ? -1 : 1)).slice(0, N).map((n) => n.id); Z.mt.crowd = [mood, folk.length]; H.stat('meetCrowd_' + mood);
+  const room = { cold: 'Folding chairs set for forty, and a handful of people in them. Most keep their arms folded. ', mid: 'Folding chairs, a coffee urn, about twenty people with their coats still on. ', warm: 'Every folding chair taken and people standing along the back wall. A couple of them wave when you come in. ' }[mood];
+  const L = [['fx', () => { try { crowd(folk, mood); } catch (e) {} return null; }], ['narr', room + A.rep + ' and ' + B.rep + ' sit at opposite ends of the front row.'],
     [a, 'Thanks for coming, Officer. For us it\'s ' + pa.name + '. We want ' + A.wants + '.'], [b, 'And for us it\'s ' + pb.name + '. We want ' + B.wants + '.'], [r, 'Can I say something? Nobody\'s in a group for ' + pr0.name + ', but it scares me walking past it at night.'],
     ['choice', shuf([{ t: 'Answer ' + A.rep.split(' ')[0] + ' first, about ' + pa.name + '.', fx: () => { mv(3, -1); Z.mt.q = 'a'; }, reply: promise(pa, A.rep, a) },
       { t: 'Answer ' + B.rep.split(' ')[0] + ' first, about ' + pb.name + '.', fx: () => { mv(-1, 3); Z.mt.q = 'b'; }, reply: promise(pb, B.rep, b) },
       { t: 'Answer the resident first, about ' + pr0.name + '.', fx: () => { mv(1, 1); Z.mt.q = 'r'; }, reply: [[r, 'Oh. Thank you. I didn\'t think anyone heard me.']].concat(promise(pr0, 'the resident in the back row', r)) }]), 'Whose concern do you answer first?']];
   Z.mt.done = 1; H.stat('meetHeld'); H.saveS();
-  p.dialogue(L, () => {}, { kicker: 'COMMUNITY MEETING · THE STATION', ts: { kind: 'inside', place: 'the station community room', mood: 'tense', cast: { c29a: { name: A.rep, want: A.wants, fear: 'being ignored again', hides: 'that they nearly didn\'t come' }, c29b: { name: B.rep, want: B.wants, fear: 'the other group getting their way', hides: 'that they agree more than they say' }, c29r: { name: 'A resident', want: 'to feel safe walking home', fear: 'speaking up in a room', hides: 'that they were mugged there last year' } } } }); }
+  p.dialogue(L, () => {}, { kicker: 'COMMUNITY MEETING · THE STATION', set: { kind: 'community', at: 'Patrol HQ community room' }, ts: { kind: 'inside', place: 'the station community room', mood: 'tense', cast: { c29a: { name: A.rep, want: A.wants, fear: 'being ignored again', hides: 'that they nearly didn\'t come' }, c29b: { name: B.rep, want: B.wants, fear: 'the other group getting their way', hides: 'that they agree more than they say' }, c29r: { name: 'A resident', want: 'to feel safe walking home', fear: 'speaking up in a room', hides: 'that they were mugged there last year' } } } }); }
 function track(did, pl, who, need) { const Z = X(); Z.pr = { did, k: blk(pl.x, pl.y), name: pl.name, who, x: pl.x, y: pl.y, need, v: {}, sh: shNow(), due: shNow() + 3 }; H.stat('meetPromise'); H.saveS(); ok(); H.beep(660, .07, 'triangle', .035);
   try { const P = pc().PINGS; if (P) P.push({ x: pl.x, y: pl.y, t: performance.now(), c: '#a78bfa' }); } catch (e) {} setTimeout(() => { try { pc().jot('🏛 Your promise from the meeting: walk ' + pl.name + ' in each of your next two shifts. It\'s marked on your map.'); } catch (e) {} }, 1200); }
 function prCheck() { const Z = X(), P = Z.pr; if (!P || P.end) return; const n = Object.keys(P.v).length, sh = shNow();

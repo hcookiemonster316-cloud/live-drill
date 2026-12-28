@@ -1,6 +1,6 @@
 // covers academy/callheat.js, academy/fullmap.js (satisfaction 95; Mech-AD): the full map's Call heat layer glows at
 // places that keep calling (city26.js's hot spots); a place that cooled since the last look turns the layer on for that
-// look, cools in front of you and is named under the map; a fixed place is a blue ring; a second look has no news.
+// look, cools in front of you and is named under the map; a fixed place is a blue ring; a second look has no news; a tap on a glow names the place, its calls and Route (Mech-AE).
 const { chromium } = require('playwright'); const C = require('./_calls.js');
 const SHOTS = (process.env.SHOTS || '.') + '/';
 (async () => { const b = await chromium.launch(); const errs = [];
@@ -24,7 +24,12 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     // the layer is drawn: warm pixels where the heat is, blue at the fixed place
     await a.evaluate(() => document.getElementById('bMap').click()); await a.waitForSelector('[data-f="heat"]'); await a.click('[data-f="heat"]'); await a.waitForTimeout(700);
     const px = await a.evaluate(() => { const c = document.querySelector('canvas.fmCv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let warm = 0, blue = 0, bm = [0]; for (let i = 0; i < d.length; i += 16) { if (d[i + 2] - d[i] > bm[0]) bm = [d[i + 2] - d[i], d[i], d[i + 1], d[i + 2]]; const r = d[i], G = d[i + 1], B = d[i + 2]; if (r > 150 && r > G + 50 && r > B + 70) warm++; if (B > 100 && B > G + 12 && B > r + 40) blue++; } return { warm, blue, bm }; });
-    await a.screenshot({ path: SHOTS + 'tmechad_heat_layer_' + vp.tag + '.png' }); await a.keyboard.press('Escape');
+    await a.screenshot({ path: SHOTS + 'tmechad_heat_layer_' + vp.tag + '.png' });
+    // a tap on the hottest glow opens a card naming the place and its calls (Mech-AE)
+    const hot = await a.evaluate(() => { const c = document.querySelector('canvas.fmCv'), r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let best = -1, at = null; for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) { const i = (y * c.width + x) * 4, v = d[i] - d[i + 2] + d[i + 1] * .2; if (d[i] > 200 && v > best) { best = v; at = [x, y]; } } return at && [r.left + at[0] * r.width / c.width, r.top + at[1] * r.height / c.height]; });
+    let tap = null; if (hot) { if (vp.hasTouch) await a.touchscreen.tap(hot[0], hot[1]); else await a.mouse.click(hot[0], hot[1]); await a.waitForTimeout(400); tap = await a.evaluate(() => { const c = document.querySelector('.fmCard'); return c && !c.hidden ? c.textContent : null; }); await a.screenshot({ path: SHOTS + 'tmechae_heat_tap_' + vp.tag + '.png' }); }
+    if (!tap || !/Call heat/.test(tap) || !/calls? in 20 shifts|you fixed it/.test(tap) || !setup.names.some((n) => tap.includes(n)) || !/Route/.test(tap)) errs.push(vp.tag + ': a tap on a hot spot did not name the place and its calls: ' + tap);
+    await a.keyboard.press('Escape');
     console.log(vp.tag, JSON.stringify({ first, mid, after, again, px }));
     if (!first.key) errs.push(vp.tag + ': no Call heat layer in the map key'); if (first.on || first.cap) errs.push(vp.tag + ': the first look turned the layer on or had news');
     if (!mid.on) errs.push(vp.tag + ': a cooled place did not turn the layer on'); if (!mid.cap || !setup.names.slice(0, 2).every((n) => mid.cap.includes(n)) || mid.cap.includes(setup.names[2])) errs.push(vp.tag + ': the line under the map did not name the two cooled places only: ' + mid.cap);

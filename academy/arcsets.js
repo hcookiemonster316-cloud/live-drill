@@ -108,6 +108,16 @@ export const PAINT = {
       plate(g, P, 'CLASS ' + String(yr).slice(2), x + 38, y + 60, 1, yr === 2003); }
     R(g, '#475569', 236, 0, 8, 10); R(g, '#e5e7eb', 226, 10, 28, 5); // the fixture
     Object.assign(P.L, { x: 240, y: 18, r: 280, col: '240,236,220', a: .38 }); },
+  // the station's community room (satisfaction 78, Mech-AE): cinderblock, a cork board of flyers, the coffee urn on a
+  // folding table, stacked chairs; one fixture overhead is the light. The crowd (moment.js crowd) stands in front of it.
+  community(g, P) { const { R, W, H, fl } = P; R(g, '#232a36', 0, 0, W, fl); for (let y = 6; y < fl - 30; y += 14) for (let x = (y / 14) % 2 ? 0 : 14; x < W; x += 28) R(g, '#283040', x, y, 26, 12); // the block wall
+    R(g, '#3b4456', 0, fl - 34, W, 3); R(g, '#1a1f2a', 0, fl, W, H - fl); for (let x = 0; x < W; x += 24) R(g, '#1e2430', x, fl, 1, H - fl); // the rail, the tile floor
+    R(g, '#5a3f26', 96, 52, 120, 70); R(g, '#8a6a44', 100, 56, 112, 62); box(g, 96, 52, 120, 70); [['#f8fafc', 106, 62], ['#fde68a', 136, 60], ['#bfdbfe', 168, 64], ['#fecaca', 112, 88], ['#e9d5ff', 150, 90], ['#f8fafc', 184, 86]].forEach(([c, x, y], i) => { R(g, c, x, y, 22, 20 + (i % 2) * 4); R(g, '#94a3b8', x + 3, y + 5, 14, 1); R(g, '#94a3b8', x + 3, y + 9, 10, 1); R(g, '#dc2626', x + 10, y - 1, 2, 2); }); // the board, its flyers and pins
+    plate(g, P, 'COMMUNITY ROOM', 156, 132, 1, false);
+    R(g, '#4b5563', 330, fl - 46, 92, 4); R(g, '#374151', 336, fl - 42, 3, 42); R(g, '#374151', 414, fl - 42, 3, 42); R(g, '#9ca3af', 350, fl - 72, 22, 26); R(g, '#6b7280', 352, fl - 76, 18, 4); R(g, '#1f2937', 358, fl - 56, 6, 3); R(g, '#f8fafc', 382, fl - 56, 7, 9); R(g, '#f8fafc', 392, fl - 56, 7, 9); // the urn and cups on a folding table
+    for (let i = 0; i < 4; i++) { R(g, '#6b7280', 438, fl - 60 + i * 6, 30, 3); } R(g, '#4b5563', 440, fl - 36, 2, 36); R(g, '#4b5563', 464, fl - 36, 2, 36); // chairs stacked by the wall
+    R(g, '#475569', 236, 0, 8, 10); R(g, '#e5e7eb', 222, 10, 36, 5); // the fixture
+    Object.assign(P.L, { x: 240, y: 18, r: 300, col: '240,236,220', a: .4 }); },
   // Founders Plaza at night: the old depot's face and its clock (five minutes slow), the pavers, a bench, Delgado's cart
   clock(g, P) { const { R, W, H, fl, r } = P; P.sky('#050916', '#18223c');
     for (let i = 0; i < 10; i++) { const h = 40 + Math.floor(r() * 70), x = i * 50 - 14; R(g, '#0a1122', x, 150 - h, 40, h); if (r() < .5) R(g, '#facc15', x + 10, 150 - h + 12, 2, 3); } // downtown behind it
