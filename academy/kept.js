@@ -43,7 +43,7 @@ export function installKept(H) {
     const used = Object.values(K()).map((x) => x.k), t = THINGS.filter((x) => !used.includes(x.k))[(n.id.length + Object.keys(K()).length) % Math.max(1, THINGS.filter((x) => !used.includes(x.k)).length)] || THINGS[n.id.length % THINGS.length], o = { at: lot.name };
     return [[sid, fill(t.lost, o), { expr: 'sad' }], ['choice', [
       { t: 'Say you\'ll keep an eye out for it around ' + lot.name, fx: () => { S.lost = { id: n.id, k: t.k, did: W.did, sh: now, at: lot.name, st: 'open' }; H.saveS && H.saveS(); stat('keptAsked'); }, reply: [[sid, 'Would you? I\'d be so grateful. I\'ve looked everywhere twice.', { expr: 'calm' }]] },
-      { t: 'Tell them it\'ll turn up, and move on', fx: () => { S.lostSh = now; H.saveS && H.saveS(); }, reply: [[sid, 'Maybe. Things don\'t usually, around here.', { expr: 'hurt' }]] }]], first(n) + ' lost something']; }
+      { t: 'Figure it\'ll turn up on its own, and move on', fx: () => { S.lostSh = now; H.saveS && H.saveS(); }, reply: [[sid, 'Maybe. Things don\'t usually, around here.', { expr: 'hurt' }]] }]], first(n) + ' lost something']; }
   // ---------- the street: the passer-by who found it, the cup lifted, the thing worn ----------
   let FIND = null, said = {};
   function tick() { const p = pc(), P = p.P, W = p.W, n = sh(); if (!W || !P) return;
