@@ -1,9 +1,9 @@
 // covers academy/marks24.js, academy/echoes.js, academy/city30.js, academy/markline.js (satisfaction 60): on a block
 // whose trust is +5 or better, a graffiti tag (city30's, S.fixes kind 'tag') becomes a mural about a case closed on that
 // block (a park made safe: swings), the painter is out the shift it goes up and says what it's for (muralSeen), and
-// city30 no longer asks you to report that tag. Shots j23_mural_*.
+// city30 no longer asks you to report that tag. Shots $SHOTP (default j24)_mural_*.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const C = require('./_calls.js');
-const SHOTS = process.env.SHOTS || path.join(__dirname, 'out'); fs.mkdirSync(SHOTS, { recursive: true });
+const SHOTS = process.env.SHOTS || path.join(__dirname, 'out'); fs.mkdirSync(SHOTS, { recursive: true }); const PFX = process.env.SHOTP || 'j24'; // each worker's shots keep their own names (SHOTP=j25 ...)
 const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { await a.evaluate(() => { const pc = window.__pc; if (pc && pc.closeModal && !document.getElementById('modal').hidden) pc.closeModal(); const rv = document.querySelector('.rv button[data-a="keep"]'); if (rv) rv.click(); }); const v = await a.evaluate(fn, arg).catch(() => null); if (v) return v; await a.waitForTimeout(250); } return null; };
 (async () => { const b = await chromium.launch(); const errs = [];
   for (const [tag, vp] of [['desk', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
@@ -21,7 +21,7 @@ const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now(
     const m = await poll(a, () => { const L = globalThis.__pcMarks24.list(), k = Object.keys(L)[0]; return k ? L[k] : null; }, null, 10000);
     if (!m) errs.push(tag + ': no mural went up on the turned block'); else if (m.k !== 'park') errs.push(tag + ': the mural is not about the park case (' + m.k + ')');
     const said = await poll(a, (at) => { const pc = window.__pc; pc.P.x = at[0] + 1.6; pc.P.y = at[1] + 1.8; return (pc.POL.barks || []).some((x) => /Block voted|tags off|Kids picked|streetlight/.test(x.text) && x.e && x.e.keep) && (pc.S.stat || {}).muralSeen; }, at, 20000);
-    if (!said) errs.push(tag + ': the painter said nothing'); else { await a.waitForTimeout(1500); await a.screenshot({ path: SHOTS + '/j23_mural_' + tag + '.png' }); }
+    if (!said) errs.push(tag + ': the painter said nothing'); else { await a.waitForTimeout(1500); await a.screenshot({ path: SHOTS + '/' + PFX + '_mural_' + tag + '.png' }); }
     const asked = await a.evaluate(() => Object.keys(((window.__pc.S.c30 || {}).ask) || {}).length); void asked; /* city30's own report ask is skipped for the mural (no chip) */
     if (await a.evaluate(() => [...document.querySelectorAll('.ackChip')].some((x) => /graffiti|tag/i.test(x.textContent)))) errs.push(tag + ': still asked to report the painted-over tag');
     { const fe = await a.evaluate(() => { const e = window.__pc.FRAME_ERR; return e ? String(e.stack || e).slice(0, 200) : null; }); if (fe) errs.push(tag + ': a frame threw: ' + fe); }

@@ -70,9 +70,15 @@ export function installHooks2(H) {
     drop(); if (H.saveS) H.saveS(); }
   // where a chain ends: a line for what it changed, the Gazette for a good end, and the sergeant's word at roll call
   function ended(ch) { const r = st(ch); if (r.said) return; r.said = 1; const lastB = ch.beats[r.n - 1] || {}, g = r.end, t = lastB.end && (lastB.end[g] || lastB.end[g === 'slip' ? 'mixed' : g]); /* the beat that played last: a chain settled at its first beat has nothing more to say */
-    if (t && H.beat) H.beat(() => H.jot('🧩 ' + t), { after: 12, key: 'j12e' });
+    if (t && H.beat) H.beat(() => { if (g === 'good' && helperOf(ch, t, lastB)) return; H.jot('🧩 ' + t); }, { after: 12, key: 'j12e' }); /* a good ending walks up to you (satisfaction 98); the others stay a note */
     const gz = lastB.end ? ch.gz || lastB.gz : null; if (gz && g === 'good') { const G = (S.gzB = S.gzB || []); if (!G.some((x) => x[0] === gz[0])) { G.push(gz.slice()); while (G.length > 3) G.shift(); } }
     rollLine(ch); if (H.saveS) H.saveS(); }
+  // the person a good ending was for comes to tell you themselves (shown.js helper): the one the ending names, else the
+  // one you last met in the case, in the same look its scenes gave them (sayAs and the street sprite share it)
+  function helperOf(ch, t, B) { if (!SW || !SW.helper || !ch.people) return false; const ks = Object.keys(ch.people), fn = (k) => String(ch.people[k].name || '').replace(/^(Mr|Mrs|Ms|Dr|Sgt|Officer)\.?\s+/, '').split(' ')[0];
+    const k = ks.find((q) => fn(q) && new RegExp('\\b' + fn(q) + '\\b').test(t)) || ((B.who || []).find((q) => ch.people[q]) || null); if (!k || !ch.people[k].look) return false; const p = ch.people[k], lk = look(p.look), id = sp(ch, k);
+    return SW.helper({ who: p.name, sid: id, lk, place: B.at || '', told: () => H.jot('🧩 ' + t), paid: () => { if (H.stat) H.stat('caseHelper'); } }); }
+  globalThis.__pcJ12h = helperOf; /* tests (thelper) */
   function rollLine(ch) { const r = st(ch), s = sgt(ch); if (!s || !ch.rc || !r.end || !Array.isArray(s.rollcall)) return; const t = ch.rc(r); if (s.rollcall.indexOf(t) < 0) s.rollcall.push(t); }
   try { applyWhy(); } catch (e) {} /* every side case says why it's yours (hookwhy.js, journey 64-65) */
   let SD = null; import('./seeds.js').then((M) => { SD = M.installSeeds(H); }).catch(() => {}); /* each case is mentioned twice before it opens (seeds.js, journey 76) */

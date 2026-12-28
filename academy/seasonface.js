@@ -63,7 +63,7 @@ export function installSeasonFace(H, J) {
     if (!cur && others(C, l)) { const wk = k + '~', ws = R()[wk] || []; if (ws[ws.length - 1] !== n) { ws.push(n); R()[wk] = ws; } return ws.length < 4 || ws[ws.length - 1] !== n ? true : false; } /* held back on four shifts: the radio */
     if (cur) return true; /* another door's cue is up nearby or just went up: they wait their turn (a shift spent waiting is not one they stood) */
     if (sh[sh.length - 1] !== n) { sh.push(n); R()[k] = sh; if (H.saveS) H.saveS(); }
-    const lk = F.look, p = c.who[1], e = H.spawn(l.door[0] + 1.6, l.door[1] + 1.5, { shirt: lk.shirt, pants: lk.pants, hair: lk.hair, skin: lk.skin, glasses: !!lk.glasses, face: -1 });
+    const lk = F.look, p = c.who[1], e = H.spawn(l.door[0] + 1.6, l.door[1] + 1.5, Object.assign({}, p.look || { shirt: lk.shirt, pants: lk.pants, hair: lk.hair, skin: lk.skin, glasses: !!lk.glasses }, { face: -1 })); /* the same look their talk card draws (one look per person) */
     const spec = { id: 'season', ent: e, icon: p.icon, label: 'Talk: ' + p.name, tag: p.role, w: 1, ttl: 1e9, seenR: 12, kind: 'look', remember: false, act: () => stop() };
     cur = { k, c, i, e, spec, cue: C.add(spec), d: W.did, at: atName(l.name), go }; if (H.stat) H.stat('seasonFaceSeen'); return true; }
   function stop() { if (!cur || !cur.go) return false; const x = cur, r0 = ((S.sea || {})[x.c.id + new Date().getFullYear()]) || {}; if (H.stat) H.stat('seasonFace'); if (H.buzz) H.buzz('tap'); x.live = 1; try { x.go(); } finally { x.live = 0; }

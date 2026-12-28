@@ -30,7 +30,7 @@ function figure(D, v, mir, ph, mv) {
   const S = [], C = D.cols, LX = mir ? .6 : -.6, LY = -.8, A = ANG[v], ca = Math.cos(A), sa = Math.sin(A);
   const front = v <= 2, back = v >= 3, side = v === 2, tq = v === 1 || v === 3;
   const place = (lx, lz) => ({ x: lx * ca + lz * sa, d: -lx * sa + lz * ca });
-  const B = D.build || 'avg', bw = { heavy: 1.22, stocky: 1.14, slim: .86, avg: 1, broad: 1.12 }[B] || 1, legL = { stocky: .86, heavy: .94, slim: 1.04, tall: 1.06 }[B] || 1;
+  const B = D.build || 'avg', bw = { heavy: 1.22, stocky: 1.14, slim: .86, avg: 1, broad: 1.12 }[B] || 1, legL = ({ stocky: .86, heavy: .94, slim: 1.04, tall: 1.06 }[B] || 1) * (D.child ? .8 : 1); // a child: shorter legs, a bigger head for the body
   const elder = D.age === 'elder', kid = D.age === 'teen';
   let layer = 0; const put = (g, test, bb, mat, tone) => S.push({ g, test, bb, mat, tone, layer: layer++ });
   const ell = (g, cx, cy, rx, ry, mat, op = {}) => put(g, (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && (!op.clip || op.clip(x, y)), [cx - rx, cy - ry, cx + rx, cy + ry], mat,
@@ -442,7 +442,7 @@ export function fromLook(o) {
   const bare = (K && K.shorts) || (civ && (o.me ? !!o.shorts : top !== 'dress' && rr(7) < .12));
   const bwv = o.build === 'heavy' ? 1.16 : o.build === 'slim' ? .9 : civ ? .92 + rr(1) * .22 : 1;
   const D = { hair: HS[hs % 9], age: elder ? 'elder' : senior ? 'senior' : o.kid ? 'teen' : null, build: bwv > 1.08 ? 'heavy' : bwv < .95 ? 'slim' : 'avg', cols: { skin, hair, pants, shoe, top: shirt } };
-  if (o.kid && !o.s) D.scale = .78; else if (AG === 'teen') D.scale = .94; // o.s (overall size) is applied when the sprite is drawn, not here
+  if (o.kid && !o.s) D.scale = .78; else if (AG === 'teen') D.scale = .94; if (o.kid) { D.child = 1; D.headW = 1.1; D.headH = 1.07; } // o.s (overall size) is applied when the sprite is drawn, not here
   if (o.glasses) D.glasses = 'square';
   if (o.beard) D.beard = { full: 'full', mustache: 'stache', goatee: 'goatee' }[o.beard], D.cols.beard = o.beardCol || (senior && !o.hair ? '#e5e7eb' : hair);
   if (bare) D.shorts = 1;

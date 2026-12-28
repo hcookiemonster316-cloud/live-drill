@@ -184,6 +184,7 @@
    "twarm"
   ],
   "civil.js": [
+   "thelper",
    "tsgtcivil"
   ],
   "cliff.js": [
@@ -435,6 +436,9 @@
    "tjuice3",
    "tkeyfeel"
   ],
+  "fest.js": [
+   "tfest"
+  ],
   "flares.js": [
    "tflares",
    "ttrafficdir"
@@ -562,6 +566,7 @@
   ],
   "hooks2.js": [
    "tbackground",
+   "thelper",
    "tlures",
    "tseasonface",
    "tseeds",
@@ -723,6 +728,7 @@
    "trewrite"
   ],
   "markline.js": [
+   "thelper",
    "tmarks24"
   ],
   "marks21.js": [
@@ -734,6 +740,7 @@
    "tmarks23"
   ],
   "marks23.js": [
+   "tfest",
    "tmarks23"
   ],
   "marks24.js": [
@@ -807,6 +814,7 @@
    "tdlgend",
    "tfallout",
    "tfallwhy",
+   "tfest",
    "tinfspot",
    "tjuice",
    "tjuice3",
@@ -1047,6 +1055,8 @@
    "tcore9",
    "tdlgend",
    "tesc",
+   "tfest",
+   "thelper",
    "thudtags",
    "tkbjourney",
    "tmarks21",
@@ -1233,6 +1243,7 @@
    "tseasonface"
   ],
   "seasons.js": [
+   "tfest",
    "tseason",
    "tseasonface"
   ],
@@ -1270,6 +1281,7 @@
    "tworld"
   ],
   "shown.js": [
+   "thelper",
    "tmarks21",
    "tmarks22",
    "tmarks23",

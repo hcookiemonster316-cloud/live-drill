@@ -12,7 +12,7 @@
 //      self.__pcInj); feeds the scene (a line and a face), RP, block trust and the stat How to Play counts (witnessBack).
 // Cheap: one look at a call's lines when its scene opens; capped list.
 // Save key: S.j25 = { w: [{ who, lk, where, did, sh, used }], sh, r: [{ x, y, did, sh, clean, hex, sex, what, said }] }.
-import { mline } from './markline.js';
+import { mline, personLook, nameLook } from './markline.js';
 const pc = () => globalThis.__pc || {};
 // 81: what the person you arrested says when they're back on the block (talkstate picks, markline.js)
 const BACK = { clean: (w) => ['You were straight with me that day. Cuffs and all. I\'m doing it right this time.', 'Got a job on this block now. Didn\'t think anybody would hire me. ' + (w ? 'Not after ' + w + '.' : ''), { t: 'Morning shift, every day. You can check. I want you to.', is: 'morning' }, { t: 'Still here, still working. You didn\'t make it worse than it had to be. I remember that.', is: '!morning' }],
@@ -23,7 +23,7 @@ export function installMarks25(H, SH) {
   const S = H.S, J = () => (S.j25 = S.j25 || { w: [] }), save = () => H.saveS && H.saveS();
   const sh = () => (pc().MEM ? pc().MEM.shiftNo : 0), did = () => (pc().W || {}).did;
   const good = (c, res) => (c.ended ? c.ended.good !== false : !((res && res.choices) || []).some((o) => o && (o.bad || o.trust < 0)));
-  function look(name) { const p = pc(), sp = p.speakerOf && p.speakerOf('caller'); if (!sp || String(sp.name) !== String(name) || !p.castLook) return null; const l = p.castLook('caller'); if (!l) return null; const o = {}; for (const k of ['shirt', 'pants', 'skin', 'hair', 'sex', 'age', 'ph']) if (l[k] != null) o[k] = l[k]; return o; }
+  const look = (name) => personLook(name); /* one look for them, shared (markline.js) */
   function onCall(c, res) { if (!c || c.ops) return; const Z = J();
     if (c.procOk != null && c.x != null) { const p = c.wp || {}; (Z.r = Z.r || []).push({ x: c.x, y: c.y, did: c.did != null ? c.did : did(), sh: sh(), clean: (c.procOk || 0) >= 3, hex: p.hex || null, sex: p.sex || null, what: String(c.title || '').toLowerCase().slice(0, 40), said: 0 }); while (Z.r.length > 6) Z.r.shift(); save(); } /* an arrest: how it went (every step by the book or not) and what they wore (the incident sheet) */
     if (c.wvol) return;
@@ -33,7 +33,7 @@ export function installMarks25(H, SH) {
   // the scene's lines on their way in: before the statement, the witness who came back says what they saw
   function inj(lines) { try { const Z = J(), n = sh(); if (!Array.isArray(lines) || Z.sh === n) return lines; const i = lines.findIndex((l) => l && l[0] === 'statement'); if (i < 0) return lines; const c = (lines[i][1] || {}).wc || pc().curCall; /* the statement carries its call (witness.js) */ if (!c || !c.wp || c.wvol || c.ops) return lines;
       const w = Z.w.find((x) => !x.used && x.did === did() && n > x.sh && x.who !== c.vcn); if (!w) return lines; const p = c.wp;
-      const id = H.sayAs ? H.sayAs('j25w', { name: w.who, role: 'came forward again', icon: '🙋', look: Object.assign({ ph: 7 }, w.lk || {}) }) : 'narr';
+      const id = H.sayAs ? H.sayAs('cp_j25w', { /* cp_: a call's person, so they walk onto the stage when they speak */ name: w.who, role: 'came forward again', icon: '🙋', look: w.lk || (w.lk = nameLook(w.who)) }) : 'narr';
       const desc = (p.who ? 'A ' + p.who : 'Somebody') + (p.col && p.top ? ' in a ' + p.col + ' ' + p.top : '') + (p.veh ? ', in a ' + p.veh : ', on foot') + (p.dir ? ', toward ' + p.dir : '') + '.';
       w.used = n; Z.sh = n; c.wvol = w; save(); if (H.buzz) H.buzz('tap');
       { const st = lines[i][1], f0 = st.fx; st.fx = (ok) => { if (f0) f0(ok); if (H.stat) H.stat('witnessBack'); setTimeout(() => { if (H.award) H.award(5, 'A witness came back'); if (H.trust) H.trust(1); }, 1200); }; } /* paid when the statement they helped with is done */
