@@ -1,0 +1,35 @@
+// covers academy/infspot.js, academy/arcs.js (satisfaction 79; Mech-AD): the source stands at the place they named, at
+// ease when logged (a nod, a line, 5 RP once a shift), nervous when kept off the books (looks over each shoulder, steps
+// back when you come close), and after a burned case walks off when they see you.
+const { chromium } = require('playwright'); const C = require('./_calls.js');
+const SHOTS = (process.env.SHOTS || '.') + '/';
+(async () => { const b = await chromium.launch(); const errs = [];
+  for (const vp of [{ tag: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true }, { tag: 'desk', width: 1280, height: 800 }]) {
+    const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch }); const a = await ctx.newPage(); const pe = []; a.on('pageerror', (e) => pe.push(e.message));
+    await C.boot(a, { cfg: { sound: false, callCine: false } }, '&seed=7&calm');
+    const go = (doc) => a.evaluate((doc) => { const pc = window.__pc, S = pc.S, W = pc.W, P = pc.P; try { pc.dropCall(); } catch (e) {} pc.closeModal(); const l = W.lots.find((x) => x.name === 'Downtown Transit Center' && x.door); if (!l) return null;
+      const e = (S.ever = S.ever || {}); e.infLast = null; e.inf = { fac: 'linings', st: 'split', n: 2, sh: pc.MEM.shiftNo, o: 0, doc: doc ? 1 : 0, off: doc ? 0 : 1 }; S.infsp = {}; P.inCar = false; P.path = []; P.x = l.door[0] + 1.7 + 9; P.y = l.door[1] + 1.4; P.moving = false; return [l.door[0] + 1.7, l.door[1] + .9]; }, doc);
+    const live = () => a.evaluate(() => globalThis.__pcInfSpot && globalThis.__pcInfSpot.live);
+    const waitK = async (k) => { for (let i = 0; i < 120; i++) { const L = await live(); if (L && L.k === k) return L; await a.waitForTimeout(250); } return null; };
+    const at = await go(true); if (!at) { errs.push(vp.tag + ': no Downtown Transit Center'); }
+    const easy = await waitK('easy'); if (!easy) errs.push(vp.tag + ': the logged source never stood at their spot');
+    const xp0 = await a.evaluate(() => window.__pc.S.xp); await a.evaluate((at) => { const P = window.__pc.P; P.x = at[0] + 2.5; P.y = at[1] + .5; }, at);
+    let nod = 0; for (let i = 0; i < 40 && !nod; i++) { nod = await a.evaluate(() => (window.__pc.S.stat || {}).srcEasy || 0); if (!nod) await a.waitForTimeout(150); }
+    await a.waitForTimeout(1300); await a.screenshot({ path: SHOTS + 'tmechad_src_easy_' + vp.tag + '.png' }); await a.waitForTimeout(1500);
+    const e2 = await live(), paid = (await a.evaluate(() => window.__pc.S.xp)) - xp0;
+    if (!nod) errs.push(vp.tag + ': the logged source said nothing as you came by'); if (!e2 || e2.gest !== 'hip') errs.push(vp.tag + ': the logged source was not at ease ' + JSON.stringify(e2)); if (!(paid >= 5)) errs.push(vp.tag + ': no RP for the nod (' + paid + ')');
+    // off the books: nervous, glancing, steps back
+    await go(false); const nv = await waitK('nerv'); if (!nv) errs.push(vp.tag + ': the off-the-books source never stood at their spot');
+    const faces = []; for (let i = 0; i < 12; i++) { const L = await live(); if (L) faces.push(L.face); await a.waitForTimeout(250); }
+    const flips = faces.filter((f, i) => i && f !== faces[i - 1]).length; if (flips < 2) errs.push(vp.tag + ': the nervous source never looked over their shoulder ' + faces.join(','));
+    const x0 = (await live() || {}).x; await a.evaluate((at) => { const P = window.__pc.P; P.x = at[0] + 2.2; P.y = at[1] + .6; }, at);
+    let nerv = 0; for (let i = 0; i < 40 && !nerv; i++) { nerv = await a.evaluate(() => (window.__pc.S.stat || {}).srcNervous || 0); if (!nerv) await a.waitForTimeout(150); }
+    await a.waitForTimeout(1300); await a.screenshot({ path: SHOTS + 'tmechad_src_nervous_' + vp.tag + '.png' }); const n2 = await live();
+    if (!nerv) errs.push(vp.tag + ': the nervous source said nothing when you came close'); if (!n2 || n2.gest !== 'cross' || !(Math.abs(n2.x - x0) > .3)) errs.push(vp.tag + ': the nervous source did not step back ' + JSON.stringify(n2));
+    // burned: walks off
+    await a.evaluate((at) => { const pc = window.__pc, e = pc.S.ever; e.inf = null; e.infLast = { fac: 'linings', out: 'burned' }; pc.P.x = at[0] + 12; }, at); const cold = await waitK('cold'); if (!cold) errs.push(vp.tag + ': the burned source never stood at their spot');
+    await a.evaluate((at) => { const P = window.__pc.P; P.x = at[0] + 3; }, at); let gone = false; for (let i = 0; i < 80 && !gone; i++) { await a.evaluate(() => { try { if (window.__pc.curCall) window.__pc.dropCall(); } catch (e) {} }); gone = !(await live()); if (!gone) await a.waitForTimeout(150); }
+    const back = await a.evaluate(async () => { await new Promise((r) => setTimeout(r, 2500)); return !!globalThis.__pcInfSpot.live; }); if (!gone || back) errs.push(vp.tag + ': the burned source did not walk off and stay gone this shift ' + JSON.stringify({ gone, back, cold, z: await a.evaluate(() => window.__pc.S.infsp) }));
+    if (pe.length) errs.push(vp.tag + ' page errors: ' + pe.slice(0, 2).join(' / ')); await ctx.close(); }
+  await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0);
+})();

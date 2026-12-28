@@ -32,7 +32,7 @@ export function installRewards(H) {
     while (r.l < 30 && r.x >= need(r.l)) { r.x -= need(r.l); r.l++; up = r.l; }
     variety(kind);
     if (up) { const t = TRACKS.find((x) => x[0] === kind), tier = TIERS.filter(([n]) => up === n).map(([, w]) => w)[0];
-      H.banner(t[1], t[2] + ' · level ' + up, tier ? 'Title unlocked: ' + tier + ' ' + t[2] : 'Bonus: ' + (15 + up * 5) + ' RP' + (up % 3 === 0 ? ' and a supply drop' : ''));
+      H.banner(t[1], t[2] + ' · level ' + up, tier ? 'Title unlocked: ' + tier + ' ' + t[2] : 'A bonus for the level' + (up % 3 === 0 ? ', and a supply drop' : ''));
       if (tier) { S.titles = S.titles || {}; S.titles[tier + ' ' + t[2]] = 1; }
       if (up === 10) { S.carSkins = S.carSkins || {}; S.carSkins['svc_' + kind] = { stripe: ['#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#f59e0b'][TRACKS.indexOf(t) % 5], text: t[2].split(' ')[0].toUpperCase() }; }
       setTimeout(() => { H.award(15 + up * 5, 'service record'); if (up % 3 === 0) H.queueLoot(t[2] + ' level ' + up, 1, up >= 9 ? 'r' : 'u'); }, 600); H.stat('svcUp'); }
@@ -50,11 +50,11 @@ export function installRewards(H) {
   // tap a meter to see what filled it (meters.js, mechanics item 1): loaded right after boot, never in it
   let MT = null; setTimeout(() => import('./meters.js').then((m) => { MT = m.installMeters(H); }).catch(() => {}), 0);
   // doing different kinds of things in one day pays: three kinds, five kinds, eight kinds
-  function variety(kind) {
+  function variety(kind) { if (!S.tutDone || (S.newCad && (S.calls || 0) < 3)) return; /* rank pace (first-hour playtest): the tutorial's own steps are not a well-rounded shift; a brand-new cadet's kinds start counting from the third call */
     const v = S.vary && S.vary.d === today() ? S.vary : (S.vary = { d: today(), k: {}, paid: 0 }); if (v.k[kind]) return; v.k[kind] = 1; const n = Object.keys(v.k).length;
-    if (kind === neglected() && !v.neg) { v.neg = 1; setTimeout(() => { H.banner('🧭', 'Something you\'d been skipping', 'Your least-worked track today. +40 RP.'); H.award(40, 'variety: the track you skip'); }, 1600); } /* the daily bonus points at what you neglect (PLANSYS 12) */
+    if (kind === neglected() && !v.neg) { v.neg = 1; setTimeout(() => { H.banner('🧭', 'Something you\'d been skipping', 'Your least-worked track today, and it paid a bonus.'); H.award(40, 'variety: the track you skip'); }, 1600); } /* the daily bonus points at what you neglect (PLANSYS 12) */
     const step = [[3, 50, 'u', 'Well-rounded shift'], [5, 120, 'r', 'Jack of all trades'], [8, 300, 'e', 'The whole job']].find(([m]) => m === n && v.paid < m);
-    if (step) { v.paid = n; setTimeout(() => { H.banner('🌈', step[3], n + ' different kinds of work today. +' + step[1] + ' RP and a supply drop.'); H.award(step[1], 'variety bonus'); H.queueLoot(step[3], 1, step[2]); }, 1200); }
+    if (step) { v.paid = n; setTimeout(() => { H.banner('🌈', step[3], n + ' different kinds of work today. A supply drop is on its way.'); H.award(step[1], 'variety bonus'); H.queueLoot(step[3], 1, step[2]); }, 1200); }
   }
   // trophies are milestones on the tracks (PLANSYS 2): each trophy sits on the track its name and goal match, earned
   // ones lit, the rest dim, so there's one place to look

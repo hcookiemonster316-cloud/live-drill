@@ -83,7 +83,7 @@ function cmBuild(ds, cur, esc, opt) { const { hw, hh, dep } = CM, boxes = [], tw
 }
 export function cmGeom(ds, cur) { const b = cmBuild(ds, cur, (t) => t, {}); return { boxes: b.boxes, tiles: b.tiles, W: CM.W, H: CM.H }; }
 // other modules' map layers (journey rec 22: the 1926 map, mapold.js): { k, name, col, has(S) -> shown in the key,
-// img(W, N, PX) -> a canvas in the base's tile space (painted once and cached by its owner) }; off until tapped
+// img(W, N, PX) -> a canvas in the base's tile space (painted once and cached by its owner) }; off until tapped, unless open(S, redraw, el, setOn) turns it on for a look (callheat.js)
 export const OVERLAYS = [];
 export function installFullMap(H) {
   const esc = H.esc; let el = null, cv = null, g = null, base = null, baseW = null, fog = null, cx = 0, cy = 0, zoom = 1, sel = null, tm = 0, filt = { call: 1, step: 1, people: 1, cases: 1, places: 1, squad: 1, pins: 1, trust: 0, recent: 0 }, LAST = [], pinMode = false;
@@ -144,6 +144,7 @@ export function installFullMap(H) {
     el.querySelectorAll('.fmClose, .fmKClose').forEach((b) => (b.onclick = close)); /* the phone's Back gesture closes the map too */ try { if (!(history.state && history.state.fm)) history.pushState({ fm: 1 }, ''); } catch (_) {} addEventListener('popstate', onPop); el.querySelector('[data-a="board"]').onclick = () => { close(); H.board(); }; el.onclick = (e) => { if (e.target === el) close(); };
     el.querySelectorAll('[data-z]').forEach((b) => (b.onclick = () => { zoom = Math.max(.7, Math.min(6, zoom * +b.dataset.z)); draw(); })); el.querySelector('[data-a="me"]').onclick = () => { cx = H.P.x; cy = H.P.y; draw(); }; el.querySelector('[data-a="pin"]').onclick = () => { pinMode = !pinMode; el.classList.toggle('pinning', pinMode); };
     el.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { filt[b.dataset.f] = filt[b.dataset.f] ? 0 : 1; if (H.stat && /trust|recent/.test(b.dataset.f)) H.stat('mapLayer'); b.classList.toggle('on', !!filt[b.dataset.f]); if (sel && !filt[(KIND[sel.k] || KIND.poi)[2]]) { sel = null; card(); } draw(); }));
+    OVERLAYS.forEach((o) => { if (o.open && o.has(H.S)) try { o.open(H.S, draw, el, (on) => { filt[o.k] = on ? 1 : 0; const b = el.querySelector('[data-f="' + o.k + '"]'); if (b) b.classList.toggle('on', !!on); }, (x, y) => { cx = Math.max(0, Math.min(N, x)); cy = Math.max(0, Math.min(N, y)); }); } catch (e) {} }); /* a layer can show itself when it has news (callheat.js: a place cooled since the last look) */
     // drag to pan, pinch or wheel to zoom, a tap picks the nearest mark
     const pts = new Map(); let moved = 0, pinch0 = 0, z0 = 1;
     let lp = 0; const pinAt = (cx0, cy0) => { const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, [wx, wy] = unproj((cx0 - r.left) * dpr, (cy0 - r.top) * dpr); if (wx < 0 || wy < 0 || wx > N || wy > N) return; const p = H.pins.add(wx, wy, 'star', ''); draw(); const m = LAST.find((q) => q.pin && q.pin.id === p.id); if (m) { sel = m; card(); draw(); const inp = el.querySelector('.fmName'); if (inp) inp.focus(); } pinMode = false; el.classList.remove('pinning'); };

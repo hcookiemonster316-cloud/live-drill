@@ -68,7 +68,7 @@ function rallyEnd(c) { if (!c || !c.rally || c._sqr) return; c._sqr = 1; const n
 function answerTick() { const s = sq(), u = me(), n = net(), p = pc(), o = (CM() && CM().others) || {}; if (!s || !u || !n || !p.P) return; const A = (H.S.sqRy = H.S.sqRy || {}), t0 = now0();
   for (const k in o) { const v = o[k]; if (!v || v.g !== s.code) continue; const b = v.b, live = b && /^Squad rally/.test(b.l || '') && b.t && t0 - b.t < 240000;
     if (live) { const key = rkey(k, b.t); if (!A[key] && Math.hypot(b.x - p.P.x, b.y - p.P.y) < 5) { A[key] = { from: k, c: v.c, at: Date.now(), sh: shNow() }; trim(A); H.saveS(); try { n.gset(path('ry/' + k + '/' + u), n.TS); } catch (e) {}
-        H.stat('sqRallyAns'); toast('🚓 On scene for ' + (v.c || 'your squadmate') + '\'s rally. +15 RP.'); try { H.award(15, 'answered a squad rally'); } catch (e) {} ding(659, 988); night(); } }
+        H.stat('sqRallyAns'); toast('🚓 On scene for ' + (v.c || 'your squadmate') + '\'s rally.'); try { H.award(15, 'answered a squad rally'); } catch (e) {} ding(659, 988); night(); } }
     for (const key in A) { const r = A[key]; if (r.from !== k || r.vo) continue; const still = live && rkey(k, b.t) === key; if (!still || Date.now() - r.at > 240000) { r.vo = 1; H.saveS(); offerVote(key, r.c || csOf(k), [k]); } } } }
 const trim = (A) => { const ks = Object.keys(A); if (ks.length > 12) ks.sort((a, b) => A[a].at - A[b].at).slice(0, ks.length - 12).forEach((k) => delete A[k]); };
 

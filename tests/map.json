@@ -34,6 +34,7 @@
    "tchorder",
    "tdistorder",
    "tfacfolk",
+   "tinfspot",
    "ttalearc",
    "ttalearcs",
    "ttruths"
@@ -72,6 +73,9 @@
    "tsquadwall",
    "tworld"
   ],
+  "callheat.js": [
+   "tcallheat"
+  ],
   "callops.js": [
    "tscenes"
   ],
@@ -102,6 +106,9 @@
   ],
   "canon.js": [
    "tcanon"
+  ],
+  "career21.js": [
+   "trankpace"
   ],
   "careers.js": [
    "tcareer",
@@ -460,6 +467,7 @@
    "tunitcalls"
   ],
   "fullmap.js": [
+   "tcallheat",
    "tcitymap",
    "tcovered",
    "tesc",
@@ -569,6 +577,9 @@
   ],
   "index.html": [
    "tbudget"
+  ],
+  "infspot.js": [
+   "tinfspot"
   ],
   "interact.js": [
    "tinteract"
@@ -759,6 +770,7 @@
    "tarc",
    "tbalance",
    "tcallback",
+   "tcallheat",
    "tcareer14",
    "tcareer21",
    "tcity23",
@@ -777,6 +789,7 @@
    "tdlgend",
    "tfallout",
    "tfallwhy",
+   "tinfspot",
    "tjuice",
    "tjuice3",
    "tlighthouse",
@@ -1126,6 +1139,7 @@
    "tmeters",
    "tpaid",
    "tpass3",
+   "trankpace",
    "tweave"
   ],
   "rooms.js": [
