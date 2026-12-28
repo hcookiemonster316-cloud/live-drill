@@ -32,7 +32,7 @@ export function installOnboard(H) {
   function finish(skipped) { S.tutDone = 1; H.saveS(); if (coach) coach.remove(); if (hand) hand.remove(); coach = hand = null; tut = null; if (!skipped) { H.banner('🎓', 'First shift basics: done', 'Castillo has the rest. Keep following the gold arrow.'); H.award(25, 'tutorial'); } }
   function tutTick() {
     if (!tut) { if (!S.tutDone && H.ready() && H.W) startTut(); return; }
-    const s = STEPS[tut.i], quiet = H.ready() || (s.id === 'goal' && (H.storyBusy() || H.dlgOpen()));
+    const s = STEPS[tut.i], quiet = (H.ready() || (s.id === 'goal' && (H.storyBusy() || H.dlgOpen()))) && !((s.id === 'radio' || s.id === 'menu') && H.call()); /* first-hour playtest: Radio and Menu were taught 1 s after Respond, while you drove to your first call; they wait until it clears */
     coach.classList.toggle('hide', !quiet); hand.classList.toggle('hide', !quiet);
     if (!quiet) return;
     if (!tut.entered && s.enter) { tut.entered = true; s.enter(); }
