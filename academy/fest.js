@@ -26,8 +26,8 @@ export const PARTY = {
   storm: { name: 'WE\'RE STILL HERE', what: 'Generators off, porch lights back on: the whole block outside with whatever was left in the freezer, cooking it.' },
   holiday: { name: 'TOY DRIVE NIGHT', what: 'A tree in the plaza, boxes of wrapped toys, and a choir that only knows the first verse of everything.' } };
 const SAY = [{ t: 'Whole block came out for this. Some of it\'s for you, you know.' }, { t: 'I told them you\'d come by. They didn\'t believe me.' }, { t: 'This is what it looks like when a season ends right. Stay a minute.' }, { t: 'You were there for the hard part. Be here for this part too.' }, { t: 'Lanterns are up. First night in a while nobody\'s scared of the dark here.', is: 'night' }];
-const HAIL = [{ t: 'There they are! Come on over, Officer!' }, { t: 'Hey! Get over here, you\'re missing it!' }, { t: 'Officer! We saved you a spot!' }, { t: 'Look who came! Somebody get them a plate!' }];
-const CHEER = [{ t: 'Hey! One more time for the officer!' }, { t: 'That\'s our cop! Somebody turn the music up!' }, { t: 'Everybody! Say thank you like you mean it!' }];
+const HAIL = [{ t: 'There they are. Come on over, Officer.' }, { t: 'Hey, get over here, you\'re missing it.' }, { t: 'Officer, we saved you a spot right up front.' }, { t: 'Look who came. Somebody get them a plate.' }];
+const CHEER = [{ t: 'One more time, everybody, for the officer.' }, { t: 'That\'s our cop. Somebody turn the music up.' }, { t: 'Everybody, say thank you like you mean it.' }];
 const BACK = [{ t: '"This is the good part of the job. Thank you for asking me."', back: 'Then come back next year. Bring your partner.' }, { t: '"You all did the work. I just showed up."', back: 'You showed up every time. That is the work.' }, { t: '"Save me a plate. I\'m still on shift."', back: '(laughing) Two plates. Go on, we\'ll hold them.' }];
 
 export function installFest(H, SH) {
