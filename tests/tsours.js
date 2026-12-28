@@ -8,6 +8,7 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
   for (const vp of [{ tag: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true }, { tag: 'desk', width: 1280, height: 800 }]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch }); const a = await ctx.newPage(); const pe = []; a.on('pageerror', (e) => pe.push(e.message));
     await C.boot(a, { cfg: { sound: false, callCine: false } }, '&seed=9&calm');
+    await a.evaluate(() => { setInterval(() => { const pc = window.__pc; try { if (pc.curCall) pc.dropCall(); } catch (e) {} }, 100); }); /* a call the city sends meanwhile holds the street (never on a call): this test is about the street */
     await a.waitForFunction(() => !!globalThis.__pcSours, null, { timeout: 40000 }).catch(() => errs.push(vp.tag + ': sours.js never installed'));
     const drop = () => a.evaluate(() => { try { if (window.__pc.curCall) window.__pc.dropCall(); } catch (e) {} });
     const set = await a.evaluate(() => { const pc = window.__pc, S = pc.S, W = pc.W, P = pc.P, s = pc.MEM.shiftNo; pc.closeModal(); const st = W.lots.find((l) => l.door && /Patrol HQ/.test(l.name)), pl = W.lots.filter((l) => l.door && l.name && l !== st && Math.hypot(l.door[0] - st.door[0], l.door[1] - st.door[1]) > 30)[0];

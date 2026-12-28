@@ -7,6 +7,7 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
   for (const vp of [{ tag: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true }, { tag: 'desk', width: 1280, height: 800 }]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch }); const a = await ctx.newPage(); const pe = []; a.on('pageerror', (e) => pe.push(e.message));
     await C.boot(a, { cfg: { sound: false, callCine: false } }, '&seed=11&calm');
+    await a.evaluate(() => { setInterval(() => { const pc = window.__pc; try { if (pc.curCall) pc.dropCall(); } catch (e) {} }, 100); }); /* a call the city sends meanwhile holds the street (never on a call): this test is about the street */
     await a.waitForFunction(() => !!globalThis.__pcCarStop, null, { timeout: 40000 }).catch(() => errs.push(vp.tag + ': carstop.js never installed'));
     const setT = (t) => a.evaluate((t) => { const pc = window.__pc, S = pc.S, P = pc.P, k = Math.floor((P.x - 2) / 11) + ',' + Math.floor((P.y - 2) / 11); S.btrust = S.btrust || {}; S.btrust[pc.W.did] = S.btrust[pc.W.did] || {}; S.btrust[pc.W.did][k] = t; }, t);
     const prep = () => a.evaluate(() => { const pc = window.__pc, P = pc.P; try { if (pc.curCall) pc.dropCall(); } catch (e) {} pc.closeModal(); const ps = pc.peds.filter((q) => !q.dog && !q.flag && !q.keep && !q.kid).slice(0, 2); ps.forEach((q, i) => { q.x = P.x + 2.5 + i; q.y = P.y + 2; q.path = []; q.wait = 9; }); });

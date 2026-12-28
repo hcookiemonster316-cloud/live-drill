@@ -7,6 +7,7 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
   for (const vp of [{ tag: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true }, { tag: 'desk', width: 1280, height: 800 }]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch }); const a = await ctx.newPage(); const pe = []; a.on('pageerror', (e) => pe.push(e.message));
     await C.boot(a, { cfg: { sound: false, callCine: false } }, '&seed=7&calm');
+    await a.evaluate(() => { setInterval(() => { const pc = window.__pc; try { if (pc.curCall) pc.dropCall(); } catch (e) {} }, 100); }); /* a call the city sends meanwhile holds the street (never on a call): this test is about the street */
     const go = (doc) => a.evaluate((doc) => { const pc = window.__pc, S = pc.S, W = pc.W, P = pc.P; try { pc.dropCall(); } catch (e) {} pc.closeModal(); const l = W.lots.find((x) => x.name === 'Downtown Transit Center' && x.door); if (!l) return null;
       const e = (S.ever = S.ever || {}); e.infLast = null; e.inf = { fac: 'linings', st: 'split', n: 2, sh: pc.MEM.shiftNo, o: 0, doc: doc ? 1 : 0, off: doc ? 0 : 1 }; S.infsp = {}; P.inCar = false; P.path = []; P.x = l.door[0] + 1.7 + 9; P.y = l.door[1] + 1.4; P.moving = false; return [l.door[0] + 1.7, l.door[1] + .9]; }, doc);
     const live = () => a.evaluate(() => globalThis.__pcInfSpot && globalThis.__pcInfSpot.live);
