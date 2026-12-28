@@ -21,6 +21,6 @@ const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now(
         if (m.hb.shirt !== m.want || m.hb.skin !== m.skin) errs.push(tag + ': the helper is not dressed as in the case ' + JSON.stringify(m.hb) + ' vs ' + m.want);
         if (!m.st.helperArrived) errs.push(tag + ': helperArrived not counted');
         const rc = await poll(a, () => !!document.querySelector('.shReply.on'), null, 6000); if (!rc) errs.push(tag + ': no word back offered');
-        await a.waitForTimeout(3000); if (!(await a.evaluate(() => (window.__pc.S.stat || {}).caseHelper))) errs.push(tag + ': caseHelper not counted'); } }
+        await a.evaluate(() => { const b = document.querySelector('.shReply.on button, .shReply.on [data-k], .shReply.on .shRo'); if (b) b.click(); }); /* a word back, like a player */ if (!(await poll(a, () => (window.__pc.S.stat || {}).caseHelper, null, 15000))) errs.push(tag + ': caseHelper not counted'); } }
     await a.close(); }
   await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0); })();
