@@ -201,17 +201,39 @@ export function installFeel(H) {
   function carDoor(inn) { thud(150, .9, .12, .16); H.beep(92, .1, 'sine', .045); setTimeout(() => { thud(2600, 3, .035, .03); if (inn) H.beep(1900, .015, 'square', .006); }, inn ? 90 : 60); if (H.buzz) H.buzz('tap'); }
   function bldDoor(inn) { if (inn) { thud(2900, 4, .03, .025); setTimeout(() => thud(600, .6, .04, .28), 50); } else setTimeout(() => thud(240, 1, .07, .12), 140); }
   let lidT = -1e9; // satisfaction 157 (polish27): the lid you hear is seen too, on the parked cruiser (lid() below)
-  function trunk() { lidT = performance.now(); thud(1800, 3, .04, .03); H.beep(240, .18, 'sine', .02, .04); setTimeout(() => { thud(170, .9, .1, .14); thud(2400, 3, .03, .03); }, 650); }
+  function trunk() { lidT = performance.now(); S.stat = S.stat || {}; S.stat.trunkGear = (S.stat.trunkGear || 0) + 1; /* once a pop: you saw your unit's kit (How to Play 'trunkkit') */ thud(1800, 3, .04, .03); H.beep(240, .18, 'sine', .02, .04); setTimeout(() => { thud(170, .9, .1, .14); thud(2400, 3, .03, .03); }, SHUT * 1000); }
+  const SHUT = 1.15; /* the lid stays up long enough to see what your unit keeps in there (satisfaction 69, Mech-AF; was 0.65 s) */
   function doors() { const P = H.P; if (!P) return; const c = !!P.inCar, i = !!H.inside; if (wasCar !== null && c !== wasCar && !P.boat && (!S.ride || S.ride === 'car')) carDoor(c); if (wasIn !== null && i !== wasIn) bldDoor(i); wasCar = c; wasIn = i; }
   try { document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (b && /\btrunk\b/i.test(b.textContent || '')) trunk(); }, true); } catch (e) {}
-  function tick(dt) { steps(dt); faces(dt); doors(); }
+  function look() { if (!S.unit || S.trunkU === S.unit) return; const pc = globalThis.__pc || {}, c = (pc.late || {}).pcar, P = H.P; /* the parked car (game.js __pc.late) */ if (c && P && !P.inCar && !pc.curCall && !H.inside && Math.hypot(c.x - P.x, c.y - P.y) < 1.7) { const sw = globalThis.__pcShown; if (sw && ((sw.stage && sw.stage()) || (sw.quiet && !sw.quiet()))) return; /* the first look gets the screen to itself: it waits for a clear one */ S.trunkU = S.unit; if (H.saveS) H.saveS(); trunk(); const u = S.unit; setTimeout(() => { const P2 = H.P; if (sw && sw.bark && P2 && !P2.inCar && !(sw.stage && sw.stage())) try { sw.bark(P2, KITSAY[u] || KITSAY.patrol, 2800); } catch (e) {} }, SHUT * 1000); } } /* the kit first, with nothing over it; as the lid thuds shut you name it, and that line has the stage (tags and chips fade, the camera leans in) */
+  const KITSAY = { patrol: 'Cones, first-aid box, flares. All there.', swat: 'Shield, helmet, med kit. Ready.', k9: 'Kibble, bowl, long line. We\'re set.', neg: 'Throw phone, headset, cord. All there.', marine: 'Ring buoy, line, flare box. Ready.', brt: 'Blankets, water, the intake forms. Stocked.', hoi: 'Blankets, water, hygiene kits. Stocked.', det: 'Evidence case, camera, gloves. Good.', sro: 'Stop paddle, sign-in binder, first aid. Set.' }; /* a new unit: the first time you walk up to the car after, you pop the trunk and see your kit (69) */
+  let lookT = 0; function tick(dt) { steps(dt); faces(dt); doors(); if ((lookT += dt) > .5) { lookT = 0; try { look(); } catch (e) {} } }
   // the trunk lid swings up off the cruiser's back in time with the pop, holds while you reach in, and drops on the
   // shut (650 ms). Drawn on the parked car only (game.js calls lid() after the vehicle), a few path points, no cache
   // needed; nothing at all outside its 0.8 s.
   const HEAD = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  function lid(g, sx, sy, dir) { const t = (performance.now() - lidT) / 1000; if (t < 0 || t > .8) return; const k = t < .14 ? t / .14 : t < .5 ? 1 : t < .65 ? 1 - (t - .5) / .15 : 0; if (k <= 0) return;
+  // satisfaction 69 (Mech-AF): your unit's kit is what the lid shows. Three pieces stand in the open trunk, the middle
+  // one lifted toward you as you reach in: Patrol's cones, first-aid box and flares; SWAT's shield, helmet and med kit;
+  // K9's kibble, bowl and long line; the negotiator's throw phone; the Marine Unit's ring buoy and line; BRT's and the
+  // Homeless Initiative's blankets and water; the detective's evidence case and camera; the SRO's stop paddle. The same
+  // unit already shows on your sprite (data.js sil). A few rectangles a frame, only while the lid is up.
+  const GEAR = { patrol: [['cone'], ['aid'], ['box', '#b91c1c']], swat: [['slab', '#1f2937', 6, 10], ['dome', '#4b5320'], ['aid']], k9: [['box', '#c8a46a', 6, 8], ['bowl'], ['coil', '#7c4a24']], neg: [['box', '#facc15', 7, 6], ['slab', '#e5e7eb', 4, 6], ['coil', '#111827']],
+    marine: [['ring'], ['coil', '#d6c49a'], ['box', '#f97316', 6, 7]], brt: [['box', '#1d4ed8', 8, 4], ['box', '#7dd3fc', 3, 7], ['slab', '#e5e7eb', 4, 6]], hoi: [['box', '#65a30d', 8, 4], ['box', '#7dd3fc', 7, 5], ['box', '#0d9488', 5, 4]],
+    det: [['box', '#111827', 8, 6], ['box', '#d6b98c', 4, 6], ['box', '#374151', 5, 4]], sro: [['stop'], ['box', '#7c3aed', 6, 7], ['aid']] };
+  function piece(g, o, x, y) { const [k, c, w, h] = o; g.fillStyle = c || '#f1f5f9';
+    if (k === 'cone') { g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x, y - 8); g.lineTo(x + 3, y); g.closePath(); g.fill(); g.fillStyle = '#f8fafc'; g.fillRect(x - 1.6, y - 4.5, 3.2, 1.2); return; }
+    if (k === 'aid') { g.fillStyle = '#f8fafc'; g.fillRect(x - 4, y - 6, 8, 6); g.fillStyle = '#dc2626'; g.fillRect(x - .8, y - 5.4, 1.6, 4.8); g.fillRect(x - 2.4, y - 3.8, 4.8, 1.6); return; }
+    if (k === 'dome') { g.beginPath(); g.arc(x, y - 2, 4, Math.PI, 0); g.fill(); g.fillRect(x - 4.5, y - 2, 9, 1.5); return; }
+    if (k === 'bowl') { g.fillStyle = '#9ca3af'; g.fillRect(x - 4, y - 3, 8, 3); g.fillStyle = '#e5e7eb'; g.fillRect(x - 4, y - 3, 8, 1); return; }
+    if (k === 'coil') { g.strokeStyle = c; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y - 3, 3.6, 2.4, 0, 0, 7); g.stroke(); g.beginPath(); g.ellipse(x, y - 3, 1.8, 1.2, 0, 0, 7); g.stroke(); return; }
+    if (k === 'ring') { g.strokeStyle = '#f97316'; g.lineWidth = 2.2; g.beginPath(); g.arc(x, y - 4, 3.4, 0, 7); g.stroke(); g.strokeStyle = '#f8fafc'; g.lineWidth = 2.4; g.beginPath(); g.arc(x, y - 4, 3.4, .3, .9); g.stroke(); g.beginPath(); g.arc(x, y - 4, 3.4, 3.4, 4); g.stroke(); return; }
+    if (k === 'stop') { g.fillStyle = '#dc2626'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; g.lineTo(x + Math.cos(a) * 3.6, y - 6 + Math.sin(a) * 3.6); } g.closePath(); g.fill(); g.fillStyle = '#e5e7eb'; g.fillRect(x - .5, y - 2.6, 1, 2.6); return; }
+    g.fillRect(x - w / 2, y - h, w, h); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x - w / 2, y - h, w, 1); }
+  function lid(g, sx, sy, dir) { const t = (performance.now() - lidT) / 1000; if (t < 0 || t > SHUT + .15) return; const k = t < .14 ? t / .14 : t < SHUT - .15 ? 1 : t < SHUT ? 1 - (t - (SHUT - .15)) / .15 : 0; if (k <= 0) return;
     const h = HEAD[((dir | 0) % 4 + 4) % 4], hx = (h[0] - h[1]) * 32, hy = (h[0] + h[1]) * 16, rx = sx - hx * .36, ry = sy - hy * .36 - 11, px = (-h[1] - h[0]) * 32 * .22, py = (h[0] - h[1]) * 16 * .22, up = 12 * k, back = 4 * (1 - k);
     g.save(); g.fillStyle = '#6b7280'; g.strokeStyle = '#f1f5f9'; g.lineWidth = 1.2; /* the lid's lit inside faces you: it reads on a black or white car */ g.beginPath(); g.moveTo(rx - px, ry - py); g.lineTo(rx + px, ry + py); g.lineTo(rx + px - hx * .06 * back, ry + py - up - hy * .06 * back); g.lineTo(rx - px - hx * .06 * back, ry - py - up - hy * .06 * back); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(rx + px - hx * .06 * back, ry + py - up - hy * .06 * back); g.lineTo(rx - px - hx * .06 * back, ry - py - up - hy * .06 * back); g.stroke(); g.restore(); }
+    g.beginPath(); g.moveTo(rx + px - hx * .06 * back, ry + py - up - hy * .06 * back); g.lineTo(rx - px - hx * .06 * back, ry - py - up - hy * .06 * back); g.stroke();
+    { const G = GEAR[S.unit] || GEAR.patrol, rise = Math.min(1, Math.max(0, (t - .12) / .25)); G.forEach((o, i) => { const s2 = (i - 1) * .62, lift = (i === 1 ? 5 : 2) * rise * k; g.globalAlpha = Math.min(1, k * 1.4); piece(g, o, rx + px * s2, ry + py * s2 + 3 - lift); }); g.globalAlpha = 1; } /* the kit, standing in the trunk */
+    g.restore(); }
   return { UI, act, FEEDBACK, answer, tick, rollIn, wetLights, lid, trunk, rankLine, fly, drive, skid, marksDraw, get marks() { return MARKS.length + PR.length; }, get skidN() { return nSkid; }, get prints() { return PR.length; } };
 }

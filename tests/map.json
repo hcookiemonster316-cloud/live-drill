@@ -303,7 +303,8 @@
   "feel.js": [
    "tdrill",
    "tfeedback",
-   "tkeyfeel"
+   "tkeyfeel",
+   "ttrunkkit"
   ],
   "fest.js": [
    "tfest"
