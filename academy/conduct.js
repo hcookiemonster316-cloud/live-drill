@@ -207,6 +207,7 @@ export function installConduct(H) {
     const k = C(); H.clockAdd(-(T.wrong.clock || 0)); H.stat('wrongs');
     const pt = H.partner(); const seen = Math.random() < T.seen + (pt ? .15 : 0);
     k.pending.push({ id: T.id, sh: shiftNo(), seen, at: c.where || '', title: c.title || '' });
+    { const W = (globalThis.__pc || {}).W; if (c.where && W) { S.sour = (S.sour || []).filter((x) => shiftNo() - x.sh <= 3).concat([{ at: c.where, did: W.did, sh: shiftNo() }]).slice(-4); } } /* where it happened goes cold for three shifts (sours.js, satisfaction 77) */
     if (pt) H.partnerTrust(-12); // your partner saw it, whether or not they say anything yet
     H.saveS();
   }

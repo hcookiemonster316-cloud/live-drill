@@ -114,6 +114,9 @@
    "tcareer",
    "tstyletalk"
   ],
+  "carstop.js": [
+   "tcarstop"
+  ],
   "cartalk.js": [
    "tconvo",
    "tvoice"
@@ -237,7 +240,8 @@
    "tpurwin",
    "tquotes",
    "tradio12",
-   "treplay"
+   "treplay",
+   "tsours"
   ],
   "contest.js": [
    "tcontest",
@@ -830,6 +834,7 @@
    "tshift14",
    "tshown",
    "tshown2",
+   "tsours",
    "tsquad2",
    "tstyle17",
    "tsys9",
@@ -1262,7 +1267,9 @@
    "tshown"
   ],
   "shown2.js": [
-   "tshown2"
+   "tcarstop",
+   "tshown2",
+   "tsours"
   ],
   "sidequests.js": [
    "tdq",
@@ -1283,6 +1290,9 @@
   ],
   "soundwatch.js": [
    "tsoundchip"
+  ],
+  "sours.js": [
+   "tsours"
   ],
   "special.js": [
    "tcity29",
