@@ -11,7 +11,7 @@
 // Play counts (sourWatch, sourCold). Cheap: nothing per frame; one look a second, people looked up only near the place.
 const pc = () => globalThis.__pc || {};
 const SPAN = 3, CAST = { skin: '#a26a42', hair: '#2b1d14', shirt: '#1b2a4a', pants: '#141f38', kit: { skin: '#a26a42', hair: '#2b1d14', shirt: '#1b2a4a', pants: '#141f38', hat: 'campaign', hatCol: '#6b4a2a', patch: '#d4a537', boots: '#050505' } };
-const ASK = ['(arms folded, watching you a beat too long) Long shift, cadet? Anything you want to tell me before roll call?', '(doesn\'t move) Your camera was on today. Remember that.', '(quietly) I know that look. I\'ve seen it on better cadets than you.'],
+const ASK = ['(arms folded, watching you a beat too long) Long shift, cadet? Anything you want to tell me before roll call?', '(doesn\'t move) Your camera was on today. I watched the footage.', '(quietly) I know that look. I\'ve seen it on better cadets than you.'],
   TELL = ['(arms folded) I read every one of your calls now. Every one.', '(watches you pass) Clean shift tonight. I\'ll know if it isn\'t.', '(doesn\'t smile) You\'re on my list until you aren\'t. Earn your way off it.'],
   COLD = ['(turns away) Ask the last officer who came through here.', '(back to you) We remember you. Keep walking.', '(won\'t look at you) Nobody here needs anything from you.'];
 export function installSours(H) {
@@ -23,7 +23,7 @@ export function installSours(H) {
   const near = (e, r) => { const P = pc().P; return P && Math.hypot(e.x - P.x, e.y - P.y) < r; };
   const faceTo = (e, away) => { const P = pc().P; if (!P) return; const f = (P.x - P.y) - (e.x - e.y) >= 0 ? 1 : -1; e.face = away ? -f : f; };
   function say(e, t) { const sw = globalThis.__pcShown; if (sw && sw.bark && !(sw.stage && sw.stage())) { try { sw.bark(e, t, 4400); return true; } catch (x) {} } return false; }
-  function station(W) { return (W.lots || []).find((l) => l.door && /Patrol HQ|Substation|Police Station|Precinct/i.test(l.name || '')); }
+  function station(W) { const L = (W.lots || []).filter((l) => l.door); return L.find((l) => /Patrol HQ|Substation|Police Station|Precinct/i.test(l.name || '')) || L.find((l) => /^(County )?Courthouse$/i.test(l.name || '')); } /* a district whose station is the courthouse: she waits on its steps (Mech-AE) */
   function clearCa() { if (CA) { clearInterval(CA.iv); try { H.unspawn && H.unspawn(CA.e); } catch (e) {} CA = null; } }
   function tick() { const p = pc(), W = p.W; if (!W || p.inside || !H.spawn) { clearCa(); return; } const st = state(); if (!st) { clearCa(); return; }
     const l = station(W), P = p.P; if (l && P) { const x = l.door[0] - 1.2, y = l.door[1] + 1; if (Math.hypot(x - P.x, y - P.y) > 24 || (CA && CA.did !== W.did)) clearCa();

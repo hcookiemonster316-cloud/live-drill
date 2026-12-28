@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const secs = await a.evaluate(async () => { const out = []; for (const b of document.querySelectorAll('.htTabs [data-s]')) { b.click(); await new Promise((r) => setTimeout(r, 50)); out.push([b.dataset.s, document.querySelectorAll('.htList .htE').length]); } return out; });
   // every mechanic has its page (owner's rule, 2026-12-24; mechanics audit 421-423): each row of the registry (howto.js
   // MECHANICS) has a page with what, how and why, a "What it gets you" line that shows, and its menu tile really exists
-  const menuSrc = fs.readFileSync(path.join(__dirname, '..', 'academy', 'game.js'), 'utf8');
+  const menuSrc = ['game.js', 'menus.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', 'academy', f), 'utf8')).join('\n'); /* the pause menu's tiles live in menus.js since Mech-AE */
   const mech = await a.evaluate(() => { const HT = window.__pc.late.HOWTO, all = HT.all(), out = [], M = HT.MECHANICS || {}; if (!Object.keys(M).length) out.push('no mechanic registry');
     for (const k in M) { const [pg, tile] = M[k], e = all.find((x) => x.k === pg); if (!e) { out.push('no How to Play page for ' + k); continue; } if (!e.what || !e.how || !e.why) out.push(k + ' is missing what, how or why'); if (!HT.gets(pg)) out.push(k + ' does not say what it gets you'); }
     const pages = new Set(Object.values(M).map((r) => r[0])); all.forEach((e) => { if (!pages.has(e.k)) out.push('How to Play page with no registry row: ' + e.k); }); /* every page is a registered mechanic (item 422) */

@@ -25,7 +25,8 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     const flips = faces.filter((f, i) => i && f !== faces[i - 1]).length; if (flips < 2) errs.push(vp.tag + ': the nervous source never looked over their shoulder ' + faces.join(','));
     const x0 = (await live() || {}).x; await a.evaluate((at) => { const P = window.__pc.P; P.x = at[0] + 2.2; P.y = at[1] + .6; }, at);
     let nerv = 0; for (let i = 0; i < 40 && !nerv; i++) { nerv = await a.evaluate(() => (window.__pc.S.stat || {}).srcNervous || 0); if (!nerv) await a.waitForTimeout(150); }
-    await a.waitForTimeout(1300); await a.screenshot({ path: SHOTS + 'tmechad_src_nervous_' + vp.tag + '.png' }); const n2 = await live();
+    let n2 = null; for (let i = 0; i < 60; i++) { n2 = await live(); if (n2 && n2.gest === 'cross' && Math.abs(n2.x - x0) > .3) break; await a.waitForTimeout(150); } /* on a slow runner the step back takes more frames: wait for it, not for a fixed time (CI 52316337095) */
+    await a.screenshot({ path: SHOTS + 'tmechad_src_nervous_' + vp.tag + '.png' });
     if (!nerv) errs.push(vp.tag + ': the nervous source said nothing when you came close'); if (!n2 || n2.gest !== 'cross' || !(Math.abs(n2.x - x0) > .3)) errs.push(vp.tag + ': the nervous source did not step back ' + JSON.stringify(n2));
     // burned: walks off
     await a.evaluate((at) => { const pc = window.__pc, e = pc.S.ever; e.inf = null; e.infLast = { fac: 'linings', out: 'burned' }; pc.P.x = at[0] + 12; }, at); const cold = await waitK('cold'); if (!cold) errs.push(vp.tag + ': the burned source never stood at their spot');
