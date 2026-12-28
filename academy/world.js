@@ -587,8 +587,8 @@ function readCanvas(w, h, k) { if (!RDC) { const c = document.createElement('can
   const [c, g] = RDC, W2 = Math.ceil(w * k), H2 = Math.ceil(h * k); if (c.width !== W2) c.width = W2; c.height = H2; /* setting the size clears it and resets every drawing state */
   g.noShadow = false; g.imageSmoothingEnabled = true; c.lw = W2 / k; c.lh = H2 / k; g.scale(k, k); return [c, g]; }
 // sprite builds a second, for the Speed readout (X37: a cache that rebuilds every frame shows up as a high count)
-export const SPRSTAT = { builds: 0 };
-export function hiCanvas(w, h, k) { k = k || 1; SPRSTAT.builds++; const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); c.lw = c.width / k; c.lh = c.height / k; let g = c.getContext('2d');
+export const SPRSTAT = { builds: 0, bytes: 0 };
+export function hiCanvas(w, h, k) { k = k || 1; SPRSTAT.builds++; const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); SPRSTAT.bytes += c.width * c.height * 4; /* polish28: bytes made since the last budget check (game.js trims at once on iOS past 6 MB) */ c.lw = c.width / k; c.lh = c.height / k; let g = c.getContext('2d');
   // rec 92: at the iPhone's total canvas-memory cap a new canvas gets no context; the sprite caches let go of everything
   // (rebuilt as they are needed) and it tries once more, so the game keeps drawing instead of throwing
   if (!g) { freeSprites(); g = c.getContext('2d'); if (!g) { c.width = c.height = 1; g = c.getContext('2d') || FAKE2D; } } if (g.scale) g.scale(k, k); return [c, g]; }
@@ -602,7 +602,8 @@ function release(c, keep) { if (!c || c === EMPTYC || !c.getContext || c.width <
 // rec 102: a memory budget across the sprite caches, oldest first, so a long session on an iPhone stays clear of Safari's
 // total canvas cap (224 to 384 MB) instead of finding it. Checked every couple of seconds, never per frame.
 export function trimSpriteBytes(limit) { let b = spriteBytes(); if (b <= limit) return 0; const keep = new Set(LASTC.values()), goal = limit * .85; let n = 0;
-  for (const m of [PCACHE, VCACHE, DCACHE, PROPC, PPX, VPX, DPX]) { for (const [k, c] of m) { if (b <= goal) return n; m.delete(k); b -= SIZE(c); release(c, keep); n++; } } return n; }
+  for (const m of [PCACHE, VCACHE, DCACHE, PROPC, PPX, VPX, DPX]) { for (const [k, c] of m) { if (b <= goal) return n; m.delete(k); b -= SIZE(c); release(c, keep); n++; } }
+  const fk = new Set(FXFIRST.values()); for (const [k, c] of FX) { if (b <= goal) return n; if (fk.has(c)) continue; FX.delete(k); b -= SIZE(c); if (c && c.close) CLOSEQ.push(c); n++; } return n; } /* polish28: painted buildings go last, oldest first, closed at the next frame like fxPut's */
 export function freeSprites() { for (const m of [PCACHE, VCACHE, DCACHE, PROPC, PPX, VPX, DPX]) m.clear(); LASTC.clear(); FX.forEach((b) => { if (b && b.close) CLOSEQ.push(b); }); FX.clear(); FXFIRST.clear(); }
 // HD materials (owner's call, 2026-11-28: pixel-art people on HD backgrounds). Grain, grit and weathering come from
 // small noise tiles made once and laid down as one pattern fill per surface: the roof's 260 single speckles were 260
@@ -994,7 +995,7 @@ export function folkWarm(o, key) { const gp = o.gest || '', lk = key + (gp ? '|g
   const id = ++FXN; jobSet(id, { k, lk, bare: !!o.sit }); try { FXW.postMessage({ id, D, d, ph: 0, mv: false, ss: o.folk ? 4 : 3 }); } catch (e) { jobDel(id); } }
 // a crisp pixel-art contact shadow (two soft tones) is baked under the feet, so a person is one image copy
 function fxShadow(im) { const a = im.data; for (let y = FOY - 3; y <= Math.min(FSH - 1, FOY + 2); y++) for (let x = 0; x < FSW; x++) { const u = (x + .5 - FOX - 1) / 8.5, v = (y + .5 - FOY) / 3.2, r = u * u + v * v; if (r > 1) continue; const k = (y * FSW + x) * 4; if (a[k + 3]) continue; a[k + 3] = r < .45 ? 92 : 52; } return im; }
-function fxPut(k, lk, c) { if (FX.size > FXCAP) { let n = 200; const keep = new Set(FXFIRST.values()); for (const [kk, b] of FX) { FX.delete(kk); if (b && b.close && !keep.has(b)) CLOSEQ.push(b); /* rec 94: a dropped bitmap frees its memory at the next frame (never one still being drawn) */ if (--n <= 0) break; } } FX.set(k, c); if (!FXFIRST.has(lk)) FXFIRST.set(lk, c); return c; }
+function fxPut(k, lk, c) { if (FX.size > FXCAP) { let n = 200; const keep = new Set(FXFIRST.values()); for (const [kk, b] of FX) { FX.delete(kk); if (b && b.close && !keep.has(b)) CLOSEQ.push(b); /* rec 94: a dropped bitmap frees its memory at the next frame (never one still being drawn) */ if (--n <= 0) break; } } FX.set(k, c); SPRSTAT.bytes += SIZE(c); if (!FXFIRST.has(lk)) FXFIRST.set(lk, c); return c; }
 function fxStore(k, lk, im, bare) { const c = document.createElement('canvas'); c.width = FSW; c.height = FSH; c.getContext('2d').putImageData(bare ? im : fxShadow(im), 0, 0); return fxPut(k, lk, c); }
 // frames the worker sends back become image bitmaps: no canvas or 2D context made on the main thread for each one, and
 // the same pixels draw the same way (a person's first frame, which has to be ready this instant, still uses fxStore)

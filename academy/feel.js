@@ -62,7 +62,7 @@ export function installFeel(H) {
     const vis = (id) => { const x = H.$(id); return !!(x && !x.hidden && x.offsetParent); }; if (act0 !== 'pause' && act0 !== 'log' && (vis('dlg') || vis('modal') || vis('fe') || vis('start'))) return; /* a street key over a talk or a card does nothing there, so it doesn't pretend to */
     const b = H.$(KEYBTN[act0] || (act0 === 'pause' ? 'bPause' : '')); if (b && b.offsetParent) dip(b);
     /* a key with nothing to answer (Say again or backup with no call; Talk with no one in reach and nothing changed) gets a softer 'nothing here' tap instead of the success tick */
-    const L = globalThis.__fbAct, pc = globalThis.__pc, quiet = () => (globalThis.__sfxAt || 0) < kT0, mark = (w) => { if (L) L.push(['key:' + act0, performance.now(), w]); };
+    const L = globalThis.__fbAct, pc = globalThis.__pc, quiet = () => (globalThis.__sfxAt || 0) < (e.timeStamp || kT0), /* polish28: the key's own time: a handler that stops Escape before the document kept kT0 at the last key's, and that key's sound silenced this one */ mark = (w) => { if (L) L.push(['key:' + act0, performance.now(), w]); };
     if ((act0 === 'again' || act0 === 'backup') && pc && !pc.curCall) { if (quiet()) UI.none(); mark('none'); return; }
     if (act0 === 'use' && KMO) { const n = KMO.takeRecords().length; KMO.disconnect(); KMO = null; if (quiet()) { if (n) UI.tick(); else UI.none(); } mark(n ? 'tick' : 'none'); return; }
     if (quiet()) UI.tick(); mark(b && b.offsetParent ? 'dip' : 'tick'); };
