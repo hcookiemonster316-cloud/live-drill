@@ -24,6 +24,11 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     let staged = false; for (let i = 0; i < 40 && !staged; i++) { staged = await a.evaluate(() => !!(globalThis.__pcShown && globalThis.__pcShown.stage())); if (!staged) await a.waitForTimeout(100); } await a.waitForTimeout(1600); /* after the line has printed */ sy.staged = staged;
     await a.screenshot({ path: SHOTS + 'tmechac_style_' + vp.tag + '.png' }); console.log(vp.tag, 'style', JSON.stringify(sy)); if (!staged) errs.push(vp.tag + ': the style moment did not take the stage');
     if (sy.wrong >= 0) errs.push(vp.tag + ': another way still showed the style'); if (!sy.right) errs.push(vp.tag + ': a call cleared your way was not seen'); if (!(sy.n >= 2) || !sy.seen) errs.push(vp.tag + ': nobody nearby reacted ' + JSON.stringify(sy)); if (!sy.copy || sy.g[0] !== 'hold') errs.push(vp.tag + ': the kid did not copy the talker\'s stance ' + JSON.stringify(sy.g));
+    // 87: a terminated pursuit is closed later on the radio by another unit
+    const pu = await a.evaluate(async () => { const pc = window.__pc, got = []; const r0 = pc.late.radio; pc.late.radio = (w, m) => { got.push(w + ': ' + m); return r0(w, m); }; const xp0 = pc.S.xp; pc.MEM.pursuit({ where: 'Harbor Boulevard' }, 'term');
+      for (let i = 0; i < 1500 && !got.some((x) => /pursuit|driver/.test(x)); i++) { if (pc.curCall) { try { pc.dropCall(); } catch (e) {} } const dg = document.getElementById('dlg'); if (i % 10 === 9 && dg && !dg.hidden) { const o = dg.querySelector('.dlgOpts [data-k]:not([disabled])'); if (o) o.click(); else dg.click(); } if (i % 10 === 9 && !document.getElementById('modal').hidden) pc.closeModal(); await new Promise((r) => setTimeout(r, 100)); }
+      pc.late.radio = r0; return { line: got.find((x) => /pursuit|driver/.test(x)) || null, paid: pc.S.xp - xp0, st: (pc.S.stat || {}).purClosed || 0, dbg: pc.PACE.dbg, busy: pc.dbg(), free: pc.free }; });
+    console.log(vp.tag, 'pursuit', JSON.stringify(pu)); if (!pu.line || !/Harbor Boulevard/.test(pu.line) || !pu.st) errs.push(vp.tag + ': the terminated pursuit was never closed on the radio ' + JSON.stringify(pu));
     if (pe.length) errs.push(vp.tag + ' page errors: ' + pe.slice(0, 2).join(' / ')); await ctx.close(); }
   await b.close(); console.log(errs.length ? 'ERRORS ' + errs.join(' / ') : 'no errors'); process.exit(errs.length ? 1 : 0);
 })();

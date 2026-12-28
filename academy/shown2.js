@@ -3,6 +3,7 @@
 //  94  Dispatch's voice follows your record: once a shift, after a call you cleared well, the district's dispatcher has a
 //      word for you in their own voice that matches how the district sees you: warm, with a joke, when its trust in you
 //      is high; flat and clipped when trust is low or you're on notice (conduct.js), and a sergeant listening.
+//  87  A pursuit you terminated is closed later on the radio by another unit, safely.
 //  58  The style bonus shows on the city: people who saw a call cleared your way raise a hand, a kid copies your stance.
 // Loop: take a call -> the city remembers (the district's trust and your conduct record, read here) -> the radio. Reads
 // the weave's call event, district trust (S.trust), conduct (S.cond); feeds the radio log and the stats How to Play counts
@@ -49,6 +50,20 @@ export function installShown2(H) {
     const p = pc(); if (p.PACE) p.PACE.beat(() => { try { styleSeen(st); } catch (e) {} }, { key: 's2style', after: 1.5, pay: true }); }
   { const w = pc().WV && pc().WV(); if (w && w.on) w.on('call', (c, res) => { try { onStyle(c, res); } catch (e) {} }); }
 
-  const api = { toneOf, onCall, TONE, when, styleSeen, onStyle };
+  // ---------- 87: a pursuit you ended safely closes later (Mech-AC) ----------
+  // Terminate a risky pursuit (game.js purEnd 'term', through MEM.pursuit) and about a minute of free patrol later
+  // dispatch closes it: another unit found the car parked and took the driver without a chase, off the plate and the
+  // direction you called out. Reads the pursuit's call; feeds the radio, RP (it flies) and the policy spine (stopping
+  // was right). A pacing payoff beat, never on a call.
+  const UNITS = ['2-Bravo-14', '3-Charlie-6', '1-Echo-21', '4-David-9', '2-Frank-3'], CLOSE = [
+    '{cs}, follow-up on your pursuit near {where}. {u} found the car parked two streets over, engine still warm. Driver in custody, no chase. Your plate did it.',
+    '{cs}, that driver you let go near {where}? {u} picked him up at his girlfriend\'s an hour later, off the plate you called out. Nobody hurt.',
+    '{cs}, be advised: the car from your pursuit near {where} turned up in a lot. {u} took the driver walking out of a store. Clean.',
+    '{cs}, your pursuit from {where} is closed. {u} made the arrest at the registered address. The direction you called out put them right there.'];
+  function onPursuit(c, how) { if (how !== 'term') return; const Z = X(), p = pc(); Z.pk = (Z.pk || 0) + 1; H.saveS && H.saveS(); const k = Z.pk, where = (c && c.where) || 'the boulevard';
+    if (p.PACE) p.PACE.beat(() => { try { const t = CLOSE[k % CLOSE.length].replace('{cs}', S.cs || 'Unit').replace('{where}', where).replace('{u}', UNITS[k % UNITS.length]); p.late.radio('Dispatch', t); stat('purClosed'); buzz('ok'); if (p.award) p.award(12, 'a pursuit you ended, closed safely'); } catch (e) {} }, { key: 's2pur', after: 60, pay: true }); }
+  { const M = pc().MEM; if (M && M.pursuit && !M._s2p) { const f0 = M.pursuit; M.pursuit = function (c, how) { try { onPursuit(c, how); } catch (e) {} return f0.apply(this, arguments); }; M._s2p = 1; } }
+
+  const api = { toneOf, onCall, TONE, when, styleSeen, onStyle, onPursuit };
   globalThis.__pcShown2 = api; return api;
 }
