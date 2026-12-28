@@ -2,7 +2,7 @@
 // (S.fest), the district throws its close-of-season party in the open: bunting and a banner over the plaza or park
 // nearest HQ, a crowd (8 people, kids among them) that dances, one dispatch line naming the place; walk in on foot and
 // the season's person comes out to talk (the stage, a word back), the crowd cheers and it pays (festJoined). Shots
-// $SHOTP (default j24)_fest_*.
+// $SHOTP (default j24)_fest_*. The scene's stage is dressed for the party: bunting, the banner, a crowd behind you, confetti.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const C = require('./_calls.js');
 const SHOTS = process.env.SHOTS || path.join(__dirname, 'out'); fs.mkdirSync(SHOTS, { recursive: true }); const PFX = process.env.SHOTP || 'j24';
 const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 15000)) { await a.evaluate(() => { const pc = window.__pc; if (pc && pc.closeModal && !document.getElementById('modal').hidden) pc.closeModal(); const rv = document.querySelector('.rv button[data-a="keep"]'); if (rv) rv.click(); const lp = document.querySelector('.lorePop.in [data-a]'); if (lp) lp.click(); }).catch(() => {}); /* a card or keepsake that came up meanwhile: a player closes it */ if (await a.evaluate(fn, arg).catch(() => false)) return true; await a.waitForTimeout(250); } return false; };
@@ -26,7 +26,7 @@ const poll = async (a, fn, arg, ms) => { const t0 = Date.now(); while (Date.now(
     await a.evaluate((L) => { const pc = window.__pc; pc.P.x = L.x + 1.4; pc.P.y = L.y + 1.4; }, L);
     const op = await poll(a, () => { const d = document.getElementById('dlg'); return !d.hidden && /Toy Drive Night/i.test(d.innerText); }, null, 12000);
     if (!op) errs.push(tag + ': walking in started no scene ' + JSON.stringify(await a.evaluate(() => globalThis.__pcFest.live())));
-    else { await a.waitForTimeout(1800); await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(1600); await a.screenshot({ path: SHOTS + '/' + PFX + '_fest_talk_' + tag + '.png' });
+    else { await a.waitForTimeout(1800); await a.evaluate(() => document.getElementById('dlg').click()); await a.waitForTimeout(1600); await a.screenshot({ path: SHOTS + '/' + PFX + '_fest_talk_' + tag + '.png' }); { const dr = await a.evaluate(() => { const st = window.__pc.SC && window.__pc.SC.stageOn; return { stage: !!st, dressed: !!(st && st.mo && st.moAfter), staged: (window.__pc.S.stat || {}).festStaged || 0 }; }); if (!dr.dressed) errs.push(tag + ': the party scene is the plain set (no bunting or crowd on the stage) ' + JSON.stringify(dr)); }
       const { log } = await C.play(a, {}); const said = log.map((x) => x.text).join(' | ') + ' ' + (await a.evaluate(() => (window.__pc.TST && JSON.stringify(window.__pc.TST.state ? window.__pc.TST.state() : '')) || '')).slice(0, 0);
       if (!/Benny|Whole block|told them|season ends right|hard part|Lanterns are up/.test(said)) errs.push(tag + ': the season\'s person never spoke ' + said.slice(0, 300));
       if (!(await poll(a, () => (window.__pc.S.stat || {}).festJoined > 0, null, 5000))) errs.push(tag + ': festJoined not counted');
