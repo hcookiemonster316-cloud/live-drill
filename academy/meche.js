@@ -253,7 +253,7 @@ function rideEnd(H, id) { const S = H.S, r = rides(S)[id], n = npc(id), p = pc()
 let SPOTS = [], SPW = 0;
 function lotOf(W, n) { return W && W.lots && (W.lots.find((l) => l.door && (l.kind === n.home || l.name === n.home)) || W.lots.find((l) => l.door && l.name && n.home && l.name.indexOf(n.home) >= 0)); }
 function spotsWatch(H) { if (SPW) return; SPW = setInterval(() => { const p = pc(), W = p.W; SPOTS = SPOTS.filter((s) => !s.done && W && s.d === W.did); if (!SPOTS.length) { clearInterval(SPW); SPW = 0; return; }
-  if (!p.P || !p.free || p.curCall) return; for (const s of SPOTS) if (Math.hypot(p.P.x - s.x, p.P.y - s.y) < 2.4) { s.done = 1; try { s.fn(); } catch (e) {} break; } }, 900); }
+  if (!p.P || !p.free || p.curCall || self.__pcStg) return; /* a shown moment on the street (shown.js) finishes first: the door waits, it isn't used up under someone's line (tmeche, Mech-AF) */ for (const s of SPOTS) if (Math.hypot(p.P.x - s.x, p.P.y - s.y) < 2.4) { s.done = 1; try { s.fn(); } catch (e) {} break; } }, 900); }
 function spot(H, s) { if (SPOTS.some((x) => x.k === s.k)) return; SPOTS.push(s); spotsWatch(H); }
 export function spotMarks(d, add) { for (const s of SPOTS) if (!s.done && s.d === d) add('note', s.x, s.y, s.label, '#93c5fd'); }
 
