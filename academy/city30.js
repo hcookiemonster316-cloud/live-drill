@@ -64,7 +64,7 @@ function tipCue() { const Z = X(), T = Z.tip, C = (H.cues && H.cues()) || pc().C
     art: (ctx, x, y, t) => { const a = thingArt(T.i); ctx.drawImage(a, x - 15, y - 14, 30, 18); if (Math.sin(t / 420) > .9) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(x + 2, y - 7, 1, 1); } },
     act: () => found(T) }); return true; }
 function found(T) { if (!T || T.done) return; T.done = 1; stat('watchTip'); stat('watchTipPick'); bump(T.did, blk(T.x, T.y), 1); H.saveS(); ok(); H.beep(660, .07, 'triangle', .035); setTimeout(() => H.beep(990, .1, 'triangle', .035), 90);
-  jot('🔦 Behind ' + T.name + ': ' + FOUND[T.i] + ', right where the watch said. Bagged for your report.'); beat(() => { H.award(15, 'A trained watch\'s tip paid off'); }, { any: true, after: .6, pay: true, key: 'c30f' }); }
+  jot('🔦 Behind ' + T.name + ': ' + FOUND[T.i] + ', right where the watch said. Bagged for your report.'); beat(() => { H.award(15, 'A trained watch\'s tip paid off'); fly(); H.beep(990, .1, 'triangle', .035); }, { any: true, after: .6, pay: true, key: 'c30f' }); }
 function tipTick(me) { const Z = X(), T = Z.tip; if (!T || T.done || T.did !== didNow() || T.sh !== shNow()) return; if (tipCue()) return; if (Math.hypot(me.x - T.x, me.y - T.y) > 3) return; found(T); } /* without the cues (a host without them), walking up finds it as before */
 
 // ------------------------------------------------------------------ 193: graffiti
