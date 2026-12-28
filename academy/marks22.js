@@ -99,8 +99,9 @@ export function installMarks22(H, SH) {
       if (!L && d < 16 && H.spawn) { const nb = H.spawn(L0.x - .8, L0.y + 1.2, look(o.x + 'nb')); L = { o, e: nb, es: [nb] }; people.push(L); }
       if (L && d > 22) { drop(L); continue; } if (L && !o.said && d < 4 && SH.quiet() && !SH.stage()) speak(L.e, CREW[hs(o.x + ':' + o.y) % CREW.length], o, 'New lights on the block', 'lampsFixed'); } }
   function plaqueTick(me, C) { for (const q of C.plaques) { if (q.said || Math.hypot(q.x - me.x, q.y - me.y) > 2.2 || !SH.quiet() || SH.stage() || me.inCar) continue; const cs = S.cs || 'Unit', t = 'The plaque reads: "' + q.t + (q.w ? ', ' + q.w : '') + '. Closed by ' + cs + '. This block remembers."'; speak({ x: q.x, y: q.y, barkDy: 30 }, t, q, 'A plaque where it happened', 'plaqueRead'); return; } }
+  let M23 = null; import('./marks23.js').then((M) => { M23 = M.installMarks23(H, SH); }).catch(() => {}); /* a family's thank-you at HQ, a shop that gave up on you, the county car (satisfaction 66, 90, 57) */
   const CALM = typeof location !== 'undefined' && /[?&]calm\b/.test(location.search) && !/[?&]shown\b/.test(location.search);
-  function tick() { const me = pc().P; if (CALM || !me || pc().inside || (pc().W || {}).inside) { people.slice().forEach(drop); parks.slice().forEach((P) => { parks.splice(parks.indexOf(P), 1); drop(P); }); return; } const C = cache || live();
+  function tick() { if (M23 && !CALM) try { M23.tick(); } catch (e) {} const me = pc().P; if (CALM || !me || pc().inside || (pc().W || {}).inside) { people.slice().forEach(drop); parks.slice().forEach((P) => { parks.splice(parks.indexOf(P), 1); drop(P); }); return; } const C = cache || live();
     try { shopTick(me, C); } catch (e) {} try { parkTick(me, C); } catch (e) {} try { crewTick(me, C); } catch (e) {} try { plaqueTick(me, C); } catch (e) {} }
   const api = { tick, onCall, live: () => ({ marks: live(), people: people.length, parks: parks.map((P) => ({ x: P.x, y: P.y, kids: P.kids.length })) }), state: J, refresh: () => { cache = null; } };
   globalThis.__pcMarks22 = api; return api;

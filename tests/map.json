@@ -707,7 +707,11 @@
    "tmarks22"
   ],
   "marks22.js": [
-   "tmarks22"
+   "tmarks22",
+   "tmarks23"
+  ],
+  "marks23.js": [
+   "tmarks23"
   ],
   "mates.js": [
    "tmates",
@@ -877,6 +881,7 @@
   "pacing.js": [
    "t101",
    "tcity24",
+   "tcity30",
    "tcoop3",
    "tdecorcalm",
    "tjuice",
@@ -1002,6 +1007,7 @@
    "tkbjourney",
    "tmarks21",
    "tmarks22",
+   "tmarks23",
    "tpadglyph",
    "tperfrow",
    "tprep",
@@ -1219,6 +1225,7 @@
   "shown.js": [
    "tmarks21",
    "tmarks22",
+   "tmarks23",
    "tshown"
   ],
   "shown2.js": [
@@ -1606,6 +1613,7 @@
    "tdlg3",
    "tmarks21",
    "tmarks22",
+   "tmarks23",
    "tmechk2",
    "tmq",
    "tonb14",
