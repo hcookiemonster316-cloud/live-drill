@@ -876,9 +876,11 @@
    "tmechk2",
    "topening",
    "tpacebeat",
+   "tradio12",
    "tscenedir",
    "tshift13",
    "tshift13b",
+   "tshown2",
    "tsquad2",
    "tstallclue",
    "tstyle17",
@@ -1200,6 +1202,9 @@
   ],
   "shown.js": [
    "tshown"
+  ],
+  "shown2.js": [
+   "tshown2"
   ],
   "sidequests.js": [
    "tdq",

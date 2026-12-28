@@ -305,7 +305,7 @@ function reveal0(item, where, opts) {
     const open = () => { if (stage) return; stage = 1; el.classList.add('open'); burst(); if (opts.sound) opts.sound(R.notes); setTimeout(() => { stage = 2; el.classList.add('shown'); if (big) burst(); }, 450); };
     setTimeout(() => el.classList.add('in'), 20);
     let auto = setTimeout(open, { c: 1100, u: 1400, r: 1800, e: 2200, l: 2600 }[item.r]);
-    // a card or a conversation that opens over a reveal takes over cleanly (polish16; the dialogue too, Mech-AB): the reveal steps aside (hidden, its sparks and its
+    // a card or a talk that opens over a reveal takes over cleanly (polish16): the reveal steps aside (hidden, its sparks and its
     // timer paused, keys left to the card) and comes back where it was once the card closes, so no card ever draws over it
     const mod = document.getElementById('modal'), dlg = document.getElementById('dlg'), park = () => { const on = !!(((mod && !mod.hidden) || (dlg && !dlg.hidden)) && el.isConnected); if (on === parked) return; parked = on; el.classList.toggle('park', on); el.classList.toggle('unpark', !on);
       if (on) { cancelAnimationFrame(raf); raf = 0; if (!stage) clearTimeout(auto); return; }
