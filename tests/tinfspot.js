@@ -21,8 +21,8 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     if (!nod) errs.push(vp.tag + ': the logged source said nothing as you came by'); if (!e2 || e2.gest !== 'hip') errs.push(vp.tag + ': the logged source was not at ease ' + JSON.stringify(e2)); if (!(paid >= 5)) errs.push(vp.tag + ': no RP for the nod (' + paid + ')');
     // off the books: nervous, glancing, steps back
     await go(false); const nv = await waitK('nerv'); if (!nv) errs.push(vp.tag + ': the off-the-books source never stood at their spot');
-    const faces = []; for (let i = 0; i < 12; i++) { const L = await live(); if (L) faces.push(L.face); await a.waitForTimeout(250); }
-    const flips = faces.filter((f, i) => i && f !== faces[i - 1]).length; if (flips < 2) errs.push(vp.tag + ': the nervous source never looked over their shoulder ' + faces.join(','));
+    const faces = [], fl = () => faces.filter((f, i) => i && f !== faces[i - 1]).length; for (let i = 0; i < 40 && fl() < 2; i++) { const L = await live(); if (L) faces.push(L.face); await a.waitForTimeout(250); } /* by condition, up to 10 s: a look every 0.7-1.4 s, and a slow runner's ticks come late (CI 52345880857 saw one look in 3 s) */
+    const flips = fl(); if (flips < 2) errs.push(vp.tag + ': the nervous source never looked over their shoulder ' + faces.join(','));
     const x0 = (await live() || {}).x; await a.evaluate((at) => { const P = window.__pc.P; P.x = at[0] + 2.2; P.y = at[1] + .6; }, at);
     let nerv = 0; for (let i = 0; i < 40 && !nerv; i++) { nerv = await a.evaluate(() => (window.__pc.S.stat || {}).srcNervous || 0); if (!nerv) await a.waitForTimeout(150); }
     let n2 = null; for (let i = 0; i < 60; i++) { n2 = await live(); if (n2 && n2.gest === 'cross' && Math.abs(n2.x - x0) > .3) break; await a.waitForTimeout(150); } /* on a slow runner the step back takes more frames: wait for it, not for a fixed time (CI 52316337095) */
