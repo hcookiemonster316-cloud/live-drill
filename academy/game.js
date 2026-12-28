@@ -1970,6 +1970,7 @@ function enterIn(l) {
   stat('inside'); if (l && l.name) { S.inside = S.inside || {}; S.inside[W.did + ':' + l.name] = 1; }
   if (inside || P.inCar || P.boat) return;
   const idx = W.lots.indexOf(l), I = INTM.buildInterior(l, W, idx);
+  if (/^(hq|substation)$/.test(I.key)) import('./precinct.js').then((M) => M.dress(I, S, L.rankFull(S.xp || 0).tier)).catch(() => {}); /* your station changes over your career (satisfaction 70) */
   inside = { idx, lot: l, O: { W, G, SPR, peds, traffic, citizens, infos, observes, FX, pcar, pboat, NIGHT, x: P.x, y: P.y } };
   W = I; G = I.ground; SPR = []; peds = []; traffic = []; pcar = null; pboat = null; setSun(0);
   citizens = I.citz.map((c) => Object.assign(newCitizen(), { x: c[0], y: c[1], les: rnd(I.D.lessons) }));

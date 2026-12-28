@@ -442,6 +442,7 @@
    "tbudget",
    "tdecor",
    "tevenings",
+   "tprecinct",
    "trooms"
   ],
   "investigate.js": [
@@ -753,6 +754,9 @@
   "powerturn.js": [
    "tpowerline",
    "tpowers"
+  ],
+  "precinct.js": [
+   "tprecinct"
   ],
   "premium.js": [
    "tfeedback"
