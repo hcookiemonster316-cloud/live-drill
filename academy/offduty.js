@@ -124,7 +124,7 @@ export function installOffDuty(H) {
   // homes
   function buy(h) {
     H.openModal('<div class="sceneHead"><b>' + (h.id === 'apt' ? 'FOR RENT' : 'FOR SALE') + '</b><h2>' + H.esc(h.name) + '</h2><p>' + H.esc(h.look) + '</p></div><div class="homeBuy"><b>' + money(h.cost) + '</b><span>' + h.slots + ' display spots for your trophies and finds. Rest here to restore morale.</span><small>Your cash: ' + money(S.cash || 0) + '</small></div><div class="qAct"><button type="button" id="hbGo">' + (h.id === 'apt' ? 'Sign the lease' : 'Buy it') + '</button><button type="button" class="ghost" id="mClose">Not now</button></div>');
-    H.$('mClose').onclick = H.closeModal; H.$('hbGo').onclick = () => { if (!pay(h.cost, h.name)) return; S.homes.push(h.id); S.home = h.id; H.saveS(); H.closeModal(); H.stat('homes'); H.banner('🏠', 'Home sweet home', h.name + ' is yours. Look for the 🏠 by the door.'); H.good(); setup(); };
+    H.$('mClose').onclick = H.closeModal; H.$('hbGo').onclick = () => { if (!pay(h.cost, h.name)) return; S.homes.push(h.id); S.house = h.id; /* polish30: S.home is your home district; writing the house's id there broke every boot after (the owner's stuck title: DISTRICTS['apt'].river) */ H.saveS(); H.closeModal(); H.stat('homes'); H.banner('🏠', 'Home sweet home', h.name + ' is yours. Look for the 🏠 by the door.'); H.good(); setup(); };
   }
   function home(h) {
     if (H.after) H.after('home'); // fires once you close the door behind you (waits for the street to be free)

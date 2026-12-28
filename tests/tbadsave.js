@@ -12,6 +12,9 @@ const SAVES = {
   missing: { cs: '1-Alpha-12' },
   huge: Object.assign({}, base, { cleared: Array.from({ length: 60000 }, (_, i) => i), followCalls: Array.from({ length: 9000 }, () => ({ title: 'x' })), lore: Object.fromEntries(Array.from({ length: 3000 }, (_, i) => ['l' + i, 1])) }),
   old: { cs: '1-Bravo-3', home: 2, unlocked: [0, 1, 2], xp: 5400, calls: 140, log: { 3: { n: 5 } }, facts: { f1: 1 }, cleared: [1, 2], graduated: true, shift: 'night', sound: false, ch: 'ch5', seenIntro: 1, seenCine: 1, tutDone: 1 },
+  home5: Object.assign({}, base, { home: 5 }),
+  homeName: Object.assign({}, base, { home: 'Central District', unlocked: [0, null, 1] }),
+  house: Object.assign({}, base, { home: 'apt', homes: ['apt'], unlocked: [2, 0] }), /* offduty.js wrote the house's id into home before polish30 */
   array: [1, 2, 3],
   junk: 'not json {'
 };
@@ -28,6 +31,7 @@ const SAVES = {
     const st = await a.evaluate(() => ({ fix: (window.__pcSaveFix || []).length, panel: !!document.getElementById('bootFail'), cs: window.__pc && window.__pc.S && window.__pc.S.cs }));
     console.log(name + ': title ok, city ' + city + ', repairs ' + st.fix + (pe.length ? ', page errors: ' + pe.slice(0, 2).join(' | ') : ''));
     if (!city) errs.push(name + ': never reached the city'); if (st.panel) errs.push(name + ': the boot panel came up');
+    if (name === 'house') { const h = await a.evaluate(() => [window.__pc.S.home, window.__pc.S.house]); if (h[0] !== 2 || h[1] !== 'apt') errs.push('house: home ' + h[0] + ', house ' + h[1] + ' (want 2, apt)'); }
     if (name === 'types' && st.fix < 10) errs.push('types: only ' + st.fix + ' repairs listed');
     await ctx.close(); }
   // the panel: plain-view errors, Copy details, Start with a backup keeps the career

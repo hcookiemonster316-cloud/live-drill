@@ -12,7 +12,7 @@ export function loadState() {
   let safe = false; try { safe = sessionStorage.getItem('pcSafeSave') === '1'; if (safe) sessionStorage.removeItem('pcSafeSave'); } catch (e) {} /* polish30: "Start with a backup" on the boot panel (index.html) */
   s = heal(s, DEFS0(), safe);
   { const fix = globalThis.__pcSaveFix, note = (t) => { if (fix && fix.length < 40) fix.push(t); }, okD = (d) => Number.isInteger(d) && !!DISTRICTS[d]; /* fields that name a district or a shift must name a real one (a bad home crashed Press to start: 'river' of undefined) */
-    if (s.home != null && !okD(s.home)) { note('home: ' + JSON.stringify(s.home).slice(0, 20) + ' -> 0'); s.home = 0; }
+    if (s.home != null && !okD(s.home)) { const to = Array.isArray(s.unlocked) && s.unlocked.find(okD) != null ? s.unlocked.find(okD) : 0; if (typeof s.home === 'string' && Array.isArray(s.homes) && s.homes.indexOf(s.home) >= 0 && !s.house) s.house = s.home; /* an off-duty house id written over the home district (offduty.js before polish30) */ note('home: ' + JSON.stringify(s.home).slice(0, 20) + ' -> ' + to); s.home = to; }
     if (Array.isArray(s.unlocked) && s.unlocked.some((d) => !okD(d))) { note('unlocked: dropped ' + s.unlocked.filter((d) => !okD(d)).length + ' unknown districts'); s.unlocked = s.unlocked.filter(okD); }
     if (s.shift != null && !SHIFTS.some((x) => x.id === s.shift)) { note('shift: ' + JSON.stringify(s.shift).slice(0, 20) + ' -> day'); s.shift = 'day'; } }
   // the game switched chapters (Chapter 5, then Vehicle Operations, now Criminal Justice Firearms): progress tied to the old
