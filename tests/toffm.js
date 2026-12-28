@@ -33,6 +33,7 @@ const { chromium } = require('playwright');
   // back on duty: the lead comes back over the radio
   await clear(); await a.waitForTimeout(400); await clear();
   const r3 = await a.evaluate(() => { const pc = window.__pc; pc.S.offDuty = false; for (let i = 0; i < 4; i++) pc.OM.tick(10); return { left: pc.S.offm.leads.length, radio: document.getElementById('radio').textContent, notes: (pc.S.olog || []).filter((r) => /Off duty, paid forward/.test(r[2])).length }; });
+  /* the lead's line may wait for a shown moment to end (pacing.js stgHold, f1935ba) and come a breath after: wait for it by frames */ for (let i = 0; i < 100 && !/Elm/.test(r3.radio); i++) { await a.evaluate(() => new Promise((ok) => { let n = 0; const f = () => (++n >= 15 ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); })); r3.radio = await a.evaluate(() => document.getElementById('radio').textContent); }
   if (r3.left !== 0 || !/Elm/.test(r3.radio) || !r3.notes) fail.push('lead did not pay next shift: ' + JSON.stringify(r3));
   // the hearing says it happened off duty
   await clear();
