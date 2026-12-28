@@ -27,7 +27,7 @@ export function installQuick(H) {
   const SAID = { clean: ['Short and clean. That counts the same as a long one.', 'In and out, by the book. I\'ll take five minutes like that any day.', 'Clean. Do that on a full shift and people start asking for you.'],
     miss: ['Good stop. Take the miss with you and look it up tonight.', 'Mostly right. The part you missed is the part court asks about.', 'Solid. One answer off. Find it before your next shift.'],
     rough: ['You got through it. Read that line again before the next one.', 'Rough one. Short shifts count, so do the misses. Look it up.', 'Not your best five minutes. The book has the answer; go find it.'],
-    none: ['One call, handled. Come back when you have longer.', 'That\'s the job too. Come back when you have a full shift in you.', 'Handled. The city noticed, even if I didn\'t ask you anything.'] };
+    none: ['One call, handled. Come back when you have longer.', 'A short one still counts. Come back when you have a full shift in you.', 'Handled. The city noticed, even if I didn\'t ask you anything.'] };
   function said(k) { const h = (S.qpSaid = S.qpSaid || {}), L = SAID[k], i = L.map((t, j) => [h[k + j] || 0, j]).sort((a, b) => a[0] - b[0])[0][1]; h[k + i] = (S.stat && S.stat.quickPatrols) || Date.now(); return L[i]; }
   const stop = (t) => (/[.!?"”]$/.test(t) ? t : t + '.'); /* a line keeps its own ending */
   function pickChoice(res) { const ch = (res && res.choices || []).filter((o) => o && o.t && !o.bye && !o.accept); /* the one that moved something, else the last */ return ch.filter((o) => o.trust || o.good != null || o.bad).pop() || ch.pop() || null; }
