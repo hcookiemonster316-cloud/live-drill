@@ -187,8 +187,10 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
     tsours (Mech-AG; e23ed73 removed stgHold), tnatural/tmarks25/tinfspot/tcity30/ttalearc/tclsjoin (52377705915 and
     earlier). The coordinator's own sanitizer after loadState (game.js) and buildDistrict guard (world.js) sit beside
     savefix.js; leave those two spots to them.
-  - polish30 next: (1) phone 60-min run 2 in recs/p30fh2 (minutes 36-60 with the bot fix), numbers in
-    recs/firsthour_report.md; (2) the comms panel's busiest frame (p30fh/p30_busiest_phone_6.png) shows the tabs as bare
+  - polish30 next: (1) phone 60-min run 2 done (recs/p30fh2; firsthour_report.md Polish30): four en-route stretches of
+    90-165 s with nothing new, two ending 'another unit took that call', each right after a traffic car froze in the
+    lane; check with ?probe whether tap-to-drive gets stuck behind it; tcanvasb (250 MB peak on 52406103601) not looked
+    at, no canvas code changed this session; (2) the comms panel's busiest frame (p30fh/p30_busiest_phone_6.png) shows the tabs as bare
     lines mid-open; check if it's only the transition; (3) Leave for now at the line (needs the scene's seed and line index
     in S.resume; callplay.js), desktop 425, smooth 9-14/17/19-22, speed A/B, light driving: not started this session;
     (4) a variety.js minigame left open with no way out except Leave? check a real player can always close it.
