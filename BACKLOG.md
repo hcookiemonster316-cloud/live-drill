@@ -190,6 +190,11 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
   - polish31 notes: tunits on 52425042361 was a flake (passed 5/5 locally, passed on 52426000908). tcoop3 broke at
     cee0f4f (Satisfaction 69/70 fixes, Mech; passes on f3e9a04, fails from cee0f4f, local repro): routed to the coordinator.
     Smooth 11 is effectively in place (DRS steps use DRS.refresh; 33.4/66 ms are absolute floor bounds the spec keeps).
+  - polish31 later: 3913fd9 the scene selector counts only a scene that is up (.brief.sc.out lingered and held dispatch:
+    tcareer14/tmates); tmq: dispatch waits while a story/case/incident/orders moment is queued (an unaccepted call's card
+    holds the moment queue); FIRST TIME stamp 12 px (re-done by the coordinator in 944fb87 after a revert). 60-minute phone
+    run 3 (recs/p31fh3): minutes 1-44 healthy, 20 calls, shift change minutes 23-25 at 11/19/12 (was 25/17); from minute
+    45 firsthour.js stuck in a traffic stop (likely the .stopC document desk the bot doesn't play): teach the bot or check.
   - polish31 next: (1) Leave for now from the MENU across a reload still restarts the call's scene (needs the scene's seed
     and line index in S.resume and a deterministic rebuild; the in-session walk-away resumes now); (2) desktop 425 is a
     render project (static-layer caching at 2560x1440, measure on real Iris Xe), not started; smooth 9/10/12-14/17/19-22,
