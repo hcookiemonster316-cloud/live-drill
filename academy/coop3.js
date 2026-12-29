@@ -33,6 +33,11 @@ const mine = (uid, o) => { const s = sq(); return (s && o && o.g === s.code) || 
 
 // ------------------------------------------------------------------ 289: join a call in progress
 const ASKED = {}; let JOIN = null;
+// 83, the other world: a co-op partner or squadmate on your call as the second officer (net.assist points at you);
+// when your call clears with them there, both names go on this block's mural in your world too
+let HOSTJ = null;
+function hostTick() { const p = pc(), c = CM(), cur = p.curCall; if (cur && cur.x != null && c && c.others) { const me = c.myUid, k = Object.keys(c.others).find((u) => c.others[u] && c.others[u].a === me && mine(u, c.others[u])); if (k) HOSTJ = { c: cur, x: cur.x, y: cur.y, n: c.others[k].c || 'Partner' }; return; }
+  if (HOSTJ && !cur) { const h = HOSTJ; HOSTJ = null; try { const M = globalThis.__pcMarks24; if (M && M.together) M.together(h.x, h.y, H.S.lname || H.S.cs || 'You', h.n); } catch (e) {} } }
 /* the squadmates and partners on a call near you right now */
 export function nearCalls() { const p = pc(), c = CM(), o = (c && c.others) || {}; if (!p.P) return []; return Object.keys(o).filter((k) => o[k] && o[k].st === 'call' && mine(k, o[k]) && ox(o[k]) != null && Math.hypot(ox(o[k]) - p.P.x, oy(o[k]) - p.P.y) < 6); }
 function offerTick() { const p = pc(); if (JOIN || p.curCall || p.inside || !p.P) return; const ks = nearCalls(); for (const k of ks) { const key = k + ':' + shNow(); if (ASKED[key]) continue; ASKED[key] = 1; const o = CM().others[k];
@@ -40,7 +45,7 @@ function offerTick() { const p = pc(); if (JOIN || p.curCall || p.inside || !p.P
 export function join(uid) { const p = pc(), c = CM(), o = c && c.others && c.others[uid], n = net(); if (!o || o.st !== 'call') { toast('🚓 They\'ve already cleared that call.'); return false; } if (p.curCall || JOIN) return false; /* a chip that waited in line can outlast the call */ JOIN = { uid, c: o.c, t: Date.now() };
   try { if (n) n.assist(uid); } catch (e) {} H.stat('joinCall'); try { pc().late.radio(H.S.cs, 'Show me on scene with ' + (o.c || 'the unit') + '.'); } catch (e) {}
   const id = (() => { try { return p.sayAs('joinmate', { name: o.c || 'Cadet', icon: '🚓', role: 'Cadet on a call · ' + (sq() && o.g === sq().code ? 'your squad' : 'your partner') }); } catch (e) { return 'narr'; } })();
-  const pay = () => { H.stat('assists'); if (sq() && o.g === sq().code) H.stat('sqAssist'); try { pc().COOP.ptAdd(uid, 5); } catch (e) {} later(() => { try { H.award(10, 'joined ' + (o.c || 'a call') + ' in progress'); } catch (e) {} toast('🚓 Second officer on ' + (o.c || 'their') + '\'s call. The assist is on both your records.'); ding(); }, 'joinpay'); };
+  const pay = () => { try { const M = globalThis.__pcMarks24; if (M && M.together && p.P) M.together(p.P.x, p.P.y, H.S.lname || H.S.cs || 'You', o.c || 'Partner'); } catch (e) {} /* both names on this block's mural (83) */ H.stat('assists'); if (sq() && o.g === sq().code) H.stat('sqAssist'); try { pc().COOP.ptAdd(uid, 5); } catch (e) {} later(() => { try { H.award(10, 'joined ' + (o.c || 'a call') + ' in progress'); } catch (e) {} toast('🚓 Second officer on ' + (o.c || 'their') + '\'s call. The assist is on both your records.'); ding(); }, 'joinpay'); };
   p.dialogue([[id, 'Glad you\'re here. I\'ve got it in hand, but I could use a second officer.', { ks: { topic: 'joining a call', place: 'their call' } }],
     ['choice', [{ t: 'Take the side they can\'t watch, and keep eyes on hands', fx: () => { JOIN.role = 'cover'; pay(); }, reply: [[id, 'Good. Stay there. I\'ll keep talking.']] },
       { t: 'Radio dispatch that you\'re on scene with them, then stand by', fx: () => { JOIN.role = 'radio'; pay(); }, reply: [[id, 'Thanks. Now dispatch knows there are two of us.']] },
@@ -65,5 +70,5 @@ let TK = 0;
 export function install(h) { H = h;
   if (!MB._cp3) { MB._cp3 = 1; const m0 = MB.mir; MB.mir = function (c) { let r = []; try { r = m0 ? m0.apply(this, arguments) : []; } catch (e) {} return [['fx', () => { try { return cuffLines(c); } catch (e) { return []; } }]].concat(r || []); }; }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._cp3) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { cuffEnd(c); } catch (e) {} return a0.call(this, c, done); }; EP._cp3 = 1; } }
-  if (!TK) TK = setInterval(() => { try { offerTick(); joinTick(); } catch (e) {} }, 2000);
+  if (!TK) TK = setInterval(() => { try { offerTick(); joinTick(); hostTick(); } catch (e) {} }, 2000);
   MB.coop3 = { asked: ASKED, nearCalls, join, coverOf, cuffLines, cuffEnd, get JOIN() { return JOIN; } }; return MB.coop3; }

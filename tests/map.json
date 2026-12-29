@@ -170,6 +170,9 @@
    "tclosing",
    "tsidecine"
   ],
+  "clsjoin.js": [
+   "tcoopmural"
+  ],
   "coalition.js": [
    "tcoalition"
   ],
@@ -190,6 +193,9 @@
   ],
   "coop2.js": [
    "tcoop2"
+  ],
+  "coop3.js": [
+   "tcoopmural"
   ],
   "court.js": [
    "tmechb"
@@ -562,6 +568,7 @@
    "tmarks23"
   ],
   "marks24.js": [
+   "tcoopmural",
    "tmarks24"
   ],
   "marks25.js": [
