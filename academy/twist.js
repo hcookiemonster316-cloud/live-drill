@@ -78,7 +78,7 @@ export const TWISTS = [
     narr: ['Dispatch comes back on {o}: a possible warrant hit, not yet confirmed.', '(over the radio) The name {o} gave comes back with a possible warrant. Unconfirmed.'],
     think: ['A hit isn\'t a warrant until it\'s confirmed.', 'Possible. Not yet.'],
     prompt: 'The warrant hit on {o}.', opts: [
-      { key: 'confirm', tone: 'c', good: 1, t: 'Ask dispatch to confirm it with the agency before acting', reply: [['narr', 'Five minutes later dispatch is back: wrong middle name, wrong birthday. Not {o}. {O.He} never knew how close that was.']] },
+      { key: 'confirm', tone: 'c', good: 1, t: 'Have dispatch confirm it with the agency before acting', reply: [['narr', 'Five minutes later dispatch is back: wrong middle name, wrong birthday. Not {o}. {O.He} never knew how close that was.']] },
       { key: 'cuff', bad: 1, t: 'Cuff {o} now and sort out the details at the jail', reply: [['narr', 'Five minutes later dispatch is back: wrong person. {o} is already in your back seat, and furious.'], ['B', 'I told you it wasn\'t me!', { expr: 'angry' }]] },
       { key: 'skip', bad: 1, t: 'Ignore it. A possible hit is probably nothing', reply: [['narr', 'Nobody follows up on the hit. Maybe it was nothing.']] }],
     ok: 'You confirmed a warrant hit before acting on it, and it was the wrong person.' }];
