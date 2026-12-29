@@ -15,7 +15,7 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     const st = await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; delete pc.S.trunkU; pc.S.unit = 'k9'; /* joined K9 (the save's unit is checked against earned units at load) */ P.inCar = false; P.path = []; P.x = c.x + 4; P.y = c.y + 3; return { n: (pc.S.stat || {}).trunkGear || 0, unit: pc.S.unit }; });
     await a.waitForTimeout(1200); const far = await a.evaluate(() => (window.__pc.S.stat || {}).trunkGear || 0); if (far !== st.n) errs.push(vp.tag + ': the trunk popped while you were across the street');
     // walk up: the trunk pops once, with this unit's kit
-    await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; P.x = c.x + .9; P.y = c.y + .8; try { pc.cineF(c.x, c.y, innerWidth < 600 ? 3.2 : 3.6); } catch (e) {} });
+    await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; P.x = c.x + 3.5; P.y = c.y + 3; pc.goTo(c.x + .9, c.y + .8); });
     let n1 = 0; for (let i = 0; i < 150 && !(n1 > st.n); i++) { n1 = await a.evaluate(() => (window.__pc.S.stat || {}).trunkGear || 0); if (!(n1 > st.n)) await a.waitForTimeout(100); }
     if (!(n1 > st.n)) errs.push(vp.tag + ': walking up to the car in a new unit did not pop the trunk ' + JSON.stringify(st));
     let said = ''; for (let i = 0; i < 40 && !/Kibble/.test(said); i++) { said = await a.evaluate(() => ((window.__pc.POL || {}).barks || []).filter((x) => x.stg && x.e && x.e.x === window.__pc.P.x && x.e.y === window.__pc.P.y).map((x) => x.text).join('|')); if (!/Kibble/.test(said)) await a.waitForTimeout(100); } /* you name it while the lid is up (Mech-AH) */
@@ -28,9 +28,9 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     const k = await a.evaluate(() => window.__pc.S.trunkU); if (k !== 'k9') errs.push(vp.tag + ': the trunk did not remember the unit it showed (' + k + ')');
     // the same unit again: no second pop; a new unit: one more
     await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; P.x = c.x + 5; P.y = c.y + 4; }); await a.waitForTimeout(1600);
-    const n2a = await a.evaluate(() => (window.__pc.S.stat || {}).trunkGear || 0); await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; P.x = c.x + .9; P.y = c.y + .8; }); await a.waitForTimeout(1600);
+    const n2a = await a.evaluate(() => (window.__pc.S.stat || {}).trunkGear || 0); await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; pc.goTo(c.x + .9, c.y + .8); }); await a.waitForTimeout(3200);
     const n2 = await a.evaluate(() => (window.__pc.S.stat || {}).trunkGear || 0); if (n2 !== n2a) errs.push(vp.tag + ': the trunk popped again for the same unit');
-    await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; pc.S.unit = 'patrol'; P.x = c.x + 5; P.y = c.y + 4; }); await a.waitForTimeout(900); await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; P.x = c.x + .9; P.y = c.y + .8; });
+    await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; pc.S.unit = 'patrol'; P.x = c.x + 5; P.y = c.y + 4; }); await a.waitForTimeout(900); await a.evaluate(() => { const pc = window.__pc, P = pc.P, c = pc.late.pcar; pc.goTo(c.x + .9, c.y + .8); });
     let n3 = n2; for (let i = 0; i < 150 && n3 === n2; i++) { n3 = await a.evaluate(() => (window.__pc.S.stat || {}).trunkGear || 0); if (n3 === n2) await a.waitForTimeout(100); }
     if (!(n3 > n2)) errs.push(vp.tag + ': a new unit did not pop the trunk again');
     await a.waitForTimeout(450); await a.screenshot({ path: SHOTS + 'tmechah_trunk_patrol_' + vp.tag + '.png' }); await a.evaluate(() => { try { window.__pc.cineF(null); } catch (e) {} });
