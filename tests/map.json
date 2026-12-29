@@ -70,6 +70,7 @@
    "tlook",
    "tmechb",
    "tscenes",
+   "tspacecalls",
    "ttwist"
   ],
   "calltone.js": [
@@ -740,6 +741,7 @@
   ],
   "patrolfam.js": [
    "tradio",
+   "tspacecalls",
    "ttwist"
   ],
   "patterns.js": [
@@ -1154,6 +1156,7 @@
    "ttruths"
   ],
   "twist.js": [
+   "tspacecalls",
    "ttwist"
   ],
   "uiscale.js": [

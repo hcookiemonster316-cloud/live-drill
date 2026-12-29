@@ -85,7 +85,7 @@ export const TWISTS = [
 const keyOf = (c) => String(c.title || '').split(':')[0].trim().toLowerCase().slice(0, 48);
 // the twist for this call: one that fits it, not yet seen on this kind of call, never the one just before
 export function choose(S, sc, T, c, A, B) { const seen = (S.twS = S.twS || {})[keyOf(c)] || [], fits = TWISTS.filter((w) => { try { return w.fit(sc, T, c, A, B); } catch (e) { return false; } });
-  if (!fits.length) return null; const fresh = fits.filter((w) => seen.indexOf(w.id) < 0 && w.id !== S.twL), pool = fresh.length ? fresh : fits.filter((w) => w.id !== S.twL).sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id)); /* all seen: the one seen longest ago */
+  if (!fits.length) return null; const mine = seen[seen.length - 1], fresh = fits.filter((w) => seen.indexOf(w.id) < 0 && w.id !== S.twL), notMine = fits.filter((w) => w.id !== mine), base = notMine.length ? notMine : fits, pool = fresh.length ? fresh : (base.filter((w) => w.id !== S.twL).length ? base.filter((w) => w.id !== S.twL) : base).sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id)); /* all seen: the one seen longest ago */
   return pool.length ? (fresh.length ? pool[Math.floor(Math.random() * pool.length)] : pool[0]) : null; }
 let H = null;
 export function beat(K, sc, c, T) { const S = H && H.S; if (!S || !c || (c.rptN || 0) < 2 || HARD.test(sc.id) || c.twist || atStation(c)) return null; /* a call at the station or the range has no twist on a stranger */ const roles = Object.keys(sc.who), A = K.P[roles[0]], B = roles[1] ? K.P[roles[1]] : null;
