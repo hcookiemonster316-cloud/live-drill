@@ -448,6 +448,7 @@
    "tbackground",
    "thelper",
    "tlures",
+   "tregcase",
    "tseasonface",
    "tseeds",
    "tsgtcivil"
@@ -752,6 +753,7 @@
   "personsheet.js": [
    "tfavor",
    "tmeetvia",
+   "tregcase",
    "ttoday"
   ],
   "phonehud.js": [
@@ -862,6 +864,9 @@
   "redeem.js": [
    "tredeem",
    "trooms"
+  ],
+  "regcase.js": [
+   "tregcase"
   ],
   "repeatcall.js": [
    "trepeatcall"

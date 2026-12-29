@@ -64,6 +64,9 @@ export const DQ_SIDE = {
 // the side cases that come to you (hooks2.js chains), by chain id: shown in the journal's "In your notes" list and under
 // the scene's kicker on its first beat (dq.js chainDQ)
 export const DQ_CHAIN = {
+  rc_call: 'Who is really on the other end of the phone, and will the money stop before it is gone?',
+  rc_house: 'Is the county really taking the house, or is someone counting on the fear?',
+  rc_door: 'What does the kid at the back door want, and what happens to him once you know?',
   sg1: 'Can three minutes at a commission meeting get Eastside its fair share of units?', sg2: 'Will you sign a swim qual you never saw?',
   sg3: 'Why isn\'t Sgt. Saito\'s father answering the phone?', sg4: 'Can a case Warren Holt walked on once hold up the second time?',
   pw: 'Can Walsh keep an old promise to his informant without breaking the rules?', pp: 'Who is selling Mina\'s shop protection, and from what?',
