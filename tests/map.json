@@ -318,6 +318,9 @@
    "tfallout",
    "tflags"
   ],
+  "favors.js": [
+   "tfavor"
+  ],
   "feel.js": [
    "tdrill",
    "tfeedback",
@@ -586,6 +589,7 @@
   ],
   "mates.js": [
    "tcastsoft",
+   "tfavor",
    "tmates",
    "tmates2",
    "tmates3",
