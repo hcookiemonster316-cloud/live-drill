@@ -37,7 +37,7 @@ export function installTalkState(H) {
   function begin(meta, lines) {
     if (meta && cur && meta === cur.meta) return cur; seq++;
     if (pend && meta && !meta.cast && Date.now() - pend.t < 4000) { meta = Object.assign({}, meta, { kind: pend.kind || meta.kind, cast: pend.cast }); } pend = null;
-    const m = meta || {}; cur = { id: seq, meta: m, kind: m.kind || 'talk', place: m.place || '', cast: m.cast || {}, mood: m.mood || 'calm', truth: moment(), known: new Set(m.known || []), said: new Map(), saidN: new Set(), topic: null, lastChoice: null, lastKind: null, n: 0 };
+    const m = meta || {}; cur = { id: seq, meta: m, kind: m.kind || 'talk', place: m.place || '', cast: m.cast || {}, mood: m.mood || 'calm', truth: moment(), known: new Set(m.known || []), said: new Map(), saidN: new Set(), topic: null, lastChoice: null, lastKind: null, n: 0, who: [], t0: Date.now() }; /* who: the speakers in order (the album's photo of the call draws them, watchlog.js) */
     (m.truth || []).forEach((t) => cur.truth.add(t)); if (m.state) m.state.ts = cur; noticed().forEach((n) => { cur.known.add('seen:' + n.k); if (n.tell) cur.known.add('tell:' + n.tell); }); /* what you saw before contact: 'seen:<key>', and a call scene's own tell as 'tell:<truth id>' (callplay.js), so its lines and choices can need it */
     void lines; return cur;
   }
@@ -50,7 +50,7 @@ export function installTalkState(H) {
     if (!cur || !ln || typeof ln[0] !== 'string') return; const kind = ln[0];
     if (kind === 'choice') { cur.lastKind = 'choice'; return; }
     if (kind === 'q' || kind === 'fx' || kind === 'wait' || kind === 'look' || kind === 'gate' || kind === 'interrupt') { if (kind === 'q') cur.lastKind = 'q'; return; }
-    const t = typeof ln[1] === 'string' ? ln[1] : '', ks = ln[2] && typeof ln[2] === 'object' ? ln[2].ks : null; cur.n++;
+    const t = typeof ln[1] === 'string' ? ln[1] : '', ks = ln[2] && typeof ln[2] === 'object' ? ln[2].ks : null; cur.n++; if (kind.charAt(0) !== '@' && kind.indexOf('v_') !== 0 && kind !== 'dispatch' && cur.who.length < 6 && cur.who.indexOf(kind) < 0) cur.who.push(kind);
     const spoken = kind === '@you' && cur.lastKind === 'choice' && !(ln[2] && ln[2].think); /* the cadet saying the button's words is the choice itself: the answer to it still follows the choice */
     if (t && t.length > 18) { const k = kind + '|' + norm(t), c0 = cur.said.get(k) || 0; if (c0) flag('repeat', t, { who: kind }); cur.said.set(k, c0 + 1); cur.saidN.add(norm(t)); }
     if (ks) {
@@ -97,5 +97,5 @@ export function installTalkState(H) {
     cur = was; A.push(k); if (A.length > 12) A.shift(); return ok; }
   // has this text been said in this conversation (any speaker)?
   const said = (t) => !!cur && !!cur.saidN && cur.saidN.has(norm(t));
-  return { notice, noticed, begin, next, see, chose, said, unfit, amb, pick, fits, is, knows, learn, ks, flag, get cur() { return cur; }, log: LOG };
+  const api = { notice, noticed, begin, next, see, chose, said, unfit, amb, pick, fits, is, knows, learn, ks, flag, get cur() { return cur; }, log: LOG }; globalThis.__pcTalk = api; return api;
 }

@@ -35,7 +35,7 @@ export function dress(I, S, tier) {
   // the photo and the commendations: bare back walls of the same room, beside the case (or nearest the door)
   const anchor = caseAt ? caseAt.wallP : null, bare = backs.filter((p) => (!p.deco || p.deco === 12 || p.deco === 13) && p !== anchor && (!anchor || p.face === anchor.face) && !(caseAt && Math.abs((p.x - p.y) - (caseAt.x - caseAt.y)) < 1.3 && p.x + p.y < caseAt.x + caseAt.y)) /* never a wall the case stands in front of on screen */.sort((a, b) => (anchor ? Math.hypot(a.x - anchor.x, a.y - anchor.y) - Math.hypot(b.x - anchor.x, b.y - anchor.y) : Math.hypot(a.x - door[0], a.y - door[1]) - Math.hypot(b.x - door[0], b.y - door[1])));
   if (tier >= 5) { const gold = tier >= 9, wl = bare.find((p) => p.deco === 12) || bare.shift(); bare.splice(bare.indexOf(wl), bare.indexOf(wl) >= 0 ? 1 : 0);
-    if (wl) { wl.deco = 12; wl.gold = gold ? 1 : 0; wl.v = gold ? 'g' : 'p'; /* the wall cache keys on v */ if (!P.photo) { P.photo = 1; if (gold) P.gold = 1; /* already gold the first time: one announcement */ news.push(['photo', wl]); } else if (gold && !P.gold) { P.gold = 1; news.push(['gold', wl]); } } }
+    if (wl) { I._photoW = wl; I._photoSeen = 0; wl.deco = 12; wl.gold = gold ? 1 : 0; wl.v = gold ? 'g' : 'p'; /* the wall cache keys on v */ if (!P.photo) { P.photo = 1; if (gold) P.gold = 1; /* already gold the first time: one announcement */ news.push(['photo', wl]); } else if (gold && !P.gold) { P.gold = 1; news.push(['gold', wl]); } } }
   { const n = Math.min(4, (S.commends || []).length), wl = n && (bare.find((p) => p.deco === 13) || bare.find((p) => !p.deco)); if (wl) { wl.deco = 13; wl.n = n; wl.v = 'c' + n; } }
   // the room fills in with your rank: officers at work in the bullpen (a few steps from the desks, facing them)
   if (!I._precStaff) { I._precStaff = 1; const want = tier >= 9 ? 4 : tier >= 7 ? 3 : tier >= 5 ? 2 : tier >= 3 ? 1 : 0, dk = I.props.filter((p) => p.k === 'c'); let put = 0;
@@ -65,6 +65,15 @@ function reveal(I, S, nw) { const [k, piece, by] = nw; let tries = 0; if (k === 
     try { if (pc.PREM) pc.PREM.buzz('good'); } catch (e) {} };
   setTimeout(go, 1600); /* a breath after the door, then, once the screen is clear (no card, no dialogue) */
   S.stat = S.stat || {}; S.stat.precNew = (S.stat.precNew || 0) + 1; }
+// your photo up close (Mech-AI): at room zoom the frame is a few pixels, so when you stop by it (within two and a half
+// tiles, standing still a second) the camera pushes in on it for a few seconds, once a visit, with the room quiet;
+// moving off or the time running out lets the camera go. Rides the one-second room check below (nothing per frame).
+function look(I, pc) { const w = I._photoW, me = pc.P, sw = globalThis.__pcShown; if (!w || !me || I._photoSeen || I._photoCam) return; const fx = w.x + (w.face === 'x' ? .6 : 0), fy = w.y + (w.face === 'y' ? .6 : 0), d = Math.hypot(me.x - fx, me.y - fy);
+  if (d > 2.5 || me.moving || (me.path && me.path.length) || (sw && sw.stage && sw.stage()) || (sw && sw.quiet && !sw.quiet()) || !pc.cineF) { I._photoNear = 0; return; } if (!I._photoNear) { I._photoNear = 1; return; } /* a second standing by it */
+  I._photoSeen = 1; I._photoCam = 1; const x0 = me.x, y0 = me.y, B = document.body.classList, mine = !B.contains('pcStage'), end = () => { if (!I._photoCam) return; I._photoCam = 0; clearInterval(iv); if (mine && !self.__pcStg) B.remove('pcStage'); try { pc.cineF(null); } catch (e) {} }; if (mine) { B.add('pcStage'); try { if (pc.toastHold) pc.toastHold(); } catch (e) {} } /* the photo gets the screen to itself: the chips and banners step back, and come back as you step off */
+  try { pc.cineF(fx - .3, fy - .3, innerWidth < 600 ? 2.7 : 3.1); } catch (e) {} S0(pc).stat = S0(pc).stat || {}; S0(pc).stat.photoLook = (S0(pc).stat.photoLook || 0) + 1;
+  const iv = setInterval(() => { if (!pc.inside || pc.W !== I || Math.hypot(pc.P.x - x0, pc.P.y - y0) > .6 || (sw && sw.stage && sw.stage())) end(); }, 200); setTimeout(end, 3400); }
+const S0 = (pc) => pc.S || {};
 // a trophy won while you're in the room: the case goes up (or the cup joins) that visit, with the same reveal
-function watch(I, S) { let n0 = cupsOf(S); const iv = setInterval(() => { const pc = globalThis.__pc || {}; if (!pc.inside || pc.W !== I) { clearInterval(iv); return; } const n = cupsOf(S); if (n <= n0) { n0 = n; return; } n0 = n;
+function watch(I, S) { let n0 = cupsOf(S); const iv = setInterval(() => { const pc = globalThis.__pc || {}; if (!pc.inside || pc.W !== I) { clearInterval(iv); return; } look(I, pc); const n = cupsOf(S); if (n <= n0) { n0 = n; return; } n0 = n;
     const had = I.props.find((p) => p.k === 'tcase'); if (had) { if (n <= 8) reveal(I, S, ['cup', had]); return; } dress(I, S, I._precTier || 0); /* the case goes up now, with its reveal (dress is safe to run again: what's up stays up) */ }, 1000); /* one check a second, only in the room */ }

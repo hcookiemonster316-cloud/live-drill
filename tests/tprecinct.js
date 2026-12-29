@@ -30,6 +30,11 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     await a.waitForTimeout(1500); await a.screenshot({ path: SHOTS + 'tmechah_precinct_room_' + vp.tag + '.png' }); /* the room as you walk in: the case, the photo and the officers in view */
     const inView = await a.evaluate(() => { const pc = window.__pc, W = pc.W, t = W.props.find((p) => p.k === 'tcase'), ph = W.props.find((p) => p.deco === 12); return [t, ph].map((q) => q ? Math.hypot(q.x - pc.P.x, q.y - pc.P.y) : 99); });
     if (inView.some((d) => d > 8)) errs.push(vp.tag + ': the case or the photo is not in the room you walk into ' + JSON.stringify(inView));
+    // Mech-AI: stop by your photo and the camera pushes in on it, then lets go when you step off
+    { const z0 = await a.evaluate(() => { const pc = window.__pc, w = pc.W.props.find((p) => p.deco === 12); if (!w) return null; pc.P.path = []; pc.P.x = w.x + (w.face === 'x' ? 1.2 : .3); pc.P.y = w.y + (w.face === 'y' ? 1.2 : .3); return pc.cam.zUser; });
+      if (z0 == null) errs.push(vp.tag + ': no photo on the wall'); else { await a.waitForFunction(() => { const c = window.__pc.cam; return c.z > c.zUser + .3; }, null, { timeout: 6000 }).catch(() => errs.push(vp.tag + ': standing by the photo did not push in on it'));
+        await a.waitForTimeout(700); await a.screenshot({ path: SHOTS + 'tmechai_photo_near_' + vp.tag + '.png' }); await a.evaluate(() => { const pc = window.__pc; pc.P.x += 1.5; });
+        await a.waitForFunction(() => { const c = window.__pc.cam; return c.z < c.zUser + .15; }, null, { timeout: 6000 }).catch(() => errs.push(vp.tag + ': the push-in on the photo never let go')); } }
     // once: the next visit says nothing new
     await a.waitForFunction(() => !self.__pcStg, null, { timeout: 12000 }).catch(() => {}); const n0 = await a.evaluate(() => (window.__pc.S.stat || {}).precNew || 0); await enter(a); await a.waitForTimeout(2200);
     const n1 = await a.evaluate(() => (window.__pc.S.stat || {}).precNew || 0); if (n1 !== n0) errs.push(vp.tag + ': the front desk announced the same thing twice');

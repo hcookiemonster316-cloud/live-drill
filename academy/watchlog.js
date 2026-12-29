@@ -11,22 +11,30 @@ export function installWatch(H) {
   const S = H.S;
   let log = [];
   const J = () => (S.journal = S.journal || []);
-  function start() { log = []; }
-  function add(kind, text, why, who) { log.push({ t: HHMM(H.hour()), k: kind, text, why: why || '', who: who || null }); if (log.length > 40) log.shift(); }
+  function start() { log = []; try { const pc = globalThis.__pc || {}, k = (S.spcId = S.spcId || Date.now().toString(36)) + ':' + (pc.MEM ? pc.MEM.shiftNo : '') + ':' + (S.shift || ''), m = JSON.parse(localStorage.getItem('pcSpace') || '{}'); if (m.k !== k) { m.k = k; m.T = (m.T || 0) + 1; localStorage.setItem('pcSpace', JSON.stringify(m)); } } catch (e) {} } /* shifts across every career, for spacing that outlives a new game (deescvar.js) */
+  // the photo of the moment (the album, albm.js): where it was (the lot at the spot: its kind, name and sign, and the
+  // street), the hour and the weather, and the people who were in it (the last conversation's speakers, if it was
+  // this moment's, else whoever stands nearest), as plain looks so the save keeps them. Cheap: once per logged entry.
+  function photo(x, y, where) { try { const pc = globalThis.__pc || {}, W = pc.W, P = pc.P || {}, px = x != null ? x : P.x, py = y != null ? y : P.y, FX = (typeof pc.FX === 'function' ? pc.FX() : pc.FX) || {};
+    const lot = W && W.lots && px != null ? W.lots.reduce((b, l) => { const cx = l.ox + (l.bx || 0) / 2, cy = l.oy + (l.by || 0) / 2, d = Math.hypot(cx - px, cy - py); return !b || d < b.d ? { l, d } : b; }, null) : null;
+      const T = globalThis.__pcTalk, cv = T && T.cur, ids = cv && cv.who && Date.now() - (cv.t0 || 0) < 360000 ? cv.who.slice() : [], part = new Set(['walsh', 'park', 'castillo', 'sarge', 'sgt']);
+      ids.sort((a, b) => part.has(a) - part.has(b)); const ppl = ids.map((id) => { try { const L = pc.portraitLook && pc.portraitLook(id); return L && !L.cat ? JSON.parse(JSON.stringify(L)) : null; } catch (e) { return null; } }).filter(Boolean).slice(0, 2);
+      return { hr: Math.round(H.hour() * 10) / 10, lk: lot && lot.d < 18 ? lot.l.kind : '', ln: lot && lot.d < 18 ? String(lot.l.sign || lot.l.name || '').slice(0, 22) : '', st: String(where || '').slice(0, 28), rain: FX.rain || FX.storm ? 1 : 0, ppl }; } catch (e) { return { hr: H.hour() }; } }
+  function add(kind, text, why, who, at) { log.push({ t: HHMM(H.hour()), k: kind, text, why: why || '', who: who || null, ph: photo(at && at.x, at && at.y, at && at.where) }); if (log.length > 40) log.shift(); }
   // the people this shift actually put in front of you, best-handled first: the cadet's night thoughts name only these
   // (item 12, 2026-12-17: no memory of things that didn't happen)
   const people = () => log.filter((x) => x.who && x.who.name).sort((a, b) => (b.who.good || 0) - (a.who.good || 0));
   // a cleared call, from the call and its grade
   function call(c, r) { if (!c || !c.title) return; const all = r && r.n && r.right === r.n, way = WAYS[c.way] || '';
     add('call', c.title.replace(/\.$/, '') + (c.where ? ' on ' + c.where : '') + '. ' + (way ? way.charAt(0).toUpperCase() + way.slice(1) + '. ' : '') + (r && r.n ? (all ? 'Got every question right.' : 'Got ' + r.right + ' of ' + r.n + ' right.') : 'Cleared.'),
-      all && c.readRight ? 'You read the person right and did it by the book.' : '', personOf(c, all)); }
+      all && c.readRight ? 'You read the person right and did it by the book.' : '', personOf(c, all), c); }
   function personOf(c, good) { const n = String(c.vcn || '').replace(/\s*\(.*\)\s*/g, '').replace(/,.*$/, '').trim(); if (!n || /^(caller|dispatch|the )/i.test(n)) return null; return { name: n, where: c.where || '', good: good ? 1 : 0 }; }
   function pursuit(how, ordered, where) { const t = { term: 'Called off the pursuit' + (ordered ? ' when the sergeant ordered it' : ' myself when it got too dangerous'), air: 'Handed the pursuit to Air One and backed off', lost: 'Lost the vehicle and put out the description' }[how] || 'Pursuit ended on stop sticks';
-    add('pursuit', t + (where ? ' near ' + where : '') + '.', how === 'term' && !ordered ? 'You ended a chase before anyone got hurt. That\'s the hardest call there is.' : ''); }
+    add('pursuit', t + (where ? ' near ' + where : '') + '.', how === 'term' && !ordered ? 'You ended a chase before anyone got hurt. That\'s the hardest call there is.' : '', null, { where }); }
   function regular(text) { add('regular', text, text); }
   function back(where, fixed) { add('back', 'Went back to ' + where + ' for what got missed last time. ' + (fixed ? 'Fixed it.' : 'Still not all the way fixed.'), fixed ? 'You went back and finished something from an earlier shift.' : ''); }
   function court(words) { add('court', 'Testified in court. ' + words, words); }
-  function scene(title, where) { add('scene', 'Pieced together the ' + title.toLowerCase() + (where ? ' on ' + where : '') + '.', 'You figured out what happened from what you saw.'); }
+  function scene(title, where) { add('scene', 'Pieced together the ' + title.toLowerCase() + (where ? ' on ' + where : '') + '.', 'You figured out what happened from what you saw.', null, { where }); }
   function partner(name, text) { add('partner', name + ' ' + text); }
   // read it back at end of watch and keep it
   function close(o) {
@@ -36,7 +44,7 @@ export function installWatch(H) {
     J().push(e); if (J().length > 60) J().splice(0, J().length - 60);
     // the call journal (PLAN100 item 20): each shift's best moment, kept for good: the thirty that mattered most stay
     // even after the shift-by-shift log rolls over, with what happened, where and when
-    if (top && top.why) { const M = (S.moments = S.moments || []); M.push({ sh: o.sh, at: e.at, district: o.district, k: top.k, w: WEIGHT[top.k] || 0, text: top.text, why: top.why }); if (M.length > 30) { M.sort((a, b) => b.w - a.w || b.at - a.at); M.length = 30; } }
+    if (top && top.why) { const M = (S.moments = S.moments || []); M.push({ sh: o.sh, at: e.at, district: o.district, k: top.k, w: WEIGHT[top.k] || 0, text: top.text, why: top.why, t: top.t, ph: top.ph }); if (M.length > 30) { M.sort((a, b) => b.w - a.w || b.at - a.at); M.length = 30; } }
     H.saveS(); log = []; return e; }
   const html = (e, esc) => '<div class="ewLog"><b>END OF WATCH</b>' + (e.lines.length ? '<ol>' + e.lines.slice(-8).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ol>' : '<p>No calls logged.</p>') + '<p class="ewWhy">' + esc(e.why) + '</p></div>';
   // your watch, in the field journal: the career told shift by shift, newest first, with what it all added up to

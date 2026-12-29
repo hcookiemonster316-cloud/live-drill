@@ -17,7 +17,8 @@
    "taftertalk"
   ],
   "albm.js": [
-   "talbum"
+   "talbum",
+   "talbumreal"
   ],
   "annex.js": [
    "tscenedir"
@@ -82,6 +83,9 @@
   ],
   "canon.js": [
    "tcanon"
+  ],
+  "career19.js": [
+   "trepeatcall"
   ],
   "career21.js": [
    "trankpace"
@@ -198,7 +202,8 @@
    "tcoop2"
   ],
   "coop3.js": [
-   "tcoopmural"
+   "tcoopmural",
+   "tcoopmuralhost"
   ],
   "court.js": [
    "tmechb"
@@ -245,7 +250,11 @@
    "t93"
   ],
   "deesc.js": [
-   "tmechb"
+   "tmechb",
+   "tspacing"
+  ],
+  "deescvar.js": [
+   "tspacing"
   ],
   "desk.js": [
    "tmechk2"
@@ -449,7 +458,8 @@
   "howto.js": [
    "thowtomech",
    "tleave",
-   "tquick"
+   "tquick",
+   "trepeatcall"
   ],
   "icons.js": [
    "tinteract"
@@ -583,6 +593,7 @@
   ],
   "marks24.js": [
    "tcoopmural",
+   "tcoopmuralhost",
    "tmarks24"
   ],
   "marks25.js": [
@@ -662,6 +673,9 @@
   "nearuse.js": [
    "tinteract",
    "tkeyfeel"
+  ],
+  "net.js": [
+   "tcoopmuralhost"
   ],
   "neutral.js": [
    "telection",
@@ -838,6 +852,9 @@
   "redeem.js": [
    "tredeem",
    "trooms"
+  ],
+  "repeatcall.js": [
+   "trepeatcall"
   ],
   "requests.js": [
    "tseeds",
@@ -1062,8 +1079,10 @@
    "ttalkvoice"
   ],
   "talkstate.js": [
+   "talbumreal",
    "tdialog",
-   "tlook"
+   "tlook",
+   "tspacing"
   ],
   "talkvoice.js": [
    "tconvo",
@@ -1143,6 +1162,10 @@
   ],
   "warm.js": [
    "twarm"
+  ],
+  "watchlog.js": [
+   "talbumreal",
+   "tspacing"
   ],
   "ways.js": [
    "tclose",
