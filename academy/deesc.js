@@ -346,8 +346,9 @@ export function installDeesc(H) { S0 = H.S; PK = H.pk || null; if (!SX) Promise.
     document.getElementById('mClose').onclick = fin;
   }
   const isOpen = () => !!E;
-  // repetition is spaced out (owner's call, 2026-12-27): S.deSeen; n plays rest 2 + 2n shifts; the pick is deescvar.js pickEnc
-  const gapOf = (n) => 2 + 2 * n;
+  // repetition is spaced out (owner's call, 2026-12-27): S.deSeen; the rest grows with the times seen: 2, 4, 7, then 11
+  // shifts (satisfaction 4); the pick is deescvar.js pickEnc, which also carries it across new games
+  const gapOf = (n) => [0, 2, 4, 7, 11][Math.max(0, Math.min(4, n | 0))];
   const fits = (id, v, h) => !SX || !SX.fits || SX.fits(id, v, h), backOf = (p, o) => SX && SX.backOf ? SX.backOf(S, p, o) : null;
   const pickEnc = (sh, hr) => SX && SX.pickEnc ? SX.pickEnc(S, ENCOUNTERS, sh, hr != null ? hr : H.hr ? Math.floor(H.hr()) : null, gapOf) : null;
   return { say: (a, id, p) => sayFor(a, id, p), pick: (sh, hr) => pickEnc(sh, hr), gapOf, fits, back: (p, o) => backOf(p, o), choose: (a) => choose(a), end: (h) => end(h), pillars: (st) => pillars(st), judo: (st) => judo(st), start, isOpen, ENCOUNTERS, get state() { return E; }, eff: (a, st) => eff(a, st), tellNow: () => { if (E) { E.tell = fitP(TELLS[0], E.p); E.tellAt = E.turn; render('...', 0); } } };

@@ -198,6 +198,7 @@ delete ICONS.gun_free_badge;
 
 // every emoji the game uses, mapped to an icon above
 const MAP = {
+  '👨': 'person', '👴': 'bearded', '👦': 'kid', '💂': 'officer', '👨‍🚒': 'firefighter', /* people in the de-escalation takes (deescvar.js); '👨‍🔧' and other ZWJ men fall back to '👨' */
   '⚠': 'warn', '🔄': 'cycle', '🔁': 'cycle', '💨': 'dash', '🪞': 'mirror', '🪣': 'bucket', '😒': 'unamused',
   '🚑': 'firetruck', '🕯': 'candle', '🎈': 'balloon', '🛡': 'shield', '🚓': 'cruiser', '🚔': 'cruiser', '🎖': 'medal', '📻': 'radio', '🧾': 'receipt', '🤝': 'handshake', '🗂': 'dividers', '🕒': 'clock', '🏠': 'house', '📦': 'box', '🗳': 'box', '👀': 'eyes', '📋': 'clipboard', '☕': 'coffee', '🔧': 'wrench', '🔒': 'lock', '🔐': 'lock', '⚖': 'scales',
   '🏷': 'tag', '🧢': 'cap', '🐕': 'dog', '🐩': 'dog', '🦮': 'dog', '⛽': 'can', '📍': 'pin', '🔦': 'flashlight', '📜': 'scroll', '🏃': 'runner', '🧭': 'compass', '🎧': 'headphones', '🎣': 'fishing', '💛': 'heartY', '🗺': 'map', '🚨': 'siren', '📚': 'books', '📁': 'folder', '📂': 'folder',
