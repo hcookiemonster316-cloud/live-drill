@@ -293,7 +293,7 @@ export const backOf = (S, p, out) => { const B = BACK, o = out === 'win' ? 'win'
     setup: 'Early morning, a school zone. A woman in a nursing-home uniform has been stopped for twenty-six in a fifteen. Her shift started ten minutes ago. She won\'t take the pen, and her phone keeps buzzing on the seat.',
     open: 'If I sign it I\'m saying I did it. I can\'t get points. I drive residents to dialysis. If I lose the van I lose the job.',
     key: ['Explain that signing is a promise to respond, not an admission', '...It\'s not guilty? Just that I got it? ...Then I can ask for the class. For the points. My supervisor took the class.', '"Signing only says you got it and you\'ll respond. It isn\'t saying you did it."'],
-    better: ['Okay. Okay. I\'m listening.', 'Nobody ever told me that.', 'Sorry. I\'m just late. I\'m always late on Tuesdays.'],
+    better: ['Okay. Okay. I\'m listening.', 'Huh. So it\'s not guilty. Just got it.', 'Sorry. I\'m just late. I\'m always late on Tuesdays.'],
     same: ['I can\'t get points.', 'I know what I was doing.'], worse: ['You people wait here every morning!', 'Just write it. Write whatever you want.', 'I\'m not signing that.'],
     win: 'She signs, asks about the driver improvement course, and pulls out slowly with her hazards on for the crosswalk. Her phone stops buzzing a block later.', lose: 'She refuses to sign, which means a custodial arrest you have to explain to a supervisor at seven in the morning. She cries in the back seat about the residents waiting for the van.',
     sheet: { want: 'to keep the dialysis van and her job', fear: 'the points costing her the driving shift', hides: 'she was speeding because she was on her phone with the nursing home', lie: 'that she didn\'t see the school zone sign', first: ['There\'s no sign. I\'ve never seen a sign there.', 'The light was flashing? I didn\'t see it flashing.'], close: { win: ['The class. I\'ll take the class. Thank you for explaining it.', 'I was on the phone. I\'ll stop that. Have a good day, officer.'], lose: ['Mrs. Pell is going to miss dialysis.', 'Fine. Take me.'], walk: ['I have to go.', 'Are we done?'] } },
@@ -361,3 +361,29 @@ export const backOf = (S, p, out) => { const B = BACK, o = out === 'win' ? 'win'
     sayx: { space: ['(You stay at the edge of the shelter.) "I\'m going to stay right here. You\'ve got room."'], open: ['"When did you first notice the buses?"'], reflect: ['"Feeling watched by every bus that goes by. That sounds exhausting."'], name: ['"I\'m Officer {me}. Who am I talking with today?"'], echo: ['"Say that again. Your grandma knows about it?"'], believe: ['"I can\'t see it. But I believe it feels real, and I\'m staying with you."'] },
     third: ['the bus driver', '🚌', 'stir', '"She\'s scaring my riders. Can you move her along?"', '"Give me a few minutes with her, please."', 'The driver closes the bus doors and waits.', 'The bus pulls away from the curb.'] }]
 ].forEach(([k, t]) => { if (VAR[k] && VAR[k].length === 2) VAR[k].push(t); });
+// A fourth take of the other sex from the encounter's first person gets words of its own for every button (tpicks): no
+// "sir" for Ana or Brianna, no "ma'am" for Gordon, and each line fits that person's own morning.
+{ const X = (id, who, o) => { const v = (VAR[id] || []).find((t) => t.who === who); if (v) { v.sayx = Object.assign({}, o, v.sayx); if (o.sex) v.sex = o.sex; delete v.sayx.sex; } };
+  X('citation', 'Ana Lucia Ferreira', { space: ['(You step back from her door.) "Take a second with it, ma\'am. I\'ll be quick."'], angle: ['(You stand by her mirror, side-on.) "Go ahead. Ask me anything on it."'],
+    approach: ['(You lean in at her window.) "Ma\'am, just sign it and you can get to work."'], firm: ['"Leave the phone on the seat and your hands on the wheel. That\'s all I need."'],
+    name: ['"I\'m Officer {me}. Is it Ms. Ferreira?"'], options: ['"You can pay it, ask for a court date, or ask about the driving class. Each starts with the signature."'],
+    face: ['"I\'ll step back by your trunk so the school traffic isn\'t watching you."'], chance: ['"One more chance, Ms. Ferreira. Sign it or this gets a lot bigger than a speeding ticket."'],
+    letgo: ['"Fair. Nobody wants a ticket on the way to a shift. Let\'s get you there."'], repair: ['"That came out sharp. Let me explain it properly."'],
+    silence: ['[Wait at her window. Let her read it.]'], calmdown: ['"Calm down, ma\'am. It\'s just a ticket."'], command: ['"Sign the citation. Now, please."'],
+    joke: ['"Well, you\'ll remember this school zone now."'], check: ['"First thing, are you okay to drive the rest of the way?"'], believe: ['"I believe you\'re late. I still need the signature."'] });
+  X('fender', 'Gordon Pike', { sex: 'm', angle: ['(You stand by his bumper, side-on to the lot.) "Okay. Walk me through it."'], approach: ['(You step up close.) "Sir, stop shouting and talk to me."'],
+    calm: ['"Okay. Nobody\'s blaming anybody yet. Let\'s slow down."'], firm: ['"I need you to stay by your car, away from his van. That\'s the first thing."'],
+    name: ['"I\'m Officer {me}. Can I get your name for the report?"'], explain: ['"Here\'s what happens: both statements, both insurance cards, and a report for the bumper."'],
+    face: ['"Let\'s step over by the cart return. The whole lot doesn\'t need to hear this."'], chance: ['"Last chance, sir. Step away from his van or I\'ll have to cite you."'],
+    letgo: ['"Fair. It\'s your new bumper. Let\'s get it on paper."'], repair: ['"That sounded like I took his side. I didn\'t. Let me start over."'],
+    silence: ['[Stand with him by his car. Let him get it out.]'], calmdown: ['"Sir, calm down. It\'s a bumper."'], command: ['"Step away from the van. Now."'],
+    joke: ['"Well, the bumper\'s seen better days."'], check: ['"First, is anyone hurt? You, your wife, anyone?"'], believe: ['"I believe he backed into you. Let\'s get both sides down."'],
+    audit: ['"You probably figure I\'ll take his side because he\'s the one working."'], relate: ['"Believe me, I know exactly how this feels."'] });
+  X('followed', 'Brianna Cole', { angle: ['(You stand beside the shelter, facing the street with her.) "Okay. Tell me about the buses."'], approach: ['(You step into the shelter.) "Come on, sit down a minute."'],
+    calm: ['"Okay. No rush. The buses can wait a minute."'], firm: ['"Stay back on the sidewalk, away from the curb. That\'s all I ask."'],
+    options: ['"We can sit on the bench or stand back by the wall. You choose."'], face: ['"Let\'s step back from the curb, away from the people waiting."'],
+    explain: ['"Here\'s what I\'d like to do: just talk with you here. Nobody\'s taking you anywhere."'], confirm: ['"If I stay with you a while, would you sit down on the bench?"'],
+    chance: ['"Last time, ma\'am. Step back from the curb or I\'ll move you back."'], letgo: ['"That\'s okay. Shout if you need to. I\'m still here."'],
+    repair: ['"That came out wrong. I\'m not here to argue with you. Let me start over."'], silence: ['[Stand with her by the shelter. Let her talk.]'],
+    calmdown: ['"Calm down, ma\'am. Nobody\'s tracking you."'], command: ['"Step away from the curb. Now."'], joke: ['"Buses can barely find the stop. Tracking you is a stretch."'],
+    check: ['"First thing, are you hurt? Have you eaten today?"'], reassure: ['"Hey. I\'m not here to hurt you."'], notreal: ['"There\'s no chip in your card. It\'s not real."'] }); }

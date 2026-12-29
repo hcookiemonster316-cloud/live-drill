@@ -497,7 +497,7 @@ export function installCallPlay(H) {
     const apOK = /^(prowler|shots|gunpublic|barricade|unsecured)$/.test(sc.id); if (aCh && apOK) K.lines.push(aCh); c.cpApproach = !!(aCh && apOK); /* how you drive in, only where the approach table's choices fit the scene (a crash has no car to hang back and watch) */ /* how you drive in: its choice feeds the approach bonus and the consequences (game.js) */
     // an address that remembers (the consequence line), if there is one; otherwise maybe one add-on that fits
     if (c.cons && H.consLine) { const t = H.consLine(c.cons); if (t) K.lines.push(['narr', t]); }
-    sc.run(K);
+    sc.run(K); if (MB.twist) MB.twist(K, sc, c, T); /* a repeated call's twist, before the close (twist.js) */
     if (pr && pr.arrive) { const i0 = K.lines.findIndex((l) => l[0] === 'narr'); K.lines.splice(i0 + 1, 0, ['narr', pr.arrive]); } /* what changed while you drove: the scene picks up where the street left it */
     if (!c.cons && Math.random() < .3) addon(K, sc, c, T);
     c.rules = Object.assign(c.rules || {}, { intent: mood === 'angry' ? 'angry' : mood === 'nervous' ? 'nervous' : 'calm' }); if (MB.prepScene) MB.prepScene(c, K.lines); if (MB.ptSug) MB.ptSug(c, K.lines); /* the prep move made on the way (prep.js, item 37) */ c.cplay = { scene: sc.id, truth: T.id, mid: mid.length, after: qs.after.length }; 

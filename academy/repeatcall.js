@@ -15,7 +15,7 @@ export function relocate(cc) {
   const S = H && H.S, p = pc(), W = p.W; if (!S || !W || !W.lots || p.inside || SKIP(cc)) return null;
   const R = (S.rptc = S.rptc || {}), k = String(cc.title).split(':')[0].trim().toLowerCase().slice(0, 48), r = R[k];
   if (!r) { R[k] = { n: 1, l: cc.where || '' }; trim(R); return null; }
-  r.n++; const txt = (cc.title + ' ' + (cc.text || '')).toLowerCase(), me = p.P || { x: cc.x, y: cc.y };
+  r.n++; cc.rptN = r.n; /* twist.js: a repeat's scene gets a twist it hasn't had */ const txt = (cc.title + ' ' + (cc.text || '')).toLowerCase(), me = p.P || { x: cc.x, y: cc.y };
   if (!cc.kind || cc.kind === 'street' || cc.kind === 'parking' || (cc.where && txt.indexOf(String(cc.where).toLowerCase()) >= 0)) { r.l = cc.where || r.l; return null; } /* a call that names its place stays there */
   if (cc.where && cc.where !== r.l) { r.l = cc.where; return null; } /* it's already somewhere new */
   const alt = W.lots.filter((l) => l.kind === cc.kind && l.door && l.name && l.name !== r.l && l.name !== cc.where && txt.indexOf(l.name.toLowerCase()) < 0 && !(W.walkable && !W.walkable(l.door[0], l.door[1] + 1) && !W.walkable(l.door[0], l.door[1])))
@@ -23,4 +23,4 @@ export function relocate(cc) {
   if (!alt) { r.l = cc.where || r.l; return null; }
   Object.assign(cc, { x: alt.l.door[0] + .5, y: alt.l.door[1] + .5, where: alt.l.name, rptMoved: 1 }); r.l = alt.l.name; H.stat && H.stat('rptMoved'); return alt.l; }
 function trim(R) { const ks = Object.keys(R); if (ks.length > 80) ks.slice(0, ks.length - 80).forEach((x) => delete R[x]); }
-export function install(h) { H = h; if (MB._rpt) return; MB._rpt = 1; const r0 = MB.reach; MB.reach = function (cc) { try { if (r0) r0.apply(this, arguments); } catch (e) {} try { relocate(cc); } catch (e) {} }; return { relocate }; }
+export function install(h) { H = h; if (MB._rpt) return; MB._rpt = 1; import('./twist.js').then((m) => m.install(h)).catch(() => {}); /* satisfaction 6 */ const r0 = MB.reach; MB.reach = function (cc) { try { if (r0) r0.apply(this, arguments); } catch (e) {} try { relocate(cc); } catch (e) {} }; return { relocate }; }

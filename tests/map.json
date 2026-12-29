@@ -69,7 +69,8 @@
    "tdialog",
    "tlook",
    "tmechb",
-   "tscenes"
+   "tscenes",
+   "ttwist"
   ],
   "calltone.js": [
    "tcalltone"
@@ -461,7 +462,8 @@
    "thowtomech",
    "tleave",
    "tquick",
-   "trepeatcall"
+   "trepeatcall",
+   "ttwist"
   ],
   "icons.js": [
    "tinteract"
@@ -737,7 +739,8 @@
    "tstmt"
   ],
   "patrolfam.js": [
-   "tradio"
+   "tradio",
+   "ttwist"
   ],
   "patterns.js": [
    "tseeds",
@@ -869,7 +872,8 @@
    "tregcase"
   ],
   "repeatcall.js": [
-   "trepeatcall"
+   "trepeatcall",
+   "ttwist"
   ],
   "requests.js": [
    "tseeds",
@@ -1149,6 +1153,9 @@
    "tstakes",
    "ttruths"
   ],
+  "twist.js": [
+   "ttwist"
+  ],
   "uiscale.js": [
    "tultrawide",
    "twidecol"
@@ -1183,7 +1190,8 @@
   ],
   "watchlog.js": [
    "talbumreal",
-   "tspacing"
+   "tspacing",
+   "ttwist"
   ],
   "ways.js": [
    "tclose",

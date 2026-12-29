@@ -15,19 +15,20 @@ export function installWatch(H) {
   // the photo of the moment (the album, albm.js): where it was (the lot at the spot: its kind, name and sign, and the
   // street), the hour and the weather, and the people who were in it (the last conversation's speakers, if it was
   // this moment's, else whoever stands nearest), as plain looks so the save keeps them. Cheap: once per logged entry.
-  function photo(x, y, where) { try { const pc = globalThis.__pc || {}, W = pc.W, P = pc.P || {}, px = x != null ? x : P.x, py = y != null ? y : P.y, FX = (typeof pc.FX === 'function' ? pc.FX() : pc.FX) || {};
+  function photo(x, y, where, c) { try { const pc = globalThis.__pc || {}, W = pc.W, P = pc.P || {}, px = x != null ? x : P.x, py = y != null ? y : P.y, FX = (typeof pc.FX === 'function' ? pc.FX() : pc.FX) || {};
     const lot = W && W.lots && px != null ? W.lots.reduce((b, l) => { const cx = l.ox + (l.bx || 0) / 2, cy = l.oy + (l.by || 0) / 2, d = Math.hypot(cx - px, cy - py); return !b || d < b.d ? { l, d } : b; }, null) : null;
       const T = globalThis.__pcTalk, cv = T && T.cur, ids = cv && cv.who && Date.now() - (cv.t0 || 0) < 360000 ? cv.who.slice() : [], part = new Set(['walsh', 'park', 'castillo', 'sarge', 'sgt']);
-      ids.sort((a, b) => part.has(a) - part.has(b)); const ppl = ids.map((id) => { try { const L = pc.portraitLook && pc.portraitLook(id); return L && !L.cat ? JSON.parse(JSON.stringify(L)) : null; } catch (e) { return null; } }).filter(Boolean).slice(0, 2);
+      ids.sort((a, b) => part.has(a) - part.has(b)); let ppl = ids.map((id) => { try { const L = pc.portraitLook && pc.portraitLook(id); return L && !L.cat ? JSON.parse(JSON.stringify(L)) : null; } catch (e) { return null; } }).filter(Boolean).slice(0, 2);
+      if (!ppl.length && c && c.incPpl) ppl = c.incPpl.map((L) => { try { return JSON.parse(JSON.stringify(L)); } catch (e) { return null; } }).filter(Boolean).slice(0, 2); /* a call with no talk: the people who were standing at it (incident.js), not a passer-by */
       return { hr: Math.round(H.hour() * 10) / 10, lk: lot && lot.d < 18 ? lot.l.kind : '', ln: lot && lot.d < 18 ? String(lot.l.sign || lot.l.name || '').slice(0, 22) : '', st: String(where || '').slice(0, 28), rain: FX.rain || FX.storm ? 1 : 0, ppl }; } catch (e) { return { hr: H.hour() }; } }
-  function add(kind, text, why, who, at) { log.push({ t: HHMM(H.hour()), k: kind, text, why: why || '', who: who || null, ph: photo(at && at.x, at && at.y, at && at.where) }); if (log.length > 40) log.shift(); }
+  function add(kind, text, why, who, at) { log.push({ t: HHMM(H.hour()), k: kind, text, why: why || '', who: who || null, ph: photo(at && at.x, at && at.y, at && at.where, at) }); if (log.length > 40) log.shift(); }
   // the people this shift actually put in front of you, best-handled first: the cadet's night thoughts name only these
   // (item 12, 2026-12-17: no memory of things that didn't happen)
   const people = () => log.filter((x) => x.who && x.who.name).sort((a, b) => (b.who.good || 0) - (a.who.good || 0));
   // a cleared call, from the call and its grade
   function call(c, r) { if (!c || !c.title) return; const all = r && r.n && r.right === r.n, way = WAYS[c.way] || '';
-    add('call', c.title.replace(/\.$/, '') + (c.where ? ' on ' + c.where : '') + '. ' + (way ? way.charAt(0).toUpperCase() + way.slice(1) + '. ' : '') + (r && r.n ? (all ? 'Got every question right.' : 'Got ' + r.right + ' of ' + r.n + ' right.') : 'Cleared.'),
-      all && c.readRight ? 'You read the person right and did it by the book.' : '', personOf(c, all), c); }
+    add(c.twWhy ? 'scene' : 'call', c.title.replace(/\.$/, '') + (c.where ? ' on ' + c.where : '') + '. ' + (way ? way.charAt(0).toUpperCase() + way.slice(1) + '. ' : '') + (r && r.n ? (all ? 'Got every question right.' : 'Got ' + r.right + ' of ' + r.n + ' right.') : 'Cleared.'),
+      all && c.readRight ? 'You read the person right and did it by the book.' : c.twWhy || '', personOf(c, all), c); } /* a twist handled right (twist.js) is a moment worth keeping */
   function personOf(c, good) { const n = String(c.vcn || '').replace(/\s*\(.*\)\s*/g, '').replace(/,.*$/, '').trim(); if (!n || /^(caller|dispatch|the )/i.test(n)) return null; return { name: n, where: c.where || '', good: good ? 1 : 0 }; }
   function pursuit(how, ordered, where) { const t = { term: 'Called off the pursuit' + (ordered ? ' when the sergeant ordered it' : ' myself when it got too dangerous'), air: 'Handed the pursuit to Air One and backed off', lost: 'Lost the vehicle and put out the description' }[how] || 'Pursuit ended on stop sticks';
     add('pursuit', t + (where ? ' near ' + where : '') + '.', how === 'term' && !ordered ? 'You ended a chase before anyone got hurt. That\'s the hardest call there is.' : '', null, { where }); }

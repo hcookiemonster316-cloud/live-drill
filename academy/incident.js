@@ -120,7 +120,8 @@ export function installIncident(H) {
     I.people.forEach((a) => { if (a.anim === 'wave' || a.anim === 'point') a.anim = 'watch'; if (a.anim === 'crouch' && a.name === 'The kid') a.anim = 'handsup'; });
     if (p) { if (I.changed === 'argue' || I.people.some((a) => !a.gone && a.anim === 'argue') || (I.lvl >= 2 && c.prio !== 1)) p.mood = 'angry'; /* people you watched arguing are angry when you get there, whatever the call's priority */ const k = I.changed; if (k && ARRIVE[k] && (k !== 'argue' || p.scene === 'road')) p.arrive = rnd(ARRIVE[k]); }
     else if (I.changed && ARRIVE[I.changed] && I.changed !== 'argue') c.incLine = rnd(ARRIVE[I.changed]); /* a call without a written scene opens on the same line (game.js) */
-    c.incSeen = { type: I.type, lvl: I.lvl, changed: I.changed || null, people: I.people.filter((a) => !a.gone).length }; }
+    c.incSeen = { type: I.type, lvl: I.lvl, changed: I.changed || null, people: I.people.filter((a) => !a.gone).length };
+    c.incPpl = I.people.filter((a) => !a.gone && !a.hide && a.look && !a.look.cat).sort((a, b) => (/^inc_b/.test(a.id) ? 1 : 0) - (/^inc_b/.test(b.id) ? 1 : 0)).slice(0, 2).map((a) => a.look); } /* the call's own people, the cast before bystanders: the album draws them when the call had no talk (watchlog.js photo) */
   // ---------------------------------------------------------------- drawing
   // smoke and steam puffs in the pixel style: a hard-edged disc, lit on the upper left, shaded on the lower right
   let PUFF = null; const puff = () => { if (PUFF) return PUFF; PUFF = {}; for (const [k, base, lit, dark] of [['s', '#8a8f99', '#b4b9c2', '#62666f'], ['w', '#dfe4ea', '#f8fafc', '#b8c0cb'], ['d', '#4a4d56', '#6b6f79', '#2e3038']]) { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
