@@ -4,7 +4,7 @@
 // It logs every message the player is shown (radio lines, toasts, banners, chips, cards, pings, ticks, cut scenes,
 // dialogue and modals), samples the screen twice a second (prompts at once, floating labels on the street), and saves
 // the busiest frame. Out: OUT/firsthour_<dev>.json and OUT/p25_busiest_<dev>_<n>.png.
-//   PORT=8798 DEV=phone MIN=60 OUT=/home/claude/recs/shots/mech node tests/firsthour.js
+//   PORT=8798 DEV=phone MIN=60 OUT=/home/claude/recs/shots/mech node tests/firsthour.js   (EOWAT=200 MIN=6: a shift change early)
 const { chromium, devices } = require('playwright'); const fs = require('fs');
 const DEV = process.env.DEV || 'phone', MIN = +(process.env.MIN || 60), OUT = process.env.OUT || '/tmp', SEED = process.env.SEED || '8';
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext(DEV === 'phone' ? devices['iPhone 13'] : { viewport: { width: 1280, height: 800 } }); const a = await ctx.newPage(); const errs = [];
@@ -50,7 +50,8 @@ const DEV = process.env.DEV || 'phone', MIN = +(process.env.MIN || 60), OUT = pr
       const g = p.guideTarget && p.guideTarget(); if (g && Math.hypot(g.x - p.P.x, g.y - p.P.y) > 2) { p.goTo(g.x, g.y, () => {}); return 'follow-arrow'; } }
     if (p.curCall && p.curCall.accepted) { const c = p.curCall; return 'idle-call:' + Math.round(Math.hypot(c.x - p.P.x, c.y - p.P.y)) + (p.inside ? ':in' : '') + (p.P.inCar ? ':car' : '') + (p.paused ? ':paused' : '') + ':' + String(c.title).slice(0, 24); }
     return 'idle'; });
-  while (Date.now() - T0 < MIN * 60000) { await a.waitForTimeout(700); let w = 'err'; try { w = await act(); } catch (e) { w = 'err:' + e.message.slice(0, 60); }
+  let eowDone = !process.env.EOWAT; /* EOWAT=s: jump the clock to the shift's end at s seconds, to look at a shift change without playing 20 minutes */
+  while (Date.now() - T0 < MIN * 60000) { await a.waitForTimeout(700); if (!eowDone && Date.now() - T0 > +process.env.EOWAT * 1000) { eowDone = await a.evaluate(() => { const p = window.__pc; if (!p || !p.W || p.curCall || !document.getElementById('dlg').hidden || !document.getElementById('modal').hidden) return false; p.setClock(725); window.__fh.ev.push([+((performance.now() - window.__fh.t0) / 1000).toFixed(1), 'act', 'EOW-jump']); return true; }).catch(() => false); } let w = 'err'; try { w = await act(); } catch (e) { w = 'err:' + e.message.slice(0, 60); }
     if (w === 'key:e') await a.keyboard.press('e').catch(() => {});
     if (w === lastAct && /idle|wait|follow|drive/.test(w)) stuck++; else stuck = 0; lastAct2 = lastAct; lastAct = w; if (w !== 'idle' && w !== 'wait' && !(w === lastAct2 && /^idle-call/.test(w))) await a.evaluate((w) => window.__fh.ev.push([+((performance.now() - window.__fh.t0) / 1000).toFixed(1), 'act', w]), w).catch(() => {});
     if (stuck > 120) { await a.evaluate(() => { const p = window.__pc; if (p) { p.closeModal(); const d = document.getElementById('dlg'); if (!d.hidden) d.click(); } }).catch(() => {}); stuck = 0; }

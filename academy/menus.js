@@ -44,7 +44,7 @@ export function promotion(rank) {
   // two ranks at once (a big reward) play one after the other, never stacked on top of each other
   if (document.querySelector('.promo')) { setTimeout(() => H.promotion(rank), 900); return; }
   // and never on top of the neighbor taking the plywood down: the moment you earned plays out first (the crew leaves within ~25 s)
-  if (H.REC.crew || !H.$('modal').hidden || document.querySelector('.rv')) { setTimeout(() => H.promotion(rank), 700); return; } /* nor over a card or a loot reveal (polish16) */
+  if (H.REC.crew || !H.$('modal').hidden || document.querySelector('.rv') || (self.__pc && self.__pc.PACE && self.__pc.PACE.chgHold && self.__pc.PACE.chgHold())) { setTimeout(() => H.promotion(rank), 700); return; } /* polish31: in a shift change it waits for a clear lane too */ /* nor over a card or a loot reveal (polish16) */
   H.music.sting('promo'); H.shake(8, .6); H.S.tierNew = { n: String(rank && rank.name || rank || ''), t: Date.now(), seen: {} }; /* the regulars' first line next time is about it (L3) */
   const lvl = [0, 200, 600, 1200, 2000, 3000, 4200, 5600, 7200, 9000].filter((t) => H.S.xp >= t).length, opened = H.SLOTS.filter((sl) => sl.need && H.S.xp >= sl.need && H.S.xp - sl.need < 400);
   const el = document.createElement('div'); el.className = 'promo';
