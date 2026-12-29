@@ -741,8 +741,10 @@ const GOT = { t: -1e9, x: 0, y: 0 }; function goTo(x, y, onArrive) { if (STAKE) 
   if (!p) { const c = reachClosest(P.x, P.y, x, y, pass); if (c) { p = astar(P.x, P.y, c[0], c[1], pass, !P.inCar); short = !!p && Math.hypot(c[0] - x, c[1] - y) > 1.5; } }
   if (!p) { if (GOFX) NEAR.mark(x, y, false); toast('No way through from here.'); return; }
   if (S.cfg.spokenDir && p.length > 14) dirPlan(p); else DIRQ = null; /* directions mode (recs 22, 76) */
-  if (p.length) { const e = p[p.length - 1]; short = Math.hypot(e[0] - x, e[1] - y) > 1.8; }
-  if (short) { const done = onArrive; onArrive = () => { toast(P.inCar ? 'This is as close as the car gets. Hop out and walk the rest.' : P.boat ? 'This is as close as the boat gets.' : 'This is as close as you can get.'); if (done) done(); }; }
+  if (p.length) { const e = p[p.length - 1]; short = Math.hypot(e[0] - x, e[1] - y) > 1.6; } /* polish31: 1.6, under the call's 1.7 arrival, so a path never ends in the gap with nothing said */
+  const toCall = call && call.accepted && Math.hypot(call.x - x, call.y - y) < 1;
+  if (short && toCall) { const c0 = call, done = onArrive; onArrive = () => { if (call !== c0) return; if (P.inCar && !P.boat) { exitCar(); c0.nearOK = 1; toast('Parked at the curb. Walking up.'); goTo(c0.x, c0.y, done); } else { c0.nearOK = 1; if (done) done(); } }; } /* polish31 (en-route stalls): a call the car or your feet can't quite reach parks you and walks you up, and as close as you can stand counts as there */
+  else if (short) { const done = onArrive; onArrive = () => { toast(P.inCar ? 'This is as close as the car gets. Hop out and walk the rest.' : P.boat ? 'This is as close as the boat gets.' : 'This is as close as you can get.'); if (done) done(); }; }
   P.path = p; P.onArrive = onArrive || null; cam.free = false; if (GOFX && p.length) { const e = p[p.length - 1]; NEAR.mark(e[0], e[1], true); if (short) NEAR.mark(x, y, false, true); } /* a building or water clicked: a quiet cross where you can't stand, the ring where you'll stop (desktop rec 95) */
 }
 let GOFX = false; // a click or tap is walking you somewhere: goTo marks the spot (desktop rec 95, mobile rec 53)
@@ -803,8 +805,10 @@ function update(dt, now) {
     if (c.stopped) return; if (c.stopT > 0) { c.stopT -= cdt; c.moving = false; return; } if (!c.path.length) { if (c.bus && !c.stopT0) { c.stopT = 3.5; c.stopT0 = 1; return; } c.stopT0 = 0; if ((c.retryT -= cdt) > 0) return; c.retryT = 1.2; for (let k = 0; k < 6; k++) { const x = Math.floor(c.x + (Math.random() - .5) * 40), y = Math.floor(c.y + (Math.random() - .5) * 40); if (roadPass(x, y)) { const p = roadRoute(c, x, y); if (p && p.length > 3) { c.path = p; break; } } } return; } if (self.__pcXing && __pcXing(c)) { c.moving = false; return; } if (carAhead(c)) { c.waitT = (c.waitT || 0) + cdt; if (c.waitT < 2.5) { c.moving = false; return; } } else c.waitT = 0; stepAlong(c, cdt, c.sp * (c.spMul || 1)); });
   sweepTick();
   // arrive on a call
+  if (KD.drive || KW.on) GOT.x = -1e9; /* the keys took the wheel: the last tapped route is no longer yours to resume */
   if (call && call.pursuit && call.accepted && P.inCar && !PUR && !inside && Math.hypot(call.x - P.x, call.y - P.y) < 5) purStart(call);
-  else if (call && !inside && Math.hypot(call.x - P.x, call.y - P.y) < 1.7 && !scene && !heldByLeave() && !RING && !PUR) ringOpen(call);
+  else if (call && !inside && Math.hypot(call.x - P.x, call.y - P.y) < (call.nearOK && !P.path.length ? 3.6 : 1.7) && !scene && !heldByLeave() && !RING && !PUR) ringOpen(call);
+  else if (call && call.accepted && !call.pursuit && !inside && !P.path.length && !(call.nearOK && Math.hypot(call.x - P.x, call.y - P.y) < 3.6) && !scene && !CUT && !storyBusy && !RING && !PUR && !STAKE && !KD.drive && !KW.on && (call.reN || 0) < 3 && Math.hypot(GOT.x - call.x, GOT.y - call.y) < 1 && Math.hypot(call.x - P.x, call.y - P.y) > 1.7) { /* polish31 (en-route stalls): a pause, a story beat or a tip cleared the route to the call you asked for; after a beat the drive picks back up */ if ((P.reT = (P.reT || 0) + dt) > 1.5 && $('dlg').hidden && $('modal').hidden && !heldByLeave()) { P.reT = 0; call.reN = (call.reN || 0) + 1; goTo(call.x, call.y, () => {}); if (P.path.length) call.reN = 0; } } else P.reT = 0;
   if (PUR) purTick(dt);
   HQ.tick(dt); /* calls holding while you work (holding.js) */
   if (!call && !scene && !S.x6 && !S.offDuty && !RIDING && !HQ.list().length) { nextCall -= dt * NR.pace() / (TT ? TT.pace() : 1); if (nextCall <= 0) dispatchCall(); } /* the last two days before the exam leave room to say goodbye (PLANWORLD 39) */
@@ -2369,7 +2373,7 @@ function toneOf(o) {
 }
 // after walking away, the same person or call does not grab you again until you have moved off (or a little while passes)
 let LEFT = null;
-function leaveHere() { LEFT = { x: P.x, y: P.y, t: performance.now() }; }
+function leaveHere() { LEFT = { x: P.x, y: P.y, t: performance.now() }; GOT.x = -1e9; }
 function heldByLeave() { if (!LEFT) return false; if (Math.hypot(P.x - LEFT.x, P.y - LEFT.y) > 2.6 || performance.now() - LEFT.t > 25000) { LEFT = null; return false; } return true; }
 function leaveDefault() { storyBusy = false; if (!PAUSED_BY_MENU) paused = false; scene = null; storyCool = 2; if (net) net.status('patrol'); if (S.sound) music.start(moodNow()); }
 // radio traffic during a scene plays in a strip at the top of the screen instead of stopping the conversation
