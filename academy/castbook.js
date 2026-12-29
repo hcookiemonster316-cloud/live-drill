@@ -10,6 +10,8 @@ const pc = (S, k) => (S.pcase && S.pcase[k]) || {};
 const fr = (S, id) => (S.npc && S.npc[id]) || 0;
 const ch = (S, d, n) => ((S.story && S.story[d]) || 0) >= n;
 const fl = (S, f) => !!(S.flags && S.flags[f]);
+const hd = (S, k) => !!(S.ctHeard || {})[k];
+const cs = (S, id) => ((S.j12 && S.j12.ch) || {})[id] || {}; /* a partner's own case (hooks2.js chains: pp Park's, pc Castillo's) */
 
 export const SHEETS = [
   { id: 'castillo', name: 'Sgt. Dana Castillo', icon: '🎖️', how: 'ride with her and work the main case',
@@ -17,6 +19,11 @@ export const SHEETS = [
     flaw: ['Holds every line, including the ones that hurt her. Asks for help last, if she asks at all.', (S) => (pc(S, 'castillo').rides || 0) >= 2 || ch(S, 2, 1)],
     secret: [(S) => (pc(S, 'castillo').stage || 0) >= 2 ? 'Victor Lassiter was her academy roommate; she reported him in week nine. And eleven years ago a wrong-way driver killed her brother Marco. His parole hearing is coming.' : 'Victor Lassiter was her academy roommate. She reported him for the stolen exam answers in week nine, 2003, and he washed out that Friday.', (S) => ch(S, 3, 2) || (pc(S, 'castillo').stage || 0) >= 2],
     arc: ['The parole hearing: two letters, one to keep the driver in, one to forgive him.', (S) => !!pc(S, 'castillo').out, (S) => pc(S, 'castillo').out === 'both' ? 'She read both letters. She\'s sleeping again.' : 'She still carries the letter she didn\'t read.'] },
+  { id: 'lucia', name: 'Lucia Castillo, the sergeant\'s niece', icon: '🧾', how: 'ride with Castillo once she trusts you (60)', /* home.js call home; ptcase.js Castillo's case */
+    want: ['Somebody to tell when she passes something. Her father was Marco; since she was eight, the somebody is her aunt.', (S) => hd(S, 'home_castillo_call') || (cs(S, 'pc').n || 0) >= 1],
+    flaw: ['Calls at two in the morning, and trusts a check that arrives before the work does.', (S) => hd(S, 'home_castillo_call') && (cs(S, 'pc').n || 0) >= 1],
+    secret: ['The crayon drawing in every car her aunt has driven is hers, from when she was six: Lucia, her aunt and her father, holding hands.', (S) => hd(S, 'home_castillo_draw')],
+    arc: ['The remote job that wants gift-card codes tonight.', (S) => !!cs(S, 'pc').end, (S) => cs(S, 'pc').end === 'good' ? 'She kept the codes and the fraud unit kept the email. She still calls her aunt after every exam.' : 'The codes stayed home. Her aunt won\'t talk about how close it was.'] },
   { id: 'walsh', name: 'Ofc. Bernie Walsh', icon: '👮', how: 'ride with him',
     want: ['Two quiet years and then home on time, every night. And for one cadet to hear what he never said out loud.', (S) => (pc(S, 'walsh').rides || 0) >= 1],
     flaw: ['Jokes his way past anything that matters, and carries the worst day of his career alone.', (S) => (pc(S, 'walsh').rides || 0) >= 3 || (pc(S, 'walsh').stage || 0) >= 1],
@@ -27,6 +34,16 @@ export const SHEETS = [
     flaw: ['Calls Grandpa at work on every test day, whatever he\'s in the middle of.', (S) => !!(S.ctHeard || {}).home_walsh_call],
     secret: ['The little figure at the top of her lighthouse is Grandpa, keeping the light on.', (S) => !!(S.ctHeard || {}).home_walsh_draw],
     arc: ['The spelling test with "lighthouse" on it.', (S) => !!(S.ctHeard || {}).home_walsh_draw, () => 'She got it right and drew the lighthouse the same day. It\'s taped to the dash of Walsh\'s car.'] },
+  { id: 'mina', name: 'Mina Park, Park\'s cousin', icon: '🛍️', how: 'ride with Park once he trusts you (60)', /* home.js call home; ptcase.js Park's case */
+    want: ['To keep the shop open and Jun fed, without her cousin the cop having to fly over every time.', (S) => hd(S, 'home_park_call') || (cs(S, 'pp').n || 0) >= 1],
+    flaw: ['Calls Park with all of it, the tooth and the man at the door, and then tells him not to worry.', (S) => hd(S, 'home_park_call')],
+    secret: ['She paid the man in the windbreaker twice before she told anyone. She told Park the night before you met her.', (S) => (cs(S, 'pp').n || 0) >= 1],
+    arc: ['Friday: the man in the windbreaker comes to her counter with Park in the back aisle.', (S) => !!cs(S, 'pp').end, (S) => cs(S, 'pp').end === 'good' ? 'She hung the still from her camera behind the counter. Park comes to work with a bag from her every Friday.' : 'Her glass is fine. Park checks on the shop every shift and doesn\'t ask you in.'] },
+  { id: 'jun', name: 'Jun, Mina\'s son', icon: '🖍️', how: 'ride with Park once he trusts you (60)', /* home.js */
+    want: ['For Uncle Theo to come when his mom calls. He drew it so Park can\'t forget.', (S) => hd(S, 'home_park_draw')],
+    flaw: ['Loses teeth at the register, in front of customers, and wants it reported.', (S) => hd(S, 'home_park_call')],
+    secret: ['The police car in his drawing has wings because Park flies to the shop every time Mina calls.', (S) => hd(S, 'home_park_draw')],
+    arc: ['His first tooth, lost at the counter.', (S) => hd(S, 'home_park_draw'), () => 'The drawing is taped to Park\'s dash. Park made a promise about it and keeps it.'] },
   { id: 'park', name: 'Ofc. Theo Park', icon: '👮', how: 'ride with him',
     want: ['To make sergeant and show his parents the job isn\'t temporary. His mother keeps a white apron on his hook.', (S) => (pc(S, 'park').rides || 0) >= 1],
     flaw: ['Hides small mistakes and hopes they stay small.', (S) => (pc(S, 'park').rides || 0) >= 3 || (pc(S, 'park').stage || 0) >= 1],

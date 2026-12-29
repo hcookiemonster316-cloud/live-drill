@@ -92,6 +92,7 @@
   "cartalk.js": [
    "tconvo",
    "thome",
+   "thomedraw",
    "tvoice"
   ],
   "casechain.js": [
@@ -111,6 +112,7 @@
    "tstatkey"
   ],
   "castsoft.js": [
+   "tcastin",
    "tcastsoft"
   ],
   "certs.js": [
@@ -425,7 +427,8 @@
    "trecon"
   ],
   "home.js": [
-   "thome"
+   "thome",
+   "thomedraw"
   ],
   "hooks2.js": [
    "tbackground",
@@ -844,6 +847,7 @@
   ],
   "rooms.js": [
    "taround",
+   "tcastin",
    "tcontest",
    "tcrewcourt",
    "telection",
@@ -996,6 +1000,8 @@
    "tarcsets",
    "tbudget",
    "tclosing",
+   "thome",
+   "thomedraw",
    "tscenedir"
   ],
   "styletalk.js": [
