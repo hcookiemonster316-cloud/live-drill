@@ -98,6 +98,7 @@ export function install(h) { H = h; self.__pcSave = save; import('./moment.js').
   import('./mates2.js').then((m) => m.install(h)).catch(() => {}); /* Partners 254, 264, 266 (mech-v) */
   import('./castsoft.js').then((m) => m.install(h)).catch(() => {}); /* satisfaction 257: the sergeant's soft side, outside HQ (Journey22) */
   import('./favors.js').then((m) => m.install(h)).catch(() => {}); /* satisfaction 258: small favors for the regulars, no quiz (Journey23) */
+  import('./meetvia.js').then((m) => m.install(h)).catch(() => {}); /* satisfaction 259: a regular introduces you to someone new (Journey24) */
   import('./ptback.js').then((m) => m.install(h)).catch(() => {}); /* satisfaction 254: a partner names an old choice weeks later, on the same kind of call (Journey22) */
   Object.assign(MB, { mates: { X, cur, save, quoteFor, addQuote, onChoice, onCall, partner, TALLY, bump, get MO() { return MO; } } });
   return MB.mates; }

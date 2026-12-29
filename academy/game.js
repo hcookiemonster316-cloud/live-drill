@@ -148,7 +148,7 @@ import { EMO, EMO_LABEL, HEAVY_EMO, emoOf, contrast } from './emotions.js';
 import { installRecap } from './recap.js';
 import { installCallVoice } from './callvoice.js';
 import { installConduct } from './conduct.js';
-import { persona } from './persona.js';
+import { persona, sexOf as sexOfName } from './persona.js';
 import { installCreator, HAIR_M, HAIR_F, HAIRC, SKINS } from './creator.js';
 import { installUnits, UNIT_QUESTS, UNIT_CAST, UNIT_REQ } from './units.js';
 import { installInvestigate, installColdCases } from './investigate.js';
@@ -1932,7 +1932,7 @@ function cat(sx, sy, now, g) { g = g || ctx; const t = Math.sin(now / 600) * 3; 
 const GEST = { castillo: 'raise', walsh: 'mic', park: 'raise', lassiter: 'hip', delgado: 'up', pike: 'hip', navarro: 'raise', velvet: 'mic', rosa: 'carry' };
 function gestOf(id) { if (GEST[id] !== undefined) return GEST[id]; const f = FOLK[id]; let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (GEST[id] = f && f.prop && !/stop|flag/.test(f.prop) ? 'raise' : f && f.pose === 'cross' ? 'hip' : h % 2 ? 'hip' : 'cross'); }
 const gestOn = (now, ph) => ((now / 1000 + (ph || 0) * 13.7) % 11) < 1.7; // about 1.7 s of every 11, each at their own moment
-function regO(r) { const lk = r.n.look || {}, cv = costumeOf(r.n.id); if (r._cv !== cv) { r._cv = cv; r._o = null; r._kph = null; } const o = r._o || (r._o = Object.assign({ kit: costume(r.n.id, r.n.kit || npcKit(lk)), hair: r.n.hair || lk.hair, skin: r.n.skin || lk.skin, glasses: !!(r.n.glasses || lk.glasses), moving: false, glance: false, folk: FOLK[r.n.id] }, r.ap || (r.ap = appearOpts(r.n.id))));
+function regO(r) { const lk = r.n.look || {}, cv = costumeOf(r.n.id); if (r._cv !== cv) { r._cv = cv; r._o = null; r._kph = null; } const o = r._o || (r._o = Object.assign({ kit: costume(r.n.id, r.n.kit || npcKit(lk)), hair: r.n.hair || lk.hair, skin: r.n.skin || lk.skin, glasses: !!(r.n.glasses || lk.glasses), sex: r.n.sex || lk.sex || sexOfName(r.n.name, r.n.role, r.n.id), moving: false, glance: false, folk: FOLK[r.n.id] }, r.ap || (r.ap = appearOpts(r.n.id))));
   o.face = r.face; o.ph = r.ph; if (r._kph !== r.ph) { r._kph = r.ph; r._key = 'rg' + r.n.id + '|' + Math.round((r.ph || 0) * 100) + (r._cv || ''); } return o; }
 const regsWarm = () => regs.forEach((r) => { if (!r.n.cat) { const o = regO(r); o.wave = false; o.gest = ''; folkWarm(o, r._key); if (FOLK[r.n.id]) { o.gest = gestOf(r.n.id); folkWarm(o, r._key); o.gest = ''; } } }); // their idle gesture too, in the worker
 function regsDraw(list, vis, now) {
@@ -3960,7 +3960,7 @@ function awayLine(n, id) { const TA = (S.talkAt = S.talkAt || {}), gap = TA[n.id
 function npcTalk(r) { LTYPE = null; if (VAR.waveB && VAR.waveB(r)) return; /* a wave back first (juice2.js) */
   if (r.n.las && LAS.talk(r)) return; // Lassiter's own scene
   const n = r.n, f = S.npc[n.id] || 0, first = !talkedNow[n.id]; talkedNow[n.id] = talkedNow[n.id] || 1;
-  const lk0 = n.look || {}, look = n.cat ? { cat: true } : Object.assign({ kit: costume(n.id, n.kit || npcKit(lk0)), hair: n.hair || lk0.hair, skin: n.skin || lk0.skin, glasses: !!(n.glasses || lk0.glasses), ph: r.ph }, appearOpts(n.id));
+  const lk0 = n.look || {}, look = n.cat ? { cat: true } : Object.assign({ kit: costume(n.id, n.kit || npcKit(lk0)), hair: n.hair || lk0.hair, skin: n.skin || lk0.skin, glasses: !!(n.glasses || lk0.glasses), sex: r._o ? r._o.sex : n.sex || lk0.sex || sexOfName(n.name, n.role, n.id), ph: r.ph } /* the sex their name says, the same on the street and the portrait (Journey24: 'Imani' was drawn bearded) */, appearOpts(n.id));
   const id = NPCS.find((x) => x.id === n.id) ? n.id : sayAs('reg_' + n.id, { name: n.name, icon: n.icon, role: n.role, look }); if (!n.cat) TSTATE.next({ kind: 'reg', cast: SHT.cast(n, id) }); if (WV && !n.cat) { const ex = WV.emit('talk', r, id).find(Array.isArray); if (ex) { const aw = awayLine(n, id); if (aw) ex.unshift(aw); /* a beat that takes the talk still notices you were away */ dialogue(ex, () => {}, { focus: [r.x, r.y], kicker: n.name.toUpperCase() }); return; } } /* a beat from another system (a text, advice, a birthday) takes this talk */ PLOOK[id] = look;
   { const lt = !n.cat && LD.regTalk(n.id, id, n.name); if (lt) { if (first) award(2, 'small talk'); { const aw = awayLine(n, id); if (aw) lt.unshift(aw); } dialogue(lt, () => {}, { focus: [r.x, r.y], kicker: n.name.toUpperCase() }); return; } } // a day in their life, told once
   if (!n.cat && f >= 3 && first && coffeeTalk(n, id, f)) return; /* rec 24 */
