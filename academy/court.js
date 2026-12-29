@@ -22,7 +22,7 @@ export function installCourt(H) {
   let wait = -1;
   function onShift() { if (C().pend.some((p) => p.due <= H.shift())) wait = 16; } /* after the shift briefing settles */
   let kq = null; // the defense attorney, waiting on the steps after court
-  function tick(dt) { if (kq && H.free()) { const k = kq; kq = null; keane(k); } if (wait < 0) return; wait -= dt; if (wait > 0) return; if (!H.free()) { wait = 4; return; } wait = -1; const p = C().pend.find((x) => x.due <= H.shift()); if (p) testify(p); }
+  let kqT = 0; function tick(dt) { if (kq) { kqT += dt; if (kqT > 1.5 && H.free()) { const k = kq; kq = null; kqT = 0; keane(k); } } /* the steps wait for the court day's wrap-up to settle (its debrief opened after her first line and closed the scene: tkeane, CI 52412067868) */ if (wait < 0) return; wait -= dt; if (wait > 0) return; if (!H.free()) { wait = 4; return; } wait = -1; const p = C().pend.find((x) => x.due <= H.shift()); if (p) testify(p); }
   function testify(p) {
     const def = H.sayAs('defense', { name: 'Marisol Keane', icon: '⚖️', role: 'Defense attorney' }), ada = H.sayAs('ada', { name: 'ADA Ruth Fenwick', icon: '🏛️', role: 'Assistant State Attorney' });
     const ago = AGO[Math.min(3, H.shift() - p.sh)] || 'a while back', st = { honest: null };
@@ -77,12 +77,13 @@ export function installCourt(H) {
       const words = { held: p.how === 'arrest' ? 'The case held. Guilty as charged.' : 'The case held. Guilty on the fleeing charge.', plea: 'He took a plea to a lesser charge. Not a loss, not a win.', lost: p.how === 'arrest' && (p.miss || []).length ? 'Case dismissed. The arrest didn\'t hold up.' : 'Case dismissed. The paperwork didn\'t hold up.' }[v];
       const why = p.lu && MB.luWhy(p, st) ? MB.luWhy(p, st) : p.gun ? (!p.gun.slips ? 'Your property report kept the chain of custody, step by step.' : st.honest ? 'You handled the gun out of order once, wrote it down and owned it.' : 'You handled the gun out of order once and denied it on the stand.') : p.how === 'arrest' ? (m0 ? (st.honest ? 'You ' + MISS[m0][1] + ' and owned it on the stand.' : 'You ' + MISS[m0][1] + ' and denied it on the stand.') : 'Every step of the arrest was by the book.') : !p.filed ? 'There was no report.' : p.wrong ? (st.honest ? 'Your report had a mistake and you owned it on the stand.' : 'Your report had a mistake and you stood behind it.') : 'Your report matched the log.';
       C().pend = C().pend.filter((x) => x !== p); C().hist.push({ v, lu: p.lu ? 1 : 0, how: p.how, x: p.x, y: p.y, did: p.did, where: p.where, sh: H.shift(), paper, law, n: res.n || 0, honest: st.honest, words: words + ' ' + why + (st.contra === 1 ? ' You broke a false statement with your own record.' : ''), contra: st.contra, t: Date.now() }); if (C().hist.length > 20) C().hist.shift(); H.saveS(); if (H.watch) H.watch(words + ' ' + why); if (H.partnerNote) H.partnerNote({ v, honest: st.honest }); /* your partner heard how you testified */ MB.luDone(p, v);
+      { const K = (S.keane = S.keane || { n: 0 }); if (K.n < 3 || Math.random() < .3) kq = { v, paper, honest: st.honest }; } /* queued before the wrap-up, so nothing after it can drop her (tkeane) */
       H.trust(4, v === 'held' ? 3 : v === 'plea' ? 1 : -3);
       // the block where it happened hears how it went
       if (v === 'lost' && p.how === 'arrest' && H.walked) H.walked(p); /* he's back on the street */
       if (p.x != null && H.blockAt && (p.did == null || p.did === H.did())) { H.blockAt(p.x, p.y, v === 'held' ? 2 : v === 'lost' ? -2 : 0); if (v !== 'plea') setTimeout(() => H.toast(v === 'held' ? '🏘️ Word gets back to ' + p.where + ': the case held. People there sleep a little easier.' : '🏘️ Word gets back to ' + p.where + ': he walked. People there wonder why they bothered calling.'), 4200); } H.award(v === 'held' ? 120 : v === 'plea' ? 60 : 20, 'court testimony'); H.stat('court'); if (v === 'held') H.stat('courtWon');
       H.debrief({ title: 'Court day', where: 'County Courthouse', extra: [['📝', 'Your report', paper * 5, 10, why], ['⚖️', 'The law', Math.min(10, Math.round(law * 5)), 10, law + ' of ' + nLaw + ' answers the jury needed' + (st.quote === 2 ? ' · quoted the book word for word' : st.quote === 1 ? ' · quoted it one word off' : '')], ['🏛️', 'Verdict', v === 'held' ? 10 : v === 'plea' ? 5 : 0, 10, words]], right: res.right, n: res.n, qs: res.qs || [] });
-      const K = (S.keane = S.keane || { n: 0 }); if (K.n < 3 || Math.random() < .3) kq = { v, paper, honest: st.honest }; H.saveS();
+      H.saveS();
     }, { kicker: 'COURT · TESTIMONY' });
   }
   // People who disagree for good reasons (Step F): Marisol Keane isn't the villain of your court day. She reads every
