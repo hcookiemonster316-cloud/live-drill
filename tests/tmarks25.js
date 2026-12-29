@@ -5,6 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 const SHOTS = process.env.SHOTS || path.join(__dirname, 'out'); fs.mkdirSync(SHOTS, { recursive: true }); const PFX = process.env.SHOTP || 'j24'; // each worker's shots keep their own names (SHOTP=j25 ...)
 (async () => { const b = await chromium.launch(); const errs = [];
   for (const [tag, vp] of [['desk', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
+    if (process.env.DEV && process.env.DEV.indexOf(tag) < 0) continue;
     const a = await b.newPage({ viewport: vp }); a.on('pageerror', (e) => errs.push(tag + ': ' + e.message));
     await C.boot(a, { stat: { shifts: 9 } }, '&calm&shown&seed=25');
     let ok = false; for (let i = 0; i < 60 && !ok; i++) { ok = await a.evaluate(() => !!globalThis.__pcMarks25); if (!ok) await a.waitForTimeout(500); }
