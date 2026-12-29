@@ -446,6 +446,7 @@
   "interiors.js": [
    "tbudget",
    "tdecor",
+   "tdiscshow",
    "tevenings",
    "tprecinct",
    "trooms"
@@ -711,6 +712,9 @@
   "pinstage.js": [
    "tpinstage"
   ],
+  "pixelfolk.js": [
+   "tdiscshow"
+  ],
   "pixelsign.js": [
    "tsign"
   ],
@@ -763,6 +767,7 @@
    "tpowers"
   ],
   "precinct.js": [
+   "tdiscshow",
    "tprecinct"
   ],
   "premium.js": [

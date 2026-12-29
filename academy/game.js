@@ -1768,7 +1768,8 @@ function sparkle(sx, sy, now, col) { const k = (Math.sin(now / 220) + 1) / 2, r 
 const outfitLook = (o) => (OUTFITS[o] && OUTFITS[o].look) || {};
 const myLooks = () => Object.assign({}, outfitLook(S.outfit), looks(Object.values(S.gear || {})), (!S.offDuty && EVT.gearLook()) || {}, (!S.offDuty && POL.seasonLook()) || {});
 const kitOf = (outfit, unitId) => { const o = OUTFITS[outfit || 'std']; return o && o.kit ? o.kit : unitOf(unitId).kit; };
-const myKit = () => (S.offDuty ? { shirt: S.civShirt || '#2563eb', pants: '#334155', hat: 'none', plain: true } : kitOf(S.outfit, S.unit));
+const DSCQ = () => { const d = ((S.cond || {}).debuffs || []).filter((x) => x.left > 0); return d.some((x) => /^Susp/.test(x.why)) ? 2 : d.some((x) => /notice/i.test(x.why)) ? 1 : 0; }; /* satisfaction 76: suspended, no badge; on notice, desk duty's clipboard */
+const myKit = () => (S.offDuty ? { shirt: S.civShirt || '#2563eb', pants: '#334155', hat: 'none', plain: true } : ((k, q) => (q === 2 ? Object.assign({}, k, { nobadge: 1 }) : q === 1 ? Object.assign({ prop: 'clipboard' }, k) : k))(kitOf(S.outfit, S.unit), DSCQ()));
 // your look travels with your gear to other players as one token: a, then m/f, hair style, hair color, mustache, skin
 function lookToken() { const m = S.me; if (!m) return null; const hs = (m.sex === 'f' ? HAIR_F : HAIR_M).findIndex((h) => h[0] === m.hst), hc = HAIRC.findIndex((h) => h[0] === m.hair), sk = SKINS.indexOf(S.skin); return 'a' + (m.sex === 'f' ? 'f' : 'm') + Math.max(0, hs) + Math.max(0, hc) + (m.beard ? 1 : 0) + (sk < 0 ? 2 : sk); }
 function lookOfToken(tk) { const t = (tk || []).find((x) => /^a[mf]\d{4}$/.test(x)); if (!t) return null; const f = t[1] === 'f', H = f ? HAIR_F : HAIR_M; const o = { me: true, sex: f ? 'f' : 'm', hst: (H[+t[2]] || H[0])[0], hair: (HAIRC[+t[3]] || HAIRC[0])[0], skin: SKINS[+t[5]] || SKINS[2] }; if (!f && t[4] === '1') o.beard = 'mustache'; return o; }

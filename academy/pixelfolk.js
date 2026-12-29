@@ -450,7 +450,7 @@ export function fromLook(o) {
   if (o.beard) D.beard = { full: 'full', mustache: 'stache', goatee: 'goatee' }[o.beard], D.cols.beard = o.beardCol || (senior && !o.hair ? '#e5e7eb' : hair);
   if (bare) D.shorts = 1;
   if (K) { D.top = { kind: 'uniform', cuff: 0 }; D.cols.top2 = shadeHex(shirt, .78);
-    const cop = !!(K.patch && !K.plain && !K.shorts && !K.apron); if (cop) { D.badge = 1; D.holster = 1; D.radio = 1; } if (K.patch === '#ffffff') { D.collar = 1; D.top.kind = 'shirt'; }
+    const cop = !!(K.patch && !K.plain && !K.shorts && !K.apron); if (cop) { D.badge = K.nobadge ? 0 : 1; D.holster = 1; D.radio = 1; } /* suspended: the badge is on the sergeant's desk, not your shirt (conduct ladder, satisfaction 76) */ if (K.patch === '#ffffff') { D.collar = 1; D.top.kind = 'shirt'; }
     if (K.vest) { D.vest = 1; D.cols.vest = K.vest === true || K.vest === 'xxxl' ? '#d4ff3a' : K.vest; } if (K.apron) { D.apron = 1; D.cols.apron = K.apron; } if (K.tie) { D.tie = 1; D.cols.tie = K.tie; D.top.kind = 'shirt'; } if (K.lanyard) { D.lanyard = 1; D.cols.lanyard = K.lanyard; }
     if (K.boots) D.boots = 1; if (K.camelbak) { D.pack = 1; D.cols.pack = '#1f2937'; }
     // each unit's signature shape, so units tell apart in black silhouette too (Phase 4, item 13)
