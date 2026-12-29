@@ -10,7 +10,7 @@
 // and the weather through the state; feeds npcTalk in game.js and the shared state's recency, so a line rests before
 // it comes back (kept in the save). Cheap: a few regex tests when someone says hello.
 const KIND = [['officer', /officer|sergeant|\bsgt\b|deputy|dispatch|field training|\bfto\b|detective|lieutenant|captain|corporal|trooper|cadet|instructor|range master/i],
-  ['shop', /owner|shop|store|clerk|barber|baker|cook|chef|vendor|cart|truck|cashier|barista|bartender|manager|diner|cafe|café|bodega|market|stand|salon|pharmac|mechanic|florist|tailor/i],
+  ['shop', /(?<!home)owner|shop|store|clerk|barber|baker|cook|chef|vendor|cart|truck|cashier|barista|bartender|manager|diner|cafe|café|bodega|market|stand|salon|pharmac|mechanic|florist|tailor/i],
   ['home', /resident|retired|neighbor|homeowner|grandm|grandp|tenant|widow|mom|dad|parent/i]];
 export const kindOf = (n) => { const t = [n && n.role, n && n.name, n && n.home].filter(Boolean).join(' '); for (const [k, re] of KIND) if (re.test(t)) return k; return 'work'; };
 // a line that names a place or a job only fits someone with that place or job

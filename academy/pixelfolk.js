@@ -68,8 +68,8 @@ function figure(D, v, mir, ph, mv) {
   // ---- arms ----
   const armY = topY + 1.9, UP = 6.4 * (B === 'tall' ? 1.05 : 1), FO = 5.8 * (B === 'tall' ? 1.05 : 1);
   const armInfo = (lx, s, pose) => { let th = s * .45, bend = .2 + Math.max(0, s) * .5, out = 0;
-    if (pose === 'ear') { const sg = Math.sign(lx), P0 = place(lx, 0), P1 = place(lx + sg * 3.6, 1.6), P2 = place(lx * 1.05, 2.6); /* a phone to the ear (the call home, home.js): the elbow out at the shoulder, the forearm up to the side of the head */
-      return { sx: P0.x, sy: armY, ex: P1.x, ey: armY + 1.2, wx: P2.x, wy: armY - 5.8, d: P0.d, hd: P2.d + 2, fa: Math.PI, fwd: place(0, 1).x }; }
+    if (pose === 'ear') { const sg = Math.sign(lx), P0 = place(lx, 0), P1 = place(lx + sg * 4.8, -.6), P2 = place(sg * 7.2 * (D.headW || 1), -.5); /* a phone to the ear (the call home, home.js): the elbow out like a wing at shoulder height, the hand flat against the side of the head at the ear, a little behind the face, so it never covers the cheek in the 3/4 view (Journey24) */
+      return { sx: P0.x, sy: armY, ex: P1.x, ey: armY - .8, wx: P2.x, wy: armY - 7.4, d: P0.d, hd: P2.d + 2, fa: Math.PI, fwd: place(0, 1).x, ear: 1 }; }
     if (pose === 'up') { // a wave: the arm goes out and up to the side, the hand swings between two frames
       const sg = Math.sign(lx), P0 = place(lx, 0), P1 = place(lx + sg * 5.4, 2), P2 = place(lx + sg * (D.wavePh ? 10.6 : 7.6), 3);
       return { sx: P0.x, sy: armY, ex: P1.x, ey: armY - .6, wx: P2.x, wy: armY - 7.2, d: P0.d, hd: P2.d + 2, fa: Math.PI, fwd: place(0, 1).x }; }
@@ -77,7 +77,8 @@ function figure(D, v, mir, ph, mv) {
     const sh3 = [lx, 0], el3 = [lx + Math.sign(lx) * (.5 + out * .5), Math.sin(th) * UP], wr3 = [lx + Math.sign(lx) * (.8 + out) * (pose === 'cross' ? -1 : 1) + (pose === 'cross' ? -Math.sign(lx) * 4 : 0), el3[1] + Math.sin(th + bend) * FO];
     const P0 = place(...sh3), P1 = place(...el3), P2 = place(...wr3);
     return { sx: P0.x, sy: armY, ex: P1.x, ey: armY + Math.cos(th) * UP, wx: P2.x, wy: armY + Math.cos(th) * UP + Math.cos(th + bend) * FO, d: P0.d, hd: P2.d, fa: th + bend, fwd: place(0, 1).x }; };
-  const arms = [['armL', sh + .2, -sw, D.poseL], ['armR', -(sh + .2), sw, D.pose]].map(([g, lx, s, pose]) => Object.assign({ g, pose }, armInfo(lx / W * (tq || side ? 1 : 1) * (side ? 1 : 1), s, pose)));
+  let pzL = D.poseL, pzR = D.pose; if ((pzL === 'ear') !== (pzR === 'ear') && place(sh, 0).d < place(-sh, 0).d === (pzL === 'ear')) { const t = pzL; pzL = pzR; pzR = t; } /* the phone goes to the ear on the near side: a far ear projects over the face in the 3/4 view (Journey24) */
+  const arms = [['armL', sh + .2, -sw, pzL], ['armR', -(sh + .2), sw, pzR]].map(([g, lx, s, pose]) => Object.assign({ g, pose }, armInfo(lx / W * (tq || side ? 1 : 1) * (side ? 1 : 1), s, pose)));
   // in side and three-quarter views the shoulders sit inside the body outline
   arms.forEach((a) => { if (side || tq) { const P0 = place(Math.sign(a.sx || 1) * 0, 0); } });
   const drawArm = (a, far) => { const dim = far ? -.14 : 0, sl = D.top && D.top.kind === 'tank' ? 0 : D.top && D.top.sleeve != null ? D.top.sleeve : 1, topM = D.top && D.top.kind === 'vest' ? 'skin' : 'top';
@@ -87,7 +88,7 @@ function figure(D, v, mir, ph, mv) {
     if (D.chev && sl >= 1) { const dx = a.ex - a.sx, dy = a.ey - a.sy, AL = Math.hypot(dx, dy) || 1, ux = dx / AL, uy = dy / AL, R = 2.5 * bw;
       for (let i = 0; i < D.chev; i++) { const u0 = 1.2 + i * 1.9, u1 = u0 + 1.05; put(a.g, (x, y) => { const u = (x - a.sx) * ux + (y - a.sy) * uy, w = (x - a.sx) * -uy + (y - a.sy) * ux; return u >= u0 && u <= u1 && Math.abs(w) <= R; }, [a.sx - AL - R, a.sy - AL - R, a.sx + AL + R, a.sy + AL + R], 'chev', () => .5 + dim); } }
     if (D.top && D.top.cuff && sl >= 1) limb(a.g, a.ex + (a.wx - a.ex) * .78, a.ey + (a.wy - a.ey) * .78, a.wx, a.wy, 1.7, 1.6, 'top2', { dim });
-    const hxp = a.wx + Math.sin(a.fa) * 1.1 * a.fwd * .8, hyp = a.wy + Math.abs(Math.cos(a.fa)) * 1.1;
+    const hxp = a.wx + Math.sin(a.fa) * 1.1 * a.fwd * .8, hyp = a.ear ? a.wy - 2.6 : a.wy + Math.abs(Math.cos(a.fa)) * 1.1; /* at the ear the hand is above the wrist, over the ear */
     if (a.pose === 'sling') { limb(a.g, a.sx * .4, a.sy - 1, a.wx + 1, a.wy + .6, .7, .7, 'sling', { f: .5 }); limb(a.g, a.ex, a.ey + .6, a.wx, a.wy + .8, 2.1, 2.1, 'sling'); }
     ell(a.g, hxp, hyp + .5, 1.6, 1.75, D.gloves && a.g === 'armR' ? 'glove' : 'skin', { dim }); a.hx = hxp; a.hy = hyp + .5; };
   // ---- head geometry ----
@@ -143,7 +144,7 @@ function figure(D, v, mir, ph, mv) {
       if ((k === 'uniform' || D.placket) && Math.abs(x - cx) < .3 && yy > -30) return 'top2'; }
     if (k === 'uniform' && D.patch && !fz && Math.abs(yy + 28) < 1.2) return 'top';
     return yy > -30.4 && D.hood && back ? 'top' : 'top'; };
-  if (twoSided) arms.forEach((a) => drawArm(a, false));
+  if (twoSided) arms.forEach((a) => { if (a.pose !== 'ear') drawArm(a, false); }); /* a phone arm is drawn after the head: its hand is against the side of the head (Journey24) */
   trap('torso', tx, topY, botY, sh + (B === 'heavy' ? .4 : 0), waist + (side ? .3 : 0), bodyMat);
   if (B === 'heavy' && !back) ell('torso', tx + place(0, 2).x, Y(-22.6), waist + .8, 3.6, bodyMat);
   if (k === 'dress') trap('torso', tx, Y(-21), Y(-18.6), waist, waist + .4, 'top', { cr: 0 });
@@ -175,7 +176,7 @@ function figure(D, v, mir, ph, mv) {
     else if (m === 'shine') { for (const lx of [-2, 2]) { const p = place(lx * bw, 2.2); if (p.d > -1) rect('torso', tx + p.x - .35, Y(-1.6), tx + p.x + .35, Y(-1.1), 'white', { f: .9 }); } }
     else if (m === 'blueholster') { const p = place(-5.6 * bw, .8); ell(p.d >= -1 ? 'torso' : 'hips', tx + p.x, botY + 1, 1.4, 2.7, 'blue', { f: .3 }); } }
   propsBody();
-  if (!twoSided) { drawArm(nearArm, false); }
+  if (!twoSided && nearArm.pose !== 'ear') { drawArm(nearArm, false); }
   propsHand();
   over.forEach((f) => f());
   // neck and head
@@ -225,6 +226,7 @@ function figure(D, v, mir, ph, mv) {
   if (hat) hats(hat);
   if (D.earmuffs) for (const lx of [-7.6, 7.6]) { const p = place(lx, 0); if (p.d > -3) ell('hat', HCX + p.x * .95, HCY + .2, 1.9, 2.4, 'dark', { gloss: true }); }
   onHead.forEach((f) => f());
+  { const ea = arms.find((a) => a.pose === 'ear'); if (ea && (twoSided || ea === nearArm)) { drawArm(ea, false); propsHand(); } } /* the phone arm over the hair: the hand covers the ear (Journey24) */
   if (D.pigeon) { const s2 = place(-7.6 * bw, .4); if (s2.d > -3 || v === 4) { ell('prop', tx + s2.x, topY - .6, 2.1, 1.7, 'pigeon', { gloss: true }); ell('prop', tx + s2.x + place(0, 1.6).x * .9 + (v === 0 || v === 4 ? -.6 : 0), topY - 2.6, 1.3, 1.3, 'pigeon', { gloss: true }); } }
   // ---- face, pixel by pixel ----
   const face = [];
@@ -295,7 +297,7 @@ function figure(D, v, mir, ph, mv) {
     if (D.cape && back) trap('pack', tx, topY, Y(-12), sh, sh + 2.4, 'cape', { cr: 1 });
     if (D.mailbag) { const p = place(5.4 * bw, .6), sideOK = p.d > -3; limb('torso', tx + place(-4.6, 3).x, topY + .4, tx + place(4.6, 3).x, botY - 1.4, .6, .6, 'strap', { f: .3 }); if (sideOK) trap('prop', tx + p.x, botY - 3.4, botY + 2.6, 2.6, 2.8, 'bag', { cr: .8 }); }
   }
-  function propsHand() { const p = D.prop, a = arms.find((q) => q.g === (p === 'phone' && D.poseL === 'ear' ? 'armL' : 'armR')); if (!p || a.hx == null) return; const f = place(0, 1).x, hx0 = a.hx, hy0 = a.hy, vis = a.hd > -2 || twoSided;
+  function propsHand() { const p = D.prop, a = (p === 'phone' && arms.find((q) => q.pose === 'ear')) || arms.find((q) => q.g === 'armR'); if (!p || a.hx == null) return; const f = place(0, 1).x, hx0 = a.hx, hy0 = a.hy, vis = a.hd > -2 || twoSided;
     const out = Math.sign(hx0 - tx) || (f >= 0 ? -1 : 1), G = Y(-.4);
     // long things planted by the side or held up: they change the outline from every angle
     if (p === 'rod') { limb('prop', hx0, hy0 + 2.4, hx0 + out * 7 + f * 3, Y(-60), .6, .4, 'wood', { f: .45 }); limb('prop', hx0 + out * 7 + f * 3, Y(-60), hx0 + out * 8.4 + f * 3, Y(-46), .2, .2, 'line', { f: .8 }); ell('prop', hx0 + out * .3, hy0 + 1.6, 1, 1, 'metal', { f: .5 }); return; }
@@ -339,7 +341,7 @@ function figure(D, v, mir, ph, mv) {
     if (p === 'gavel') { limb('prop', hx1, hy0, hx1 + f * 1.6, hy0 - 3.6, .4, .4, 'wood', { f: .4 }); limb('prop', hx1 + f * 1.6 - 1.4, hy0 - 3.8, hx1 + f * 1.6 + 1.4, hy0 - 3.8, .9, .9, 'wood', { f: .5 }); }
     if (p === 'mic') { limb('prop', hx1, hy0, hx1 + f * .4, hy0 - 2.6, .4, .5, 'dark', { f: .4 }); ell('prop', hx1 + f * .4, hy0 - 3.2, .9, .9, 'metal', { gloss: true }); }
     if (p === 'plant') { trap('prop', hx1 + f, hy0 - 1, hy0 + 2.6, 1.8, 1.4, 'pot', { cr: .3 }); ell('prop', hx1 + f, hy0 - 2.6, 2.6, 2.2, 'leaf', { gloss: true }); }
-    if (p === 'phone') { if (a.pose === 'ear') rect('prop', hx1 - .9, hy0 - 3.4, hx1 + .9, hy0 + .4, 'dark', { f: .35 }); else rect('prop', hx1 - .7, hy0 - 2.6, hx1 + .7, hy0 - .2, 'dark', { f: .35 }); } /* at the ear: the whole phone against the cheek */
+    if (p === 'phone') { if (a.pose === 'ear') { const px = hx0 - out * 1.1; rect('prop', px - .9, hy0 - 2.6, px + .9, hy0 + 3.4, 'dark', { f: .35 }); rect('prop', px - .9, hy0 - 2.6, px + .9, hy0 - 1.8, 'metal', { f: .7 }); rect('prop', px + out * .5 - .3, hy0 - 1.8, px + out * .5 + .3, hy0 + 3.4, 'metal', { f: .6 }); } /* at the ear: the hand over the ear, the phone down along the cheek toward the mouth, its lit edge reading against hair and skin (Journey24) */ else rect('prop', hx1 - .7, hy0 - 2.6, hx1 + .7, hy0 - .2, 'dark', { f: .35 }); } /* at the ear: the whole phone against the cheek */
     if (p === 'folder') rect('prop', hx1 - 2.2 + f, hy0 - 3.4, hx1 + 2.2 + f, hy0 + .2, 'manila', { f: .55 });
     if (p === 'tablet') rect('prop', hx1 - 2 + f, hy0 - 3.2, hx1 + 2 + f, hy0 + .2, 'dark', { f: .4 });
   }

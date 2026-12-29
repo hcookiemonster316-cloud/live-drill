@@ -742,6 +742,7 @@
    "ttalkvoice"
   ],
   "personsheet.js": [
+   "tfavor",
    "ttoday"
   ],
   "phonehud.js": [
@@ -1071,6 +1072,9 @@
   "tales4h.js": [
    "ttalearc",
    "ttalearcs"
+  ],
+  "talkfit.js": [
+   "tfavor"
   ],
   "talkmore.js": [
    "ttalkvoice"
