@@ -2,11 +2,13 @@
 // one canvas budget on iOS. On Playwright's iPhone SE profile (a 2x iPhone: 220 MB) the game drives across the district
 // to all four corners and back, and every canvas together (sprites, cached ground, the street, its sheets and layers)
 // stays under the budget at every sample; the Speed readout and the speed report name the total and the budget; a
-// desktop profile has no iOS budget (0) and keeps its own caps.
+// desktop profile has no iOS budget (0) and keeps its own caps. The peak names its parts (window.__pc.cvParts: sprites,
+// ground, screen, dark, glow, street buffer, light, glow layer, whole ground). CI 52406103601's 250 MB was a camera pan
+// across the district: fresh ground chunks were too young for the age rule, so past the budget they now go out of view.
 const { chromium, devices } = require('playwright'); const C = require('./_calls.js');
 (async () => { const errs = []; const b = await chromium.launch();
   const a = await (await b.newContext(devices['iPhone SE'])).newPage(); a.on('pageerror', (e) => errs.push(e.message));
-  await a.addInitScript(() => { window.__cvMax = 0; const f = () => { try { const pc = window.__pc; if (pc && pc.PT && pc.W) { const r = pc.PT.speedReport(); if (r.cvmem[0] > window.__cvMax) { window.__cvMax = r.cvmem[0]; window.__cvAt = { ms: Math.round(performance.now()), sprites: r.spritesMB, x: pc.P && Math.round(pc.P.x), y: pc.P && Math.round(pc.P.y) }; } } } catch (e) {} setTimeout(f, 500); }; setTimeout(f, 500); }); // from the first frame on, twice a second
+  await a.addInitScript(() => { window.__cvMax = 0; const f = () => { try { const pc = window.__pc; if (pc && pc.PT && pc.W) { const r = pc.PT.speedReport(); if (r.cvmem[0] > window.__cvMax) { window.__cvMax = r.cvmem[0]; window.__cvAt = { ms: Math.round(performance.now()), sprites: r.spritesMB, parts: pc.cvParts ? pc.cvParts().join(' ') : '', x: pc.P && Math.round(pc.P.x), y: pc.P && Math.round(pc.P.y) }; } } } catch (e) {} setTimeout(f, 500); }; setTimeout(f, 500); }); // from the first frame on, twice a second
   await C.boot(a, { cfg: { sound: false, callCine: false, perf: true } }, '&seed=7&calm');
   await a.waitForFunction(() => window.__pc && window.__pc.W && window.__pc.PT, null, { timeout: 30000 });
   const cap = await a.evaluate(() => window.__pc.PT.speedReport().cvmem); console.log('start', JSON.stringify(cap));
