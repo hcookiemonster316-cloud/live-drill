@@ -19,6 +19,7 @@ const SAY = { desk: 'New desks came in this week. Somebody upstairs likes the nu
 const cupsOf = (S) => Object.keys(S.trophies || {}).filter((k) => S.trophies[k]).length;
 const STAFFKIT = { shirt: '#22355e', pants: '#1b2a4a', hat: 'cap', hatCol: '#16213d', patch: '#f5b800' }, SKINS = ['#8d5524', '#f1c27d', '#c68642', '#e0ac69'];
 export function dress(I, S, tier) {
+  if (typeof document !== 'undefined' && !document.getElementById('precCss')) { const st = document.createElement('style'); st.id = 'precCss'; st.textContent = 'body.pcStage #srChip,body:has(#modal:not([hidden])) #srChip{display:none!important}'; document.head.appendChild(st); } /* the room chip steps aside for a shown moment or a card (it sat on the album's buttons and under the reveals) */
   if (!I || !/^(hq|substation)$/.test(I.key)) return [];
   const P = (S.prec = S.prec || {}), news = [], N = Math.round(Math.sqrt(I.g.length)), door = I.door || [0, 0]; /* blocked tiles are y * N + x */
   const desks = tier >= 3; let nd = 0; I.props.forEach((p) => { if (p.t === 'furn' && p.k === 'c') { p.up = desks ? 1 : 0; p.v = desks ? 'u' : ''; nd++; /* the furniture cache keys on v */ } });
@@ -43,12 +44,13 @@ export function dress(I, S, tier) {
   // satisfaction 76: the discipline ladder (conduct.js) is shown in the station. Suspended: your badge lies on the
   // sergeant's desk (and is gone from your shirt, pixelfolk nobadge). On notice: desk duty, your reports and a placard
   // on the desk by the door (and the clipboard in your hand). Served it: the sergeant hands the badge back, once.
-  { const deb = ((S.cond || {}).debuffs || []).filter((x) => x.left > 0), susp = deb.some((x) => /^Susp/.test(x.why)), duty = !susp && deb.some((x) => /notice/i.test(x.why)), sg = (I.staff || [])[0];
+  { const deb = ((S.cond || {}).debuffs || []).filter((x) => x.left > 0), susp = deb.some((x) => /^Susp/.test(x.why)), duty = !susp && deb.some((x) => /notice/i.test(x.why)), sg = (I.staff || []).filter((q) => !q.thing)[0];
     I.props = I.props.filter((p) => p.k !== 'badgep' && p.k !== 'duty');
     const deskBy = (q) => I.props.filter((p) => p.t === 'furn' && /^[dcq]$/.test(p.k)).sort((a, b) => Math.hypot(a.x - q[0], a.y - q[1]) - Math.hypot(b.x - q[0], b.y - q[1]))[0];
     if (susp && sg) { const d = deskBy([sg.x, sg.y]); if (d) { const b = { t: 'furn', k: 'badgep', x: d.x, y: d.y, dz: .02, block: false, seed: 0 }; I.props.push(b); if (P.susp !== (S.cond.file || []).length) { P.susp = (S.cond.file || []).length; news.push(['susp', b, sg]); } P.badgeOff = 1; } }
     else if (P.badgeOff && sg) { P.badgeOff = 0; news.push(['back', sg, sg]); }
     if (duty) { const d = deskBy(door); if (d) { const b = { t: 'furn', k: 'duty', x: d.x, y: d.y, dz: .02, block: false, seed: 0 }; I.props.push(b); const sh = (globalThis.__pc && globalThis.__pc.MEM) ? globalThis.__pc.MEM.shiftNo : 0; if (P.duty !== sh) { P.duty = sh; news.push(['duty', b]); } } } }
+  import('./albm.js').then((A) => { A.place(I, S); }).catch(() => {}); /* your album in your locker (satisfaction 92) */
   if (news.length) reveal(I, S, news[news.length - 1]);
   I._precTier = tier; if (!I._precW) { I._precW = 1; watch(I, S); }
   return news.map((n) => n[0]);
@@ -56,7 +58,7 @@ export function dress(I, S, tier) {
 // the reveal: a clear screen, then the push-in, the spot and the line; the spot goes as the line ends (every hold lets go)
 function reveal(I, S, nw) { const [k, piece, by] = nw; let tries = 0; if (k === 'cup' && I._precPend) return; /* a cup that lands while a reveal waits its turn: the case is already on its way to the screen */ I._precPend = (I._precPend || 0) + 1; const done = () => { I._precPend = Math.max(0, (I._precPend || 0) - 1); };
   const go = () => { const sw = globalThis.__pcShown, pc = globalThis.__pc || {}; if (!sw || !sw.bark || !pc.inside || pc.W !== I || ++tries > 34) return done(); if ((sw.stage && sw.stage()) || (sw.quiet && !sw.quiet())) { setTimeout(go, 600); return; }
-    const at = piece || { x: pc.P.x, y: pc.P.y }, who = by || (I.staff || []).filter((q) => Math.hypot(q.x - (I.door || [0, 0])[0], q.y - (I.door || [0, 0])[1]) < 9).sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) + (Math.abs((a.x - a.y) - (at.x - at.y)) < 1.4 ? 4 : 0) - Math.hypot(b.x - at.x, b.y - at.y) - (Math.abs((b.x - b.y) - (at.x - at.y)) < 1.4 ? 4 : 0))[0] /* someone in this room, and not standing right under the piece on screen (their line would cover it) */, MS = 4800; if (!who) return done(); setTimeout(done, MS);
+    const at = piece || { x: pc.P.x, y: pc.P.y }, who = by || (I.staff || []).filter((q) => !q.thing && Math.hypot(q.x - (I.door || [0, 0])[0], q.y - (I.door || [0, 0])[1]) < 9).sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) + (Math.abs((a.x - a.y) - (at.x - at.y)) < 1.4 ? 4 : 0) - Math.hypot(b.x - at.x, b.y - at.y) - (Math.abs((b.x - b.y) - (at.x - at.y)) < 1.4 ? 4 : 0))[0] /* someone in this room, and not standing right under the piece on screen (their line would cover it) */, MS = 4800; if (!who) return done(); setTimeout(done, MS);
     const wallP = piece && piece.wall, fx = wallP ? piece.x + (piece.face === 'x' ? .6 : 0) : at.x, fy = wallP ? piece.y + (piece.face === 'y' ? .6 : 0) : at.y; /* a wall piece is lit from the room side */
     const sp = { t: 'furn', k: 'spot', x: fx, y: fy, dz: .05, t0: performance.now(), ms: MS, block: false, seed: 0 }; I.props.push(sp); setTimeout(() => { const i = I.props.indexOf(sp); if (i >= 0) I.props.splice(i, 1); }, MS + 600);
     try { sw.bark(who, SAY[k], MS); } catch (e) {} try { if (pc.cineF && sw.stage && sw.stage() && pc.P && !pc.P.moving) { const dw = Math.hypot(who.x - fx, who.y - fy), k = dw < 6 ? .3 : 0; pc.cineF(fx + (who.x - fx) * k - .4, fy + (who.y - fy) * k - .4, dw < 3.5 ? (innerWidth < 600 ? 2 : 2.2) : (innerWidth < 600 ? 1.7 : 1.9)); } /* the piece, with whoever's telling you in the frame */ /* pushed in on the new piece (the stage lets go of the camera with the line) */ } catch (e) {}

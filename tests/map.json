@@ -16,6 +16,9 @@
   "aftertalk.js": [
    "taftertalk"
   ],
+  "albm.js": [
+   "talbum"
+  ],
   "annex.js": [
    "tscenedir"
   ],
@@ -444,6 +447,7 @@
    "tptback"
   ],
   "interiors.js": [
+   "talbum",
    "tbudget",
    "tdecor",
    "tdiscshow",
@@ -767,6 +771,7 @@
    "tpowers"
   ],
   "precinct.js": [
+   "talbum",
    "tdiscshow",
    "tprecinct"
   ],
