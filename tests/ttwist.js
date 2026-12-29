@@ -42,7 +42,7 @@ const GOOD = ['I see the knife', 'not the name on your license', 'Who else is ho
     if (!ok) { errs.push(vp.tag + ': twist.js never loaded'); await ctx.close(); continue; }
     await a.evaluate(() => { (globalThis.__tsLog || []).length = 0; });
     let got = null;
-    for (let tries = 0; tries < 12 && !got; tries++) {
+    for (let tries = 0; tries < 4 && !got; tries++) {
       const t = await C.open(a, (x) => { x.rptN = 3; return window.__twFits(x); }); /* a call a twist fits, so nothing from an earlier call is still on screen */ if (!t) break;
       for (let s = 0; s < 120; s++) { const st = await a.evaluate((G) => { const d = document.getElementById('dlg'); if (!d || d.hidden) return { gone: 1 }; const ch = [...d.querySelectorAll('.dlgOpts:not(.q) [data-k]:not([disabled])')].map((x) => x.innerText); return { ch, tw: ch.findIndex((x) => G.some((g) => x.indexOf(g) >= 0)), q: d.querySelectorAll('.dlgOpts.q [data-k]').length }; }, GOOD);
         if (st.gone) break; if (st.tw >= 0) { got = { title: t, opts: st.ch, pick: st.ch[st.tw] }; break; }
