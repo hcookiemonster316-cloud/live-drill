@@ -169,7 +169,7 @@ export function installPacing(H) {
   // LANE_MS, and the city's radio one line every DRIP_GAP. What answers you (your tap, your callsign, a live call) still
   // goes at once. A 4 Hz look, only while armed or dripping.
   const DRIP_MS = 90000, SETTLE_MS = 6000, LANE_MS = 4500, DRIP_GAP = 9000; let pArm = 0, pUp = 0, dripT = -1e9, laneT = -1e9;
-  const PAPER = '#modal:not([hidden]), #dlg:not([hidden]), .beatCard, .promo, .rv, .brief.sc, .cIntro';
+  const PAPER = '#modal:not([hidden]), #dlg:not([hidden]), .beatCard, .promo, .rv, .brief.sc:not(.out), .cIntro:not(.out)';
   function dripTick(n) { if (MQ) return; if (DQ) { try { if (document.querySelector(DQSEL)) DQ.up = n; } catch (e) {} } /* polish31: the call's hold sees a card that opens and closes between dispatch's looks (a reveal inside its breath) */ const cg = chg(n); if (cg && !pArm) { let up = false; try { up = !!document.querySelector(PAPER); } catch (e) {} if (up) { pArm = n; pUp = n; } } /* polish31: in a shift change each card that opens later (the Since card, a promotion, a reveal) gets its own settle after it */
     if (pArm) { let up = false; try { up = !!document.querySelector(PAPER); } catch (e) {} if (up) pUp = n; else if (pUp && n - pUp > (cg ? 2500 : 400)) { dripT = pUp; pArm = 0; pUp = 0; } else if (!pUp && n - pArm > 30000) pArm = 0; if (pArm && n - Math.max(pArm, pUp) > 240000) pArm = 0; }
     if (n - dripT < DRIP_MS && prompts() > 0) laneT = n; }
@@ -189,7 +189,7 @@ export function installPacing(H) {
   // and the debrief, dispatch holds; once the last of them closes it gives a 6 s breath, then sends. Before, the next
   // call's radio line and CAD card could land while the debrief was still up. A debrief that never comes lets go after
   // 30 s; a debrief left open past 4 minutes lets go too. game.js asks only from dispatchCall (one call every 2 s at most).
-  let DQ = null; const DQSEL = '#modal:not([hidden]), #dlg:not([hidden]), .beatCard, .promo, .rv, .brief.sc, .cIntro'; /* polish31: a story scene is paperwork too (a call came the second one closed) */
+  let DQ = null; const DQSEL = '#modal:not([hidden]), #dlg:not([hidden]), .beatCard, .promo, .rv, .brief.sc:not(.out), .cIntro:not(.out)'; /* polish31: a story scene is paperwork too (a call came the second one closed) */
   function dispHold() { if (MQ || !DQ) return 0; const n = performance.now(); let up = false; try { up = !!document.querySelector(DQSEL); } catch (e) {} if (up) DQ.up = n;
     if (n - DQ.t > 240000) { DQ = null; return 0; } if (up) return 2; if (!DQ.up) { if (n - DQ.t < 30000) return 2; DQ = null; return 0; } const br = DQ.long ? 12000 : 6000; if (n - DQ.up < br) return Math.min(2, Math.max(.5, (br - (n - DQ.up)) / 1000)); DQ = null; return 0; }
   const full = () => !MQ && (breath() || prompts() >= 2 || laneBusy()); /* two prompts up: the next chip or banner waits its turn (satisfaction 202) */

@@ -171,6 +171,30 @@ Owner's call (2026-12-24, 14:19 ET): "Keep working until the current list and ba
     smooth items, non-cut-scene cinematic, "Leave for now" resuming at the line, speed A/B, light driving; the
     mobile/smooth/cinematic status files; (4) satisfaction 457: Begin your career took two taps headless (not found in
     code: plain onclick); (5) trewrite on 52311365796 fails on closings.js (8df1b64; not polish).
+  - polish31 (2026-12-28/29): e26296e tcanvasb 250 MB (CI 52406103601) was a camera pan across the district: fresh ground
+    chunks were too young for the age rule; on iOS, past GROUND_BUDGET with no room in the whole canvas budget, out-of-view
+    chunks go oldest first (local session peak 200 -> 176 MB; __pc.cvParts names the peak's parts). f3e9a04 en-route
+    stalls: the route ended 2-4 tiles short of a call set back from the street (arrival needs 1.7, goTo's short limit was
+    1.8, nothing said in the gap) or a pause/tip/story beat cleared P.path mid-drive; now a short route to the accepted call
+    parks you and walks you up (call.nearOK: as close as you can stand counts), and a cleared route to the call you tapped
+    resumes after 1.5 s (not after keys or Leave). tenroute 7/7 (6/7 stalled before). The traffic freeze wasn't the cause
+    (the player's car only slows to 1.2 behind a yielding car). 48cfa3f tdevset 52417155337: #ptt sat over the ring's
+    Backup on iPhone SE (the ring hides it now); Comms tabs as bare lines was real, not the animation (a horizontal scroller
+    in #quick's flex column shrank to 0; head/tabs/form keep height, the phone reply grid scrolls). 704060b shift change:
+    from end of watch until 75 s after the last card, report/evening/cards are one paperwork stretch (drip starts after
+    2.5 s clear, re-arms per card), radio waits under a card or conversation, Since card/promotion/reveal wait for a clear
+    lane (PACE.chgHold), first call 12 s after the last card; dispHold samples at 4 Hz and counts story scenes.
+    20b3b00 Leave resumes at the line (in-session): dialogue hands onLeave the rest; the call keeps it with answers and talk
+    state; the person waiting bridges ("Back? Good. I wasn't done."); tleaveline. Comms steps aside under cards/dialogue/ring.
+    firsthour.js EOWAT=s jumps to a shift change early.
+  - polish31 notes: tunits on 52425042361 was a flake (passed 5/5 locally, passed on 52426000908). tcoop3 broke at
+    cee0f4f (Satisfaction 69/70 fixes, Mech; passes on f3e9a04, fails from cee0f4f, local repro): routed to the coordinator.
+    Smooth 11 is effectively in place (DRS steps use DRS.refresh; 33.4/66 ms are absolute floor bounds the spec keeps).
+  - polish31 next: (1) Leave for now from the MENU across a reload still restarts the call's scene (needs the scene's seed
+    and line index in S.resume and a deterministic rebuild; the in-session walk-away resumes now); (2) desktop 425 is a
+    render project (static-layer caching at 2560x1440, measure on real Iris Xe), not started; smooth 9/10/12-14/17/19-22,
+    speed A/B, light driving: not started; (3) the shift change's minute is spread; check minute counts in
+    recs/firsthour_report.md (Polish31) and the busiest shots recs/p31fh/; (4) tdevset: watch two more runs for the SE ring.
   - polish30 (2026-12-28): a8b4afd drip after the paperwork (pacing.js: settle 6 s, then one prompt at a time with 4.5 s
     of clear screen between, radio every 9 s, for 90 s; tdrip); a read banner that steps aside for a panel doesn't come
     back. 132a061 end of watch once a shift (EOWBOX; teowonce); thudtags: stepping off a tag never lands under the HUD.
