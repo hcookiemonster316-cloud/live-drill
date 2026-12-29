@@ -89,6 +89,11 @@ export function installVariety(H) {
   function dispatchText(c) {
     const D = dispatcher(), a = S.addr[aKey(c)], o = { cs: S.cs, t: c.title.toLowerCase(), t2: c.title.toLowerCase(), w: c.where, x: c.text, n: a ? ord(a.n + 1) : '' };
     let msg = (c.prio === 1 ? 'Priority one. ' : '') + fill(pick('give_' + D.k, D.d.give), o);
+    { /* satisfaction 7 (Mech-AH): the same call never gets the same opener word for word twice in a week. Each call has its own
+         rotation through the dispatcher's openers, and a line already said this week is passed over while there's another */
+      const wk = Math.floor(Date.now() / 6048e5), Hs = (S.dLine = S.dLine && S.dLine.w === wk ? S.dLine : { w: wk, h: {} }), hk = (t) => { let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h.toString(36); };
+      for (let i = 0; i < (D.d.give || []).length && Hs.h[hk(msg)]; i++) msg = (c.prio === 1 ? 'Priority one. ' : '') + fill(pick('give_' + D.k + '|' + c.title, D.d.give), o);
+      Hs.h[hk(msg)] = 1; const ks = Object.keys(Hs.h); if (ks.length > 400) delete Hs.h[ks[0]]; }
     if (a && a.n >= 1 && Math.random() < .8) msg = fill(pick('again_' + D.k, D.d.again), o) + ' ' + c.title + '. ' + c.text;
     if (lastFit && Math.random() < .3) msg += ' ' + pick('fit_' + lastFit, { talker: ['Sending you. You\'re good with people.', 'You\'re up. This one needs somebody who listens.', 'Sending you on this one. You talk people down.'], observer: ['Sending you. You notice things.', 'You\'re up. Bring your eyes.', 'This one needs somebody who looks around first.'], driver: ['Sending you. You\'re closest and you\'re quick.', 'You\'re up. Get there, carefully.', 'You get there first. Go.'], book: ['Sending you. Do it by the book like you do.', 'You\'re up. Steady hands on this one.', 'This one needs somebody calm and clear.'] }[lastFit]); lastFit = null;
     msg = msg.replace(/([.!?:]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()); /* a title dropped in after a period starts its sentence (rec 26) */
