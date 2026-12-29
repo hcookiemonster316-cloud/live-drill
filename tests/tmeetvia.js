@@ -35,10 +35,12 @@ const SHOTS = process.env.SHOTS || path.join(__dirname, 'out'), PFX = process.en
     if (!walked) errs.push(tag + ': the newcomer never walked up');
     const said2 = []; let ans = false;
     for (let i = 0; i < 30; i++) { const tx = await a.evaluate(() => { const d = document.getElementById('dlg'); return d.hidden ? null : d.innerText.replace(/\s+/g, ' ').slice(0, 300); }); if (tx === null) break; if (said2[said2.length - 1] !== tx) said2.push(tx);
-      if (/MEETING|Meeting/.test(tx) && !ans) { await a.waitForTimeout(500); await a.screenshot({ path: SHOTS + '/' + PFX + '_meet_' + tag + '_hello.png' }); }
+      if (/This is \w+, my /.test(tx) && !said2.s1) { said2.s1 = 1; await a.waitForTimeout(900); await a.screenshot({ path: SHOTS + '/' + PFX + '_meet_' + tag + '_intro.png' }); }
+      if (/MEETING|Meeting/.test(tx) && !said2.s2) { said2.s2 = 1; await a.waitForTimeout(500); await a.screenshot({ path: SHOTS + '/' + PFX + '_meet_' + tag + '_hello.png' }); }
       const k = await a.evaluate(() => { const d = document.getElementById('dlg'), o = d.querySelector('.dlgOpts [data-k]:not([disabled])'); if (o && /^"/.test(o.textContent.replace(/^\s*\d*\s*▸?\s*/, ''))) { o.click(); return o.textContent; } d.click(); return ''; }); if (k) ans = k; await a.waitForTimeout(450); }
     out.push(tag + ' met: ' + said2.map((x) => x.slice(0, 60)).join(' | ') + ' / answered ' + ans);
     const W = await a.evaluate(() => globalThis.__pcMeetVia.WHO.map((w) => w.re.map((r) => [r[0], r[1]])));
+    if (!said2.some((x) => /This is \w+, my /.test(x))) errs.push(tag + ': the introducer did not introduce them'); /* the one who brought them is on the stage and speaks first */
     if (!ans) errs.push(tag + ': no answer chosen'); else { const pair = W.flat().find((p) => ans.indexOf(p[0].replace(/"/g, '')) >= 0); if (!pair || !said2.some((x) => x.indexOf(pair[1].slice(0, 24)) >= 0)) errs.push(tag + ': their answer did not follow yours'); }
     for (let i = 0; i < 20 && !(await a.evaluate(() => (window.__pc.S.stat || {}).metVia)); i++) await a.waitForTimeout(200); await a.waitForTimeout(900);
     const r = await a.evaluate((o) => { const pc = window.__pc; return { by: pc.S.npc[o.id], me: pc.S.npc[o.id2], n: (pc.S.stat || {}).metVia || 0, xp: pc.S.xp, p: (pc.S.mv259.p || []).map((p) => p.n.name + '@' + p.x + ',' + p.y) }; }, { id: r0.id, id2 }); out.push(tag + ' after: ' + JSON.stringify(r) + ' xp from ' + xp0);
