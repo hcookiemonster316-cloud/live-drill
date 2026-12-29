@@ -107,6 +107,9 @@
   "castbook.js": [
    "tstatkey"
   ],
+  "castsoft.js": [
+   "tcastsoft"
+  ],
   "certs.js": [
    "tcerts"
   ],
@@ -559,6 +562,7 @@
    "tmarks25"
   ],
   "mates.js": [
+   "tcastsoft",
    "tmates",
    "tmates2",
    "tmates3",
@@ -888,6 +892,7 @@
    "tworld"
   ],
   "shown.js": [
+   "tcastsoft",
    "thelper",
    "tmarks21",
    "tmarks22",
