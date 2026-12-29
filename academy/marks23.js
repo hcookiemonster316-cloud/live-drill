@@ -140,7 +140,8 @@ export function installMarks23(H, SH) {
   let GR = null; import('./grown.js').then((M) => { GR = M.installGrown(H, SH); globalThis.__pcGrown = GR; }).catch(() => {}); /* kids you helped grow up (satisfaction 86) */
   let FE = null; import('./fest.js').then((M) => { FE = M.installFest(H, SH); globalThis.__pcFest = FE; }).catch(() => {}); /* a season closes with a party you can walk into (satisfaction 84) */
   let M24 = null; import('./marks24.js').then((M) => { M24 = M.installMarks24(H, SH); }).catch(() => {}); /* murals on blocks you turned around (satisfaction 60) */
-  function tick() { try { bkTick(); } catch (e) {} if (M24) try { M24.tick(); } catch (e) {} if (M25) try { M25.tick(); } catch (e) {} if (FE) try { FE.tick(); } catch (e) {} if (GR) try { GR.tick(); } catch (e) {} const me = pc().P; if (!me) return; try { if (pc().inside) cardTick(me); else { shutTick(me); knockTick(me); } } catch (e) {} }
+  let DR = null; import('./drill.js').then((M) => { DR = M.installDrill(H, SH); }).catch(() => {}); /* classmates drill what you showed them, on the academy grounds (satisfaction 91) */
+  function tick() { try { bkTick(); } catch (e) {} if (DR) try { DR.tick(); } catch (e) {} if (M24) try { M24.tick(); } catch (e) {} if (M25) try { M25.tick(); } catch (e) {} if (FE) try { FE.tick(); } catch (e) {} if (GR) try { GR.tick(); } catch (e) {} const me = pc().P; if (!me) return; try { if (pc().inside) cardTick(me); else { shutTick(me); knockTick(me); } } catch (e) {} }
   const api = { tick, onCall, knock, has: () => ['ackChip', 'dialogue', 'sayAs', 'trust', 'buzz', 'award', 'stat', 'saveS'].filter((k) => typeof H[k] === 'function'), live: () => ({ shut: shutNow(), cards: pinned(), hq: atHQ(), board: !!board(), fam: fam ? { said: !!fam.said, kid: [fam.kd.x, fam.kd.y] } : null }), state: J, refresh: () => { cache = null; } };
   globalThis.__pcMarks23 = api; return api;
 }

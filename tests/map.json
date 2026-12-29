@@ -171,6 +171,7 @@
    "tsidecine"
   ],
   "clsjoin.js": [
+   "tclassdrill",
    "tcoopmural"
   ],
   "coalition.js": [
@@ -259,6 +260,9 @@
   ],
   "dqdata.js": [
    "tdq"
+  ],
+  "drill.js": [
+   "tclassdrill"
   ],
   "drills.js": [
    "tdrill",
@@ -563,6 +567,7 @@
    "tmarks23"
   ],
   "marks23.js": [
+   "tclassdrill",
    "tfest",
    "tgrown",
    "tmarks23"
