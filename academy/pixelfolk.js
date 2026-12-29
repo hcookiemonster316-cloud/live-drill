@@ -44,7 +44,7 @@ function figure(D, v, mir, ph, mv) {
       [cx - Math.max(w0, w1), y0, cx + Math.max(w0, w1), y1], mat, (x, y) => op.f != null ? op.f : band(((x - cx) / hw(y)) * LX * 1.1 + ((y - (y0 + y1) / 2) / ((y1 - y0) / 2)) * LY * .35, false) + (op.dim || 0)); };
   const rect = (g, x0, y0, x1, y1, mat, op = {}) => put(g, (x, y) => x >= Math.min(x0, x1) && x <= Math.max(x0, x1) && y >= y0 && y <= y1, [Math.min(x0, x1), y0, Math.max(x0, x1), y1], mat, () => op.f != null ? op.f : .47);
   const sw = mv ? Math.sin(ph) : 0;
-  if (D.prop && !D.pose && HELD.has(D.prop)) D = Object.assign({}, D, { pose: 'hold' });
+  if (D.prop && !D.pose && HELD.has(D.prop) && D.poseL !== 'ear') D = Object.assign({}, D, { pose: 'hold' }); /* a phone at the ear is held in that hand */
   if (D.prop && !D.pose && RAISED.has(D.prop)) D = Object.assign({}, D, { pose: 'raise' });
   // ---- legs ----
   const legs = [], hipY = -16.4 * legL - (B === 'tall' ? 1 : 0), TH = 7.4 * legL, SHN = 7.2 * legL;
@@ -68,6 +68,8 @@ function figure(D, v, mir, ph, mv) {
   // ---- arms ----
   const armY = topY + 1.9, UP = 6.4 * (B === 'tall' ? 1.05 : 1), FO = 5.8 * (B === 'tall' ? 1.05 : 1);
   const armInfo = (lx, s, pose) => { let th = s * .45, bend = .2 + Math.max(0, s) * .5, out = 0;
+    if (pose === 'ear') { const sg = Math.sign(lx), P0 = place(lx, 0), P1 = place(lx + sg * 3.6, 1.6), P2 = place(lx * 1.05, 2.6); /* a phone to the ear (the call home, home.js): the elbow out at the shoulder, the forearm up to the side of the head */
+      return { sx: P0.x, sy: armY, ex: P1.x, ey: armY + 1.2, wx: P2.x, wy: armY - 5.8, d: P0.d, hd: P2.d + 2, fa: Math.PI, fwd: place(0, 1).x }; }
     if (pose === 'up') { // a wave: the arm goes out and up to the side, the hand swings between two frames
       const sg = Math.sign(lx), P0 = place(lx, 0), P1 = place(lx + sg * 5.4, 2), P2 = place(lx + sg * (D.wavePh ? 10.6 : 7.6), 3);
       return { sx: P0.x, sy: armY, ex: P1.x, ey: armY - .6, wx: P2.x, wy: armY - 7.2, d: P0.d, hd: P2.d + 2, fa: Math.PI, fwd: place(0, 1).x }; }
@@ -293,7 +295,7 @@ function figure(D, v, mir, ph, mv) {
     if (D.cape && back) trap('pack', tx, topY, Y(-12), sh, sh + 2.4, 'cape', { cr: 1 });
     if (D.mailbag) { const p = place(5.4 * bw, .6), sideOK = p.d > -3; limb('torso', tx + place(-4.6, 3).x, topY + .4, tx + place(4.6, 3).x, botY - 1.4, .6, .6, 'strap', { f: .3 }); if (sideOK) trap('prop', tx + p.x, botY - 3.4, botY + 2.6, 2.6, 2.8, 'bag', { cr: .8 }); }
   }
-  function propsHand() { const p = D.prop, a = arms.find((q) => q.g === 'armR'); if (!p || a.hx == null) return; const f = place(0, 1).x, hx0 = a.hx, hy0 = a.hy, vis = a.hd > -2 || twoSided;
+  function propsHand() { const p = D.prop, a = arms.find((q) => q.g === (p === 'phone' && D.poseL === 'ear' ? 'armL' : 'armR')); if (!p || a.hx == null) return; const f = place(0, 1).x, hx0 = a.hx, hy0 = a.hy, vis = a.hd > -2 || twoSided;
     const out = Math.sign(hx0 - tx) || (f >= 0 ? -1 : 1), G = Y(-.4);
     // long things planted by the side or held up: they change the outline from every angle
     if (p === 'rod') { limb('prop', hx0, hy0 + 2.4, hx0 + out * 7 + f * 3, Y(-60), .6, .4, 'wood', { f: .45 }); limb('prop', hx0 + out * 7 + f * 3, Y(-60), hx0 + out * 8.4 + f * 3, Y(-46), .2, .2, 'line', { f: .8 }); ell('prop', hx0 + out * .3, hy0 + 1.6, 1, 1, 'metal', { f: .5 }); return; }
@@ -337,7 +339,7 @@ function figure(D, v, mir, ph, mv) {
     if (p === 'gavel') { limb('prop', hx1, hy0, hx1 + f * 1.6, hy0 - 3.6, .4, .4, 'wood', { f: .4 }); limb('prop', hx1 + f * 1.6 - 1.4, hy0 - 3.8, hx1 + f * 1.6 + 1.4, hy0 - 3.8, .9, .9, 'wood', { f: .5 }); }
     if (p === 'mic') { limb('prop', hx1, hy0, hx1 + f * .4, hy0 - 2.6, .4, .5, 'dark', { f: .4 }); ell('prop', hx1 + f * .4, hy0 - 3.2, .9, .9, 'metal', { gloss: true }); }
     if (p === 'plant') { trap('prop', hx1 + f, hy0 - 1, hy0 + 2.6, 1.8, 1.4, 'pot', { cr: .3 }); ell('prop', hx1 + f, hy0 - 2.6, 2.6, 2.2, 'leaf', { gloss: true }); }
-    if (p === 'phone') rect('prop', hx1 - .7, hy0 - 2.6, hx1 + .7, hy0 - .2, 'dark', { f: .35 });
+    if (p === 'phone') { if (a.pose === 'ear') rect('prop', hx1 - .9, hy0 - 3.4, hx1 + .9, hy0 + .4, 'dark', { f: .35 }); else rect('prop', hx1 - .7, hy0 - 2.6, hx1 + .7, hy0 - .2, 'dark', { f: .35 }); } /* at the ear: the whole phone against the cheek */
     if (p === 'folder') rect('prop', hx1 - 2.2 + f, hy0 - 3.4, hx1 + 2.2 + f, hy0 + .2, 'manila', { f: .55 });
     if (p === 'tablet') rect('prop', hx1 - 2 + f, hy0 - 3.2, hx1 + 2 + f, hy0 + .2, 'dark', { f: .4 });
   }

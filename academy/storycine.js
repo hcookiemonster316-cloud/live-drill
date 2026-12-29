@@ -157,7 +157,7 @@ export function installStoryCine(X) {
       for (let i = 0; i < 3; i++) { R(g, '#0b0f17', 20 + i * 150, 50, 120, 150); for (let x = 24; x < 140; x += 10) R(g, '#6b7280', x + i * 150, 50, 3, 150); R(g, '#6b7280', 20 + i * 150, 50, 120, 4); R(g, '#6b7280', 20 + i * 150, 120, 120, 3); }
       R(g, '#e5e7eb', 200, 8, 80, 6); L.x = 240; L.y = 14; L.r = 300; L.col = '226,252,240'; L.a = .3;
     }
-    if (XS && XS.PAINT[kind]) XS.PAINT[kind](g, { R, poly, glow, sign: pixelSign, r, L, fl, day, sky, C, W, H, at }); /* the turning points' own sets (arcsets.js) */
+    if (XS && XS.PAINT[kind] && (kind !== 'office' || XS.sceneFor({ at }) === 'office')) XS.PAINT[kind](g, { R, poly, glow, sign: pixelSign, r, L, fl, day, sky, C, W, H, at }); /* the turning points' own sets (arcsets.js); the State Attorney's desk only in her office, not every HQ or office stage (Journey23) */
     if (tint) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = tint; g.globalAlpha = .18; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     // the one light, laid on once; its flicker is a second stamp of the same picture
     const [lc, lg] = C(W, H); glow(lg, L.x, L.y, L.r, L.col, L.a);
@@ -184,7 +184,7 @@ export function installStoryCine(X) {
   // the sprite cache is keyed by the look too: 'caller' and the other stand-in speakers are a different person every call
   // pz: a gesture ([right arm, left arm] poses from pixelfolk: raise, hold, hip, cross, up); ph: a walking step
   const body = (id, d, pz, ph, fz, ex) => { let lk = null; try { lk = X.look(id); } catch (e) {} const k = id + '|' + d + '|' + (pz ? pz.join(',') : '') + '|' + (ph == null ? '' : ph) + '|' + (fz || '') + '|' + (ex || '') + '|' + (lk ? JSON.stringify(lk.folk || lk).length + ':' + (lk.shirt || (lk.kit && lk.kit.shirt) || '') + (lk.ph || '') + (lk.skin || '') : ''); if (SPR.has(k)) return SPR.get(k);
-    let s = null; try { if (lk && !lk.cat) { let D = lk.folk || fromLook(lk); if (pz) D = Object.assign({}, D, { pose: pz[0] || undefined, poseL: pz[1] || undefined }); if (fz) D = Object.assign({}, D, fz === 'b' ? { eyes: 'closed' } : { talk: 1 }); if (ex) D = Object.assign({}, D, ex === 'smile' ? { smile: 1 } : { expr: ex }); /* how they feel shows on the face (closing statements) */ s = sprite(D, d, ph || 0, ph != null); } } catch (e) {} SPR.set(k, s); if (SPR.size > 260) SPR.delete(SPR.keys().next().value); return s; };
+    let s = null; try { if (lk && !lk.cat) { let D = lk.folk || fromLook(lk); if (pz) D = Object.assign({}, D, { pose: pz[0] || undefined, poseL: pz[1] || undefined }, pz[0] === 'ear' || pz[1] === 'ear' ? { prop: 'phone' } : null); if (fz) D = Object.assign({}, D, fz === 'b' ? { eyes: 'closed' } : { talk: 1 }); if (ex) D = Object.assign({}, D, ex === 'smile' ? { smile: 1 } : { expr: ex }); /* how they feel shows on the face (closing statements) */ s = sprite(D, d, ph || 0, ph != null); } } catch (e) {} SPR.set(k, s); if (SPR.size > 260) SPR.delete(SPR.keys().next().value); return s; };
   // ---------- acting (owner's call, 2026-11-28: "they have bodies, they can use their hands, they can walk") ----------
   // a person in a scene: their resting pose, the gestures they talk with, their walk and their back (for an
   // over-the-shoulder shot), each made once when the scene is built and never per frame
@@ -544,6 +544,15 @@ export function installStoryCine(X) {
     poly(fg, '#06080c', [[0, 0], [70, 0], [26, 270], [0, 270]]); poly(fg, '#06080c', [[W, 0], [W - 70, 0], [W - 26, 270], [W, 270]]); R(fg, '#06080c', 0, 0, W, 22); // the pillars and the roof edge
     if (wet) for (let n = 0; n < 160; n++) { const x = (n * 53) % W, y = (n * 97) % 200 + 20; fg.fillStyle = 'rgba(200,220,255,.18)'; fg.fillRect(x, y, 1.5, 3 + (n % 4)); } // drops on the glass
     return (CAR = { key, c, bg: bc, light: lc, fg: fc, L, fl, wet, car: true }); }
+  // above the car's frame on a tall phone (Journey23: it was an empty band): the headliner over your heads, its seams, the
+  // dome light off, the two visors folded up and the light-bar switch panel with its one red and one blue lamp, meeting
+  // the frame's roof edge at the bottom row; painted once
+  let CUP = null; const carUp = () => { if (CUP) return CUP; const [c, g] = C(W, 120), gr = g.createLinearGradient(0, 0, 0, 120); gr.addColorStop(0, '#191d26'); gr.addColorStop(.8, '#10131a'); gr.addColorStop(1, '#06080c'); g.fillStyle = gr; g.fillRect(0, 0, W, 120);
+    for (let x = 30; x < W; x += 60) R(g, 'rgba(0,0,0,.22)', x, 0, 1, 104); for (let y = 14; y < 100; y += 28) R(g, 'rgba(255,255,255,.025)', 0, y, W, 1); /* the headliner's seams */
+    R(g, '#0c0f15', 206, 30, 68, 22); R(g, '#1a1f29', 208, 32, 64, 18); R(g, 'rgba(226,232,240,.08)', 212, 35, 56, 12); R(g, '#222834', 208, 32, 64, 1); /* the dome light, off */
+    R(g, '#0b0e14', 196, 64, 88, 20); R(g, '#1d2330', 197, 65, 86, 1); for (let k = 0; k < 5; k++) R(g, '#151a24', 202 + k * 16, 70, 12, 9); R(g, '#7f1d1d', 207, 73, 3, 3); R(g, '#1e3a8a', 223, 73, 3, 3); glow(g, 208, 74, 7, '239,68,68', .25); glow(g, 224, 74, 7, '59,130,246', .25); /* the light-bar switches */
+    for (const [x, f] of [[70, 1], [410, -1]]) { R(g, '#14181f', x - 64, 92, 128, 22); R(g, '#1f2430', x - 64, 92, 128, 1); R(g, '#0d1016', x + f * 40 - 6, 96, 12, 4); } /* the visors, folded up */
+    R(g, '#06080c', 0, 114, W, 6); return (CUP = c); };
   // the street sliding past: a warm sweep across the whole frame every few seconds, and the lights in the rear window
   // pass 57: the passing light is one 240-wide band painted once and slid across (a new gradient over the whole frame before)
   let PASSB = null; const passing = (g, t) => { if (still()) return; const p = (t * .42) % 1, x = -200 + p * 900; if (!PASSB) { const [c, cg] = C(240, H), gr = cg.createLinearGradient(0, 0, 240, 0); gr.addColorStop(0, 'rgba(255,214,150,0)'); gr.addColorStop(.5, 'rgba(255,214,150,.09)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); cg.fillStyle = gr; cg.fillRect(0, 0, 240, H); PASSB = c; } const op = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; g.drawImage(PASSB, x - 120, 0); g.globalCompositeOperation = op; };
@@ -551,6 +560,7 @@ export function installStoryCine(X) {
     g.save(); g.beginPath(); g.rect(104, 52, 272, 70); g.clip(); for (let n = 0; n < 5; n++) { const u = ((t * .5 + n * .2) % 1), x = 120 + n * 52 + u * 30, y = 70 + u * 24, r = 2 + u * 5; g.fillStyle = 'rgba(255,214,150,' + (.7 * (1 - u)) + ')'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.restore(); // streetlights falling away behind you
     const idle = !still(); cast.forEach(([s, x, sc], i) => stand(g, s, x, st.fl + 20, sc, st.L, idle ? Math.max(0, Math.sin(t * 1.7 + i * 2.3)) * .4 * sc + Math.abs(Math.sin(t * 9)) * .25 : 0, 0)); // the road under you
     g.drawImage(st.fg, 0, 0);
+    if (st.wet && !still()) { for (let n = 0; n < 22; n++) { const x = (n * 89) % W, y = ((t * (22 + (n % 5) * 9) + n * 41) % 200) + 20; R(g, 'rgba(210,225,250,.3)', x, y, 1.5, 5); R(g, 'rgba(210,225,250,.12)', x, y - 9, 1, 9); } } /* drops running down the glass */
     if (st.wet && !still()) { const a = Math.sin(t * 2.6) * .9; for (const ox of [150, 330]) { g.save(); g.translate(ox, 262); g.rotate(a - .2); R(g, '#0a0c10', -3, -150, 5, 150); g.restore(); } } // the wipers
     passing(g, t); }
   // a quiet beat in the cruiser: the partner scene's opening lines, played in the car, then the talk goes on as usual
@@ -654,7 +664,7 @@ export function installStoryCine(X) {
     const XS = () => (innerHeight > innerWidth ? [262, 190, 240, 290, 176] : [430, 104, 400, 128, 456]), xs = (o.extra || []).slice(0, 5).map(([id, pz, as, gun], i) => ({ a: cast(id, i % 2 ? 1 : 7), id, pz, as: as || id, gun, x: XS()[i] })).filter((e) => e.a && e.a.rest);
     const me = cast('@you', 1), them = o.who ? cast(o.who, 7) : null, pt = o.pt ? cast(o.pt, 1) : null, el = document.createElement('div');
     el.className = 'brief sc stage' + (o.quick ? ' quick' : '') + ' k-' + (o.kind || 'plaza'); el.style.zIndex = 17;
-    const up = car ? null : sv.up || upOf(sv, o.kind || 'plaza'); /* what is above the frame on a tall phone: every set has one, never an empty band */
+    const up = car ? carUp() : sv.up || upOf(sv, o.kind || 'plaza'); /* what is above the frame on a tall phone: every set has one, never an empty band */
     el.innerHTML = (up ? '<canvas class="stgUp" width="' + W + '" height="120"></canvas>' : '') + '<div class="bfBars t"></div><canvas class="bfCv" width="' + W + '" height="' + H + '"></canvas><div class="bfBars b"></div><i class="stgEdge"></i>'; const g = el.querySelector('.bfCv').getContext('2d'); g.imageSmoothingEnabled = false; const ug = up ? el.querySelector('.stgUp').getContext('2d') : null; if (ug) { ug.drawImage(up, 0, 0); if (o.fog && !sv0) { ug.fillStyle = 'rgba(196,204,214,.3)'; ug.fillRect(0, 0, W, 120); } } /* above the frame on a tall phone: the same place */
     let raf = 0, last = 0, spk = o.who || null, front = o.who || null, prev = null, frT = -1e9, dead = false, ln = '', lnT = 0, rx = { id: null, k: '', t: 0 }; const t0 = performance.now(), acts = {};
     // optimization: while none of them is speaking or reacting, they are baked into the set (two copies, one per pose), one image a frame

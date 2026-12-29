@@ -14,7 +14,7 @@
 // is 8 spawned people (cached sprites) with a wave toggled every second; nothing runs when no party is on.
 import { iso } from './world.js';
 import { mline } from './markline.js';
-import { pixelSign, SIGN_PX } from './pixelsign.js';
+import { pixelBanner, SIGN_PX } from './pixelsign.js';
 import { SEASONS } from './seasons.js';
 const pc = () => globalThis.__pc || {};
 export const PARTY = {
@@ -42,7 +42,7 @@ export function installFest(H, SH) {
     g.fillStyle = '#4b5563'; g.fillRect(4, 2, 2.4, Ht - 2); g.fillRect(Wd - 6.4, 2, 2.4, Ht - 2); g.fillStyle = '#9ca3af'; g.fillRect(3.4, 0, 3.6, 3); g.fillRect(Wd - 7, 0, 3.6, 3); /* two poles */
     const cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#f8fafc'], sag = (t) => 30 + Math.sin(t * Math.PI) * 12; g.strokeStyle = '#e5e7eb'; g.lineWidth = 1.2; g.beginPath(); for (let i = 0; i <= 20; i++) { const t = i / 20, x = 5 + t * (Wd - 10); if (i) g.lineTo(x, sag(t)); else g.moveTo(x, sag(t)); } g.stroke();
     for (let i = 1; i < 16; i++) { const t = i / 16, x = 5 + t * (Wd - 10), y = sag(t); g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(x - 3.6, y); g.lineTo(x + 3.6, y); g.lineTo(x, y + 7.5); g.closePath(); g.fill(); } /* the bunting */
-    const s = pixelSign(F.name, false, true); if (s) { const k = Math.min(SIGN_PX * 1.2, (Wd - 24) / s.lw), w = s.lw * k, h = s.lh * k; g.imageSmoothingEnabled = false; g.drawImage(s, (Wd - w) / 2, 2, w, h); /* the banner rides at the top of the poles, above any bubble */ } return { c, Wd, Ht }; }
+    const s = pixelBanner(F.name, false, true); if (s) { const k = Math.min(SIGN_PX * 1.2, (Wd - 24) / s.lw), w = s.lw * k, h = s.lh * k; g.imageSmoothingEnabled = false; g.drawImage(s, (Wd - w) / 2, 2, w, h); /* the banner rides at the top of the poles, above any bubble */ } return { c, Wd, Ht }; }
   function floor() { const c = document.createElement('canvas'), Wd = 150, Ht = 76; c.width = Wd * 2; c.height = Ht * 2; const g = c.getContext('2d'); g.scale(2, 2); const cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#f8fafc', '#facc15'];
     g.fillStyle = 'rgba(250,204,21,.10)'; g.beginPath(); g.ellipse(Wd / 2, Ht / 2, Wd / 2 - 2, Ht / 2 - 2, 0, 0, 7); g.fill(); let r = 7; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 150; i++) { const a = rnd() * 7, d = Math.sqrt(rnd()), x = Wd / 2 + Math.cos(a) * d * (Wd / 2 - 6), y = Ht / 2 + Math.sin(a) * d * (Ht / 2 - 4); g.fillStyle = cols[i % cols.length]; g.fillRect(x, y, 2, 1.4); } return { c, Wd, Ht }; } /* confetti on the ground, painted once */
@@ -65,7 +65,7 @@ export function installFest(H, SH) {
   const STG = { mo: null };
   function dress(st, pt) { if (!st || st.car || st.mo) return; const tall = () => innerHeight > innerWidth, ids = LOOKS.slice(0, 7).map((L, i) => H.sayAs ? H.sayAs('fest_c' + i, { name: 'At the party', icon: '🎉', role: pt.name, look: { shirt: L[0], pants: L[1], skin: SKIN[i % 6], hair: ['#1c1917', '#4a3728', '#8b5a2b', '#d6b370'][i % 4] } }) : null).filter(Boolean);
     const P0 = ids.map((id, i) => ({ id, rest: st.body(id, i % 2 ? 1 : 7), up: st.body(id, i % 2 ? 1 : 7, ['up', null]), kid: i === 2 || i === 5 })).filter((p) => p.rest), t0 = performance.now();
-    const cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#f8fafc'], sign = pixelSign(pt.name, false, true);
+    const cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#f8fafc'], sign = pixelBanner(pt.name, false, true);
     // three knots of people, not a line: two at the sides talking to each other, one further back in the middle (a phone held
     // upright sees about x 140-340, so its knots sit inside that)
     const SPOT = { wide: [[44, -28, 1], [78, -34, 7], [104, -26, 1], [226, -46, 7], [258, -48, 1], [392, -30, 7], [430, -26, 1]], tall: [[150, -30, 1], [176, -36, 7], [198, -48, 1], [240, -52, 7], [282, -48, 1], [308, -34, 7], [332, -30, 1]] };
