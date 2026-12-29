@@ -33,7 +33,7 @@ const SHOTS = (process.env.SHOTS || '.') + '/';
     // the host's world sees the squadmate on its call (net.assist) and holds who it was
     const seen = await A.waitForFunction(() => { const o = window.__pc.CMH.others || {}, me = window.__pc.CMH.myUid; return Object.keys(o).some((k) => o[k] && o[k].a === me); }, null, { timeout: 40000 }).then(() => true).catch(() => false);
     if (!seen) { errs.push(vp.tag + ': the host never saw the squadmate on its call'); await ctx.close(); continue; }
-    { const t0 = await A.evaluate(() => performance.now()); await A.waitForFunction((t) => performance.now() > t, t0 + 4500, { timeout: 15000 }); } /* coop3 hostTick runs every 2 s: two ticks by the page's own clock (fast.js halves fixed pauses) */
+    { const hj = await A.waitForFunction(async () => { const MB = (await import('./mechb.js')).MB; return !!(MB.coop3 && MB.coop3.HOSTJ); }, null, { timeout: 40000, polling: 300 }).then(() => true).catch(() => false); if (!hj) errs.push(vp.tag + ': the host never held who joined (coop3 hostTick)'); } /* hostTick (every 2 s) has seen the squadmate on this call: a condition, not a pause, for slow runners */
     const before = await A.evaluate(() => Object.keys(globalThis.__pcMarks24.list() || {}).length);
     await A.evaluate(() => window.__pc.dropCall()); /* the call clears */
     const m = await A.waitForFunction(() => { const L = globalThis.__pcMarks24.list() || {}; const k = Object.keys(L).find((x) => L[x] && L[x].two); return k ? { k, two: L[k].two } : null; }, null, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);

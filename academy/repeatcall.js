@@ -18,7 +18,8 @@ export function relocate(cc) {
   r.n++; cc.rptN = r.n; /* twist.js: a repeat's scene gets a twist it hasn't had */ const txt = (cc.title + ' ' + (cc.text || '')).toLowerCase(), me = p.P || { x: cc.x, y: cc.y };
   if (!cc.kind || cc.kind === 'street' || cc.kind === 'parking' || (cc.where && txt.indexOf(String(cc.where).toLowerCase()) >= 0)) { r.l = cc.where || r.l; return null; } /* a call that names its place stays there */
   if (cc.where && cc.where !== r.l) { r.l = cc.where; return null; } /* it's already somewhere new */
-  const alt = W.lots.filter((l) => l.kind === cc.kind && l.door && l.name && l.name !== r.l && l.name !== cc.where && txt.indexOf(l.name.toLowerCase()) < 0 && !(W.walkable && !W.walkable(l.door[0], l.door[1] + 1) && !W.walkable(l.door[0], l.door[1])))
+  const at = W.lots.find((l) => l.door && Math.abs(l.door[0] + .5 - cc.x) < .6 && Math.abs(l.door[1] + .5 - cc.y) < .6), kind = (at && at.kind) || cc.kind, word = (txt.match(/\b(pharmac(?:y|ies)|laundromat|motel|diner|church|school|marina|bank|bar|cafe|pizza|barber|gym|library|clinic|hospital)\b/) || [])[1]; /* the lot it is really at (a pharmacy, not just a shop), and the kind of place its words name */
+  const alt = W.lots.filter((l) => l.kind === kind && (!word || new RegExp(word.slice(0, 6), 'i').test(l.kind + ' ' + (l.name || '') + ' ' + (l.sign || ''))) && l.door && l.name && l.name !== r.l && l.name !== cc.where && txt.indexOf(l.name.toLowerCase()) < 0 && !(W.walkable && !W.walkable(l.door[0], l.door[1] + 1) && !W.walkable(l.door[0], l.door[1])))
     .map((l) => ({ l, d: Math.hypot(l.door[0] - me.x, l.door[1] - me.y) })).filter((o) => o.d < 46).sort((a, b) => a.d - b.d)[0];
   if (!alt) { r.l = cc.where || r.l; return null; }
   Object.assign(cc, { x: alt.l.door[0] + .5, y: alt.l.door[1] + .5, where: alt.l.name, rptMoved: 1 }); r.l = alt.l.name; H.stat && H.stat('rptMoved'); return alt.l; }

@@ -71,4 +71,4 @@ export function install(h) { H = h;
   if (!MB._cp3) { MB._cp3 = 1; const m0 = MB.mir; MB.mir = function (c) { let r = []; try { r = m0 ? m0.apply(this, arguments) : []; } catch (e) {} return [['fx', () => { try { return cuffLines(c); } catch (e) { return []; } }]].concat(r || []); }; }
   { const EP = pc().EP; if (EP && EP.afterCall && !EP._cp3) { const a0 = EP.afterCall; EP.afterCall = function (c, done) { try { cuffEnd(c); } catch (e) {} return a0.call(this, c, done); }; EP._cp3 = 1; } }
   if (!TK) TK = setInterval(() => { try { offerTick(); joinTick(); hostTick(); } catch (e) {} }, 2000);
-  MB.coop3 = { asked: ASKED, nearCalls, join, coverOf, cuffLines, cuffEnd, get JOIN() { return JOIN; } }; return MB.coop3; }
+  MB.coop3 = { asked: ASKED, nearCalls, join, coverOf, cuffLines, cuffEnd, get JOIN() { return JOIN; }, get HOSTJ() { return HOSTJ; } }; return MB.coop3; }
