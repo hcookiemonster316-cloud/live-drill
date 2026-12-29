@@ -99,8 +99,8 @@ export function beat(K, sc, c, T) { const S = H && H.S; if (!S || !c || (c.rptN 
   const ks = Object.keys(S.twS); if (ks.length > 60) ks.slice(0, ks.length - 60).forEach((k) => delete S.twS[k]); return w.id; }
 // the pay, after the talk closes: a spark from the call's spot to the RP meter, a lead in the case file, the album's caption
 function pay(c, w) { c.twWhy = w.ok; if (H.stat) H.stat('twistOk');
-  whenFree(() => { const P = pc(), F = P.FEEL, cam = P.cam, q = P.isoXY && c.x != null && P.isoXY(c.x, c.y); try { if (F && F.fly && cam && q) F.fly(10, innerWidth / 2 + (q[0] - cam.x) * cam.z, innerHeight / 2 + (q[1] - cam.y) * cam.z - 30 * cam.z, 'hRank', 'rp'); } catch (e) {} /* a spark from where it happened to your meter */
-    if (w.note && H.CASE && H.CASE.note) H.CASE.note('At ' + (c.where || 'the scene') + ': ' + w.note + '.'); if (H.award) H.award(10, 'a twist handled right: ' + w.id); }); }
+  whenFree(() => { const P = pc(), F = P.FEEL, cam = P.cam, q = P.isoXY && c.x != null && P.isoXY(c.x, c.y); try { if (F && F.fly && cam && q) F.fly(10, innerWidth / 2 + (q[0] - cam.x) * cam.z, innerHeight / 2 + (q[1] - cam.y) * cam.z - 30 * cam.z, 'hRank', 'rp'); } catch (e) {} if (H.award) H.award(10, 'a twist handled right: ' + w.id); /* the pay rides the spark from where it happened to your meter */
+    if (w.note && H.CASE && H.CASE.note) H.CASE.note('At ' + (c.where || 'the scene') + ': ' + w.note + '.'); }); }
 // satisfaction 5: a repeat gets an opener of its own, the cadet's thought right after the arrival line, so the player
 // knows from the first beat that this one is not the last one again (the people and the truth differ too: callplay.js
 // pre() keeps S.cpMem, what each scene turned out to be lately and who was in it)
